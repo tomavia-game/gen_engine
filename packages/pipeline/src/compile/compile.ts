@@ -762,7 +762,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
     sealPromised(regions, start, quests, npcs, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
-    fixSeals(regions, start, items, quests, fix);
+    fixSeals(regions, start, items, quests, fix, { layout: open.layout, vehicles });
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));

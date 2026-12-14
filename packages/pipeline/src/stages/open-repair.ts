@@ -107,6 +107,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.district_not_open": "a warning; no section change",
   "open.special_unanchored": "a warning; no section change",
   "open.seal_kind": "region connections: the skeleton's regions part (regular mapping) and compile/open/seals.ts",
+  "open.sky_boat": "compile/open/seals.ts (fixSeals: the gate asks for a hover vehicle, else the crossing becomes a bridge shut behind the mission that gave the boat)",
   "open.seal_leak": "region connections: the skeleton's regions part (regular mapping)",
   "open.seal_multiple": "region connections: the skeleton's regions part (regular mapping)",
   "city.job_unnamed": "compile/open/flesh/jobref.ts (resolveJobRefs names the job the mission's words point at); jobRefFix in stages/repair.ts re-runs it in the static fixes, the open ladder's settle rung and reverify",

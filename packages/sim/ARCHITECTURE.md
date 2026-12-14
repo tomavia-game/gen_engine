@@ -916,7 +916,12 @@ and no spec id ever reaches a sentence.
   line names the person escorted. For a defeat step `hunt()` points at a foe the player
   can reach now (the nearest live foe with no shut way between, then the
   nearest placed one in reach, then the nearest at all) and works back through
-  a seal only when every foe is shut away. In a game with waves a survive step
+  a seal only when every foe is shut away. When none of the foes asked for can
+  be walked to now (`canWalk`, `world/reach.ts`: a bounded flood over the live
+  grid, where shut doors are solid, cached per grid and redone only when a tile
+  changes or the player leaves what it reached), a `clear` door held shut by
+  other foes is the step ("Defeat the enemies here", the reason says the door
+  opens then). In a game with waves a survive step
   names the wave region and points at the wave room until a wave runs. When a
   shut way cannot be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.

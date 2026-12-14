@@ -11,6 +11,7 @@
  * gates (boat or hover). Ungated neighbours are open to each other.
  */
 import { DISTRICT_STYLES, type Gate } from "@gen/spec";
+import { skyChannels } from "@gen/worldgen";
 import type { Ctx } from "../context";
 import { isDistrict } from "./model";
 
@@ -99,6 +100,10 @@ function checkSeals(ctx: Ctx, districts: Set<string>): void {
     } else if (g.kind === "vehicle" && !CHANNEL_VEHICLES.has(g.ref)) {
       ctx.add("open.seal_kind", `${e.path}.gate.ref`, `The vehicle gate from ${e.from} into ${e.to} needs a ${g.ref}; the generator seals a district for vehicles with a water channel, which only a boat or hover vehicle crosses.`,
         `Set ref to "boat" or "hover", or use another gate kind.`);
+    } else if (g.kind === "vehicle" && g.ref === "boat" && skyChannels(spec)) {
+      ctx.add("open.sky_boat", `${e.path}.gate.ref`,
+        `The way from ${e.from} into ${e.to} is crossed by boat, but this world's islands float in open sky: the channel holds no water a boat can sail.`,
+        `Set ref to "hover" and give the player a hover vehicle, or gate this way with a quest or flag (it becomes a bridge).`);
     }
   }
 
