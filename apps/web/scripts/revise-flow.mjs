@@ -203,7 +203,7 @@ try {
 
   // 3. Two requests that publish nothing: one turned away by the engine (no edit used), one that cannot be proved (one edit used).
   const notMade = [
-    { text: "Make it an impossible online racing game", outcome: "unsupported", line: "That did not use one of your edits.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
+    { text: "Make it an impossible online racing game", outcome: "unsupported", line: "That edit was not counted: we could not do that kind of change.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
     { text: "An unproven change to the caves", outcome: "unproven", line: "That used one of your edits. Your game is unchanged.", countBefore: "3 of 3 edits left", countAfter: "2 of 3 edits left" },
   ];
   for (const [k, r] of notMade.entries()) {

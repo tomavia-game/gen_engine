@@ -18,7 +18,7 @@
  * the larger of the two, and the route seeds the counter from the record (under the lock)
  * before it takes an edit, so nothing resets.
  */
-import { REVISION_LIMITS, type JobFailure, type JobRevision, type RevisionOutcome } from "@gen/spec";
+import { REVISION_LIMITS, revisionCounts, type JobFailure, type JobRevision, type RevisionOutcome } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import type { Storage, StoredGame, StoredJob } from "../storage/types";
 import { updateGame } from "../games";
@@ -52,22 +52,14 @@ export async function seedEditsUsed(storage: Storage, game: Pick<StoredGame, "id
   if (cur < legacy) await storage.addToCounter(usedCounter(game.id), legacy - cur, REVISION_COUNT_TTL_SECONDS);
 }
 
-/** The failure classes that are our fault (engine, provider, storage): their edit is given back. */
-const FAULTS: ReadonlySet<JobFailure["kind"]> = new Set(["model", "timeout", "storage", "internal", "refused"]);
-
 /**
  * Whether a job that ended this way gives its edit back (design-review-1 ruling 17,
- * code-review-1 Major 5): a fault ("failed" with a fault class, or dropped because the game
- * moved on: `superseded`), or a request the pipeline turned away before any work
- * ("unsupported", "refused"). "published", "unproven" and "unchanged" keep the count. A
- * "failed" ending whose failure is classed "unproven" (the game was written but could not be
- * proved) keeps it too: the work was done.
+ * code-review-1 Major 5). `REVISION_COUNTED` in @gen/spec is the one place the counted set is
+ * written: every other outcome ("refused", "unsupported", and "failed": a fault with
+ * `job.failure`, or a revision dropped because the game moved on) is given back.
  */
-export function refundable(outcome: RevisionOutcome, opts: { failure?: JobFailure; superseded?: boolean } = {}): boolean {
-  if (outcome === "unsupported" || outcome === "refused") return true;
-  if (outcome !== "failed") return false;
-  if (opts.superseded) return true;
-  return !opts.failure || FAULTS.has(opts.failure.kind);
+export function refundable(outcome: RevisionOutcome): boolean {
+  return !revisionCounts(outcome);
 }
 
 export interface RevisionEnd {

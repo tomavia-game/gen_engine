@@ -115,7 +115,19 @@ export interface RevisionNotice {
 
 /** Said after an edit that did not publish (ruling 17): unproven and unchanged used one, the rest did not. */
 export const USED_ONE = "That used one of your edits. Your game is unchanged.";
-export const NOT_USED = "That did not use one of your edits.";
+/** Why an edit was not counted, in plain words (the lead's wording, design-review-1 ruling 17). */
+export const NOT_COUNTED_REASONS = {
+  unsupported: "we could not do that kind of change",
+  refused: "it was turned away by the content rules",
+  failed: "something went wrong on our side",
+  superseded: "the game was changed somewhere else meanwhile",
+} as const;
+
+/** "That edit was not counted: <reason>." */
+export function notCountedLine(job: Pick<Job, "revision">, outcome: RevisionOutcome): string {
+  const why = job.revision?.superseded ? NOT_COUNTED_REASONS.superseded : outcome === "unsupported" || outcome === "refused" ? NOT_COUNTED_REASONS[outcome] : NOT_COUNTED_REASONS.failed;
+  return `That edit was not counted: ${why}.`;
+}
 
 /** A server reason without its "Your game is unchanged." sentence, which the notice says once itself. */
 function withoutUnchanged(reason: string): string {
@@ -124,7 +136,7 @@ function withoutUnchanged(reason: string): string {
 
 /** The whole line about the count and the game under an edit that did not publish. */
 export function unchangedLine(n: Pick<RevisionNotice, "counted" | "countLine">): string {
-  return n.counted ? (n.countLine ?? USED_ONE) : `Your game is unchanged. ${n.countLine ?? NOT_USED}`;
+  return n.counted ? (n.countLine ?? USED_ONE) : `Your game is unchanged. ${n.countLine ?? `That edit was not counted: ${NOT_COUNTED_REASONS.failed}.`}`;
 }
 
 const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
@@ -159,7 +171,7 @@ export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">):
     suggestions: clean(job.revision?.suggestions).slice(0, 4),
     unchanged: true,
     counted: revisionCounts(outcome),
-    countLine: revisionCounts(outcome) ? USED_ONE : NOT_USED,
+    countLine: revisionCounts(outcome) ? USED_ONE : notCountedLine(job, outcome),
   };
 }
 

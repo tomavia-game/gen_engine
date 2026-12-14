@@ -13,7 +13,7 @@ import {
   freshStartText,
   historyNewestFirst,
   historyOutcomeText,
-  NOT_USED,
+  notCountedLine,
   USED_ONE,
   USES_ONE_EDIT,
   unchangedLine,
@@ -90,19 +90,26 @@ describe("revise panel: how a revision ends", () => {
 
   it("says whether it used one of the edits (design-review-1 ruling 17)", () => {
     expect(USED_ONE).toBe("That used one of your edits. Your game is unchanged.");
-    expect(NOT_USED).toBe("That did not use one of your edits.");
+
     for (const outcome of ["unproven", "unchanged"] as const) {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: true, countLine: USED_ONE });
     }
     for (const outcome of ["failed", "unsupported", "refused"] as const) {
-      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: false, countLine: NOT_USED });
+      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.counted).toBe(false);
     }
     // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
     const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven" } }))!;
     expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
     expect(unchangedLine(u)).toBe(USED_ONE);
     const f = revisionNotice(job({ status: "failed", error: "The engine can't make that change yet. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unsupported" } }))!;
-    expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That did not use one of your edits.");
+    expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That edit was not counted: we could not do that kind of change.");
+    // The lead's wording, one reason per way an edit is not counted.
+    const end = (outcome: "unsupported" | "refused" | "failed", superseded = false) =>
+      notCountedLine({ revision: { gameId: "g", n: 1, outcome, ...(superseded ? { superseded: true } : {}) } }, outcome);
+    expect(end("unsupported")).toBe("That edit was not counted: we could not do that kind of change.");
+    expect(end("refused")).toBe("That edit was not counted: it was turned away by the content rules.");
+    expect(end("failed")).toBe("That edit was not counted: something went wrong on our side.");
+    expect(end("failed", true)).toBe("That edit was not counted: the game was changed somewhere else meanwhile.");
   });
 });
 

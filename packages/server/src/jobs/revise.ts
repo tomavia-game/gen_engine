@@ -188,7 +188,8 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     result = { outcome: "failed", error: REVISION_FAILED, failure: classifyFailure(err, runningStage(), started) };
   }
 
-  const { outcome, error, extra, changes, failure, superseded } = result;
+  const { outcome, error, changes, failure, superseded } = result;
+  const extra = superseded ? { ...result.extra, superseded: true as const } : result.extra;
   try {
     await endRevisionJob(deps, host.job, {
       status: outcome === "published" ? "done" : "failed",
@@ -197,7 +198,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
       ...(extra ? { extra } : {}),
       ...(changes ? { changes } : {}),
       ...(failure ? { failure } : {}),
-      refund: refundable(outcome, { ...(failure ? { failure } : {}), ...(superseded ? { superseded } : {}) }),
+      refund: refundable(outcome),
       cost: host.totalCost,
     });
   } catch (err) {

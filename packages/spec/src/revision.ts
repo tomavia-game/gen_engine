@@ -126,6 +126,8 @@ export interface JobRevision {
   changes?: string[];
   /** Once published: the version it made. */
   version?: number;
+  /** Set when the revision was dropped because the game was changed somewhere else meanwhile (outcome "failed", not counted). */
+  superseded?: boolean;
   /** When the outcome is not "published": what the creator could ask for instead, in plain words. */
   suggestions?: string[];
 }

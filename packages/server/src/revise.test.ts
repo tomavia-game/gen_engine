@@ -11,7 +11,7 @@ import { fakePipeline, type PipelineImpl } from "./pipeline";
 import { fakeRunRevision } from "./pipeline/fake";
 import { REVISION_REASONS, REVISION_SUPERSEDED } from "./jobs/revise";
 import { STALE_JOB_MS, activeRevision } from "./revise/active";
-import { endRevisionJob, jobsCounter, usedCounter } from "./revise/end";
+import { endRevisionJob, jobsCounter, refundable, usedCounter } from "./revise/end";
 import { REVISION_LOCK_BUCKET_MS, revisionLockName, takeRevisionLock, releaseRevisionLock } from "./revise/lock";
 import type { ServerDeps } from "./deps";
 import { dayKey } from "./util";
@@ -354,6 +354,7 @@ describe("revise a game", () => {
     // Superseded: the edit taken by the route was given back, once.
     expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
     expect((await deps.storage.getJob(j.id))!.revisionRefunded).toBe(true);
+    expect(j.revision!.superseded).toBe(true);
     expect(after.revisingJobId).toBeUndefined();
   });
 
@@ -393,6 +394,7 @@ describe("revise a game", () => {
     // Superseded: the edit taken by the route was given back, once.
     expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
     expect((await deps.storage.getJob(j.id))!.revisionRefunded).toBe(true);
+    expect(j.revision!.superseded).toBe(true);
   });
 
   it("revises an old unpublished draft in place and keeps it private", async () => {
@@ -630,4 +632,14 @@ describe("the REVISIONS switch", () => {
       expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 0 });
     }
   });
+});
+
+describe("what counts (REVISION_COUNTED is the one place)", () => {
+  const expected = { published: true, unproven: true, unchanged: true, failed: false, unsupported: false, refused: false } as const;
+  for (const [outcome, counts] of Object.entries(expected) as [keyof typeof expected, boolean][]) {
+    it(`${outcome} ${counts ? "keeps" : "gives back"} the edit`, () => {
+      expect(revisionCounts(outcome)).toBe(counts);
+      expect(refundable(outcome)).toBe(!counts);
+    });
+  }
 });
