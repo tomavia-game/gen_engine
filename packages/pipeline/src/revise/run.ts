@@ -15,7 +15,7 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
@@ -33,11 +33,13 @@ import { openWorldsEnabled } from "../stages/open";
 import { PipelineError } from "../errors";
 import { Deadline, realClock } from "../util/clock";
 import { budgetOf } from "../util/budget";
-import { clip } from "../util/text";
 import type { RunDeps } from "../run";
 import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
+import { coverLines } from "./cover";
+import { holdDirection } from "./direction";
+import { alreadyLines } from "./already";
 import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
 import { keepsOf, type Keep } from "./keep";
 import { settleStored } from "./settle";
@@ -138,10 +140,21 @@ export function sectionsOf(spec: GameSpec): Sections {
   return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
 }
 
-/** Lines of "what changed", capped as the history keeps them. */
+/** Lines of "what changed", capped as the history keeps them; what does not fit is counted in the last line ("And 3 more changes."). */
 function capLines(lines: string[]): string[] {
-  const seen = new Set<string>();
-  return lines.map((l) => clip(l, REVISION_LIMITS.changeChars)).filter((l) => l && !seen.has(l) && (seen.add(l), true)).slice(0, REVISION_LIMITS.changeLines);
+  return capChangeLines(lines);
+}
+
+/**
+ * The change list (cover.ts, direction.ts, already.ts): diff.ts's lines, then a generic line for every change they
+ * leave silent, the balance multipliers included; a rename to the name a thing already has is said on its own line
+ * first, and is the reason when nothing else changed.
+ */
+function changeList(before: GameSpec, after: GameSpec, own: string[], tail: string[], balance: { before: Record<string, number>; after: Record<string, number> }, already: string[]): { changes: string[]; unchanged: string } {
+  const generic = coverLines(before, after, [...own, ...tail], { balanceBefore: balance.before, balanceAfter: balance.after });
+  const unchanged = already.length ? already.join(" ") : "Your game already works that way, so nothing was changed.";
+  const lines = [...own, ...generic, ...tail];
+  return { changes: lines.length ? capLines([...already, ...lines]) : [], unchanged };
 }
 
 const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
@@ -293,6 +306,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const told = requestLines(tri);
   /** Only the request's own lines: nothing in the game changed. */
   const nothing = (changes: string[]) => changes.every((l) => told.first.includes(l) || told.last.includes(l));
+  // A rename to the name a thing already has: the reader says so (requestLines); the request text is read too, for
+  // the case the reader dropped it, and is used only when the reader named none.
+  const already = told.first.length ? [] : alreadyLines(before, input.prompt, tri.renames);
+  /** What is said when nothing changed: the already-named sentence when there is one. */
+  const nothingChanged = [...told.first, ...already].join(" ") || "Your game already works that way, so nothing was changed.";
   await run.progress("intake", "done", 10);
 
   /* ------------------------------------ removing the way to win: answered at once */
@@ -310,7 +328,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     debug.balance.confirm = d.confirm;
     if (d.outcome === "refused" && d.limits) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
     if (d.outcome === "refused") return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
-    if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] });
+    if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
     if (d.outcome === "unproven") return done({ outcome: "unproven", reason: d.reason ?? COULD_NOT_FINISH, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     await run.progress("assets", "running", 90, { note: "Finding art for anything new" });
     const art = await reviseAssets(run, input.bundle, d.spec);
@@ -322,15 +340,17 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: "direct" });
     const after = truth.spec;
     const fixedByTruth = carriedPaths(edited, after);
-    const changes = capLines([...told.first, ...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...told.last, ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()]);
-    if (nothing(changes)) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
+    const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
+    if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
+    const { changes } = changeList(before, after, [...told.first, ...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...told.last], [...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()], { before: input.bundle.balance ?? {}, after: held.balance }, already);
+    if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
       debug.outside = outside.slice(0, 20);
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
     }
     // A text or look edit changes nothing a fight depends on and runs no human stage: the previous report stands.
-    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, d.report!, d.balance, tri.balance.length === 0);
+    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, d.report!, held.balance, tri.balance.length === 0);
     return done({ outcome: "published", bundle: fin.bundle, report: d.report!, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: "direct", newSlots: art.newSlots });
   };
   if (isDirect(tri)) return direct(tri);
@@ -399,7 +419,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   }
   const biasChanged = JSON.stringify(bias) !== JSON.stringify(carried);
   if (JSON.stringify(sections) === JSON.stringify(original) && !biasChanged) {
-    return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] });
+    return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
   }
 
   /* ------------------------------------------------------ compile and prove */
@@ -518,8 +538,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: rr.ladder.path });
   const fixedByTruth = carriedPaths(after, truth.spec);
   Object.assign(after, truth.spec);
-  const own = capLines([...told.first, ...diffSpecs(base, after, feel), ...truth.lines, ...told.last, ...reviewLine()]);
-  if (nothing(own)) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
+  const held = holdDirection(base, after, tri.balance, input.bundle.balance ?? {}, balance);
+  if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  const listed = changeList(base, after, [...told.first, ...diffSpecs(base, after, feel), ...truth.lines, ...told.last], reviewLine(), { before: input.bundle.balance ?? {}, after: held.balance }, already);
+  const own = listed.changes;
+  if (!own.length || nothing(own)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
   // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.
@@ -557,7 +580,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   }
   // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
   // one only when balance was not touched.
-  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, balance, !areas.includes("balance"));
+  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, held.balance, !areas.includes("balance"));
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
 }
 

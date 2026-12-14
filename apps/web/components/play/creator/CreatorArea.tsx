@@ -198,6 +198,8 @@ function RevisionBanner({ revision, onOpen }: { revision: RevisionState; onOpen(
             {n.changes.slice(0, 3).map((c, i) => (
               <li key={i}>{c}</li>
             ))}
+            {/* Never drop a line without saying so (study issue #203): the rest are in the edit history. */}
+            {n.changes.length > 3 ? <li data-testid="revise-banner-more">{`And ${n.changes.length - 3} more ${n.changes.length - 3 === 1 ? "change" : "changes"}: see Your edits.`}</li> : null}
           </ul>
         ) : null
       ) : (

@@ -45,6 +45,23 @@ export const REVISION_LIMITS = {
 } as const;
 
 /**
+ * Lines of "what changed" as the history keeps them: duplicates dropped, each clipped to `changeChars`, and at
+ * most `changeLines`. When there are more, the last kept line says how many were left out ("And 3 more
+ * changes.") instead of dropping them without a word (study 2026-12-14-b, issue #203). Applying it twice
+ * gives the same list, so the pipeline and the server can both cap.
+ */
+export function capChangeLines(lines: readonly string[], max: number = REVISION_LIMITS.changeLines, chars: number = REVISION_LIMITS.changeChars): string[] {
+  const seen = new Set<string>();
+  const clipped = lines
+    .map((l) => l.trim())
+    .map((l) => (l.length <= chars ? l : `${l.slice(0, chars - 1).replace(/[\s,;:]+\S*$/, "")}…`))
+    .filter((l) => l && !seen.has(l) && (seen.add(l), true));
+  if (clipped.length <= max) return clipped;
+  const more = clipped.length - (max - 1);
+  return [...clipped.slice(0, max - 1), `And ${more} more ${more === 1 ? "change" : "changes"}.`];
+}
+
+/**
  * What a request touches. One request usually touches several.
  *   text      names, dialogue, goal, intro, item text, win and lose text
  *   balance   how hard the game, a boss or an enemy is, with nothing else rewritten
