@@ -532,9 +532,9 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
     );
   });
 
-  it("lowers the global daily cap to 60,000 stored batches and sets the per-game defaults", () => {
+  it("lowers the global daily cap to 20,000 stored batches and sets the per-game defaults", () => {
     const c = loadConfig({});
-    expect(c.telemetryMaxPerDay).toBe(60_000);
+    expect(c.telemetryMaxPerDay).toBe(20_000);
     expect(c.telemetryMaxBatchesPerGamePerDay).toBe(6_000);
     expect(c.telemetryMaxSessionsPerGamePerDay).toBe(300);
     expect(c.telemetryMaxAutoSessionsPerGamePerDay).toBe(200);

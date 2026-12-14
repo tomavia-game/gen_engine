@@ -159,7 +159,7 @@ export function loadConfig(env: Env = process.env): Config {
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
     telemetry: bool(env, "TELEMETRY", true),
     telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
-    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 60_000),
+    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 20_000),
     telemetryMaxBatchesPerGamePerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY", 6_000),
     telemetryMaxSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY", 300),
     telemetryMaxAutoSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY", 200),
