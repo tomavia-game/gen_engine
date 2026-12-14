@@ -120,11 +120,11 @@ export class OpenAIProvider {
         n: 1,
       } as unknown as OpenAI.Images.ImageGenerateParamsNonStreaming;
       // An edit sends the input picture(s) with the same fields (the visual plan's state images; nothing else sets `images`).
+      // No input_fidelity: gpt-image-2.6-sunburst rejects the parameter (400, measured 2026-12-14).
       const r = req.images?.length
         ? await this.client.images.edit({
             ...(params as unknown as OpenAI.Images.ImageEditParamsNonStreaming),
             image: await Promise.all(req.images.map((im, i) => toFile(Buffer.from(im.base64, "base64"), `input${i}.${im.mediaType.split("/")[1] ?? "png"}`, { type: im.mediaType }))),
-            input_fidelity: "high",
           } as unknown as OpenAI.Images.ImageEditParamsNonStreaming, { signal: controller.signal })
         : await this.client.images.generate(params, { signal: controller.signal });
       const b64 = r.data?.[0]?.b64_json;

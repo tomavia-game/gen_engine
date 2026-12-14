@@ -29,7 +29,7 @@
  *     not in this job, so it is not acted on until stream F hands its bytes over.
  *
  * MAKING ONE. The state image is an EDIT of the game's own sprite (the provider's image-edit call with the
- * sprite as input, high input fidelity) so the pose is the same character, through the same provider code,
+ * sprite as input) so the pose is the same character, through the same provider code,
  * style bible, allowance and cost meter as the base sprites. It is trimmed, scaled to the base sprite's
  * height and written next to the base frame in one new atlas file; the base asset's manifest entry in the
  * bundle (`ResolvedAssets.assets["gen:<slot>"]`) gets the frame (`frames.hurt`, `frames.tell`). The runtime
