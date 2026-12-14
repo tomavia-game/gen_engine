@@ -10,6 +10,15 @@ const ALONE = /\b(i am|i'm|im|you are|you're|we are|left|stranded|completely|tot
 const DENIED = /\b(not|never|isn't|isnt|no longer)\b[^.,;]{0,10}$/;
 
 /** Does the prompt say the player is alone? */
+/**
+ * Off unless PIPELINE_SOLITARY=1 (code review 5, d2): the detection adds a binding line to the brief that
+ * the creator never saw or chose, and its words are too wide ("on my own", "the only person"). It comes
+ * back as an answer the creator sees on the design sheet.
+ */
+export function solitaryOn(env: Record<string, string | undefined>): boolean {
+  return env.PIPELINE_SOLITARY === "1";
+}
+
 export function solitaryRequest(prompt: string): boolean {
   const p = prompt.toLowerCase();
   const m = ALONE.exec(p);
