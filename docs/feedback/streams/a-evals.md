@@ -110,7 +110,10 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | 2026-12-14 | whole games on the OpenAI line-up: one side-view proof (0.60) and all five prompts once (4.90) | 5.50 |
 | 2026-12-14 | second gold labeller, `gpt-6.2-astra`, six calls | 0.90 |
 | 2026-12-14 | Savant fix: probes and three local whole games (0.12), one smoke run (0.04) | 0.16 |
-| **Total so far** (the result files record $14.26 of it; the references measurement is charged to stream F) | | **15.63** |
+| 2026-12-14 | relabelling the match gold set's second labeller for the 3,049-asset library | 0.71 |
+| 2026-12-14 | two live Savant games for row 8.2 | 0.19 |
+| 2026-12-14 | **accident**: the evals workflow ran the nine Claude lines on ten other branches and once, cut short, on the integration branch (see "The accidental workflow runs") | 38.68 |
+| **Total so far** (one more accidental run was still in progress on the art branch, about 3.80; stream F's references measurement, 5.84, is on F's line) | | **55.57** |
 
 ### Log
 
@@ -139,7 +142,11 @@ Whole games are measured per line-up, not per single model: that is the unit the
   - Intake's fallback (used when the intake model gives no answer, on any provider) now reads the view and named kinds of game from the prompt's words, and the sheet says the choices came from the words.
 - Proof: locally the failed prompt finished in 703 s for $0.04, top view, verified with playtests; an open-world prompt was decided regional ("open world would need ~1300 s, 794 s left") and finished in 720 s, verified. In `pipeline-smoke` (run 49243285209, the repository's SubQ secret): the failed prompt, 624.6 s, $0.035, 4 of 4 regions, checklist 8/8, verified with two playtests (`packages/pipeline/smoke-results/savant-b/`). 916 tests in pipeline, server, web and evals pass on the merged tree, the identity test unchanged.
 - Weak: a regional Savant game takes 10.5 to 12 minutes against a 15-minute wall, so a slower day fails early by design; no open world on Savant at this pace; two Savant jobs at once, the plan-review path and the Lambda path are untested; the narrative call failed in the smoke run (206 s) and code defaults were used.
-- Handed to the lead as its own series for a deploy; the live game for row 8.2 follows the deploy.
+- Deployed to main on its own (`f6758bc6`, 08:48 UTC), then proven live through the site's API with the switch on:
+  - job `mj5h68btp663r5sx`, game `aba7afbqq36sfjqm` "Keeper's Cat" (the prompt that failed in the morning): done in 760 s, $0.1195, top view, 4 regions, playtested. Intake 26 s (timed out; the sheet showed the notice and top-down defaults), brief 224 s, skeleton 147 s, fill 326 s, assets 478 s.
+  - "an open-world city where a bike courier works for two rival crews": game `664cdbvxucdhqxzq`, done in 710 s, $0.0753, made as a regional game; `Job.changes` holds "Made as a smaller game with regions instead of one open world: the writing model was too slow today to finish an open world in time."
+  - Not exercised live: the early stop when not even a regional game fits, two Savant jobs at once, an 18+ idea. Both games are unpublished drafts without `model` until Milestone 1 brings publishing and `GameRecord.model` to main; the game page in a browser and the gallery tag are checked after that deploy.
+  - A later gap the lead found and `aaf19225` closed: a streamed call's own cap now runs until the stream is open (a connection accepted and never answered was only cut by the SDK's ten-minute default).
 
 ### After the design review (docs/feedback/reviews/design-review-1.md, items 12, 20, 23, 24, 33)
 
@@ -160,6 +167,15 @@ Whole games are measured per line-up, not per single model: that is the unit the
 - `image-gen`, judged by two blind Fable judges (45 outputs, they never differed by more than one point): style fit 4.17 (2.6 Sunburst), 3.89 (2.6 Flare), 3.78 (both 2.5), 2.89 (GPT Image 2); readability 4.28 to 4.50 for the four newer models, 3.44 for GPT Image 2; faithfulness 4.06 (2.5 Flare) down to 2.50 (GPT Image 2).
 - Found on the way: models without a list price were billed by the role of the call (GPT-6.3 Astra asked in the small role cost a hundredth of GPT-6.2 Astra). They are now priced at a same-tier stand-in (`PRICE_STAND_INS` in `subjects.ts`) and stay marked estimated; the preliminary files keep their old dollars.
 
+### The accidental workflow runs (2026-12-14, stream A's fault)
+
+- What happened: `.github/workflows/evals.yml` ran on a change to `evals/request` on every branch of the round. That file travels with merges. An older tip of this branch whose request file held nine run lines (the three text suites on Haiku, Sonnet and Opus) was merged into the integration branch; every stream that then merged the integration branch and pushed ran those nine lines, at three repetitions, on its own branch, and the workflow committed the results there.
+- Cost, from the result files of each run: visuals 3.81, regional 3.87, gallery 3.80, revise 3.79, controls 3.79, openworld 3.77, difficulty 3.78, telemetry 3.78, mechanics 3.79, study 3.95, and the integration branch's run cancelled by the lead at about 0.55: $38.68. One more started on the art branch afterwards.
+- Stopped by: the request file holds comments only at every hand-in (`bd2f7a47`), the workflow triggers only on `claude/dazzling-turing-xmvez6-evals` and by hand (`b928881a`), and the lead gave `pipeline-smoke` a `@branch` line for the same reason. Neither the lead nor this session was allowed to cancel runs in progress.
+- The lesson for whoever builds the next request-file workflow: a file that starts paid work must name the one branch it runs on, in the workflow, from the first commit; and the commit that records results must also clear the request.
+- The ten runs are real three-repetition measurements of the Claude models, but on ten code trees and the old art library, so the ranking rule excludes them. Their files are removed where they reach the evals branch; the method page states the accident.
+- Consequence: about $10 to $14 of the share is left for the ranked runs, which were planned at about $18.50. The lead decides between money from the reserve and a cut matrix (text suites on OpenAI, Claude and Savant, whole games on one prompt, image models left at their single judged run).
+
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 | Row | What was run | Result | Where |
@@ -169,5 +185,5 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | 1.3 | production build on the real results, then `scripts/heavy.sh --browser node apps/web/scripts/evals-check.mjs --base <url> --out <dir>` | 21 of 21 steps pass at 1280x800 and 390x844; not on the live site yet | `apps/web/app/(site)/evals`, `apps/web/scripts/evals-check.mjs` |
 | 1.4 | the overview's leaderboards | cost, visual complexity, speed in generation, speed in combination, bugs, validity, judged quality, each a number per model with its n and its spread; every category has data; nothing is ranked until the three-repetition runs (the page says why) | `/evals` |
 | 1.5 | every metric has an `about` sentence shown on `/evals/method`; two blind Fable judges scored the 45 image outputs | judged columns marked on the site; packets, key and answers in `evals/judged/`; `vector` not judged yet | `packages/evals/src/judge` |
-| 8.2 | one live Savant job (failed at the brief); after the fix, the same prompt locally and in `pipeline-smoke` | both finish verified (703 s and 625 s); the live game after the deploy is still owed | "The live SubQ switch" above, `packages/pipeline/smoke-results/savant-b/` |
-| 8.3 | web typecheck and tests | the create form's switch chooses the writer; the play page and the gallery card name a Savant game's writer from `GameRecord.model`; no browser flow for the tag yet; a third (OpenAI) choice is not built | `apps/web/components/GameCard.tsx`, `play/PlayClient.tsx` |
+| 8.2 | one live Savant job (failed at the brief); after the fix, the same prompt locally and in `pipeline-smoke` | both finish verified (703 s and 625 s); live on the deployed fix: `aba7afbqq36sfjqm` in 760 s and `664cdbvxucdhqxzq` in 710 s (an open world made regional with the plain line). Still owed after Milestone 1: the switch and the tag seen in a browser on the live site | "The live SubQ switch" above, `packages/pipeline/smoke-results/savant-b/` |
+| 8.3 | web typecheck and tests | the create form's switch chooses the writer; the play page and the gallery card name a Savant game's writer from `GameRecord.model`; browser flow `apps/web/scripts/model-choice-flow.mjs` passes 15 of 15 steps twice (fixture pipeline, 1280 and 390 wide); a third (OpenAI) choice is not built | `apps/web/components/GameCard.tsx`, `play/PlayClient.tsx` |
