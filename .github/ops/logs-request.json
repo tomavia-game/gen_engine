@@ -1,8 +1,8 @@
 {
-  "note": "2026-12-14 how often the visual check ran or was skipped on live jobs in the last day (feedback round, screenshot wait)",
+  "note": "2026-12-14 the worker's lines for the ice shelf job, whose build began after the permission fix (do the reference cards load now)",
   "group": "worker",
-  "pattern": "visual",
-  "minutes": 1440,
+  "pattern": "ddw7mumvp6f99e34",
+  "minutes": 12,
   "context": false,
-  "limit": 300
+  "limit": 200
 }
