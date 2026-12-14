@@ -155,7 +155,9 @@ describe("no fighting (sky-shepherd-02, -03)", () => {
     expect(r.spec.win.kind).toBe("quest");
     expect(passes(r.spec, "c_uses_weapon_kind_none")).toBe(true);
     expect(r.report.issues.some((i) => i.code === "checklist.fail" && /No fighting/.test(i.message))).toBe(false);
-    expect(r.changes[0]).toBe(`You asked for no fighting; the game has none: the boss Rumble and one fight in a mission or place were taken out, Barley and Dot no longer fight beside you and the game ends when you finish "Calm the Storm Crown".`);
+    // Compile already makes an open world's win its finale (stream K), so the line names the
+    // win only when the repair itself had to move it.
+    expect(r.changes[0]).toMatch(/^You asked for no fighting; the game has none: the boss Rumble and one fight in a mission or place were taken out,? (and )?Barley and Dot no longer fight beside you/);
     expect(r.changes.join("\n")).not.toMatch(/Cut to make the game playable/);
   }, 240_000);
 
