@@ -588,6 +588,27 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.objects.filter((o) => o.id.startsWith("relay_box")).map((o) => o.id)).toEqual(["relay_box_a", "relay_box_b", "relay_box_c"]);
   });
 
+  // Issue #84 (sky-shepherd-10): "Ring the 3 Calm Bells" was the first bell (a switch) used three times.
+  it("an activate stage asking for n uses of one of a lettered family asks for each sibling once (#84)", () => {
+    const a = city();
+    const bell = { type: "switch", lookTags: "large bronze bell on a wooden frame", region: "palm_heights", at: "palm_gazebo", item: "", text: "", hidden: false };
+    a.skeleton!.objects!.push(
+      { ...bell, id: "calm_bell_a", name: "First Calm Bell", flag: "bell_a_rung" } as never,
+      { ...bell, id: "calm_bell_b", name: "Second Calm Bell", flag: "bell_b_rung" } as never,
+      { ...bell, id: "calm_bell_c", name: "Third Calm Bell", flag: "bell_c_rung" } as never,
+    );
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages.splice(1, 0, { ...relays.stages[1]!, type: "activate", ref: "calm_bell_a", to: "", n: 3, text: "Ring the 3 Calm Bells at the Palm Gazebo", begin: [] } as never);
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.filter((s) => s.objective.type === "activate").map((s) => [s.objective.ref, s.objective.n, s.text])).toEqual([
+      ["calm_bell_a", 1, "Ring the First Calm Bell at the Palm Gazebo"],
+      ["calm_bell_b", 1, "Ring the Second Calm Bell at the Palm Gazebo"],
+      ["calm_bell_c", 1, "Ring the Third Calm Bell at the Palm Gazebo"],
+    ]);
+    expect(repairs.some((r) => /one stage for each of calm_bell_a, calm_bell_b, calm_bell_c/.test(r))).toBe(true);
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();
