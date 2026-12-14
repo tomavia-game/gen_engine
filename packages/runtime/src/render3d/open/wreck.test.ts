@@ -102,8 +102,11 @@ describe("the burnt body's art", () => {
     expect(wreckArt("street_sedan", "car", true, probe({ "vehicle:_wreck_car": "single" })).source).toBe("derived");
   });
 
-  it("uses a single view only for a vehicle with no directional art, else the model", () => {
-    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" }))).toEqual({ source: "single", key: "vehicle:_wreck_car" });
+  it("uses a single view only for a vehicle that is itself one picture; a model-drawn vehicle gets the charred model", () => {
+    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" }), true)).toEqual({ source: "single", key: "vehicle:_wreck_car" });
+    // Drawn as the low-poly model in a bundle that carries the legacy single-view wreck: never the fixed picture.
+    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" })).source).toBe("model");
+    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "dir" }))).toEqual({ source: "class", key: "vehicle:_wreck_car" });
     expect(wreckArt("cart", "car", false, probe({})).source).toBe("model");
     expect(wreckArt("pony", "mount", false, probe({})).source).toBe("model");
   });

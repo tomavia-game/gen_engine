@@ -135,7 +135,12 @@ export type SlotLayout = "dir" | "single" | null;
  * for a vehicle with directional art: swapping a heading-aware sprite for one fixed view is
  * what made the car look as if it turned on the spot.
  */
-export function wreckArt(ref: string, kind: string, ownDir: boolean, probe: (key: string) => SlotLayout): { source: WreckSource; key?: string } {
+/**
+ * `ownSingle`: the vehicle itself is drawn as one picture (art with no directional set). Only then may a
+ * single-view wreck stand in for it. A vehicle drawn as the low-poly model gets the model charred, which
+ * keeps its heading: one fixed picture in its place is the "rotated copy" this round set out to remove.
+ */
+export function wreckArt(ref: string, kind: string, ownDir: boolean, probe: (key: string) => SlotLayout, ownSingle = false): { source: WreckSource; key?: string } {
   const own = `vehicle:${ref}#wreck`;
   if (probe(own) === "dir") return { source: "own", key: own };
   const cls = WRECK_CLASS_OF[kind];
@@ -146,6 +151,7 @@ export function wreckArt(ref: string, kind: string, ownDir: boolean, probe: (key
     }
   }
   if (ownDir) return { source: "derived" };
+  if (!ownSingle) return { source: "model" };
   if (probe(own) === "single") return { source: "single", key: own };
   if (cls) {
     const key = `vehicle:_wreck_${cls.legacy}`;

@@ -252,7 +252,7 @@ export class Vehicles3 {
       c.burntCheck -= dt;
       return c.burnt;
     }
-    const pick = wreckArt(c.ref, c.kind, c.art && !!c.frames && c.frames.length >= 5, (k) => this.layout(k));
+    const pick = wreckArt(c.ref, c.kind, c.art && !!c.frames && c.frames.length >= 5, (k) => this.layout(k), c.art && !!c.frames && c.frames.length < 5);
     let out: NonNullable<Car["burnt"]> | null = null;
     if ((pick.source === "own" || pick.source === "class" || pick.source === "single") && pick.key) {
       const f = this.slotFrames(pick.key, pick.source !== "single");

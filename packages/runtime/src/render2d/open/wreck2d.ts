@@ -35,7 +35,7 @@ export type TopLayout = "top" | "single" | null;
  * heading. The class wreck tries the size class first, then its legacy name (a boat's wreck may
  * still be filed as `heavy`).
  */
-export function wreckArt2d(ref: string, kind: string, ownTop: boolean, probe: (key: string) => TopLayout): { source: Wreck2Source; key?: string } {
+export function wreckArt2d(ref: string, kind: string, ownTop: boolean, probe: (key: string) => TopLayout, ownSingle = false): { source: Wreck2Source; key?: string } {
   const own = `vehicle:${ref}#wreck`;
   if (probe(own) === "top") return { source: "own", key: own };
   const cls = WRECK_CLASS_OF[kind];
@@ -45,6 +45,9 @@ export function wreckArt2d(ref: string, kind: string, ownTop: boolean, probe: (k
     if (probe(key) === "top") return { source: "class", key };
   }
   if (ownTop) return { source: "derived" };
+  // Only a vehicle that is itself one upright picture may become one: a vehicle the fallback draws in code
+  // rotates with its heading, and so does its charred stand-in.
+  if (!ownSingle) return { source: "drawn" };
   if (probe(own) === "single") return { source: "single", key: own };
   for (const c of names) {
     const key = `vehicle:_wreck_${c}`;

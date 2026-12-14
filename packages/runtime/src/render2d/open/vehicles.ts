@@ -223,7 +223,7 @@ export class VehicleLayer {
   private wreckPick(ref: string): { source: Wreck2Source; key?: string; loaded: boolean } {
     const kind = this.kinds.get(ref)?.kind ?? "car";
     const own = this.lib.has(`vehicle:${ref}`) ? this.lib.pool(`vehicle:${ref}`)[0] : undefined;
-    const pick = wreckArt2d(ref, kind, !!own?.frames.top?.length, (k) => this.layout(k));
+    const pick = wreckArt2d(ref, kind, !!own?.frames.top?.length, (k) => this.layout(k), !!own && !own.frames.top?.length);
     const loaded = pick.key ? !this.lib.visual(pick.key, `ph:wreck:${pick.key}`, () => emptyArt()).placeholder : true;
     return { ...pick, loaded };
   }

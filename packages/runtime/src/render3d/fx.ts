@@ -17,6 +17,8 @@ import { crashLook, rearWheels, skidMarks, type SkidMark } from "./open/feedback
  * The vehicle blast and the generic explosion (docs/feedback/streams/b-visuals.md, Design 2 and 4).
  * Times in seconds, sizes in tiles, counts at high quality (low quality halves them).
  */
+/** The colour of a fire or fuel blast; the painted explosion flipbook is drawn only for it. */
+export const FIRE_ORANGE = 0xff8a2a;
 export const BLAST = {
   /** White flash over the screen: one or two frames (about 40 ms). */
   flash: 0.6,
@@ -248,9 +250,10 @@ export class Fx3 {
   }
 
   /** A fireball: a white-hot core, rolling orange puffs, a darker rim; or the bundle's flipbook. */
-  fireball(x: number, y: number, r: number, color = 0xff8a2a, scale = 1): void {
+  fireball(x: number, y: number, r: number, color = FIRE_ORANGE, scale = 1): void {
     const R = r * BLAST.fireballSize * scale;
-    if (this.art?.has("explosion")) {
+    // The painted flipbook is a fuel fire: only for a fire-coloured blast. Ice, poison and the rest keep their own colour.
+    if (color === FIRE_ORANGE && this.art?.has("explosion")) {
       this.art.flipbook("explosion", x, y, R * 0.35, r * BLAST.flipSize * scale, BLAST.flipHold);
       this.glow(x, y, R * 0.5, 0xfff0c0, R * 1.1, 0.18, 1);
       return;
@@ -340,7 +343,7 @@ export class Fx3 {
   explosion(x: number, y: number, r: number, element: string): void {
     const c = element && element !== "none" ? elementColor(element) : 0xffa040;
     const fire = !element || element === "none" || element === "fire";
-    this.fireball(x, y, r, fire ? 0xff8a2a : c, 0.8);
+    this.fireball(x, y, r, fire ? FIRE_ORANGE : c, 0.8);
     this.ring(x, y, 0.05, lighten(c, 0.3), r * 0.3, r * 1.2, 0.38);
     this.ring(x, y, 0.05, 0xffffff, r * 0.2, r * 0.85, 0.24);
     this.sparks(x, y, 0.5, c, 18 + Math.round(r * 6), 8 + r * 2);
@@ -361,7 +364,7 @@ export class Fx3 {
     const big = kind === "heavy" || kind === "boat" ? 1.25 : kind === "bike" ? 0.7 : 1;
     this.flash(0xffffff, BLAST.flash, BLAST.flashDecay);
     this.glow(x, y, 1, 0xffffff, r * 1.4 * big, 0.12, 1);
-    this.fireball(x, y, r, 0xff8a2a, big);
+    this.fireball(x, y, r, FIRE_ORANGE, big);
     this.ring(x, y, 0.06, 0xffd8a0, r * 0.3, r * BLAST.ringTo * big, BLAST.ringLife, 0.9);
     this.ring(x, y, 0.06, 0xffffff, r * 0.2, r * 0.9, 0.22, 0.8);
     this.sparks(x, y, 0.7, 0xffb050, BLAST.sparks, 10 + r * 2, BLAST.sparkLife);
