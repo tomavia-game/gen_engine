@@ -30,8 +30,8 @@ export function withNotes(user: string, notes: string | undefined): string {
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
   const knowledge = designKnowledge(run.open ? "top" : run.axes.view, genres, run.axes.tags, 6);
-  // Findings from real play that bear on this kind of game; "" until play data exists (lessons.ts).
-  const lessons = lessonsBlock({ view: run.axes.view, ...(run.open ? { open: run.open } : {}), difficulty: run.axes.difficulty }, run.host.env);
+  // Findings from real play that bear on this kind of game, from the run's play data; "" without it (lessons.ts).
+  const lessons = lessonsBlock({ view: run.axes.view, ...(run.open ? { open: run.open } : {}), difficulty: run.axes.difficulty }, run.lessons ?? [], run.host.env);
   return lessons ? `${knowledge}\n\n${lessons}` : knowledge;
 }
 
