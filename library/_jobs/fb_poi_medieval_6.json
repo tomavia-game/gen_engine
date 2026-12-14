@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_medieval_6",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_thatched_cottage",
+   "kind": "prop",
+   "name": "Thatched Cottage",
+   "tags": [
+    "thatched",
+    "cottage",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "home",
+    "safehouse",
+    "stone",
+    "round",
+    "wooden"
+   ],
+   "desc": "A thatched stone cottage with a round wooden door, flower boxes and a smoking chimney.",
+   "biomes": [
+    "village",
+    "meadow",
+    "farm"
+   ],
+   "file": "prop/prop_poi_thatched_cottage.webp",
+   "w": 397,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 397,
+      "h": 512,
+      "px": 199,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.813,
+   "colors": [
+    "#f8c559",
+    "#d89837",
+    "#361906",
+    "#e4ba89",
+    "#b76727"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_6#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_manor_house",
+   "kind": "prop",
+   "name": "Manor House",
+   "tags": [
+    "manor",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "property",
+    "stone",
+    "behind",
+    "walled"
+   ],
+   "desc": "A stone manor house behind a walled yard with a wooden gate.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_manor_house.webp",
+   "w": 489,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 489,
+      "h": 512,
+      "px": 245,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.705,
+   "colors": [
+    "#e5b988",
+    "#c6986a",
+    "#997656",
+    "#361908",
+    "#995528"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "property",
+    "manor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_6#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:39.473Z"
+}

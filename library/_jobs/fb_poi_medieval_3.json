@@ -1,0 +1,144 @@
+{
+ "job": "fb_poi_medieval_3",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_guard_barracks",
+   "kind": "prop",
+   "name": "Guard Barracks",
+   "tags": [
+    "guard",
+    "barracks",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "station",
+    "grey",
+    "stone",
+    "guardhouse",
+    "banner",
+    "arched"
+   ],
+   "desc": "A grey stone guardhouse with a banner over an arched door and spears in a rack.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "prop/prop_poi_guard_barracks.webp",
+   "w": 373,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 373,
+      "h": 512,
+      "px": 187,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.853,
+   "colors": [
+    "#28140a",
+    "#b99687",
+    "#796766",
+    "#b94636",
+    "#864a2a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "station",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_3#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_healers_hut",
+   "kind": "prop",
+   "name": "Healer'S Hut",
+   "tags": [
+    "healers",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "clinic",
+    "healer",
+    "round",
+    "wattle",
+    "drying",
+    "herbs"
+   ],
+   "desc": "A round wattle hut with drying herbs over the door and a mortar on a bench.",
+   "biomes": [
+    "village",
+    "meadow",
+    "forest"
+   ],
+   "file": "prop/prop_poi_healers_hut.webp",
+   "w": 479,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 479,
+      "h": 512,
+      "px": 240,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.94,
+   "colors": [
+    "#a86635",
+    "#784526",
+    "#371a0b",
+    "#e8a856",
+    "#c98745"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "clinic",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_3#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:16.780Z"
+}

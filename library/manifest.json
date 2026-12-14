@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T07:01:09.862Z",
+ "generatedAt": "2026-12-14T07:01:54.044Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -81093,6 +81093,543 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_stations_b#0",
     "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_poi_apartment_block",
+   "kind": "prop",
+   "name": "Apartment Block",
+   "tags": [
+    "apartment",
+    "block",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "residential",
+    "storey",
+    "brick",
+    "boarded"
+   ],
+   "desc": "A three-storey brick apartment block with boarded ground windows and a blank board on a post.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_apartment_block.webp",
+   "w": 362,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 362,
+      "h": 512,
+      "px": 181,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.92,
+   "colors": [
+    "#a85537",
+    "#673727",
+    "#d66a3a",
+    "#b88865",
+    "#775946"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "residential"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_11#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_brick_row_house",
+   "kind": "prop",
+   "name": "Brick Row House",
+   "tags": [
+    "brick",
+    "row",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home",
+    "red",
+    "green",
+    "narrow",
+    "terraced"
+   ],
+   "desc": "A narrow terraced red brick house with steps up to a green front door and a basement stair behind railings.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_brick_row_house.webp",
+   "w": 278,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 278,
+      "h": 512,
+      "px": 139,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.808,
+   "colors": [
+    "#b85739",
+    "#a87758",
+    "#e4aa78",
+    "#684837",
+    "#382a26"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_1#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_derelict_factory",
+   "kind": "prop",
+   "name": "Derelict Factory",
+   "tags": [
+    "derelict",
+    "factory",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "ruin",
+    "industrial",
+    "burnt",
+    "out",
+    "shell",
+    "broken"
+   ],
+   "desc": "A burnt-out factory shell with broken windows, a caved roof and a rusted chimney.",
+   "biomes": [
+    "factory",
+    "harbor"
+   ],
+   "file": "prop/prop_poi_derelict_factory.webp",
+   "w": 437,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 437,
+      "h": 512,
+      "px": 219,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.756,
+   "colors": [
+    "#573726",
+    "#b99776",
+    "#885637",
+    "#987758",
+    "#351d13"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "ruin",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_12#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_office_tower_entrance",
+   "kind": "prop",
+   "name": "Office Tower Entrance",
+   "tags": [
+    "office",
+    "tower",
+    "entrance",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "ground",
+    "floor",
+    "tall",
+    "glass"
+   ],
+   "desc": "The ground floor of a tall glass office tower with a revolving door under a steel canopy.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_poi_office_tower_entrance.webp",
+   "w": 413,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 413,
+      "h": 512,
+      "px": 207,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.432,
+   "colors": [
+    "#d8b897",
+    "#678797",
+    "#a59b95",
+    "#574838",
+    "#898579"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "tower",
+    "office"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_10#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_radio_tower",
+   "kind": "prop",
+   "name": "Radio Tower",
+   "tags": [
+    "radio",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "red",
+    "white",
+    "lattice",
+    "mast"
+   ],
+   "desc": "A red and white lattice radio mast standing on a small concrete hut in a fenced yard.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "factory",
+    "suburbs"
+   ],
+   "file": "prop/prop_poi_radio_tower.webp",
+   "w": 370,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 512,
+      "px": 185,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.642,
+   "colors": [
+    "#e3c5aa",
+    "#b89b85",
+    "#998578",
+    "#876a57",
+    "#574539"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "tower",
+    "radio"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_10#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_suburban_house",
+   "kind": "prop",
+   "name": "Suburban House",
+   "tags": [
+    "suburban",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "home",
+    "safehouse",
+    "property",
+    "blue",
+    "pale",
+    "clapboard",
+    "porch"
+   ],
+   "desc": "A pale blue clapboard house with a porch, a picket fence and a small lawn.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_poi_suburban_house.webp",
+   "w": 429,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 429,
+      "h": 512,
+      "px": 215,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.534,
+   "colors": [
+    "#f5dbb6",
+    "#585658",
+    "#687579",
+    "#b89777",
+    "#d9b48a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "home",
+    "safehouse",
+    "property"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_12#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_warehouse_loft",
+   "kind": "prop",
+   "name": "Warehouse Loft",
+   "tags": [
+    "warehouse",
+    "loft",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home",
+    "industrial",
+    "converted",
+    "brick",
+    "steel"
+   ],
+   "desc": "A converted brick warehouse loft with a steel door, tall factory windows and an outside iron stair.",
+   "biomes": [
+    "harbor",
+    "factory",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_warehouse_loft.webp",
+   "w": 458,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 458,
+      "h": 512,
+      "px": 229,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.768,
+   "colors": [
+    "#c76846",
+    "#675a57",
+    "#383637",
+    "#874838",
+    "#b88968"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_1#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_warehouse_lot",
+   "kind": "prop",
+   "name": "Warehouse Lot",
+   "tags": [
+    "warehouse",
+    "lot",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "industrial",
+    "fenced",
+    "brick",
+    "loading"
+   ],
+   "desc": "A fenced lot with a small brick warehouse, a loading dock and a blank board on the fence.",
+   "biomes": [
+    "harbor",
+    "factory"
+   ],
+   "file": "prop/prop_poi_warehouse_lot.webp",
+   "w": 488,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.867,
+   "colors": [
+    "#c69a79",
+    "#775946",
+    "#987559",
+    "#b75b38",
+    "#583728"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "warehouse",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_11#0",
+    "batch": "fb_poi_modern"
    }
   },
   {

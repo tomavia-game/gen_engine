@@ -1,0 +1,148 @@
+{
+ "job": "fb_poi_modern_13",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_mansion_gate",
+   "kind": "prop",
+   "name": "Mansion Gate",
+   "tags": [
+    "mansion",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "lair",
+    "black",
+    "tall",
+    "iron",
+    "gates",
+    "between"
+   ],
+   "desc": "Tall black iron gates between stone pillars topped with lamps, a grand mansion roof behind.",
+   "biomes": [
+    "suburbs",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_mansion_gate.webp",
+   "w": 501,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 501,
+      "h": 512,
+      "px": 251,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.644,
+   "colors": [
+    "#463b38",
+    "#d7ba97",
+    "#b89777",
+    "#977a66",
+    "#261b16"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "lair",
+    "gate",
+    "mansion"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_13#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_penthouse_tower_door",
+   "kind": "prop",
+   "name": "Penthouse Tower Door",
+   "tags": [
+    "penthouse",
+    "tower",
+    "door",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "lair",
+    "gold",
+    "black",
+    "trimmed",
+    "entrance",
+    "sleek"
+   ],
+   "desc": "The gold-trimmed entrance of a sleek black skyscraper under a long canopy.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_poi_penthouse_tower_door.webp",
+   "w": 447,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 447,
+      "h": 512,
+      "px": 224,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.749,
+   "colors": [
+    "#564a46",
+    "#372b27",
+    "#784928",
+    "#a86618",
+    "#d79837"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "lair",
+    "tower"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_13#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:55.020Z"
+}
