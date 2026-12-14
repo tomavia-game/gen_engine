@@ -174,8 +174,13 @@ describe("full flow", () => {
     const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
     const started = await body<{ job: Job }>(await handler(req("POST", `/api/jobs/${job.id}/start`, {})));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
-    // The record exists in storage...
-    const record = await deps.storage.getBuildRecord(job.id);
+    // The record exists in storage... It is written just after the job is marked done (it must never
+    // delay the creator), so a poll that saw "done" can be ahead of it on a busy machine: wait for it.
+    let record: string | null = null;
+    for (let i = 0; i < 150 && !record; i++) {
+      record = await deps.storage.getBuildRecord(job.id);
+      if (!record) await new Promise((r) => setTimeout(r, 20));
+    }
     expect(record).toBeTruthy();
     const fields = Object.keys(JSON.parse(record!)).filter((k) => !["v", "jobId", "gameId", "outcome", "cost", "changes", "failure"].includes(k));
     expect(fields.length).toBeGreaterThan(0);
