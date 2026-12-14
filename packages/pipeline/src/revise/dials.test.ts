@@ -260,3 +260,18 @@ describe("a rename is said in its own line", () => {
     expect(r.output.reason).toContain("Silas Crane already has that name, so nothing needed renaming.");
   }, 240_000);
 });
+
+describe("which way a dial turns is in the creator's words (the replay of the live request)", () => {
+  it("\"nights longer\" turns the day length up even when the reader answered down", () => {
+    const out = triageOut({ areas: ["balance"] });
+    (out as unknown as { dials: unknown[] }).dials = [{ dial: "day_length", direction: "down", amount: "a_little" }, { dial: "cold", direction: "up", amount: "a_little" }];
+    const t = normalise(out, ice, "Make the nights longer and colder, so a fire and a shelter matter more.");
+    const day = t.balance.find((o) => o.target === "world" && o.ref === "day_length")!;
+    expect(day.direction).toBe("harder");
+    const after = applyBalanceOps(ice, t.balance).spec;
+    expect(after.open!.clock.dayLength).toBe(ice.open!.clock.dayLength + 1);
+    const lines = diffSpecs(ice, after);
+    expect(lines).toContain("Days and nights are longer now.");
+    expect(lines).not.toContain("Days and nights are shorter now.");
+  });
+});

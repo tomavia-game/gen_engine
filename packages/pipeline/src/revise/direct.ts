@@ -509,7 +509,7 @@ export const OUT_OF_TIME_REASON = "out of time";
 export const OUT_OF_TIME = "We ran out of time checking the new difficulty, so we did not make the change. Your game is unchanged. Please try again.";
 
 /** The plain reason when no easier step of a boss fits the game's players either. */
-export const NO_FIT = "We could not make that fight fit the difficulty this game was made for: our test player could not get through it.";
+export const NO_FIT = "We could not make that fight fit the difficulty this game was made for.";
 
 /** The plain reason when no step of a boss bias fits the game's players. */
 export const TOO_HARD = "That would make the fight too hard for the difficulty this game was made for. Ask to change the game's difficulty instead.";

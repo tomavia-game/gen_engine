@@ -15,7 +15,7 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, TEST_PLAYER, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
@@ -147,6 +147,19 @@ function capLines(ordinary: string[], always: string[] = []): string[] {
 
 /** diff.ts's line for a map laid out again: never folded. */
 const MAP_LINE = /laid out again|new seed|rebuilt/i;
+
+/** The value at a path written as confine.ts diffById writes them (`quests{id}.stages[0].objective.n`). */
+function valueAtPath(root: unknown, path: string): unknown {
+  let cur: unknown = root;
+  for (const seg of path.split(".")) {
+    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\]|\{([a-z0-9_]+)\})?$/.exec(seg);
+    if (!m || cur === null || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[m[1]!];
+    if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
+    else if (m[3] !== undefined) cur = Array.isArray(cur) ? cur.find((x) => (x as { id?: string } | undefined)?.id === m[3]) : undefined;
+  }
+  return cur;
+}
 
 /**
  * The change list (cover.ts, answer.ts, already.ts, truth.ts, settle.ts), capped once (review of round C, B2 and M1).
@@ -476,6 +489,13 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const ladderWorked = rr.ladder.steps.length > 0 || !["first", "code"].includes(rr.ladder.path);
   if (settled.codes.length && ladderWorked) {
     run.notes.push(`revise: the settled game needed the ladder (${rr.ladder.path}); not published`);
+    // What the ladder had to cut was the very thing the request added (a new mission the playtest could not finish):
+    // that is said as what it is, not as the engine's repair of an old fault.
+    const hadIds = new Set([...base.quests, ...base.regions, ...base.enemies, ...base.bosses, ...base.npcs, ...base.items].map((x) => x.id));
+    const cutIds = rr.ladder.cut.flatMap((c) => c.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) ?? []);
+    if (cutIds.length && cutIds.every((id) => !hadIds.has(id))) {
+      return done({ outcome: "unproven", reason: NEW_NOT_FINISHED, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+    }
     return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST], report: rr.report }, { ladder: rr.ladder.path });
   }
   if (cameBack(rr.spec).length) return notRemoved(cameBack(rr.spec));
@@ -582,7 +602,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   ];
   const engineFix = (path: string) => ENGINE_FIXES.some(([codes, re]) => codes.some((c) => had.has(c)) && re.test(path));
   const changes = own;
-  const outside = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
+  // A wave count the request changed is also the number in the step that says "survive N waves": that step follows
+  // the count and is not the edit straying into the missions (the replay of "make it nine waves" was refused for it).
+  const waveCounts = new Set(after.regions.filter((r) => r.waves && r.waves.count !== base.regions.find((x) => x.id === r.id)?.waves?.count).map((r) => r.waves!.count));
+  const followsWaves = (o: { path: string; after?: unknown }) => /^quests\{[^}]+\}\.stages\[\d+\]\.objective\.n$/.test(o.path) && waveCounts.has(valueAtPath(after, o.path) as number);
+  const outside = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
     // What strayed is the repair ladder's own work on the rebuilt game (a stage it dropped, a mission it made simpler):
@@ -637,6 +661,8 @@ export function restoreStrayText(before: GameSpec, after: GameSpec, areas: reado
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */
 const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. Your game is unchanged, and this did not use an edit. You can still change its text, its difficulty and how it looks.";
+/** The playtest could not finish what the request added, and nothing else was wrong. */
+const NEW_NOT_FINISHED = "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.";
 /** The edited game could not be finished and the ladder's repairs strayed: said as what it is. */
 const PLAYTEST_STRAY = "Our playtest could not finish the game with that change, and the repairs it needed would have changed parts of your game you did not ask about, so we did not make it.";
 const ENGINE_SUGGEST = ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] as const;
@@ -679,7 +705,8 @@ function proofLines(spec: GameSpec, report: { human?: { line?: string } } | unde
   return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
     const name = spec.bosses.find((b) => b.id === id)?.name ?? id;
     const t = Math.max(1, Math.round(c.result!.tries));
-    return `Our test player beat ${name} in about ${t} ${t === 1 ? "try" : "tries"}.`;
+    // The words for the test player come from @gen/spec (TEST_PLAYER), as the engine's own line does.
+    return `Our ${TEST_PLAYER[c.profile]} beat ${name} in about ${t} ${t === 1 ? "try" : "tries"}.`;
   });
 }
 

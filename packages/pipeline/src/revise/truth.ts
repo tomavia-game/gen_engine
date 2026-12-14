@@ -24,7 +24,7 @@
  * that never uses one of the creator's edits. The reason is the finding in plain words and "Nothing was changed."
  */
 import type { GameSpec, RevisionOutput, VerifyReport } from "@gen/spec";
-import { mechanicMessage, mechanicPromiseHits, type MechanicHit } from "@gen/verify";
+import { collectText, mechanicMessage, mechanicPromiseHits, type MechanicHit } from "@gen/verify";
 import { runVerify } from "../adapters/verify";
 import { clip } from "../util/text";
 import { diffById } from "./confine";
@@ -100,10 +100,32 @@ export function newUntruths(stored: GameSpec, edited: GameSpec, wrote: GameSpec 
   // so no world is built here.
   const had = new Set(mechanicPromiseHits(stored).filter((h) => h.certain).map((h) => `${h.kind}\u0000${h.path}`));
   const touched = (path: string) => textAt(stored, path) !== textAt(wrote, path);
-  return mechanicPromiseHits(edited)
+  const found: Untruth[] = mechanicPromiseHits(edited)
     .filter((h) => h.certain && (touched(h.path) || !had.has(`${h.kind}\u0000${h.path}`)))
     .map((hit) => ({ hit, reason: untruthReason(hit) }));
+  // A line the edit wrote that says the game is lost, in a game that cannot be lost at all (the replay of the
+  // study's request on Straw Sentinel published "You lose if the beetles smash them all.": the detector is certain
+  // only when the sentence names the guarded thing). No rule ends the game, there is no time limit and falling
+  // starts again from a checkpoint, so whatever the sentence is about, it is false.
+  if (cannotBeLost(edited)) {
+    for (const t of collectText(edited)) {
+      if (t.path === "lose.text" || !t.text || !touched(t.path) || found.some((f) => f.hit.path === t.path)) continue;
+      const sentence = t.text.split(/(?<=[.!?])\s+/).find((x) => LOSE_PROMISE.test(x));
+      if (!sentence) continue;
+      const hit: MechanicHit = { kind: "guard", path: t.path, text: t.text, sentence, why: "the game cannot be lost", certain: true };
+      found.push({ hit, reason: `Your change would make the game say something it does not do: "${sentence.trim()}" This game cannot be lost: when you fall, you start again from the last checkpoint. Nothing was changed.` });
+    }
+  }
+  return found;
 }
+
+/** A regional game nothing can end in a loss: no rule does `lose`, no time limit, and death is a respawn. */
+function cannotBeLost(spec: GameSpec): boolean {
+  return !spec.open && spec.lose.death === "respawn" && !spec.lose.timeLimit && !spec.rules.some((r) => r.do.some((a) => a.do === "lose"));
+}
+
+/** Words that promise a loss (not "you lose 2 hearts"). */
+const LOSE_PROMISE = /\byou(?:'ll| will)? lose(?=\s+(?:if|when|once|unless|the (?:game|night|run|day|battle))\b|\s*[.!,])|\b(?:game|night|run|battle|day|all) is lost\b|\bgame over\b/i;
 
 /* --------------------------------------------------------- carried counts */
 

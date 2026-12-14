@@ -111,6 +111,12 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
     if (!hasDial(spec, d.dial as WorldDial)) missing.push(DIALS[d.dial as WorldDial].plain);
     else if (!balance.some((o) => o.target === "world" && o.ref === d.dial)) balance.push({ target: "world", ref: d.dial, direction: d.direction === "down" ? "easier" : "harder", steps: d.amount === "a_lot" ? 2 : 1 });
   }
+  // Which way a dial turns is in the creator's words: where they name a dial ("nights longer"), the words decide the
+  // direction, not the model (the replay of a live request read "longer nights" as a shorter day).
+  for (const o of balance) {
+    const said = o.target === "world" ? k.balance.find((x) => x.target === "world" && x.ref === o.ref) : undefined;
+    if (said) o.direction = said.direction;
+  }
   // The model read no difficulty change at all where the words turn a dial or a faction's fighters (a gang and a boss
   // that hit harder): the words' whole reading. Otherwise only the dials and factions the model left out are added.
   const takeAll = !balance.length && k.balance.some((o) => o.target === "world" || o.target === "faction");

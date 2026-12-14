@@ -37,7 +37,10 @@ describe("T1: an edit that promises what the game does not do is not published",
     for (const stored of [v1, v2]) {
       const found = newUntruths(stored, v3);
       const at = found.map((f) => f.hit.path).sort();
-      expect(at).toEqual(["quests[1].desc", "text.intro[2]"]);
+      // Stream D's detector is certain of two (the quest line and the intro line); the sign's "Keep one alive or you
+      // lose." names nothing, and is caught because this game cannot be lost at all.
+      expect(at.filter((p) => !p.startsWith("objects"))).toEqual(["quests[1].desc", "text.intro[2]"]);
+      expect(found.filter((f) => f.hit.path.startsWith("objects")).every((f) => /cannot be lost/.test(f.reason))).toBe(true);
       const intro = found.find((f) => f.hit.path === "text.intro[2]")!;
       expect(intro.hit).toMatchObject({ kind: "guard", certain: true, sentence: "If all the pumpkins are smashed, you lose." });
       expect(intro.reason).toContain('"If all the pumpkins are smashed, you lose."');
@@ -61,7 +64,7 @@ describe("T1: an edit that promises what the game does not do is not published",
     stored.text.intro = [...v2.text.intro];
     stored.lose.text = v2.lose.text;
     stored.quests[1]!.desc = "Guard the Garden Pumpkins in the Pumpkin Patch.";
-    expect(newUntruths(v2, stored)).toEqual([]);
+    expect(newUntruths(stored, stored)).toEqual([]);
     const lines = { "text.goal": v3.text.goal, "text.intro[1]": v3.text.intro[1]!, "text.intro[2]": v3.text.intro[2]!, "lose.text": v3.lose.text };
     const s = reviseSetup(stored, "Rewrite the goal, the intro and the lose text: the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.", triageOut({ areas: ["text"] }), { revise_text: writeLines(stored, lines) });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
@@ -175,5 +178,35 @@ describe("T2: a count the edit changed is carried to what still quotes the old o
     const c = await carryCounts(v2, v3);
     expect(c.lines).toEqual([]);
     expect(c.spec).toBe(v3);
+  });
+});
+
+describe("a line that says the game is lost, in a game that cannot be lost (the replay of the study's request)", () => {
+  // What the stand-in model wrote on the replay, which was published: the sentence names nothing, so the detector is
+  // not certain; but nothing in this game can end it in a loss.
+  const promise = "Keep at least one pumpkin safe through all 9 waves. You lose if the beetles smash them all.";
+
+  it("is a finding when the edit wrote it, and not when the game has a rule that loses", () => {
+    const edited = clone(v2);
+    edited.text.intro[1] = promise;
+    const found = newUntruths(v2, edited);
+    expect(found.map((f) => f.hit.path)).toEqual(["text.intro[1]"]);
+    expect(found[0]!.reason).toBe('Your change would make the game say something it does not do: "You lose if the beetles smash them all." This game cannot be lost: when you fall, you start again from the last checkpoint. Nothing was changed.');
+    const withRule = clone(edited);
+    withRule.rules.push({ ...clone(withRule.rules[0]!), id: "all_smashed", do: [{ do: "lose" }] } as never);
+    expect(newUntruths(v2, withRule)).toEqual([]);
+    // Losing something is not losing the game.
+    const hearts = clone(v2);
+    hearts.text.intro[1] = "You lose 2 hearts when a beetle hits you.";
+    expect(newUntruths(v2, hearts)).toEqual([]);
+  });
+
+  it("stops the edit through the whole path: nothing published, not counted", async () => {
+    const s = reviseSetup(v2, "Rewrite the intro: the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.", triageOut({ areas: ["text"] }), { revise_text: writeLines(v2, { "text.intro[1]": promise }) });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
+    expect(r.output.outcome).toBe("unsupported");
+    expect(r.output.uncounted).toBe(true);
+    expect(r.output.bundle).toBeUndefined();
+    expect(r.output.reason).toMatch(/This game cannot be lost/);
   });
 });

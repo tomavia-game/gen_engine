@@ -12,6 +12,7 @@
  * balance change also in the same direction). Art and bookkeeping paths (confine.ts `areasOfPath` "any")
  * are never reported. Deterministic: built from the two specs and balances only.
  */
+import { DIALS } from "./dials";
 import { bossInSentence, personInSentence, placeInSentence, type GameSpec } from "@gen/spec";
 import { areasOfPath, diffById, type DiffEntry } from "./confine";
 
@@ -309,6 +310,11 @@ function covered(lines: string[], c: Change, names: (thing: string) => string[],
   const named = (l: string, thing: string) => (thing === "game" ? true : names(thing).some((n) => l.includes(bare(n))));
   // A thing the revision added or removed is covered by the line that names it, whatever changed in it.
   const isNew = (thing: string) => lines.some((l) => !PASSING.test(l) && named(l, thing) && /\b(add|added|new|remov)/.test(l));
+  // A world dial a revision turned (dials.ts) is said by that dial's own sentence.
+  if (c.thing === "world") {
+    const dial = Object.values(DIALS).find((d) => c.path === d.path);
+    if (dial && lines.some((l) => l === dial.up || l === dial.down)) return true;
+  }
   if (c.kind === "added" || c.kind === "removed") return isNew(c.thing);
   if (c.thing !== "game" && fresh.has(c.thing) && isNew(c.thing)) return true;
   // A path that only points at something added or removed (a way to a new place) is said by that thing's line.
