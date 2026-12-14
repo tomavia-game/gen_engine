@@ -47,4 +47,87 @@ Branch `claude/dazzling-turing-xmvez6-difficulty`. Budget share: $8. Request 6 i
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+### Spend
+
+Running total: **$0.00** of $8 (2026-12-14: nothing paid yet; all work so far is local bots and free web reads).
+
+### Finding 1: why verification passed the Bit Bounce boss (2026-12-14)
+
+Reproduced from the live bundle (`games/z3kzksdssb3vbgi4/v1/bundle.json`, spec seed 1633945616, `meta.difficulty: standard`) with `packages/verify/scripts/bitbounce-repro.ts`. The player is Sparky (health tier 3 = 100, a three-hit melee swing, wall jump, stomp, no heal in the pack, respawn on death). The boss is Metastable (toughness 1, seven attack patterns over two phases). The bundle ships these multipliers: `metastable.hp x3.76`, `metastable.damage x0.5`.
+
+| Fight from the situation the main run met it, 20 bot seeds | Wins at one attempt | Seconds (wins) | Health lost (wins) |
+|---|---|---|---|
+| As written, mid bot | 20/20 | 15.5 | 32% |
+| As written, low bot | 20/20 | 19.3 | 37% |
+| As shipped (x3.76 health, x0.5 damage), high bot | 19/20 | 50.6 | 73% |
+| As shipped, mid bot | 17/20 | 49.7 | 70% |
+| As shipped, low bot | 8/20 | 64.7 | 86% |
+| As shipped, mid bot that **never dodges** | 18/20 | 50.4 | 66% |
+| As shipped, mid bot with reaction 0.6 s instead of 0.25 s | 18/20 | 47.6 | 71% |
+| As shipped, mid bot pressing attack every 0.5 s instead of every 0.22 s | 9/20 | 63.6 | 85% |
+| As shipped, low bot pressing every 0.6 s, a quarter of presses fumbled | 4/20 | 69.6 | 89% |
+
+What happened, in order:
+
+1. **The fight as written was short for the bot** (15 s; the window is 40 to 120 s), so the balance step multiplied the boss's health by 3.76 to reach 40 s *at the bot's rate of hitting*. The bot presses attack every 0.22 s whenever the boss is in reach and open, with perfect spacing, and deals about 42 damage a second for the whole fight (2,024 damage in 48 s against 1,925 boss health). Nobody plays like that: a person moves, watches, hesitates, and misses.
+2. **Health lost scales with time in the fight.** Even at half damage, a 50 s fight costs the mid bot 70% of its health, the very top of the 30 to 70% window. The confirming run measured 74%, outside the window. `balance.boss_window` is a warning, so the game shipped.
+3. **The fight is a race, and the bot's skill settings do not touch it.** A bot that never dodges does as well as one that does (66% against 70% lost): most damage in this arena is taken trading blows inside the boss's reach, not from telegraphs the skill model governs. So `reaction`, `dodge` and `slip` (the only things that differ between low, mid and high) barely move the result, and the low-skill run does not expose the fight either; it is also never run on bosses (`opening.ts` leaves bosses out on purpose).
+4. **The margin is the bot's hitting rate.** The mid bot finishes with 30% of its health left. A player who lands hits at half the bot's rate needs twice as long and loses the race: 9 wins in 20 at a press every 0.5 s, 4 in 20 with a newcomer's fumbles. A real person is worse again than those rows, because the bot still picks every dodge by running the real simulation forward on a saved copy and choosing the plan that loses least health (`dodge.ts`), knows every pattern from the first second, and never stops to look.
+5. **The proof was thin**: two bot seeds per measurement at one skill, one attempt, on one world seed; "won once by the mid bot" was the pass mark.
+
+So the direction: (a) the yardstick for a fight must be a player who hits, moves and learns at a person's rate, not one who only reacts a little slower; (b) fight length must be set against that player's damage rate; (c) the pass mark must be "this difficulty's player gets through within a person's patience, on several seeds", and a boss outside its window must be acted on, not noted.
+
+### Design (2026-12-14)
+
+**The human model** is one layer under the existing bots, not a new bot. The bots keep deciding *what* to do (routes, targets, quests); the model changes *how well and how fast* it is done. Three parts in `packages/verify/src/dynamic/human/`:
+
+- **Hands** (`hands.ts`): a filter between the bot's intended `InputFrame` and `sim.step`, used by the regional bot and the open-world bot alike (both step through `Bot.step`; trials on a saved copy bypass it). It delays changes of direction (start, stop, turn latency), caps the press rate and the share of time spent pressing, jitters press timing (so jumps and dodges are mistimed), presses the wrong button at a rate that falls with use of each action (power law of practice, per ability and per minute of play), inserts lapses of attention, and gets worse at low health (panic).
+- **Head** (`head.ts`): what the player knows. Familiarity per boss attack pattern and enemy archetype grows with each time it is seen (and carries across attempts at the same boss), and sets the chance a telegraph is noticed, the recognition time added to the reaction, and how good the chosen dodge is: the forward model stays, but an unfamiliar player takes a plausible plan (step away from the warning) instead of the best one. Reading: a pause when a new instruction appears, proportional to its length. Wayfinding: on the way to a place not visited before, a chance to set off the wrong way and a detour factor.
+- **Patience** (`budget.ts`): attempts per boss and minutes stuck on one step before the person gives up; total time against the game's stated length.
+
+All randomness comes from the bot's seeded RNG (`BotRng`); nothing reads a clock.
+
+**Profiles** (`HUMAN` in `packages/spec/src/tuning.ts`, types in a new `packages/spec/src/human.ts`): `newcomer` proves `relaxed`, `average` proves `standard`, `practised` proves `tough`. Each is a row of the parameters above plus its budget. Numbers come from `docs/feedback/research/human-play.md` (being written, with sources) and are adjusted by the calibration file when it exists. The old `low | mid | high` skills stay for the existing stages (navigation proof, injection, the opening check); the mid bot still answers "can the game be finished at all", cheaply.
+
+**What passes.** A new verify stage `human` runs after `balance`:
+
+1. *Fights* (injected, cheap): each boss is fought from the situation the main run met it by the difficulty's profile, as a chain of attempts with the same head (so learning counts), up to the attempt budget, on several bot seeds. The fight passes when at least two thirds of seeds win inside the budget; it is trivial when every seed wins at the first attempt with most of its health. Balance steers health against the profile's damage rate (target fight seconds) and damage against the profile's attempts (target: usually won by the second or third try at standard, first or second at relaxed, third to fifth at tough).
+2. *Regions*: the profile plays each combat region from its recorded entry situation; falls there are steered with the enemy damage multipliers as today, against the profile instead of the mid bot.
+3. *Jumps*: required jumps on the main run's route are replayed with the profile's timing error; a jump that fails more often than the profile's limit is reported (`human.jump_tight`) with the place.
+4. *Pace*: timers (stage and mission timers, nightfall, hunger) are checked against the main run's times multiplied by the profile's pace factors per kind of step (reading, wayfinding, fights), computed from the recorded run instead of replaying the whole game; shop prices are checked against the wallet of a player who died and retried as often as the profile did.
+5. *One whole-game run* by the profile on the first seed when the time budget allows, to catch what injection cannot.
+
+Results go on the report as a small typed record, `report.human` (`HumanReport`: profile, difficulty, per boss `{ attempts, seconds, wonShare }`, per region falls, total minutes, verdict), additive in `packages/spec/src/verify.ts`. New issue codes: `human.boss_hard`, `human.boss_trivial`, `human.region_hard`, `human.jump_tight`, `human.timer_tight`, `human.over_budget`. `human.boss_hard` after balance is an **error** for the pipeline's ladder (soften the boss), which is the change that would have stopped Bit Bounce.
+
+**Time.** Fights are injected and capped; seeds run inside what the ladder leaves (the stage takes a budget in milliseconds and reports what it could not afford as a warning, never silently). Before and after numbers go in this doc.
+
+**Design sheet.** `difficulty` becomes a question that is always on the sheet (Play group), default from intake's reading, with plain help per option ("Relaxed: for someone new to games", "Balanced: for someone who plays now and then", "Tough: for practised players"). It is data in `Job.questions`; `Onboarding.tsx` is not restructured. The game card and play page show the difficulty; the progress screen shows one line from `report.human` ("Playtested for a balanced game: the final boss took our average player 2 tries").
+
+**Bit Bounce.** A regression test fights Metastable as shipped with the standard profile (must fail), and with the multipliers the new balance finds (must pass). The fixed bundle is published as version 2 through stream F's publish function, then fought by script in the real player.
+
+**Calibration** (`telemetry/calibration.json`, written by H, read by `human/calibrate.ts`, optional). Proposed shape, to agree with H:
+
+```ts
+interface PlayCalibration {
+  version: 1;
+  sessions: number;                       // play sessions behind the file
+  /** People's median time over the proving profile's time, per kind of step. */
+  pace: Partial<Record<"go" | "talk" | "use" | "collect" | "defeat" | "boss" | "drive" | "craft" | "build", { ratio: number; n: number }>>;
+  /** Boss fights by the game's difficulty: share of fights won at attempt 1, 2, 3..., and the share abandoned. */
+  bosses: Partial<Record<"relaxed" | "standard" | "tough", { wonByAttempt: number[]; quit: number; n: number }>>;
+  /** Falls outside boss fights per ten minutes of play, by difficulty. */
+  falls: Partial<Record<"relaxed" | "standard" | "tough", { per10min: number; n: number }>>;
+}
+```
+
+For H to compute `pace.ratio` it needs the profile's own times per stage of each game, so the bundle carries the `HumanReport` (one optional field on `GameBundle`). A value with `n` under a floor is ignored; each adjustment is clamped (a profile never moves more than a set factor from its researched value).
+
+**Contract touches** (all additive, announced to the lead before pushing): new `packages/spec/src/human.ts`; `VerifyReport.human?`, `VerifyOptions.human?`; `GameBundle.human?`; `HUMAN` in `tuning.ts`; new issue codes in verify.
+
+**Order and workers.** (1) research doc (worker, running); (2) hands, head and the fight harness with the Bit Bounce regression (lead); then in parallel: (3) the human stage for regional games with balance and codes, (4) the open-world side (missions, timers, hunger, the open balance), (5) the sheet, card, play page and progress line, (6) calibration reader with H; then (7) Bit Bounce published and fought in the real player, (8) fixtures at three difficulties, timings, acceptance run, whole suite.
+
+### Decisions
+
+- 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
+- 2026-12-14: the mid bot stays as the cheap "is it finishable" proof; the profile is the difficulty proof. Reason: verification time; a softlock found by the mid bot does not need a slower player to find it again.
+- 2026-12-14: an out-of-window boss for the profile is an error after balance, not a warning. Reason: finding 1, point 2.

@@ -5,6 +5,7 @@ import { jobEnv } from "../models";
 import { assetKey, draftKeys } from "../keys";
 import { IMMUTABLE, type StoredJob } from "../storage/types";
 import { sleep } from "../util";
+import { loadReferenceCards } from "../references";
 
 export const ZERO_COST: JobCost = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
@@ -65,6 +66,16 @@ export class JobHost implements PipelineHost {
 
   loadLibrary() {
     return this.deps.storage.loadLibrary();
+  }
+
+  /** The reference cards of published games; a storage failure gives a run without references. */
+  async loadReferences() {
+    try {
+      return await loadReferenceCards(this.deps, this.env);
+    } catch (err) {
+      console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
+      return [];
+    }
   }
 
   async putAsset(gameId: string, name: string, bytes: Uint8Array, contentType: string): Promise<string> {

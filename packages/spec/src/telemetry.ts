@@ -1,0 +1,328 @@
+/**
+ * Play telemetry: how people really play, recorded anonymously (docs/feedback/streams/h-telemetry.md).
+ *
+ * Three contracts live here:
+ *   1. the wire format the player sends to POST /api/telemetry (`TelemetryBatch`);
+ *   2. the limits both ends enforce (`TELEMETRY_LIMITS`);
+ *   3. the files the export writes under `telemetry/` at the repository root and other
+ *      packages read (`Calibration`, `GameFared`, `TelemetryIndex`, `Lessons`).
+ *
+ * What a batch may hold is decided here and nowhere else: ids from the game's own spec,
+ * enums, small integers. There is no account, no name, no free text, nothing the player
+ * typed, no IP and no user agent. A session id is random, made for one play of one game
+ * and never reused, so two plays by the same person cannot be joined.
+ */
+import { z } from "zod";
+
+export const TELEMETRY_VERSION = 1;
+
+export const TELEMETRY_LIMITS = {
+  /** Request body of one batch, in bytes. */
+  batchBytes: 24_000,
+  eventsPerBatch: 240,
+  /** Batches one session may send (`seq` 0 to this minus 1): about three hours at the flush interval. */
+  batchesPerSession: 400,
+  /** Spec ids are slugs; anything longer is not one. */
+  idChars: 48,
+  /** Areas with position counts in one batch, and non-empty cells per area. */
+  gridAreas: 6,
+  gridCells: 600,
+  /** Distinct actions in the per-batch use counts. */
+  actions: 32,
+  /** The collector sends every this many seconds, and when the page is hidden. */
+  flushSeconds: 30,
+  /** Raw batches are deleted after this many days; summaries in the repository stay. */
+  retentionDays: 90,
+  /** Summary files give positions (heat grid, hotspots) only from this many sessions on. */
+  minSessionsForPositions: 3,
+  /** Below this many sessions a summary or a lesson is marked low confidence. */
+  minSessionsForConfidence: 10,
+} as const;
+
+/** An id taken from the game's spec (quest, area, boss, enemy, item) or a vocabulary id. */
+const Id = z.string().regex(/^[A-Za-z0-9_.:#-]{1,48}$/);
+/** Random per-play id: base64url, 16 to 24 characters. */
+const SessionId = z.string().regex(/^[A-Za-z0-9_-]{16,24}$/);
+/** Seconds since the session began (wall clock while the page was visible), whole seconds. */
+const T = z.number().int().min(0).max(86_400);
+/** A duration in simulated seconds (sim ticks / 60), one decimal. Comparable with the bots' times. */
+const Dur = z.number().min(0).max(86_400);
+/** A tile coordinate in an area. */
+const Tile = z.number().int().min(-8).max(4096);
+const Count = z.number().int().min(0).max(1_000_000);
+const Stage = z.number().int().min(0).max(63);
+
+export const TELEMETRY_DEVICES = ["desktop", "tablet", "phone"] as const;
+export const TELEMETRY_INPUTS = ["keyboard", "gamepad", "touch"] as const;
+/** What kind of game it is, as far as play data is grouped. */
+export const TELEMETRY_KINDS = ["side", "top", "open_city", "open_survival"] as const;
+export type TelemetryKind = (typeof TELEMETRY_KINDS)[number];
+/** How the player was stuck: not moving, going round a small patch, far from where the guide points, or moving about without getting closer. */
+export const STUCK_KINDS = ["idle", "circling", "far", "wander"] as const;
+export type StuckKind = (typeof STUCK_KINDS)[number];
+/** Frame-rate buckets, seconds spent in each: under 20, 20 to 29, 30 to 44, 45 to 57, 58 and over (frames per second). */
+export const FPS_BUCKETS = [20, 30, 45, 58] as const;
+
+/** Which quest stage an event happened in. `k` is the stage's objective type (vocabulary id). */
+const At = { q: Id.optional(), i: Stage.optional(), k: Id.optional() };
+
+export const TelemetryEvent = z.discriminatedUnion("e", [
+  /** Play began: the player left the title and intro screens. Sent once per session. */
+  z.object({ e: z.literal("begin"), t: T }).strict(),
+  /** A quest stage became the current one. `n` counts how often this session has started it (1 = first time). */
+  z.object({ e: z.literal("stage"), t: T, q: Id, i: Stage, k: Id, n: Count, main: z.boolean().optional() }).strict(),
+  /** A quest stage was finished after `dt` simulated seconds and `falls` falls. */
+  z.object({ e: z.literal("stage_done"), t: T, q: Id, i: Stage, k: Id, dt: Dur, falls: Count, n: Count }).strict(),
+  /** A quest was finished (`dt` since its first stage began). */
+  z.object({ e: z.literal("quest_done"), t: T, q: Id, dt: Dur, main: z.boolean().optional() }).strict(),
+  /** Open world: a mission changed state. `mk` is the mission kind. */
+  z.object({
+    e: z.literal("mission"), t: T, q: Id, i: Stage.optional(),
+    s: z.enum(["offered", "started", "passed", "failed", "retry", "abandoned"]),
+    mk: z.enum(["story", "side", "activity", "finale"]).optional(),
+  }).strict(),
+  /** The player was knocked down. `by` is the spec id of what did it (an enemy, a boss, a vehicle) or "hazard", "fall", "law", "need", "time", "unknown". */
+  z.object({ e: z.literal("fall"), t: T, a: Id, x: Tile, y: Tile, by: Id, boss: Id.optional(), ...At }).strict(),
+  /** No progress on the objective for `dt` simulated seconds. `gx, gy`: where the guide pointed (same area), when it pointed anywhere. */
+  z.object({
+    e: z.literal("stuck"), t: T, a: Id, x: Tile, y: Tile, gx: Tile.optional(), gy: Tile.optional(),
+    how: z.enum(STUCK_KINDS), dt: Dur, ...At,
+  }).strict(),
+  /** Something was entered or started again: an area visited before, a mission or quest stage replayed. `n` is the visit count (2 = second time). */
+  z.object({ e: z.literal("again"), t: T, what: z.enum(["area", "mission", "boss"]), id: Id, n: Count }).strict(),
+  /** One boss attempt ended. `n` is the attempt number in this session; `hp` the boss's health left in percent. "left" = the player walked away or quit. */
+  z.object({
+    e: z.literal("boss"), t: T, ref: Id, n: Count, r: z.enum(["won", "lost", "left"]),
+    dt: Dur, hp: z.number().int().min(0).max(100), phase: z.number().int().min(0).max(15).optional(),
+  }).strict(),
+  /** The "What now?" help was opened: a sign the next step was not clear. */
+  z.object({ e: z.literal("help"), t: T, a: Id.optional(), ...At }).strict(),
+  /** The page was hidden or closed. Followed by "resume" if the player came back. */
+  z.object({ e: z.literal("quit"), t: T, a: Id.optional(), played: Dur, ...At }).strict(),
+  z.object({ e: z.literal("resume"), t: T }).strict(),
+  /** The player chose Restart. */
+  z.object({ e: z.literal("restart"), t: T, ...At }).strict(),
+  /** The game ended. `played` is simulated seconds of play in the session so far. */
+  z.object({ e: z.literal("end"), t: T, r: z.enum(["won", "lost"]), played: Dur, falls: Count }).strict(),
+]);
+export type TelemetryEvent = z.infer<typeof TelemetryEvent>;
+
+/** Where the player stood, as counts on a coarse grid of one area: `c` is flat pairs [cell index, samples, ...], index = row * w + column. */
+export const TelemetryGrid = z.object({
+  a: Id,
+  /** Tiles per cell side, and the grid's size in cells. */
+  cs: z.number().int().min(1).max(64),
+  w: z.number().int().min(1).max(512),
+  h: z.number().int().min(1).max(512),
+  c: z.array(z.number().int().min(0).max(1_000_000)).max(TELEMETRY_LIMITS.gridCells * 2),
+}).strict();
+export type TelemetryGrid = z.infer<typeof TelemetryGrid>;
+
+export const TelemetryBatch = z.object({
+  v: z.literal(TELEMETRY_VERSION),
+  /** Session: random, one per play of one game. */
+  s: SessionId,
+  /** Game id and published version (0 = an unpublished draft). */
+  g: z.string().regex(/^[a-z0-9]{8,32}$/),
+  gv: z.number().int().min(0).max(100_000),
+  /** 0 for the first batch of the session, then counting up. */
+  seq: z.number().int().min(0).max(TELEMETRY_LIMITS.batchesPerSession - 1),
+  dev: z.enum(TELEMETRY_DEVICES),
+  inp: z.enum(TELEMETRY_INPUTS),
+  kind: z.enum(TELEMETRY_KINDS),
+  diff: z.enum(["relaxed", "standard", "tough"]),
+  /** Renderer and, in a 3D open world, the camera. */
+  r: z.enum(["2d", "3d"]),
+  cam: z.enum(["overhead", "chase", "first"]).optional(),
+  /** Short build id of the site (a commit prefix), so data from a broken build can be set aside. */
+  build: z.string().regex(/^[A-Za-z0-9._-]{1,24}$/).optional(),
+  /** Simulated and wall-clock seconds covered by this batch. */
+  played: Dur,
+  wall: Dur,
+  ev: z.array(TelemetryEvent).max(TELEMETRY_LIMITS.eventsPerBatch),
+  grid: z.array(TelemetryGrid).max(TELEMETRY_LIMITS.gridAreas).optional(),
+  /** Presses per action in this batch (action ids of the input layer: "jump", "attack", "interact", ...). */
+  acts: z.record(Id, Count).refine((r) => Object.keys(r).length <= TELEMETRY_LIMITS.actions).optional(),
+  /** Actions the player has bound to something other than the game's default. */
+  rebound: z.array(Id).max(TELEMETRY_LIMITS.actions).optional(),
+  /** Seconds spent in each frame-rate bucket (FPS_BUCKETS plus one). */
+  fps: z.array(Count).length(FPS_BUCKETS.length + 1).optional(),
+}).strict();
+export type TelemetryBatch = z.infer<typeof TelemetryBatch>;
+
+/** Parses an untrusted batch. Returns null instead of throwing: the route answers 400 and stores nothing. */
+export function parseTelemetryBatch(value: unknown): TelemetryBatch | null {
+  const r = TelemetryBatch.safeParse(value);
+  return r.success ? r.data : null;
+}
+
+/* ------------------------------------------------------------------ files */
+
+/** How much to trust a number: "none" = no data, "low" = under TELEMETRY_LIMITS.minSessionsForConfidence sessions. */
+export const Confidence = z.enum(["none", "low", "ok"]);
+export type Confidence = z.infer<typeof Confidence>;
+
+const Quartiles = z.object({ p25: z.number(), p50: z.number(), p75: z.number() });
+
+/**
+ * `telemetry/calibration.json`: what stream G's human model reads (docs/feedback/streams/g-difficulty.md).
+ * People against the bot, per kind of step and per boss fight. Every row carries its sample
+ * size; a consumer ignores rows whose confidence is not "ok" unless it has nothing better.
+ * An empty file (no rows) means "no data yet" and must change nothing.
+ */
+export const Calibration = z.object({
+  v: z.literal(1),
+  /** ISO time of the export, or null for the empty file committed before any data. */
+  generatedAt: z.string().nullable(),
+  sessions: z.number().int().min(0),
+  games: z.number().int().min(0),
+  /**
+   * How long a quest stage takes a person against the mid-skill bot on the same game, grouped
+   * by objective type and kind of game. `ratio` is human seconds over bot seconds per stage
+   * (the median over stages of each stage's median human time divided by the bot's time).
+   */
+  steps: z.array(z.object({
+    objective: z.string(),
+    kind: z.enum(TELEMETRY_KINDS),
+    /** Stage completions by people, and how many stages of how many games they cover. */
+    n: z.number().int(),
+    stages: z.number().int(),
+    games: z.number().int(),
+    humanS: Quartiles,
+    /** Null when no bot baseline exists for these stages. */
+    botS: z.number().nullable(),
+    ratio: Quartiles.nullable(),
+    /** Falls per completion of such a stage, and "What now?" opens and stuck events per completion. */
+    fallsPer: z.number(),
+    helpPer: z.number(),
+    stuckPer: z.number(),
+    /** Share of sessions that reached such a stage and never finished it. */
+    dropRate: z.number(),
+    confidence: Confidence,
+  })).default([]),
+  /** Boss fights by the game's chosen difficulty and kind of game. */
+  bosses: z.array(z.object({
+    difficulty: z.enum(["relaxed", "standard", "tough"]),
+    kind: z.enum(TELEMETRY_KINDS),
+    /** Sessions that fought a boss, fights (session and boss), and games. */
+    sessions: z.number().int(),
+    fights: z.number().int(),
+    games: z.number().int(),
+    /** Share of fights won at all, and the cumulative share won by attempt 1, 2, 3, 5 and 8. */
+    winRate: z.number(),
+    wonBy: z.object({ a1: z.number(), a2: z.number(), a3: z.number(), a5: z.number(), a8: z.number() }),
+    /** Attempts a fight that was won took, and attempts made before giving up on one that was not. */
+    attemptsToWin: Quartiles.nullable(),
+    attemptsBeforeQuit: Quartiles.nullable(),
+    /** Seconds of the winning attempt for people, and for the bot where a baseline exists. */
+    winS: Quartiles.nullable(),
+    botWinS: z.number().nullable(),
+    botAttempts: z.number().nullable(),
+    confidence: Confidence,
+  })).default([]),
+  /** Falls per ten minutes of play outside boss fights, by difficulty and kind. */
+  falls: z.array(z.object({
+    difficulty: z.enum(["relaxed", "standard", "tough"]),
+    kind: z.enum(TELEMETRY_KINDS),
+    sessions: z.number().int(),
+    minutes: z.number(),
+    per10min: z.number(),
+    botPer10min: z.number().nullable(),
+    confidence: Confidence,
+  })).default([]),
+});
+export type Calibration = z.infer<typeof Calibration>;
+
+export const EMPTY_CALIBRATION: Calibration = { v: 1, generatedAt: null, sessions: 0, games: 0, steps: [], bosses: [], falls: [] };
+
+/** Parses a calibration file; anything unreadable is the empty calibration, so a consumer never fails on it. */
+export function parseCalibration(value: unknown): Calibration {
+  const r = Calibration.safeParse(value);
+  return r.success ? r.data : EMPTY_CALIBRATION;
+}
+
+/**
+ * How people fared in one game, in a few numbers: one row of `telemetry/index.json`.
+ * Stream F's reference cards and the gallery read this; a game with no row has no data.
+ */
+export const GameFared = z.object({
+  game: z.string(),
+  /** Latest version with data, and the kind and difficulty that version was played at. */
+  version: z.number().int(),
+  kind: z.enum(TELEMETRY_KINDS),
+  difficulty: z.enum(["relaxed", "standard", "tough"]),
+  /** Sessions that began play, and how many of them won. */
+  sessions: z.number().int(),
+  wins: z.number().int(),
+  winRate: z.number(),
+  /** Median minutes played per session, and median minutes of a session that won (null with no wins). */
+  minutes: z.number(),
+  minutesToWin: z.number().nullable(),
+  /** Per session: falls, stuck events, "What now?" opens. */
+  fallsPer: z.number(),
+  stuckPer: z.number(),
+  helpPer: z.number(),
+  /** Share of sessions that got past the first main quest stage: a rough measure of "understood how to start". */
+  pastFirst: z.number(),
+  /** The stage most sessions stopped at without winning, as "<quest>#<stage>", and the share that stopped there. */
+  quitAt: z.string().nullable(),
+  quitShare: z.number(),
+  confidence: Confidence,
+});
+export type GameFared = z.infer<typeof GameFared>;
+
+/** `telemetry/index.json`: every game with play data, and the totals. */
+export const TelemetryIndex = z.object({
+  v: z.literal(1),
+  generatedAt: z.string().nullable(),
+  sessions: z.number().int().min(0),
+  games: z.array(GameFared).default([]),
+});
+export type TelemetryIndex = z.infer<typeof TelemetryIndex>;
+
+export const EMPTY_TELEMETRY_INDEX: TelemetryIndex = { v: 1, generatedAt: null, sessions: 0, games: [] };
+
+export function parseTelemetryIndex(value: unknown): TelemetryIndex {
+  const r = TelemetryIndex.safeParse(value);
+  return r.success ? r.data : EMPTY_TELEMETRY_INDEX;
+}
+
+/**
+ * `telemetry/lessons.json`: findings across games, each with its numbers. `text` is written
+ * by code from the numbers (plain, one sentence, no game or player named); the pipeline may
+ * show the lessons that match the game being made to its writing stages. An empty list
+ * means no block is added and every model request stays byte-identical.
+ */
+export const Lesson = z.object({
+  /** Stable id: "<topic>.<subject>.<kind>", e.g. "objective.escort.open_city". */
+  id: z.string(),
+  topic: z.enum(["objective", "boss", "difficulty", "onboarding", "mechanic", "length"]),
+  /** What it is about: an objective type, a vocabulary id, a difficulty. */
+  subject: z.string(),
+  /** The kind of game it was measured in, or "all". */
+  kind: z.enum([...TELEMETRY_KINDS, "all"]),
+  /** One plain sentence a designer can act on, built from the numbers below. */
+  text: z.string().max(240),
+  /** The measurements behind it: name to value. */
+  numbers: z.record(z.string(), z.number()),
+  sessions: z.number().int(),
+  games: z.number().int(),
+  confidence: Confidence,
+});
+export type Lesson = z.infer<typeof Lesson>;
+
+export const Lessons = z.object({
+  v: z.literal(1),
+  generatedAt: z.string().nullable(),
+  sessions: z.number().int().min(0),
+  games: z.number().int().min(0),
+  lessons: z.array(Lesson).default([]),
+});
+export type Lessons = z.infer<typeof Lessons>;
+
+export const EMPTY_LESSONS: Lessons = { v: 1, generatedAt: null, sessions: 0, games: 0, lessons: [] };
+
+export function parseLessons(value: unknown): Lessons {
+  const r = Lessons.safeParse(value);
+  return r.success ? r.data : EMPTY_LESSONS;
+}

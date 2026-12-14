@@ -69,19 +69,25 @@ These are decided here so streams do not diverge. A change to one of them is ann
 
 | Stream | State | Delivered and measured |
 |---|---|---|
-| A evals | starting | |
-| B visuals | starting | |
-| C mechanics | starting | |
-| D controls | starting | |
-| E revise | starting | |
-| F gallery | starting | |
-| G difficulty | starting | |
-| H telemetry | starting | |
-| I art | starting | |
-| J study | starting | |
+| A evals | design pushed, building | New package `packages/evals` with five suites (image generation, vector conversion, asset matching, element combination, whole games), results as files in `evals/`, a workflow started by a request file, pages under `/evals`. |
+| B visuals | design pushed, building | Found the cause in Heat Run: the sim removes a vehicle when it explodes and the bundle's wreck art has one view, so the car snaps to another heading for the fuse and vanishes. New `packages/spec/src/visuals.ts` (state slots, wreck classes, effect names, stand-ins, the coverage report). |
+| C mechanics | design pushed, building | Destruction contract in `packages/spec/src/destruction.ts`: damage stages, a husk that stays (`Flag.Wrecked`), a `destruct` event at each stage change, blast falloff and chain. One derivation of the stage is shared with B (ruling in the integration log). |
+| D controls | design pushed, building | New `packages/spec/src/controls.ts`; optional `controls` on the spec, the start request and the pipeline input; `POST /api/games/:id/controls`. No sim or prompt change. |
+| E revise | design and contract pushed, building | `packages/spec/src/revision.ts` (three published revisions a game, 400 characters a prompt); a balance-only path with typed operations and no rewrite call; a creator drawer on the play page. |
+| F gallery | building | Owns the one publish function (`packages/server/src/publish.ts`); E, D and G call it. |
+| G difficulty | design pushed, building | Found the cause in Bit Bounce: balance multiplied the boss's health by 3.76 to stretch the fight to 40 s at the bot's pace (a press every 0.22 s, never pausing); a bot pressing every 0.5 s wins 9 of 20, a newcomer-like one 4 of 20. New `packages/spec/src/human.ts` (profiles, the human report). |
+| H telemetry | building | |
+| I art | audit pushed, generating | Baseline over 119 stored results and the 4 fixtures: 903 poor entity matches, 626 open-world world-slot fallbacks, points of interest fall back in 533 of 625 slots, bosses poor in 95 of 133. New areas come as art for existing biomes (frontier, medieval, wasteland, snow, tropical, far future, haunted), no new vocabulary. |
+| J study | round A running | Eight games being made on the live site, two at a time; harness in `scripts/study/`. |
 
 ## Integration log
 
 Newest last. One line per merge into the integration branch and per deploy.
 
 - 2026-12-14 06:40 UTC: round opened on `main` at `d90af96`. SubQ key rotated in the workspace and checked (model list and one Savant call).
+- 2026-12-14 06:53 UTC: pushed `b9869a3` to `main` (one line in `infra/deploy-request`, code unchanged) to redeploy so the stack re-reads the secrets; the deploy's SubQ annotation says whether the `SUBQ_API_KEY` secret was there.
+- 2026-12-14 06:55 UTC: rulings sent to the streams. (1) Asset resolution: I owns changes in `assets/open.ts` for new roles and the manifest; B puts the visual plan and state visuals in its own files; F puts reference reuse in its own module; each adds one call site and tells the other two where. (2) Vehicle damage has one derivation: C's `damageStage()` in `destruction.ts` with thresholds in `tuning.ts`; B's `visuals.ts` keys its states to C's stage names and drops its own thresholds, because C's smoking stage also slows the car and the smoke must start at the same health. (3) F pushes the plain extraction of the publish function first; E keeps its own off the shared path. (4) The live limits (8 games per IP per day, $50 a day) stay as they are; study round B is planned as two batches on either side of 00:00 UTC.
+- 2026-12-14 06:56 UTC: deploy run 49230663622 succeeded with "SubQ key: present; this deploy switches the savant model choice on". The live `/api/health` returns `"models":["savant"]` and the home page shows the switch "Write it with SubQ Savant" (checked in a headless browser: shown, off by default, toggles). Still to do for task 8: one Savant game made on the live site from start to finish (stream A).
+- 2026-12-14 07:00 UTC: first integration at `4167dce`. Merged F's first milestone `0bcc11c` (the publish function and automatic publishing, 52 server tests) and the contract commits of B (`visuals.ts`, slot helpers), D (`controls.ts`), E (`revision.ts`) and H (`telemetry.ts`, the new package `@gen/telemetry`), plus main's `b9869a3`. Added `.gitattributes` so `packages/spec/src/index.ts` merges with the union driver (every stream adds one export line there). Checked: typecheck of all 12 packages, 108 tests in spec, server, telemetry and revise, and the default-path identity test.
+- 2026-12-14 07:00 UTC: B and C agreed the vehicle stages: intact, dented, smoking, burning, wreck (C's names and thresholds; the blast is an event, not a stage).
+- 2026-12-14 07:05 UTC: old drafts stay private when automatic publishing ships (their creators were asked and did not publish). F adds a flag to its back-fill script that publishes them, for the owner to run if "every created game right now" was meant to include them. Open decision for the owner, listed in the final report.
