@@ -97,6 +97,13 @@ describe("revise panel: how a revision ends", () => {
     for (const outcome of ["failed", "unsupported", "refused"] as const) {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.counted).toBe(false);
     }
+    // Code review 5, finding 1: the job's own answer wins. A refusal after the rewrite and the playtests used one;
+    // an unproven ending caused by a fault the game already had did not.
+    const late = revisionNotice(job({ status: "failed", error: "The new version would have text that breaks the content rules. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "refused", counted: true } }))!;
+    expect(late).toMatchObject({ counted: true, countLine: USED_ONE, reason: "The new version would have text that breaks the content rules." });
+    expect(unchangedLine(late)).toBe(USED_ONE);
+    expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome: "unsupported", counted: true } }))?.countLine).toBe(USED_ONE);
+    expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } }))?.counted).toBe(false);
     // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
     const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven" } }))!;
     expect(u.reason).toBe("We couldn't make that change and keep the game playable.");

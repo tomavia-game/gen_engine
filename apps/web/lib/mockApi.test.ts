@@ -202,6 +202,29 @@ describe("mock API", () => {
     expect(j.error).toBeTruthy();
   });
 
+  it("a refusal after the rewrite and the playtest uses an edit and says so on the job (code review 5, finding 1)", async () => {
+    const created = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain" })).body.job as Job;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    let t = Date.now();
+    await call("POST", `/jobs/${created.id}/start`, { answers: {} });
+    vi.setSystemTime((t += 30_000));
+    await call("GET", `/jobs/${created.id}`);
+    await call("POST", `/jobs/${created.id}/shots`, { shots: [] });
+    vi.setSystemTime((t += 10_000));
+    const id = ((await call("GET", `/jobs/${created.id}`)).body.job as Job).gameId!;
+    const token = created.editToken!;
+    const game = async () => (await call("GET", `/games/${id}`, undefined, { "x-edit-token": token })).body.game as GameRecord;
+    const late = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "latelimit change" })).body.job as Job;
+    vi.setSystemTime((t += 20_000));
+    expect((await call("GET", `/jobs/${late.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome: "refused", counted: true } });
+    expect((await game()).version).toBe(1);
+    expect((await game()).revisions).toMatchObject({ used: 1, history: [{ n: 1, outcome: "refused", prompt: "latelimit change" }] });
+    const imp = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "an impossible change" })).body.job as Job;
+    vi.setSystemTime((t += 20_000));
+    expect((await call("GET", `/jobs/${imp.id}`)).body.job).toMatchObject({ revision: { outcome: "unsupported", counted: false } });
+    expect((await game()).revisions?.used).toBe(1);
+  });
+
   it("revises a finished game: hooks, the limit of three, one at a time, history and versions", async () => {
     // Make a game the quick way: a job through to done.
     const created = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain" })).body.job as Job;
