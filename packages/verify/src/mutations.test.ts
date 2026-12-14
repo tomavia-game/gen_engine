@@ -703,6 +703,28 @@ const cases: Case[] = [
     want: [{ code: "text.small_talk", path: "npcs[0].barks[0].text" }, { code: "text.filler_line", path: "npcs[0].barks[1].text" }],
   },
 
+  {
+    name: "a cut-off title, a jump in a top view without vault, a sign repeating its banner, two toasts for one stage", fixture: L,
+    mutate: (s) => {
+      s.quests[0]!.title = "Find the Ledger Page at the Room of Mr.";
+      s.player.abilities = s.player.abilities.filter((a) => a !== "vault");
+      s.items = s.items.filter((i) => !(i.kind === "ability" && i.ref === "vault"));
+      s.bosses[0]!.phases[0]!.bark = "Jump out of the way when I slam!";
+      const r = s.regions[0]!;
+      r.intro = `${r.name}: Talk to the postmaster first.`;
+      s.objects.push({ id: "same_sign", type: "sign", name: "Sign", region: r.id, at: "", item: "", flag: "", text: "Talk to the postmaster first.", hidden: false });
+      const q = s.quests[0]!;
+      q.stages[0]!.then.push({ do: "toast", ref: "", n: 0, at: "", text: "The postmaster is waiting." });
+      s.rules.push({ ...structuredClone(s.rules[0]!), id: "twice", on: "quest_stage", ref: q.id, n: 1, if: [], once: true, do: [{ do: "toast", ref: "", n: 0, at: "", text: "Go see the postmaster." }] });
+    },
+    want: [
+      { code: "text.cut_off", path: "quests[0].title" },
+      { code: "text.no_such_move", path: "bosses[0].phases[0].bark" },
+      { code: "text.sign_repeats_banner", path: /^objects\[\d+\]\.text$/ },
+      { code: "text.double_toast", path: /^rules\[\d+\]\.do\[0\]\.text$/ },
+    ],
+  },
+
   /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
