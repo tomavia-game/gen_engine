@@ -188,7 +188,12 @@ export class Player {
   async periodic() {
     const s = await this.h.S();
     if (!s || s.mode !== "playing") return;
-    if ((s.tick - this.lastPeriodic) / 60 >= this.h.opts.shotEvery) {
+    // On a long drive a picture every half minute is the same street again (and costs most in 3D):
+    // while driving away from the marker's neighbourhood, take one only every three periods.
+    const t = s.guide?.t;
+    const far = t && t.area === s.area ? Math.hypot(t.x - (s.o?.vx ?? s.x), t.y - (s.o?.vy ?? s.y)) > 30 : true;
+    const every = s.o?.vehicle && Math.abs(s.o.vehicle.speed) > 2 && far ? this.h.opts.shotEvery * 3 : this.h.opts.shotEvery;
+    if ((s.tick - this.lastPeriodic) / 60 >= every) {
       this.lastPeriodic = s.tick;
       await this.h.shot("periodic", s.guide?.text ?? "");
     }
