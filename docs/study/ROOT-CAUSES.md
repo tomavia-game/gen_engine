@@ -288,6 +288,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** one place, one name.
 - **Round C:** (to be replayed)
 
+### #82: "Tame your first sky-goat" tames a Cloud Sheep, and the player already owns the goat
+- **Seen in:** sky-shepherd, round A; severity minor; area pipeline
+- **Symptom:** "A Goat Named Barley" asked to "Tame an animal"; the engine picked a Cloud Sheep; the reward was the mount Bramble, which the player had from the start, while the Wild Sky-Goat that tames into Bramble was never asked for.
+- **Root cause:** the flesh settle (`settleStages`, `compile/open/flesh/settle.ts`) keeps an empty tame ref as "any tamable animal" and never reads the mission's words or reward; `openBlock` keeps `open.startVehicle` even when a story mission gives that same vehicle. Nothing checked either.
+- **Fix:** `resolveTameRefs` (`compile/open/flesh/tameref.ts`, called before `settleFlesh`): an empty tame ref names the steed whose mount the mission gives, else the tamable animal the mission's words name, and the line names it ("Tame the Wild Pony"); a start vehicle a story mission gives (as a reward or by its tame stage) is removed unless a mission before that one needs a vehicle.
+- **Check:** `packages/pipeline/src/compile/open/flesh/tameref.test.ts` (Woolwind's shape on the survival reference game: the steed is tamed and the start mount removed; a goat named in the text; a start vehicle needed earlier stays; the reference games compile without these repairs).
+- **Rule:** a tame stage names the animal its mission is about, and the player never holds before a mission what the mission gives.
+- **Not done:** "Buy a Clover Bundle there" while Tamsin gives it free, and "ride Barley" naming an NPC, are text the pass does not check.
+- **Round C:** (to be replayed)
+
 ### #83: A collect stage asks for the currency the player holds by the hundred, so it passes at once
 - **Seen in:** sky-shepherd, round A; severity minor; area pipeline
 - **Symptom:** "Find 3 Wool Tufts" in a game paid in Wool Tufts passed in its first tick.
