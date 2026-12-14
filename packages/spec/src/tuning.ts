@@ -8,6 +8,7 @@
  *
  * Units: tiles and seconds. One tick is 1/60 s.
  */
+import type { Difficulty, HumanPass, HumanProfile, HumanProfileId } from "./human";
 import type { Player } from "./spec";
 
 const tier = <T>(table: readonly T[], t: number): T => table[Math.max(1, Math.min(5, Math.round(t))) - 1]!;
@@ -137,6 +138,67 @@ export const DIFFICULTY_SETTING = {
   standard: { enemyHp: 1, enemyDamage: 1, playerHp: 1 },
   tough: { enemyHp: 1.2, enemyDamage: 1.3, playerHp: 0.9 },
 } as const;
+
+/**
+ * Revising a game (revision.ts): "make the boss easier" and the like. Auto-balance pulls
+ * every boss fight back into its target window whatever its tiers, so a boss made easier
+ * or harder by a revision keeps a bias on top of the multipliers auto-balance found:
+ * per step, boss health and damage are scaled by these factors, and the product stays
+ * inside the bounds auto-balance itself steers within. The revision pipeline confirms
+ * with one more playtest that the bot still wins, and backs a harder bias off when not.
+ */
+export const REVISION_BALANCE = {
+  /** Per step easier: boss health and damage multipliers. */
+  easier: { hp: 0.8, damage: 0.75 },
+  /** Per step harder. */
+  harder: { hp: 1.2, damage: 1.25 },
+  /** Bounds of a boss's final multipliers (auto-balance times the bias), as steerBoss clamps them. */
+  hp: [0.15, 6],
+  damage: [0.1, 4],
+  /** Region difficulty (1..10) moved per step. */
+  regionStep: 1,
+} as const;
+
+/* ------------------------------------------------------------ human model */
+
+/**
+ * The three players verification proves a game with (human.ts; sources in
+ * docs/feedback/research/human-play.md). Seconds unless the field says otherwise.
+ */
+export const HUMAN: Record<HumanProfileId, HumanProfile> = {
+  newcomer: {
+    id: "newcomer", reaction: 0.55, unfamiliarExtra: 0.25, notice: [0.35, 0.8], learnExposures: 6, dodgeSkill: [0.3, 0.75],
+    pressGap: 0.5, attackUptime: 0.55, moveLatency: 0.3, timingSd: 0.07, wrongPress: [0.1, 0.02], practiceUses: 8, warmupMinutes: 4,
+    lapsePerMinute: 1, lapseSeconds: 1, panicAt: 0.3, panicMul: 1.6, readWordsPerSecond: 2.5, readOrient: 0.6, detour: 1.25, wrongWay: 0.3, wrongWaySeconds: 3,
+    bossTries: 4, stuckMinutes: 3, timeFactor: 2.5,
+  },
+  average: {
+    id: "average", reaction: 0.45, unfamiliarExtra: 0.15, notice: [0.55, 0.9], learnExposures: 4, dodgeSkill: [0.5, 0.88],
+    pressGap: 0.33, attackUptime: 0.7, moveLatency: 0.22, timingSd: 0.045, wrongPress: [0.05, 0.01], practiceUses: 5, warmupMinutes: 2.5,
+    lapsePerMinute: 0.6, lapseSeconds: 0.75, panicAt: 0.25, panicMul: 1.3, readWordsPerSecond: 3.2, readOrient: 0.4, detour: 1.15, wrongWay: 0.2, wrongWaySeconds: 2.5,
+    bossTries: 6, stuckMinutes: 5, timeFactor: 2,
+  },
+  practised: {
+    id: "practised", reaction: 0.36, unfamiliarExtra: 0.08, notice: [0.75, 0.96], learnExposures: 2, dodgeSkill: [0.7, 0.95],
+    pressGap: 0.25, attackUptime: 0.85, moveLatency: 0.15, timingSd: 0.025, wrongPress: [0.02, 0.005], practiceUses: 3, warmupMinutes: 1.5,
+    lapsePerMinute: 0.3, lapseSeconds: 0.6, panicAt: 0.15, panicMul: 1.1, readWordsPerSecond: 4, readOrient: 0.25, detour: 1.05, wrongWay: 0.1, wrongWaySeconds: 2,
+    bossTries: 10, stuckMinutes: 10, timeFactor: 1.6,
+  },
+};
+
+/** When a game is right for its difficulty, as its profile plays it. */
+export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
+  relaxed: { tries: [1, 2], seconds: [20, 90], winShare: 0.66, trivialHpLost: 10, regionFalls: 0.5 },
+  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, regionFalls: 1 },
+  tough: { tries: [2, 6], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, regionFalls: 2 },
+};
+
+/** Bot seeds per measured fight, and the wall-clock budget of the human stage (ms). */
+export const HUMAN_SEEDS = 3;
+export const HUMAN_BUDGET_MS = 12_000;
+
+/** Calibration from real play: entries with fewer samples are ignored; no value moves by more than `maxShift` times. */
+export const HUMAN_CALIBRATION = { minSamples: 30, maxShift: 1.5 } as const;
 
 export const XP = {
   /** XP needed to go from level n to n+1. */

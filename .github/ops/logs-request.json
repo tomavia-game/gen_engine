@@ -1,0 +1,8 @@
+{
+  "note": "2026-12-14 how often the visual check ran or was skipped on live jobs in the last day (feedback round, screenshot wait)",
+  "group": "worker",
+  "pattern": "visual",
+  "minutes": 1440,
+  "context": false,
+  "limit": 300
+}

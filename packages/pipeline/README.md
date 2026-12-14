@@ -21,7 +21,8 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/text/` | The text pass: comprehension check, text repair, stable text keys, templates, writer briefings; after repair, stale and unkept names (`stale.ts`) and mission text, counts and asks matched to the final stages (`final.ts`) |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
 | `src/compile/` | `compile`, `decompile`, defaults, id and reference repair (`ids.ts`: loose names matched by stems, never across materials), lock-and-key solver, pruning, survive stages fitted to waves (`waves.ts`) |
-| `src/assets/` | Offline resolver, model matching, title card and custom sprites |
+| `src/assets/` | Offline resolver, model matching, title card and custom sprites; `reference.ts`: proven art, reused sprites and world choices from a reference pack |
+| `src/reference/` | What published games close to this one offer the writing stages: the "Proven in similar games" block (`block.ts`, ids and tiers only, in the `context` of the skeleton, encounters and open-world parts) and the creator's reuse note (`reuse.ts`) |
 | `src/providers/` | Anthropic, OpenAI and SubQ clients (`subq.ts` holds `SUBQ_PROFILE`, how Savant is called), router, prices, cost meter |
 | `src/testing/` | Fake models and a virtual clock for tests |
 | open worlds | `src/authoring/open.ts` (sections), `src/compile/open/` (compile, closure, decompile, one ammo item per gun in `ammo.ts`, seals and promised districts in `seals.ts`), `src/stages/open.ts` (stages and the enable switch), `src/stages/open-repair.ts` (repair mapping), `src/text/open.ts` (objective lines); see [docs/PIPELINE.md](../../docs/PIPELINE.md#open-worlds) |
@@ -40,6 +41,7 @@ pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file
 pnpm --filter @gen/pipeline exec tsx scripts/replay.ts smoke-results/<run> [--seeds 1,2] [--ladder]   # replay verification (or the code repair ladder) on stored specs, no model calls
+pnpm --filter @gen/pipeline exec tsx scripts/revise-roundtrip.ts [smoke-results/<run>] [--pin] [--paths]   # a no-op revision of each stored game: decompile, build, what differs and what the creator would be told
 ```
 
 Stages, routing, environment variables, deadline, cost and measured numbers: [docs/PIPELINE.md](../../docs/PIPELINE.md).
@@ -48,6 +50,7 @@ Stages, routing, environment variables, deadline, cost and measured numbers: [do
 
 - Repair (`src/stages/repair.ts`, `fixes.ts`) must end in a game the bot finished. Add a cheaper fix as a code rung or a ladder step (a pure `Fix`, spec to spec, with a test in `ladder.test.ts`), never by relaxing `verdict`. Steps that remove regions, bosses, people or items are fine only because `text/stale.ts` rewrites the text afterwards; keep it in the path.
 - Model repair replies are merged into sections by id (`mergeSection`); a reply that leaves entries out keeps them.
+- A reference pack (`run.references`) is optional. With none, every request and asset pick is byte-identical to before references existed (`reference/stages.test.ts`, `assets/reference.test.ts`, `elements/identity.test.ts`). The block never prints look tags, asset ids, URLs, balance numbers or seconds: only vocabulary ids checked against their tables, tiers and authoring counts.
 
 - Without `ANTHROPIC_API_KEY`, every text stage runs on OpenAI stand-in models (the build workspace has no Anthropic key). The Claude path is exercised by the `pipeline-smoke` workflow.
 - `MODEL_PRESET=savant` (or `--savant`) runs every text stage on SubQ Savant. Its differences (instructed JSON with validation, room for thinking in the output allowance, call caps doubled and the deadline stretched by 1.8) live only in `SUBQ_PROFILE` and `Deadline.callScale`; never add `if savant` to a stage. Results: `smoke-results/savant-a/`, summary in docs/STATUS.md.

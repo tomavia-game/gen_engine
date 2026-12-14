@@ -1,6 +1,10 @@
 import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
+  parseSpec,
+  controlKind,
+  controlsEmpty,
+  fitControls,
   type CheckNotes,
   type GameBundle,
   type GamePlan,
@@ -11,9 +15,12 @@ import {
   type OnboardingQuestion,
   type PipelineInput,
   type PipelineOutput,
+  type ReferenceCard,
+  type ReuseNote,
   type RunIntake,
   type RunPipeline,
   type RunPlan,
+  type RunRevision,
   type StageId,
   type VerifyReport,
 } from "@gen/spec";
@@ -28,8 +35,13 @@ import {
  * drugs, gore, swearing) are reported as mature themes. In a design-sheet note or a
  * plan change request, "refuse" makes checkNotes refuse it; a change request with
  * "veto" passes the check and is refused by runPlan, which keeps the earlier plan. A started job with a confirmed
- * `mature` marks the fixture spec mature. Step delay comes from
+ * `mature` marks the fixture spec mature; the sheet's `controls` are fitted to the fixture's
+ * kind and written to its spec. Step delay comes from
  * host.env.FAKE_PIPELINE_STEP_MS.
+ *
+ * A revision request (fakeRunRevision) with "impossible" is unsupported, "unproven" cannot
+ * be proved, "nothing" changes nothing and "explode" throws; any other request publishes the
+ * game with " (edit <n>)" on its tagline. Refusal is checkNotes' job ("refuse"), before the job.
  */
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -195,7 +207,10 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
   const fixture = fixtureFor(input);
   const themes = ((input.intake as { mature?: MatureTheme[] } | null)?.mature ?? []);
-  const spec = input.mature && themes.length ? { ...fixture, meta: { ...fixture.meta, mature: true, themes } } : fixture;
+  const themed = input.mature && themes.length ? { ...fixture, meta: { ...fixture.meta, mature: true, themes } } : fixture;
+  // As the real pipeline's applyControls: the sheet's controls, fitted to the kind of game built, only when something is left.
+  const fitted = input.controls ? fitControls(controlKind(themed), input.controls) : {};
+  const spec: GameSpec = controlsEmpty(fitted) ? themed : { ...themed, controls: fitted };
   if (/\bexplode\b/i.test(input.prompt)) {
     await host.progress({ stage: "brief", status: "running", pct: 5 });
     throw new Error("fake pipeline exploded on purpose");
@@ -233,6 +248,95 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   await host.progress({ stage: "verify", status: "done", pct: 95, note: shots ? `${shots.length} screenshots judged` : "Visual check skipped" });
 
   const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
-  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl };
+  const reference = fakeCard(spec, !!spec.meta.mature);
+  const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
+  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
   return out;
 };
+
+/**
+ * The fixture revision: simulated progress on the revision stages and a visible change
+ * (the tagline gets " (edit <n>)"), so the revise flow can be exercised without model calls.
+ */
+export const fakeRunRevision: RunRevision = async (input, host) => {
+  const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
+  const p = input.prompt;
+  await host.progress({ stage: "intake", status: "running", pct: 5 });
+  await sleep(step);
+  if (/\bexplode\b/i.test(p)) throw new Error("fake revision exploded on purpose");
+  if (/\bimpossible\b/i.test(p)) {
+    await host.progress({ stage: "intake", status: "done", pct: 15, cost: cost(0.001) });
+    return {
+      outcome: "unsupported", areas: [], changes: [], cost: cost(0.001),
+      reason: "This engine can't make that kind of change. Your game is unchanged.",
+      suggestions: ["Ask for easier or harder fights.", "Ask to rename a character or rewrite a line."],
+    };
+  }
+  await host.progress({ stage: "intake", status: "done", pct: 15, cost: cost(0.001) });
+  if (/\bnothing\b/i.test(p)) return { outcome: "unchanged", areas: ["text"], changes: [], cost: cost(0.001) };
+
+  let usd = 0.001;
+  for (const [stage, pct] of [["fill", 45], ["assets", 60], ["verify", 85]] as const) {
+    await host.progress({ stage, status: "running", pct: pct - 10 });
+    await sleep(step);
+    usd += 0.01;
+    await host.progress({ stage, status: "done", pct, cost: cost(usd) });
+  }
+  if (/\bunproven\b/i.test(p)) {
+    // No reason on purpose: the server's default for "unproven" is what the creator sees.
+    return { outcome: "unproven", areas: ["text"], changes: [], cost: cost(usd), suggestions: ["Ask for a smaller change."] };
+  }
+  const marker = ` (edit ${input.n})`;
+  const old = input.bundle.spec;
+  const spec = parseSpec(JSON.parse(JSON.stringify({ ...old, meta: { ...old.meta, tagline: old.meta.tagline.slice(0, 120 - marker.length) + marker } })));
+  const bundle: GameBundle = { ...input.bundle, spec };
+  const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
+  return {
+    outcome: "published", areas: ["text"], bundle, report, cost: cost(usd),
+    changes: [`Changed the game as you asked: "${p.slice(0, 120)}".`, `The tagline now ends with "${marker.trim()}".`],
+  };
+};
+
+/**
+ * A small reference card for the fixture game: enough for the host to store one per
+ * published game and for a later fake job of the same kind to report a reuse. The real
+ * card is built by @gen/pipeline (src/reference/card.ts). Holds no name or text of the game.
+ */
+function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
+  const kind = spec.open ? "open" : "regional";
+  const family = spec.open?.family ?? "";
+  return {
+    v: 1, gameId: "", version: 0, at: 0, mature,
+    what: { kind, view: spec.meta.view, render: spec.meta.render, family, axes: {}, keywords: [], concept: [kind, spec.meta.view, family].filter(Boolean).join(" ") },
+    used: { art: [], world: [], sprites: [], look: {}, palettes: [...new Set(spec.regions.map((r) => r.palette))] },
+    made: {
+      abilities: [...spec.player.abilities], weapons: [],
+      enemies: spec.enemies.map((e) => ({ archetype: e.archetype, toughness: e.toughness, speed: e.speed, power: e.power, aggression: e.aggression, element: e.element, flying: e.flying })),
+      bosses: [], regions: [], objectives: [], systems: [], win: spec.win.kind, balance: {},
+    },
+    outcome: { verified: true, repairRounds: 0, openCodes: [] },
+  };
+}
+
+export const fakeBuildReference = async (bundle: GameBundle): Promise<ReferenceCard> => fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+
+/**
+ * The fake re-verification: a game whose title holds "unprovable" is not proved; any other
+ * comes back with one balance number moved, as a re-balance on a newer build would.
+ */
+export const fakeReverify = async (bundle: GameBundle): Promise<{ ok: boolean; bundle?: GameBundle; notes: string[] }> => {
+  if (/unprovable/i.test(bundle.spec.meta.title)) return { ok: false, notes: ["fake verification: not proved"] };
+  if (bundle.balance["fake.rebalanced"] === 1) return { ok: true, bundle, notes: ["fake verification: nothing to change"] };
+  return { ok: true, bundle: { ...bundle, balance: { ...bundle.balance, "fake.rebalanced": 1 } }, notes: ["fake verification: balance changed"] };
+};
+
+/** The fake reference check: published fixture games of the same kind and view count as close; mature ones only for a mature game. */
+function fakeReuse(card: ReferenceCard, library: ReferenceCard[]): ReuseNote | undefined {
+  const close = library.filter((c) => c.what.kind === card.what.kind && c.what.view === card.what.view && c.what.family === card.what.family && (card.mature || !c.mature));
+  if (!close.length) return undefined;
+  const n = close.length;
+  return {
+    lines: [`Looked at ${n} published ${n === 1 ? "game" : "games"} like this one.`, "Showed the designer enemy set-ups that playtests had proven there. The story, names and dialogue are new."],
+    games: n, art: 0, sprites: 0, combinations: card.made.enemies.length,
+  };
+}

@@ -1,5 +1,6 @@
 import { DynamoDBClient, ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import {
+  ScanCommand,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
@@ -165,6 +166,28 @@ export class AwsStorage implements Storage {
       }),
     );
     return (res.Items ?? []).map((it) => JSON.parse(it.doc as string) as StoredGame);
+  }
+
+  /** A table scan: only maintenance scripts call this (scripts/publish-drafts.ts), never a request. */
+  async listDraftGames(limit: number): Promise<StoredGame[]> {
+    const games: StoredGame[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new ScanCommand({
+          TableName: this.table,
+          FilterExpression: "sk = :g AND attribute_not_exists(gsi1pk)",
+          ExpressionAttributeValues: { ":g": "game" },
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const it of res.Items ?? []) {
+        const g = JSON.parse(it.doc as string) as StoredGame;
+        if (!g.published && games.length < limit) games.push(g);
+      }
+      start = res.LastEvaluatedKey;
+    } while (start && games.length < limit);
+    return games;
   }
 
   async putShots(jobId: string, shots: Shot[]): Promise<void> {

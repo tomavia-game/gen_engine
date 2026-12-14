@@ -14,6 +14,7 @@ import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes"
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
+import { applyControls } from "./compile/controls";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels, timeProfile } from "./providers/router";
@@ -37,6 +38,12 @@ import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
+import { axesRecord } from "./reference/axes";
+import { offeredCombinations } from "./reference/block";
+import { buildReferenceCard } from "./reference/card";
+import { referenceCheck } from "./reference/check";
+import { withEmbedding } from "./reference/embed";
+import { reuseNote } from "./reference/reuse";
 
 /**
  * The default deadline of an open world (about six minutes); regional games keep
@@ -166,6 +173,15 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const planned = planStateOf(input);
   const axes = run.axes;
 
+  /* ------------------------------------------- the reference check (docs/REFERENCES.md) */
+  // Alongside the brief: the closest published games, or null when none is close enough (then nothing below
+  // changes by a byte). A host without a reference library makes no call at all.
+  const hasLibrary = !!host.loadReferences || !!host.saveReference;
+  const referencesReady = referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log }).catch((err) => {
+    run.log(`[references] check failed: ${String((err as Error).message).slice(0, 160)}`);
+    return null;
+  });
+
   /* -------------------------------------------------------------- brief */
   await run.progress("brief", "running", 8, { note: planned ? "Building the plan you approved" : "Designing the game" });
   // A brief the top model does not finish in time is written by the mid model rather than failing the job.
@@ -184,6 +200,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     Object.assign(brief, x);
     if (x.designNotes.length) await run.progress("skeleton", "running", 23, { reveal: { notes: x.designNotes.map((n) => clip(n, 90)).slice(0, 4) } });
   });
+
+  run.references = await referencesReady;
+  if (run.references) run.notes.push(`references: ${run.references.sources.map((r) => `${r.gameId} ${r.score.toFixed(2)}`).join(", ")}`);
 
   const assets = new AssetJob(run);
   void assets.loadLibrary();
@@ -254,12 +273,28 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
   const visual = await visualCheck(run, bundle);
   if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
+  // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
+  bundle.spec = applyControls(bundle.spec, input.controls);
   if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
   for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   const cost = meter.total();
   await run.progress("publish", "done", 100, { note: "Ready" });
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}) };
+  const reuse = reuseNote(run.references, { ...assets.reference.counts(bundle.assets), combinations: offeredCombinations(run.references, run.open ? ["skeleton", "encounters", "open"] : ["skeleton", "encounters"]) });
+  // The game's own card, for the library: what it is and what it is made of, never its story (reference/card.ts).
+  // The embedding (one small call) is made only for a host that keeps a library.
+  let reference: PipelineOutput["reference"];
+  try {
+    const simplified = rr.ladder.steps.length;
+    const card = buildReferenceCard({
+      bundle, report: rr.report, axes: axesRecord(axes), prompt: input.prompt, mature: !!policy.mature,
+      repair: { rounds: rr.rounds, ...(run.open ? { ladder: { path: rr.ladder.path, cut: rr.ladder.cut.length, simplified } } : {}) },
+    });
+    reference = hasLibrary ? await withEmbedding(card, host.env) : card;
+  } catch (err) {
+    run.log(`[references] card failed: ${String((err as Error).message).slice(0, 160)}`);
+  }
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}) };
   return {
     output,
     debug: {

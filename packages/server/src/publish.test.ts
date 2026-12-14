@@ -55,7 +55,10 @@ describe("publishVersion", () => {
     const first = await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create, thumbUrl: "t1", mature: { themes: ["violence"] }, reference: card() });
     expect(first.game).toMatchObject({ mature: true, themes: ["violence"] });
     expect(first.reference!.mature).toBe(true);
+    // A field another feature keeps on the record survives the publish.
+    await deps.storage.putGame({ ...first.game, revisions: { used: 2 } } as never);
     const second = await publishVersion(deps, { gameId: id, bundle: bundleOf(2), reason: "revised", create: { jobId: "other", editTokenHash: "other" } });
+    expect((second.game as unknown as { revisions: unknown }).revisions).toEqual({ used: 2 });
     expect(second.game).toMatchObject({ version: 2, title: "Version 2", thumbUrl: "t1", jobId: "job1", editTokenHash: "h", mature: true, themes: ["violence"], publishedAt: first.game.publishedAt, createdAt: first.game.createdAt });
     expect(second.game.history!.map((h) => [h.version, h.reason])).toEqual([[1, "created"], [2, "revised"]]);
     // v1 is untouched; v2 is the new bundle.
@@ -82,6 +85,68 @@ describe("publishVersion", () => {
     expect(game.specUrl).toBe(`http://test.local/api/files/games/${id}/v7/bundle.json`);
     expect(game.title).toBe(winner.game.title);
     expect(game.history!.map((h) => h.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("refuses a writer whose bundle derives from a version the game has left (two writers)", async () => {
+    const { deps } = makeTestServer();
+    const id = "gamef00000000001";
+    await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
+    // A revision and a controls save both start from version 1.
+    const revision = await publishVersion(deps, { gameId: id, bundle: bundleOf(2), reason: "revised", expectedVersion: 1 });
+    expect(revision.version).toBe(2);
+    const controls = publishVersion(deps, { gameId: id, bundle: bundleOf(3), reason: "controls", expectedVersion: 1 });
+    await expect(controls).rejects.toMatchObject({ code: "stale" });
+    // Nothing of the stale writer was published: the game is still the revision.
+    const game = (await deps.storage.getGame(id))!;
+    expect(game).toMatchObject({ version: 2, title: "Version 2" });
+    expect(await deps.storage.getFile(`games/${id}/v3/bundle.json`)).toBeNull();
+    // Reading again and saving on top of version 2 works, and both changes are in the history.
+    const again = await publishVersion(deps, { gameId: id, bundle: bundleOf(4), reason: "controls", expectedVersion: 2 });
+    expect(again.game.history!.map((h) => h.reason)).toEqual(["created", "revised", "controls"]);
+  });
+
+  it("when both writers race, exactly one wins and the other is told the game moved on", async () => {
+    const { deps } = makeTestServer();
+    const id = "gameg00000000001";
+    await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
+    const settled = await Promise.allSettled([2, 3].map((n) => publishVersion(deps, { gameId: id, bundle: bundleOf(n), reason: n === 2 ? "revised" : "controls", expectedVersion: 1 })));
+    expect(settled.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect((settled.find((r) => r.status === "rejected") as PromiseRejectedResult).reason).toMatchObject({ code: "stale" });
+    expect((await deps.storage.getGame(id))!.version).toBe(2);
+  });
+
+  it("records the writer once and the content version: a controls save keeps it, a revision moves it", async () => {
+    const { deps } = makeTestServer();
+    const id = "gameh00000000001";
+    const v1 = await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create: { ...create, model: "savant" } });
+    expect(v1.game).toMatchObject({ model: "savant", contentVersion: 1 });
+    const v2 = await publishVersion(deps, { gameId: id, bundle: bundleOf(2), reason: "controls" });
+    expect(v2.game).toMatchObject({ version: 2, contentVersion: 1, model: "savant" });
+    const v3 = await publishVersion(deps, { gameId: id, bundle: bundleOf(3), reason: "rebalanced" });
+    expect(v3.game).toMatchObject({ version: 3, contentVersion: 3 });
+    const v4 = await publishVersion(deps, { gameId: id, bundle: bundleOf(4), reason: "controls" });
+    expect(v4.game).toMatchObject({ version: 4, contentVersion: 3 });
+  });
+
+  it("an old private draft stays private for every reason but a publish: its bundle is replaced in place", async () => {
+    const { deps } = makeTestServer();
+    const id = "gamei00000000001";
+    await deps.storage.putGame({
+      id, title: "Old", tagline: "", synopsis: "", view: "side", render: "2d", version: 0, specUrl: "old", assetsUrl: "old", thumbUrl: "t",
+      published: false, createdAt: 3, editTokenHash: "h", jobId: "j", draftKey: "games/x/draft/old/bundle.json", draftAssetsKey: "",
+    });
+    for (const reason of ["revised", "controls", "rebalanced"] as const) {
+      const out = await publishVersion(deps, { gameId: id, bundle: bundleOf(5), reason });
+      expect(out).toMatchObject({ draft: true, version: 0, game: { published: false, version: 0, title: "Version 5", thumbUrl: "t" } });
+      expect(out.game.specUrl).toMatch(/\/draft\/[0-9a-f]+\/bundle\.json$/);
+    }
+    expect(await deps.storage.listPublishedGames(10)).toEqual([]);
+    expect(await deps.storage.getFile(`games/${id}/v1/bundle.json`)).toBeNull();
+    expect(await deps.storage.listReferences()).toEqual([]);
+    // Its creator publishing it (or the old-drafts request) is what puts it in the gallery.
+    const pub = await publishVersion(deps, { gameId: id, bundle: bundleOf(6), reason: "manual" });
+    expect(pub).toMatchObject({ version: 1, game: { published: true } });
+    expect(pub.draft).toBeUndefined();
   });
 
   it("two jobs racing to create one game id still give two versions", async () => {

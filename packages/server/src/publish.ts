@@ -12,19 +12,24 @@
  * claim points at the content-addressed draft copy (already stored, immutable), so the
  * record is playable at every instant; a second write then moves it to the versioned URLs.
  */
-import type { GameBundle, MatureTheme, ReferenceCard } from "@gen/spec";
+import type { GameBundle, MatureTheme, ModelChoice, ReferenceCard } from "@gen/spec";
 import { draftKeys, versionKeys } from "./keys";
 import { IMMUTABLE, type Storage, type StoredGame } from "./storage/types";
 
 /** Why a version was made. Kept in the record's history. */
-export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual";
+export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual" | "backfill";
 
 /** What the first version of a game needs beyond the bundle. Ignored when the game already exists. */
 export interface PublishCreate {
   jobId: string;
   /** sha256 hex of the creator's edit token. */
   editTokenHash: string;
+  /** Which text models wrote the game (the job's choice). Kept for the game's life. */
+  model?: ModelChoice;
 }
+
+/** Reasons that put an old private draft into the gallery. Every other reason changes the draft and leaves it private. */
+const PUBLISHES_A_DRAFT: ReadonlySet<PublishReason> = new Set<PublishReason>(["manual", "backfill"]);
 
 export interface PublishInput {
   gameId: string;
@@ -33,6 +38,14 @@ export interface PublishInput {
   reason: PublishReason;
   /** Required when the game has no record yet (job completion). */
   create?: PublishCreate;
+  /**
+   * The version the caller started from (the record's `version` when it read the bundle
+   * it changed). When the stored game has moved on, nothing is written and the call
+   * throws PublishError("stale"), so two writers (a controls save made while a revision
+   * runs) cannot silently overwrite each other: the later one reads again and decides.
+   * Leave it out only when the bundle does not derive from an earlier one (job completion).
+   */
+  expectedVersion?: number;
   /** The share picture. Absent: the record keeps the one it has. */
   thumbUrl?: string;
   /**
@@ -51,6 +64,12 @@ export interface PublishInput {
 }
 
 export interface PublishResult {
+  /**
+   * True when the game was an old private draft (made before automatic publishing, never
+   * published) and stays one: its bundle was replaced in place, the version is still 0 and
+   * it is not in the gallery. Only reasons "manual" and "backfill" publish such a draft.
+   */
+  draft?: boolean;
   /** The record as stored now. Its version is higher than `version` only when another publish followed at once. */
   game: StoredGame;
   version: number;
@@ -60,7 +79,7 @@ export interface PublishResult {
 
 export class PublishError extends Error {
   constructor(
-    readonly code: "not_found" | "contended",
+    readonly code: "not_found" | "contended" | "stale",
     message: string,
   ) {
     super(message);
@@ -91,10 +110,27 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
   for (let attempt = 0; attempt < MAX_ATTEMPTS && !claimed; attempt++) {
     const cur = await storage.getGame(gameId);
     if (!cur && !input.create) throw new PublishError("not_found", `Game ${gameId} does not exist and no creation details were given.`);
+    if (cur && input.expectedVersion !== undefined && cur.version !== input.expectedVersion) {
+      throw new PublishError("stale", `Game ${gameId} is at version ${cur.version}, not ${input.expectedVersion}: it changed since this change was started.`);
+    }
     const now = Date.now();
+    // The one place that decides whether an old private draft stays private.
+    if (cur && !cur.published && !PUBLISHES_A_DRAFT.has(input.reason)) {
+      const kept: StoredGame = {
+        ...cur, title: meta.title, tagline: meta.tagline, synopsis: meta.synopsis, view: meta.view, render: meta.render,
+        specUrl: storage.publicUrl(draft.bundle), assetsUrl: storage.publicUrl(draft.assets), thumbUrl: input.thumbUrl ?? cur.thumbUrl,
+        ...(input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : {}),
+        ...(bundle.spec.open ? { open: true } : {}),
+        draftKey: draft.bundle, draftAssetsKey: draft.assets, updatedAt: now,
+      };
+      if (await storage.putGameIf(kept, cur.version)) return { game: kept, version: cur.version, draft: true };
+      continue;
+    }
     const version = (cur?.version ?? 0) + 1;
     const mature = input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : cur?.mature ? { mature: true as const, themes: cur.themes ?? [] } : {};
     const next: StoredGame = {
+      // Server-only fields other features keep on the record (a revision count, for one) survive every publish.
+      ...(cur ?? {}),
       id: gameId,
       title: meta.title,
       tagline: meta.tagline,
@@ -113,6 +149,9 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       jobId: cur?.jobId ?? input.create!.jobId,
       draftKey: draft.bundle,
       draftAssetsKey: draft.assets,
+      ...(cur?.model ?? input.create?.model ? { model: cur?.model ?? input.create?.model } : {}),
+      // A controls save plays the same content as the version before it (GameRecord.contentVersion).
+      contentVersion: input.reason === "controls" && cur ? (cur.contentVersion ?? cur.version) : version,
       publishedAt: cur?.publishedAt ?? now,
       updatedAt: now,
       history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),

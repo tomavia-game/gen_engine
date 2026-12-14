@@ -15,6 +15,7 @@ import type { BriefOut } from "../authoring/schemas";
 import { storySchema, type StoryOut } from "../authoring/story";
 import { openPartSystem } from "../prompts/stages";
 import { actUser, missionPlan, storySystem, storyUser } from "../prompts/story";
+import { referenceBlock } from "../reference/block";
 import { budgetOf } from "../util/budget";
 import { slug } from "../util/text";
 import { timed, type Run } from "./context";
@@ -88,9 +89,11 @@ export async function stageActMissions(run: Run, brief: BriefOut, plans: string,
 }
 
 async function actMissions(run: Run, brief: BriefOut, plans: string, story: StoryOut, act: number, acts: number, plan: ReturnType<typeof missionPlan>): Promise<MissionOut[]> {
+  // Proven open-world set-ups from close published games (reference/block.ts); no context part when there are none.
+  const refs = referenceBlock(run.references, "open");
   const out = await timed(run, `missions_act${act}`, () =>
     run.models.json<MissionsOut>({
-      role: "mid", label: `missions_act${act}`, system: openPartSystem("missions"),
+      role: "mid", label: `missions_act${act}`, system: openPartSystem("missions"), ...(refs ? { context: refs } : {}),
       user: actUser(run.prompt, run.axes, run.open ?? "core", JSON.stringify(brief), plans, story, plan, act),
       schema: missionsSchema({ act, acts }).json, schemaName: "missions", effort: "low", maxTokens: 20000, timeoutMs: writeTimeout(run, budgetOf(run).actMissionsMs),
     }),

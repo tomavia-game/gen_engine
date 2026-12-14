@@ -2,7 +2,7 @@
  * Run the whole pipeline for one prompt with a local host.
  *
  *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a game about being a lighthouse keeper's cat"
- *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS] [--mature] [--open] [--static] [--savant]
+ *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS] [--mature] [--open] [--static] [--savant] [--refs DIR]
  *
  * --savant runs every text stage on SubQ Savant (MODEL_PRESET=savant), as the site's
  * switch does.
@@ -15,11 +15,11 @@
  * (default packages/pipeline/out/<slug>). Uses OpenAI stand-ins unless
  * ANTHROPIC_API_KEY is set.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AssetManifest, PipelineHost } from "@gen/spec";
+import type { AssetManifest, PipelineHost, ReferenceCard } from "@gen/spec";
 import { runIntake, runPipelineDetailed } from "../src/index";
 import { slug } from "../src/util/text";
 
@@ -27,7 +27,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
 
 function parseArgs(argv: string[]) {
-  const out = { prompt: "", noImages: false, outDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false, savant: false };
+  const out = { prompt: "", noImages: false, outDir: "", refsDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false, savant: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--no-images") out.noImages = true;
@@ -38,6 +38,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--open") out.open = true;
     else if (a === "--savant") out.savant = true;
     else if (a === "--out") out.outDir = argv[++i]!;
+    else if (a === "--refs") out.refsDir = argv[++i]!;
     else if (a === "--seed") out.seed = Number(argv[++i]);
     else if (a === "--deadline") out.deadline = Number(argv[++i]);
     else if (a === "--answer") {
@@ -64,6 +65,7 @@ async function main() {
   if (args.open) env.PIPELINE_OPEN_WORLD = "1";
   if (args.savant) env.MODEL_PRESET = "savant";
 
+  const refsDir = args.refsDir ? path.resolve(args.refsDir) : "";
   const host: PipelineHost = {
     env,
     cdnBase: `file://${path.join(repo, "library")}`,
@@ -86,6 +88,21 @@ async function main() {
     async requestShots() {
       return null;
     },
+    // The reference library of this machine: one card per game made with --refs (docs/REFERENCES.md).
+    ...(refsDir
+      ? {
+          async loadReferences(): Promise<ReferenceCard[]> {
+            if (!existsSync(refsDir)) return [];
+            const cards: ReferenceCard[] = [];
+            for (const f of (await readdir(refsDir)).sort()) if (f.endsWith(".json")) cards.push(JSON.parse(await readFile(path.join(refsDir, f), "utf8")) as ReferenceCard);
+            return cards;
+          },
+          async saveReference(card: ReferenceCard): Promise<void> {
+            await mkdir(refsDir, { recursive: true });
+            await writeFile(path.join(refsDir, `${card.gameId}.json`), JSON.stringify(card, null, 1) + "\n");
+          },
+        }
+      : {}),
   };
 
   const intake = await runIntake(args.prompt, host);
@@ -98,14 +115,22 @@ async function main() {
   if (intake.mature?.length) console.log(`  mature themes: ${intake.mature.join(", ")}${args.mature ? " (confirmed 18+)" : " (not confirmed: toned down)"}`);
   for (const q of intake.questions) console.log(`  ? ${q.text} [${q.options.map((o) => (o.id === q.default ? `*${o.label}*` : o.label)).join(" | ")}]`);
 
+  const gameId = slug(args.prompt).slice(0, 24);
   const { output, debug } = await runPipelineDetailed(
-    { jobId: `job_${Date.now()}`, gameId: slug(args.prompt).slice(0, 24), prompt: args.prompt, answers: args.answers, intake: intake.state, seed: args.seed || Math.floor(Math.random() * 1e6), ...(args.mature && intake.mature?.length ? { mature: true } : {}) },
+    { jobId: `job_${Date.now()}`, gameId, prompt: args.prompt, answers: args.answers, intake: intake.state, seed: args.seed || Math.floor(Math.random() * 1e6), ...(args.mature && intake.mature?.length ? { mature: true } : {}) },
     host,
     { log: (l) => console.log(`${stamp()} ${l}`), ...(args.staticOnly ? { stopAfter: "static" as const } : {}) },
   );
   const total = Date.now() - t0;
   await writeFile(path.join(outDir, "bundle.json"), JSON.stringify(output.bundle, null, 2));
   await writeFile(path.join(outDir, "report.json"), JSON.stringify(output.report, null, 2));
+  // What a server does at publish: the card joins the library, so the next run can use it.
+  if (output.reference) {
+    const card: ReferenceCard = { ...output.reference, gameId: output.reference.gameId || gameId, version: 1, at: Date.now() };
+    await writeFile(path.join(outDir, "reference.json"), JSON.stringify(card, null, 1) + "\n");
+    await host.saveReference?.(card);
+  }
+  if (output.reuse) await writeFile(path.join(outDir, "reuse.json"), JSON.stringify(output.reuse, null, 1) + "\n");
   await writeFile(path.join(outDir, "debug.json"), JSON.stringify({ ...debug, intakeCost: intake.cost, cost: output.cost, totalMsWithIntake: total }, null, 2));
   const s = output.bundle.spec;
   const errors = output.report.issues.filter((i) => i.severity === "error");
@@ -127,6 +152,7 @@ async function main() {
     `routing ${[debug.routing.small, debug.routing.mid, debug.routing.top].map((m) => m.model).join(" / ")}`,
     ...errors.map((e) => `ERROR ${e.code} ${e.path}: ${e.message}`),
     ...warns.map((e) => `warn ${e.code} ${e.path}: ${e.message}`),
+    ...(output.reuse?.lines ?? []).map((l) => `reuse ${l}`),
     ...debug.notes.map((n) => `note ${n}`),
   ].join("\n");
   await writeFile(path.join(outDir, "summary.txt"), summary + "\n");

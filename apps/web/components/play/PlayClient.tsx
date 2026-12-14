@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
-import { getEditToken, getJobEntryForGame } from "../../lib/creator";
+import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { SAVANT_COPY } from "../../lib/models";
+import { jobNotes, type JobNoteGroup } from "../../lib/notes";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
+import { JobNotes } from "../make/JobNotes";
 import { Player } from "../player/Player";
+import { useCreatorArea } from "./creator/CreatorArea";
+import { ControlsSave, useSaveControls } from "./ControlsSave";
 import { PublishDialog } from "./PublishDialog";
 import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
 import styles from "./play.module.css";
@@ -26,7 +30,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
+  // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
+  // The creator's note: the game is in the gallery, with the job's notes (lib/notes.ts: what changed, what it reused, ...).
+  const [jobNoteGroups, setJobNoteGroups] = useState<JobNoteGroup[]>([]);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [stageEmpty, setStageEmpty] = useState(false);
   // Mature games show a content notice with a Play button before the game mounts; nobody is asked their age.
   const [noticeAccepted, setNoticeAccepted] = useState(false);
@@ -48,10 +56,37 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
 
+  // In the creator's browser, say once that the game is in the gallery, with the job's notes. Others see nothing.
+  useEffect(() => {
+    if (!editToken || !game.published || isGalleryNoteSeen(game.id)) return;
+    // Shown on the first visit only; it stays until closed.
+    setNoteOpen(true);
+    markGalleryNoteSeen(game.id);
+  }, [editToken, game.id, game.published]);
+
+  useEffect(() => {
+    if (!noteOpen) return;
+    const entry = getJobEntryForGame(game.id);
+    if (!entry) return;
+    let alive = true;
+    api
+      .getJob(entry.id)
+      .then((job) => alive && setJobNoteGroups(jobNotes(job)))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [noteOpen, game.id]);
+
+  function closeNote() {
+    setNoteOpen(false);
+  }
+
   useEffect(() => {
     if (access !== "ok") return;
     let alive = true;
     setLoadError(undefined);
+    setBundle(undefined); // a new version (specUrl) shows the curtain while it loads
     api
       .getBundle(game.specUrl)
       .then((b) => alive && setBundle(b))
@@ -93,7 +128,22 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     }
   }
 
+  /**
+   * Loads the game's record again and remounts the player on the version it points at (after
+   * the creator saves the game's controls). Stream E's reloadGame() takes this one's place.
+   */
+  const reloadGame = useCallback(async () => {
+    const fresh = await api.getGame(game.id);
+    setBundle(undefined);
+    setGame(fresh);
+    // Load the bundle again even when the record still points at the same file.
+    setAttempt((a) => a + 1);
+  }, [game.id]);
+  const onSaveControls = useSaveControls(game.id, editToken, reloadGame, flash);
+
   const isCreator = Boolean(editToken);
+  // The creator's drawer (Revise, later Controls), its bar button and its banner; nothing for anyone else.
+  const creator = useCreatorArea({ game, editToken, onNewVersion: setGame });
 
   if (access === "private") {
     return (
@@ -101,7 +151,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         <div className={`parchment ruled ${styles.missingCard}`}>
           <Emblem size={44} />
           <h1>This game isn’t public yet</h1>
-          <p>Its maker hasn’t published it. Once they do, this link will open for anyone. In the meantime, there’s plenty in the gallery.</p>
+          <p>It is an early draft that only its maker can open. You can play other games in the gallery or make your own.</p>
           <div className={styles.missingActions}>
             <Link href="/gallery" className="btn btn-seal">
               Browse the gallery
@@ -116,18 +166,20 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   }
 
   return (
-    <div ref={rootRef} className={styles.root} data-idle={idle || undefined} data-fs={fs.active || undefined} data-bar={barOpen ? "open" : undefined}>
+    <div ref={rootRef} className={styles.root} data-version={game.version} data-idle={idle || undefined} data-fs={fs.active || undefined} data-bar={barOpen ? "open" : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative backdrop from the CDN */}
       <img src={game.thumbUrl} alt="" className={styles.backdrop} aria-hidden="true" />
 
       <div ref={stageRef} className={styles.stage}>
         {bundle && !showNotice ? (
           <Player
+            key={`${game.id}:${game.version}`}
             spec={bundle.spec}
             assets={bundle.assets}
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
+            onSaveControls={onSaveControls}
             className={styles.player}
           />
         ) : null}
@@ -191,12 +243,21 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           ) : null}
         </div>
         <div className={styles.tools}>
+          {isCreator && game.published ? (
+            <Link href="/gallery" className={`btn ${styles.tool} ${styles.galleryTag}`} title="Your game is in the gallery. Anyone with the link can play it." data-testid="in-gallery">
+              <Glyph name="check" size={18} />
+              <span className={styles.toolText}>In the gallery</span>
+              <span className="visually-hidden">: anyone with the link can play it</span>
+            </Link>
+          ) : null}
           {isCreator && !game.published ? (
             <button type="button" className={`btn btn-seal ${styles.tool} ${styles.publish}`} onClick={() => setPublishOpen(true)}>
               <Glyph name="seal" size={18} />
               <span>Publish</span>
             </button>
           ) : null}
+          {isCreator ? <ControlsSave game={game} /> : null}
+          {creator.button}
           <button type="button" className={`btn ${styles.tool}`} onClick={() => void share()} aria-label="Share this game">
             <Glyph name="share" size={19} />
             <span className={styles.toolText}>Share</span>
@@ -214,6 +275,21 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           ) : null}
         </div>
       </header>
+
+      {noteOpen && bundle && !showNotice ? (
+        <div className={styles.creatorNote} role="note" data-testid="gallery-note">
+          <div className={styles.creatorNoteHead}>
+            <Glyph name="check" size={22} className={styles.creatorNoteIcon} />
+            <p>
+              Your game is in the <Link href="/gallery">gallery</Link>. Anyone with the link can play it. Use Share to copy the link.
+            </p>
+            <button type="button" className={styles.rotateClose} onClick={closeNote} aria-label="Dismiss">
+              <Glyph name="close" size={16} />
+            </button>
+          </div>
+          <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+        </div>
+      ) : null}
 
       {portrait.show ? (
         <div className={styles.rotate} role="note">
@@ -240,6 +316,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           }}
         />
       ) : null}
+
+      {creator.overlay}
 
       {toast ? (
         <div className="toast" role="status">

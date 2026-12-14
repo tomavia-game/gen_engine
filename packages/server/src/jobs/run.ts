@@ -4,6 +4,8 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
+import { classifyFailure } from "./failure";
+import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
@@ -77,6 +79,11 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     console.error(`[gen/server] runJob: job ${jobId} not found`);
     return;
   }
+  // A revision of a finished game (jobs/revise.ts); every other job goes on exactly as before.
+  if (job.status === "running" && job.revision) {
+    await runRevisionJob(job, deps);
+    return;
+  }
   if (job.status !== "running" || !job.gameId || !job.editTokenHash) {
     console.warn(`[gen/server] runJob: job ${jobId} is ${job.status}; not running it`);
     return;
@@ -88,6 +95,8 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     jobId, gameId, prompt: job.prompt, answers: job.answers ?? {}, intake: job.intake, seed: job.seed ?? 1,
     ...(isConfirmedMature(job.mature) ? { mature: true } : {}),
     ...(job.notes ? { notes: job.notes } : {}),
+    // The sheet's controls go to the plan phase and the build alike, so a plan review keeps them.
+    ...(job.controls ? { controls: job.controls } : {}),
   };
   try {
     if (job.phase === "plan") {
@@ -101,7 +110,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       gameId,
       bundle: out.bundle,
       reason: "created",
-      create: { jobId, editTokenHash: job.editTokenHash },
+      create: { jobId, editTokenHash: job.editTokenHash, ...(job.model ? { model: job.model } : {}) },
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
       // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
       ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),
@@ -125,6 +134,9 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     console.error(`[gen/server] job ${jobId} failed after ${Date.now() - started} ms`, err);
     try {
       await host.update((j) => {
+        // Where and why, for a study or an operator; the creator sees only the sentence below.
+        const running = j.stages.find((s) => s.status === "running") ?? [...j.stages].reverse().find((s) => s.status === "failed" || s.status === "done");
+        j.failure = classifyFailure(err, running?.id ?? "intake", started);
         j.status = "failed";
         j.error = FAILED_MESSAGE;
         j.cost = host.totalCost;
