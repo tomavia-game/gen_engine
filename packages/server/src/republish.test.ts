@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameBundle } from "@gen/spec";
 import { publishVersion } from "./publish";
-import { republishGames } from "./republish";
+import { REPAIRS_NOT_KEPT, republishGames } from "./republish";
 import { makeTestServer } from "./testing";
 
 const spec = Object.values(FIXTURES)[0]!;
@@ -83,13 +83,16 @@ describe("republishGames", () => {
     expect(row.outcome).toBe("would_republish");
     expect(row.conditions).toEqual([known, notKept]);
     expect(row.notes.slice(0, 2)).toEqual([known, notKept]);
-    // A pipeline that names its conditions on the result is read by that field, whatever its notes say.
-    const structured = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: ["a note", "reworded: two findings were kept as they were"], conditions: ["reworded: two findings were kept as they were"] }) } };
-    const byField = (await republishGames(structured, ["cond00000000000a"], { apply: false }))[0]!;
-    expect(byField.conditions).toEqual(["reworded: two findings were kept as they were"]);
-    expect(byField.notes).toEqual(["reworded: two findings were kept as they were", "a note"]);
-    const none = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: [known], conditions: [] }) } };
-    expect((await republishGames(none, ["cond00000000000a"], { apply: false }))[0]!.conditions).toBeUndefined();
+    // A pipeline that says it by structure (codes, and whether its repairs were dropped) is read by that, whatever its notes say.
+    const structured = (extra: Record<string, unknown>, notes = ["a note", known, notKept]) => ({ ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes, ...extra }) } });
+    const check = async (d: Parameters<typeof republishGames>[0]) => (await republishGames(d, ["cond00000000000a"], { apply: false }))[0]!;
+    const both = await check(structured({ conditions: ["open.key_early", "open.companion_early"], repairsNotKept: true }));
+    expect(both.conditions).toEqual(["known conditions: open.key_early, open.companion_early", REPAIRS_NOT_KEPT]);
+    expect(both.notes).toEqual([known, notKept, "a note"]);
+    expect((await check(structured({ repairsNotKept: true }, ["reworded"]))).conditions).toEqual([REPAIRS_NOT_KEPT]);
+    expect((await check(structured({ conditions: ["open.key_early"] }, ["reworded"]))).conditions).toEqual(["known conditions: open.key_early"]);
+    // Structure that says "none" wins over a note that looks like a condition.
+    expect((await check(structured({ conditions: [], repairsNotKept: false }))).conditions).toBeUndefined();
     // A plain pass has none; a failure has none either (its notes say why it failed).
     const plain = (await republishGames(deps, ["cond00000000000a"], { apply: false }))[0]!;
     expect(plain.conditions).toBeUndefined();
