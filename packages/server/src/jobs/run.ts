@@ -166,6 +166,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     await saveBuildRecord(storage, {
       v: 1, jobId, gameId, outcome: "done", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
       ...(out.changes?.length ? { changes: out.changes } : {}),
+      ...(host.library ? { library: host.library } : {}),
       pipeline: out.record ?? { report: out.report },
     });
     console.log(`${visualLogLine(out.report.issues)} (job ${jobId})`);
@@ -193,6 +194,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     await saveBuildRecord(storage, {
       v: 1, jobId, gameId, outcome: "failed", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
       ...(host.job.failure ? { failure: host.job.failure } : {}),
+      ...(host.library ? { library: host.library } : {}),
       ...(detail ? { pipeline: detail } : {}),
     });
   }

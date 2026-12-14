@@ -10,7 +10,8 @@
  *
  * Saving it never fails a job: every error is logged and swallowed.
  */
-import type { BuildRecord, JobCost, JobFailure } from "@gen/spec";
+import { referenceCheckNote, type BuildRecord, type JobCost, type JobFailure } from "@gen/spec";
+import type { LibraryLoad } from "../references";
 import type { Storage } from "../storage/types";
 
 /** Under DynamoDB's 400 KB item limit, with room for the key and the other attributes. */
@@ -30,6 +31,13 @@ export interface StoredBuildRecord {
   changes?: string[];
   /** The pipeline's record: from PipelineOutput.record, or from a failed run's error detail. */
   pipeline?: BuildRecord;
+  /**
+   * The reference library as this job's host saw it (references.ts LibraryLoad: cards stored, handed
+   * over, written by this job, published games still without one), or `unread` with an error's class
+   * name. Absent when the pipeline never asked. What the check then did with the cards is
+   * `pipeline.references`.
+   */
+  library?: LibraryLoad | { unread: string };
   /** The parts left out to keep the record under RECORD_MAX_BYTES, largest first, with their size. */
   dropped?: string[];
 }
@@ -51,6 +59,7 @@ export function failureDetail(err: unknown): BuildRecord | undefined {
     ...(x.text !== undefined ? { text: x.text } : {}),
     ...(x.sections !== undefined ? { sections: x.sections } : {}),
     ...(x.spec !== undefined ? { spec: x.spec } : {}),
+    ...(x.references && typeof x.references === "object" ? { references: x.references as BuildRecord["references"] } : {}),
   };
   return Object.keys(rec).length ? rec : undefined;
 }
@@ -64,7 +73,7 @@ const size = (x: unknown) => Buffer.byteLength(JSON.stringify(x) ?? "", "utf8");
  */
 export function capRecord(rec: StoredBuildRecord, max = RECORD_MAX_BYTES): string {
   const r: StoredBuildRecord = { ...rec, ...(rec.pipeline ? { pipeline: { ...rec.pipeline } } : {}) };
-  const keep = new Set(["v", "jobId", "gameId", "outcome", "at", "seconds", "dropped"]);
+  const keep = new Set(["v", "jobId", "gameId", "outcome", "at", "seconds", "dropped", "library"]);
   for (let json = JSON.stringify(r); Buffer.byteLength(json, "utf8") > max; json = JSON.stringify(r)) {
     const parts: { owner: Record<string, unknown>; key: string; name: string; bytes: number }[] = [];
     const p = r.pipeline as Record<string, unknown> | undefined;
@@ -84,8 +93,21 @@ export function capRecord(rec: StoredBuildRecord, max = RECORD_MAX_BYTES): strin
   return JSON.stringify(r);
 }
 
+/**
+ * One line per job for the worker's log, so a log request can count on the live stack what the
+ * reference library did: what the host's load found and what the check made of it. Ids, counts and
+ * class names only.
+ */
+export function referenceLogLine(rec: Pick<StoredBuildRecord, "jobId" | "outcome" | "library" | "pipeline">): string {
+  const lib = rec.library;
+  const library = !lib ? "not asked for" : "unread" in lib ? `unread (${lib.unread})` : `published ${lib.published}, stored ${lib.stored}, handed over ${lib.cards}, written ${lib.written}, missing ${lib.missing}`;
+  const check = rec.pipeline?.references ? referenceCheckNote(rec.pipeline.references).replace(/^references: /, "") : "no summary";
+  return `[gen/server] job ${rec.jobId} references (${rec.outcome}): library ${library}; check: ${check}`;
+}
+
 /** Stores the record; logs and carries on when it cannot. */
 export async function saveBuildRecord(storage: Storage, rec: StoredBuildRecord): Promise<void> {
+  console.log(referenceLogLine(rec));
   try {
     const json = capRecord(rec);
     await storage.putBuildRecord(rec.jobId, json);

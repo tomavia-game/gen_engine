@@ -5,7 +5,7 @@ import { jobEnv } from "../models";
 import { assetKey, draftKeys } from "../keys";
 import { IMMUTABLE, type StoredJob } from "../storage/types";
 import { sleep } from "../util";
-import { loadReferenceCards } from "../references";
+import { loadReferenceCards, type LibraryLoad } from "../references";
 import { readPlayData } from "../playData";
 
 export const ZERO_COST: JobCost = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
@@ -90,8 +90,15 @@ export class JobHost implements PipelineHost {
    * The reference cards of published games, loaded once per job (the names list and the reference
    * check both ask); a storage failure is logged and thrown: the run goes on without references and says so (ReuseNote.library).
    */
+  /**
+   * What this job's load of the library found (references.ts LibraryLoad), or why it could not be
+   * read (an error's class name, never its message). Unset while the pipeline has not asked.
+   */
+  library?: LibraryLoad | { unread: string };
+
   loadReferences(): Promise<ReferenceCard[]> {
-    return (this.references ??= loadReferenceCards(this.deps, this.env).catch((err) => {
+    return (this.references ??= loadReferenceCards(this.deps, this.env, (s) => (this.library = s)).catch((err) => {
+      this.library = { unread: /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(String((err as Error)?.name)) ? (err as Error).name : "error" };
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       // Thrown on, not turned into an empty list: the pipeline goes on without references either way,
       // but only a thrown error lets it write "the library could not be read" in the job's record.

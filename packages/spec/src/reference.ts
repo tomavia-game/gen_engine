@@ -267,6 +267,56 @@ export interface ReuseNote {
   library?: "unreadable";
 }
 
+/**
+ * What the reference check did for one job, for an operator: kept in the build record
+ * (BuildRecord.references), written as one note line (referenceCheckNote) and logged once by the
+ * host. Every job of a host that keeps a library has one, whatever the outcome of the check, so
+ * "read and nothing was close enough" can be told from "never read". Holds ids and numbers only.
+ */
+export interface ReferenceCheckSummary {
+  /** PIPELINE_REFERENCES as the run read it. */
+  mode: "off" | "art" | "all";
+  /**
+   * - "off": the switch is off, the library was not read.
+   * - "unread": the library could not be read (`why`); a fault.
+   * - "empty": read, and it holds no card.
+   * - "none_close": read and compared; no card reached the bar.
+   * - "used": a pack was built from `sources`.
+   */
+  state: "off" | "unread" | "empty" | "none_close" | "used";
+  /** For "unread": an error's class name or "no answer in time". Never an error's message. */
+  why?: string;
+  /** Cards the host returned. */
+  cards: number;
+  /** Cards of the same kind and view that the mature rule admits: the ones scored. */
+  compared: number;
+  /** The best-scoring compared card, whether or not it reached the bar. */
+  closest?: { gameId: string; score: number };
+  /** The score a card must reach to be used (REFERENCE_TUNING.useAt). */
+  bar: number;
+  /** Whether the query was compared by embedding (false: axes and keywords only). */
+  embedded?: boolean;
+  /** The games a pack was built from, closest first. */
+  sources?: { gameId: string; score: number }[];
+  /** Set when the game is finished: what it actually took (ReuseNote's counts, and world slots). */
+  took?: { art: number; world: number; sprites: number; setups: number };
+}
+
+/** The summary as one line of the run's notes. Starts with "references:" in every state. */
+export function referenceCheckNote(s: ReferenceCheckSummary): string {
+  if (s.state === "unread") return libraryUnreadNote(s.why ?? "error");
+  const head = `references: mode ${s.mode}`;
+  if (s.state === "off") return `${head}; the library was not read`;
+  const two = (n: number) => n.toFixed(2);
+  const read = `${head}; ${s.cards} ${s.cards === 1 ? "card" : "cards"} read, ${s.compared} compared`;
+  if (s.state === "empty") return `${read}; the library is empty`;
+  const near = s.closest ? `; closest ${s.closest.gameId} ${two(s.closest.score)} (bar ${two(s.bar)}${s.embedded === false ? ", no embedding" : ""})` : "";
+  if (s.state === "none_close") return `${read}${near}; nothing was close enough`;
+  const from = (s.sources ?? []).map((x) => `${x.gameId} ${two(x.score)}`).join(", ");
+  const took = s.took ? `; took art ${s.took.art}, world ${s.took.world}, sprites ${s.took.sprites}, set-ups ${s.took.setups}` : "";
+  return `${read}${near}; close enough: ${from}${took}`;
+}
+
 /** What the creator reads when the library could not be read. */
 export const LIBRARY_UNREAD_LINE = "The library of published games could not be read, so nothing from earlier games was used.";
 

@@ -55,6 +55,9 @@ describe("the reference library, end to end", () => {
   it("a game made on an empty library reuses nothing and leaves a card with no story text", async () => {
     first = await make(FIXTURES.side_emberwake!, "first", []);
     expect(first.output.reuse).toBeUndefined();
+    // Read and empty is on the record, in the notes and as a countable field: not the same as never read.
+    expect(buildRecordOf(first.output, first.debug).references).toEqual({ mode: "all", state: "empty", cards: 0, compared: 0, bar: 0.62 });
+    expect(first.debug.notes).toContain("references: mode all; 0 cards read, 0 compared; the library is empty");
     expect(contextOf(first.models)).not.toContain("Proven in similar games");
     // The human stage of verify is code, not a model, so it runs under the fake model layer too:
     // the card says the first game passed it, which is what lets a later game be shown its set-ups.
@@ -78,6 +81,11 @@ describe("the reference library, end to end", () => {
     expect(drawn(second.models)).toBeLessThan(drawn(first.models));
     expect(second.output.reuse).toBeDefined();
     expect(second.output.reuse!.games).toBe(1);
+    // The record says what was read, what was closest and what the game took.
+    const check = buildRecordOf(second.output, second.debug).references!;
+    expect(check).toMatchObject({ mode: "all", state: "used", cards: 1, compared: 1, closest: { gameId: "first" }, sources: [{ gameId: "first" }], took: { sprites: second.output.reuse!.sprites, setups: second.output.reuse!.combinations } });
+    expect(second.debug.notes.filter((n) => n.startsWith("references:")).at(-1)).toMatch(/^references: mode all; 1 card read, 1 compared; closest first \d\.\d\d \(bar 0\.62.*\); close enough: first \d\.\d\d; took art \d+, world \d+, sprites \d+, set-ups \d+$/);
+    expect(second.output.report.issues.some((i) => i.code === "pipeline.note" && /; took art/.test(i.message))).toBe(true);
     expect(second.output.reuse!.sprites).toBeGreaterThan(0);
     expect(second.output.reuse!.combinations).toBeGreaterThan(0);
     expect(second.output.reuse!.lines.join(" ")).toMatch(/Looked at 1 published game like this one\./);
@@ -159,6 +167,8 @@ describe("the reference library, end to end", () => {
       const run = await make(FIXTURES.side_emberwake!, "nolib", [card], mode);
       expect(run.loads()).toBe(0);
       expect(run.output.reuse).toBeUndefined();
+      expect(buildRecordOf(run.output, run.debug).references).toMatchObject({ mode: "off", state: "off" });
+      expect(run.debug.notes).toContain("references: mode off; the library was not read");
       expect(contextOf(run.models)).not.toContain("Proven in similar games");
       expect(Object.values(run.output.bundle.assets.slots).some((s) => s.asset.startsWith("ref:"))).toBe(false);
       expect(run.output.reference?.what.kind).toBe("regional");
@@ -183,6 +193,7 @@ describe("the reference library, end to end", () => {
     expect(r.output.report.issues.filter((i) => i.code === "pipeline.note").map((i) => i.message)).toContain(note);
     const record = buildRecordOf(r.output, r.debug);
     expect(record.notes).toContain(note);
+    expect(record.references).toMatchObject({ state: "unread", why: "AccessDeniedException", cards: 0 });
     expect(JSON.stringify(record) + JSON.stringify(r.output.report)).not.toMatch(/arn:|000000000000/);
     // It still leaves its own card: the next game can use this one once the library reads again.
     expect(r.output.reference).toBeTruthy();

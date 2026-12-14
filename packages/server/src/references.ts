@@ -32,7 +32,21 @@ export const ORPHAN_CHECKS = 40;
  * art and names reach no prompt), and a card is written for an older game only after
  * checking, at the moment of writing, that the game is still there and published.
  */
-export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pipeline">, env: Record<string, string | undefined>): Promise<ReferenceCard[]> {
+/** What one load found and did, for the job's build record and log line (ids and counts only). */
+export interface LibraryLoad {
+  /** Published games the listing returned. */
+  published: number;
+  /** Cards in storage before this load. */
+  stored: number;
+  /** Cards handed to the pipeline (stored cards whose game is still published, plus those written now). */
+  cards: number;
+  /** Cards written by this load for published games that had none. */
+  written: number;
+  /** Published games still without a card after this load (not yet reached, marked unbuildable, or failed now). */
+  missing: number;
+}
+
+export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pipeline">, env: Record<string, string | undefined>, stats?: (s: LibraryLoad) => void): Promise<ReferenceCard[]> {
   const { storage, pipeline } = deps;
   const [stored, published] = await Promise.all([storage.listReferences(), storage.listPublishedGames(REFERENCE_GAMES_SCAN)]);
   const live = new Set(published.map((g) => g.id));
@@ -46,8 +60,12 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
       if ((await storage.getGame(card.gameId))?.published) cards.push(card);
     }
   }
-  if (!pipeline.buildReference) return cards;
   const have = new Set(stored.map((c) => c.gameId));
+  const tell = (written: number) => stats?.({ published: published.length, stored: stored.length, cards: cards.length, written, missing: published.filter((g) => !have.has(g.id)).length - written });
+  if (!pipeline.buildReference) {
+    tell(0);
+    return cards;
+  }
   let made = 0;
   for (const game of published.slice(0, BACKFILL_SCAN)) {
     if (made >= BACKFILL_PER_LOAD) break;
@@ -73,5 +91,6 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
       await storage.addToCounter(unbuildable(game.id), 1, UNBUILDABLE_TTL_S).catch(() => undefined);
     }
   }
+  tell(made);
   return cards;
 }

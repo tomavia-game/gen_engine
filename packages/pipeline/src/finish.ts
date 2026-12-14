@@ -18,7 +18,7 @@
  * State slots (stream B) are added inside asset resolution (AssetJob.finish), which both
  * callers go through before they come here.
  */
-import { parseSpec, type ControlsSpec, type GameBundle, type GameSpec, type PipelineOutput, type ResolvedAssets, type VerifyReport } from "@gen/spec";
+import { parseSpec, referenceCheckNote, type ControlsSpec, type GameBundle, type GameSpec, type PipelineOutput, type ResolvedAssets, type VerifyReport } from "@gen/spec";
 import type { AssetJob } from "./assets/resolve";
 import { applyControls } from "./compile/controls";
 import { offeredCombinations } from "./reference/block";
@@ -105,11 +105,17 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
   for (const n of run.notes) report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   await i.ready?.();
 
-  const reuse = run.libraryUnread
-    ? unreadNote()
-    : i.assetJob
-    ? reuseNote(run.references, { ...i.assetJob.reference.counts(bundle.assets), combinations: offeredCombinations(run.references, run.open ? ["skeleton", "encounters", "open"] : ["skeleton", "encounters"]) })
+  const used = i.assetJob && run.references
+    ? { ...i.assetJob.reference.counts(bundle.assets), combinations: offeredCombinations(run.references, run.open ? ["skeleton", "encounters", "open"] : ["skeleton", "encounters"]) }
     : undefined;
+  const reuse = run.referenceCheck?.state === "unread" ? unreadNote() : used ? reuseNote(run.references, used) : undefined;
+  // What the game took from the close games, on the record beside what the check found (the earlier note stays).
+  if (used && run.referenceCheck?.state === "used") {
+    run.referenceCheck.took = { art: used.art, world: used.world ?? 0, sprites: used.sprites, setups: used.combinations };
+    const note = referenceCheckNote(run.referenceCheck);
+    run.notes.push(note);
+    report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: note });
+  }
   // The game's own card, for the library: what it is and what it is made of, never its story (reference/card.ts).
   // The embedding (one small call) is made only for a host that keeps a library.
   let reference: PipelineOutput["reference"];

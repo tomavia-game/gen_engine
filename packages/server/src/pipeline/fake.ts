@@ -2,8 +2,9 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
   PROFILE_FOR,
-  libraryUnreadNote,
   libraryUnreadReuse,
+  referenceCheckNote,
+  type ReferenceCheckSummary,
   parseSpec,
   controlKind,
   controlsEmpty,
@@ -262,9 +263,15 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   if (/\bunplayable\b/i.test(input.prompt)) {
     // As the real ladder's verdict (stages/repair.ts): a PipelineError whose detail carries the run's record.
     await host.progress({ stage: "verify", status: "running", pct: 80, note: "Playing the game" });
+    // The real run checks the library long before it verifies, so a failed run carries what the check did.
+    const read = host.loadReferences ? await host.loadReferences().then((c) => c.length, () => -1) : undefined;
+    const references: ReferenceCheckSummary | undefined = read === undefined ? undefined : read < 0
+      ? { mode: "art", state: "unread", why: "error", cards: 0, compared: 0, bar: 0 }
+      : { mode: "art", state: read ? "none_close" : "empty", cards: read, compared: 0, bar: 0 };
     throw Object.assign(new Error("We couldn't make that game playable this time."), {
       name: "PipelineError",
       detail: {
+        ...(references ? { references } : {}),
         notes: ["simplified to make it playable: side quests cut"],
         issues: ["playtest.softlock regions[1]: the bot could not reach the exit"],
         ladder: { path: "failed", steps: ["trim", "open"], runs: ["first: playtest.softlock"] },
@@ -317,9 +324,15 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
     return [] as ReferenceCard[];
   });
   const reuse = unread ? libraryUnreadReuse() : fakeReuse(reference, library);
-  if (unread) issues.push({ code: "pipeline.note", severity: "info", path: "", message: libraryUnreadNote(unread) });
+  // What the check did, in the real pipeline's shape (ReferenceCheckSummary); none for a host without a library.
+  const check: ReferenceCheckSummary | undefined = !host.loadReferences
+    ? undefined
+    : unread
+    ? { mode: "art", state: "unread", why: unread, cards: 0, compared: 0, bar: 0 }
+    : { mode: "art", state: !library.length ? "empty" : reuse ? "used" : "none_close", cards: library.length, compared: reuse?.games ?? 0, bar: 0 };
+  if (check) issues.push({ code: "pipeline.note", severity: "info", path: "", message: referenceCheckNote(check) });
   // A small build record, as the real pipeline's (run.ts buildRecordOf): what the server keeps for operators.
-  const record = { notes: ["fake pipeline: fixture game", ...(unread ? [libraryUnreadNote(unread)] : [])], report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
+  const record = { notes: ["fake pipeline: fixture game", ...(check ? [referenceCheckNote(check)] : [])], ...(check ? { references: check } : {}), report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}), record };
   return out;
 };
