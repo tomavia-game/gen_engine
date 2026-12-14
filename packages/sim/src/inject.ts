@@ -91,13 +91,7 @@ export function doInject(g: Game, inj: Injection): void {
     const n = Math.max(0, Math.min(def.phases.length - 1, inj.bossPhase.phase));
     if (b.boss!.st === "dormant") startFight(g, b);
     b.hp = n === 0 ? b.maxHp : Math.max(1, Math.floor((b.maxHp * def.phases[n - 1]!.untilHpPct) / 100));
-    if (n !== b.boss!.phase) {
-      enterPhase(g, b, n);
-      // The injected boss has just appeared, as a phase-0 one: it shows its intro (harmless, review B1) before it fights.
-      b.boss!.st = "intro";
-      b.boss!.t = 0;
-      b.dmg = 0;
-    }
+    if (n !== b.boss!.phase) enterPhase(g, b, n);
     if (s.boss) s.boss.hp = Math.ceil(b.hp);
   }
 }
