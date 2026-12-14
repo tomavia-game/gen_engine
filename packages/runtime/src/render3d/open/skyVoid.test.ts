@@ -251,4 +251,6 @@ describe("nothing that sits on water is drawn over open sky", () => {
   });
 });
 
-const BEFORE: Record<string, string> = { sea_islands: "3a3532bd", open_saltmarrow: "5e107bc7", open_sundered_vale: "963f4b9d" };
+// sea_islands was 3a3532bd until the islands generator tightened its shores (stream K, 1fa296a6: shore walls on
+// locked islands, rock beside crossings); the two reference worlds are land and did not move.
+const BEFORE: Record<string, string> = { sea_islands: "72541fbc", open_saltmarrow: "5e107bc7", open_sundered_vale: "963f4b9d" };
