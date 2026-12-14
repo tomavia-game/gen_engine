@@ -1,3 +1,4 @@
+import { TELEMETRY_LIMITS } from "@gen/spec";
 import type { Config } from "./config";
 import { HttpError, type ApiErrorBody } from "./errors";
 
@@ -5,6 +6,8 @@ import { HttpError, type ApiErrorBody } from "./errors";
 export const LIMITS = {
   json: 16 * 1024,
   shots: 2_500_000,
+  /** One play-telemetry batch (POST /api/telemetry). */
+  telemetry: TELEMETRY_LIMITS.batchBytes,
 };
 
 export function corsHeaders(cfg: Config, request: Request): Record<string, string> {

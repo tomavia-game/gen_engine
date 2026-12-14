@@ -346,3 +346,9 @@
     display: none;
   }
 }
+
+/* Waiting for the page's script (CreateForm's `ready`): the button cannot be pressed yet but looks as it always does. */
+.submit.submit[data-waiting] {
+  opacity: 1;
+  cursor: progress;
+}

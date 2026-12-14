@@ -4,11 +4,15 @@ How people play the games made with gen_engine, as anonymous aggregates. The fil
 
 | File | What |
 |---|---|
-| `index.json` | Every game with play data: sessions, wins, time, where people stop |
-| `games/<id>.json` | One game: per stage how many reached and finished it and how long it took, falls, retries, stuck hotspots, a heat grid per area, boss fights by attempt, where people quit |
+| `index.json` | Every game with people's play data (3 sessions or more in its latest content epoch): sessions, wins, time, where people stop |
+| `games/<id>.json` | One game (only from 3 sessions that began play): per stage how many reached and finished it and how long it took, falls, retries, stuck hotspots, a heat grid per area, boss fights by attempt, where people quit; automated sessions (the study's harness, scripted proofs) in their own `automated` section |
 | `lessons.json`, `LESSONS.md` | Findings across games, each with its numbers and sample size |
-| `calibration.json` | People against the bot per kind of step and per boss fight, read by verification |
+| `calibration.json` | People against the bot (`baseline` says which: the proving profile or a bot session) per kind of step and per boss fight, pooled and per difficulty, read by verification; the blocks G acts on only from 10 sessions in 3 games |
 | `baselines/` | The bot's own times on games with play data |
 | `state.json` | How far the export has read |
+
+Each game file ends with the export's accumulator (`acc`): raw events expire, so it is the only memory of the game's play; `packages/telemetry/README.md` explains it.
+
+Every string in these files is an id from the game's own stored bundle, a vocabulary id, or text written by code: the export checks each batch against the game's closed set before counting it, and skips unpublished drafts. A game's numbers cover its latest content epoch (the versions since its last publish that was not a controls save).
 
 An empty file means no data yet; every reader treats it as such.
