@@ -14,8 +14,8 @@
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
-import { SETTINGS, settingOf } from "./setting";
-import type { SlotNeed } from "./slots";
+import { SETTINGS, onStation, settingOf } from "./setting";
+import { STATION_STREETS, type SlotNeed } from "./slots";
 import { isThrown } from "./shots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -105,6 +105,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const setting = settingOf(spec);
   const themed = setting && setting !== "modern" ? setting : undefined;
   const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
+  const station = onStation(spec);
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -208,10 +209,16 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       }));
     }
     const style = r.district?.style ?? "wilds";
-    const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(SETTLED.has(style) ? ["facade", "roof"] : [])];
+    // A wild district still has buildings wherever it has named places (a sled shop, a cabin, a radio mast's hut):
+    // without a facade and a roof of its own biome the renderer falls back to its procedural city block, and an ice
+    // shelf got suburban houses and a concrete tower (round B, Last Light Ice).
+    const built = SETTLED.has(style) || r.landmarks.some((l) => !!l.poi);
+    const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(built ? ["facade", "roof"] : [])];
     for (const part of parts) {
       const alt = STREET_FALLBACK[part];
       const steps: PoolStep[] = [
+        // Aboard a station the streets are decks (#146): the station kit before the district's own bricks and cobbles.
+        ...(station && STATION_STREETS.includes(r.biome) ? [{ roles: [part], biome: "space_station" }] : []),
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),

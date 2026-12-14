@@ -19,6 +19,7 @@
  */
 import type { BuiltWorld, EntityView, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
 import { LABEL_FIT } from "../src/render3d/open/flesh/labelFit";
@@ -49,7 +50,7 @@ async function main(): Promise<void> {
   const r = new Renderer3D();
   window.__r3 = r;
   const quality = (q.get("quality") as "high" | "low") ?? "high";
-  await r.init({ canvas, spec, world, assets, quality });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality });
   const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
   resize();
   window.addEventListener("resize", resize);

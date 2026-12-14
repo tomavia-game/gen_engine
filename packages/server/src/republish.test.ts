@@ -72,6 +72,61 @@ describe("republishGames", () => {
     expect((await deps.storage.getGame("live00000000000f"))!.history!.map((h) => h.reason)).toEqual(["created", "rebalanced"]);
   });
 
+  it("with mark, a verdict is never recorded on a version other than the one that was checked (review of Milestone 2, G1)", async () => {
+    const { deps } = makeTestServer();
+    const mine = { jobId: "j", editTokenHash: "h" };
+    await publishVersion(deps, { gameId: "moved0000000000a", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
+    await publishVersion(deps, { gameId: "moved0000000000b", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
+    // While the first game is being verified, its creator publishes a revision: version 2 is a different game.
+    const racing = {
+      ...deps,
+      pipeline: {
+        ...deps.pipeline,
+        reverify: async (b: GameBundle) => {
+          const a = await deps.storage.getGame("moved0000000000a");
+          if (a!.version === 1) await publishVersion(deps, { gameId: "moved0000000000a", bundle: bundle("A Mended Game"), reason: "revised", expectedVersion: 1 });
+          return /unprovable/i.test(b.spec.meta.title) ? { ok: false, notes: ["x"], codes: ["inject.quest_stage"] } : deps.pipeline.reverify!(b, {});
+        },
+      },
+    };
+    const rows = await republishGames(racing, ["moved0000000000a", "moved0000000000b"], { apply: false, mark: true });
+    expect(rows.map((r) => [r.outcome, r.version])).toEqual([["not_proved", 1], ["not_proved", 1]]);
+    const a = (await deps.storage.getGame("moved0000000000a"))!;
+    expect(a.version).toBe(2);
+    expect(a.check).toBeUndefined();
+    // The game that did not move is marked as before.
+    expect((await deps.storage.getGame("moved0000000000b"))!.check).toMatchObject({ version: 1, verdict: "fails" });
+  });
+
+  it("with mark, a check records its verdict on each game for the creator only, and a new version drops it", async () => {
+    const { deps, handler } = makeTestServer();
+    const { hashToken } = await import("./util");
+    const mine = { jobId: "j", editTokenHash: hashToken("creator-token") };
+    await publishVersion(deps, { gameId: "mark00000000000a", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
+    await publishVersion(deps, { gameId: "mark00000000000b", bundle: bundle(), reason: "created", create: mine });
+    const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => (/unprovable/i.test(b.spec.meta.title) ? { ok: false, notes: ["x"], codes: ["inject.quest_stage"] } : deps.pipeline.reverify!(b, {})) } };
+    // Without mark nothing is written.
+    await republishGames(failing, "all", { apply: false });
+    expect((await deps.storage.getGame("mark00000000000a"))!.check).toBeUndefined();
+    await republishGames(failing, "all", { apply: false, mark: true });
+    expect((await deps.storage.getGame("mark00000000000a"))!.check).toMatchObject({ version: 1, verdict: "fails", codes: ["inject.quest_stage"] });
+    expect((await deps.storage.getGame("mark00000000000b"))!.check).toMatchObject({ version: 1, verdict: "new_numbers" });
+    // Its bundle and version are untouched.
+    expect((await deps.storage.getGame("mark00000000000a"))!.version).toBe(1);
+    // The creator sees it; nobody else does, and the gallery listing never carries it.
+    const { req } = await import("./testing");
+    const game = async (headers: Record<string, string> = {}) => ((await (await handler(req("GET", "/api/games/mark00000000000a", undefined, headers))).json()) as { game: { check?: unknown } }).game;
+    expect((await game({ "x-edit-token": "creator-token" })).check).toMatchObject({ verdict: "fails" });
+    expect((await game()).check).toBeUndefined();
+    expect((await game({ "x-edit-token": "someone-else" })).check).toBeUndefined();
+    const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: { check?: unknown }[] };
+    expect(list.games.every((g) => g.check === undefined)).toBe(true);
+    // A new version starts unchecked.
+    await publishVersion(deps, { gameId: "mark00000000000a", bundle: bundle("Mended"), reason: "revised" });
+    expect((await deps.storage.getGame("mark00000000000a"))!.check).toBeUndefined();
+    expect((await game({ "x-edit-token": "creator-token" })).check).toBeUndefined();
+  });
+
   it("leaves a game that cannot be proved exactly as it is", async () => {
     const { deps } = makeTestServer();
     await publishVersion(deps, { gameId: "live000000000002", bundle: bundle("An Unprovable Game"), reason: "created", create });

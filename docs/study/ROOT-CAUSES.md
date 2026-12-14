@@ -674,6 +674,17 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/stages/pace.test.ts`: both shipped bundles with the study's measured bot times are reported (with the exact creator line); a game near its length, an unwon game and an open world are not.
 - **Round C:**
 
+### #146: The rain-soaked orbital station is drawn as a dry red-brick old town under a blue sky
+- **Seen in:** ringside-couriers (Rain Courier), round A real-player pass; severity major; area pipeline (the rain and the night are the runtime's, stream B)
+- **Symptom:** "a neon ring station" had red-brick terraces, cobbles, gas lamps and wooden quays; the library's station street kit was not used.
+- **Root cause:** street art was picked by the district's biome alone (`city`, `harbor`, `downtown`), and the setting reader tied: the word "neon" named science fiction, the districts' biomes voted for a modern city as strongly, and a tie returned no setting, so nothing told the picker the streets were decks.
+- **Fix:** `onStation` in `packages/pipeline/src/assets/setting.ts` reads a station, ship or base in space from the game's title, tagline and synopsis; street parts of the city, harbor, downtown and suburbs districts then take the `space_station` kit first (`openNeeds` in `open.ts`) and their street props and backdrops draw from that set (`themeArtBiome` in `slots.ts`). `settingOf` lets the one setting the game's own words name win a tie with what only biomes suggest, so its people and places are the science-fiction ones.
+- **Check:** `packages/pipeline/src/assets/study-a-station.test.ts`. Describe "#146 through the old entry point" imports only `resolveAssetsOffline` and reads the study bundle: road, sidewalk, facade and roof of the three street districts come from the station kit and the street light is not a gas lamp. Describe "#146: the rule speaks only for games set aboard a station": no fixture and no other study game gets station decks. Seen in the player: `docs/feedback/streams/i-art/frames/rain_courier_station_after.webp` (hull facades with portholes, a metal deck, a station pod and console).
+- **Rule:** the game's own words about where it is set outrank what its biome names suggest.
+- **Not covered:** rain density and the day clock overriding `lighting: "night"` are stream B's half of this issue.
+- **Round B:**
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it

@@ -14,9 +14,9 @@
  * the offline picker scores them.
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets, VisualBaseCoverage, VisualBaseHow, VisualBaseItem, VisualBaseOutcome } from "@gen/spec";
-import { entitySlots, type SlotNeed } from "../assets/slots";
-import { openNeeds, refineForOpenWorld } from "../assets/open";
-import { POOR_TEXT_SCORE, rank } from "../assets/offline";
+import type { SlotNeed } from "../assets/slots";
+import { openNeeds } from "../assets/open";
+import { POOR_TEXT_SCORE, entityNeeds, rank } from "../assets/offline";
 import { kindContext, wrongKind, type KindContext } from "./kind";
 import { ineligible, ineligibleKind, onScreen } from "../assets/onscreen";
 import { cardHeroMismatch } from "../assets/cardhero";
@@ -28,7 +28,8 @@ export type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
 
 /** The entity slots whose base art the plan reports: the cast, enemies, items, weapons, projectiles, vehicles, people and animals. */
 export function baseNeeds(spec: GameSpec): SlotNeed[] {
-  const entity = refineForOpenWorld(spec, entitySlots(spec));
+  // The same refined entity needs the asset job matches (offline.ts `entityNeeds`), so the plan reports the picks the job makes.
+  const entity = entityNeeds(spec);
   const keys = new Set(entity.map((n) => n.key));
   const open = openNeeds(spec).filter((n) => !n.world && !keys.has(n.key) && !n.key.startsWith("vehicle:_wreck_"));
   return [...entity, ...open].filter((n) => !n.world && !n.sameAs);

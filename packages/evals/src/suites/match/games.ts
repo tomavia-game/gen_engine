@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { parseSpec, type AssetManifest, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { entitySlots, type SlotNeed } from "@gen/pipeline/assets/slots";
-import { resolveNeeds, type Candidate } from "@gen/pipeline/assets/offline";
+import { entityNeeds, resolveNeeds, type Candidate } from "@gen/pipeline/assets/offline";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(here, "../../../../..");
@@ -59,7 +59,8 @@ export interface AskedSlot {
  * card hero is pinned). Used to label the gold set and to check it covers every slot.
  */
 export function askedSlots(spec: GameSpec, m: AssetManifest = libraryManifest()): AskedSlot[] {
-  const needs = entitySlots(spec);
+  // The needs the asset job matches (offline.ts `entityNeeds`: the bare entity slots with the open world's and the theme's refinements).
+  const needs = entityNeeds(spec);
   const offline = resolveNeeds(m, needs);
   return needs
     .filter((n) => !n.world && !n.sameAs && (offline.get(n.key)?.candidates.length ?? 0) > 1)
