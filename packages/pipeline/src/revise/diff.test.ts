@@ -105,4 +105,18 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     for (const l of a) expect(l.length).toBeLessThanOrEqual(REVISION_LIMITS.changeChars);
     expect(a[0]).toBe('The game is now called "Another City".');
   });
+
+  it("says one line per biased boss, in the bias's direction, and never puts an article before a person's name", () => {
+    const boss = side.bosses[0]!;
+    // Tiers say harder (a rebuild drift), the bias says easier: the bias is what the player feels.
+    const after = edit(side, (s) => { s.bosses[0]!.toughness = Math.min(5, boss.toughness + 1); });
+    const lines = diffSpecs(side, after, { bossFeel: { [boss.id]: "easier" } });
+    expect(lines.filter((l) => l.includes("to beat"))).toHaveLength(1);
+    expect(lines.join(" ")).toMatch(/easier to beat/);
+    expect(lines.join(" ")).not.toMatch(/harder/);
+    // A boss who is also a character of the game is a person: "Silas Crane", not "the Silas Crane".
+    const person = edit(side, (s) => { s.bosses[0]!.name = "Silas Crane"; s.npcs[0]!.name = "Silas Crane"; });
+    const harder = edit(person, (s) => { s.bosses[0]!.toughness = Math.min(5, boss.toughness + 1); });
+    expect(diffSpecs(person, harder, { bossFeel: { [boss.id]: "harder" } })).toContain("Silas Crane is harder to beat.");
+  });
 });

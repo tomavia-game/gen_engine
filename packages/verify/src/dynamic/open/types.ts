@@ -88,6 +88,8 @@ export interface OpenRunResult {
   drills?: number;
   /** Seconds spent driving. */
   drove: number;
+  /** Stages (0-based) of the bot's quest that began and passed within one step: never played (unplayed.ts). */
+  unplayed?: number[];
   stuck?: OpenStuck;
   error?: string;
   log: string[];

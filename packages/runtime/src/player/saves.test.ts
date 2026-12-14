@@ -163,3 +163,56 @@ describe("game saves in the shell", () => {
     expect(sim.n).toBe(9);
   });
 });
+
+/**
+ * What a revision does to saved progress (docs/feedback/streams/e-revise.md, design-review-1
+ * ruling 6). The page loads the new version under the same game id (PlayClient passes the
+ * version number), so the slot is the same; what decides is the spec hash and the seed.
+ */
+describe("saves across a revision", () => {
+  const revised: GameSpec = { ...city, meta: { ...city.meta, tagline: city.meta.tagline + " (edit 1)" } };
+
+  it("a save of the old version is neither loaded nor offered in the revised version", () => {
+    const st = new MapStorage();
+    const sim = fakeSim(city);
+    const v1 = createSaves({ spec: city, seed: 7, gameId: "g1", version: "1", storage: st, sim: () => sim, loaded: () => {} })!;
+    sim.n = 5;
+    v1.handle([{ t: "save", label: "Day 3" }]);
+    expect(v1.peek()).not.toBeNull();
+
+    // Same game id, the revision's version and spec, same seed (a revision keeps the seed).
+    const fresh = fakeSim(revised);
+    let loaded = 0;
+    const v2 = createSaves({ spec: revised, seed: 7, gameId: "g1", version: "2", storage: st, sim: () => fresh, loaded: () => loaded++ })!;
+    expect(v2.peek()).toBeNull(); // no Continue on the title screen
+    expect(v2.continueGame()).toBe(false);
+    expect(fresh.n).toBe(0);
+    expect(loaded).toBe(0);
+    // The old save stays in storage until the new version's first save replaces it.
+    expect(st.getItem("gen:save:g1")).toContain('"version":"1"');
+    fresh.n = 1;
+    v2.handle([{ t: "save", label: "Day 1" }]);
+    expect(v2.peek()?.label).toBe("Day 1");
+  });
+
+  it("the version number alone does not decide: a new version with the very same spec keeps the save", () => {
+    // Why the creator is told "starts over" for a revision but not for a version that changes
+    // nothing the hash covers (stream D's controls; a balance edit that only moves bundle.balance).
+    const st = new MapStorage();
+    const sim = fakeSim(city);
+    const v1 = createSaves({ spec: city, seed: 7, gameId: "g1", version: "1", storage: st, sim: () => sim, loaded: () => {} })!;
+    sim.n = 4;
+    v1.handle([{ t: "save", label: "Day 2" }]);
+    const fresh = fakeSim(city);
+    const v2 = createSaves({ spec: city, seed: 7, gameId: "g1", version: "2", storage: st, sim: () => fresh, loaded: () => {} })!;
+    expect(v2.continueGame()).toBe(true);
+    expect(fresh.n).toBe(4);
+  });
+
+  it("regional games keep no saves at all, so a revision has no progress to lose", () => {
+    for (const spec of Object.values(FIXTURES)) {
+      if (spec.open) continue;
+      expect(createSaves({ spec, seed: 1, gameId: "g1", version: "2", storage: new MapStorage(), sim: () => fakeSim(spec), loaded: () => {} })).toBeNull();
+    }
+  });
+});

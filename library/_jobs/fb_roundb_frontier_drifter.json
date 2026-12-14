@@ -1,0 +1,126 @@
+{
+ "job": "fb_roundb_frontier_drifter",
+ "group": "fb_roundb_cast",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_frontier_drifter",
+   "kind": "character",
+   "name": "Frontier Drifter",
+   "tags": [
+    "frontier",
+    "drifter",
+    "hero",
+    "modern",
+    "adult",
+    "western",
+    "outlaw",
+    "gunslinger",
+    "humanoid",
+    "ranged",
+    "green",
+    "grey",
+    "dark",
+    "lean",
+    "man"
+   ],
+   "desc": "Playable hero: a lean adult man drifter of the old west in a dusty grey flat-brimmed hat, a long dark green duster coat and worn boots, a revolver held low.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_fb_frontier_drifter.webp",
+   "w": 1242,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 115,
+      "h": 320,
+      "px": 55,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 117,
+      "y": 11,
+      "w": 196,
+      "h": 309,
+      "px": 101,
+      "py": 309
+     },
+     {
+      "x": 315,
+      "y": 8,
+      "w": 190,
+      "h": 312,
+      "px": 98,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 507,
+      "y": 80,
+      "w": 206,
+      "h": 240,
+      "px": 91,
+      "py": 240
+     }
+    ],
+    "attack": [
+     {
+      "x": 715,
+      "y": 34,
+      "w": 323,
+      "h": 286,
+      "px": 121,
+      "py": 286
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1040,
+      "y": 24,
+      "w": 202,
+      "h": 296,
+      "px": 109,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 35,
+   "hueShare": 0.86,
+   "colors": [
+    "#665939",
+    "#473926",
+    "#26190c",
+    "#877657",
+    "#d59968"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "frontier",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_frontier_drifter#1",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T10:00:11.923Z"
+}

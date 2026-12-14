@@ -54,7 +54,10 @@ export interface StageAcc {
   done: number;
   starts: number;
   dones: number;
-  /** Simulated seconds of each finish; session seconds at each finish. */
+  /**
+   * Simulated seconds of each first finish (stage_done n <= 1, at most one per session after the
+   * export's SessionGuard): medians are over sessions, not over finishes. Session seconds at each finish.
+   */
   dt: Hist;
   tDone: Hist;
   falls: number;
@@ -67,6 +70,8 @@ export interface StageAcc {
   fail: number;
   abandon: number;
   retry: number;
+  /** Finishes of a replay (stage_done n > 1), kept out of `dt`. Absent (read as 0) in accumulators stored before it existed. */
+  replays?: number;
   /**
    * Reading time of each finish that carried one (stage_done `read`): seconds from the stage
    * starting to the first movement or button press. Absent until the first such finish, and in
@@ -315,9 +320,12 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
       const s = stageOf(acc, ev.q, ev.i, ev.k);
       s.dones++;
       s.done++;
-      histAdd(s.dt, ev.dt);
+      // Only a first finish feeds the stage-time histogram; replays are counted apart.
+      if (ev.n <= 1) histAdd(s.dt, ev.dt);
+      else s.replays = (s.replays ?? 0) + 1;
       histAdd(s.tDone, ev.t);
-      if (ev.read !== undefined) histAdd((s.read ??= {}), ev.read);
+      // Like `dt`: reading time of a first finish only.
+      if (ev.read !== undefined && ev.n <= 1) histAdd((s.read ??= {}), ev.read);
       return;
     }
     case "quest_done": {
@@ -527,6 +535,7 @@ function mergeStage(a: StageAcc, b: StageAcc): void {
   a.fail += b.fail;
   a.abandon += b.abandon;
   a.retry += b.retry;
+  if (b.replays) a.replays = (a.replays ?? 0) + b.replays;
   if (b.read) histMerge((a.read ??= {}), b.read);
 }
 

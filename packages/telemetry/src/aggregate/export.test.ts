@@ -228,7 +228,8 @@ describe("games under the floor", () => {
     const r1 = await runExport({ source: sourceOf(early), dir: DIR, now: T0 + DAY, fs, pending });
     expect(r1.games).toEqual([]);
     expect(r1.pending).toEqual(["gamealpha1"]);
-    expect([...fs.files.keys()]).toEqual(["/t/state.json"]);
+    // The per-session guard's private state sits beside the pending store (never committed).
+    expect([...fs.files.keys()].filter((k) => !k.startsWith("/t/pending/"))).toEqual(["/t/state.json"]);
     expect(pending.map.get("gamealpha1")!.versions["1"]!.began).toBe(2);
     // Repeating the run (state lost) folds nothing twice.
     fs.files.delete("/t/state.json");

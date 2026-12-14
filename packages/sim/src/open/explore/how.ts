@@ -5,6 +5,7 @@
  */
 import type { HowCtx } from "../../guide/registry";
 import { registerHow } from "../../guide/registry";
+import { rideWords } from "../../guide/ride";
 import { registerTodoSource } from "../tutorial/todo";
 import { exploreTodo } from "./todo";
 
@@ -17,7 +18,7 @@ function discover(h: HowCtx): string {
     const up = roofs(h) ? " Some are up on roofs: press {jump} at a ladder to climb." : "";
     return `Look for a glint. Press {interact} to search a stash or read a note; walk over a find to pick it up.${up}`;
   }
-  return "Walk or drive to the marker. A place counts as found once you reach it.";
+  return `Walk or ${rideWords(h.g).go} to the marker. A place counts as found once you reach it.`;
 }
 
 /** The how lines and the free-roam source of exploration (one line in register.ts). */

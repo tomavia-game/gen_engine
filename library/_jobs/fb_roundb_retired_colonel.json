@@ -1,0 +1,122 @@
+{
+ "job": "fb_roundb_retired_colonel",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_retired_colonel",
+   "kind": "character",
+   "name": "Retired Colonel",
+   "tags": [
+    "retired",
+    "colonel",
+    "npc",
+    "modern",
+    "adult",
+    "hotel",
+    "manor",
+    "guest",
+    "mystery",
+    "humanoid",
+    "civilian",
+    "period",
+    "white",
+    "stout",
+    "man"
+   ],
+   "desc": "NPC: a stout adult man in his sixties with a white walrus moustache, a tweed jacket, a monocle and a walking stick.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_retired_colonel.webp",
+   "w": 1208,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 174,
+      "h": 320,
+      "px": 74,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 176,
+      "y": 9,
+      "w": 212,
+      "h": 317,
+      "px": 113,
+      "py": 317
+     },
+     {
+      "x": 390,
+      "y": 7,
+      "w": 201,
+      "h": 319,
+      "px": 93,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 593,
+      "y": 1,
+      "w": 213,
+      "h": 325,
+      "px": 78,
+      "py": 325
+     },
+     {
+      "x": 808,
+      "y": 0,
+      "w": 199,
+      "h": 326,
+      "px": 82,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1009,
+      "y": 16,
+      "w": 199,
+      "h": 310,
+      "px": 117,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.981,
+   "colors": [
+    "#886734",
+    "#674926",
+    "#462a16",
+    "#ecaa75",
+    "#994623"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_retired_colonel#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:34.964Z"
+}

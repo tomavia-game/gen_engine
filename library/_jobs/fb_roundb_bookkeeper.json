@@ -1,0 +1,122 @@
+{
+ "job": "fb_roundb_bookkeeper",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_bookkeeper",
+   "kind": "character",
+   "name": "Bookkeeper",
+   "tags": [
+    "bookkeeper",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "fixer",
+    "accountant",
+    "clerk",
+    "debt",
+    "collector",
+    "noir",
+    "humanoid",
+    "civilian",
+    "period",
+    "green"
+   ],
+   "desc": "NPC: a thin adult man bookkeeper in a grey waistcoat with sleeve garters, round glasses and a green eyeshade, holding a ledger under one arm.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_bookkeeper.webp",
+   "w": 908,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 104,
+      "h": 320,
+      "px": 54,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 106,
+      "y": 18,
+      "w": 169,
+      "h": 311,
+      "px": 83,
+      "py": 311
+     },
+     {
+      "x": 277,
+      "y": 16,
+      "w": 171,
+      "h": 313,
+      "px": 85,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 450,
+      "y": 8,
+      "w": 159,
+      "h": 321,
+      "px": 58,
+      "py": 321
+     },
+     {
+      "x": 611,
+      "y": 0,
+      "w": 151,
+      "h": 329,
+      "px": 58,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 764,
+      "y": 21,
+      "w": 144,
+      "h": 308,
+      "px": 74,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.966,
+   "colors": [
+    "#785944",
+    "#563a2a",
+    "#e5a679",
+    "#3a2417",
+    "#e4c9a8"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_bookkeeper#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:43.873Z"
+}

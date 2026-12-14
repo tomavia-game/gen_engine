@@ -15,8 +15,17 @@ const LINES: Record<JobFailure["kind"], string> = {
   internal: "Something went wrong on our side while making your game. Try again with the same idea or a new one.",
 };
 
+/** Sentences for single verification codes that say more than "the playtests could not finish it". */
+const CODE_LINES: Record<string, string> = {
+  "choice.decides_nothing": "The game's final choice did not change how it ends, and we could not repair it. Try again, or ask for a different ending.",
+};
+
 export function failureLine(job: Pick<Job, "status" | "failure" | "error">): string | undefined {
   if (job.status !== "failed") return undefined;
+  // The engine explained this failure in the game's own terms: show its sentence.
+  if (job.failure?.told && job.error?.trim()) return job.error;
+  const code = job.failure?.codes?.find((c) => CODE_LINES[c]);
+  if (code) return CODE_LINES[code];
   const kind = job.failure?.kind;
   return (kind && LINES[kind]) || job.error;
 }

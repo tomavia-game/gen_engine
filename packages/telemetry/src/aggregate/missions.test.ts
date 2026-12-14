@@ -8,6 +8,7 @@ import { canonical, foldBatch, mergeAcc, newGameAcc, type GameAcc } from "./acc"
 import { buildCalibration } from "./calibration";
 import { sanitizeBatch } from "./closed";
 import { buildLessons } from "./lessons";
+import { SESSION_CAPS, SessionGuard } from "./session";
 import { summarizeGame } from "./summary";
 import { accOf, closedFor, foldThrough, shuffled, synthSessions, type SynthGame } from "./testing";
 
@@ -193,5 +194,79 @@ describe("reading time in the calibration", () => {
     const c = buildCalibration(none, {}, NOW);
     expect(c.steps.every((s) => s.readS === null)).toBe(true);
     expect(c.readingByDifficulty).toEqual({});
+  });
+});
+
+/** Folds batches as the export does: closed set, then the per-session guard, then the fold. */
+function foldGuarded(acc: GameAcc, batches: readonly TelemetryBatch[], closed = CLOSED): { acc: GameAcc; guard: SessionGuard } {
+  const guard = new SessionGuard(NOW);
+  for (const b of batches) {
+    const ok = guard.admit(sanitizeBatch(b, closed).batch);
+    if (ok) foldBatch(acc, ok, { newSender: b.seq === 0 && !b.auto });
+  }
+  return { acc, guard };
+}
+
+/** One session id sending `n` batches, each full of fails, retries, abandons, offers, starts and passes of one mission stage. */
+function floodOf(game: string, n: number, quest = "m_heist", stage = 1, k = "escort"): TelemetryBatch[] {
+  return Array.from({ length: n }, (_x, seq) => {
+    const ev: TelemetryEvent[] = seq === 0 ? [{ e: "begin", t: 1 }] : [];
+    for (let j = 0; j < 4; j++) {
+      ev.push({ e: "mission", t: 2, q: quest, s: "offered" }, { e: "mission", t: 2, q: quest, s: "started" });
+      ev.push({ e: "mission", t: 2, q: quest, i: stage, s: "failed" }, { e: "mission", t: 2, q: quest, i: stage, s: "retry" });
+      ev.push({ e: "stage", t: 2, q: quest, i: stage, k, n: 2 + j });
+    }
+    ev.push({ e: "mission", t: 3, q: quest, i: stage, s: "abandoned" }, { e: "mission", t: 3, q: quest, s: "passed" });
+    return {
+      v: 1, s: "floodXsessionXmission1", g: game, gv: 1, seq, dev: "desktop", inp: "keyboard", kind: "open_city", diff: "standard", r: "3d",
+      played: 30, wall: 30, ev,
+    } as TelemetryBatch;
+  });
+}
+
+describe("one session flooding mission events", () => {
+  it("moves the mission's row by at most the per-session caps", () => {
+    const honest = synthSessions(CITY, 20, 11);
+    const base = foldGuarded(newGameAcc(CITY.id), honest).acc;
+    const { acc, guard } = foldGuarded(newGameAcc(CITY.id), [...honest, ...floodOf(CITY.id, 300)]);
+    const row = (a: GameAcc) => summarizeGame(a, NOW, null, undefined, { closed: CLOSED }).missions!.find((r) => r.quest === "m_heist")!;
+    const before = row(base);
+    const after = row(acc);
+    const tries = 1 + SESSION_CAPS.replaysPerStage;
+    const d = (f: (r: typeof before) => number) => f(after) - f(before);
+    // A stage is tried at most 1 + replaysPerStage times a session: that many fails and abandons, replaysPerStage retries.
+    expect(d((r) => r.failed)).toBe(tries);
+    expect(d((r) => r.retried)).toBe(SESSION_CAPS.replaysPerStage);
+    expect(d((r) => r.abandoned)).toBe(tries);
+    expect(d((r) => r.passed)).toBe(1);
+    // Offered and started: once, and once again after each abandon kept.
+    expect(d((r) => r.offered)).toBe(1 + tries);
+    expect(d((r) => r.started)).toBe(1 + tries);
+    expect(d((r) => r.stages[1]!.failed)).toBe(tries);
+    expect(d((r) => r.stages[1]!.abandoned)).toBe(tries);
+    expect(d((r) => r.stages[1]!.reached)).toBe(0);
+    // Everything else of the 300 batches was dropped by the guard, and the session's total cap was never needed.
+    expect(guard.dropped).toBeGreaterThan(300 * 20 - 30);
+    expect(tries * 2 + SESSION_CAPS.replaysPerStage + 1 + 2 * (1 + tries)).toBeLessThan(SESSION_CAPS.mission);
+    console.log(`mission flood: failed +${d((r) => r.failed)}, retried +${d((r) => r.retried)}, abandoned +${d((r) => r.abandoned)}, offered +${d((r) => r.offered)}, started +${d((r) => r.started)}, passed +${d((r) => r.passed)}; guard dropped ${guard.dropped}`);
+  });
+
+  it("does not make a mission lesson under the floors, and barely moves one over them", () => {
+    // One game (under the games floor) with honest play and the flood: no mission lesson.
+    const one = foldGuarded(newGameAcc("failcity01"), [...synthSessions(failing(1, "drive"), 30, 21), ...floodOf("failcity01", 300, "m_one", 1, "drive")], closedFor(failing(1, "drive"))).acc;
+    expect(buildLessons([one], {}, NOW).lessons.some((x) => x.text.includes("mission"))).toBe(false);
+    // Three games with a real finding; one of them flooded by one session: the numbers move little.
+    const games = [1, 2, 3].map((n) => failing(n, "steal"));
+    const clean = games.map((g, n) => foldGuarded(newGameAcc(g.id), synthSessions(g, 30, 20 + n + 1), closedFor(g)).acc);
+    const flooded = games.map((g, n) => foldGuarded(newGameAcc(g.id), [
+      ...synthSessions(g, 30, 20 + n + 1), ...(n === 0 ? floodOf(g.id, 300, "m_one", 1, "steal") : []),
+    ], closedFor(g)).acc);
+    const lessonOf = (accs: GameAcc[]) => buildLessons(accs, {}, NOW).lessons.find((x) => x.id === "objective.steal.open_city")!;
+    const a = lessonOf(clean);
+    const b = lessonOf(flooded);
+    expect(a.numbers.missionEndRate).toBeDefined();
+    expect(Math.abs(b.numbers.missionEndRate! - a.numbers.missionEndRate!)).toBeLessThan(0.05);
+    expect(b.numbers.tries! - a.numbers.tries!).toBeLessThanOrEqual(SESSION_CAPS.replaysPerStage);
+    console.log(`mission lesson: end rate ${a.numbers.missionEndRate} -> ${b.numbers.missionEndRate}, tries ${a.numbers.tries} -> ${b.numbers.tries}`);
   });
 });

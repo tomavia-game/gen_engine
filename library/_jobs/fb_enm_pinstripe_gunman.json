@@ -1,0 +1,127 @@
+{
+ "job": "fb_enm_pinstripe_gunman",
+ "group": "fb_foes_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_pinstripe_gunman",
+   "kind": "enemy",
+   "name": "Pinstripe Gunman",
+   "tags": [
+    "pinstripe",
+    "gunman",
+    "enemy",
+    "period",
+    "shooter",
+    "gang",
+    "gangster",
+    "criminal",
+    "gun",
+    "noir",
+    "red",
+    "black",
+    "dark",
+    "adult",
+    "man"
+   ],
+   "desc": "A period enemy, an adult man gangster of the 1930s in a dark pinstripe suit, a black fedora and a red tie aiming a revolver; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_pinstripe_gunman.webp",
+   "w": 1430,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 304,
+      "px": 51,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 194,
+      "y": 1,
+      "w": 237,
+      "h": 303,
+      "px": 81,
+      "py": 303
+     },
+     {
+      "x": 433,
+      "y": 8,
+      "w": 245,
+      "h": 296,
+      "px": 101,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 680,
+      "y": 21,
+      "w": 228,
+      "h": 283,
+      "px": 77,
+      "py": 283
+     }
+    ],
+    "attack": [
+     {
+      "x": 910,
+      "y": 29,
+      "w": 309,
+      "h": 275,
+      "px": 100,
+      "py": 275
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1221,
+      "y": 16,
+      "w": 209,
+      "h": 288,
+      "px": 87,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.789,
+   "colors": [
+    "#473a36",
+    "#29160b",
+    "#66534a",
+    "#e9ab76",
+    "#866956"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "gangster",
+    "criminal",
+    "gun",
+    "noir",
+    "period",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_pinstripe_gunman#0",
+    "batch": "fb_foes_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:38.393Z"
+}
