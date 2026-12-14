@@ -14,6 +14,7 @@ const roofs = (h: HowCtx) => (h.g.spec.open?.explore?.roofs ?? 0) > 0 && h.g.has
 
 function discover(h: HowCtx): string {
   const ref = h.o?.ref ?? "";
+  if (ref === "collectible") return `Walk over a find to pick it up; the marker shows the nearest.${roofs(h) ? " Some are up on roofs: press {jump} at a ladder to climb." : ""}`;
   if (ref === "secret") {
     const up = roofs(h) ? " Some are up on roofs: press {jump} at a ladder to climb." : "";
     return `Look for a glint. Press {interact} to search a stash or read a note; walk over a find to pick it up.${up}`;

@@ -526,6 +526,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** text names only moves the game has, and a sign adds to its region's banner rather than repeating it.
 - **Round C:** (to be replayed)
 
+### #128: "Flask Hunt" finds any stash, not flasks
+- **Seen in:** cannery-row, round A; severity minor; area pipeline
+- **Symptom:** "Find 3 hidden Silver Flasks around Fishtown" paid out on any three secret stashes; the "Silver Flask 0 / 6" chip never moved; the item text said "Find all 10".
+- **Root cause:** the mission's stage was compiled as `discover secret`, which counts every secret of the world (stashes, notes and collectibles alike: `discoverCount`, `packages/sim/src/open/explore/logic.ts`), and the objective had no way to count the collectible alone. The collectible's total comes from the world's placements, while its item text kept the model's number. Nothing compared a hunt's words with what its stage counts.
+- **Fix:** the `discover` objective takes ref `"collectible"` (additive: the sim counts and guides to the game's collectible only, `explore/logic.ts`, `explore/guide.ts`, `explore/how.ts`; verify's discover checks and the solver accept it; the flesh settle turns it back into `secret` when the world hides no collectible). `settleCollectibleHunts` (`compile/open/flesh/hunt.ts`, before `settleFlesh`): a mission discover of hidden things whose mission names the collectible counts the collectible, its line names it with no district ("Find 3 Lucky Dice"), and a total in a collectible's text goes ("Find them all").
+- **Check:** `packages/sim/src/open/explore/explore.test.ts`, "a discover of the collectible counts only the collectible and guides to it" (a stash does not count). Compile test `packages/pipeline/src/compile/open/flesh/hunt.test.ts` (fails on the old compile: the stage stays `discover secret`).
+- **Rule:** a hunt for a named thing counts that thing; a count the world decides is not written into text.
+- **Not done:** no verify code for a stated total (compile removes it instead); Fog and Rye's two collectible items (Silver Flask and Silver Flasks) are #111's family.
+- **Round C:** (to be replayed)
+
 ## verify
 
 ### (no issue number: replay gate) The open-world bot softlocks in a room that opens when it is clear, and in a special region it strayed into

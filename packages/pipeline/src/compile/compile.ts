@@ -48,6 +48,7 @@ import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
 import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
+import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
 import { settleKeySources } from "./open/keysource";
 import { regionOrder, solve } from "./solver";
@@ -1073,6 +1074,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
   // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
+  // A hunt for the collectible counts the collectible; its text names no total (issue #128).
+  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
