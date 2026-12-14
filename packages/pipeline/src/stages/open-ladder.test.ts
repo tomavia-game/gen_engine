@@ -356,11 +356,14 @@ describe("an unplayed stage of a stored game, as a model-free repair", () => {
     // A first stage that passed as the mission was taken: its actions move to the new first stage's begin.
     const first = city();
     const fq = first.quests[qi]!;
-    fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "give_item", ref: "med_kit", n: 1, at: "", text: "" }];
+    // What is safe to run twice (a flag) goes to its begin, which runs again on every retry; what must happen once
+    // (money) stays in its completion actions (code review 5, e1 and B2).
+    fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "set_flag", ref: "witness_first", n: 0, at: "", text: "" }, { do: "give_money", ref: "", n: 2, at: "", text: "" }];
     const fb = parseSpec(first);
     const fr = unplayedFix(report([], [{ ...i, path: `quests[${qi}].stages[0]` }])).apply(fb).spec.quests[qi]!;
-    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "give_item" && a.ref === "med_kit")).toBe(true);
-    expect(fr.stages[0]!.then.some((a) => a.do === "give_item" && a.ref === "med_kit")).toBe(false);
+    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "set_flag" && a.ref === "witness_first")).toBe(true);
+    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "give_money")).toBe(false);
+    expect(fr.stages[0]!.then.filter((a) => a.do === "give_money")).toHaveLength(1);
     const after = r.spec.quests[qi]!;
     expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
     expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);

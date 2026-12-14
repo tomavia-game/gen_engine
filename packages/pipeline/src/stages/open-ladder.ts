@@ -20,6 +20,7 @@
  */
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { settleFinale } from "../compile/open/seals";
+import { moveFirstDone } from "../compile/open/sense";
 import { finaleRegion } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
@@ -351,8 +352,9 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
       const next = q.stages[1]!;
       // A first stage passed as the mission was taken: what it began and what it did when done both happen as the
       // new first stage begins (not when that stage ends: code review 5, e1).
-      const moved = [...(st.begin ?? []), ...(st.then ?? [])];
-      if (moved.length) next.begin = [...moved, ...(next.begin ?? [])];
+      if ((st.begin ?? []).length) next.begin = [...(st.begin ?? []), ...(next.begin ?? [])];
+      // Its completion actions: what is safe twice to the new first stage's begin, the rest stays once-only in its then.
+      moveFirstDone(st.then ?? [], next, q.stages.slice(1));
     }
     q.stages.splice(k, 1);
     out.push(`mission ${q.id} stage ${k + 1}: ${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""} passed in the moment it began; dropped`);
