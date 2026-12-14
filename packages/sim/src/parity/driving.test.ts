@@ -8,6 +8,10 @@
  * `accel` seconds; shapes and ratios are what carry over. The baseline next to each line is the
  * behaviour before this round.
  *
+ * Honesty about the numbers: none of the driving behaviours in the note has a measured source (all are
+ * tagged [C], convention; see parity/README.md). Every band in this file is therefore CHOSEN HERE as this
+ * engine's design target, not a measured value of another game.
+ *
  * Every measure is taken on the vehicle test world (vehicles/testkit.ts): a long straight
  * street at ROAD_Y and an open lot for collisions.
  */
