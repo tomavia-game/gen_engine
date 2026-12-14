@@ -114,6 +114,48 @@ Estimated total about $25 to $30 with a third on top for redone sheets; the rest
 
 **Contract touches**: none planned in `@gen/spec`. If portraits or animated animals need a manifest field or an asset kind, I tell the lead first. Stream B adds the state-visual slot keys to `slots.ts`; I add nothing there.
 
+### What was made (state at 07:45 UTC; redos from review still running)
+
+| Group | Images | Assets | What |
+|---|---|---|---|
+| `fb_state_*` | 14 | 14 | Stream B's brief: six directional wrecks, explosion, fire, smoke and water flipbooks, three debris sets, scorch marks |
+| `fb_poi_<setting>` | 92 | 184 | Points of interest for every kind in nine settings (modern gaps, medieval, frontier, wilds, snow, tropical, far future, wasteland, haunted), tagged with their biomes |
+| `fb_street` | 68 | 68 | Sidewalk, roof and two facades for twelve biomes, roads and lane markings where needed, facades for downtown, harbor, the old town and the suburbs |
+| `fb_folk_*`, `fb_foes_*`, `fb_bosses_open` | 110 | 110 | Townsfolk, hostile kinds and bosses for the seven new settings and the gaps of city and countryside |
+| `fb_vehicles` | 26 | 26 | Vehicles and mounts as directional sets |
+| `fb_bosses`, `fb_enemies`, `fb_folk_regional`, `fb_weapons`, `fb_proj`, `fb_items` | 94 | 137 | What regional games asked for most and did not get |
+| `fb_blocks`, `fb_animals`, `fb_animals_walk`, `fb_spooky` | 43 | 119 | Survival blocks and stations, 36 animals, 16 animated animals, a dark forest set |
+
+Contact sheets of every group are next to this doc in `i-art/` (`<group>_<page>.webp`).
+
+### Decisions taken while building (each with its reason)
+
+1. **The setting is a role on the art and a rule in the resolver** (`packages/pipeline/src/assets/setting.ts`), not vocabulary. Biome ids are shared between settings, so a biome tag alone cannot tell a frontier town from a wasteland. The rule reads the compiled spec (the regions' biomes, then the title, tagline, synopsis and the hero's look), needs a clear lead, and stays silent otherwise; silent means the game resolves as it did before. It does not read the design sheet because the sheet has no setting axis and the spec does not store one; adding one is a contract change for the streams that own the sheet, and the measured rule is right for the stored games (Evidence, below).
+2. **Town settings follow the game, land settings follow the biome.** A frontier, medieval, wasteland or far-future game gets its own kind of building wherever a district lies (a medieval capital is biome `city`, whose own pieces are modern); snow, tropical and haunted pieces are used only in their own biomes.
+3. **Facades: the fault was in the tooling, so the fix is too.** The first street batch came back with a faint second row of windows at every storey joint. Cause: the seam repair cross-fades a half-shifted copy of the image into the edges. That is why the first open-world facades have "ragged window light" (STATUS). Fixed with an edge-matching repair that moves nothing and a prompt for one centred opening; all 30 facades were redrawn and five added for the old town, the suburbs and downtown, so every settled biome has a clean one. New facades carry the role `storey` and are preferred; the old ones stay for published games.
+4. **A faint wash of backdrop is cut in processing** (alpha below 20). Several reviewers found a pale box behind poses, invisible on grey and visible on dark ground. Reprocessing from the cached download costs nothing.
+5. **Hurt-pose "tick" marks are accepted, motion lines and baked effects are not.** The first library's own sprites carry small ticks on the hurt pose; speed streaks, impact bursts, thrown objects and muzzle flashes painted into a pose were redone, and pose prompts now forbid them.
+6. **Adults must read as adults.** Four townsfolk came back looking like children (a diver in swimwear among them); they were redrawn with explicit adult proportions, not shipped.
+7. **No gun icons were requested** (see item 7 of the audit reading).
+8. **Animated animals are new assets** (`crt_<name>_w`), preferred by `creature:` slots through the role `animated`; the single views stay for published games. The 2D fallback shows them as a still frame until stream B's one-line change lands (told to B).
+9. **Three boss hurt frames were dropped at manifest level** (job records edited, images untouched): `bos_clockwork_dragon`, `bos_frost_dragon`, `bos_swamp_hag`. A frame-by-frame review of all 38 old bosses and 133 old enemies found these three and no left-facing sprite, so STATUS's "wrong enemy facings" no longer describes the library.
+10. **The player slot draws only from hero art** (`role: "hero"`): an NPC sheet has no jump or attack frames. **A human boss look needs humanoid boss art** (`figure.ts`): found through the blind pairs, where a man in a cream suit had resolved to a treasure chest with teeth.
+11. **A wood the game itself calls haunted draws the dark forest set** (`themeArtBiome`): only when the title, the tagline or the region's own name says so, never from the tone line.
+
+### Review results (Fable sub-agents with the rubric above; the lead read a sample of every group)
+
+| Sheets | Assets | Clean pass | Redone | Notes |
+|---|---|---|---|---|
+| State visuals | 14 | 13 | 1 (hover wreck: front and back were ambiguous) | The scorch marks were redone before review (pale fringe) |
+| Points of interest | 184 | 174 | 10 | Setting drift in the far-future set (wood and canvas), two tower entrances cut flat at the top, an opaque scene behind a gate |
+| Street textures | 63 | 29 | 30 facades (tooling fault, see decision 3), 7 ground textures (objects or ruts baked in) | |
+| Townsfolk and hostile kinds (settings) | 85 | 63 | 16, 5 reprocessed | Child-looking adults, props that jump between poses, backdrop wash |
+| Bosses (settings) | 20 | 15 | 3 | Rearing used for both wind-up and hurt |
+| Vehicles and mounts | 26 | 22, 4 kept with notes | 0 | All six views in the right order on all 26 |
+| Regional bosses and enemies | 60 | 29 (41 with hurt ticks accepted) | 16, 2 reprocessed | Theme words painted literally (a castle on a chest's back), baked effects |
+| Regional characters, weapons, projectiles, icons | 77 | 52 | 12 weapons (hands painted in: a wording fault in the art list), 2 icons, 7 characters | |
+| Survival, animals, dark forest | 119 | 108 | 9, 1 reprocessed | Walk cycles whose two steps were the same pose |
+
 ### Spend
 
 | When | What | Requests | $ | Ledger total |

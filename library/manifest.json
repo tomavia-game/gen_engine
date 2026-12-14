@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T07:42:17.623Z",
+ "generatedAt": "2026-12-14T07:43:23.042Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -4224,76 +4224,76 @@
     "crypt"
    ],
    "file": "character/chr_fb_lamplighter.webp",
-   "w": 1287,
-   "h": 330,
+   "w": 1094,
+   "h": 327,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 10,
-      "w": 188,
+      "y": 7,
+      "w": 161,
       "h": 320,
-      "px": 66,
+      "px": 57,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 190,
-      "y": 13,
-      "w": 227,
-      "h": 317,
-      "px": 96,
-      "py": 317
+      "x": 163,
+      "y": 12,
+      "w": 180,
+      "h": 315,
+      "px": 85,
+      "py": 315
      },
      {
-      "x": 419,
-      "y": 11,
-      "w": 224,
-      "h": 319,
-      "px": 100,
-      "py": 319
+      "x": 345,
+      "y": 10,
+      "w": 190,
+      "h": 317,
+      "px": 89,
+      "py": 317
      }
     ],
     "cast": [
      {
-      "x": 645,
-      "y": 4,
-      "w": 195,
-      "h": 326,
-      "px": 62,
-      "py": 326
+      "x": 537,
+      "y": 5,
+      "w": 184,
+      "h": 322,
+      "px": 78,
+      "py": 322
      },
      {
-      "x": 842,
+      "x": 723,
       "y": 0,
-      "w": 232,
-      "h": 330,
-      "px": 93,
-      "py": 330
+      "w": 190,
+      "h": 327,
+      "px": 84,
+      "py": 327
      }
     ],
     "hurt": [
      {
-      "x": 1076,
-      "y": 8,
-      "w": 211,
-      "h": 322,
-      "px": 95,
-      "py": 322
+      "x": 915,
+      "y": 4,
+      "w": 179,
+      "h": 323,
+      "px": 71,
+      "py": 323
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 26,
-   "hueShare": 0.984,
+   "hue": 22,
+   "hueShare": 0.994,
    "colors": [
-    "#472a17",
-    "#a95626",
-    "#684529",
-    "#886543",
-    "#b68857"
+    "#482716",
+    "#774728",
+    "#ba5426",
+    "#f5b578",
+    "#966944"
    ],
    "roles": [
     "npc",
@@ -4303,7 +4303,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_chr_lamplighter#0",
+    "sheet": "fb_chr_lamplighter#1",
     "batch": "fb_folk_haunted"
    }
   },
@@ -5654,76 +5654,76 @@
     "city"
    ],
    "file": "character/chr_fb_rain_commuter.webp",
-   "w": 1024,
-   "h": 324,
+   "w": 959,
+   "h": 323,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 4,
-      "w": 162,
+      "y": 3,
+      "w": 152,
       "h": 320,
-      "px": 71,
+      "px": 53,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 164,
-      "y": 5,
-      "w": 165,
-      "h": 319,
-      "px": 79,
-      "py": 319
+      "x": 154,
+      "y": 7,
+      "w": 166,
+      "h": 316,
+      "px": 74,
+      "py": 316
      },
      {
-      "x": 331,
-      "y": 5,
-      "w": 165,
-      "h": 319,
-      "px": 80,
-      "py": 319
+      "x": 322,
+      "y": 7,
+      "w": 168,
+      "h": 316,
+      "px": 71,
+      "py": 316
      }
     ],
     "cast": [
      {
-      "x": 498,
+      "x": 492,
       "y": 0,
-      "w": 169,
-      "h": 324,
-      "px": 80,
-      "py": 324
+      "w": 152,
+      "h": 323,
+      "px": 61,
+      "py": 323
      },
      {
-      "x": 669,
-      "y": 3,
-      "w": 176,
-      "h": 321,
-      "px": 82,
-      "py": 321
+      "x": 646,
+      "y": 0,
+      "w": 151,
+      "h": 323,
+      "px": 63,
+      "py": 323
      }
     ],
     "hurt": [
      {
-      "x": 847,
-      "y": 0,
-      "w": 177,
-      "h": 324,
-      "px": 106,
-      "py": 324
+      "x": 799,
+      "y": 4,
+      "w": 160,
+      "h": 319,
+      "px": 90,
+      "py": 319
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
    "hue": 24,
-   "hueShare": 0.948,
+   "hueShare": 0.504,
    "colors": [
-    "#665548",
-    "#382b26",
-    "#643d24",
-    "#866a57",
-    "#f6b679"
+    "#2a2626",
+    "#544c48",
+    "#796455",
+    "#160c08",
+    "#e7a977"
    ],
    "roles": [
     "npc",
@@ -5733,7 +5733,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_chr_rain_commuter#0",
+    "sheet": "fb_chr_rain_commuter#1",
     "batch": "fb_folk_modern"
    }
   },
@@ -5763,76 +5763,76 @@
     "suburbs"
    ],
    "file": "character/chr_fb_ranch_hand.webp",
-   "w": 979,
-   "h": 333,
+   "w": 930,
+   "h": 329,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 13,
-      "w": 123,
+      "y": 9,
+      "w": 108,
       "h": 320,
-      "px": 60,
+      "px": 64,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 125,
-      "y": 18,
+      "x": 110,
+      "y": 19,
       "w": 178,
-      "h": 315,
-      "px": 90,
-      "py": 315
+      "h": 310,
+      "px": 88,
+      "py": 310
      },
      {
-      "x": 305,
+      "x": 290,
       "y": 18,
-      "w": 185,
-      "h": 315,
-      "px": 96,
-      "py": 315
+      "w": 179,
+      "h": 311,
+      "px": 89,
+      "py": 311
      }
     ],
     "cast": [
      {
-      "x": 492,
-      "y": 7,
+      "x": 471,
+      "y": 10,
       "w": 161,
-      "h": 326,
-      "px": 59,
-      "py": 326
+      "h": 319,
+      "px": 65,
+      "py": 319
      },
      {
-      "x": 655,
+      "x": 634,
       "y": 0,
-      "w": 162,
-      "h": 333,
-      "px": 63,
-      "py": 333
+      "w": 152,
+      "h": 329,
+      "px": 66,
+      "py": 329
      }
     ],
     "hurt": [
      {
-      "x": 819,
-      "y": 7,
-      "w": 160,
-      "h": 326,
-      "px": 89,
-      "py": 326
+      "x": 788,
+      "y": 16,
+      "w": 142,
+      "h": 313,
+      "px": 75,
+      "py": 313
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 23,
-   "hueShare": 0.788,
+   "hue": 29,
+   "hueShare": 0.687,
    "colors": [
-    "#572a16",
-    "#864929",
-    "#5a5a65",
-    "#f9b887",
-    "#c98645"
+    "#484648",
+    "#673a17",
+    "#636c75",
+    "#885625",
+    "#e6c898"
    ],
    "roles": [
     "npc",
@@ -5843,7 +5843,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_chr_ranch_hand#0",
+    "sheet": "fb_chr_ranch_hand#1",
     "batch": "fb_folk_rural"
    }
   },
