@@ -1,0 +1,166 @@
+// HUD layout checks on the HUD dev page (dev-ui/, mock state, no renderer, no model calls).
+//
+//   tracker (#141)  a quest title of PLAIN_LIMITS.questTitle characters (@gen/verify) in the
+//                   tracker, in each of the six UI themes, at 1280x720 and a phone held sideways
+//                   (844x390, touch): no text in the tracker is clipped (every text line lies
+//                   inside each box that clips it, so an ellipsis or a line clamp fails) and
+//                   each quest's title ends above its instruction.
+//
+// Usage (one browser at a time on the build machine):
+//   scripts/heavy.sh --browser node packages/runtime/scripts/hud-layout.mjs --out DIR
+// Options: --only tracker  --themes parchment,neon,...  --sizes desktop,phone
+// One PASS or FAIL line per step, non-zero exit on a FAIL, screenshots in --out.
+import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, "../../..");
+const arg = (name, def) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : def;
+};
+const out = arg("out", "/tmp/gen-hud-layout");
+const only = arg("only", "tracker").split(",");
+const THEMES = arg("themes", "parchment,minimal,neon,pixel,spooky,cozy").split(",");
+const sizes = arg("sizes", "desktop,phone").split(",");
+const SIZES = {
+  desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
+  phone: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+};
+
+// The longest quest title a game may have, from the text check that enforces it.
+const verifyText = await readFile(join(repo, "packages/verify/src/text.ts"), "utf8");
+const LIMIT = Number(/questTitle:\s*(\d+)/.exec(verifyText)?.[1] ?? 0);
+const LONG_TITLE = (() => {
+  // Straw Sentinel's title (#141) made as long as the limit allows, in plain words.
+  const words = "Guard the Pumpkin Field till Dawn at Wexmoor Lantern Hollow Gate".split(" ");
+  let t = "";
+  for (const w of words) if ((t ? t.length + 1 : 0) + w.length <= LIMIT) t = t ? `${t} ${w}` : w;
+  return t.length < LIMIT ? t + "s".repeat(LIMIT - t.length) : t;
+})();
+await mkdir(out, { recursive: true });
+execFileSync("node", [join(here, "../dev-ui/build.mjs")], { stdio: "ignore" });
+const PAGE = "file://" + resolve(here, "../dev-ui/index.html");
+const browser = await chromium.launch();
+let failed = 0;
+const lines = [];
+const say = (ok, step, detail) => {
+  if (!ok) failed++;
+  const l = `${ok ? "PASS" : "FAIL"} ${step}: ${detail}`;
+  lines.push(l);
+  console.log(l);
+};
+
+/** In the page: helpers for clipped text and intersecting boxes. */
+const PROBE = () => {
+  const hidden = (e) => {
+    for (let n = e; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) < 0.05) return true;
+    }
+    return false;
+  };
+  const label = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].join(".")}`;
+  /** Text lines (Range rects) that fall outside a box that clips them, under `root`. */
+  window.__clipped = (sel) => {
+    const outp = [];
+    for (const root of document.querySelectorAll(sel)) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const txt = n.textContent.trim();
+        if (!txt || hidden(n.parentElement)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+        let bad = "";
+        for (let a = n.parentElement; a && !bad; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.overflowX === "visible" && cs.overflowY === "visible" && cs.textOverflow !== "ellipsis") continue;
+          const b = a.getBoundingClientRect();
+          const l = b.left + a.clientLeft, t = b.top + a.clientTop;
+          const r = l + a.clientWidth, btm = t + a.clientHeight;
+          for (const x of rects) {
+            if (x.left < l - 1 || x.right > r + 1 || x.top < t - 1 || x.bottom > btm + 1) {
+              bad = `"${txt.slice(0, 40)}" cut by ${label(a)} (${Math.round(Math.max(l - x.left, x.right - r, 0))}x${Math.round(Math.max(t - x.top, x.bottom - btm, 0))} px out)`;
+              break;
+            }
+          }
+          if (a.classList.contains("gx-root")) break;
+        }
+        if (bad) outp.push(bad);
+      }
+    }
+    return outp;
+  };
+  /** Pairs of visible boxes (each matched element) that intersect by more than a pixel. */
+  window.__overlaps = (sels) => {
+    const els = [];
+    for (const q of sels) for (const e of document.querySelectorAll(q)) {
+      if (els.some((x) => x.e === e) || hidden(e)) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      els.push({ e, r, q });
+    }
+    const hits = [];
+    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+      const a = els[i], b = els[j];
+      if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 1 && h > 1) hits.push(`${label(a.e)} x ${label(b.e)} (${Math.round(w)}x${Math.round(h)})`);
+    }
+    const off = els.filter((x) => x.r.left < -1 || x.r.top < -1 || x.r.right > innerWidth + 1 || x.r.bottom > innerHeight + 1).map((x) => `${label(x.e)} off screen`);
+    return { hits: [...hits, ...off], n: els.length };
+  };
+};
+
+async function open(size, query) {
+  const ctx = await browser.newContext({ ...SIZES[size], reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(PROBE);
+  const params = new URLSearchParams({ bare: "1", ...query, ...(SIZES[size].hasTouch ? { kind: "touch" } : {}) });
+  await page.goto(`${PAGE}?${params}`);
+  await page.waitForTimeout(900);
+  return { page, errors, close: () => ctx.close() };
+}
+
+// ------------------------------------------------------------------ #141
+if (only.includes("tracker")) {
+  if (LONG_TITLE.length !== LIMIT || !LIMIT) say(false, "tracker setup", `could not build a ${LIMIT}-character title`);
+  for (const size of sizes) for (const theme of THEMES) {
+    const { page, errors, close } = await open(size, { state: "playing", theme, qtitle: LONG_TITLE });
+    await page.waitForSelector(".gx-quests", { timeout: 10000 });
+    const r = await page.evaluate((title) => {
+      const clipped = window.__clipped(".gx-quests");
+      const order = [];
+      for (const q of document.querySelectorAll(".gx-quest")) {
+        const t = q.querySelector(".gx-quest-title")?.getBoundingClientRect();
+        const x = q.querySelector(".gx-quest-text")?.getBoundingClientRect();
+        if (t && x && t.bottom > x.top + 1) order.push(`title over its instruction by ${Math.round(t.bottom - x.top)} px`);
+      }
+      const shown = [...document.querySelectorAll(".gx-quest-title")].some((e) => e.textContent.trim() === title);
+      const lines = (() => {
+        const s = [...document.querySelectorAll(".gx-quest-title span")].find((e) => e.textContent.trim() === title);
+        if (!s) return 0;
+        return Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight || "16"));
+      })();
+      return { clipped, order, shown, lines };
+    }, LONG_TITLE);
+    await page.screenshot({ path: join(out, `tracker_${size}_${theme}.png`) });
+    const bad = [...r.clipped, ...r.order, ...(r.shown ? [] : ["the title is not in the tracker"]), ...errors];
+    say(!bad.length, `tracker ${size} ${theme}`, bad.length ? bad.slice(0, 3).join("; ") : `"${LONG_TITLE}" (${LIMIT} characters) whole, on ${r.lines} line${r.lines === 1 ? "" : "s"}`);
+    await close();
+  }
+}
+
+await writeFile(join(out, "report.txt"), lines.join("\n") + "\n");
+await browser.close();
+console.log(failed ? `${failed} step(s) failed` : "all steps passed");
+process.exit(failed ? 1 : 0);

@@ -18,7 +18,7 @@ import { OwIcon, OwItemIcon } from "./icons";
 import { mapView } from "./geo";
 import { OpenKey, openKeyWord, useWheelHold, type OpenAction } from "./keys";
 import { KIND_LABEL, TIMER_LOW, activeMission, lawName, moneyText, raceText, stepText, timerText } from "./missions";
-import { PHASE_LABEL, clockText, lastMoney, nightWarning, speedFill, wantedAdvice } from "./status";
+import { PHASE_LABEL, clockText, lastMoney, nightWarning, placeLabel, speedFill, wantedAdvice } from "./status";
 import { injectOpenStyles } from "./styles";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
@@ -149,8 +149,8 @@ function Cluster(): ReactElement {
       <div className="gx-ow-mini" role="img" aria-label={`Minimap${district ? `, ${district}` : ""}${route ? `. Route to ${route.label}, ${formatDistance(route.dist)}` : ""}`}>
         {world ? <Minimap onRoute={setRoute} /> : null}
         {district || inside ? (() => {
-          const place = inside ? `Inside ${inside}` : district;
-          return <div className={`gx-ow-place${place.length > 18 ? " is-long" : ""}`}>{place}</div>;
+          const place = placeLabel(inside, district);
+          return <div className={`gx-ow-place${place.long ? " is-long" : ""}`}>{place.text}</div>;
         })() : null}
       </div>
       {route ? (

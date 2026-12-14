@@ -50,7 +50,8 @@ const OPEN_CSS = css`
 .gx-root[data-theme="parchment"] .gx-ow-mini{box-shadow:0 0 0 3px #8a6238,0 0 0 5px #f6e8c8,0 4px 14px rgba(30,15,5,.45)}
 .gx-root[data-theme="cozy"] .gx-ow-mini{box-shadow:0 0 0 3px #fff8ee,0 0 0 5px var(--gx-accent),0 4px 14px rgba(0,0,0,.3)}
 .gx-ow-minimap-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
-.gx-ow-place{position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);white-space:nowrap;max-width:15em;overflow:hidden;text-overflow:ellipsis;
+/* #140: the place under the minimap wraps rather than lose its end ("Inside Velvet Ro..."); a short name stays one line. */
+.gx-ow-place{position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);width:max-content;max-width:15em;overflow-wrap:anywhere;text-align:center;
   padding:.1em .6em;border-radius:99px;font-size:.72em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
   background:rgba(10,12,20,.86);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 /* Long generated names ("Inside Lamp Row Safehouse") wrap onto two lines rather than lose their end. */

@@ -14,6 +14,16 @@ export function clockText(hour: number): string {
   return `${String(h).padStart(2, "0")}:${String(Math.min(59, Math.max(0, m))).padStart(2, "0")}`;
 }
 
+/**
+ * The label under the minimap: "Inside <building>" or the district, and whether it takes the
+ * two-line style. About 16 capitals fit the pill's one line; a longer label wraps (#140: it
+ * was cut to "INSIDE VELVET RO..."), so it gets the rounded-box style made for two lines.
+ */
+export function placeLabel(inside: string, district: string): { text: string; long: boolean } {
+  const text = inside ? `Inside ${inside}` : district;
+  return { text, long: text.length > 16 };
+}
+
 export const PHASE_LABEL: Record<ClockView["phase"], string> = { dawn: "Dawn", day: "Day", dusk: "Dusk", night: "Night" };
 
 /**

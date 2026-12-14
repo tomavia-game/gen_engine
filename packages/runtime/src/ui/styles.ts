@@ -361,7 +361,8 @@ const guidance = css`
 .gx-helpbtn-key{position:absolute;left:50%;bottom:-.95em;transform:translateX(-50%);font-size:.62em;pointer-events:none}
 .gx-quests{max-width:21em;min-width:13em}
 .gx-quest-title{gap:.45em}
-.gx-quest-title span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* #141: a title wraps (to two lines at PLAIN_LIMITS.questTitle) rather than lose its end; the lines under it move down. */
+.gx-quest-title span{min-width:0;overflow-wrap:anywhere;line-height:1.2}
 .gx-quest.is-main{padding:.55em .8em .6em}
 .gx-quest.is-main .gx-quest-text{font-size:1em}
 .gx-quest.is-side{font-size:.88em}
