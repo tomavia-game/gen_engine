@@ -859,6 +859,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** HUD labels take the game's own names (the law faction's name), never a fixed word.
 - **Round C:** (to be replayed: round B config 01)
 
+### #153: A companion's orders take the action keys: with Moss beside you the Drip Loft cannot be bought
+- **Seen in:** ringside-couriers, cannery-row, round A; severity minor; area runtime
+- **Symptom:** at the for-sale sign the stack read "E Talk to Moss / T Tell Moss to wait here / U Part ways with Moss / Buy Drip Loft" (no key on the purchase) while the guide said "press T to buy it"; T told Moss to wait at the door.
+- **Root cause (stream C):** `promptStack` in `packages/runtime/src/input/prompts.ts` handed T and U out in list order and listed the nearby person's acts before the city's offers, so a companion (always in reach) pushed the purchase and a job's start or stop off the keys, while the sim's how lines for those steps (`packages/sim/src/open/city/how.ts`) always name `{option}`. The prompt tests covered a companion and a sale sign only apart; the bot buys through the sim command, not the keys. The 17 Interact presses were the script's own (the sim's Interact is edge-triggered and a press that closes a dialogue is consumed); each one rightly opened Moss's talk, which held E.
+- **Fix:** branch `c-study-c` (stream C), "Refs #153": the city's offers (buy the place here, start or stop a job) take the options ahead of displaced claims and the nearby person's acts.
+- **Check:** `packages/runtime/src/input/prompts.test.ts` > "keeps T for the place the guide says to buy with T while a companion stands beside the player (#153)" (fails on the old order: T was "Tell Moss to wait here").
+- **Rule:** the step the guide sends the player to do holds the key the guide's how line names; a person's or companion's own acts come after it, and a prompt never shows a key that does something else.
+- **Round C:** (to be replayed)
+
 ## assets
 
 ### #58: Library gaps: no goat mount, no scarecrow or crow, no hotel interior, no clockwork owlet
