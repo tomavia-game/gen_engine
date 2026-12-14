@@ -7,6 +7,8 @@ For every entry of [ROOT-CAUSES.md](ROOT-CAUSES.md), the test files its "Check:"
 - **cannot run there**: the test needs code the base lacks (the missing file or symbol is named): weaker proof than a failing assertion.
 - **timed out on the base**, **no test named**, **named test not found on any ref**: as they say.
 
+The middle class is reported as its own class, not as proof (the lead's ruling, 11:58 UTC): such a test exercises the fixed path; it does not show that the old code had the fault. For the blockers and majors in it, the owning stream adds for Milestone 2 one check through a seam that existed on the base (the cheapest: a verify code on a stored bundle of the study); minors and polish stay in the class. An entry that passes on the base goes back to its stream as not proved. A test that exists only on a stream branch is marked so until it is merged.
+
 | Result | Entries |
 |---|---|
 | fails on the base | 49 |
