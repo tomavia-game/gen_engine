@@ -125,6 +125,18 @@ describe("protected names", () => {
     const left = [out.meta.title, out.bosses[0]!.name, out.text.intro[0], out.text.intro[1], out.npcs[0]!.name].flatMap((t) => findProtectedNames(t));
     expect(left).toEqual([]);
   });
+
+  it("two listed names that overlap or touch leave no word of either (found order used to keep a fragment)", () => {
+    // "Alder Brock" and "Brock Shell" both listed; the text runs them together.
+    const find = () => ["Alder Brock", "Brock Shell"];
+    for (const order of [find, () => find().reverse()]) {
+      const out = scrubText("a green Alder Brock shell on a stick, and an alder brock", order);
+      expect(out.toLowerCase()).not.toMatch(/alder|brock|shell/);
+      expect(out).toMatch(/^a green .+ on a stick, and an? .+$/);
+    }
+    // A longer listed name that contains a shorter one is replaced whole.
+    expect(scrubText("the Master Sword of Dawn glows", () => ["Master Sword", "Master Sword of Dawn"])).not.toMatch(/Master|Sword|Dawn/);
+  });
   it("invents stable, pronounceable names", () => {
     expect(inventName("Donkey Kong")).toBe(inventName("Donkey Kong"));
     expect(inventName("Donkey Kong").split(" ")).toHaveLength(2);
