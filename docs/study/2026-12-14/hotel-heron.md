@@ -133,14 +133,13 @@ What the bots' wins do not show, found with the probes:
 
 ### In the real player
 
-Two runs of `scripts/study/play-live.mjs` on the live play page (headless Chromium, 2D renderer, 1280 x 720, about 3.4 frames a second under software WebGL, so every time below is sim time). Both are in `study-runs/a/hotel-heron/`.
+**A full playthrough was achieved on the second continuous run** (`live2/`): from a fresh start, by keyboard and the on-screen guide alone, no injected jump, no death, won in 181 simulated seconds. The first continuous run (`live/`) stalled at the Torn Glove because the script walked into dead-end wall notches under the marker; that was the script, since fixed (wall-aware walking), not the game. Three runs of `scripts/study/play-live.mjs` on the live play page (headless Chromium, 2D renderer, 1280 x 720, about 3.4 frames a second under software WebGL, so every time below is sim time), all in `study-runs/a/hotel-heron/`:
 
-- **`live/`, continuous**, guide mode, from the title with keyboard input: 148 sim seconds, no death, no injected jump, 0 console errors, 0 failed requests. It gave up at "Pick up the Torn Glove in Guest Wing." after three stuck episodes at (49.4, 43.3) and (42.6, 43.3).
-- **`live-states/`, stitched**, tour mode from botplay's saved states (`start`, `area-guest_wing`, `area-grand_lobby`, `area-frozen_garden`): 114 sim seconds over four injected jumps, stopped by the 15-minute budget in the Cold Cellar. The report counts 7 deaths: one is a real death (hp 0, the "You fell" card); the other six are spike touches that cost 10 hp and put the player back on safe ground (`hazardCheck` in `packages/sim/src/player/common.ts` emits `respawn` for each, and the script logs every `respawn` as a fall).
+- **Run 1, `live/`, continuous**, guide mode: 148 sim seconds, no death, no injected jump, 0 console errors, 0 failed requests. Gave up at "Pick up the Torn Glove in Guest Wing." after three stuck episodes at (49.4, 43.3) and (42.6, 43.3).
+- **`live-states/`, stitched**, tour mode from botplay's saved states (`start`, `area-guest_wing`, `area-grand_lobby`, `area-frozen_garden`): 114 sim seconds over four injected jumps, stopped by the 15-minute budget in the Cold Cellar. Its report counts 7 deaths: one is a real death (hp 0, the "You fell" card); the other six are spike touches that cost 10 hp and put the player back on safe ground (`hazardCheck` in `packages/sim/src/player/common.ts` emits `respawn`, which that script version logged as a fall).
+- **Run 2, `live2/`, continuous (full playthrough)**, guide mode with the improved script: the game was in fact played to the end twice in this run. The first win came at sim 188.9 s (tick 11331); its end card was never captured, because about 0.3 sim seconds later the page was back on the title screen at tick 30 (hotel-heron-23). The script then played the whole game again from the title and won at 181 s (tick 10860); that end card is `059-ending_won.png`. 0 deaths by the sim's death event, 0 console errors, 0 failed requests, 1 HUD finding (the cut quest title, seen 51 times). The report's "6 hazard touches" are 3 (each spike touch emits two `respawn` events in the log; there are three 10-hp `player_hurt` events).
 
-**A full playthrough (continuous, fresh start, to the ending) was not achieved.** The continuous run stopped at the Torn Glove, 7 tiles from it, because the script steered into dead-end wall notches; a person would not have been stuck there (see the Guest Wing below). The stitched run got past the glove and both clue deliveries but ran out of budget in the Cold Cellar. The Dining Room, the accusation and the end card were never seen in the real player; what they do is known only from the sim (hotel-heron-01). I did not start a third run: the script takes the same route from a fresh start, and the browser gate was booked until about 12:00 UTC.
-
-In play order:
+Run 1 and the stitched run, in play order:
 
 | Shot | Sim s | What the screen showed | Notes |
 |---|---|---|---|
@@ -169,6 +168,41 @@ In play order:
 - **The Torn Glove stall (continuous run, three times) is the script, not the game, and is not one of #35 or #37.** The glove (47.5, 36.5) is reachable: the stitched run picked it up at 50.7 s, and the bots do every run. The script walks straight at the marker, which points through the hall's north wall, and ends up in the one-tile notches on either side of the real corridor. ![notch](img/hotel-heron-09-guest-wing-alcove.webp) (`live/018-stuck_1.png`: the inspector in the right-hand notch under a lamp, the corridor open to her left.) A person sees the corridor in the middle of the wall (it is drawn plainly in `016-periodic.png`) and walks up it. What the stall does show: the guide has no "how" line inside an area (`how: ""`), and the hall's notches look like doorways. Neither is worth an issue on its own. #35 (Mrs. Hale's double advance) only means the tracker never shows "Find the Torn Glove" as its own stage; it does not hide the glove, which the guide still marks under NEXT. #37 (the early-clue softlock) needs a clue taken before its stage, which this run never did.
 - **Seven "deaths" are one death.** The inspector died once: the Bell Hound at the cellar door in the Frozen Garden took 84 of 100 hp, then two spike touches in the hazards room took the rest. The other six are spike touches that cost 10 hp each and put the player back. A person would very likely be bitten too: the hound is a cute white dog sitting on the way into the cellar; nothing on screen says it is hostile, and with no weapon the only answer is to dash past (Dr. Pell's line "dash away when it jingles" is the only warning, given two areas earlier). A person could well die at the spikes after that, although the lanes between the blocks are three tiles wide. That is a fight-shaped hazard in a game asked to have "no fighting at all" (hotel-heron-18). The bots took no damage here because they dash.
 
+#### Run 2 (continuous, full playthrough)
+
+`study-runs/a/hotel-heron/live2/`, from where run 1 stopped (the Torn Glove) to the end. Shots 001 to 014 repeat run 1's title, intro, briefing and Mrs. Hale.
+
+| Shot | Sim s | What the screen showed | Notes |
+|---|---|---|---|
+| `015-guide.png` | 27.8 | The Guest Wing's entrance hall; the glove's marker 9 m north. This time the script took the corridor | run 1's stall was the script |
+| `016`, `017` | 37.3 to 39.6 | "+1 Hot Cocoa" (picked up with the glove at the Linen Closet) beside the carpeted spiral staircase, a globe, Dr. Pell and two arched doors; Vane's Jewel Box and the giant double doors already in view to the east | hotel-heron-06 |
+| `018` to `021` | 45.3 to 55.8 | Back through the castle lobby to Lady Vane. The log has "Delivered Torn Glove.", "Lady Vane lied. Her door is open." and "Lady Vane's lie is broken. Her room is open." in one tick; on screen only her line, "Head on to the Guest Wing next, darling inspector.", with the two sprites drawn over each other | hotel-heron-02, -16, -21 |
+| `023` to `025` | 64.4 to 73.5 | The Jewel Box in the corridor beside Vane's open door; "+1 Fake Pearl"; the NEW OBJECTIVE card "... Find the Ledger Page at the Room of Mr." | hotel-heron-04, -06 |
+| `026` to `028` | 84.8 to 93.4 | Fake Pearl to Mrs. Hale (toasts "Delivered Fake Pearl.", "Mr. Finch's door is open.", "The necklace was glass. Mr. Finch's room is open." in one tick); she answers "Inspector, find the Torn Glove in the Guest Wing. Then show it to Lady Vane here in the Grand Lobby." The inspector is hidden behind her | hotel-heron-20, -21 |
+| `029` to `031` | 99.8 to 123.9 | Finch's Case opened (no shot of it); "Reach the Ice Room in the northwest of the Cold Cellar. Take the northeast exit from Guest Wing." The Ledger Page is never asked for again | hotel-heron-02 |
+| `032` to `034` | 125.8 to 129.8 | The Frozen Garden, brighter this time: the Boathouse is a snowy wooden watchtower, Mrs. Oduya the bearded fisherman beside a stone lantern, the Cellar Key glowing by a frozen shrine, ice blocks and holly bushes | hotel-heron-07, -11, -12 |
+| (no shot) | about 140 to 150 | At the Cold Cellar's door the Bell Hound bit the inspector 11 times for 6 hp (66 hp) at (25.2 to 27.5, 7.6), with the script walking, not dashing | hotel-heron-18 |
+| `035` to `037` | 151.2 to 160.2 | "Cold Cellar: Steam Valves and Cellar Mice guard the Ice Room." The cellar is dim but readable: candles, a brazier and a lit circle round the player; two hearts left. No valve, no mouse | hotel-heron-07, -08 |
+| `038` to `042` | 162.3 to 166.2 | The hazards room. Three spike touches at (6.7, 33.1), the block beside the lane to the north exit, each 10 hp and a return to (9.0, 35.4): health 34, 24, 14, then 4 of 100 (half a heart). The green-fire skull jet stays to the south-east | hotel-heron-09, -19 |
+| `043` | 177.3 | The Ice Room reached (`pearls_found` set): "Talk to Mr. Bram in the Dining Room and make your choice. Take the north exit from the Cold Cellar." The Ice Room is a dungeon armoury shelf with a helmet, a scroll and a mug, a pile of skulls, a key plaque and a rat. The Frozen Pearls chest is there with the prompt "E Open Frozen Pearls" (`057`); the script did not open it, and nothing asks the player to | hotel-heron-05, -12 |
+| `044`, `045` | 182.6 to 184.3 | The Dining Room: a cobbled castle court with a gatehouse, a portcullis, banners, suits of armour and a candelabra; Mr. Bram (the baker sprite) under a marker. No long table in view, no other guest | hotel-heron-12, -16 |
+| `046` | 186.6 | Mr. Bram: "Chief, you have the pearls. Stand at the Accuse Altar by the Long Table and pick the thief. Choose with care." The player holds no pearls; there is no altar | hotel-heron-05, -16 |
+| `047` | 188 | ![accuse](img/hotel-heron-10-accuse.webp) "Inspector Wren: Who is the thief?" with three numbered buttons: "1 Accuse Mr. Finch (the pearls go back to Mrs. Hale)", already highlighted, "2 Accuse Lady Vane (the thief may escape)", "3 Accuse Mr. Bram (the thief may escape)". The labels name the answer and the right one is the default. Holt, Pell and Oduya cannot be named. The script chose 1 | hotel-heron-01 |
+| (no shot) | 188.9 | Win, first time: the log has, in one tick, quest done, the banner "Mr. Finch is caught. The pearls are home.", the end text "You named Mr. Case closed." and the narrator node of Bram's conversation ("right": "Mr. Finch bows his head. The real pearls go back to Mrs. Hale. Case closed.") | hotel-heron-22 |
+| `048` | (title, tick 30) | About 0.3 sim seconds later: the title screen again. The game had restarted; the first end card was never captured | hotel-heron-23 |
+| `049` to `057` | 3.1 to 170 | The whole game again (second time through, new tick count): Mrs. Hale, the glove, Lady Vane, the pearl, Finch's Case, Captain Holt in the garden ("Grunt. Head on to the Cold Cellar next, Wren. I stayed in all night." under a cyan marker), the Ice Room at 170 s with one heart left: the Bell Hound bit 14 times for 84 hp at (27.7 to 30.2, 7.7), no spike touch this time | hotel-heron-18 |
+| `058`, `059` | 180.7 to 181 | ![end](img/hotel-heron-11-end-card.webp) Won with "Accuse Mr. Finch" again. The end card: "VICTORY / Pearls in the Snow / You named Mr. Case closed." with the stats TIME 2:46, DEFEATED 0, FALLS 0, DAMAGE DEALT 0, DAMAGE TAKEN 84, ITEMS 4 and "Play again". The banner "Mr. Finch is caught. The pearls are home." and the narrator's line are not on screen: the card covers the scene the tick the quest is done | hotel-heron-04, -22, -24 |
+
+**What run 2 settles:**
+
+- **The accusation (#36):** the three labels are on screen exactly as written, and they give the culprit away: the right answer carries "(the pearls go back to Mrs. Hale)", both wrong ones "(the thief may escape)", and the right one is the highlighted default, so a player who presses Enter accuses Finch without reading. Only three of six guests can be named. The script took choice 1 both times; the sim probe (part 1) showed choices 2 and 3 win identically, and nothing on screen would differ: the card's text comes from the win rule, not from the choice.
+- **The end card text (#65):** "You named Mr. Case closed." exactly. The other cut line, "You accused Mr. Mrs. Hale can finally sleep, and the hotel is safe." (`win.text`), is not shown: the rule's `win` action text replaces it (`notices.endText`).
+- **"The case is lost" beside the win banner:** neither the narrator's line ("right" or "wrong") nor the banner reaches the screen; the end card is up in the same tick and covers both. A wrong accusation would therefore show the same card, "You named Mr. Case closed.", with "VICTORY" above it.
+- **The hound (#127):** a player who walks round obstacles but does not dash loses 66 and 84 hp at the cellar door in the two playthroughs; with the 30 hp of spikes in the first, the inspector reached the Ice Room with 4 of 100 hp. Neither playthrough died, but only just.
+- **The dark cellar:** readable throughout; the hint "It is dark." is the only sign the lantern is missing (hotel-heron-07).
+- **Length (#94):** the end card says 2:46 of play (it counts play time, not dialogue), the sim 181 s; the first playthrough took 189 s. A careful person reading every line and talking to all six guests might take five or six minutes; the sheet promised "about ten to fifteen minutes", the spec says 14.
+- **Hazard touches:** three, all at (6.7, 33.1) on the spike block west of the lane to the cellar's north exit, each returning the player to (9.0, 35.4). The lane itself is three tiles wide; the script cut the corner.
+
 ## Issues
 
 Severity: **blocker** (cannot finish, or the game is not what was asked for at all), **major** (a person would likely stop, or a main promise is broken), **minor** (noticed, worked around), **polish**.
@@ -176,7 +210,8 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### hotel-heron-01: The accusation decides nothing: all three choices win with "Mr. Finch is caught", and the choice labels give the culprit away
 - **GitHub:** [#36](https://github.com/tomavia-game/gen_engine/issues/36)
-- **Real player:** Not seen: neither run reached the Dining Room. The finding stands on the sim probe.
+- **Real player:** Not seen in run 1 or the stitched run (settled by run 2, below).
+- **Real player (run 2):** Settled on screen (`live2/047-dialogue.png`, [img](img/hotel-heron-10-accuse.webp)): the three labels read exactly as in the spec, the right one is highlighted by default, and the win card after choosing it is "VICTORY ... You named Mr. Case closed." (`059`). The card text comes from the win rule, so a wrong choice would show the same card; the narrator's "The case is lost." never reaches the screen (hotel-heron-22).
 - **Severity / area:** blocker / pipeline (with verify)
 - **Evidence:** `dialogues[6]` (`mr_bram_talk`), node `pick`: "Accuse Mr. Finch (the pearls go back to Mrs. Hale)" sets `chose_finch`, `accused`; "Accuse Lady Vane (the thief may escape)" and "Accuse Mr. Bram (the thief may escape)" set `chose_wrong_guest`, `accused`. Quest stage 8 is `choice accused`, so any answer completes the quest; `win` is `quest find_the_pearls`, and rule `finch_caught` (`quest_done`) shows the banner "Mr. Finch is caught. The pearls are home." and wins with "You named Mr. Case closed." Nothing reads `chose_wrong_guest` or `chose_finch` (verify's own warnings `flag.unused` at `dialogues[6].nodes[2].choices[0..1].do[0]`). The `wrong` node ("The guest is innocent. Mr. Finch slips out into the snow with a smile. The case is lost.") plays in the same tick as the win. Probe: choices 0, 1 and 2 from `states/area-dining_room.json` all end `mode: won`, same banner, same end text. Only three of the six guests can be accused, and the host of the accusation (Bram) is one of them. The plan's reveal note promised "Accuse the wrong guest and the thief walks free"; the prompt says "The ending depends on whether I accuse the right guest."
 - **Reproduce:** game `4gixj8nngmt8qhwy`, seed 110167165, `states/area-dining_room.json`; walk to Mr. Bram, interact, advance, pick "Accuse Lady Vane".
@@ -187,6 +222,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-02: Nobody is questioned and almost no lie is caught: guests are signposts, one lie is broken by a toast, two clues lead nowhere
 - **GitHub:** [#64](https://github.com/tomavia-game/gen_engine/issues/64), [#70](https://github.com/tomavia-game/gen_engine/issues/70)
 - **Real player:** Confirmed. Handing Lady Vane the glove gets only "Head on to the Guest Wing next, darling inspector." (`live-states/026-dialogue.png`); handing Mrs. Hale the Fake Pearl gets a line about the glove (hotel-heron-20).
+- **Real player (run 2):** Confirmed again: the glove hand-over gets "Head on to the Guest Wing next" (`021`), the pearl hand-over gets the glove line (`028`); Finch is never spoken to; the Ledger Page is picked up and never used.
 - **Severity / area:** major / pipeline
 - **Evidence:** every suspect's first line is a direction: Lady Vane "Head on to the Guest Wing next, darling inspector."; Captain Holt "Grunt. Head on to the Cold Cellar next, Wren. I stayed in all night."; Dr. Pell "Head on to the Frozen Garden next, my friend. ..."; Mr. Finch "Head on to the Frozen Garden next, dear Inspector. ... I am happy to help."; Mrs. Oduya "Head on to the Cold Cellar next, dear. ..."; Mr. Bram "You have come a long way, chief. The Dining Room is the last stop." (the template `directionLine` in `packages/pipeline/src/text/templates.ts` word for word). None of them has a choice, a line that changes with a clue held (`has_item`), or a reaction to being caught. Of the plan's six secrets only Finch's is acted on; Vane's (borrowed for a photo), Pell's, Oduya's and Bram's never appear. The one lie caught: delivering the Torn Glove to Lady Vane gives the toasts "Delivered Torn Glove.", "Lady Vane lied. Her door is open." and "Lady Vane's lie is broken. Her room is open." in one tick (rule `vane_lie_broken` and the stage's `then` both say it), while Lady Vane's next line is still "... I never touched that safe." The Fake Pearl is shown to the owner. The Ledger Page item says "Show it to Mr. Finch in the Guest Wing" and no stage or line uses it; the Wet Ticket says "Show it to Captain Holt", Holt says "Show me the Wet Ticket if you think I lied.", and his quest was cut. The culprit is never confronted.
 - **Reproduce:** `inspect.md`, "Conversations"; in play, talk to each guest before and after picking up a clue.
@@ -207,6 +243,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-04: The text pass cut the game's key lines into fragments: goal "Decide what to do.", quest title "... at the Room of Mr.", win "You accused Mr. Mrs. Hale ...", "You named Mr. Case closed."
 - **GitHub:** [#65](https://github.com/tomavia-game/gen_engine/issues/65)
 - **Real player:** Confirmed on screen, and worse in the HUD: the title card and briefing show "YOUR GOAL Decide what to do." (`live/002-title.png`, `live/006-briefing.png`, [img](img/hotel-heron-03-briefing-goal.webp)); the first intro card is "Recover it before the guests leave."; the tracker cuts the 39-character title again to "FIND THE LEDGER PAGE AT THE RO…" (the run's HUD finding, seen 18 and 42 times); every NEW OBJECTIVE card ends "Find the Ledger Page at the Room of Mr." (`live-states/028`).
+- **Real player (run 2):** The end card reads "You named Mr. Case closed." exactly ([img](img/hotel-heron-11-end-card.webp)); `win.text` ("You accused Mr. Mrs. Hale ...") is not shown, the rule's text replaces it. The cut title is in every NEW OBJECTIVE card and in the tracker (51 times).
 - **Severity / area:** major / pipeline
 - **Evidence:** `text.goal` "Decide what to do."; `quests[0].title` "Find the Ledger Page at the Room of Mr." (shown in the tracker the whole game); `win.text` "You accused Mr. Mrs. Hale can finally sleep, and the hotel is safe."; rule `finch_caught` win text "You named Mr. Case closed." (the end card text the probe sees); `text.intro[0]` "Recover it before the guests leave." (an "it" with nothing before it); the synopsis is intact. `inspect.md` reports 0 plain-text issues.
 - **Reproduce:** `bundle.json` `spec.text`, `spec.win`, `spec.quests[0].title`, `spec.rules[3]`.
@@ -217,6 +254,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-05: The pearls are never found: the "Frozen Pearls" chest gives nothing, the Pearl Necklace cannot be had, and Mr. Bram says "you have the pearls"
 - **GitHub:** [#98](https://github.com/tomavia-game/gen_engine/issues/98)
 - **Real player:** Not seen: the Ice Room was not reached.
+- **Real player (run 2):** Seen: the Ice Room's chest shows the prompt "E Open Frozen Pearls" (`057`) but the stage completes on arrival and nothing asks for it; Bram then says "Chief, you have the pearls" (`046`) to an inspector who holds none.
 - **Severity / area:** minor / pipeline
 - **Evidence:** object `frozen_pearls` (chest, Ice Room) has `item: ""` and `flag: "pearls_found"`; a chest's `flag` does nothing in the sim (`OBJECT_IMPLS.chest.use` gives `o.item` only), so opening it gives nothing. `pearls_found` is set by stage 7 (reach the Ice Room) instead. Item `pearl_necklace` ("The stolen necklace. Find the real pearls frozen in the Ice Room of the Cold Cellar.") has no source (`item.unobtainable` warning). Mr. Bram: "Chief, you have the pearls. Stand at the Accuse Altar by the Long Table and pick the thief." There is no Accuse Altar.
 - **Reproduce:** `states/area-cold_cellar.json`, open the Frozen Pearls chest; then talk to Bram.
@@ -227,6 +265,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-06: "Each caught lie unlocks a new room" is not built: the rooms' doors open with one key press from the first minute, and stand inside the rooms
 - **GitHub:** [#66](https://github.com/tomavia-game/gen_engine/issues/66)
 - **Real player:** Confirmed: Lady Vane's small arched door stands open beside the giant double doors of the "Room of Lady Vane" landmark, and the Jewel Box sits out in the corridor (`live-states/027-periodic.png`, [img](img/hotel-heron-05-vane-room-door.webp)).
+- **Real player (run 2):** Seen again: Vane's open door and Jewel Box stand in the corridor next to the giant double doors (`024`).
 - **Severity / area:** major / pipeline (with worldgen)
 - **Evidence:** objects `vane_room_door` and `finch_room_door` are doors with no `gate`; rules `vane_lie_broken` and `fake_pearl_proof` `open` them at stages 3 and 5. A gateless door is the player's to open (`OBJECT_IMPLS.door.canUse` in `packages/sim/src/objects/index.ts`), and the game's own hint says so on first approach: "Press {interact} to open Lady Vane's Door." Probe: both doors open, and the Fake Pearl and Ledger Page are taken, 2.7 s into a new game. On the play seed's map the doors stand at their landmark points (59.5, 33.5) and (59.5, 20.5), inside rooms `r3` and `r6`, whose rows y 34 and y 20 are open corridor from wall to wall, so a player can walk past the door to the chest without opening it (to confirm in the real player). The "Cellar Door" (also gateless) stands in the Linen Closet's wall in the Guest Wing and leads nowhere; the Cold Cellar is reached through the Frozen Garden.
 - **Reproduce:** seed 110167165, from the title, walk into the Guest Wing and press interact at Lady Vane's Door.
@@ -237,6 +276,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-07: What the cut left behind: two Cellar Keys that open nothing, "the Cold Cellar needs the Cellar Key", a dark cellar with no lantern, a Wet Ticket for a lie that no longer exists
 - **GitHub:** [#49](https://github.com/tomavia-game/gen_engine/issues/49), [#96](https://github.com/tomavia-game/gen_engine/issues/96)
 - **Real player:** Confirmed: on entering the Cold Cellar the hint "It is dark." appears over a room lit plainly by candles and a brazier (`live-states/040`, `041`); the dark changes nothing a player can see. The "Cellar Door" is an arched wooden door by the spiral staircase in the Guest Wing (`live-states/019-guide.png`).
+- **Real player (run 2):** The cellar is readable without the lantern (`035` to `037`); only the hint says it is dark.
 - **Severity / area:** minor / pipeline
 - **Evidence:** `cellar_key` is placed twice in the Frozen Garden (a pickup by the frozen fountain and the treasure chest `frozen_garden_chest_o4`) and no gate names it (`item.key_unused`); Mrs. Oduya: "The Cold Cellar needs the Cellar Key, dear."; item text "Opens the door to the Cold Cellar from the Frozen Garden". The way into the cellar is ungated. Region `cold_cellar` has `lighting: dark`, two `teach light` beats and the rule hint "It is dark."; the Storm Lantern has no source (`item.unobtainable`) and the player has no `light` ability (`checklist.fail`, error, still in the shipped spec). Holt: "Show me the Wet Ticket if you think I lied."; the Wet Ticket lies at the boathouse. The Snow Globe text says "Find all 5 Snow Globes for a bonus line at the end"; three are placed and no rule gives a bonus line.
 - **Reproduce:** `inspect.md`; play the Frozen Garden and the Cold Cellar.
@@ -247,6 +287,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-08: The threats the text names are not there and the ones that are there are not named: no Night Porter, no Steam Valves, no Cellar Mice; spikes and a green-fire skull jet in a hotel cellar
 - **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50)
 - **Real player:** Confirmed: no Night Porter, Steam Valve or Cellar Mouse appears in either run (one small rat is drawn as decoration). The unnamed threats are real: the Bell Hound took 84 hp at the cellar door (now hotel-heron-18) and the spikes finished the job (hotel-heron-19).
+- **Real player (run 2):** No Night Porter, Steam Valve or Cellar Mouse in the whole playthrough, twice over.
 - **Severity / area:** minor / pipeline (with worldgen)
 - **Evidence:** the Guest Wing banner "Search the rooms. The Night Porter patrols the hall.", Lady Vane "Slip past the Night Porter when his back is turned.", Dr. Pell "wait for his lamp to turn"; the Cold Cellar banner "Steam Valves and Cellar Mice guard the Ice Room." The built world (seed 110167165 and seed 2) has no enemy spawn in the Guest Wing or the Cold Cellar: worldgen places enemies at combat beats, and neither region has one (verify's `region.layout_beats` warning). Auto-balance still tuned `night_porter.damage x1.25`. The brief's checklist line "The Night Porter guards hallways you must sneak past" passes because `uses_archetype` counts an enemy listed in a region (`packages/verify/src/checklist.ts`), not one placed. What is there: two Bell Hounds and a Storm Gull in the Frozen Garden, and in the cellar a hazards room of spikes and a flame jet drawn as a skull breathing green fire (`obj_flame_jet_crypt`). With no weapon, these can only be avoided; "no fighting at all" holds for the player but the cellar is a dungeon.
 - **Reproduce:** `buildWorld(spec, 110167165)`, `areas.guest_wing.spawns` and `areas.cold_cellar.spawns`.
@@ -257,6 +298,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-09: On seed 2 all three bots die five times in the Cold Cellar's spike room and softlock; the build needed three rerolls of the world
 - **GitHub:** [#99](https://github.com/tomavia-game/gen_engine/issues/99)
 - **Real player:** On the play seed the script, like the seed-2 bot, kept walking into the spike block next to its safe spot (five touches in three seconds after the respawn, `live-states/044` to `048`). The lanes are three tiles wide and visible, so a person should get through.
+- **Real player (run 2):** Three spike touches at (6.7, 33.1), next to a three-tile lane; no death.
 - **Severity / area:** minor / verify (with worldgen)
 - **Evidence:** `botplay.md`, seed 2, low, mid and high: softlock at (31.3, 38.3), 5 deaths, 550 damage, "no progress for 90s". The replayed trace (`playtest.ts --seed 2 --trace`) shows the bot moving between (29.8, 39.0) and (32.5, 37.5) every half second, losing 10 hp a step, through the spike cells at x 29 to 32, y 36 to 37, while row 35 and column 33 of the room are free. The job's repair note "Adjusting the game (seed+3)" means the first world and two rerolls failed verification before the shipped seed passed. Players only meet seed 110167165 (the browser rebuilds the world from the spec's seed), where the room is crossed untouched.
 - **Reproduce:** `pnpm --filter @gen/verify exec tsx scripts/playtest.ts <bundle.json> --seed 2 --log --balance '{"night_porter.damage":1.25}'`.
@@ -267,6 +309,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-10: Mrs. Hale's first line advances the quest twice: "Find the Torn Glove" never shows, and the tracker asks to bring a glove the player does not have
 - **GitHub:** [#35](https://github.com/tomavia-game/gen_engine/issues/35), [#70](https://github.com/tomavia-game/gen_engine/issues/70)
 - **Real player:** Confirmed: talking to Mrs. Hale moves the tracker from "Talk to Mrs. Hale" straight to "Bring the Torn Glove to Lady Vane", and her line repeats its instruction (`live/009` to `011`).
+- **Real player (run 2):** Seen again (`009`, `010`, `050`).
 - **Severity / area:** minor / pipeline
 - **Evidence:** `mrs_hale_talk` node `first` has `advance_quest find_the_pearls`; stage 1 is `talk mrs_hale`. Bot log at 2.0 s: "advanced: Pick up the Torn Glove in Guest Wing." then "advanced: Bring the Torn Glove to Lady Vane at the Lobby Fireplace" in the same tick. Her line itself repeats its instruction: "Find the Torn Glove at the Linen Closet. Inspector, find the Torn Glove in the Guest Wing. It will help you catch a lie."
 - **Reproduce:** seed 110167165, talk to Mrs. Hale.
@@ -277,6 +320,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-11: The inspector is drawn as a goggled aviator with a wrench (the library's two detectives were in the shortlist), the owner and the actress are a princess and a queen, the birdwatcher a bearded fisherman; the title card copies the goggles and wrench
 - **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#63](https://github.com/tomavia-game/gen_engine/issues/63)
 - **Real player:** Confirmed: the title card's inspector wears flying goggles and holds a wrench (`live/002-title.png`), and the dialogue portraits are the princess and the queen. One correction: the -60 hue turns Lady Vane's hair pink and her gown green, so she is easy to tell from Mrs. Hale's blonde princess (`live-states/026`).
+- **Real player (run 2):** Seen again: aviator inspector in the accusation portrait (`047`), bearded fisherman for Mrs. Oduya (`032`).
 - **Severity / area:** major / pipeline (asset choice)
 - **Evidence:** ![cast](img/hotel-heron-01-cast.webp) `player` (look "slim human inspector, long grey wool coat, red scarf, flat cap, notebook in hand") = `chr_sky_pilot`, an aviator girl with goggles and a wrench, text score 2.2; the slot's alternatives were `chr_m_detective` (trench coat) and `chr_detective` (deerstalker and magnifying glass). Mrs. Hale = `npc_princess` (pink dress, tiara); Lady Vane = `npc_queen` (crown, gown, hue -60): two blonde royals for an anxious hotel owner and an actress. Mrs. Oduya = `npc_fisherman`, a bearded man in a sou'wester. Dr. Pell = `npc_librarian` (`chr_m_doctor` was an alternative). The cast mixes chibi pictures (princess, queen, librarian, fisherman, baker) with adult-proportioned ones (captain, office worker). The title card ([img/hotel-heron-00-titlecard.webp](img/hotel-heron-00-titlecard.webp)) is a fine period hotel parlour with six guests, but its inspector wears flying goggles and holds a wrench beside the notebook: the player's sprite was its reference. The one generated sprite, the Bell Hound, is exactly what its tags say.
 - **Reproduce:** `assets.json` slots `player`, `npc:*`; pictures in `library/character/`.
@@ -287,6 +331,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-12: The hotel is a medieval castle and a crypt: battlement walls for the front desk, safe and fireplace, cannons and helmets in the lobby, bone chest, bone portal and bone pressure plate in the cellar; the Torn Glove is a pair of claws and the Hot Cocoa a stew
 - **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#58](https://github.com/tomavia-game/gen_engine/issues/58), [#59](https://github.com/tomavia-game/gen_engine/issues/59)
 - **Real player:** Confirmed and wider than the landmarks: the whole Grand Lobby is a castle courtyard with cobbles, gatehouses with portcullises, round towers, flags, braziers, a cannon and a pool (`live-states/023-periodic.png`, [img](img/hotel-heron-04-lobby-castle.webp)). The Guest Wing's library set (parquet, banker's lamps, lecterns, a spiral staircase) reads well enough as a hotel.
+- **Real player (run 2):** The Dining Room is a castle court too: gatehouse, portcullis, banners, armour, no table in view (`044` to `047`); the Ice Room is drawn with an armoury shelf and a pile of skulls (`043`).
 - **Severity / area:** minor / pipeline (asset choice; assets for hotel interiors)
 - **Evidence:** ![places](img/hotel-heron-02-places.webp) Regions use biomes `castle` (lobby, dining room), `library` (guest wing), `dungeon` (cellar). `landmark:front_desk`, `landmark:empty_safe`, `landmark:lobby_fireplace` = `prop_castle_battlement_wall` (stone wall with suits of armour); `prop:castle:rock` = Cannon, `prop:castle:small` = Dropped Helmet, `prop:castle:structure` = Castle Gate; `landmark:grandfather_clock` = Wood Checkpoint (a stone shrine); `landmark:ice_room` = Dungeon Crate; `landmark:cake_shelf` = Bone Pressure Plate; `object:frozen_pearls` = Bone Chest (opens full of gold); `object:dining_portal` "warm lit stairway up, red carpet" = Bone Portal (green swirl); `landmark:boathouse` = Watchtower; `item:torn_glove` "torn white satin evening glove" = Climbing Gloves with steel claws; `item:hot_cocoa` = Stew; `item:snow_globe` = Spirit Orb. `landmark:long_table` = Banquet Table fits.
 - **Reproduce:** `assets.json`; `library/prop/castle/`, `library/prop/objects/`.
@@ -315,6 +360,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-15: The game is a minute and a half long; the sheet promised ten to fifteen
 - **GitHub:** [#94](https://github.com/tomavia-game/gen_engine/issues/94)
 - **Real player:** Not measured: neither run reached the ending.
+- **Real player (run 2):** Measured: 189 s and 181 s for two full playthroughs, 2:46 on the end card; a reader taking every conversation would still be far under ten minutes.
 - **Severity / area:** minor / pipeline
 - **Evidence:** `meta.minutes: 14`, sheet "About ten to fifteen minutes"; all bots finish in 1:22 on the play seed, of which 0.9 s in the Dining Room. A person reading every line and walking without the guide's shortcuts will take longer, to be measured in the real player.
 - **Reproduce:** `botplay.md`.
@@ -325,6 +371,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### hotel-heron-16: Small text faults: two toasts for one lie, an Accuse Altar that does not exist, "Gather all six guests" with one guest in the room, Mrs. Hale "at the Front Desk" standing elsewhere, Mr. Bram hosting his own accusation
 - **GitHub:** [#120](https://github.com/tomavia-game/gen_engine/issues/120)
 - **Real player:** Confirmed: Mrs. Hale stands 4 tiles north of the start, not at the Front Desk (`live/008-quest_started.png`).
+- **Real player (run 2):** Seen: Bram's "Accuse Altar by the Long Table" (`046`) with neither in view; the Dining Room banner "Gather all six guests" with Bram alone.
 - **Severity / area:** polish / pipeline
 - **Evidence:** "Lady Vane lied. Her door is open." (stage `then`) and "Lady Vane's lie is broken. Her room is open." (rule) in the same tick; Bram "Stand at the Accuse Altar by the Long Table" (the conversation happens wherever Bram stands; no altar object); Dining Room banner "Gather all six guests, then accuse the thief." (only Bram is in the room); intro "Talk to Mrs. Hale at the Front Desk." (Hale at 28.5, 34.5, the Front Desk at 12.5, 21.5); "Accuse Mr. Bram" is said to Mr. Bram.
 - **Reproduce:** `inspect.md`; `buildWorld` anchors for `grand_lobby`.
@@ -342,7 +389,8 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** nothing; it toned down nothing that was there.
 
 ### hotel-heron-18: An unarmed inspector is mauled at the cellar door: the Bell Hound, drawn as a friendly white dog, bites for 84 of 100 hp, and a person can only run
-- **GitHub:** new (the same defect as [#43](https://github.com/tomavia-game/gen_engine/issues/43), "no fighting" shipping with hostiles, here in a regional game)
+- **GitHub:** [#127](https://github.com/tomavia-game/gen_engine/issues/127)
+- **Real player (run 2):** Run 2: 66 hp (11 bites) and 84 hp (14 bites) at the cellar door in the two playthroughs, by a script that walks round walls but does not dash; health on reaching the Ice Room 4/100 and 16/100.
 - **Severity / area:** major / pipeline
 - **Evidence:** ![hound](img/hotel-heron-06-hound-cellar-door.webp) `live-states/log.jsonl`: from tick 4487 to 5250 fourteen `player_hurt` of 6 hp each at (29.7, 13.1) to (24.7, 10.3), beside the Cold Cellar's door at (26, 7.5); the inspector enters the cellar with 16/100 hp (`040-area_cold_cellar.png`, one heart). The Bell Hound (`chaser`, toughness 2, speed 3) spawns at (30.5, 6.5), four tiles from the door every player must use. Its generated sprite is a fluffy, smiling white dog with a bell; nothing on screen says it attacks. The player has no weapon (`primary: no_weapon`), so the only answer is to dash past; the one warning is Dr. Pell's line two areas earlier. The bots took no damage because they dash. The prompt: "A detective mystery with no fighting at all."
 - **Reproduce:** game `4gixj8nngmt8qhwy`, seed 110167165, `states/area-frozen_garden.json`; walk north to the cellar door without dashing.
@@ -351,7 +399,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the checklist line "The player has no weapon and never fights" checks the player's weapon only; the bots dash and take no damage, so `playtest.region_trivial` even reports the regions as too easy.
 
 ### hotel-heron-19: A spike death in a top-view mystery is announced as "You fell", with a "Falls: 1" counter
-- **GitHub:** new
+- **GitHub:** [#134](https://github.com/tomavia-game/gen_engine/issues/134)
 - **Severity / area:** polish / runtime
 - **Evidence:** ![death](img/hotel-heron-07-death-spikes.webp) `live-states/043-death.png`: "You fell" over "The spikes knocked you down in the Cold Cellar. Go around the spikes, or dash over them.", "Try again", "Falls: 1". Nothing fell: the inspector, at 16 hp after the hound, touched spikes twice.
 - **Reproduce:** `states/area-cold_cellar.json`, lose all health in the hazards room.
@@ -360,7 +408,8 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check reads the runtime's own strings against the view.
 
 ### hotel-heron-20: Mrs. Hale's line never moves on: after both clues are handed over she still asks for the Torn Glove
-- **GitHub:** new
+- **GitHub:** [#138](https://github.com/tomavia-game/gen_engine/issues/138)
+- **Real player (run 2):** Seen again in run 2 (`028`).
 - **Severity / area:** minor / pipeline
 - **Evidence:** ![hale](img/hotel-heron-08-hale-stale-line.webp) `live-states/030-dialogue.png` at 61.6 s: the Fake Pearl has just been handed over and the tracker says "Open Finch's Case in Guest Wing to get the Ledger Page", while Mrs. Hale says "Inspector, find the Torn Glove in the Guest Wing. Then show it to Lady Vane here in the Grand Lobby." `mrs_hale_talk` has three entries: `after` (quest done), `repeat` (flag `met_hale`, the glove line) and `first`. Every visit between the first and the end plays `repeat`, through stages 2 to 8.
 - **Reproduce:** `states/area-grand_lobby.json`; hand Mrs. Hale the Fake Pearl.
@@ -369,13 +418,41 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check compares a giver's repeat line with the stages it can be heard during.
 
 ### hotel-heron-21: The inspector and the person she talks to are drawn on top of each other
-- **GitHub:** new
+- **GitHub:** [#139](https://github.com/tomavia-game/gen_engine/issues/139)
+- **Real player (run 2):** Seen again (`021`, `027`, `046`): in `027` the inspector is hidden entirely behind Mrs. Hale.
 - **Severity / area:** polish / sim (with runtime)
 - **Evidence:** `live/011-dialogue.png`, `live-states/026-dialogue.png`, `029-quest_advanced.png`, `036-quest_advanced.png`: during every conversation the inspector's sprite overlaps Mrs. Hale's or Lady Vane's, so the two faces merge.
 - **Reproduce:** walk into Mrs. Hale and press E.
 - **Expected:** NPCs block the player, or talking stops the player a step away.
 - **First guess at the cause:** in top view NPCs do not collide with the player, and the interact range lets the player walk into them (guess; the script walks at the marker, which sits on the NPC).
 - **Why the build did not catch it:** the bots do not look; the HUD overlap pass checks DOM boxes, not sprites.
+
+### hotel-heron-22: The ending is one cut line: the narrator's verdict and the "Mr. Finch is caught" banner are covered by the end card in the tick they appear
+- **GitHub:** new (part of what [#36](https://github.com/tomavia-game/gen_engine/issues/36) and [#65](https://github.com/tomavia-game/gen_engine/issues/65) describe; this is the runtime half)
+- **Severity / area:** minor / pipeline (with runtime)
+- **Evidence:** ![end](img/hotel-heron-11-end-card.webp) `live2/log.jsonl`, tick 11331 and again 10811: quest done, banner "Mr. Finch is caught. The pearls are home.", end "You named Mr. Case closed.", dialogue node (`right`: "Mr. Finch bows his head. The real pearls go back to Mrs. Hale. Case closed.") all in one tick. `058` and `059` (0.3 s later) show only the end card. The player never reads who was caught or whether the accusation was right; the only verdict on screen is "You named Mr. Case closed." under "VICTORY".
+- **Reproduce:** `states/area-dining_room.json`; talk to Mr. Bram and choose.
+- **Expected:** the verdict line plays and is dismissed, then the end card, whose text says who was named and whether rightly.
+- **First guess at the cause:** the choice sets `accused`, the `choice` stage completes in the same `updateQuests` pass, and rule `finch_caught` (`quest_done`) fires `win` at once; the runtime shows the end screen as soon as `mode` is `won`, over an open dialogue. Compile could move `win` after the dialogue closes (a rule on the dialogue's end) or the runtime could hold the end card until the dialogue closes (guess).
+- **Why the build did not catch it:** the bots do not read; no check flags a dialogue node that can only be reached in the tick the game ends.
+
+### hotel-heron-23: The first win's end card vanished: about 0.3 sim seconds after winning the game was back on the title screen and was played again
+- **GitHub:** new
+- **Severity / area:** minor / runtime
+- **Evidence:** `live2/log.jsonl`: win at tick 11331 (wall 702057 ms); the next beat, wall 704575 ms (2.5 s of wall time, about 0.3 s of sim), is `mode: "title"`, tick 30 (`048-quest_done.png` shows the title card). The script was pressing Enter to advance Bram's conversation, whose last node arrived in the same tick as the win (hotel-heron-22). The end screen's "Play again" is the focused button and `useMenu(ref, { active, guardMs: 800 })` in `EndScreen` (`packages/runtime/src/ui/screens/Menus.tsx`) accepts it after 800 ms of wall time.
+- **Reproduce:** from `states/area-dining_room.json` in the browser, talk to Bram, choose, then keep pressing Enter as if to read on.
+- **Expected:** a key press meant for a conversation never restarts the game; "Play again" needs a deliberate press after the card is fully shown (a longer guard, or no default focus on a destructive button).
+- **First guess at the cause:** the guard is shorter than a person's (or a slow page's) reaction to a dialogue that was cut off by the win; Enter on the focused "Play again" calls `onRestart` (guess: the log records no key presses, so the exact key is inferred from the timing).
+- **Why the build did not catch it:** nothing plays the end of a game in a browser before shipping.
+
+### hotel-heron-24: The end card scores a no-fighting mystery like a fight: "DEFEATED 0", "DAMAGE DEALT 0", "DAMAGE TAKEN 84"
+- **GitHub:** same defect class as [#134](https://github.com/tomavia-game/gen_engine/issues/134) (runtime strings made for action games)
+- **Severity / area:** polish / runtime
+- **Evidence:** `live2/059-ending_won.png`: TIME 2:46, DEFEATED 0, FALLS 0, DAMAGE DEALT 0, DAMAGE TAKEN 84, ITEMS 4. The player has no weapon; nothing could be defeated or damaged. Nothing about the case (clues found, guests questioned, the right person named) is shown.
+- **Reproduce:** win the game.
+- **Expected:** stats that fit the game (time, clues found, the accused) or only the time when the game has no fighting.
+- **First guess at the cause:** `EndScreen` in `packages/runtime/src/ui/screens/Menus.tsx` shows one fixed list of six stats for every regional game.
+- **Why the build did not catch it:** no check reads the runtime's own strings against the game.
 
 ## What worked well
 
@@ -395,7 +472,8 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 | Bot: finished at low / mid / high skill | 3 of 3 on the play seed; 6 of 9 over seeds 110167165, 1, 2 (seed 2: all three softlock) |
 | Bot: simulated minutes to finish (mid) | 1.4 (1:22) |
 | Bot: falls (low / mid / high) | 0 / 0 / 0 on the play seed; 5 / 5 / 5 on seed 2 |
-| Real player: sim minutes played, share reached without an injected jump | Continuous: 2.5 sim minutes, no jump, reached stage 2 of 8 (the Torn Glove; stopped by the script, not the game). Stitched: 1.9 sim minutes over 4 injected jumps, reached stage 7 of 8 (the Cold Cellar). Ending not reached in either; no full playthrough |
-| Console errors / failed requests / HUD findings | 0 / 0 / 1 (the quest title cut to "FIND THE LEDGER PAGE AT THE RO…" in the tracker) |
-| Real player: deaths | 1 (Bell Hound 84 hp, then spikes); the report's 7 counts six spike knock-backs as falls |
-| Issues: blocker / major / minor / polish | 2 / 5 / 10 / 4 |
+| Real player: full playthrough (continuous, fresh start, to the ending) | **Yes**, run 2 (`live2/`): won by play alone, no injected jump, in 181 sim seconds (the first time through the same run: 189 s; end card "TIME 2:46"). Run 1 stopped at the Torn Glove (script, since fixed); the stitched run reached the Cold Cellar over 4 jumps |
+| Real player: sim minutes played, share reached without an injected jump | Run 2: about 6.2 sim minutes over two full playthroughs, 100% without a jump. Run 1: 2.5 minutes, stage 2 of 8. Stitched: 1.9 minutes, stage 7 of 8 with 4 jumps |
+| Console errors / failed requests / HUD findings | 0 / 0 / 1 in every run (the quest title cut to "FIND THE LEDGER PAGE AT THE RO…" in the tracker) |
+| Real player: deaths | Run 2: 0 (lowest health 4/100 after 66 hp of hound bites and 3 spike touches; 84 hp of bites the second time). Stitched run: 1 (hound 84 hp, then spikes) |
+| Issues: blocker / major / minor / polish | 2 / 5 / 12 / 5 |

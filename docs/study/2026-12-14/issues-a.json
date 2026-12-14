@@ -1535,10 +1535,10 @@
   },
   {
     "key": "a-93",
-    "owner": "R",
+    "owner": "D",
     "area": "runtime",
     "severity": "major",
-    "title": "[R] In a side-view boss fight the boss bar and caption cover the floor, hiding the player",
+    "title": "[D] In a side-view boss fight the boss bar and caption cover the floor, hiding the player",
     "seen": [
       "clockwork-mouse-15"
     ],
@@ -1625,10 +1625,10 @@
   },
   {
     "key": "a-99",
-    "owner": "R",
+    "owner": "B",
     "area": "runtime",
     "severity": "minor",
-    "title": "[R] Leaving a building the 3D world stays black for seconds while the game runs on",
+    "title": "[B] Leaving a building the 3D world stays black for seconds while the game runs on",
     "seen": [
       "cannery-row-19"
     ],
@@ -1640,10 +1640,10 @@
   },
   {
     "key": "a-100",
-    "owner": "R",
+    "owner": "L",
     "area": "runtime",
     "severity": "minor",
-    "title": "[R] The chest prompt shows an internal id: \"Use pumpkin field chest o5\"",
+    "title": "[L] The chest prompt shows an internal id: \"Use pumpkin field chest o5\"",
     "seen": [
       "pumpkin-watch-13"
     ],
@@ -1655,10 +1655,10 @@
   },
   {
     "key": "a-101",
-    "owner": "R",
+    "owner": "C",
     "area": "runtime",
     "severity": "minor",
-    "title": "[R] The knockout card does not fit what happened: \"You fell\" for spikes, no card at all for an arrest",
+    "title": "[C] The knockout card does not fit what happened: \"You fell\" for spikes, no card at all for an arrest",
     "seen": [
       "hotel-heron-19",
       "cannery-row-26"
@@ -1747,10 +1747,10 @@
   },
   {
     "key": "a-107",
-    "owner": "R",
+    "owner": "D",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip",
+    "title": "[D] Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip",
     "seen": [
       "cannery-row-28"
     ],
@@ -1762,10 +1762,10 @@
   },
   {
     "key": "a-108",
-    "owner": "R",
+    "owner": "D",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] The tracker cuts quest titles longer than about 30 letters: \"GUARD THE PUMPKIN FIELD TILL D...\"",
+    "title": "[D] The tracker cuts quest titles longer than about 30 letters: \"GUARD THE PUMPKIN FIELD TILL D...\"",
     "seen": [
       "pumpkin-watch-14"
     ],
@@ -1777,10 +1777,10 @@
   },
   {
     "key": "a-109",
-    "owner": "R",
+    "owner": "B",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] A large pale boss's white hit flash hides the player standing under it",
+    "title": "[B] A large pale boss's white hit flash hides the player standing under it",
     "seen": [
       "pumpkin-watch-16"
     ],
@@ -1792,10 +1792,10 @@
   },
   {
     "key": "a-110",
-    "owner": "R",
+    "owner": "B",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] Fog is drawn as brown blurred blobs over the camera, like smudges on a lens",
+    "title": "[B] Fog is drawn as brown blurred blobs over the camera, like smudges on a lens",
     "seen": [
       "cannery-row-23"
     ],
@@ -1807,10 +1807,10 @@
   },
   {
     "key": "a-111",
-    "owner": "R",
+    "owner": "K",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] Interiors look like walled yards on a street, and ordinary buildings have no minimap",
+    "title": "[K] Interiors look like walled yards on a street, and ordinary buildings have no minimap",
     "seen": [
       "cannery-row-24"
     ],
@@ -1836,5 +1836,175 @@
     ],
     "body": "**Severity:** polish · **Area:** pipeline · **Owner:** stream L · **Seen in:** The Drowned Archive (`drowned-archive`, game `qg6x3prybcq9cedu`), Straw Sentinel (`pumpkin-watch`, game `k292gzkv8j4x2zzn`)\n\n## What the player sees\nEvery region banner shows the region name in large type with the region's intro under it, and every intro the model wrote starts with the same name and a colon: \"QUILLBY TOWN: TALK TO MAREN, THEN SHOP AT TOBB'S.\" under \"Quillby Town\", \"PUMPKIN FIELD: GUARD THE LANTERN PUMPKINS...\" under \"PUMPKIN FIELD\", and in Tick Tock Climb \"CLOCK FACE: THE BRASS OWL GUARDS THE CLOCK.\" under \"CLOCK FACE\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/drowned-archive/bundle.json` (seed `spec.meta.seed` = 549841249, balance `{}`); `docs/study/2026-12-14/data/pumpkin-watch/bundle.json` (seed `spec.meta.seed` = 1019838583, balance `{\"harvest_moon_stag.hp\":1.46,\"harvest_moon_stag.damage\":1.05}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Enter any region of The Drowned Archive (seed 549841249) or Straw Sentinel (seed 1019838583), `states/start.json`.\n\n## Evidence\n- **The Drowned Archive** (`drowned-archive-11`): `live/006-first_play.png`, `live/013`, `live-states/024`; intros \"Upper Stacks: Inklings and Quill Spitters guard the first Sluice.\", \"Drowned Stacks: Shelf Lurkers hide in the dark.\"\n- **Straw Sentinel** (`pumpkin-watch-15`): `live/007-first_play.png`.\n- Tick Tock Climb (evidence only; its id is under #118): `live/004-first_play`.\n- Docs: [drowned-archive.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/drowned-archive.md), [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md), [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md).\n\n## Cause\nFirst guess: the region `intro` prompt or the writing skill asks for \"<Region>: <what to do>\" (written to stand alone), and the HUD puts the name above it again; neither strips a leading \"<name>:\".\n\n## Why the build did not catch it\n`plainTextIssues` reads each string alone.\n\n## Expected\nThe subtitle without the name (\"Talk to Maren, then shop at Tobb's.\").\n\n## Check to add\n- Text-pass test: a region intro starting with the region's name and a colon is stripped of it (fails today on both bundles).\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Text pass strips the prefix; the region-banner writing skill says so.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"pipeline\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
     "number": 145
+  },
+  {
+    "key": "a-113",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "[I] The rain-soaked orbital station is drawn as a dry red-brick old town under a blue sky",
+    "seen": [
+      "ringside-couriers-25"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** major · **Area:** pipeline · **Owner:** stream I · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`)\n\n## What the player sees\nRain Courier's prompt is \"an open-world city game on a rain-soaked orbital ring station\", and the tone answer was \"Neon sci-fi city: glowing signs, wet streets\". Every outdoor frame shows red-brick terraces with sash windows, cobbled roads, Victorian gas lamps and park benches, wooden quays and corrugated warehouses, a starry night and from 05:00 a clear blue day sky. The only sci-fi touches are a few neon arrow signs, the bubble car and glass towers far off. The rain is at most a few faint streaks at night and is gone by day.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/bundle.json` (seed `spec.meta.seed` = 1321390350, balance `{\"governor_calder.hp\":1.83,\"governor_calder.damage\":0.6}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Rain Courier (seed 1321390350): load the play page and look around Lantern Ring; wait for 05:00 sim time (or `states/pier_nine_pickup-3.json` and play on).\n\n## Evidence\n- Pass 1: `006` to `008`, `028`, `069` to `095` (Lantern Ring), `040` to `060` (Tide Docks).\n- ![opening](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-05-opening-brick-street.webp) ![by day](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-06-day-no-rain.webp)\n- The spec chose `biome: \"city\"` with `style: \"oldtown\"` for the home district, `harbor` and `downtown`; every district but the Rust Yards has `weather: \"rain\"` and `lighting: \"night\"`. The library has a space-station street kit (`tex_fb_facade_station_hull`, `tex_fb_facade_station_module`, `tex_fb_space_station_road`, `_roof`, `_sidewalk`, `plat_space_station`) that the game does not use.\n- Related: #59 (biome follows the wrong setting), #89 (no era axis). Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-25`).\n\n## Cause\nFirst guess: the district style comes from the model's skeleton (`oldtown`, `harbor`, `downtown`), and the terrain slots (`terrain:city:*`, `terrain:harbor:*`) are picked by biome, with no setting axis (sci-fi, period, fantasy) that would send a station prompt to the station kit. Runtime half (stream B): the day and night clock overrides the districts' `lighting: \"night\"`, and the rain particles are too faint to read at 1280 x 720.\n\n## Why the build did not catch it\nNothing compares the world's look with the prompt's setting; the build's visual check was skipped for this harness-made game, and it looks for broken frames, not the wrong setting.\n\n## Expected\nStation streets (hull and module facades, metal decks, neon) for a station prompt; rain that reads as rain; a world asked to be night-time neon stays at night, or the day is a choice.\n\n## Check to add\n- Asset test: a brief whose setting says space station or orbital resolves city terrain slots to the station kit when it exists (fails today).\n- Runtime check (stream B): a district with `weather: \"rain\"` shows rain at a visible density in all three cameras; `lighting: \"night\"` is not overridden by the clock unless the spec asks for a day cycle.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Rain Courier re-resolves to the station kit; the rain and night check exists.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"pipeline\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-114",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "title": "[K] Getting arrested completes \"Lose the Spire Security\": the escape stage passes and the crates are kept",
+    "seen": [
+      "ringside-couriers-26"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** minor · **Area:** sim · **Owner:** stream K · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`)\n\n## What the player sees\nIn Rain Courier's Pier Nine Pickup the player was caught by Spire Security at 29/100 health. In the same tick the wanted level went to 0, the toast \"You lost the Spire Security.\" played, and the escape stage passed. The player woke in the Drip Loft with the Med Crates still carried and delivered them.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/bundle.json` (seed `spec.meta.seed` = 1321390350, balance `{\"governor_calder.hp\":1.83,\"governor_calder.damage\":0.6}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Rain Courier (seed 1321390350): `states/pier_nine_pickup-3.json`; stand still in sight of Spire Security until arrested.\n\n## Evidence\n- `log.jsonl` tick 14496 (241.9 s): `busted` (cost 8), `wanted 2 -> 0`, then in the same tick `quest pier_nine_pickup advanced: Bring 3 Med Crates to Doc Ilsa...` and \"You lost the Spire Security.\"\n- ![busted](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-11-busted-no-card.webp)\n- Related: #71 (escape passes with stars still on, a different path through the same function). The missing arrest card is #134.\n- Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-26`).\n\n## Cause\nFirst guess, read in code by the doc's author: `escaped()` in `packages/sim/src/open/missions/objectives.ts` checks only that the wanted level is under the goal (or that no officer sees the player); an arrest clears the wanted level, so the stage passes. Nothing in the mission listens for `busted`.\n\n## Why the build did not catch it\nThe bot escapes by hiding and is never caught; no test of an arrest during an escape stage.\n\n## Expected\nAn arrest during an escape stage fails it (or the mission: \"You were caught: try again\"), and contraband the stage is about is taken.\n\n## Check to add\n- Sim test (open): an escape stage active, the player is arrested: the stage fails (or the mission fails); it never completes. Fails today.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] The acceptance run's wanted probes still pass.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"sim\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-115",
+    "owner": "K",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "[K] In small interiors the chase camera faces a wall: the player is cut off, the person to talk to unseen",
+    "seen": [
+      "ringside-couriers-29"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime · **Owner:** stream K · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`)\n\n## What the player sees\nInside Rain Courier's buildings in the chase camera, most frames are a brick wall or a corner with the top of the player's cap at the bottom edge, while the marker says \"Doc Ilsa 4 m\" or \"Pim 8 m\". In Pim's Garage a shop-window prop fills half the frame in front of the camera.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/bundle.json` (seed `spec.meta.seed` = 1321390350, balance `{\"governor_calder.hp\":1.83,\"governor_calder.damage\":0.6}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Rain Courier (seed 1321390350): enter Ilsa's Clinic in the chase camera (a fresh start, follow the guide).\n\n## Evidence\n- Pass 1: Ilsa's Clinic `014`, `015`, `071`; `int_b58` `010`, `011`; `int_b127` `079` to `083`; Pim's Garage `085` to `087`.\n- ![interior camera](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-14-interior-camera-wall.webp)\n- Related: #144 (interiors look like walled yards). Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-29`).\n\n## Cause\nFirst guess: the rig in `packages/runtime/src/render3d/open/rig.ts` keeps its street distance indoors and pushes in only when a wall is between it and the player, so in a 14 x 10 room it ends low and close behind the head, facing the far wall.\n\n## Why the build did not catch it\nThe build's screenshots are overhead; no camera check indoors.\n\n## Expected\nIndoors the chase camera pulls up and in so the room and the person are in view, or switches to overhead indoors.\n\n## Check to add\n- Rig test: in an interior of the smallest generated size, the player and every NPC in the room project inside the view in the chase camera.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Rig test passes for chase and first-person cameras.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"runtime\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-116",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "title": "[K] The tutorial's driving tip names the starting vehicle while the step asks to steal another",
+    "seen": [
+      "ringside-couriers-33"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** minor · **Area:** sim · **Owner:** stream K · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`)\n\n## What the player sees\nIn Rain Courier's first mission, tip 5/6 says \"Walk up to a Drizzle and press E to get in\" while the step is \"Steal the Comet at Pim's Garage\". (The arrest without a card in the same doc entry is #134.)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/bundle.json` (seed `spec.meta.seed` = 1321390350, balance `{\"governor_calder.hp\":1.83,\"governor_calder.damage\":0.6}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Rain Courier (seed 1321390350): a fresh start; accept Borrowed Wheels and read the tips at 51 to 69 s.\n\n## Evidence\n- Pass 1 `025` to `030`. Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-33`, the tip part).\n\n## Cause\nFirst guess: the tutorial's drive lesson (`packages/sim/src/open/tutorial/`) names `open.startVehicle`, not the vehicle the current stage asks for.\n\n## Why the build did not catch it\nNo test of the tutorial's wording against the current step.\n\n## Expected\nThe driving tip names the vehicle the step asks for (or \"a vehicle\").\n\n## Check to add\n- Tutorial test: with a `steal comet` stage active, the drive lesson names the Comet.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"sim\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-117",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "title": "[K] A companion offers his missions wherever he follows: \"Pier Row Bounty\" offered in the Tar Yards",
+    "seen": [
+      "cannery-row-29"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "body": "**Severity:** minor · **Area:** sim · **Owner:** stream K · **Seen in:** Fog and Rye (`cannery-row`, game `4i84b8mgvg9kd665`)\n\n## What the player sees\nIn Fog and Rye, Sal Moreno, following as a companion, opens his offer card in the Tar Yards: \"Pier Row Bounty. Sal pays you cash to put down 3 Krall Bruisers on Pier Row. FIRST Defeat 3 Krall Bruisers in the Tar Yards (0 of 3).\" The guide then hunted ambient Bruisers at the Cannery gate, where the player was knocked out. Sal also gives \"Sal's Price\", whose first step is to drive to his boathouse to talk to him, while he walks beside the player.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/cannery-row/bundle.json` (seed `spec.meta.seed` = 735423814, balance `{\"victor_krall.hp\":1.34,\"victor_krall.damage\":0.32}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Fog and Rye (seed 735423814): `states/king_of_the_cannery.json` (Sal following); stand still until his offer card opens.\n\n## Evidence\n- Pass 2, finale state: `119`, `122`, `123`, `125`, `128` to `130`; Sal's Price `100` to `103`. ![bounty card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-18-bounty-card-tar-yards.webp) ![knocked out](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-19-tar-yards-night-down.webp)\n- The wrong-district line is in the family of #76 (inside Ike's Pawn the same hunt pointed at ambient gunmen before the stage's spawns existed).\n- Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-29`).\n\n## Cause\nFirst guess, read in code by the doc's author: the offer opens when the giver is beside the player (`packages/sim/src/open/missions/offers.ts`), and a companion always is. The defeat guide's hunt (`packages/sim/src/guide/plan.ts`) picks the nearest enemy of the ref before the stage's own spawns exist or are near.\n\n## Why the build did not catch it\nThe bots take each mission at its giver's start; the plan never has the giver following the player.\n\n## Expected\nA giver who is a companion offers his missions at his place (or the mission starts where he stands); a defeat stage names and points at its own spawns.\n\n## Check to add\n- Sim test (open): a following companion who gives a mission does not open its offer outside the mission's start district.\n- Guide test: a defeat stage with begin spawns targets those spawns, not ambient enemies of the same kind.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Both tests fail today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"sim\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-118",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "title": "[K] Street events send the player into a district that is still locked: a trader \"in the Tar Yards\" in act 2",
+    "seen": [
+      "cannery-row-30"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "body": "**Severity:** minor · **Area:** sim · **Owner:** stream K · **Seen in:** Fog and Rye (`cannery-row`, game `4i84b8mgvg9kd665`)\n\n## What the player sees\nIn Fog and Rye's act 2, before the Tar Yards open: \"A trader has stopped to the southwest, in the Tar Yards selling Revolver, which no shop sells. Go and buy one before they move on.\" The player already owns a Revolver, and the line lacks \"a\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/cannery-row/bundle.json` (seed `spec.meta.seed` = 735423814, balance `{\"victor_krall.hp\":1.34,\"victor_krall.damage\":0.32}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Fog and Rye (seed 735423814): `states/the_bookkeeper.json`; wait about 10 s in Bank Row.\n\n## Evidence\n- Pass 2 `076`, `077` (log tick 7746 at 66.5,122.5); the same event again in the finale state (tick 27766). ![trader](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-21-companion-prompts-trader.webp)\n- The missing article is in the family of #92. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-30`).\n\n## Cause\nFirst guess: the trader event (`packages/sim/src/open/life/events/`) picks a spot by distance and road, not by the districts open now; its line puts the item name in without an article and does not skip goods the player holds.\n\n## Why the build did not catch it\nStreet events are not part of any bot run.\n\n## Expected\nStreet events happen only where the player can go now; \"selling a Revolver\", or goods the player does not have.\n\n## Check to add\n- Sim test (open): with a district sealed, no street event chooses a spot inside it.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes; the acceptance run still passes.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"sim\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-119",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "[K] The finale is offered 180 m from where the mission before ends, by the Cannery gate the key already opens",
+    "seen": [
+      "cannery-row-32"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline · **Owner:** stream K · **Seen in:** Fog and Rye (`cannery-row`, game `4i84b8mgvg9kd665`)\n\n## What the player sees\nIn Fog and Rye, \"Top of the Smokestack\" ends at the ladder beside the Cannery gate in the Tar Yards. The finale is then \"Talk to Maggie Doyle in Blue Anchor Bar in Fishtown\", 180 m away, while the gate opens for the key the player holds and ambient Bruisers and bombers stand at it at night; the scripted player was knocked out there.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/cannery-row/bundle.json` (seed `spec.meta.seed` = 735423814, balance `{\"victor_krall.hp\":1.34,\"victor_krall.damage\":0.32}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Fog and Rye (seed 735423814): `states/king_of_the_cannery.json`.\n\n## Evidence\n- Pass 2 `117`, `118`; `cannery_door` opened (log tick 27833). The bot made the same round trip in part 1 (about 80 s of its 175 s finale).\n- Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-32`).\n\n## Cause\nFirst guess: the model gave every Maggie mission to Maggie at the bar, and compile has no rule about the distance between the last story mission's end and the finale's giver (`packages/pipeline/src/compile/open/missions.ts`).\n\n## Why the build did not catch it\nThe bot does the round trip without complaint; a long walk is not a failure.\n\n## Expected\nThe finale is offered where the player stands when the key is taken (a call from the giver, or a giver at the gate), or the walk back is part of the story.\n\n## Check to add\n- Compile check (open): when the previous story mission ends more than a tuning distance from the finale's giver, the finale is offered by call (an additive mission field if needed).\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Fog and Rye's finale is offered at the gate in a rebuild.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"pipeline\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-120",
+    "owner": "C",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "[C] A companion's orders take the action keys: with Moss beside you the Drip Loft cannot be bought",
+    "seen": [
+      "ringside-couriers-28",
+      "cannery-row-31"
+    ],
+    "games": [
+      "ringside-couriers",
+      "cannery-row"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime · **Owner:** stream C · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`), Fog and Rye (`cannery-row`, game `4i84b8mgvg9kd665`)\n\n## What the player sees\nWith a companion following, three or four prompts stack in the middle of the screen all the time (\"Talk to Moss / Tell Moss to wait here / Part ways with Moss\"). In Rain Courier, at the for-sale sign the purchase comes fourth with no key, while the tracker's HOW says \"Stand at its door and press T to buy it\": the scripted player pressed Interact 17 times in 60 s and got Moss's lines every time, and the story mission did not move. Pressing T tells Moss to wait, at the very door.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/bundle.json` (seed `spec.meta.seed` = 1321390350, balance `{\"governor_calder.hp\":1.83,\"governor_calder.damage\":0.6}`); `docs/study/2026-12-14/data/cannery-row/bundle.json` (seed `spec.meta.seed` = 735423814, balance `{\"victor_krall.hp\":1.34,\"victor_krall.damage\":0.32}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Rain Courier (seed 1321390350): after Pier Nine Pickup (Moss following), accept A Roof in the Rain (`states/a_roof_in_the_rain.json`) and walk to the \"For sale: Drip Loft\" sign with Moss.\n2. Fog and Rye (seed 735423814): any act 2 state with Sal following (`states/the_bookkeeper.json`).\n\n## Evidence\n- **Rain Courier** (`ringside-couriers-28`): pass 1 `091` to `095` (340 to 412 s). ![buy prompt under Moss](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-12-buy-prompt-under-moss.webp)\n- **Fog and Rye** (`cannery-row-31`): \"Talk to Sal Moreno / Tell Sal Moreno to wait here / Part ways with Sal Moreno\" plus \"Talk to Wren Pike\", centred over the street, in `075` to `077`, `081`, `100` to `104`, `117` to `121`, `128` to `130`; a left panel already lists each companion with wait buttons. ![prompts](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-21-companion-prompts-trader.webp)\n- Docs: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md), [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md).\n\n## Cause\nCONFIRMED in code (the Rain Courier doc's author; the key slots checked for this list): `packages/runtime/src/input/prompts.ts` gives Interact, option (T) and option2 (U) in list order, with the nearby person's acts (a companion is always nearby) before the city prompts, so a companion pushes \"Buy\" to a button only. The guide's how line always says `{option}` (`registerHow(\"buy\", () => \"Stand at its door and press {option} to buy it.\")` in `packages/sim/src/open/city/how.ts`).\n\n## Why the build did not catch it\nThe bot buys through the sim's command, not the keys; no test of the prompt stack with a companion at a door.\n\n## Expected\nThe action the current story step names keeps the key the guide names; companion orders live in the left panel (or appear only when the player faces the companion and stands still).\n\n## Check to add\n- Runtime test in `packages/runtime/src/input/`: with a following companion in reach and a buy prompt active for the current stage, \"Buy\" holds `option` (or `interact`); the companion's orders are not in the centre stack. Fails today.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes; the guide's key matches the prompt's key.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"runtime\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-121",
+    "owner": "C",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "[C] A key press meant for the last dialogue restarted the game from the end card: the first win was lost",
+    "seen": [
+      "hotel-heron-23"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime · **Owner:** stream C · **Seen in:** Pearls in the Snow (`hotel-heron`, game `4gixj8nngmt8qhwy`)\n\n## What the player sees\nIn Pearls in the Snow's full playthrough, about 0.3 sim seconds after the first win the page was back on the title screen and the game was played again; the end card was never seen. The scripted player was pressing Enter to read on through Mr. Bram's conversation, whose last node arrived in the same tick as the win, and \"Play again\" is the end card's focused button.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/hotel-heron/bundle.json` (seed `spec.meta.seed` = 110167165, balance `{\"night_porter.damage\":1.25}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Pearls in the Snow (seed 110167165): in the browser load `states/area-dining_room.json`, talk to Mr. Bram, choose, then keep pressing Enter as if to read on.\n\n## Evidence\n- `live2/log.jsonl`: win at tick 11331 (wall 702057 ms); next beat at wall 704575 ms, `mode: \"title\"`, tick 30 (`048-quest_done.png`).\n- CONFIRMED in code (checked for this list): `EndScreen` in `packages/runtime/src/ui/screens/Menus.tsx` uses `useMenu(ref, { active, guardMs: 800 })` (line 173), so Enter on the focused button restarts after 800 ms of wall time.\n- Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-23`).\n\n## Cause\nFirst guess: the guard is shorter than a person's (or a slow page's) reaction to a dialogue that was cut off by the win, and \"Play again\" is the default focus; the log records no key presses, so the exact key is inferred from the timing.\n\n## Why the build did not catch it\nNothing plays the end of a game in a browser before shipping.\n\n## Expected\nA key held or pressed for a conversation never restarts the game; \"Play again\" needs a deliberate press after the card is fully shown (no default focus on a destructive button, or a key-up after the card appears).\n\n## Check to add\n- Runtime test: with Enter held down across the win tick, the end screen stays up; \"Play again\" activates only on a fresh press after the card is shown.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes for the regional and open-world end screens.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"runtime\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-122",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "[L] The end card covers the verdict in the tick it appears: only \"You named Mr. Case closed.\" is read",
+    "seen": [
+      "hotel-heron-22"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline · **Owner:** stream L · **Seen in:** Pearls in the Snow (`hotel-heron`, game `4gixj8nngmt8qhwy`)\n\n## What the player sees\nIn Pearls in the Snow, the narrator's verdict (\"Mr. Finch bows his head. The real pearls go back to Mrs. Hale. Case closed.\"), the banner \"Mr. Finch is caught. The pearls are home.\" and the end card all arrive in one tick; the card covers the first two. The player never reads who was caught or whether the accusation was right; a wrong accusation would show the same card with \"VICTORY\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/hotel-heron/bundle.json` (seed `spec.meta.seed` = 110167165, balance `{\"night_porter.damage\":1.25}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Pearls in the Snow (seed 110167165): `states/area-dining_room.json`; talk to Mr. Bram and choose.\n\n## Evidence\n- `live2/log.jsonl` ticks 11331 and 10811: quest done, banner, end text, dialogue node `right` in one tick; `058`, `059` show only the end card. ![end card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-11-end-card.webp)\n- Related: #36 (the accusation decides nothing) and #65 (the cut end text); this is the order of the ending.\n- Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-22`).\n\n## Cause\nFirst guess: the choice sets `accused`, the `choice` stage completes in the same `updateQuests` pass, and rule `finch_caught` (`quest_done`) fires `win` at once; the runtime shows the end screen as soon as `mode` is `won`, over an open dialogue.\n\n## Why the build did not catch it\nThe bots do not read; no check flags a dialogue node that can only be reached in the tick the game ends.\n\n## Expected\nThe verdict line plays and is dismissed, then the end card, whose text says who was named and whether rightly. Either compile moves `win` after the dialogue closes, or the runtime holds the end card until the open dialogue is closed.\n\n## Check to add\n- Verify code (regional): a dialogue node or banner whose only trigger fires in the same tick as `win` is an error with a compile repair (win after the dialogue ends).\n- Runtime test: an open dialogue at the win tick is shown to its end before the end card.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Either check fails on Pearls in the Snow today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"pipeline\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-123",
+    "owner": "K",
+    "area": "sim",
+    "severity": "polish",
+    "title": "[K] The \"!\" job marker hangs over people with no job to offer: a companion, a giver with nothing left",
+    "seen": [
+      "ringside-couriers-31"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** polish · **Area:** sim · **Owner:** stream K · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`)\n\n## What the player sees\nIn Rain Courier, Moss has a \"!\" over his head at Pier Nine and while following, though he has no job; Doc Ilsa keeps it after Pier Nine Pickup when all she says is \"Keep the Med Crates moving, courier.\" Tip 3/6 says \"A marker over someone means they have a job for you.\"\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/bundle.json` (seed `spec.meta.seed` = 1321390350, balance `{\"governor_calder.hp\":1.83,\"governor_calder.damage\":0.6}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Rain Courier (seed 1321390350): `states/pier_nine_pickup.json`; walk to Pier Nine, then finish the mission and look at Doc Ilsa.\n\n## Evidence\n- Pass 1: Moss `058`, `059`, `084`, `093` to `095`; Doc Ilsa `073` to `076`.\n- Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-31`).\n\n## Cause\nFirst guess: the marker is set for any named character with unseen dialogue lines, not only for givers with an offer available now.\n\n## Why the build did not catch it\nNo check of markers against offers.\n\n## Expected\nThe job marker only over someone with a mission to offer now.\n\n## Check to add\n- Sim test (open): the job-marker flag on an NPC equals \"has an offer available now\"; a companion without missions never carries it.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"sim\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-124",
+    "owner": "C",
+    "area": "runtime",
+    "severity": "polish",
+    "title": "[C] The weapon card says \"No ammo needed\" for the Fire Bottle, a counted throwable",
+    "seen": [
+      "cannery-row-33"
+    ],
+    "games": [
+      "cannery-row"
+    ],
+    "body": "**Severity:** polish · **Area:** runtime · **Owner:** stream C · **Seen in:** Fog and Rye (`cannery-row`, game `4i84b8mgvg9kd665`)\n\n## What the player sees\nIn Fog and Rye the weapon card reads \"FIRE BOTTLE No ammo needed\" while its button shows a count badge \"3\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/cannery-row/bundle.json` (seed `spec.meta.seed` = 735423814, balance `{\"victor_krall.hp\":1.34,\"victor_krall.damage\":0.32}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Fog and Rye (seed 735423814): after Ike's Back Room, select the Fire Bottle (`states/guns_on_the_pier.json`).\n\n## Evidence\n- Pass 2 `061` to `070`. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-33`).\n\n## Cause\nCONFIRMED that the string is a fallback (checked for this list): `packages/runtime/src/ui/open/OpenHud.tsx` line 283 and `WeaponWheel.tsx` line 57 print \"No ammo needed\" for any weapon without an ammo item; thrown specials are counted by their own item.\n\n## Why the build did not catch it\nNo HUD text check for weapons.\n\n## Expected\n\"3 left\" (or \"Throws: 3\") for counted throwables.\n\n## Check to add\n- Runtime test: the weapon card for a weapon counted by its own item shows the count, not \"No ammo needed\".\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes in the HUD and the wheel.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"runtime\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
   }
 ]

@@ -184,3 +184,26 @@ With 1 to 4 on the worker branches the two stand-in and stream D games replay as
 3. The prompt and skill sentences as one coordinated re-record: deciding choices; "address the player by name or as you"; a boss never coaches the player (needs the engine's boss hint confirmed first); testimony instead of directions for non-givers.
 4. `verdict` counts only whole runs as proof (stream G's `from` field is in).
 5. Not done and not planned in this round: a regional ending system; evidence boards; water as a dungeon floor feature.
+
+### Milestone 1 as handed in: `9d07a608` (2026-12-14 11:58 UTC)
+
+The tip named above grew by the fixes two independent readers of the merged tree asked for, and by faults we found in our own work while measuring it. Each is in the tip with a test:
+
+| What | Fault | Fix |
+|---|---|---|
+| #68 in open worlds | The held arena boss also applied to an open world's arena: one stored open world's finale could not be played (gate line `an_open_world_fantasy_kingdom` seed 9153). Found by bisecting the gate line. | `buildTopArena` holds the boss only when `!spec.open` (`afb857e0`). |
+| B1, boss contact | d5 zeroed a boss's contact at spawn and relied on the intro's end to restore it; stream C had made that restore conditional, and git merged the two cleanly: every boss was harmless until its first attack ended. | The rule lives in one place: zero while dormant and in the intro, restored at the intro's end without condition, zeroed again by `resetBoss` (`613a89ed`; `sim/src/logic/waves-boss.test.ts`). A boss injected at a later phase keeps the old path (the forced intro broke a stored game's phase check and was taken out, `9d07a608`). |
+| B3, double boss | With beats [combat room, waves, boss] the boss woke with the first enemies and a second one spawned after the last wave. | `enterRoom` skips a boss held for waves; the waves' end skips a spawn already awake (`9eec4719`; `verify/src/dynamic/held-boss.test.ts`). No stored game has that beat order. |
+| B4, B5, text | `clipText` could keep only a short first sentence ("Listen."); `endsCutOff` flagged "Yes, sir." and sent it to the paid text repair. | Whole sentences are kept only when they fill 60% of the limit; a full stop after a form of address, "no", "not", "so", "can" ends a sentence; `text.cut_off` alone buys no model call (`0cba860a`, `ac34b54f`). |
+| The verify bot in open worlds | The ranged bot's "close in when the line of fire is blocked" walked the open-world bot into a boss: the acceptance run went from 2 of 2 to 1 of 2 (`open_saltmarrow` seed 5). | The step applies to regional games only (`29f60cb9`). |
+| Injection of a held boss | The replay of "Defeat the Stag" started from a snapshot with no wave memory, so the held boss never appeared and the check timed out. | `checkStages` adds the boss-phase injection for a defeat stage whose boss is a dormant spawn (`e777a3f7`; `verify/src/dynamic/inject-held.test.ts`). |
+
+Measured on `9d07a608` (our branch, integration `857ec24a` merged): the open-world acceptance run 2 of 2 (on `29f60cb9`); `verify/src/dynamic/human` (with the recorded playthroughs), `sim/src/boss` and `sim/src/logic` 243 of 243; replays: pumpkin-watch PASS (won at 148 s and 196 s; on `main` 35 s by the skip), clockwork-mouse PASS, four seasons seed 1234 PASS, hotel-heron FAIL `choice.decides_nothing` (the stored fault; the ladder's compile repair mends it, 5 of 5 places), drowned-archive FAIL on our branch (the Ink Warden was never fought on `main`; with the human stage on, a main run lost at a boss got no boss balance: stream G's `d7d45b04` on the lead's stack tunes him and the whole game is then won). The whole suites and the gate on the final commit were run by the lead on the stack, not by us: ours were stopped twice by the fixes above.
+
+What this round of review taught, for the next agent:
+
+- A change to shared bot code (`verify/src/dynamic/bot.ts`, `combat.ts`, `brain.ts`, `nav-top.ts`) needs the open-world acceptance run **on the merged tree** before it is handed in, even when it is written for a regional game.
+- A sim change that relies on a line another stream is editing must be tested against the merged file, not the file the worker started from.
+- A relayed finding ("it fails on the integration head too") is not proof that our change is innocent: the same seed failed for two reasons at once.
+
+Spend: unchanged, $1.69 of $12.
