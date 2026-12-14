@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { staticCheck } from "@gen/verify";
-import { buildClueShowing } from "./clues";
+import { buildClueShowing, CLUE_LINE } from "./clues";
 
 const bundle = JSON.parse(readFileSync(fileURLToPath(new URL("../../../../docs/study/2026-12-14/bundles/hotel-heron.json", import.meta.url)), "utf8"));
 const heron = (): GameSpec => parseSpec(JSON.parse(JSON.stringify(bundle.spec ?? bundle)));
@@ -25,7 +25,8 @@ describe("showing a clue to a suspect (#64)", () => {
     const log: string[] = [];
     buildClueShowing(s, (m) => log.push(m));
     const out = parseSpec(s);
-    expect(log.length).toBe(2);
+    expect(log.filter((l) => l.startsWith("dialogue ")).length).toBe(2);
+    expect(log).toContain(`${CLUE_LINE}: Captain Holt answers when shown the Wet Ticket.`);
     for (const [npc, item] of [["captain_holt", "wet_ticket"], ["mr_finch", "ledger_page"]] as const) {
       const d = out.dialogues.find((x) => x.id === out.npcs.find((n) => n.id === npc)!.dialogue)!;
       const st = d.starts[0]!;

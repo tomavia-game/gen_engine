@@ -14,6 +14,9 @@ import { unshownClues } from "@gen/verify/clues";
 type Dialogue = GameSpec["dialogues"][number];
 type Node = Dialogue["nodes"][number];
 
+/** How the creator's line about this repair opens (stages/repair.ts finds it by these words, like compile/deciding.ts). */
+export const CLUE_LINE = "Showing a clue now gets an answer";
+
 export function buildClueShowing(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open) return;
   for (const c of unshownClues(spec)) {
@@ -39,6 +42,7 @@ export function buildClueShowing(spec: GameSpec, fix: (msg: string) => void): vo
     const node = d.nodes.find((n) => n.id === id)!;
     node.do = [...(node.do ?? []), { do: "set_flag", ref: flag, n: 0, at: "", text: "" } as Node["do"][number]];
     d.starts = [{ node: id, if: [{ test: "has_item", ref: item.id, op: "ge", n: 1 }, { test: "flag", ref: flag, op: "not", n: 0 }] } as Dialogue["starts"][number], ...(d.starts ?? [])];
+    fix(`${CLUE_LINE}: ${npc.name} answers when shown the ${item.name.replace(/^the\s+/i, "")}.`);
     fix(`dialogue ${d.id}: ${npc.id} now answers when shown ${item.id} (${own ? "their own line" : "a plain admission"}), setting ${flag}`);
   }
 }
