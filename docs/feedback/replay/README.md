@@ -13,7 +13,7 @@ scripts/replay-gate.sh compare docs/feedback/replay/main-before.tsv /path/outsid
 
 ## The baseline
 
-`main-before.tsv` is `main` at `b9869a3`, the commit the feedback round started from (2026-12-14): **20 of 28 pass, 8 fail**. The eight that already failed there:
+`main-before.tsv` is `main` at `b9869a3`, the commit the feedback round started from (2026-12-14): of the 28 stored results **20 pass and 8 fail**, and the seven games the study's round A shipped from the live site (`docs/study/2026-12-14/bundles/`) all pass. The eight that already failed there:
 
 | Game | Why it fails on main |
 |---|---|
@@ -24,6 +24,8 @@ scripts/replay-gate.sh compare docs/feedback/replay/main-before.tsv /path/outsid
 | frontier bounty hunter (seed 9153) | A mission out of time as well |
 
 These are stored results of builds that the pipeline at the time either failed or would repair further; the gate does not ask that they pass. It asks that the 20 that pass keep passing.
+
+The seven study games are different: they pass today although the study showed six of them can be finished without their main content (stages that pass the moment they begin, a talk that advances two stages, a finale that does not win). For them a `BROKEN` line is the expected result of the fixes: the check that now sees the fault. Each is listed under "Accepted changes" with the stage and the repair ladder's answer.
 
 ## Rules of use
 
@@ -41,3 +43,5 @@ None yet.
 | When (UTC) | Code | Result |
 |---|---|---|
 | 2026-12-14 07:35 | `main` `b9869a3` | 20 pass, 8 fail (the baseline) |
+| 2026-12-14 07:55 | integration `bc424e18` (controls and revise merged) | 28 unchanged, 0 broken |
+| 2026-12-14 07:57 | `main` `b9869a3`, the seven study games | 7 pass (added to the baseline) |
