@@ -60,8 +60,21 @@ export interface Config {
   telemetry: boolean;
   /** Telemetry batches one sender (a daily hash of the IP, never stored) may send per UTC day. */
   telemetryMaxPerSenderPerDay: number;
-  /** Telemetry batches stored per UTC day from everyone: caps the table's cost. */
+  /**
+   * Telemetry batches stored per UTC day from everyone: caps the table's cost whatever the
+   * senders claim to be (docs/OPERATIONS.md "Play telemetry" has the worst case).
+   */
   telemetryMaxPerDay: number;
+  /**
+   * Batches per game per UTC day, whatever the sender: a caller who presents a new address per
+   * request is not held by the per-sender caps, so these bound one game. Beyond any of the three
+   * per-game caps a batch is answered 204 and not stored.
+   */
+  telemetryMaxBatchesPerGamePerDay: number;
+  /** First batches of people's sessions (no `auto`) per game per UTC day, whatever the sender. */
+  telemetryMaxSessionsPerGamePerDay: number;
+  /** First batches of scripted sessions (`auto: true`) per game per UTC day, whatever the sender. */
+  telemetryMaxAutoSessionsPerGamePerDay: number;
   /**
    * Play sessions (batches with seq 0, without `auto`) one sender may have recorded per game
    * per UTC day. Two count as people: one sender is then at most 2 of the 6 sessions a game
@@ -146,7 +159,10 @@ export function loadConfig(env: Env = process.env): Config {
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
     telemetry: bool(env, "TELEMETRY", true),
     telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
-    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 300_000),
+    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 60_000),
+    telemetryMaxBatchesPerGamePerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY", 6_000),
+    telemetryMaxSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY", 300),
+    telemetryMaxAutoSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY", 200),
     telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 2),
     telemetryMaxAutoSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 40),
     telemetrySalt: env.TELEMETRY_SALT?.trim() || undefined,

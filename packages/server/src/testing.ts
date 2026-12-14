@@ -51,9 +51,16 @@ export async function pollJob(handler: ApiHandler, id: string, until: (job: Job)
 
 /**
  * A valid telemetry batch (it passes `parseTelemetryBatch`) for game `g`, with one of every
- * common event and every optional block, so a round trip exercises the whole shape.
+ * common event and every optional block, so a round trip exercises the whole shape. A later
+ * batch (seq > 0) leaves out the `begin` event unless the events are given, as the route
+ * refuses a `begin` outside a session's first batch.
  */
 export function sampleTelemetryBatch(overrides: Partial<TelemetryBatch> = {}): TelemetryBatch {
+  const b = sampleBatch(overrides);
+  return b.seq > 0 && !overrides.ev ? { ...b, ev: b.ev.filter((e) => e.e !== "begin") } : b;
+}
+
+function sampleBatch(overrides: Partial<TelemetryBatch>): TelemetryBatch {
   return {
     v: TELEMETRY_VERSION,
     s: "AbCdEfGhIjKlMnOp_-12",
