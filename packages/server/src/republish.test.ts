@@ -72,6 +72,32 @@ describe("republishGames", () => {
     expect((await deps.storage.getGame("live00000000000f"))!.history!.map((h) => h.reason)).toEqual(["created", "rebalanced"]);
   });
 
+  it("with mark, a verdict is never recorded on a version other than the one that was checked (review of Milestone 2, G1)", async () => {
+    const { deps } = makeTestServer();
+    const mine = { jobId: "j", editTokenHash: "h" };
+    await publishVersion(deps, { gameId: "moved0000000000a", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
+    await publishVersion(deps, { gameId: "moved0000000000b", bundle: bundle("An Unprovable Game"), reason: "created", create: mine });
+    // While the first game is being verified, its creator publishes a revision: version 2 is a different game.
+    const racing = {
+      ...deps,
+      pipeline: {
+        ...deps.pipeline,
+        reverify: async (b: GameBundle) => {
+          const a = await deps.storage.getGame("moved0000000000a");
+          if (a!.version === 1) await publishVersion(deps, { gameId: "moved0000000000a", bundle: bundle("A Mended Game"), reason: "revised", expectedVersion: 1 });
+          return /unprovable/i.test(b.spec.meta.title) ? { ok: false, notes: ["x"], codes: ["inject.quest_stage"] } : deps.pipeline.reverify!(b, {});
+        },
+      },
+    };
+    const rows = await republishGames(racing, ["moved0000000000a", "moved0000000000b"], { apply: false, mark: true });
+    expect(rows.map((r) => [r.outcome, r.version])).toEqual([["not_proved", 1], ["not_proved", 1]]);
+    const a = (await deps.storage.getGame("moved0000000000a"))!;
+    expect(a.version).toBe(2);
+    expect(a.check).toBeUndefined();
+    // The game that did not move is marked as before.
+    expect((await deps.storage.getGame("moved0000000000b"))!.check).toMatchObject({ version: 1, verdict: "fails" });
+  });
+
   it("with mark, a check records its verdict on each game for the creator only, and a new version drops it", async () => {
     const { deps, handler } = makeTestServer();
     const { hashToken } = await import("./util");

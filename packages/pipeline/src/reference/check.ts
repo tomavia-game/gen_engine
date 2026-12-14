@@ -58,7 +58,7 @@ export async function referenceCheck(input: {
     const loaded = await Promise.race([input.host.loadReferences(), late]).finally(() => clearTimeout(timer));
     if (loaded === null) {
       log("[references] the cards did not load in time; going on without references");
-      input.report?.({ state: "unread", why: "no answer in time", cards: 0, compared: 0, bar });
+      input.report?.({ state: "late", cards: 0, compared: 0, bar });
       return null;
     }
     cards = loaded ?? [];

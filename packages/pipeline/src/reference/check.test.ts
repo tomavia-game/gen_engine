@@ -136,7 +136,9 @@ describe("the check always says what it did, and a library that could not be rea
 
   it("a host that does not answer in time", async () => {
     const { told } = await check(() => new Promise<ReferenceCard[]>(() => {}), { loadTimeoutMs: 20 });
-    expect(told).toMatchObject([{ state: "unread", why: "no answer in time" }]);
+    // Slow is not broken: its own state, on the record and in the log, and the creator is not told.
+    expect(told).toEqual([{ state: "late", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt }]);
+    expect(referenceCheckNote({ mode: "art", ...told[0]! })).toBe("references: mode art; the library did not answer in time; the game was made without references");
   });
 
   it("an empty library is read and empty, not a fault", async () => {

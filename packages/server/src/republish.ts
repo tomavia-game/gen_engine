@@ -25,6 +25,8 @@ export interface RepublishOutcome {
   outcome: "would_republish" | "would_repair" | "republished" | "unchanged" | "not_proved" | "skipped";
   /** would_repair, or republished after a repair: what the code repair changed. */
   repairs?: string[];
+  /** The version that was checked (absent when the game could not be read). A verdict is recorded only while the game is still at it. */
+  version?: number;
   /** The new version, or why nothing was published. */
   note: string;
   /** What verification said, for the log. */
@@ -74,7 +76,7 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
   if (ids === "all") ids = (await storage.listPublishedGames(REPUBLISH_ALL_LIMIT)).map((g) => g.id);
   const out: RepublishOutcome[] = [];
   for (const id of ids) {
-    const row = { id, title: "", notes: [] as string[] };
+    const row: { id: string; title: string; notes: string[]; version?: number } = { id, title: "", notes: [] };
     try {
       const game = await storage.getGame(id);
       if (!game) {
@@ -82,6 +84,8 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
         continue;
       }
       row.title = game.title;
+      // The version that is checked: the verdict belongs to it and to no later one.
+      row.version = game.version;
       if (!pipeline.reverify) {
         out.push({ ...row, outcome: "skipped", note: "this pipeline cannot re-verify a stored game" });
         continue;
@@ -128,7 +132,10 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       const verdict = VERDICT[row.outcome as keyof typeof VERDICT];
       if (!verdict) continue;
       try {
-        await updateGame(deps, row.id, (g) => ({ ...g, check: { version: g.version, at: Date.now(), verdict, ...(verdict === "fails" && row.codes?.length ? { codes: row.codes } : {}) } }));
+        // Only on the version that was checked: a revision or a controls save published while the run went on
+        // is a different game, and an old version's "fails" must never be shown on it.
+        const checked = row.version;
+        await updateGame(deps, row.id, (g) => (g.version !== checked ? null : { ...g, check: { version: g.version, at: Date.now(), verdict, ...(verdict === "fails" && row.codes?.length ? { codes: row.codes } : {}) } }));
       } catch (err) {
         console.error(`[gen/server] game ${row.id}: could not record its check`, err);
       }

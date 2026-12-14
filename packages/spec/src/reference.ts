@@ -260,8 +260,8 @@ export interface ReuseNote {
   sprites: number;
   combinations: number;
   /**
-   * Set when the library of published games could not be read for this job (a storage fault or no
-   * answer in time), so nothing was checked. Distinct from "nothing was close enough", which has no
+   * Set when the library of published games could not be read for this job (a storage fault), so
+   * nothing was checked. A library that was only slow to answer is not told to the creator. Distinct from "nothing was close enough", which has no
    * note at all. `lines` then says so in plain words and every count is 0.
    */
   library?: "unreadable";
@@ -278,13 +278,15 @@ export interface ReferenceCheckSummary {
   mode: "off" | "art" | "all";
   /**
    * - "off": the switch is off, the library was not read.
-   * - "unread": the library could not be read (`why`); a fault.
+   * - "unread": the library could not be read (`why`); a fault, and the creator is told (ReuseNote.library).
+   * - "late": the library did not answer in the time the run waits for it. Not a failure of the library
+   *   (a cold start, cards being written for older games): on the record and in the log, never told to the creator.
    * - "empty": read, and it holds no card.
    * - "none_close": read and compared; no card reached the bar.
    * - "used": a pack was built from `sources`.
    */
-  state: "off" | "unread" | "empty" | "none_close" | "used";
-  /** For "unread": an error's class name or "no answer in time". Never an error's message. */
+  state: "off" | "unread" | "late" | "empty" | "none_close" | "used";
+  /** For "unread": an error's class name. Never an error's message. */
   why?: string;
   /** Cards the host returned. */
   cards: number;
@@ -305,6 +307,7 @@ export interface ReferenceCheckSummary {
 /** The summary as one line of the run's notes. Starts with "references:" in every state. */
 export function referenceCheckNote(s: ReferenceCheckSummary): string {
   if (s.state === "unread") return libraryUnreadNote(s.why ?? "error");
+  if (s.state === "late") return `references: mode ${s.mode}; the library did not answer in time; the game was made without references`;
   const head = `references: mode ${s.mode}`;
   if (s.state === "off") return `${head}; the library was not read`;
   const two = (n: number) => n.toFixed(2);
@@ -327,7 +330,7 @@ export function libraryUnreadReuse(): ReuseNote {
 
 /**
  * The line a run's notes (and so its report and build record) carry for an unread library.
- * `why` is an error's class name or "no answer in time", never an error's message.
+ * `why` is an error's class name, never an error's message.
  */
 export function libraryUnreadNote(why: string): string {
   return `references: the library of published games could not be read (${why}); the game was made without references`;

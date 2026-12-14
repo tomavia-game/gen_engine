@@ -21,6 +21,15 @@ export const BACKFILL_PER_LOAD = 4;
 export const UNBUILDABLE_TTL_S = 7 * 86_400;
 const unbuildable = (gameId: string) => `refskip:${gameId}`;
 
+/**
+ * A new version is a new bundle: whatever made the old one's card unbuildable may be gone, so a
+ * publish clears the mark (publish.ts) and the next job that reads the library tries again.
+ */
+export async function clearUnbuildable(storage: ServerDeps["storage"], gameId: string): Promise<void> {
+  const n = await storage.getCounter(unbuildable(gameId));
+  if (n > 0) await storage.addToCounter(unbuildable(gameId), -n, UNBUILDABLE_TTL_S);
+}
+
 /** Published games read to decide which cards still have a game. */
 export const REFERENCE_GAMES_SCAN = 1000;
 /** Cards outside that listing are checked one by one, at most this many per load; the rest are left out. */
@@ -61,6 +70,7 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
     }
   }
   const have = new Set(stored.map((c) => c.gameId));
+  const mark = (gameId: string) => storage.addToCounter(unbuildable(gameId), 1, UNBUILDABLE_TTL_S).then(() => undefined, () => undefined);
   const tell = (written: number) => stats?.({ published: published.length, stored: stored.length, cards: cards.length, written, missing: published.filter((g) => !have.has(g.id)).length - written });
   if (!pipeline.buildReference) {
     tell(0);
@@ -74,11 +84,20 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
       if ((await storage.getCounter(unbuildable(game.id))) > 0) continue;
       const bytes = (await storage.getFile(versionKeys(game.id, game.version).bundle)) ?? (await storage.getFile(game.draftKey));
       if (!bytes) {
-        await storage.addToCounter(unbuildable(game.id), 1, UNBUILDABLE_TTL_S);
+        await mark(game.id);
         continue;
       }
-      const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
-      const built = await pipeline.buildReference(bundle, env);
+      // Only a card that cannot be BUILT marks its game (a bundle from an older engine, a broken file).
+      // A storage call that fails (a throttled read, a write refused) says nothing about the game:
+      // it is logged and the next job tries again.
+      let built: ReferenceCard;
+      try {
+        built = await pipeline.buildReference(JSON.parse(new TextDecoder().decode(bytes)) as GameBundle, env);
+      } catch (err) {
+        console.error(`[gen/server] could not build a reference card for game ${game.id}`, err);
+        await mark(game.id);
+        continue;
+      }
       // Building takes a moment (an embedding call): the game may have been removed meanwhile.
       const now = await storage.getGame(game.id);
       if (!now?.published) continue;
@@ -87,8 +106,7 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
       cards.push(card);
       made++;
     } catch (err) {
-      console.error(`[gen/server] could not write a reference card for game ${game.id}`, err);
-      await storage.addToCounter(unbuildable(game.id), 1, UNBUILDABLE_TTL_S).catch(() => undefined);
+      console.error(`[gen/server] could not write a reference card for game ${game.id}; a later job tries again`, err);
     }
   }
   tell(made);

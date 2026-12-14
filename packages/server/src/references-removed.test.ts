@@ -82,6 +82,44 @@ describe("a card that cannot be built (code review 2, item 6)", () => {
   });
 });
 
+describe("what marks a game's card as unbuildable (review of Milestone 2, G4)", () => {
+  it("a storage call that fails marks nothing: the next job tries the game again", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "slow000000000001", bundle: bundle(), reason: "created", create });
+    let reads = 0;
+    const storage = Object.assign(Object.create(deps.storage), {
+      // The card is lost, and the first read of the bundle is throttled.
+      listReferences: async () => [] as ReferenceCard[],
+      getFile: async (key: string) => {
+        if (++reads === 1) throw Object.assign(new Error("slow down"), { name: "ThrottlingException" });
+        return deps.storage.getFile(key);
+      },
+    });
+    const throttled = { ...deps, storage };
+    expect(await quiet(() => loadReferenceCards(throttled, {}))).toHaveLength(0);
+    expect(await loadReferenceCards(throttled, {})).toHaveLength(1);
+  });
+
+  it("a publish of a new version clears the mark, so the new bundle gets its chance", async () => {
+    const { deps } = makeTestServer();
+    const a = await publishVersion(deps, { gameId: "mend000000000001", bundle: bundle(), reason: "created", create });
+    let broken = true;
+    const pipeline = { ...deps.pipeline, buildReference: async (b: GameBundle, env: Record<string, string | undefined>) => {
+      if (broken) throw new Error("old bundle");
+      return deps.pipeline.buildReference!(b, env);
+    } };
+    const lost = { ...deps, pipeline, storage: Object.assign(Object.create(deps.storage), { listReferences: async () => [] as ReferenceCard[] }) };
+    expect(await quiet(() => loadReferenceCards(lost, {}))).toHaveLength(0);
+    broken = false;
+    // Marked: not tried again, though it could now be built.
+    expect(await loadReferenceCards(lost, {})).toHaveLength(0);
+    // A republish (no card handed in, none stored to carry over) publishes version 2 and clears the mark.
+    await publishVersion(lost, { gameId: a.game.id, bundle: bundle(), reason: "rebalanced", expectedVersion: 1 });
+    const cards = await loadReferenceCards(lost, {});
+    expect(cards.map((c) => [c.gameId, c.version])).toEqual([["mend000000000001", 2]]);
+  });
+});
+
 describe("every write of a publish, failing in turn (code review 2, item 9)", () => {
   it("a failure before the version is claimed publishes nothing; a failure after it still gives a playable, listed game", async () => {
     const { deps } = makeTestServer();
