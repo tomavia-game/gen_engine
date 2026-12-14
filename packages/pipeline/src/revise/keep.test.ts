@@ -72,6 +72,22 @@ describe("values of the stored game kept through a rebuild", () => {
     expect(JSON.stringify(edited.quests.find((x) => x.id === "pick_your_crew")!.stages)).toBe(before);
   });
 
+  it("a field the engine writes on a rebuild that the stored game does not have is kept absent (the generator version)", () => {
+    // Stream L's `meta.gen`: compile writes the current generator version for some games; a stored game proven with
+    // an older one has none. The stored value stands through a section edit, so the levels stay as they were proven,
+    // and the edit is not turned away for it.
+    const stored = { meta: { title: "T" }, regions: [] } as unknown as GameSpec;
+    const again = { meta: { title: "T", gen: 2 }, regions: [] } as unknown as GameSpec;
+    const ks = keepsOf(stored, diffById(stored, again));
+    expect(ks).toEqual([{ path: "meta.gen", rebuilt: 2 }]);
+    const out = clone(again);
+    expect(applyKeep(out, ks)).toBe(1);
+    expect(out).toEqual(stored);
+    // An edit that itself moved the version (none does today) is left alone.
+    const moved = { meta: { title: "T", gen: 3 }, regions: [] } as unknown as GameSpec;
+    expect(applyKeep(moved, ks)).toBe(0);
+  });
+
   it("a whole entry the rebuild names differently is swapped back, and not when the edit changed it", () => {
     const stored = { recipes: [{ id: "r_wall", n: 1 }, { id: "r_door", n: 1 }] } as unknown as GameSpec;
     const again = { recipes: [{ id: "r_wall_2", n: 1 }, { id: "r_door", n: 1 }] } as unknown as GameSpec;
