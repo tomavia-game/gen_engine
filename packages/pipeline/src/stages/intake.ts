@@ -12,7 +12,7 @@
  * backup) so the creator can confirm 18+, and never refuse on their own.
  */
 import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, choiceFromPrompt, difficultyFromPrompt, engagingDefaults, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -73,7 +73,8 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   }
   // With no answer from the model, the prompt's own plain words decide what they can (an open world stays one).
   // A guessed open world is not an asked-for one: the default stays regional unless the prompt asks (axes.ts).
-  const read = modelFailed ? choiceFromPrompt(prompt, choiceFromIntake(out)) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out));
+  // The challenge the prompt asks for in plain words backs the model's reading; it is the difficulty question's default.
+  const read = difficultyFromPrompt(prompt, modelFailed ? choiceFromPrompt(prompt, choiceFromIntake(out)) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out)));
   const known = read.known;
   // A kind of game the engine cannot make (tower defense, match-3, cards...) is said so on the sheet, with the
   // closest games it can make as the genre question, before anything is spent (stages/unsupported.ts).

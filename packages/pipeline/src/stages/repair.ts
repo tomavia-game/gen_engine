@@ -11,6 +11,7 @@
  */
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
+import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
@@ -147,7 +148,9 @@ export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
-  const r = await timed(run, "verify_full", () => runVerify(spec, options));
+  // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
+  const cal = await playCalibration(run.host);
+  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);

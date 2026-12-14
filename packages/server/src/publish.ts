@@ -147,6 +147,8 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       createdAt: cur?.createdAt ?? now,
       ...mature,
       ...(bundle.spec.open ? { open: true } : {}),
+      // The difficulty the game was made and playtested for (stream G): the card and the play page show it.
+      ...(meta.difficulty ? { difficulty: meta.difficulty } : {}),
       editTokenHash: cur?.editTokenHash ?? input.create!.editTokenHash,
       jobId: cur?.jobId ?? input.create!.jobId,
       draftKey: draft.bundle,

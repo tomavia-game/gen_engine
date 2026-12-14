@@ -15,7 +15,8 @@ const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.time
 /** Something the route needs is missing or too scarce. */
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 /** A fight the mid-skill bot cannot win in time. */
-const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough"]);
+// human.boss_hard: the chosen difficulty's human profile cannot win the fight even after balancing for it (verify's human stage).
+const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard"]);
 
 export function classify(i: Issue): IssueClass {
   if (BOSS.has(i.code)) return "boss";

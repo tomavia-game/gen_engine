@@ -29,6 +29,7 @@ FLOWS=(
   "revise|node apps/web/scripts/revise-flow.mjs --base {base} --out {out}/revise"
   "evals|node apps/web/scripts/evals-check.mjs --base {base} --out {out}/evals"
   "telemetry|node apps/web/scripts/telemetry-e2e.mjs --base {base} --out {out}/telemetry --data {out}/data"
+  "difficulty|node apps/web/scripts/difficulty-flow.mjs --base {base} --out {out}/difficulty"
 )
 
 mkdir -p "$out"

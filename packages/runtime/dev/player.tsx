@@ -2,6 +2,7 @@
  * GamePlayer dev page. Mounts the real player shell on a fixture spec.
  *
  *   ?game=side_emberwake|top_lanternfox
+ *   ?bundle=<name>     dist/games/<name>.json: a spec with its assets, and its balance multipliers when the file has them
  *   ?engine=scripted   use the scripted sim and hand-built world instead of @gen/sim and @gen/worldgen
  *   ?scene=<harness scene> (scripted engine only)
  *   ?shots=1           verification mode: run onShots and show the captured images
@@ -33,8 +34,9 @@ declare global {
 
 const q = new URLSearchParams(location.search);
 const game = q.get("game") ?? "side_emberwake";
-// bundle=<name>: a game from scripts/build-games.ts (spec and library assets); the shell builds its own world.
-const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets }) : null;
+// bundle=<name>: a game from scripts/build-games.ts (spec and library assets), or a stored GameBundle with its balance
+// (scripts/boss-fight.mjs); the shell builds its own world.
+const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets; balance?: Record<string, number> }) : null;
 const picked = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
 const spec = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
 const assets0: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
@@ -110,6 +112,7 @@ function App() {
         spec={spec}
         assets={assets}
         seed={q.has("seed") ? Number(q.get("seed")) : undefined}
+        balance={bundle?.balance}
         renderer={(q.get("renderer") as "auto" | "2d" | "3d" | null) ?? undefined}
         quality={(q.get("quality") as "low" | "high" | null) ?? undefined}
         onEnd={(r) => (window.__ended = r)}

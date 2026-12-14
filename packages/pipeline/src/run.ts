@@ -9,7 +9,7 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type BuildRecord } from "@gen/spec";
+import { parseSpec, type BuildRecord, type GameBundle, type GameSpec, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type VerifyReport } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
@@ -315,6 +315,15 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
       totalMs: deadline.elapsed(),
     },
   };
+}
+
+/**
+ * The bundle the game is played from: the spec, its art and the balance multipliers, plus what the chosen
+ * difficulty's human profile found (`report.human`, when the human stage ran) so the creator can be told
+ * and the telemetry export can compare it with real play.
+ */
+export function gameBundle(spec: GameSpec, assets: GameBundle["assets"], report: Pick<VerifyReport, "balance" | "human">): GameBundle {
+  return { spec, assets, balance: report.balance ?? {}, ...(report.human ? { human: report.human } : {}) };
 }
 
 /** The stopAfter "static" ending: one build and static verification, the authored game as it stands. */

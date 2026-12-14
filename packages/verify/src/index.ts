@@ -12,6 +12,7 @@ export {
   type VerifyStage, type StageContext, type CreateVerifyOptions,
 } from "./pipeline";
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
+export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
@@ -37,3 +38,8 @@ export {
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
+// The human model (feedback round, stream G): the stage runs inside verify(); these are for callers that judge one fight.
+export { checkBossFight, type BossCheck } from "./dynamic/human/check";
+export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./dynamic/human/fight";
+export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";
+export { Human } from "./dynamic/human/human";
