@@ -13,6 +13,7 @@
  *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
  *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
  *   at=<x,y> veh=<id>  sim=1 only: put the player at a tile, in a vehicle
+ *   labelfit=0    draw world labels unfitted (as before ../src/render3d/open/flesh/labelFit.ts), for before shots
  *   crowd=<n>     add n pedestrians and cars (the game's own looks) around the player to the state the
  *                 renderer draws, never to the sim, so draw calls can be measured at the sim's 200-odd cap
  */
@@ -20,6 +21,7 @@ import type { BuiltWorld, EntityView, GameSpec, ResolvedAssets, Sim, SimEvent, S
 import { Renderer3D } from "../src/render3d";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
+import { LABEL_FIT } from "../src/render3d/open/flesh/labelFit";
 import { MockOpenSim } from "./openState";
 
 declare global {
@@ -39,6 +41,10 @@ async function main(): Promise<void> {
   const file = q.get("flesh") === "1" ? `${name}_flesh` : name;
   const bundle = (await (await fetch(`./dist/open3d/${file}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
   const { spec, world, assets } = bundle;
+  // nosky=1: the negative control for open sky (scripts/sky-check.mjs): every `terrain:<biome>:sky`
+  // floor becomes a plain floor, which is exactly what the renderers drew before open sky existed.
+  if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
+  if (q.get("labelfit") === "0") LABEL_FIT.on = false;
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;
@@ -61,6 +67,7 @@ async function main(): Promise<void> {
       sim.inject({ pos: { x: ax!, y: ay! } });
     }
     if (q.has("veh")) sim.inject({ vehicle: q.get("veh")! });
+    (window as unknown as { __sim: Sim }).__sim = sim;
     let tick = 0;
     step = () => sim.step(scriptedInput(tick++, sim.state, false));
     state = () => sim.state;
@@ -156,6 +163,11 @@ async function main(): Promise<void> {
       layerArt: os?.layerArt ?? 0,
     };
   }
+  // Render n more frames without stepping the sim (water, clouds and the clock's effects move; the
+  // world does not): the noise floor of scripts/sky-check.mjs.
+  (window as unknown as { __frames: (n: number) => void }).__frames = (n) => {
+    for (let i = 0; i < n; i++) r.frame(state(), [], 1, 1 / 60);
+  };
   window.__ready = true;
   if (q.get("freeze") === "1") return;
   let last = performance.now();

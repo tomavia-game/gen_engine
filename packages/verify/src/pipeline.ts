@@ -13,6 +13,8 @@ import { runStatic } from "./static";
 import { evaluateChecklist } from "./checklist";
 import { DYNAMIC_STAGES } from "./dynamic";
 import { finishKeep } from "./dynamic/keep";
+import { worldFor } from "./dynamic/shared";
+import { outrankSolver } from "./outrank";
 
 export interface StageContext {
   /** The spec as given to verify. Never mutated. */
@@ -107,6 +109,19 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
       report.issues.push({
         code: "verify.playtests_skipped", severity: "info", path: "",
         message: "No playtest stage ran, so ok reflects static checks only.",
+      });
+    }
+    // Every whole run won where the solver says it cannot be: the sim outranks the solver (outrank.ts).
+    if (dynamicRan) outrankSolver(ctx.spec, report, (seed) => worldFor(ctx, seed));
+    // The bot won a game the solver calls unwinnable: one of the two models is wrong. Counted on its own
+    // (a note, not a verdict), so such disagreements can be found and fixed where they are.
+    const unreachable = report.issues.find((i) => i.code === "win.unreachable" && !i.fixed);
+    const botWon = report.playtests.find((p) => p.outcome === "won");
+    if (unreachable && botWon) {
+      report.issues.push({
+        code: "verify.solver_disagrees", severity: "info", path: "win",
+        message: `The ${botWon.skill}-skill bot won (seed ${botWon.seed}) a game the progression solver calls unwinnable: ${unreachable.message}`,
+        hint: "Check which model is wrong: the solver's order of events or the sim's.",
       });
     }
     // A revision that keeps a stored balance says, per key, what was kept and what was tuned again and why.

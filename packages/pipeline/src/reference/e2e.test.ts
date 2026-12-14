@@ -77,9 +77,13 @@ describe("the reference library, end to end", () => {
 
   it("a second game of the same kind reuses sprites and proven set-ups, says so, and is shown none of the first game's story", async () => {
     const second = await make(FIXTURES.side_emberwake!, "second", [card]);
-    // Sprites drawn for the first game are used again instead of being generated.
-    const drawn = (m: FakeModels) => m.images.filter((l) => l.startsWith("sprite:")).length;
-    expect(drawn(second.models)).toBeLessThan(drawn(first.models));
+    // Sprites drawn for the first game are used again instead of being generated: no reused slot is drawn again.
+    // (The image a reuse frees goes to the next slot in the plan's order, stream B, so the count may stay the same.)
+    const drawn = (m: FakeModels) => m.images.filter((l) => l.startsWith("sprite:")).map((l) => l.slice("sprite:".length));
+    const reusedKeys = Object.entries(second.output.bundle.assets.slots).filter(([, s]) => s.asset.startsWith("ref:")).map(([k]) => k);
+    expect(reusedKeys.length).toBeGreaterThan(0);
+    for (const k of reusedKeys) expect(drawn(second.models)).not.toContain(k);
+    expect(drawn(second.models).length).toBeLessThanOrEqual(drawn(first.models).length);
     expect(second.output.reuse).toBeDefined();
     expect(second.output.reuse!.games).toBe(1);
     // The record says what was read, what was closest and what the game took.

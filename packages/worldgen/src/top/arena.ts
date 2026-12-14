@@ -116,6 +116,24 @@ export function buildTopArena(ctx: LayoutCtx): Area {
   if (!ctx.spec.open && region.boss && region.waves && region.enemies.length && wavesAt !== undefined && bossAt !== undefined && wavesAt < bossAt) {
     for (const sp of b.spawns) if (sp.kind === "boss" && sp.ref === region.boss) sp.dormant = true;
   }
+  // Pylons a defend stage names stand in the arena, between its centre and the wave spawn points, where the
+  // attackers reach them (issue #69). Only arenas with such a stage change, so other worlds stay as they were.
+  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "defend").map((st) => st.objective.ref));
+  const targets = spec.objects.filter((o) => o.region === region.id && o.type === "pylon" && defended.has(o.id)).map((o) => o.id);
+  if (targets.length) {
+    const spawnsAt = [0, 1, 2, 3].map((i) => b.anchors[`wave_spawn:${i}`]).filter((p): p is { x: number; y: number } => !!p);
+    const placed: { x: number; y: number }[] = [];
+    let k = 0;
+    for (const sp of b.spawns) {
+      if (sp.kind !== "object" || !targets.includes(sp.ref)) continue;
+      const to = spawnsAt.length ? spawnsAt[k % spawnsAt.length]! : { x: acx, y: acy };
+      k++;
+      const p = kit.freeNear(Math.floor((acx + to.x) / 2), Math.floor((acy + to.y) / 2), placed);
+      placed.push(p);
+      sp.x = p.x + 0.5;
+      sp.y = p.y + 0.5;
+    }
+  }
 
   /* ------------------------------------------------------------- exits */
   const arrive = { x: W / 2, y: yard.y + yard.h - 1.5 };

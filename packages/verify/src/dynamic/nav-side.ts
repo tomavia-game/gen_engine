@@ -270,8 +270,15 @@ export class SideNav {
    * free and either in a narrow shaft or beside a wall. -1 when none.
    */
   private wallColumn(A: Seg, B: Seg): number {
+    // 70% of a plain jump first, as always; a shaft entered at floor level (its mouth open on both
+    // sides just above the floor, #97) gets the fuller first jump, which reaches above the mouth.
+    const c = this.wallColumnAt(A, B, 0.7);
+    return c >= 0 ? c : this.wallColumnAt(A, B, 0.9);
+  }
+
+  private wallColumnAt(A: Seg, B: Seg, reach: number): number {
     const env = this.env;
-    const plain = A.y - 1 - Math.floor(env.jumpHeight * 0.7);
+    const plain = A.y - 1 - Math.floor(env.jumpHeight * reach);
     const x0 = Math.max(0, Math.max(A.x0, B.x0 - 3) - 2);
     const x1 = Math.min(this.grid.w - 1, Math.min(A.x1, B.x1 + 3) + 2);
     for (let c = x0; c <= x1; c++) {

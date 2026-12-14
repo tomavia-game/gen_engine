@@ -5,7 +5,7 @@ import { damageVehicle } from "@gen/sim/open/vehicles/index";
 import { ROAD_Y, cityVehicleSpec, rideAt, vehicleGame } from "@gen/sim/open/vehicles/testkit";
 import { BlastClaims, vehLook } from "../../render2d/open/wreck2d";
 import { vehEvent, type VehSink } from "../../render2d/open/vehfx";
-import { burns, mountDown, stageOf } from "./wreckPlan";
+import { bakeAhead, burns, burntHold, mountDown, stageOf } from "./wreckPlan";
 import { Flag } from "@gen/spec";
 import { FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S, emitOnTime, fullFxSet, smokeTint, stageDepth, stageFx, vehicleStage, wreckArt, type SlotLayout } from "./wreckPlan";
 import { SCORCH_AGE_FADE_S, SCORCH_CAP, SCORCH_FADE_S, SCORCH_HOLD_S, ScorchPool } from "./decals";
@@ -317,3 +317,26 @@ describe("a mount at zero health, with the sim's real events (stream C's sim on 
   });
 });
 
+
+describe("the burnt body held across frames (review 5 f8)", () => {
+  it("is dropped when the texture bridge disposed its textures since it was chosen (a sweep, destroy)", () => {
+    const held = { epoch: 3, ver: 10, wait: false, check: Infinity };
+    expect(burntHold(held, 3, 10)).toBe("keep");
+    expect(burntHold(held, 3, 11)).toBe("keep");
+    expect(burntHold(held, 4, 10)).toBe("drop");
+    expect(burntHold({ ...held, wait: true }, 4, 10)).toBe("drop");
+  });
+
+  it("waits on a pending bake until a bake finishes, then is chosen again", () => {
+    const held = { epoch: 0, ver: 5, wait: true, check: Infinity };
+    expect(burntHold(held, 0, 5)).toBe("keep");
+    expect(burntHold(held, 0, 6)).toBe("again");
+    expect(burntHold({ ...held, wait: false, check: 0 }, 0, 5)).toBe("again");
+    expect(burntHold({ ...held, wait: false, check: 0.3 }, 0, 5)).toBe("keep");
+  });
+
+  it("asks for the char bake from the smoking stage on, never for a mount", () => {
+    expect(["intact", "dented", "smoking", "burning", "wreck"].map((s) => bakeAhead("car", s as never))).toEqual([false, false, true, true, true]);
+    expect(bakeAhead("mount", "smoking")).toBe(false);
+  });
+});

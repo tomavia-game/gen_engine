@@ -1,53 +1,71 @@
 /**
- * Acting on the visual plan, inside a pipeline run (two call sites in run.ts: `actOnPlan` right after the asset
- * stage finishes, `planReport` after the visual check).
+ * Acting on the visual plan, inside a pipeline run (two call sites in finish.ts: `actOnPlan` right after the
+ * asset stage finishes, `planReport` after the visual check; and `startStateImages` in run.ts).
  *
- * With PIPELINE_STATE_IMAGES=1 the plan spends what is left of the game's image allowance, in this order:
- *   1. base sprites for the most prominent slots that are `wrong_kind`, `poor` or unresolved and that one image
- *      can stand for (base.ts `generatable`: not vehicles): the hero, the final boss, other bosses, named
- *      characters, signature enemies, animals and people; never items, weapons or projectiles (icons the
- *      library covers well enough, and the allowance is small). The early pass already made sprites, by default, for
- *      the hero, bosses and three signature enemies whose pick is poor or the wrong kind (assets/spend.ts); this
- *      adds the named characters, people and animals it never considers.
- *   2. the state images the rule in stateImages.ts earns.
- * The state images of sprites the early pass made start as soon as those sprites exist (`startStateImages`,
- * right after `AssetJob.startEarly` in run.ts), so they run alongside the fill stages instead of after the
- * whole job: at the end a regional job has less than the 60 s an image needs (the first real job reported
- * every earned state `deadline`). Steps 1 and 2 both run there, on the preview spec's picks, in that order;
- * `actOnPlan` repeats step 1 for slots new in the final spec and makes poses still missing, if time allows.
- * Without the switch nothing here calls a model: the plan only reports what it would make (`how: "off"`), so
- * the default path's images, prompts and spec are unchanged.
+ * Base sprites, on every job (the allowance is the only limit): the early pass (`AssetJob.startEarly`, on the
+ * preview spec) already spends the allowance down the one order of assets/onscreen.ts; `actOnPlan` spends what is
+ * left down the same order on the final spec, for slots the preview did not have (open-world passers-by and
+ * animals, slots new since the preview) and slots whose turn did not come. Each image passes the mechanical
+ * checks and the judge of kind (judge.ts) before it is used, and the job records what became of every slot it
+ * queued (`planView().outcomes`), which the report gives as each row's `outcome`.
+ *
+ * Timing: the early pass starts right after the skeleton, so its images (about 23 s each at the median, 32 s at
+ * the 90th percentile, all at once) finish while the fill stages run; `actOnPlan` runs at the end and makes images
+ * only with 60 s left, else records `deadline`.
+ *
+ * State images (pose edits) only with PIPELINE_STATE_IMAGES=1: the rule in stateImages.ts earns them; those of
+ * sprites the early pass made start as soon as those sprites exist (`startStateImages`), so they run alongside the
+ * fill stages instead of after the whole job (at the end a regional job has less than the 60 s an image needs).
+ * Without the switch the plan only reports the poses it would make (`how: "off"`).
  */
 import type { AssetManifest, GameBundle, GameSpec, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
 import type { AssetJob } from "../assets/resolve";
 import { applyToSpec } from "../assets/resolve";
 import { entitySlots, personScale } from "../assets/slots";
 import type { Run } from "../stages/context";
-import { baseCoverage, generatable, type BaseInput, type BaseResult } from "./base";
+import { baseCoverage, type BaseInput, type BaseResult } from "./base";
+import { ineligible, onScreen, spendOrder, SPEND_FLOOR as FLOOR } from "../assets/onscreen";
 import { planVisuals, reconcileVisualIssues } from "./plan";
 import { earnedStateImages, editImage, makeStateImages, readyKey, takeFor, type ReadyImages } from "./stateImages";
 import type { Issue } from "@gen/spec";
 
-/** The least prominence (base.ts) a slot needs for the plan to spend an image on it: people, animals and everything above. */
-export const SPEND_FLOOR = 20;
+/** The least on-screen score a slot needs for an image (assets/onscreen.ts, re-exported under its old name here). */
+export const SPEND_FLOOR = FLOOR;
 
 export const stateImagesOn = (env: Record<string, string | undefined>) => env.PIPELINE_STATE_IMAGES === "1";
 
 /** The manifest the plan classes a bundle against: the library, plus the bundle's own entries (generated sprites). */
 const manifestOf = (lib: AssetManifest, r: ResolvedAssets): AssetManifest => ({ ...lib, assets: [...lib.assets, ...Object.values(r.assets).filter((a) => a.id.startsWith("gen:") || a.id.startsWith("ref:"))] });
 
-/** Slots whose sprite image call failed or was refused: never asked for again (no rephrasing, no retry). */
-const failedSprites = (run: Run) => new Set(run.meter.calls.filter((c) => c.kind === "image" && c.label.startsWith("sprite:") && !c.ok).map((c) => c.label.slice("sprite:".length)));
+/**
+ * Slots whose sprite image call failed or was refused: never asked for again (no rephrasing, no retry). A failed
+ * attempt the router retried with success is booked as its own failed row (router.ts `paidOnFailure`): that slot has a sprite.
+ */
+const failedSprites = (run: Run) => {
+  const sprite = run.meter.calls.filter((c) => c.kind === "image" && c.label.startsWith("sprite:"));
+  const ok = new Set(sprite.filter((c) => c.ok).map((c) => c.label));
+  return new Set(sprite.filter((c) => !c.ok && !ok.has(c.label)).map((c) => c.label.slice("sprite:".length)));
+};
 
-/** What the job knows about images it did not make. */
+/** What the job knows about images it did not make: its record first, then what holds for the whole job. */
 function baseInput(run: Run, job: AssetJob): BaseInput {
   const v = job.planView();
   const failed = failedSprites(run);
-  const noImageWhy = run.host.env.PIPELINE_NO_IMAGES === "1" ? "images are switched off for this job"
-    : run.notes.some((n) => n.startsWith("custom sprites skipped")) ? "custom sprites were skipped: behind schedule"
+  const off = run.host.env.PIPELINE_NO_IMAGES === "1";
+  const late = run.notes.some((n) => n.startsWith("custom sprites skipped"));
+  const noImageWhy = off ? "images are switched off for this job"
+    : late ? "custom sprites were skipped: behind schedule"
     : !v.canGenerate ? "the game's image allowance was used up (count or spend cap)"
     : "the asset stage did not ask for one";
-  return { fits: v.fits, failed, noImageWhy };
+  const noImageOutcome = off ? "images_off" as const : late ? "deadline" as const : !v.canGenerate ? (job.noImageOutcome?.().outcome as "allowance" | "dollar_cap" | undefined) ?? "allowance" : "not_asked" as const;
+  return { fits: v.fits, failed, noImageWhy, noImageOutcome, ...(v.outcomes ? { outcomes: v.outcomes } : {}) };
+}
+
+/** Slots never to ask an image for again: the call failed or was refused, or the image was rejected (dropped once). */
+function neverAgain(run: Run, job: AssetJob): Set<string> {
+  const out = failedSprites(run);
+  for (const [k, o] of job.planView().outcomes ?? []) if (o.outcome === "failed" || o.outcome === "rejected") out.add(k);
+  return out;
 }
 
 export interface PlanActs {
@@ -56,7 +74,6 @@ export interface PlanActs {
   spent: string[];
 }
 
-const prominence = (s: string) => (s === "player" ? 100 : s.startsWith("boss:") ? 80 : s.startsWith("enemy:") ? 50 : 0);
 
 /**
  * Start the state images of the sprites the early pass makes, from the preview spec, in the background. Empty
@@ -78,54 +95,44 @@ export function startStateImages(run: Run, job: AssetJob, preview: GameSpec): Re
       }
       return r;
     };
-    // Never ask again for a sprite whose image call failed or was refused.
-    const refused = failedSprites(run);
-    // Step 1 first in the allowance: base sprites for wrong-kind and poor slots the early pass matched (finish() keeps them).
-    const go = [];
-    if (run.deadline.has(60_000)) {
-      const pre = asResolved();
-      const base = baseCoverage(preview, pre, manifestOf(v.manifest, pre), { fits: v.fits });
-      for (const x of base.all.filter((x) => (x.how === "wrong_kind" || x.how === "poor") && v.fits.has(x.slot) && !refused.has(x.slot) && generatable(x.need) && x.prominence >= SPEND_FLOOR)) {
-        if (!job.takeImage()) break;
-        go.push(x.need);
-      }
-    }
-    if (go.length) run.log(`[visuals] making base sprites for ${go.map((n) => n.key).join(", ")}`);
-    const making = go.length ? job.generateNow(preview, go) : Promise.resolve(new Map());
-    // Step 2, at the same time: the poses the sprites made so far lack; then those of the new sprites.
+    // Base sprites are the early pass's (AssetJob.startEarly, the one order of assets/onscreen.ts): it has finished
+    // here, so the poses of every sprite it made can start.
     const startPoses = () => {
       v = job.planView();
       const made = asResolved();
       const plan = planVisuals(preview, made, v.manifest);
-      for (const e of earnedStateImages(preview, plan, made, v.manifest, prominence)) {
-        if (ready.has(readyKey(e)) || takeFor(run, e, { takeImage: () => job.takeImage(), files: v.files })) continue;
-        ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!));
+      for (const e of earnedStateImages(preview, plan, made, v.manifest, (k) => onScreen(preview, k))) {
+        if (ready.has(readyKey(e)) || takeFor(run, e, { takeImage: () => job.takeImage("edit"), files: v.files })) continue;
+        ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!, () => job.settleImage("edit")));
       }
     };
     startPoses();
-    await making;
-    if (go.length) startPoses();
   });
   // Keys are filled once the early pass is done; actOnPlan waits for that through this entry.
   ready.set("", started.then(() => undefined, () => undefined));
   return ready;
 }
 
-/** Spend the allowance on wrong-kind and poor base slots, then on earned state images (only with the switch on). */
+/** Spend what is left of the allowance on base slots that need art, in the one order; then (with the switch) on earned state images. */
 export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle, ready: ReadyImages = new Map()): Promise<PlanActs> {
   await ready.get("");
+  await job.earlyPass();
   const on = stateImagesOn(run.host.env);
   const view = job.planView();
   const lib = view.manifest;
   const spent: string[] = [];
-  if (on && run.deadline.has(60_000)) {
+  {
     const base = baseCoverage(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets), baseInput(run, job));
-    const refused = failedSprites(run);
-    const want = base.all.filter((x) => (x.how === "wrong_kind" || x.how === "poor" || x.how === "none") && !refused.has(x.slot) && generatable(x.need) && x.prominence >= SPEND_FLOOR);
+    const refused = neverAgain(run, job);
+    const want = base.all
+      .filter((x): x is typeof x & { how: "wrong_kind" | "poor" | "none" } => (x.how === "wrong_kind" || x.how === "poor" || x.how === "none") && !refused.has(x.slot) && !ineligible(bundle.spec, x.need))
+      .sort((a, b) => spendOrder({ key: a.slot, how: a.how, score: a.prominence }, { key: b.slot, how: b.how, score: b.prominence }));
     const go = [];
+    const late = !run.deadline.has(60_000);
     for (const x of want) {
-      if (!job.takeImage()) break;
-      go.push(x.need);
+      if (late) job.note(x.slot, { outcome: "deadline", why: "behind schedule when the plan's last pass came to it" });
+      else if (!job.takeImage()) job.note(x.slot, job.noImageOutcome());
+      else go.push(x.need);
     }
     if (go.length) {
       run.log(`[visuals] making base sprites for ${go.map((n) => n.key).join(", ")}`);
@@ -149,8 +156,8 @@ export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle, rea
   }
   const prelim = planVisuals(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets));
   const files = job.planView().files;
-  const earned = earnedStateImages(bundle.spec, prelim, bundle.assets, lib, prominence);
-  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), files }, on, ready);
+  const earned = earnedStateImages(bundle.spec, prelim, bundle.assets, lib, (k) => onScreen(bundle.spec, k));
+  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage("edit"), settleImage: () => job.settleImage("edit"), files }, on, ready);
   const used = new Set(earned.map(readyKey));
   const unused = [...ready.keys()].filter((k) => k && !used.has(k));
   if (unused.length) run.log(`[visuals] state images started early but no longer earned on the final spec: ${unused.join(", ")}`);

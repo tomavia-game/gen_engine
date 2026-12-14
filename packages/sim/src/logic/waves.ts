@@ -24,6 +24,27 @@ export function waveRegions(spec: GameSpec): Region[] {
 }
 
 /** Is a wave running now, or does an area of a wave region still have its waves to come? */
+/**
+ * Waves still to come that the player can have reached: the wave running now, or an area with
+ * waves the player has entered and not finished (before any wave area is reached: every wave). A survive stage is met once these have run
+ * (logic/quests.ts): waves only in places the player has never been, such as a region whose door
+ * opens when this very stage is done, cannot hold the stage forever (the twin-stick study game).
+ */
+export function reachedWavesRemain(g: Game): boolean {
+  if (g.d.wave) return true;
+  const regions = new Set(waveRegions(g.spec).map((r) => r.id));
+  let reached = false;
+  for (const id in g.world.areas) {
+    if (!regions.has(g.world.areas[id]!.regionId)) continue;
+    const mem = g.d.areas[id];
+    if (!mem?.visited) continue;
+    reached = true;
+    if (!mem.objs.waves?.done) return true;
+  }
+  // Before the player has reached any wave area, the waves are all still to come.
+  return !reached && wavesRemain(g);
+}
+
 export function wavesRemain(g: Game): boolean {
   if (g.d.wave) return true;
   const regions = new Set(waveRegions(g.spec).map((r) => r.id));
@@ -46,16 +67,24 @@ export function updateWaves(g: Game): void {
     if (mem.objs.waves?.done) return;
     const room = g.area.rooms.find((r) => r.beat === "waves");
     if (room && s.roomId !== room.id) return;
-    d.wave = { n: 0, of: region.waves.count, t: FIRST, seconds: region.waves.seconds, spawned: [], active: false, region: region.id };
+    d.wave = { n: 0, of: region.waves.count, t: FIRST, seconds: region.waves.seconds, spawned: [], active: false, region: region.id, by: {} };
   }
   const w = d.wave;
   w.t -= g.dt;
   if (w.active) {
     w.spawned = w.spawned.filter((id) => !!g.get(id)?.alive);
+    // Each wave clears when its own enemies are down, whatever later waves are running (#137): the
+    // cleared signal for wave N fires once, in wave order. Saves made before `by` clear as one.
+    if (w.by) {
+      for (const k of Object.keys(w.by).map(Number).sort((a, b) => a - b)) {
+        const left = w.by[k]!.filter((id) => !!g.get(id)?.alive);
+        if (left.length) { w.by[k] = left; continue; }
+        delete w.by[k];
+        waveCleared(g, w, k);
+        if (!g.d.wave) return;
+      }
+    } else if (w.spawned.length === 0) waveCleared(g, w, w.n);
     if (w.spawned.length === 0) {
-      g.emit({ t: "wave", n: w.n, of: w.of, state: "cleared" });
-      d.wavesCleared++;
-      g.signal("wave_cleared", "", w.n);
       if (w.n >= w.of) {
         (mem.objs.waves ??= {}).done = true;
         d.wave = null;
@@ -89,15 +118,24 @@ export function updateWaves(g: Game): void {
  * region each carries a small light.
  */
 export function joinWave(g: Game, e: Entity): void {
+  // Marks a wave or defend attacker: it goes for a defend stage's target when that is nearer than the player (ai/kernel.ts besiege).
+  e.ai.wave = true;
   if (RANGED_ARCHETYPES.has(e.arch)) {
     if (e.arch !== "turret") e.ai.hunt = true;
   } else e.ai.aggro = Math.max(e.ai.aggro, 30);
   if (DIM.has(g.d.state.lighting)) e.light = Math.max(e.light ?? 0, WAVE_LIGHT);
 }
 
+function waveCleared(g: Game, w: NonNullable<Game["d"]["wave"]>, n: number): void {
+  g.emit({ t: "wave", n, of: w.of, state: "cleared" });
+  g.d.wavesCleared++;
+  g.signal("wave_cleared", "", n);
+}
+
 function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: string; weight: number }[], difficulty: number): void {
   w.n++;
   w.active = true;
+  const before = w.spawned.length;
   w.t = w.seconds;
   // World convention: the generator lists each wave's enemies as dormant spawns with uid prefix "w<n>_".
   const listed = g.area.spawns.filter((sp) => sp.dormant && sp.kind === "enemy" && sp.uid.startsWith(`w${w.n}_`));
@@ -115,6 +153,7 @@ function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: str
       joinWave(g, e);
       w.spawned.push(e.id);
     });
+    (w.by ??= {})[w.n] = w.spawned.slice(before);
     g.emit({ t: "wave", n: w.n, of: w.of, state: "start" });
     return;
   }
@@ -149,5 +188,6 @@ function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: str
       w.spawned.push(e.id);
     }
   }
+  (w.by ??= {})[w.n] = w.spawned.slice(before);
   g.emit({ t: "wave", n: w.n, of: w.of, state: "start" });
 }

@@ -242,17 +242,61 @@ export class Planner {
       // Doors along an open route: here to the first exit, through each area, to the spot.
       let area = c.area;
       let at = { x: c.px, y: c.py };
+      let fix: Plan | null | undefined;
+      let lock: GateSpec | null = null;
       for (const ex of open) {
-        const r = this.doorFix(area, at, { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 });
-        if (r !== undefined) return r;
+        const to = { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 };
+        // A locked door standing in the exit itself (the flood stops on the door, short of the exit).
+        lock ??= this.exitDoorLock(area, ex);
+        fix = this.doorFix(area, at, to);
+        if (fix !== undefined) { lock = c.doorBetween(area, at, to).gate; break; }
         area = ex.toArea;
         at = c.arrival(area, ex);
       }
-      const r = this.doorFix(area, at, s);
-      return r === undefined ? plan : r;
+      if (fix === undefined) {
+        fix = this.doorFix(area, at, s);
+        if (fix !== undefined) lock = c.doorBetween(area, at, s).gate;
+      }
+      if (fix === undefined && !lock) return plan;
+      // A locked door that needs an item the player does not hold, while a shorter way is shut by
+      // something else (a dark passage the lantern opens): open that way instead. Otherwise the
+      // guide can send the player to a door that needs the very key it is fetching (the smoke
+      // detective's Guest Wing doors, its Brass Room Key behind them in the Wine Cellar).
+      if (lock && (lock.kind === "key" || lock.kind === "items") && !gateOpen(this.g, lock)) {
+        const any = c.route(c.area, s.area);
+        if (any) {
+          let from = c.area;
+          for (const ex of any) {
+            if (!c.exitOpen(from, ex) && ex.gate && !(ex.gate.kind === lock.kind && ex.gate.ref === lock.ref)) {
+              const other = this.need(ex.gate as GateSpec, `the way to ${this.k.regionName(this.k.regionOf(ex.toArea)).replace(/^The /, "the ")}`);
+              if (other) return other;
+              break;
+            }
+            from = ex.toArea;
+          }
+        }
+      }
+      return fix === undefined ? plan : fix;
     }
     const r = this.doorFix(c.area, { x: c.px, y: c.py }, s);
     return r === undefined ? plan : r;
+  }
+
+  /** The gate of a shut, gated door that stands in an exit (within a tile of its rectangle), if any. */
+  private exitDoorLock(area: string, ex: { rect: { x: number; y: number; w: number; h: number } }): GateSpec | null {
+    const a = this.g.world.areas[area];
+    if (!a || a.open) return null;
+    for (const sp of a.spawns) {
+      if (sp.kind !== "object" || sp.objectType !== "door") continue;
+      const gate = (sp.props as { gate?: GateSpec } | undefined)?.gate;
+      if (!gate) continue;
+      const r = ex.rect;
+      if (sp.x < r.x - 1 || sp.x > r.x + r.w + 1 || sp.y < r.y - 1 || sp.y > r.y + r.h + 1) continue;
+      const mem = this.g.d.areas[area]?.objs[sp.uid];
+      if (mem?.unlocked || mem?.open || gateOpen(this.g, gate)) continue;
+      return gate;
+    }
+    return null;
   }
 
   /** undefined: no locked door on the way. Otherwise the plan that opens the first one (null if none is known). */
@@ -442,7 +486,7 @@ export class Planner {
       }
     }
     const verb = verbText || USE_VERB[p.type] || "Use";
-    const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name)}` : label;
+    const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name, [...this.k.objects.values()].map((o) => o.name ?? ""))}` : label;
     const key = p.type === "breakable" || p.type === "pylon" ? "step:break" : "step:use";
     return this.go(this.withHow({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) }, key, label));
   }
@@ -806,7 +850,8 @@ export class Planner {
         const waves = waveRegions(this.g.spec);
         if (!waves.length) return { text: sentence(`Survive for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: null };
         const what = `Survive ${o.n} ${o.n === 1 ? "wave" : "waves"}`;
-        const here = waves.find((x) => x.id === c.region);
+        // The arena here while it still has waves to come; once it is done, a wave region that still has some.
+        const here = waves.find((x) => x.id === c.region && this.waveAreasLeft(x.id)) ?? (waves.some((x) => this.waveAreasLeft(x.id)) ? undefined : waves.find((x) => x.id === c.region));
         if (here) {
           const at = this.g.d.wave ? undefined : this.g.area.anchors.waves;
           const spot = at ? { area: c.area, x: at.x, y: at.y, label: here.layout.endsWith("arena") ? "the arena" : "the wave room" } : null;

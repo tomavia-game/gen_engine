@@ -114,7 +114,7 @@ describe("presentation coverage: rules of the table", () => {
     expect(codeOf("render2d/Renderer2D.ts")).toMatch(/buildOpenScene\([^)]*\{ fx: this\.fx, overlay: this\.entities\.overlay \}\)/);
     expect(codeOf("render2d/Renderer2D.ts")).toMatch(/this\.cur\.open\?\.frame\([^)]*, events\)/);
     expect(codeOf("render2d/open/index.ts")).toMatch(/fl\.frame\(state, events, dt, flesh\?\.fx/);
-    expect(codeOf("render2d/open/flesh2d/layer.ts")).toMatch(/fleshEvent\(fx, ev, w\)[\s\S]*planFlesh\(state, this\.plan\)/);
+    expect(codeOf("render2d/open/flesh2d/layer.ts")).toMatch(/fleshEvent\(fx, ev, w\)[\s\S]*planFlesh\(state, this\.plan(, this\.sky)?\)/);
     expect(codeOf("render2d/entities.ts")).toMatch(/topLook\(top \? e\.flags : 0/);
   });
 });

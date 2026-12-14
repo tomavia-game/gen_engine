@@ -61,6 +61,8 @@ export class Fx {
    * vehicle blast, render2d/open/vehfx.ts), so the generic burst is not drawn over it.
    */
   claimExplosion: ((ev: Extract<SimEvent, { t: "explosion" }>) => boolean) | null = null;
+  /** Where water is not drawn although the sim says water (open sky between islands): no splash there. */
+  noWater: ((x: number, y: number) => boolean) | null = null;
 
   constructor(private ps: Particles, private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private cam: Camera, private view: "side" | "top") {
     installFont();
@@ -398,6 +400,7 @@ export class Fx {
             this.cam.addTrauma(0.45);
             break;
           case "splash":
+            if (this.noWater?.(ev.x, ev.y)) break;
             this.droplets(ev.x, ev.y, lighten(this.look.water, 0.4), 12);
             this.ring(ev.x, ev.y, 0xffffff, 0.2, 1, 0.4, false, 0.6);
             break;

@@ -92,6 +92,9 @@ export const Action = z.object({
 });
 export type Action = z.infer<typeof Action>;
 
+/** Most stages one quest may hold (was 8; the authoring schemas still ask models for at most eight). */
+export const QUEST_STAGES_MAX = 16;
+
 export const Gate = z.object({
   kind: enumOf(GATE_KINDS),
   ref: z.string().default(""),
@@ -443,7 +446,12 @@ export const Quest = z.object({
   main: z.boolean().default(false),
   /** Starts automatically at game start. Otherwise started by dialogue or a rule. */
   auto: z.boolean().default(false),
-  stages: z.array(QuestStage).min(1).max(8),
+  /**
+   * At most `QUEST_STAGES_MAX`. Models still write at most eight (the authoring schemas); the rest is
+   * room for stages compile adds (pipeline compile/questioning.ts: question every suspect and find
+   * every clue before the accusation). Raised from 8: every stored game still parses.
+   */
+  stages: z.array(QuestStage).min(1).max(QUEST_STAGES_MAX),
   rewards: z.array(Action).default([]),
   /** Quest started when this one completes. */
   next: z.string().default(""),
