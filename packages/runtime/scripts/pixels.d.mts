@@ -19,3 +19,6 @@ export function calibrate(noise: number, smallest: number, margin?: number): { t
 export function maskBox(mask: Uint8Array, w: number): Box | null;
 export function clipMask(mask: Uint8Array, w: number, box: Box, pad?: number): Uint8Array;
 export function changedPct(a: Img, b: Img, thr?: number): number;
+export function meanAbsDiffIn(a: Img, b: Img, mask: Uint8Array): number;
+export function changedPctIn(a: Img, b: Img, mask: Uint8Array, thr?: number): number;
+export function smokeRegion(mask: Uint8Array, w: number, rise?: number, pad?: number): Uint8Array;

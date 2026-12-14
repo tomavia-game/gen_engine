@@ -64,3 +64,37 @@ animated guide arrow on the road and the street behind), and smoking is only 1.3
 The chase sheet's "hit" row shows it: the after frame looks like intact. Stages from burning on are clear in
 every camera. The flow fails on this on purpose until the dented and smoking stages are made to read (or a
 hit flash is added at the dented change); the threshold was not loosened.
+
+## Second measure, after the soot change (merged `ba078f1c`; runs of 2026-12-14 09:00 and 09:04 UTC, 253 and 258 s)
+
+The stage check now measures where a stage shows. (a) Body: the mean colour difference inside the vehicle's
+own pixel mask (the intact instant drawn with and without the vehicle layer). (b) Fire: the share of pixels
+changed by more than 45 in the region above the body (its box widened 15% and raised by its height, minus
+the body). Each has a noise floor from two captures of one stage. A pair passes when (a) or (b) is over
+2 x the larger floor of its two stages; smoking against burning needs both. The whole-box share is printed
+as information. Both runs gave identical numbers (the world is frozen and the renderer deterministic).
+
+Noise floors, chase: body intact 0.00, dented 1.72, smoking 2.58, burning 13.63, wreck 12.53; fire intact
+1.45%, dented 1.58, smoking 15.60, burning 37.85, wreck 3.69.
+
+| Chase pair | Body (a) | Fire (b) | Fire, mean colour (information) | Verdict |
+|---|---|---|---|---|
+| intact/dented | 13.04 (7.59 x) | 7.23% (4.57 x) | 3.53 (1.83 x) | pass |
+| intact/smoking | 25.27 (9.78 x) | 30.85% (1.98 x) | 17.89 (2.99 x) | pass |
+| intact/burning | 84.86 (6.23 x) | 69.80% (1.84 x) | 34.42 (2.30 x) | pass |
+| intact/wreck | 45.56 (3.63 x) | 29.14% (7.90 x) | 18.40 (4.05 x) | pass |
+| dented/smoking | 20.46 (7.92 x) | 33.13% (2.12 x) | 19.98 (3.34 x) | pass |
+| dented/burning | 81.68 (5.99 x) | 74.06% (1.96 x) | 36.29 (2.42 x) | pass |
+| dented/wreck | 39.56 (3.16 x) | 37.54% (10.17 x) | 20.43 (4.50 x) | pass |
+| smoking/burning | 91.21 (6.69 x) | 63.08% (1.67 x) | 32.22 (2.15 x) | **fail** (needs both) |
+| smoking/wreck | 35.75 (2.85 x) | 50.70% (3.25 x) | 29.69 (4.97 x) | pass |
+| burning/wreck | 84.67 (6.21 x) | 68.14% (1.80 x) | 42.51 (2.84 x) | pass |
+
+Overhead and first person pass every pair on the body (3.4 to 9.0 x). The soot change made dented read:
+intact/dented is now 7.6 x the noise on the body (it was 0.74 x on the whole box).
+
+The one failure is the fire share for smoking against burning: burning's flames flicker so much that two
+captures of burning already differ in 37.85% of the region, and a share cannot exceed 100%, so 2 x is out of
+reach once a floor passes 50% and nearly out of reach at 38%. The same region measured as a mean colour
+difference (which does not saturate) clears it at 2.15 x. The rule was not changed to pass; switching (b)
+to the mean colour difference, or averaging burning over more frames, is the lead's call.

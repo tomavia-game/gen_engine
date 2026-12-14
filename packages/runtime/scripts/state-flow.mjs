@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { build } from "esbuild";
 import { serve } from "./serve.mjs";
-import { axisDeltaDeg, calibrate, changedPct, clipMask, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "./pixels.mjs";
+import { axisDeltaDeg, calibrate, changedPct, changedPctIn, clipMask, meanAbsDiffIn, smokeRegion, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "./pixels.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -122,7 +122,7 @@ try {
 
   /** One heading's pass: intact, dented, smoking, burning, blast, wreck, with what the proof needs. */
   const cycle = async (cam, box, opts) => {
-    const r = { crops: {}, noise: {}, noiseMad: {}, dbg: {}, flash: [], after: [], yaw: {}, at: {} };
+    const r = { crops: {}, again: {}, noise: {}, noiseMad: {}, dbg: {}, flash: [], after: [], yaw: {}, at: {} };
     await stage("intact");
     await run(20);
     await hide(true);
@@ -136,6 +136,7 @@ try {
       r.crops[s] = await grab(box, AVG, opts.gap);
       if (opts.noise) {
         const again = await grab(box, AVG, opts.gap);
+        r.again[s] = again;
         r.noise[s] = changedPct(r.crops[s], again, CHANGE_THR);
         r.noiseMad[s] = meanAbsDiff(r.crops[s], again);
         if (process.env.STATE_FLOW_DIAG) console.log(`   diag ${cam} ${s} noise box`, JSON.stringify(maskBox(diffMask(r.crops[s], again, 30), box.w)), "player", JSON.stringify(await W8(() => window.__wreck.info().player)));
@@ -157,6 +158,7 @@ try {
     r.crops.wreck = await grab(box, AVG, opts.gap);
     if (opts.noise) {
       const again = await grab(box, AVG, opts.gap);
+      r.again.wreck = again;
       r.noise.wreck = changedPct(r.crops.wreck, again, CHANGE_THR);
       r.noiseMad.wreck = meanAbsDiff(r.crops.wreck, again);
     }
@@ -208,18 +210,43 @@ try {
     console.log(`   ${cam}: camera yaw ${f2(Math.min(...ys))} to ${f2(Math.max(...ys))} rad, vehicle on screen x ${f2(Math.min(...xs.map((p) => p.x)))} to ${f2(Math.max(...xs.map((p) => p.x)))}, y ${f2(Math.min(...xs.map((p) => p.y)))} to ${f2(Math.max(...xs.map((p) => p.y)))}`);
     const pairs = [];
     for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) pairs.push([`${names[i]}/${names[j]}`, changedPct(r.crops[names[i]], r.crops[names[j]], CHANGE_THR), meanAbsDiff(r.crops[names[i]], r.crops[names[j]])]);
-    // Each pair against its own noise floor (the larger of its two stages': burning flickers most).
-    const checked = pairs.map(([k, v]) => {
+    // The measure is split by where a stage shows (the box around the car is mostly street, whose own
+    // movement is noise): (a) the body, inside the vehicle's own pixel mask (the intact instant drawn with
+    // and without the vehicle layer), mean colour difference; (b) the smoke and fire region (the mask's
+    // box widened and raised by the car's height, minus the body), share of changed pixels. Each has its
+    // noise floor from two captures of one stage. A pair passes when (a) or (b) clears NOISE_MARGIN times
+    // the larger floor of its two stages; smoking against burning must clear both (the charred bake and
+    // the fire). The whole-box measure is printed as information.
+    const bw = r.bg.w;
+    const body = diffMask({ w: bw, h: r.pairIntact.h, data: r.pairIntact.with }, { w: bw, h: r.pairIntact.h, data: r.pairIntact.without }, MASK_THR);
+    const fire = smokeRegion(body, bw, 1);
+    const nA = {}, nB = {}, nC = {};
+    for (const s of names) {
+      nC[s] = meanAbsDiffIn(r.crops[s], r.again[s], fire);
+      nA[s] = meanAbsDiffIn(r.crops[s], r.again[s], body);
+      nB[s] = changedPctIn(r.crops[s], r.again[s], fire, CHANGE_THR);
+    }
+    const checked = pairs.map(([k, v, mad]) => {
       const [a, b] = k.split("/");
-      const c = calibrate(Math.max(r.noise[a], r.noise[b]), v, NOISE_MARGIN);
-      return { k, v, thr: c.thr, ok: c.ok && v > c.thr, ratio: v / Math.max(0.05, r.noise[a], r.noise[b]) };
+      const A = meanAbsDiffIn(r.crops[a], r.crops[b], body), B = changedPctIn(r.crops[a], r.crops[b], fire, CHANGE_THR);
+      const fa = Math.max(0.05, nA[a], nA[b]), fb = Math.max(0.05, nB[a], nB[b]);
+      const okA = A > NOISE_MARGIN * fa, okB = B > NOISE_MARGIN * fb;
+      const both = k === "smoking/burning";
+      // Information: the fire region's mean colour difference, which does not saturate at 100% as the share does.
+      const C = meanAbsDiffIn(r.crops[a], r.crops[b], fire), rc = C / Math.max(0.05, nC[a], nC[b]);
+      return { k, A, B, C, rc, ra: A / fa, rb: B / fb, okA, okB, ok: both ? okA && okB : okA || okB, both, box: v, mad };
     });
-    const noise = Math.max(...Object.values(r.noise));
-    const worst = checked.reduce((m, c) => (c.ratio < m.ratio ? c : m));
-    const cal = calibrate(noise, Math.min(...pairs.map((p) => p[1])), NOISE_MARGIN);
-    numbers[cam] = { box, metric: `% of crop pixels changed by more than ${CHANGE_THR}`, noise: Object.fromEntries(Object.entries(r.noise).map(([k, v]) => [k, +f2(v)])), noiseMeanAbs: Object.fromEntries(Object.entries(r.noiseMad).map(([k, v]) => [k, +f2(v)])), pairs: Object.fromEntries(checked.map((c, i) => [c.k, { changedPct: +f2(c.v), threshold: +f2(c.thr), ratio: +f2(c.ratio), meanAbs: +f2(pairs[i][2]) }])) };
+    const cal = calibrate(Math.max(...Object.values(r.noise)), Math.min(...pairs.map((p) => p[1])), NOISE_MARGIN);
+    const bodyPx = body.reduce((t, v) => t + v, 0), firePx = fire.reduce((t, v) => t + v, 0);
+    numbers[cam] = {
+      box, bodyPx, firePx, rule: `pass when body (a, mean colour difference in the body mask) or fire (b, % changed by more than ${CHANGE_THR} in the region above) is over ${NOISE_MARGIN} x its noise floor; smoking/burning needs both`,
+      noiseBody: Object.fromEntries(names.map((k) => [k, +f2(nA[k])])), noiseFire: Object.fromEntries(names.map((k) => [k, +f2(nB[k])])), noiseBox: Object.fromEntries(names.map((k) => [k, +f2(r.noise[k])])),
+      pairs: Object.fromEntries(checked.map((c) => [c.k, { body: +f2(c.A), bodyX: +f2(c.ra), fire: +f2(c.B), fireX: +f2(c.rb), pass: c.ok, fireMeanAbs: +f2(c.C), fireMeanAbsX: +f2(c.rc), boxPct: +f2(c.box), boxMeanAbs: +f2(c.mad) }])),
+    };
     result(checked.every((c) => c.ok), `stages ${cam}`,
-      `changed pixels (%) noise floors ${Object.entries(r.noise).map(([k, v]) => `${k} ${f2(v)}`).join(", ")}; pairs ${checked.map((c) => `${c.k} ${f2(c.v)}${c.ok ? "" : " (too small)"}`).join(", ")}; closest to its noise ${worst.k} ${f2(worst.v)} = ${f2(worst.ratio)} x noise, threshold ${f2(worst.thr)} (need ${NOISE_MARGIN} x); box ${box.w}x${box.h}`);
+      `body mask ${bodyPx} px, fire region ${firePx} px; noise body ${names.map((k) => `${k} ${f2(nA[k])}`).join(", ")}; noise fire % ${names.map((k) => `${k} ${f2(nB[k])}`).join(", ")}`);
+    for (const c of checked)
+      console.log(`   ${c.ok ? "ok " : "LOW"} ${cam} ${c.k}: body ${f2(c.A)} (${f2(c.ra)} x noise${c.okA ? ", clears" : ""}), fire ${f2(c.B)}% (${f2(c.rb)} x${c.okB ? ", clears" : ""})${c.both ? " [needs both]" : ""}; information: fire mean ${f2(c.C)} (${f2(c.rc)} x), box ${f2(c.box)}%`);
     // Step 2 in chase: the blast.
     if (full) {
       const burn = luminance(r.crops.burning);

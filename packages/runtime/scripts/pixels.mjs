@@ -123,3 +123,42 @@ export function changedPct(a, b, thr = 45) {
   for (let i = 0; i < m.length; i++) n += m[i];
   return (100 * n) / m.length;
 }
+
+/** Mean absolute difference per colour channel over the pixels set in `mask` only (0 when none). */
+export function meanAbsDiffIn(a, b, mask) {
+  const x = bytes(a), y = bytes(b);
+  let s = 0, n = 0;
+  for (let p = 0; p < mask.length; p++) if (mask[p]) {
+    const i = p * 4;
+    s += Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]);
+    n++;
+  }
+  return n ? s / (n * 3) : 0;
+}
+
+/** Percentage of the pixels set in `mask` whose RGB difference (sum of channels) exceeds `thr`. */
+export function changedPctIn(a, b, mask, thr = 45) {
+  const d = diffMask(a, b, thr);
+  let c = 0, n = 0;
+  for (let p = 0; p < mask.length; p++) if (mask[p]) {
+    n++;
+    c += d[p];
+  }
+  return n ? (100 * c) / n : 0;
+}
+
+/**
+ * The smoke and fire region of a body mask: its bounding box widened by `pad` of its width on each
+ * side and raised by `rise` times its height above it (smoke and flames climb), minus the body.
+ */
+export function smokeRegion(mask, w, rise = 1, pad = 0.15) {
+  const b = maskBox(mask, w);
+  const m = new Uint8Array(mask.length);
+  if (!b) return m;
+  const x0 = b.x - Math.round(b.w * pad), x1 = b.x + b.w + Math.round(b.w * pad), y0 = b.y - Math.round(b.h * rise), y1 = b.y + b.h;
+  for (let p = 0; p < mask.length; p++) {
+    const x = p % w, y = Math.floor(p / w);
+    m[p] = !mask[p] && x >= x0 && x < x1 && y >= y0 && y < y1 ? 1 : 0;
+  }
+  return m;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisDeltaDeg, calibrate, changedPct, clipMask, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "../scripts/pixels.mjs";
+import { axisDeltaDeg, calibrate, changedPct, changedPctIn, clipMask, meanAbsDiffIn, smokeRegion, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "../scripts/pixels.mjs";
 
 const img = (w: number, h: number, f: (x: number, y: number) => [number, number, number]) => {
   const data = new Uint8Array(w * h * 4);
@@ -68,5 +68,18 @@ describe("state flow pixel measures", () => {
     expect(meanAbsDiff(shimmer, black)).toBeCloseTo(10);
     expect(changedPct(shimmer, black)).toBe(0);
     expect(changedPct(bar(0), black)).toBeCloseTo((100 * 31 * 7) / 4096, 1);
+  });
+  it("measures a body inside its mask and the smoke above it apart", () => {
+    const body = diffMask(bar(0), black);
+    // The body dulled (red 200 to 140), nothing else changed; then a plume above it, the body unchanged.
+    const dulled = img(64, 64, (x, y) => (body[y * 64 + x] ? [140, 40, 40] : [20, 20, 20]));
+    expect(meanAbsDiffIn(bar(0), dulled, body)).toBeCloseTo(20);
+    const region = smokeRegion(body, 64);
+    expect(changedPctIn(bar(0), dulled, region)).toBe(0);
+    const smoky = img(64, 64, (x, y) => (body[y * 64 + x] ? [200, 40, 40] : y >= 22 && y < 29 && x >= 20 && x < 44 ? [120, 120, 120] : [20, 20, 20]));
+    expect(meanAbsDiffIn(bar(0), smoky, body)).toBe(0);
+    expect(changedPctIn(bar(0), smoky, region)).toBeGreaterThan(30);
+    expect(region[(32 * 64) + 32]).toBe(0); // the body itself is not in the region
+    expect(region[(25 * 64) + 32]).toBe(1);
   });
 });
