@@ -299,7 +299,8 @@
     "reusedWorldArt": 0,
     "reusedSprites": 0,
     "setupsOffered": 0,
-    "humanOk": 1
+    "humanOk": 1,
+    "changesTold": 1
    },
    "flags": {
     "path": "model repair",
@@ -374,7 +375,8 @@
     "reusedWorldArt": 0,
     "reusedSprites": 0,
     "setupsOffered": 0,
-    "humanOk": 1
+    "humanOk": 1,
+    "changesTold": 12
    },
    "flags": {
     "path": "spine",
@@ -468,7 +470,8 @@
     "reusedWorldArt": 0,
     "reusedSprites": 0,
     "setupsOffered": 0,
-    "humanOk": 1
+    "humanOk": 1,
+    "changesTold": 0
    },
    "flags": {
     "path": "first time",
@@ -496,6 +499,15 @@
    "reps": 3,
    "repMin": 15,
    "repMax": 17.5
+  },
+  "changesTold": {
+   "mean": 4.333333,
+   "min": 0,
+   "max": 12,
+   "n": 3,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 12
   },
   "checklistPassed": {
    "mean": 0.926,
@@ -949,7 +961,8 @@
   }
  },
  "notes": [
-  "3 of 6 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
+  "3 of 6 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
+  "The column \"changesTold\" was backfilled from the raw records on 2026-12-14, with no new model call: 3 shipped items, counted from the records' \"changed: \" notes (the records predate keeping the list itself); failed items report none, as in a fresh run."
  ],
  "limits": [
   "Whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise. Three repetitions per prompt by default.",
