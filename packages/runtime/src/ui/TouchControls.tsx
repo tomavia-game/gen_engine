@@ -9,6 +9,9 @@
  *   appears. Interact shows only when there is something to interact with.
  * - Top view with twin-stick aiming: a second floating stick on the right
  *   aims and attacks while held; the remaining buttons sit above it.
+ * - The player's touch options (Pause, Controls; `useTouchOptions`): with the stick on
+ *   the right everything above is mirrored, and the size scales the buttons
+ *   (`touchPlace.ts`).
  */
 import { Button } from "@gen/spec";
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement, type ReactNode } from "react";
@@ -19,6 +22,7 @@ import { TOUCH_TUNING } from "../input/bindings";
 import { actionName, interactTarget } from "./labels";
 import { ItemIcon } from "./play/Status";
 import type { Action } from "../input/bindings";
+import { stickSides, touchButtonStyle, touchOptions, type TouchLayoutOptions } from "./touchPlace";
 
 /** Stick radius in em; must match .gx-stick in styles.ts. */
 const STICK_R_EM = 4.2;
@@ -112,7 +116,15 @@ interface BtnSpec {
   context?: boolean;
 }
 
-function TouchButton({ b, at, big, primary }: { b: BtnSpec; at: [number, number]; big?: boolean; primary?: boolean }): ReactElement | null {
+/** The player's touch options in force (stick side, button size); the defaults without a ControlsChoice. */
+export function useTouchOptions(): TouchLayoutOptions {
+  const { controls } = useHud();
+  const [, bump] = useState(0);
+  useEffect(() => controls?.subscribe(() => bump((n) => n + 1)), [controls]);
+  return touchOptions(controls?.resolved().touch);
+}
+
+function TouchButton({ b, at, big, primary, touch }: { b: BtnSpec; at: [number, number]; big?: boolean; primary?: boolean; touch: TouchLayoutOptions }): ReactElement | null {
   const { game } = useHud();
   const [down, setDown] = useState(false);
   const downRef = useRef(false);
@@ -133,7 +145,7 @@ function TouchButton({ b, at, big, primary }: { b: BtnSpec; at: [number, number]
     <button
       type="button"
       className={`gx-tbtn${big ? " is-big" : ""}${primary ? " is-primary" : ""}${down ? " is-down" : ""}${cooling ? " is-cool" : ""}${b.context ? " is-context" : ""}`}
-      style={{ right: `calc(var(--gx-er) + ${at[0]}em)`, bottom: `calc(var(--gx-eb) + ${at[1]}em)` }}
+      style={touchButtonStyle(at, !!big, touch)}
       aria-label={b.label}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -156,13 +168,15 @@ function TouchButton({ b, at, big, primary }: { b: BtnSpec; at: [number, number]
 }
 
 /** Slot centres in em from the bottom-right safe corner. Spaced so no two buttons overlap. */
-const BIG_SLOTS: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
-const SMALL_SLOTS: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9], [17.2, 8.2]];
-const TWIN_SLOTS: [number, number][] = [[2.8, 12.6], [7.4, 11.6], [11.9, 10.4], [15.9, 8.4], [17.0, 3.6]];
+export const BIG_SLOTS: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
+export const SMALL_SLOTS: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9], [17.2, 8.2]];
+export const TWIN_SLOTS: [number, number][] = [[2.8, 12.6], [7.4, 11.6], [11.9, 10.4], [15.9, 8.4], [17.0, 3.6]];
 
 export function TouchControls(): ReactElement | null {
   const { game, relevant, state, spec, view } = useHud();
+  const touch = useTouchOptions();
   if (!game) return null;
+  const sides = stickSides(touch);
   const p = state.player;
   const twin = game.twinStick;
   const has = (bit: number) => (relevant & bit) !== 0;
@@ -203,10 +217,10 @@ export function TouchControls(): ReactElement | null {
 
   return (
     <div className="gx-touch" aria-label="Touch controls">
-      <Stick side="left" onChange={(x, y) => game.touch.move(x, y)} />
-      {twin ? <Stick side="right" aim onChange={(x, y, active) => game.touch.aim(x, y, active)} /> : null}
-      {bigs.map((b, i) => <TouchButton key={b.action} b={b} at={BIG_SLOTS[i]!} big primary={i === 0} />)}
-      {smallSpecs.slice(0, slots.length).map((b, i) => <TouchButton key={b.action} b={b} at={slots[i]!} />)}
+      <Stick side={sides.move} onChange={(x, y) => game.touch.move(x, y)} />
+      {twin ? <Stick side={sides.aim} aim onChange={(x, y, active) => game.touch.aim(x, y, active)} /> : null}
+      {bigs.map((b, i) => <TouchButton key={b.action} b={b} at={BIG_SLOTS[i]!} big primary={i === 0} touch={touch} />)}
+      {smallSpecs.slice(0, slots.length).map((b, i) => <TouchButton key={b.action} b={b} at={slots[i]!} touch={touch} />)}
     </div>
   );
 }

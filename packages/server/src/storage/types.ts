@@ -1,4 +1,4 @@
-import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot } from "@gen/spec";
+import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec } from "@gen/spec";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -20,6 +20,11 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planChanges?: string[];
   /** A revision job's lock token (revise/lock.ts), given back by the worker when the job ends. */
   revisionLock?: number;
+  /**
+   * The controls set on the design sheet (StartJobRequest.controls), checked at start and
+   * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
+   */
+  controls?: ControlsSpec;
 }
 
 /** A game as stored: the public GameRecord plus server-only fields. */

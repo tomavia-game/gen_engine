@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import type { Job, OnboardingQuestion } from "@gen/spec";
+import type { ControlsSpec, Job, OnboardingQuestion } from "@gen/spec";
+import { controlsBlocked, sheetControls } from "../../lib/controls";
 import { CONFIRM_LABEL, asksForAge, creatorNotice } from "../../lib/mature";
 import { jobModel } from "../../lib/models";
 import { counter, defaultAnswers, isCardQuestion, kindOf, layoutSheet, manyFull, manyIds, noteLimit, toggleMany, type SheetSection } from "../../lib/sheet";
 import { ModelTag } from "../ModelTag";
+import { ControlsSection } from "./ControlsSection";
 import styles from "./onboarding.module.css";
 
 export { defaultAnswers };
@@ -17,6 +19,8 @@ export interface StartChoice {
   mature: boolean;
   notes: string;
   review: boolean;
+  /** The Controls section's bindings, only where they differ from the defaults; "Surprise me" sends none. */
+  controls?: ControlsSpec;
 }
 
 /**
@@ -40,6 +44,7 @@ export function Onboarding({
   const [adult, setAdult] = useState(false);
   const [review, setReview] = useState(true);
   const [notes, setNotes] = useState("");
+  const [controls, setControls] = useState<ControlsSpec>({});
   const layout = layoutSheet(job.questions ?? [], { notice: job.notice });
   const asks = asksForAge(job);
   const disabled = busy !== null;
@@ -63,7 +68,8 @@ export function Onboarding({
       className={`parchment ruled ${styles.sheet}`}
       onSubmit={(e) => {
         e.preventDefault();
-        onStart({ answers, mode: "generate", mature: asks && adult, notes, review });
+        if (controlsBlocked(job, answers, controls)) return;
+        onStart({ answers, mode: "generate", mature: asks && adult, notes, review, controls: sheetControls(job, answers, controls) });
       }}
       aria-busy={disabled}
     >
@@ -102,6 +108,8 @@ export function Onboarding({
           <div className={styles.questions}>{layout.advanced.map(renderSection)}</div>
         </details>
       ) : null}
+
+      <ControlsSection job={job} answers={answers} value={controls} disabled={disabled} onChange={setControls} />
 
       {layout.note ? (
         <div className={styles.note}>
@@ -151,7 +159,7 @@ export function Onboarding({
       ) : null}
 
       <div className={styles.actions}>
-        <button type="submit" className="btn btn-seal btn-lg" disabled={disabled}>
+        <button type="submit" className="btn btn-seal btn-lg" disabled={disabled || controlsBlocked(job, answers, controls)}>
           {busy === "generate" ? <span className="spinner" aria-hidden="true" /> : null}
           {review ? "Show me the plan" : "Generate"} <span className="arrow" aria-hidden="true">→</span>
         </button>

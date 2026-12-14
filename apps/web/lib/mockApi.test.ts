@@ -77,6 +77,32 @@ describe("mock API", () => {
     expect(j.plan).toBeTruthy();
   });
 
+  it("carries the sheet's controls into the built game and saves the creator's controls", async () => {
+    const job = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain" })).body.job as Job;
+    expect((await call("POST", `/jobs/${job.id}/start`, { answers: {}, controls: { keyboard: { jump: ["KeyE"] } } })).status).toBe(400);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const t0 = Date.now();
+    await call("POST", `/jobs/${job.id}/start`, { answers: {}, controls: { keyboard: { jump: ["KeyZ"] } } });
+    vi.setSystemTime(t0 + 30_000);
+    await call("POST", `/jobs/${job.id}/shots`, { shots: [] });
+    vi.setSystemTime(t0 + 40_000);
+    const done = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(done.status).toBe("done");
+    const bundleAt = async (specUrl: string) => (await call("GET", specUrl.replace(/^\/api/, ""))).body as { spec: { controls?: unknown } };
+    let game = (await call("GET", `/games/${done.gameId}`)).body.game as { specUrl: string; version: number; published: boolean };
+    expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
+
+    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: "nope", controls: {} })).status).toBe(403);
+    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: { keyboard: { attack: ["Space"] } } })).status).toBe(400);
+    await call("POST", `/games/${done.gameId}/publish`, { editToken: job.editToken });
+    const saved = await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: { keyboard: { item: ["KeyR"] } } });
+    game = saved.body.game as typeof game;
+    expect(game).toMatchObject({ published: true, version: 2 });
+    expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { item: ["KeyR"] } });
+    game = (await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: {} })).body.game as typeof game;
+    expect((await bundleAt(game.specUrl)).spec.controls).toBeUndefined();
+  });
+
   it("offers SubQ Savant in health and honours it only when offered", async () => {
     const health = (await call("GET", "/health")).body;
     expect(health).toMatchObject({ ok: true, models: ["savant"] });
