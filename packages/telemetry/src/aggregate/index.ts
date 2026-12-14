@@ -6,6 +6,8 @@
  */
 export * from "./hist";
 export * from "./acc";
+export * from "./closed";
+export * from "./epoch";
 export * from "./baseline";
 export * from "./summary";
 export * from "./catalog";

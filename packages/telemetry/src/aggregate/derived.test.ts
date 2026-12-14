@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { Calibration, Lessons, TelemetryIndex } from "@gen/spec";
-import { foldBatch, newGameAcc, type GameAcc } from "./acc";
 import { baselineFromAcc, baselineKey, type Baselines } from "./baseline";
 import { buildCalibration } from "./calibration";
 import { buildIndex } from "./catalog";
 import { LESSON_FLOOR, buildLessons, lessonsMarkdown } from "./lessons";
-import { SAMPLE_GAME, synthSessions, type SynthGame } from "./testing";
+import { SAMPLE_GAME, accOf, type SynthGame } from "./testing";
 
 const NOW = Date.UTC(2026, 11, 14, 12);
-
-function accOf(game: SynthGame, sessions: number, seed: number): GameAcc {
-  const acc = newGameAcc(game.id);
-  for (const b of synthSessions(game, sessions, seed)) foldBatch(acc, b);
-  return acc;
-}
 
 const city = (n: number): SynthGame => ({
   id: `citygame${n}`,

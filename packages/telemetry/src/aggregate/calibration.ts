@@ -1,36 +1,57 @@
 /**
- * `telemetry/calibration.json`: people against the bot, for stream G's human model. Pooled
- * over every game's latest version with play data; each row carries its sample size and a
- * confidence, and the bot fields are null where no baseline exists.
+ * `telemetry/calibration.json`: people against the bot, for stream G's human model. Built
+ * from people's play in every game's latest content epoch; automated sessions never reach it.
+ *
+ * Robust by construction, because the input is an anonymous channel: every number is a
+ * per-game value first (a median over the game's stages, a share of its fights) and then the
+ * median across games, never a pooled mean over sessions, so one game with many sessions (or one
+ * sender flooding it) moves a number at most to the next game's value. Ratios are clamped to
+ * [RATIO_MIN, RATIO_MAX] and shares to [0, 1]. A row is "ok" only from
+ * TELEMETRY_LIMITS.minSessionsForConfidence sessions in minGamesForConfidence distinct games;
+ * the blocks G acts on (`pace`, `paceByDifficulty`, `bossesByDifficulty`, `fallsByDifficulty`)
+ * leave a key out below those floors.
  */
 import { Calibration, type TelemetryKind } from "@gen/spec";
 import { ATTEMPT_SLOTS, type GameAcc, type VerAcc } from "./acc";
 import { baselineKey, type Baseline, type Baselines } from "./baseline";
-import { histQuantile, histQuartiles, histMerge, type Hist } from "./hist";
+import { humanView, type EpochMap } from "./epoch";
+import { histQuantile, histMerge, type Hist } from "./hist";
 import {
-  bossStats, confidenceOf, difficultyOf, finished, kindOf, latestVersion, stageRefs, type Difficulty,
+  bossStats, confidenceAcross, difficultyOf, finished, kindOf, passesFloors, stageRefs, type Difficulty,
 } from "./summary";
-import { countQuartiles, isoTime, listQuantile, listQuartiles, ratio, roundQuartiles, sig3, share } from "./util";
+import { countQuartiles, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
+
+/** People's time over the bot's is clamped to this range before any median. */
+export const RATIO_MIN = 0.25;
+export const RATIO_MAX = 8;
+export const clampRatio = (x: number) => Math.min(RATIO_MAX, Math.max(RATIO_MIN, x));
+const clampShare = (x: number) => Math.min(1, Math.max(0, x));
 
 export interface PlayedGame {
   game: string;
+  /** Newest version with people's data in the epoch, the epoch's first version, and its versions with data (descending). */
   version: number;
+  epoch: number;
+  versions: number[];
   kind: TelemetryKind;
   difficulty: Difficulty;
+  /** People's play merged over the epoch. */
   v: VerAcc;
+  /** The baseline of the newest version in the epoch that has one. */
   base: Baseline | null;
 }
 
-/** Every game's latest version with sessions that began, with its baseline; sorted by game id. */
-export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {}): PlayedGame[] {
+/** Every game's people's play in its latest content epoch, with its baseline; sorted by game id. */
+export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {}, epochs: EpochMap = {}): PlayedGame[] {
   const out: PlayedGame[] = [];
   for (const acc of accs) {
-    const latest = latestVersion(acc);
-    if (!latest || latest[1].began <= 0) continue;
-    const [version, v] = latest;
+    const view = humanView(acc, epochs[acc.game]);
+    if (!view || view.v.began <= 0) continue;
+    const withBase = view.versions.find((n) => baselines[baselineKey(acc.game, n)]);
     out.push({
-      game: acc.game, version, kind: kindOf(v), difficulty: difficultyOf(v), v,
-      base: baselines[baselineKey(acc.game, version)] ?? null,
+      game: acc.game, version: view.version, epoch: view.epoch, versions: view.versions,
+      kind: kindOf(view.v), difficulty: difficultyOf(view.v), v: view.v,
+      base: withBase === undefined ? null : baselines[baselineKey(acc.game, withBase)]!,
     });
   }
   return out.sort((a, b) => (a.game < b.game ? -1 : a.game > b.game ? 1 : 0));
@@ -38,10 +59,31 @@ export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {})
 
 const DIFFS: Difficulty[] = ["relaxed", "standard", "tough"];
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+const med = (xs: readonly number[]) => listQuantile(xs, 0.5);
+const medSig = (xs: readonly number[]) => {
+  const m = med(xs);
+  return m === null ? null : sig3(m);
+};
+const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => (m.get(k) ?? m.set(k, []).get(k)!).push(v);
 
 export interface CalibrationOptions {
   /** Maps an objective type to stream G's step kind (go, talk, use, collect, defeat, boss, drive, craft, build); without it `pace` is empty. */
   stepKind?: (objective: string) => string | null;
+  /** What the bot side of every ratio is (default "profile": the human profile that proved each game). */
+  baseline?: "profile" | "bot";
+  /** Versions that begin a content epoch, per game (default: one epoch). */
+  epochs?: EpochMap;
+}
+
+/** One game's numbers for one objective type. */
+interface StepGame {
+  humanS: number | null;
+  bot: number | null;
+  ratio: number | null;
+  fallsPer: number;
+  helpPer: number;
+  stuckPer: number;
+  drop: number;
 }
 
 interface StepGroup {
@@ -49,104 +91,142 @@ interface StepGroup {
   kind: TelemetryKind;
   n: number;
   stages: number;
-  games: Set<string>;
-  dt: Hist;
-  bot: number[];
-  ratios: number[];
-  falls: number;
-  help: number;
-  stuck: number;
   reach: number;
-  done: number;
+  games: StepGame[];
 }
 
-interface BossGroup {
-  sessions: number;
+/** One game's boss fights, as per-game values. */
+interface BossGame {
   fights: number;
-  wins: number;
-  games: Set<string>;
-  wonAt: number[];
-  quitAt: number[];
-  winDt: Hist;
-  botS: number[];
-  botA: number[];
+  maxFights: number;
+  winRate: number;
+  wonBy: number[];
+  /** Share won at attempt 1..8 (not cumulative) and share never won. */
+  at: number[];
+  quit: number;
+  attemptsToWin: number | null;
+  attemptsBeforeQuit: number | null;
+  winS: number | null;
+  botS: number | null;
+  botA: number | null;
 }
 
-function newBossGroup(): BossGroup {
-  return {
-    sessions: 0, fights: 0, wins: 0, games: new Set(), wonAt: new Array(ATTEMPT_SLOTS).fill(0),
-    quitAt: new Array(ATTEMPT_SLOTS).fill(0), winDt: {}, botS: [], botA: [],
-  };
-}
-
-function addBosses(g: BossGroup, p: PlayedGame): void {
+function bossGame(p: PlayedGame): BossGame | null {
+  let fights = 0;
   let maxFights = 0;
+  let wins = 0;
+  const wonAt = new Array(ATTEMPT_SLOTS).fill(0);
+  const quitAt = new Array(ATTEMPT_SLOTS).fill(0);
+  const winDt: Hist = {};
+  const botS: number[] = [];
+  const botA: number[] = [];
   for (const [ref, b] of Object.entries(p.v.bosses)) {
     const st = bossStats(b);
     if (st.fights <= 0) continue;
+    fights += st.fights;
     maxFights = Math.max(maxFights, st.fights);
-    g.fights += st.fights;
-    g.wins += st.wins;
-    g.games.add(p.game);
-    st.wonAt.forEach((n, i) => (g.wonAt[i] += n));
-    st.quitAt.forEach((n, i) => (g.quitAt[i] += n));
-    histMerge(g.winDt, b.winDt);
+    wins += st.wins;
+    st.wonAt.forEach((n, i) => (wonAt[i] += n));
+    st.quitAt.forEach((n, i) => (quitAt[i] += n));
+    histMerge(winDt, b.winDt);
     const bot = p.base?.bosses[ref];
     if (bot) {
-      g.botS.push(bot.seconds);
-      g.botA.push(bot.attempts);
+      botS.push(bot.seconds);
+      botA.push(bot.attempts);
     }
   }
-  // Sessions that fought any boss are not countable without a join; the game's most fought boss is a floor.
-  g.sessions += maxFights;
+  if (fights <= 0) return null;
+  const cum = (upto: number) => clampShare(wonAt.slice(0, upto).reduce((s, n) => s + n, 0) / fights);
+  return {
+    fights, maxFights,
+    winRate: clampShare(wins / fights),
+    wonBy: [1, 2, 3, 5, 8].map(cum),
+    at: wonAt.slice(0, 8).map((n) => clampShare(n / fights)),
+    quit: clampShare((fights - wins) / fights),
+    attemptsToWin: countQuartiles(wonAt, (i) => i + 1)?.p50 ?? null,
+    attemptsBeforeQuit: countQuartiles(quitAt, (i) => i + 1)?.p50 ?? null,
+    winS: histQuantile(winDt, 0.5),
+    botS: med(botS),
+    botA: med(botA),
+  };
 }
 
-function cumulative(wonAt: number[], upto: number, fights: number): number {
-  let s = 0;
-  for (let i = 0; i < upto; i++) s += wonAt[i]!;
-  return share(s, fights);
+/** Element-wise medians of per-game distributions, scaled so the shares and `quit` sum to 1. */
+function medianDistribution(games: BossGame[]): { wonByAttempt: number[]; quit: number } {
+  const at = Array.from({ length: 8 }, (_, i) => med(games.map((g) => g.at[i]!)) ?? 0);
+  const quit = med(games.map((g) => g.quit)) ?? 0;
+  const total = at.reduce((s, x) => s + x, 0) + quit;
+  if (total <= 0) return { wonByAttempt: at.map(() => 0), quit: 0 };
+  return { wonByAttempt: at.map((x) => sig3(clampShare(x / total))), quit: sig3(clampShare(quit / total)) };
 }
 
-const medianOf = (xs: number[]) => {
-  const m = listQuantile(xs, 0.5);
-  return m === null ? null : sig3(m);
-};
+const quart = (xs: number[]) => listQuartiles(xs);
+const nn = (xs: (number | null)[]) => xs.filter((x): x is number => x !== null);
 
 export function buildCalibration(
   accs: readonly GameAcc[], baselines: Baselines = {}, now: number, options: CalibrationOptions = {},
 ): Calibration {
-  const games = playedGames(accs, baselines);
+  const games = playedGames(accs, baselines, options.epochs);
 
-  /* steps */
+  /* steps: per game, then across games */
   const steps = new Map<string, StepGroup>();
-  const pace = new Map<string, number[]>();
+  /** step kind to per-game ratios, pooled and per difficulty, with the stages and sessions behind them. */
+  interface PaceAcc { ratios: number[]; stages: number; sessions: number }
+  const pace = new Map<string, PaceAcc>();
+  const paceDiff = new Map<string, PaceAcc>();
+  const addPace = (m: Map<string, PaceAcc>, key: string, r: number, stages: number, sessions: number) => {
+    const x = m.get(key) ?? m.set(key, { ratios: [], stages: 0, sessions: 0 }).get(key)!;
+    x.ratios.push(r);
+    x.stages += stages;
+    x.sessions += sessions;
+  };
   for (const p of games) {
+    interface Mine { dt: Hist; bots: number[]; ratios: number[]; n: number; stages: number; falls: number; help: number; stuck: number; reach: number; done: number }
+    const mine = new Map<string, Mine>();
+    const gamePace = new Map<string, number[]>();
     for (const r of stageRefs(p.v)) {
       const s = r.s;
       if (!s.k || s.reach <= 0) continue;
-      const key = `${p.kind}|${s.k}`;
-      let g = steps.get(key);
-      if (!g) {
-        g = { objective: s.k, kind: p.kind, n: 0, stages: 0, games: new Set(), dt: {}, bot: [], ratios: [], falls: 0, help: 0, stuck: 0, reach: 0, done: 0 };
-        steps.set(key, g);
-      }
-      g.n += s.dones;
-      g.stages++;
-      g.games.add(p.game);
-      histMerge(g.dt, s.dt);
-      g.falls += s.falls;
-      g.help += s.help;
-      g.stuck += Object.values(s.stuck).reduce((a, n) => a + n, 0);
-      g.reach += s.reach;
-      g.done += finished(s);
+      const m = mine.get(s.k) ?? mine.set(s.k, { dt: {}, bots: [], ratios: [], n: 0, stages: 0, falls: 0, help: 0, stuck: 0, reach: 0, done: 0 }).get(s.k)!;
+      m.n += s.dones;
+      m.stages++;
+      histMerge(m.dt, s.dt);
+      m.falls += s.falls;
+      m.help += s.help;
+      m.stuck += Object.values(s.stuck).reduce((a, n) => a + n, 0);
+      m.reach += s.reach;
+      m.done += finished(s);
       const bot = p.base?.stages[`${r.quest}:${r.stage}`];
       const human = histQuantile(s.dt, 0.5);
       if (bot !== undefined && bot > 0 && human !== null) {
-        g.bot.push(bot);
-        g.ratios.push(human / bot);
+        m.bots.push(bot);
+        m.ratios.push(clampRatio(human / bot));
         const step = options.stepKind?.(s.k);
-        if (step) (pace.get(step) ?? pace.set(step, []).get(step)!).push(human / bot);
+        if (step) push(gamePace, step, clampRatio(human / bot));
       }
+    }
+    if (options.stepKind) {
+      for (const [ref, b] of Object.entries(p.v.bosses)) {
+        const bot = p.base?.bosses[ref];
+        const human = histQuantile(b.winDt, 0.5);
+        if (bot && bot.seconds > 0 && human !== null) push(gamePace, "boss", clampRatio(human / bot.seconds));
+      }
+    }
+    for (const [k, m] of mine) {
+      const key = `${p.kind}|${k}`;
+      const g = steps.get(key) ?? steps.set(key, { objective: k, kind: p.kind, n: 0, stages: 0, reach: 0, games: [] }).get(key)!;
+      g.n += m.n;
+      g.stages += m.stages;
+      g.reach += m.reach;
+      g.games.push({
+        humanS: histQuantile(m.dt, 0.5), bot: med(m.bots), ratio: med(m.ratios),
+        fallsPer: ratio(m.falls, m.n), helpPer: ratio(m.help, m.n), stuckPer: ratio(m.stuck, m.n),
+        drop: clampShare(ratio(m.reach - m.done, m.reach)),
+      });
+    }
+    for (const [step, rs] of gamePace) {
+      addPace(pace, step, med(rs)!, rs.length, p.v.began);
+      addPace(paceDiff, `${p.difficulty}|${step}`, med(rs)!, rs.length, p.v.began);
     }
   }
   const stepRows = [...steps.values()]
@@ -156,99 +236,86 @@ export function buildCalibration(
       kind: g.kind,
       n: g.n,
       stages: g.stages,
-      games: g.games.size,
-      humanS: roundQuartiles(histQuartiles(g.dt)) ?? { p25: 0, p50: 0, p75: 0 },
-      botS: medianOf(g.bot),
-      ratio: listQuartiles(g.ratios),
-      fallsPer: sig3(ratio(g.falls, g.n)),
-      helpPer: sig3(ratio(g.help, g.n)),
-      stuckPer: sig3(ratio(g.stuck, g.n)),
-      dropRate: share(g.reach - g.done, g.reach),
-      confidence: confidenceOf(g.reach),
+      games: g.games.length,
+      humanS: quart(nn(g.games.map((x) => x.humanS))) ?? { p25: 0, p50: 0, p75: 0 },
+      botS: medSig(nn(g.games.map((x) => x.bot))),
+      ratio: quart(nn(g.games.map((x) => x.ratio))),
+      fallsPer: sig3(med(g.games.map((x) => x.fallsPer)) ?? 0),
+      helpPer: sig3(med(g.games.map((x) => x.helpPer)) ?? 0),
+      stuckPer: sig3(med(g.games.map((x) => x.stuckPer)) ?? 0),
+      dropRate: sig3(med(g.games.map((x) => x.drop)) ?? 0),
+      confidence: confidenceAcross(g.reach, g.games.length),
     }));
 
-  /* bosses, per difficulty and kind, and per difficulty */
-  const bossGroups = new Map<string, { difficulty: Difficulty; kind: TelemetryKind; g: BossGroup }>();
-  const bossDiff = new Map<Difficulty, BossGroup>();
-  for (const p of games) {
-    if (Object.keys(p.v.bosses).length === 0) continue;
-    const key = `${p.kind}|${p.difficulty}`;
-    const row = bossGroups.get(key) ?? { difficulty: p.difficulty, kind: p.kind, g: newBossGroup() };
-    bossGroups.set(key, row);
-    addBosses(row.g, p);
-    const d = bossDiff.get(p.difficulty) ?? newBossGroup();
-    bossDiff.set(p.difficulty, d);
-    addBosses(d, p);
-  }
-  const bossRows = [...bossGroups.values()]
-    .filter((r) => r.g.fights > 0)
-    .sort((a, b) => cmp(a.kind, b.kind) || DIFFS.indexOf(a.difficulty) - DIFFS.indexOf(b.difficulty))
-    .map(({ difficulty, kind, g }) => ({
-      difficulty,
-      kind,
-      sessions: g.sessions,
-      fights: g.fights,
-      games: g.games.size,
-      winRate: share(g.wins, g.fights),
-      wonBy: {
-        a1: cumulative(g.wonAt, 1, g.fights),
-        a2: cumulative(g.wonAt, 2, g.fights),
-        a3: cumulative(g.wonAt, 3, g.fights),
-        a5: cumulative(g.wonAt, 5, g.fights),
-        a8: cumulative(g.wonAt, 8, g.fights),
-      },
-      attemptsToWin: countQuartiles(g.wonAt, (i) => i + 1),
-      attemptsBeforeQuit: countQuartiles(g.quitAt, (i) => i + 1),
-      winS: roundQuartiles(histQuartiles(g.winDt)),
-      botWinS: medianOf(g.botS),
-      botAttempts: medianOf(g.botA),
-      confidence: confidenceOf(g.fights),
-    }));
-  const bossesByDifficulty: Calibration["bossesByDifficulty"] = {};
-  for (const d of DIFFS) {
-    const g = bossDiff.get(d);
-    if (!g || g.fights <= 0) continue;
-    bossesByDifficulty[d] = {
-      wonByAttempt: g.wonAt.slice(0, 8).map((n) => share(n, g.fights)),
-      quit: share(g.fights - g.wins, g.fights),
-      n: g.fights,
-    };
-  }
-
-  /* boss pace: people's winning attempt against the bot's, per boss */
-  if (options.stepKind) {
-    for (const p of games) {
-      for (const [ref, b] of Object.entries(p.v.bosses)) {
-        const bot = p.base?.bosses[ref];
-        const human = histQuantile(b.winDt, 0.5);
-        if (bot && bot.seconds > 0 && human !== null) (pace.get("boss") ?? pace.set("boss", []).get("boss")!).push(human / bot.seconds);
-      }
-    }
-  }
   const paceOut: Calibration["pace"] = {};
   for (const step of [...pace.keys()].sort()) {
-    const xs = pace.get(step)!;
-    paceOut[step] = { ratio: sig3(listQuantile(xs, 0.5)!), n: xs.length };
+    const x = pace.get(step)!;
+    if (passesFloors(x.sessions, x.ratios.length)) paceOut[step] = { ratio: sig3(clampRatio(med(x.ratios)!)), n: x.stages };
+  }
+  const paceByDifficulty: Calibration["paceByDifficulty"] = {};
+  for (const key of [...paceDiff.keys()].sort()) {
+    const x = paceDiff.get(key)!;
+    if (!passesFloors(x.sessions, x.ratios.length)) continue;
+    const [d, step] = key.split("|") as [Difficulty, string];
+    (paceByDifficulty[d] ??= {})[step] = { ratio: sig3(clampRatio(med(x.ratios)!)), n: x.stages };
   }
 
-  /* falls outside boss fights */
-  interface FallGroup { sessions: number; minutes: number; falls: number; bot: number[] }
+  /* bosses, per difficulty and kind, and per difficulty */
+  const bossGroups = new Map<string, { difficulty: Difficulty; kind: TelemetryKind; games: BossGame[] }>();
+  const bossDiff = new Map<Difficulty, BossGame[]>();
+  for (const p of games) {
+    const b = bossGame(p);
+    if (!b) continue;
+    const key = `${p.kind}|${p.difficulty}`;
+    (bossGroups.get(key) ?? bossGroups.set(key, { difficulty: p.difficulty, kind: p.kind, games: [] }).get(key)!).games.push(b);
+    push(bossDiff, p.difficulty, b);
+  }
+  const bossRows = [...bossGroups.values()]
+    .sort((a, b) => cmp(a.kind, b.kind) || DIFFS.indexOf(a.difficulty) - DIFFS.indexOf(b.difficulty))
+    .map(({ difficulty, kind, games: gs }) => {
+      const fights = gs.reduce((s, g) => s + g.fights, 0);
+      const wonBy = [0, 1, 2, 3, 4].map((i) => sig3(med(gs.map((g) => g.wonBy[i]!)) ?? 0));
+      return {
+        difficulty,
+        kind,
+        sessions: gs.reduce((s, g) => s + g.maxFights, 0),
+        fights,
+        games: gs.length,
+        winRate: sig3(med(gs.map((g) => g.winRate)) ?? 0),
+        wonBy: { a1: wonBy[0]!, a2: wonBy[1]!, a3: wonBy[2]!, a5: wonBy[3]!, a8: wonBy[4]! },
+        attemptsToWin: quart(nn(gs.map((g) => g.attemptsToWin))),
+        attemptsBeforeQuit: quart(nn(gs.map((g) => g.attemptsBeforeQuit))),
+        winS: quart(nn(gs.map((g) => g.winS))),
+        botWinS: medSig(nn(gs.map((g) => g.botS))),
+        botAttempts: medSig(nn(gs.map((g) => g.botA))),
+        confidence: confidenceAcross(fights, gs.length),
+      };
+    });
+  const bossesByDifficulty: Calibration["bossesByDifficulty"] = {};
+  for (const d of DIFFS) {
+    const gs = bossDiff.get(d);
+    if (!gs) continue;
+    const fights = gs.reduce((s, g) => s + g.fights, 0);
+    if (!passesFloors(fights, gs.length)) continue;
+    bossesByDifficulty[d] = { ...medianDistribution(gs), n: fights };
+  }
+
+  /* falls outside boss fights: per game per ten minutes, then the median */
+  interface FallGroup { sessions: number; minutes: number; per10: number[]; bot: number[] }
+  const newFall = (): FallGroup => ({ sessions: 0, minutes: 0, per10: [], bot: [] });
   const fallGroups = new Map<string, { difficulty: Difficulty; kind: TelemetryKind; g: FallGroup }>();
   const fallDiff = new Map<Difficulty, FallGroup>();
   const addFalls = (g: FallGroup, p: PlayedGame) => {
+    const minutes = p.v.played10 / 600;
     g.sessions += p.v.began;
-    g.minutes += p.v.played10 / 600;
-    g.falls += p.v.falls - p.v.fallsBoss;
+    g.minutes += minutes;
+    if (minutes > 0) g.per10.push(((p.v.falls - p.v.fallsBoss) / minutes) * 10);
     if (p.base?.fallsPer10min !== undefined) g.bot.push(p.base.fallsPer10min);
   };
   for (const p of games) {
     const key = `${p.kind}|${p.difficulty}`;
-    const row = fallGroups.get(key) ?? { difficulty: p.difficulty, kind: p.kind, g: { sessions: 0, minutes: 0, falls: 0, bot: [] } };
-    fallGroups.set(key, row);
-    addFalls(row.g, p);
-    const d = fallDiff.get(p.difficulty) ?? { sessions: 0, minutes: 0, falls: 0, bot: [] };
-    fallDiff.set(p.difficulty, d);
-    addFalls(d, p);
+    addFalls((fallGroups.get(key) ?? fallGroups.set(key, { difficulty: p.difficulty, kind: p.kind, g: newFall() }).get(key)!).g, p);
+    addFalls(fallDiff.get(p.difficulty) ?? fallDiff.set(p.difficulty, newFall()).get(p.difficulty)!, p);
   }
   const fallRows = [...fallGroups.values()]
     .sort((a, b) => cmp(a.kind, b.kind) || DIFFS.indexOf(a.difficulty) - DIFFS.indexOf(b.difficulty))
@@ -257,14 +324,14 @@ export function buildCalibration(
       kind,
       sessions: g.sessions,
       minutes: sig3(g.minutes),
-      per10min: sig3(ratio(g.falls, g.minutes) * 10),
-      botPer10min: medianOf(g.bot),
-      confidence: confidenceOf(g.sessions),
+      per10min: sig3(med(g.per10) ?? 0),
+      botPer10min: medSig(g.bot),
+      confidence: confidenceAcross(g.sessions, g.per10.length),
     }));
   const fallsByDifficulty: Calibration["fallsByDifficulty"] = {};
   for (const d of DIFFS) {
     const g = fallDiff.get(d);
-    if (g) fallsByDifficulty[d] = { per10min: sig3(ratio(g.falls, g.minutes) * 10), n: g.sessions };
+    if (g && passesFloors(g.sessions, g.per10.length)) fallsByDifficulty[d] = { per10min: sig3(med(g.per10)!), n: g.sessions };
   }
 
   return Calibration.parse({
@@ -272,10 +339,12 @@ export function buildCalibration(
     generatedAt: isoTime(now),
     sessions: games.reduce((s, p) => s + p.v.began, 0),
     games: games.length,
+    baseline: options.baseline ?? "profile",
     steps: stepRows,
     bosses: bossRows,
     falls: fallRows,
     pace: paceOut,
+    paceByDifficulty,
     bossesByDifficulty,
     fallsByDifficulty,
   });

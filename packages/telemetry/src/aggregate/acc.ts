@@ -13,9 +13,12 @@
  *     the events: `n` on stage, stage_done, again and boss; `seq` 0 marks a new session;
  *     `begin` a session that played; a `resume` takes the latest `quit` back out, repeating
  *     its `played` and stage so the quit histogram and the per-stage quit counts stay exact.
- *   - No session id is stored.
+ *   - No session id is stored, and no build id.
+ *   - Only sanitised batches are folded (`sanitizeBatch` in closed.ts), so every key and
+ *     string in an accumulator is from the game's closed set or a fixed list in @gen/spec.
  */
-import type { TelemetryBatch, TelemetryEvent, TelemetryGrid } from "@gen/spec";
+import type { TelemetryEvent, TelemetryGrid } from "@gen/spec";
+import type { SanitizedBatch } from "./closed";
 import { histAdd, histMerge, type Hist } from "./hist";
 
 export const ACC_VERSION = 1;
@@ -151,8 +154,14 @@ export interface VerAcc {
 export interface GameAcc {
   v: typeof ACC_VERSION;
   game: string;
-  /** Per published version ("0" = draft). */
+  /** People's play, per published version. */
   versions: Record<string, VerAcc>;
+  /**
+   * Sessions played by automation (the header's `auto`), per version, kept apart: they prove
+   * the export works and never count toward the index, lessons, calibration or confidence.
+   * Absent until the first such batch (and in accumulators stored before it existed).
+   */
+  auto?: Record<string, VerAcc>;
   /**
    * Only on an accumulator held in the export's private pending store: the export cursor it
    * was saved at, so a repeated run does not fold a batch into it twice. Never in a file.
@@ -160,9 +169,14 @@ export interface GameAcc {
   seen?: { day: string; key: string } | null;
 }
 
-/** Sessions that began play, over every version. */
+/** People's sessions that began play, over every version. */
 export function beganSessions(acc: GameAcc): number {
   return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
+}
+
+/** Automated sessions that began play, over every version. */
+export function autoSessions(acc: GameAcc): number {
+  return Object.values(acc.auto ?? {}).reduce((s, v) => s + v.began, 0);
 }
 
 export function newGameAcc(game: string): GameAcc {
@@ -418,10 +432,13 @@ export function verOf(acc: GameAcc, version: number | string): VerAcc {
   return (acc.versions[String(version)] ??= newVerAcc());
 }
 
-/** Folds one validated batch into the game's accumulator. The batch must be of this game. */
-export function foldBatch(acc: GameAcc, batch: TelemetryBatch): void {
+/**
+ * Folds one sanitised batch into the game's accumulator (people's section, or the automated
+ * one when the header says so). The batch must be of this game.
+ */
+export function foldBatch(acc: GameAcc, batch: SanitizedBatch): void {
   if (batch.g !== acc.game) throw new Error(`batch of game ${batch.g} folded into ${acc.game}`);
-  const v = verOf(acc, batch.gv);
+  const v = batch.auto ? ((acc.auto ??= {})[String(batch.gv)] ??= newVerAcc()) : verOf(acc, batch.gv);
   v.batches++;
   v.played10 += tenths(batch.played);
   v.wall10 += tenths(batch.wall);
@@ -470,7 +487,7 @@ function mergeStage(a: StageAcc, b: StageAcc): void {
   a.retry += b.retry;
 }
 
-function mergeVer(a: VerAcc, b: VerAcc): void {
+export function mergeVer(a: VerAcc, b: VerAcc): void {
   const sums = [
     "batches", "ses", "began", "won", "lost", "restarts", "played10", "wall10", "quits", "resumes",
     "resumesBare", "help", "helpEarly", "stuck", "falls", "fallsBoss", "gridDrop", "posHeld",
@@ -525,6 +542,7 @@ function mergeVer(a: VerAcc, b: VerAcc): void {
 export function mergeAcc(a: GameAcc, b: GameAcc): GameAcc {
   if (a.game !== b.game) throw new Error(`cannot merge ${b.game} into ${a.game}`);
   for (const [ver, v] of Object.entries(b.versions)) mergeVer(verOf(a, ver), v);
+  for (const [ver, v] of Object.entries(b.auto ?? {})) mergeVer(((a.auto ??= {})[ver] ??= newVerAcc()), v);
   return a;
 }
 
@@ -546,7 +564,7 @@ export function canonical<T>(value: T): T {
  */
 export function withoutEarlyPositions(acc: GameAcc, minSessions: number): GameAcc {
   const out = structuredClone(acc);
-  for (const v of Object.values(out.versions)) {
+  for (const v of [...Object.values(out.versions), ...Object.values(out.auto ?? {})]) {
     if (v.began >= minSessions) continue;
     for (const g of Object.values(v.grid)) for (const n of Object.values(g.c)) v.posHeld += n;
     for (const cells of Object.values(v.hot)) for (const c of Object.values(cells)) v.posHeld += c.n;
@@ -561,7 +579,8 @@ export function isGameAcc(value: unknown, game: string): value is GameAcc {
   if (!value || typeof value !== "object") return false;
   const a = value as Partial<GameAcc>;
   if (a.v !== ACC_VERSION || a.game !== game || !a.versions || typeof a.versions !== "object") return false;
-  return Object.values(a.versions).every(
+  if (a.auto !== undefined && (!a.auto || typeof a.auto !== "object")) return false;
+  return [...Object.values(a.versions), ...Object.values(a.auto ?? {})].every(
     (v) => v && typeof v === "object" && typeof (v as VerAcc).began === "number" && typeof (v as VerAcc).stages === "object",
   );
 }

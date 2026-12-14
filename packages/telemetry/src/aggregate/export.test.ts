@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { TelemetryBatch } from "@gen/spec";
 import { parseCalibration, parseGameSummary, parseLessons, parseTelemetryIndex } from "@gen/spec";
-import { canonical, foldBatch, newGameAcc, type GameAcc } from "./acc";
-import { memoryFs, runExport, utcDay, type ExportFs, type PendingStore, type RawSource } from "./export";
-import { SAMPLE_GAME, synthSessions, type SynthGame } from "./testing";
+import { canonical, newGameAcc, type GameAcc } from "./acc";
+import { memoryFs, runExport as runWith, utcDay, type ExportFs, type ExportOptions, type PendingStore, type RawSource } from "./export";
+import { SAMPLE_GAME, closedFor, foldThrough, synthSessions, type SynthGame } from "./testing";
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 11, 10, 6);
@@ -14,6 +14,10 @@ const CITY: SynthGame = {
   id: "citygame7", kind: "open_city",
   quests: [{ id: "m_a", stages: [{ k: "reach", medianS: 40 }, { k: "escort", medianS: 120, drop: 0.3 }] }],
 };
+
+const CLOSED = { [SAMPLE_GAME.id]: closedFor(SAMPLE_GAME), [CITY.id]: closedFor(CITY) };
+const runExport = (o: Omit<ExportOptions, "closed">) => runWith({ closed: async (g) => CLOSED[g] ?? null, ...o });
+const foldBatch = (acc: GameAcc, b: TelemetryBatch) => foldThrough(acc, [b], CLOSED[acc.game]!);
 
 interface Row { day: string; key: string; receivedAt: number; batch: TelemetryBatch }
 
@@ -255,7 +259,7 @@ describe("what the files may contain", () => {
   /** Strings the aggregator's and the contract's code contain: any non-input string in a file must come from there. */
   const here = dirname(fileURLToPath(import.meta.url));
   const code = [
-    ...readdirSync(here).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "testing.ts").map((f) => readFileSync(join(here, f), "utf8")),
+    ...readdirSync(here).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "testing.ts" && f !== "samples.ts").map((f) => readFileSync(join(here, f), "utf8")),
     readFileSync(join(here, "../../../spec/src/telemetry.ts"), "utf8"),
   ].join("\n");
   /** Prose and times written by code from numbers. */

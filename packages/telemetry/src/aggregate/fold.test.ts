@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { TelemetryBatch } from "@gen/spec";
-import { canonical, foldBatch, mergeAcc, newGameAcc, withoutEarlyPositions } from "./acc";
+import { canonical, foldBatch as foldSanitized, mergeAcc, newGameAcc, withoutEarlyPositions, type GameAcc } from "./acc";
+import { sanitizeBatch } from "./closed";
 import { summarizeGame } from "./summary";
-import { SAMPLE_GAME as GAME, shuffled, synthSessions } from "./testing";
+import { SAMPLE_GAME as GAME, closedFor, shuffled, synthSessions } from "./testing";
+
+const CLOSED = closedFor(GAME);
+CLOSED.stages.m_x = ["escort"];
+CLOSED.main = [...CLOSED.main, "m_x"].sort();
+const foldBatch = (acc: GameAcc, b: TelemetryBatch) => foldSanitized(acc, sanitizeBatch(b, CLOSED).batch);
 
 
 describe("fold", () => {

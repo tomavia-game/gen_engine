@@ -6,20 +6,25 @@ import { describe, expect, it } from "vitest";
 import { GameSummary } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { recordBotSession } from "../record/botSession";
-import { foldBatch, newGameAcc } from "./acc";
+import { buildWorld } from "@gen/worldgen";
+import { newGameAcc } from "./acc";
 import { baselineFromAcc } from "./baseline";
+import { closedSetFromSpec } from "./closed";
 import { memoryFs, runExport, utcDay } from "./export";
 import { summarizeGame } from "./summary";
+import { foldThrough } from "./testing";
 
 const NOW = Date.UTC(2026, 11, 14, 12);
 const spec = FIXTURES.top_lanternfox!;
 const sessions = ([["mid", 1], ["low", 2], ["high", 3]] as const).map(([skill, seed]) =>
   recordBotSession(spec, { skill, seed, header: { g: "lanternfox01", gv: 2, s: `botsessionseed${seed}xx` } }));
 
+const CLOSED = closedSetFromSpec(spec, Object.keys(buildWorld(spec, spec.meta.seed).areas));
+
 describe("bot sessions through the recorder", () => {
   it("fold into a summary that matches what the bots did", () => {
     const acc = newGameAcc("lanternfox01");
-    for (const s of sessions) for (const b of s.batches) foldBatch(acc, b);
+    for (const s of sessions) foldThrough(acc, s.batches, CLOSED);
     const v = acc.versions["2"]!;
     expect(v.ses).toBe(3);
     expect(v.began).toBe(3);
@@ -51,7 +56,7 @@ describe("bot sessions through the recorder", () => {
       return { day: utcDay(at), key: `${at}#${i}`, receivedAt: at, batch };
     });
     const fs = memoryFs();
-    const r = await runExport({ source: async (day, after, limit) => rows.filter((x) => x.day === day && (after === null || x.key > after)).slice(0, limit), dir: "/t", now: NOW, fs });
+    const r = await runExport({ source: async (day, after, limit) => rows.filter((x) => x.day === day && (after === null || x.key > after)).slice(0, limit), dir: "/t", now: NOW, fs, closed: async () => CLOSED });
     expect(r.games).toEqual(["lanternfox01"]);
     expect(r.read).toBe(batches.length);
     expect(fs.files.has("/t/games/lanternfox01.json")).toBe(true);

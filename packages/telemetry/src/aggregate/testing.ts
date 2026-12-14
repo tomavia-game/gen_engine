@@ -5,7 +5,9 @@
  * Every batch is valid against TelemetryBatch. Headless bot sessions through the real
  * recorder (W1's `recordBotSession`) complement these; these are cheap and exactly known.
  */
-import type { TelemetryBatch, TelemetryEvent, TelemetryKind } from "@gen/spec";
+import { telemetryKindOf, type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryKind } from "@gen/spec";
+import { foldBatch, newGameAcc, type GameAcc } from "./acc";
+import { sanitizeBatch, type ClosedSet } from "./closed";
 
 export interface SynthStage {
   /** Objective type. */
@@ -48,6 +50,10 @@ export interface SynthGame {
   area?: { id: string; w: number; h: number; cs: number };
   /** Chance a session leaves the page once and comes back (a quit then a resume). */
   away?: number;
+  /** Enemy ids that knock the player down besides hazards (default ["grunt"]). */
+  foes?: string[];
+  /** The sessions are driven by automation (the header's `auto`). */
+  auto?: boolean;
 }
 
 /** mulberry32: a small seeded generator. */
@@ -84,6 +90,7 @@ interface Timed {
 /** The batches of one session, in order. */
 export function synthSession(game: SynthGame, rand: () => number): TelemetryBatch[] {
   const area = game.area ?? { id: "field", w: 120, h: 80, cs: 8 };
+  const foes = game.foes?.length ? game.foes : ["grunt"];
   const s = Array.from({ length: 20 }, () => ALPHABET[Math.floor(rand() * 64)]).join("");
   const out: Timed[] = [];
   let played = 0;
@@ -108,7 +115,7 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
       while (rand() < expected / (expected + 1) && falls < 6) {
         falls++;
         tick(dt / 8);
-        push({ e: "fall", t, a: area.id, x: tile(area.w), y: tile(area.h), by: rand() < 0.5 ? "hazard" : "grunt", ...at });
+        push({ e: "fall", t, a: area.id, x: tile(area.w), y: tile(area.h), by: rand() < 0.5 ? "hazard" : foes[Math.floor(rand() * foes.length)]!, ...at });
       }
       if (rand() < (st.stuck ?? 0)) {
         push({
@@ -185,6 +192,7 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
       acts: { jump: 1 + Math.floor(rand() * 30), attack: Math.floor(rand() * 10) },
       fps: [0, 0, 1, 2, Math.max(0, Math.round(dp) - 3)],
       ...(rand() < 0.05 ? { rebound: ["jump"] } : {}),
+      ...(game.auto ? { auto: true as const } : {}),
     });
   }
   return batches;
@@ -227,3 +235,59 @@ export const SAMPLE_GAME: SynthGame = {
   boss: { ref: "boss_wyrm", winP: 0.4, medianWinS: 80, patience: 6 },
   away: 0.3,
 };
+
+/** The closed set a synthetic game's batches are checked against (what its "bundle" allows). */
+export function closedFor(game: SynthGame): ClosedSet {
+  const stages: ClosedSet["stages"] = {};
+  const main: string[] = [];
+  for (const q of game.quests) {
+    stages[q.id] = q.stages.map((s) => s.k);
+    if (q.main !== false) main.push(q.id);
+  }
+  const bosses = game.boss ? [game.boss.ref] : [];
+  return {
+    stages, main: main.sort(), missions: {}, areas: [(game.area ?? { id: "field" }).id], bosses,
+    causes: [...(game.foes?.length ? game.foes : ["grunt"]), ...bosses].sort(),
+    kind: game.kind, difficulty: game.diff ?? "standard",
+  };
+}
+
+/** Folds raw batches into an accumulator through a closed set, as the export does. */
+export function foldThrough(acc: GameAcc, batches: readonly TelemetryBatch[], closed: ClosedSet): GameAcc {
+  for (const b of batches) foldBatch(acc, sanitizeBatch(b, closed).batch);
+  return acc;
+}
+
+/** The accumulator of `sessions` synthetic sessions of a game. */
+export function accOf(game: SynthGame, sessions: number, seed: number): GameAcc {
+  return foldThrough(newGameAcc(game.id), synthSessions(game, sessions, seed), closedFor(game));
+}
+
+/**
+ * A synthetic game with the quests, stage kinds, first boss, enemies and an area of a real
+ * spec, so its sessions pass that spec's closed set. Medians come from `medianS(kind)`.
+ */
+export function synthFromSpec(
+  id: string, spec: GameSpec, areaId: string,
+  opts: { medianS?: (k: string) => number; drop?: (k: string) => number; boss?: Partial<SynthBoss>; version?: number; auto?: boolean } = {},
+): SynthGame {
+  const b = spec.bosses[0];
+  return {
+    id,
+    ...(opts.version !== undefined ? { version: opts.version } : {}),
+    kind: telemetryKindOf(spec),
+    diff: spec.meta.difficulty ?? "standard",
+    quests: spec.quests.map((q) => ({
+      id: q.id,
+      main: q.main,
+      stages: q.stages.map((s) => ({
+        k: s.objective.type, medianS: opts.medianS?.(s.objective.type) ?? 40, drop: opts.drop?.(s.objective.type) ?? 0.02,
+        falls: 0.3, stuck: 0.1, help: 0.05,
+      })),
+    })),
+    ...(b ? { boss: { ref: b.id, winP: 0.4, medianWinS: 60, patience: 6, ...opts.boss } } : {}),
+    area: { id: areaId, w: 64, h: 48, cs: 8 },
+    foes: spec.enemies.map((e) => e.id),
+    ...(opts.auto ? { auto: true } : {}),
+  };
+}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GameSummary, TELEMETRY_LIMITS } from "@gen/spec";
-import { foldBatch, newGameAcc, type GameAcc } from "./acc";
+import { newGameAcc, type GameAcc } from "./acc";
 import { summarizeGame } from "./summary";
-import { SAMPLE_GAME as GAME, synthSessions, type SynthGame } from "./testing";
+import { SAMPLE_GAME as GAME, closedFor, foldThrough, synthSessions, type SynthGame } from "./testing";
 import { stableJson } from "./util";
 
 const NOW = Date.UTC(2026, 11, 14, 12);
@@ -10,7 +10,7 @@ const NOW = Date.UTC(2026, 11, 14, 12);
 function accOf(game: SynthGame, sessions: number, seed: number): { acc: GameAcc; ids: string[] } {
   const acc = newGameAcc(game.id);
   const batches = synthSessions(game, sessions, seed);
-  for (const b of batches) foldBatch(acc, b);
+  foldThrough(acc, batches, closedFor(game));
   return { acc, ids: [...new Set(batches.map((b) => b.s))] };
 }
 
