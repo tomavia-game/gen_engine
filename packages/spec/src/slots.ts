@@ -68,4 +68,15 @@ export const slot = {
   backdrop: (biome: string, depth: "far" | "mid" | "near") => `backdrop:${biome}:${depth}`,
   portrait: (id: string) => `portrait:${id}`,
   titleCard: () => "titlecard",
+  // State visuals (feedback round, stream B; packages/spec/src/visuals.ts). All optional: a bundle
+  // without them draws the runtime's stand-in.
+  /** A state of something another slot draws: `vehicle:cargo_van#wreck`, `objtype:crate:forest#broken`. */
+  state: (base: string, state: string) => `${base}#${state}`,
+  /**
+   * The wreck shared by a vehicle size class (car, heavy, bike, boat, cart, hover). Spec ids cannot
+   * start with "_", so the key never collides with a vehicle's own slot.
+   */
+  wreck: (cls: string) => `vehicle:_wreck_${cls}`,
+  /** A game-wide effect (`FxName`): explosion, fire and smoke flipbooks, debris pieces, scorch decals. */
+  fx: (name: string) => `fx:${name}`,
 } as const;
