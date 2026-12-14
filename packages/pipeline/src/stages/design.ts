@@ -10,6 +10,7 @@
  * the same prompts and schemas; their quests are written as missions by
  * stages/open.ts, so the logic part writes only objects, win and lose.
  */
+import { lessonsBlock } from "../lessons";
 import { BRIEF_EXTRA_KEYS, OPEN_SKELETON_PARTS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
 import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
@@ -28,7 +29,10 @@ export function withNotes(user: string, notes: string | undefined): string {
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
-  return designKnowledge(run.open ? "top" : run.axes.view, genres, run.axes.tags, 6);
+  const knowledge = designKnowledge(run.open ? "top" : run.axes.view, genres, run.axes.tags, 6);
+  // Findings from real play that bear on this kind of game; "" until play data exists (lessons.ts).
+  const lessons = lessonsBlock({ view: run.axes.view, ...(run.open ? { open: run.open } : {}), difficulty: run.axes.difficulty }, run.host.env);
+  return lessons ? `${knowledge}\n\n${lessons}` : knowledge;
 }
 
 /** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */

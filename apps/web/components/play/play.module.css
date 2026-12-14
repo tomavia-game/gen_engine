@@ -445,3 +445,19 @@
   line-height: 1.45;
   opacity: 0.85;
 }
+
+/* The same notice while the game is on screen: one quiet line in the bar, dropped where the bar is narrow. */
+.dataTag {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+@media (max-width: 760px) {
+  .dataTag {
+    display: none;
+  }
+}

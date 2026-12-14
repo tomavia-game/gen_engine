@@ -19,6 +19,8 @@ type Access = "checking" | "ok" | "private";
 /** Play telemetry goes to the site's own API (same origin, so the beacon needs no CORS preflight). */
 const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
 
+const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
+
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
@@ -166,7 +168,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             </p>
           )}
           <p className={styles.telemetryNote} data-testid="telemetry-note">
-            This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.
+            {TELEMETRY_NOTE}
           </p>
         </div>
       ) : null}
@@ -196,6 +198,10 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               {SAVANT_COPY.short}
             </span>
           ) : null}
+          {/* Stays in the bar while the game is on screen; the curtain shows the same line in full before play. */}
+          <span className={styles.dataTag} title={TELEMETRY_NOTE} data-testid="telemetry-tag">
+            Anonymous play data is recorded. Turn it off in the pause menu.
+          </span>
         </div>
         <div className={styles.tools}>
           {isCreator && !game.published ? (
