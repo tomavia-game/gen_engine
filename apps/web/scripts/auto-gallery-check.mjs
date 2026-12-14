@@ -54,7 +54,41 @@ async function submitPrompt() {
   throw new Error("the prompt was never accepted: the design sheet did not open");
 }
 
+// A person on a slow connection: the form is on screen before its script has loaded. What they type must not be
+// lost and a press on Begin must not reload the page. The page's scripts are held back for a few seconds here.
+async function slowScriptCheck() {
+  const slow = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const typed = "A clockmaker's apprentice winds the town back to life";
+  let release;
+  const held = new Promise((r) => (release = r));
+  let navigations = 0;
+  slow.on("framenavigated", (f) => { if (f === slow.mainFrame()) navigations++; });
+  await slow.route(/\/_next\/.*\.js(\?.*)?$/, async (route) => { await held; await route.continue().catch(() => undefined); });
+  try {
+    await slow.goto(`${base}/`, { waitUntil: "commit" });
+    const field = slow.locator("textarea").first();
+    await field.waitFor({ timeout: 30_000 });
+    await field.fill(typed);
+    const button = slow.locator('button[type="submit"]').first();
+    step("before the page's script runs, Begin cannot be pressed", await button.isDisabled());
+    const opacity = await button.evaluate((b) => getComputedStyle(b).opacity);
+    step("and it looks as it always does", opacity === "1", `opacity ${opacity}`);
+    await button.evaluate((b) => b.click());
+    await slow.waitForTimeout(1500);
+    const before = navigations;
+    step("pressing it anyway does not reload the page", new URL(slow.url()).search === "" && before === 1, `${slow.url()} after ${before} load`);
+    release();
+    await slow.waitForFunction(() => !document.querySelector('button[type="submit"]')?.disabled, undefined, { timeout: 60_000 });
+    step("when the script has loaded, what was typed is still there", (await field.inputValue()) === typed, await field.inputValue());
+    step("and Begin can be pressed", !(await button.isDisabled()));
+  } finally {
+    release();
+    await slow.close();
+  }
+}
+
 try {
+  await slowScriptCheck();
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
   const homeText = await page.locator("body").innerText();
   step("home page does not name publishing as a step", !/publish/i.test(homeText));
