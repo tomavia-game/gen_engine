@@ -17,7 +17,7 @@ import { draftKeys, versionKeys } from "./keys";
 import { IMMUTABLE, type Storage, type StoredGame } from "./storage/types";
 
 /** Why a version was made. Kept in the record's history. */
-export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual";
+export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual" | "backfill";
 
 /** What the first version of a game needs beyond the bundle. Ignored when the game already exists. */
 export interface PublishCreate {
