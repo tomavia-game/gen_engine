@@ -162,7 +162,7 @@ export class LocalStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number): Promise<StoredGame[]> {
+  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
     let names: string[];
     try {
       names = await readdir(this.db("games"));
@@ -173,7 +173,7 @@ export class LocalStorage implements Storage {
     for (const name of names) {
       if (!name.endsWith(".json")) continue;
       const g = await this.readJson<StoredGame>(this.db("games", name));
-      if (g?.published) games.push(g);
+      if (g?.published && (before === undefined || (g.publishedAt ?? g.createdAt) < before)) games.push(g);
     }
     games.sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0));
     return games.slice(0, limit);

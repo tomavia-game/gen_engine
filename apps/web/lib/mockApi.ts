@@ -320,7 +320,7 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
       id: "difficulty",
       kind: "one",
       group: "Play",
-      help: "We playtest the game with a player of this level before you get it.",
+      help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it.",
       text: "How challenging should it be?",
       options: [
         { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
@@ -710,12 +710,14 @@ export async function handleMockApi(req: Request): Promise<Response> {
   if (parts[0] === "games") {
     if (parts.length === 1 && method === "GET") {
       const limit = Math.max(1, Math.min(60, Number(url.searchParams.get("limit") ?? 24) || 24));
-      const list = [...games.values()]
+      const before = Number(url.searchParams.get("before")) || undefined;
+      const all = [...games.values()]
         .map((g) => g.record)
-        .filter((r) => r.published)
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, limit);
-      return json({ games: list });
+        .filter((r) => r.published && (!before || r.createdAt < before))
+        .sort((a, b) => b.createdAt - a.createdAt);
+      const list = all.slice(0, limit);
+      // As the server: `next` is the `before` of the older page, present only when there is one.
+      return json({ games: list, ...(all.length > limit && list.length ? { next: list[list.length - 1]!.createdAt } : {}) });
     }
     const g = parts[1] ? games.get(parts[1]) : undefined;
     if (!g) return notFound("game");

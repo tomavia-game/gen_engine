@@ -294,7 +294,7 @@ function drawBlock(g: Graphics, env: PaintEnv, x: number, y: number, bi: number,
   g.rect(X, Y + T - face, T, face).fill(darken(base, 0.35)).rect(X, Y + T - 3, T, 3).fill({ color: 0x000000, alpha: 0.3 });
 }
 
-function blockColor(kind: string, words: string, id: string): number {
+export function blockColor(kind: string, words: string, id: string): number {
   if (/plank|wood|log/.test(words)) return 0xa8763e;
   if (/cobble/.test(words)) return 0x8a8a86;
   if (/brick/.test(words)) return 0xa8563e;
@@ -304,14 +304,14 @@ function blockColor(kind: string, words: string, id: string): number {
   if (/dirt|soil|clay|mud/.test(words)) return 0x7a5a3a;
   switch (kind) {
     case "rock": case "ore": return 0x8a8884;
-    case "soil": return 0x7a5a3a;
+    case "soil": case "crop": return 0x7a5a3a;
     case "seal": return 0x5a5652;
     case "built": return 0xa8a090;
     default: return mix(0x8a8884, hashStr(id) & 0xffffff, 0.15);
   }
 }
 
-function oreColor(words: string, id: string): number {
+export function oreColor(words: string, id: string): number {
   if (/coal/.test(words)) return 0x1e1e22;
   if (/iron|rust/.test(words)) return 0xb0583a;
   if (/copper/.test(words)) return 0xd08a48;

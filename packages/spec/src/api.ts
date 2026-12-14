@@ -11,7 +11,8 @@
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
  *   POST /api/games/:id/revise     { editToken, prompt }      -> { job, game }  revise a finished game (revision.ts)
- *   GET  /api/games?limit=n                                    -> { games } recently published
+ *   GET  /api/games?limit=n&before=t                           -> { games, next? } published games, newest first;
+ *                                                                 `next` (when older games exist) is the `before` of the next page
  *   GET  /api/health                                           -> ApiHealth
  */
 
@@ -233,6 +234,12 @@ export interface JobFailure {
   error: string;
   /** Seconds from the start of the run to the failure. */
   seconds: number;
+  /**
+   * True when `Job.error` is a sentence the engine wrote for this game's creator about this
+   * failure (which parts could not be made playable), not the general one. The page then
+   * shows `Job.error` as it is. The sentence itself is never copied into this record.
+   */
+  told?: boolean;
 }
 
 export interface Job {
@@ -291,6 +298,8 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /** Once done: the visual plan's coverage report (PipelineOutput.visuals). Absent for jobs made before it. */
+  visuals?: import("./visuals").VisualCoverage;
   /**
    * What the game reused from published games that are close to it (art that worked, proven
    * combinations), in plain words for the progress screen. Absent when nothing was close enough.

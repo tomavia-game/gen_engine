@@ -22,6 +22,7 @@ import type { Entity } from "../../entity";
 import { setAnim, setFlag, Team } from "../../entity";
 import type { Game } from "../../game";
 import { damage, hurtPlayer } from "../../combat/damage";
+import { rideWords } from "../../guide/ride";
 import { startTell, clearTells } from "../../ai/helpers";
 import { memory } from "../../area";
 import { moveBody } from "../../world/collide";
@@ -91,7 +92,10 @@ export function wreck(g: Game, v: Entity, source: number, fuse: number = VEHICLE
     v.ai.drv = "";
     setFlag(v, Flag.Driving, false);
   }
-  if (vdata(g).drive === v.id) g.hint("vehicle_burning", "Your vehicle is on fire! Press {interact} to get out before it blows.");
+  if (vdata(g).drive === v.id) {
+    const w = rideWords(g, v.ref);
+    g.hint("vehicle_burning", `Your ${w.noun} is on fire! Press {interact} to ${w.getOut} before it blows.`);
+  }
   notify("wrecked", g, v, source);
   g.signal("vehicle_wrecked", v.ref, 0);
 }

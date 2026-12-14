@@ -3,7 +3,7 @@
  * (docs/feedback/research/mechanics-reference.md, section 7). Every pattern in the vocabulary is
  * fought at its slowest and fastest speed tier, enraged, and every telegraph it shows is measured.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { BOSS_PATTERNS, BOSS_TELL_TIME, FAIR, type BossAttack, type SimEvent } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
@@ -12,6 +12,12 @@ import { damage } from "../combat/damage";
 import { run } from "../testing";
 import { atk, bossFight, clearAdds, runOracle } from "../boss/dodge-kit";
 import { minionCount } from "../boss/helpers";
+
+// A boss that is harmless during its intro and phase changes is built but off by default (FEEL.bossCalm) until the
+// bots are re-proven with it: this file measures the built behaviour, so it switches it on for itself.
+let calmWas = false;
+beforeAll(() => ((calmWas = FEEL.bossCalm), ((FEEL as { bossCalm: boolean }).bossCalm = true)));
+afterAll(() => ((FEEL as { bossCalm: boolean }).bossCalm = calmWas));
 
 /** Reference thresholds (research note 7.2 and 7.3; [M] measured reaction floor, [C] convention). */
 export const BOSS_REF = {

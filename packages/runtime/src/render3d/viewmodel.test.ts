@@ -1,6 +1,6 @@
 /** F1 first-person hands: what the player holds is read from the state. */
 import { describe, expect, it } from "vitest";
-import type { OpenView, SimState } from "@gen/spec";
+import { Flag, type OpenView, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { testState } from "../audio/testkit";
 import * as THREE from "three";
@@ -102,6 +102,41 @@ describe("ViewModel motion", () => {
     const z0 = rig.position.z;
     vm.update(1 / 60, gun, [{ t: "attack", id: gun.player.entity, weapon: "pistol", kind: "ranged_shot", x: 0, y: 0, dir: 0, combo: 0 }], 0, 0);
     expect(rig.position.z).toBeGreaterThan(z0 + 0.02);
+    vm.dispose();
+  });
+
+  it("dips the hands on a reload, holds them down, and brings them back up when it is done", () => {
+    const vm = new ViewModel(city, palette);
+    const gun = withOpen({ arsenal: { weapons: ["pistol"], current: 0 } as unknown as OpenView["arsenal"] });
+    vm.update(1 / 60, gun, [], 0, 0);
+    const rig = (vm as unknown as { rig: THREE.Group }).rig;
+    const y0 = rig.position.y;
+    vm.update(1 / 60, gun, [{ t: "weapon", weapon: "pistol", state: "reload" }], 0, 0);
+    for (let i = 0; i < 30; i++) vm.update(1 / 60, gun, [], 0, 0);
+    expect(rig.position.y).toBeLessThan(y0 - 0.1);
+    vm.update(1 / 60, gun, [{ t: "weapon", weapon: "pistol", state: "reloaded" }], 0, 0);
+    for (let i = 0; i < 30; i++) vm.update(1 / 60, gun, [], 0, 0);
+    expect(rig.position.y).toBeCloseTo(y0, 1);
+    vm.dispose();
+  });
+
+  it("tints the screen edge for the hidden body's status in first person, and clears it after", () => {
+    const vm = new ViewModel(city, palette);
+    const s = withOpen({});
+    const me = s.entities.find((e) => e.id === s.player.entity)!;
+    vm.update(1 / 60, s, [], 0, 0);
+    expect(vm.edgeTint).toBeNull();
+    const seen: number[] = [];
+    for (const f of [Flag.Burning, Flag.Chilled, Flag.Poisoned, Flag.Stunned]) {
+      me.flags = f;
+      vm.update(1 / 60, s, [], 0, 0);
+      expect(vm.edgeTint?.a).toBeGreaterThan(0.1);
+      seen.push(vm.edgeTint!.color);
+    }
+    expect(new Set(seen).size).toBe(4);
+    me.flags = 0;
+    vm.update(1 / 60, s, [], 0, 0);
+    expect(vm.edgeTint).toBeNull();
     vm.dispose();
   });
 });
