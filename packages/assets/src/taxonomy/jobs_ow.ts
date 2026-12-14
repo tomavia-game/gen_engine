@@ -64,12 +64,12 @@ function vehicleJobs(): Job[] {
 /** The modern cast's biomes: the three city biomes and the old town. */
 export const MODERN_BIOMES = ["downtown", "suburbs", "harbor", "city"];
 const OW_THEME_BIOMES: Record<string, string[]> = { ...THEME_BIOMES, modern: MODERN_BIOMES, night: ["forest", "meadow", "swamp", "mountain", "farm", "suburbs", "autumn_woods"] };
-const ADULT = "adult proportions, a grown-up figure about five heads tall in the same painted storybook style";
+export const ADULT = "adult proportions, a grown-up figure about five heads tall in the same painted storybook style";
 const NPC_POSES_M = ["standing idle", "walking with left foot forward", "walking with right foot forward", "talking with one hand raised in a friendly gesture", "waving hello with one hand high", "startled and flinching back with hands up"];
 const ANIM_HERO: AnimName[] = ["idle", "walk", "walk", "jump", "attack", "hurt"];
 const ANIM_NPC_M: AnimName[] = ["idle", "walk", "walk", "cast", "cast", "hurt"];
-const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
-const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
+export const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
+export const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
 
 export function modernCharacterJob(c: CharacterDef, npc: boolean): Job {
   return {
