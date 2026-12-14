@@ -14,7 +14,7 @@ import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes"
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
-import { applyControls } from "./compile/controls";
+import { finishGame } from "./finish";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels, timeProfile } from "./providers/router";
@@ -39,12 +39,8 @@ import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
 import { axesRecord } from "./reference/axes";
-import { offeredCombinations } from "./reference/block";
-import { buildReferenceCard } from "./reference/card";
 import { referenceCheck } from "./reference/check";
-import { withEmbedding } from "./reference/embed";
 import { collisionNotes, loadTakenNames } from "./reference/names";
-import { reuseNote } from "./reference/reuse";
 import { packForMode, referenceMode } from "./reference/mode";
 
 /**
@@ -275,34 +271,24 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const thumbUrl = await assets.titleCard;
   await run.progress("assets", "done", 95, thumbUrl ? { reveal: { titleCardUrl: thumbUrl } } : {});
 
-  /* ------------------------------------------------------ visual check */
+  /* --------------------------------- visual check, controls, the card (finish.ts) */
   await run.progress("publish", "running", 96, { note: "Final look" });
-  const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
-  const visual = await visualCheck(run, bundle);
-  if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
-  // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
-  bundle.spec = applyControls(bundle.spec, input.controls);
   // A name the finished game still shares with a close published game is reported, never renamed in code (it sits inside dialogue).
-  run.notes.push(...collisionNotes(bundle.spec, run.takenNames));
-  if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
-  for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
-  const cost = meter.total();
-  await run.progress("publish", "done", 100, { note: "Ready" });
+  run.notes.push(...collisionNotes(fin.spec, run.takenNames));
+  let cost = meter.total();
+  const simplified = rr.ladder.steps.length;
+  const done = await finishGame({
+    run, report: rr.report, assets: { spec: fin.spec, resolved: fin.resolved }, visual: true, assetJob: assets,
+    ...(input.controls ? { controls: input.controls } : {}),
+    card: { axes: axesRecord(axes), prompt: input.prompt, mature: !!policy.mature, repair: { rounds: rr.rounds, ...(run.open ? { ladder: { path: rr.ladder.path, cut: rr.ladder.cut.length, simplified } } : {}) } },
+    ready: async () => {
+      cost = meter.total();
+      await run.progress("publish", "done", 100, { note: "Ready" });
+    },
+  });
+  const { bundle, reference, reuse } = done;
+  const visual = done.visual!;
 
-  const reuse = reuseNote(run.references, { ...assets.reference.counts(bundle.assets), combinations: offeredCombinations(run.references, run.open ? ["skeleton", "encounters", "open"] : ["skeleton", "encounters"]) });
-  // The game's own card, for the library: what it is and what it is made of, never its story (reference/card.ts).
-  // The embedding (one small call) is made only for a host that keeps a library.
-  let reference: PipelineOutput["reference"];
-  try {
-    const simplified = rr.ladder.steps.length;
-    const card = buildReferenceCard({
-      bundle, report: rr.report, axes: axesRecord(axes), prompt: input.prompt, mature: !!policy.mature,
-      repair: { rounds: rr.rounds, ...(run.open ? { ladder: { path: rr.ladder.path, cut: rr.ladder.cut.length, simplified } } : {}) },
-    });
-    reference = hasLibrary ? await withEmbedding(card, host.env) : card;
-  } catch (err) {
-    run.log(`[references] card failed: ${String((err as Error).message).slice(0, 160)}`);
-  }
   const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}) };
   return {
     output,

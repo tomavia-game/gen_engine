@@ -1,0 +1,120 @@
+{
+  "plan": {
+    "title": "Rain Courier",
+    "pitch": "Ride hover-bikes across a neon ring station, smuggle medicine and break into the Governor's Spire. Juno Vale is the fastest hover-bike courier on a rainy ring station, and she smuggles medicine to the clinics that Governor Calder cut off. To switch the station's medicine back on, she must win over two rival dock crews, lose the security patrols on her tail, and break into the Governor's Spire.",
+    "loop": "Ride, dodge patrols and climb rooftops to carry Med Crates; each delivery wins trust that opens new districts.",
+    "view": "open",
+    "places": [
+      {
+        "name": "Lantern Ring",
+        "about": "Home streets: learn to ride, steal a bike, and lose your first patrol."
+      },
+      {
+        "name": "Tide Docks",
+        "about": "Carry Med Crates past patrols and earn the Tide Crew's trust."
+      },
+      {
+        "name": "Neon Mile",
+        "about": "Busy towers and the Security Station; chase a hauler through heavy traffic."
+      },
+      {
+        "name": "Rust Yards",
+        "about": "Sealed yards; destroy the Relay Masts with Vesh before time runs out."
+      },
+      {
+        "name": "Governor's Spire",
+        "about": "Sneak and fight up the Spire, beat Calder, switch the Med Valve on."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Juno Vale",
+        "role": "You",
+        "about": "Juno wants to switch the station's medicine supply back on so nobody on the ring goes without care."
+      },
+      {
+        "name": "Doc Ilsa",
+        "role": "main quest giver, acts 1 and 2",
+        "about": "Ilsa wants Juno to carry Med Crates to the sick and help her undo the shutdown she once saw planned inside the Spire."
+      },
+      {
+        "name": "Brakka",
+        "role": "quest giver, Tide Crew boss",
+        "about": "Brakka wants favours from Juno in return for trust, and quietly wants the Gutter Crew as friends."
+      },
+      {
+        "name": "Vesh",
+        "role": "quest giver, Gutter Crew leader, act 3",
+        "about": "Vesh wants the Relay Masts torn down so security cannot watch the Rust Yards anymore."
+      },
+      {
+        "name": "Pim",
+        "role": "shopkeeper",
+        "about": "Pim wants customers for his Static Grenades, Patch Kits and the fast Comet bike, and a full set of Rain Charms."
+      },
+      {
+        "name": "Governor Calder",
+        "role": "rival and final boss",
+        "about": "Calder wants every credit the medicine can earn and the station too afraid to argue."
+      },
+      {
+        "name": "Nell",
+        "role": "whistleblower, can be lost or saved",
+        "about": "Nell wants to get her price records out of the Spire and stay hidden from Calder."
+      },
+      {
+        "name": "Kit",
+        "role": "informant",
+        "about": "Kit wants Credits and a quiet life for passing Juno news about patrols and Spire guards."
+      },
+      {
+        "name": "Captain Roan",
+        "role": "boss's lieutenant, head of security",
+        "about": "Roan wants to catch Juno and win a promotion from Governor Calder."
+      },
+      {
+        "name": "Moss",
+        "role": "ally, Tide Crew runner",
+        "about": "Moss wants to ride with Juno and prove the Tide Crew can do good work."
+      }
+    ],
+    "story": [
+      {
+        "title": "Wet Streets",
+        "about": "Doc Ilsa's Clinic is out of medicine, so you start running jobs for her in the Lantern Ring. Missions: Borrowed Wheels, Crates at Pier Nine, Eyes on the Ring."
+      },
+      {
+        "title": "Hot Cargo",
+        "about": "Calder has put your face on every screen, so now you hit back by stealing his medicine and finding proof of what he did. Missions: Hauler Chase, Out of Glass Plaza, Coolant Run."
+      },
+      {
+        "title": "Up the Spire",
+        "about": "Calder has taken Nell, so you need the Spire Keycard, Nell's help and a crew at your back to reach the Med Valve. Missions: Down the Masts, Station Break, Crews at the Table."
+      },
+      {
+        "title": "Open the Med Valve",
+        "about": "In the Governor's Spire, you open the door with the Spire Keycard, fight past the Spire Guards with your chosen crew, beat Governor Calder in his shield suit, and switch the Med Valve on."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "Ride, dodge patrols and climb rooftops to carry Med Crates; each delivery wins trust that opens new districts.",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 15
+  },
+  "planRound": 0
+}

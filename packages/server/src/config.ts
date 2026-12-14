@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { ModelChoice } from "@gen/spec";
+import { SHOTS_LIMITS, type ModelChoice } from "@gen/spec";
 
 /**
  * Server configuration, read once from the environment.
@@ -27,6 +27,8 @@ export interface Config {
 
   /** How long requestShots waits for the client, and how often it polls storage. */
   shotsWaitMs: number;
+  /** Once the client has said it started rendering (POST /shots/started): how long, from the request, it keeps waiting. */
+  shotsSlowWaitMs: number;
   shotsPollMs: number;
 
   /** Local adapter: where data files live and where the library folder is. */
@@ -103,7 +105,8 @@ export function loadConfig(env: Env = process.env): Config {
       .map((s) => s.trim())
       .filter(Boolean),
     trustForwardedFor: bool(env, "TRUST_FORWARDED_FOR", storage === "local"),
-    shotsWaitMs: num(env, "SHOTS_WAIT_MS", 25_000),
+    shotsWaitMs: num(env, "SHOTS_WAIT_MS", SHOTS_LIMITS.waitMs),
+    shotsSlowWaitMs: num(env, "SHOTS_SLOW_WAIT_MS", SHOTS_LIMITS.slowWaitMs),
     shotsPollMs: num(env, "SHOTS_POLL_MS", 1_000),
     dataDir: resolve(env.DATA_DIR?.trim() || join(root, ".data")),
     libraryDir: resolve(env.LIBRARY_DIR?.trim() || join(root, "library")),
