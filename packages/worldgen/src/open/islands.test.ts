@@ -110,6 +110,26 @@ describe.each(PROBES)("%s as islands", (name, spec) => {
     }
   });
 
+  it("seeds 1 to 5: no road runs its centreline over a bite of the channel (the simulation drops such an edge)", () => {
+    for (const seed of SEEDS) {
+      const res = buildOpenWorld(spec, seed, planWorld(spec));
+      const a = res.open, ch = res.channel!, r = a.open!.roads;
+      const bites: string[] = [];
+      for (const e of r.edges) {
+        if (e.kind === "water") continue;
+        const A = r.nodes[e.a]!, B = r.nodes[e.b]!;
+        const n = Math.max(1, Math.ceil(Math.hypot(B.x - A.x, B.y - A.y) * 2));
+        const wet = new Set<number>();
+        for (let k = 0; k <= n; k++) {
+          const i = Math.floor(A.y + ((B.y - A.y) * k) / n) * a.w + Math.floor(A.x + ((B.x - A.x) * k) / n);
+          if (ch[i] && a.tiles[i] === Tile.Water) wet.add(i);
+        }
+        if (wet.size > 0 && wet.size <= 3) bites.push(`${e.kind} ${A.x},${A.y} -> ${B.x},${B.y}: ${wet.size} channel tiles`);
+      }
+      expect(bites, `${name} seed ${seed}`).toEqual([]);
+    }
+  });
+
   it("is deterministic for a seed and differs across seeds", () => {
     const one = JSON.stringify(buildWorld(spec, 1));
     expect(JSON.stringify(buildWorld(spec, 1))).toBe(one);

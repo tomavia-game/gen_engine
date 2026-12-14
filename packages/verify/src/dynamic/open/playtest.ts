@@ -146,18 +146,7 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
     stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
   };
   // Finishing the finale wins the game; that is the mission passing.
-  let outcome = res.outcome === "won" && done() ? "done" : res.outcome;
-  // And only that: a finale the bot finished in a game that then goes on is not a pass (study round A,
-  // sky-shepherd-01: the win was a boss the finale never fought, and the game could not be won).
-  let noWin: OpenStuck | undefined;
-  if (start.kind === "finale" && outcome === "done" && place) {
-    for (let i = 0; i < WIN_TICKS && sim.state.mode === "playing"; i++) bot.idle();
-    if (sim.state.mode !== "won") {
-      outcome = "softlock";
-      const p = sim.state.entities.find((e) => e.id === sim.state.player.entity);
-      noWin = { area: sim.state.areaId, x: Math.round(p?.x ?? 0), y: Math.round(p?.y ?? 0), district: "", objective: `${start.quest}: win the game`, note: `the finale is finished and the game is not won: the win condition is ${spec.win.kind}${spec.win.ref ? ` ${spec.win.ref}` : ""}` };
-    }
-  }
+  const { outcome, noWin } = place ? judgeWin(spec, sim, bot, start.quest, start.kind, res.outcome, done()) : { outcome: res.outcome, noWin: undefined };
   pace.finish(spec, sim.state);
   return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) , ...(pace.stages.length ? { stages: pace.stages } : {}), ...(pace.hunger ? { hunger: pace.hunger } : {}) } };
 }
@@ -166,11 +155,28 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
 const WIN_TICKS = 30;
 
 /**
+ * A finished mission is "done"; a finished finale only when the game is then won (study round A,
+ * sky-shepherd-01: the win was a boss the finale never fought, and the game could not be won). Shared by a
+ * mission's run and its replay from a boss fight (code review 4, finding 11b).
+ */
+function judgeWin(spec: GameSpec, sim: Sim, bot: OpenBot, quest: string, kind: MissionStart["kind"], raw: OpenRunResult["outcome"], finished: boolean): { outcome: OpenRunResult["outcome"]; noWin?: OpenStuck } {
+  const outcome = raw === "won" && finished ? "done" : raw;
+  if (kind !== "finale" || outcome !== "done") return { outcome };
+  for (let i = 0; i < WIN_TICKS && sim.state.mode === "playing"; i++) bot.idle();
+  if (sim.state.mode === "won") return { outcome };
+  const p = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+  return {
+    outcome: "softlock",
+    noWin: { area: sim.state.areaId, x: Math.round(p?.x ?? 0), y: Math.round(p?.y ?? 0), district: "", objective: `${quest}: win the game`, note: `the finale is finished and the game is not won: the win condition is ${spec.win.kind}${spec.win.ref ? ` ${spec.win.ref}` : ""}` },
+  };
+}
+
+/**
  * Finish a mission from one of its boss fights with balance multipliers: load the sim
  * saved as the boss appeared and play on until the mission passes (two lost fights
  * end it, as in every run). The confirmation run of auto-balance.
  */
-export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, start: BossStart, kind: MissionStart["kind"], balance: Record<string, number>, cap: number): OpenRunResult {
+export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, start: BossStart, kind: MissionStart["kind"], balance: Record<string, number>, cap: number): OpenRunResult & { noWin?: boolean } {
   const sim = createSim({ spec, world, seed, autostart: true, balance });
   sim.load(start.save);
   sim.drainEvents();
@@ -180,8 +186,8 @@ export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, 
   bot.accept = (q) => q === start.quest;
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
   const res = bot.run(done, cap);
-  void kind;
-  return { ...res, outcome: res.outcome === "won" && done() ? "done" : res.outcome };
+  const { outcome, noWin } = judgeWin(spec, sim, bot, start.quest, kind, res.outcome, done());
+  return { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}) };
 }
 
 /** Take these bosses' multipliers out of a report: they play with the spec's own numbers again. */

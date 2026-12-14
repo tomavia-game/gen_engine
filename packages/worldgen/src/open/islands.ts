@@ -31,7 +31,7 @@
  * material is `terrain:<biome>:sky` (finish.ts), which tells a renderer to draw
  * the void and the islands' undersides instead of a water bed and surface.
  */
-import { Tile } from "@gen/spec";
+import { Tile, type RoadGraph } from "@gen/spec";
 import { valueNoise } from "./noise";
 import { BORDER, N4, S, dist, type Crossing, type District, type Gate, type OpenGen } from "./gen";
 import { chooseEdge, corridorTile, crossingWidth, sealBlock } from "./seals";
@@ -253,5 +253,43 @@ export function joinCarNetwork(g: OpenGen): void {
       if (connect(g, A.x, A.y, B.x, B.y, { allowed: all, ground: 3 }, street.kind, street.w, false, true)) fixed = true;
     }
     if (!fixed) return;
+  }
+}
+
+/** Most channel tiles a road's centreline may cross and still be mended: a bite of the shore, not a crossing. */
+const BITE = 3;
+
+/**
+ * A road laid along a shore can run its centreline over a tile or two of the channel (a bite of the noisy
+ * shore beside a bridgehead): `carveSeg` never paves the channel, so the tile stays water under the road.
+ * The simulation drops every road edge with water on its line (vehicles/roads.ts), which split the car
+ * network there: a car sent across town found no route and drove straight into the channel (islands probe,
+ * city m5b_ledger seed 2). Such a bite is paved as land. A road over more of the channel is no bite and is
+ * left alone; the channel between two districts stays wider than a bite, so no district reaches another.
+ */
+export function mendRoadBites(g: OpenGen, roads: RoadGraph): void {
+  const island = g.island;
+  if (!island) return;
+  const { N } = g;
+  for (const e of roads.edges) {
+    if (e.kind === "water") continue;
+    const A = roads.nodes[e.a]!, B = roads.nodes[e.b]!;
+    const len = Math.sqrt((B.x - A.x) * (B.x - A.x) + (B.y - A.y) * (B.y - A.y));
+    const n = Math.max(1, Math.ceil(len * 2));
+    const bite: number[] = [];
+    for (let k = 0; k <= n; k++) {
+      const x = Math.floor(A.x + ((B.x - A.x) * k) / n), y = Math.floor(A.y + ((B.y - A.y) * k) / n);
+      if (!g.inner(x, y)) continue;
+      const i = y * N + x;
+      if (g.tile[i] === Tile.Water && island[i] && !g.corridor[i] && !bite.includes(i)) bite.push(i);
+    }
+    if (!bite.length || bite.length > BITE) continue;
+    for (const i of bite) {
+      g.setGround(i, e.kind === "path" ? S.Path : S.Road);
+      island[i] = 0;
+      g.keep[i] = 1;
+      g.net[i] = 1;
+      g.elev[i] = 1;
+    }
   }
 }

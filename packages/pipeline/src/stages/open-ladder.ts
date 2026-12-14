@@ -512,9 +512,9 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
   return { spec: finish(s), changes, kind };
 }
 
-/** Issues saying a playtest got stuck on the world's shape (a seed may help). */
+/** Issues saying a playtest got stuck on the world's shape, or the world lost the islands the brief chose (a seed may help). */
 export function stuckOnWorld(report: VerifyReport): boolean {
-  return blocking(report).some((i: Issue) => /^playtest\.open_mission_(stuck|timeout)$/.test(i.code));
+  return blocking(report).some((i: Issue) => /^(playtest\.open_mission_(stuck|timeout)|open\.islands_joined)$/.test(i.code));
 }
 
 /* ------------------------------------------------- gated ways and the sure path */

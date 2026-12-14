@@ -8,7 +8,7 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
-import { missionIssues, playMission } from "./playtest";
+import { OPEN_CAPS, missionIssues, playMission, replayFromBoss } from "./playtest";
 
 const clone = (s: GameSpec): GameSpec => parseSpec(JSON.parse(JSON.stringify(s)));
 
@@ -38,5 +38,21 @@ describe("the finale wins the game", () => {
     expect(issues.map((i) => i.code)).toEqual(["playtest.open_finale_no_win"]);
     expect(issues[0]!.severity).toBe("error");
     expect(issues[0]!.path).toBe("win");
+  }, 240_000);
+
+  it("a finale replayed from its boss fight (auto-balance's confirmation) passes only when the game is won (code review 4, 11b)", () => {
+    const broken = clone(sound);
+    broken.win = { ...broken.win, kind: "flag", ref: "a_lever_nobody_pulls" };
+    const world = buildWorld(broken, seed);
+    const { run } = playMission(broken, world, seed, finale, easy);
+    const st = run.bossStarts?.[0];
+    expect(st, "the finale's boss fight was saved").toBeDefined();
+    const re = replayFromBoss(broken, world, seed, st!, "finale", easy.balance, OPEN_CAPS.finale);
+    expect(re.outcome).toBe("softlock");
+    expect(re.noWin).toBe(true);
+    expect(missionIssues(broken, { ...run, ...re }).map((i) => i.code)).toEqual(["playtest.open_finale_no_win"]);
+    // The same replay of a sound game wins.
+    const ok = replayFromBoss(sound, buildWorld(sound, seed), seed, st!, "finale", easy.balance, OPEN_CAPS.finale);
+    expect(ok.outcome).toBe("done");
   }, 240_000);
 });

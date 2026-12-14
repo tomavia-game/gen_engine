@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
-import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
+import { ECONOMY, districtAt, parseSpec, type Block, type GameSpec } from "@gen/spec";
 import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
@@ -13,6 +13,9 @@ import { arbitrary, schemaSize } from "../schema/builder";
 import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "../authoring/open";
 import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { rng } from "../util/text";
+import { sealFinale } from "./open/seals";
+import { finaleSeal, staticCheck } from "@gen/verify";
+import { buildWorld } from "@gen/worldgen";
 import { firstLook, renderFirstLook, truthOf } from "../text/comprehension";
 import { stepPhrase } from "../text/templates";
 
@@ -85,6 +88,23 @@ describe("open-world round trip", () => {
       expect(repairs.filter((r) => /dropped|unreachable|could never|open world:|tool gate|became the finale|cycle|filled/.test(r))).toEqual([]);
     });
   }
+
+  it("an authored islands layout comes out as open.layout islands and round-trips; land stays absent", () => {
+    const fixture = clone(OPEN_FIXTURES.open_saltmarrow!);
+    fixture.open!.layout = "islands";
+    const a = fromFixture(fixture);
+    expect(a.open!.briefOpen!.layout).toBe("islands");
+    const out = compile(a).spec;
+    expect(out.open!.layout).toBe("islands");
+    expect(compile(fromFixture(out)).spec.open!.layout).toBe("islands");
+    // Land (written or left out) keeps the field absent: land games are byte-identical to before.
+    const land = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+    expect(land.open!.briefOpen!.layout).toBe("land");
+    expect("layout" in compile(land).spec.open!).toBe(false);
+    const missing = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+    delete (missing.open!.briefOpen as { layout?: string }).layout;
+    expect("layout" in compile(missing).spec.open!).toBe(false);
+  });
 
   it("keeps every regional game exactly as before (no open block, 2D)", () => {
     for (const spec of Object.values(REGIONAL_FIXTURES)) {
@@ -886,5 +906,43 @@ describe("open-world authoring", () => {
         if (st.timer) expect(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"], `seed ${seed} ${q.id}`).toContain(st.objective.type);
       }
     }
+  });
+});
+
+describe("the finale's seal is put where the world generator reads it (code review 4, finding 5)", () => {
+  const towerDoor = (spec: GameSpec) => {
+    const a = buildWorld(spec, 1).areas.open!;
+    const e = a.exits.find((x) => x.toArea === "nightjar_tower")!;
+    return { district: districtAt(a, e.rect.x + e.rect.w / 2, e.rect.y + e.rect.h / 2), gate: e.gate ?? a.spawns.find((s) => s.objectType === "door" && Math.abs(s.x - (e.rect.x + e.rect.w / 2)) < 2 && Math.abs(s.y - (e.rect.y + e.rect.h / 2)) < 2)?.props?.gate };
+  };
+  const seal = (spec: GameSpec) => { const fixes: string[] = []; sealFinale(spec, (m) => fixes.push(m)); return fixes; };
+
+  it("the reference city's tower door is gated by its flag as written", () => {
+    expect(towerDoor(clone(OPEN_FIXTURES.open_saltmarrow!))).toMatchObject({ district: "glass_mile", gate: { kind: "flag", ref: "tower_open" } });
+  });
+
+  it("a finale region joined only from its own side: a connection is created on the district's side, and the door is gated", () => {
+    const spec = clone(OPEN_FIXTURES.open_saltmarrow!);
+    const gm = spec.regions.find((r) => r.id === "glass_mile")!;
+    gm.connections = gm.connections.filter((c) => c.to !== "nightjar_tower");
+    expect(towerDoor(spec)).toEqual({ district: "glass_mile", gate: undefined });
+    expect(staticCheck(spec).issues.some((i) => i.code === "open.finale_open")).toBe(true);
+    expect(seal(spec)).toEqual([expect.stringMatching(/nightjar_tower, where the story ends, was open/)]);
+    expect(gm.connections.find((c) => c.to === "nightjar_tower")).toEqual({ to: "nightjar_tower", gate: { kind: "flag", ref: "tower_open", n: 1 } });
+    expect(staticCheck(spec).issues.filter((i) => i.code === "open.finale_open")).toEqual([]);
+    expect(towerDoor(spec)).toMatchObject({ district: "glass_mile", gate: { kind: "flag", ref: "tower_open" } });
+  });
+
+  it("two districts point at the finale region, the first ungated: that one, where the door is built, is sealed", () => {
+    const spec = clone(OPEN_FIXTURES.open_saltmarrow!);
+    const hr = spec.regions.find((r) => r.id === "harbor_row")!;
+    hr.connections.push({ to: "nightjar_tower" });
+    expect(towerDoor(spec)).toEqual({ district: "harbor_row", gate: undefined });
+    expect(staticCheck(spec).issues.some((i) => i.code === "open.finale_open")).toBe(true);
+    seal(spec);
+    expect(hr.connections.find((c) => c.to === "nightjar_tower")!.gate).toEqual({ kind: "flag", ref: "tower_open", n: 1 });
+    expect(staticCheck(spec).issues.filter((i) => i.code === "open.finale_open")).toEqual([]);
+    expect(finaleSeal(spec)).toBeNull();
+    expect(towerDoor(spec)).toMatchObject({ district: "harbor_row", gate: { kind: "flag", ref: "tower_open" } });
   });
 });
