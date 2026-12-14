@@ -277,3 +277,16 @@ Milestone 2 (about 17:00 UTC), in the lead's order:
 - The merge of the integration head conflicted only in `docs/feedback/FLOWS.md` (the `state` row, two versions of B's own text); B's newer row is kept.
 - Weak: the test run above was made with that doc conflict still unresolved in the tree (no code differed); painted smoke is heavy in 2D at the smoking stage; the overhead camera shows the flame small.
 - Still owed for Milestone 2: the sky between islands (K's six points not received at 12:25) and the decision on `PIPELINE_STATE_IMAGES` once A's ranking exists.
+
+### Milestone 2, open sky between islands (12:50 UTC)
+
+`visuals-m2-sky` is merged on top of stream K's pushed tip `c77ebdaf` (the islands layout, not yet in the integration branch, so this branch now carries K's Milestone 2 tree) and the integration head `a93d2e8e` (tip `b33de224`). On it: spec, runtime, pipeline and worldgen typechecks clean; runtime, worldgen open and spec tests 1984 passed. The state flow with painted fire and smoke was rerun by the lead of this stream on `fb72baa9`: 0 steps failed, 269 s.
+
+- The signal is the floor material `terrain:<biome>:sky` only (`assets/skyFloor.ts`), as K specified; nothing in worldgen, sim or spec changed.
+- 3D: no water bed, surface, foam or ripple on sky tiles; a rock wall and a tapering underside under every island rim; thin bridge decks with parapets; a cloud deck below that follows day and night; no sea ring past the world's edge. 2D: sky cells with soft clouds and a dark rim on the islands. Map: a sky colour, not the water colour.
+- K's six points: a to d and f are met and seen in `b-visuals/islands/` (chase, overhead, first person, 2D, each against the water picture); e (map and minimap) is proven by a unit test only, not on screen. `sky-check.mjs` passes: the channel differs from the water render by 97.8 and the bridge from the channel by 196.3 against a bar of 52.6.
+- Land worlds, sea islands and both reference fixtures give chunk geometry identical to before (recorded hashes). Cost on the probe: total triangles 258,258 to 241,336; one more draw call for the clouds.
+- Weak: island rims follow tile steps (a point for K: a smoothed outline); in 2D the sky is a flat azure that can still be taken for water; the cloud deck is faint; a boat or hover vehicle over sky floats at water height; the fishing bobber and the 2D vehicle shadow are not suppressed over sky; the sky-shepherd bundle was built as islands but not photographed.
+- A slip, fixed: the 12:25 merge resolved `docs/feedback/FLOWS.md` by taking this branch's whole file, which dropped three of the lead's run-log rows; they are restored and the file now differs from integration only in the `state` row.
+- Wanted in `@gen/spec`, not done: `isSkyFloor(materialKey)` beside `slot.terrain`, so renderers and worldgen share one rule (K's file; asked of K).
+- Stream A's preliminary answer on image models (one run per model, nine briefs): `gpt-image-2.6-flare` for state pictures inside a job's time budget. The decision on `PIPELINE_STATE_IMAGES` waits for A's ranked repetitions.
