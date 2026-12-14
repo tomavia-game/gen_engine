@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { DynamoDBClient, ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import {
   DynamoDBDocumentClient,
@@ -12,6 +13,8 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Job, ty
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
+  PLAY_DATA_PARTS,
+  type PlayData,
   TELEMETRY_DAY_RE,
   telemetryKey,
   type PutOptions,
@@ -35,6 +38,11 @@ import {
  *                              with too few plays to appear in the committed files
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
  *                 / ~done      n, written last so readers never see a partial upload
+ *   telsalt#<UTC day> / salt  salt (64 hex chars), ttl 2 days: the telemetry sender-hash secret
+ *                              of one day, created by the first conditional put
+ *   teldata       / <part>#<3-digit index>   s (a chunk of at most PLAY_DATA_CHUNK characters of
+ *                              the part's ASCII JSON), gen; part = lessons | calibration | index
+ *                 / head      gen, at, counts per part, written last: the live play data
  *   tel#<UTC day> / <ms, 13 digits>#<8 random>
  *                              doc (JSON string of a validated TelemetryBatch, nothing about
  *                              the sender), ttl TELEMETRY_LIMITS.retentionDays; one item per
@@ -60,6 +68,18 @@ const JOB_TTL = 30 * DAY;
 const SHOTS_TTL = DAY;
 const SHOTS_DONE = "~done";
 const TELEMETRY_TTL = TELEMETRY_LIMITS.retentionDays * DAY;
+const SALT_TTL = 2 * DAY;
+const PLAY_DATA_PK = "teldata";
+const PLAY_DATA_HEAD = "head";
+/** Characters per play-data chunk. The JSON is ASCII (escaped), so this is also bytes, well under the 400 KB item limit. */
+export const PLAY_DATA_CHUNK = 300_000;
+
+/** JSON with every non-ASCII character escaped, so its length in characters is its size in bytes. */
+export function asciiJson(value: unknown): string {
+  return JSON.stringify(value ?? null).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+const chunkSk = (part: string, i: number) => `${part}#${String(i).padStart(3, "0")}`;
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
@@ -281,6 +301,112 @@ export class AwsStorage implements Storage {
 
   async deleteTelemetryPending(gameId: string): Promise<void> {
     await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: `telacc#${gameId}`, sk: "acc" } }));
+  }
+
+  async getOrCreateDailySecret(day: string): Promise<string> {
+    if (!TELEMETRY_DAY_RE.test(day)) throw new Error(`Invalid day: ${day}`);
+    const Key = { pk: `telsalt#${day}`, sk: "salt" };
+    const read = async () => {
+      const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key, ConsistentRead: true }));
+      const salt = res.Item?.salt;
+      return typeof salt === "string" && salt.length >= 32 ? salt : null;
+    };
+    const have = await read();
+    if (have) return have;
+    const salt = randomBytes(32).toString("hex");
+    try {
+      await this.ddb.send(
+        new PutCommand({ TableName: this.table, Item: { ...Key, salt, ttl: this.nowSec() + SALT_TTL }, ConditionExpression: "attribute_not_exists(pk)" }),
+      );
+      return salt;
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException || (err as { name?: string }).name === "ConditionalCheckFailedException")) throw err;
+      // Another instance made the day's secret first: use theirs.
+      const theirs = await read();
+      if (!theirs) throw new Error("telemetry salt: conditional put failed but no salt was stored");
+      return theirs;
+    }
+  }
+
+  /**
+   * Chunks first, the head last, then chunks the new set no longer needs are deleted. Every
+   * chunk carries the generation of its set; a reader checks them against the head.
+   */
+  async putPlayData(data: PlayData): Promise<void> {
+    const gen = `${Math.floor(data.at)}-${randomBytes(4).toString("hex")}`;
+    const before = await this.playDataItems(true);
+    const counts: Record<string, number> = {};
+    const written = new Set<string>();
+    for (const part of PLAY_DATA_PARTS) {
+      const text = asciiJson(data[part]);
+      const n = Math.max(1, Math.ceil(text.length / PLAY_DATA_CHUNK));
+      counts[part] = n;
+      for (let i = 0; i < n; i++) {
+        const sk = chunkSk(part, i);
+        written.add(sk);
+        await this.ddb.send(
+          new PutCommand({ TableName: this.table, Item: { pk: PLAY_DATA_PK, sk, gen, s: text.slice(i * PLAY_DATA_CHUNK, (i + 1) * PLAY_DATA_CHUNK) } }),
+        );
+      }
+    }
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: PLAY_DATA_PK, sk: PLAY_DATA_HEAD, gen, at: data.at, counts } }));
+    for (const it of before) {
+      const sk = String(it.sk);
+      if (sk !== PLAY_DATA_HEAD && !written.has(sk)) await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: PLAY_DATA_PK, sk } }));
+    }
+  }
+
+  private async playDataItems(keysOnly = false): Promise<Record<string, unknown>[]> {
+    const items: Record<string, unknown>[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :p",
+          ExpressionAttributeValues: { ":p": PLAY_DATA_PK },
+          ConsistentRead: true,
+          ExclusiveStartKey: start,
+          ...(keysOnly ? { ProjectionExpression: "pk, sk" } : {}),
+        }),
+      );
+      items.push(...(res.Items ?? []));
+      start = res.LastEvaluatedKey;
+    } while (start);
+    return items;
+  }
+
+  /** A set whose chunks do not all match the head's generation is being rewritten: read again, then give up with null. */
+  async getPlayData(): Promise<PlayData | null> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const got = this.assemblePlayData(await this.playDataItems());
+      if (got !== "torn") return got;
+    }
+    return null;
+  }
+
+  private assemblePlayData(items: Record<string, unknown>[]): PlayData | null | "torn" {
+    const head = items.find((it) => it.sk === PLAY_DATA_HEAD);
+    if (!head) return null;
+    const counts = (head.counts ?? {}) as Record<string, unknown>;
+    const bySk = new Map(items.map((it) => [String(it.sk), it]));
+    const out: Record<string, unknown> = {};
+    for (const part of PLAY_DATA_PARTS) {
+      const n = Number(counts[part]);
+      if (!Number.isInteger(n) || n < 1 || n > 999) return null;
+      let text = "";
+      for (let i = 0; i < n; i++) {
+        const it = bySk.get(chunkSk(part, i));
+        if (!it || it.gen !== head.gen || typeof it.s !== "string") return "torn";
+        text += it.s;
+      }
+      try {
+        out[part] = JSON.parse(text) as unknown;
+      } catch {
+        return "torn";
+      }
+    }
+    return { lessons: out.lessons, calibration: out.calibration, index: out.index, at: Number(head.at) || 0 };
   }
 
   async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
