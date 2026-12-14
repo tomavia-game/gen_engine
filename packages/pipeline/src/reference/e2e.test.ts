@@ -2,7 +2,8 @@
  * The reference library end to end, with the fake model layer: a game made on an empty
  * library leaves a card; a second game of the same kind reuses what the first proved and
  * says so; a game of another kind reuses nothing; no line of the first game's story
- * reaches the second game's prompts.
+ * reaches the second game's prompts. PIPELINE_REFERENCES decides what is used: "all" offers the
+ * set-ups, "art" (the default) only reuses art, "0" makes no check at all.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -13,36 +14,48 @@ import { CostMeter } from "../providers/cost";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { cardStrings, specNames } from "./card";
 
-async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null) {
+async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null, mode: string | null = "all") {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, {});
-  const h = fakeHost();
+  const h = fakeHost(mode === null ? {} : { env: { PIPELINE_REFERENCES: mode } });
+  let loads = 0;
   if (library) {
-    h.host.loadReferences = async () => library;
+    h.host.loadReferences = async () => (loads++, library);
     h.host.saveReference = async () => {};
   }
   const i = await intake("a test game", h.host, { models, meter, clock });
   const r = await runPipelineDetailed({ jobId: "j", gameId, prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock });
-  return { ...r, models };
+  return { ...r, models, loads: () => loads };
 }
 
 const contextOf = (models: FakeModels) => models.requests.map((r) => JSON.stringify(r)).join("\n");
 
 describe("the reference library, end to end", () => {
   vi.setConfig({ testTimeout: 300_000 });
-  // The embedding call is the only network call of the module; offline, similarity falls back to axes and keywords.
-  beforeAll(() => void vi.stubGlobal("fetch", async () => Promise.reject(new Error("offline"))));
+  // The embedding call fails (offline, so similarity falls back to axes and keywords); the first game's sprites are
+  // served from its storage, so a reused sprite's bytes can be copied into the new game.
+  const fetched: string[] = [];
+  beforeAll(() => void vi.stubGlobal("fetch", async (url: string | URL | Request) => {
+    const u = String(url);
+    fetched.push(u);
+    if (!u.startsWith("https://cdn.example/games/first/")) throw new Error("offline");
+    return new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]), { headers: { "content-type": "image/png" } });
+  }));
   afterAll(() => void vi.unstubAllGlobals());
 
   let first: Awaited<ReturnType<typeof make>>;
   let card: ReferenceCard;
+  let reusedSprites = 0;
 
   it("a game made on an empty library reuses nothing and leaves a card with no story text", async () => {
     first = await make(FIXTURES.side_emberwake!, "first", []);
     expect(first.output.reuse).toBeUndefined();
     expect(contextOf(first.models)).not.toContain("Proven in similar games");
+    // The fake pipeline runs no human check; the first game passed it, as the stored bundle's report would say.
+    expect(first.output.reference!.outcome.human).toBeUndefined();
     card = { ...first.output.reference!, gameId: "first", version: 1, at: 1 };
+    card = { ...card, outcome: { ...card.outcome, human: { verdict: "ok", difficulty: "standard", minutes: 12 } } };
     expect(card.what).toMatchObject({ kind: "regional", view: "side" });
     expect(card.used.sprites.length).toBeGreaterThan(0);
     expect(card.made.enemies.length).toBeGreaterThan(0);
@@ -66,7 +79,14 @@ describe("the reference library, end to end", () => {
     const reusedSlots = Object.values(second.output.bundle.assets.slots).filter((s) => s.asset.startsWith("ref:first:"));
     // A portrait slot shows its character's sprite, so slots can outnumber sprites.
     expect(reusedSlots.length).toBeGreaterThanOrEqual(second.output.reuse!.sprites);
-    for (const s of reusedSlots) expect(s.url).toContain("/games/first/");
+    // The bytes were copied: every reused slot points at the second game's own storage, never at the first game's.
+    for (const s of reusedSlots) {
+      expect(s.url).toContain("/games/second/");
+      expect(s.url).not.toContain("/games/first/");
+      expect(second.output.bundle.assets.assets[s.asset]!.file).toBe(s.url);
+    }
+    expect(fetched.some((u) => u.startsWith("https://cdn.example/games/first/"))).toBe(true);
+    reusedSprites = second.output.reuse!.sprites;
 
     // The writing stages were offered the proven set-ups, and only those: the block is the one thing that differs
     // from a run without references, and it holds no name, title or line of the first game.
@@ -112,6 +132,37 @@ describe("the reference library, end to end", () => {
     // A sprite whose description does not match what this game asked for is not reused.
     expect(Object.values(run.output.bundle.assets.slots).some((sl) => sl.asset.startsWith("ref:"))).toBe(false);
     expect(run.output.reuse?.sprites ?? 0).toBe(0);
+  });
+
+  it("by default (art only) the sprites are still reused but no stage is shown a set-up, and the note says none were", async () => {
+    const run = await make(FIXTURES.side_emberwake!, "artonly", [card], null);
+    expect(contextOf(run.models)).not.toContain("Proven in similar games");
+    expect(run.output.reuse!.combinations).toBe(0);
+    expect(run.output.reuse!.sprites).toBe(reusedSprites);
+    expect(run.output.reuse!.lines.join(" ")).not.toMatch(/set-ups/);
+    expect(Object.values(run.output.bundle.assets.slots).filter((s) => s.asset.startsWith("ref:first:")).every((s) => !!s.url?.includes("/games/artonly/"))).toBe(true);
+    expect(run.output.reference).toBeDefined();
+  });
+
+  it("PIPELINE_REFERENCES=0: the library is never loaded, nothing is reused, and the game still leaves a card", async () => {
+    for (const mode of ["0", "off"]) {
+      const run = await make(FIXTURES.side_emberwake!, "nolib", [card], mode);
+      expect(run.loads()).toBe(0);
+      expect(run.output.reuse).toBeUndefined();
+      expect(contextOf(run.models)).not.toContain("Proven in similar games");
+      expect(Object.values(run.output.bundle.assets.slots).some((s) => s.asset.startsWith("ref:"))).toBe(false);
+      expect(run.output.reference?.what.kind).toBe("regional");
+    }
+  });
+
+  it("a close game that did not pass the human check lends its sprites but no set-ups, even with PIPELINE_REFERENCES=all", async () => {
+    for (const human of [undefined, { verdict: "hard", difficulty: "standard" }]) {
+      const { human: _h, ...outcome } = card.outcome;
+      const run = await make(FIXTURES.side_emberwake!, "unproven", [{ ...card, outcome: { ...outcome, ...(human ? { human } : {}) } }]);
+      expect(contextOf(run.models)).not.toContain("Proven in similar games");
+      expect(run.output.reuse!.combinations).toBe(0);
+      expect(run.output.reuse!.sprites).toBeGreaterThan(0);
+    }
   });
 
   it("a game of another kind reuses nothing", async () => {
