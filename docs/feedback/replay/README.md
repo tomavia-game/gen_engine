@@ -36,11 +36,27 @@ The seven study games are different: they pass today although the study showed s
 
 ## Accepted changes
 
-None yet.
+On the tree that goes to `main` as Milestone 1, 11 lines are `BROKEN` and 3 `CHANGED` against the baseline. Each is a stored game that was wrong in a way the old code could not see; none is a playtest that used to pass and now fails for a reason of the new code. The counts and the run are in "Runs" below.
+
+| Line | Codes on this tree | Why the game was wrong | What happens to it |
+|---|---|---|---|
+| Eight stored open worlds from earlier rounds: frozen island 24991 #1 and #2 and 9153 #1, neon city courier 9153 #1, `make_gta` 9153 #2, `make_minecraft` 9153 #2 and #3, rainy harbour 9153 #1 | `open.finale_open`; three of them also `open.key_opens_nothing` | The finale rules of this round: the last fight can be had before the story reaches it, or a key the story hands out opens nothing | Stored results of old builds; none is published. Rebuilt, the ladder's deterministic repair mends each (the table in `streams/k-openworld.md`: all end proved with every district kept) |
+| Frozen island 24991 #1, in addition | `playtest.open_mission_timeout` on one story mission | Under the stage rule (a reach stage needs the act after the stage begins) the bot's stored route for that mission no longer fits its time | Fixed on the open-world stream's second tree, which is not in this milestone |
+| `ringside-couriers` and `sky-shepherd`, study games published on the live site | `open.win_not_finale` with `open.finale_open`, and with `playtest.open_finale_no_win` | Found by playing in round A: one is won by a flag that the finale's end does not set, the other by a boss while its finale ends on a survive stage | Republished after the deploy through the named republish; the check's own repair mends the win and the finale's door |
+| `hotel-heron`, a study game published on the live site | `choice.decides_nothing` | Found by playing in round A (issue #36): its deciding choice decides nothing | The republish path does not run the compile repair that mends it; it needs a revision by its creator. New games with this fault are repaired at compile and blocked by verify |
+| `make_gta` 24991 #1, neon city courier 24991 #1 (failing on `main` already) | gain `open.finale_open` or `open.key_opens_nothing` | The same rules | As the eight above |
+| Frontier valley 9153 #1 (failing on `main` already) | loses `playtest.open_mission_timeout`, keeps `open.ammo_split` | An improvement | |
+
+Two more that are not accepted changes but are worth their line here:
+
+- Fox courier, seed 1234, is `FIXED`: its boss can be beaten after the regional fixes.
+- `drowned-archive` passes with a note. Its replay prints `inject.quest_stage` on the stage of its last boss and excuses it, because the first whole run is lost at that boss and the human stage then tunes the fight (health 0.4, damage 0.7 of what was written) until the model of an average player wins. The creator is told so in one sentence. Whether a fight eased that far is still a fight is a calibration question for Milestone 2.
 
 ## Known unstable line
 
 `make_gta.json seed 9153 #1` (the stored result in `flesh-b`) can land on either side of a latent bot fault: in the finale the bot hunts the tower guards and reports "no walkable path" while one enemy that is not part of the objective keeps the room it stands in sealed. It passes on `main` and on the integration branch and failed once on a stream's branch; stream C showed the same softlock at the round's opening commit when the finale is played on its own. Until stream K's fix (a scene test and the hunt goal clearing such a room) is merged, a `BROKEN` on this one line is re-run before it is judged.
+
+Stream K's fix is in Milestone 1 (the guide's step for a door held shut by other enemies, `d37d7016`, narrowed by `c77ebdaf`): the line has passed in every run since `a79490b2`, the last four included.
 
 ## Runs
 
