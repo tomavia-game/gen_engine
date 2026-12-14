@@ -55,7 +55,8 @@ export const SIDE = {
    * Dashing into a wall whose top is at most this far above the feet pops up onto it (research 5.4
    * #12, Celeste's dash corner correction). Only adds reach; the worldgen arc model ignores it.
    */
-  dashLedgeSnap: 0.25,
+  /* Off for Milestone 1 (old behaviour); the built value is in packages/sim/src/parity/side.test.ts. */
+  dashLedgeSnap: 0,
   /**
    * The same step-up for a fall that lands a few pixels short of a ledge while pressing toward it.
    * Off (0): with it on (0.15-0.25) the guide-following bot ends up on a one-way platform over the
@@ -64,7 +65,8 @@ export const SIDE = {
    */
   ledgeSnap: 0,
   /** A wall jump is allowed with the wall this far (tiles) off the body (Celeste: 3/8 of a body width). */
-  wallJumpReach: 0.2,
+  /* Off for Milestone 1 (old behaviour); the built value is in packages/sim/src/parity/side.test.ts. */
+  wallJumpReach: 0.06,
   climbSpeed: 4.5,
   /** Seconds of invulnerability after being hurt. */
   hurtInvuln: 1.0,
