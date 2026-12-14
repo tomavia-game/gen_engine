@@ -112,3 +112,14 @@ export function clipMask(mask, w, box, pad = 0.15) {
   }
   return m;
 }
+
+/**
+ * Percentage of pixels whose RGB difference (sum of the three channels) exceeds `thr`. Unlike the
+ * mean, a faint shimmer spread over the whole crop does not add up; a puff of smoke or a flame does.
+ */
+export function changedPct(a, b, thr = 45) {
+  const m = diffMask(a, b, thr);
+  let n = 0;
+  for (let i = 0; i < m.length; i++) n += m[i];
+  return (100 * n) / m.length;
+}

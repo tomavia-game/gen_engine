@@ -164,7 +164,8 @@ async function main(): Promise<void> {
     },
     info: () => {
       const sc = (r.open as unknown as { scorch?: { pool: { items: { cur: number; life: number; r: number }[] }; mesh: { visible: boolean } } } | null)?.scorch;
-      return { veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", scorch: sc ? { n: sc.pool.items.length, visible: sc.mesh.visible, a: sc.pool.items.map((i) => +i.cur.toFixed(2)) } : null };
+      const pl = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+      return { veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", player: pl ? r.worldToScreen(pl.x, pl.y) : null, scorch: sc ? { n: sc.pool.items.length, visible: sc.mesh.visible, a: sc.pool.items.map((i) => +i.cur.toFixed(2)) } : null };
     },
   };
   // The pixel proof's hooks. `grab` steps n frames, `gap` apart, copying the canvas region right after

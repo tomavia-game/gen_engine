@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisDeltaDeg, calibrate, clipMask, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "../scripts/pixels.mjs";
+import { axisDeltaDeg, calibrate, changedPct, clipMask, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "../scripts/pixels.mjs";
 
 const img = (w: number, h: number, f: (x: number, y: number) => [number, number, number]) => {
   const data = new Uint8Array(w * h * 4);
@@ -62,5 +62,11 @@ describe("state flow pixel measures", () => {
     expect(axisDeltaDeg(raw.angle, 0)).toBeGreaterThan(45);
     expect(axisDeltaDeg(clipped.angle, 0)).toBeLessThan(10);
     expect(maskBox(new Uint8Array(4), 2)).toBeNull();
+  });
+  it("counts changed pixels, ignoring a faint shimmer over the whole crop", () => {
+    const shimmer = img(64, 64, () => [30, 30, 30]);
+    expect(meanAbsDiff(shimmer, black)).toBeCloseTo(10);
+    expect(changedPct(shimmer, black)).toBe(0);
+    expect(changedPct(bar(0), black)).toBeCloseTo((100 * 31 * 7) / 4096, 1);
   });
 });

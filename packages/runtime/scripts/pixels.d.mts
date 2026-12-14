@@ -18,3 +18,4 @@ export function axisDeltaDeg(a: number, b: number): number;
 export function calibrate(noise: number, smallest: number, margin?: number): { thr: number; ok: boolean };
 export function maskBox(mask: Uint8Array, w: number): Box | null;
 export function clipMask(mask: Uint8Array, w: number, box: Box, pad?: number): Uint8Array;
+export function changedPct(a: Img, b: Img, thr?: number): number;
