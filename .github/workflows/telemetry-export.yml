@@ -57,6 +57,11 @@ jobs:
           export BUCKET_NAME="$(jq -r .bucket infra/outputs.json)"
           export CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           pnpm --filter @gen/server telemetry:export | tee export.log
+          # pnpm exits 0 when no package has the script, so a silent run is a failed run.
+          if ! grep -q '^notice: read ' export.log; then
+            echo "::error title=Telemetry export::the export did not report what it read"
+            exit 1
+          fi
           grep -E '^(notice|warning):' export.log | while IFS= read -r line; do
             kind="${line%%:*}"; rest="${line#*: }"
             echo "::${kind} title=Telemetry export::${rest}"
