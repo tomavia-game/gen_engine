@@ -53,6 +53,11 @@ export interface BotOptions {
    * fighting uses what they have learned so far. Absent: the bot plays exactly as before.
    */
   human?: Human;
+  /**
+   * Sees every batch of events the bot takes as real (each tick's, and those of a trial it kept; never a discarded
+   * trial's). For measurements that need more than the run's totals, such as who dealt the damage (human/split.ts).
+   */
+  onEvents?: (events: readonly SimEvent[]) => void;
 }
 
 export interface PlaytestRun {
@@ -96,7 +101,7 @@ export class Bot {
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
-  readonly opts: Required<Omit<BotOptions, "hints" | "human">> & { hints?: PlanHints };
+  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents">> & { hints?: PlanHints };
   readonly human: Human | null;
   private dangerT = -99;
   private danger = false;
@@ -147,6 +152,7 @@ export class Bot {
   /** Set by the navigator when the last route failed, for stuck reports. */
   navNote = "";
 
+  private readonly onEvents: BotOptions["onEvents"];
   private prevButtons = 0;
   private trialDepth = 0;
   private trialEvents: SimEvent[] = [];
@@ -172,6 +178,7 @@ export class Bot {
     this.know = new WorldKnowledge(spec, sim.world);
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
     this.human = opts.human ?? null;
+    this.onEvents = opts.onEvents;
     // With a person at the controls their hands set the press rate and the slips (human.filter), and
     // what they have learned sets the dodging (combat.ts, dodge.ts): the skill row keeps only its temperament.
     this.skill = this.human ? { ...SKILLS[this.opts.skill], attackGap: 0, fumble: 0, slip: 0 } : SKILLS[this.opts.skill];
@@ -370,6 +377,7 @@ export class Bot {
   }
 
   private process(events: SimEvent[]): void {
+    this.onEvents?.(events);
     const me = this.meCache;
     for (const e of events) {
       switch (e.t) {

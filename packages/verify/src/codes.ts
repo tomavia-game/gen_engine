@@ -244,6 +244,8 @@ export const CODES = {
   /* the human stage (dynamic/human/): the game as the chosen difficulty's player meets it */
   "human.boss_hard": { severity: "error", desc: "The difficulty's human profile does not beat a boss within a person's patience on enough seeds, even after balancing for it." },
   "human.boss_unmeasured": { severity: "warn", desc: "The human stage's wall-clock limit ran out before a boss could be fought by the human profile: the game is unproven for its difficulty (report.human.verdict), which no repair of the game can change." },
+  "human.boss_floor": { severity: "warn", desc: "A boss is inside the difficulty's window only with its health or damage multiplier at the floor: something else in the arena (its summons, the region's other enemies) does the damage." },
+  "human.boss_unmet": { severity: "warn", desc: "A boss the game requires (the win condition, a boss gate or a main quest's defeat stage) was never met by the main playthrough. Error when the win condition names it; it is then fought from an injected situation and balanced like the others." },
   "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
   "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },
   "human.region_hard": { severity: "warn", desc: "A region outside a boss fight cost the human profile more falls than the difficulty allows; its enemies' damage was lowered." },

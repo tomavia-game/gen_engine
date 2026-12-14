@@ -127,7 +127,7 @@ describe("the pass gives the same answer on a slow machine", () => {
     expect(strip(b)).toEqual(strip(a));
     expect(a.bosses[0]!.verdict).not.toBe("unproven");
     const none = openHumanPass(args, 0);
-    expect(none.issues.filter((i) => i.code === "human.boss_unmeasured").map((i) => i.severity)).toEqual(["error"]);
+    expect(none.issues.filter((i) => i.code === "human.boss_unmeasured").map((i) => i.severity)).toEqual(["warn"]);
     expect(none.bosses[0]!.verdict).toBe("unproven");
   }, 300_000);
 });

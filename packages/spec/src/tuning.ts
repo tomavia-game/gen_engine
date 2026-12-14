@@ -233,6 +233,25 @@ export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
   tough: { tries: [1, 5], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, firstTry: [0, 0.4], firstLoss: 105, regionFalls: 2 },
 };
 
+/**
+ * Steering a boss fight whose damage comes largely from what fights beside the boss (study issue #52): its summons
+ * (balance key `<boss>.minions`, a multiplier on the damage they deal) and the other enemies of its arena (their own
+ * `<enemy>.damage`, only when no other region uses them). The boss's own multipliers cannot reach those, and
+ * shrinking the boss to make up for them leaves a fight decided by the adds.
+ */
+export const HUMAN_ADDS = {
+  /** Share of the damage taken (0 to 1) dealt by summons and arena enemies above which those are steered first. */
+  share: 0.35,
+  /** Share of a fight's time (0 to 1) the boss spends behind a shield its minions hold above which those are weakened before the boss shrinks. */
+  shieldShare: 0.25,
+  /** Lowest multiplier on the adds' damage. */
+  floor: 0.25,
+  /** While the adds can still be softened, one steering round cuts the boss's health by at most this factor. */
+  hpStep: 0.8,
+  /** A boss steered to or below either of these is "at its floor" (human.boss_floor): the fight fits only with the boss shrunk. */
+  bossFloor: { hp: 0.4, damage: 0.25 },
+} as const;
+
 /** Bot seeds per measured fight, and the wall-clock budget of the human stage (ms). */
 export const HUMAN_SEEDS = 3;
 export const HUMAN_BUDGET_MS = 12_000;

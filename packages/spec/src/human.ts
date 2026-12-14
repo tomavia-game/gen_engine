@@ -115,6 +115,10 @@ export interface HumanBossResult {
   eased?: boolean;
   /** Seeds whose chain of attempts ran to its end and was judged; fewer than the seeds asked for when the budget cut some. Absent in older reports. */
   judged?: number;
+  /** Share (0 to 1) of the damage taken in those fights that the boss's summons and the arena's other enemies dealt. */
+  addsShare?: number;
+  /** "injected": the main playthrough never met this boss; it was fought from a situation verify set up (human.boss_unmet). */
+  from?: "run" | "injected";
 }
 
 export interface HumanRegionResult {

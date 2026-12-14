@@ -3,8 +3,9 @@
  * open-world pass (../open/human.ts). Kept apart from stage.ts, which imports the regional playthrough and balance:
  * the open-world playtest imports this, and through stage.ts that would be an import cycle.
  */
-import type { HumanBossResult, HumanPass, HumanProfile, HumanVerdict } from "@gen/spec";
+import { HUMAN_ADDS, type HumanBossResult, type HumanPass, type HumanProfile, type HumanVerdict } from "@gen/spec";
 import type { HumanFight } from "./fight";
+import { addSplits, shareOf, type HurtSplit } from "./split";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -37,9 +38,17 @@ export function judgeBoss(ref: string, all: HumanFight[], pass: HumanPass, limit
   const hpLostPct = median(wins.map((a) => a.hpLostPct));
   let verdict: HumanVerdict = "ok";
   if (wonShare < pass.winShare || tries > pass.tries[1] || (wins.length > 0 && seconds > pass.seconds[1] * 1.5)) verdict = "hard";
-  else if (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost) verdict = "trivial";
-  return { ref, tries: r1(tries), wonShare: r2(wonShare), firstTryShare: r2(firstTryShare), seconds: r1(seconds), hpLostPct: r1(hpLostPct), verdict, judged: n };
+  else if (tries < pass.tries[0] || (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost)) verdict = "trivial";
+  const split = splitOf(fights);
+  const total = split.boss + split.summons + split.arena + split.world;
+  return {
+    ref, tries: r1(tries), wonShare: r2(wonShare), firstTryShare: r2(firstTryShare), seconds: r1(seconds), hpLostPct: r1(hpLostPct), verdict, judged: n,
+    ...(total > 0 ? { addsShare: r2(shareOf(split, "summons", "arena")) } : {}),
+  };
 }
+
+/** Who dealt the damage over every attempt of these fights. */
+export const splitOf = (fights: readonly HumanFight[]): HurtSplit => addSplits(fights.flatMap((f) => f.attempts.map((a) => a.hurt)));
 
 /** How far a measurement is from right (0 when the verdict is ok and the winning attempt's length is in the window). */
 function miss(b: HumanBossResult, pass: HumanPass, fights: HumanFight[]): number {
@@ -67,6 +76,10 @@ export interface HumanBossBalance {
   rounds: number;
   /** The outer wall-clock limit ran out while measuring: the result is not to be trusted and is not judged. */
   aborted?: boolean;
+  /** The multiplier found for the adds (SteerOptions.adds), 1 when they were not steered. */
+  adds: number;
+  /** Who dealt the damage in the measurement the result rests on. */
+  split: HurtSplit;
 }
 
 export interface SteerOptions {
@@ -78,6 +91,12 @@ export interface SteerOptions {
   deadline: number;
   minutesPlayed: number;
   gunner?: boolean;
+  /**
+   * The fight has adds steering can soften (summons, arena enemies no other region uses): `measure` then takes a
+   * fourth argument, the multiplier on their damage, and steering lowers it before the boss's own numbers when
+   * they deal much of the damage (HUMAN_ADDS). Absent: the steering is exactly as before (open worlds).
+   */
+  adds?: boolean;
 }
 
 /**
@@ -86,56 +105,71 @@ export interface SteerOptions {
  * models both as proportional and takes a damped step; the best measurement wins.
  */
 export function steerHumanBoss(
-  ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean) => HumanFight[], pass: HumanPass, limit: number, o: Pick<SteerOptions, "rounds" | "deadline" | "purse">,
+  ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean, adds?: number) => HumanFight[], pass: HumanPass, limit: number,
+  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds">,
 ): HumanBossBalance {
   let hp = base[`${ref}.hp`] ?? 1;
   let dmg = base[`${ref}.damage`] ?? 1;
+  let adds = 1;
   const targetT = pass.seconds[0] + (pass.seconds[1] - pass.seconds[0]) * 0.3;
   // The step the measured attempts suggest: kill time against the window, then what the first attempt should cost.
-  const step = (fights: HumanFight[], verdict: HumanVerdict, leaning = 0): { hpMul: number; dmgMul: number } => {
+  const step = (fights: HumanFight[], verdict: HumanVerdict, leaning = 0): { hpMul: number; dmgMul: number; addsMul: number } => {
     const all = fights.flatMap((f) => f.attempts);
-    const T = mean(all.map((a) => a.seconds / Math.max(0.08, 1 - a.bossLeftPct / 100)));
+    const ext = all.map((a) => a.seconds / Math.max(0.08, 1 - a.bossLeftPct / 100));
+    const wins = all.filter((a) => a.won).map((a) => a.seconds);
+    // With adds (summons that hold a shield, an arena of turrets) an attempt lost early extrapolates the shields and
+    // the adds over the whole fight: the median and, inside the window, the winning attempts are the better guide.
+    const T = o.adds ? (verdict === "ok" && wins.length ? median(wins) : median(ext)) : mean(ext);
     const rate = Math.max(0.05, mean(all.map((a) => a.hpLostPct / Math.max(1, a.seconds))));
-    const hpMul = T < pass.seconds[0] || T > pass.seconds[1] ? clamp(targetT / T, 0.4, 2.5) : 1;
+    let hpMul = T < pass.seconds[0] || T > pass.seconds[1] ? clamp(targetT / T, 0.4, 2.5) : 1;
     let dmgMul = verdict === "ok" && hpMul === 1 ? 1 : clamp((pass.firstLoss / (rate * T * hpMul)) ** 0.85, 0.4, 2.5);
     // The model can disagree with the outcome (a fall caps the loss at all of the health): the verdict decides the direction.
     if (verdict === "hard") dmgMul = Math.min(dmgMul, 0.7);
     if (verdict === "trivial") dmgMul = Math.max(dmgMul, 1.3);
     // Inside the window but leaning: a smaller step in damage alone.
     if (verdict === "ok" && hpMul === 1 && leaning !== 0) dmgMul = leaning > 0 ? LEAN_STEP : 1 / LEAN_STEP;
-    return { hpMul, dmgMul };
+    if (!o.adds) return { hpMul, dmgMul, addsMul: 1 };
+    const shield = all.reduce((a, x) => a + (x.shieldSeconds ?? 0), 0) / Math.max(1, all.reduce((a, x) => a + x.seconds, 0));
+    return splitStep(splitOf(fights), { hpMul, dmgMul }, adds, verdict, shield);
   };
   // A probe first: one attempt on one seed. A fight lost with the boss far from beaten needs no three-seed
   // measurement to be called too hard, and the full measurement of a hopeless fight is the costliest one.
   let before: HumanBossResult | undefined;
-  const probe = measure(hp, dmg, true);
+  const probe = measure(hp, dmg, true, adds);
   if (probe[0] && !probe[0].won && probe[0].attempts[0]!.bossLeftPct > 30) {
     before = judgeBoss(ref, probe, pass, limit);
     const s = step(probe, "hard");
     hp = clamp(hp * s.hpMul, 0.15, 6);
     dmg = clamp(dmg * s.dmgMul, 0.1, 4);
+    adds = clamp(adds * s.addsMul, HUMAN_ADDS.floor, 1);
   }
-  let fights = measure(hp, dmg);
+  let fights = measure(hp, dmg, false, adds);
   let m = judgeBoss(ref, fights, pass, limit);
   before ??= m;
   // A measurement the clock cut short (attempts not made) says nothing: stop and say so.
   let aborted = performance.now() > o.deadline;
-  let best = { hp, dmg, m, miss: miss(m, pass, fights) };
+  let best = { hp, dmg, adds, m, fights, miss: miss(m, pass, fights) };
   let rounds = 0;
-  // Damage levels known to be too much and too little: once both are known the next try lies between them.
+  // Damage levels known to be too much and too little (at the adds' current multiplier): once both are known the next try lies between them.
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
   let easyAt = 0;
   while (rounds < o.rounds && best.miss > 0 && o.purse.seconds > 0 && performance.now() < o.deadline) {
     rounds++;
     const s = step(fights, m.verdict, leanDir(m, pass));
-    if (s.hpMul === 1 && s.dmgMul === 1) break;
+    if (s.hpMul === 1 && s.dmgMul === 1 && s.addsMul === 1) break;
     // A fight leaning hard or easy inside the window bounds the search the same way.
     if (m.verdict === "hard" || (m.verdict === "ok" && leanDir(m, pass) < 0)) hardAt = Math.min(hardAt, dmg);
     if (m.verdict === "trivial" || (m.verdict === "ok" && leanDir(m, pass) > 0)) easyAt = Math.max(easyAt, dmg);
     hp = clamp(hp * s.hpMul, 0.15, 6);
     dmg = clamp(dmg * s.dmgMul, 0.1, 4);
-    if (s.hpMul === 1 && hardAt < Infinity && easyAt > 0 && (dmg >= hardAt || dmg <= easyAt)) dmg = Math.sqrt(hardAt * easyAt);
-    fights = measure(hp, dmg);
+    const was = adds;
+    adds = clamp(adds * s.addsMul, HUMAN_ADDS.floor, 1);
+    // Bounds on the boss's damage hold only while the adds stay as they were.
+    if (adds !== was) {
+      hardAt = Infinity;
+      easyAt = 0;
+    } else if (s.hpMul === 1 && hardAt < Infinity && easyAt > 0 && (dmg >= hardAt || dmg <= easyAt)) dmg = Math.sqrt(hardAt * easyAt);
+    fights = measure(hp, dmg, false, adds);
     m = judgeBoss(ref, fights, pass, limit);
     if (performance.now() > o.deadline) {
       // Not counted: this round may be missing attempts. Whether what came before was enough is decided below.
@@ -147,7 +181,47 @@ export function steerHumanBoss(
     const ms = miss(m, pass, fights);
     // On a tie between two fights inside the window the later one stands: the search moved the way the lean asked
     // (a tough fight the profile heals through keeps winning at once however hard it hits; it should still hit harder).
-    if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok")) best = { hp, dmg, m, miss: ms };
+    if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok")) best = { hp, dmg, adds, m, fights, miss: ms };
   }
-  return { result: best.m, hp: r2(best.hp), damage: r2(best.dmg), before, rounds, ...(aborted ? { aborted } : {}) };
+  return {
+    result: best.m, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds, ...(aborted ? { aborted } : {}),
+  };
+}
+
+/**
+ * Share a damage step between the boss and its adds by who dealt the damage (study issue #52). When the adds deal
+ * at least HUMAN_ADDS.share of it, a cut in damage goes to them first (down to HUMAN_ADDS.floor) and the boss's own
+ * damage takes only what is left; a rise restores the adds first. And while the adds can still be softened, a lost
+ * fight cuts the boss's health by no more than HUMAN_ADDS.hpStep a round: how long a fight lost early would have
+ * lasted is a poor guide (the phases with the summons were often never reached), and shrinking the boss for it
+ * leaves a fight the adds decide. Pure: the split, the step the totals suggest, the adds' current multiplier.
+ */
+export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }, adds: number, verdict: HumanVerdict, shield = 0): { hpMul: number; dmgMul: number; addsMul: number } {
+  const sN = shareOf(split, "summons", "arena");
+  let { hpMul, dmgMul } = s;
+  let addsMul = 1;
+  // A fight made long by a shield its minions hold: weaker minions first (`<boss>.minions` scales their health too).
+  if (hpMul < 1 && shield >= HUMAN_ADDS.shieldShare && adds > HUMAN_ADDS.floor + 1e-9) addsMul = Math.max(HUMAN_ADDS.floor / adds, hpMul);
+  if (dmgMul < 1 && sN >= HUMAN_ADDS.share) {
+    const sB = shareOf(split, "boss");
+    const sW = 1 - sN - sB;
+    const now = adds * addsMul;
+    // The adds' factor that alone brings the total to dmgMul (boss and world unchanged).
+    const room = HUMAN_ADDS.floor / now;
+    const alone = (dmgMul - sB - sW) / sN;
+    if (alone >= room) {
+      addsMul *= Math.min(1, alone);
+      dmgMul = 1;
+    } else {
+      const k = Math.min(1, room);
+      addsMul *= k;
+      // What the boss's own hits must still give up once the adds are at their floor.
+      dmgMul = sB > 0 ? clamp((dmgMul - sN * k - sW) / sB, 0.4, 1) : 1;
+    }
+  } else if (dmgMul > 1 && adds < 1 && addsMul === 1) {
+    addsMul = Math.min(1 / adds, dmgMul);
+    dmgMul = dmgMul / addsMul;
+  }
+  hpMul = Math.max(hpMul, HUMAN_ADDS.hpStep);
+  return { hpMul, dmgMul, addsMul };
 }
