@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CostMeter } from "@gen/pipeline";
-import { EvalIndex, EvalRun } from "./record";
+import { EvalIndex, EvalRun, type EvalItem } from "./record";
 import { missingCredentials, runSuite } from "./runner";
 import { buildIndex, listRuns, writeIndex, type Roots } from "./store";
 import { findSubject, priced, SUBJECTS } from "./subjects";
@@ -104,7 +104,7 @@ describe("subjects and summaries", () => {
   });
 
   it("computes a ratio metric over the whole run, so an item that yields nothing still costs", () => {
-    const items = [
+    const items: EvalItem[] = [
       { item: "a", rep: 1, ok: true, seconds: 1, usd: 0.1, metrics: { usable: 4, perUsable: 0.025 } },
       { item: "b", rep: 1, ok: false, seconds: 1, usd: 0.1, metrics: { usable: 0 } },
     ];
