@@ -26,6 +26,7 @@ import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stage
 import { intake } from "./stages/intake";
 import { unsupportedNote } from "./stages/unsupported";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
+import { withSheetPromises } from "./stages/promises";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { textPass, type TextPassResult } from "./text/pass";
@@ -265,7 +266,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   /* ------------------------------------- text: checks, comprehension, repair */
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
-  const sections: Sections = text.sections;
+  // The sheet's "no fighting" is a promise the repair keeps (stages/promises.ts), whether or not the brief wrote it down.
+  const sections: Sections = withSheetPromises(text.sections, axes);
   // The text check is the last part of the fill: close it before verification starts, so the progress
   // screen's first running stage is the one actually working (issue #112).
   await run.progress("fill", "done", 76);

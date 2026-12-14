@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon, type IconName } from "../icons";
-import { Stick, TouchControls, useTouchOptions } from "../TouchControls";
+import { Stick, TouchControls, fitStyle, useTouchOptions } from "../TouchControls";
 import { stickSides, touchButtonStyle, type TouchLayoutOptions } from "../touchPlace";
 import { touchLayout, type TouchControl } from "../../input/touch";
 
@@ -40,7 +40,7 @@ function OpenTouchButton({ c, touch }: { c: TouchControl; touch: TouchLayoutOpti
     <button
       type="button"
       className={`gx-tbtn gx-ow-tbtn-${c.id}${big ? " is-big" : ""}${c.id === "brake" || c.id === "place" ? " is-primary" : ""}${down ? " is-down" : ""}`}
-      style={touchButtonStyle(c.at, big, touch)}
+      style={fitStyle(touchButtonStyle(c.at, big, touch), touch, !!game?.twinStick)}
       aria-label={c.label}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);

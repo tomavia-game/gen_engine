@@ -5,7 +5,7 @@
  */
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { smoothDifficulty } from "@gen/verify";
+import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
@@ -214,10 +214,13 @@ export const lastResortFix: Fix = lastResortFixKeeping();
 /**
  * The player must defeat something but holds nothing that hurts: give the
  * primary weapon a plain swing (or an automatic shot when aiming is automatic).
+ * Never in a game whose brief promises no fighting: there the fights go instead
+ * (`peaceFix` in stages/promises.ts), and arming the player would break the promise.
  */
 export const weaponFix: Fix = {
   name: "weapon",
   apply(spec) {
+    if (promisesPeace(spec)) return { spec, changes: [] };
     const s = clone(spec);
     const w = s.weapons.find((x) => x.id === s.player.primary);
     const kind = s.player.aim === "auto" ? "auto_shot" : "melee_swing";
