@@ -150,7 +150,8 @@ function regionalMd(runs: RegionalRun[]) {
     runs.map((r) => [`${r.seed}${r.liveSeed ? "*" : ""}`, r.skill, r.outcome, `${mmss(r.seconds)} (cap ${mmss(r.cap)})`, r.deaths, r.damageTaken, r.kills, `${r.questsDone.length}/${r.questsTotal}`,
       `${r.bosses.filter((b) => b.won).length}/${spec.bosses.length}`, r.wallMs, r.stuck ? `${r.stuck.where}: ${r.stuck.note}` : r.error ?? ""])));
   const notWon = runs.filter((r) => r.outcome !== "won");
-  md.push(`**Headline:** ${runs.length - notWon.length} of ${runs.length} runs won${notWon.length ? `; not won: ${notWon.map((r) => `${r.skill}/s${r.seed} ${r.outcome}`).join(", ")}` : ""}. Deaths over all runs: ${runs.reduce((a, r) => a + r.deaths, 0)}.`, "");
+  const live = runs.filter((r) => r.liveSeed);
+  md.push(`**Headline:** on the play page's seed ${live.filter((r) => r.outcome === "won").length} of ${live.length} skills won (${live.map((r) => `${r.skill} ${r.outcome} in ${mmss(r.seconds)}, ${r.deaths} deaths`).join("; ")}). Over all seeds ${runs.length - notWon.length} of ${runs.length} runs won${notWon.length ? `; not won: ${notWon.map((r) => `${r.skill}/s${r.seed} ${r.outcome}`).join(", ")}` : ""}. Deaths over all runs: ${runs.reduce((a, r) => a + r.deaths, 0)}. Other seeds build other worlds from the same spec: a failure only there is a risk of the generator, not something a player of this game meets.`, "");
   // Where deaths cluster, over every run.
   const by = new Map<string, number>();
   for (const r of runs) for (const d of r.deathsAt) by.set(d.where.split(" at ")[0]!, (by.get(d.where.split(" at ")[0]!) ?? 0) + 1);
@@ -171,8 +172,16 @@ function regionalMd(runs: RegionalRun[]) {
   }
 }
 
+/** Stage numbers the run never saw active: passed the tick they began (or skipped), or not reached. */
+function unseen(r: MissionRun): number[] {
+  const seen = new Set(r.stages.map((s) => s.stage));
+  const last = r.outcome === "done" ? r.stageCount : Math.max(0, ...seen);
+  return Array.from({ length: last }, (_, i) => i + 1).filter((n) => !seen.has(n));
+}
+
 function missionRow(r: MissionRun) {
-  const stage = r.stages.length ? `${r.stages[r.stages.length - 1]!.stage}/${r.stageCount}` : `0/${r.stageCount}`;
+  const seen = r.stages.map((s) => s.stage);
+  const stage = `${seen.join(",") || "none"} of ${r.stageCount}`;
   return [r.quest + (r.replay ? " (replay)" : ""), r.kind, r.from, r.outcome, `${r.seconds}s / ${r.cap}s`, r.cpuMs, r.retries, r.deaths, r.drove, stage,
     [r.stuck ? `${r.stuck.objective}: ${r.stuck.note}` : r.error ?? "", r.note ? `NOTE: ${r.note}` : ""].filter(Boolean).join(" ")];
 }
@@ -186,8 +195,8 @@ function openMd(rep: OpenReport) {
   const passed = storyQuests.filter((q) => story.some((r) => r.quest === q && r.outcome === "done"));
   const chainBroke = story.find((r) => !r.replay && r.outcome !== "done");
   md.push(`**Headline:** story ${passed.length}/${storyQuests.length} missions passed${chainBroke ? `; the chain first broke at ${chainBroke.quest} (${chainBroke.outcome})` : ", the whole chain in one go"}; side ${extra.filter((r) => r.outcome === "done").length}/${extra.length} passed. Deaths: ${rep.runs.reduce((a, r) => a + r.deaths, 0)}. Traffic: ${rep.traffic.cars ? `${Math.round(rep.traffic.share * 100)}% of ${rep.traffic.cars} driven-car samples moving` : "no driven cars sampled"}.`, "");
-  md.push("## Missions", "", "`from`: chain = continued from the mission before; plan = the solver's planned start beside the giver; derived = a side mission started from the first story start that holds what it requires. Stage = the last stage reached of the mission's stages.", "");
-  md.push(table(["mission", "kind", "from", "outcome", "sim time / cap", "cpu ms", "retries", "deaths", "drove s", "stage", "stuck / note"], rep.runs.map(missionRow), 200));
+  md.push("## Missions", "", "`from`: chain = continued from the mission before; plan = the solver's planned start beside the giver; derived = a side mission started from the first story start that holds what it requires. Stages seen: the stages the bot saw active; a stage missing from a passed mission passed the tick it began (its objective already held).", "");
+  md.push(table(["mission", "kind", "from", "outcome", "sim time / cap", "cpu ms", "retries", "deaths", "drove s", "stages seen", "stuck / note"], rep.runs.map(missionRow), 200));
   if (rep.unstarted.length) md.push("Not played (no start): " + rep.unstarted.map((u) => `${u.quest} (${u.why})`).join("; "), "");
   if (rep.ladder) {
     const l = rep.ladder;
@@ -204,6 +213,8 @@ function openMd(rep: OpenReport) {
     if (r.note) md.push(`Note: ${r.note}.`, "");
     if (r.stages.length) md.push(table(["stage", "began at s", "instruction", "retries"], r.stages.map((s) => [`${s.stage}/${r.stageCount}`, s.at, s.instruction, s.retries ?? 0]), 200));
     else md.push("No stage began (the mission was never taken).", "");
+    const skipped = r.stages.length ? unseen(r) : [];
+    if (skipped.length) md.push(`Stages never seen active: ${skipped.join(", ")} (${r.outcome === "done" ? "each passed the tick it began: its objective already held" : "passed the tick they began"}).`, "");
     if (r.deathsAt.length) md.push("Deaths:", "", deathRows(r.deathsAt));
     if (r.stuck) md.push(`**${r.outcome}** at ${r.stuck.district || "?"} (${r.stuck.area} at ${r.stuck.x},${r.stuck.y}) while "${r.stuck.objective}": ${r.stuck.note}`, "");
     if (r.error) md.push(`Error: ${r.error}`, "");

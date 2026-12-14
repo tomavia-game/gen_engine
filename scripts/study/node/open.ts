@@ -212,6 +212,7 @@ export function playOpen(spec: GameSpec, o: OpenOptions): OpenReport {
     for (const m of main) {
       const chained = prev && prev.state.mode !== "won" ? prev : undefined;
       const a = playOne(spec, world, seed, m, o, chained, chained ? "chain" : "plan");
+      if (a.run.outcome === "done" && a.run.seconds < 5) a.run.note = `passed in ${a.run.seconds}s of play: check that it is not satisfied before the player does anything`;
       rep.runs.push(a.run);
       line(a.run);
       let next = a.run.outcome === "done" ? a.sim : undefined;
@@ -229,6 +230,7 @@ export function playOpen(spec: GameSpec, o: OpenOptions): OpenReport {
         const r = playOne(spec, world, seed, m, o, undefined, derived.has(m.quest) ? "derived" : "plan").run;
         const note = notes.get(m.quest);
         if (note) r.note = note;
+        else if (r.outcome === "done" && r.seconds < 5) r.note = `passed in ${r.seconds}s of play: check that it is not satisfied before the player does anything`;
         rep.runs.push(r);
         line(r);
       }
@@ -241,7 +243,7 @@ export function playOpen(spec: GameSpec, o: OpenOptions): OpenReport {
       disarm();
       const wallMs = Math.round(performance.now() - w0);
       rep.ladder = l ? { ...l, log: l.outcome === "done" ? [] : lastLines(40), wallMs, capped: l.outcome === "error" && isCap(l.error) } : null;
-      if (l) o.progress(`  ladder ${l.outcome} ${l.seconds}s, reached ${l.reached.join(", ") || "nothing"} of ${l.tiers.join(", ")}`);
+      if (l) o.progress(`  ladder ${rep.ladder?.capped ? "cap" : l.outcome} ${l.seconds}s, reached ${l.reached.join(", ") || "nothing"} of ${l.tiers.join(", ")}`);
     }
     // The law can be shaken off: three and five stars from the first story mission's start (cities only).
     if (seed === o.liveSeed && plan.won) {
