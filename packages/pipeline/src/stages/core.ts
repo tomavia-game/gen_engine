@@ -19,6 +19,7 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { recipeFor } from "@gen/design";
+import { lockPromised } from "./promises";
 
 type Beat = GameSpec["regions"][number]["beats"][number];
 
@@ -60,10 +61,8 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const beats = genreBeats.filter((b) => Object.values(regions).some((xs) => xs.includes(b)));
   const singleArena = recipe.regions.count[0] <= 1 || axes.structure === "arena";
   const minRegions = authored.regions.length >= 2 && !singleArena ? 2 : 1;
-  // Locks are the core when the request names them (a checklist line about keys or locks) and the game has them.
-  // (Stream D's promises table, stages/promises.ts, is not on this branch; when it lands this reads from it.)
-  const named = authored.brief.checklist.some((c) => (c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text));
-  const locks = named && keyGates(authored) > 0;
+  // Locks are the core when the request promised them (stages/promises.ts, `lockPromised`) and the game has them.
+  const locks = lockPromised(authored) && keyGates(authored) > 0;
   return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}) };
 }
 

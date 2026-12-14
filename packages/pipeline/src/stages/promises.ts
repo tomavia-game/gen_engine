@@ -59,7 +59,10 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   has_shop: NOTE_ONLY,
   has_upgrades: NOTE_ONLY,
   uses_archetype: NOTE_ONLY,
-  has_item_kind: NOTE_ONLY,
+  // Keys and locks (#67): a key to nothing still passes `has_item_kind key`, so what keeps the promise is a
+  // key gate. `lockPromised` reads the promise; the regional ladder's core (stages/core.ts) refuses a step
+  // that leaves no key gate in a game that made it, and fails the job if nothing that keeps one passes.
+  has_item_kind: { core: () => false, repairs: ["deadLocks (a key no lock asks for goes with its chests)"], guards: ["open_here", "open", "spine", "single"] },
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
   manual: NOTE_ONLY,
@@ -67,6 +70,11 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
 
 /** Engine-added goals (compile's engagement floor), not the creator's words: never a note, never core. */
 const engineGoal = (c: ChecklistItem) => c.id.startsWith("c_engaging_");
+
+/** Whether the request promised keys and locks: a `has_item_kind key` line, or a line whose text names keys or locks (#67). */
+export function lockPromised(spec: Spec): boolean {
+  return spec.brief.checklist.some((c) => !engineGoal(c) && ((c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text)));
+}
 
 /** Entries the spec does not meet, with their checklist item. */
 export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {

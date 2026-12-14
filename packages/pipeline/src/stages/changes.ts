@@ -10,7 +10,6 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
-import { beatNouns, CHALLENGE } from "./core";
 import { promiseNotes } from "./promises";
 
 const MAX = 12;
@@ -25,27 +24,8 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
   out.push(...renameLines(extra.renamed ?? [], spec));
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
-  // The kinds of challenge a kept place lost (its jumps, hazards, climbs): the genre of a place, said as plainly as a cut place (#38).
-  for (const r of spec.open ? [] : spec.regions) {
-    const before = authored.regions.find((x) => x.id === r.id);
-    if (!before) continue;
-    const lost = CHALLENGE.filter((k) => before.beats.some((b) => b.beat === k) && !r.beats.some((b) => b.beat === k));
-    if (lost.length) out.push(`Parts of ${r.name} were cut to make the game playable: its ${beatNouns([...lost])}.`);
-  }
-  // Locks that were opened and the keys that went with them (#67), for places and doors that still exist.
-  if (!spec.open) {
-    const opened = [
-      ...authored.regions.flatMap((r) => r.connections.filter((c) => c.gate && c.gate.kind !== "boss").filter((c) => {
-        const now = spec.regions.find((x) => x.id === r.id)?.connections.find((x) => x.to === c.to);
-        return now && !now.gate;
-      }).map((c) => `the way into ${authored.regions.find((x) => x.id === c.to)?.name ?? c.to}`)),
-      ...authored.objects.filter((o) => o.gate && o.gate.kind !== "boss" && spec.objects.some((x) => x.id === o.id && !x.gate)).map((o) => o.name),
-    ];
-    const uniq = [...new Set(opened)];
-    if (uniq.length) out.push(`${uniq.length === 1 ? "A lock was" : "Locks were"} opened to make the game playable: ${list(uniq)}.`);
-    const keys = authored.items.filter((i) => i.kind === "key" && !spec.items.some((x) => x.id === i.id)).map((i) => i.name);
-    if (keys.length) out.push(`${keys.length === 1 ? "A key was" : "Keys were"} cut because no lock needs ${keys.length === 1 ? "it" : "them"} any more: ${list(keys)}.`);
-  }
+  // What a kept place lost (its jumps, hazards, climbs, locked doors) and the locks opened are said once, by
+  // lockLines and placeLines below (#48), which cover what #38 and #67 first wrote here.
   const quests = authored.quests.filter((q) => !spec.quests.some((x) => x.id === q.id));
   const label = (q: GameSpec["quests"][number]) => `"${q.title}"`;
   if (quests.length) out.push(`${spec.open ? (quests.length === 1 ? "A mission was" : "Missions were") : quests.length === 1 ? "A quest was" : "Quests were"} cut to make the game playable: ${list(quests.map(label))}.`);
