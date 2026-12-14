@@ -49,6 +49,7 @@ export const CODES = {
   "progress.difficulty_curve": { severity: "warn", desc: "Difficulty drops sharply along the critical path." },
   "progress.difficulty_step": { severity: "warn", desc: "A region was more than RAMP.maxStep harder than the hardest region before it on the way in; its difficulty was lowered to that step (fixed)." },
   "item.unobtainable": { severity: "warn", desc: "An item that nothing gives the player." },
+  "object.chest_empty": { severity: "error", desc: "A chest with no item gives nothing: an error with neither item nor flag, a warning when it only sets a flag." },
   "item.key_unused": { severity: "warn", desc: "A key that no gate uses." },
   "win.unreachable": { severity: "error", desc: "The win condition can never be met." },
   "win.bypass": { severity: "warn", desc: "A win action can fire before the win condition is met." },
