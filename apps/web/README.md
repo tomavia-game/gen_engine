@@ -7,7 +7,7 @@ The Next.js site (App Router) deployed on Vercel: write a prompt, answer the onb
 | Path | File | What |
 |---|---|---|
 | `/` | `app/(site)/page.tsx`, `components/create/` | Prompt form, onboarding questions, resume banner for a job in progress |
-| `/make/[id]` | `app/(site)/make/[id]/page.tsx`, `components/make/` | Progress screen (`JobFlow`, `Progress`, `StageLedger`), and `ShotTaker`, which renders the draft off screen and uploads screenshots when the job asks for them |
+| `/make/[id]` | `app/(site)/make/[id]/page.tsx`, `components/make/` | Progress screen (`JobFlow`, `Progress`, `StageLedger`), and `ShotTaker`, which renders the draft off screen and uploads screenshots when the job asks for them (it posts `/shots/started` once the draft has loaded, so the server waits up to `SHOTS_LIMITS.slowWaitMs`) |
 | `/g/[id]` | `app/g/[id]/page.tsx`, `components/play/` | Play page (loads the bundle from the CDN and mounts `GamePlayer`), the creator's gallery note, the publish dialog for old drafts, share image (`opengraph-image.tsx`) |
 | `/gallery` | `app/(site)/gallery/page.tsx` | Every finished game, newest first |
 | `/evals` | `app/(site)/evals/page.tsx`, `components/evals/` | Model evals: one leaderboard per category |

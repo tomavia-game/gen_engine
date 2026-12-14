@@ -181,6 +181,20 @@ describe("AwsStorage", () => {
     expect(ddb.items.size).toBe(0);
   });
 
+  it("keeps the started mark beside the shots, out of them, and clears it with them", async () => {
+    const { ddb, storage } = setup();
+    expect(await storage.getShotsStarted("job1")).toBe(false);
+    await storage.putShotsStarted("job1");
+    expect(await storage.getShotsStarted("job1")).toBe(true);
+    expect(await storage.getShots("job1")).toBeNull();
+    await storage.putShots("job1", [{ label: "a", dataUrl: SHOT }]);
+    await storage.putShotsStarted("job1");
+    expect(await storage.getShots("job1")).toEqual([{ label: "a", dataUrl: SHOT }]);
+    await storage.deleteShots("job1");
+    expect(await storage.getShotsStarted("job1")).toBe(false);
+    expect(ddb.items.size).toBe(0);
+  });
+
   it("counts, treats expired counters as zero, and reads a missing manifest as empty", async () => {
     const { ddb, storage } = setup();
     expect(await storage.addToCounter("x", 2, 60)).toBe(2);

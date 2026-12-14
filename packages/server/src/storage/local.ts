@@ -11,7 +11,7 @@ import type { Job } from "@gen/spec";
  * back by the API handler under /api/files/... so URLs work without a CDN.
  *
  * Layout:
- *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json, db/counters/<name>.json,
+ *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json (and <jobId>.started.json), db/counters/<name>.json,
  *   db/refs/<gameId>.json (reference cards)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
  * The library is read in place from <libraryDir> and served as /api/files/lib/...
@@ -182,6 +182,15 @@ export class LocalStorage implements Storage {
 
   async deleteShots(jobId: string): Promise<void> {
     await rm(this.db("shots", `${jobId}.json`), { force: true });
+    await rm(this.db("shots", `${jobId}.started.json`), { force: true });
+  }
+
+  async putShotsStarted(jobId: string): Promise<void> {
+    await this.writeAtomic(this.db("shots", `${jobId}.started.json`), "true");
+  }
+
+  async getShotsStarted(jobId: string): Promise<boolean> {
+    return (await this.readJson<boolean>(this.db("shots", `${jobId}.started.json`))) === true;
   }
 
   async addToCounter(name: string, by: number, ttlSeconds: number): Promise<number> {
