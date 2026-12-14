@@ -926,6 +926,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** an arrest is never an escape: a mission about the law fails its stage when the player is arrested.
 - **Round C:** (to be replayed)
 
+### #149: The tutorial's driving tip names the starting vehicle while the step asks to steal another
+- **Seen in:** ringside-couriers, round A; severity minor; area sim
+- **Symptom:** in Rain Courier's first mission, tip 5 of 6 said "Walk up to a Drizzle and press E to get in" while the step was "Steal the Comet at Pim's Garage".
+- **Root cause (stream K):** the drive lesson (`DRIVE` in `packages/sim/src/open/tutorial/lessons.ts`) named the first non-boat vehicle of the spec (in Rain Courier the Drizzle, also the start vehicle), whatever the running mission asked for. Not caught because no test compared the lesson's words with the current step.
+- **Fix:** branch `openworld-k-m3-missions` (stream K, round B): while a mission stage is about a vehicle other than the one the player began it in (the one to steal, the one it hands out or names: `missionVehicle` in `missions/fails.ts`), the lesson names that vehicle with its own words ("Walk up to the Comet and press {interact} to get on."); otherwise it says what it said before.
+- **Check:** `packages/sim/src/open/tutorial/tutorial.test.ts`, describe "the drive lesson names the vehicle of the step (issue #149)": "with a steal stage running, the lesson names the vehicle to steal, not the first one in the game" (fails on the old code: "Walk up to a bike") and "with no stage about a vehicle, it says what it said before".
+- **Rule:** a tutorial tip shown during a step names what that step is about.
+- **Round C:** (to be replayed)
+
 ## worldgen
 
 ### #44: Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths
