@@ -214,6 +214,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **GitHub:** [#39](https://github.com/tomavia-game/gen_engine/issues/39)
 - **Severity / area:** major / sim
 - **Real player (pass 1):** Confirmed on screen. Ike's Back Room was accepted at 264.0 s and showed "Step 3 of 4" at 265.1 s (`086`; ![step 3 at accept](img/cannery-row-14-step3-at-accept.webp)). Hot Crates' "Talk to Rosa Vance" passed the tick it began (113.2 s). A person sees the tracker jump past two stages, and the mission's "buy the gun" never happens.
+- **Real player (pass 2, stitched):** "Reach Doyle Warehouse" passed the tick Doyle Warehouse was accepted: "Step 2 of 2" at once (`084`).
 - **Evidence:** botplay "stages never seen active": Ike's Back Room 1, 2, 4 of 4; Guns on the Pier 1; Doyle Warehouse 1; Smoke at the Depot 2; Sal's Price 2 and 3 of 3; Hot Crates 4; Pier Row Bounty 2. Trace of Ike's Back Room at 79.2 s: offered, started, advanced to stage 2, advanced to stage 3, in the same tick. The lost stage in Smoke at the Depot is "Find Tommy Shea in the Depot without being seen" (`talk tommy_shea`, fail `spotted harbour_police`): Tommy is the mission's giver, so talking to him to take the mission already satisfies it. That was the stealth the sheet's "Sneaking" feature promised, and the rescue the act 3 intro describes ("Krall has Tommy at the Tar Yards Depot; get him out").
 - **Reproduce:** game `4i84b8mgvg9kd665`, seed 735423814, `states/ikes_back_room.json` or `states/smoke_at_the_depot.json`; take the mission from its giver and watch the tracker.
 - **Expected:** a talk stage counts a conversation held while the stage is active; a reach stage counts arriving while it is active (or the build removes a stage that is already true when its mission starts and says so).
@@ -223,6 +224,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### cannery-row-02: The finale's "Clear the Krall Gunmen" needs the boss dead; "Reach the Gutting Floor" and "Defeat Victor Krall" then pass in the same tick, and Krall's pre-fight taunt plays after he dies
 - **GitHub:** [#73](https://github.com/tomavia-game/gen_engine/issues/73)
 - **Severity / area:** minor / pipeline (with sim)
+- **Real player (pass 2, stitched):** Not reached: in the finale state the mission was never offered (Maggie was 180 m away), see cannery-row-32.
 - **Evidence:** spec `king_of_the_cannery` stages: `clear krall_cannery`, `reach gutting_floor` (begin: call from Victor Krall "Five years I kept you in a cage. Now you come to me. Good."), `defeat victor_krall`. Trace: 528.6 s stage 2 "Defeat every enemy in Krall Cannery (8 left)" (11 left a moment later as the stage's three bombers and the floors count in), 562.4 s guide "Defeat the Victor Krall in Krall Cannery" while the tracker still reads stage 2; 623.1 s boss death, then in one tick "Reach Gutting Floor ..." advanced, "Defeat the Victor Krall." advanced, mission done, the call from Victor Krall, the "Doyle's Docks" banner. While the boss summons gunmen the guide flips between "Defeat every enemy in Krall Cannery (2 left)" and "Defeat the Victor Krall". The gutting floor is in the west of the Cannery (the bombers spawn there at about 13,33); the boss stands at 46,25, so "Defeat Victor Krall on the Gutting Floor" also names the wrong room.
 - **Reproduce:** `states/king_of_the_cannery-2.json` (stage 2 active, inside the Cannery); fight on.
 - **Expected:** stage 2 asks for the gunmen only and passes when they are down, the player then walks to the gutting floor, hears Krall's line, and fights him under "Defeat Victor Krall".
@@ -233,6 +235,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **GitHub:** [#46](https://github.com/tomavia-game/gen_engine/issues/46)
 - **Severity / area:** major / pipeline
 - **Real player (pass 1):** Not reached in pass 1 (305 s ended in act 2).
+- **Real player (pass 2, stitched):** Not reached: the Smoke at the Depot state ran out while walking to Tommy (`091`–`094`).
 - **Evidence:** engine instruction "Smash 3 Krall Stashes in Doyle Warehouse in Pier Row (0 of 3)". World: `int_doyle_warehouse` holds `krall_stash_a/b/c` (no look tags, so the library's default breakable) next to Lou Gatto; `int_tar_yards_depot` holds the model's "Stash Barrel A/B" (ids `relay_box_a/b`, "stack of oak liquor barrels, stencilled K") that no stage names. Bot: stage 3 began at 44.8 s in the Tar Yards and passed at 94.4 s after driving back to Pier Row. Tommy's own line agrees with the engine, not the story: "Destroy 3 Krall Stashes at Doyle Warehouse in Pier Row. Stay unseen in the Depot."
 - **Reproduce:** `states/smoke_at_the_depot-3.json`.
 - **Expected:** the stash is in the Depot, the stage names the Depot, the barrels the model wrote are the targets.
@@ -261,6 +264,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#56](https://github.com/tomavia-game/gen_engine/issues/56), [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#62](https://github.com/tomavia-game/gen_engine/issues/62)
 - **Severity / area:** major / pipeline (asset choice; assets for the missing 1930s figures)
 - **Real player (pass 1):** Confirmed on screen. The label "a Krall Gunman" sits over a uniformed police officer with a peaked cap and pistol (`091`; ![gunman as police](img/cannery-row-10-gunman-as-police.webp)). At 198 s a man in the same uniform stands beside the player right after the script had killed a patrolman (`068`); the log shows him to be a Krall gunman. A person in a street fight cannot tell which uniform is the law: the script itself punched a patrolman to death and then a gunman. Maggie's portrait (the Clerk sprite) reads as a boy in a green cap (`010`).
+- **Real player (pass 2, stitched):** Victor Krall, the detective and the riot squad were not on screen in pass 2. Wren Pike's portrait is an elderly woman (`072`).
 - **Evidence:** ![cast](img/cannery-row-01-cast.webp) Patrolman ("blue-coat cop, domed helmet, nightstick") = `enm_kobold_miner`; Krall Gunman ("thug in pinstripe suit, fedora") = `enm_m_officer_pistol`, a uniformed police officer; Detective ("trench coat, grey fedora") = `enm_alien_grunt`, a green alien in a space helmet with a ray gun; Riot Squad = `enm_shield_bot`; Yard Watchman ("heavy black coat, oil lantern") = `enm_tribal_mask`; boss Victor Krall ("broad man in white suit, red tie") = `bos_m_hollow_king`, a molten rock golem; NPC Victor Krall = `npc_mechanic`, a chibi mechanic (two pictures for one man, both in the Cannery); Lou Gatto ("mean, collects debts with his fists") = `chr_m_businesswoman`. In a street fight the police look like monsters and the gangsters look like police. The library had closer pictures: `enm_m_riot_officer` (4.7), `enm_m_security_guard` (4.7), `enm_m_dock_bruiser` and `enm_m_gang_shooter` were in the shortlists (`assets.json` alts). The two sprites the build generated (Krall Bruiser, Krall Bomber) are exactly right.
 - **Reproduce:** `assets.json` slots `enemy:*`, `boss:victor_krall`, `npc:*`; pictures in `library/enemy/`, `library/boss/`, `library/character/`.
 - **Expected:** humans for human enemies, police that look like 1930s police, a boss who looks like a man in a white suit; a custom sprite for the final boss when nothing fits.
@@ -280,6 +284,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **GitHub:** [#89](https://github.com/tomavia-game/gen_engine/issues/89)
 - **Severity / area:** minor / assets (with pipeline)
 - **Real player (pass 1):** Confirmed and widened. The Beer Truck is a modern box truck (`019`, `073`). The Blue Anchor Bar has flat-screen television units on its back wall (`010`). The Velvet Room, a 1930s club, is a lawn with café parasols, a park bench and a lit vending machine (`042`; ![velvet room](img/cannery-row-15-velvet-room.webp)). A sofa stands on the grass in a harbour park (`069`). The street itself (brick, cobbles, gas lamps) reads as period.
+- **Real player (pass 2, stitched):** Bank Row is a district of dark blue glass and steel towers (`040`, `048`, `072`–`077`, `147`–`156`; ![bank row](img/cannery-row-22-bank-row-glass.webp)). A pirate ship lies moored by the Pier Row lighthouse (`107`, `128`). The Doyle Warehouse's floor is a lawn (`079`, `098`). In daylight the Fishtown streets read well (`018`–`025`).
 - **Evidence:** vehicles `rattler_coupe` = Compact Hatchback (hue turned), `beer_truck` = Box Truck, `police_sedan` = Police Cruiser (light bar), `harbour_launch` = pirate Sloop with sails, `delivery_motorcycle` = Street Motorbike; only `black_roadster` = Roadster reads as a period car. `prop:downtown:light` = Lit Vending Machine, `prop:meadow:tall` = Blossom Tree, the hero is `chr_m_driver` "Getaway Driver" (modern). The title card (`titlecard.jpg`) is a convincing 1930s foggy harbour: fog-horn tower, period car, police in peaked caps. Names, guns (revolver, drum machine gun, fire bottles) and text are period.
 - **Reproduce:** `assets.json` vehicle and prop slots.
 - **Expected:** period vehicles and street furniture, or at least no anachronisms where an alternative exists.
@@ -290,6 +295,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **GitHub:** [#51](https://github.com/tomavia-game/gen_engine/issues/51)
 - **Severity / area:** major / verify
 - **Real player (pass 1):** Mixed. Ordinary enemies are fragile: every one the script hit died to one punch (a patrolman, a gunman, three mission gunmen; damage 16–32). But they hit hard: the only mission fight (Ike's Back Room) cost a fresh Steel Vest and 54 of 90 health in 24 s. A patrolman's three hits at one star ended in an arrest. So street fights are short but not free for a scripted player. The boss (the x0.32 that this issue is about) is still unseen in the real player.
+- **Real player (pass 2, stitched):** One knockout in about 620 sim s. In the finale state, at the Cannery gate at night with 2–4 stars, a Krall Bruiser (31, 31) and a bomber's fire (23) took 85 health in under 3 s. Ambient enemies there hit hard; the scripted player arrived with 90/90 and lost.
 - **Evidence:** bundle balance `victor_krall.damage: 0.32, victor_krall.hp: 1.34`; with `DIFFICULTY_SETTING.tough.enemyDamage` 1.3 the boss hits at 0.42 of a standard-difficulty boss. Boss toughness tier 2 of 5. Traces: 3 Krall Bruisers (toughness 4) down in 4 s with brass knuckles; 3 Krall Gunmen in under 3 s; the whole Ike's Back Room fight 2.8 s. The bot lost no life in any mission.
 - **Reproduce:** `states/a2_pier_row_bounty.json`, `states/ikes_back_room.json`, `states/king_of_the_cannery-2.json` with the bundle balance.
 - **Expected:** "Brutal and unforgiving: enemies hit harder" (the sheet's own words) holds after balancing; auto-balance aims at a harder window for a tough game, not the standard one.
@@ -300,6 +306,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **GitHub:** [#75](https://github.com/tomavia-game/gen_engine/issues/75)
 - **Severity / area:** minor / sim
 - **Real player (pass 1):** Confirmed on screen. Stepping out of Ike's Pawn at 270.0 s, the minimap chip read "a Krall Gunman 1 m" while the 3D view was still black (`088`; ![black after door](img/cannery-row-11-black-after-door.webp), cannery-row-19). The fight that followed cost the Steel Vest and 54 health.
+- **Real player (pass 2, stitched):** The bounty's Bruisers were spawned at the boathouse while the player stood in the Tar Yards, so they did not land on the player this time. The guide sent the player to ambient Bruisers instead (cannery-row-29).
 - **Evidence:** Pier Row Bounty trace: player at about 18.7,50.0; bruisers spawned at 17.5,50.5, 19.5,47.5, 19.5,47.5 on the tick the mission started (0.1 s), with Sal's bark "Those Bruisers are down. I like a tidy pier." in the same tick (the bark's condition is `guns_on_the_pier` done). Ike's Back Room: three gunmen 1 to 3 tiles from Ike's door the moment the player steps out. `OPEN_FAIR.minSpawnDistance` is 24 tiles and "never on screen".
 - **Reproduce:** `states/a2_pier_row_bounty.json`, accept Sal's offer.
 - **Expected:** mission foes appear off screen or arrive (run in, drive up), with the tell; a bark that matches the moment.
@@ -334,6 +341,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### cannery-row-13: Companions and characters contradict the story; the Cannery Key can be had early
 - **GitHub:** [#80](https://github.com/tomavia-game/gen_engine/issues/80), [#81](https://github.com/tomavia-game/gen_engine/issues/81)
 - **Severity / area:** minor / pipeline
+- **Real player (pass 2, stitched):** The Depot strongbox was not reached. Tommy and Sal both follow as companions from act 2 on (left panel from `071`), and Tommy also stands in Doyle Flat giving missions (`094`, `112`).
 - **Evidence:** `open.life.companions`: Tommy Shea (fighter) and Sal Moreno (gunner) both join "after hot_crates" (act 1), but Tommy is Krall's prisoner at the Depot until act 3 (act 3 intro) and Sal is met in act 2. The Moreno Crew faction's members are `krall_gunman` and `krall_bruiser`. The `cannery_key_chest` ("Depot Strongbox", item `cannery_key`) stands in the Tar Yards Depot interior, reachable during "Smoke at the Depot", two missions before "Top of the Smokestack" hands out the key; the Cannery's gate takes that key (not played: to confirm in part 2).
 - **Reproduce:** spec `open.life`, `factions`, `objects`; world `int_tar_yards_depot`.
 - **Expected:** a companion joins when the story frees or meets them; the key's only source is the mission that gives it.
@@ -343,6 +351,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 ### cannery-row-14: Bank Row Sprint is six checkpoints on one straight street, 6 seconds for 120 dollars, repeatable
 - **GitHub:** [#110](https://github.com/tomavia-game/gen_engine/issues/110)
 - **Severity / area:** polish / pipeline
+- **Real player (pass 2, stitched):** The activity card says "Timed: 30 seconds" (`151`); the run was stopped after checkpoint 2.
 - **Evidence:** trace: checkpoints at x 102.8, 114.5, 126.3, 138.1 on y 96, then 139.6,85.8 and the Velvet Room; done in 5.8 s; "Pays cash every win".
 - **Reproduce:** `states/a3_bank_row_sprint.json`.
 - **Expected:** a route with turns worth the reward, or a rival car as the description says.
@@ -387,8 +396,9 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check compares the sheet's promise with `meta.minutes`.
 
 ### cannery-row-19: Leaving any building, the 3D world is black for a while, and the game runs on: a gunman 1 m away while the screen shows nothing
-- **GitHub:** new
+- **GitHub:** [#132](https://github.com/tomavia-game/gen_engine/issues/132)
 - **Severity / area:** minor / runtime
+- **Real player (pass 2, stitched):** Seen again on every exit: `016`/`017`, `036`–`038`, `048`, `055`/`056`, `059`/`060`, `080`, `088`, `090`, `095`–`097`, `117`/`118`, `126`, `143`–`146`. The views stay black for 0.5–15 s of sim time; `143`–`146` stay black for 5 s in the open street right after a state load.
 - **Evidence:** every exit from an interior in pass 1 shows a black 3D view with the HUD drawn over it: `017`/`018` (24.7–25.3 s, the bar's exit at 23.7 s), `037`/`038` (73.3–74.1 s), `051` (119.8 s), `059` (144.1 s), `065` (164.7 s), `088`/`089` (270.3–271.0 s, exit at 270.0 s). The world is drawn again by the next screenshot, 2 to 17 s of sim time later. In `088` the minimap chip reads "a Krall Gunman 1 m" with the mission's three gunmen at the door, and the armour took its first hit at 273 s. ![black after door](img/cannery-row-11-black-after-door.webp)
 - **Reproduce:** game `4i84b8mgvg9kd665`, any save; walk out of the Blue Anchor Bar or Ike's Pawn.
 - **Expected:** the street is drawn on the first frame outside, or the sim holds (no input, no enemies acting) until it is.
@@ -396,7 +406,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the build's visual check uses still screenshots after load; no check measures frames drawn after an area change.
 
 ### cannery-row-20: The Doyle Flat landmark is a fire hydrant as tall as a two-storey house, the first thing the player sees
-- **GitHub:** new
+- **GitHub:** [#129](https://github.com/tomavia-game/gen_engine/issues/129)
 - **Severity / area:** minor / pipeline (landmark art choice; runtime for the size)
 - **Evidence:** `005`–`007`, `023`–`025`, `066`, `074`: a red hydrant taller than the green car beside it, reaching the second-floor windows, at the start position. `assets.json`: `landmark:doyle_flat` = `prop_city_fire_hydrant`. Other landmarks got a sign or a lamp (`night_fares` = Metal Sign, `krall_office` = Pendant Lamp). ![giant hydrant](img/cannery-row-12-giant-hydrant.webp)
 - **Reproduce:** a fresh start; the hydrant is in the opening view.
@@ -414,8 +424,9 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the reward chip is made in the sim (`packages/sim/src/open/missions/offers.ts`) and no text check reads it.
 
 ### cannery-row-22: The Revolver Maggie hands over has no rounds, and the tutorial tells the player to fire it
-- **GitHub:** new
+- **GitHub:** [#130](https://github.com/tomavia-game/gen_engine/issues/130)
 - **Severity / area:** minor / sim
+- **Real player (pass 2, stitched):** Changed: the Drum Machine Gun can be held and fired. The weapon card shows "DRUM MACHINE GUN 13/40 \| 32" in the states the bot played (`079`–`090`), so pass 1's "never on the HUD" was only the current-weapon card. The empty Revolver stands ("REVOLVER 0/10 \| 0" in every fresh-start state: `027`–`046`, `131`–`156`). Also the weapon card says "FIRE BOTTLE No ammo needed" over a count badge of 3 (`061`, cannery-row-33).
 - **Evidence:** from 53.2 s (the reward) to the end of the run the weapon card reads **REVOLVER 0/10 | 0** (`026`–`095`). The hint "Press K to fire the Revolver." appears at 46.8 s and again at 53.2 s (`026`). The spec's `player.secondary` is the revolver, so it was already on the wheel; the reward item `revolver_item` added nothing the player could fire. Ike's "Try the new gun on them" (the Drum Machine Gun, picked up at 263.5 s) never shows on the HUD's weapon buttons (K revolver, L fire bottle, F bandages); the script did not open the weapon wheel, so whether it was selectable is to check. The whole Ike's Back Room fight was fought with brass knuckles. ![empty revolver](img/cannery-row-16-empty-revolver.webp)
 - **Reproduce:** a fresh start; finish Krall's Beer Truck and look at the weapon card.
 - **Expected:** a gun given by the story comes with a magazine; the fire hint waits until it has rounds, or says where to buy them.
@@ -423,7 +434,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bots fight with whatever works (brass knuckles), so an empty gun costs them nothing.
 
 ### cannery-row-23: The fog is drawn as brown blurred blobs over the camera, like smudges on a lens
-- **GitHub:** new
+- **GitHub:** [#143](https://github.com/tomavia-game/gen_engine/issues/143)
 - **Severity / area:** polish / runtime
 - **Evidence:** round, out-of-focus brown and grey discs hang over the whole view from the start and thicken after the fog horn (`005`–`007`, `021`–`028`, `066`–`072`). In `066` they cover the street around the player. ![fog smudges](img/cannery-row-17-fog-smudges.webp)
 - **Reproduce:** a fresh start at night.
@@ -432,8 +443,9 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no visual check of weather.
 
 ### cannery-row-24: Interiors look like walled yards on a street, and ordinary buildings have no minimap
-- **GitHub:** new
+- **GitHub:** [#144](https://github.com/tomavia-game/gen_engine/issues/144)
 - **Severity / area:** polish / runtime (with pipeline for the furniture)
+- **Real player (pass 2, stitched):** Confirmed in more rooms: the Doyle Warehouse is a lawn with a bench and pots (`079`, `098`); `int_b16` again has an empty minimap (`057`–`060`). Doyle Flat is a plain room (`094`).
 - **Evidence:**
   - Every interior seen (the Blue Anchor Bar `008`, Ike's Pawn `056`, the Velvet Room `040`, the ordinary `int_b16` `060`) is a roofless box of brick walls standing on a cobblestone plane that runs to the screen edges. None was blank or floating.
   - The Velvet Room's floor is a lawn, with parasols and a park bench (`042`).
@@ -445,7 +457,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no visual check of interiors; the DOM pass does not see canvas-drawn bubbles.
 
 ### cannery-row-25: "Flask Hunt" finds stashes, not flasks: the Silver Flask counter stays 0 / 6, the item text says 10, and the hunt leads into Pier Row
-- **GitHub:** new (the wrong district is in the family of [#76](https://github.com/tomavia-game/gen_engine/issues/76))
+- **GitHub:** [#128](https://github.com/tomavia-game/gen_engine/issues/128)
 - **Severity / area:** minor / pipeline
 - **Evidence:** offer "Find 3 hidden Silver Flasks around Fishtown" (`053`). The stage is `discover secret x3`; the three stashes gave 18 dollars, a bandage and a drum magazine (log ticks 9576, 10851, 12316). The HUD chip "Silver Flask 0 / 6" never moved (`005`–`095`), while the item text says "Find all 10 hidden flasks". Stash 2 of 3 is "in Pier Row" (`066`). The log counts 27 secrets in the world.
 - **Reproduce:** take Flask Hunt at Ike's Pawn after Krall's Beer Truck.
@@ -454,8 +466,9 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bot passes on any three secrets; no check compares a collectible's stated total with the world's.
 
 ### cannery-row-26: Arrested with no card and two contradicting toasts; the law is lost by standing in the delivery room
-- **GitHub:** new
+- **GitHub:** [#134](https://github.com/tomavia-game/gen_engine/issues/134)
 - **Severity / area:** minor / sim (with runtime for the card)
+- **Real player (pass 2, stitched):** A knockout also shows no card. At 470.7 s a Krall Bruiser and a bomber took the player down at the Cannery gate, and the only message was the toast "A Krall Bruiser took you down. You woke up at Doyle Warehouse. You lost 140 Dollars." (`123`). The escape stage again passed inside the Velvet Room (`139`–`142`).
 - **Evidence:**
   - At 1 star a patrolman 1.3 tiles away hit the player three times for 12 (72 to 36/90). The player was then arrested (log tick 14173) with two toasts in the same tick: "Busted. You paid 14 dollars and kept your gear." and "You went down. You woke up at Doyle Flat. You lost 14 Dollars."
   - The screen shows neither: only a "Saved" chip, and the player 13 tiles away at full health (`073`, `074`). The script's report counts it as a death "without the death screen".
@@ -466,8 +479,9 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the escape probes count only that stars go out, not how.
 
 ### cannery-row-27: The Beer Truck is no faster than running
-- **GitHub:** new
+- **GitHub:** [#131](https://github.com/tomavia-game/gen_engine/issues/131)
 - **Severity / area:** minor / sim (vehicle tuning; stream C)
+- **Real player (pass 2, stitched):** Hot Crates' 30 s timer was failed once in three tries by the scripted player on foot, on the Velvet Room's threshold (`042`–`045`; ![time out](img/cannery-row-20-crates-time-out.webp)). The drive in the Beer Truck reached 35 km/h in daylight (`023`), then took a wrong turn into Pier Row (`024`).
 - **Evidence:** pass 1 drove the truck about 25 tiles in 10.2 s and 27 tiles in 10.4 s (about 2.5 tiles/s, top speed on the HUD 26 km/h), stopping dead once at a turn (`024`, `025`). It then ran the 44 tiles to Bank Row on foot in 16.8 s (2.6 tiles/s) and delivered the crates on foot inside the 30 s timer, not using the truck the stage hands out. The bot also drove the truck slowly (botplay "drove 0.8 s" in Hot Crates).
 - **Reproduce:** pass-1 beats 019–026 (positions in `log.jsonl`).
 - **Expected:** even a heavy truck is clearly faster than a sprinting man on a straight street; a timed delivery is worth driving.
@@ -475,8 +489,9 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the timer check (`OPEN_FAIR.minSecondsPer100`) is measured on the fastest vehicle the stage provides; nothing compares vehicle speed with running speed.
 
 ### cannery-row-28: HUD boxes overlap or cut their text
-- **GitHub:** new
+- **GitHub:** [#140](https://github.com/tomavia-game/gen_engine/issues/140)
 - **Severity / area:** polish / runtime
+- **Real player (pass 2, stitched):** Pass 2's 14 DOM findings are the same kinds as #140 (and #141 for cut lines): the THEN line cut in 6 more trackers; the flask chip under three different toasts; the NEXT panel over the region banner, now by 82 x 31 px; "INSIDE VELVET RO..."; the title synopsis. One new kind: the vehicle card cuts its name, "Beer Tr... YOURS", seen 7 times (`105`–`111`).
 - **Evidence:** the DOM pass of pass 1:
   - the title synopsis is cut with an ellipsis (`002`);
   - the NEXT panel overlaps the region banner by 38 x 9 px (`005`);
