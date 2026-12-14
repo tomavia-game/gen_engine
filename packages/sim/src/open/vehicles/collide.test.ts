@@ -52,7 +52,9 @@ describe("crashes, wrecks and explosions", () => {
       if (g.drainEvents().some((e) => e.t === "explosion")) boom = T(g);
     }
     expect(boom - t0).toBeGreaterThanOrEqual(VEHICLE.wreckDelay - 0.02);
-    expect(v.gone).toBe(true);
+    // The burnt wreck stays (parity/destruction.test.ts covers what it is).
+    expect(v.gone).toBe(false);
+    expect(v.flags & Flag.Wrecked).toBeTruthy();
     expect(g.player.hp).toBe(g.player.maxHp);
   });
 

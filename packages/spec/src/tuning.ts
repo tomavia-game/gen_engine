@@ -51,6 +51,20 @@ export const SIDE = {
   groundPoundSpeed: 30,
   /** Pixels-of-forgiveness, in tiles: nudge around a corner the head clips. */
   cornerCorrection: 0.25,
+  /**
+   * Dashing into a wall whose top is at most this far above the feet pops up onto it (research 5.4
+   * #12, Celeste's dash corner correction). Only adds reach; the worldgen arc model ignores it.
+   */
+  dashLedgeSnap: 0.25,
+  /**
+   * The same step-up for a fall that lands a few pixels short of a ledge while pressing toward it.
+   * Off (0): with it on (0.15-0.25) the guide-following bot ends up on a one-way platform over the
+   * side_emberwake (seed 2) boss and never drops down (a bot weakness, verify/src/dynamic). Turn on
+   * once the bot drops through to reach a boss below it.
+   */
+  ledgeSnap: 0,
+  /** A wall jump is allowed with the wall this far (tiles) off the body (Celeste: 3/8 of a body width). */
+  wallJumpReach: 0.2,
   climbSpeed: 4.5,
   /** Seconds of invulnerability after being hurt. */
   hurtInvuln: 1.0,
@@ -68,9 +82,21 @@ export const TOP = {
   decelTime: 0.06,
   dashSpeed: 20,
   dashTime: 0.2,
+  /**
+   * Seconds from the start of one dodge roll to the next. The convention is 0.2 to 0.6 s; 0.55 was tried in the
+   * feedback round and, together with that round's combat changes, the playtest bot lost the survival
+   * reference game's finale on seed 4 (it wins at 0.7), so it stays at 0.7 until the bots cope
+   * (packages/sim/src/parity/top.test.ts keeps the target as a todo).
+   */
   dashCooldown: 0.7,
   sprintMul: 1.45,
   hurtInvuln: 0.8,
+  /**
+   * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
+   * contact hit carries the player about one to two body widths clear of what hit them (research
+   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control.
+   */
+  knockbackHold: 0.1,
 } as const;
 
 /* ----------------------------------------------------------------- combat */
@@ -364,8 +390,11 @@ export const CLOCK = {
   day: 7,
   dusk: 18,
   night: 20,
-  /** Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes earlier). */
-  duskWarning: 30,
+  /**
+   * Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes
+   * earlier, up to `warnMax`). Research note 8.2 #7: dusk gives 60-90 s.
+   */
+  duskWarning: 60,
   /**
    * Far from shelter the warning comes early enough to walk back: the straight line to the nearest
    * shelter times `walkDetour` (roads and walls make the way longer), at walking speed, plus `homeSlack`
@@ -425,6 +454,34 @@ export const VEHICLE = {
   explodeDamagePct: 35,
   /** Explosion damage to other walkers and vehicles in the radius. */
   explodeDamage: 60,
+  /**
+   * Damage stages as shares of max hp (destruction.ts): at or under `dented` the body shows it, at or under
+   * `smoking` the engine smokes and the vehicle loses speed.
+   */
+  stage: { dented: 0.6, smoking: 0.3 },
+  /** Top speed and acceleration of a smoking vehicle, and of a burning one, as shares of normal. */
+  smokingTop: 0.85,
+  burningTop: 0.6,
+  /**
+   * The blast: full damage inside `explodeCore` of the radius, falling in a line to `explodeEdge` of it at the
+   * rim. Vehicles and wrecks within `explodePushRadius` radii are thrown outward at up to `explodePush` tiles
+   * per second (divided by their mass).
+   */
+  explodeCore: 0.4,
+  explodeEdge: 0.35,
+  explodePush: 9,
+  explodePushRadius: 1.6,
+  /** A vehicle a blast finishes off burns only this long before its own blast (a chain reaction; above FAIR.minTell). */
+  chainDelay: 1.2,
+  /**
+   * The burnt wreck: it stays at least `wreckLinger` seconds and is then removed once the player cannot see it,
+   * or after `wreckLingerMax` wherever it is; at most `wreckCap` wrecks exist (the oldest goes first). Other
+   * vehicles push it as a body of `wreckMass` times its mass.
+   */
+  wreckLinger: 20,
+  wreckLingerMax: 45,
+  wreckCap: 10,
+  wreckMass: 0.6,
   /** How close the player must be to get in, tiles (from the vehicle's edge). */
   enterRange: 1.8,
   /** Ambient traffic drives at this share of its top speed. */
@@ -456,6 +513,49 @@ export const VEHICLE = {
   stuckReset: 5,
   /** Pursuers keep this far behind the player unless ramming. */
   pursueGap: 5,
+  /* ---- Handling feel (stream C driving; asserted in packages/sim/src/parity/driving.test.ts). ---- */
+  /**
+   * Front-loaded thrust: forward acceleration is `acc * thrustPeak * max(thrustFloor, 1 - share^thrustExp)`
+   * with share = speed / top, so half the top speed comes early and the last tenth takes a while; each kind
+   * still reaches about nine tenths of its top speed in its `accel` seconds.
+   */
+  thrustPeak: 1.6,
+  thrustExp: 2,
+  thrustFloor: 0.2,
+  /**
+   * Rolling with the stick let go (the player's vehicle): engine braking and drag of `acc * coast * rollDrag *
+   * (rollFloor + (1 - rollFloor) * share)`, strong at speed and gentle near a stop, so a car rolls on for
+   * seconds. Easing the stick off while still pushing it (and every AI driver) keeps the full `coast`.
+   */
+  rollDrag: 0.9,
+  rollFloor: 0.3,
+  /**
+   * Yaw rate falls above `turnPeakShare` of top speed to `turnAtTop` of the peak at `turnFallEnd` of top
+   * speed and beyond; the handbrake skips that fall-off (and turns `handbrakeYaw` times faster).
+   */
+  turnPeakShare: 0.25,
+  turnFallEnd: 1,
+  turnAtTop: 0.55,
+  handbrakeYaw: 1.3,
+  /**
+   * Glancing wall hits: under `glanceAngle` degrees between the velocity and the wall the heading swings
+   * `glanceAlign` of the way along the wall each tick of contact and the speed along the wall loses only
+   * `glanceFriction` times the speed into it (scraping); only the speed into the wall counts toward crash
+   * damage. Steeper hits stop and bounce as before.
+   */
+  glanceAngle: 40,
+  glanceAlign: 0.5,
+  glanceFriction: 0.2,
+  /**
+   * Off-centre vehicle hits spin the struck vehicle: angular impulse = contact lever (along its drawn length and
+   * width) times the impulse over its moment of inertia, times `spinGain`, capped at `spinMax` rad/s, decaying
+   * by `spinDamp` of itself per second (total turn about the start rate / spinDamp).
+   */
+  spinGain: 1.2,
+  spinMax: 12,
+  spinDamp: 6,
+  /** Share of a spin the vehicle the player drives takes (their own taps and armed rams turn them less than they turn others). */
+  spinPlayer: 0.4,
 } as const;
 
 /** Ambient life (S2). Indexed 0..5 by a district's traffic or peds tier. */
@@ -504,8 +604,12 @@ export const WANTED = {
   /** A pedestrian witness reports after this many seconds unless the player is out of sight by then. */
   reportDelay: 3,
   witnessRadius: 14,
-  /** Seconds unseen to drop one star, and search circle radius, indexed 0..5 by stars. */
-  escape: [0, 8, 12, 18, 24, 30],
+  /**
+   * Seconds unseen to drop one star, and search circle radius, indexed 0..5 by stars. Losing the
+   * whole level from n stars takes the sum (8, 20, 38, 62, 90 s): never longer than the community
+   * timings of the reference games (30, 45, 60, 75, 90 s; research note 4.1), kinder at low stars.
+   */
+  escape: [0, 8, 12, 18, 24, 28],
   searchRadius: [0, 30, 40, 55, 70, 90],
   /** Max live pursuers on foot and in vehicles, indexed 0..5 by stars. */
   foot: [0, 2, 4, 6, 7, 8],
@@ -580,8 +684,12 @@ export const ECONOMY = {
 export const BLOCKS = {
   /** Hits to mine by hardness tier (with a tier-1 tool of the right kind divide by power[1]). */
   hits: [1, 3, 5, 8, 12],
-  /** Damage per hit by tool tier, indexed 0..5 (0 = hand). */
-  power: [1, 1.6, 2.4, 3.4, 4.6, 6],
+  /**
+   * Damage per hit by tool tier, indexed 0..5 (0 = hand). Each tier is 1.5x the one below and the
+   * first right tool about 3x the bare hand (research note 8.2 #1: wood, stone, iron each cut the
+   * time by 1.5-2x).
+   */
+  power: [1, 1.6, 2.4, 3.6, 5.4, 8.1],
   /** A hit with the wrong tool kind (or by hand) counts this much. */
   wrongTool: 0.5,
   /** Reach for mining and placing, tiles from the player's centre. */
@@ -855,8 +963,8 @@ export const STORY = {
 
 /** V1 survival depth (sim). */
 export const NEEDS = {
-  /** Seconds from full to empty, by spec.open.needs.hunger and .warmth 1..5. */
-  hungerSeconds: [900, 720, 560, 420, 300],
+  /** Seconds from full to empty, by spec.open.needs.hunger and .warmth 1..5. Hunger: 20 to 8 minutes (research note 8.2 #5). */
+  hungerSeconds: [1200, 960, 780, 600, 480],
   warmthSeconds: [240, 190, 150, 120, 90],
   /** Below this share the HUD warns; at 0 health drains by this percent of max per second, never below `floorPct`. */
   low: 0.25,

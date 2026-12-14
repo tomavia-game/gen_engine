@@ -22,7 +22,7 @@ import type { Game } from "../../game";
 import { hurtPlayer } from "../../combat/damage";
 import { vdata } from "./data";
 import { steer, integrate } from "./drive";
-import { forwardSpeed, isVehicle, statsOf, wrecking } from "./entity";
+import { damageTop, forwardSpeed, isVehicle, statsOf, wrecking } from "./entity";
 import { exitSpot, unloadCrew } from "./crew";
 import { adopt } from "./dyn";
 import { notify, vehicleEvent } from "./events";
@@ -264,7 +264,7 @@ function drivePlayer(g: Game, v: Entity): void {
   const locked = p.stunT > 0;
   const mx = locked ? 0 : inp.moveX;
   const my = locked ? 0 : inp.moveY;
-  steer(g, v, { x: mx, y: my, mag: Math.min(1, Math.sqrt(mx * mx + my * my)), brake: g.held(Button.Dash) }, wrecking(v) ? 0.6 : 1);
+  steer(g, v, { x: mx, y: my, mag: Math.min(1, Math.sqrt(mx * mx + my * my)), brake: g.held(Button.Dash), roll: true }, damageTop(v));
   const impact = integrate(g, v);
   if (impact > 0) onImpact(g, v, null, impact);
   if (g.pressed(Button.Jump)) {
