@@ -52,3 +52,16 @@ describe("text", () => {
     expect((await v(s)).report.ok).toBe(false);
   });
 });
+
+describe("cut-off lines (#65, #93)", () => {
+  it("flags a goal, title, win text or choice that ends mid-phrase, and nothing in the fixtures", async () => {
+    const { plainTextIssues } = await import("./text");
+    for (const [name, spec] of Object.entries(FIXTURES)) expect(plainTextIssues(spec).filter((i) => i.code === "text.cut_off"), name).toEqual([]);
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    s.quests[0]!.title = "Find the Ledger Page at the Room of Mr.";
+    s.win.text = "A courier ends up breaking into the spire to restore the";
+    s.dialogues[3]!.nodes[1]!.choices[1]!.text = "Give it to Sal (his crew fights beside you, he takes half the";
+    const cut = plainTextIssues(s).filter((i) => i.code === "text.cut_off").map((i) => i.path);
+    expect(cut).toEqual(["quests[0].title", "win.text", "dialogues[3].nodes[1].choices[1].text"]);
+  });
+});

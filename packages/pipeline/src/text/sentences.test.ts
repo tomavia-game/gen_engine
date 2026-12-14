@@ -39,3 +39,21 @@ describe("sentences with titles (#65)", () => {
     expect(endsCutOff(title)).toBe(false);
   });
 });
+
+describe("clipped model strings (#93)", () => {
+  it("clip ends on a sentence or a whole phrase, never a dangling word", () => {
+    // Study strings: the intake summary (200), meta.tone (80), the plan pitch (400) all go through clip.
+    // The study's tones were cut at 80 mid-phrase; with their (unknown) endings restored, clip ends at the clause before.
+    const tones: [string, string][] = [
+      ["Gritty 1930s harbour noir: foggy, violent, hard-boiled revenge with blunt fists and bad jokes", "Gritty 1930s harbour noir: foggy, violent"],
+      ["Quiet, secretive and tense: dim brass rooms, soft ticking, sudden mechanical snaps", "Quiet, secretive and tense: dim brass rooms, soft ticking"],
+      ["Rainy, neon-lit and tense, with a hopeful heart: small kindnesses against a cold city", "Rainy, neon-lit and tense, with a hopeful heart"],
+      ["Cold, quiet and suspenseful, with polite guests, crackling fires and sharp tongues", "Cold, quiet and suspenseful, with polite guests"],
+    ];
+    for (const [tone, want] of tones) expect(clip(tone, 80)).toBe(want);
+    expect(endsCutOff(clip("Soft ticking, sudden mechanical shocks and a brave little mouse", 30))).toBe(false);
+    const pitch = "Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster, works to be the only one who leaves alive.";
+    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm.");
+    expect(clip("Give it to Sal (his crew fights beside you in the Cannery, he takes half the money)", 80, { clause: true })).toBe("Give it to Sal (his crew fights beside you in the Cannery)");
+  });
+});

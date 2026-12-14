@@ -39,7 +39,7 @@ describe("clipText (#65, #93)", () => {
 
   it("does not leave a dangling article, preposition or conjunction (study strings)", () => {
     const tone = "Rainy, hard-boiled revenge with blunt jokes, small kindnesses against a grey city";
-    expect(clipText(tone, 72)).toBe("Rainy, hard-boiled revenge with blunt jokes, small kindnesses");
+    expect(clipText(tone, 72)).toBe("Rainy, hard-boiled revenge with blunt jokes");
     const summary = "A courier in a rain-soaked boxing city runs parcels across rooftops, ducks the Governor's patrols and ends up breaking into the Governor's spire to restore the city's lights";
     const s = clipText(summary, 160);
     expect(s.length).toBeLessThanOrEqual(160);
@@ -66,5 +66,7 @@ describe("clipText (#65, #93)", () => {
     expect(endsCutOff("works to be the only one who")).toBe(true);
     expect(endsCutOff("Defeat the Brass Owl.")).toBe(false);
     expect(endsCutOff("Who goes there?")).toBe(false);
+    expect(endsCutOff("The cold closes in.")).toBe(false);
+    expect(endsCutOff("The cold closes in")).toBe(true);
   });
 });

@@ -269,7 +269,7 @@ export function enforcePlainText(spec: Spec): Enforced {
 
   for (const i of issues) {
     let m: RegExpMatchArray | null;
-    if (i.code === "text.goal_missing" || i.code === "text.goal_vague") set("text.goal", goalTemplate(spec), "goal from the win condition");
+    if (i.code === "text.goal_missing" || i.code === "text.goal_vague" || (i.code === "text.cut_off" && i.path === "text.goal")) set("text.goal", goalTemplate(spec), "goal from the win condition");
     else if (i.path === "text.goal" && i.code === "text.wordy") set("text.goal", trimToSentences(spec.text.goal, PLAIN_LIMITS.goal), "goal shortened");
     else if ((m = i.path.match(/^quests\[(\d+)\]\.title$/))) {
       set(i.path, i.code === "text.wordy" ? trimToSentences(getText(spec, i.path) ?? "", PLAIN_LIMITS.questTitle) : questTitleTemplate(spec, Number(m[1])), "quest title as an instruction");

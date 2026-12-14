@@ -79,8 +79,14 @@ export function endsCutOff(text: string): boolean {
   const t = String(text ?? "").trim();
   if (!t) return false;
   if (/[!?]["”’')]*$/.test(t)) return false;
-  return DANGLING.has(lastWord(t.replace(/[.,;:–—-]+$/, "")));
+  const w = lastWord(t.replace(/[.,;:–—-]+$/, ""));
+  // A finished sentence may end on a particle ("The cold closes in.", "Carry on."); a cut line has no full stop.
+  if (/\.["”’')]*$/.test(t) && PARTICLES.has(w)) return false;
+  return DANGLING.has(w);
 }
+
+/** Prepositions that also end phrasal verbs ("close in", "carry on", "stand by"). */
+const PARTICLES = new Set(["in", "on", "over", "by", "about", "around", "along", "before", "after", "behind", "below", "above", "inside", "outside", "past", "near", "across", "through", "under", "within", "without", "beyond"]);
 
 /** Drop trailing dangling words and punctuation: "small kindnesses against a" -> "small kindnesses". */
 function trimDangling(s: string): string {
@@ -104,15 +110,16 @@ function balance(s: string, min: number): string {
 }
 
 export interface ClipOptions {
-  /** Prefer ending at a clause boundary (comma, semicolon, dash, bracket) in the second half: for choice labels. */
+  /** End at the first useful clause: a clause boundary past a quarter of `max` rather than past half (for choice labels). */
   clause?: boolean;
 }
 
 /**
  * Clip text to `max` characters without cutting a sentence or a word in half.
  * Whole sentences that fit are kept; otherwise the first sentence is cut at
- * the last whole word (or, with `clause`, at a clause boundary in the second
- * half), an opening bracket left open is dropped or closed, and trailing articles, prepositions,
+ * its last clause boundary (comma, semicolon, dash, bracket) in the second
+ * half, else at the last whole word; an opening bracket left open is dropped
+ * or closed, and trailing articles, prepositions,
  * conjunctions and titles are dropped so the line never ends "against a" or
  * "Mr.".
  */
@@ -130,8 +137,9 @@ export function clipText(input: unknown, max: number, opts: ClipOptions = {}): s
   // Mid-word cut: back off to the last space (unless that loses most of the text).
   const atWord = /[A-Za-z0-9]/.test(s[max] ?? "") ? cut.slice(0, Math.max(cut.lastIndexOf(" "), 0)) : cut;
   const base = atWord.length > max * 0.4 ? atWord : cut;
-  const clause = Math.max(base.lastIndexOf(", "), base.lastIndexOf("; "), base.lastIndexOf(" – "), base.lastIndexOf(" — "), base.lastIndexOf(" ("));
-  const pick = opts.clause && clause > max * 0.5 ? base.slice(0, clause) : base;
+  const clause = Math.max(base.lastIndexOf(", "), base.lastIndexOf("; "), base.lastIndexOf(": "), base.lastIndexOf(" – "), base.lastIndexOf(" — "), base.lastIndexOf(" ("));
+  // The words after the last comma are the part the cut broke ("with blunt", "sudden mechanical"): end at the clause before.
+  const pick = clause > max * (opts.clause ? 0.25 : 0.5) ? base.slice(0, clause) : base;
   const out = balance(trimDangling(pick), Math.floor(max * 0.3));
   return out || base.replace(/[\s,;:–—-]+$/, "");
 }

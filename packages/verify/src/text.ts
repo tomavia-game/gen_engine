@@ -2,7 +2,7 @@
  * Player-facing text: required strings, length limits, duplicate names, hint
  * topics, and the protected-names hook.
  */
-import { splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
+import { endsCutOff, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
@@ -400,7 +400,7 @@ export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -485,6 +485,20 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
       else if (isFiller(a.text)) add("text.filler_line", p, `The call "${a.text}" says nothing the player can use.`, "Say what happened or what the caller wants, in one plain line.");
       else if (len > PLAIN_LIMITS.call) add("text.wordy", p, `This call is ${len} characters.`, `Keep a call under ${PLAIN_LIMITS.call} characters: one plain line.`);
     }
+  }));
+
+  // Lines cut short: ending on "the", "of", "against a" or a title ("the Room of Mr.") means a clip or a dropped sentence broke them.
+  const cut = (path: string, text: string, what: string) => {
+    if (endsCutOff(text)) add("text.cut_off", path, `${what} "${text}" ends mid-phrase.`, "Finish the sentence, or end it before the last phrase.");
+  };
+  cut("text.goal", spec.text.goal, "The goal");
+  spec.text.intro.forEach((l, i) => cut(`text.intro[${i}]`, l, `Intro line ${i + 1}`));
+  spec.quests.forEach((q, qi) => cut(`quests[${qi}].title`, q.title, "Quest title"));
+  cut("win.text", spec.win.text, "The win text");
+  cut("lose.text", spec.lose.text, "The lose text");
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
+    cut(`dialogues[${di}].nodes[${ni}].text`, n.text, "This line");
+    n.choices.forEach((c, ci) => cut(`dialogues[${di}].nodes[${ni}].choices[${ci}].text`, c.text, "The choice"));
   }));
 
   plainOpenText(spec, add);
