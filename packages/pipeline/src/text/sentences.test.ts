@@ -3,7 +3,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { endsCutOff, parseSpec, type GameSpec } from "@gen/spec";
 import { dropStale, refreshText } from "./stale";
-import { enforcePlainText, goalTemplate, questTitleTemplate, trimToSentences } from "./templates";
+import { enforcePlainText, goalTemplate, noJump, questTitleTemplate, trimToSentences } from "./templates";
+import { goneNames, saysJump } from "@gen/verify";
+import { FIXTURES } from "@gen/spec/fixtures";
 import { clip } from "../util/text";
 
 /** A stored game of the study of 2026-12-14. */
@@ -99,5 +101,38 @@ describe("one toast per event in Pearls in the Snow (#120)", () => {
     enforcePlainText(s);
     expect(rule().do.map((a) => a.do)).toEqual(["open", "set_music"]);
     expect(s.quests[0]!.stages[2]!.then.filter((a) => a.do === "toast").map((a) => a.text)).toEqual(["Lady Vane lied. Her door is open."]);
+  });
+});
+
+describe("review fixes (d10)", () => {
+  const fox = () => structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
+
+  it("noJump: never inside the spec's names, never where something must be crossed", () => {
+    const s = fox();
+    s.items[0]!.name = "Jump Boots";
+    s.npcs[0]!.name = "Jumping Jack";
+    expect(noJump("Jumping Jack sells Jump Boots. Jump out of the way when I slam!", s)).toBe("Jumping Jack sells Jump Boots. Dodge out of the way when I slam!");
+    expect(noJump("Jump over the pit.", s)).toBe("Jump over the pit.");
+    expect(saysJump(s, "Jumping Jack sells Jump Boots.")).toBe(false);
+    expect(saysJump(s, "Jump over the pit.")).toBe(true); // left as written, and still warned
+  });
+
+  it("questTitleTemplate cuts only at a place phrase outside the spec's names", () => {
+    const s = fox();
+    s.items.find((i) => i.id === "letter_fen")!.name = "Letter in a Bottle";
+    s.npcs.find((n) => n.id === "postmaster_ode")!.name = "Ode";
+    const q = s.quests.find((x) => x.id === "the_route")!;
+    q.stages = [{ ...q.stages[1]!, objective: { ...q.stages[1]!.objective, to: "postmaster_ode" } }];
+    expect(questTitleTemplate(s, s.quests.indexOf(q))).toBe("Bring the Letter in a Bottle to Ode");
+  });
+
+  it("a cut quest's instruction-shaped title is not a stale name; a real name is", () => {
+    const before = fox();
+    const route = before.quests.find((x) => x.id === "the_route")!;
+    before.quests.push({ ...structuredClone(route), id: "chat", title: "Talk to Ode", main: false }, { ...structuredClone(route), id: "moth", title: "The Moth Errand", main: false });
+    const gone = goneNames(before, fox());
+    expect(gone).not.toContain("Talk to Ode");
+    expect(gone).toContain("The Moth Errand");
+    expect(dropStale("Talk to Ode at the Post Office. He has three letters.", gone)).toBe("Talk to Ode at the Post Office. He has three letters.");
   });
 });

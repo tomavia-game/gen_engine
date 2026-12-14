@@ -6,7 +6,7 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
-import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -96,7 +96,10 @@ export function questTitleTemplate(spec: Spec, qi: number): string {
   const strong = [...q.stages].reverse().find((s) => !["talk", "reach", "choice"].includes(s.objective.type)) ?? q.stages[q.stages.length - 1];
   const phrase = strong ? stepPhrase(spec, strong.objective) : "Finish the job";
   // Too long with its place: the task alone ("Find the Ledger Page") beats a place cut short ("at the Room of Mr.").
-  const place = phrase.search(/ (?:at|in|on) (?=\S)/);
+  // The place phrase starts at the first " at/in/on " that is not inside a name ("the Letter in a Bottle").
+  const spans = namedEntities(spec).filter((e) => e.kind !== "quest").map((e) => e.name).filter((n) => n && phrase.includes(n))
+    .flatMap((n) => { const out: [number, number][] = []; for (let i = phrase.indexOf(n); i >= 0; i = phrase.indexOf(n, i + 1)) out.push([i, i + n.length]); return out; });
+  const place = [...phrase.matchAll(/ (?:at|in|on) (?=\S)/g)].map((m) => m.index!).find((i) => !spans.some(([a, b]) => i >= a && i < b)) ?? -1;
   return clip(phrase.length > PLAIN_LIMITS.questTitle && place > 0 ? phrase.slice(0, place) : phrase, PLAIN_LIMITS.questTitle);
 }
 
@@ -151,9 +154,20 @@ export function directionLine(spec: Spec, npcId: string): string {
   return clip(`Head on to ${placeInSentence(next.name)} next.${need ? ` ${g?.kind === "boss" ? `Defeat ${need}` : `You need ${the(need)}`} to get through.` : ""}`, PLAIN_LIMITS.dialogue);
 }
 
-/** "Jump out of the way" -> "Dodge out of the way": a top-view game without a jump dodges with a roll. */
-export function noJump(text: string): string {
-  return text.replace(/\b([Jj])ump(s|ed|ing)?\b/g, (_m, j: string, end = "") => `${j === "J" ? "D" : "d"}odg${end === "s" ? "es" : end === "ed" ? "ed" : end === "ing" ? "ing" : "e"}`);
+/**
+ * "Jump out of the way" -> "Dodge out of the way": a top-view game without a jump dodges with a
+ * roll. Only the bare verb, only in a sentence about getting out of an attack's way, never inside
+ * a name of the spec's own things ("Jump Boots", "Jumping Jack") and never where something must be
+ * crossed ("Jump over the pit": a roll cannot cross a pit). Other sentences are left as written,
+ * and keep their warning.
+ */
+export function noJump(text: string, spec?: Spec): string {
+  return splitSentences(text).map((sentence) => {
+    const masked = spec ? maskNames(spec, sentence) : sentence;
+    if (!DODGE_CONTEXT.test(masked) || CROSSING.test(masked)) return sentence;
+    return sentence.replace(/\b([Jj])ump(s|ed|ing)?\b/g, (m: string, j: string, end = "", at: number) =>
+      masked.slice(at, at + m.length) !== m ? m : `${j === "J" ? "D" : "d"}odg${end === "s" ? "es" : end === "ed" ? "ed" : end === "ing" ? "ing" : "e"}`);
+  }).join(" ");
 }
 
 /** Remove ellipses and stammers, keeping the words. */
@@ -353,7 +367,7 @@ export function enforcePlainText(spec: Spec): Enforced {
   // Moves the game has and signs that say something new (#122): deterministic word fixes, no model call.
   for (const i of plainTextIssues(spec)) {
     const cur = getText(spec, i.path) ?? "";
-    if (i.code === "text.no_such_move") set(i.path, noJump(cur), "jump said as dodge (top view has no jump)");
+    if (i.code === "text.no_such_move") set(i.path, noJump(cur, spec), "jump said as dodge (top view has no jump)");
     else if (i.code === "text.sign_repeats_banner") {
       const o = spec.objects[Number(/^objects\[(\d+)\]/.exec(i.path)?.[1])];
       const r = spec.regions.find((x) => x.id === o?.region);
