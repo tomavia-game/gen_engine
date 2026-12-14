@@ -4,7 +4,7 @@
  * stored when the files changed. Kept out of the script so a test can run it against a storage
  * that refuses writes.
  */
-import { closedSetFromSpec, runExport, type ExportReport, type GameAcc } from "@gen/telemetry";
+import { closedSetFromSpec, fitSessionState, runExport, type ExportReport, type GameAcc } from "@gen/telemetry";
 import type { Storage } from "./storage/types";
 import {
   DRY_RUN_NOTICE,
@@ -19,6 +19,14 @@ import {
   type ExportFsLike,
   type ExportMode,
 } from "./telemetryExport";
+
+/**
+ * The pending-store key that holds the export's per-session guard state (session ids inside, so
+ * private like the pending accumulators). Reserved: no game is given this id.
+ */
+export const SESSION_GUARD_KEY = "sessionguard0";
+/** The guard state's budget in the pending store (one DynamoDB item holds 400 kB). */
+export const SESSION_GUARD_MAX_BYTES = 300_000;
 
 export interface ExportRunOptions {
   storage: Storage;
@@ -48,6 +56,16 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
   // A dry run on the repository's own folder reads its committed files and keeps every write in memory.
   const fs = mode.files ? disk : overlayFs(disk);
   const pending = mode.pending === "storage" ? storagePending<GameAcc>(storage) : dryRunPending<GameAcc>(storage, fs, `${dir}/pending`);
+  // The per-session guard's state goes through the same store, so a dry run never writes it.
+  const guardStore = mode.pending === "storage" ? storagePending<unknown>(storage) : dryRunPending<unknown>(storage, fs, `${dir}/pending`);
+  const sessions = {
+    load: () => guardStore.load(SESSION_GUARD_KEY),
+    save: async (state: unknown) => {
+      const fit = fitSessionState(state, SESSION_GUARD_MAX_BYTES);
+      if (fit.forgot > 0) log(`warning: the per-session state was over ${SESSION_GUARD_MAX_BYTES} bytes; forgot the ${fit.forgot} oldest sessions, kept ${fit.kept}`);
+      await guardStore.save(SESSION_GUARD_KEY, fit.state);
+    },
+  };
   if (mode.dryRun) {
     log(DRY_RUN_NOTICE);
     if (!mode.files) log("notice: dry run on the repository's telemetry/ folder: no file was written (set TELEMETRY_DIR to a scratch folder to see them)");
@@ -65,6 +83,7 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
     settleMs: opts.settleMs,
     baselines: baselinesFromStorage(storage),
     pending,
+    sessions,
     fs,
   });
 

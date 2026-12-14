@@ -18,7 +18,7 @@ import { GameSummary, TELEMETRY_LIMITS, parseCalibration, parseTelemetryIndex, t
 import { FIXTURES } from "@gen/spec/fixtures";
 import { closedSetFromSpec, runExport, type GameAcc } from "@gen/telemetry";
 import { DRY_RUN_NOTICE, bundleWorld, exportMode } from "./telemetryExport";
-import { exportTelemetryRun } from "./telemetryExportRun";
+import { SESSION_GUARD_KEY, exportTelemetryRun } from "./telemetryExportRun";
 import type { Storage } from "./storage/types";
 import { recordBotSession } from "@gen/telemetry/record/botSession";
 import { makeTestServer, putTestGame, req } from "./testing";
@@ -77,7 +77,7 @@ describe("play telemetry from the route to the files", () => {
     const first = await exportNow();
     expect(first.read).toBe(sessions[0]!.length + sessions[1]!.length);
     expect(first.pending).toEqual([GAME]);
-    expect(walk(out).filter((f) => f !== "state.json")).toEqual([]);
+    expect(walk(out).filter((f) => f !== "state.json" && !f.startsWith("pending/"))).toEqual([]);
     expect(await storage.getTelemetryPending(GAME)).not.toBeNull();
 
     // The third play brings the game over the floor with all three counted.
@@ -97,7 +97,8 @@ describe("play telemetry from the route to the files", () => {
     expect(parseCalibration(JSON.parse(readFileSync(join(out, "calibration.json"), "utf8"))).sessions).toBe(0);
 
     // Nothing that names a play or a sender reaches a file.
-    const text = walk(out).map((f) => readFileSync(join(out, f), "utf8")).join("\n");
+    // (pending/ is the export's private folder, never committed: the per-session guard keeps session ids there.)
+    const text = walk(out).filter((f) => !f.startsWith("pending/")).map((f) => readFileSync(join(out, f), "utf8")).join("\n");
     for (const id of ids) expect(text).not.toContain(id);
     expect(text).not.toContain("203.0.113.7");
 
@@ -132,7 +133,7 @@ describe("play telemetry from the route to the files", () => {
     expect(r.sessions).toBe(2);
     expect(r.games).toEqual([]);
     expect(r.pending).toEqual([GAME]);
-    expect(walk(out).filter((f) => f !== "state.json")).toEqual([]);
+    expect(walk(out).filter((f) => f !== "state.json" && !f.startsWith("pending/"))).toEqual([]);
   });
 });
 
@@ -176,6 +177,10 @@ describe("the export's dry run (code review 3, m2)", () => {
       storage: deps.storage, mode: exportMode({ storage: "local", write: false, dir: repo, repoTelemetryDir: repo }), dir: repo, now: Date.now(), settleMs: 0, log: () => {},
     });
     expect(await deps.storage.getTelemetryPending(GAME)).not.toBeNull();
+    // The per-session guard's state is in the private pending store under its reserved key, never in a file.
+    const guardBefore = JSON.stringify(await deps.storage.getTelemetryPending(SESSION_GUARD_KEY));
+    expect(guardBefore).toContain("sessionGGGGGGGGGGGGGG");
+    for (const f of walk(repo)) expect(readFileSync(join(repo, f), "utf8")).not.toContain("sessionGGGGGGGGGGGGGG");
     const repoBefore = walk(repo).map((f) => [f, readFileSync(join(repo, f), "utf8")]);
 
     // A second play: still under the floor. The dry run keeps it in the scratch folder.
@@ -185,6 +190,9 @@ describe("the export's dry run (code review 3, m2)", () => {
     expect(a.report.pending).toEqual([GAME]);
     const held = JSON.parse(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8")) as GameAcc;
     expect(held.game).toBe(GAME);
+    // The dry run keeps the guard state in its own folder; production's (refused writes above) is unchanged.
+    expect(readFileSync(join(scratch, "pending", `${SESSION_GUARD_KEY}.json`), "utf8")).toContain("sessionHHHHHHHHHHHHHH");
+    expect(JSON.stringify(await deps.storage.getTelemetryPending(SESSION_GUARD_KEY))).toBe(guardBefore);
 
     // The third play brings it over the floor: files in the scratch folder, no live copy, production's entry kept.
     await post(sessions[2]!, "203.0.113.23");

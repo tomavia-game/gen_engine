@@ -415,6 +415,21 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     expect(names).not.toContain("198.51.100");
   });
 
+  it("stores each batch number of a session once: the same seq twice stores once, seq 1 then seq 2 both store", async () => {
+    const { handler, deps, dataDir } = await setup();
+    const send = (seq: number) => handler(post(sampleTelemetryBatch({ s: sid(1), seq }), { "x-forwarded-for": "198.51.100.1" }));
+    expect((await send(0)).status).toBe(204);
+    expect((await send(1)).status).toBe(204);
+    expect((await send(1)).status).toBe(204);
+    expect((await send(1)).status).toBe(204);
+    expect((await send(2)).status).toBe(204);
+    const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => t.batch.seq).sort();
+    expect(rows).toEqual([0, 1, 2]);
+    const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).join(" ");
+    expect(names).toContain("telsq#");
+    expect(names).not.toContain(sid(1));
+  });
+
   it("gives automated sessions their own cap and never the newSender bit, which a later person's session still gets once", async () => {
     const { handler, deps } = await setup({ TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "3" });
     const A = "198.51.100.3";
