@@ -45,6 +45,7 @@ import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
+import { questionBeforeAccusing } from "./questioning";
 import { calmPeace } from "../stages/calm";
 import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
@@ -1172,6 +1173,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
+  // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
+  if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
