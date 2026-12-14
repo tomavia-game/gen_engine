@@ -15,8 +15,9 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | G difficulty | $8 | $0.63 | |
 | H telemetry | $1 | $0 | |
 | I art | $60 | $22.94 | Images; each one is also in `library/ledger.jsonl` |
-| J study | $100 | $11.28 | Rounds A, B and C on the live site |
+| J study | $88 | $11.28 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC) |
 | K open worlds | $10 | $0 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
+| L regional games | $12 | $0 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes |
 | Reserve | $7 | $0 | Held by the lead session |
 | **Total** | **$300** | **$51.07** | |
 
