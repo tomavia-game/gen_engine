@@ -22,12 +22,15 @@ export const REVISION_LIMITS = {
   /**
    * Edit prompts per game (design-review-1 ruling 17: "max 3 edit prompts per game"). Every
    * prompt that starts a revision job counts, whatever its outcome (see REVISION_COUNTED),
-   * except one that ends by an engine or provider fault ("failed": refunded) and one the
-   * pipeline turns away before any work ("unsupported", "refused"). A request turned away in
-   * the route (validation, the content check, a revision already running, this limit) never
-   * counts. The count is taken in the route when the job is created (an atomic counter, not
-   * the game record, code-review-1 Major 3 and 5) and given back once when the job ends in a
-   * way that does not count.
+   * except one that ends by an engine or provider fault ("failed": refunded), one the
+   * pipeline turns away before any paid work ("unsupported", "refused" with
+   * RevisionOutput.worked false) and one stopped by a fault the game had before the edit
+   * (RevisionOutput.preexisting). A "refused" or "unsupported" that comes after the rewrite
+   * or the playtests counts (code review 5, finding 1). A request turned away in the route
+   * (validation, the content check, a revision already running, this limit) never counts.
+   * The count is taken in the route when the job is created (atomic counters, not the game
+   * record, code-review-1 Major 3 and 5) and given back once when the job ends in a way that
+   * does not count. JobRevision.counted says which it was.
    */
   perGame: 3,
   /** Revision jobs that may ever start for one game: three counted and six given back. Then editing the game is reported broken. */
@@ -58,22 +61,29 @@ export type RevisionArea = (typeof REVISION_AREAS)[number];
  * How a revision ended.
  *   published    the changed game was proved and is the game's new version
  *   refused      the request, or the game it would make, breaks the content limits. Usually decided before
- *                any work; the whole-game limits check can also end a run after the rewrite.
+ *                any work; the whole-game limits check can also end a run after the rewrite (then `worked`).
  *   unsupported  the request asks for something the engine cannot do. Usually decided at the first step;
- *                a few cases (removing what the game is won by) are only seen once the rewrite is in.
+ *                a few cases (removing what the game is won by) are only seen once the rewrite is in (then `worked`).
  *   unchanged    the request changed nothing in the game (it already is that way)
  *   unproven     the changed game could not be proved playable; the current version stays
  *   failed       something went wrong on our side (engine or provider); the current version stays
- * "published", "unproven" and "unchanged" use one of the game's REVISION_LIMITS.perGame
- * edits (the work was done); "failed" is refunded and "refused" and "unsupported" were turned
- * away before any work, so those three use none (design-review-1 ruling 17).
+ * "published", "unproven" and "unchanged" always use one of the game's REVISION_LIMITS.perGame
+ * edits (the work was done; design-review-1 ruling 17); "failed" never does (a fault, refunded).
+ * "refused" and "unsupported" use one only when they came after paid work (RevisionOutput.worked,
+ * code review 5 finding 1). An ending caused by a fault the game had before the edit
+ * (RevisionOutput.preexisting) never uses one. The server applies this rule and writes the
+ * answer on the job as JobRevision.counted.
  */
 export type RevisionOutcome = "published" | "refused" | "unsupported" | "unchanged" | "unproven" | "failed";
 
-/** The outcomes that use one of a game's edits. */
+/**
+ * The outcomes that always use one of a game's edits. "refused" and "unsupported" are not in it
+ * but use one when they came after paid work (RevisionOutput.worked); read JobRevision.counted
+ * for the answer about one job.
+ */
 export const REVISION_COUNTED: readonly RevisionOutcome[] = ["published", "unproven", "unchanged"];
 
-/** Whether a revision that ended this way used one of the game's edits. */
+/** Whether a revision that ended this way always uses one of the game's edits (see REVISION_COUNTED). */
 export const revisionCounts = (outcome: RevisionOutcome): boolean => REVISION_COUNTED.includes(outcome);
 
 /** Body of POST /api/games/:id/revise. */
@@ -132,6 +142,11 @@ export interface JobRevision {
   superseded?: boolean;
   /** When the outcome is not "published": what the creator could ask for instead, in plain words. */
   suggestions?: string[];
+  /**
+   * Set when the job has ended: whether it used one of the game's edits. Absent on jobs that
+   * ended before it existed: read revisionCounts(outcome) then.
+   */
+  counted?: boolean;
 }
 
 /** What the host gives runRevision. */
@@ -175,6 +190,18 @@ export interface RevisionOutput {
   reference?: import("./reference").ReferenceCard;
   /** Mature themes the request added (as intake reports them). */
   mature?: MatureTheme[];
+  /**
+   * Edit work was done before this outcome: rewrite calls or playtests ran. A "refused" or
+   * "unsupported" with `worked` uses one of the game's edits (code review 5, finding 1). Absent
+   * (an older pipeline): the server reads `stats.editCalls > 0 || stats.ladder` as work done.
+   */
+  worked?: boolean;
+  /**
+   * The ending was caused by a fault the game had before the edit (the engine's own repairs of
+   * an old defect strayed outside the request, for one). It never uses one of the creator's
+   * edits, even when work was done.
+   */
+  preexisting?: boolean;
   cost: JobCost;
   /** How the revision went, for logs and evals. */
   stats?: {

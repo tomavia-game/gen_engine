@@ -6,6 +6,7 @@
 # Optional env:  STACK_NAME (gen-engine), AWS_REGION (us-east-2), ARTIFACT_BUCKET,
 #                SKIP_BUILD=1, and stack parameters by their env names:
 #                ALLOWED_ORIGIN, CREATE_ACCESS_CODE, MAX_JOBS_PER_IP_PER_DAY,
+#                MAX_REVISIONS_PER_IP_PER_DAY,
 #                DAILY_SPEND_CAP_USD, MAX_PROMPT_CHARS, MODEL_SMALL, MODEL_MID,
 #                MODEL_TOP, MODEL_IMAGE, MODEL_IMAGE_FAST, MAX_IMAGES_PER_GAME,
 #                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR, OPEN_WORLDS,
@@ -111,6 +112,7 @@ add_param OpenAIApiKey OPENAI_API_KEY
 add_param AllowedOrigin ALLOWED_ORIGIN
 add_param CreateAccessCode CREATE_ACCESS_CODE
 add_param MaxJobsPerIpPerDay MAX_JOBS_PER_IP_PER_DAY
+add_param MaxRevisionsPerIpPerDay MAX_REVISIONS_PER_IP_PER_DAY
 add_param DailySpendCapUsd DAILY_SPEND_CAP_USD
 add_param MaxPromptChars MAX_PROMPT_CHARS
 add_param ModelSmall MODEL_SMALL

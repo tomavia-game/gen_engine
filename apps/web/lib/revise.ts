@@ -105,7 +105,11 @@ export interface RevisionNotice {
   suggestions: string[];
   /** Always true for anything but published: the game is as it was. */
   unchanged: boolean;
-  /** Whether it used one of the game's edits (published, unproven, unchanged). */
+  /**
+   * Whether it used one of the game's edits: the job's own answer (JobRevision.counted), else
+   * the outcome (published, unproven, unchanged). A refusal or an unsupported request that came
+   * after the rewrite and the playtests uses one too (code review 5, finding 1).
+   */
   counted: boolean;
   /** For an edit that did not publish: whether it used one of the edits, in plain words. */
   countLine?: string;
@@ -113,7 +117,7 @@ export interface RevisionNotice {
   version?: number;
 }
 
-/** Said after an edit that did not publish (ruling 17): unproven and unchanged used one, the rest did not. */
+/** Said after an edit that did not publish but used one (ruling 17; a late refusal too, code review 5 finding 1). */
 export const USED_ONE = "That used one of your edits. Your game is unchanged.";
 /** Why an edit was not counted, in plain words (the lead's wording, design-review-1 ruling 17). */
 export const NOT_COUNTED_REASONS = {
@@ -147,9 +151,15 @@ const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
   failed: "Something went wrong on our side while making the edit.",
 };
 
+/** Whether an ended revision used one of the game's edits: the job says so; jobs that ended before it did are read by outcome. */
+export function revisionCounted(job: Pick<Job, "revision">, outcome: RevisionOutcome): boolean {
+  return job.revision?.counted ?? revisionCounts(outcome);
+}
+
 export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">): RevisionNotice | undefined {
   const outcome = revisionOutcome(job);
   if (!outcome) return undefined;
+  const counted = revisionCounted(job, outcome);
   const clean = (xs: readonly string[] | undefined) => [...new Set((xs ?? []).map((x) => x.trim()).filter(Boolean))];
   if (outcome === "published") {
     return {
@@ -170,8 +180,8 @@ export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">):
     changes: [],
     suggestions: clean(job.revision?.suggestions).slice(0, 4),
     unchanged: true,
-    counted: revisionCounts(outcome),
-    countLine: revisionCounts(outcome) ? USED_ONE : notCountedLine(job, outcome),
+    counted,
+    countLine: counted ? USED_ONE : notCountedLine(job, outcome),
   };
 }
 

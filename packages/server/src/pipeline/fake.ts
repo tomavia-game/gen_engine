@@ -44,8 +44,11 @@ import {
  * host.env.FAKE_PIPELINE_STEP_MS.
  *
  * A revision request (fakeRunRevision) with "impossible" is unsupported, "unproven" cannot
- * be proved, "nothing" changes nothing and "explode" throws; any other request publishes the
- * game with " (edit <n>)" on its tagline. Refusal is checkNotes' job ("refuse"), before the job.
+ * be proved, "nothing" changes nothing and "explode" throws; "latelimit" is refused by the
+ * whole-game limits check after the rewrite and the playtest (`worked`: it uses an edit, code
+ * review 5 finding 1) and "oldfault" ends unsupported after that work because of a fault the game
+ * already had (`preexisting`: it uses none); any other request publishes the game with
+ * " (edit <n>)" on its tagline. Refusal of the request itself is checkNotes' job ("refuse"), before the job.
  */
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -342,6 +345,19 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
     await sleep(step);
     usd += 0.01;
     await host.progress({ stage, status: "done", pct, cost: cost(usd) });
+  }
+  if (/\blatelimit\b/i.test(p)) {
+    return {
+      outcome: "refused", areas: ["text"], changes: [], cost: cost(usd), worked: true, stats: { ms: 1, editCalls: 1, ladder: "first" },
+      reason: "The new version would have text that breaks the content rules that hold for every game, so we did not make it. Your game is unchanged.",
+    };
+  }
+  if (/\boldfault\b/i.test(p)) {
+    return {
+      outcome: "unsupported", areas: ["places"], changes: [], cost: cost(usd), worked: true, preexisting: true, stats: { ms: 1, editCalls: 1, ladder: "repair" },
+      reason: "The engine's checks would also change parts of this game you did not ask about, because of a fault it already had, so we did not make the change. Your game is unchanged.",
+      suggestions: ["Change a name or a line of dialogue."],
+    };
   }
   if (/\bunproven\b/i.test(p)) {
     // No reason on purpose: the server's default for "unproven" is what the creator sees.

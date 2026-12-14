@@ -6,10 +6,11 @@
  *
  * The edit was already counted by the route (revise/end.ts). The job gives it back once,
  * when it ends in a way that does not count (`refundable`): a fault, a revision dropped
- * because the game moved on, or a request the pipeline turned away before any work. The job
+ * because the game moved on, a request the pipeline turned away before any paid work, or an
+ * ending caused by a fault the game had before the edit. The job
  * is ended by exactly one writer (`endRevisionJob`): this worker, or the stale check when the
- * worker took too long. Only "published" changes the game's version or files; "published",
- * "unproven" and "unchanged" add a history entry. Never throws, like runJob: an async Lambda
+ * worker took too long. Only "published" changes the game's version or files; every ending
+ * that uses the edit adds a history entry. Never throws, like runJob: an async Lambda
  * invoke must not be retried into a second paid run.
  */
 import {
@@ -26,14 +27,16 @@ import {
 } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
-import { endRevisionJob, refundable, revisionEnded } from "../revise/end";
+import { endRevisionJob, refundable, revisionEnded, revisionPreexisting, revisionWorked } from "../revise/end";
 import { releaseRevisionLock } from "../revise/lock";
 import { updateGame } from "../games";
-import type { StoredGame, StoredJob } from "../storage/types";
+import type { StoredGame, StoredJob, StoredRevisionEntry } from "../storage/types";
 import { classifyFailure } from "./failure";
 import { JobHost } from "./host";
 
 export const REVISION_FAILED = "Something went wrong while changing your game. Your game is unchanged. Please try again.";
+/** The route wrote the job but could not start it (storage trouble): nothing was taken (code review 5, findings 3 and 4). */
+export const REVISION_NOT_STARTED = "We could not start your edit. Your game is unchanged and this did not use one of your edits. Please try again in a minute.";
 export const REVISION_SUPERSEDED = "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.";
 
 /** What the creator reads when the pipeline gives no reason of its own. */
@@ -48,17 +51,33 @@ export const REVISION_REASONS: Record<Exclude<RevisionOutcome, "published">, str
 const capChanges = (lines: string[]) => lines.slice(0, REVISION_LIMITS.changeLines).map((l) => l.slice(0, REVISION_LIMITS.changeChars));
 
 /**
- * Appends a history entry. The count is not on the record (revise/end.ts); a record from
- * before the counters keeps its old `used` untouched. The write goes through `updateGame`
- * (conditioned on the record's write counter), so no writer holding an older copy can drop
- * it. Never throws.
+ * Appends the history entry of a revision job, once: the entry carries the job id (server-only,
+ * stripped before the creator sees it), and an entry already there for the job is left alone, so
+ * the worker and the stale rule may both try. The count is not on the record (revise/end.ts); a
+ * record from before the counters keeps its old `used` untouched. The write goes through
+ * `updateGame` (conditioned on the record's write counter), so no writer holding an older copy
+ * can drop it. Never throws.
  */
-async function appendEntry(deps: ServerDeps, gameId: string, entry: (g: StoredGame) => RevisionEntry): Promise<void> {
+async function appendEntry(deps: Pick<ServerDeps, "storage">, gameId: string, jobId: string, entry: (g: StoredGame) => RevisionEntry): Promise<void> {
   try {
-    await updateGame(deps, gameId, (g) => ({ ...g, revisions: { ...g.revisions, history: [...(g.revisions?.history ?? []), entry(g)] } }));
+    await updateGame(deps, gameId, (g) => {
+      const history: StoredRevisionEntry[] = g.revisions?.history ?? [];
+      if (history.some((h) => h.jobId === jobId)) return null;
+      return { ...g, revisions: { ...g.revisions, history: [...history, { ...entry(g), jobId }] } };
+    });
   } catch (err) {
     console.error(`[gen/server] game ${gameId}: could not add a revision to its history`, err);
   }
+}
+
+/**
+ * The history entry of a revision whose worker died after publishing (revise/active.ts
+ * `publishedBy`): written by the stale rule when the worker did not get to it. The change lines
+ * died with the worker, so the entry has none. Never throws.
+ */
+export async function recordPublished(deps: Pick<ServerDeps, "storage">, job: StoredJob, made: { version: number; changes?: string[] }): Promise<void> {
+  const rev = job.revision!;
+  await appendEntry(deps, rev.gameId, job.id, () => ({ n: rev.n, at: Date.now(), prompt: job.prompt, version: made.version, changes: made.changes ?? [] }));
 }
 
 /** What the worker read when the revision started: the game's version and the bundle file it was built from. */
@@ -111,7 +130,8 @@ async function apply(deps: ServerDeps, job: StoredJob, base: Base, out: Revision
     ...(fresh.mature ? { mature: { themes: fresh.themes ?? [] } } : {}),
   });
   if (version === null) return { superseded: true };
-  await appendEntry(deps, rev.gameId, () => ({
+  // The job id goes on the entry in this same write, so a worker that dies after it is seen as published (finding 5).
+  await appendEntry(deps, rev.gameId, job.id, () => ({
     n: rev.n, at: Date.now(), prompt: job.prompt, version, changes: capChanges(out.changes), ...(out.areas.length ? { areas: out.areas } : {}),
   }));
   return { version };
@@ -124,6 +144,8 @@ interface Result {
   changes?: string[];
   failure?: JobFailure;
   superseded?: boolean;
+  /** Whether the edit is given back; absent: `refundable(outcome)`. */
+  refund?: boolean;
 }
 
 /**
@@ -156,8 +178,13 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
 
   let result: Result;
   try {
-    // A job ended before it ran (a launch reported failed that ran anyway, a stale check) does nothing.
+    // A job ended before it ran (a launch reported failed that ran anyway, a stale check) does nothing,
+    // and so does a job the route has not finished writing (reserved: its edit is not taken yet).
     if (await revisionEnded(storage, job.id)) return;
+    if (job.revisionReserved) {
+      console.error(`[gen/server] revision job ${job.id} is still reserved by the route; not running it`);
+      return;
+    }
     const game = await storage.getGame(rev.gameId);
     const bytes = game ? await storage.getFile(game.draftKey) : null;
     if (!game || !bytes) throw new Error(`game ${rev.gameId} or its bundle is missing`);
@@ -190,10 +217,12 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     } else {
       const outcome = out.outcome === "published" ? "failed" : out.outcome;
       const error = out.reason || REVISION_REASONS[outcome];
-      result = { outcome, error, extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
-      if ((outcome === "unproven" || outcome === "unchanged") && !(await revisionEnded(storage, job.id))) {
+      // Code review 5, finding 1: a refusal or an unsupported request that came after paid work uses the edit.
+      const refund = refundable(outcome, { worked: revisionWorked(out), preexisting: revisionPreexisting(out) });
+      result = { outcome, error, refund, extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
+      if (!refund && !(await revisionEnded(storage, job.id))) {
         // The work was done, so the edit stays used; the history lists it at the game's unchanged version.
-        await appendEntry(deps, rev.gameId, (g) => ({
+        await appendEntry(deps, rev.gameId, job.id, (g) => ({
           n: rev.n, at: Date.now(), prompt: job.prompt, version: g.version, changes: capChanges(out.changes),
           ...(out.areas.length ? { areas: out.areas } : {}), outcome, reason: error.slice(0, REVISION_LIMITS.changeChars),
         }));
@@ -206,7 +235,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     result = { outcome: "failed", error: REVISION_FAILED, failure: classifyFailure(err, runningStage(), started) };
   }
 
-  const { outcome, error, changes, failure, superseded } = result;
+  const { outcome, error, changes, failure, superseded, refund } = result;
   const extra = superseded ? { ...result.extra, superseded: true as const } : result.extra;
   try {
     await endRevisionJob(deps, host.job, {
@@ -216,7 +245,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
       ...(extra ? { extra } : {}),
       ...(changes ? { changes } : {}),
       ...(failure ? { failure } : {}),
-      refund: refundable(outcome),
+      refund: refund ?? refundable(outcome),
       cost: host.totalCost,
     });
   } catch (err) {
