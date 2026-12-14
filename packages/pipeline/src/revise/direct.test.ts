@@ -87,6 +87,11 @@ describe("direct revisions edit the spec in place", () => {
     expect(spec.npcs.find((n) => n.id === "old_tamsin")!.look.tags).toBe(ember.npcs.find((n) => n.id === "old_tamsin")!.look.tags);
     expect(r.paths.every((p) => /(name|text|title|desc|intro|goal|synopsis|tagline|bark|defeat)/.test(p) || /\[\d+\]$/.test(p))).toBe(true);
     expect(r.output.changes[0]).toBe('"Old Tamsin" is now called "Granny Wren".');
+    // The reference card is rebuilt from the revised game (code review 2, item 5): the names it takes are the new ones.
+    const taken = JSON.stringify(r.output.reference?.taken ?? null);
+    expect(r.output.reference).toBeDefined();
+    expect(taken).toMatch(/Granny Wren/);
+    expect(taken).not.toMatch(/Old Tamsin/);
   });
 
   it("an open world: a rename by the model, and the whole game easier, compose on the same spec", async () => {

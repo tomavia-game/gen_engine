@@ -103,10 +103,11 @@ async function apply(deps: ServerDeps, job: StoredJob, base: Base, out: Revision
   // Only onto what it was built from. The draft key also catches a change to an old private
   // draft, whose version stays 0; publishVersion's expectedVersion closes the window after this read.
   if (!fresh || moved(fresh, base)) return { superseded: true };
+  const reference = out.reference ? revisedCard(out.reference, await deps.storage.getReference(rev.gameId).catch(() => null)) : undefined;
   const version = await publishRevision(deps, {
     gameId: rev.gameId, bundle: out.bundle, baseVersion: base.version,
     // The card describes the revised game; without one publishVersion keeps the old card.
-    ...(out.reference ? { reference: out.reference } : {}),
+    ...(reference ? { reference } : {}),
     ...(fresh.mature ? { mature: { themes: fresh.themes ?? [] } } : {}),
   });
   if (version === null) return { superseded: true };
@@ -123,6 +124,23 @@ interface Result {
   changes?: string[];
   failure?: JobFailure;
   superseded?: boolean;
+}
+
+/**
+ * The card of a revised game (code review 2, item 5): everything the game is made of, what it uses
+ * and the names it takes come from the revised bundle, so replaced things stop being described and
+ * new names are the ones later games avoid. What the game is about (the axes and keywords, with the
+ * concept line and its embedding made from them) came from the creator's original request, which a
+ * revision does not have: those are kept from the card the game had.
+ */
+export function revisedCard(fresh: ReferenceCard, old: ReferenceCard | null): ReferenceCard {
+  if (!old) return fresh;
+  const { embedding: _dropped, ...what } = fresh.what;
+  return {
+    ...fresh,
+    mature: fresh.mature || old.mature,
+    what: { ...what, axes: old.what.axes, keywords: old.what.keywords, concept: old.what.concept, ...(old.what.embedding ? { embedding: old.what.embedding } : {}) },
+  };
 }
 
 export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<void> {

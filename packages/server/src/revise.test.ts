@@ -92,7 +92,10 @@ describe("revise a game", () => {
     const bundle = JSON.parse(await storedBundleBytes(deps, gameId)) as GameBundle;
     expect(bundle.spec.meta.tagline).toBe(after.tagline);
     // The stored reference card is the revised game's (RevisionOutput.reference), at the new version.
-    expect(await deps.storage.getReference(gameId)).toMatchObject({ gameId, version: after.version, what: { keywords: ["edit-1"] } });
+    // What it is made of is the revision's; what it is about (axes, keywords) stays the original card's (revisedCard).
+    const card = (await deps.storage.getReference(gameId))!;
+    expect(card).toMatchObject({ gameId, version: after.version, made: { systems: ["edit-1"] } });
+    expect(card.what.keywords).not.toContain("edit-1");
 
     // Anyone else sees the record as before, with no revisions; a wrong token is no token.
     const open = await getGame(handler, gameId);
