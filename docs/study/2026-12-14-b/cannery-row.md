@@ -4,7 +4,7 @@ Round A's prompt and answers again, on the Milestone 1 site. Round A's doc: [../
 
 | | |
 |---|---|
-| Play page | `https://gen-engine-ten.vercel.app/g/rpcrzhsdpczbrktn` (published, version 1) |
+| Play page | `https://gen-engine-ten.vercel.app/g/rpcrzhsdpczbrktn` (published, version 1; version 2 after one edit, see [Edits](#edits)) |
 | Bundle | `https://d1zhf2wxpvvme5.cloudfront.net/games/rpcrzhsdpczbrktn/v1/bundle.json` |
 | Job / game / seed | `uzptxxbh496mccvr` / `rpcrzhsdpczbrktn` / `1511842571` |
 | Kind | top view, 3D, city sandbox (`open.family: city`), size S, overhead camera, 18+ confirmed, tough |
@@ -27,12 +27,7 @@ The difficulty question was offered. The config's `structure: open_world` has no
 
 **Plan review.** The plan was shown (`plan-0.json`: five places, nine people, three acts) and approved without changes.
 
-**Edits.** The config lists three edit prompts, all **not applied**: the play page still offers "Edit game, 3 of 3 edits left" and the game is version 1. The three prompts were:
-1. Harder gunmen and boss.
-2. Rename the boss to Silas Crane.
-3. Add a mission to burn the gang's stash at their depot.
-
-The model chose the name Silas Crane and a "Burn the Stills" mission by itself.
+**Edits.** The three edit prompts were run after this doc's first write-up: one was made (version 2), two were refused. See [Edits](#edits).
 
 ## Round B extras
 
@@ -118,6 +113,61 @@ Continuous, fresh start, 505 sim s in 60 wall minutes, no injected jump, 2 quest
 - **130–369 s:** Rye to Pier Six. The crates are at the tavern door (a single pickup). Then "Defeat 2 Crane Torpedos on the Gull Wharf" in a period street (`043`, vintage cars, gang shooters in fedoras). Three knockouts (`045`, `049`, `053`); the gun is empty after the first. Mission passed at 369 s inside the Harlan Warehouse after losing 2 stars (`058`–`062`, lawn floor, a warehouse building inside the room).
 - **373–505 s:** "Talk to Nell Vance at Pier Six". At Pier Six, Knox Varga (the gang's lieutenant) stands at Nell's side. The prompts read "E Talk to Knox Varga / T Talk to Nell Vance / U Ask Nell Vance to come along" while the guide's HOW says press E (`066`–`068`). Knox's line came up 68 times while unseen shots took the player down (490.6 s). The run ended walking back (`069`).
 
+## Edits
+
+The play page's "Edit game", run after the first write-up (`data/cannery-row/revisions.json`, page shots `web/rev1-*` to `web/rev3-*`). One edit of three was made; the page now says "2 of 3 edits left". Version 2's bundle is `data/cannery-row/bundle-v2.json`, compared field by field with version 1 (`bundle.json`).
+
+| # | Request, word for word | Outcome | Job, time, cost |
+|---|---|---|---|
+| 1 | "The fights are too easy for a tough game. Make the gang gunmen and the boss hit harder." | refused, not counted: "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks." | `3eeh8uuyysr9kpwa`, 16.6 s, $0.0031 |
+| 2 | "Rename the rival gang boss to Silas Crane and make him talk more before the last fight." | published, version 2 | `2cdtnmm2gnd7xcie`, 45.6 s, $0.0424 |
+| 3 | "Add a mission where I burn the rival gang's liquor stash at their depot." | refused, not counted, the same sentence | `xt3jwh8vp65m4yza`, 13.8 s, $0.0016 |
+
+The refusals:
+- Both name the "older version" while the game was made the same day on the same site (#190).
+- Edit 1 is a difficulty request, the thing the refusal says can still be changed, and the page's own suggestion "Make the game or a boss easier or harder" (#191).
+- Edit 3's request is close to the game's own "Burn the Stills" story mission (the model chose it in version 1); the page does not point to it.
+
+The prompts were written for round A's game, whose boss was Victor Krall. Here the model had already named him Silas Crane in version 1 (plan-0 cast, boss id and balance key `silas_crane`).
+
+### Version 2, line by line
+
+Verdicts: **true**, **false**, or **data only** (in the bundle, but a player never sees it).
+
+| Line on the page | Verdict | What the data and play show |
+|---|---|---|
+| "Rewrote what Silas Crane says." | true | Both nodes of his conversation (`silas_crane_talk`) are rewritten. He stands in Crane's Office inside the Crane Cannery, the finale's region, so a player can read them only on the finale run before the fight; the bot did not open them. |
+| "Rewrote 4 other lines of text." | true in number; "other" is wrong; 3 of 4 seen, 1 data only | The four lines are Silas's again: his boss intro and his three phase barks. `packages/pipeline/src/revise/diff.ts` counts an NPC's speech as dialogue nodes and barks only, and puts boss lines under `otherText`, so one man's lines read as two changes. The phase-1 bark is never shown in play (below). |
+| (no line) the rename | no change | Silas Crane in version 1 and version 2: name, title "King of the Cannery", ids, quest and stage text, calls, map labels, death texts, guide lines. The page did not say the boss already had that name. Not listing a rename is correct; saying nothing about it is not. |
+| (no line) "talk more before the last fight" | **false** | Before the fight he has 10 lines in both versions: 4 calls (`foghorn_tower`, `runner_on_bank_hill`, `burn_the_stills`, `king_of_the_cannery`), 3 NPC barks, 2 dialogue nodes and the intro. They are not longer in any useful sense: dialogue 46 to 51 words, intro 15 to 17. No new node, call or bark. The model spent the edit on in-fight barks. |
+
+Everything else is identical between the two bundles: the balance (`silas_crane` hp x0.68, damage x0.5), the quests, the missions, the calls, the map, the death texts and the world.
+
+**The text, before and after.**
+
+| Line | Version 1 | Version 2 |
+|---|---|---|
+| Intro (fight start) | "Cal, you did five years for me. Now you die for me. Boys, get him!" | "Cal, you did five years for me and walked out owing. Now you pay. Boys, kill him!" |
+| Phase 1 bark (**never shown**) | "My boys shoot where you stand. Keep moving and the bullets miss you!" | "Nell sent you to die, Cal. My boys shoot where you stand, so keep moving!" |
+| Phase 2 bark | "Hide behind my shield, will I? Kill my men and it drops!" | "I built this Cannery on men like you. Kill my men and my shield drops!" |
+| Phase 3 bark | "See the red beam? Run sideways out of it, Cal, or it burns you down!" | "No more boys, no more shield. Run sideways out of the red beam, Cal!" |
+| Talk, first | "Silas Crane waits here in Crane Cannery. Be ready, Calvin. Crane Bruisers charge in straight lines, so step aside and hit them from behind." | "Silas Crane waits here in Crane Cannery. Crane Bruisers charge in straight lines, so step aside and hit them from behind. I took you in once, Cal." |
+| Talk, after Burn the Stills | "My Crane Bruisers still charge in straight lines, my old friend. Silas Crane waits here in Crane Cannery. Come and finish it." | "Come and finish it, Cal. Dodge the Crane Bruisers' charge and the red beam. You burned my stills, and I'll bury you for it." |
+
+The rewrite keeps the how-to in each bark. "Silas Crane waits here in Crane Cannery", in Silas's own mouth, is version 1's line, which the edit kept. "Nell sent you to die" is a new claim about an ally that nothing else in the story carries; it sits in the bark nobody sees.
+
+**The bot finale on version 2** (`v2/chain-cr.ts`: the ten story missions chained with `playMission`, seed 1511842571): all ten done, 0 deaths.
+- Silas's calls at 82.2, 186.9, 526.5 and 547.5 s, the same text as version 1.
+- King of the Cannery offered at 547.5 s; the Crane Cannery banner at 610.5 s.
+- Boss intro at 650.6 s with the new intro line.
+- Phase 2 at 669.9 s and phase 3 at 686.3 s, with the new barks.
+- Defeated at 700.9 s; "Defeat Silas Crane." passed in the same tick (#73); ending banner "Wharf for the Dockers".
+- The phase-1 bark was never shown. `packages/sim/src/boss/machine.ts` emits the intro with `phase: 1` when the fight starts (line 114), and a bark only on a phase change, `def.phases[n].bark` for phase `n + 1` (line 264). `phases[0].bark` is read nowhere in the sim or the runtime. This holds for every boss in every game, not only this edit.
+
+New problems, appended to `issues-b.json` (owner E):
+- `b-cr-edit-talk`: the edit asked for a name he already had and for more talk before the fight; neither happened, and the page reads as if both were done.
+- `b-cr-boss-bark1`: a boss's phase-1 bark is never shown, so the edit's rewrite of it is unseen.
+
 ## Findings
 
 New, appended to `issues-b.json`:
@@ -126,6 +176,20 @@ New, appended to `issues-b.json`:
 |---|---|---|---|
 | b-08 | The first mission's Liquor Truck is parked on the tavern's doorway: walking to it takes the player inside, 56 s for 4 tiles | K | minor |
 | b-09 | The visual check is skipped without a word: the page's screenshots arrive 0.2 s after the job finishes and are refused with 409 | F | minor |
+
+Filed by the lead from this game's frames:
+
+### cannery-row-b-lead: a "For sale" sign is cut in half behind a building, or lies half off screen under the wanted panel
+- **GitHub:** [#193](https://github.com/tomavia-game/gen_engine/issues/193) (stream B)
+- **Severity / area:** minor / runtime
+- **Evidence** (`data/cannery-row/live/`, stream C's continuous run):
+  - `006-first_play.webp`, `008-vehicle_rusty_coupe.webp`, `020-vehicle_liquor_truck.webp`: the sign over the Tavern Cellar reads "FOR SA / Tavern C". Its right part is hidden behind the brick building next to the Lamp Tavern. The toast below it reads "Tavern Cellar is for sale: 400 dollars", so the sign is the only thing cut.
+  - `050-vehicle_delivery_sedan.webp`: the same kind of sign, whole, on an open street.
+  - `056-wanted.webp`: a sale sign at the screen's left edge, half off screen ("ALE: 1800"), with the wanted panel's stars and its text "Harbour Police can see you..." drawn over it.
+- **Reproduce:** new game, overhead camera; the sign is in view at the Lamp Tavern's door from the first frame (`006`), and at Gull Wharf while losing the police in Rye to Pier Six (`056`).
+- **Expected:** a sign is read whole or not shown, never half a word, and never under the HUD.
+- **First guess at the cause:** `packages/runtime/src/render3d/open/flesh/city.ts`, `sign(...)`: the sign is a depth-tested sprite (`depthWrite: false`, depth test on) hung at the door at `SIGN_H.overhead`. In the overhead camera a taller building between the camera and the door covers part of it. The arrow next to it is drawn with `depthTest: false` and is never cut. Nothing keeps a sign out of the HUD's left column.
+- **Why the build did not catch it:** the HUD checks read DOM boxes, and the sign is drawn in the 3D scene. No check reads a world sign's screen box against the buildings in front of it or against the HUD.
 
 Comments on filed issues (`issues-b-additions.json`):
 
@@ -153,4 +217,4 @@ Comments on filed issues (`issues-b-additions.json`):
 | Real player: sim minutes, injected jumps | 8.4 min (505 s), none; 2 of 13 missions done |
 | Real player: deaths | 4 (Crane Torpedoes; the last unexplained) |
 | Console errors / failed requests / HUD findings | 0 / 0 / 5 |
-| Findings | 2 new, 12 comments on filed issues |
+| Findings | 2 new; 2 more from the edit (`b-cr-edit-talk`, `b-cr-boss-bark1`); #193 filed by the lead; 14 comments on filed issues (12, plus #190 and #191 from the edits) |
