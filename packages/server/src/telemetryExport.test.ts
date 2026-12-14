@@ -3,7 +3,7 @@ import type { GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { versionKeys } from "./keys";
-import { bundleAreas, closedFromStorage, epochStarts, epochsFromStorage, storeLive } from "./telemetryExport";
+import { baselinesFromStorage, bundleAreas, closedFromStorage, epochStarts, epochsFromStorage, publishedSpec, storeLive } from "./telemetryExport";
 import { makeTestServer, putTestGame } from "./testing";
 
 const h = (version: number, reason: string) => ({ version, at: version, reason });
@@ -60,6 +60,30 @@ describe("what a game version's bundle allows", () => {
     const epochs = epochsFromStorage(deps.storage);
     expect(await epochs("gameabcd0002")).toEqual([1, 2]);
     expect(await epochs("nosuchgame01")).toEqual([1]);
+  });
+
+  it("fails on a storage error instead of treating the game as unknown", async () => {
+    const failing = {
+      getFile: async () => {
+        throw new Error("throttled");
+      },
+      getGame: async () => {
+        throw new Error("throttled");
+      },
+    };
+    await expect(publishedSpec(failing, "gameabcd0001", 1)).rejects.toThrow("throttled");
+    await expect(closedFromStorage(failing, () => ({}))("gameabcd0001", 1)).rejects.toThrow("throttled");
+    await expect(epochsFromStorage(failing)("gameabcd0001")).rejects.toThrow("throttled");
+    await expect(baselinesFromStorage(failing)("gameabcd0001", 1)).rejects.toThrow("throttled");
+    // A missing bundle or record is still the default.
+    const empty = { getFile: async () => null, getGame: async () => null };
+    expect(await closedFromStorage(empty, () => ({}))("gameabcd0001", 1)).toBeNull();
+    expect(await epochsFromStorage(empty)("gameabcd0001")).toEqual([1]);
+    expect(await baselinesFromStorage(empty)("gameabcd0001", 1)).toBeNull();
+    const enc = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
+    const withHuman = { getFile: async () => enc({ human: { stages: { "main:0": 12, "main:1": 0 }, bosses: [{ ref: "king", tries: 2, seconds: 30 }] } }) };
+    expect(await baselinesFromStorage(withHuman)("gameabcd0001", 1)).toEqual({ stages: { "main:0": 12 }, bosses: { king: { attempts: 2, seconds: 30 } } });
+    expect(await baselinesFromStorage({ getFile: async () => new TextEncoder().encode("{not json") })("gameabcd0001", 1)).toBeNull();
   });
 
   it("stores the live copy only when the export made one", async () => {
