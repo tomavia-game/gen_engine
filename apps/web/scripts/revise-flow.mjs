@@ -156,8 +156,16 @@ try {
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     // A cold dev server compiles the page on first load: wait until it is interactive before typing.
     await page.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
-    await page.fill("#prompt", "A tiny knight climbs a frozen mountain to ring the bell at the top");
-    await page.locator("form button[type=submit]").first().click();
+    // A cold dev server can hydrate after the first fill and clear it: type until the text sticks and the button is ready.
+    const idea = "A tiny knight climbs a frozen mountain to ring the bell at the top";
+    const submit = page.locator("form button[type=submit]").first();
+    for (let tries = 0; ; tries++) {
+      await page.fill("#prompt", idea);
+      await page.waitForTimeout(1000);
+      if ((await page.inputValue("#prompt")) === idea && (await submit.isEnabled())) break;
+      assert(tries < 60, "the idea box never kept its text");
+    }
+    await submit.click();
     await page.waitForURL(/\/make\//, { timeout: 60_000 });
     await page.getByRole("button", { name: /Surprise me/ }).click({ timeout: 120_000 });
     // With "Show me the plan first" (the default) the plan comes first; then the build.
