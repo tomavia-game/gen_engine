@@ -10,6 +10,7 @@
  * are never reported: a line appears only for something a player could notice.
  */
 import { bossInSentence, inPlace, personInSentence, placeInSentence, type GameSpec, type Quest } from "@gen/spec";
+import { dialLines } from "./dials";
 
 const MAX = 12;
 /** Longest line, inside the server's cap (REVISION_LIMITS.changeChars). */
@@ -252,6 +253,8 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
   const hero = (k: "hp" | "speed" | "jump", up: string, down: string) => {
     if (before.player[k] !== after.player[k]) add(7, after.player[k] > before.player[k] ? up : down);
   };
+  // The world's dials (dials.ts): one plain line each, in words, never the tier.
+  for (const l of dialLines(before, after)) add(5, l);
   hero("hp", "You can take more hits.", "You can take fewer hits.");
   hero("speed", "You move faster.", "You move slower.");
   if (after.meta.view === "side") hero("jump", "You jump higher.", "You jump lower.");
@@ -263,7 +266,17 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
     const was = before.enemies.find((x) => x.id === e.id);
     if (was && was.speed !== e.speed) add(6, `${cap(thing(e.name))} is ${e.speed < was.speed ? "slower" : "faster"} now.`);
   }
-  strength(out, 6, before.enemies, after.enemies, (e) => e.toughness + e.power + e.aggression, (e) => thing(e.name), "fight", "enemies");
+  // How hard an enemy hits, when nothing else about its fight moved ("the gang's gunmen hit harder"), said as that.
+  const onlyPower = (e: GameSpec["enemies"][number]) => {
+    const was = before.enemies.find((x) => x.id === e.id);
+    return !!was && was.power !== e.power && was.toughness === e.toughness && was.aggression === e.aggression;
+  };
+  for (const [up, word] of [[true, "harder"], [false, "less hard"]] as const) {
+    const names = after.enemies.filter((e) => onlyPower(e) && (e.power > before.enemies.find((x) => x.id === e.id)!.power) === up).map((e) => thing(e.name));
+    if (names.length === 1) add(6, `${cap(names[0]!)} hits ${word} now.`);
+    else if (names.length) add(6, `${names.length} enemies hit ${word} now: ${some(names)}.`);
+  }
+  strength(out, 6, before.enemies.filter((e) => !onlyPower(after.enemies.find((x) => x.id === e.id) ?? e)), after.enemies.filter((e) => !onlyPower(e)), (e) => e.toughness + e.power + e.aggression, (e) => thing(e.name), "fight", "enemies");
 
   /* --------------------------------------- characters and everything else */
   table(out, { one: "character", many: "characters", a: "a", say: (n) => personInSentence(n.name), p: 6 }, before.npcs, after.npcs);

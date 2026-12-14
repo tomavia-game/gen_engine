@@ -21,22 +21,29 @@
  * Stream G (difficulty) calls `applyBalanceOps` and `biasFor` directly.
  */
 import { REVISION_BALANCE, type GameSpec } from "@gen/spec";
+import { WORLD_DIALS, hasDial, turnDial, type WorldDial } from "./dials";
 
-export type BalanceTarget = "game" | "boss" | "enemy" | "region";
+/**
+ * "faction": the enemies that belong to a faction (`ref` its id): "the gang's gunmen hit harder". "world": one
+ * world dial of an open world (`ref` a WORLD_DIALS name, dials.ts); for a dial "harder" means turned up (longer
+ * days, deeper cold, stricter police) and "easier" turned down.
+ */
+export type BalanceTarget = "game" | "boss" | "enemy" | "region" | "faction" | "world";
 export type BalanceDirection = "easier" | "harder";
 
 /** One balance operation as triage reads it from the request. */
 export interface BalanceOp {
   target: BalanceTarget;
-  /** The boss, enemy or region id; "" for the game. */
+  /** The boss, enemy, region or faction id, or the world dial's name; "" for the game. */
   ref: string;
   direction: BalanceDirection;
   steps: 1 | 2;
   /**
    * "speed": the request is about how fast enemies move ("slower", "faster"), not how hard they hit. Easier is
    * slower. Only enemies have a speed tier, so a speed request for a boss falls back to the ordinary change.
+   * "power": how hard enemies hit ("hit harder"): their power tier alone. A boss falls back to the ordinary change.
    */
-  aspect?: "speed";
+  aspect?: "speed" | "power";
 }
 
 /** Per boss: the bias factors to multiply its auto-balanced hp and damage multipliers by. */
@@ -59,7 +66,7 @@ export function resolveOps(spec: GameSpec, ops: readonly BalanceOp[]): BalanceOp
   for (const op of ops) {
     const steps = (op.steps === 2 ? 2 : 1) as 1 | 2;
     const direction: BalanceDirection = op.direction === "harder" ? "harder" : "easier";
-    const speed = op.aspect === "speed" ? { aspect: "speed" as const } : {};
+    const speed = op.aspect === "speed" || op.aspect === "power" ? { aspect: op.aspect } : {};
     if (op.target === "boss") {
       const ref = spec.bosses.some((b) => b.id === op.ref) ? op.ref : (spec.bosses.find((b) => b.id === byName(spec, op.ref)) ?? finalBoss(spec))?.id;
       if (ref) out.push({ target: "boss", ref, direction, steps });
@@ -70,7 +77,13 @@ export function resolveOps(spec: GameSpec, ops: readonly BalanceOp[]): BalanceOp
     } else if (op.target === "region") {
       const ref = spec.regions.some((r) => r.id === op.ref) ? op.ref : byName(spec, op.ref);
       if (ref && spec.regions.some((r) => r.id === ref)) out.push({ target: "region", ref, direction, steps, ...speed });
-    } else out.push({ target: "game", ref: "", direction, steps, ...speed });
+    } else if (op.target === "faction") {
+      const f = (spec.factions ?? []).find((x) => x.id === op.ref || x.name.trim().toLowerCase() === op.ref.trim().toLowerCase());
+      if (f && f.members.some((m) => spec.enemies.some((e) => e.id === m))) out.push({ target: "faction", ref: f.id, direction, steps, ...speed });
+    } else if (op.target === "world") {
+      // A dial this game does not have changes nothing (triage names it back as missing).
+      if ((WORLD_DIALS as readonly string[]).includes(op.ref) && hasDial(spec, op.ref as WorldDial)) out.push({ target: "world", ref: op.ref, direction, steps });
+    } else out.push({ target: "game", ref: "", direction, steps, ...(op.aspect === "speed" ? { aspect: "speed" as const } : {}) });
   }
   return out;
 }
@@ -99,14 +112,23 @@ export function applyBalanceOps(spec: GameSpec, ops: readonly BalanceOp[]): { sp
   const tier = (v: number, d: number) => clamp(Math.round(v + d), 1, 5);
   for (const op of resolveOps(s, ops)) {
     const d = signed(op);
-    // How fast enemies move: the enemy named, the enemies of the region named, or every enemy. Nothing else moves.
-    if (op.aspect === "speed" && op.target !== "boss") {
-      const inRegion = op.target === "region" ? new Set((s.regions.find((x) => x.id === op.ref)?.enemies ?? []).map((m) => m.enemy)) : null;
+    if (op.target === "world") {
+      const n = turnDial(s, op.ref as WorldDial, d);
+      if (n) notes.push(n);
+      continue;
+    }
+    // The enemies an op is about: the enemy named, a faction's members, the enemies of the region named, or every enemy.
+    const members = op.target === "faction" ? new Set((s.factions ?? []).find((x) => x.id === op.ref)?.members ?? []) : null;
+    const inRegion = op.target === "region" ? new Set((s.regions.find((x) => x.id === op.ref)?.enemies ?? []).map((m) => m.enemy)) : null;
+    const about = (e: GameSpec["enemies"][number]) => (op.target === "enemy" ? e.id === op.ref : members ? members.has(e.id) : inRegion ? inRegion.has(e.id) : true);
+    // How fast enemies move, or how hard they hit: that one tier of the enemies the op is about. Nothing else moves.
+    if ((op.aspect === "speed" || op.aspect === "power") && op.target !== "boss") {
+      const k = op.aspect;
       for (const e of s.enemies) {
-        if (op.target === "enemy" ? e.id !== op.ref : inRegion ? !inRegion.has(e.id) : false) continue;
-        const next = tier(e.speed, d);
-        if (next !== e.speed) notes.push(`enemy ${e.id}: speed ${e.speed} -> ${next}`);
-        e.speed = next;
+        if (!about(e)) continue;
+        const next = tier(e[k], d);
+        if (next !== e[k]) notes.push(`enemy ${e.id}: ${k} ${e[k]} -> ${next}`);
+        e[k] = next;
       }
       continue;
     }
@@ -115,13 +137,14 @@ export function applyBalanceOps(spec: GameSpec, ops: readonly BalanceOp[]): { sp
       const next = SETTINGS[clamp((i < 0 ? 1 : i) + Math.sign(d) * Math.min(Math.abs(d), 2), 0, 2)]!;
       if (next !== s.meta.difficulty) notes.push(`difficulty: ${s.meta.difficulty} -> ${next}`);
       s.meta.difficulty = next;
-    } else if (op.target === "enemy") {
-      const e = s.enemies.find((x) => x.id === op.ref)!;
-      const before = [e.toughness, e.power, e.aggression];
-      e.toughness = tier(e.toughness, d);
-      e.power = tier(e.power, d);
-      e.aggression = tier(e.aggression, d);
-      if (before.join() !== [e.toughness, e.power, e.aggression].join()) notes.push(`enemy ${e.id}: toughness ${before[0]} -> ${e.toughness}, power ${before[1]} -> ${e.power}, aggression ${before[2]} -> ${e.aggression}`);
+    } else if (op.target === "enemy" || op.target === "faction") {
+      for (const e of s.enemies.filter(about)) {
+        const before = [e.toughness, e.power, e.aggression];
+        e.toughness = tier(e.toughness, d);
+        e.power = tier(e.power, d);
+        e.aggression = tier(e.aggression, d);
+        if (before.join() !== [e.toughness, e.power, e.aggression].join()) notes.push(`enemy ${e.id}: toughness ${before[0]} -> ${e.toughness}, power ${before[1]} -> ${e.power}, aggression ${before[2]} -> ${e.aggression}`);
+      }
     } else if (op.target === "region") {
       const r = s.regions.find((x) => x.id === op.ref)!;
       const next = clamp(r.difficulty + d * REVISION_BALANCE.regionStep, 1, 10);

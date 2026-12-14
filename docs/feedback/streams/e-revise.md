@@ -279,3 +279,32 @@ What round 2 shows: balance, text and look edits now cost one to two cents and 1
 - To try a revision with real models: `NODE_USE_ENV_PROXY=1 OPENAI_API_KEY=proxy-injected pnpm --filter @gen/pipeline exec tsx scripts/revise.ts <bundle or smoke result> "<request>" --out <dir>`; it writes `summary.txt`, `revision.json`, `debug.json` (triage, calls, what fell outside the request's areas) and the bundle.
 - To see how many stored games can take additions: `pnpm --filter @gen/pipeline exec tsx scripts/revise-roundtrip.ts --rate`.
 - Open after Milestone 1: G's calibration wrapper for the confirming playtest (`withCalibration` in `packages/pipeline/src/calibration.ts`); a human judge for open worlds (G's `checkBossFight` covers regional games); B's `planVisuals` in `finishGame`; the per-address cap and header-only tokens; the visual check for revisions; smaller structural rewrite calls; the real-model round on the live site with Claude (ruling 36).
+
+### Dials a revision can turn (2026-12-14, the lead's ruling: dials are direct edits)
+
+A request that only turns a setting the spec holds as a tier is a direct edit, in open worlds too, and never reaches the rebuild check. Code: `packages/pipeline/src/revise/dials.ts` (the table), `balance.ts` (`target: "faction" | "world"`, `aspect: "power"`), `triage.ts` (schema `dials` and `missing`, `normalise`, the keyword reader), `confine.ts` (BALANCE_LEAF), `diff.ts` (one line per dial), `answer.ts` (lines from the request, true suggestions). Tests: `revise/dials.test.ts`.
+
+**Turned by a revision** (one or two steps, up or down, clamped; a dial at 0 is a system the game does not have and is never switched on: the creator is told the game has no setting for it).
+
+City worlds:
+- How strict the police are (how fast crimes raise the wanted level): `open.wanted.heat` (tier 1-5; only with a law faction, `open.wanted.faction`). Dial `police`. Line: "Crimes raise your wanted level faster now."
+- A faction's fighters (the police, a gang, "the security patrols"): the tiers of the enemies in `factions[].members` (`enemies[].toughness`, `.power`, `.aggression`, or `.speed` / `.power` alone with aspect speed / power). Target `faction`. "Hit harder" is the power tier alone: "4 enemies hit harder now: ...".
+- What falling costs: `open.deathCost` (0-5). Dial `death_cost`.
+
+Survival worlds:
+- Length of a day and night: `open.clock.dayLength` (tier 1-5). Dial `day_length`. "Longer nights" turns this (the whole cycle; there is no separate night share). Line: "Days and nights are longer now."
+- Night danger: `open.clock.nights` (0-5, only when above 0). Dial `night_danger`.
+- Hunger drain: `open.needs.hunger` (0-5, only when above 0). Dial `hunger`.
+- Cold: `open.needs.warmth` (0-5, only when above 0). Dial `cold`. Line: "The cold drains you faster now."
+
+All games (as before): the game's setting `meta.difficulty`; an enemy's `toughness`, `power`, `aggression`, `speed`; a boss's `toughness` and its attacks' `power` (plus the boss bias); a region's `difficulty`.
+
+**In the spec but not turned yet** (tiers a request could name; not wired, so such a request still goes the usual way): `open.wanted.max` (highest wanted level), `open.life.events` (how often street events happen), `regions[].district.density|traffic` (how built-up and how busy; they change the map), `vehicles[].speed|handling|toughness`, `creatures[].abundance|hp`, `jobs[].pay`, `properties[].price|income`, `blocks[].hardness`, `open.explore.interiors|roofs|secrets`.
+
+**Asked for, but the spec has no setting** (named back as "This game has no setting for ...", the rest of the request still done, never refused for it and never sent to the rebuild because of it):
+- How quickly guards or enemies notice you (no perception tier: `aggression` is aggro range and attack cooldowns, not noticing, and is not used for it; the law's sight and witness times are fixed in `WANTED` in tuning.ts).
+- How long the police search for you after you break line of sight (`WANTED` seconds per star, fixed).
+- The length of the night apart from the day (only `dayLength`, the whole cycle).
+- A request for a system the game has switched off (hunger, cold, night danger in a game where it is 0; the wanted level in a game without a law faction).
+
+The suggestions under a refusal or an unsupported answer leave out every kind of change the same request asked for (`answer.ts trueSuggestions`), and a rename to the name a thing already has is said ("Silas Crane already has that name, so nothing needed renaming."), first in the change list. The live cannery-row request had no rename line because the boss was already called Silas Crane: the reader dropped the pair, and nothing said so.

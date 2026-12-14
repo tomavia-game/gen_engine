@@ -34,7 +34,7 @@ async function measure(spec: GameSpec, x: Sample, after: boolean): Promise<{ cha
   const run = runFor(s);
   const tri = triageOut({ areas: x.areas, concerns: x.concerns(spec), adds: x.adds, rename: x.rename });
   if (after && x.areas.every((a) => a === "text")) {
-    await reviseDirect(run, s.input, { ...tri, renames: [], renameOnly: false, balance: [], by: "model", reason: "", suggestions: [] }, { prove: false });
+    await reviseDirect(run, s.input, { ...tri, renames: [], renameOnly: false, balance: [], by: "model", reason: "", suggestions: [], missing: [], alreadyNamed: [] }, { prove: false });
   } else {
     await editSections(run, sectionsOf(spec), { request: x.prompt(spec), earlier: [], areas: x.areas, rename: x.rename, spec, ...(after ? { concerns: tri.concerns, adds: tri.adds } : {}) });
   }

@@ -19,6 +19,8 @@ import { diffById, areasOfPath } from "./confine";
 import { settleStored } from "./settle";
 import { rebuildGate, runRevisionDetailed, sectionsOf } from "./run";
 import { reviseSetup, triageOut, type EditAnswer } from "./testkit";
+import { normalise } from "./triage";
+import { isDirect } from "./direct";
 import type { CheckBossFight } from "./confirm";
 
 const dir = path.join(__dirname, "../../../../docs/study/2026-12-14-b/bundles");
@@ -66,12 +68,12 @@ describe("round B's stored games take every kind of request (no game ends at the
         expect(r.output.outcome).not.toBe("unsupported");
       }, 240_000);
 
-      it("difficulty, read as the live reader read it (difficulty and the enemies themselves)", async () => {
-        const r = await go(`Make ${enemy.name} tougher and quicker to notice me`, triageOut({ areas: ["balance", "enemies"], balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }));
-        expect(r.output.reason ?? "").not.toMatch(CLOSED);
-        expect(r.output.outcome).not.toBe("unsupported");
-        expect(r.debug.engine).toBeUndefined();
-      }, 240_000);
+      it("difficulty, read as the live reader read it (difficulty and the enemies themselves), is a direct edit", () => {
+        // Dials are direct edits (dials.test.ts): it never reaches the rebuild check, and noticing is named as missing.
+        const t = normalise(triageOut({ areas: ["balance", "enemies"], concerns: [enemy.id], balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }), spec, `Make ${enemy.name} tougher and quicker to notice me`);
+        expect(isDirect(t)).toBe(true);
+        expect(t.missing).toEqual(["how quickly enemies notice you"]);
+      });
 
       it("add: a new enemy, and nothing else in the game moves", async () => {
         const r = await go("Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), wolf);

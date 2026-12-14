@@ -49,6 +49,7 @@ import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
 import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
+import { requestLines, trueSuggestions } from "./answer";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -257,7 +258,13 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const debug: RevisionDebug = { timings: run.timings, notes: run.notes, balance: { notes: [], bias: {} }, breakdown: [] as unknown as RevisionDebug["breakdown"], totalMs: 0 };
   let editCalls = 0;
   let areas: RevisionArea[] = [];
+  let tri: Triage | undefined;
   const done = async (o: Omit<RevisionOutput, "cost" | "areas" | "changes"> & { changes?: string[] }, extra: { ladder?: string; newSlots?: number } = {}) => {
+    // An answer that turns the request away never suggests a kind of change the same request asked for (answer.ts),
+    // and names the settings it asked for that the game does not have.
+    if (tri && (o.outcome === "unsupported" || o.outcome === "refused")) o = { ...o, suggestions: trueSuggestions(o.suggestions ?? [], tri) };
+    const told = tri && o.outcome !== "published" ? requestLines(tri) : undefined;
+    if (told && o.reason) for (const l of [...told.first, ...told.last]) if (!o.reason!.includes(l)) o = { ...o, reason: `${o.reason} ${l}` };
     const out: RevisionOutput = {
       ...o, areas, changes: o.changes ?? [], cost: meter.total(),
       // Paid work is a rewrite call or a build and playtest; the server counts a refusal that comes after it.
@@ -273,7 +280,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   /* ------------------------------------------------------------ read */
   await run.progress("intake", "running", 5, { note: "Reading your change" });
-  const tri = await triage(run, before, input.prompt, input.earlier ?? []);
+  tri = await triage(run, before, input.prompt, input.earlier ?? []);
   debug.triage = tri;
   areas = tri.areas;
   if (tri.refused) return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
@@ -281,6 +288,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // verification runs at creation). A game whose stored text breaks one is not edited and nothing is published.
   if (limitHits(before).length) return done({ outcome: "refused", reason: LIMITS_BEFORE, suggestions: [] });
   if (!tri.supported) return done({ outcome: "unsupported", reason: tri.reason, suggestions: tri.suggestions });
+  // The request asked only for settings this game has no tier for: said plainly, nothing else to do (not counted).
+  if (!tri.areas.length && tri.missing.length) return done({ outcome: "unsupported", reason: `${requestLines(tri).last.join(" ")} Your game is unchanged.`, suggestions: ["Make the game or a boss easier or harder.", "Change a name or a line of dialogue.", "Change how a character or a place looks."] });
+  const told = requestLines(tri);
+  /** Only the request's own lines: nothing in the game changed. */
+  const nothing = (changes: string[]) => changes.every((l) => told.first.includes(l) || told.last.includes(l));
   await run.progress("intake", "done", 10);
 
   /* ------------------------------------ removing the way to win: answered at once */
@@ -310,8 +322,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: "direct" });
     const after = truth.spec;
     const fixedByTruth = carriedPaths(edited, after);
-    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()]);
-    if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
+    const changes = capLines([...told.first, ...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...told.last, ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()]);
+    if (nothing(changes)) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
       debug.outside = outside.slice(0, 20);
@@ -506,8 +518,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: rr.ladder.path });
   const fixedByTruth = carriedPaths(after, truth.spec);
   Object.assign(after, truth.spec);
-  const own = capLines([...diffSpecs(base, after, feel), ...truth.lines, ...reviewLine()]);
-  if (!own.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
+  const own = capLines([...told.first, ...diffSpecs(base, after, feel), ...truth.lines, ...told.last, ...reviewLine()]);
+  if (nothing(own)) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
   // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.

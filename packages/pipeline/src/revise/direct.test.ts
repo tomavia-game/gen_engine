@@ -154,12 +154,23 @@ describe("a structural revision of a game whose rebuild differs from itself", ()
 
   it("the difficulty part of a request is still done when the game cannot be rebuilt, and the creator reads what was left out", async () => {
     const enemy = boat.enemies[0]!;
-    const s = reviseSetup(boat, `Make ${enemy.name} tougher and quicker to notice me`, triageOut({ areas: ["balance", "enemies"], balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }));
+    const s = reviseSetup(boat, `Make ${enemy.name} tougher and add a beetle that follows it`, triageOut({ areas: ["balance", "enemies"], adds: true, balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }));
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, maxKeeps: 0, check: unmeasured });
     expect(r.debug.path).toBe("direct");
     expect(["published", "unproven"]).toContain(r.output.outcome);
     expect(r.output.reason ?? "").not.toMatch(/add or remove things/);
     if (r.output.outcome === "published") expect(r.output.changes).toContain("Only the difficulty was changed: adding, removing or reworking things can't be done in this game yet.");
+  }, 300_000);
+
+  it("\"tougher and quicker to notice me\" is a direct edit that never reaches the rebuild check, and says what the game has no setting for", async () => {
+    const enemy = boat.enemies[0]!;
+    const s = reviseSetup(boat, `Make ${enemy.name} tougher and quicker to notice me`, triageOut({ areas: ["balance", "enemies"], balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }));
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, maxKeeps: 0, check: unmeasured });
+    expect(r.debug.path).toBe("direct");
+    expect(r.debug.engine).toBeUndefined();
+    expect(["published", "unproven"]).toContain(r.output.outcome);
+    if (r.output.outcome === "published") expect(r.output.changes).toContain("This game has no setting for how quickly enemies notice you.");
+    else expect(r.output.reason).toContain("This game has no setting for how quickly enemies notice you.");
   }, 300_000);
 });
 
