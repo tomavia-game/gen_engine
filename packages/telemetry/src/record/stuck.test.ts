@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { RECORD } from "./constants";
+import { classify, StuckWatch } from "./stuck";
+
+function path(n: number, f: (i: number) => [number, number]): { xs: number[]; ys: number[] } {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = f(i);
+    xs.push(x);
+    ys.push(y);
+  }
+  return { xs, ys };
+}
+
+describe("stuck classification", () => {
+  it("idle: barely moved", () => {
+    const p = path(45, (i) => [10 + (i % 2) * 0.1, 10]);
+    expect(classify(p.xs, p.ys, 45, 45, null)).toBe("idle");
+  });
+  it("circling: moved a lot inside a small circle", () => {
+    const p = path(45, (i) => [10 + 4 * Math.cos(i), 10 + 4 * Math.sin(i)]);
+    expect(classify(p.xs, p.ys, 45, 45, { x: 12, y: 12 })).toBe("circling");
+  });
+  it("far: the guide's target is far and the player never closed in", () => {
+    const p = path(45, (i) => [10 + (i % 15), 10 + (i % 7)]);
+    expect(classify(p.xs, p.ys, 45, 45, { x: 90, y: 50 })).toBe("far");
+  });
+  it("wander: moved about without a target, or far but closing in", () => {
+    const p = path(45, (i) => [10 + (i % 15), 10 + (i % 7)]);
+    expect(classify(p.xs, p.ys, 45, 45, null)).toBe("wander");
+    const closing = path(45, (i) => [10 + i, 10]);
+    expect(classify(closing.xs, closing.ys, 45, 45, { x: 120, y: 10 })).toBe("wander");
+  });
+});
+
+describe("stuck windows", () => {
+  it("first after stuckFirst seconds, then doubling windows up to the cap; progress starts over", () => {
+    const w = new StuckWatch();
+    w.progress(0);
+    const found: number[] = [];
+    for (let s = 1; s <= 1500; s++) {
+      w.sample(s * 60, 5, 5);
+      const f = w.check(s * 60, null);
+      if (f) found.push(f.ticks / 60);
+    }
+    expect(found.slice(0, 4)).toEqual([RECORD.stuckFirst, RECORD.stuckFirst * 2, RECORD.stuckFirst * 4, RECORD.stuckFirst * 8]);
+    expect(Math.max(...found)).toBe(RECORD.stuckCap);
+    expect(found.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(1500);
+    w.progress(1500 * 60);
+    w.sample(1530 * 60, 5, 5);
+    expect(w.check(1530 * 60, null)).toBeNull();
+    w.sample(1545 * 60, 5, 5);
+    expect(w.check(1545 * 60, null)?.repeat).toBe(0);
+  });
+});

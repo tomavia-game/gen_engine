@@ -1,0 +1,307 @@
+{
+  "v": 1,
+  "generatedAt": "2026-12-14T12:00:00.000Z",
+  "sessions": 360,
+  "games": 9,
+  "baseline": "profile",
+  "steps": [
+    {
+      "objective": "drive",
+      "kind": "open_city",
+      "n": 118,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 60, "p50": 60.5, "p75": 61.1 },
+      "botS": 37.5,
+      "ratio": { "p25": 1.6, "p50": 1.61, "p75": 1.63 },
+      "fallsPer": 0,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "escort",
+      "kind": "open_city",
+      "n": 60,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 153, "p50": 156, "p75": 156 },
+      "botS": 50,
+      "ratio": { "p25": 3.05, "p50": 3.12, "p75": 3.12 },
+      "fallsPer": 0,
+      "helpPer": 0,
+      "stuckPer": 0.833,
+      "dropRate": 0.526,
+      "confidence": "ok"
+    },
+    {
+      "objective": "reach",
+      "kind": "open_city",
+      "n": 180,
+      "stages": 6,
+      "games": 3,
+      "humanS": { "p25": 34.9, "p50": 35.8, "p75": 37 },
+      "botS": 21.9,
+      "ratio": { "p25": 1.6, "p50": 1.64, "p75": 1.7 },
+      "fallsPer": 0,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "talk",
+      "kind": "open_city",
+      "n": 120,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 9.57, "p50": 9.68, "p75": 9.75 },
+      "botS": 6.25,
+      "ratio": { "p25": 1.53, "p50": 1.55, "p75": 1.56 },
+      "fallsPer": 0,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "collect",
+      "kind": "side",
+      "n": 81,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 61.9, "p50": 65, "p75": 66.9 },
+      "botS": 24,
+      "ratio": { "p25": 2.58, "p50": 2.71, "p75": 2.79 },
+      "fallsPer": 0.8,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "defeat",
+      "kind": "side",
+      "n": 81,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 91, "p50": 94.5, "p75": 98.2 },
+      "botS": 36,
+      "ratio": { "p25": 2.53, "p50": 2.62, "p75": 2.73 },
+      "fallsPer": 0.84,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "reach",
+      "kind": "side",
+      "n": 81,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 122, "p50": 122, "p75": 124 },
+      "botS": 48,
+      "ratio": { "p25": 2.54, "p50": 2.55, "p75": 2.58 },
+      "fallsPer": 2.07,
+      "helpPer": 0.5,
+      "stuckPer": 0,
+      "dropRate": 0.35,
+      "confidence": "ok"
+    },
+    {
+      "objective": "activate",
+      "kind": "top",
+      "n": 107,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 37.3, "p50": 38, "p75": 40.3 },
+      "botS": 20,
+      "ratio": { "p25": 1.87, "p50": 1.9, "p75": 2.02 },
+      "fallsPer": 0,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0.125,
+      "confidence": "ok"
+    },
+    {
+      "objective": "collect",
+      "kind": "top",
+      "n": 120,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 86.9, "p50": 87.6, "p75": 88.6 },
+      "botS": 45,
+      "ratio": { "p25": 1.93, "p50": 1.95, "p75": 1.97 },
+      "fallsPer": 0.35,
+      "helpPer": 0,
+      "stuckPer": 0.125,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "defeat",
+      "kind": "top",
+      "n": 107,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 68.4, "p50": 69.9, "p75": 70.6 },
+      "botS": 35,
+      "ratio": { "p25": 1.96, "p50": 2, "p75": 2.02 },
+      "fallsPer": 0.5,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "reach",
+      "kind": "top",
+      "n": 120,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 27.9, "p50": 28.7, "p75": 29.2 },
+      "botS": 15,
+      "ratio": { "p25": 1.86, "p50": 1.92, "p75": 1.94 },
+      "fallsPer": 0,
+      "helpPer": 0.125,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    },
+    {
+      "objective": "talk",
+      "kind": "top",
+      "n": 120,
+      "stages": 3,
+      "games": 3,
+      "humanS": { "p25": 11.4, "p50": 12.2, "p75": 12.2 },
+      "botS": 6,
+      "ratio": { "p25": 1.91, "p50": 2.03, "p75": 2.03 },
+      "fallsPer": 0,
+      "helpPer": 0,
+      "stuckPer": 0,
+      "dropRate": 0,
+      "confidence": "ok"
+    }
+  ],
+  "bosses": [
+    {
+      "difficulty": "standard",
+      "kind": "open_city",
+      "sessions": 60,
+      "fights": 60,
+      "games": 3,
+      "winRate": 0.889,
+      "wonBy": { "a1": 0.333, "a2": 0.389, "a3": 0.667, "a5": 0.889, "a8": 0.889 },
+      "attemptsToWin": { "p25": 2.5, "p50": 3, "p75": 3 },
+      "attemptsBeforeQuit": { "p25": 5, "p50": 5, "p75": 5 },
+      "winS": { "p25": 47.2, "p50": 47.7, "p75": 54.8 },
+      "botWinS": 37.5,
+      "botAttempts": 1,
+      "confidence": "ok"
+    },
+    {
+      "difficulty": "tough",
+      "kind": "side",
+      "sessions": 81,
+      "fights": 81,
+      "games": 3,
+      "winRate": 0.92,
+      "wonBy": { "a1": 0.233, "a2": 0.367, "a3": 0.467, "a5": 0.731, "a8": 0.92 },
+      "attemptsToWin": { "p25": 3, "p50": 3, "p75": 3.5 },
+      "attemptsBeforeQuit": { "p25": 8, "p50": 8, "p75": 8 },
+      "winS": { "p25": 107, "p50": 108, "p75": 114 },
+      "botWinS": 44,
+      "botAttempts": 1,
+      "confidence": "ok"
+    },
+    {
+      "difficulty": "standard",
+      "kind": "top",
+      "sessions": 107,
+      "fights": 107,
+      "games": 3,
+      "winRate": 0.921,
+      "wonBy": { "a1": 0.353, "a2": 0.543, "a3": 0.706, "a5": 0.824, "a8": 0.921 },
+      "attemptsToWin": { "p25": 2, "p50": 2, "p75": 2 },
+      "attemptsBeforeQuit": { "p25": 6, "p50": 6, "p75": 6 },
+      "winS": { "p25": 75.5, "p50": 83.5, "p75": 83.5 },
+      "botWinS": 40,
+      "botAttempts": 1,
+      "confidence": "ok"
+    }
+  ],
+  "falls": [
+    {
+      "difficulty": "standard",
+      "kind": "open_city",
+      "sessions": 120,
+      "minutes": 646,
+      "per10min": 0,
+      "botPer10min": 0.6,
+      "confidence": "ok"
+    },
+    {
+      "difficulty": "tough",
+      "kind": "side",
+      "sessions": 120,
+      "minutes": 952,
+      "per10min": 3.16,
+      "botPer10min": 0.6,
+      "confidence": "ok"
+    },
+    {
+      "difficulty": "standard",
+      "kind": "top",
+      "sessions": 120,
+      "minutes": 817,
+      "per10min": 1.17,
+      "botPer10min": 0.6,
+      "confidence": "ok"
+    }
+  ],
+  "pace": {
+    "boss": { "ratio": 2.09, "n": 9 },
+    "collect": { "ratio": 2.22, "n": 6 },
+    "defeat": { "ratio": 2.23, "n": 6 },
+    "drive": { "ratio": 1.61, "n": 3 },
+    "go": { "ratio": 1.92, "n": 15 },
+    "talk": { "ratio": 1.68, "n": 6 },
+    "use": { "ratio": 1.9, "n": 3 }
+  },
+  "bossesByDifficulty": {
+    "standard": {
+      "wonByAttempt": [0.371, 0.177, 0.152, 0.0725, 0.0971, 0.0421, 0, 0],
+      "quit": 0.0891,
+      "n": 167
+    },
+    "tough": {
+      "wonByAttempt": [0.238, 0.136, 0.122, 0.163, 0.118, 0.068, 0.034, 0.0392],
+      "quit": 0.0816,
+      "n": 81
+    }
+  },
+  "paceByDifficulty": {
+    "standard": {
+      "boss": { "ratio": 1.67, "n": 6 },
+      "collect": { "ratio": 1.95, "n": 3 },
+      "defeat": { "ratio": 2, "n": 3 },
+      "drive": { "ratio": 1.61, "n": 3 },
+      "go": { "ratio": 1.83, "n": 12 },
+      "talk": { "ratio": 1.68, "n": 6 },
+      "use": { "ratio": 1.9, "n": 3 }
+    },
+    "tough": {
+      "boss": { "ratio": 2.46, "n": 3 },
+      "collect": { "ratio": 2.71, "n": 3 },
+      "defeat": { "ratio": 2.62, "n": 3 },
+      "go": { "ratio": 2.55, "n": 3 }
+    }
+  },
+  "fallsByDifficulty": {
+    "standard": { "per10min": 0.497, "n": 240 },
+    "tough": { "per10min": 3.16, "n": 120 }
+  }
+}

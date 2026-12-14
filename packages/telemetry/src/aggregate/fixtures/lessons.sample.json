@@ -1,0 +1,107 @@
+{
+  "v": 1,
+  "generatedAt": "2026-12-14T12:00:00.000Z",
+  "sessions": 360,
+  "games": 9,
+  "lessons": [
+    {
+      "id": "mechanic.hazard.side",
+      "topic": "mechanic",
+      "subject": "hazard",
+      "kind": "side",
+      "text": "In side-view games, players are knocked down by hazards 1.4 times per ten minutes of play, against 0.2 in other kinds of game (3 games, 120 players).",
+      "numbers": { "per10min": 1.4, "groupPer10min": 0.21, "falls": 139, "minutes": 952 },
+      "sessions": 120,
+      "games": 3,
+      "confidence": "ok"
+    },
+    {
+      "id": "mechanic.enemy.side",
+      "topic": "mechanic",
+      "subject": "enemy",
+      "kind": "side",
+      "text": "In side-view games, players are knocked down by enemies 1.5 times per ten minutes of play, against 0.2 in other kinds of game (3 games, 120 players).",
+      "numbers": { "per10min": 1.53, "groupPer10min": 0.231, "falls": 154, "minutes": 952 },
+      "sessions": 120,
+      "games": 3,
+      "confidence": "ok"
+    },
+    {
+      "id": "objective.escort.open_city",
+      "topic": "objective",
+      "subject": "escort",
+      "kind": "open_city",
+      "text": "In city open worlds, 53% of players who start a stage that asks them to escort someone never finish it, against 0% for other stages (3 games, 118 players); it takes people a median of 3.1 times as long as the playtest bot.",
+      "numbers": {
+        "dropRate": 0.526,
+        "groupDropRate": 0,
+        "reached": 118,
+        "finished": 60,
+        "timeVsBot": 3.12,
+        "groupTimeVsBot": 1.59,
+        "stuckPer": 0.441,
+        "helpPer": 0
+      },
+      "sessions": 118,
+      "games": 3,
+      "confidence": "ok"
+    },
+    {
+      "id": "objective.reach.side",
+      "topic": "objective",
+      "subject": "reach",
+      "kind": "side",
+      "text": "In side-view games, 35% of players who start a stage that asks them to go to a place never finish it, against 0% for other stages (3 games, 120 players); it takes people a median of 2.5 times as long as the playtest bot.",
+      "numbers": {
+        "dropRate": 0.35,
+        "groupDropRate": 0,
+        "reached": 120,
+        "finished": 81,
+        "timeVsBot": 2.55,
+        "groupTimeVsBot": 2.65,
+        "stuckPer": 0,
+        "helpPer": 0.333
+      },
+      "sessions": 120,
+      "games": 3,
+      "confidence": "ok"
+    },
+    {
+      "id": "onboarding.first_step.side",
+      "topic": "onboarding",
+      "subject": "first_step",
+      "kind": "side",
+      "text": "In side-view games, 35% of players never finish the first story step (3 games, 120 players); those who do take a median of 2.6 minutes, and players open the help 0.3 times in their first three minutes.",
+      "numbers": {
+        "pastFirst": 0.65,
+        "groupPastFirst": 1,
+        "firstStepMedianS": 154,
+        "earlyHelpPer": 0.35,
+        "players": 120
+      },
+      "sessions": 120,
+      "games": 3,
+      "confidence": "ok"
+    },
+    {
+      "id": "objective.activate.top",
+      "topic": "objective",
+      "subject": "activate",
+      "kind": "top",
+      "text": "In top-down games, 13% of players who start a stage that asks them to use switches or other objects never finish it, against 0% for other stages (3 games, 120 players); it takes people a median of 1.9 times as long as the playtest bot.",
+      "numbers": {
+        "dropRate": 0.125,
+        "groupDropRate": 0,
+        "reached": 120,
+        "finished": 107,
+        "timeVsBot": 1.9,
+        "groupTimeVsBot": 1.94,
+        "stuckPer": 0,
+        "helpPer": 0
+      },
+      "sessions": 120,
+      "games": 3,
+      "confidence": "ok"
+    }
+  ]
+}

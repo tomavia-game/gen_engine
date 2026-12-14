@@ -145,6 +145,10 @@ export interface HudProps {
   camera?: CameraChoice;
   /** The bindings in force and how the player changes them, for Pause, Controls. Absent in harnesses without it. */
   controls?: ControlsChoice;
+  /** Play telemetry (`telemetry/`): the "What now?" help was opened. Called once per opening. */
+  onHelp?(): void;
+  /** Play telemetry: the pause menu's "Share anonymous play data" row. Absent when the host sends no telemetry. */
+  telemetry?: TelemetryChoice;
 }
 
 /**
@@ -181,6 +185,16 @@ export interface ControlsChoice {
    * everyone (a new version of the game). Resolves with a line to show.
    */
   saveAsGame?(): Promise<{ ok: boolean; message: string }>;
+}
+
+/** Play telemetry's off switch for the pause menu (`telemetry/consent.ts`). */
+export interface TelemetryChoice {
+  /** Telemetry is on for this game now (the player has not switched it off and the browser allows it). */
+  enabled(): boolean;
+  /** The browser's do-not-track or Global Privacy Control signal is on: off, and cannot be switched on here. */
+  blocked(): boolean;
+  /** Switch on or off; remembered on this device. Off stops sending at once; on starts a new session. */
+  set(on: boolean): void;
 }
 
 /** F1: the camera choice of a 3D open world (`player/camera.ts`). */
@@ -243,4 +257,10 @@ export interface GamePlayerProps {
    * controls". Resolves with a line to show the creator.
    */
   onSaveControls?(controls: ControlsSpec): Promise<{ ok: boolean; message: string }>;
+  /**
+   * Play telemetry (docs/feedback/streams/h-telemetry.md): where anonymous play data is sent
+   * (same-origin, e.g. "/api/telemetry") and the site's short build id. Absent or false: off.
+   * Never recorded with `onShots` or without `gameId`; the player can switch it off in the pause menu.
+   */
+  telemetry?: { endpoint: string; build?: string } | false;
 }
