@@ -1,0 +1,35 @@
+{
+  "gameId": "ecdsffnywgtx937j",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add more water to the lower floors and one more bookcase puzzle before the last vault.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797278206212,
+      "httpStatus": 200,
+      "jobId": "6a6fxbasc2ubq3mk",
+      "finishedAt": 1797278241403,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThe new version also changed parts of the game you did not ask about, so we did not publish it.\n\nThat used one of your edits. Your game is unchanged.\n\nYou could ask for one of these instead:\n\nAsk for one smaller change at a time.\nChange a name or a line of dialogue.\nMake the game a little easier or harder.",
+      "seconds": 35.2,
+      "outcome": "unproven",
+      "cost": 0.2065,
+      "changes": [],
+      "suggestions": [
+        "Ask for one smaller change at a time.",
+        "Change a name or a line of dialogue.",
+        "Make the game a little easier or harder."
+      ],
+      "error": "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 1,
+    "limit": 3
+  }
+}
