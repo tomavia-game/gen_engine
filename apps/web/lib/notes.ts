@@ -68,7 +68,7 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
   {
     id: "changes",
     heading: "What we changed to make it playable",
-    lead: "The bots could not finish the game as planned, so the workshop changed it:",
+    lead: "The game differs from what you asked for in these ways:",
     tone: "changed",
     reads: "job.changes",
     more: (n) => `And ${n} more change${n === 1 ? "" : "s"} like these.`,

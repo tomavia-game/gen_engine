@@ -16,6 +16,7 @@ import { sealFinale } from "../compile/open/seals";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { creatorChanges } from "./changes";
+import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
@@ -44,6 +45,8 @@ export interface Built {
   spec: GameSpec;
   repairs: string[];
   renamed: number;
+  /** The names (not running text) the protected-names pass changed, for the creator's change list. */
+  names: NameChange[];
 }
 
 /**
@@ -56,8 +59,9 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
-  const r = renameProtected(parseSpec(spec));
-  return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length };
+  const parsed = parseSpec(spec);
+  const r = renameProtected(parsed);
+  return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
 const CHECK_TARGETS: Record<string, Target[]> = {
@@ -750,7 +754,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   const staleLines = fresh.rewrites.filter((r) => /: dropped |^text\.intro: /.test(r)).length;
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
-  const changes = creatorChanges(authored, v.spec);
+  const changes = creatorChanges(authored, v.spec, { renamed: built.names });
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);

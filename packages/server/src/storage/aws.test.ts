@@ -326,4 +326,12 @@ describe("AwsStorage", () => {
     expect(seen.at(-1)).toEqual(second);
     expect(await storage.getPlayData()).toEqual(second);
   });
+
+  it("keeps a build record as a table item, not a bucket object the CDN would serve (issue #47)", async () => {
+    const { ddb, storage } = setup();
+    expect(await storage.getBuildRecord("j1")).toBeNull();
+    await storage.putBuildRecord("j1", '{"v":1}');
+    expect(await storage.getBuildRecord("j1")).toBe('{"v":1}');
+    expect(ddb.items.get("build#j1|build")!.ttl).toEqual(expect.any(Number));
+  });
 });

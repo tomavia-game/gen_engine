@@ -26,6 +26,7 @@ import type { Job } from "@gen/spec";
  *   db/refs/<gameId>.json (reference cards)
  *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
  *   db/teldata.json             the live copy of the play-data aggregates (private)
+ *   db/builds/<jobId>.json     build records (operator-only, never served)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
  *   <dataDir>/telemetry/<day>/<ms>#<random>.json   raw play telemetry, { receivedAt, batch };
  *                                outside files/, so /api/files/ can never serve it
@@ -229,6 +230,19 @@ export class LocalStorage implements Storage {
   async getCounter(name: string): Promise<number> {
     const cur = await this.readJson<{ n: number; expires: number }>(this.db("counters", `${encodeURIComponent(name)}.json`));
     return cur && cur.expires > Date.now() ? cur.n : 0;
+  }
+
+  async putBuildRecord(jobId: string, json: string): Promise<void> {
+    await this.writeAtomic(this.db("builds", `${encodeURIComponent(jobId)}.json`), json);
+  }
+
+  async getBuildRecord(jobId: string): Promise<string | null> {
+    try {
+      return await readFile(this.db("builds", `${encodeURIComponent(jobId)}.json`), "utf8");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw err;
+    }
   }
 
   async putFile(key: string, bytes: Uint8Array, _opts: PutOptions): Promise<void> {

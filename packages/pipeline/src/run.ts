@@ -9,7 +9,7 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal } from "@gen/spec";
+import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type BuildRecord } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
@@ -157,7 +157,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     ...(family ? { open: family } : {}),
     ...(notes ? { creatorNotes: notes } : {}),
     ...(lessons.length ? { lessons } : {}),
+    stageStatus: new Map(),
     async progress(stage, status, pct, extra = {}) {
+      run.stageStatus?.set(stage, status);
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));
       try {
@@ -168,7 +170,12 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     },
   };
   // Names close published games already took (reference/names.ts, ruling 21): known before any brief is written.
-  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, mature: !!policy.mature, log });
+  // A name the creator wrote (prompt, note, a sheet question answered in free text, plan changes asked now or folded into the
+  // reviewed plan) is theirs, never one to avoid (code review 2, item 4). Other sheet answers are option ids.
+  const answers = planned?.answers ?? input.answers ?? {};
+  const textAnswers = state.questions.filter((q) => q.kind === "text").map((q) => answers[q.id]);
+  const creator = [input.prompt, input.notes, planned?.notes, ...textAnswers, ...(planned?.changes ?? []), ...(input.planChanges ?? [])];
+  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, creator, mature: !!policy.mature, log });
   if (taken.length) run.takenNames = taken;
   return { run, state, models, meter, deadline, policy };
 }
@@ -255,6 +262,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
   const sections: Sections = text.sections;
+  // The text check is the last part of the fill: close it before verification starts, so the progress
+  // screen's first running stage is the one actually working (issue #112).
+  await run.progress("fill", "done", 76);
   if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy);
   let rr: RepairResult;
   try {
@@ -264,6 +274,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined }, sections };
     throw err;
   }
+  // Playtests and repairs are over: verify (and repair, when it ran) are done before art and packaging.
+  await closeRunning(run, ["verify", "repair"], 94);
 
   /* ------------------------------------- content limits (mature games, M1) */
   const review = await contentReview(run, rr.spec, policy);
@@ -325,6 +337,11 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
   };
 }
 
+/** Marks each of these stages done if this run left it running. */
+async function closeRunning(run: Run, stages: StageId[], pct: number): Promise<void> {
+  for (const s of stages) if (run.stageStatus?.get(s) === "running") await run.progress(s, "done", pct);
+}
+
 /** A required stage gets one more attempt (after the provider-level retry) if time allows. */
 async function required<T extends BriefOut | SkeletonOut>(run: Run, label: string, fn: () => Promise<T>, fallback?: () => Promise<T>): Promise<T> {
   try {
@@ -348,5 +365,17 @@ async function required<T extends BriefOut | SkeletonOut>(run: Run, label: strin
 }
 
 export async function runPipeline(input: PipelineInput, host: PipelineHost): Promise<PipelineOutput> {
-  return (await runPipelineDetailed(input, host)).output;
+  const { output, debug } = await runPipelineDetailed(input, host);
+  return { ...output, record: buildRecordOf(output, debug) };
+}
+
+/**
+ * The build record the host keeps for operators (issue #47): the report, the ladder, the notes and the
+ * game as written. Built from what the run already returns; the routing and world-slot strings stay in debug.
+ */
+export function buildRecordOf(output: PipelineOutput, debug: PipelineDebug): BuildRecord {
+  return {
+    notes: debug.notes, timings: debug.timings, totalMs: debug.totalMs, report: output.report,
+    repair: debug.repair, breakdown: debug.breakdown, text: debug.text, sections: debug.sections,
+  };
 }
