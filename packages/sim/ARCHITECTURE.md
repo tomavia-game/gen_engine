@@ -226,10 +226,23 @@ closing speed over `crashSpeed`, scaled by the other's mass. Walkers are shoved 
 per tile/s. Fairness in code: an AI vehicle hurts the player (on foot or the
 vehicle they drive) only inside the `e.armedT` window that a completed ram telegraph
 opens; mounts never hurt; NPCs are only shoved. Player shots hit vehicles (not their
-own) and pedestrians. At 0 hp a vehicle burns for `wreckDelay` with a circle
-telegraph of the blast, its crew bails out, then it explodes (`explodeDamagePct` of
-the player's health within `explodeRadius`, `explodeDamage` to others, chain
-reactions) and is gone for good (a world spawn's uid joins `gone`).
+own) and pedestrians. Damage stages (`@gen/spec` `destruction.ts`, `damageStage`)
+are derived from hit points and flags: intact, dented, smoking (`damageTop` lowers
+the top speed), burning, wreck; `syncStage` fires one `destruct` event per change
+(`e.ai.stg` is the stage last announced and exists only once a vehicle was damaged,
+so an untouched world's state is unchanged; `e.ai.cause` is what did the last
+damage). At 0 hp a vehicle burns for `wreckDelay` with a circle telegraph of the
+blast, its crew bails out, then it explodes: `explodeDamagePct` of the player's
+health and `explodeDamage` to others, scaled by `blastShare` (full in the core,
+`explodeEdge` at the rim), a push outward on vehicles near it, and the shorter
+`chainDelay` fuse on a vehicle the blast finishes off. The entity then stays as a
+burnt wreck (`husk`: `Flag.Wrecked`, `wreckT` 0, `huskT` counting up, `alive`, no
+crew, orders or owner): `wrecking(v)` is still true for it, so everything that
+refuses a burning vehicle (getting in, damage, AI driving, mission targets)
+refuses a wreck; contacts treat it as a lighter body (`bodyMass`). It left the
+books at the blast (a world spawn's uid joins `gone`, a dynamic record is dropped)
+and `tickHusk` removes the entity after `wreckLinger` once out of the player's
+view, with a `destruct` event of stage `gone`.
 
 **AI drivers** (`ai.ts`; orders in `e.ai.c`). `park(v)`, `joinTraffic(g, v)`,
 `pursue(v, targetId, ram)`, `driveTo(g, v, x, y, share)` (then `arrived(v)`),
@@ -285,7 +298,7 @@ How other systems use it:
 | Crew out | `unloadCrew(g, v)` (enemies spawn district-scaled beside it; returns them). |
 | Who drives what | `playerVehicle(g)`, `isDriving(g)`, `inVehicle(g, idOrKind)`, `ownsVehicle(g, idOrKind)`, `v.ai.drv`, `v.ai.crew`. |
 | Give or take | `giveVehicle(g, ref, landmarkOrPoint?, key)` (owned, parked at a kerb; same key replaces), `enterVehicle(g, v, instant)`, `exitVehicle(g, force)`, `removeVehicle(g, v)`, `pinDyn(g, v.ai.dv, owner)`; `vdata(g).lastSpawned` lists the entity ids the last give or spawn action made. |
-| Damage | `damageVehicle(g, v, amount, sourceId)`, `wreck(g, v, sourceId)`; `hurtPed(g, ped, amount, sourceId, dirX, dirY)`. |
+| Damage | `damageVehicle(g, v, amount, sourceId, cause?)`, `wrecked(v)`, `damageTop(v)`, `wreck(g, v, sourceId)`; `hurtPed(g, ped, amount, sourceId, dirX, dirY)`. |
 | Witnesses | `pedsNear(g, x, y, r)`; `panicAround(g, x, y)`. |
 | Reacting | `addVehicleListener({ theft, ran, damaged, wrecked, pedKilled, driver })`: S3 turns thefts, run-over pedestrians and wrecked law cars into crimes. |
 | Bots | `forwardSpeed(v)` / `playerSpeed(g)`, `v.dir`, `statsOf(g, v)` (top, acc, turn, grip, size), `turnRateAt`, `obstacleAhead(g, v, len)`; road graph: `roadNet(g)`, `nearestEdge`, `nearestNode`, `nodePath`, `routePoints`, `lanePoint`. The driving model is deterministic and identical for bots and players. |

@@ -1,0 +1,120 @@
+{
+ "job": "fb_fx_debris_wood",
+ "group": "fb_state_fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_debris_wood",
+   "kind": "effect",
+   "name": "Wood Debris",
+   "tags": [
+    "debris",
+    "wood",
+    "wooden",
+    "planks",
+    "splinters",
+    "pieces",
+    "brown",
+    "broken",
+    "crate",
+    "vfx"
+   ],
+   "desc": "Eight pieces of broken wood, thrown out when something wooden is smashed.",
+   "biomes": [],
+   "file": "effect/fx_debris_wood.webp",
+   "w": 512,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.996,
+   "colors": [
+    "#472616",
+    "#784528",
+    "#e8a559",
+    "#a86638",
+    "#cb8448"
+   ],
+   "roles": [
+    "effect",
+    "debris",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_debris_wood#0",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:56:28.662Z"
+}

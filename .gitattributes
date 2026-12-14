@@ -1,0 +1,3 @@
+# The spec package's index is a list of `export * from` lines and every piece of work adds one
+# at the end, so two branches always conflict there. The union driver keeps both sides' lines.
+packages/spec/src/index.ts merge=union

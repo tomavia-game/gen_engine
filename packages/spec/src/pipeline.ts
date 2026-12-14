@@ -43,6 +43,17 @@ export interface PipelineHost {
    * then skips the check rather than failing.
    */
   requestShots(bundle: GameBundle): Promise<Shot[] | null>;
+  /**
+   * The reference cards of published games (reference.ts), for the reference check during
+   * generation. Optional: a host without it, or one that returns [], gives a run with no
+   * references, which is byte-identical to a run before references existed.
+   */
+  loadReferences?(): Promise<import("./reference").ReferenceCard[]>;
+  /**
+   * Store a card outside a publish (the CLI host, the script that writes cards for games
+   * that already exist). The server stores the card of a new version itself when it publishes.
+   */
+  saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
 }
 
 export interface IntakeOutput {
@@ -87,6 +98,12 @@ export interface PipelineInput {
   plan?: { state: unknown };
   /** runPlan only: what the creator asked to change in the plan shown before, oldest first. */
   planChanges?: string[];
+  /**
+   * The controls set on the design sheet, already checked by the host. The pipeline fits
+   * them to the kind of game it built and writes `spec.controls`; no model sees them and
+   * no prompt reads them.
+   */
+  controls?: import("./controls").ControlsSpec;
 }
 
 /** What runPlan returns: the plan to show, and the state to pass back in PipelineInput.plan. */
@@ -114,6 +131,13 @@ export interface PipelineOutput {
   changes?: string[];
   /** The visual plan: which states the game's mechanics reach and how each is drawn (docs/PIPELINE.md, "The visual plan"). */
   visuals?: import("./visuals").VisualCoverage;
+  /**
+   * The game's reference card (reference.ts), `version` left at 0: the host sets the version
+   * and stores the card when it publishes. Absent from hosts and pipelines that write none.
+   */
+  reference?: import("./reference").ReferenceCard;
+  /** What this game reused from published games, for the creator (Job.reuse). Absent when nothing was. */
+  reuse?: import("./reference").ReuseNote;
 }
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;

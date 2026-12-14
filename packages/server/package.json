@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@gen/spec": "workspace:*",
+    "@gen/telemetry": "workspace:*",
     "@gen/pipeline": "workspace:*",
     "@gen/verify": "workspace:*",
     "@gen/worldgen": "workspace:*",

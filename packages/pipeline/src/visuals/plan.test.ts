@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { VISUAL_STATES, type AssetManifest, type GameSpec, type ResolvedAssets } from "@gen/spec";
-import { artBranchManifest, libraryManifest, stateArtManifest } from "../testing/stateArt";
+import { artBranchManifest, legacyManifest, stateArtManifest } from "../testing/stateArt";
 import { resolveAssetsOffline } from "../assets/offline";
 import { resolveStateSlots } from "../assets/states";
 import { planVisuals, reconcileVisualIssues, stateImageCandidates } from "./plan";
@@ -16,7 +16,7 @@ function resolved(spec: GameSpec, manifest: AssetManifest): ResolvedAssets {
 describe("planVisuals", () => {
   it("covers every reachable state of the reference games, nothing missing, legacy wrecks not counted as matched", () => {
     for (const [name, spec] of Object.entries(FIXTURES)) {
-      const c = planVisuals(spec, resolved(spec, libraryManifest), libraryManifest);
+      const c = planVisuals(spec, resolved(spec, legacyManifest), legacyManifest);
       expect(c.missing, name).toBe(0);
       expect(c.reachable, name).toBe(c.items.length);
       expect(c.matched + c.derived + c.generated + c.missing, name).toBe(c.reachable);
@@ -39,9 +39,9 @@ describe("planVisuals", () => {
 
   it("counts a frame state as matched only when the base art has that frame", () => {
     const side = FIXTURES.side_emberwake!;
-    const r = resolved(side, libraryManifest);
-    const c = planVisuals(side, r, libraryManifest);
-    const byId = new Map(libraryManifest.assets.map((a) => [a.id, a]));
+    const r = resolved(side, legacyManifest);
+    const c = planVisuals(side, r, legacyManifest);
+    const byId = new Map(legacyManifest.assets.map((a) => [a.id, a]));
     for (const i of c.items.filter((x) => x.state === "enemy.hurt")) {
       const a = byId.get(r.slots[`enemy:${i.subject}`]?.asset ?? "");
       expect(i.how).toBe(a?.frames.hurt?.length ? "matched" : "derived");
@@ -50,11 +50,11 @@ describe("planVisuals", () => {
 
   it("calls an image made for this game generated, and a state with no stand-in and no art missing", () => {
     const city = OPEN_FIXTURES.open_saltmarrow!;
-    const r = resolved(city, libraryManifest);
+    const r = resolved(city, legacyManifest);
     const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
     r.slots[`vehicle:${car.id}#wreck`] = { asset: `gen:vehicle:${car.id}#wreck`, url: "x" };
     const table = VISUAL_STATES.map((s) => (s.id === "world.explosion" ? { ...s, standIn: undefined as never } : s));
-    const c = planVisuals(city, r, libraryManifest, { table });
+    const c = planVisuals(city, r, legacyManifest, { table });
     expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)?.how).toBe("generated");
     expect(c.generated).toBe(1);
     expect(c.missing).toBe(1);
@@ -64,7 +64,7 @@ describe("planVisuals", () => {
 
   it("lists state images only when switched on, and never calls a model", () => {
     const city = OPEN_FIXTURES.open_saltmarrow!;
-    const c = planVisuals(city, resolved(city, libraryManifest), libraryManifest);
+    const c = planVisuals(city, resolved(city, legacyManifest), legacyManifest);
     expect(stateImageCandidates(city, c, {}, 4)).toEqual([]);
     const on = stateImageCandidates(city, c, { PIPELINE_STATE_IMAGES: "1" }, 4);
     expect(on.length).toBe(4);

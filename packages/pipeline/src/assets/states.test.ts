@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { artBranchManifest, libraryManifest, stateArtManifest } from "../testing/stateArt";
+import { artBranchManifest, legacyManifest, stateArtManifest } from "../testing/stateArt";
 import { resolveAssetsOffline } from "./offline";
 import { FX_ROLES, fxPool, isDirectionalWreck, resolveStateSlots } from "./states";
 
 describe("state-visual slots", () => {
-  it("changes nothing with today's library: every fixture resolves exactly as before", () => {
+  it("changes nothing for a library without state art: every fixture resolves exactly as before", () => {
     for (const [name, spec] of Object.entries(FIXTURES)) {
-      const before = resolveAssetsOffline(spec, libraryManifest, "");
+      const before = resolveAssetsOffline(spec, legacyManifest, "");
       const slots = structuredClone(before.slots);
-      expect(resolveStateSlots(spec, libraryManifest, slots), name).toEqual([]);
+      expect(resolveStateSlots(spec, legacyManifest, slots), name).toEqual([]);
       expect(slots, name).toEqual(before.slots);
     }
   });
 
-  it("has roles for every effect name and finds nothing in today's effect art", () => {
-    for (const name of Object.keys(FX_ROLES) as (keyof typeof FX_ROLES)[]) expect(fxPool(libraryManifest, name), name).toEqual([]);
-    expect(libraryManifest.assets.filter(isDirectionalWreck)).toEqual([]);
+  it("has roles for every effect name and finds nothing in the older effect art", () => {
+    for (const name of Object.keys(FX_ROLES) as (keyof typeof FX_ROLES)[]) expect(fxPool(legacyManifest, name), name).toEqual([]);
+    expect(legacyManifest.assets.filter(isDirectionalWreck)).toEqual([]);
   });
 
   it("resolves effects and directional class wrecks from new art, replacing a legacy single view only by a directional one", () => {

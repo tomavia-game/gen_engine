@@ -1,28 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { Flag } from "./sim";
+import { DAMAGE_STAGES } from "./destruction";
 import { slot } from "./slots";
-import { FX_NAMES, VEHICLE_VISUAL, VISUAL_STATES, WRECK_CLASSES, WRECK_CLASS_OF, vehicleVisualState } from "./visuals";
+import { FX_NAMES, VISUAL_STATES, WRECK_CLASSES, WRECK_CLASS_OF } from "./visuals";
 import { VEHICLE_KINDS } from "./vocab";
 
-const v = (hp: number, flags = 0, anim: "idle" | "dead" = "idle") => ({ hp, maxHp: 200, flags, anim });
-
 describe("visual states", () => {
-  it("reads a vehicle's state from its view, worst first", () => {
-    expect(vehicleVisualState(v(200))).toBe("intact");
-    expect(vehicleVisualState(v(200 * VEHICLE_VISUAL.dentedAt))).toBe("dented");
-    expect(vehicleVisualState(v(200 * VEHICLE_VISUAL.smokingAt))).toBe("smoking");
-    expect(vehicleVisualState(v(0, Flag.Wrecking))).toBe("burning");
-    expect(vehicleVisualState(v(0, 0, "dead"))).toBe("wreck");
-    expect(vehicleVisualState(v(0, Flag.Wrecking, "dead"))).toBe("wreck");
-    expect(vehicleVisualState({ hp: 0, maxHp: 0, flags: 0, anim: "idle" })).toBe("intact");
-  });
-
   it("gives every vehicle kind but the mount a wreck class that exists", () => {
     for (const kind of Object.keys(VEHICLE_KINDS)) {
       const w = WRECK_CLASS_OF[kind];
       if (kind === "mount") expect(w).toBeUndefined();
       else expect(WRECK_CLASSES).toContain(w!.cls);
     }
+  });
+
+  it("names the vehicle rows after the damage stages", () => {
+    const states = VISUAL_STATES.filter((s) => s.family === "vehicle").map((s) => s.state);
+    for (const st of DAMAGE_STAGES) if (st !== "intact") expect(states).toContain(st);
   });
 
   it("names only known effects and gives every state a stand-in", () => {

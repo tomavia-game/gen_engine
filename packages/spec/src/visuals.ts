@@ -8,37 +8,12 @@
  * coverage test and the pipeline's visual plan both read it, so "covered" means the same
  * thing in both.
  *
- * Pure data and pure helpers. Additive: a bundle made before this file existed has none of
+ * A vehicle's stage is read with `damageStage` (destruction.ts, stream C): intact, dented,
+ * smoking, burning, wreck. This file never derives it a second way.
+ *
+ * Pure data. Additive: a bundle made before this file existed has none of
  * the state slots and every state then falls to its stand-in.
  */
-import { Flag, type EntityView } from "./sim";
-
-/**
- * Share of health at which a vehicle shows dents, and at which it smokes (the stage names agreed with
- * stream C: intact, dented, smoking, burning, wreck). Looks only: no behaviour hangs on these.
- */
-export const VEHICLE_VISUAL = {
-  dentedAt: 0.6,
-  smokingAt: 0.3,
-} as const;
-
-/** What a vehicle looks like right now, worst first when several hold. */
-export type VehicleVisualState = "intact" | "dented" | "smoking" | "burning" | "wreck";
-
-/**
- * A vehicle's visual state from its view alone, so every renderer agrees and games
- * published before this round show damage with no new sim state.
- * `wreck`: the hulk left after the blast (`anim: "dead"`). `burning`: the fuse (`Flag.Wrecking`).
- */
-export function vehicleVisualState(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">): VehicleVisualState {
-  if (e.anim === "dead") return "wreck";
-  if (e.flags & Flag.Wrecking) return "burning";
-  if (e.maxHp <= 0) return "intact";
-  const k = e.hp / e.maxHp;
-  if (k <= VEHICLE_VISUAL.smokingAt) return "smoking";
-  if (k <= VEHICLE_VISUAL.dentedAt) return "dented";
-  return "intact";
-}
 
 /** Size classes that share one wreck. A mount is an animal and has none. */
 export type WreckClass = "car" | "heavy" | "bike" | "boat" | "cart" | "hover";
@@ -88,8 +63,8 @@ export interface VisualStateDef {
  * (packages/pipeline/src/visuals) lists which rows a spec can reach.
  */
 export const VISUAL_STATES: readonly VisualStateDef[] = [
-  { id: "vehicle.dented", family: "vehicle", state: "dented", shows: "Dents and a little grey smoke from the engine end.", fx: ["smoke"], standIn: "procedural" },
-  { id: "vehicle.smoking", family: "vehicle", state: "smoking", shows: "Dark smoke, small flames and sparks.", fx: ["smoke", "fire"], standIn: "procedural" },
+  { id: "vehicle.dented", family: "vehicle", state: "dented", shows: "Light grey smoke from the engine end.", fx: ["smoke"], standIn: "procedural" },
+  { id: "vehicle.smoking", family: "vehicle", state: "smoking", shows: "Dark smoke, sparks and at most a small flicker of flame.", fx: ["smoke"], standIn: "procedural" },
   { id: "vehicle.burning", family: "vehicle", state: "burning", shows: "The body chars in place, large flames, a smoke column.", fx: ["fire", "smoke"], standIn: "char" },
   { id: "vehicle.explode", family: "vehicle", state: "explode", shows: "Flash, fireball, shock ring, debris, rising smoke, shake.", fx: ["explosion", "debris_metal", "smoke"], standIn: "procedural" },
   { id: "vehicle.wreck", family: "vehicle", state: "wreck", shows: "A burnt, crumpled hulk in the vehicle's heading on a scorch mark.", fx: ["scorch", "smoke"], standIn: "char" },

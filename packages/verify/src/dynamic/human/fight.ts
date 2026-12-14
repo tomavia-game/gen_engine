@@ -1,0 +1,81 @@
+/**
+ * One person against one boss: a chain of attempts from the situation the main playthrough met the fight
+ * in, with the same Human throughout (so what they learn on one attempt counts on the next), until they
+ * win or run out of patience. Each attempt is a fresh simulation (a respawn restores the fight), so an
+ * attempt costs what a balance measurement costs.
+ */
+import type { BuiltWorld, GameSpec, HumanProfile, Injection } from "@gen/spec";
+import { createSim } from "@gen/sim";
+import { Bot } from "../bot";
+import type { PlanHints } from "../brain";
+import { WorldKnowledge } from "../knowledge";
+import type { SkillLevel } from "../skill";
+import { Human } from "./human";
+
+/** The temperament (aggression, when to heal, whether a dash is used to dodge) under each profile. */
+export const TEMPER: Record<HumanProfile["id"], SkillLevel> = { newcomer: "low", average: "mid", practised: "high" };
+
+export interface HumanAttempt {
+  won: boolean;
+  seconds: number;
+  hpLostPct: number;
+  bossLeftPct: number;
+}
+
+export interface HumanFight {
+  ref: string;
+  won: boolean;
+  /** Attempts made (the winning one included). */
+  tries: number;
+  attempts: HumanAttempt[];
+  /** Attack presses the person made per second of fighting, over all attempts. */
+  human: Human;
+}
+
+export interface FightOptions {
+  /** Simulated seconds one attempt may last. */
+  cap?: number;
+  /** Minutes the person has already played when the fight starts (the controls have settled that much). */
+  minutesPlayed?: number;
+  /** Attempts allowed; default the profile's patience. */
+  tries?: number;
+  /** Wall-clock time (performance.now()) after which no new attempt starts. */
+  deadline?: number;
+  /** Open-world arsenal: fight with the gun in hand. */
+  gunner?: boolean;
+}
+
+export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, balance: Record<string, number>, human: Human, seed: number, hints: PlanHints, o: FightOptions = {}): HumanAttempt {
+  const know = new WorldKnowledge(spec, world);
+  const pl = know.placements(ref, "boss")[0]!;
+  const cap = o.cap ?? 240;
+  const sim = createSim({ spec, world, seed, autostart: true, balance });
+  sim.inject({ ...start, area: pl.area, hpPct: 100 });
+  sim.drainEvents();
+  const bot = new Bot(sim, spec, { seed, hints, maxBossAttempts: 1, skill: TEMPER[human.profile.id], human, gunner: o.gunner });
+  const dmg0 = sim.state.stats.damageTaken;
+  const deaths0 = sim.state.stats.deaths;
+  let t0 = -1;
+  let left = 100;
+  bot.runUntil(() => {
+    const b = sim.state.boss;
+    if (b && t0 < 0) t0 = sim.state.tick;
+    if (b) left = (100 * b.hp) / Math.max(1, b.maxHp);
+    return bot.bossesDown.has(ref) || sim.state.stats.deaths > deaths0;
+  }, cap, { kind: "boss", area: pl.area, ref, x: pl.spawn.x, y: pl.spawn.y, why: `fight ${ref}` });
+  const won = bot.bossesDown.has(ref);
+  return { won, seconds: t0 < 0 ? cap : (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left };
+}
+
+export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, balance: Record<string, number>, profile: HumanProfile, seed: number, hints: PlanHints, o: FightOptions = {}): HumanFight {
+  const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed });
+  const attempts: HumanAttempt[] = [];
+  const tries = o.tries ?? profile.bossTries;
+  for (let i = 0; i < tries; i++) {
+    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) break;
+    const a = humanAttempt(spec, world, ref, start, balance, human, seed * 131 + i, hints, o);
+    attempts.push(a);
+    if (a.won) break;
+  }
+  return { ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human };
+}
