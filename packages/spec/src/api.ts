@@ -233,6 +233,12 @@ export interface JobFailure {
   error: string;
   /** Seconds from the start of the run to the failure. */
   seconds: number;
+  /**
+   * True when `Job.error` is a sentence the engine wrote for this game's creator about this
+   * failure (which parts could not be made playable), not the general one. The page then
+   * shows `Job.error` as it is. The sentence itself is never copied into this record.
+   */
+  told?: boolean;
 }
 
 export interface Job {

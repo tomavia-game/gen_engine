@@ -145,6 +145,24 @@ No story text by construction: the card type has no field for a name or a line. 
 | Review 2, items 6, 9, 5 | Cards are loaded once per job and the check gives up on a library that does not answer in 6 s; a publish that fails after the version is claimed no longer fails the job (the game stays playable from its stored copy); a republish rebuilds the card from the new bundle and keeps the stored request. Not done from item 6: a marker for cards that cannot be built. | same file; `reference/check.test.ts` |
 | Study #112, #113, #48, #47 | The fill stage is closed before verification; the plan phase shows a running stage with a note; the changes list names opened locks, lost parts of places, cut cast, eased fights and renames; every job leaves a build record (a table item `build#<jobId>`, 30 days, operator-only). | `run.test.ts`, `review.test.ts`, `stages/changes.test.ts`, `jobs/record.test.ts`; entries in `docs/study/ROOT-CAUSES.md` |
 
+### The on/off measurement of reuse (ruling 20), run by stream A on 2026-12-14
+
+Set-up: the OpenAI line-up, one side and one top prompt of the games suite, images off, a library of two cards made from the same two prompts (similarity 0.94 to 0.98), two repetitions per arm, four games per arm. Files: `docs/feedback/streams/a-refs-measurement/` on the evals branch.
+
+| | `PIPELINE_REFERENCES=0` | `all` |
+|---|---|---|
+| shipped | 3 of 4 (one boss-stage softlock no ladder step fixed) | 4 of 4 |
+| errors in what the model wrote | 3.0 | 1.5 |
+| errors shipped | 0 | 0 |
+| warnings shipped | 19.3 | 10.3 |
+| cuts | 8.25 | 5.5 |
+| seconds | 154.7 | 134.5 |
+| dollars | 0.606 | 0.577 |
+
+What this shows and what it does not. The "Proven in similar games" set-ups were never offered in the `all` arm: neither library card carried a human verdict, because the build measured produced no human report in the bundle, and set-ups come only from cards with verdict `ok`. So the `all` arm differed from `0` only by world art reuse (0, 56, 36 and 57 slots in the four games, and one character once) and the names-already-used block. With four games per arm only differences of about 8 cuts, 7 to 10 warnings, 45 s or $0.06 could show, and every difference above is inside that. Reading: art reuse and avoided names did no large harm; set-ups in prompts are still unmeasured.
+
+Decision: the default stays `PIPELINE_REFERENCES=art`. `all` may be considered only after an `all` arm runs against a library whose cards have a human verdict of `ok` (A's command for it is in its README, about $2.30); this stream's share cannot pay for that run any more (see Spend).
+
 ### What is proven, what is weak, what was not done
 
 Proven: the table above. Weak or open:
@@ -163,4 +181,5 @@ Proven: the table above. Weak or open:
 | 2026-12-14 | Real-model pair on the OpenAI stand-ins: game A $0.63, game B $0.72, game C $0.60, control run of B without a library $0.50 | 2.45 |
 | 2026-12-14 | About 15 embedding calls (worker's measurements and the pair) | under 0.01 |
 | 2026-12-14 | Re-run of game B with taken names (ruling 21) | 0.53 |
-| | running total (A's on/off measurement, up to $5, is still to come) | 2.99 |
+| 2026-12-14 | Stream A's on/off measurement of reuse, charged here as agreed (library $1.11, off $2.42, all $2.31) | 5.84 |
+| | running total (about 30 embedding calls on top, under a cent) | 8.83 |
