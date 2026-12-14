@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_wilds_2",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_granite_cave_mouth",
+   "kind": "prop",
+   "name": "Granite Cave Mouth",
+   "tags": [
+    "granite",
+    "cave",
+    "mouth",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "grey",
+    "wide"
+   ],
+   "desc": "A wide cave mouth in a grey granite cliff with boulders around it.",
+   "biomes": [
+    "mountain",
+    "cave"
+   ],
+   "file": "prop/prop_poi_granite_cave_mouth.webp",
+   "w": 512,
+   "h": 484,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 484,
+      "px": 256,
+      "py": 484
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.463,
+   "colors": [
+    "#262928",
+    "#766859",
+    "#978877",
+    "#48443b",
+    "#d6b999"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "cave"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_2#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_crystal_cave_mouth",
+   "kind": "prop",
+   "name": "Crystal Cave Mouth",
+   "tags": [
+    "crystal",
+    "cave",
+    "mouth",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "violet",
+    "glowing",
+    "ringed"
+   ],
+   "desc": "A cave mouth ringed with glowing violet crystals.",
+   "biomes": [
+    "crystal_cave",
+    "cave"
+   ],
+   "file": "prop/prop_poi_crystal_cave_mouth.webp",
+   "w": 512,
+   "h": 511,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 511,
+      "px": 256,
+      "py": 511
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 284,
+   "hueShare": 0.465,
+   "colors": [
+    "#231d29",
+    "#584858",
+    "#775777",
+    "#472b16",
+    "#977887"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#d0a0ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "cave",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_2#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:42.904Z"
+}

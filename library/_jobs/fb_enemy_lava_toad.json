@@ -1,0 +1,129 @@
+{
+ "job": "fb_enemy_lava_toad",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_lava_toad",
+   "kind": "enemy",
+   "name": "Lava Toad",
+   "tags": [
+    "lava",
+    "toad",
+    "magma",
+    "frog",
+    "enemy",
+    "fire",
+    "lobber",
+    "hopper",
+    "shooter",
+    "animal",
+    "red",
+    "orange",
+    "black",
+    "glowing",
+    "grumpy"
+   ],
+   "desc": "A fire enemy, a grumpy orange magma toad with a black crusted back and a glowing red belly; suits the lobber, hopper, shooter archetypes.",
+   "biomes": [
+    "volcano",
+    "desert",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_lava_toad.webp",
+   "w": 1778,
+   "h": 527,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 259,
+      "px": 138,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 305,
+      "y": 2,
+      "w": 337,
+      "h": 257,
+      "px": 103,
+      "py": 257
+     },
+     {
+      "x": 644,
+      "y": 6,
+      "w": 332,
+      "h": 253,
+      "px": 178,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 978,
+      "y": 5,
+      "w": 301,
+      "h": 254,
+      "px": 140,
+      "py": 254
+     }
+    ],
+    "attack": [
+     {
+      "x": 1281,
+      "y": 14,
+      "w": 497,
+      "h": 245,
+      "px": 156,
+      "py": 245
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 261,
+      "w": 311,
+      "h": 266,
+      "px": 149,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.972,
+   "colors": [
+    "#e86a23",
+    "#391608",
+    "#57352a",
+    "#b8481b",
+    "#f8943b"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "animal",
+    "lobber",
+    "hopper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_lava_toad#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:00.958Z"
+}

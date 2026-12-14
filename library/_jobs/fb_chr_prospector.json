@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_prospector",
+ "group": "fb_folk_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_prospector",
+   "kind": "character",
+   "name": "Old Prospector",
+   "tags": [
+    "old",
+    "prospector",
+    "npc",
+    "adult",
+    "man",
+    "frontier",
+    "pedestrian",
+    "miner",
+    "gold",
+    "western",
+    "grey",
+    "brown",
+    "bearded",
+    "dusty",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: an old bearded man prospector with a dusty grey hat, patched brown trousers held up by braces and a pickaxe over one shoulder.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_prospector.webp",
+   "w": 1193,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 162,
+      "h": 320,
+      "px": 84,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 164,
+      "y": 9,
+      "w": 193,
+      "h": 314,
+      "px": 100,
+      "py": 314
+     },
+     {
+      "x": 359,
+      "y": 8,
+      "w": 199,
+      "h": 315,
+      "px": 100,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 560,
+      "y": 0,
+      "w": 210,
+      "h": 323,
+      "px": 90,
+      "py": 323
+     },
+     {
+      "x": 772,
+      "y": 2,
+      "w": 195,
+      "h": 321,
+      "px": 84,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 969,
+      "y": 10,
+      "w": 224,
+      "h": 313,
+      "px": 128,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.986,
+   "colors": [
+    "#875937",
+    "#573b26",
+    "#3a2516",
+    "#e6c898",
+    "#e7ab75"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_prospector#0",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:32.171Z"
+}

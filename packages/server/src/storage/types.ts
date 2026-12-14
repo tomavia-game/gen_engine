@@ -36,6 +36,12 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   draftKey: string;
   draftAssetsKey: string;
   publishedAt?: number;
+  /**
+   * The record's write counter: every write of the record adds one, and every write is
+   * conditional on the counter the writer read (Storage.putGameIf). Set by the storage
+   * adapter only; never copy it from one record to another. Absent on records written before it existed (read as 0).
+   */
+  rev?: number;
   /** When the newest version was published (publishedAt stays the first time, so the gallery order is stable). */
   updatedAt?: number;
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
@@ -69,14 +75,23 @@ export interface Storage {
    */
   putJob(job: StoredJob, opts?: { ifStatus?: Job["status"] }): Promise<boolean>;
 
+  /** The game record as stored now (a consistent read: never an older copy). */
   getGame(id: string): Promise<StoredGame | null>;
-  putGame(game: StoredGame): Promise<void>;
   /**
-   * Writes the game only when the stored record's version is `expectedVersion` (null: only
-   * when no record exists). Returns false otherwise. This is what makes version numbers
-   * unique when two publishes of one game race (publish.ts).
+   * The one way a game record is written. Writes `game` only when the stored record is
+   * still the one the writer read: `expected` is that record (its write counter `rev` is
+   * what is compared), or null when the game must not exist yet. On success the stored
+   * record's counter is one higher and `game.rev` is set to it, so the same object can be
+   * the `expected` of the writer's next write. Returns false, writing nothing, when anyone
+   * wrote the record in between, whatever they changed (a version, a revision count, a
+   * lock field): a writer holding an older copy never wins.
    */
-  putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean>;
+  putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean>;
+  /**
+   * Unconditional write, for seeding a store in tests and for nothing else: it overwrites
+   * whatever is there. Server code uses putGameIf (or updateGame in games.ts).
+   */
+  putGame(game: StoredGame): Promise<void>;
   /** Published games, most recently published first. */
   listPublishedGames(limit: number): Promise<StoredGame[]>;
 

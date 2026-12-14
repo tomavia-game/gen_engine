@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_old_ranger",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_old_ranger",
+   "kind": "character",
+   "name": "Old Ranger",
+   "tags": [
+    "old",
+    "ranger",
+    "npc",
+    "villager",
+    "forest",
+    "mountain",
+    "archer",
+    "hunter",
+    "humanoid",
+    "elder",
+    "ranged",
+    "green",
+    "white",
+    "elderly",
+    "hooded"
+   ],
+   "desc": "NPC: an elderly ranger with a hooded forest-green cloak, a long white braid, a longbow and a weathered face.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "mountain"
+   ],
+   "file": "character/npc_old_ranger.webp",
+   "w": 1514,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 221,
+      "h": 320,
+      "px": 105,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 223,
+      "y": 18,
+      "w": 245,
+      "h": 314,
+      "px": 133,
+      "py": 314
+     },
+     {
+      "x": 470,
+      "y": 17,
+      "w": 247,
+      "h": 315,
+      "px": 133,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 719,
+      "y": 29,
+      "w": 249,
+      "h": 303,
+      "px": 121,
+      "py": 303
+     }
+    ],
+    "cast": [
+     {
+      "x": 970,
+      "y": 0,
+      "w": 273,
+      "h": 332,
+      "px": 115,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1245,
+      "y": 13,
+      "w": 269,
+      "h": 319,
+      "px": 159,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.655,
+   "colors": [
+    "#372616",
+    "#59562b",
+    "#797337",
+    "#ebb888",
+    "#e9d9c5"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_old_ranger#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:37.319Z"
+}

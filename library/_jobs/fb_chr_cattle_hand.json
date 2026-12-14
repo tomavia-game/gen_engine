@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_cattle_hand",
+ "group": "fb_folk_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_cattle_hand",
+   "kind": "character",
+   "name": "Cattle Hand",
+   "tags": [
+    "cattle",
+    "hand",
+    "npc",
+    "adult",
+    "man",
+    "frontier",
+    "pedestrian",
+    "ranch",
+    "cowboy",
+    "western",
+    "red",
+    "lean",
+    "young",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: a lean young adult man cattle hand with sun-browned skin, a battered tan cowboy hat, a red neckerchief, a denim shirt and leather chaps.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_cattle_hand.webp",
+   "w": 977,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 96,
+      "h": 320,
+      "px": 46,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 29,
+      "w": 178,
+      "h": 314,
+      "px": 90,
+      "py": 314
+     },
+     {
+      "x": 278,
+      "y": 28,
+      "w": 185,
+      "h": 315,
+      "px": 89,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 465,
+      "y": 8,
+      "w": 176,
+      "h": 335,
+      "px": 63,
+      "py": 335
+     },
+     {
+      "x": 643,
+      "y": 0,
+      "w": 147,
+      "h": 343,
+      "px": 51,
+      "py": 343
+     }
+    ],
+    "hurt": [
+     {
+      "x": 792,
+      "y": 25,
+      "w": 185,
+      "h": 318,
+      "px": 91,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.856,
+   "colors": [
+    "#764b27",
+    "#462a16",
+    "#986636",
+    "#676a67",
+    "#d89657"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_cattle_hand#0",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:32.385Z"
+}

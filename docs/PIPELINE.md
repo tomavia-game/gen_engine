@@ -27,7 +27,7 @@ Stage order in `run.ts`: intake (separately, during `POST /api/jobs`), then brie
 
 ## Prompts and schemas
 
-- `prompts/stages.ts` holds the system prompt for each stage. Each system prompt is byte-stable for a given view so it can sit in the cached prefix. A separate `context` block carries the retrieved genre recipe and pattern cards from `@gen/design`; the `user` message carries everything specific to this game.
+- `prompts/stages.ts` holds the system prompt for each stage. Each system prompt is byte-stable for a given view so it can sit in the cached prefix. A separate `context` block carries the retrieved genre recipe and pattern cards from `@gen/design`; the `user` message carries everything specific to this game. What stored data adds (the names published games close to this one already took, proven set-ups from close published games, later lessons from play data) is appended to that `context` block by one builder, `storedContext(run, stage)` in `src/context/stored.ts`: sources register with the stages they serve and a priority, the blocks share one cap (2,400 characters, whole blocks dropped lowest priority first), and when every block is empty nothing is added, so a run with an empty library sends exactly the bytes the identity test records (docs/REFERENCES.md).
 - `prompts/vocab.ts` renders the vocabulary from `@gen/spec` with `describe()`, filtered by view and memoised, so prompts cannot drift from the engine.
 - `authoring/schemas.ts` defines the flat sections each stage fills, built with the small schema builder in `schema/builder.ts`. Vocabulary enums are filtered per view. Sentinels: `""` means none, `0` means default, `[]` means no entries.
 - `skills/` at the repository root holds the writing skills (`<name>/SKILL.md`, Agent Skills format; `.claude/skills` points at the same folder for coding agents). `pnpm --filter @gen/pipeline skills` renders them into `src/skills/bundle.gen.ts`, because the worker is one bundled Lambda file and cannot read the folder at run time; `skills.test.ts` fails when the bundle is stale. Each stage lists the skills it loads in `prompts/skills.ts` (`STAGE_SKILLS`), and their bodies are appended to that stage's cached system prompt. To add a skill: add the folder, run the script, and name it in a stage's list; the loader needs no change.
@@ -70,6 +70,9 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | `PIPELINE_DEADLINE_MS` | 170000 | Overall deadline. |
 | `PIPELINE_NO_IMAGES` | unset | `1` turns image generation off (smoke runs do this unless a prompt asks for images). |
 | `PIPELINE_TEXT_PASS` | unset | `measure` runs the text checks and the comprehension check but changes no text. |
+| `PIPELINE_ELEMENTS` | unset | `1` offers gameplay elements to the encounters stage (on by default under `MODEL_PRESET=savant`); `0` turns them off everywhere. See "Gameplay elements". |
+| `PIPELINE_REFERENCES` | `art` | The reference library ([REFERENCES.md](REFERENCES.md)): `0` or `off` makes no reference check (the game's own card is still built); `art` reuses art, world slots and sprites of close published games; `all` also shows the writing stages the set-ups those games proved. |
+| `PIPELINE_TELEMETRY` | unset | `0` ignores the play data the host gives through `playData` (how people fared, lessons, calibration). |
 | `PIPELINE_MAX_TOKENS` | unset | Test hook: `"narrative:300,tables:200"` caps a stage's output tokens to exercise truncation handling. |
 
 The server adds its own guards before the pipeline runs: a per-IP daily job limit and a global daily spend cap (see [OPERATIONS.md](OPERATIONS.md)).

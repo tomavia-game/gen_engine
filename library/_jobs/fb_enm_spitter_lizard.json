@@ -1,0 +1,128 @@
+{
+ "job": "fb_enm_spitter_lizard",
+ "group": "fb_foes_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_spitter_lizard",
+   "kind": "enemy",
+   "name": "Spitter Lizard",
+   "tags": [
+    "spitter",
+    "lizard",
+    "enemy",
+    "scifi",
+    "lobber",
+    "shooter",
+    "alien",
+    "animal",
+    "creature",
+    "green",
+    "purple",
+    "glowing",
+    "six",
+    "legged"
+   ],
+   "desc": "A scifi enemy, a six-legged purple alien lizard with a frilled neck and a glowing green throat sac; suits the lobber, shooter archetypes.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "enemy/enm_fb_spitter_lizard.webp",
+   "w": 1651,
+   "h": 555,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 414,
+      "h": 268,
+      "px": 206,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 416,
+      "y": 0,
+      "w": 419,
+      "h": 274,
+      "px": 181,
+      "py": 274
+     },
+     {
+      "x": 837,
+      "y": 6,
+      "w": 416,
+      "h": 268,
+      "px": 214,
+      "py": 268
+     }
+    ],
+    "tell": [
+     {
+      "x": 1255,
+      "y": 12,
+      "w": 396,
+      "h": 262,
+      "px": 193,
+      "py": 262
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 287,
+      "w": 508,
+      "h": 268,
+      "px": 206,
+      "py": 268
+     }
+    ],
+    "hurt": [
+     {
+      "x": 510,
+      "y": 276,
+      "w": 351,
+      "h": 279,
+      "px": 147,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.454,
+   "colors": [
+    "#996479",
+    "#774b66",
+    "#583649",
+    "#371b16",
+    "#ba8676"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "alien",
+    "animal",
+    "lizard",
+    "creature",
+    "scifi",
+    "lobber",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_spitter_lizard#0",
+    "batch": "fb_foes_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:00.856Z"
+}

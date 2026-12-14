@@ -1,0 +1,251 @@
+{
+ "job": "fb_spooky_tall_b",
+ "group": "fb_spooky",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_hollow_faced_black_tree",
+   "kind": "prop",
+   "name": "Hollow-Faced Black Tree",
+   "tags": [
+    "hollow",
+    "faced",
+    "black",
+    "tree",
+    "haunted",
+    "tall",
+    "spooky",
+    "dark forest",
+    "glowing",
+    "eerie",
+    "scenery",
+    "gnarled",
+    "whose"
+   ],
+   "desc": "A gnarled black tree whose trunk has a hollow shaped like a gaping face with two faint glowing eyes, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_hollow_faced_black_tree.webp",
+   "w": 186,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 448,
+      "px": 93,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.068,
+   "colors": [
+    "#3a3845",
+    "#5a5359",
+    "#271c18",
+    "#877777",
+    "#79744b"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_b#1",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_weeping_black_willow",
+   "kind": "prop",
+   "name": "Weeping Black Willow",
+   "tags": [
+    "weeping",
+    "black",
+    "willow",
+    "haunted",
+    "tall",
+    "spooky",
+    "dark forest",
+    "green",
+    "grey",
+    "eerie",
+    "scenery",
+    "long"
+   ],
+   "desc": "A tall black willow with long drooping grey-green fronds, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_weeping_black_willow.webp",
+   "w": 200,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 448,
+      "px": 100,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.117,
+   "colors": [
+    "#474848",
+    "#5a6666",
+    "#868978",
+    "#2a2628",
+    "#a7a48a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_b#1",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_giant_pale_mushroom",
+   "kind": "prop",
+   "name": "Giant Pale Mushroom",
+   "tags": [
+    "giant",
+    "pale",
+    "mushroom",
+    "haunted",
+    "tall",
+    "spooky",
+    "dark forest",
+    "white",
+    "grey",
+    "eerie",
+    "scenery"
+   ],
+   "desc": "A giant pale white mushroom as tall as a tree with a drooping grey cap, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_giant_pale_mushroom.webp",
+   "w": 223,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 448,
+      "px": 112,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.098,
+   "colors": [
+    "#a69898",
+    "#867b85",
+    "#665c66",
+    "#d8c7b8",
+    "#382a26"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_b#1",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_cobweb_strands",
+   "kind": "prop",
+   "name": "Cobweb Strands",
+   "tags": [
+    "cobweb",
+    "strands",
+    "haunted",
+    "hanging",
+    "spooky",
+    "dark forest",
+    "grey",
+    "eerie",
+    "ceiling",
+    "torn",
+    "down"
+   ],
+   "desc": "A big torn cobweb hanging down in grey strands with dew drops, a hanging prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_cobweb_strands.webp",
+   "w": 178,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 448,
+      "px": 89,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 48,
+   "hueShare": 0.024,
+   "colors": [
+    "#878688",
+    "#69666a",
+    "#a6a6a7",
+    "#4b4848",
+    "#c6c7c8"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_b#1",
+    "batch": "fb_spooky"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:40.163Z"
+}

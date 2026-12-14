@@ -1,0 +1,68 @@
+{
+ "job": "fb_street_space_station_road",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_space_station_road",
+   "kind": "texture",
+   "name": "Space Station Road",
+   "tags": [
+    "space",
+    "station",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "space station",
+    "grey",
+    "dark",
+    "metal",
+    "deck",
+    "top view"
+   ],
+   "desc": "Seamless road texture for space_station: dark grey metal deck plates with fine anti-slip dimples and bolted seams.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_fb_space_station_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 215,
+   "hueShare": 0,
+   "colors": [
+    "#55575b",
+    "#36373b",
+    "#757678",
+    "#979797",
+    "#1c1e21"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_space_station_road#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:40.930Z"
+}

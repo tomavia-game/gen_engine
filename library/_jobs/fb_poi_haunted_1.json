@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_haunted_1",
+ "group": "fb_poi_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_crooked_house",
+   "kind": "prop",
+   "name": "Crooked House",
+   "tags": [
+    "crooked",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "home",
+    "safehouse",
+    "tall",
+    "leaning",
+    "wooden"
+   ],
+   "desc": "A tall leaning wooden house with crooked shutters and one lit window.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_poi_crooked_house.webp",
+   "w": 317,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 512,
+      "px": 159,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.81,
+   "colors": [
+    "#472a17",
+    "#a97549",
+    "#67452a",
+    "#c89566",
+    "#954d34"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_1#0",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_boarded_manor",
+   "kind": "prop",
+   "name": "Boarded Manor",
+   "tags": [
+    "boarded",
+    "manor",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "property",
+    "house",
+    "dead",
+    "garden"
+   ],
+   "desc": "A boarded-up manor house with a dead garden and a blank board on the gate.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_poi_boarded_manor.webp",
+   "w": 473,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 512,
+      "px": 237,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.943,
+   "colors": [
+    "#c59b76",
+    "#583827",
+    "#775946",
+    "#997458",
+    "#dab795"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "property",
+    "manor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_1#0",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:58.362Z"
+}

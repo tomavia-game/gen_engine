@@ -1,0 +1,127 @@
+{
+ "job": "fb_veh_shaggy_pony",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_shaggy_pony",
+   "kind": "vehicle",
+   "name": "Shaggy Pony",
+   "tags": [
+    "shaggy",
+    "pony",
+    "vehicle",
+    "mount",
+    "frontier",
+    "rural",
+    "medieval",
+    "wasteland",
+    "horse",
+    "red",
+    "black",
+    "stocky",
+    "long",
+    "mane",
+    "directional"
+   ],
+   "desc": "Mount: small stocky black pony with a long shaggy mane, a torn red saddle blanket and a worn leather saddle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_shaggy_pony.webp",
+   "w": 1662,
+   "h": 377,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 58,
+      "w": 163,
+      "h": 319,
+      "px": 82,
+      "py": 319
+     },
+     {
+      "x": 165,
+      "y": 80,
+      "w": 278,
+      "h": 297,
+      "px": 139,
+      "py": 297
+     },
+     {
+      "x": 445,
+      "y": 85,
+      "w": 384,
+      "h": 292,
+      "px": 192,
+      "py": 292
+     },
+     {
+      "x": 831,
+      "y": 7,
+      "w": 270,
+      "h": 370,
+      "px": 135,
+      "py": 370
+     },
+     {
+      "x": 1103,
+      "y": 0,
+      "w": 174,
+      "h": 377,
+      "px": 87,
+      "py": 377
+     }
+    ],
+    "top": [
+     {
+      "x": 1279,
+      "y": 217,
+      "w": 383,
+      "h": 160,
+      "px": 192,
+      "py": 80
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 58,
+      "w": 163,
+      "h": 319,
+      "px": 82,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.837,
+   "colors": [
+    "#493934",
+    "#261b18",
+    "#685349",
+    "#976748",
+    "#8a443a"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "frontier",
+    "rural",
+    "medieval",
+    "wasteland",
+    "horse",
+    "pony"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_shaggy_pony#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:32.833Z"
+}

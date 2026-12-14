@@ -1,0 +1,67 @@
+{
+ "job": "fb_street_beach_road",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_beach_road",
+   "kind": "texture",
+   "name": "Beach Road",
+   "tags": [
+    "beach",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "white",
+    "pale",
+    "lane",
+    "sand",
+    "mixed",
+    "top view"
+   ],
+   "desc": "Seamless road texture for beach: a lane of pale sand mixed with crushed white shells and a few pebbles.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "texture/beach/tex_fb_beach_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.913,
+   "colors": [
+    "#eac697",
+    "#d6ab78",
+    "#f8e5c7",
+    "#b8a896",
+    "#a78a69"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_beach_road#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:35.790Z"
+}

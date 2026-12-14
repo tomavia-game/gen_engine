@@ -1,0 +1,139 @@
+{
+ "job": "fb_poi_tropical_3",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_wooden_jetty",
+   "kind": "prop",
+   "name": "Wooden Jetty",
+   "tags": [
+    "wooden",
+    "jetty",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "dock",
+    "fishing",
+    "long",
+    "posts",
+    "moored"
+   ],
+   "desc": "A long wooden jetty on posts with a moored rowing boat.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_wooden_jetty.webp",
+   "w": 420,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 420,
+      "h": 512,
+      "px": 210,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.98,
+   "colors": [
+    "#da9557",
+    "#784629",
+    "#a76738",
+    "#482718",
+    "#f4b569"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "dock",
+    "fishing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_3#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_shipwreck",
+   "kind": "prop",
+   "name": "Shipwreck",
+   "tags": [
+    "shipwreck",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "ruin",
+    "broken",
+    "wooden",
+    "ship",
+    "hull",
+    "lying"
+   ],
+   "desc": "A broken wooden ship hull lying on its side in the sand.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_shipwreck.webp",
+   "w": 484,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 484,
+      "h": 512,
+      "px": 242,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.945,
+   "colors": [
+    "#583726",
+    "#e8a758",
+    "#b76838",
+    "#86492a",
+    "#f9c577"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "ruin",
+    "shipwreck"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_3#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:28.145Z"
+}

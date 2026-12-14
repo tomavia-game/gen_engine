@@ -1,0 +1,137 @@
+{
+ "job": "fb_poi_snow_8",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_empty_chalet",
+   "kind": "prop",
+   "name": "Empty Chalet",
+   "tags": [
+    "empty",
+    "chalet",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "property",
+    "shuttered",
+    "windows",
+    "deep"
+   ],
+   "desc": "A big empty chalet with shuttered windows and a deep snowy roof.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_empty_chalet.webp",
+   "w": 444,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 444,
+      "h": 512,
+      "px": 222,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.729,
+   "colors": [
+    "#b76838",
+    "#f7e9da",
+    "#874728",
+    "#582a18",
+    "#cac5d8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "property",
+    "chalet"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_8#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_woodstove_workshop",
+   "kind": "prop",
+   "name": "Woodstove Workshop",
+   "tags": [
+    "woodstove",
+    "workshop",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "snowy",
+    "shed",
+    "pipe"
+   ],
+   "desc": "A snowy workshop shed with a woodstove pipe, a sawhorse and a workbench.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_woodstove_workshop.webp",
+   "w": 472,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 472,
+      "h": 512,
+      "px": 236,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.769,
+   "colors": [
+    "#d78649",
+    "#b76939",
+    "#87472a",
+    "#482419",
+    "#f7e9db"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_8#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:15.583Z"
+}

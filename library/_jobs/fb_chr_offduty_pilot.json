@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_offduty_pilot",
+ "group": "fb_folk_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_offduty_pilot",
+   "kind": "character",
+   "name": "Off-Duty Pilot",
+   "tags": [
+    "off",
+    "duty",
+    "pilot",
+    "npc",
+    "adult",
+    "man",
+    "scifi",
+    "pedestrian",
+    "colony",
+    "space",
+    "future",
+    "silver",
+    "slim",
+    "navy",
+    "flight"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: a slim adult man pilot in a navy flight jacket with silver trim and slicked hair, holding a helmet under one arm.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_offduty_pilot.webp",
+   "w": 922,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 104,
+      "h": 320,
+      "px": 60,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 106,
+      "y": 14,
+      "w": 168,
+      "h": 315,
+      "px": 83,
+      "py": 315
+     },
+     {
+      "x": 276,
+      "y": 14,
+      "w": 174,
+      "h": 315,
+      "px": 87,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 452,
+      "y": 8,
+      "w": 166,
+      "h": 321,
+      "px": 61,
+      "py": 321
+     },
+     {
+      "x": 620,
+      "y": 0,
+      "w": 141,
+      "h": 329,
+      "px": 59,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 763,
+      "y": 24,
+      "w": 159,
+      "h": 305,
+      "px": 84,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.8,
+   "colors": [
+    "#664937",
+    "#997754",
+    "#462a1a",
+    "#ebb886",
+    "#666465"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_offduty_pilot#0",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:39.953Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_saloon_keeper",
+ "group": "fb_folk_frontier",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_saloon_keeper",
+   "kind": "character",
+   "name": "Saloon Keeper",
+   "tags": [
+    "saloon",
+    "keeper",
+    "npc",
+    "adult",
+    "woman",
+    "frontier",
+    "pedestrian",
+    "shop",
+    "western",
+    "green",
+    "white",
+    "stout",
+    "rosy",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: a stout adult woman saloon keeper with rosy cheeks, a long green dress with a white apron and her hair pinned in a bun.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_saloon_keeper.webp",
+   "w": 1135,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 155,
+      "h": 320,
+      "px": 79,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 157,
+      "y": 12,
+      "w": 198,
+      "h": 315,
+      "px": 100,
+      "py": 315
+     },
+     {
+      "x": 357,
+      "y": 13,
+      "w": 199,
+      "h": 314,
+      "px": 97,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 558,
+      "y": 1,
+      "w": 193,
+      "h": 326,
+      "px": 80,
+      "py": 326
+     },
+     {
+      "x": 753,
+      "y": 1,
+      "w": 181,
+      "h": 326,
+      "px": 79,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 936,
+      "y": 0,
+      "w": 199,
+      "h": 327,
+      "px": 95,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.628,
+   "colors": [
+    "#67672c",
+    "#e4c69a",
+    "#47481c",
+    "#3a240b",
+    "#c8a679"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_saloon_keeper#1",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:46:36.469Z"
+}

@@ -1,0 +1,117 @@
+{
+ "job": "fb_boss_tree_spirit",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_tree_spirit",
+   "kind": "boss",
+   "name": "Hollow Tree Spirit",
+   "tags": [
+    "hollow",
+    "tree",
+    "spirit",
+    "root",
+    "bark",
+    "gnarled",
+    "boss",
+    "forest",
+    "plant",
+    "giant",
+    "green",
+    "dark",
+    "glowing",
+    "slam",
+    "summon"
+   ],
+   "desc": "A forest boss, a giant gnarled tree spirit with a face in its dark bark, hollow glowing green eyes, thick root arms and mossy branch antlers; suits slam, summon, spikes attack patterns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "haunted",
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "boss/bos_tree_spirit.webp",
+   "w": 1836,
+   "h": 977,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 474,
+      "h": 480,
+      "px": 235,
+      "py": 480
+     }
+    ],
+    "tell": [
+     {
+      "x": 476,
+      "y": 0,
+      "w": 551,
+      "h": 489,
+      "px": 290,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 1029,
+      "y": 21,
+      "w": 807,
+      "h": 468,
+      "px": 288,
+      "py": 468
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 491,
+      "w": 613,
+      "h": 486,
+      "px": 366,
+      "py": 486
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.772,
+   "colors": [
+    "#584537",
+    "#896449",
+    "#968938",
+    "#382c25",
+    "#b6855b"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "boss",
+    "plant",
+    "spirit",
+    "giant",
+    "slam",
+    "summon",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_tree_spirit#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:52.491Z"
+}

@@ -1,0 +1,145 @@
+{
+ "job": "fb_poi_medieval_10",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_cellar_stair",
+   "kind": "prop",
+   "name": "Cellar Stair",
+   "tags": [
+    "cellar",
+    "stair",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "cave",
+    "dungeon",
+    "barred",
+    "stone",
+    "stairway",
+    "going",
+    "down"
+   ],
+   "desc": "A barred stone stairway going down into old castle cellars under a mossy arch.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "prop/prop_poi_cellar_stair.webp",
+   "w": 419,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 419,
+      "h": 512,
+      "px": 210,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.87,
+   "colors": [
+    "#392617",
+    "#866948",
+    "#b89569",
+    "#664728",
+    "#d7b588"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "cave",
+    "dungeon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_10#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_knights_pavilions",
+   "kind": "prop",
+   "name": "Knights' Pavilions",
+   "tags": [
+    "knights",
+    "pavilions",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "camp",
+    "striped",
+    "pavilion",
+    "tents"
+   ],
+   "desc": "A camp of striped knights' pavilion tents with pennants around a fire.",
+   "biomes": [
+    "castle",
+    "meadow"
+   ],
+   "file": "prop/prop_poi_knights_pavilions.webp",
+   "w": 450,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 450,
+      "h": 512,
+      "px": 225,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.875,
+   "colors": [
+    "#c75638",
+    "#492917",
+    "#895528",
+    "#f6d6a6",
+    "#e6ba87"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_10#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:59.415Z"
+}

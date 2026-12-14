@@ -1,0 +1,73 @@
+{
+ "job": "fb_block_volcanic_ash",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_volcanic_ash",
+   "kind": "texture",
+   "name": "Volcanic Ash Block",
+   "tags": [
+    "volcanic",
+    "ash",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "cinder",
+    "orange",
+    "grey",
+    "dark",
+    "glowing"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey volcanic ash soil with dark cinders and a few glowing orange specks.",
+   "biomes": [],
+   "file": "texture/tex_blk_volcanic_ash.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.238,
+   "colors": [
+    "#675a55",
+    "#84746b",
+    "#453b39",
+    "#a49489",
+    "#231d1d"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff8040"
+   },
+   "roles": [
+    "block",
+    "soil",
+    "ash",
+    "volcanic",
+    "cinder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_block_volcanic_ash#0",
+    "batch": "fb_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:32.827Z"
+}

@@ -1,0 +1,109 @@
+{
+ "job": "fb_bos_bandit_king",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_bandit_king",
+   "kind": "boss",
+   "name": "Bandit King",
+   "tags": [
+    "bandit",
+    "king",
+    "boss",
+    "frontier",
+    "man",
+    "outlaw",
+    "gun",
+    "western",
+    "aimed burst",
+    "fan",
+    "charge",
+    "red",
+    "grey",
+    "hulking",
+    "adult"
+   ],
+   "desc": "A frontier boss, a hulking adult man bandit chief with a grey beard, a long red duster coat, crossed belts and a revolver in each hand; suits aimed_burst, fan, charge attack patterns.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "boss/bos_fb_bandit_king.webp",
+   "w": 1587,
+   "h": 977,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 502,
+      "px": 171,
+      "py": 502
+     }
+    ],
+    "tell": [
+     {
+      "x": 395,
+      "y": 2,
+      "w": 491,
+      "h": 500,
+      "px": 269,
+      "py": 500
+     }
+    ],
+    "attack": [
+     {
+      "x": 888,
+      "y": 60,
+      "w": 699,
+      "h": 442,
+      "px": 318,
+      "py": 442
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 504,
+      "w": 535,
+      "h": 473,
+      "px": 306,
+      "py": 473
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.978,
+   "colors": [
+    "#b64739",
+    "#774a36",
+    "#47251c",
+    "#96644a",
+    "#e99867"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "outlaw",
+    "bandit",
+    "gun",
+    "western",
+    "frontier",
+    "aimed_burst",
+    "fan",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_bandit_king#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:59.577Z"
+}

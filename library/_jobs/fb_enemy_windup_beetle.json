@@ -1,0 +1,129 @@
+{
+ "job": "fb_enemy_windup_beetle",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_windup_beetle",
+   "kind": "enemy",
+   "name": "Wind-Up Beetle",
+   "tags": [
+    "wind",
+    "beetle",
+    "clockwork",
+    "gear",
+    "key",
+    "rusty",
+    "enemy",
+    "machine",
+    "walker",
+    "chaser",
+    "swarm",
+    "robot",
+    "insect",
+    "orange",
+    "brass"
+   ],
+   "desc": "A machine enemy, a rusty clockwork beetle with a brass shell, orange rust patches and a tiny wind-up key on its back; suits the walker, chaser, swarm archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "library",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "enemy/enm_windup_beetle.webp",
+   "w": 1702,
+   "h": 230,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 267,
+      "h": 223,
+      "px": 104,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 269,
+      "y": 7,
+      "w": 274,
+      "h": 223,
+      "px": 92,
+      "py": 223
+     },
+     {
+      "x": 545,
+      "y": 8,
+      "w": 276,
+      "h": 222,
+      "px": 126,
+      "py": 222
+     }
+    ],
+    "tell": [
+     {
+      "x": 823,
+      "y": 21,
+      "w": 282,
+      "h": 209,
+      "px": 122,
+      "py": 209
+     }
+    ],
+    "attack": [
+     {
+      "x": 1107,
+      "y": 25,
+      "w": 348,
+      "h": 205,
+      "px": 132,
+      "py": 205
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1457,
+      "y": 0,
+      "w": 245,
+      "h": 230,
+      "px": 68,
+      "py": 230
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.982,
+   "colors": [
+    "#573726",
+    "#a76828",
+    "#c68937",
+    "#361b0c",
+    "#7a5429"
+   ],
+   "roles": [
+    "robot",
+    "insect",
+    "walker",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_windup_beetle#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:54.477Z"
+}

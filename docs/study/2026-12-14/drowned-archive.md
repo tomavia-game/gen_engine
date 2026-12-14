@@ -120,6 +120,7 @@ Severity: **blocker** (cannot finish, or the game is not what was asked for at a
 Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### drowned-archive-01: Talking to Maren, Ivo and Wren each passes two quest stages; Pell, the Archive Golem and the Ink Warden are never needed, and the game is won in 76 seconds by talking to Wren
+- **GitHub:** [#35](https://github.com/tomavia-game/gen_engine/issues/35)
 - **Severity / area:** blocker / pipeline (with verify)
 - **Evidence:** spec `quests[0]` stages: talk maren, talk pell, talk ivo, defeat archive_golem, talk wren, defeat ink_warden; `win: { kind: "quest", ref: "rescue_scribes" }`. The first node of Maren's, Pell's, Ivo's and Wren's conversations each carries `{ do: "advance_quest", ref: "rescue_scribes" }` (`m_first`, `p_first`, `i_first`, `w_first`). Event replay, mid skill, play-page seed: 0.6 s two "advanced" events in the tick Maren's conversation opens; 67.9 s talk to Ivo, two "advanced" events and the stage 4 toast "You got the Vault Key. Find Wren at Wren's Ledge."; 76.1 s talk to Wren, "advanced" then "done", win. botplay: 9 of 9 runs won in 1:05 to 1:23, "Bosses never met: Ink Warden" in every run, `bossFights: {}`. The prompt's climax (the Ink Warden) and two of the three rescues (Pell, and the golem's Vault Key on the way to Wren) are skippable, and a person who follows the tracker skips them: the tracker reads "Talk to Ivo" as Maren finishes, and the win card appears as Wren finishes telling the player to break the Ink Pylons.
 - **Reproduce:** game `qg6x3prybcq9cedu`, seed 549841249, `states/start.json`; talk to Maren, walk the tracker to Ivo (Drowned Stacks, 9.5,34.5), then to Wren (Ink Vault, 45.5,48.5). Or in Node: play the bundle with the verify `Bot` at mid skill and print the sim's `quest` events.
@@ -128,6 +129,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the progression solver models `advance_quest` exactly as the sim does (`packages/verify/src/solver/search.ts`), so the skip is a legal winning path; the playtest's win is the quest's completion, and the report does not count a boss the game places in the final region and the main quest names as never fought. No verify code compares stages completed by their objective with stages completed by an action, or flags a defeat stage of the region's boss that the winning playthrough never fought. Auto-balance had no fight to measure (`balance found {}`).
 
 ### drowned-archive-02: As the quest describes it, the Ink Warden beats the low and mid bots; the build never fought it, so it was never balanced
+- **GitHub:** [#54](https://github.com/tomavia-game/gen_engine/issues/54)
 - **Severity / area:** major / verify
 - **Evidence:** replay with the dialogues' `advance_quest` removed, play-page seed: low lost after 5:17 (4 deaths, 3 boss attempts at 100% health lost), mid lost after 5:06 (3 deaths, same), high won in 3:49 with 1 death (boss 68.5 s, 46% lost). Shipped boss: toughness 1, three phases, phase 3 with slam, bomb_lob, dash_combo and enrage at power 2; the timeline shows "Adjusting the game (simplify, bosses)", so `bossFix` had already softened it once (likely after an `inject.boss_phase` failure, guess). The shipped `balance` is `{}`. Ada has 3 hearts and the Steel Quill is out of reach (drowned-archive-05).
 - **Reproduce:** load `states/area-ink_vault.json`, set the quest to stage 6 (`sim.inject({ quests: { rescue_scribes: 5 } })`), walk to the Warden's Vault (boss at 54.5,5.5) and fight.
@@ -136,6 +138,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** see drowned-archive-01; the inject boss check runs with the player invulnerable, so it tests the fight's mechanics, not its difficulty.
 
 ### drowned-archive-03: The repair ladder opened every lock and cut the puzzle: the brass keys and the Vault Key open nothing, the bookcase and the plate gate nothing, and the creator was not told
+- **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48), [#67](https://github.com/tomavia-game/gen_engine/issues/67)
 - **Severity / area:** major / pipeline
 - **Evidence:** timeline: "Leaving out optional extras" (07:06:16), "Opening locked ways" (07:06:27), then "Playtested"; `Job.changes` empty. Shipped spec: no `gate` on any connection or object, no `key_door` or `puzzle` beat in any region; verify warnings `item.key_unused` for `brass_key` ("Key brass_key opens nothing: no gate names it") and `vault_key`. The world still holds the props of the locks: "Brass Door" (`upper_locked_door`, 23.5,32.5), "Crypt Brass Door" (45.5,21.5), "Warden's Door" (24.5,5.5), each a gateless door that opens with the interact key; four chests with a Brass Key, two with the Vault Key. The one push puzzle left: the Heavy Bookcase at 24.5,34.5 in the Reading Hall, the First Floor Plate at 58.5,35.5 at the First Sluice, its rule opens the First Sluice Door at 83.5,35.5, which stands east of Pell (78.5,34.5) and also opens by hand. No bot run touched the bookcase or the plate. All the text still promises them: tagline "push bookcases onto plates", synopsis "push bookcases onto floor plates to drain the sluices", Maren "Push the bookcase onto the plate to drain the First Sluice", Brass Key "Opens locked doors in the Upper Stacks and Drowned Stacks", Vault Key "Opens the Ink Warden's door", the Ink Vault sign "The Warden's door needs it", Pell's Book Shield "opens the way down".
 - **Reproduce:** `states/area-upper_stacks.json`: walk to the Brass Door and press interact without a key; take a Brass Key from the chest at 30.5,34.5 and see that no door asks for it.
@@ -144,6 +147,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `item.key_unused` is a warning and the job shipped with it; no rule turns "the ladder removed gates" into a creator-facing change; the checklist checks presence, not function.
 
 ### drowned-archive-04: The flooded archive has no flood: 9 water tiles in the whole dungeon, none in the Drowned Stacks; the Cork Vest's swim is never needed
+- **GitHub:** [#105](https://github.com/tomavia-game/gen_engine/issues/105)
 - **Severity / area:** minor / worldgen (with pipeline)
 - **Evidence:** tile counts of the built world (seed 549841249): Upper Stacks 9 water, Drowned Stacks 0, Ink Vault 0 (the town's 4 are the well). The Drowned Stacks region has `teach: swim` and `treasure: cork_vest` beats, the Cork Vest ("Lets you swim through flooded channels") lies in a chest at 42.5,19.5, Ivo says "Take this Cork Vest so you can swim there", the intro says "the water keeps rising", the title card shows a hall waist-deep in water with sluices pouring. No bot run picked up the vest. The Drowned Stacks' biome is `crypt` (skull lantern, bone props), the Ink Vault's `crystal_cave`.
 - **Reproduce:** `buildWorld(spec, 549841249)`, count `Tile.Water` per area; or look at the Drowned Stacks in part 2.
@@ -152,6 +156,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** nothing checks that an ability the game hands out is ever needed, or that a "flooded" region has water.
 
 ### drowned-archive-05: The better quill-sword costs 60 pennies; the game gives about 11, and the bought sword looks like the one you start with
+- **GitHub:** [#86](https://github.com/tomavia-game/gen_engine/issues/86)
 - **Severity / area:** minor / pipeline
 - **Evidence:** Tobb's shop `steel_quill: 60`, `lantern_oil: 3`. Pennies: 1 at the start, one pickup of 1 in the Upper Stacks, drops of 1 at 30 to 80% from 19 placed enemies, 1 from the Archive Golem, 1 from the boss: about 11 expected over the whole game, plus 0.3 per Inkling the Ink Well spawns. The mid bot ends the shipped game with 3. Steel Quill: damage 4, speed 4, range 3, count 3 against the Quill Sword's 2, 3, 2, 2; both weapon slots use `wpn_steel_shortsword`, so the upgrade looks the same in hand.
 - **Reproduce:** `states/start.json`, talk to Tobb with what the game gives.
@@ -160,6 +165,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the affordability check is for the cheapest item; the bot never shops.
 
 ### drowned-archive-06: Promises that do nothing: the Silver Inkpot choice, two unobtainable items, four unobtainable upgrades, scribes who "give" what lies in chests, a toast that gives a key it does not give
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50)
 - **Severity / area:** minor / pipeline
 - **Evidence:**
   - Pell's `p_inkpot` choice: "Keep it and sell it to Tobb for Pennies" / "Return it to Maren for extra max health". Tobb buys nothing, Maren has no node for it, the flags `chose_keep_inkpot` and `chose_return_inkpot` are read by nothing (verify `flag.unused`, twice). The Silver Inkpot is also a `secret` beat item in the Upper Stacks.
@@ -174,6 +180,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the six verify warnings are reported and shipped; text checks read style, not whether a gift or a reveal happens.
 
 ### drowned-archive-07: The cast and the places are drawn as other things: the librarian hero is a modern courier, a male scribe is the lantern-carrying librarian, a frog, a squirrel, a cave troll for a golem of bookcases, a bakery for the Archive Stairs
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#60](https://github.com/tomavia-game/gen_engine/issues/60), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#63](https://github.com/tomavia-game/gen_engine/issues/63)
 - **Severity / area:** minor / pipeline (asset choice)
 - **Evidence:** ![cast](img/drowned-archive-01-cast.webp) ![items and places](img/drowned-archive-02-items-props.webp) Ada ("young woman librarian, blue cardigan, ink-stained apron, brass lantern") = `chr_m_courier`, a modern courier in a red bomber jacket and cap with a messenger bag, no lantern (text score 2.1). Pell ("thin young scribe", "he") = `npc_librarian`, a woman librarian in glasses holding a lantern: the prompt's hero, on an NPC. Maren ("older woman archivist, grey bun, plum robe, spectacles, ring of brass keys") = `npc_blacksmith`, a young smith with a hammer. Ivo ("stooped old scribe, white beard") = `npc_frog_sage` (frog); Wren ("young bold scribe, short red hair") = `npc_squirrel_courier` (squirrel); the library had `npc_wizard_elder` (4.8) and `chr_knight_pim` (3.3). Archive Golem ("huge golem built from stacked bookcases") = `enm_cave_troll` (text 1; `enm_rock_golem` 10.7 was in the shortlist). Inkling and Shelf Lurker are both shadow imps (`enm_m_shadow_imp`, `enm_shadow_imp`). Ink Well = `enm_shadow_spawner`, a dark portal. Ink Warden ("tall hooded archivist spirit made of black ink, cyan eyes, floating pages") = `bos_shadow_lord`, a crimson armoured demon lord. Places and props: Heavy Bookcase = `obj_push_block_wood`, a stone block with an arrow; Archive Stairs landmark = `prop_village_bakery`; Quillby Library = a lone wooden door; Ivo's Raft = a skull lantern; Lurker Maze = a bone laser gate; Steel Quill shop icon and Silver Inkpot = the same `itm_feather_quill` inkpot. The generated Bound Tome (a chained book with teeth) is exactly right, and the title card (a librarian with a lantern and a quill-sword in a flooded hall, a bookcase on a plate, the golem of bookcases, the Warden in the window) is the best picture of the game; it dresses Ada in the courier's red jacket and cap to match the sprite.
 - **Reproduce:** `assets.json` slots `player`, `npc:*`, `enemy:*`, `boss:ink_warden`, `landmark:*`, `objtype:push_block:library`.
@@ -182,6 +189,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** inspect's poor-match flags (4 here) are not a build check, and the player slot (2.1) is above the poor line; the visual check was skipped (no screenshots through the API).
 
 ### drowned-archive-08: "Rescue" is a conversation: the scribes stay in the dungeon and nobody comes home
+- **GitHub:** [#106](https://github.com/tomavia-game/gen_engine/issues/106)
 - **Severity / area:** minor / pipeline (with sim)
 - **Evidence:** the three rescue stages are `talk pell`, `talk ivo`, `talk wren`; model stage text "Free Pell in the Upper Stacks". After the talk each scribe stays at their spot; the town has only Maren and Tobb; win text "Pell, Ivo and Wren are safe". Ivo, just "rescued": "I was fine on my own."
 - **Reproduce:** any state after a scribe's conversation.
@@ -190,6 +198,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** nothing compares the prompt's verbs with the objectives that stand for them.
 
 ### drowned-archive-09: Text slips: "Girl", a jump the player does not have, a missing article
+- **GitHub:** [#92](https://github.com/tomavia-game/gen_engine/issues/92), [#122](https://github.com/tomavia-game/gen_engine/issues/122)
 - **Severity / area:** polish / pipeline
 - **Evidence:** Ivo addresses the player as "Girl" in both his lines ("Girl, defeat the Archive Golem..."); boss phase 3 bark "Jump out of the way when I slam" (top view; the dodge is a roll: the intro and phase 1 say "roll"); stage 6 "Defeat the Ink Warden in Warden's Vault" (no "the"); the boss coaches the player in its own voice ("Roll away from my sweeping arm, then strike me from behind!"), which reads oddly from the villain; the Ink Vault banner "Beat the Archive Golem for the Vault Key" and sign repeat each other word for word.
 - **Reproduce:** `inspect.md`, "Player-facing text".

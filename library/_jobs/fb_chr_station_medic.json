@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_station_medic",
+ "group": "fb_folk_scifi",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_station_medic",
+   "kind": "character",
+   "name": "Station Medic",
+   "tags": [
+    "station",
+    "medic",
+    "npc",
+    "adult",
+    "woman",
+    "scifi",
+    "pedestrian",
+    "colony",
+    "medical",
+    "clinic",
+    "future",
+    "blue",
+    "silver",
+    "pale",
+    "glowing"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: an adult woman medic in a pale blue medical coat with a silver visor and a small glowing medical case.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_station_medic.webp",
+   "w": 947,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 106,
+      "h": 320,
+      "px": 62,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 108,
+      "y": 24,
+      "w": 170,
+      "h": 309,
+      "px": 84,
+      "py": 309
+     },
+     {
+      "x": 280,
+      "y": 24,
+      "w": 181,
+      "h": 309,
+      "px": 91,
+      "py": 309
+     }
+    ],
+    "cast": [
+     {
+      "x": 463,
+      "y": 5,
+      "w": 161,
+      "h": 328,
+      "px": 61,
+      "py": 328
+     },
+     {
+      "x": 626,
+      "y": 0,
+      "w": 148,
+      "h": 333,
+      "px": 58,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 776,
+      "y": 10,
+      "w": 171,
+      "h": 323,
+      "px": 97,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.644,
+   "colors": [
+    "#472917",
+    "#989b97",
+    "#68452a",
+    "#ebb679",
+    "#946c45"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_station_medic#1",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:00.461Z"
+}

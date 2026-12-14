@@ -1,0 +1,123 @@
+{
+ "job": "fb_veh_stagecoach",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_stagecoach",
+   "kind": "vehicle",
+   "name": "Stagecoach",
+   "tags": [
+    "stagecoach",
+    "vehicle",
+    "cart",
+    "frontier",
+    "western",
+    "passenger",
+    "horse",
+    "red",
+    "yellow",
+    "brown",
+    "dark",
+    "enclosed",
+    "wooden",
+    "body",
+    "directional"
+   ],
+   "desc": "Vehicle: enclosed wooden stagecoach with a dark red body, yellow wheels and luggage on the roof, pulled by two brown horses in harness, no driver. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_stagecoach.webp",
+   "w": 1579,
+   "h": 317,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 317,
+      "px": 76,
+      "py": 317
+     },
+     {
+      "x": 153,
+      "y": 7,
+      "w": 239,
+      "h": 310,
+      "px": 120,
+      "py": 310
+     },
+     {
+      "x": 394,
+      "y": 90,
+      "w": 381,
+      "h": 227,
+      "px": 191,
+      "py": 227
+     },
+     {
+      "x": 777,
+      "y": 18,
+      "w": 252,
+      "h": 299,
+      "px": 126,
+      "py": 299
+     },
+     {
+      "x": 1031,
+      "y": 18,
+      "w": 162,
+      "h": 299,
+      "px": 81,
+      "py": 299
+     }
+    ],
+    "top": [
+     {
+      "x": 1195,
+      "y": 157,
+      "w": 384,
+      "h": 160,
+      "px": 192,
+      "py": 80
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 317,
+      "px": 76,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.924,
+   "colors": [
+    "#482717",
+    "#973529",
+    "#684736",
+    "#b66738",
+    "#d99626"
+   ],
+   "roles": [
+    "cart",
+    "vehicle",
+    "frontier",
+    "horse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_stagecoach#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:34.272Z"
+}

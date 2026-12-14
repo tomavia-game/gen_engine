@@ -1,0 +1,121 @@
+{
+ "job": "fb_chr_club_goer",
+ "group": "fb_folk_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_club_goer",
+   "kind": "character",
+   "name": "Club Goer",
+   "tags": [
+    "club",
+    "goer",
+    "npc",
+    "adult",
+    "woman",
+    "modern",
+    "pedestrian",
+    "nightlife",
+    "night",
+    "city",
+    "pink",
+    "white",
+    "silver",
+    "slim",
+    "shiny"
+   ],
+   "desc": "NPC and passer-by of a modern place: a slim adult woman club goer in a shiny silver jacket, a neon pink scarf and bright white sneakers.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_club_goer.webp",
+   "w": 815,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 74,
+      "h": 320,
+      "px": 38,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 76,
+      "y": 17,
+      "w": 169,
+      "h": 310,
+      "px": 84,
+      "py": 310
+     },
+     {
+      "x": 247,
+      "y": 19,
+      "w": 180,
+      "h": 308,
+      "px": 91,
+      "py": 308
+     }
+    ],
+    "cast": [
+     {
+      "x": 429,
+      "y": 6,
+      "w": 127,
+      "h": 321,
+      "px": 40,
+      "py": 321
+     },
+     {
+      "x": 558,
+      "y": 0,
+      "w": 125,
+      "h": 327,
+      "px": 38,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 685,
+      "y": 20,
+      "w": 130,
+      "h": 307,
+      "px": 79,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.6,
+   "colors": [
+    "#473838",
+    "#371b15",
+    "#65534c",
+    "#c8b9b6",
+    "#f9f9f7"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_club_goer#0",
+    "batch": "fb_folk_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:22.338Z"
+}

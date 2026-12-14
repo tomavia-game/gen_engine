@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_clockwork_clerk",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_clockwork_clerk",
+   "kind": "character",
+   "name": "Clockwork Clerk",
+   "tags": [
+    "clockwork",
+    "clerk",
+    "npc",
+    "villager",
+    "library",
+    "factory",
+    "beach",
+    "city",
+    "automaton",
+    "robot",
+    "repair",
+    "bot",
+    "ledger",
+    "map",
+    "merchant"
+   ],
+   "desc": "NPC: a tall narrow rusted brass automaton with a round dial eye, paper scroll ribbons and barnacled brass hands.",
+   "biomes": [
+    "library",
+    "factory",
+    "beach",
+    "city"
+   ],
+   "file": "character/npc_clockwork_clerk.webp",
+   "w": 1437,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 214,
+      "h": 320,
+      "px": 132,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 216,
+      "y": 6,
+      "w": 214,
+      "h": 315,
+      "px": 126,
+      "py": 315
+     },
+     {
+      "x": 432,
+      "y": 6,
+      "w": 214,
+      "h": 315,
+      "px": 125,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 648,
+      "y": 30,
+      "w": 268,
+      "h": 291,
+      "px": 134,
+      "py": 291
+     }
+    ],
+    "cast": [
+     {
+      "x": 918,
+      "y": 0,
+      "w": 255,
+      "h": 321,
+      "px": 133,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1175,
+      "y": 13,
+      "w": 262,
+      "h": 308,
+      "px": 179,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.945,
+   "colors": [
+    "#371908",
+    "#684627",
+    "#eac996",
+    "#a76827",
+    "#d5a769"
+   ],
+   "roles": [
+    "npc",
+    "robot",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_clockwork_clerk#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:45.580Z"
+}

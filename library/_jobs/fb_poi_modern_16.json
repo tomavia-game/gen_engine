@@ -1,0 +1,146 @@
+{
+ "job": "fb_poi_modern_16",
+ "group": "fb_poi_modern",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_subway_entrance",
+   "kind": "prop",
+   "name": "Subway Entrance",
+   "tags": [
+    "subway",
+    "entrance",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "cave",
+    "underground",
+    "green",
+    "city",
+    "stairs",
+    "going"
+   ],
+   "desc": "A city subway entrance with stairs going down under a green iron arch and a lamp.",
+   "biomes": [
+    "downtown",
+    "city"
+   ],
+   "file": "prop/prop_poi_subway_entrance.webp",
+   "w": 393,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 512,
+      "px": 197,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.505,
+   "colors": [
+    "#475738",
+    "#272916",
+    "#a78768",
+    "#687647",
+    "#c8a786"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "cave",
+    "subway",
+    "underground"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_16#2",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_maker_garage",
+   "kind": "prop",
+   "name": "Maker Garage",
+   "tags": [
+    "maker",
+    "garage",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "workshop",
+    "roll",
+    "door",
+    "open"
+   ],
+   "desc": "A garage workshop with its roll-up door open on a workbench, a tool wall and a welding cart.",
+   "biomes": [
+    "suburbs",
+    "city",
+    "factory"
+   ],
+   "file": "prop/prop_poi_maker_garage.webp",
+   "w": 448,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 512,
+      "px": 224,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.9,
+   "colors": [
+    "#b79678",
+    "#382618",
+    "#695746",
+    "#b7644a",
+    "#97765a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_16#2",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:48.951Z"
+}

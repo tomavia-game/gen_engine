@@ -1,0 +1,140 @@
+{
+ "job": "fb_poi_haunted_8",
+ "group": "fb_poi_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_carriage_house",
+   "kind": "prop",
+   "name": "Carriage House",
+   "tags": [
+    "carriage",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "garage",
+    "coach",
+    "black",
+    "tall"
+   ],
+   "desc": "A carriage house with a black coach and tall doors.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_poi_carriage_house.webp",
+   "w": 433,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 433,
+      "h": 512,
+      "px": 217,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.871,
+   "colors": [
+    "#a75836",
+    "#382519",
+    "#784628",
+    "#d7ab76",
+    "#997656"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "garage",
+    "coach"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_8#0",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_tattered_camp",
+   "kind": "prop",
+   "name": "Tattered Camp",
+   "tags": [
+    "tattered",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "tents",
+    "inside",
+    "ring"
+   ],
+   "desc": "A camp of tattered tents inside a ring of lanterns.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_tattered_camp.webp",
+   "w": 485,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 512,
+      "px": 243,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.912,
+   "colors": [
+    "#c89657",
+    "#583618",
+    "#86572a",
+    "#a78838",
+    "#e3b679"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_8#0",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:30.693Z"
+}

@@ -1,0 +1,71 @@
+{
+ "job": "fb_bg_haunted_woods_near",
+ "group": "fb_spooky",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_haunted_woods_near",
+   "kind": "backdrop",
+   "name": "Haunted Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "haunted",
+    "spooky",
+    "dark forest",
+    "blue",
+    "black",
+    "pale",
+    "dark",
+    "close",
+    "tree",
+    "trunks",
+    "thorny",
+    "silhouette"
+   ],
+   "desc": "Near parallax layer for haunted: close black tree trunks, thorny branches and tall ferns of a dark haunted forest at night, with a few pale blue wisp lights.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "backdrop/haunted/bg_haunted_woods_near.webp",
+   "w": 1536,
+   "h": 1024,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1024,
+      "px": 768,
+      "py": 1024
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 193,
+   "hueShare": 0.75,
+   "colors": [
+    "#173a44",
+    "#091d26",
+    "#355a55",
+    "#557966",
+    "#478598"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bg_haunted_woods_near#0",
+    "batch": "fb_spooky"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:41.613Z"
+}

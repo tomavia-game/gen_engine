@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_boat_builder",
+ "group": "fb_folk_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_boat_builder",
+   "kind": "character",
+   "name": "Boat Builder",
+   "tags": [
+    "boat",
+    "builder",
+    "npc",
+    "adult",
+    "man",
+    "tropical",
+    "pedestrian",
+    "harbor",
+    "craft",
+    "island",
+    "white",
+    "dark",
+    "muscular",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: a muscular adult man boat builder with dark skin, a sleeveless white shirt, rolled linen trousers, bare feet and a wooden mallet.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_boat_builder.webp",
+   "w": 1068,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 115,
+      "h": 320,
+      "px": 60,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 117,
+      "y": 16,
+      "w": 195,
+      "h": 313,
+      "px": 103,
+      "py": 313
+     },
+     {
+      "x": 314,
+      "y": 14,
+      "w": 200,
+      "h": 315,
+      "px": 99,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 516,
+      "y": 10,
+      "w": 173,
+      "h": 319,
+      "px": 64,
+      "py": 319
+     },
+     {
+      "x": 691,
+      "y": 0,
+      "w": 157,
+      "h": 329,
+      "px": 59,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 850,
+      "y": 21,
+      "w": 218,
+      "h": 308,
+      "px": 113,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.82,
+   "colors": [
+    "#b66839",
+    "#472917",
+    "#874a28",
+    "#595756",
+    "#e7caa6"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_boat_builder#0",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:03.934Z"
+}

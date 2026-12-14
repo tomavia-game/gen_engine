@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_village_girl",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_village_girl",
+   "kind": "character",
+   "name": "Village Girl",
+   "tags": [
+    "village",
+    "girl",
+    "npc",
+    "villager",
+    "farm",
+    "beach",
+    "teen",
+    "humanoid",
+    "child",
+    "yellow",
+    "brown",
+    "braids",
+    "vest",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a teen girl with brown braids, a yellow vest, tall rubber boots and an oversized pack.",
+   "biomes": [
+    "village",
+    "farm",
+    "beach"
+   ],
+   "file": "character/npc_village_girl.webp",
+   "w": 1271,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 180,
+      "h": 320,
+      "px": 113,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 182,
+      "y": 7,
+      "w": 215,
+      "h": 316,
+      "px": 119,
+      "py": 316
+     },
+     {
+      "x": 399,
+      "y": 8,
+      "w": 213,
+      "h": 315,
+      "px": 110,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 614,
+      "y": 31,
+      "w": 197,
+      "h": 292,
+      "px": 92,
+      "py": 292
+     }
+    ],
+    "cast": [
+     {
+      "x": 813,
+      "y": 0,
+      "w": 227,
+      "h": 323,
+      "px": 110,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1042,
+      "y": 4,
+      "w": 229,
+      "h": 319,
+      "px": 152,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.841,
+   "colors": [
+    "#583719",
+    "#291808",
+    "#f5bc86",
+    "#7a6734",
+    "#ca654a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "child"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_village_girl#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:58.325Z"
+}
