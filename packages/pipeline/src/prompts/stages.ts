@@ -34,6 +34,10 @@ export function designKnowledge(view: View, genres: string[], tags: string[], n 
 
 const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
 
+/** What "no fighting" rules out, in the vocabulary's own words. Added to the axes of a no-combat game only. */
+export const NO_FIGHTING =
+  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement.";
+
 export function axesText(axes: Axes): string {
   const imp = axes.implies ?? {};
   const suggests = [
@@ -51,6 +55,10 @@ export function axesText(axes: Axes): string {
     `Combat: ${optionLabel("combat", axes.combat)}; world: ${optionLabel("structure", axes.structure)}; growth: ${optionLabel("progression", axes.progression)}; story: ${optionLabel("narrative", axes.narrative)}`,
     `Feel: ${optionLabel("tone", axes.mood)}${axes.tone ? ` (${axes.tone})` : ""}; length: ${optionLabel("length", axes.length)}; difficulty: ${axes.difficulty}. The feel sets look, sound, mood and word choice; it never makes text vaguer.`,
     suggests.length ? `These choices suggest: ${suggests.join("; ")}.` : "",
+    // Only for a game whose creator chose no fighting (study #49, sky-shepherd): every stage that
+    // reads the axes is told what that rules out, so no stage writes a fight a repair must remove.
+    // Every other game's prompts are unchanged.
+    axes.combat === "none" ? NO_FIGHTING : "",
     axes.references.length ? `References (feel and mechanics only, never names or content): ${axes.references.map((r) => r.feel).join(" | ")}` : "",
   ].filter(Boolean).join("\n");
 }

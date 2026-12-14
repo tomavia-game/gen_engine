@@ -110,3 +110,48 @@ $0 so far. Nothing in this stream needs a model call.
   - Tests after the merge: runtime 751, server 63, web 74 plus the pipeline compile and identity tests; type checks of spec, runtime, server, pipeline and web pass.
 - Known and accepted for now: the server cannot read a genre's fixed view, so for a regional game it accepts a set that is clean for side or for top and compile fits it to the game that was built; a retry after a failed job does not carry the sheet's controls; "Reset to this game's controls" resets every device at once.
 - 2026-12-14: worker D started: headless checks in the real player (side and open fixtures).
+- 2026-12-14 07:40 to 09:05 UTC: design review 1 and code review 1 worked through; study issue #49 taken on at the lead's request; hand-ins 1 (`44cf6167`, merged) and 2 (`6a4e248c`).
+  - Saves: the browser save's spec hash leaves `spec.controls` out, so a controls-only version keeps every player's save (`player/saves.ts`, test in `saves.test.ts`).
+  - The controls route (`packages/server/src/controls/save.ts`): an unchanged save publishes nothing; it passes `expectedVersion` to `publishVersion` and answers 409 with a plain line when the game moved on; 409 while a revision runs; at most 20 saves per game per day, then 429 with a plain line; its own draft branch is gone (`publishVersion` keeps an old private draft private).
+  - A revision keeps the creator's saved controls: stream E's `finishGame` calls `applyControls(spec, input.controls ?? previous.spec.controls)`.
+  - Key names are plain in the one shared table (`inputLabel`: "Right Shift", "Up arrow", "Page Up").
+  - Worker D's headless check found and fixed four faults in the runtime: focus lost after a capture; a resting mouse stealing menu focus during keyboard navigation (`ui/nav.tsx`, every menu); the remove button on the merged Shift cap removing the wrong key; large touch buttons off screen on a 320 px phone.
+  - Study #49: see [d-controls-promises.md](d-controls-promises.md).
+
+## Evidence
+
+One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per study issue.
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 2.6 (pause menu, reload, hints) | `scripts/heavy.sh --browser node packages/runtime/scripts/controls-check.mjs --game all` on `6a4e248c` (09:02 UTC) | 31 of 31 steps passed in 632 s: side_emberwake (369 s) and open_saltmarrow (264 s, 2D renderer). Rebind in Pause, Controls; the new key works and the old does not; the pause list, "What now?" and a token hint ("Walk up to Rook and press O.") show the new key; it survives a reload (`gx.controls:<saveKey>`); a clash swaps with a plain line; a needed action's last key is refused; reset; a game that ships its own controls; touch stick right and large buttons on 390x844 and 320x568; a pad rebind by capture (side view, a faked pad) | the script; screenshots are not committed |
+| 2.6 (a save survives a controls version) | `saves.test.ts`: the spec hash is the same with and without `controls` | passes | `packages/runtime/src/player/saves.test.ts` |
+| 2.6 (creator saves for everyone) | `packages/server/src/controls/controls.test.ts` (12 tests): token checks, validation, version n+1 differing only in `spec.controls`, unchanged save makes no version, 409 on a stale save and during a revision, the daily cap, an old draft stays private | passes | the test file |
+| 2.5, 2.6 in a browser on the site | `scripts/heavy.sh --browser node apps/web/scripts/controls-flow.mjs --serve fake` on `c7b7c09e` (09:10 UTC); in the combined flows as `node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls` | 18 of 18 steps passed in 249 s: two bindings set on the sheet by key presses arrive in the built game's `spec.controls`, Z jumps and Space does not, the pause list names Z; a taken key swaps with a plain line and Undo; the server refuses one key on two actions with a 400 naming both; a pause-menu rebind holds after a reload; the creator's save makes version 2 without restarting the game and an unchanged save makes none; a fresh browser gets the saved controls and no creator tools; an open world shows its Driving rows on the sheet and in the game; a player's save survives a controls version (Continue loads). Keyboard only; the save in the last step is written through the runtime's own save writer | `apps/web/scripts/controls-flow.mjs`; screenshots are not committed |
+| 2.5 (sheet to spec) | server test "valid controls arrive in the built spec" (side and open), pipeline `compile/controls.test.ts` and `run.test.ts` | pass | `packages/server/src/controls/controls.test.ts`, `packages/pipeline/src/compile/controls.test.ts` |
+| A game without `spec.controls` behaves as before | `input/compiled.test.ts` holds the compiled defaults of side, top and open to the tables they replaced; no existing input test was edited; `identity.test.ts` not re-recorded | pass (runtime 760 tests) | `packages/runtime/src/input/compiled.test.ts` |
+| Study #49 | `promises.test.ts`, `peace.test.ts` on the shipped specs of three round A games; `scripts/replay-gate.sh` compare: 35 unchanged, 0 broken; ladder replays of 13 specs: 12 pass before and after, peaceful games with fights 4 to 0; open-world acceptance passed | pass | [d-controls-promises.md](d-controls-promises.md) |
+
+## What is left (after hand-in 2)
+
+- Undo in the in-game Controls screen (the sheet has it).
+- Design review 15: own rows for leaving a vehicle, handbrake, horn, place and remove. Today they follow the on-foot rows.
+- Design review 31: a test that pins `[data-gen-player].__genPlayer`.
+- Code review 5: the controls route takes the token from the header only.
+- The 409 during a revision reads `game.revisingJobId`; switch to stream E's `activeRevision()` when it is on the integration branch.
+- Study issues #50, #114, #115.
+- Known limits: "Reset to this game's controls" resets every device at once; the open world's touch top row is not mirrored; the side-view game's pause button is off screen on a 320 px phone held upright (older than this work).
+
+## Spend
+
+$5.14, over this stream's share of $2, and $4.06 of it was a mistake of mine:
+
+- $1.08: one real-model game through the smoke workflow, asked for on purpose (the Hotel Heron prompt, `packages/pipeline/smoke-results/feedback-d-peace/`).
+- $4.06: when I put `packages/pipeline/smoke-request` back to the integration branch's content (`1ea92f11`) so that merging this branch would not repeat my prompt, that edit was itself a push that touched the file, and the workflow ran the old request it now held: "make GTA" ($2.11, 243 s) and "make minecraft" ($1.94, 193 s). Both passed. Their results had overwritten `smoke-results/flesh-f/`; that commit is reverted and the two results are kept as `smoke-results/feedback-d-openworlds/` (two open worlds on this branch's code of 09:24 UTC). Lesson, also told to the lead: any push that changes a request file starts a paid run, restoring it included; restore a request file only together with a `[skip ci]` in the head commit's message, or leave the request file with comments only.
+- A run of stream A's evals fired by accident on this branch at 08:51 UTC ($3.79, booked to stream A; its trigger is narrowed and its result files were reverted here).
+
+## Study issues after hand-in 3
+
+- #49, the prompt half (`0185d05f`): a game whose sheet says no fighting gets one more line in its design axes (`NO_FIGHTING` in `packages/pipeline/src/prompts/stages.ts`) telling every stage what that rules out. Added only when combat is none, so every other game's prompts are byte-identical and `identity.test.ts` stands as recorded.
+- One real-model game after the change (`smoke-results/feedback-d-peace/`, the Hotel Heron prompt of round A with combat none; 126 s, $1.08): the game has no fighting (the only weapon is of kind none, no boss, no enemies placed, won by its quest), and the no-fighting line of the checklist is met. But the regional ladder went to its last resort and kept the spine only: two of five rooms, two of seven people, no accusation choice. The four broken promises are each told to the creator in a plain sentence ("You asked for ...; the game has two people to meet, because the playtest could not finish the game with it."). So the peace promise holds and nothing is hidden; that a detective story of rooms and talk cannot be proved by the bot beyond its spine is the regional ladder's problem (stream L, #38 and the like), not fixed here. Before: round A's game from the same prompt shipped banners about a Night Porter patrolling and a balanced enemy that was never placed.
+- #114 (`098fa631`): `flagUses` in `packages/verify/src/dialogue.ts` now counts reads in `npcs[].barks[].if` and `open.story.endings[].if`; test `packages/verify/src/flags.test.ts`.
