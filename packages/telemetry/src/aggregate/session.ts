@@ -177,10 +177,14 @@ export class SessionGuard {
           return once("begin");
         case "end":
           return once("end");
+        // The first start and the first finish of a stage the guard admits for a session are its
+        // reach and its finish, whatever their `n` (relabelled 1 below): a stage finished only
+        // after failing it (n > 1) is still that session's finish, and a reach whose batch was lost
+        // is taken from the next start. Later ones are replays.
         case "stage":
-          return e.n <= 1 ? once(`r:${e.q}#${e.i}`) : upTo(`rr:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage);
+          return once(`r:${e.q}#${e.i}`) || (e.n > 1 && upTo(`rr:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage));
         case "stage_done":
-          return e.n <= 1 ? once(`d:${e.q}#${e.i}`) : upTo(`rd:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage);
+          return once(`d:${e.q}#${e.i}`) || (e.n > 1 && upTo(`rd:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage));
         case "quest_done":
           return once(`qd:${e.q}`);
         case "boss":
@@ -207,7 +211,14 @@ export class SessionGuard {
           return upTo("resumes", get("quits"));
       }
     };
-    const ev = batch.ev.filter(keep);
+    const ev: TelemetryEvent[] = [];
+    for (const e of batch.ev) {
+      if ((e.e === "stage" || e.e === "stage_done") && e.n > 1) {
+        // Decided before `keep` adds the key: is this the session's first of the stage?
+        const first = !s.once.has(`${e.e === "stage" ? "r" : "d"}:${e.q}#${e.i}`);
+        if (keep(e)) ev.push(first ? { ...e, n: 1 } : e);
+      } else if (keep(e)) ev.push(e);
+    }
     this.dropped += batch.ev.length - ev.length;
 
     const max = TELEMETRY_LIMITS.maxSessionSeconds;

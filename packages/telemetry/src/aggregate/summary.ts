@@ -341,6 +341,7 @@ function notesOf(v: VerAcc, positions: boolean): string[] {
     "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
     "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
     "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
   ];
   if (v.resumesBare > 0) {
     notes.push(`${v.resumesBare} returns did not say when the player had left, so minutes per session also counts some quits the player came back from.`);

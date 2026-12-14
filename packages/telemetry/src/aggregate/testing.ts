@@ -8,6 +8,7 @@
 import { telemetryKindOf, type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryKind } from "@gen/spec";
 import { foldBatch, newGameAcc, type GameAcc } from "./acc";
 import { allowedGridShape, sanitizeBatch, type ClosedSet } from "./closed";
+import { SessionGuard } from "./session";
 
 export interface SynthStage {
   /** Objective type. */
@@ -342,19 +343,22 @@ export function synthNewSender(batch: { seq: number; auto?: boolean }): boolean 
 }
 
 /**
- * Folds raw batches into an accumulator through a closed set, as the export does. Each
+ * Folds raw batches into an accumulator through a closed set and the per-session guard, as the export does. Each
  * session counts as a new person unless `people` says otherwise ("one": every session is one
  * sender's, so only the first counts).
  */
 export function foldThrough(acc: GameAcc, batches: readonly TelemetryBatch[], closed: ClosedSet, people: "each" | "one" | "none" = "each"): GameAcc {
   let first = true;
+  // The export's per-session guard sits between the closed set and the fold (one guard per call).
+  const guard = new SessionGuard(0);
   for (const b of batches) {
     let newSender = people !== "none" && synthNewSender(b);
     if (newSender && people === "one") {
       newSender = first;
       first = false;
     }
-    foldBatch(acc, sanitizeBatch(b, closed).batch, { newSender });
+    const ok = guard.admit(sanitizeBatch(b, closed).batch);
+    if (ok) foldBatch(acc, ok, { newSender });
   }
   return acc;
 }

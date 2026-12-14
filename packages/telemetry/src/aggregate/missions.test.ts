@@ -244,7 +244,8 @@ describe("one session flooding mission events", () => {
     expect(d((r) => r.started)).toBe(1 + tries);
     expect(d((r) => r.stages[1]!.failed)).toBe(tries);
     expect(d((r) => r.stages[1]!.abandoned)).toBe(tries);
-    expect(d((r) => r.stages[1]!.reached)).toBe(0);
+    // The flood's first start of the stage (n = 2: it never sent n = 1) is its one reach.
+    expect(d((r) => r.stages[1]!.reached)).toBe(1);
     // Everything else of the 300 batches was dropped by the guard, and the session's total cap was never needed.
     expect(guard.dropped).toBeGreaterThan(300 * 20 - 30);
     expect(tries * 2 + SESSION_CAPS.replaysPerStage + 1 + 2 * (1 + tries)).toBeLessThan(SESSION_CAPS.mission);
@@ -266,7 +267,39 @@ describe("one session flooding mission events", () => {
     const b = lessonOf(flooded);
     expect(a.numbers.missionEndRate).toBeDefined();
     expect(Math.abs(b.numbers.missionEndRate! - a.numbers.missionEndRate!)).toBeLessThan(0.05);
-    expect(b.numbers.tries! - a.numbers.tries!).toBeLessThanOrEqual(SESSION_CAPS.replaysPerStage);
+    expect(b.numbers.tries! - a.numbers.tries!).toBeLessThanOrEqual(1 + SESSION_CAPS.replaysPerStage);
     console.log(`mission lesson: end rate ${a.numbers.missionEndRate} -> ${b.numbers.missionEndRate}, tries ${a.numbers.tries} -> ${b.numbers.tries}`);
+  });
+});
+
+describe("a stage finished after failing it", () => {
+  it("is the session's one finish, with the time and reading time of the attempt that finished it", () => {
+    const at = { q: "m_heist", i: 1, k: "escort" };
+    const ev: TelemetryEvent[] = [
+      { e: "begin", t: 1 },
+      { e: "stage", t: 2, ...at, n: 1, main: true },
+      { e: "mission", t: 30, q: "m_heist", i: 1, s: "failed" },
+      { e: "mission", t: 31, q: "m_heist", i: 1, s: "retry" },
+      { e: "stage", t: 31, ...at, n: 2, main: true },
+      { e: "mission", t: 60, q: "m_heist", i: 1, s: "failed" },
+      { e: "mission", t: 61, q: "m_heist", i: 1, s: "retry" },
+      { e: "stage", t: 61, ...at, n: 3, main: true },
+      { e: "stage_done", t: 103, ...at, dt: 42, falls: 0, n: 3, read: 2 },
+    ];
+    const batch = { ...synthSessions(CITY, 1, 9)[0]!, s: "retriedXsessionXXXX01", seq: 0, ev };
+    // The same session's later finishes of the stage are replays: out of the medians.
+    const later = { ...batch, seq: 1, ev: [{ e: "stage_done" as const, t: 200, ...at, dt: 500, falls: 0, n: 4, read: 9 }] };
+    const acc = foldThrough(newGameAcc(CITY.id), [batch, later], CLOSED);
+    const s = acc.versions["1"]!.stages["m_heist#1"]!;
+    expect([s.reach, s.done, s.dones, s.replays ?? 0, s.starts, s.fail, s.retry]).toEqual([1, 2, 2, 1, 3, 2, 2]);
+    expect(Object.values(s.dt).reduce((a, n) => a + n, 0)).toBe(1);
+    expect(Object.values(s.read!).reduce((a, n) => a + n, 0)).toBe(1);
+    const sum = summarizeGame(acc, NOW, null, undefined, { closed: CLOSED });
+    const row = sum.missions!.find((r) => r.quest === "m_heist")!.stages[1]!;
+    expect(row).toMatchObject({ reached: 1, finished: 1, failed: 2 });
+    expect(Math.abs(row.medianS! - 42)).toBeLessThan(5);
+    expect(sum.notes.some((x) => x.includes("attempt that finished it"))).toBe(true);
+    // The calibration's completions of a stage (dones - replays) count it once.
+    expect(s.dones - (s.replays ?? 0)).toBe(1);
   });
 });
