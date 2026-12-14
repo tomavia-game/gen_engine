@@ -148,6 +148,33 @@ describe("pinText", () => {
   });
 });
 
+describe("pinText looks at a line's own place", () => {
+  it("does not pin back a mission title the rewrite changed, though the story copy still quotes it", () => {
+    const city = rebuild(OPEN_FIXTURES.open_saltmarrow!);
+    const d = decompile(city);
+    const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
+    const missions = s.open!.missions!.missions;
+    // A mission whose title is quoted elsewhere in the sections (the settings' story copy, dialogue).
+    const quoted = missions.find((m) => {
+      const rest = JSON.stringify({ ...s, open: { ...s.open, missions: { missions: missions.filter((x) => x.id !== m.id) } } });
+      return m.title.length >= 4 && rest.includes(m.title);
+    });
+    expect(quoted, "a mission title quoted elsewhere").toBeDefined();
+    const old = quoted!.title;
+    quoted!.title = "Keys to the City";
+    // The rebuild words the title its own way, as an older game's rebuild can.
+    const built = clone(city);
+    built.quests.find((q) => q.id === quoted!.id)!.title = "Keys to the City";
+    const pinned = pinText(city, s, built);
+    expect(pinned.textFixes?.[`quests{${quoted!.id}}.title`]).toBeUndefined();
+    // An untouched line is still pinned at its own place.
+    const other = missions.find((m) => m.id !== quoted!.id)!;
+    built.quests.find((q) => q.id === other.id)!.title = "Reworded By Today";
+    expect(pinText(city, s, built).textFixes?.[`quests{${other.id}}.title`]).toBe(city.quests.find((q) => q.id === other.id)!.title);
+    void old;
+  });
+});
+
 function bare(n: string): string {
   return n.replace(/^the /i, "");
 }
