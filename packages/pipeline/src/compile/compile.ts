@@ -108,6 +108,12 @@ const MAX_BEATS = 16;
  * to twelve named characters, and conversations that follow the story through more
  * conditional openings. Regional games keep their caps.
  */
+/**
+ * Stages a model may write for one quest: more are cut here, as before. `QUEST_STAGES_MAX` in @gen/spec is
+ * higher only for stages compile adds itself (compile/questioning.ts); the authoring schemas set no count.
+ */
+export const AUTHORED_STAGES_MAX = 8;
+
 export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 6 } as const;
 
 export function compile(a: Authoring): CompileResult {
@@ -545,7 +551,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
-      .slice(0, 8);
+      .slice(0, AUTHORED_STAGES_MAX);
     if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
