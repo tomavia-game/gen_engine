@@ -67,11 +67,38 @@ function wrong(m: WaveMention, counts: Set<number>, most: number): boolean {
   return m.kind === "count" ? !counts.has(m.said) : m.said < 1 || m.said > most;
 }
 
-/** Fix pass: with a single wave count in the game, wrong wave numbers in text are set to it. */
+/** A survive stage's line in a wave game must name its own n (issue #108): "Survive 9 waves" on a stage of 4 is wrong. */
+function stageCountMentions(spec: GameSpec): { path: string; n: number; list: WaveMention[] }[] {
+  if (!waveRegionsOf(spec).length || spec.open) return [];
+  const out: { path: string; n: number; list: WaveMention[] }[] = [];
+  spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
+    if (st.objective.type !== "survive") return;
+    const path = `quests[${qi}].stages[${si}].text`;
+    const list = [...st.text.matchAll(COUNT_RE)].map((m) => {
+      const digits = m[1]!;
+      const start = m.index! + m[0].indexOf(digits);
+      return { path, text: st.text, start, end: m.index! + m[0].length, said: value(digits), kind: "count" as const, raw: digits };
+    }).filter((m) => m.said !== st.objective.n);
+    if (list.length) out.push({ path, n: st.objective.n, list });
+  }));
+  return out;
+}
+
+/** Fix pass: wrong wave counts in survive stage lines become the stage's n; with a single wave count in the game, other wrong wave numbers in text are set to it. */
 export function fixWaveText(ctx: Ctx): void {
   const spec = ctx.spec;
   const regions = waveRegionsOf(spec);
   if (!regions.length) return;
+  for (const { path, n, list } of stageCountMentions(spec)) {
+    let text = list[0]!.text;
+    for (const m of [...list].sort((a, z) => z.start - a.start)) {
+      const num = /^\d+$/.test(m.raw) ? String(n) : wordFor(n, m.raw);
+      text = text.slice(0, m.start) + `${num} ${n === 1 ? "wave" : "waves"}` + text.slice(m.end);
+    }
+    if (!setAt(spec, path, text)) continue;
+    ctx.fixed("text.wave_count", path, `The stage line said ${list.map((m) => `"${m.raw} waves"`).join(" and ")}, but the stage asks for ${n}; corrected to "${text}".`,
+      `Each survive stage counts its own waves: name the stage's n.`, "info");
+  }
   const counts = new Set(regions.map((r) => r.waves!.count));
   if (counts.size !== 1) return;
   const count = [...counts][0]!;
@@ -125,6 +152,10 @@ export function checkWaves(ctx: Ctx): void {
         }
       });
     });
+    for (const { path, n, list } of stageCountMentions(spec)) {
+      ctx.add("text.wave_count", path, `This survive stage asks for ${n} ${n === 1 ? "wave" : "waves"}, but its line says ${list.map((m) => `"${m.raw} waves"`).join(" and ")}.`,
+        `Name the stage's own count: each survive stage counts the waves cleared during it.`);
+    }
     const valid = validCounts(spec);
     const most = Math.max(...regions.map((r) => r.waves!.count), pool);
     for (const m of mentions(spec)) {
@@ -133,6 +164,9 @@ export function checkWaves(ctx: Ctx): void {
         `Use the wave count of the region the text is about.`);
     }
   }
+  if (!spec.open) checkBossAfterWaves(ctx);
+  if (!spec.open) checkWaveRewards(ctx);
+  if (!spec.open) checkGuarded(ctx);
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (s.objective.type !== "defend" || spec.open) return;
     const path = `quests[${qi}].stages[${si}].objective`;
@@ -145,4 +179,72 @@ export function checkWaves(ctx: Ctx): void {
         `Make ${target.id} a pylon.`, "warn");
     }
   }));
+}
+
+/**
+ * A boss the quest names after survive stages in its region must not be fightable while the waves run
+ * (issue #68). The top arena holds such a boss back until the last wave is cleared when its beat follows
+ * the waves beat (worldgen top/arena.ts); any other order or layout puts it in the fight from the start.
+ */
+export function bossHeldForWaves(spec: GameSpec, regionId: string): boolean {
+  const r = spec.regions.find((x) => x.id === regionId);
+  if (!r?.boss || !r.waves || !r.enemies.length || r.layout !== "top_arena") return false;
+  const w = r.beats.findIndex((b) => b.beat === "waves");
+  const b = r.beats.findIndex((x) => x.beat === "boss");
+  return w >= 0 && b > w;
+}
+
+function checkBossAfterWaves(ctx: Ctx): void {
+  const spec = ctx.spec;
+  spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
+    if (st.objective.type !== "defeat") return;
+    const region = spec.regions.find((r) => r.boss === st.objective.ref);
+    if (!region?.waves || !region.enemies.length) return;
+    const survivesBefore = q.stages.slice(0, si).some((x) => x.objective.type === "survive");
+    if (!survivesBefore || bossHeldForWaves(spec, region.id)) return;
+    ctx.add("quest.boss_before_waves", `quests[${qi}].stages[${si}].objective`,
+      `Quest ${q.id} asks to survive waves before defeating ${st.objective.ref}, but in ${region.id} the boss is in the fight from the start, so the player meets it during the first waves.`,
+      `In ${region.id}'s beats put the boss beat after the waves beat (top_arena holds the boss back until the last wave is cleared).`);
+  }));
+}
+
+/** A wave's reward (an item a wave_cleared rule gives) that also lies in a chest can be had before the wave (issue #109). */
+function checkWaveRewards(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const gifts = new Map<string, number>();
+  for (const r of spec.rules) if (r.on === "wave_cleared") for (const a of r.do) if (a.do === "give_item" && a.ref && !gifts.has(a.ref)) gifts.set(a.ref, r.n);
+  if (!gifts.size) return;
+  const said = (item: string) => `${item} (given when wave ${gifts.get(item) || "any"} is cleared)`;
+  spec.regions.forEach((r, ri) => r.beats.forEach((b, bi) => {
+    if (b.beat !== "treasure" || !gifts.has(b.ref)) return;
+    ctx.add("item.wave_and_chest", `regions[${ri}].beats[${bi}]`, `${said(b.ref)} is also a treasure in ${r.id}, so it can be picked up before the wave.`,
+      `Remove the treasure beat; the wave rule is its source.`);
+  }));
+  spec.objects.forEach((o, oi) => {
+    if (!o.item || !gifts.has(o.item) || !["chest", "pickup", "breakable"].includes(o.type)) return;
+    ctx.add("item.wave_and_chest", `objects[${oi}].item`, `${said(o.item)} is also in ${o.id}, so it can be had before the wave.`,
+      `Take the item out of ${o.id}; the wave rule is its source.`);
+  });
+}
+
+/** Goal words that promise a defence. */
+const GUARD_RE = /\b(guard|guards|guarding|defend|defends|defending|protect|protects|protecting|keep\b[^.]{0,40}\bsafe)\b/i;
+
+/**
+ * A defend game with nothing to defend (issue #69): the goal (goal sentence, tagline, twist or loop) says to guard
+ * something, the game has pylons (the objects enemies can wear down), and no defend stage names one, so nothing
+ * attacks them and nothing can be lost.
+ */
+function checkGuarded(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const pylons = spec.objects.filter((o) => o.type === "pylon");
+  if (!pylons.length) return;
+  const said = [spec.text.goal, spec.meta.tagline, spec.brief.twist, spec.brief.loop].find((t) => t && GUARD_RE.test(t));
+  if (!said) return;
+  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  if (pylons.some((p) => defended.has(p.id))) return;
+  const i = spec.objects.indexOf(pylons[0]!);
+  ctx.add("quest.unguarded", `objects[${i}]`,
+    `The game says "${said.slice(0, 120)}", but no defend stage names ${pylons.map((p) => p.id).join(", ")}: nothing attacks them and the game cannot be lost by letting them fall.`,
+    `Add a defend stage on one of them (objective defend, ref the pylon id) in the region where the waves run, or drop the promise to guard them.`);
 }
