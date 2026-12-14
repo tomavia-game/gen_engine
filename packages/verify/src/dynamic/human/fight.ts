@@ -55,6 +55,8 @@ export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, sta
   sim.inject({ ...start, area: pl.area, hpPct: 100 });
   sim.drainEvents();
   const bot = new Bot(sim, spec, { seed, hints, maxBossAttempts: 1, skill: TEMPER[human.profile.id], human, gunner: o.gunner });
+  // The fight may already have begun when the situation was recreated (its intro is not seen again).
+  human.fighting(ref, `${ref}:${seed}:1`);
   const dmg0 = sim.state.stats.damageTaken;
   const deaths0 = sim.state.stats.deaths;
   let t0 = -1;

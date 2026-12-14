@@ -79,19 +79,12 @@ describe("a person against the Bit Bounce boss", () => {
     expect(h.noticeChance(h.familiarity(keys[0]!))).toBeGreaterThan(fresh.noticeChance(fresh.familiarity(keys[0]!)));
   });
 
-  // KNOWN GAP (stream G worker, 2026-12-14). On this boss later attempts are not better than first ones,
-  // and a person who carries three attempts of learning does no better than a fresh one:
-  //   as written, newcomer, 12 seeds, mean boss health left by attempt: 30.1, 31.8, 31.9, 32.5
-  //   as shipped, average, 12 seeds: 52.2, 52.3, 47.9, 52.3
-  //   as shipped, after 3 attempts vs fresh (same sim seed), 12 seeds: newcomer 72.1 vs 70.4, average 46.3 vs 45.9
-  // Two causes: (1) the combat layer keys familiarity by boss, animation and shape, and every attack's
-  // animation is "tell", so seven patterns collapse into two keys that saturate inside the first attempt
-  // (newcomer after one attempt: cone 14 sightings = 0.90, line 8 = 0.74); (2) familiarity only moves
-  // noticing, reacting and the choice of dodge, which barely decide this fight (a race: Finding 1).
-  // What people get better at over attempts here (hitting in the openings, spacing) is not modelled.
-  it.skip("does better on later attempts than on the first, over several seeds (boss health left falls)", () => {
+  // What carries over is knowledge of the fight as a whole (Human.edge): single warnings are seen a dozen
+  // times within the first attempt, so their familiarity alone would show no gain from attempt to attempt.
+  it("does better on later attempts than on the first, over several seeds (boss health left falls)", () => {
     const byAttempt: number[][] = [[], [], [], []];
-    for (const s of SEEDS) fight(HUMAN.newcomer, s, {}, { tries: 4 }).attempts.forEach((a, k) => byAttempt[k]!.push(a.bossLeftPct));
+    // As shipped nobody average wins in four tries, so every seed has all four attempts to compare.
+    for (const s of SEEDS) fight(HUMAN.average, s, shipped, { tries: 4 }).attempts.forEach((a, k) => byAttempt[k]!.push(a.bossLeftPct));
     expect(mean(byAttempt[3]!)).toBeLessThan(mean(byAttempt[0]!) - 5);
   });
 

@@ -382,6 +382,7 @@ export class Bot {
             f.dmg0 = this.sim.state.stats.damageTaken;
             f.hp0 = this.sim.state.player.maxHp;
             f.attempts++;
+            this.human?.fighting(e.ref, `${e.ref}:${this.opts.seed}:${f.attempts}`);
             this.say(`boss ${e.ref} fight starts (attempt ${f.attempts})`);
           } else if (e.state === "defeated") {
             this.bossesDown.add(e.ref);

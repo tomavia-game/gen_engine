@@ -31,6 +31,8 @@ const NEIGHBOUR: Record<number, number> = {
 const HISTORY = 32;
 /** A start from rest takes this share of the latency of a reversal. */
 export const START_SHARE = 0.5;
+/** How much knowing a fight from earlier attempts (Human.edge) closes of the gap to perfect: openings used, reaction time, choice of a way out; and how much it takes off the time between hits and off the lateness of movement (a person who knows what comes moves before they must). */
+export const EDGE = { uptime: 0.6, reaction: 0.3, dodge: 0.5, pressGap: 0.3, moveLatency: 0.6 } as const;
 
 export interface HumanTally {
   /** Presses that were the wrong button or did not happen. */
@@ -103,6 +105,28 @@ export class Human {
     return f;
   }
 
+  /**
+   * A fight with this boss begins (each attempt counts once). What a person gets better at from one attempt
+   * to the next is mostly not reading single warnings, which they have seen a dozen times by the end of the
+   * first attempt, but the fight as a whole: when it is safe to hit, where to stand. `edge` is that knowledge,
+   * 0..1; it raises the share of openings used, shortens reactions and improves the choice of a way out.
+   */
+  fighting(ref: string, attempt: string): void {
+    // The harness and the bot may both announce the same attempt: it counts once.
+    if (attempt === this.attempt) return;
+    this.attempt = attempt;
+    this.foe = `fight:${ref}`;
+    this.see(this.foe);
+  }
+  private attempt = "";
+  private foe = "";
+  /** 0 on the first attempt at the current boss, rising with each further one. */
+  get edge(): number {
+    if (!this.foe) return 0;
+    const n = Math.max(0, (this.seen.get(this.foe) ?? 1) - 1);
+    return 1 - Math.exp(-n / Math.max(0.5, this.profile.learnExposures / 2));
+  }
+
   /** Chance a warning known this well is acted on, and the seconds until the person starts to. */
   noticeChance(f: number): number {
     const [a, b] = this.profile.notice;
@@ -112,12 +136,13 @@ export class Human {
     const p = this.profile;
     // Reaction times are skewed: mostly near the typical value, sometimes much slower.
     const spread = 0.85 + 0.3 * this.rng.next() + (this.rng.next() < 0.1 ? 0.4 : 0);
-    return (p.reaction + p.unfamiliarExtra * (1 - f)) * spread * this.stress;
+    return (p.reaction + p.unfamiliarExtra * (1 - f)) * spread * this.stress * (1 - EDGE.reaction * this.edge);
   }
   /** Chance the way out picked is the best on offer. */
   dodgeSkill(f: number): number {
     const [a, b] = this.profile.dodgeSkill;
-    return (a + (b - a) * f) / this.stress;
+    const base = a + (b - a) * f;
+    return (base + (1 - base) * EDGE.dodge * this.edge) / this.stress;
   }
 
   /** Seconds to notice and read a text of this many words. */
@@ -227,7 +252,7 @@ export class Human {
     const moving = mx !== 0 || my !== 0;
     const was = this.outMove.x !== 0 || this.outMove.y !== 0;
     const turned = moving && (!was || mx * this.outMove.x + my * this.outMove.y <= 0);
-    const wait = Math.round(p.moveLatency * this.stress * 60);
+    const wait = Math.round(p.moveLatency * (now.danger ? 1 - EDGE.moveLatency * this.edge : 1) * this.stress * 60);
     if (!moving) this.idle++;
     else {
       // Standing still for longer than it takes to start was a real stop (the bot waited, or the
@@ -266,8 +291,8 @@ export class Human {
     for (const b of ACTIONS) {
       if (!(pressed & b)) continue;
       if (b & ATTACKS) {
-        const gap = Math.round(p.pressGap * (0.8 + 0.4 * this.rng.next()) * 60);
-        if (t - this.lastAttack < gap || this.rng.next() > p.attackUptime) {
+        const gap = Math.round(p.pressGap * (1 - EDGE.pressGap * this.edge) * (0.8 + 0.4 * this.rng.next()) * 60);
+        if (t - this.lastAttack < gap || this.rng.next() > p.attackUptime + (1 - p.attackUptime) * EDGE.uptime * this.edge) {
           this.masked |= b;
           this.tally.held++;
           continue;
