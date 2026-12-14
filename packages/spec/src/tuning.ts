@@ -766,6 +766,12 @@ export const OPEN_FAIR = {
    * first-person cameras draw nothing beyond `view` at all (CAMERA.fadeBand).
    */
   hostileEdge: { foot: 4, drive: 10 },
+  /**
+   * Mission foes (a stage's `spawn_enemy`) sent to a place within sight of the player appear at the walkable
+   * spot nearest that place that is past every camera's view (sim open/missions/spawns.ts), searched at most
+   * this many tiles past that edge; with no such spot they stand by the place as before.
+   */
+  missionSpawnReach: 24,
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */
