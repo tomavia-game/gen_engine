@@ -236,6 +236,10 @@ export interface RevisionOutput {
    * The request could not be done as asked by this engine: the edited game would have told the creator something
    * false (a lose condition the rules do not have, a count the text quotes wrong), so nothing was published. It
    * never uses one of the creator's edits, even after work (revise/truth.ts in @gen/pipeline).
+   *
+   * Since 2026-12-14 the pipeline sets it on every ending that is not "published": only a published new version
+   * uses one of a game's three edits (the round lead's reading of the owner's rule). The older rule in the comments
+   * above (an unproven or unchanged ending counts) is what the server still applies to an output without this flag.
    */
   uncounted?: boolean;
   /**
