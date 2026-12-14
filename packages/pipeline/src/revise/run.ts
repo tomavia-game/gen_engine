@@ -15,13 +15,14 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput,
+  REVISION_LIMITS, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
 import { createModels, timeProfile } from "../providers/router";
 import { markMature, normaliseThemes, themesFromKeywords, withContentPolicy, type ContentPolicy } from "../prompts/mature";
 import { contentReview } from "../stages/review";
+import { finishGame } from "../finish";
 import { build, verifyAndRepair, type RepairResult } from "../stages/repair";
 import { runVerify } from "../adapters/verify";
 import { blocking } from "../stages/fixes";
@@ -251,13 +252,14 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const after = parseSpec(art.spec);
     const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : [])]);
     if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
-    for (const n of run.notes) d.report!.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
     const outside = confineCheck(before, after, areas);
     if (!outside.ok) {
       debug.outside = outside.outside.slice(0, 20);
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
     }
-    return done({ outcome: "published", bundle: finishBundle(input.bundle, { spec: after, assets: art.resolved, balance: d.balance }, d.report, tri.balance.length > 0), report: d.report!, changes }, { ladder: "direct", newSlots: art.newSlots });
+    // A text or look edit changes nothing a fight depends on and runs no human stage: the previous report stands.
+    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, d.report!, d.balance, tri.balance.length === 0);
+    return done({ outcome: "published", bundle: fin.bundle, report: d.report!, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: "direct", newSlots: art.newSlots });
   }
   debug.path = "sections";
 
@@ -387,29 +389,31 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const feel = { bossFeel: bossFeel(bias, carried) };
   const changes = capLines(diffSpecs(before, after, feel));
   if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
-  for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   const outside = confineCheck(before, after, areas);
   if (!outside.ok) {
     debug.outside = outside.outside.slice(0, 20);
     return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   }
-  const bundle: GameBundle = finishBundle(input.bundle, { spec: after, assets: art.resolved, balance }, rr.report, areas.includes("balance"));
-  return done({ outcome: "published", bundle, report: rr.report, changes }, { ladder: rr.ladder.path, newSlots: art.newSlots });
+  // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
+  // one only when balance was not touched.
+  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, balance, !areas.includes("balance"));
+  return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
 }
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */
 const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
 
 /**
- * What the published bundle carries beyond spec, art and balance (design review 1, ruling 1, until one
- * finishing function serves new games and revisions): the human report verification wrote for this
- * version when it wrote one (as run.ts does), else the bundle's own unless balance changed (then it no
- * longer describes the game). The saved controls are on the spec (carryOver on the section path; the
- * direct path never touches them) and state slots are in the art (reviseAssets keeps them).
+ * The finished revision, through the one finishing function a new game uses too (finish.ts, design review 1,
+ * ruling 1): the saved controls of the version being revised, the human report (verification's fresh one, or
+ * the previous one when `keepHuman`), the job's notes, the reference card. State slots come from reviseAssets.
+ * The balance that ships (auto-balance's numbers with the boss bias under `bias.*`, or the bundle's own for a
+ * text or look edit) is set after it, since finishGame starts from the report's.
  */
-export function finishBundle(before: GameBundle, next: GameBundle, report: { human?: GameBundle["human"] } | undefined, balanced: boolean): GameBundle {
-  const human = report?.human ?? (balanced ? undefined : before.human);
-  return { ...next, ...(human ? { human } : {}) };
+async function finishRevision(run: Run, input: RevisionInput, assets: { spec: GameSpec; resolved: GameBundle["assets"] }, report: VerifyReport, balance: Record<string, number>, keepHuman: boolean) {
+  const fin = await finishGame({ run, report, assets, previous: input.bundle, keepHuman, card: { mature: !!input.mature } });
+  fin.bundle.balance = balance;
+  return fin;
 }
 
 /** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
