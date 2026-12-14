@@ -18,6 +18,7 @@ import { summariseWith } from "./summary";
 import { metricsOf } from "./catalogue";
 import { REPO, readRun, roots, runFile, writeRun, type Roots } from "./store";
 import { priced, providersOf, type SubjectDef } from "./subjects";
+import { DRY_PROVENANCE, provenance, type Provenance } from "./provenance";
 import type { DryReplies, Suite, SuiteContext, SuiteItem } from "./suite";
 
 export interface RunOptions {
@@ -32,6 +33,8 @@ export interface RunOptions {
   /** ISO start time and commit; given by tests, read from the clock and git otherwise. */
   date?: string;
   commit?: string;
+  /** Code and library the run depends on; read from git and the manifest otherwise (fixed strings in a dry run). */
+  provenance?: Provenance;
   log?: (line: string) => void;
 }
 
@@ -86,6 +89,7 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
   if (!wanted.length) throw new Error(`no items to run; the suite has: ${suite.items.map((i) => i.id).join(", ")}`);
   const date = opts.date ?? new Date().toISOString();
   const commit = opts.commit ?? commitOf();
+  const prov = opts.provenance ?? (dry ? DRY_PROVENANCE : provenance(REPO));
   const id = `${suite.id}--${subject.id}--${date.slice(0, 10).replace(/-/g, "")}-${commit.slice(0, 7)}`;
   const t0 = dry ? 0 : Date.now();
   const hash = createHash("sha256");
@@ -95,18 +99,26 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
     schema: SCHEMA_VERSION, id, suite: suite.id,
     subject: { kind: subject.kind, id: subject.id, label: subject.label, provider: subject.provider, models: subject.models },
     commit, date, runner: dry ? "dry" : baseEnv.GITHUB_ACTIONS ? "actions" : "workspace",
-    inputs: { items: wanted.map((i) => i.id), hash: hash.digest("hex"), seeds: suite.seeds },
+    inputs: { items: wanted.map((i) => i.id), hash: hash.digest("hex"), seeds: suite.seeds, code: prov.code, library: prov.library, ...(prov.dirty ? { dirty: true } : {}) },
     reps, spendUsd: 0, seconds: 0, complete: false, items: [], summary: {}, notes: [], limits: [...suite.limits],
     ...(priced(subject) ? {} : { usdEstimated: true }),
   };
   if (!priced(subject)) run.notes.push("A model in this run has no list price in the pipeline's table; its dollars use the price of its tier's most expensive known model.");
+  if (prov.dirty) run.notes.push("Run with uncommitted changes under packages/ or in the library manifest: the recorded code version does not describe exactly what ran, so this run is never ranked.");
+  for (const n of suite.notes ?? []) run.notes.push(n);
   if (wanted.length < suite.items.length) run.limits.push(`A partial run: ${wanted.length} of the suite's ${suite.items.length} items.`);
 
   const file = path.join(r.results, runFile(run));
   const kept = new Map<string, EvalItem>();
   if (opts.resume && existsSync(file)) {
     const old = readRun(file);
-    if (old.inputs.hash === run.inputs.hash) for (const it of old.items) if (it.ok) kept.set(`${it.item}#${it.rep}`, it);
+    // Items made on other code or another library would mix two versions under one recorded one: run them again.
+    const same = old.inputs.hash === run.inputs.hash && old.inputs.code === run.inputs.code && old.inputs.library === run.inputs.library;
+    if (same) {
+      for (const it of old.items) if (it.ok) kept.set(`${it.item}#${it.rep}`, it);
+    } else {
+      log("not resuming: the earlier file was written on other inputs, code or library");
+    }
     if (kept.size) log(`resuming: ${kept.size} finished items kept`);
     run.date = old.date;
   }

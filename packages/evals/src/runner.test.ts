@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { CostMeter } from "@gen/pipeline";
 import { EvalIndex, EvalRun, type EvalItem } from "./record";
 import { missingCredentials, runSuite } from "./runner";
-import { buildIndex, listRuns, writeIndex, type Roots } from "./store";
+import { buildIndex, listRuns, REPO, writeIndex, type Roots } from "./store";
+import { provenance } from "./provenance";
 import { findSubject, priced, SUBJECTS } from "./subjects";
 import { summarise, summariseWith, judged } from "./summary";
 import type { Suite } from "./suite";
@@ -35,7 +36,7 @@ describe("runSuite", () => {
     expect(run.id).toBe("vector--gpt-6.2-sol--20261214-abcdef1");
     expect(run.reps).toBe(2);
     expect(run.items).toHaveLength(6);
-    expect(run.summary.ok).toEqual({ mean: 0.666667, min: 0, max: 1, n: 6 });
+    expect(run.summary.ok).toEqual({ mean: 0.666667, min: 0, max: 1, n: 6, reps: 2, repMin: 0.666667, repMax: 0.666667 });
     expect(run.summary.length!.n).toBe(4);
     expect(run.items.filter((i) => !i.ok).every((i) => i.error?.startsWith("crashed:"))).toBe(true);
     expect(run.complete).toBe(true);
@@ -100,7 +101,7 @@ describe("subjects and summaries", () => {
       { item: "a", rep: 1, ok: true, seconds: 1, usd: 0.1, metrics: {}, judged: { style: j } },
       { item: "b", rep: 1, ok: true, seconds: 3, usd: 0.3, metrics: {}, judged: { style: judged([5, 5]) } },
     ]);
-    expect(s["judged.style"]).toEqual({ mean: 4, min: 3, max: 5, n: 2 });
+    expect(s["judged.style"]).toMatchObject({ mean: 4, min: 3, max: 5, n: 2 });
     expect(s.usd!.mean).toBe(0.2);
   });
 
@@ -110,6 +111,29 @@ describe("subjects and summaries", () => {
       { item: "b", rep: 1, ok: false, seconds: 1, usd: 0.1, metrics: { usable: 0 } },
     ];
     const def = { id: "perUsable", label: "", about: "", unit: "usd" as const, better: "lower" as const, kind: "measured" as const, ratio: { num: "usd", den: "usable" } };
-    expect(summariseWith([def], items).perUsable).toEqual({ mean: 0.05, min: 0.025, max: 0.025, n: 2 });
+    expect(summariseWith([def], items).perUsable).toMatchObject({ mean: 0.05, min: 0.025, max: 0.025, n: 2 });
+  });
+});
+
+describe("code and library of a run", () => {
+  it("records fixed values in a dry run, and copies what it is given into the index", async () => {
+    const roots = scratch();
+    const { run } = await runSuite(toy, findSubject("gpt-6.2-sol"), { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234" });
+    expect(run.inputs).toMatchObject({ code: "dry", library: "dry" });
+    expect(run.inputs.dirty).toBeUndefined();
+    const dirty = await runSuite(toy, findSubject("gpt-6-luna"), { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234", provenance: { code: "t1", library: "l1", dirty: true } });
+    expect(dirty.run.notes.some((n) => n.includes("uncommitted"))).toBe(true);
+    const index = await writeIndex(roots.results, [toy]);
+    const luna = index.runs.find((r) => r.subject.id === "gpt-6-luna")!;
+    expect(luna).toMatchObject({ code: "t1", library: "l1", dirty: true });
+    expect(index.runs.find((r) => r.subject.id === "gpt-6.2-sol")).toMatchObject({ code: "dry", library: "dry" });
+  });
+
+  it("reads the tree hash of packages/ and the manifest's sha256 from the checkout, the same twice", () => {
+    const a = provenance(REPO);
+    expect(a.code).toMatch(/^[0-9a-f]{40}$/);
+    expect(a.library).toMatch(/^[0-9a-f]{64}$/);
+    expect(provenance(REPO)).toEqual(a);
+    expect(provenance(tmpdir())).toMatchObject({ code: "unknown", library: "unknown" });
   });
 });

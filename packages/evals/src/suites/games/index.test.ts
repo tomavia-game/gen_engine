@@ -49,7 +49,7 @@ describe("games suite (dry)", () => {
       expect(it.metrics.slotsMissing).toBe(0);
       expect(it.metrics.worldComplexity).toBeGreaterThan(50);
     }
-    expect(run.summary.shipped).toEqual({ mean: 1, min: 1, max: 1, n: 5 });
+    expect(run.summary.shipped).toMatchObject({ mean: 1, min: 1, max: 1, n: 5 });
     expect(run.summary.errorsBefore!.n).toBe(5);
 
     const again = await runSuite(suite, findSubject("savant"), opts(scratch()));
