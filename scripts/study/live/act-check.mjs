@@ -3,6 +3,10 @@
 // Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
 import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
+import { writeReport } from "./report.mjs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 let bad = 0;
 const check = (ok, what) => {
@@ -97,6 +101,27 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   const seal = [{ id: 4, kind: "enemy", ref: "bat", x: 20, y: 5, z: 1, hp: 5, d: 15 }];
   check(P.huntTarget(st(1200, { near: [], seal, sealed: true }))?.id === 4, "a shut room's last foe is hunted even out of sight and out of the near list");
   check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
+}
+
+// The report of a run over several saved states sums their sim time and lists each; a stop from outside
+// is not called a crash.
+{
+  const dir = mkdtempSync(join(tmpdir(), "live-report-"));
+  const run = {
+    url: "https://x/g/abc", gameId: "abc", size: "1280x720", camera: "-", renderer: "3d", mode: "tour", fromState: "missions", startedAt: "-",
+    beats: [], errors: [], failedRequests: [], stuck: [], injected: [{ what: "start from a", state: true }, { what: "jump", sim: 50 }, { what: "start from b", state: true }],
+    deaths: [], dom: new Map(), shots: 3, renderers: [], counts: {}, wallMs: 600000, stopped: "SIGTERM",
+    segments: [
+      { file: "a.json", mission: "m1", startTick: 1000, endTick: 1000 + 300 * 60, sim: 300, result: "time", passed: false, jumps: 1, injectedBefore: 1 },
+      { file: "b.json", mission: "m2", startTick: 5000, sim: 0, injectedBefore: 3 },
+    ],
+    lastSnap: { tick: 5000 + 320 * 60, quests: [] },
+  };
+  writeReport(run, dir);
+  const md = readFileSync(join(dir, "report.md"), "utf8");
+  check(/Played 620 sim seconds/.test(md), "a two-state run reports 300 + 320 = 620 sim seconds played");
+  check(/stopped from outside \(SIGTERM\)/.test(md) && !/crashed/.test(md), "a SIGTERM reads as stopped from outside, not a crash");
+  check(/\| a\.json \| m1 \| 300 \| no \| 1 \|/.test(md) && /\| b\.json \| m2 \| 320 \| no \| 0 \|/.test(md), "each state is listed with its mission, sim seconds, pass and jumps");
 }
 
 console.log(bad ? `${bad} check(s) failed` : "all checks passed");

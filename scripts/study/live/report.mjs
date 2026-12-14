@@ -7,7 +7,11 @@ const cell = (t) => String(t ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").t
 export function writeReport(run, out) {
   const s = run.lastSnap;
   const firstTick = run.firstTick ?? s?.tick ?? 0;
-  const simSec = s ? (s.tick - firstTick) / 60 : 0;
+  // A run over several saved states: each state has its own clock, so the time played is their sum (the
+  // last one up to where the run stopped).
+  const segs = run.segments ?? [];
+  for (const g of segs) if (g.endTick === undefined && s && g.startTick !== undefined) g.sim = +((s.tick - g.startTick) / 60).toFixed(1);
+  const simSec = segs.length ? segs.reduce((a, g) => a + (g.sim ?? 0), 0) : s ? (s.tick - firstTick) / 60 : 0;
   const wall = (run.wallMs ?? 0) / 1000;
   const dom = [...run.dom.values()];
   const questsDone = s?.quests?.filter((q) => q.state === "done").length ?? 0;
@@ -20,7 +24,7 @@ export function writeReport(run, out) {
   L.push(`- View: ${run.view}${run.open ? `, open world (${run.family})` : ""}; renderer ${run.renderers.map((r) => r.kind + (r.fallback ? " (fallback)" : "")).join(" -> ") || "?"}; camera ${run.camera}; size ${run.size}${run.touch ? " (touch)" : ""}`);
   if (run.bindings) L.push(`- Key bindings (${run.bindings.source}): ${Object.keys(run.bindings.changed).length ? Object.entries(run.bindings.changed).map(([a, c]) => `${a} pressed as ${c || "(unbound)"}`).join(", ") : "the defaults"}`);
   L.push(`- Mode: ${run.mode}${run.fromState ? `; started from ${run.fromState}` : ""}; started ${run.startedAt}`);
-  L.push(`- Played ${simSec.toFixed(0)} sim seconds in ${(wall / 60).toFixed(1)} wall minutes (${wall ? (simSec / wall).toFixed(2) : "?"} sim s per wall s)${run.budgetHit ? "; stopped by the budget" : ""}${run.crash ? "; the script crashed (see below)" : ""}`);
+  L.push(`- Played ${simSec.toFixed(0)} sim seconds in ${(wall / 60).toFixed(1)} wall minutes (${wall ? (simSec / wall).toFixed(2) : "?"} sim s per wall s)${segs.length ? ` over ${segs.length} saved state(s)` : ""}${run.budgetHit ? "; stopped by the budget" : ""}${run.stopped ? `; stopped from outside (${run.stopped})` : ""}${run.crash ? "; the script crashed (see below)" : ""}`);
   const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);
   if (fps.length) L.push(`- Frame rate on this machine: median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
   L.push(`- Quests done: ${questsDone}; ${firstInjection ? `first injected jump at sim ${firstInjection.sim}s (${firstInjection.stuckAt ?? ""})` : "no injected jump"}`);
@@ -32,9 +36,9 @@ export function writeReport(run, out) {
   if (run.segments?.length) {
     L.push("## Saved states played");
     L.push("");
-    L.push("| State | Loaded | Sim s played | Result |");
-    L.push("|---|---|---|---|");
-    for (const g of run.segments) L.push(`| ${cell(g.file)} | ${cell(g.what).slice(0, 160)} | ${g.sim ?? ""} | ${cell(g.result ?? "(budget)")} |`);
+    L.push("| State | Mission | Sim s played | Mission passed | Injected jumps | Result | Loaded |");
+    L.push("|---|---|---|---|---|---|---|");
+    for (const g of run.segments) L.push(`| ${cell(g.file)} | ${cell(g.mission || "-")} | ${g.sim ?? ""} | ${g.passed ? "yes" : "no"} | ${g.jumps ?? Math.max(0, run.injected.length - (g.injectedBefore ?? 0))} | ${cell(g.result ?? (run.stopped ? "(stopped from outside)" : "(budget)"))} | ${cell(g.what).slice(0, 120)} |`);
     L.push("");
   }
   L.push("## Run");

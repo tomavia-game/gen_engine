@@ -347,9 +347,10 @@ const h = {
 
 // ---------------------------------------------------------------- the run
 let exitCode = 0;
-const onSignal = () => {
-  run.budgetHit = true;
-  say("interrupted: writing the report");
+const onSignal = (sig) => {
+  // Stopped from outside (a queue's timeout, Ctrl-C): not a crash of the script, whatever fails after.
+  run.stopped = typeof sig === "string" ? sig : "a signal";
+  say(`stopped from outside (${run.stopped}): writing the report`);
   finish().finally(() => process.exit(130));
 };
 process.on("SIGINT", onSignal);
@@ -437,19 +438,23 @@ try {
     run.injected.push({ tick: s.tick, sim: simSec(s), what: `start from ${file.replace(/^.*\//, "")}: ${what}`, state: true });
     log({ kind: "injected", what: `start from state ${file}: ${what}`, tick: s.tick });
     await waitTicks(10);
-    const seg = { file: file.replace(/^.*\//, ""), what, startTick: (await S())?.tick };
+    const mission0 = (await S())?.quests?.find((q) => q.state === "active" && q.kind)?.id ?? "";
+    const seg = { mission: mission0, file: file.replace(/^.*\//, ""), what, startTick: (await S())?.tick, injectedBefore: run.injected.length };
     run.segments.push(seg);
     await shot(`state_${seg.file.replace(/\.json$/, "")}`, what);
     player.reset();
     const r = await player.play({ limitSec: states.length > 1 ? perState : 0, segment: seg.file });
     const e = await S();
-    Object.assign(seg, { endTick: e?.tick, result: r, sim: e ? +((e.tick - seg.startTick) / 60).toFixed(1) : 0 });
+    const passed = !!e?.quests?.some((q) => q.state === "done" && seg.mission && q.id === seg.mission);
+    Object.assign(seg, { endTick: e?.tick, result: r, sim: e ? +((e.tick - seg.startTick) / 60).toFixed(1) : 0, passed: r === "passed" || passed, jumps: run.injected.length - seg.injectedBefore });
     if (i < states.length - 1) say(`state ${i + 1}/${states.length} done (${r}); next`);
   }
 } catch (e) {
   if (e instanceof Budget) {
     run.budgetHit = true;
     say("budget reached: writing the report");
+  } else if (run.stopped) {
+    say(`after the stop: ${(e.message || String(e)).slice(0, 120)}`);
   } else {
     exitCode = 1;
     run.crash = (e.stack || e.message || String(e)).slice(0, 1500);
