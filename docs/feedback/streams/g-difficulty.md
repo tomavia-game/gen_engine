@@ -918,3 +918,20 @@ Replay gate: the boss rush went from **FAIL** (`human.boss_hard` for Harrow, plu
 **What to watch.** Gating the health step on the adds' measured share (B1) has a cost. A newcomer's early losses at Tick Tock Climb never reach the owl's summoning phase, so the probe sees almost no damage from adds and shrinks the owl to x0.4 at relaxed and tough without touching the owlets. That is the shape study issue #52 complained of, and it is now reported as an ok fight rather than a refused one. It follows the lead's ruling. A fix would measure the share over the phases an attempt reached; not done.
 
 Checks: typecheck of spec, verify and pipeline. The requested set (`human`, `open`, `keep.test.ts`, pipeline `stages`, `rebalance.test.ts`): 530 passed, 1 failed (the plain digest above, failing on the base too), 4 skipped.
+
+**B1 follow-up: tries in which the boss never fought (stream L's scarecrow arena, a job that failed 15 times).** In this arena the boss, harvest_moon_stag, wakes only after the last of twelve waves (#68). The bot records a boss start at the boss's intro, which here comes after the waves (245 s into the main run). An injection carries no wave state, though, so every try replayed the waves, hit the 220 s cap with the Stag asleep at 100%, and was counted as a lost fight: 0 of 3 seeds, `human.boss_hard`. Two rules now apply.
+
+1. A try that ends on its time cap with no win, no fall, and the boss never awake or never damaged is `idle`. The chain is cut there (`HumanFight.cut` "idle"), steering does not step on that measurement, and by B1 and M1 the boss is unproven unless the complete chains alone prove it hard. The open-world attempt follows the same rule.
+2. `humanAttempt` wakes a boss that is held behind its arena's waves, using the sim's own injection for a held boss (`bossPhase` 0, which marks the waves done and begins the fight). This applies only in a boss region with waves, and only when the boss is not already in the area. The open path needs nothing: its starts are full saves taken at the intro, wave state included.
+
+With rule 1 alone, the Stag at standard becomes unproven ("on 3 of 3 seeds a try ran out of time (220 s) before harvest_moon_stag was ever fought"). With both rules it is fought on every seed:
+
+| Difficulty | Before | After |
+|---|---|---|
+| relaxed | not measured | as written trivial (100% first try in 13.6 s); steered to hp x2.5, damage x2.5: try 1, 100%, 100%, 27.8 s, ok |
+| standard | 0 of 3 won, `human.boss_hard` (error) | as written trivial (14.8 s); steered to hp x2.5, damage x2.13: try 1, 100%, 67%, 33.3 s, ok |
+| tough | not measured | as written trivial (16.7 s); steered to hp x2.5, damage x2.43: try 2, 100%, 33%, 38.1 s, ok |
+
+Test: `human/arena.test.ts` (fixture `human/fixtures/scarecrow-arena.json`). It checks that every try meets the Stag within 120 s, and that verification judges it on real fights with no `human.boss_hard`. `human/legacy.test.ts`, `open/human.identity.test.ts` and the plain digests (12bd3d48dd4406a0 and 1f25084c13028fb5 on the head) did not move.
+
+**The #52 side effect, tried and left as stated.** I measured the adds' share only over attempts that reached the boss's first summoning phase, so that summons nobody had met counted as deciding the fight. At relaxed it changes nothing: the owl summons from its first phase, so every attempt has "met" the owlets, and the newcomer's losses still show little damage from them. At tough it brought the owlets back down (hp x0.8, minions x0.33). The cost was a first-try share of 67%, above the tough range, and a human stage of 87 s instead of 10 s. Not committed. A real fix needs the share per phase the attempt was in, not per attempt.
