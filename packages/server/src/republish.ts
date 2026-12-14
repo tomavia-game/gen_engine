@@ -112,8 +112,11 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       // A game that passes only with conditions it already had (pipeline rebalance.ts: the newer checks' findings
       // carried as known, or their code repairs not kept) passes, but the list must say so in its headline, not
       // only in a note: those notes come first, are never cut, and are kept apart as `conditions`.
-      const conditional = res.notes.filter((n) => CONDITION_NOTE.test(n));
-      row.notes = [...conditional, ...res.notes.filter((n) => !CONDITION_NOTE.test(n))].slice(0, Math.max(12, conditional.length));
+      // By structure when the pipeline says so (`conditions` on the result); by the notes' opening words for a
+      // pipeline that does not yet.
+      const given = (res as { conditions?: unknown }).conditions;
+      const conditional = Array.isArray(given) ? given.filter((c): c is string => typeof c === "string" && !!c.trim()) : res.notes.filter((n) => CONDITION_NOTE.test(n));
+      row.notes = [...conditional, ...res.notes.filter((n) => !conditional.includes(n))].slice(0, Math.max(12, conditional.length));
       if (res.ok && conditional.length) (row as { conditions?: string[] }).conditions = conditional.map((n) => n.replace(/\s+/g, " ").trim().slice(0, 300));
       const codes = Array.isArray(res.codes) ? res.codes.filter((c): c is string => typeof c === "string" && /^[a-z][a-z0-9_.]{0,60}$/.test(c)).slice(0, 8) : [];
       if (!res.ok && codes.length) (row as { codes?: string[] }).codes = codes;

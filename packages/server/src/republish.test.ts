@@ -83,6 +83,13 @@ describe("republishGames", () => {
     expect(row.outcome).toBe("would_republish");
     expect(row.conditions).toEqual([known, notKept]);
     expect(row.notes.slice(0, 2)).toEqual([known, notKept]);
+    // A pipeline that names its conditions on the result is read by that field, whatever its notes say.
+    const structured = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: ["a note", "reworded: two findings were kept as they were"], conditions: ["reworded: two findings were kept as they were"] }) } };
+    const byField = (await republishGames(structured, ["cond00000000000a"], { apply: false }))[0]!;
+    expect(byField.conditions).toEqual(["reworded: two findings were kept as they were"]);
+    expect(byField.notes).toEqual(["reworded: two findings were kept as they were", "a note"]);
+    const none = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: [known], conditions: [] }) } };
+    expect((await republishGames(none, ["cond00000000000a"], { apply: false }))[0]!.conditions).toBeUndefined();
     // A plain pass has none; a failure has none either (its notes say why it failed).
     const plain = (await republishGames(deps, ["cond00000000000a"], { apply: false }))[0]!;
     expect(plain.conditions).toBeUndefined();
