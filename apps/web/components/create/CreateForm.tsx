@@ -17,6 +17,9 @@ export function CreateForm() {
   const router = useRouter();
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
+  // False until this component's script runs. The form is rendered by the server first, and a submit pressed
+  // before the script has loaded would be a plain page load that loses the idea; so the button waits for it.
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
   // The site may ask for an access code before it makes a game (GET /api/health says so; a 401 says so too).
@@ -52,10 +55,14 @@ export function CreateForm() {
   // "Change the idea" from onboarding comes back with ?prompt=...
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("prompt");
-    if (q) {
+    // Text typed into the server-rendered field before this script ran is kept, not replaced by the empty state.
+    const typed = ref.current?.value ?? "";
+    if (typed.trim()) setPrompt(typed.slice(0, MAX));
+    else if (q) {
       setPrompt(q.slice(0, MAX));
       ref.current?.focus();
     }
+    setReady(true);
   }, []);
 
   const trimmed = prompt.trim();
@@ -210,7 +217,8 @@ export function CreateForm() {
               <kbd>Enter</kbd> to begin · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line
             </span>
           </p>
-          <button type="submit" className={`btn btn-seal btn-lg ${styles.submit}`} disabled={busy}>
+          {/* Disabled until the script runs (see `ready`), keeping its normal look so nothing flashes. */}
+          <button type="submit" className={`btn btn-seal btn-lg ${styles.submit}`} disabled={busy || !ready} data-waiting={ready ? undefined : ""}>
             {busy ? (
               <>
                 <span className="spinner" aria-hidden="true" /> Reading your idea…
