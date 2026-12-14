@@ -73,7 +73,7 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     const after = edit(side, (s) => {
       s.meta.title = "Ember Rising";
       s.regions[0]!.palette = s.regions[0]!.palette === "dusk" ? "dawn" : "dusk";
-      s.look.music.boss = s.look.music.boss === "tense" ? "heroic" : "tense";
+      s.look.music.boss = s.look.music.boss === "tense" ? "epic" : "tense";
       s.bosses[0]!.look.tags = "a towering glass golem";
     });
     const lines = diffSpecs(side, after);
