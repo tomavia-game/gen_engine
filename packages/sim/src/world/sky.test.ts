@@ -4,7 +4,7 @@
  * drive onto it, walking in makes no splash; a hover vehicle still crosses it.
  */
 import { describe, expect, it } from "vitest";
-import type { Area } from "@gen/spec";
+import type { Area, SimEvent } from "@gen/spec";
 import { run } from "../testing";
 import { place } from "../open/core/test-helpers";
 import { face, wildArena } from "../open/wild/test-helpers";
@@ -41,6 +41,26 @@ describe("open sky", () => {
     expect(waterAhead(g)).toBeNull();
     run(g, 2);
     expect(g.state.open!.needs!.prompt?.act).not.toBe("cast");
+  });
+
+  it("a swimmer does not swim in sky: stepping in is a fall, back to safe ground, as into a pit", () => {
+    const run2 = (sky: boolean) => {
+      const { g, cx, cy } = wildArena({ pond: true });
+      g.d.state.player.abilities.push("swim");
+      g.recalcPlayer();
+      if (sky) paintSky(g.area, cx + 3, cy - 2, cx + 6, cy + 2);
+      place(g, cx + 1.5, cy + 0.5);
+      run(g, 30);
+      const ev: SimEvent[] = [];
+      for (let i = 0; i < 90; i++) ev.push(...run(g, 1, { moveX: 1 }));
+      return { g, cx, ev };
+    };
+    const water = run2(false);
+    expect(water.g.player.x).toBeGreaterThan(water.cx + 3.5);
+    expect(water.ev.some((e) => e.t === "respawn")).toBe(false);
+    const sky = run2(true);
+    expect(sky.ev.some((e) => e.t === "respawn")).toBe(true);
+    expect(sky.g.player.x).toBeLessThan(sky.cx + 3.5);
   });
 
   it("a boat stops where the sky starts; a hover vehicle crosses it", () => {
