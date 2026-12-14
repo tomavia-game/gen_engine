@@ -4,6 +4,12 @@
  "date": "2026-12-14",
  "promptHash": "9716f0d263aaa470fe84a2e9f3a63633a0c32f55da8c712fd8c928c470c2afa6",
  "slots": {
+  "player": {
+   "ok": [
+    "chr_fox_courier"
+   ],
+   "why": "The fox’s satchel and travel scarf make him recognizable as the courier."
+  },
   "enemy:marsh_slime": {
    "ok": [
     "enm_sewer_slime",
@@ -28,42 +34,42 @@
    "ok": [
     "enm_ghost_mail_carrier"
    ],
-   "why": "The ink-dripping postal ghost reads as a letter-haunting shooter, though its body is not made of paper."
+   "why": "The ink-dripping mail carrier reads as a letter-haunting shooter, even though its body is not made of paper."
   },
   "proj:paper_wraith": {
    "ok": [
-    "prj_envelope_shot",
-    "prj_paper_dart"
+    "prj_rock"
    ],
-   "why": "A flying envelope reads immediately as mail, and the ink-lined dart looks like a letter folded to throw."
+   "why": "The sprite is a plain thrown rock."
   },
   "enemy:seal_golem": {
    "ok": [],
-   "why": "None of the golems has a sealing-wax body; even the molten-looking brute is visibly cracked obsidian."
+   "why": "None of the golems has a body that reads as molded sealing wax."
   },
   "enemy:mill_rat": {
    "ok": [
-    "enm_dungeon_rat"
+    "enm_dungeon_rat",
+    "enm_field_rat"
    ],
-   "why": "The grey rat has the specified red eyes and an unadorned chaser silhouette."
+   "why": "The red-eyed grey rat matches directly, and the scruffy field rat carrying grain also fits a mill."
   },
   "enemy:inkwell": {
    "ok": [
     "enm_inkpot"
    ],
-   "why": "The tipped glass pot with black ink spilling from its neck is recognizable as the living inkwell."
+   "why": "The open glass inkpot with black ink sloshing out clearly depicts a living inkwell."
   },
   "boss:the_unread": {
    "ok": [
     "bos_letter_swarm"
    ],
-   "why": "The swirling unopened envelopes surrounding one glowing eye match the boss’s defining features."
+   "why": "The swirling envelopes form the boss’s body around its single glowing eye."
   },
   "proj:the_unread": {
    "ok": [
-    "prj_envelope_shot"
+    "prj_rock"
    ],
-   "why": "The sealed envelope looks like a single piece of unopened mail flung from the swarm."
+   "why": "The thrown rock matches the specified shot."
   },
   "npc:postmaster_ode": {
    "ok": [
@@ -71,63 +77,58 @@
    ],
    "why": "The spectacles, postal apron and stack of letters identify this badger as the village postmaster."
   },
-  "npc:baker_fen": {
-   "ok": [
-    "npc_rabbit_shopkeeper"
-   ],
-   "why": "The apron and wicker basket make the plump village rabbit a plausible baker selling wares."
-  },
   "npc:hermit_sedge": {
    "ok": [],
-   "why": "None of the marsh elders or cloaked hermits has a heron’s bill or long-legged bird silhouette."
+   "why": "None of the birds has the long neck, legs and bill that would identify the hermit as a heron."
   },
   "npc:miller_ghost": {
    "ok": [],
-   "why": "None of the translucent villagers is recognizable as a mole miller."
+   "why": "The translucent sailor lacks both a mole’s features and the miller’s quill."
   },
   "item:letter_fen": {
    "ok": [
     "itm_wax_letter",
     "itm_sealed_letter"
    ],
-   "why": "Both depict a delivery letter, though neither shows the wheat stamp."
+   "why": "Both read as intact delivery letters, with a seal standing in for the wheat stamp."
   },
   "item:letter_sedge": {
    "ok": [
     "itm_wax_letter",
     "itm_sealed_letter"
    ],
-   "why": "Both preserve the envelope silhouette despite using wax instead of a reed tie."
+   "why": "Both preserve the delivery envelope, though neither depicts its reed tie."
   },
   "item:letter_miller": {
    "ok": [
     "itm_wax_letter",
     "itm_sealed_letter"
    ],
-   "why": "Both show the defining wax-sealed letter."
+   "why": "Both depict a letter closed with the miller’s distinctive wax seal."
   },
   "item:last_letter": {
    "ok": [
     "itm_wax_letter",
     "itm_sealed_letter"
    ],
-   "why": "Both read as the final envelope even without its special glow."
+   "why": "Both have the recognizable envelope form, though neither supplies the glow."
   },
   "item:glim": {
    "ok": [
-    "itm_gold_coin"
+    "itm_gold_coin",
+    "itm_silver_coin"
    ],
-   "why": "The shiny standalone gold coin matches a single Glim pickup."
+   "why": "The shiny gold coin matches directly, and the single silver coin preserves the same currency silhouette."
   },
   "item:heart_bun": {
-   "ok": [],
-   "why": "None depicts a heart-shaped baked good; the heart icons lack any sign of bread."
+   "ok": [
+    "itm_bread_loaf"
+   ],
+   "why": "The loaf can read as an individual bread roll at pickup size, though it lacks the heart shape."
   },
   "item:flare_kit": {
-   "ok": [
-    "itm_flare_canister"
-   ],
-   "why": "The red signal canister and fizzing tip clearly identify the kit’s contents."
+   "ok": [],
+   "why": "None depicts the bundled signal flares that would distinguish this pickup from an ordinary kit."
   },
   "item:cellar_key": {
    "ok": [
@@ -140,13 +141,7 @@
    "ok": [
     "itm_flame_key"
    ],
-   "why": "The solid red key is a plausible shaped-wax key despite its flame-shaped bow."
-  },
-  "weapon:lantern_swing": {
-   "ok": [
-    "wpn_lantern_on_pole"
-   ],
-   "why": "The short pole provides a grip for swinging an actual hanging lantern."
+   "why": "The red key’s sculpted bow can plausibly read as a shape cast in sealing wax."
   },
   "weapon:spark_toss": {
    "ok": [
@@ -160,19 +155,20 @@
     "prj_spark_bolt",
     "prj_fireball"
    ],
-   "why": "The gold-tailed bolt looks like a tossed spark, and a small trailing fireball preserves that effect."
+   "why": "Both depict a free-flying spark or flame with a visible trail."
   },
   "weapon:flare_burst": {
    "ok": [],
-   "why": "None of the held sprites depicts a bright flare or a recognizable signal-flare launcher."
+   "why": "None of the held sprites depicts a bright flare or a recognizable signal flare launcher."
   },
   "proj:flare_burst": {
    "ok": [
-    "prj_spark_bolt",
     "prj_fireball",
-    "prj_sun_orb_shot"
+    "prj_spark_bolt",
+    "prj_sun_orb_shot",
+    "prj_rocket"
    ],
-   "why": "The bright trailing spark best suggests a moving flare, while the fireball and radiant orb can depict its burning burst."
+   "why": "The luminous shots read as bursts of fire, and the small flame-trailed rocket can represent a launched signal flare."
   }
  },
  "updates": [
@@ -196,6 +192,34 @@
     "npc:miller_ghost",
     "item:flare_kit",
     "weapon:lantern_swing",
+    "weapon:spark_toss",
+    "proj:spark_toss",
+    "weapon:flare_burst",
+    "proj:flare_burst"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "promptHash": "9de47ebb3a92de3579a027d6f925acc41a79f833d542a93fadcaa00a083cb7ac",
+   "slots": [
+    "player",
+    "enemy:paper_wraith",
+    "proj:paper_wraith",
+    "enemy:seal_golem",
+    "enemy:mill_rat",
+    "enemy:inkwell",
+    "boss:the_unread",
+    "proj:the_unread",
+    "npc:hermit_sedge",
+    "npc:miller_ghost",
+    "item:letter_fen",
+    "item:letter_sedge",
+    "item:letter_miller",
+    "item:last_letter",
+    "item:glim",
+    "item:heart_bun",
+    "item:flare_kit",
+    "item:wax_key",
     "weapon:spark_toss",
     "proj:spark_toss",
     "weapon:flare_burst",

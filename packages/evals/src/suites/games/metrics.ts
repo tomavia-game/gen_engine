@@ -30,6 +30,7 @@ export const METRICS: MetricDef[] = [
 
   // What was cut.
   m("cuts", "Things cut", "count", "lower", "Lines in the repair ladder's list of what it cut or changed to make the game playable, plus things static degradation removed before the playtests."),
+  m("changesTold", "Changes the creator is told", "count", "lower", "Lines the build told the creator it changed from the game as written (the job's list of changes: places, missions or steps cut, missions made simpler, gates opened, a game shorter than asked, an open world made regional); 0 when there were none; shipped games only, since a failed game ships nothing."),
   m("staticRemovals", "Removed before playtests", "count", "lower", "Broken pieces (a quest, a rule, a shop row) static degradation removed before any playtest because no repair fixed them."),
   m("regionsAuthored", "Regions written", "count", "none", "Regions (districts in an open world) of the game as the models wrote it."),
   m("regionsKept", "Regions shipped", "count", "none", "Regions of the shipped game; shipped games only."),

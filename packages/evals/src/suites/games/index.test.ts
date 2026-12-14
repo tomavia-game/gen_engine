@@ -60,11 +60,14 @@ describe("games suite (dry)", () => {
     expect(run.summary.errorsBefore!.n).toBe(5);
     expect(run.summary.issuesShipped).toMatchObject({ n: 5, reps: 1 });
     for (const it of run.items) expect(it.metrics.issuesShipped).toBe((it.metrics.errorsShipped ?? 0) + (it.metrics.warnsShipped ?? 0));
+    // The creator is told one change in every dry game (the fixed fake output's one line).
+    for (const it of run.items) expect(it.metrics.changesTold).toBe(1);
+    expect(run.summary.changesTold).toMatchObject({ mean: 1, n: 5, reps: 1 });
 
     const again = await runSuite(suite, findSubject("savant"), opts(scratch()));
     expect(JSON.stringify(again.run)).toBe(JSON.stringify(run));
     // The raw record is in smoke's shape, with what replay.ts needs.
     const raw = JSON.parse(readFileSync(path.join(roots.raw, "games", "lineup-savant", "city--rep1.json"), "utf8"));
-    for (const k of ["spec", "sections", "repair", "calls", "meterNotes", "notes", "text"]) expect(raw[k], k).toBeDefined();
+    for (const k of ["spec", "sections", "repair", "calls", "meterNotes", "notes", "text", "changes"]) expect(raw[k], k).toBeDefined();
   });
 });

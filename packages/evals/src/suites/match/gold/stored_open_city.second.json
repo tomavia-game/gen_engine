@@ -6,152 +6,156 @@
  "slots": {
   "player": {
    "ok": [
-    "chr_m_driver"
+    "chr_m_driver",
+    "chr_m_hacker"
    ],
-   "why": "The leather jacket and driving gloves fit a streetwise hero carrying a tire iron."
+   "why": "The driver fits the leather-jacketed crime lead best, while the lanky hacker offers a plausible hoodie silhouette."
   },
   "enemy:beat_cop": {
    "ok": [
     "enm_m_patrol_officer"
    ],
-   "why": "The navy uniform, peaked cap and baton identify a beat cop on foot."
+   "why": "The navy patrol uniform, cap and baton identify a beat cop on foot."
   },
   "enemy:crane_runner": {
    "ok": [
-    "enm_fb_street_thug"
+    "enm_fb_street_thug",
+    "enm_looter_brawler"
    ],
-   "why": "The masked young thug wears the bomber jacket and carries the wooden bat."
+   "why": "The street thug matches the mask, bomber jacket and bat exactly; the masked city brawler has a similar wooden weapon."
   },
   "enemy:riot_officer": {
    "ok": [
-    "enm_m_riot_officer",
-    "enm_m_security_guard"
+    "enm_m_riot_officer"
    ],
-   "why": "The helmeted riot officer is the direct match, while the uniformed guard retains the defining riot shield."
+   "why": "The helmet, padded police armour and clear shield distinguish the riot officer."
   },
   "enemy:crane_gunner": {
    "ok": [
     "enm_m_gang_shooter"
    ],
-   "why": "The sunglasses and drawn pistol read as a gang gunman despite the suit replacing the jacket."
+   "why": "The sunglasses and drawn pistol make this gang member recognizable as Crane’s gunman."
   },
   "proj:crane_gunner": {
    "ok": [
+    "prj_bullet_tracer",
     "prj_bullet"
    ],
-   "why": "A conventional bullet matches the gunman's pistol."
+   "why": "The bright streak depicts the tracer directly, and a single bullet also reads as pistol fire."
   },
   "enemy:crane_bruiser": {
-   "ok": [],
-   "why": "Neither the chain-swinging biker nor the masked hammer wielder reads as a bare-armed fistfighter."
+   "ok": [
+    "enm_fb_heavy_thug"
+   ],
+   "why": "The heavy thug has the bald head, tattooed bare arms and fist-fighting stance of the bruiser."
   },
   "enemy:rooftop_spotter": {
-   "ok": [
-    "enm_m_marksman"
-   ],
-   "why": "The modern marksman’s scoped long rifle gives him the right rooftop sniper silhouette."
+   "ok": [],
+   "why": "The long-rifle sharpshooter wears unmistakable frontier gear, and none of the modern figures carries a sniper rifle."
   },
   "proj:rooftop_spotter": {
    "ok": [
+    "prj_bullet_tracer",
     "prj_bullet"
    ],
-   "why": "The rifle fires a bullet; its red sight is not the projectile."
+   "why": "Both the tracer streak and the single bullet read as a rifle shot."
   },
   "enemy:tower_guard": {
    "ok": [
     "enm_fb_bodyguard"
    ],
-   "why": "The charcoal suit, earpiece and baton identify private security rather than a patrol officer."
+   "why": "The charcoal suit, earpiece and baton match Crane’s private guard."
   },
   "boss:silas_crane": {
    "ok": [
     "bos_fb_white_suit_boss",
     "bos_fb_arms_broker"
    ],
-   "why": "The white-suited crime boss fits Crane’s signature look, while the silver-haired broker fits his long-coated underworld silhouette."
+   "why": "The white-suited crime boss matches Crane’s signature look, while the silver-haired broker fits his tall, dark-coated silhouette."
   },
   "proj:silas_crane": {
    "ok": [
-    "prj_lightning_orb"
+    "prj_bullet_tracer",
+    "prj_bullet"
    ],
-   "why": "The crackling orb visibly conveys an electric shot."
+   "why": "The tracer and bullet both depict Crane’s pistol fire without suggesting an energy weapon."
   },
   "npc:mama_ines": {
    "ok": [
+    "chr_line_cook",
     "chr_m_neighbour"
    ],
-   "why": "The white hair and cardigan preserve Mama Ines’s older neighbourhood figure despite the missing apron and ladle."
+   "why": "The cook supplies Ines’s distinctive ladle, while the white-haired neighbour fits her cardigan-clad elder look."
   },
   "npc:deke": {
    "ok": [
     "chr_m_arms_dealer",
-    "chr_m_mechanic"
+    "chr_m_food_vendor"
    ],
-   "why": "The vested arms dealer reads as a crime-world shopkeeper, and the oil-stained mechanic fits a rough working shop."
+   "why": "The vested dealer fits a gritty city shopkeeper, and the aproned vendor offers a civilian merchant alternative."
   },
   "npc:tavi": {
    "ok": [
-    "chr_fb_night_commuter"
+    "chr_fb_ferry_mechanic",
+    "chr_fb_night_commuter",
+    "chr_m_courier"
    ],
-   "why": "The young-looking city woman’s raincoat and shoulder bag capture Tavi’s practical street silhouette."
+   "why": "The ferry mechanic matches the harbor slicker, while the commuter and courier capture Tavi’s bag-carrying city look."
   },
   "npc:detective_mara_holt": {
    "ok": [
     "chr_m_detective"
    ],
-   "why": "The woman detective’s trench coat and notebook establish Holt’s investigative role."
-  },
-  "npc:silas_crane": {
-   "ok": [],
-   "why": "None depicts a sharply suited older crime executive; the leather-vested dealer reads as a street merchant."
+   "why": "The trench coat and notebook identify a woman detective in a modern noir setting."
   },
   "npc:pip": {
    "ok": [
     "chr_m_dockworker",
     "chr_fb_night_clubber"
    ],
-   "why": "The nervous young dockworker fits Pip’s bearing, while the clubber’s flashy jacket fits his streetwear."
+   "why": "The nervous young dockworker fits Pip’s demeanor, while the flashy street jacket suits his nightlife-informant look."
   },
   "npc:vic_sorrel": {
    "ok": [
     "chr_m_office_worker",
     "chr_fb_rain_commuter"
    ],
-   "why": "The suited worker reads as an accountant, and the commuter’s briefcase preserves Vic’s business silhouette."
+   "why": "The suited office worker looks like an accountant, and the commuter’s briefcase fits Vic on a rainy street."
   },
   "npc:lark": {
    "ok": [],
-   "why": "Even the short-haired settler carries provisions in scavenged workwear rather than looking like a leather-coated gang lieutenant."
+   "why": "None depicts a modern armed lieutenant; even the short-haired settler wears scavenger gear and carries tins."
   },
   "npc:juno": {
    "ok": [
     "chr_fb_drifter",
     "chr_m_dockworker"
    ],
-   "why": "The drifter preserves the lean backpacked silhouette, while the dockworker offers a visibly young civilian alternative."
+   "why": "The lean drifter matches the worn backpack silhouette, while the nervous young dockworker fits a vulnerable local civilian."
   },
   "item:cash": {
    "ok": [
     "itm_banknote_roll",
     "itm_banknote_stack"
    ],
-   "why": "Both show loose paper cash, with the roll also matching the rubber band."
+   "why": "Both show paper bills, with the rubber-banded roll matching the pickup most closely."
   },
   "item:pistol": {
    "ok": [],
-   "why": "Neither ammunition nor a magazine depicts the handgun itself."
+   "why": "Neither a retro ray gun nor loose rifle rounds depict a modern pistol."
   },
   "item:crane_ledger": {
    "ok": [
-    "itm_magic_tome"
+    "itm_account_ledger",
+    "itm_journal"
    ],
-   "why": "The thick clasped book can read as an ornate account ledger at inventory scale."
+   "why": "The ledger matches the ribbon and metal corners, while the leather journal is a plausible private account book."
   },
   "item:soft_shoes": {
    "ok": [
     "itm_dash_boots"
    ],
-   "why": "The sneakers match the footwear without adding conspicuous mechanical springs."
+   "why": "The dash icon shows actual sneakers rather than armoured boots or mechanical footwear."
   },
   "item:tower_keycard": {
    "ok": [
@@ -160,19 +164,19 @@
     "itm_keycard_blue",
     "itm_keycard_green"
    ],
-   "why": "All four show chipped plastic access cards, with the white card closest to the specified design."
+   "why": "All four are chipped plastic access cards, with the white card closest to the requested design."
   },
   "item:body_armor": {
    "ok": [
     "itm_ballistic_vest"
    ],
-   "why": "The dark strapped ballistic vest matches the Kevlar torso armour."
+   "why": "The strapped ballistic vest has the silhouette and material of modern body armour."
   },
   "item:med_kit": {
    "ok": [
     "itm_health_pack"
    ],
-   "why": "The white medical kit with a red cross matches the pickup directly."
+   "why": "The white medical case with a red cross identifies the healing pickup."
   },
   "item:chrome_dice": {
    "ok": [
@@ -184,31 +188,28 @@
    "ok": [
     "itm_pistol_ammo"
    ],
-   "why": "The cardboard box of brass pistol cartridges matches both the ammunition and its packaging."
+   "why": "The cardboard box of brass pistol cartridges matches the pickup directly."
   },
   "item:smg_ammo": {
    "ok": [
     "itm_machine_pistol_magazine"
    ],
-   "why": "The long black stick magazine with visible rounds matches the SMG pickup."
+   "why": "The long black magazine with visible rounds matches the requested SMG stick magazine."
   },
   "item:pipe_bomb_item": {
    "ok": [
     "itm_fuse_bomb",
     "itm_round_bomb"
    ],
-   "why": "Both read as handheld fused bombs, though neither has the requested pipe shape."
+   "why": "Both show a compact fused explosive, though neither has the specific pipe shape."
   },
   "item:submachine_gun_item": {
    "ok": [],
-   "why": "None of the inventory icons depicts a modern compact automatic firearm."
+   "why": "Neither shortlisted icon shows a compact automatic firearm."
   },
   "item:smg_rounds": {
-   "ok": [
-    "itm_pistol_ammo",
-    "itm_machine_pistol_magazine"
-   ],
-   "why": "The cartridge box matches the packaging, while the loaded machine-pistol magazine clearly conveys SMG ammunition."
+   "ok": [],
+   "why": "None of the boxes depicts ammunition or has markings that identify it as such."
   },
   "item:padded_vest": {
    "ok": [
@@ -219,57 +220,62 @@
   "item:torn_receipt": {
    "ok": [
     "itm_folded_note",
+    "itm_parking_ticket",
     "itm_torn_page"
    ],
-   "why": "The folded note matches the receipt’s folded form, while the torn page works as a damaged paper slip."
+   "why": "The folded note and small ticket resemble a receipt, while the torn page conveys its damaged state."
   },
   "item:pips_scrawl": {
    "ok": [
     "itm_folded_note",
     "itm_torn_page"
    ],
-   "why": "The folded note matches the stated form, and the scribbled page fits Pip's handwriting."
+   "why": "A folded message or loose page with scribbled lines reads as Pip’s handwritten note."
   },
   "item:dock_manifest": {
    "ok": [
     "itm_folded_note",
     "itm_torn_page"
    ],
-   "why": "Both are loose paper documents, with the folded note closest to the manifest's specified appearance."
+   "why": "Both look like loose paper documents, with the folded note best matching the specified manifest."
   },
   "weapon:tire_iron": {
    "ok": [
     "wpn_crowbar"
    ],
-   "why": "The hooked steel bar reproduces the tire iron's distinctive bent tool silhouette."
+   "why": "The crowbar has the bent steel end and blunt tool silhouette of the tire iron."
   },
   "weapon:pistol": {
    "ok": [
     "wpn_pistol"
    ],
-   "why": "The compact dark handgun has the silhouette of a conventional semi-automatic pistol."
+   "why": "The small dark handgun matches the compact semi-automatic sidearm."
   },
   "proj:pistol": {
    "ok": [
+    "prj_bullet_tracer",
     "prj_bullet"
    ],
-   "why": "The flying bullet is the recognizable projectile for this pistol."
-  },
-  "weapon:pipe_bomb": {
-   "ok": [],
-   "why": "The only held bomb is a sprouting seed pod, not a metal explosive suited to urban crime."
+   "why": "The streak matches the tracer, and the single bullet remains recognizable as pistol fire."
   },
   "proj:pipe_bomb": {
    "ok": [
     "prj_fuse_bomb_shot"
    ],
-   "why": "The thrown iron bomb with a sparking fuse conveys the explosive in flight despite its round body."
+   "why": "The thrown metal bomb with a sparking fuse conveys the explosive in flight despite its round body."
   },
   "weapon:submachine_gun": {
    "ok": [
     "wpn_machine_pistol"
    ],
-   "why": "The compact boxy firearm and long magazine read as a stubby submachine gun."
+   "why": "The compact boxy body and long magazine give the machine pistol the requested SMG silhouette."
+  },
+  "proj:submachine_gun": {
+   "ok": [
+    "prj_bullet_tracer",
+    "prj_bullet"
+   ],
+   "why": "The tracer streak and individual bullet both work as successive rounds of SMG fire."
   }
  },
  "updates": [
@@ -309,6 +315,53 @@
     "weapon:pipe_bomb",
     "proj:pipe_bomb",
     "weapon:submachine_gun"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "promptHash": "ee72d59471d312303fb7c07e35bf90d17e80cb50bb52be3560c5d3cb860ecf10",
+   "slots": [
+    "player",
+    "enemy:beat_cop",
+    "enemy:crane_runner",
+    "enemy:riot_officer",
+    "enemy:crane_gunner",
+    "proj:crane_gunner",
+    "enemy:crane_bruiser",
+    "enemy:rooftop_spotter",
+    "proj:rooftop_spotter",
+    "enemy:tower_guard",
+    "boss:silas_crane",
+    "proj:silas_crane",
+    "npc:mama_ines",
+    "npc:deke",
+    "npc:tavi",
+    "npc:detective_mara_holt",
+    "npc:pip",
+    "npc:vic_sorrel",
+    "npc:lark",
+    "npc:juno",
+    "item:cash",
+    "item:pistol",
+    "item:crane_ledger",
+    "item:soft_shoes",
+    "item:tower_keycard",
+    "item:body_armor",
+    "item:med_kit",
+    "item:pistol_ammo",
+    "item:smg_ammo",
+    "item:pipe_bomb_item",
+    "item:submachine_gun_item",
+    "item:smg_rounds",
+    "item:torn_receipt",
+    "item:pips_scrawl",
+    "item:dock_manifest",
+    "weapon:tire_iron",
+    "weapon:pistol",
+    "proj:pistol",
+    "proj:pipe_bomb",
+    "weapon:submachine_gun",
+    "proj:submachine_gun"
    ]
   }
  ]
