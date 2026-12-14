@@ -205,7 +205,7 @@ const SUITES: DemoSuite[] = [
         ...COMMON_METRICS,
         m("usd_game", "Dollars per game", "usd", "lower", "Metered spend of the whole pipeline for one game.", { category: "cost" }),
         m("seconds_game", "Seconds per game", "seconds", "lower", "Seconds from the prompt to a verified game.", { category: "speed_generation" }),
-        m("finished", "Finished", "share", "higher", "Share of prompts that produced a playable, verified game.", { category: "validity" }),
+        m("finished", "Verified game", "share", "higher", "Share of prompts that produced a playable, verified game.", { category: "validity" }),
         m("issues", "Issues before repair", "count", "lower", "Verify issues found before any repair, all severities.", { category: "bugs" }),
         m("text_issues", "Text issues", "count", "lower", "Plain-text issues found before the text pass."),
         m("schema_slips", "Schema slips", "count", "lower", "Replies that did not match the schema and were retried."),

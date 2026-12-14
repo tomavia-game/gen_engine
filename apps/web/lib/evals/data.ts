@@ -22,8 +22,10 @@ export interface EvalData {
 
 const EMPTY: EvalIndex = { schema: SCHEMA_VERSION, suites: [], runs: [], totalSpendUsd: 0 };
 
+// Reads happen only while pages are prerendered, so the files must not be traced into the server
+// bundle: `turbopackIgnore` keeps Turbopack from tracing the whole project for these dynamic paths.
 export function evalsDir(): string {
-  return path.resolve(process.env.EVALS_DIR ?? path.resolve(process.cwd(), "../../evals"));
+  return path.resolve(/*turbopackIgnore: true*/ process.env.EVALS_DIR ?? path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../evals"));
 }
 
 let cached: EvalData | undefined;
@@ -33,7 +35,7 @@ export function loadEvals(): EvalData {
   const dir = evalsDir();
   if (cached && cached.dir === dir) return cached;
   runCache.clear();
-  const file = path.join(dir, "index.json");
+  const file = path.join(/*turbopackIgnore: true*/ dir, "index.json");
   if (!existsSync(file)) {
     cached = { index: EMPTY, present: false, dir };
     return cached;
@@ -49,7 +51,7 @@ export function loadRun(entry: Pick<IndexEntry, "id" | "file">): EvalRun {
   const hit = runCache.get(entry.id);
   if (hit) return hit;
   const { dir } = loadEvals();
-  const file = path.join(dir, entry.file);
+  const file = path.join(/*turbopackIgnore: true*/ dir, entry.file);
   if (!existsSync(file)) throw new Error(`evals: index.json lists ${entry.file}, which is missing under ${dir}`);
   const parsed = EvalRun.safeParse(JSON.parse(readFileSync(file, "utf8")));
   if (!parsed.success) throw new Error(`evals: ${file} does not match the EvalRun schema: ${parsed.error.message}`);
@@ -65,7 +67,7 @@ export function suiteInfo(id: string): SuiteInfo | undefined {
 
 /** The subjects the evals plan to measure, from `subjects.json` (see `scripts/evals-subjects.ts`). */
 export function expectedSubjects(): ExpectedSubject[] {
-  return expectedJson as ExpectedSubject[];
+  return expectedJson as unknown as ExpectedSubject[];
 }
 
 export interface SubjectRef extends ExpectedSubject {
