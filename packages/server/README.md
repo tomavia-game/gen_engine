@@ -14,7 +14,9 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `config.ts` | Every setting, read from the environment once |
 | `models.ts` | The job's model choice: which choice a new job really gets, and the `PipelineHost.env` for it |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
-| `telemetry.ts` | `POST /api/telemetry`: validation, game check with a small cache, rate limits, storing (see Play telemetry) |
+| `telemetry.ts` | `POST /api/telemetry`: validation, vocabulary check, game check with a small cache, rate limits, storing (see Play telemetry) |
+| `playData.ts` | The live play data the job host gives the pipeline (`PipelineHost.playData`): the export's private copy, cached ten minutes per instance |
+| `telemetryExport.ts` | What the export script needs from storage: a game version's closed set (`bundleAreas`), its content epochs (`epochStarts`), storing the live copy |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
 | `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
@@ -52,15 +54,17 @@ With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` 
 
 | Case | Answer | Stored |
 |---|---|---|
-| Valid batch for an existing game, `gv` at most the game's version (`gv` 0 is a draft) | `204`, no body | the parsed batch, exactly |
+| Valid batch for a published game, `gv` between 1 and the game's version | `204`, no body | the parsed batch, exactly |
 | `TELEMETRY=0` | `204` | nothing |
+| `gv` 0 (a draft), or a game that is not published | `204` | nothing, and nothing counted |
 | Body over `TELEMETRY_LIMITS.batchBytes` (24 kB) | `413 payload_too_large` | nothing |
 | Not JSON / not the schema (a field not listed, free text where an id belongs, too many events, wrong `v`) | `400 invalid_json` / `400 invalid_telemetry`, generic message | nothing |
+| An event's `k` that is not a key of `OBJECTIVES`, or an `acts`/`rebound` name that is not a lower-cased `Button` key | `400 invalid_telemetry` | nothing |
 | No such game, or `gv` above the game's version | `404 unknown_game` | nothing |
-| Over the sender's or everyone's daily limit | `429 rate_limited` | nothing |
+| Over the sender's daily batches, the sender's sessions of this game today (batches with `seq` 0), or everyone's daily batches | `429 rate_limited` | nothing |
 | Storage failed | `503 unavailable`, one log line without the body | nothing |
 
-- **Nothing about the sender is stored.** The stored document is the parsed batch: no IP, user agent or headers. The IP is used only for the per-sender counter `tel#<h>#<day>`, where `h` is the first 16 hex characters of sha256 of `ip|day|TABLE_NAME` (`local` locally); the counter expires after two days. The global counter is `telall#<day>`. A sender's batches for unknown games count against its limit too, so made-up ids cannot be used to spend storage reads.
+- **Nothing about the sender is stored.** The stored document is the parsed batch: no IP, user agent or headers. The IP is used only for the per-sender counters `tel#<h>#<day>` (batches) and `telses#<h>#<game>#<day>` (sessions), where `h` is the first 16 hex characters of sha256 of `ip|day|salt`; the counters expire after two days. The salt is sha256 of the day's random secret (`storage.getOrCreateDailySecret(day)`: 32 random bytes made on first use with a conditional put, so every API instance gets the same one; AWS `pk = telsalt#<day>`, `sk = salt`, ttl two days; locally `.data/db/telsalt/<day>.json`) and `TELEMETRY_SALT` when set. It is cached per instance for the day. Nothing in the repository (the table name included) can reproduce it. The global counter is `telall#<day>`. A sender's batches for unknown games count against its limit too, so made-up ids cannot be used to spend storage reads.
 - **Game check.** Known ids are cached per API instance (at most 2,000; "exists at version n" for an hour, "missing" for a minute). A batch whose `gv` is above the cached version reads the game again before it is refused, so a publish is seen at once.
 - **Batch content is never logged.**
 - `GET /api/health` reports `telemetry: true` while collection is on; the web app shows the notice and records play only then.
@@ -73,6 +77,12 @@ Storage, one record per batch, ordered by arrival:
 | Local | `.data/telemetry/<day>/<same key>.json`, holding `{ receivedAt, batch }` | file name | reads skip records older than 90 days; nothing deletes them |
 
 Raw telemetry is never written to S3 (the whole bucket is public through CloudFront) and locally sits outside `.data/files/`, so `/api/files/` cannot serve it. `storage.listTelemetry(day, afterKey, limit)` returns a day's batches strictly after a key, in arrival order, for the export.
+
+### The live copy of the play data
+
+The export (`scripts/telemetry-export.ts`) writes the aggregate files to `telemetry/` in the repository and, when they changed, stores a private copy of lessons, calibration and index with `storage.putPlayData`. On AWS that is items under `pk = teldata`: each part's JSON (non-ASCII escaped, so characters are bytes) in chunks of at most 300 kB (`sk = <part>#<3-digit index>`, each carrying the set's generation), then a head item (`sk = head`: generation, `at`, chunk counts) written last; chunks the new set no longer needs are deleted afterwards. A reader whose chunks do not all match the head's generation reads again and then gives null, so it never assembles a half-written set. Locally the copy is `.data/db/teldata.json`, written by rename. Never in the bucket.
+
+`JobHost.playData()` (`src/playData.ts`) hands it to the pipeline: read from storage at most once per ten minutes per server instance, null on any failure. With `STORAGE=local` and no stored copy it reads `<repo>/telemetry/{lessons,calibration,index}.json`, so local development sees the committed files. The pipeline's switch is `PIPELINE_TELEMETRY=0`.
 
 ## Configuration
 
@@ -93,6 +103,8 @@ Raw telemetry is never written to S3 (the whole bucket is public through CloudFr
 | `TELEMETRY` | on | `0` switches play telemetry off: the route answers `204` and stores nothing, health stops reporting it |
 | `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` | 3000 | Telemetry batches one sender (daily IP hash) may send per UTC day |
 | `TELEMETRY_MAX_BATCHES_PER_DAY` | 300000 | Telemetry batches stored per UTC day from everyone |
+| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 20 | Plays (batches with `seq` 0) one sender may start per game per UTC day |
+| `TELEMETRY_SALT` | unset | Optional deploy-time secret mixed into the sender hash's salt, on top of the random daily secret |
 | `SUBQ_API_KEY` | unset | When set and not blank, the server offers the `savant` model choice (see below). Under the build workspace's proxy the placeholder `proxy-injected` is enough; the same rule holds with `PIPELINE=fake` |
 
 The whole environment is also passed to the pipeline as `PipelineHost.env` (model ids, keys, caps; see [docs/PIPELINE.md](../../docs/PIPELINE.md)).
