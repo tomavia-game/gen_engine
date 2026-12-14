@@ -1,8 +1,8 @@
 {
-  "note": "2026-12-14 how often the visual check ran or was skipped on live jobs in the last day (feedback round, screenshot wait)",
+  "note": "2026-12-14 the worker's lines for the first round B job on the Milestone 1 build (the human playtest stage: that it ran, how long it took)",
   "group": "worker",
-  "pattern": "visual",
-  "minutes": 1440,
-  "context": false,
-  "limit": 300
+  "pattern": "uzptxxbh496mccvr",
+  "minutes": 30,
+  "context": true,
+  "limit": 500
 }
