@@ -1,0 +1,109 @@
+{
+ "job": "fb_fx_fire_loop",
+ "group": "fb_state_fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_fire_loop",
+   "kind": "effect",
+   "name": "Fire Loop",
+   "tags": [
+    "fire",
+    "flame",
+    "burning",
+    "loop",
+    "orange",
+    "yellow",
+    "red",
+    "flipbook",
+    "vfx",
+    "blaze"
+   ],
+   "desc": "A flame that loops over six frames: the base stays put and the tips change.",
+   "biomes": [],
+   "file": "effect/fx_fire_loop.webp",
+   "w": 1152,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 960,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.952,
+   "colors": [
+    "#f6870a",
+    "#fab817",
+    "#692909",
+    "#e85816",
+    "#fce776"
+   ],
+   "light": {
+    "r": 2.5,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "effect",
+    "fire",
+    "flipbook",
+    "loop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_fire_loop#0",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:55:12.059Z"
+}

@@ -1,0 +1,130 @@
+{
+ "job": "fb_veh_wreck_cart_dirs",
+ "group": "fb_state_wrecks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_wreck_cart_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Cart Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "cart",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every cart of that size class, in the six views of a vehicle sheet: burnt-out wooden wagon wreck with no horse, a dead hulk: charred black timber frame, canvas cover burnt away to a few bare hoops, one wheel broken so it leans.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_cart_dirs.webp",
+   "w": 1826,
+   "h": 343,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 343,
+      "px": 112,
+      "py": 343
+     },
+     {
+      "x": 225,
+      "y": 1,
+      "w": 280,
+      "h": 342,
+      "px": 140,
+      "py": 342
+     },
+     {
+      "x": 507,
+      "y": 92,
+      "w": 377,
+      "h": 251,
+      "px": 189,
+      "py": 251
+     },
+     {
+      "x": 886,
+      "y": 7,
+      "w": 316,
+      "h": 336,
+      "px": 158,
+      "py": 336
+     },
+     {
+      "x": 1204,
+      "y": 26,
+      "w": 236,
+      "h": 317,
+      "px": 118,
+      "py": 317
+     }
+    ],
+    "top": [
+     {
+      "x": 1442,
+      "y": 137,
+      "w": 384,
+      "h": 206,
+      "px": 192,
+      "py": 103
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 343,
+      "px": 112,
+      "py": 343
+     }
+    ],
+    "wreck": [
+     {
+      "x": 225,
+      "y": 1,
+      "w": 280,
+      "h": 342,
+      "px": 140,
+      "py": 342
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.829,
+   "colors": [
+    "#382a26",
+    "#684636",
+    "#986648",
+    "#b88867",
+    "#150d0b"
+   ],
+   "roles": [
+    "wreck",
+    "cart",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_cart_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T06:56:15.279Z"
+}

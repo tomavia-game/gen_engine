@@ -38,4 +38,95 @@ Branch `claude/dazzling-turing-xmvez6-art`. Budget share: $60. Request 4 in [../
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+### Design (2026-12-14, first hour)
+
+**What the audit says** (`pnpm --filter @gen/pipeline exec tsx scripts/art-audit.ts`, a new script: 119 stored results under `packages/pipeline/smoke-results/` plus the four fixtures, resolved offline against the library as it is today; a "poor" entity match shares almost no words with the look the game asked for or lacks the role the slot wants; a "world fallback" is a street texture or a point-of-interest set piece that did not come from the district's own biome, which `slot-coverage.ts` does not count).
+
+Baseline, before any new art:
+
+Library: 2394 assets. Games: 123.
+
+| Kind of game | Games | Slots | Poor entity matches | World fallbacks | Poor per game |
+|---|---|---|---|---|---|
+| open city | 24 | 4395 | 203 | 347 | 22.9 |
+| open core | 11 | 1777 | 76 | 118 | 17.6 |
+| open survival | 21 | 3771 | 235 | 161 | 18.9 |
+| side regional | 37 | 3543 | 190 | 0 | 5.1 |
+| top regional | 30 | 3401 | 199 | 0 | 6.6 |
+| **all** | 123 | 16887 | 903 | 626 | 12.4 |
+
+| Slot | open city | open core | open survival | side regional | top regional | all |
+|---|---|---|---|---|---|---|
+| block | - | - | 39/355 | - | - | 39/355 (11%) |
+| boss | 21/24 | 3/11 | 13/21 | 34/49 | 24/28 | 95/133 (71%) |
+| creature | - | 2/15 | 10/78 | - | - | 12/93 (13%) |
+| enemy | 31/162 | 23/69 | 48/129 | 77/204 | 71/170 | 250/734 (34%) |
+| item | 43/336 | 9/159 | 47/805 | 3/297 | 2/263 | 104/1860 (6%) |
+| npc | 32/143 | 10/58 | 42/110 | 40/88 | 61/114 | 185/513 (36%) |
+| objtype | 0/288 | 1/141 | 0/266 | 0/461 | 0/517 | 1/1673 (0%) |
+| ped | 16/76 | 0/27 | - | - | - | 16/103 (16%) |
+| player | 0/24 | 2/11 | 0/21 | 5/37 | 8/30 | 15/123 (12%) |
+| poi | 277/308 | 99/114 | 157/203 | - | - | 533/625 (85%) |
+| proj | 9/136 | 4/46 | 8/77 | 11/116 | 14/88 | 46/463 (10%) |
+| terrain | 70/845 | 18/282 | 4/423 | 0/241 | 0/309 | 92/2100 (4%) |
+| vehicle | 17/235 | 18/58 | 5/11 | - | - | 40/304 (13%) |
+| weapon | 34/99 | 5/27 | 23/64 | 20/66 | 19/62 | 101/318 (32%) |
+
+Ledger before this round: $41.27 (1,218 requests). This stream's cap is therefore an absolute ledger total of **$101.27**.
+
+Reading it, ranked by how many games each gap touches:
+
+1. **Points of interest (56 open worlds, 533 of 625 slots fall back).** The library has 16 set pieces, none tagged with a biome, all modern or rustic. `shop`, `hangout`, `tower`, `property`, `job`, `fishing`, `landmark`, `lair` and `dock` have one picture or none of their own, so an old-town armoury is a pawn shop, every tower is the lighthouse and a mountain cave settlement gets a diner. This is the largest single gap and the cheapest to close: one sheet of two structures costs about $0.04.
+2. **Street art outside the four modern biomes (all 56).** `industrial/factory` (17 districts) has no road, marking, sidewalk or roof; `village`, `farm`, `mountain`, `desert`, `snow`, `beach`, `castle`, `haunted`, `space_station`, `lab` have no roof and at most a shared facade. Every non-modern settlement looks the same.
+3. **Bosses (95 of 133 poor, every kind of game).** 38 bosses in the library, most of them beasts. Games ask for people (a man in a white suit, a police captain, an outlaw, a queen of ice, a ghost postman), spirits of fog, flame and letters, tree and root things, clockwork knights.
+4. **Enemies and named characters (250 of 734 and 185 of 513).** Missing kinds repeat: thugs and guards in plain clothes for non-city games, wolves and other four-legged beasts, toads, beetles and wasps, ink and paper things, rusty machines, root and bark creatures; among characters, animal townsfolk (badger, rabbit, otter, heron, mouse), trappers, fishers, climbers, children, pilgrims, racers.
+5. **Weapons and projectiles (101 of 318, 46 of 463).** Nothing thrown (bombs with fuses, pipe bombs, kegs, gears, coins, stones, discs), no bare fists, no sling, no plain magic bolt or spark in the hand, so these show as an assault rifle or an axe.
+6. **Open-world entities.** Vehicles: no pickup in a worn look, tanker, motor launch, skiff, raft, hay cart, pony; nothing for a frontier, a snow country or a far colony (stagecoach, sled, snowmobile, canoe, buggy, hover truck). Pedestrians: nine modern civilians and nothing else, so a farmhand is a tourist. Blocks: straw and fur beds, a campfire, mud, driftwood. Animals: dogs of working breeds, coyote, otter, more fish.
+7. **Gun pickups (43 poor items in city games)** show the held gun; the provider declined gun icons twice in the first library. One more attempt in a plainer wording, then left.
+8. **Everything STATUS lists**: animals without walk frames, no portraits, boss hurt poses, wrong enemy facings, tower facades, piers, beds, a spooky forest set.
+
+**Decisions**
+
+- **No new vocabulary.** New areas are made by giving existing biomes what an open world needs (street textures, set pieces, townsfolk, vehicles, hostile kinds), not by adding district styles or biome ids: frontier town = `desert` + `village`; medieval kingdom = `castle` + `village` + `city`; wasteland = `desert` + `ruins` + `volcano` + `factory`; snowbound town = `snow` + `mountain`; tropical archipelago = `beach` + `jungle`; far-future colony = `space_station` + `lab` + `alien`; haunted country = `haunted` + `swamp`. The generator already lays districts in every one of those biomes (see "District style / biome" in the audit output). Reason: a new id touches spec, design, sim coverage, worldgen goldens and every stream; art tagged to biomes that already exist helps today's games and stored bundles' successors at once.
+- **Art first, resolver second, and only additively.** Where new art needs the resolver to find it (themed pedestrians outside city games, set pieces by biome), the change goes in `packages/pipeline/src/assets/open.ts` behind new roles, so a game resolves exactly as before when no new art fits. I check `identity.test.ts` and the pipeline's asset tests after each such change.
+- **One writer of `library/`.** Workers write taxonomy (what to draw, tags, roles, biomes) in their own files in worktrees; only this session runs paid generation, in the main checkout, one group at a time, so the ledger and the manifest never fork.
+- **Existing ids never change.** New jobs are appended after the fleshing-out jobs (`taxonomy/jobs_fb.ts`), files get new names, old files are never regenerated in place (the CDN caches them for a year). A replaced picture is a new asset; the old entry stays for published games and gets the role `retired` so matching skips it only if a test shows that is safe; otherwise it simply ranks below.
+- **Review rule for every batch**: the package's automatic checks, then a contact sheet read by me and by a Fable sub-agent with the rubric below; what fails is redone once with a note, then dropped. Contact sheets are committed next to this doc as small WebP files (`docs/feedback/streams/i-art/`).
+
+**Rubric for contact-sheet review** (given verbatim to the reviewing sub-agent): (1) same family as the library: soft gouache and watercolour texture, thin dark warm-brown ink outline, no photo-realism, no pixel art, no 3D render; (2) reads at game size: the silhouette and the main colour areas still tell what it is when the cell is shrunk to 64 px; (3) right view, facing and pose for its type (characters and enemies face right, set pieces face the viewer, vehicles in the six listed views, textures flat and seamless); (4) clean edges: transparent background, nothing cut off, no halo, no stray fragments; (5) no text, logos, brands or real people; nothing sexual; (6) it is what its name says. Each picture gets pass, redo (with a one-line note) or drop.
+
+**Packages of work and order**
+
+| # | Package | Who | Est. images | Est. $ |
+|---|---|---|---|---|
+| 0 | Audit script, baseline, this design | lead | 0 | 0 |
+| 1 | State visuals for stream B, as soon as its slots and brief arrive: a trial batch of each new kind first (wrecks per vehicle class in the directional layout, explosion, fire and smoke sheets, debris, scorch decals) | lead + one worker for tooling if a new job type is needed | 30 to 60 | 3 to 6 |
+| 2 | Points of interest: every kind in seven themes (modern gaps, old town and medieval, frontier, wilds and survival, snow, tropical, far future, wasteland, haunted), two structures per image | worker A (taxonomy), lead (generation) | about 80 | 5 |
+| 3 | Street sets for non-modern settlements: road, sidewalk, two facades and a roof for `factory`, `village`, `castle`, `desert`, `snow`, `beach`, `space_station`, `haunted`, `farm`, `mountain`; tower facades that are not flat bands; a pier | worker A | about 60 | 2.5 |
+| 4 | Casts for the new areas: townsfolk (pedestrians), hostile kinds and bosses for frontier, medieval, wasteland, snow, tropical, far future, haunted | worker B | about 90 | 5 |
+| 5 | Vehicles and mounts for the new areas and the audit's misses | worker B | about 24 | 1.5 |
+| 6 | Regional gaps from the audit: human and spirit bosses, the repeated enemy kinds, animal townsfolk, thrown weapons, fists, slings, magic bolts, bomb projectiles | worker C | about 90 | 5 |
+| 7 | Survival and blocks: beds, campfire, mud, driftwood, working dogs and other missing animals, animals with walk frames (the 3D layer already reads `frames.walk`) | worker D | about 40 | 2 |
+| 8 | STATUS weak spots: boss hurt poses and enemy facings found with `review-frames.ts`, portraits if the HUD can take them without a contract change, a spooky forest set for `haunted` | worker D, lead | about 40 | 2.5 |
+| 9 | Resolver touches, audit after, docs (`docs/ASSETS.md`, package README), tests | lead | 0 | 0 |
+
+Estimated total about $25 to $30 with a third on top for redone sheets; the rest of the $60 is held for what stream B and the study (stream J) ask for later.
+
+**Contract touches**: none planned in `@gen/spec`. If portraits or animated animals need a manifest field or an asset kind, I tell the lead first. Stream B adds the state-visual slot keys to `slots.ts`; I add nothing there.
+
+### Spend
+
+| When | What | Requests | $ | Ledger total |
+|---|---|---|---|---|
+| start | (before this round) | 1,218 | | 41.27 |
+| 06:55 to 06:58 UTC | State visuals for stream B: 6 directional wrecks, 8 effect sheets (one redone, the boat wreck took three tries) | 17 | 0.73 | 42.00 |
+
+### Log
+
+- 2026-12-14: audit script written, baseline measured (above), design written.
+- 2026-12-14 06:45 UTC: four workers started on taxonomy in worktrees (places and streets; casts and vehicles; regional gaps; survival, animals and the weak spots). Taxonomy scaffold: `packages/assets/src/taxonomy/jobs_fb.ts` and one `fb_*.ts` per package.
+- 2026-12-14 07:00 UTC: **state visuals for stream B made** from its brief (`b-visuals.md`, "The slot contract for state visuals"), ids and roles exactly as the brief gives them. Trial batch of five first (car wreck, explosion, fire, scorch, metal debris), read by eye, then the rest.
+  - Wrecks, the vehicle `dirs` layout (five views and a top view, `frames.wreck` = the south-east view): `veh_wreck_car_dirs`, `veh_wreck_truck_dirs`, `veh_wreck_bike_dirs`, `veh_wreck_boat_dirs`, `veh_wreck_cart_dirs`, `veh_wreck_hover_dirs`; roles `wreck`, the class and `dirs`. The boat's side view is low against its other views (a hull seen side-on), which the height check notes; it reads correctly.
+  - Effects, a new job type `flipbook` (`packages/assets/src/runner.ts` `processFlipbook`, prompt `flipPrompt`): the sheet is cut by its grid, not by alpha components (smoke and sparks come apart), the drawings are registered on each other (`center` as drawn, `bottom` on the base, `each` on their own box) and written as equal cells; `frames.idle` lists them in order. `fx_explosion_seq` (8 frames of 256), `fx_fire_loop` (6 of 192 by 256, pivot at the base), `fx_smoke_seq` (6 of 192, turned neutral grey in processing), `fx_debris_metal`, `fx_debris_wood`, `fx_debris_stone` (8 pieces of 128 each), `fx_scorch` (3 marks of 256, top view), `fx_water_blast` (6 of 192 by 256, pivot at the base).
+  - The first scorch sheet had a pale fringe that would glow on dark ground; redone with a note. Sheets: `i-art/fb_state_wrecks_1.webp`, `i-art/fb_state_fx_1.webp`.
+  - Nothing resolves to them yet: the old wreck slots still pick the old single-view wrecks by text; stream B's resolver chooses the directional ones by the `dirs` role.

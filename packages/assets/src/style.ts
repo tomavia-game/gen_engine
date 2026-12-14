@@ -117,3 +117,15 @@ export function backdropPrompt(subject: string, depth: "far" | "mid" | "near"): 
     "Transparent background.",
   ].join(" ");
 }
+
+/** A flipbook: one effect drawn as a sequence, one drawing per cell, the same size and place in every cell. */
+export function flipPrompt(opts: { subject: string; cols: number; rows: number; frames: string[]; extra?: string }): string {
+  const n = opts.frames.length;
+  return [
+    STYLE_BIBLE,
+    `Subject: an animation sprite sheet of ${opts.subject}, drawn as ${num(n)} frames in a clean ${num(opts.cols)} by ${num(opts.rows)} grid (${num(opts.cols)} columns, ${num(opts.rows)} rows) of equal cells with wide empty gaps between them. Each frame sits in the middle of its own cell, well inside it, touching neither the cell's edges nor a neighbouring frame nor the image edge.`,
+    `Frames in reading order, left to right then top to bottom: ${opts.frames.map((f, i) => `${i + 1}) ${f}`).join("; ")}.`,
+    opts.extra ?? "",
+    "No ground, no shadow, no grid lines, no numbers. Transparent background.",
+  ].filter(Boolean).join(" ");
+}

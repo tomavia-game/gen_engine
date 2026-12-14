@@ -6,6 +6,9 @@ on:
     # machines and again on the integration branch; leaving them out saves Actions minutes.
     branches-ignore:
       - 'claude/dazzling-turing-xmvez6-*'
+    # A push that only asks for log lines (logs-request.yml) changes no code.
+    paths-ignore:
+      - '.github/ops/**'
   pull_request:
 
 permissions:
