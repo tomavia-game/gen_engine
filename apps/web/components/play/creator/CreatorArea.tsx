@@ -105,6 +105,23 @@ function CreatorDrawer({ open, onClose, ctx }: { open: boolean; onClose(): void;
     } else if (!open && d.open) d.close();
   }, [open]);
 
+  // While open, no key reaches the game. If focus fell out of the drawer to the page (a button
+  // that disappeared, a field that was disabled), the game's input would take it as its own,
+  // so a key then puts focus back in the drawer instead, and Escape still closes it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      const d = ref.current;
+      if (!d?.open || d.contains(document.activeElement)) return;
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.key === "Escape") onClose();
+      else d.querySelector<HTMLElement>("h2")?.focus();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, onClose]);
+
   return (
     <dialog
       ref={ref}

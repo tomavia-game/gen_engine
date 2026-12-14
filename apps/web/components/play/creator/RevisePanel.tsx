@@ -126,7 +126,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
             aria-describedby={`${ids.count} ${ids.help} ${ids.fresh}`}
             aria-invalid={touched && !!problem ? true : undefined}
             placeholder="Say what to change, for example: make the last boss easier."
-            disabled={blocked}
+            readOnly={blocked}
           />
           <div className={styles.boxFoot}>
             <span id={ids.help} className={styles.small}>
@@ -206,8 +206,14 @@ function Running({ revision }: { revision: RevisionState }) {
     last.current = now;
     setPct((p) => displayPct(p, job?.pct ?? 0, dt, false));
   }, [now, job?.pct]);
+  // The form it replaces had focus: keep focus in the drawer, on what is happening now.
+  const own = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const ae = document.activeElement;
+    if (!ae || ae === document.body) own.current?.focus();
+  }, []);
   return (
-    <section className={styles.running} aria-label="Your edit in progress" data-testid="revise-running">
+    <section ref={own} tabIndex={-1} className={styles.running} aria-label="Your edit in progress" data-testid="revise-running">
       <p className={styles.small}>You asked:</p>
       <blockquote className={styles.request}>{revision.running?.prompt || job?.prompt}</blockquote>
       <div className={styles.meter} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Edit progress">

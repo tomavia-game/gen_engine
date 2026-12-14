@@ -16,7 +16,7 @@
 //   --out DIR                screenshots (default apps/web/scripts/out/revise-flow, git-ignored)
 //   --make-timeout MS        making the game (default 900000)
 //   --edit-timeout MS        each revision (default 300000)
-//   --step-ms MS             FAKE_PIPELINE_STEP_MS for --serve fake (default 150)
+//   --step-ms MS             FAKE_PIPELINE_STEP_MS for --serve fake (default 400)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
@@ -38,9 +38,11 @@ const base = arg("base", `http://localhost:${port}`).replace(/\/+$/, "");
 const out = resolve(arg("out", join(here, "out", "revise-flow")));
 const makeTimeout = Number(arg("make-timeout", "900000"));
 const editTimeout = Number(arg("edit-timeout", "300000"));
-const stepMs = arg("step-ms", "150");
+const stepMs = arg("step-ms", "400");
 
 const results = [];
+/** The page a failed step screenshots. */
+let current;
 let failed = false;
 function pass(step, detail = "") {
   results.push({ step, ok: true, detail });
@@ -58,6 +60,12 @@ async function check(step, fn) {
     return true;
   } catch (err) {
     fail(step, err instanceof Error ? err.message.split("\n")[0] : String(err));
+    if (current) {
+      const f = join(out, `fail-${results.length}.png`);
+      await current.screenshot({ path: f }).catch(() => {});
+      const said = await current.locator("[role=alert], [role=status]").allTextContents().catch(() => []);
+      console.log(`  screenshot ${f}; on the page: ${JSON.stringify(said).slice(0, 400)}`);
+    }
     return false;
   }
 }
@@ -134,7 +142,9 @@ try {
     window.Notification = Fake;
   });
   const page = await ctx.newPage();
+  current = page;
   const errors = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
 
   // 1. Make a game through the UI.
@@ -196,14 +206,16 @@ try {
       if (i === 0 && !(await box.isChecked())) await box.check();
       await shot(page, `edit${n}-request`);
       await page.click("[data-testid=revise-submit]");
-      await page.waitForSelector("[data-testid=revise-running]", { timeout: 30_000 });
-      await shot(page, `edit${n}-running`);
+      // A fast fixture pipeline can finish before the first poll shows the stages.
+      await page.waitForSelector("[data-testid=revise-running], [data-testid=revise-banner]", { timeout: 30_000 });
+      const sawRunning = await page.locator("[data-testid=revise-running]").isVisible().catch(() => false);
+      if (sawRunning) await shot(page, `edit${n}-running`);
       // Close the drawer and keep playing meanwhile.
       await page.keyboard.press("Escape");
       await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
       const after = await page.evaluate(() => document.activeElement === document.body);
       assert(after, "focus did not return to the page after closing");
-      return `count was "${count}"`;
+      return `count was "${count}"${sawRunning ? ", stages shown while running" : ", ended before the first poll"}`;
     });
     await check(`edit ${n}: done notice, title and the new version`, async () => {
       const banner = page.locator("[data-testid=revise-banner]");
