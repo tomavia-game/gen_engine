@@ -139,9 +139,13 @@ describe("parity: fire, blast and wreck", () => {
     g.player.y = ROAD_Y + 1;
     const car = rideAt(g, "sedan", 48, ROAD_Y + 1, 0);
     const x0 = v.x;
-    hold(g, 2.5, 1, 0);
+    g.drainEvents();
+    let hit = false;
+    hold(g, 2.5, 1, 0, 0, () => {
+      for (const e of g.drainEvents()) if (e.t === "crash" && e.id === car.id && e.other === v.id) hit = true;
+    });
+    expect(hit, "the car crashed into the wreck").toBe(true);
     expect(v.x).toBeGreaterThan(x0 + 0.3);
-    expect(car.x).toBeLessThan(v.x);
     expect(wrecked(v)).toBe(true);
   });
 

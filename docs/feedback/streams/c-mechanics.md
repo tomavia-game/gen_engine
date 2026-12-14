@@ -91,11 +91,40 @@ The owner calls the mechanics of the live open-world game "Heat Run" janky and a
 
 $0.00 of $5 (research uses the session's own web search; no paid model calls planned).
 
+### Evidence (rows of docs/feedback/ACCEPTANCE.md)
+
+- **2.2** (with B): sim side proven by `packages/sim/src/parity/destruction.test.ts` (11 tests: stages and their events, slower when smoking, fuse, blast falloff, push, chain reaction, the wreck that stays, removal out of sight, the cap, saves) and by `handling.ts` on Heat Run's bundle: after the blast the vehicle is "burnt wreck (solid)" with events `vehicle:wreck destruct:burning explosion destruct:wreck` (before: "nothing (entity removed)"). The browser replay after the deploy is B's and J's.
+- **2.3**: the table below (Heat Run) and `packages/sim/src/parity/driving.test.ts` (26 assertions with the reference range, the value before and the value now, in the worker's table further down).
+- **2.4**: `docs/feedback/research/mechanics-reference.md`; each parity file cites the section its thresholds come from.
+
 ### Measurements
 
-(Filled in from `handling.ts`: before on the round's opening commit, after on this branch.)
+Heat Run (`arhg8c3druvcv2ef`, its own spec, world and seed), `packages/verify/scripts/handling.ts`. Before is the round's opening code; after is this branch. Each cell is before → after.
+
+| Measure | rust_scooter | street_sedan | neon_viper | cargo_van | police_cruiser |
+|---|---|---|---|---|---|
+| time to 50% of top speed (s) | 0.8 → 0.55 | 1.12 → 0.77 | 0.92 → 0.62 | 1.7 → 1.17 | 1.1 → 0.77 |
+| time to 99% of top speed (s) | 1.6 → 1.92 | 2.18 → 2.63 | 1.78 → 2.15 | 3.37 → 4.08 | 2.18 → 2.63 |
+| coasting from top speed to a stop (s) | 1.75 → 3.27 | 2.4 → 4.5 | 2.23 → 4.22 | 3.3 → 6.12 | 2.42 → 4.53 |
+| coasting distance (tiles) | 12.59 → 19.34 | 19.42 → 29.83 | 34.9 → 53.62 | 16.48 → 25.3 | 24.28 → 37.3 |
+| stopping distance, footbrake (tiles) | 4.28 (same) | 6.64 (same) | 5.76 (same) | 6.29 (same) | 8.29 (same) |
+| turning circle radius at full throttle, 60 degree steer (tiles) | 3.03 → 3.44 | 5.61 → 6.41 | 11.24 → 12.79 | 5.48 → 6.29 | 7.08 → 8.02 |
+| head-on into a wall at top speed: hit points lost (%) | 27.5 (same) | 13.33 (same) | 50.5 (same) | 2.14 (same) | 18.67 (same) |
+| 30 degree glance along a wall, stick held: share of speed kept | 0.03 → 0.76 | 0.06 → 0.82 | 0 → 0.12 | 0.39 → 0.8 | 0.06 → 0.82 |
+| ... heading swung along the wall (degrees) | 0 → 27.28 | 0 → 28.41 | 0 → 23.3 | 0 → 28.99 | 0 → 28.41 |
+| ramming a parked twin at top speed: own hit points lost (%) | 0 → 27.5 | 0 → 13.33 | 0 → 50.5 | 0 → 2.14 | 0 → 18.67 |
+| fatal damage to blast (s) | 3.02 (same) | 3.02 (same) | 3.02 (same) | 3.02 (same) | 3.02 (same) |
+| what is left after the blast | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) |
+
+Reading it: a car now gets off the line faster and takes longer over the last tenth (the reference shape: half the top speed in the first 20 to 35% of the time), rolls when the throttle is released instead of stopping in two seconds, turns less sharply at speed, slides along a wall it brushes instead of sticking nose-in, is damaged by the crashes its driver causes, and leaves a burnt wreck. Stopping distance, head-on damage and the fuse were already inside the reference ranges and are unchanged. The fast car (speed tier 5) still loses most of its speed and half its hit points on a 30 degree glance at its top speed: at 31 tiles per second the speed into the wall is itself a hard crash.
+
 
 ### Log
 
 - 2026-12-14: design written; research worker started.
+- Contract agreed with stream B and the lead: one derivation (`damageStage` in `destruction.ts`, thresholds in `VEHICLE.stage`), stages `intact, dented, smoking, burning, wreck`, `gone` only as an event value. B dropped its own thresholds.
+- Research note written (48 sources; its limits are stated at its top: most vehicle numbers are conventions, the platformer numbers are measured from source code).
+- Destruction landed (`12f3ef1`): stages, the `destruct` event, blast falloff, push and chain reaction, the wreck that stays. Sim, open-world bot, runtime tests and the acceptance run passed on it.
+- Driving landed (worker D, merged): `thrustAt` (front-loaded), rolling coast for the player's vehicle only (AI traffic keeps its engine braking so junction timing is unchanged), `turnRateAt` falling to `turnAtTop` of its peak, glancing wall hits (`glanceAngle`), spin from off-centre hits (`ai.spin`), and the player's car paying for the share of a crash its own motion brought. The bot needed no change. One recorded hash (`combat/look.test.ts`, city) was re-recorded on purpose: traffic drives with the new model.
+- Decisions after review: the driven vehicle takes `VEHICLE.spinPlayer` (0.4) of a spin, so the player's tap turns the other car more than their own; smoking AI vehicles are slower too (`damageTop`); the crash event carries `other`, `dmg` and, for vehicle pairs, `nx, ny` (a wall hit has no direction yet).
 
