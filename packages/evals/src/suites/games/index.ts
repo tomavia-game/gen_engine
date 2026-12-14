@@ -67,6 +67,7 @@ export const suite: Suite = {
   items: ITEMS,
   metrics: METRICS,
   limits: [
+    "A game that did not ship is the build stopping honestly, not a crash: since the Milestone 1 build the engine refuses a game whose jumps, hazards and climbs it cannot make playable, where the earlier code shipped it cut down to a stub of one region. On weaker text models that shows as fewer shipped games here, and the earlier single runs, which shipped such stubs, are not comparable with the ranked ones on this column.",
     "Whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise. Three repetitions per prompt by default.",
     "Fewer prompts with three repetitions beat all five prompts once: the lead runs a subset of the prompts (chosen with --items) three times each rather than every prompt once, so a ranked number has a spread behind it. The prompts not run are named in the run's limits.",
     "Image generation is off: art comes only from the library, so the numbers show the text models and the library, not generated sprites.",
