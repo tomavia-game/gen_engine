@@ -696,6 +696,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/verify/src/unneeded.test.ts` (the shipped drowned-archive spec warns for the Cork Vest; no fixture warns) and a mutation case in `packages/verify/src/mutations.test.ts`.
 - **Round C:**
 
+### #145: Region banners repeat the region's name
+- **Seen in:** drowned-archive, pumpkin-watch, clockwork-mouse (real-player pass); severity minor; area pipeline
+- **Symptom:** every region banner shows the name in large type and, under it, an intro that starts with the same name and a colon ("QUILLBY TOWN: TALK TO MAREN …").
+- **Root cause:** the region `intro` is written to stand alone as "<Region>: <what to do>", and the HUD puts the name above it; nothing stripped a leading "<name>:".
+- **Fix:** compile repair `packages/pipeline/src/compile/banners.ts` (`stripBannerNames`): a leading name with a colon or dash goes and the rest keeps its words. An intro that is only the name (every reference game's) is left: dropping it changes the reference games' compiled specs and their identity hashes, so it waits for a coordinated re-record.
+- **Check:** `packages/pipeline/src/compile/banners.test.ts` on the drowned-archive and clockwork-mouse bundles; the reference games are unchanged.
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
