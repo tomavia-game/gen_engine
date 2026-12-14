@@ -9,7 +9,7 @@ import type { Game } from "../game";
 import { centerY, enemyShot } from "../ai/helpers";
 import { floorBelow, maxShotSpeed } from "../ai/kit";
 import type { ShotOpts } from "../combat/projectiles";
-import { atkDamage, bossTellStart } from "./helpers";
+import { AREA_SHAPES, atkDamage, bossTellStart } from "./helpers";
 
 export interface Rect {
   x: number;
@@ -63,11 +63,12 @@ export function bossShot(b: Entity, g: Game, atk: BossAttack, dir: number, o: Pa
   return s;
 }
 
-/** Start several telegraphs that share one duration; returns the first. */
+/** Start several telegraphs that share one duration (the area floor when any of them marks an area); returns the first. */
 export function tellMany(g: Game, b: Entity, atk: BossAttack, list: Array<[Telegraph["shape"], number, number, number, number, number]>, mul = 1): Tell | undefined {
   let first: Tell | undefined;
+  const area = list.some(([shape]) => AREA_SHAPES.has(shape));
   for (const [shape, x, y, r, w, dir] of list) {
-    const t = bossTellStart(g, b, atk, shape, x, y, r, w, dir, mul);
+    const t = bossTellStart(g, b, atk, shape, x, y, r, w, dir, mul, area);
     first ??= t;
   }
   return first;

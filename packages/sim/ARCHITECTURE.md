@@ -78,6 +78,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
 | Open world | `open/systems.ts` (seam), `open/impls.ts`, `open/register.ts`, `open/core/*` (S1: streaming, districts, clock, ambient, map, respawn, saves); other systems in `open/<system>/` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
+| Parity | `parity/*.test.ts`: the reference behaviours of shipped games (docs/feedback/research/mechanics-reference.md) as assertions, one file per mechanic family, each with its thresholds in an exported table at the top |
 
 Every vocabulary id is implemented through a table keyed by id, which the
 coverage test (`coverage.test.ts`) checks against `vocab.ts`:
@@ -584,7 +585,13 @@ Numbers from `tuning.ts` are used as is (`SIDE`, `TOP`, tier tables, `FAIR`).
 Everything else lives in `feel.ts` (`FEEL`): buffers, combo window, lunge,
 arcs, hit-stop and shake amounts, spawn grace, stagger, perfect block window.
 `g.hitstop(ticks)`, `g.shake(tiles)`, `g.slowMo(scale, seconds)` emit the
-matching events. In the top view (regional games only) a body pushing straight
+matching events. Top-view aim in the `facing` and `twin_stick` modes has a soft
+lock (`softLock` in `combat/aim.ts`): an attack aimed within `FEEL.aimAssistDeg`
+of a hostile in sight and in range goes to the one nearest the aim line, unless
+the aim line already meets something the attack can hit (an enemy, a hittable
+object such as a pylon, a vehicle, a passer-by). Side view keeps its eight-way
+aim, `auto` already locks, and the chase and first-person cameras use
+`CAMERA.assist` (`lookAim`). In the top view (regional games only) a body pushing straight
 into a corner it only clips, by up to `FEEL.cornerSlide`, slides round it
 instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum camera displacement.
 
@@ -599,7 +606,11 @@ instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum cam
   warning per archetype). So an attack cannot exist without a completed tell.
 - Enemy projectile speed is capped by `fairShotSpeed` (`FAIR.maxProjectileSpeedRatio`).
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
-  via `spawnMinion`, phase transitions clear the boss's projectiles.
+  via `spawnMinion`, phase transitions clear the boss's projectiles, and during
+  the intro and a phase transition the boss's body does no contact damage. A
+  telegraph that marks an area (a `circle` or `rect`, `AREA_SHAPES` in
+  `boss/helpers.ts`) lasts at least `FAIR.minAreaTell`, and every telegraph of a
+  volley that marks one shares that floor (`tellMany`).
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype
@@ -712,7 +723,7 @@ Rules the machine enforces around your pattern (`boss/machine.ts`):
 Helpers (`boss/helpers.ts`): `atkDamage(g, b, atk)` (BOSS_DAMAGE by power,
 region difficulty, difficulty setting, balance), `atkTell(b, atk, mul)` and
 `bossTellStart(...)` (BOSS_TELL_TIME by speed, shortened when enraged, never
-below `FAIR.minTell`), `spawnMinion(g, b, ref, x, y)` (capped at
+below `FAIR.minTell`; area markers never below `FAIR.minAreaTell`), `spawnMinion(g, b, ref, x, y)` (capped at
 `FAIR.maxMinions`), `minionCount`, `bossSpeed`, `bossDef`. Boss state bag
 `b.boss`: `st`, `t`, `phase` (0-based), `atk`, `pat`, `minions`, `invuln`,
 `arena` (rect), `enraged`, `contact`, `homeX/homeY`. For "shield until pylons

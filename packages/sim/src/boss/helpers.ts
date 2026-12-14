@@ -21,9 +21,17 @@ export function atkTell(b: Entity, atk: BossAttack, mul = 1): number {
   return Math.max(FAIR.minTell, bossTell(atk.speed) * mul * (b.boss!.enraged ? 0.85 : 1));
 }
 
-/** startTell for bosses, with the attack's tell time. */
-export function bossTellStart(g: Game, b: Entity, atk: BossAttack, shape: Telegraph["shape"], x: number, y: number, r: number, w: number, dir: number, mul = 1): Tell {
-  return startTell(b, g, atk.pattern, shape, x, y, r, w, dir, atkTell(b, atk, mul));
+/** Telegraph shapes that mark ground the attack will land on (as opposed to a direction or a ring of shots). */
+export const AREA_SHAPES: ReadonlySet<string> = new Set(["circle", "rect"]);
+
+/**
+ * startTell for bosses, with the attack's tell time. An area marker (circle, rect) shows for at
+ * least FAIR.minAreaTell: big area attacks need longer to read than a swipe (research note 7.3 #2).
+ * `area` forces that floor for every telegraph of a volley that marks an area anywhere.
+ */
+export function bossTellStart(g: Game, b: Entity, atk: BossAttack, shape: Telegraph["shape"], x: number, y: number, r: number, w: number, dir: number, mul = 1, area = AREA_SHAPES.has(shape)): Tell {
+  const dur = atkTell(b, atk, mul);
+  return startTell(b, g, atk.pattern, shape, x, y, r, w, dir, area ? Math.max(FAIR.minAreaTell, dur) : dur);
 }
 
 /** Live minions of this boss. */
