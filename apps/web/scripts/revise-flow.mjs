@@ -23,6 +23,8 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -85,6 +87,9 @@ async function startServer() {
   if (serve === "mock") env.NEXT_PUBLIC_MOCK_API = "1";
   else {
     env.PIPELINE = "fake";
+    // Its own empty data folder: the local server keeps games and the per-address daily counts between runs, and a
+    // few runs in one day would otherwise reach "You have made 8 games today".
+    env.DATA_DIR = mkdtempSync(join(tmpdir(), "revise-flow-"));
     env.FAKE_PIPELINE_STEP_MS = stepMs;
     delete env.NEXT_PUBLIC_MOCK_API;
   }
