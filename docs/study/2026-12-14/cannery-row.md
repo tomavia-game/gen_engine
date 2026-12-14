@@ -570,7 +570,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 | Bot: finished at low / mid / high skill | open world: one bot; story 10/10, side 3/3 |
 | Bot: simulated minutes to finish (mid) | 10.4 (story chain, 623 s) |
 | Bot: falls (low / mid / high) | 0 |
-| Real player: sim minutes played, share reached without an injected jump | pass 1 (continuous): 5.1 sim min (305 s in 40 wall min), all of it without a jump; 4 of 13 missions done (3 of 10 story), ending not reached. Pass 2 (stitched) and pass 3 (long run): TODO |
-| Real player: deaths, arrests | 0 knockouts, 1 arrest (at 236 s, 36/90 health) |
-| Console errors / failed requests / HUD findings | 0 / 0 / 6 (DOM pass), plus 3 by eye (cannery-row-24, -28) |
-| Issues: blocker / major / minor / polish | 0 / 4 / 15 / 9 (18 from the written pass, 10 from real-player pass 1) |
+| Real player: sim minutes played, share reached without an injected jump | Pass 1 (continuous, fresh start): 5.1 sim min, no jump; 4 of 13 missions done (3 of 10 story); ending not reached. Pass 2 (stitched, does not count): about 10.3 sim min in 13 states, 13 injected jumps, 7 quests done; key moments of Guns on the Pier, the Bookkeeper's wreck, the purchase, Smoke at the Depot, the Smokestack fight and the whole finale not reached. Pass 3: TODO |
+| Real player: deaths, arrests | Pass 1: 0 knockouts, 1 arrest (236 s, 36/90). Pass 2: 1 knockout (470.7 s, Krall Bruiser and bomber at the Cannery gate, -140 dollars), 1 Hot Crates time-out in 3 tries |
+| Console errors / failed requests / HUD findings | Pass 1: 0 / 0 / 6, plus 3 by eye. Pass 2: 0 / 0 / 14 (one new kind: the vehicle name cut), plus the companion prompts by eye (cannery-row-31) |
+| Issues: blocker / major / minor / polish | 0 / 4 / 18 / 11 (18 from the written pass, 10 from real-player pass 1, 5 from pass 2) |
