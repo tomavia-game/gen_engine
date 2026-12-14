@@ -128,8 +128,12 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
 
   const snap = async (cam, state, t, note = "", extra = {}) => {
     const name = `wreck-${cam}-${String(++n).padStart(2, "0")}-${state.replace(/[^a-z0-9+~<-]+/gi, "_")}.png`;
-    await page.screenshot({ path: join(out, name), timeout: 180000 }).catch(() => {});
-    const close = t?.target ? await closeup(t.target, join(out, name.replace(/\.png$/, "-closeup.png"))) : "";
+    // At the shot size when the page plays smaller (--play-size); the close-up is projected at that size too.
+    const atShot = h.atShotSize ?? ((f) => f());
+    const close = await atShot(async () => {
+      await page.screenshot({ path: join(out, name), timeout: 180000 }).catch(() => {});
+      return t?.target ? await closeup(t.target, join(out, name.replace(/\.png$/, "-closeup.png"))) : "";
+    });
     const d = t?.target && t.x !== undefined ? +Math.hypot(t.target.x - t.x, t.target.y - t.y).toFixed(1) : null;
     const row = { shot: name, close, cam, state, sim: +((t?.tick ?? 0) / 60).toFixed(3), dist: d, view: t?.cam, renderer: t?.kind, target: t?.target ?? null, note, ...extra };
     rows.push(row);

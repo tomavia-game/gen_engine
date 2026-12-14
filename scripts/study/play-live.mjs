@@ -15,7 +15,11 @@
 //   --budget MIN       wall-clock minutes for the whole run (default 40); the report is written when it ends
 //   --fight-log        log every foe tell, attack and shot, and with each hurt the foes, shots and zones within
 //                      6 tiles (their anim and telegraphs): what hit the player (scripts/study/live/fights.mjs reads it)
-//   --size WxH         viewport (default 1280x720, deviceScaleFactor 1)
+//   --size WxH         viewport (default 1280x720, deviceScaleFactor 1): every screenshot and DOM pass is at it
+//   --play-size WxH    play at this smaller viewport (e.g. 640x360: software WebGL draws more frames a second,
+//                      and the sim advances a few steps per drawn frame) and resize to --size only to take
+//                      each screenshot and its DOM pass (live/size.mjs); the report gives frames per second
+//                      and sim seconds per wall minute for the time spent at each size
 //   --camera overhead|chase|first   the open-world camera, as the player's remembered choice
 //   --renderer 3d|2d|auto           open worlds: the renderer choice (default 3d: what a person with a GPU
 //                      sees; auto lets the slow-frame watch fall back to 2D as it would on a slow device)
@@ -55,6 +59,7 @@ import { loadState } from "./live/state.mjs";
 import { writeReport } from "./live/report.mjs";
 import { wreckScenario } from "./live/wreck.mjs";
 import { pageBindings, makeTranslator, resolveKeyboard } from "./live/keys.mjs";
+import { Sizer, parseSize } from "./live/size.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -65,7 +70,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "play-size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -85,7 +90,9 @@ if (!url) {
 gameId ||= /\/g\/([^/?#]+)/.exec(url)?.[1] ?? "";
 const out = resolve(arg("out", runDir ? join(runDir, "live") : "study-live"));
 const budgetMs = Number(arg("budget", "40")) * 60000;
-const [W, H] = arg("size", "1280x720").split("x").map(Number);
+const shotSize = parseSize(arg("size", "1280x720"));
+const [W, H] = [shotSize.w, shotSize.h];
+const playSize = parseSize(arg("play-size", ""));
 const camera = arg("camera", "");
 const renderer = arg("renderer", "3d");
 const fromState = arg("from-state", "");
@@ -104,7 +111,7 @@ writeFileSync(logFile, "");
 const t0 = Date.now();
 const deadline = t0 + budgetMs;
 const run = {
-  url, gameId, out, size: `${W}x${H}`, camera: camera || "game default", renderer, mode, touch, fromState, startedAt: new Date(t0).toISOString(),
+  url, gameId, out, size: `${W}x${H}`, playSize: playSize ? `${playSize.w}x${playSize.h}` : "", camera: camera || "game default", renderer, mode, touch, fromState, startedAt: new Date(t0).toISOString(),
   beats: [], findings: [], errors: [], failedRequests: [], stuck: [], injected: [], deaths: [], dom: new Map(), shots: 0,
   title: "", view: "", open: false, family: "", ending: null, lastSnap: null, firstTick: null, simStart: 0, budgetHit: false, renderers: [],
   counts: {}, speed: [],
@@ -119,12 +126,15 @@ const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
   ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
 });
+// Opened at the play size when there is one; the Sizer resizes to the shot size around each screenshot.
+let sizer = null;
 const context = await browser.newContext({
-  viewport: { width: W, height: H }, deviceScaleFactor: 1, ignoreHTTPSErrors: true,
+  viewport: playSize ? { width: playSize.w, height: playSize.h } : { width: W, height: H }, deviceScaleFactor: 1, ignoreHTTPSErrors: true,
   ...(touch ? { hasTouch: true, isMobile: true } : {}),
 });
 await context.addInitScript(initScript, { gameId, token, renderer: renderer === "auto" ? "" : renderer, camera, fight: flag("fight-log") });
 const page = await context.newPage();
+sizer = new Sizer(page, { shot: shotSize, play: playSize, log: (r) => log(r) });
 
 // ---------------------------------------------------------------- what the page reports
 let lastTick = 0;
@@ -255,6 +265,13 @@ async function shot(beat, note = "", opts = {}) {
     record(beat, note, "", s);
     return "";
   }
+  const file = await sizer.atShot(() => shootNow(beat, s, opts));
+  record(beat, note, file, s);
+  return file;
+}
+
+/** Settle, shoot and run the DOM pass, at the shot size (shot() puts the page there first). */
+async function shootNow(beat, s, opts) {
   if (!opts.raw) await settle(opts.settle ?? (s?.open ? 20000 : 8000));
   // On a phone the keys the script plays with switch the HUD to its keyboard layout; a touch on an empty
   // spot of the world brings back the touch layout a player would see (as open-shell.mjs does).
@@ -286,7 +303,6 @@ async function shot(beat, note = "", opts = {}) {
     run.dom.set(f.key, { ...f, first: file, count: 1, tick: s?.tick });
     log({ kind: "dom", finding: f, shot: file, tick: s?.tick });
   }
-  record(beat, note, file, s);
   return file;
 }
 
@@ -344,14 +360,23 @@ const keys = {
   async press(k) {
     const t = this.tr(k);
     if (!t) return;
-    if (MOUSE[t]) await page.mouse.click(W / 2, H / 2, { button: MOUSE[t] });
+    const vw = page.viewportSize() ?? { width: W, height: H };
+    if (MOUSE[t]) await page.mouse.click(vw.width / 2, vw.height / 2, { button: MOUSE[t] });
     else await page.keyboard.press(t);
   },
 };
 
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
-  inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
+  // Screenshots taken outside shot() (the wreck scenario) go through this so they are at the shot size too.
+  atShotSize: (fn) => sizer.atShot(fn),
+  inject: async (inj) => {
+    // A jump moves the sim's clock without play: close the time played so far, and do not count the jump.
+    await sizer.mark();
+    const r = await page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj);
+    await sizer.mark({ ticks: false });
+    return r;
+  },
   opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") },
 };
 
@@ -370,6 +395,8 @@ async function finish() {
   if (finished) return;
   finished = true;
   run.wallMs = Date.now() - t0;
+  await sizer?.mark().catch(() => {});
+  if (sizer) run.sizes = sizer.summary();
   try {
     const tap = await page.evaluate(drainTap);
     run.counts = tap.counts;
@@ -387,6 +414,7 @@ async function finish() {
 
 /** Load the page (or reload it), pass the content notice as a person does, and wait for the player. */
 async function enterPage(reload = false, tag = "") {
+  await sizer.mark();
   if (reload) await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
   else await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
   await page.waitForTimeout(2500);
@@ -413,6 +441,7 @@ async function enterPage(reload = false, tag = "") {
 
 try {
   say(`opening ${url.replace(/\?.*$/, "")}${token ? " (with the creator's token)" : ""}`);
+  if (playSize) say(`playing at ${run.playSize}, screenshots and the DOM pass at ${run.size}`);
   await enterPage();
   ids = await page.evaluate(specIds);
   // The game's bindings: from the player when it exposes them, else the kind's defaults with spec.controls on top.
@@ -431,7 +460,7 @@ try {
   run.gameTitle = await page.evaluate(() => document.querySelector("[data-gen-player]").__genPlayer.spec.meta?.title ?? "");
   say(`game "${run.gameTitle}": view ${s.view}${s.open ? ` open world (${s.family})` : ""}, renderer ${s.kind}`);
   await page.waitForTimeout(1500);
-  if (touch) await page.touchscreen.tap(W / 2, H / 2);
+  if (touch) await page.touchscreen.tap((playSize?.w ?? W) / 2, (playSize?.h ?? H) / 2);
   else await page.focus("[data-gen-player]").catch(() => {});
 
   if (flag("with-save")) {
@@ -477,7 +506,9 @@ try {
   for (const [i, file] of states.entries()) {
     // Each saved state is played for --per-state sim seconds (or until its mission passes), then the next.
     s = await S();
+    await sizer.mark();
     const what = await loadState(page, file, h);
+    await sizer.mark({ ticks: false });
     run.injected.push({ tick: s.tick, sim: simSec(s), what: `start from ${file.replace(/^.*\//, "")}: ${what}`, state: true });
     log({ kind: "injected", what: `start from state ${file}: ${what}`, tick: s.tick });
     await waitTicks(10);

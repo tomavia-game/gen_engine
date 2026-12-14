@@ -28,11 +28,12 @@ export function initScript(o) {
   }
   // Events too frequent to log one by one are counted instead.
   const NOISY = new Set(["move_fx", "shake", "hitstop", "flash", "attack", "shoot", "tell", "spawn", "hit", "blocked", "ambience", "crash", "block", "weapon", "say", "save", "clock_tick"]);
-  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0, fight: !!o.fight });
+  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0, frames: 0, fight: !!o.fight });
   // Frames per second of the page (the renderer draws once per animation frame).
   let frames = 0, since = performance.now();
   const count = (t) => {
     frames++;
+    st.frames++; // every frame drawn since the page opened: the --play-size clock (live/size.mjs)
     if (t - since >= 2000) {
       st.fps = +((frames * 1000) / (t - since)).toFixed(1);
       frames = 0;
