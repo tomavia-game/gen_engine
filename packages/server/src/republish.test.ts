@@ -72,6 +72,31 @@ describe("republishGames", () => {
     expect((await deps.storage.getGame("live00000000000f"))!.history!.map((h) => h.reason)).toEqual(["created", "rebalanced"]);
   });
 
+  it("a game that passes only with conditions it already had is listed as a pass with its conditions, first and never cut", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "cond00000000000a", bundle: bundle(), reason: "created", create: { jobId: "j", editTokenHash: "h" } });
+    const known = "Known conditions of this game as published, listed and not repaired: open.key_early, open.companion_early.";
+    const notKept = "The code repairs of the newer checks were not kept: with them the playtest failed (playtest.open_mission_stuck).";
+    const many = Array.from({ length: 14 }, (_, i) => `boss_${i}: before x, after y`);
+    const conditional = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: [...many, known, notKept] }) } };
+    const row = (await republishGames(conditional, ["cond00000000000a"], { apply: false }))[0]!;
+    expect(row.outcome).toBe("would_republish");
+    expect(row.conditions).toEqual([known, notKept]);
+    expect(row.notes.slice(0, 2)).toEqual([known, notKept]);
+    // A pipeline that names its conditions on the result is read by that field, whatever its notes say.
+    const structured = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: ["a note", "reworded: two findings were kept as they were"], conditions: ["reworded: two findings were kept as they were"] }) } };
+    const byField = (await republishGames(structured, ["cond00000000000a"], { apply: false }))[0]!;
+    expect(byField.conditions).toEqual(["reworded: two findings were kept as they were"]);
+    expect(byField.notes).toEqual(["reworded: two findings were kept as they were", "a note"]);
+    const none = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: [known], conditions: [] }) } };
+    expect((await republishGames(none, ["cond00000000000a"], { apply: false }))[0]!.conditions).toBeUndefined();
+    // A plain pass has none; a failure has none either (its notes say why it failed).
+    const plain = (await republishGames(deps, ["cond00000000000a"], { apply: false }))[0]!;
+    expect(plain.conditions).toBeUndefined();
+    const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async () => ({ ok: false, notes: [known], codes: ["playtest.softlock"] }) } };
+    expect((await republishGames(failing, ["cond00000000000a"], { apply: false }))[0]!.conditions).toBeUndefined();
+  });
+
   it("with mark, a verdict is never recorded on a version other than the one that was checked (review of Milestone 2, G1)", async () => {
     const { deps } = makeTestServer();
     const mine = { jobId: "j", editTokenHash: "h" };

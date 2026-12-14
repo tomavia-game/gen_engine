@@ -38,8 +38,12 @@ export const MetricDef = z.object({
   unit: z.enum(["usd", "seconds", "share", "count", "score", "bytes", "ratio"]),
   /** Which direction wins a leaderboard. "none": shown, never ranked. */
   better: z.enum(["lower", "higher", "none"]),
-  /** "measured": computed in code from the output. "judged": scored by blind judges. */
-  kind: z.enum(["measured", "judged"]),
+  /**
+   * "measured": computed in code from the output. "judged": scored by judges (blind judges, or a model's verdict
+   * the column's `about` names). "labelled": the arithmetic is code, but the reference it is scored against was
+   * written by models (the `about` names them); the site badges it "against model-written labels".
+   */
+  kind: z.enum(["measured", "judged", "labelled"]),
   /** The overview leaderboard this metric is the suite's entry for, if any. */
   category: z.enum(CATEGORIES).optional(),
   /**
@@ -48,6 +52,15 @@ export const MetricDef = z.object({
    * denominator still weigh on the result. `n` is the number of items that reported `num`.
    */
   ratio: z.object({ num: z.string(), den: z.string() }).optional(),
+  /**
+   * The block of items this column is computed over (image-gen: "sheets" or "edits"). Columns with the same scope
+   * are shown together under that heading and computed over that block's items only. Absent: every item.
+   */
+  scope: z.string().optional(),
+  /** Subject ids never ranked or highlighted on this metric (e.g. the model that wrote the labels it is scored against). */
+  notRankedFor: z.array(z.string()).optional(),
+  /** Why, in plain words shown as the unranked reason (e.g. "it wrote these labels"). */
+  notRankedWhy: z.string().optional(),
 });
 export type MetricDef = z.infer<typeof MetricDef>;
 
@@ -109,6 +122,13 @@ export const Stat = z.object({
   reps: z.number().optional(),
   repMin: z.number().optional(),
   repMax: z.number().optional(),
+  /** How many distinct items (item ids, repetitions not counted) stand behind the number. Absent in older files. */
+  items: z.number().optional(),
+  /**
+   * A short hash of the sorted distinct item ids that reported the metric. Runs are ranked together on a metric
+   * only when this matches; a Stat without it is an unknown item set. Absent in older files.
+   */
+  itemsKey: z.string().optional(),
 });
 export type Stat = z.infer<typeof Stat>;
 

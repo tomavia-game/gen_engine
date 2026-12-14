@@ -10,6 +10,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { EvalIndex, EvalRun, SCHEMA_VERSION, SUITE_IDS, type IndexEntry, type SuiteInfo } from "@gen/evals/record";
+import type { Agreement } from "./facts";
 import type { ExpectedSubject } from "./rank";
 import expectedJson from "./subjects.json";
 
@@ -57,6 +58,20 @@ export function loadRun(entry: Pick<IndexEntry, "id" | "file">): EvalRun {
   if (!parsed.success) throw new Error(`evals: ${file} does not match the EvalRun schema: ${parsed.error.message}`);
   runCache.set(entry.id, parsed.data);
   return parsed.data;
+}
+
+/**
+ * How far the two labellers of the picking suite's gold set agree, from the evals package's own file
+ * (read like a run file, at build time). Undefined when the file is missing or not in that shape: the
+ * method page then leaves the sentence out.
+ */
+export function loadAgreement(): Agreement | undefined {
+  const file = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../../packages/evals/src/suites/match/gold/agreement.json");
+  if (!existsSync(file)) return undefined;
+  const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<Agreement>;
+  const o = raw.overall;
+  if (typeof raw.first !== "string" || typeof raw.second !== "string" || !o || typeof o.overlap !== "number" || typeof o.kappa !== "number" || typeof o.slots !== "number") return undefined;
+  return { first: raw.first, second: raw.second, overall: { slots: o.slots, overlap: o.overlap, kappa: o.kappa } };
 }
 
 export const ALL_SUITE_IDS: readonly string[] = SUITE_IDS;
