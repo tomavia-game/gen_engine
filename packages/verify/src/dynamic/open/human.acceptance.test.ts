@@ -44,8 +44,8 @@ describe.runIf(process.env.GEN_OPEN_HUMAN === "1")("open-world human pass at thr
       if (r.human) {
         expect(r.human.difficulty).toBe(r.difficulty);
         expect(r.human.line).toMatch(/^Playtested for a (relaxed|balanced|tough) game: .+\.$/);
-        // One attempt cannot be cut short, so the pass may run over by about one fight.
-        expect(r.human.ms).toBeLessThan(HUMAN_OPEN.budgetMs * HUMAN_OPEN.overBudget + 3000);
+        // The clock only aborts, far beyond the nominal cost.
+        expect(r.human.ms).toBeLessThan(HUMAN_OPEN.budgetMs * HUMAN_OPEN.abortFactor);
       }
     }
   }, 900_000);

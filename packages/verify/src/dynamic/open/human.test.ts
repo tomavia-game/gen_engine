@@ -4,67 +4,38 @@
  * three difficulties are in human.acceptance.test.ts (a few minutes; GEN_OPEN_HUMAN=1).
  */
 import { describe, expect, it } from "vitest";
-import { HUMAN, HUMAN_PASS, parseSpec, type GameSpec } from "@gen/spec";
+import { HUMAN, HUMAN_OPEN, HUMAN_PASS, parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import type { FightSample } from "../balance";
 import { Human } from "../human/human";
-import { attemptsFor, estimateStage, judgeOpenBoss, openHumanPass, paceFactors, settled, steerStep, type OpenHumanFight } from "./human";
+import type { HumanFight } from "../human/fight";
+import { judgeBoss, triesToMeasure } from "../human/stage";
+import { estimateStage, openHumanPass, openHumanReport, paceFactors, settled } from "./human";
 import type { StageTime } from "./pace";
 import { playMission, type MissionRun } from "./playtest";
 
 const win = (seconds: number, hp: number): FightSample => ({ won: true, seconds, hpLostPct: hp, bossLeftPct: 0 });
 const loss = (seconds: number, left: number): FightSample => ({ won: false, seconds, hpLostPct: 100, bossLeftPct: left });
-const chain = (seed: number, ...attempts: FightSample[]): OpenHumanFight => ({ ref: "b", seed, attempts, wonAt: attempts.findIndex((a) => a.won) + 1 });
+const person = new Human(HUMAN.average, 1);
+const chain = (...attempts: FightSample[]): HumanFight => ({ ref: "b", won: !!attempts[attempts.length - 1]?.won, tries: attempts.length, attempts, human: person });
 const stage = (o: Partial<StageTime>): StageTime => ({ stage: 0, type: "go", seconds: 30, drive: 0, fight: 0, presses: 0, work: 0, workPresses: 0, starts: 0, timer: 0, used: 0, texts: [], ...o });
 
-describe("a boss as a person meets it", () => {
-  const avg = HUMAN.average;
-  it("is right when most seeds win within the range", () => {
-    const r = judgeOpenBoss("b", [chain(1, loss(50, 40), win(60, 70)), chain(2, win(55, 80)), chain(3, loss(40, 60), loss(45, 30), win(58, 75))], avg, "standard");
-    expect(r).toMatchObject({ tries: 2, wonShare: 1, verdict: "ok" });
-    expect(r.seconds).toBe(58);
-  });
-  it("is hard when too few seeds win within the patience", () => {
-    const n = attemptsFor(avg, "standard");
-    const lost = Array.from({ length: n }, () => loss(50, 50));
-    const r = judgeOpenBoss("b", [chain(1, ...lost), chain(2, ...lost), chain(3, win(60, 90))], avg, "standard");
-    expect(r.verdict).toBe("hard");
-    expect(r.wonShare).toBeCloseTo(0.33, 2);
-  });
-  it("is trivial when every seed wins at the first try barely touched, and for a tough game when it never takes a second try", () => {
-    expect(judgeOpenBoss("b", [chain(1, win(30, 5)), chain(2, win(31, 8)), chain(3, win(33, 2))], avg, "standard").verdict).toBe("trivial");
-    expect(judgeOpenBoss("b", [chain(1, win(60, 70)), chain(2, win(61, 80)), chain(3, win(63, 75))], HUMAN.practised, "tough").verdict).toBe("trivial");
-  });
-  it("is unproven when no chain finished inside the budget", () => {
-    expect(judgeOpenBoss("b", [chain(1, loss(50, 50))], avg, "standard").verdict).toBe("unproven");
-  });
-  it("plays a chain no further than one try past the difficulty's range", () => {
-    expect(attemptsFor(HUMAN.newcomer, "relaxed")).toBe(HUMAN_PASS.relaxed.tries[1] + 1);
-    expect(attemptsFor(HUMAN.average, "standard")).toBeLessThanOrEqual(HUMAN.average.bossTries);
+describe("a boss as a person meets it (the regional judging, human/stage.ts)", () => {
+  it("is trivial at tough only when every seed wins at the first try barely touched", () => {
+    const pass = HUMAN_PASS.tough;
+    const limit = triesToMeasure(HUMAN.practised, pass);
+    // Tough's window starts at the first try: a practised player winning at once with most of their health gone is right.
+    expect(judgeBoss("b", [chain(win(60, 70)), chain(win(61, 80)), chain(win(63, 75))], pass, limit).verdict).toBe("ok");
+    expect(judgeBoss("b", [chain(win(60, 10)), chain(win(61, 20)), chain(win(63, 15))], pass, limit).verdict).toBe("trivial");
   });
   it("stops measuring seeds once the rest cannot change the verdict", () => {
-    const n = attemptsFor(avg, "standard");
-    const lost = Array.from({ length: n }, () => loss(50, 50));
-    expect(settled("b", [chain(1, ...lost), chain(2, ...lost)], 3, avg, "standard")).toBe(true);
-    expect(settled("b", [chain(1, win(30, 5)), chain(2, win(31, 8))], 3, avg, "standard")).toBe(false);
-  });
-});
-
-describe("steering a boss toward the person's window", () => {
-  it("softens a boss nobody beats, harder than one that is only won late", () => {
-    const n = attemptsFor(HUMAN.average, "standard");
-    const never = steerStep(1, 1, [chain(1, ...Array.from({ length: n }, () => loss(60, 70)))], "hard", "standard");
-    const late = steerStep(1, 1, [chain(1, loss(60, 20), loss(60, 10), loss(60, 5), win(70, 90))], "hard", "standard");
-    expect(never.hp).toBeLessThan(1);
-    expect(never.dmg).toBeLessThan(late.dmg);
-    expect(late.dmg).toBeLessThan(1);
-  });
-  it("hardens a trivial boss", () => {
-    const s = steerStep(1, 1, [chain(1, win(15, 5)), chain(2, win(14, 4))], "trivial", "standard");
-    expect(s.dmg).toBeGreaterThan(1);
-    expect(s.hp).toBeGreaterThan(1);
+    const pass = HUMAN_PASS.standard;
+    const limit = triesToMeasure(HUMAN.average, pass);
+    const lost = Array.from({ length: limit }, () => loss(50, 50));
+    expect(settled("b", [chain(...lost), chain(...lost)], 3, pass, limit)).toBe(true);
+    expect(settled("b", [chain(win(30, 5)), chain(win(31, 8))], 3, pass, limit)).toBe(false);
   });
 });
 
@@ -136,4 +107,26 @@ describe("night and hunger against a person's pace", () => {
     const fed = pass([run("q1_first_light", [stage({ seconds: 600 })], { start: 1, end: 0.6, eaten: 0.5, held: 1 })]);
     expect(fed.issues.some((i) => i.path === "open.needs.hunger")).toBe(false);
   });
+});
+
+describe("the pass gives the same answer on a slow machine", () => {
+  it("is bounded by simulated time: the clock budget changes nothing but the abort, and a zero clock leaves the boss unmeasured", () => {
+    const spec = parseSpec(OPEN_FIXTURES.open_saltmarrow);
+    const world = buildWorld(spec, 1);
+    const plan = missionPlan(spec);
+    const finale = plan.missions.find((m) => m.kind === "finale")!;
+    const { run } = playMission(spec, world, 1, finale);
+    expect(run.bossStarts?.length).toBeGreaterThan(0);
+    // A small purse keeps the test short; the rule is the same at any size.
+    const args = { spec, worldFor: () => world, runs: [run], balance: {}, plan, difficulty: "standard" as const, seeds: 2, fightSeconds: 150, replay: false };
+    const strip = (r: ReturnType<typeof openHumanPass>) => ({ ...openHumanReport(r), ms: 0 });
+    const a = openHumanPass(args, HUMAN_OPEN.budgetMs);
+    const b = openHumanPass(args, HUMAN_OPEN.budgetMs * 100);
+    expect(b.balance).toEqual(a.balance);
+    expect(strip(b)).toEqual(strip(a));
+    expect(a.bosses[0]!.verdict).not.toBe("unproven");
+    const none = openHumanPass(args, 0);
+    expect(none.issues.filter((i) => i.code === "human.boss_unmeasured").map((i) => i.severity)).toEqual(["error"]);
+    expect(none.bosses[0]!.verdict).toBe("unproven");
+  }, 300_000);
 });
