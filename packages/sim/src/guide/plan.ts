@@ -19,10 +19,11 @@ import { clearSpares, sparedFoe } from "../logic/quests";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import { handedInLater } from "../logic/quests";
 import { waveRegions } from "../logic/waves";
+import { canWalk, walkMask } from "../world/reach";
 import type { Act, Placement } from "./knowledge";
-import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
+import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemMore, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
 import { districtSpot, doorPhrase, type Ctx } from "./places";
-import { GATE_GUIDES, HOW_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES, type HowCtx } from "./registry";
+import { GATE_GUIDES, HOW_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES, STAGE_RULES, type HowCtx } from "./registry";
 import { capitalize, compass, definite, indefinite, inPlace, plural, progressOf, sentence } from "./words";
 
 export interface Spot {
@@ -340,11 +341,16 @@ export class Planner {
     // whom is one of those asked for: the step is to defeat them, and the reason says the door opens then.
     // Without it the guide pointed through the wall at a foe in the next room and the player (and the bot: a
     // stored game softlocked there) could not tell why the door was shut.
-    // Only when none of those asked for shares the player's room (without rooms: stands near): with one at hand
-    // (the player's own room, while a later sealed room holds other foes behind its shut door) the step stays
-    // the foe asked for.
-    const proom = this.g.roomOf(c.px, this.g.side ? c.py - 0.1 : c.py);
+    // Only when none of those asked for can be walked to now (world/reach.ts: a flood over the live grid, where
+    // shut doors are solid): with one in reach (the player's own room, or another through an open door, while a
+    // sealed room holds other foes behind its shut door) the step stays the foe asked for. Planning for another
+    // area than the loaded one keeps the old test: sharing the player's room (without rooms: standing near).
+    const loaded = c.area === this.g.area.id;
+    const proom = loaded ? "" : this.g.roomOf(c.px, this.g.side ? c.py - 0.1 : c.py);
+    const mask = walkMask(this.g.player.mask);
+    const ox = Math.floor(c.px), oy = Math.floor(this.g.side ? c.py - 0.1 : c.py);
     const atHand = near.some((n) => {
+      if (loaded) return canWalk(this.g.grid, mask, ox, oy, Math.floor(n.x), Math.floor(n.y));
       const e = this.g.get(n.id);
       return proom ? e?.room === proom : Math.abs(n.x - c.px) < 12 && Math.abs(n.y - c.py) < 9;
     });
@@ -407,6 +413,34 @@ export class Planner {
       if (first === undefined) first = plan;
     }
     return first ?? null;
+  }
+
+  /**
+   * An open-world mission stage that sends its own foes (a `spawn_enemy` of the kind at a named place in its begin
+   * actions): the hunt is for those, never for others of the kind roaming elsewhere (issue #150: a bounty on Pier Row
+   * hunted ambient bruisers in the Tar Yards). While none of them is about (before the stage begins, on the offer
+   * card; their place's area not loaded), the step names the place they are sent to and points there.
+   * Undefined when the stage sends none: the ordinary hunt.
+   */
+  sentFoes(o: Objective, q: QuestData, say?: (where: string) => string): Plan | null | undefined {
+    if (!this.g.spec.open) return undefined;
+    const qd = this.g.spec.quests.find((x) => x.id === q.id);
+    const st = qd?.mission ? qd.stages[q.stage] : undefined;
+    const send = st?.begin?.find((a) => a.do === "spawn_enemy" && a.ref === o.ref && !!a.at);
+    if (!send) return undefined;
+    const all = this.g.d.state.entities as Entity[];
+    const mine = (e: Entity) => e.ai.owMission === q.id;
+    const foe = (e: Entity) => e.kind === "enemy" && e.alive && !e.gone && e.ref === o.ref;
+    if (q.state === "active" && all.some((e) => foe(e) && mine(e))) {
+      const others = new Set(all.filter((e) => foe(e) && !mine(e)).map((e) => e.id));
+      return this.hunt([o.ref], o.n, "", "", say, others);
+    }
+    const lm = this.k.landmarkAt.get(send.at);
+    if (!lm) return undefined;
+    const name = landmarkName(this.k, send.at);
+    const where = `at ${name} ${this.c.where(lm.area, lm)}`;
+    const text = say ? say(where) : `Defeat ${enemyCount(this.k, o.ref, Math.max(1, o.n))} ${where}`;
+    return this.go(this.withHow({ text: sentence(text), reason: "", spot: { area: lm.area, x: lm.x, y: lm.y, label: name } }, "step:fight", name));
   }
 
   /** No route guide (a shut district crossing of an open world) stands between the player and this spot. */
@@ -777,6 +811,8 @@ export class Planner {
         return this.useObject(o.to, 1, `Place ${what} on`);
       }
       case "collect": {
+        const fresh = q ? STAGE_RULES.fresh?.(this.g, q) : null;
+        if (fresh !== null && fresh !== undefined) return this.collectFresh(o, fresh);
         // Copies already gained and used up on the spot (armour worn, GameData.gained) and copies already
         // handed in for a later deliver stage of this quest count toward the stage, so they are not asked for again.
         const had = (this.g.d.gained?.[o.ref] ?? 0) + (q ? handedInLater(this.g, q, o.ref) : 0);
@@ -786,7 +822,9 @@ export class Planner {
       case "defeat": {
         if (k.bosses.has(o.ref)) return this.fight(o.ref);
         // The count words the step itself; a detour on the way (a seal, the tool to break it) keeps its own words and how line.
-        return this.hunt([o.ref], o.n, "", "", o.n > 1 ? (where) => `Defeat ${enemyCount(k, o.ref, o.n)} ${where}${progressOf(progress, o.n)}` : undefined);
+        const say = o.n > 1 ? (where: string) => `Defeat ${enemyCount(k, o.ref, o.n)} ${where}${progressOf(progress, o.n)}` : undefined;
+        const own = q ? this.sentFoes(o, q, say) : undefined;
+        return own !== undefined ? own : this.hunt([o.ref], o.n, "", "", say);
       }
       case "activate": {
         const plan = this.useObject(o.ref, o.n);
@@ -852,6 +890,29 @@ export class Planner {
   private waveAreasLeft(region: string): boolean {
     for (const id in this.g.world.areas) if (this.g.world.areas[id]!.regionId === region && !this.g.d.areas[id]?.objs.waves?.done) return true;
     return false;
+  }
+
+  /**
+   * A mission's collect of something spent or used up counts copies gained since the stage began
+   * (open/missions/fresh.ts), so the line asks for that many more than the player holds: "Collect 3 more
+   * Pelts (1 of 3)". As the next step it is where they come from, with the same count.
+   */
+  private collectFresh(o: Objective, got: number): Plan | null {
+    const k = this.k;
+    const n = Math.max(1, o.n);
+    const left = Math.max(1, n - got);
+    const held = this.c.inv(o.ref);
+    const src = this.acquire(o.ref, held + left);
+    const what = held > 0 ? itemMore(k, o.ref, left) : itemCount(k, o.ref, left);
+    const line = sentence(`Collect ${what}${progressOf(got, n)}`);
+    if (!src) return { text: line, reason: "", spot: null };
+    if (n > 1) src.progress = { n: Math.min(got, n), of: n };
+    else delete src.progress;
+    if (this.guiding) return src;
+    // As collectMany says it: the source follows the count when it is another act ("Mine Coal Seams in ..."),
+    // not when it is the same pickup again.
+    const more = /^(Collect|Pick up) /.test(src.text) ? "" : ` ${src.text}`;
+    return { text: `${line}${more}`, reason: "", spot: src.spot, ...(src.progress ? { progress: src.progress } : {}) };
   }
 
   /** "Collect 5 Ember Shards in the Pinewood (2 of 5)." and where more come from when none lie around. */

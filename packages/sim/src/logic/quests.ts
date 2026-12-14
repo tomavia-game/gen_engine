@@ -253,15 +253,26 @@ export function questSignal(g: Game, type: string, ref: string, n: number): void
 }
 
 /**
+ * The last stage of a quest that takes hand-ins now. A regional quest takes them for its current
+ * stage and every later deliver stage, each for its own n, so a player may hand over now what a later
+ * stage will ask for. A mission stage in an open world asks for its act after it begins (open/missions/
+ * acts.ts): a talk with the person in an earlier stage is not the hand-over a later "Bring X to N" asks
+ * for, so only the current stage takes it (round A: the delivery happened in the earlier talk and the
+ * deliver stage passed the moment it began).
+ */
+function lastTaking(g: Game, q: QuestData, count: number): number {
+  return g.spec.open && def(g, q.id)?.mission ? Math.min(count, q.stage + 1) : count;
+}
+
+/**
  * Does an active quest want an item delivered to `to` (that the player holds now, unless
- * `held` is false)? The current stage and later deliver stages of the quest count, each for
- * its own n, so a player may hand over now what a later stage will ask for.
+ * `held` is false)? Each deliver stage that takes hand-ins now (lastTaking) counts for its own n.
  */
 export function deliveryWanted(g: Game, to: string, held = true): boolean {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
     const qd = def(g, q.id)!;
-    for (let i = q.stage; i < qd.stages.length; i++) {
+    for (let i = q.stage; i < lastTaking(g, q, qd.stages.length); i++) {
       const o = qd.stages[i]!.objective;
       if (o.type !== "deliver" || o.to !== to) continue;
       if ((q.got?.[i] ?? 0) < o.n && (!held || (g.d.state.player.inventory[o.ref] ?? 0) > 0)) return true;
@@ -275,7 +286,7 @@ export function tryDeliver(g: Game, to: string): void {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
     const qd = def(g, q.id)!;
-    for (let i = q.stage; i < qd.stages.length; i++) {
+    for (let i = q.stage; i < lastTaking(g, q, qd.stages.length); i++) {
       const o = qd.stages[i]!.objective;
       if (o.type !== "deliver" || o.to !== to) continue;
       const need = o.n - (q.got?.[i] ?? 0);

@@ -6,11 +6,12 @@
  * - `dropRouteToGiver` (issue #78): a mission that opens by driving to (or reaching) the place its giver
  *   stands, where the player is when they accept it, loses that stage;
  * - `settleHeldCollects` (issue #83): a collect stage of the currency, or of a starting item nothing can use
- *   up, is met before it begins and is dropped; a reward the mission's own stage already handed over is not
- *   given a second time.
+ *   up, is met before it begins and is dropped, unless the sim counts copies gained after it began (`freshCollect`);
+ *   a reward the mission's own stage already handed over is not given a second time.
  * Every change is a `fix(...)` line. Games whose stages already make sense are left exactly as they are.
  */
 import type { GameSpec, Quest, QuestStage, Rule } from "@gen/spec";
+import { freshCollect } from "@gen/verify";
 import { clip } from "../../util/text";
 import { dropStage, stagesSplit } from "./stagedrop";
 
@@ -127,7 +128,8 @@ function keptForever(spec: GameSpec, item: string): boolean {
  * starts with at least that many of and can never lose. The sim's collect counts what is held, so the stage
  * passed in its first tick. Such a stage is dropped (a currency the stage put down goes with it); a mission
  * that is only that stage becomes a talk with its giver. A count of something the player may have used up
- * stays: telling "picked up since the stage began" from "held" needs a counter in the sim (see the report).
+ * stays. A stage the sim counts by copies gained since it began (a spent item the stage puts down or the world
+ * renews, sim open/missions/fresh.ts) is a real step whatever is held, and stays too.
  *
  * Also: a reward that one of the mission's own stages already handed over (the same item, given again on
  * completion) is dropped from the rewards.
@@ -141,7 +143,7 @@ export function settleHeldCollects(spec: GameSpec, fix: Fix): void {
     if (!q.mission) continue;
     for (let si = 0; si < q.stages.length; si++) {
       const o = q.stages[si]!.objective;
-      if (o.type !== "collect" || !o.ref) continue;
+      if (o.type !== "collect" || !o.ref || freshCollect(spec, q, si)) continue;
       // Only a count the player is sure to hold when the stage begins: the starting amount covers it. "Earn 500
       // coins" in a game that starts with none is a real stage and stays (code review 5, e7); a count the story's
       // pay may or may not have covered by then is left to the playtest, which reports a stage that was already met.

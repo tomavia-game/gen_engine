@@ -14,13 +14,17 @@ import { bestTool } from "../survival/tools";
 import { indefinite } from "../../guide/words";
 import { giveDrops } from "./creatures";
 import { say, wd, wildSpec } from "./data";
+import { skyAt } from "../../world/sky";
 
 /** The best rod held (item id "" and tier 0 for none). */
 export function rodHeld(g: Game): { item: string; tier: number } {
   return wildSpec(g.spec).rod ? bestTool(g, "rod") : { item: "", tier: 0 };
 }
 
-/** The water tile in front of the player within NEEDS.castReach, as the bobber point; null when none. */
+/**
+ * The water tile in front of the player within NEEDS.castReach, as the bobber point; null when none.
+ * Open sky (an airy islands channel, Water for collision) is not water: nothing is cast into it.
+ */
 export function waterAhead(g: Game): { x: number; y: number } | null {
   const a = g.area;
   if (!a.open) return null;
@@ -30,7 +34,7 @@ export function waterAhead(g: Game): { x: number; y: number } | null {
   for (let s = 0.8; s <= NEEDS.castReach + 1e-6; s += 0.4) {
     const x = p.x + cx * s;
     const y = p.y + cy * s;
-    if (g.grid.atf(x, y) === Tile.Water) return { x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
+    if (g.grid.atf(x, y) === Tile.Water && !skyAt(a, Math.floor(x), Math.floor(y))) return { x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5 };
   }
   return null;
 }
