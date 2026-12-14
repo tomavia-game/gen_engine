@@ -83,4 +83,45 @@ describe("facade glass masks", () => {
     expect(at(0.1, 0.1)).toBe(ALPHA_WALL);
     expect(at(0.85, 0.5)).toBe(ALPHA_WALL);
   });
+
+  /** A brick facade drawn cell by cell on the 64-cell grid the mask is found on: `paint(cx, cy)` gives a cell's colour. */
+  function cells(paint: (cx: number, cy: number) => number[] | null): { px: Uint8ClampedArray; at: (cx: number, cy: number) => number } {
+    const s = 256, k = s / 64;
+    const px = new Uint8ClampedArray(s * s * 4);
+    for (let y = 0; y < s; y++)
+      for (let x = 0; x < s; x++) px.set([...(paint(Math.floor(x / k), Math.floor(y / k)) ?? [178, 82, 60]), 255], (y * s + x) * 4);
+    const m = glassMask(px, s);
+    expect(m).not.toBeNull();
+    writeGlassAlpha(px, s, m);
+    return { px, at: (cx, cy) => px[((cy * k + 2) * s + cx * k + 2) * 4 + 3]! };
+  }
+
+  it("keeps two windows a few cells apart two: the brick pier between them stays wall (review A4)", () => {
+    for (const gap of [4, 5]) {
+      // Two sash windows side by side, each crossed by a pale glazing bar, a pier of brick `gap` cells wide between.
+      const left = [14, 28], right = [28 + gap + 1, 42 + gap + 1];
+      const { at } = cells((cx, cy) => {
+        if (cy < 18 || cy > 44) return null;
+        for (const [x0, x1] of [left, right]) if (cx >= x0! && cx <= x1!) return cy >= 30 && cy <= 32 ? [235, 232, 225] : [70, 100, 130];
+        return null;
+      });
+      // Each window is whole, bar included...
+      for (const cx of [20, right[0]! + 6]) for (const cy of [22, 31, 40]) expect(at(cx, cy), `gap ${gap}: ${cx},${cy}`).toBe(ALPHA_GLASS);
+      // ...and the pier is wall, top to bottom.
+      for (let cx = left[1]! + 1; cx < right[0]!; cx++) for (const cy of [22, 31, 40]) expect(at(cx, cy), `gap ${gap}: pier ${cx},${cy}`).toBe(ALPHA_WALL);
+    }
+  });
+
+  it("does not light the frame between a window and its painted shutters (review A4)", () => {
+    // A blue pane in a pale frame two cells wide, dark green shutters either side of the frame.
+    const { at } = cells((cx, cy) => {
+      if (cy < 18 || cy > 44) return null;
+      if (cx >= 26 && cx <= 37) return [70, 100, 130];
+      if ((cx >= 24 && cx <= 25) || (cx >= 38 && cx <= 39)) return [235, 232, 225];
+      if ((cx >= 17 && cx <= 23) || (cx >= 40 && cx <= 46)) return [40, 90, 50];
+      return null;
+    });
+    for (const cx of [28, 32, 36]) expect(at(cx, 30), `pane ${cx}`).toBe(ALPHA_GLASS);
+    for (const cx of [24, 25, 38, 39]) for (const cy of [22, 30, 40]) expect(at(cx, cy), `frame ${cx},${cy}`).toBe(ALPHA_WALL);
+  });
 });

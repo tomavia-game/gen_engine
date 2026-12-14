@@ -27,8 +27,8 @@
 import { createHash } from "node:crypto";
 import type { Asset, AssetManifest, GameSpec, PackArt, PackSprite, PipelineHost, ReferencePack, ReferenceRole, ResolvedAssets } from "@gen/spec";
 import { slug } from "../util/text";
-import { entitySlots, type SlotNeed } from "./slots";
-import type { Candidate } from "./offline";
+import type { SlotNeed } from "./slots";
+import { entityNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { attributesAgree, coloursAgree } from "../reference/attributes";
@@ -224,7 +224,8 @@ export class ReferenceUse {
   async reuseSprites(pack: ReferencePack | null | undefined, spec: GameSpec, picks: Map<string, PickLike>, generated: Map<string, { slot: Slot; asset: Asset }>, target: SpriteCopyTarget): Promise<void> {
     if (!pack?.sprites.length) return;
     const chosen: { key: string; s: PackSprite }[] = [];
-    const needs = entitySlots(spec)
+    // The refined needs the asset job matched these picks against (offline.ts `entityNeeds`).
+    const needs = entityNeeds(spec)
       .filter((n) => n.genPriority > 0 && !generated.has(n.key))
       .filter((n) => {
         const p = picks.get(n.key);
