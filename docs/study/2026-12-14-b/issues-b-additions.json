@@ -324,5 +324,90 @@
     "seen_add": "pumpkin-watch-b",
     "comment": "Round B, `pumpkin-watch`: \"quick\" (five to eight minutes) asked; the bots finish in 2:29 to 3:02, stream D's real player in 3:57 by the victory card; the build's own sentence says \"about 3 minutes\".",
     "posted": true
+  },
+  {
+    "number": 52,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still, in a new shape. Shipped balance: the Brass Owl's damage x0.2, every ordinary enemy's damage x1.25 (Tick Beetle, Bolt Turret, Brass Moth, Gear Mite). Every bot death in the boss room (15 over the default and the eight-attempt runs on the play seed) is a Brass Moth or the owl's spike zone, never the owl's own hit. With two boss attempts no skill wins on the play seed; with eight, high wins on the 3rd try and mid on the 6th. The balancer makes the boss softer and the adds that kill harder. Details: `docs/study/2026-12-14-b/clockwork-mouse.md`, section 1."
+  },
+  {
+    "number": 97,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still on other seeds, with a sharper cause. Seed 1 (chimney x 29-31, rows 133-149, the right wall one tile thicker at rows 138-140) and seed 2 (chimney x 2-4, rows 81-92, wall tiles at x 2 on rows 86, 90, 91; the bot stands on that bump, \"the ledge at x 2-3, y 90\") stop every skill with \"no jump route\"; the play seed's chimney has a smooth wall and every bot climbs it. Round A's reconstruction had the same bumps (left wall, rows 44, 45, 47). `checkWorld` passes all three. The shipped world is not affected. `docs/study/2026-12-14-b/clockwork-mouse.md`, section 7."
+  },
+  {
+    "number": 134,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): every boss-room death shows the lose text \"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher ...\" although a Brass Moth or the spike zone did it (and there are no Tick Beetles in that room). In the real run one Clock Base death (166.4 s) showed no card at all: the respawn came 5 ticks after the death, which only the page's respawn command does, so most likely the script's key press (not confirmed)."
+  },
+  {
+    "number": 55,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): mostly fixed for this game (clockwork hero, brass owl, Throwing Gear, Gear Shot). Still: the Brass Moth is drawn with the Tick Beetle's picture (`enm_windup_beetle` for both, flagged \"shared\"), so two different enemies look the same; Pip, \"a shy cricket\" in the plan, is the Moth Peddler."
+  },
+  {
+    "number": 140,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still. The title screen cuts the synopsis with an ellipsis: \"... defeat the Brass Owl in the Clock Face with…\" (`docs/study/2026-12-14-b/img/clockwork-mouse-01-title.webp`)."
+  },
+  {
+    "number": 145,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still: \"Clock Base: Tick Beetles patrol here. Stomp them.\", \"Gear Works: Bolt Turrets fire on the tick. Find Pip.\" as banner lines under the region name."
+  },
+  {
+    "number": 38,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game. Four places as planned (Clock Base, Gear Works, a 176-tile `side_vertical` Pendulum Shaft with a wall-jump chimney and a ladder, the Clock Face), spikes, saws and lifts; `Job.changes` empty, no ladder step."
+  },
+  {
+    "number": 53,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: nothing was cut. The boss fight is still lost to the minions (see the comment on #52)."
+  },
+  {
+    "number": 49,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: static verify 0 errors and 0 warnings, the checklist is met."
+  },
+  {
+    "number": 96,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: the Tick Beetles are placed in Clock Base and the Gear Works, no unused enemy or unobtainable item. A different problem with the collectible is filed as a new finding (the cog quest done by walking)."
+  },
+  {
+    "number": 59,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: the `factory` set in every place, with a giant clock face, a great pendulum and gears (`docs/study/2026-12-14-b/img/clockwork-mouse-02-clock-base.webp`, `clockwork-mouse-06-gear-works-clock.webp`)."
+  },
+  {
+    "number": 58,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): the library now has what this game lacked in round A: Clockwork Mouse, Brass Clockwork Owl, Clockwork Owlet, Wind-Up Beetle and a clock prop set; the game uses all but the owlet."
+  },
+  {
+    "number": 88,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: the Coil Spring throws the Gear Shot projectile, the weapon icon is the Throwing Gear."
+  },
+  {
+    "number": 118,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed: three different intro lines (the goal, \"Start in Clock Base. Talk to Old Tinker at Tinker's Nook.\", \"Every pendulum and weight moves to the clock's tick ...\")."
+  },
+  {
+    "number": 119,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed: the sheet asked no camera, size or feature question for this side-view platformer."
+  },
+  {
+    "number": 124,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed, now hard: the real player fell three times in 286 s before the end of the Gear Works; the bots need the 3rd (high) and 6th (mid) try at the boss."
+  },
+  {
+    "number": 94,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: \"quick\" asked, `meta.minutes` 8, the bots finish in 7:51 to 10:29 with retries, the build says about 7 minutes."
   }
 ]

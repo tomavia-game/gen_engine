@@ -213,5 +213,47 @@
     "title": "[L] Round B: two ways to Stag Hill: the toast and banner send the player into a portal by the start, the guide to the north exit",
     "body": "**Severity:** polish · **Area:** pipeline (with the guide in sim) · **Owner:** stream L · **Seen in:** round B, `pumpkin-watch`, game `jxkh2ypzuwx9u2r3` (v1), seed 884243080\n\n## What the player sees\nAfter wave 8: the toast \"Stag Hill Gate is open. Step through to face the Stag.\" and the banner \"The portal to Stag Hill is open. Step in to face the Stag.\", while the tracker and the marker say \"Reach Stag Hill. Take the north exit from Pumpkin Patch.\" The model's stage line is \"Reach Stag Hill through the Stag Hill Gate\".\n\n## Steps to reproduce\nGame `jxkh2ypzuwx9u2r3`, seed 884243080: clear the eight waves and read the toast, the banner and the tracker.\n\n## Evidence\n- Spec: object `stag_portal` (a portal at 40.5,64.5 by the start, hidden, gated on flag `lantern_8_lit`, which no torch ever sets), opened by rule `wave_8_portal` with the banner above; the region's own connection to `stag_hill` is the arena's north door, which the guide routes by.\n- `docs/study/2026-12-14-b/data/pumpkin-watch/live/` (stream D's continuous run): `028-quest_advanced.webp`, `029-periodic.webp`: the player follows the guide north and never sees the portal. Copy: `docs/study/2026-12-14-b/img/pumpkin-watch-07-north-exit.webp`.\n\n## Cause\nGuess: the model wrote its own portal object and rules on top of the region connection the arena layout already builds; compile keeps both, and the guide routes by the connection. Nothing checks that a portal the text tells the player to use is the way the guide sends them.\n\n## Expected\nOne way to Stag Hill, named the same in the toast, the banner, the stage line and the guide (compile drops a model portal that duplicates a region connection, or the guide uses the portal the text names).\n\n## Check to add\n- Compile or verify test: a portal object whose destination is a connected region, opened by a rule whose text names it, while the guide's route to that region uses another exit, is reported and settled.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
     "number": 186
+  },
+  {
+    "key": "b-11",
+    "owner": "D",
+    "area": "runtime",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-b-01"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[D] Round B: raw ids reach the player: \"Use gear works sign o9\" at a generated sign, \"Opens the face_door\" in an item text",
+    "body": "**Severity:** minor · **Area:** runtime (`packages/runtime/src/ui/labels.ts`), with pipeline text · **Owner:** stream D · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t` (v1), seed 651536832\n\n## What the player sees\nAt a sign in the Gear Works the interact chip reads \"E Use gear works sign o9\". The Winding Key's text reads \"Opens the face_door to the Clock Face.\"\n\n## Steps to reproduce\nGame `pkui4nxjqzkerj8t`, seed 651536832: walk to the sign near the Gear Works' right end (`gear_works_sign_o9`, text \"Jump again in mid-air to reach high ledges.\") and read the interact chip; read the Winding Key in the inventory or `inspect.md`.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/clockwork-mouse/live/033-periodic.webp` (stream G's run), copy `docs/study/2026-12-14-b/img/clockwork-mouse-05-sign-o9.webp`.\n- Spec item `winding_key.desc`: \"Opens the face_door to the Clock Face. Found on the Winding Key Ledge in the Pendulum Shaft.\"\n\n## Cause\n`interactTarget` looks the entity up in `spec.objects`; a sign the world generator placed is not there, so the type falls back to the entity's ref, the verb to \"Use\" and the name to `humanize(ref)` (confirmed in code). The item text is the model's; `plainTextIssues` does not flag snake_case ids.\n\n## Expected\n\"Read sign\" for any sign the world placed (the world's spawn knows its object type), and item text that names the Clock Face Door.\n\n## Check to add\n- Runtime test: `interactTarget` on a world-generated sign, chest, checkpoint and door gives the type's verb and a plain noun, never an id.\n- `plainTextIssues`: flag an id-shaped token (`[a-z]+_[a-z_]+`) that equals a spec id in player-facing text.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-12",
+    "owner": "L",
+    "area": "worldgen",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-b-02"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[L] Round B: \"Find 3 Brass Cogs hidden in secret nooks\" is done by walking: 39 Brass Cogs lie on the route as pickup trails",
+    "body": "**Severity:** minor · **Area:** worldgen (with pipeline: the game has no currency) · **Owner:** stream L · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t` (v1), seed 651536832\n\n## What the player sees\nThe side quest \"Find 3 Brass Cogs\" (\"Old Tinker collects Brass Cogs hidden in secret nooks\"; the item: \"A hidden collectible. Find all 3\") counts up as the player walks: 2 of 3 by 57 s in the real run, done in 19 to 114 s by every bot, without a nook being opened.\n\n## Steps to reproduce\n`buildWorld(spec, 651536832)` for the bundle: 39 `brass_cog` pickups (4 in Clock Base, 4 in the Gear Works, 31 in the Pendulum Shaft, in lines up the climb) beside the three hidden chests that hold one each.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/clockwork-mouse/botplay.md` (`find_cogs done` at 19 to 114 s); `live/012-pause_menu.webp` (2/3 at 60 s).\n\n## Cause\n`trailItem()` in `packages/worldgen/src/side/kit.ts`: \"The item used for pickup trails that teach a route: currency, else a collectible\" (confirmed in code). With `progression.currency` empty, the quest's own collectible becomes the trail.\n\n## Expected\nTrails use currency or a neutral pickup, never an item a quest counts (or no trail when there is none).\n\n## Check to add\n- Worldgen test: a spec whose only collectible is counted by a collect stage places no trail pickups of it; verify warns when the world holds more of a quest-counted collectible than its hidden sources.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-13",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-b-03"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[L] Round B: the clock's swinging pendulums, spinning gears and falling weights are scenery; the intro still says to watch their rhythm",
+    "body": "**Severity:** minor · **Area:** pipeline (with worldgen) · **Owner:** stream L · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t` (v1), seed 651536832\n\n## What the player sees\nThe prompt asks for \"swinging pendulums, spinning gears and falling weights\"; the plan promises \"ride spinning gears\" and \"past swinging pendulums, falling weights\"; the intro says \"Every pendulum and weight moves to the clock's tick, so watch the rhythm.\" In play the pendulum and the gears are props; the hazards are spike tiles, three saws on short tracks and two lifts. Nothing swings or falls, and the Clock Face has no hazard.\n\n## Steps to reproduce\n`buildWorld(spec, 651536832)`: spike tiles 16 / 10 / 18 / 0 per place, objects `saw` x3, `moving_platform` x2, no `crusher`. Props `prop_great_pendulum`, `prop_factory_gear_pile`.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/clockwork-mouse/inspect.md` (regions, beats, text); `live/005-briefing.webp` (a pendulum prop), `live/032-quest_advanced.webp` (a clock face and a gear on the wall).\n\n## Cause\nGuess: the vocabulary has `crusher` (\"slams on a rhythm\") and moving platforms, but the model placed none as objects and the generator's `hazards` band picks spikes and saws; nothing maps a named moving hazard in the prompt to a hazard object, and the text pass does not check the intro's promise against the world.\n\n## Expected\nA prompt that names moving hazards gets them (a crusher for a falling weight, a saw or rotating platform for a gear, a swinging hazard or a timed platform for a pendulum), or the text does not promise them.\n\n## Check to add\n- Brief checklist line for named hazards (`uses_object crusher` and the like), checked by verify like the others.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
   }
 ]
