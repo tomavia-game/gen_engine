@@ -23,6 +23,11 @@ export function discoverCount(g: Game, ref: string): { found: number; total: num
     const c = cache(g);
     return { found: ed(g).found.length, total: c.byId.size };
   }
+  // The game's collectible only (issue #128: a hunt for Silver Flasks counted any stash).
+  if (ref === "collectible") {
+    const c = cache(g);
+    return { found: ed(g).found.filter((id) => c.byId.get(id)?.kind === "collectible").length, total: c.collectibles };
+  }
   const a = openArea(g);
   const pois = a?.open?.pois ?? [];
   const home = g.spec.open?.home ?? "";

@@ -48,6 +48,40 @@ const cases: Case[] = [
     mutate: (s) => { delete s.open!.explore; quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
+  {
+    // Issue #76: "Talk to Rook at the Long Rope Bridge" while he stands at the Petal Shrine.
+    name: "text: a stage line names a place the stage does not send the player to", fixture: S,
+    mutate: (s) => { quest(s, "m4_witness").stages[0]!.text = "Meet Ines at Gull Hall"; },
+    want: [{ code: "text.stray_place", path: "quests[6].stages[0].text", severity: "warn", message: /Gull Hall/ }],
+  },
+  {
+    // Issue #81: the Cannery Key in a strongbox open two missions before the mission that hands it out.
+    name: "keys: a chest holds the key a story mission hands out", fixture: V,
+    mutate: (s) => {
+      s.quests.find((q) => q.id === "q5_sunkey")!.rewards.push({ do: "give_item", ref: "sunkey", n: 1, at: "", text: "" });
+      s.objects.push({ ...structuredClone(s.objects[0] ?? {}), id: "old_strongbox", type: "chest", name: "Old Strongbox", region: "greenhollow", at: "", item: "sunkey", flag: "", text: "", hidden: false, look: { tags: "iron box" } } as never);
+      delete (s.objects[s.objects.length - 1] as { gate?: unknown }).gate;
+    },
+    want: [{ code: "open.key_early", message: /mission q5_sunkey hands out/ }],
+  },
+  {
+    // Issue #80: a companion the story meets in act 2 joins after the first mission.
+    name: "cast: a companion who joins before the story meets them", fixture: S,
+    mutate: (s) => { s.open!.life!.companions[1]!.after = "m1_wheels"; },
+    want: [{ code: "open.companion_early", path: "open.life.companions[1].after", message: /m4_witness/ }],
+  },
+  {
+    // Issue #80: the Moreno Crew's members were Krall gunmen.
+    name: "cast: two factions share an enemy kind", fixture: S,
+    mutate: (s) => { s.factions!.find((f) => f.id === "nightjar")!.members.push("gull_hook"); },
+    want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
+  },
+  {
+    // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
+    name: "city: a job stage that names no job", fixture: S,
+    mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
+    want: [{ code: "city.job_unnamed", path: "quests[2].stages[0].objective.ref" }],
+  },
   /* ------------------------------------------------- text the final missions keep (promises.ts) */
   {
     name: "a mission that says to stay unseen with nothing failing when seen", fixture: S,

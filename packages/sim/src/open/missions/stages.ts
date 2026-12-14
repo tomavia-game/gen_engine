@@ -30,7 +30,7 @@ import { parkAt } from "./park";
 import { beginRace } from "./race";
 import { markSince } from "./acts";
 import { markWatched } from "./alarm";
-import { pathLength, roadDistance } from "./roads";
+import { roadDistance } from "./roads";
 
 const PIN = "missions";
 
@@ -189,7 +189,12 @@ export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: numb
   const a = openArea(g);
   const from = at ? { x: at.x, y: at.y } : { x: p.x, y: p.y };
   let len = 0;
-  if (o.type === "race" && s.gates.length) len = pathLength([from, ...s.gates]);
+  if (o.type === "race" && s.gates.length) {
+    // Along the roads from gate to gate: a route through several places doubles back, and the straight line
+    // between two of its gates can be far shorter than the drive (issue #110).
+    let at = from;
+    for (const pt of s.gates) (len += roadDistance(a, at, pt)), (at = pt);
+  }
   else if (o.type === "destroy") {
     // A tour of the targets, nearest first.
     const ids = new Set(destroyObjects(g.spec, o.ref));

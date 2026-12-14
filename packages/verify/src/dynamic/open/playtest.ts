@@ -7,7 +7,8 @@
  *    predicts at its start (items, tools, flags, missions done, money, hour 10), put
  *    the bot beside the giver and play the mission to completion within a cap of
  *    simulated seconds. Activities and side missions follow while the budget allows;
- *    the rest are reported as checked statically only.
+ *    the rest are reported as checked statically only. Those the plan does not reach are
+ *    played once, on the first seed, from a derived start (sides.ts, issue #85).
  * 2. The survival ladder (games with blocks): one run from a fresh start until the
  *    last tool tier is crafted (ladder.ts).
  *
@@ -27,6 +28,7 @@ import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } fro
 import type { OpenRunResult, OpenStuck } from "./types";
 import { escapeIssues, escapeProbes, type EscapeRun } from "./escape";
 import { PaceLog, type HungerTrace, type StageTime } from "./pace";
+import { derivedSideStarts } from "./sides";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
 /** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
@@ -271,6 +273,9 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   let balanced = !!o.withBalance || o.balance === false;
   const order = runOrder(plan);
   const seeds = o.seeds.length ? o.seeds : [spec.meta.seed];
+  // Side missions and activities the plan does not reach are played once, on the first seed, from a derived
+  // start (issue #85): after everything on the plan, within the same budget, as warnings when they fail.
+  const derived = o.extras === false || !plan.won ? [] : derivedSideStarts(spec, plan).starts;
   for (const seed of seeds) {
     const world = worldFor(seed);
     let prev: Sim | undefined;
@@ -278,7 +283,7 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
     // from the first mission's start; tiers are timed on the chain's own clock.
     const tiers = (spec.blocks?.length ?? 0) > 0 && (spec.recipes?.length ?? 0) > 0 && o.ladder !== false ? ladderTools(spec) : [];
     const ladder = tiers.length ? { at: {} as Record<string, number>, reached: [] as string[], unbroken: true, missions: [] as string[], cpuMs: 0, last: undefined as MissionRun | undefined } : null;
-    for (const m of order) {
+    for (const m of seed === seeds[0] ? [...order, ...derived] : order) {
       const main = m.kind === "story" || m.kind === "finale";
       if (!main && o.extras === false) continue;
       if (performance.now() - t0 > budget) {

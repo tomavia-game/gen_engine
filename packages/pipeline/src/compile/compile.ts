@@ -45,9 +45,15 @@ import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
 import { decideChoices } from "./deciding";
+import { settleEndingChoices } from "./open/endings";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
+import { resolveJobRefs } from "./open/flesh/jobref";
+import { resolveTameRefs } from "./open/flesh/tameref";
+import { settleCollectibleHunts } from "./open/flesh/hunt";
+import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
+import { settleKeySources } from "./open/keysource";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -774,6 +780,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
     const story = buildStory(c, ctx, { quests, npcs, dialogues, rules }, fix);
     if (story) open.story = story;
+    // The choice an ending reads is put to the player by a story mission before the end (issue #40).
+    if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
@@ -1079,7 +1087,17 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     },
   };
   // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
+  // A job stage that names no job runs the one its words name (issue #77).
+  if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
+  // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
+  if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
+  // A hunt for the collectible counts the collectible; its text names no total (issue #128).
+  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
+  if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
+  // A story key's only source is the mission that gives it (issue #81).
+  if (ow) settleKeySources(spec as unknown as GameSpec, fix);
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).

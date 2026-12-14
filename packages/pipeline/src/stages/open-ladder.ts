@@ -31,6 +31,7 @@ import { obtainable } from "../compile/open/flesh/settle";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
 import { plainFinale, quietWorld } from "./open-optional";
+import { dropUnreachableEndings } from "../compile/open/endings";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 
@@ -126,12 +127,14 @@ const finish = (s: GameSpec, plain = false): GameSpec => {
 /**
  * What a cut story mission leaves behind that the static checks reject (open.story_act, life.ref: both were
  * left by the sure path on both reference games, so that last resort could not pass): an act with no story
- * mission goes and the acts after it move up, and a companion who waited for a cut mission can be asked along
- * from the start.
+ * mission goes and the acts after it move up, a companion who waited for a cut mission can be asked along
+ * from the start, and an ending whose choice a cut mission held is dropped.
  */
 function healCuts(s: GameSpec): void {
   const life = s.open?.life;
   for (const c of life?.companions ?? []) if (c.after && !s.quests.some((q) => q.id === c.after)) c.after = "";
+  // An ending whose choice was in a cut mission can no longer show (open.ending_unreachable, issue #40).
+  dropUnreachableEndings(s);
   const acts = s.open?.story?.acts;
   if (!acts?.length) return;
   const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";

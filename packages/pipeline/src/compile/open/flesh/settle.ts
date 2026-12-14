@@ -91,6 +91,11 @@ function landmarksOfKind(spec: GameSpec, kind: string): string[] {
   return spec.regions.filter((r) => r.layout === "top_open").flatMap((r) => r.landmarks).filter((l) => l.id !== home && (!kind || (l.poi ?? "landmark") === kind)).map((l) => l.id);
 }
 
+function hidesCollectible(spec: GameSpec): boolean {
+  const ex = spec.open?.explore;
+  return !!ex?.collectible && ex.secrets > 0;
+}
+
 function hidesSecrets(spec: GameSpec): boolean {
   const ex = spec.open?.explore;
   return !!ex && (ex.secrets > 0 || ex.interiors > 0);
@@ -203,7 +208,8 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
         }
         case "discover": {
           if (o.ref === "secret" && !hidesSecrets(spec)) (o.ref = ""), fix(`mission ${q.id}: nothing is hidden in this world; the stage finds any new place`);
-          if (o.ref === "secret") {
+          if (o.ref === "collectible" && !hidesCollectible(spec)) (o.ref = "secret"), fix(`mission ${q.id}: the world hides no collectible; the stage finds hidden stashes`);
+          if (o.ref === "secret" || o.ref === "collectible") {
             o.n = Math.max(1, Math.min(3, o.n));
             break;
           }
