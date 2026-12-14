@@ -7,13 +7,25 @@
  * speed, the arc the world generator models) are kept as documented `it.todo`s with the measured
  * value: generated levels and the bots are built on that envelope.
  */
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, beforeAll } from "vitest";
 import { Button, Flag, SIDE, type SimEvent } from "@gen/spec";
 import type { Game } from "../game";
 import { hurtPlayer } from "../combat/damage";
 import { run, until } from "../testing";
 import { bareSpec, FLAT_SIDE, game, world } from "../test-utils";
 import { SIDE_REF, within } from "./reference";
+
+// The dash's ledge pop and the wider wall-jump reach are built but off by default (SIDE.dashLedgeSnap 0,
+// SIDE.wallJumpReach at the old 0.06) until the bots are re-proven with them: this file measures the built
+// behaviour, so it switches them on for itself.
+const BUILT_SIDE = { dashLedgeSnap: 0.25, wallJumpReach: 0.2 };
+const sideWas = { dashLedgeSnap: 0, wallJumpReach: 0 };
+beforeAll(() => {
+  const t = SIDE as unknown as typeof BUILT_SIDE;
+  (sideWas.dashLedgeSnap = t.dashLedgeSnap), (sideWas.wallJumpReach = t.wallJumpReach);
+  Object.assign(t, BUILT_SIDE);
+});
+afterAll(() => void Object.assign(SIDE as unknown as typeof BUILT_SIDE, sideWas));
 
 const side = (abilities: string[] = [], map = FLAT_SIDE): Game =>
   game(bareSpec("side", (s) => {

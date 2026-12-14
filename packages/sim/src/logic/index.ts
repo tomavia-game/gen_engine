@@ -21,6 +21,8 @@ import { completeStage, questSignal, startQuest, syncQuestViews, tickQuestTimers
 import { startDialogue } from "./dialogue";
 import { updateWaves } from "./waves";
 import { pumpHints } from "../guide/hints";
+import { rideWords } from "../guide/ride";
+import { capitalize } from "../guide/words";
 import { timeUpLine } from "../guide/death";
 
 export type Trigger = keyof typeof TRIGGERS;
@@ -378,6 +380,15 @@ function checkExits(g: Game): void {
     return;
   }
   if (!inside) return;
+  // Doors are for walkers: a player driving or riding over a doorway stays outside and in the seat (a race
+  // past a shop's door, a mount on a doorstep). Getting off (Interact) and walking in takes the door; the guard
+  // keeps a rider who stops on the doorway and gets off from being pulled in until they step off and back on.
+  if (p.flags & Flag.Driving) {
+    const w = rideWords(g);
+    g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} to go in. You cannot ${w.go} inside.` });
+    d.exitGuard = true;
+    return;
+  }
   const mem = memory(g, g.area.id);
   const key = `exit:${inside.id}`;
   const unlocked = !!mem.objs[key]?.unlocked;

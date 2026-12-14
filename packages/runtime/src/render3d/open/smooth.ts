@@ -27,6 +27,12 @@ export const MOTION = {
    * degrees.
    */
   follow: { first: 0.03, chase: 0.08, overhead: 0.15 },
+  /**
+   * The overhead camera uses the damped follow too (with `follow.overhead`). Off: in the round's blind judging
+   * two of three judges preferred the old, looser trail from above, so the overhead view keeps it until a
+   * second judging round with more captures says otherwise. Chase and first person always use the follow.
+   */
+  overheadFollow: false as boolean,
   /** Smooth time of the chase camera swinging round to look back while reversing (and forward again). */
   reverse: 0.45,
   /**
