@@ -279,10 +279,43 @@
   },
   {
    "id": "vector",
-   "title": "vector",
-   "about": "",
+   "title": "Creating visuals with text models",
+   "about": "Eight small pieces of art the engine draws in code today (a crop stage, a held tool, a bed, a padlock beacon, a wreck marker, a minimap icon, a HUD emblem, a tree), each asked for as one SVG in a 128 pixel box with a small palette, then checked, rendered and measured in code.",
    "subjectKind": "text",
-   "items": [],
+   "items": [
+    {
+     "id": "crop_stage",
+     "label": "Crop growth stage"
+    },
+    {
+     "id": "held_tool",
+     "label": "Held tool (first person)"
+    },
+    {
+     "id": "placed_bed",
+     "label": "Placed bed"
+    },
+    {
+     "id": "padlock_beacon",
+     "label": "Padlock beacon"
+    },
+    {
+     "id": "wreck_marker",
+     "label": "Wreck marker"
+    },
+    {
+     "id": "minimap_icon",
+     "label": "Minimap icon"
+    },
+    {
+     "id": "hud_emblem",
+     "label": "HUD emblem"
+    },
+    {
+     "id": "simple_tree",
+     "label": "Simple tree"
+    }
+   ],
    "metrics": [
     {
      "id": "ok",
@@ -309,14 +342,43 @@
      "kind": "measured"
     }
    ],
-   "limits": []
+   "limits": [
+    "Eight briefs with two repetitions each by default: a small sample of one kind of drawing.",
+    "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+    "One request per brief with no repair round: the product would not get a second try either."
+   ]
   },
   {
    "id": "match",
-   "title": "match",
-   "about": "",
+   "title": "Combining existing visuals",
+   "about": "The asset-matching job a game runs after its spec is written: for each character, enemy, boss, item and weapon slot the model picks one asset from a shortlist of the hand-painted library. Run on six fixed games with images off and scored against a gold set of acceptable assets.",
    "subjectKind": "text",
-   "items": [],
+   "items": [
+    {
+     "id": "side_emberwake",
+     "label": "Fixture: side-view mountain beacon climb"
+    },
+    {
+     "id": "top_lanternfox",
+     "label": "Fixture: top-view lantern fox adventure"
+    },
+    {
+     "id": "open_saltmarrow",
+     "label": "Fixture: open-world harbour city"
+    },
+    {
+     "id": "open_sundered_vale",
+     "label": "Fixture: open-world survival valley"
+    },
+    {
+     "id": "stored_mole_shop",
+     "label": "Generated: a cosy top-view shop story (reliability-c)"
+    },
+    {
+     "id": "stored_open_city",
+     "label": "Generated: an open-world crime city (flesh-f)"
+    }
+   ],
    "metrics": [
     {
      "id": "ok",
@@ -343,14 +405,36 @@
      "kind": "measured"
     }
    ],
-   "limits": []
+   "limits": [
+    "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
+    "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+    "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
+    "Two repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game."
+   ]
   },
   {
    "id": "elements",
-   "title": "elements",
-   "about": "",
+   "title": "Combining gameplay elements",
+   "about": "The encounters request a game sends with the gameplay-element library on: the model sees six proven enemy behaviours that suit the game and may put one or two on its enemies. Its answer is compiled with the game's other sections and the game is played by the verifier's bots.",
    "subjectKind": "text",
-   "items": [],
+   "items": [
+    {
+     "id": "side_emberwake",
+     "label": "Fixture: Emberwake (side view)"
+    },
+    {
+     "id": "top_lanternfox",
+     "label": "Fixture: The Last Lantern Route (top view)"
+    },
+    {
+     "id": "stored_fox_courier",
+     "label": "Generated: top-view fox courier story (regional-check, Claude line-up)"
+    },
+    {
+     "id": "stored_lighthouse_cat",
+     "label": "Generated: top-view lighthouse cat adventure (savant-a, SubQ Savant)"
+    }
+   ],
    "metrics": [
     {
      "id": "ok",
@@ -377,14 +461,41 @@
      "kind": "measured"
     }
    ],
-   "limits": []
+   "limits": [
+    "Four games (two hand-written fixtures and two stored generated games) with two repetitions each by default.",
+    "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
+    "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
+    "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",
+    "Picking no element is allowed by the prompt; those repetitions report no pick shares."
+   ]
   },
   {
    "id": "games",
-   "title": "games",
-   "about": "",
+   "title": "Whole games",
+   "about": "Five fixed prompts (a side-view platformer, a top-view adventure, an open-world city, an open-world survival game and a setting the art library is thin on) made into whole games by each model line-up, the way the site makes them, with image generation off. Measured from what the pipeline reports and from the built game: did a verified game ship, how long and how much, how verification went, bugs before repair, what was cut, text problems, schema slips, art slots and the world's visual complexity.",
    "subjectKind": "lineup",
-   "items": [],
+   "items": [
+    {
+     "id": "side",
+     "label": "Side view: clock tower platformer"
+    },
+    {
+     "id": "top",
+     "label": "Top view: orchard valley adventure"
+    },
+    {
+     "id": "city",
+     "label": "Open world: courier city"
+    },
+    {
+     "id": "survival",
+     "label": "Open world: moorland survival"
+    },
+    {
+     "id": "new-area",
+     "label": "New area: cloud-sea airship docks"
+    }
+   ],
    "metrics": [
     {
      "id": "ok",
@@ -411,10 +522,536 @@
      "kind": "measured"
     }
    ],
-   "limits": []
+   "limits": [
+    "One game per prompt per line-up: whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise.",
+    "Image generation is off: art comes only from the library, so the numbers show the text models and the library, not generated sprites.",
+    "No visual check and no screenshots: nothing here looks at the game in a browser, so draw calls and how the game reads on screen are not measured; visual complexity counts assets, decor and entity kinds in code.",
+    "Bugs before repair are counted from the game as written, checked statically again after the run, plus the errors the first playtest run listed (it lists at most three); when a model repair round ran before the playtests, only the repaired text is kept by the pipeline, so the count is a lower bound for that game.",
+    "SubQ Savant runs under a longer deadline and call caps (about 1.8 times the deadline, docs/PIPELINE.md), so its seconds are not held to the same limit as the other line-ups.",
+    "Dollars are the pipeline's metered list prices for intake and generation; models without a list price use their tier's fallback price and are marked estimated."
+   ]
   }
  ],
  "runs": [
+  {
+   "id": "image-gen--gpt-image-2--20261214-cc776ec",
+   "file": "runs/image-gen/gpt-image-2--20261214-cc776ec.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2",
+    "label": "GPT Image 2",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2"
+    }
+   },
+   "date": "2026-12-14T07:15:33.035Z",
+   "commit": "cc776ecdd5d0627caf141451321377bf9a9ddbf8",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 9,
+   "okItems": 1,
+   "spendUsd": 0.6751,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "backgroundOk": {
+     "mean": 0.111111,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "boundsOk": {
+     "mean": 0.222222,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "checksPassed": {
+     "mean": 0.111111,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "colors": {
+     "mean": 1058,
+     "min": 586,
+     "max": 1530,
+     "n": 2
+    },
+    "complexity": {
+     "mean": 0.50615,
+     "min": 0.4664,
+     "max": 0.5459,
+     "n": 2
+    },
+    "edgeDensity": {
+     "mean": 0.0932,
+     "min": 0.0872,
+     "max": 0.0992,
+     "n": 2
+    },
+    "entropy": {
+     "mean": 6.1286,
+     "min": 5.5913,
+     "max": 6.6659,
+     "n": 2
+    },
+    "frames": {
+     "mean": 0.222222,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "framesOk": {
+     "mean": 0.222222,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "generationSeconds": {
+     "mean": 46.712222,
+     "min": 28.83,
+     "max": 85.09,
+     "n": 9
+    },
+    "ok": {
+     "mean": 0.111111,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "paletteDistance": {
+     "mean": 0.416,
+     "min": 0.3728,
+     "max": 0.4592,
+     "n": 2
+    },
+    "seam": {
+     "mean": 0.7537,
+     "min": 0.521,
+     "max": 0.9864,
+     "n": 2
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 2
+    },
+    "seconds": {
+     "mean": 56.595556,
+     "min": 30.94,
+     "max": 132.99,
+     "n": 9
+    },
+    "secondsPerUsable": {
+     "mean": 420.41,
+     "min": 38.99,
+     "max": 38.99,
+     "n": 9
+    },
+    "sliceOk": {
+     "mean": 0.222222,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "spritesFound": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "usablePerImage": {
+     "mean": 0.111111,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "usd": {
+     "mean": 0.075016,
+     "min": 0.04206,
+     "max": 0.16672,
+     "n": 9
+    },
+    "usdPerUsable": {
+     "mean": 0.67514,
+     "min": 0.05338,
+     "max": 0.05338,
+     "n": 9
+    }
+   }
+  },
+  {
+   "id": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+   "file": "runs/image-gen/gpt-image-2.5-flare--20261214-cc776ec.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.5-flare",
+    "label": "GPT Image 2.5 Flare",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.5-flare"
+    }
+   },
+   "date": "2026-12-14T07:14:27.581Z",
+   "commit": "cc776ecdd5d0627caf141451321377bf9a9ddbf8",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 9,
+   "okItems": 9,
+   "spendUsd": 0.1775,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.999413,
+     "min": 0.9957,
+     "max": 1,
+     "n": 8
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "boundsOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "checksPassed": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "colors": {
+     "mean": 1592.902789,
+     "min": 911,
+     "max": 2137.4444,
+     "n": 9
+    },
+    "complexity": {
+     "mean": 0.610122,
+     "min": 0.4951,
+     "max": 0.6822,
+     "n": 9
+    },
+    "edgeDensity": {
+     "mean": 0.238756,
+     "min": 0.0703,
+     "max": 0.3773,
+     "n": 9
+    },
+    "entropy": {
+     "mean": 7.111456,
+     "min": 5.8791,
+     "max": 7.585,
+     "n": 9
+    },
+    "footSpread": {
+     "mean": 0.03685,
+     "min": 0.0066,
+     "max": 0.1179,
+     "n": 4
+    },
+    "frameConsistency": {
+     "mean": 0.911725,
+     "min": 0.8176,
+     "max": 0.948,
+     "n": 4
+    },
+    "framePaletteDistance": {
+     "mean": 0.0913,
+     "min": 0.0615,
+     "max": 0.1689,
+     "n": 4
+    },
+    "frames": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "framesOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "generationSeconds": {
+     "mean": 18.104444,
+     "min": 12.2,
+     "max": 26.41,
+     "n": 9
+    },
+    "heightSpread": {
+     "mean": 0.13675,
+     "min": 0.0825,
+     "max": 0.2605,
+     "n": 4
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "paletteDistance": {
+     "mean": 0.296233,
+     "min": 0.1761,
+     "max": 0.4346,
+     "n": 9
+    },
+    "seam": {
+     "mean": 0.70495,
+     "min": 0.3342,
+     "max": 1.0757,
+     "n": 2
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 2
+    },
+    "seconds": {
+     "mean": 20.431111,
+     "min": 13.08,
+     "max": 27.89,
+     "n": 9
+    },
+    "secondsPerUsable": {
+     "mean": 2.80931,
+     "min": 1.149375,
+     "max": 14.77,
+     "n": 9
+    },
+    "sliceOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "spritesFound": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usablePerImage": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usd": {
+     "mean": 0.019726,
+     "min": 0.01119,
+     "max": 0.04324,
+     "n": 9
+    },
+    "usdPerUsable": {
+     "mean": 0.003061,
+     "min": 0.000928,
+     "max": 0.01387,
+     "n": 9
+    }
+   }
+  },
+  {
+   "id": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+   "file": "runs/image-gen/gpt-image-2.5-sunburst--20261214-cc776ec.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.5-sunburst",
+    "label": "GPT Image 2.5 Sunburst",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.5-sunburst"
+    }
+   },
+   "date": "2026-12-14T07:13:18.910Z",
+   "commit": "cc776ecdd5d0627caf141451321377bf9a9ddbf8",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 9,
+   "okItems": 8,
+   "spendUsd": 0.1775,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.9978,
+     "min": 0.9934,
+     "max": 1,
+     "n": 8
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "boundsOk": {
+     "mean": 0.888889,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "checksPassed": {
+     "mean": 0.888889,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "colors": {
+     "mean": 1592.451388,
+     "min": 1107,
+     "max": 2478.7778,
+     "n": 8
+    },
+    "complexity": {
+     "mean": 0.606013,
+     "min": 0.513,
+     "max": 0.679,
+     "n": 8
+    },
+    "edgeDensity": {
+     "mean": 0.22265,
+     "min": 0.0771,
+     "max": 0.3713,
+     "n": 8
+    },
+    "entropy": {
+     "mean": 7.135625,
+     "min": 5.9887,
+     "max": 7.6958,
+     "n": 8
+    },
+    "footSpread": {
+     "mean": 0.0706,
+     "min": 0.0106,
+     "max": 0.1375,
+     "n": 3
+    },
+    "frameConsistency": {
+     "mean": 0.8615,
+     "min": 0.8164,
+     "max": 0.9162,
+     "n": 3
+    },
+    "framePaletteDistance": {
+     "mean": 0.092733,
+     "min": 0.045,
+     "max": 0.1573,
+     "n": 3
+    },
+    "frames": {
+     "mean": 6,
+     "min": 0,
+     "max": 16,
+     "n": 9
+    },
+    "framesOk": {
+     "mean": 0.888889,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "generationSeconds": {
+     "mean": 19.676667,
+     "min": 13.4,
+     "max": 29.26,
+     "n": 9
+    },
+    "heightSpread": {
+     "mean": 0.252133,
+     "min": 0.1958,
+     "max": 0.3047,
+     "n": 3
+    },
+    "ok": {
+     "mean": 0.888889,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "paletteDistance": {
+     "mean": 0.266513,
+     "min": 0.1376,
+     "max": 0.4143,
+     "n": 8
+    },
+    "seam": {
+     "mean": 0.56535,
+     "min": 0.2323,
+     "max": 0.8984,
+     "n": 2
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 2
+    },
+    "seconds": {
+     "mean": 22.016667,
+     "min": 15.54,
+     "max": 30.71,
+     "n": 9
+    },
+    "secondsPerUsable": {
+     "mean": 3.279444,
+     "min": 1.06875,
+     "max": 14.41,
+     "n": 9
+    },
+    "sliceOk": {
+     "mean": 0.888889,
+     "min": 0,
+     "max": 1,
+     "n": 9
+    },
+    "spritesFound": {
+     "mean": 6.333333,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usablePerImage": {
+     "mean": 6,
+     "min": 0,
+     "max": 16,
+     "n": 9
+    },
+    "usd": {
+     "mean": 0.019726,
+     "min": 0.01119,
+     "max": 0.04324,
+     "n": 9
+    },
+    "usdPerUsable": {
+     "mean": 0.003288,
+     "min": 0.000928,
+     "max": 0.01387,
+     "n": 9
+    }
+   }
+  },
   {
    "id": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
    "file": "runs/image-gen/gpt-image-2.6-flare--20261214-fc67741.json",
@@ -594,7 +1231,187 @@
      "n": 9
     }
    }
+  },
+  {
+   "id": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+   "file": "runs/image-gen/gpt-image-2.6-sunburst--20261214-fc67741.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.6-sunburst",
+    "label": "GPT Image 2.6 Sunburst",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.6-sunburst"
+    }
+   },
+   "date": "2026-12-14T07:11:47.634Z",
+   "commit": "fc677419b004810cfede9c04fd9146ae9c753caa",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 9,
+   "okItems": 9,
+   "spendUsd": 0.3697,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.995875,
+     "min": 0.9859,
+     "max": 1,
+     "n": 8
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "boundsOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "checksPassed": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "colors": {
+     "mean": 1733.683644,
+     "min": 668,
+     "max": 2455.8333,
+     "n": 9
+    },
+    "complexity": {
+     "mean": 0.5989,
+     "min": 0.4587,
+     "max": 0.6775,
+     "n": 9
+    },
+    "edgeDensity": {
+     "mean": 0.205311,
+     "min": 0.033,
+     "max": 0.3324,
+     "n": 9
+    },
+    "entropy": {
+     "mean": 7.054567,
+     "min": 5.5953,
+     "max": 7.6585,
+     "n": 9
+    },
+    "footSpread": {
+     "mean": 0.03585,
+     "min": 0.0041,
+     "max": 0.1146,
+     "n": 4
+    },
+    "frameConsistency": {
+     "mean": 0.9143,
+     "min": 0.8308,
+     "max": 0.9662,
+     "n": 4
+    },
+    "framePaletteDistance": {
+     "mean": 0.1042,
+     "min": 0.0603,
+     "max": 0.2019,
+     "n": 4
+    },
+    "frames": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "framesOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "generationSeconds": {
+     "mean": 26.8,
+     "min": 18.47,
+     "max": 37.6,
+     "n": 9
+    },
+    "heightSpread": {
+     "mean": 0.117025,
+     "min": 0.0143,
+     "max": 0.1911,
+     "n": 4
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "paletteDistance": {
+     "mean": 0.276711,
+     "min": 0.14,
+     "max": 0.5043,
+     "n": 9
+    },
+    "seam": {
+     "mean": 1.27315,
+     "min": 1.0376,
+     "max": 1.5087,
+     "n": 2
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 2
+    },
+    "seconds": {
+     "mean": 28.977778,
+     "min": 20.13,
+     "max": 40.7,
+     "n": 9
+    },
+    "secondsPerUsable": {
+     "mean": 4.158621,
+     "min": 1.685625,
+     "max": 19.36,
+     "n": 9
+    },
+    "sliceOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "spritesFound": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usablePerImage": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usd": {
+     "mean": 0.041081,
+     "min": 0.03485,
+     "max": 0.04515,
+     "n": 9
+    },
+    "usdPerUsable": {
+     "mean": 0.006375,
+     "min": 0.002822,
+     "max": 0.04417,
+     "n": 9
+    }
+   }
   }
  ],
- "totalSpendUsd": 0.3686
+ "totalSpendUsd": 1.7684
 }
