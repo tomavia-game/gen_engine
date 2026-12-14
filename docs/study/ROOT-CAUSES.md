@@ -868,6 +868,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** the step the guide sends the player to do holds the key the guide's how line names; a person's or companion's own acts come after it, and a prompt never shows a key that does something else.
 - **Round C:** (to be replayed)
 
+### #157: The weapon card says "No ammo needed" for the Fire Bottle, a counted throwable
+- **Seen in:** cannery-row, round A; severity polish; area runtime
+- **Symptom:** the weapon card read "FIRE BOTTLE No ammo needed" while the HUD showed a count of 3 nearby.
+- **Root cause (stream C):** the weapon card (`Arsenal` in `packages/runtime/src/ui/open/OpenHud.tsx`) and the wheel (`WeaponWheel.tsx`) knew two cases only, a gun's magazine or the fixed words "No ammo needed" for anything else: a melee weapon got an ammo line it does not need, and a throwable that is counted (a `thrown_bomb` with an `ammo` item, Rain Courier's Static Grenade) was drawn as a gun magazine ("1/1 | 2") instead of how many are left. No HUD test read the weapon text. Checked in the sim on the study state `guns_on_the_pier`: Fog and Rye's Fire Bottle has no `ammo` item, so the sim never takes one (throwing leaves `fire_bottle_item: 3` untouched) and it never runs out; the badge of 3 is the Bandages quick item (3 held in the same state), the only counted button. The "3 Fire Bottles" reward is three copies of a weapon item, which add nothing: the game was authored as if the bottle were counted (pipeline, not changed here).
+- **Fix:** branch `c-study-c` (stream C), "Refs #157": `ammoLine` in `packages/runtime/src/ui/open/ammo.ts`, read by the card and the wheel: a gun shows rounds, a counted throwable "3 left" / "None left", a weapon without an ammo item nothing about ammo.
+- **Check:** `packages/runtime/src/ui/open/open.test.ts` > "weapon card and wheel say what a weapon has (#157)" (both tests fail on the old card and wheel).
+- **Rule:** HUD text about a weapon comes from the sim's own rule for it (ammo item or none); fixed fallback words are not used for cases they do not describe.
+- **Round C:** (to be replayed)
+
 ## assets
 
 ### #58: Library gaps: no goat mount, no scarecrow or crow, no hotel interior, no clockwork owlet
