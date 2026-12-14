@@ -28,7 +28,7 @@ export function initScript(o) {
   }
   // Events too frequent to log one by one are counted instead.
   const NOISY = new Set(["move_fx", "shake", "hitstop", "flash", "attack", "shoot", "tell", "spawn", "hit", "blocked", "ambience", "crash", "block", "weapon", "say", "save", "clock_tick"]);
-  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0 });
+  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0, fight: !!o.fight });
   // Frames per second of the page (the renderer draws once per animation frame).
   let frames = 0, since = performance.now();
   const count = (t) => {
@@ -61,8 +61,20 @@ export function initScript(o) {
           };
           for (const type of ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "pointerdown", "pointerup"]) window.addEventListener(type, stop, true);
         }
-        if (NOISY.has(e.t) && !(e.t === "hit" && e.killed)) continue;
-        if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e });
+        // Fight log: who was attacking when the player was hurt (the sim's hurt event carries no source).
+        let extra = null;
+        if (e.t === "player_hurt" && st.fight) {
+          try {
+            const vs = c.state, pl = vs?.entities?.find((x) => x.id === vs.player.entity);
+            extra = { hpAfter: vs?.player?.hp };
+            extra.near = (vs?.entities ?? []).filter((x) => x.hp > 0 && pl && x.id !== pl.id && (x.kind === "boss" || x.kind === "enemy" || x.kind === "projectile" || x.kind === "zone") && Math.hypot(x.x - pl.x, x.y - pl.y) < 6)
+              .sort((x, y) => Math.hypot(x.x - pl.x, x.y - pl.y) - Math.hypot(y.x - pl.x, y.y - pl.y)).slice(0, 4)
+              .map((x) => ({ ref: x.ref, kind: x.kind, d: Math.round(Math.hypot(x.x - pl.x, x.y - pl.y) * 100) / 100, anim: x.anim, animT: x.animT, tels: (x.telegraphs ?? []).map((t) => t.kind ?? t.shape ?? "tel") }));
+          } catch (err) { extra = { nearErr: String(err).slice(0, 80) }; }
+        }
+        const foeAct = (e.t === "tell" || e.t === "attack" || e.t === "shoot") && e.id !== c.state?.player?.entity;
+        if (NOISY.has(e.t) && !(e.t === "hit" && e.killed) && !(foeAct && st.fight)) continue;
+        if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e, ...(extra ?? {}) });
       }
       return ev;
     };

@@ -13,6 +13,8 @@
 //   --url URL          play this page instead (a published game needs no token); --game-id ID with --site
 //   --out DIR          where to write (default <run-dir>/live)
 //   --budget MIN       wall-clock minutes for the whole run (default 40); the report is written when it ends
+//   --fight-log        log every foe tell, attack and shot, and with each hurt the foes, shots and zones within
+//                      6 tiles (their anim and telegraphs): what hit the player (scripts/study/live/fights.mjs reads it)
 //   --size WxH         viewport (default 1280x720, deviceScaleFactor 1)
 //   --camera overhead|chase|first   the open-world camera, as the player's remembered choice
 //   --renderer 3d|2d|auto           open worlds: the renderer choice (default 3d: what a person with a GPU
@@ -121,7 +123,7 @@ const context = await browser.newContext({
   viewport: { width: W, height: H }, deviceScaleFactor: 1, ignoreHTTPSErrors: true,
   ...(touch ? { hasTouch: true, isMobile: true } : {}),
 });
-await context.addInitScript(initScript, { gameId, token, renderer: renderer === "auto" ? "" : renderer, camera });
+await context.addInitScript(initScript, { gameId, token, renderer: renderer === "auto" ? "" : renderer, camera, fight: flag("fight-log") });
 const page = await context.newPage();
 
 // ---------------------------------------------------------------- what the page reports
