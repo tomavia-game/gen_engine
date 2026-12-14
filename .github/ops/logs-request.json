@@ -1,0 +1,8 @@
+{
+  "note": "task 8: why the live Savant job 9tzbaahgv9v6s92j failed with no tokens (stream A)",
+  "group": "worker",
+  "pattern": "9tzbaahgv9v6s92j",
+  "minutes": 90,
+  "context": true,
+  "limit": 400
+}
