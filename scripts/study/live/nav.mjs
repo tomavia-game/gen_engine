@@ -256,3 +256,103 @@ export function axisKeys(dx, dy) {
   else if (dx > 0) k.push("KeyD");
   return k;
 }
+
+/**
+ * Side view: a route over standing spots (page side). A spot is a column and a floor row: the tile is
+ * standable (solid, one-way, ladder) and the two above it are free. Moves: walk to the next column,
+ * step off and fall to the floor below, jump to a spot within the jump envelope (`sideReach`), climb a
+ * ladder. Dijkstra from the player's spot to the spot nearest the target. Returns the moves, each
+ * `{ x, f, how }` with how "walk" | "fall" | "jump" | "ladder", or null.
+ */
+export function routeSide([to, reach]) {
+  const c = document.querySelector("[data-gen-player]")?.__genPlayer;
+  const s = c?.state;
+  const area = c?.builtWorld?.areas?.[s?.areaId];
+  const pe = s?.entities.find((e) => e.id === s.player.entity);
+  if (!area || !pe) return null;
+  const W = area.w, H = area.h, sim = c.sim;
+  const tile = (x, y) => (x < 0 || x >= W ? 1 : y < 0 ? 0 : y >= H ? 0 : area.tiles[y * W + x]);
+  const solid = (x, y) => (x < 0 || x >= W ? true : y < 0 || y >= H ? false : sim.solidAt(x + 0.5, y + 0.5));
+  const free = (x, y) => !solid(x, y) && tile(x, y) !== 4;
+  const standable = (x, y) => solid(x, y) || tile(x, y) === 2 || tile(x, y) === 3;
+  const spot = (x, f) => x >= 0 && x < W && f > 1 && f < H && standable(x, f) && tile(x, f) !== 4 && free(x, f - 1) && free(x, f - 2);
+  const id = (x, f) => f * W + x;
+  const floorBelow = (x, y) => {
+    for (let f = Math.max(2, y); f < H; f++) {
+      if (!free(x, f - 1)) return -1;
+      if (spot(x, f)) return f;
+    }
+    return -1;
+  };
+  const sx = Math.floor(pe.x), sf = floorBelow(sx, Math.floor(pe.y - 0.5) + 1);
+  if (sf < 0) return null;
+  const tx = Math.floor(to.x), ty = Math.floor(to.y);
+  const up = Math.floor(reach.climb), gap = Math.floor(reach.gap);
+  const n = W * H;
+  const dist = new Float32Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), how = new Array(n);
+  const open = [[0, id(sx, sf)]];
+  dist[id(sx, sf)] = 0;
+  let best = id(sx, sf), bestD = Math.hypot(sx - tx, sf - 1 - ty);
+  const push = (x, f, cost, i, h) => {
+    const j = id(x, f);
+    if (dist[i] + cost < dist[j]) {
+      dist[j] = dist[i] + cost;
+      prev[j] = i;
+      how[j] = h;
+      open.push([dist[j], j]);
+    }
+  };
+  let steps = 0;
+  while (open.length && steps++ < 60000) {
+    let k = 0;
+    for (let q = 1; q < open.length; q++) if (open[q][0] < open[k][0]) k = q;
+    const [d, i] = open.splice(k, 1)[0];
+    if (d > dist[i]) continue;
+    const x = i % W, f = Math.floor(i / W);
+    const dt = Math.hypot(x - tx, f - 1 - ty);
+    if (dt < bestD) (bestD = dt), (best = i);
+    if (dt < 1.5) break;
+    for (const dx of [-1, 1]) {
+      if (spot(x + dx, f)) push(x + dx, f, 1, i, "walk");
+      else if (free(x + dx, f - 1) && free(x + dx, f - 2)) {
+        const g = floorBelow(x + dx, f);
+        if (g > 0) push(x + dx, g, 1 + (g - f) * 0.2, i, "fall");
+      }
+    }
+    // Ladders: up and down the column.
+    if (tile(x, f - 1) === 3 || tile(x, f) === 3) {
+      for (let y = f - 1; y > 1 && (tile(x, y) === 3 || tile(x, y - 1) === 3); y--) if (spot(x, y)) push(x, y, (f - y) * 1.2, i, "ladder");
+    }
+    // Jumps: needs headroom over the take-off spot, and the columns between free at the higher floor's body rows.
+    let head = 0;
+    while (head < up + 1 && free(x, f - 3 - head)) head++;
+    for (let dx = -gap; dx <= gap; dx++) {
+      if (!dx) continue;
+      for (let df = -Math.min(up, head); df <= 4; df++) {
+        const x2 = x + dx, f2 = f + df;
+        if ((Math.abs(dx) <= 1 && df === 0) || !spot(x2, f2)) continue;
+        const top = Math.min(f, f2) - 1 - Math.max(0, Math.min(head, 1));
+        let clear = true;
+        for (let cx = Math.min(x, x2) + 1; cx < Math.max(x, x2) && clear; cx++) if (!free(cx, top) || !free(cx, top - 1)) clear = false;
+        if (clear) push(x2, f2, 2 + Math.abs(dx) * 0.8 + Math.max(0, -df) * 0.6, i, "jump");
+      }
+    }
+  }
+  const moves = [];
+  for (let i = best; i >= 0 && prev[i] >= 0; i = prev[i]) moves.unshift({ x: i % W, f: Math.floor(i / W), how: how[i] });
+  return { moves, from: { x: sx, f: sf }, reached: bestD < 2 };
+}
+
+/** The side-view jump envelope a spec allows (tuning.ts sideEnvelope with SIDE's tables), in tiles; side-check.ts holds it to the engine. */
+export function sideReach(player, abilities) {
+  const tier = (t, v) => t[Math.max(1, Math.min(5, Math.round(v))) - 1];
+  const run = tier([6, 7, 8, 9, 10], player.speed), jh = tier([2.6, 3.1, 3.6, 4.1, 4.6], player.jump);
+  const g = (2 * jh) / 0.4 ** 2;
+  const air = 0.4 + Math.sqrt((2 * jh) / (g * 1.6));
+  let climb = jh, gap = run * air;
+  if (abilities.includes("double_jump")) (climb += jh * 0.85), (gap += run * air * 0.8);
+  if (abilities.includes("dash")) gap += 24 * 0.17;
+  if (abilities.includes("glide")) gap += run * 0.8;
+  // Required jumps stay within about 80% of the envelope (CLAUDE.md); plan inside it too.
+  return { climb: climb * 0.85, gap: gap * 0.8 };
+}

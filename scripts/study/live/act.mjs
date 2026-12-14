@@ -4,7 +4,7 @@
 // openBindings.ts). It is a simple player on purpose: where it makes no progress for a while it
 // records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
-import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys } from "./nav.mjs";
+import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
 const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
@@ -728,8 +728,33 @@ export class Player {
     }
   }
 
-  async sideMove(s, tgt) {
+  async sideMove(s, goal) {
     const { h } = this;
+    // Plan over standing spots (nav.mjs routeSide) and steer at the next spot; a jump move is taken off
+    // from its own spot. Without a plan the heuristics below steer at the goal itself.
+    const key = `${s.area}:${Math.round(goal.x)}:${Math.round(goal.y)}`;
+    if (this.sideFor !== key || (this.sideAge = (this.sideAge ?? 0) + 1) > 10) {
+      const reach = await h.page.evaluate(() => {
+        const p = document.querySelector("[data-gen-player]").__genPlayer.spec.player;
+        return { speed: p.speed, jump: p.jump };
+      });
+      this.sidePlan = await h.page.evaluate(routeSide, [{ x: goal.x, y: goal.y }, sideReach({ speed: reach.speed, jump: reach.jump }, s.abilities)]);
+      this.sideFor = key;
+      this.sideAge = 0;
+    }
+    let tgt = goal;
+    let planJump = null;
+    const moves = this.sidePlan?.moves;
+    if (moves?.length) {
+      const fx = Math.floor(s.x), ff = Math.round(s.y);
+      let i = moves.findIndex((m) => m.x === fx && Math.abs(m.f - ff) <= 1);
+      if (i >= 0) moves.splice(0, i + 1);
+      const next = moves[0];
+      if (next) {
+        tgt = { x: next.x + 0.5, y: next.f };
+        if (next.how === "jump" && Math.abs(next.x + 0.5 - s.x) > 1) planJump = next;
+      }
+    }
     const dx = tgt.x - s.x, dy = tgt.y - s.y;
     const dir = Math.abs(dx) < 0.4 ? 0 : dx > 0 ? 1 : -1;
     const pr = await h.page.evaluate(sideProbe, [dir || s.facing || 1]);
@@ -738,7 +763,8 @@ export class Player {
     // Climb a ladder toward a target above or below.
     if (pr.ladder && Math.abs(dy) > 1.5 && Math.abs(dx) < 2) keys.push(dy < 0 ? "KeyW" : "KeyS");
     let jump = 0;
-    if (pr.grounded) {
+    if (planJump && pr.grounded) jump = Math.min(26, 12 + Math.max(0, Math.round(s.y) - planJump.f) * 4);
+    else if (pr.grounded) {
       if (pr.wallAhead && pr.wallH > 0) jump = Math.min(24, 8 + pr.wallH * 4);
       else if (pr.gap > 0 || pr.hazardAhead) jump = 22;
       else if (dy < -1.5 && Math.abs(dx) < 4) jump = 22;
