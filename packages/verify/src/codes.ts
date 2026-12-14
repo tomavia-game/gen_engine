@@ -77,7 +77,7 @@ export const CODES = {
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "pace.short": { severity: "warn", desc: "The mid bot's play time, scaled for a person (PACE), is well under the length the game asks for (meta.minutes)." },
   "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
-  "quest.action_spent": { severity: "warn", desc: "A conversation's advance_quest on a quest whose talk stage names that person: talking passes the stage, so the engine ignores the action." },
+  "quest.action_spent": { severity: "warn", desc: "A greeting's advance_quest on a quest whose talk stage names that person, where every other stage passes by itself: talking already passes that stage and the engine ignores the action there. An advance that could be the way a stage passes is kept and not reported." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
   /* dialogue */

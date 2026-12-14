@@ -32,17 +32,16 @@ describe("protected names", () => {
     expect(findProtectedNames("There is a risk of rain tonight")).toEqual([]);
   });
 
-  it("protects an ordinary-phrase title only where it stands as a name of its own (#107)", () => {
+  it("protects an ordinary-phrase title wherever it stands in title case; lower-case use passes (#107)", () => {
     expect(COMMON_PHRASE_NAMES["Harvest Moon"]).toBe("Autumn Moon");
-    expect(findProtectedNames("Harvest Moon Stag")).toEqual([]);
-    expect(findProtectedNames("Defeat the Harvest Moon Stag in the Barley Field.")).toEqual([]);
-    expect(findProtectedNames("the harvest moon rises over the Great Harvest Moon Fair")).toEqual([]);
-    expect(findProtectedNames("Harvest Moon")).toEqual(["Harvest Moon"]);
+    expect(findProtectedNames("Harvest Moon Stag")).toEqual(["Harvest Moon"]);
     expect(findProtectedNames("A farming game like Harvest Moon.")).toEqual(["Harvest Moon"]);
-    expect(findProtectedNames("Run. Harvest Moon is the name of this place.")).toEqual(["Harvest Moon"]);
-    // Distinctive names are still found inside longer names.
-    expect(findProtectedNames("Mario Moon Stag")).toEqual(["Mario"]);
-    expect(findProtectedNames("The Hyrule Barley Field")).toEqual(["Hyrule"]);
+    // Longer titles are caught: no exemption by position.
+    expect(findProtectedNames("Far Cry Primal")).toEqual(["Far Cry"]);
+    expect(findProtectedNames("Story of Seasons Pioneers")).toEqual(["Story of Seasons"]);
+    expect(findProtectedNames("Sea of Stars Odyssey")).toEqual(["Sea of Stars"]);
+    // Ordinary lower-case use is not a title.
+    expect(findProtectedNames("We sang under the harvest moon, a far cry from home.")).toEqual([]);
     for (const n of Object.keys(COMMON_PHRASE_NAMES)) expect(CASE_SENSITIVE_NAMES, n).toContain(n);
   });
 

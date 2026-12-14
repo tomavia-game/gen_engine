@@ -504,7 +504,7 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   // Moves the game does not have: "jump" in a top-view game whose player cannot vault (the dodge is a roll).
   if (!canJump(spec)) {
     const say = (path: string, text: string) => {
-      if (JUMP.test(text)) add("text.no_such_move", path, `"${text}" tells the player to jump, but this top-view game has no jump.`, "Say dodge or roll (the dash button) instead of jump.");
+      if (saysJump(spec, text)) add("text.no_such_move", path, `"${text}" tells the player to jump, but this top-view game has no jump.`, "Say dodge or roll (the dash button) instead of jump.");
     };
     spec.bosses.forEach((b, bi) => b.phases.forEach((ph, pi) => say(`bosses[${bi}].phases[${pi}].bark`, ph.bark)));
     spec.text.hints.forEach((h, i) => say(`text.hints[${i}].text`, h.text));
@@ -539,6 +539,23 @@ export function doubleToasts(spec: Spec): { path: string; text: string; stageTex
 }
 
 const JUMP = /\bjump(s|ed|ing)?\b/i;
+
+/** The text with every name of the spec's own things blanked out, so "Jump Boots" or "Jumping Jack" never count as the verb. */
+export function maskNames(spec: Spec, text: string): string {
+  const names = namedEntities(spec).filter((e) => e.kind !== "quest").map((e) => e.name).filter((n) => JUMP.test(n)).sort((a, b) => b.length - a.length);
+  let out = text;
+  for (const n of names) out = out.split(n).join(" ".repeat(n.length));
+  return out;
+}
+
+/** "jump" as a bare verb outside the spec's names. */
+export function saysJump(spec: Spec, text: string): boolean {
+  return JUMP.test(maskNames(spec, text));
+}
+
+/** A sentence about getting out of an attack's way ("Jump out of the way when I slam"), not about crossing something a roll cannot cross. */
+export const DODGE_CONTEXT = /\b(out of the way|aside|away|clear|dodge|avoid|when (?:i|it|he|she|they)\b|slam|attack|swing|shockwave|wave|charge|bomb|blast|beam|strike|stomp|claw|bite|shot|fire)\b/i;
+export const CROSSING = /\b(pit|gap|chasm|ledge|spikes?|hole|platform|wall|fence|river|water|lava|across|onto|up)\b/i;
 /** Side view always jumps; in top view only the vault ability (held or gained from an item) is a jump. */
 export function canJump(spec: Spec): boolean {
   if (spec.meta.view !== "top") return true;
@@ -650,6 +667,10 @@ export function goneNames(before: Spec, after: Spec): string[] {
     const n = normName(e.name);
     if (ids.has(`${e.kind}:${e.id}`) || n.length < 4) continue;
     if (live.some((l) => l === n || l.includes(n))) continue;
+    // A cut quest's title is a stale name only when it is a real name ("The Lantern Route"): an
+    // instruction-shaped title ("Talk to Ode", "Find the Ledger Page") or one built around things that
+    // still exist would make every sentence giving that instruction look stale.
+    if (e.kind === "quest" && (startsWithVerb(e.name, true) || /^talk\b/i.test(e.name) || live.some((l) => l.length >= 4 && ` ${n} `.includes(` ${l} `)))) continue;
     out.add(e.name);
   }
   return [...out];
