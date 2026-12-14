@@ -4,6 +4,8 @@ import { ApiError } from "./api";
 import { clearRunningRevision, getRunningRevision, saveRunningRevision } from "./creator";
 import {
   charCount,
+  creatorAreaShown,
+  FORM_CLOSED_CODES,
   doneTitle,
   editsLeft,
   editsLeftText,
@@ -206,5 +208,15 @@ describe("creator store: the running revision", () => {
     expect(() => clearRunningRevision("g")).not.toThrow();
     vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ g: { jobId: 4 } }), setItem: () => {}, removeItem: () => {} });
     expect(getRunningRevision("g")).toBeUndefined();
+  });
+});
+
+describe("creator area: shown only when the server offers editing", () => {
+  it("needs the edit token and the server's revisions (absent when REVISIONS=0)", () => {
+    const info = { used: 0, limit: 3, history: [] };
+    expect(creatorAreaShown("tok", info)).toBe(true);
+    expect(creatorAreaShown("tok", undefined)).toBe(false);
+    expect(creatorAreaShown(undefined, info)).toBe(false);
+    expect(FORM_CLOSED_CODES).toEqual(["revision_broken", "revisions_off"]);
   });
 });

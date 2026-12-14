@@ -41,7 +41,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
 
   const problem = promptProblem(text);
   const over = text.trim().length > REVISION_LIMITS.promptChars;
-  const blocked = !!running || left === 0 || revision.submitting;
+  const blocked = !!running || left === 0 || revision.submitting || revision.broken;
   const help = notifyHelp(permission);
 
   async function toggleNotify(want: boolean) {

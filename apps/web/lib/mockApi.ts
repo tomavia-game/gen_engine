@@ -730,7 +730,8 @@ const REV_STAGES: { id: StageId; label: string; span: [number, number]; note: st
 
 function revisionInfo(g: MockGame): RevisionInfo {
   const history = g.history ?? [];
-  return { used: history.length, limit: REVISION_LIMITS.perGame, history, ...(g.activeRevision ? { activeJobId: g.activeRevision } : {}) };
+  // As the server: the running edit is counted from the moment it starts (and given back if it ends in a way that does not count).
+  return { used: history.length + (g.activeRevision ? 1 : 0), limit: REVISION_LIMITS.perGame, history, ...(g.activeRevision ? { activeJobId: g.activeRevision } : {}) };
 }
 
 /** Apply ended revisions of a game (publish, or release the lock) before anyone reads it. */

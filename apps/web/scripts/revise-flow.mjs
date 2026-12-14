@@ -231,7 +231,30 @@ try {
     });
   }
 
-  // 4. Two published edits.
+  // 4. Controls saved by the creator survive a revision (code-review-1 finding 1). Saved
+  // through the API as stream D's route takes them; this publishes a version of its own.
+  const CONTROLS = { keyboard: { jump: ["KeyZ"] } };
+  await check("save the game's controls through the API", async () => {
+    const res = await page.evaluate(async ({ id, controls }) => {
+      const token = JSON.parse(localStorage.getItem("gen.games.v1") ?? "{}")[id];
+      const r = await fetch(`/api/games/${encodeURIComponent(id)}/controls`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-edit-token": token },
+        body: JSON.stringify({ editToken: token, controls }),
+      });
+      return { status: r.status, body: await r.json() };
+    }, { id: gameId, controls: CONTROLS });
+    assert(res.status === 200, `status ${res.status}: ${JSON.stringify(res.body).slice(0, 200)}`);
+    return `the game is now version ${res.body.game?.version}`;
+  });
+  const bundleControls = () =>
+    page.evaluate(async (id) => {
+      const g = (await (await fetch(`/api/games/${encodeURIComponent(id)}`)).json()).game;
+      const b = await (await fetch(g.specUrl)).json();
+      return { version: g.version, controls: b.spec?.controls ?? null };
+    }, gameId);
+
+  // 5. Two published edits.
   const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro"];
   let version = version0;
   for (let i = 0; i < requests.length; i++) {
@@ -279,6 +302,13 @@ try {
       version = v;
       return detail;
     });
+    if (i === 0) {
+      await check("the saved controls are still in the revised version", async () => {
+        const got = await bundleControls();
+        assert(JSON.stringify(got.controls) === JSON.stringify(CONTROLS), `version ${got.version} has controls ${JSON.stringify(got.controls)}`);
+        return `version ${got.version}: ${JSON.stringify(got.controls)}`;
+      });
+    }
   }
   await check("a notification was sent for the first published edit (asked for, drawer closed)", async () => {
     const notes = await page.evaluate(() => window.__notes ?? []);
@@ -286,7 +316,7 @@ try {
     return `${notes.length}: ${notes[0].title}`;
   });
 
-  // 5. The fourth: the panel says none are left, the server refuses plainly.
+  // 6. The fourth: the panel says none are left, the server refuses plainly.
   await check("fourth edit refused plainly", async () => {
     await page.click("[data-testid=creator-button]");
     await page.waitForSelector("[data-testid=creator-drawer][open]");
@@ -310,7 +340,7 @@ try {
     return `${count} / server ${res.status}: ${res.body.error}`;
   });
 
-  // 6. The history: every counted edit with how it ended; the unsupported request is not there.
+  // 7. The history: every counted edit with how it ended; the unsupported request is not there.
   await check("history lists the three counted edits, newest first, with how each ended", async () => {
     const items = page.locator("[data-testid=revise-history] > li");
     const n = await items.count();
@@ -329,7 +359,7 @@ try {
   });
   await page.keyboard.press("Escape");
 
-  // 7. A reload keeps the count (from the server, with the token).
+  // 8. A reload keeps the count (from the server, with the token).
   await check("reload: the creator still sees the count", async () => {
     await page.reload();
     await page.waitForSelector("[data-testid=creator-button]");
@@ -337,7 +367,7 @@ try {
     return `title "${await page.title()}"`;
   });
 
-  // 8. Someone else: no creator button, no drawer, no request for revisions.
+  // 9. Someone else: no creator button, no drawer, no request for revisions.
   await check("a fresh browser sees no creator area", async () => {
     const other = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p2 = await other.newPage();

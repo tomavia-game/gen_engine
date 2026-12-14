@@ -12,6 +12,18 @@ export function revisionInfoOrEmpty(info: RevisionInfo | undefined): RevisionInf
   return info ?? { used: 0, limit: REVISION_LIMITS.perGame, history: [] };
 }
 
+/**
+ * Whether the creator area (the "Edit game" button and drawer) is shown: only to the holder
+ * of the edit token, and only once the server sent `revisions` for the game. A server with
+ * editing switched off (REVISIONS=0) sends none, so the area stays hidden.
+ */
+export function creatorAreaShown(editToken: string | undefined, info: RevisionInfo | undefined): boolean {
+  return !!editToken && !!info;
+}
+
+/** Error codes after which the request form stays disabled: editing this game cannot go on. */
+export const FORM_CLOSED_CODES: readonly string[] = ["revision_broken", "revisions_off"];
+
 export function editsLeft(info: Pick<RevisionInfo, "used" | "limit">): number {
   return Math.max(0, info.limit - info.used);
 }
