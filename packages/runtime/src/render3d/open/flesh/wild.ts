@@ -18,6 +18,7 @@
  *   not at the hidden body's shoulder.
  */
 import * as THREE from "three";
+import { skyTest } from "../../../assets/skyFloor";
 import { Flag, type Creature, type EntityView, type SimEvent, type SimState } from "@gen/spec";
 import type { PlaceholderArt } from "../../../assets/placeholders";
 import type { Visual } from "../../../assets/library";
@@ -66,6 +67,8 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
   ctx.group.add(root);
   const { tex, lib, shared, blobs } = ctx.init;
   const high = ctx.init.quality === "high";
+  // Open sky between islands is water to the sim: nothing to fish on, so no line or bobber there.
+  const sky = skyTest(ctx.init.area);
   // Moving animals fade across the band; crops stand still and need no fade.
   const animalCards = new DynCards(shared, { lean: 0.35, castShadow: high, seeThru: true, fade: true });
   const cropCards = new DynCards(shared, { lean: 0.35, castShadow: false });
@@ -183,7 +186,7 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
 
     finish(state: SimState, _dt: number, px: number, py: number) {
       const f = state.open?.needs?.fishing;
-      if (!f) {
+      if (!f || sky?.(f.x, f.y)) {
         line.visible = bobber.visible = false;
         return;
       }
