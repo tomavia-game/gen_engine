@@ -105,6 +105,24 @@ All six rulings were accepted and built; none was disputed.
 
 What stays possible and is written in `docs/OPERATIONS.md`: someone who knows a published game's real ids can send false outcomes for that game inside the caps, which moves that game's own numbers and, by faking about half the games of a kind, a cross-game median. `auto` is self-declared.
 
+### Where client-sent data is handled (for a security read)
+
+A batch is the only thing a client sends. Its path, with the one place each rule lives:
+
+| Step | File | What is checked or done there |
+|---|---|---|
+| 1. The contract | `packages/spec/src/telemetry.ts` (`TelemetryBatch`, `TelemetryEvent`, strict objects) | Every string is an id by pattern (`[A-Za-z0-9_.:#-]{1,48}`), a session id by pattern, or an enum; every number is bounded; unknown fields are rejected. The only free-form strings a batch can hold are those ids and `build`. |
+| 2. The route | `packages/server/src/telemetry.ts` (`createTelemetryRoute`, `batchInVocabulary`) | Body limit 24 kB (`readJson`), `parseTelemetryBatch`, objective kinds must be keys of `OBJECTIVES` and action names members of `TELEMETRY_ACTIONS`; the game must exist, be published and not be behind the batch's version; drafts are answered and dropped; counters: per sender per day, per sender per game per day (sessions), global per day. The sender is a hash of the address with a daily random secret from storage (`getOrCreateDailySecret`); the address is never stored or logged. A batch's content is never logged. |
+| 3. The raw store | `packages/server/src/storage/aws.ts`, `local.ts` (`putTelemetry`, `listTelemetry`) | The stored document is exactly the parsed batch. Table items `tel#<day>`, 90-day TTL; locally `.data/telemetry/`, outside the folder `/api/files/` serves. Read back through `parseTelemetryBatch` again. |
+| 4. The closed set | `packages/telemetry/src/aggregate/closed.ts` (`closedSetFromSpec`, `sanitizeBatch`), fed by `packages/server/src/telemetryExport.ts` (`closedFromStorage`, `bundleAreas`) | **The one gate between client strings and files.** Built from the game version's own published bundle. Events with ids the game does not have are dropped; `k`, `main`, `mk`, the header's `kind` and `diff` are overwritten from the bundle; `by` is a bundle id, one of `FALL_WORDS`, or "unknown"; action names are filtered to `TELEMETRY_ACTIONS`; `build` is removed; durations and counters are clamped. The result is the branded `SanitizedBatch`. |
+| 5. The fold | `packages/telemetry/src/aggregate/acc.ts` (`foldBatch`), `export.ts` (`runExport`) | Accepts only `SanitizedBatch`. Batches of drafts and of versions with no bundle are skipped. Automated sessions go to their own section. Games under three plays stay in the private pending store. |
+| 6. The files | `aggregate/summary.ts`, `catalog.ts`, `lessons.ts`, `calibration.ts` | Keys and string values in the written files are closed-set ids, vocabulary ids and words the code writes. Lesson sentences come from fixed templates, vocabulary names and numbers. Cross-game numbers: per-game medians, then the median across games, clamped, with floors of sessions and of three distinct games. `parseLessons` (spec) refuses a file whose lesson has a subject outside `isLessonSubject`, an id that does not match, or text outside `LESSON_TEXT`. |
+| 7. The live copy | `packages/server/scripts/telemetry-export.ts` (`storeLive`), `storage` (`putPlayData`, `getPlayData`), `packages/server/src/playData.ts` | The three aggregate objects as the export wrote them, in the private table; read by the job host with a cache. |
+| 8. The prompt | `packages/pipeline/src/lessons.ts` (`loadRunLessons`, `trustedLesson`, `lessonsBlock`), one call in `stages/design.ts` | `parseLessons`, then per lesson again: subject in the vocabulary for its topic, confidence "ok", at least 30 sessions and 3 games, text at most 240 characters from the plain set; at most 6 lines and 1,600 characters; off with `PIPELINE_TELEMETRY=0`; only the `context` part of the brief and skeleton requests. The numbers inside a sentence are the only client-influenced content that can reach a prompt. |
+| Other readers | G: `packages/verify` human calibration (through `parseCalibration`); F: reference ranking (through `parseTelemetryIndex`) | Numbers only; each clamps on its own side. |
+
+Tests that try to break it: `packages/telemetry/src/aggregate/hostile.test.ts`, `packages/server/src/telemetry.test.ts`, `packages/pipeline/src/lessons.test.ts` (hostile lessons), `packages/pipeline/src/lessons.seam.test.ts`.
+
 ### Evidence (acceptance rows 7.1 to 7.5)
 
 Commands are run from the repository root; the browser flow is `scripts/heavy.sh --browser node apps/web/scripts/telemetry-e2e.mjs --full --out <dir>` (it starts its own site with the fixture pipeline; `--base <url>` uses a running one).
