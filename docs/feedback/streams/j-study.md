@@ -120,9 +120,9 @@ Limits measured: all eight jobs were accepted from this machine (the eighth was 
 | Row | What was run | Result | Where |
 |---|---|---|---|
 | 4.2 | Round A: eight jobs on the live site through `scripts/study/make.mjs` | Seven games, one failed build; table above. Round B (at least 12 on the code that ships) not started | `scripts/study/rounds/a/`, this doc |
-| 4.3 | | open | |
-| 4.4 | | open | `docs/study/2026-12-14/` |
-| 4.5 | Labels created: `study-2026-12-14`, `area:*`, `severity:*` | open | |
+| 4.3 | Round A: `botplay.ts` on all seven games (every skill and three seeds for regional games; every story mission chained, side missions, escape probes for open worlds). The real-player pass is not done yet | The bot finishes all seven; six are finishable without their main content | `docs/study/2026-12-14/data/<slug>/botplay.md` |
+| 4.4 | Round A: one doc per job, eight docs (the failed build included) | 115 findings | `docs/study/2026-12-14/<slug>.md` |
+| 4.5 | Round A: 115 findings deduplicated to 90 issues, filed with `scripts/study/file-issues.mjs`; every doc entry links its issue | #33 to #122, tracking #123 (6 blocker, 32 major, 39 minor, 13 polish) | `docs/study/2026-12-14/ISSUES-A.md`, `issues-a.json` |
 | 4.6, 4.7 | The file's shape is set | open | `docs/study/ROOT-CAUSES.md` |
 
 ### Rulings from the design review (docs/feedback/reviews/design-review-1.md, received 07:38 UTC) and what changes
