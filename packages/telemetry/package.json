@@ -1,0 +1,23 @@
+{
+  "name": "@gen/telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@gen/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@gen/sim": "workspace:*",
+    "@gen/verify": "workspace:*",
+    "@gen/worldgen": "workspace:*"
+  }
+}

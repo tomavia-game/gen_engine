@@ -1,0 +1,223 @@
+/**
+ * Reference cards: what a published game is made of, kept so later games can learn from
+ * it (docs/feedback/streams/f-gallery.md, docs/REFERENCES.md).
+ *
+ * A card is written when a version of a game is published. It records what the game is,
+ * which art it used, which proven combinations it is made of and how verification went.
+ * During generation the pipeline retrieves the closest cards and builds a ReferencePack
+ * from those that are close enough; below the threshold nothing is used.
+ *
+ * No story text. A card never holds a name, a line of dialogue, quest text, the title,
+ * the synopsis or anything from the story bible, and no entity id (ids are derived from
+ * names). Everything in it is one of: a vocabulary id, a tier or number, a library asset
+ * id, a URL of a sprite, an axis option id, a lowercase keyword of the creator's request,
+ * or look tags (the visual description an entity was matched to art with). The type has
+ * no free-text field besides `look` and `concept` on purpose; `concept` is assembled by
+ * code from axis ids and keywords, never copied from a model's prose.
+ */
+import type { Asset } from "./assets";
+
+export const REFERENCE_CARD_VERSION = 1;
+
+/** The kinds of thing a piece of art was chosen for. Never an entity id. */
+export type ReferenceRole = "player" | "enemy" | "boss" | "npc" | "item" | "weapon" | "object" | "vehicle" | "creature" | "ped";
+
+/** One entity's art: what it was described as and what was chosen. */
+export interface ReferenceArt {
+  role: ReferenceRole;
+  /** The vocabulary id behind the entity when it has one (enemy archetype, boss movement, object type, weapon kind, vehicle kind). */
+  vocab?: string;
+  /** The entity's look tags: a visual description, not story. */
+  look: string;
+  /** Library asset id. */
+  asset: string;
+  hue?: number;
+}
+
+/** A sprite generated for the game, reusable as it is. */
+export interface ReferenceSprite {
+  role: ReferenceRole;
+  vocab?: string;
+  /** What the sprite was asked to show (the look tags it was generated from). */
+  look: string;
+  url: string;
+  /**
+   * The manifest entry a bundle needs to draw it (frames, size, facing), with `id`
+   * rewritten to `ref:<gameId>:<n>` and `name` to the look tags, so nothing name-derived is left.
+   */
+  asset: Asset;
+}
+
+/** A world slot's choice: keys are biome and role based (`terrain:forest:ground`), never entity ids. */
+export interface ReferenceWorldArt {
+  slot: string;
+  asset: string;
+}
+
+/** An enemy as proven: archetype and tiers only. */
+export interface ReferenceEnemy {
+  archetype: string;
+  toughness: number;
+  speed: number;
+  power: number;
+  aggression: number;
+  element: string;
+  flying: boolean;
+  /** Id of a library gameplay element or the name-free steps of a custom behaviour, when it had one. */
+  element_id?: string;
+}
+
+export interface ReferenceBoss {
+  movement: string;
+  toughness: number;
+  flying: boolean;
+  phases: { untilHpPct: number; attacks: { pattern: string; power: number; speed: number; element: string }[] }[];
+  /** Balance multipliers verification settled on for this fight (keys with the boss id removed). */
+  balance?: Record<string, number>;
+  /** How the mid-skill bot fared: seconds, health lost, attempts. */
+  fight?: { seconds: number; hpLostPct: number; attempts: number };
+}
+
+/** A region's make-up: layout, biome, pacing and enemy mix by archetype. */
+export interface ReferenceRegion {
+  layout: string;
+  biome: string;
+  size: string;
+  difficulty: number;
+  lighting: string;
+  weather: string;
+  beats: string[];
+  /** Enemy mix: indexes into `made.enemies` with weights. */
+  mix: { enemy: number; weight: number }[];
+  /** Index into `made.bosses`, or -1. */
+  boss: number;
+  waves?: { count: number; seconds: number };
+  /** Open worlds: the district set-up. */
+  district?: { style: string; density: number; traffic: number; peds: number; water: string; safe: boolean };
+}
+
+/** Open worlds: the name-free shape of the sandbox. */
+export interface ReferenceOpen {
+  family: string;
+  camera?: string;
+  /** Which opt-in systems the game used (explore, life, needs, story, jobs, properties, creatures...). */
+  systems: string[];
+  vehicles: { kind: string; speed: number; handling: number; toughness: number }[];
+  /** Recipe ladder: tool tier and ingredient count per recipe, station kind when it needs one. */
+  recipes: { tier: number; inputs: number; station: string }[];
+  /** Missions as objective-type sequences, with whether the bot proved them as written. */
+  missions: { story: boolean; objectives: string[]; fails: string[]; outcome: "proven" | "simplified" | "cut" }[];
+}
+
+export interface ReferenceCard {
+  v: typeof REFERENCE_CARD_VERSION;
+  gameId: string;
+  /** The published version the card describes. */
+  version: number;
+  /** When the card was written (ms). */
+  at: number;
+  /** Made with the creator's 18+ confirmation. Such a card is never used for a game made without it. */
+  mature: boolean;
+
+  /** What the game is. */
+  what: {
+    kind: "regional" | "open";
+    view: "side" | "top";
+    render: "2d" | "3d";
+    /** Open-world family (city, survival...) or "". */
+    family: string;
+    /** Onboarding axis id to option id (genre, combat, structure, progression, narrative, tone, length, difficulty...). */
+    axes: Record<string, string>;
+    /** Lowercase content words of the creator's request, proper nouns and protected names removed. */
+    keywords: string[];
+    /** One line assembled by code from the axes and keywords; what the embedding is made from. */
+    concept: string;
+    /** Embedding of `concept`; absent when the call failed (similarity then uses keywords and axes). */
+    embedding?: { model: string; vector: number[] };
+  };
+
+  /** What it used. */
+  used: {
+    art: ReferenceArt[];
+    world: ReferenceWorldArt[];
+    sprites: ReferenceSprite[];
+    /** Look: treatment, UI theme, sound kit, music moods, palettes (all vocabulary ids). */
+    look: Record<string, string>;
+    palettes: string[];
+  };
+
+  /** What it is made of. */
+  made: {
+    abilities: string[];
+    weapons: { kind: string; element: string; power: number; speed: number }[];
+    enemies: ReferenceEnemy[];
+    bosses: ReferenceBoss[];
+    regions: ReferenceRegion[];
+    /** Quest objective types used, in order of first use. */
+    objectives: string[];
+    /** Systems switched on (xp drafts, shops, waves, permadeath, time limit...), as short ids. */
+    systems: string[];
+    win: string;
+    /** All balance multipliers verification derived, keyed by kind only (entity ids removed) where possible. */
+    balance: Record<string, number>;
+    open?: ReferenceOpen;
+  };
+
+  /** How well it did. */
+  outcome: {
+    /** Verification passed with a won playtest. */
+    verified: boolean;
+    /** Repair rounds the pipeline needed, and what the open-world ladder did. */
+    repairRounds: number;
+    ladder?: { path: string; cut: number; simplified: number };
+    /** Issue codes still open at the end (warnings), most frequent first. */
+    openCodes: string[];
+    playtest?: { seconds: number; deaths: number; skill: string };
+    /** From stream H's play summaries when present: how people fared. */
+    people?: { plays: number; finishedPct: number; medianMinutes: number };
+  };
+}
+
+/** A proven art choice offered to asset resolution. */
+export interface PackArt extends ReferenceArt {
+  /** The card it came from and how close that game is (0 to 1). */
+  from: string;
+  score: number;
+}
+
+export interface PackSprite extends ReferenceSprite {
+  from: string;
+  score: number;
+}
+
+/**
+ * What a new game may reuse, built only from cards above the similarity threshold. Holds
+ * vocabulary ids, tiers, asset ids and look tags only: nothing in it can carry story text
+ * into a prompt.
+ */
+export interface ReferencePack {
+  /** The cards used, closest first. */
+  sources: { gameId: string; score: number; kind: "regional" | "open"; genre: string }[];
+  art: PackArt[];
+  world: (ReferenceWorldArt & { from: string })[];
+  sprites: PackSprite[];
+  /** Proven combinations, each tagged with its source. */
+  enemies: (ReferenceEnemy & { from: string })[];
+  bosses: (ReferenceBoss & { from: string })[];
+  regions: (ReferenceRegion & { from: string })[];
+  open?: ReferenceOpen & { from: string };
+}
+
+/** What a job reused, for the creator: plain sentences and the counts behind them. */
+export interface ReuseNote {
+  /** Shown on the progress screen, e.g. "Used art that worked in 2 similar games for 5 characters." */
+  lines: string[];
+  /** Number of published games the references came from (0 = nothing was close enough). */
+  games: number;
+  art: number;
+  sprites: number;
+  combinations: number;
+}
+
+/** The fields of a card that are allowed to hold free text (for the no-story-text tests). */
+export const REFERENCE_TEXT_FIELDS = ["look", "concept", "url", "file"] as const;

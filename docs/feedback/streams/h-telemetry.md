@@ -43,4 +43,55 @@ Branch `claude/dazzling-turing-xmvez6-telemetry`. Budget share: $1. Request 7 in
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+Spend so far: **$0.00** of $1.
+
+### Design (2026-12-14)
+
+The path of one play, end to end:
+
+```
+browser: GamePlayer ── state + events ──► recorder (pure, @gen/telemetry)
+                                            │ take() every 30 s and on page hide
+                                            ▼
+          collector (runtime/src/telemetry) ── sendBeacon / fetch keepalive ──► POST /api/telemetry
+API: parse (TelemetryBatch) ─► game exists? ─► rate limits ─► private table item, 90-day TTL
+                                                               (local: .data/telemetry/<day>/…json)
+workflow telemetry-export (daily, or on request): read raw batches after the cursor
+   ─► fold into per-game accumulators ─► telemetry/games/<id>.json, index.json,
+      lessons.json + LESSONS.md, calibration.json, state.json ─► commit to main [skip ci]
+consumers: G reads calibration.json, F reads index.json, the pipeline reads lessons.json,
+           the site shows a game's summary. Each treats an empty file as "no data".
+```
+
+**Contracts** (all additive; `packages/spec/src/telemetry.ts`, exported from the spec's index):
+
+- `TelemetryBatch`: the wire format. A header (random session id made for one play, game id and version, device class, input kind, kind of game, difficulty, renderer, camera, build) and compact events: `begin`, `stage`, `stage_done`, `quest_done`, `mission`, `fall`, `stuck`, `again`, `boss`, `help`, `quit`, `resume`, `restart`, `end`; plus per batch a position grid per area (counts on coarse cells), presses per action, rebound actions and seconds per frame-rate bucket. Only spec ids, enums and small integers: the schema is strict, so a field that is not listed is rejected. No account, name, free text, IP or user agent.
+- `TELEMETRY_LIMITS`: 24 kB per batch, 240 events, 400 batches per session, a flush every 30 s, 90 days of raw retention, positions in files only from 3 sessions, low confidence under 10.
+- File formats: `Calibration` (for G), `GameFared` and `TelemetryIndex` (for F and the gallery), `Lesson` and `Lessons` (for the pipeline). Each has an `EMPTY_…` value and a `parse…` that returns it for anything unreadable, so a consumer cannot fail on the file.
+
+**Decisions and their reasons**
+
+1. *Raw events go in the DynamoDB table, not the bucket.* The whole bucket is served by CloudFront, so nothing under any S3 prefix is private; the table is private, has TTL, and both the API role and the deploy user (which the export workflow uses) can already write and query it. **No stack change is needed.** Items: `pk = tel#<UTC day>`, `sk = <received ms, zero padded>#<random>`, `doc` (the validated batch as JSON), `ttl` = 90 days. Keys ordered by arrival time are what make the export incremental.
+2. *The export is incremental and the files are the memory.* Raw batches expire, but "every game ever" must stay. So each game's file holds a mergeable accumulator (counts, sums, fixed-bucket histograms for medians, sparse grids) and the numbers derived from it. `telemetry/state.json` holds the cursor (day and last sort key). An export reads only batches after the cursor (leaving the last two minutes for late writers), folds them in and moves the cursor; a failed run commits nothing and repeats. Every aggregate is a pure fold over events, never a join across a session's batches: the recorder puts what would need a join into the event itself (the attempt number in `boss`, the visit count in `again`, `quit` cancelled by a later `resume`).
+3. *A new package `@gen/telemetry`* (imports `@gen/spec` only) holds the recorder and the aggregator, so the same recorder runs in the browser and under the headless bots, and the server, the export script and the tests share one aggregator. The browser collector (`packages/runtime/src/telemetry/`) is only the shell: session id, opt-out, do-not-track, transport, wiring. The committed files are imported as JSON through `@gen/telemetry/data` (not re-exported from the index, so the browser bundle never carries them); an import works in the Lambda bundle, where reading the repository at run time would not. "Absent" therefore means "the empty file committed with the code".
+4. *Bot baselines come from the same recorder.* The calibration compares people with the bot. The export plays the mid-skill bot through the recorder on a game's published bundle (once per game version, only for games with enough human sessions, cached in `telemetry/baselines/`), which gives per-stage bot seconds in exactly the units of the human data. The same harness makes the synthetic sessions the aggregator is tested on.
+5. *Rate limits without storing an IP.* Per batch: the game must exist (ids cached in the Lambda), `seq` is bounded, one counter per day keyed by a hash of (IP, day) caps a single sender, one global counter per day caps the table's cost. The hash is in a counter that expires in two days and is never written next to an event; events carry nothing that links to it.
+6. *Privacy rules in the files.* Session ids never leave the raw store. Position data (heat grid, stuck hotspots) appears in a game's file only from 3 sessions; under 10 sessions everything is marked low confidence. Lessons and calibration rows carry their sample sizes.
+7. *The off switch* is one row in the pause menu, remembered in `localStorage` (`gx.telemetry`), and the browser's do-not-track or Global Privacy Control signal counts as off. Nothing is recorded in verification (`onShots`) or without a game id.
+8. *Commits by the workflow* touch only `telemetry/**`, which no deploy workflow watches, and carry `[skip ci]`.
+
+**Order and workers** (Opus sub-agents in their own worktrees; the lead wrote the contract and the package skeleton first so they can run in parallel):
+
+| Package of work | What | Where |
+|---|---|---|
+| W1 recorder | The pure recorder: stage and mission tracking, falls with their cause, stuck detection (idle, circling, far, wander), boss attempts, re-entries, the grid, action counts, frame-rate buckets, batch limits; tests against scripted state and the fixture games played by the bots | `packages/telemetry/src/record/` |
+| W2 route and storage | `POST /api/telemetry`, validation, limits, `putTelemetry` and `listTelemetry` on both storage adapters, tests | `packages/server/` |
+| W3 collector | The browser shell, the pause-menu switch, do-not-track, the notice on the play page, wiring in the player controller and the web app | `packages/runtime/src/telemetry/`, `apps/web` |
+| W4 aggregator and export | Accumulators, per-game summaries, the index, lessons (JSON and a readable page), calibration, bot baselines, the export script and workflow | `packages/telemetry/src/aggregate/`, `packages/server/scripts/`, `.github/workflows/telemetry-export.yml` |
+| Then | The lessons block in the pipeline (byte-identical when empty), the creator's "how your game is played" section, the local end-to-end proof in a headless browser, the frame-time measurement, `docs/OPERATIONS.md` | |
+
+**Touches outside this stream's own files** (announced to the lead): one export line in `packages/spec/src/index.ts`; one dependency line in the `package.json` of runtime, server and pipeline; optional props on `GamePlayerProps` and `HudProps` (`packages/runtime/src/contracts.ts`); one row in the pause menu (stream D also edits that menu); two methods on the server's `Storage` interface; a new workflow file. Nothing in `infra/`.
+
+### Log
+
+- 2026-12-14: contract, package skeleton, empty files and this design pushed.
