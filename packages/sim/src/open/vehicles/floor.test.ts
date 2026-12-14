@@ -32,8 +32,8 @@ describe("the drive floor over the whole VEHICLE table", () => {
           // Above the floor nothing changes; acceleration keeps the kind's seconds to top speed.
           expect(floored.top).toBe(Math.max(st.top, VEHICLE.minOverSprint * sprint));
           expect(floored.top / floored.acc).toBeCloseTo(st.top / st.acc, 9);
-          // Half the gain goes into the turn rate: the radius at a given share of top speed grows by the square root.
-          expect(floored.turn).toBeCloseTo(st.turn * Math.sqrt(floored.top / st.top), 9);
+          // The turn rate scales with the top speed: the same lines at each share of top speed, only quicker.
+          expect(floored.turn).toBeCloseTo(st.turn * (floored.top / st.top), 9);
         }
     }
   });

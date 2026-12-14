@@ -427,7 +427,7 @@ export const VEHICLE = {
    * #131: while the player drives it, a vehicle that drives on land tops out at least this multiple of the
    * game's on-foot sprint speed (TOP.moveSpeed by the player's speed tier times TOP.sprintMul), so taking a
    * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
-   * still takes its kind's seconds to reach top speed) and the turn rate with its square root. Boats are exempt
+   * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
    * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
    */
   minOverSprint: 1.6,

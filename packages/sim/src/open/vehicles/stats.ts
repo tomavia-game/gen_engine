@@ -59,15 +59,16 @@ export function vehicleStats(spec: GameSpec, ref: string, player = false): VehSt
 }
 
 /**
- * `floor`: the least top speed (top.ts). Raised to it, acceleration scales with the top speed (the kind keeps
- * its seconds to top speed) and the turn rate with its square root, so half of the gain keeps the corners
- * (a raised heavy still U-turns on a street at its nimblest speed) and it does not turn like a sports car.
+ * `floor`: the least top speed (top.ts). Raised to it, acceleration and turn rate scale with the top speed, so
+ * the vehicle drives the same lines at each share of its top speed, only quicker: it keeps its seconds to top
+ * speed and its turning circles (a raised heavy still U-turns on a street, and the driving bot's manoeuvres
+ * still fit), while mass, grip, slide and coast stay the kind's.
  */
 export function derive(def: Vehicle, floor = 0): VehStats {
   const k = kindRow(def.kind);
   const paper = tierTop(def);
   const top = Math.max(paper, floor);
-  const lift = paper > 0 ? Math.sqrt(top / paper) : 1;
+  const lift = paper > 0 ? top / paper : 1;
   return {
     ref: def.id, name: def.name, kind: def.kind, impl: kindImpl(def.kind),
     top, acc: top / k.accel, turn: tier(VEHICLE.turnRate, def.handling) * k.turn * lift, grip: tier(VEHICLE.grip, def.handling) * k.slide,
