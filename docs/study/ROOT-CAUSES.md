@@ -708,6 +708,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** Every regional enemy, guards included, deals contact or attack damage (`contactDamage` in `packages/sim/src/combat/damage.ts`). The "no fighting" promise (`packages/verify/src/peace.ts`) counts weapons, bosses, fight beats and fight stages, and treats enemies to dodge as danger rather than fighting, so the story recipe's ambient enemy mix stayed in every region; the checklist line checked the player's weapon only and the bots dash past.
 - **Fix:** this commit (29c5a313): `calmPeace` (`packages/pipeline/src/stages/calm.ts`) empties every region's enemy mix and drops `spawn_enemy` actions in a regional game whose brief promises no fighting (an item a quest or gate needs that only those enemies dropped goes into a chest where they stood); compile runs it, and so does the ladder's `peaceFix` (one call in `stages/promises.ts`, before its early return). Verify reports `peace.enemy_hurts` (`packages/verify/src/peace-enemies.ts`) as a **warning**, on purpose: a stored spec is not rebuilt, and as an error it would turn three replay-gate lines red on creatures shipped as things to dodge (`smoke-results/a_cosy_story_adventure_about_a_mole_who_runs_a_t.json`, `a_peaceful_game_about_tending_a_moonlit_garden_w.json`, `a_game_about_being_a_lighthouse_keepers_cat.json`) plus 11 stored games outside the gate; every rebuilt game is calmed by compile and `peaceFix` (re-applied after each model round). A game built on guards to get past (a stealth puzzle; the brief's `uses_archetype guard`) keeps its guards and the creator reads "Guards can still hurt you if they catch you: sneaking past them is the game."; anything else that hurts goes. The creator reads "You asked for no fighting: the … that could hurt you were taken out." (Job.changes). Open worlds are not touched (#43).
 - **Check:** `packages/pipeline/src/stages/calm.test.ts` (the hotel-heron bundle is reported; after `peaceFix` it loses the Bell Hound and the rest and keeps its guard; without the guard line no enemy is left and the built world spawns none; an enemy a model round puts back is calmed again), `packages/pipeline/src/compile/calm-stealth.test.ts`, and the `peace.enemy_hurts` case in `packages/verify/src/mutations.test.ts`.
+- **Round C:**
 
 ### #64: No way to show a clue to a suspect
 - **Seen in:** hotel-heron, round A; severity major; area pipeline
@@ -960,6 +961,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/sim/src/logic/waves-overlap.test.ts` (wave 2 cleared while wave 1 still has enemies fires the wave-2 rule; wave 1 fires its own later; the count follows).
 - **Round C:**
 
+### #155: the end card covers the verdict in the tick it appears
+- **Seen in:** hotel-heron, round A; severity minor; area sim (filed under pipeline)
+- **Symptom:** In Pearls in the Snow, the narrator's verdict, the banner "Mr. Finch is caught" and the end card arrived in one tick; the card covered the other two, so the player never read who was caught.
+- **Root cause:** the choice set `accused`, the choice stage finished and rule `finch_caught` fired `win` in the same tick; `endGame` (`packages/sim/src/modes.ts`) set the mode to won and cleared the open conversation at once, and the runtime shows the end card as soon as the mode is won. Nothing held an ending for a conversation still on screen; the bots do not read, so no check saw it.
+- **Fix:** in a regional game, an ending (win or loss) that fires while a conversation is open is held (`GameData.pendingEnd`) and happens when the player closes the conversation (`releaseEnd` from `endDialogue`), or after `END_HOLD_TICKS` (two minutes) at the latest; an ending with no conversation open is immediate as before. The game stays paused in the conversation meanwhile, so the banner of the same event is shown before the card. Open worlds are unchanged (they have their own endings). The win text needs no template change: "You named Mr. Case closed." was the #65 splitter, fixed there; the deciding repair (#36) makes a wrong accusation lose with the game's own wrong-outcome line, which the hold now shows before the card. Commit "sim: an ending waits for the open conversation (#155)" on l-w4d.
+- **Check:** `packages/sim/src/logic/end-hold.test.ts` (a win from a dialogue choice holds until the conversation closes; the cap; an immediate win with no conversation open) and `packages/verify/src/dynamic/end-hold.test.ts` (the hotel-heron accusation in the engine: the right one shows the verdict and the banner before the win; a wrong one made to lose shows its line before the loss). Both fail on the old `endGame`.
+- **Round C:**
+
 ## worldgen
 
 ### #44: Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths
@@ -1032,7 +1041,6 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Round B:**
 - **Round C:**
 - **Rule:** (stream I to state; from its note: every building landmark gets art three tiles or taller, and a small prop is never drawn at building height)
-
 
 ## web
 

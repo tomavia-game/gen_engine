@@ -160,6 +160,12 @@ export interface GameData {
   buffs: Record<string, number>;
   deadT: number;
   endText: string;
+  /**
+   * A win or loss that fired while a conversation was open, held until the player closes it so
+   * the last lines (a verdict, a banner) are read before the end card (#155). Regional games only;
+   * absent when nothing is held and in saves made before it existed.
+   */
+  pendingEnd?: { result: "won" | "lost"; text: string; tick: number };
   /** Upgrade stat totals, derived but cached. */
   hpBelowFired: Record<string, boolean>;
   varReached: Record<string, boolean>;
