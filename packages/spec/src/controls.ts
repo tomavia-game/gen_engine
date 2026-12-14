@@ -325,15 +325,18 @@ export function validInput(device: ControlDevice, input: string): boolean {
 const isMouse = (input: string) => input.startsWith("Mouse");
 
 const KEY_LABELS: Record<string, string> = {
-  Space: "Space", ShiftLeft: "L Shift", ShiftRight: "R Shift", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+  Space: "Space", ShiftLeft: "Left Shift", ShiftRight: "Right Shift", ArrowUp: "Up arrow", ArrowDown: "Down arrow", ArrowLeft: "Left arrow", ArrowRight: "Right arrow",
   Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Semicolon: ";", Quote: "'",
-  Comma: ",", Period: ".", Slash: "/", Backspace: "Backspace", Delete: "Del", Insert: "Ins", Home: "Home", End: "End",
-  PageUp: "PgUp", PageDown: "PgDn", NumpadAdd: "Num +", NumpadSubtract: "Num -", NumpadMultiply: "Num *", NumpadDivide: "Num /",
+  Comma: ",", Period: ".", Slash: "/", Backspace: "Backspace", Delete: "Delete", Insert: "Insert", Home: "Home", End: "End",
+  PageUp: "Page Up", PageDown: "Page Down", NumpadAdd: "Num +", NumpadSubtract: "Num -", NumpadMultiply: "Num *", NumpadDivide: "Num /",
   NumpadDecimal: "Num .", Mouse0: "LMB", Mouse1: "MMB", Mouse2: "RMB",
 };
 const PAD_LABELS: Record<string, string> = { Up: "D-Up", Down: "D-Down", Left: "D-Left", Right: "D-Right" };
 
-/** The text on the key cap or pad button for one input. */
+/**
+ * The name of one input as a person reads it ("W", "Right Shift", "Up arrow", "LMB", "D-Left").
+ * The one table for the design sheet, the pause menu and the hints.
+ */
 export function inputLabel(device: ControlDevice, input: string): string {
   if (device === "gamepad") return PAD_LABELS[input] ?? input;
   if (KEY_LABELS[input]) return KEY_LABELS[input]!;

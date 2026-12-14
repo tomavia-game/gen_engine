@@ -520,6 +520,20 @@ const cases: Case[] = [
     ],
   },
   {
+    // Ice-shelf (study round A): "Bring the Mast Coil to the Ridge Seal", a door. Only people and altars take items
+    // in the sim; V1 accepted any usable object, and the mission softlocked in play.
+    name: "deliver to a door", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "rusted_gate", type: "door", region: "marsh_road" }));
+      s.quests.push(make.quest({
+        id: "gate_offering", title: "Gate Offering", auto: true, stages: [
+          { text: "Bring it to the gate", objective: { type: "deliver", ref: s.items[0]!.id, to: "rusted_gate", n: 1 } },
+        ],
+      }));
+    },
+    want: [{ code: "quest.activate_invalid", path: "quests[1].stages[0].objective.to" }],
+  },
+  {
     // #35: the greeting of the person a talk stage names carries advance_quest; talking already passes the stage.
     name: "advance_quest in the conversation of a talk stage's person", fixture: L,
     mutate: (s) => {
@@ -873,7 +887,8 @@ describe("mutation suite", () => {
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
-    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
+    // The human stage's codes are exercised by dynamic/human/*.test.ts.
+    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance|human)\./.test(k));
     expect(missing).toEqual([]);
   });
 });

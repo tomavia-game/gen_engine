@@ -60,6 +60,11 @@ export interface Suite {
   limits: string[];
   /** Notes every run of the suite carries (e.g. how far the gold set's labellers agree). */
   notes?: string[];
+  /**
+   * The text an item's `inputs.hash` is made from in this environment, when settings outside the item decide what
+   * is measured (the games suite's reference switch and library). Absent: `item.input`.
+   */
+  inputOf?(item: SuiteItem, env: Record<string, string | undefined>): string;
   /** How many items may run at once for this subject (provider limits, memory). Default 1. */
   concurrency?(subject: SubjectDef): number;
   run(ctx: SuiteContext, item: SuiteItem, rep: number): Promise<ItemOutcome>;

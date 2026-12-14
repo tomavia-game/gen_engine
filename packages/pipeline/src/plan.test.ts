@@ -81,6 +81,26 @@ describe("the plan phase", () => {
     expect(models.calls.slice(m)).toEqual(["intake"]);
   });
 
+  it("shows the design stage running with a plain note while the plan is written and revised (issue #113)", async () => {
+    const { h, input, deps } = await setup(OPEN_FIXTURES.open_saltmarrow!, {}, OPEN);
+    const from = h.progress.length;
+    const first = await runPlanDetailed(input(), h.host, deps);
+    const writing = h.progress.slice(from).filter((p) => p.stage !== "intake");
+    expect(writing[0]).toMatchObject({ stage: "brief", status: "running", note: "Writing the plan" });
+    expect(writing[0]!.pct).toBeGreaterThan(5);
+    expect(writing.some((p) => p.note === "Writing the story")).toBe(true);
+    expect(writing[writing.length - 1]).toMatchObject({ stage: "brief", status: "done", note: "Plan ready" });
+    const pcts = writing.map((p) => p.pct);
+    expect([...pcts].sort((a, b) => a - b)).toEqual(pcts);
+    expect(pcts[pcts.length - 1]).toBeLessThan(20);
+
+    const at = h.progress.length;
+    await runPlanDetailed(input({ plan: { state: first.state }, planChanges: ["Set it by a frozen harbour."] }), h.host, deps);
+    const revising = h.progress.slice(at).filter((p) => p.stage !== "intake");
+    expect(revising[0]).toMatchObject({ stage: "brief", status: "running", note: "Revising the plan with your change" });
+    expect(revising[revising.length - 1]).toMatchObject({ stage: "brief", status: "done" });
+  });
+
   it("builds the reviewed plan without writing a new brief or bible", async () => {
     const { models, h, input, deps } = await setup(OPEN_FIXTURES.open_saltmarrow!, {}, OPEN);
     const planned = await runPlanDetailed(input(), h.host, deps);

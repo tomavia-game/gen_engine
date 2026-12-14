@@ -88,7 +88,8 @@ function parseRequest(text: string): Job[] {
     const line = raw.trim();
     // "@probe [model]" is handled by the workflow's schema-probe step.
     // "@concurrency N" is read by the workflow and passed as this script's third argument.
-    if (!line || line.startsWith("#") || line.startsWith("@probe") || line.startsWith("@concurrency")) continue;
+    // "@branch <name>" is read by the workflow: a request runs only on the branch it names.
+    if (!line || line.startsWith("#") || line.startsWith("@probe") || line.startsWith("@concurrency") || line.startsWith("@branch")) continue;
     if (line.startsWith("@out ")) {
       out = line.slice(5).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
       continue;

@@ -167,4 +167,10 @@ describe("keywords", () => {
     expect(cleanLook("Small armoured knight in the colours of Emberwake, red plume", ["Emberwake"])).toBe("small armoured knight in the colours of, red plume");
     expect(cleanLook("A tall fox with Rook's coat", [])).toBe("a tall fox with coat");
   });
+
+  it("cleanLook strips two- and three-letter names as whole words only", () => {
+    expect(cleanLook("fen the otter by a wooden fence", ["Fen"])).toBe("the otter by a wooden fence");
+    expect(cleanLook("nib's tiny quill, bo staff, boat", ["Nib", "Bo"])).toBe("tiny quill, staff, boat");
+    expect(cleanLook("FEN in a fen-green cloak", ["Fen"])).toBe("in a -green cloak");
+  });
 });

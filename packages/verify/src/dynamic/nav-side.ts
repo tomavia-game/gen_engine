@@ -754,10 +754,12 @@ export class SideNav {
       if (bot.trialsLeft <= 0) break;
       const human = bot.human;
       if (human && m.jump && !m.plat && m.ladder < 0 && m.swim < 0 && (this.misses.get(key) ?? 0) < HUMAN_MISSES) {
-        // A person: the bot works out a jump that lands, then the press comes a little early or late
-        // (the take-off shifts by that much running distance), and whatever happens is what happened.
-        let lands = false;
+        // A person: the bot works out a jump that lands; their press comes a little early or late (the
+        // take-off shifts by that much running distance). A miss costs the time of the fall and of getting
+        // back, and they try again; the jump itself is then made as worked out, so the route the bot was
+        // proven on stays the route (what the fall would have cost in health is not counted).
         const saved = bot.sim.save();
+        let lands = false;
         bot.trial(() => {
           lands = this.runMacro(m, from, to, goalX, later);
           return false;
@@ -765,19 +767,21 @@ export class SideNav {
         if (!lands) continue;
         const off = human.jumpError() * this.env.runSpeed * (m.dir || 1);
         let landed = false;
+        let ticks = 0;
         bot.trial(() => {
+          const t0 = bot.tick;
           landed = this.runMacro({ ...m, takeoff: m.takeoff + off }, from, to, goalX, later);
-          return true;
-        }, true, saved);
-        this.routeT = -999;
-        if (landed) this.hopFail.delete(key);
-        else {
+          ticks = bot.tick - t0;
+          return false;
+        }, false, saved);
+        if (!landed) {
           human.tally.missedJumps++;
+          human.pause(Math.min(6, ticks / 60 + 1), "look");
           const n = (this.misses.get(key) ?? 0) + 1;
           this.misses.set(key, n);
           if (n >= HUMAN_MISSES) bot.tightJumps.push({ area: bot.area.id, x: Math.round(m.takeoff), y: A.y });
+          return { kind: "move", input: NO_INPUT };
         }
-        return { kind: "acted" };
       }
       const ok = bot.trial(() => this.runMacro(m, from, to, goalX, later));
       if (ok) {

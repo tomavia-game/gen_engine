@@ -5,6 +5,7 @@ import type { ChecklistItem, GameSpec, VerifyReport } from "@gen/spec";
 import { forEachActionList } from "./view";
 import { usedEnemies } from "./structure";
 import { scatteredItems, staticSupply } from "./supply";
+import { fightsIn, playerWeaponIds } from "./peace";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
 
@@ -71,10 +72,14 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     }
     case "uses_layout": return atLeast(spec.regions.filter((r) => r.layout === c.ref).length, `${c.ref} region`, 1);
     case "uses_weapon_kind": {
-      const ids = new Set([spec.player.primary, spec.player.secondary, spec.player.special]);
-      for (const it of spec.items) if (it.kind === "weapon") ids.add(it.ref);
+      // "none" is the brief's way of saying "no fighting" (peace.ts): kept only when nothing in the game is a fight.
+      if (c.ref === "none") {
+        const fights = fightsIn(spec);
+        return res(!fights.length, fights.length ? `the game has fighting: ${fights.slice(0, 4).map((f) => f.words).join("; ")}` : "nothing in the game is a fight");
+      }
+      const ids = playerWeaponIds(spec);
       const n = spec.weapons.filter((w) => w.kind === c.ref && ids.has(w.id)).length;
-      return atLeast(n, `${c.ref} weapon the player can use`, 1);
+      return res(n >= 1, `${plural(n, `${c.ref} weapon`)} the player can use (need 1)`);
     }
     case "has_item_kind": return atLeast(spec.items.filter((i) => i.kind === c.ref).length, `${c.ref} item`);
     case "min_dialogue_nodes": return atLeast(spec.dialogues.reduce((k, d) => k + d.nodes.length, 0), "dialogue node");
