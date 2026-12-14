@@ -162,3 +162,27 @@ A replay sees what code catches or repairs on the old spec; only a new game show
 | Addressed by other work, not linked to the issue by its stream | 1 | G: #100 |
 | Not started | 25 | K 6: #76 #77 #80 #81 #82 #85. L 12: #64 #70 #95 #97 #101 #102 #104 #105 #106 #117 #119 #121. D 2: #50 #115. G 5: #52 #53 #54 #86 #116 |
 | On `main` | 0 | |
+
+## Round B: the difficulty asked for against the difficulty played
+
+Issue #124 (stream G, "tough is not tough") and #51. One row per round B game, filled from the make run (`state.json`: the answer sent and what the sheet and the game card show) and from the real-player pass (`live/report.md`: deaths, sim time to the ending, boss fights and how long each lasted). A tough game finished without a fall, or a relaxed game the script cannot finish for falls, is a finding in that direction.
+
+| # | Game | Asked | On the sheet and card | Playtest line shown | Real player: deaths | Sim time to the end | Boss fights (seconds each) | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 01 | ringside-couriers | standard | | | | | | |
+| 02 | cannery-row | tough | | | | | | |
+| 03 | ice-shelf | standard | | | | | | |
+| 04 | sky-shepherd | relaxed | | | | | | |
+| 05 | clockwork-mouse | tough | | | | | | |
+| 06 | drowned-archive | standard | | | | | | |
+| 07 | pumpkin-watch | standard | | | | | | |
+| 08 | hotel-heron | relaxed | | | | | | |
+| 09 | tide-knight | relaxed | | | | | | |
+| 10 | kitchen-titans | tough | | | | | | |
+| 11 | dry-gulch | standard | | | | | | |
+| 12 | oasis-keepers | relaxed | | | | | | |
+| 13 | paper-fox | standard | | | | | | |
+| 14 | redline-canyon | standard | | | | | | |
+| 15 | last-ferry | tough | | | | | | |
+
+Round A, for comparison (same prompts 01 to 08): Tick Tock Climb, tough: 0 deaths, 37 s, boss 22 s (too easy). The other rows are filled as round A's real-player passes finish.
