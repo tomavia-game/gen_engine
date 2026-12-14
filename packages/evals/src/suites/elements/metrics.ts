@@ -8,7 +8,7 @@ export const METRICS: MetricDef[] = [
   { id: "picksKept", label: "Kept by compile", about: "Share of picks that compile turned into the element's proven states (the rest were dropped).", unit: "share", better: "higher", kind: "measured" },
   { id: "verified", label: "Game verified", about: "1 when the game with the model's answer passed verification, bot playtests included.", unit: "share", better: "higher", kind: "measured" },
   { id: "controlVerified", label: "Control verified", about: "1 when the same game with the picks removed passed verification: the baseline the picks are judged against.", unit: "share", better: "none", kind: "measured" },
-  { id: "unproven", label: "Picks broke the game", about: "1 when the game with the picks failed verification while the same game without them passed.", unit: "count", better: "lower", kind: "measured", category: "bugs" },
+  { id: "unproven", label: "Games the picks broke", about: "Share of games where the game with the model's element picks failed verification while the same game without them passed: a bug the picks brought in.", unit: "share", better: "lower", kind: "measured", category: "bugs" },
   { id: "picksProven", label: "Picks proven", about: "Library behaviours still in the game after a verification it passed: picks the bots played through.", unit: "count", better: "higher", kind: "measured" },
   { id: "customBehaviors", label: "Own behaviours", about: "Behaviour entries the model wrote with states of its own instead of a library pick.", unit: "count", better: "none", kind: "measured" },
   { id: "offered", label: "Offered", about: "Library elements shown to the model for this game.", unit: "count", better: "none", kind: "measured" },

@@ -59,7 +59,8 @@ export function eraMismatch(asset: Asset, gold: Pick<Gold, "eras" | "biomes">): 
 }
 
 /** Share of gold-labelled slots whose resolved asset is acceptable; undefined when no slot is labelled. */
-export function agreement(slots: ResolvedAssets["slots"], gold: Gold, asked: AskedLite[]): number | undefined {
+/** `gold` may be any labeller's sets (or their intersection): only `slots[key].ok` is read. */
+export function agreement(slots: ResolvedAssets["slots"], gold: Pick<Gold, "slots">, asked: AskedLite[]): number | undefined {
   const labelled = asked.filter((a) => (gold.slots[a.key]?.ok.length ?? 0) > 0);
   if (!labelled.length) return undefined;
   return labelled.filter((a) => gold.slots[a.key]!.ok.includes(slots[a.key]?.asset ?? "")).length / labelled.length;

@@ -5,7 +5,7 @@ import { EstTag, JudgedTag, kindLabel, modelHref, providerLabel, RunTable, SubNa
 import { SampleCard } from "../../../../../components/evals/Tables";
 import styles from "../../../../../components/evals/evals.module.css";
 import { allSubjects, loadEvals, loadRun } from "../../../../../lib/evals/data";
-import { betterWords, formatValue, ordinal } from "../../../../../lib/evals/format";
+import { betterWords, formatValue, placeText, spreadText } from "../../../../../lib/evals/format";
 import { isEstimated, latestRuns, lineupsWith, rankOf, reportedMetrics } from "../../../../../lib/evals/rank";
 import { itemOrder, shownRep } from "../../../../../lib/evals/suite";
 
@@ -74,6 +74,10 @@ export default async function ModelPage({ params }: Props) {
           </p>
         ) : null}
         {notRun.length ? <p className={styles.lede}>Not run yet in: {notRun.map((s) => s.title).join(", ")}.</p> : null}
+        <p className={styles.lede}>
+          A place such as “=2nd of 7” counts only runs the <Link href="/evals/method#ranking">ranking rule</Link> ranks (three repetitions, on the newest code and art library); “=” means its spread
+          across repetitions overlaps a neighbour&apos;s, so the two are a tie. Otherwise the reason it is not ranked is given.
+        </p>
       </header>
 
       <SubNav suites={index.suites} />
@@ -146,11 +150,8 @@ function SuiteResults({ suite, entry, peers, showSamples, asLineup }: { suite: S
               <span className={styles.n} style={{ display: "inline" }}>
                 n = {s.n} · {betterWords(m.better)}
               </span>
-              {r ? (
-                <span className={styles.statRank}>
-                  {ordinal(r.rank)} of {r.of}
-                </span>
-              ) : null}
+              {spreadText(s, m.unit) ? <span className={styles.spread}>{spreadText(s, m.unit)}</span> : null}
+              {r && !("reason" in r && m.better === "none") ? <span className={"reason" in r ? styles.reason : styles.statRank}>{placeText(r)}</span> : null}
             </div>
           );
         })}

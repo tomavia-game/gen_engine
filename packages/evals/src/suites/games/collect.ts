@@ -155,6 +155,9 @@ export function collect(raw: GameRaw, m: Measured): ItemOutcome {
     metrics.errorsShipped = raw.verify.errors.length;
     metrics.warnsShipped = raw.verify.warns.filter((w) => !/\(fixed\)/.test(w)).length;
   }
+  // A failed game ships nothing, so it has no issues left in what ships: the number stays unset
+  // rather than 0 (which would make a line-up that fails look bug-free); "shipped" carries the failure.
+  if (metrics.errorsShipped !== undefined) metrics.issuesShipped = metrics.errorsShipped + (metrics.warnsShipped ?? 0);
   // Issue codes: each issue of the static check of the game as written, then once each for a code the playtest
   // runs (or the failed ladder's last report) found that the static check did not.
   const codes = [...(m.before?.codes ?? [])];

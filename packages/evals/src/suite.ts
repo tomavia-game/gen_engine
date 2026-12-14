@@ -58,6 +58,8 @@ export interface Suite {
   metrics: MetricDef[];
   /** What the suite cannot show, in plain sentences. */
   limits: string[];
+  /** Notes every run of the suite carries (e.g. how far the gold set's labellers agree). */
+  notes?: string[];
   /** How many items may run at once for this subject (provider limits, memory). Default 1. */
   concurrency?(subject: SubjectDef): number;
   run(ctx: SuiteContext, item: SuiteItem, rep: number): Promise<ItemOutcome>;

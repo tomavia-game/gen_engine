@@ -59,8 +59,10 @@ Model evals (`lib/evals/`): every `/evals` page is static, built from the commit
 pnpm exec tsx packages/evals/scripts/demo-data.ts /tmp/evals-demo          # made-up results, never commit them
 cp -r /tmp/evals-demo/samples/demo apps/web/public/eval-samples/            # demo samples, temporarily
 EVALS_DIR=/tmp/evals-demo API_ORIGIN=local pnpm --filter @gen/web build && EVALS_DIR=/tmp/evals-demo pnpm --filter @gen/web start -p 3117
-scripts/heavy.sh --browser node apps/web/scripts/evals-check.mjs http://localhost:3117 /tmp/evals-shots
+scripts/heavy.sh --browser node apps/web/scripts/evals-check.mjs --base http://localhost:3117 --out /tmp/evals-shots
 ```
+
+Ranking on the pages follows one rule, `rankMetric` in `@gen/evals/rank` (`lib/evals/rank.ts` builds the leaderboards on it): only runs with at least three repetitions on the newest clean run's code and art library are ranked, rows whose spreads across repetitions overlap share a rank ("="), and every other run is listed under "Not ranked" with its reason. `evals-check.mjs` never starts a server and makes no model call; it prints one `PASS ` or `FAIL ` line per step and exits 1 on any failure. It passes with the committed results (build without `EVALS_DIR`), the demo data, and an empty results folder (`EVALS_DIR=<empty dir>` at build time).
 
 ## Where the API comes from
 

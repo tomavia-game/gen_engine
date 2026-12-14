@@ -5,7 +5,7 @@ import { modelHref, RunTable, SubNav } from "../../../../components/evals/parts"
 import { FlagTableView, ResultsTable, SampleCard, TallyTableView } from "../../../../components/evals/Tables";
 import styles from "../../../../components/evals/evals.module.css";
 import { ALL_SUITE_IDS, loadEvals, loadRun, suiteInfo } from "../../../../lib/evals/data";
-import { bestPerColumn, latestRuns, reportedMetrics } from "../../../../lib/evals/rank";
+import { bestPerColumn, latestRuns, reportedMetrics, unrankedRuns } from "../../../../lib/evals/rank";
 import { chartPicks, flagTables, humanize, itemOrder, shownRep, tallyTables } from "../../../../lib/evals/suite";
 
 type Props = { params: Promise<{ suite: string }> };
@@ -33,6 +33,7 @@ export default async function SuitePage({ params }: Props) {
   const runs = latest.map(loadRun);
   const metrics = suite ? reportedMetrics(suite, latest) : [];
   const best = bestPerColumn(metrics, latest);
+  const unranked = new Map(suite ? unrankedRuns(index, suite).map((u) => [u.entry.subject.id, u.reasons] as const) : []);
   const picks = chartPicks(metrics);
   const flags = flagTables(runs);
   const tallies = tallyTables(runs);
@@ -84,10 +85,11 @@ export default async function SuitePage({ params }: Props) {
           <section className={styles.section} aria-labelledby="results">
             <h2 id="results">Results</h2>
             <p className={styles.sectionNote}>
-              The newest complete run of each model. Each number is the mean per item over every repetition; <em>n</em> is how many values stand behind it. The best value in each ranked column is
-              highlighted. Scroll the table sideways on a small screen.
+              The newest complete run of each model. Each number is the mean per item over every repetition; <em>n</em> is how many values stand behind it, and the line under it is the lowest
+              to the highest repetition mean. The best value in each column is highlighted only among runs the <Link href="/evals/method#ranking">ranking rule</Link> ranks: three repetitions, on the
+              newest code and art library; overlapping spreads are a tie. Scroll the table sideways on a small screen.
             </p>
-            <ResultsTable entries={latest} metrics={metrics} best={best} caption={`${title}: results per model`} />
+            <ResultsTable entries={latest} metrics={metrics} best={best} unranked={unranked} caption={`${title}: results per model`} />
           </section>
 
           {scatterPoints.length > 1 || secondRows.length > 1 ? (

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { EvalIndex, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
-import { barMax, bestPerColumn, coverage, latestRuns, leaderboards, lineupsWith, overview, rankOf, rankRows, reportedMetrics } from "./rank";
+import { barMax, bestPerColumn, coverage, latestRuns, leaderboards, lineupsWith, overview, rankOf, reportedMetrics, UNRANKED, unrankedRuns } from "./rank";
 
-const st = (mean: number, n = 4): Stat => ({ mean, min: mean, max: mean, n });
+/** A stat with three repetitions and a narrow spread around the mean, so distinct means do not tie. */
+const st = (mean: number, n = 4, reps = 3): Stat => ({ mean, min: mean, max: mean, n, reps, repMin: mean, repMax: mean });
 const metric = (id: string, better: MetricDef["better"], extra: Partial<MetricDef> = {}): MetricDef => ({ id, label: id, about: "", unit: "count", better, kind: "measured", ...extra });
 
 const suite: SuiteInfo = {
@@ -16,7 +17,7 @@ function entry(subject: string, summary: Record<string, Stat>, extra: Partial<In
   return {
     id: `vector--${subject}`, file: `runs/vector/${subject}.json`, suite: "vector",
     subject: { kind: "text", id: subject, label: subject.toUpperCase(), provider: "openai", models: { model: subject } },
-    date: "2026-12-14T00:00:00.000Z", commit: "abcdef1", runner: "dry", reps: 2, items: 2, okItems: 2, spendUsd: 0.1, latest: true, summary, ...extra,
+    date: "2026-12-14T00:00:00.000Z", commit: "abcdef1", code: "tree", library: "lib", runner: "dry", reps: 2, items: 2, okItems: 2, spendUsd: 0.1, latest: true, summary, ...extra,
   };
 }
 
@@ -30,33 +31,22 @@ const index: EvalIndex = {
   ],
 };
 
-describe("rankRows", () => {
-  it("ranks in the metric's direction and shares a rank on a tie", () => {
-    const rows = rankRows([{ item: "a", stat: st(3) }, { item: "b", stat: st(1) }, { item: "c", stat: st(1) }, { item: "d", stat: undefined }], "lower");
-    expect(rows.map((r) => [r.item, r.rank])).toEqual([["b", 1], ["c", 1], ["a", 3]]);
-    expect(rankRows([{ item: "a", stat: st(3) }, { item: "b", stat: st(5) }], "higher").map((r) => r.item)).toEqual(["b", "a"]);
-  });
-
-  it("lists an unranked metric from high to low with no rank", () => {
-    const rows = rankRows([{ item: "a", stat: st(1) }, { item: "b", stat: st(2) }], "none");
-    expect(rows.map((r) => [r.item, r.rank])).toEqual([["b", null], ["a", null]]);
-  });
-});
-
 describe("leaderboards", () => {
   it("has every category in order, built from latest runs only, and keeps empty categories", () => {
     const boards = leaderboards(index);
     expect(boards.map((b) => b.category)).toEqual(["cost", "complexity", "speed_generation", "speed_combination", "bugs", "validity", "judged"]);
     const cost = boards[0]!;
     expect(cost.blocks).toHaveLength(1);
-    expect(cost.blocks[0]!.rows.map((r) => [r.item.subject.id, r.rank])).toEqual([["b", 1], ["c", 1], ["a", 3]]);
+    // b and c have the same mean and zero-width spreads that touch: a tie.
+    expect(cost.blocks[0]!.ranked.map((r) => [r.entry.subject.id, r.rank, r.tied])).toEqual([["b", 1, true], ["c", 1, true], ["a", 3, false]]);
     expect(boards.find((b) => b.category === "complexity")!.blocks).toEqual([]);
     // games declares a bugs metric but has no runs: the block stays, with no rows.
     const bugs = boards.find((b) => b.category === "bugs")!;
     expect(bugs.blocks).toHaveLength(1);
-    expect(bugs.blocks[0]!.rows).toEqual([]);
+    expect(bugs.blocks[0]!.ranked).toEqual([]);
+    expect(bugs.blocks[0]!.unranked).toEqual([]);
     const judged = boards.find((b) => b.category === "judged")!.blocks[0]!;
-    expect(judged.rows.map((r) => r.item.subject.id)).toEqual(["a"]);
+    expect(judged.ranked.map((r) => r.entry.subject.id)).toEqual(["a"]);
     expect(judged.max).toBe(5);
   });
 });
@@ -76,8 +66,9 @@ describe("tables", () => {
 
   it("says where a subject places", () => {
     const latest = latestRuns(index, "vector");
-    expect(rankOf(latest, suite.metrics[1]!, "c")).toEqual({ rank: 2, of: 3 });
+    expect(rankOf(latest, suite.metrics[1]!, "c")).toEqual({ rank: 2, tied: false, of: 3 });
     expect(rankOf(latest, suite.metrics[2]!, "c")).toBeNull();
+    expect(rankOf(latest, suite.metrics[2]!, "a")).toEqual({ reason: UNRANKED.direction });
     expect(rankOf(latest, suite.metrics[1]!, "zz")).toBeNull();
   });
 
@@ -86,6 +77,40 @@ describe("tables", () => {
     expect(barMax(metric("j", "higher", { unit: "score", kind: "judged" }), [3])).toBe(5);
     expect(barMax(metric("c", "higher"), [3, 9])).toBe(9);
     expect(barMax(metric("c", "higher"), [])).toBe(1);
+  });
+});
+
+describe("the ranking rule on the site", () => {
+  const spread = (mean: number, lo: number, hi: number, reps = 3): Stat => ({ mean, min: lo, max: hi, n: reps * 2, reps, repMin: lo, repMax: hi });
+  const idx: EvalIndex = {
+    schema: 1, suites: [suite], totalSpendUsd: 0,
+    runs: [
+      entry("a", { valid: spread(0.9, 0.85, 0.95) }),
+      entry("b", { valid: spread(0.8, 0.7, 0.86) }), // overlaps a: tie
+      entry("c", { valid: spread(0.5, 0.45, 0.55) }),
+      entry("few", { valid: spread(0.99, 0.99, 0.99, 2) }),
+      entry("old", { valid: { mean: 1, min: 1, max: 1, n: 3 } }, { code: undefined, library: undefined, date: "2026-12-01T00:00:00.000Z" }),
+      entry("art", { valid: spread(0.3, 0.3, 0.3) }, { library: "lib0" }),
+      entry("wip", { valid: spread(0.7, 0.7, 0.7) }, { dirty: true }),
+    ],
+  };
+
+  it("ranks with ties and lists the rest with plain reasons", () => {
+    const block = leaderboards(idx).find((b) => b.category === "validity")!.blocks[0]!;
+    expect(block.ranked.map((r) => [r.entry.subject.id, r.rank, r.tied])).toEqual([["a", 1, true], ["b", 1, true], ["c", 3, false]]);
+    expect(block.unranked.map((r) => [r.entry.subject.id, r.reason])).toEqual([
+      ["old", "run on older code"], ["few", "fewer than three repetitions"], ["wip", "run with uncommitted changes"], ["art", "run on a different art library"],
+    ]);
+    expect(rankOf(latestRuns(idx), suite.metrics[1]!, "b")).toEqual({ rank: 1, tied: true, of: 3 });
+    expect(rankOf(latestRuns(idx), suite.metrics[1]!, "few")).toEqual({ reason: "fewer than three repetitions" });
+    // Both rows tied at the top are best; an unranked row is never best, even with a higher mean.
+    expect(bestPerColumn(suite.metrics, latestRuns(idx)).get("valid")).toEqual(new Set(["a", "b"]));
+  });
+
+  it("lists, for the method page, runs ranked on nothing and why", () => {
+    const rows = unrankedRuns(idx, suite);
+    expect(rows.map((r) => [r.entry.subject.id, r.reasons])).toEqual(expect.arrayContaining([["old", ["run on older code"]], ["few", ["fewer than three repetitions"]]]));
+    expect(rows.some((r) => r.entry.subject.id === "a")).toBe(false);
   });
 });
 

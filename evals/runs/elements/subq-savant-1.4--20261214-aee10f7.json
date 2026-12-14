@@ -27,8 +27,8 @@
   ]
  },
  "reps": 2,
- "spendUsd": 0.0058,
- "seconds": 182.4,
+ "spendUsd": 0.0101,
+ "seconds": 351.8,
  "complete": false,
  "items": [
   {
@@ -142,6 +142,62 @@
     "playtests": "won,won"
    },
    "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked swing_feint on reed_stalker (ambusher)\npicked reload_rush on paper_wraith (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 1,
+   "ok": true,
+   "seconds": 117.41,
+   "usd": 0.0033,
+   "metrics": {
+    "genSeconds": 105,
+    "dollars": 0.003304,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked backpedal_barrage on grave_lantern (shooter)\npicked brood_husk on mud_nest (spawner)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 2,
+   "ok": true,
+   "seconds": 52.02,
+   "usd": 0.00093,
+   "metrics": {
+    "genSeconds": 35.84,
+    "dollars": 0.000926,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked swing_feint on reed_lurker (ambusher)\npicked backpedal_barrage on grave_lantern (shooter)\nverified: yes; control: yes"
   }
  ],
  "summary": {
@@ -149,97 +205,97 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   },
   "controlVerified": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   },
   "customBehaviors": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 4
+   "n": 6
   },
   "dollars": {
-   "mean": 0.001459,
+   "mean": 0.001678,
    "min": 0.000797,
-   "max": 0.002179,
-   "n": 4
+   "max": 0.003304,
+   "n": 6
   },
   "genSeconds": {
-   "mean": 35.45,
+   "mean": 47.106667,
    "min": 24.11,
-   "max": 45.07,
-   "n": 4
+   "max": 105,
+   "n": 6
   },
   "offered": {
    "mean": 6,
    "min": 6,
    "max": 6,
-   "n": 4
+   "n": 6
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   },
   "picks": {
    "mean": 2,
    "min": 2,
    "max": 2,
-   "n": 4
+   "n": 6
   },
   "picksKept": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   },
   "picksProven": {
    "mean": 2,
    "min": 2,
    "max": 2,
-   "n": 4
+   "n": 6
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   },
   "seconds": {
-   "mean": 45.59,
+   "mean": 58.631667,
    "min": 35.92,
-   "max": 53.36,
-   "n": 4
+   "max": 117.41,
+   "n": 6
   },
   "unproven": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 4
+   "n": 6
   },
   "usd": {
-   "mean": 0.00146,
+   "mean": 0.001678,
    "min": 0.0008,
-   "max": 0.00218,
-   "n": 4
+   "max": 0.0033,
+   "n": 6
   },
   "validPicks": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   },
   "verified": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 6
   }
  },
  "notes": [],

@@ -1,0 +1,114 @@
+{
+ "game": "stored_mole_shop",
+ "labelledBy": "openai:gpt-6.2-astra, from library descriptions",
+ "date": "2026-12-14",
+ "promptHash": "ed6378f29ef4b9478c7889cba68f83c8c16c7eebee4a9318673f0aa28f3aae89",
+ "slots": {
+  "player": {
+   "ok": [],
+   "why": "Neither animal courier is a mole, even though both carry mail."
+  },
+  "enemy:dust_beetle": {
+   "ok": [
+    "enm_acorn_beetle"
+   ],
+   "why": "The acorn-cap shell preserves the rounded beetle silhouette and walking gait."
+  },
+  "enemy:sleepy_bat": {
+   "ok": [
+    "enm_forest_bat",
+    "enm_gem_bat"
+   ],
+   "why": "The small brown bat best fits the subdued look, while the gem bat is a recognizable bat suited to the crystal cave."
+  },
+  "enemy:puddle_toad": {
+   "ok": [
+    "enm_bog_frog"
+   ],
+   "why": "The bog frog has the plump amphibian shape and hopping gait, unlike the spitting poison toad."
+  },
+  "enemy:root_grabber": {
+   "ok": [],
+   "why": "None of the ambushers resembles tangled roots with grasping tips."
+  },
+  "npc:grandpa_thimble": {
+   "ok": [],
+   "why": "The mole wears mining gear and carries a shovel, while the cane-bearing elders are not moles."
+  },
+  "npc:bramble": {
+   "ok": [],
+   "why": "None of the merchants has the spiny silhouette of a hedgehog."
+  },
+  "npc:wick": {
+   "ok": [],
+   "why": "None of the villagers is a bat with wings for hanging from a beam."
+  },
+  "npc:fen": {
+   "ok": [
+    "npc_frog_sage"
+   ],
+   "why": "The seated frog villager fits a quiet lily-pad encounter, whereas the armored samurai reads as a fighter."
+  },
+  "npc:hazel": {
+   "ok": [],
+   "why": "Neither the shawled sheep nor the elderly humans would be recognizable as a badger."
+  },
+  "item:thank_you_stamp": {
+   "ok": [
+    "itm_stamp"
+   ],
+   "why": "The postage stamp retains the right paper shape and postal identity despite its mountain motif."
+  },
+  "item:glowworm_lantern": {
+   "ok": [
+    "itm_lantern_charm",
+    "itm_lantern_relic"
+   ],
+   "why": "The charm depicts a glowing lantern, and the relic offers a brass lantern silhouette."
+  },
+  "item:pond_flippers": {
+   "ok": [
+    "itm_swim_flippers"
+   ],
+   "why": "The swim flippers depict the correct pair of aquatic footwear regardless of hue."
+  },
+  "item:seed_letter": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both read as letters for delivery, whereas a seed pouch would lose the envelope silhouette."
+  },
+  "item:wool_parcel": {
+   "ok": [
+    "itm_hidden_package"
+   ],
+   "why": "The brown paper wrapping and string match the parcel even without the ball of wool."
+  },
+  "item:faded_letter": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both depict wax-sealed correspondence, with the wax letter explicitly showing the envelope."
+  },
+  "item:button": {
+   "ok": [],
+   "why": "The coins and gear token lack the four sewing holes that distinguish the button from ordinary currency."
+  },
+  "item:clover_tea": {
+   "ok": [
+    "itm_tea_cup"
+   ],
+   "why": "The steaming teacup depicts the healing drink itself rather than just its clover ingredient."
+  },
+  "item:stout_satchel": {
+   "ok": [],
+   "why": "The cash satchel visibly holds banknotes, and the buckled leather armor is not a mailbag."
+  },
+  "weapon:no_attack": {
+   "ok": [],
+   "why": "Every listed sprite would put an object in paws that should be empty."
+  }
+ }
+}

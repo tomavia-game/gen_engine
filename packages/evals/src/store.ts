@@ -64,7 +64,9 @@ export function buildIndex(runs: EvalRun[], suites: Suite[]): EvalIndex {
   const newest = new Map<string, string>();
   for (const r of sorted) if (r.complete) newest.set(`${r.suite}|${r.subject.id}`, r.id);
   const entries: IndexEntry[] = sorted.map((r) => ({
-    id: r.id, file: runFile(r), suite: r.suite, subject: r.subject, date: r.date, commit: r.commit, runner: r.runner, reps: r.reps,
+    id: r.id, file: runFile(r), suite: r.suite, subject: r.subject, date: r.date, commit: r.commit,
+    ...(r.inputs.code !== undefined ? { code: r.inputs.code } : {}), ...(r.inputs.library !== undefined ? { library: r.inputs.library } : {}), ...(r.inputs.dirty ? { dirty: true } : {}),
+    runner: r.runner, reps: r.reps,
     items: r.items.length, okItems: r.items.filter((i) => i.ok).length, spendUsd: r.spendUsd, ...(r.usdEstimated ? { usdEstimated: true } : {}),
     latest: newest.get(`${r.suite}|${r.subject.id}`) === r.id, summary: r.summary,
   }));

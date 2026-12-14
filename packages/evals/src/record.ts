@@ -94,7 +94,22 @@ export const EvalItem = z.object({
 });
 export type EvalItem = z.infer<typeof EvalItem>;
 
-export const Stat = z.object({ mean: z.number(), min: z.number(), max: z.number(), n: z.number() });
+export const Stat = z.object({
+  mean: z.number(),
+  min: z.number(),
+  max: z.number(),
+  n: z.number(),
+  /**
+   * The spread across repetitions: for each repetition, the metric's mean over that repetition's
+   * items (for a ratio metric, that repetition's total numerator over its total denominator).
+   * `reps` counts the repetitions that reported the metric; `repMin` and `repMax` are the lowest
+   * and highest of those per-repetition means. A leaderboard ranks a number only with `reps >= 3`,
+   * and two neighbours whose [repMin, repMax] overlap tie. Absent in files written before the rule.
+   */
+  reps: z.number().optional(),
+  repMin: z.number().optional(),
+  repMax: z.number().optional(),
+});
 export type Stat = z.infer<typeof Stat>;
 
 export const EvalRun = z.object({
@@ -112,6 +127,16 @@ export const EvalRun = z.object({
     /** sha256 of every prompt, brief and gold set the suite sent or scored against. */
     hash: z.string(),
     seeds: z.array(z.number()),
+    /**
+     * What determines the results besides the model: the git tree hash of `packages/` at HEAD
+     * (unlike the commit, it does not change with docs or result commits), and the sha256 of
+     * `library/manifest.json`. `dirty` is true when `packages/` or the manifest had uncommitted
+     * changes, so the tree hash does not describe the code that ran. Leaderboards rank only runs
+     * that share `code` and `library` and are not dirty. Absent in files written before the rule.
+     */
+    code: z.string().optional(),
+    library: z.string().optional(),
+    dirty: z.boolean().optional(),
   }),
   /** Repetitions asked for per item. */
   reps: z.number(),
@@ -137,6 +162,10 @@ export const IndexEntry = z.object({
   subject: Subject,
   date: z.string(),
   commit: z.string(),
+  /** Copied from the run's `inputs` (see there); absent for runs written before they were recorded. */
+  code: z.string().optional(),
+  library: z.string().optional(),
+  dirty: z.boolean().optional(),
   runner: z.string(),
   reps: z.number(),
   items: z.number(),

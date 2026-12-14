@@ -5,8 +5,8 @@ import { EstTag, JudgedTag, kindLabel, modelHref, SubNav, suiteHref } from "../.
 import styles from "../../../../components/evals/evals.module.css";
 import { expectedSubjects, loadEvals, loadRun } from "../../../../lib/evals/data";
 import { betterWords, formatDate, shortCommit, UNIT_WORDS } from "../../../../lib/evals/format";
-import { JUDGING_TEXT, METHOD_INTRO, PRICES_TEXT } from "../../../../lib/evals/method-text";
-import { coverage } from "../../../../lib/evals/rank";
+import { JUDGING_TEXT, METHOD_INTRO, PRICES_TEXT, RANKING_TEXT } from "../../../../lib/evals/method-text";
+import { coverage, unrankedRuns } from "../../../../lib/evals/rank";
 
 export const dynamic = "force-static";
 
@@ -37,6 +37,15 @@ export default function MethodPage() {
         <h2 id="how">How a run works</h2>
         <div className={styles.prose}>
           {METHOD_INTRO.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="ranking">
+        <h2 id="ranking">How models are ranked</h2>
+        <div className={styles.prose}>
+          {RANKING_TEXT.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
@@ -73,6 +82,7 @@ export default function MethodPage() {
 
       {cov.map(({ suite, run, partial, missing }) => {
         const runs = index.runs.filter((r) => r.suite === suite.id);
+        const unranked = unrankedRuns(index, suite);
         const latest = runs.filter((r) => r.latest);
         const dates = runs.map((r) => r.date).sort();
         const commits = [...new Set(runs.map((r) => shortCommit(r.commit)))];
@@ -179,6 +189,19 @@ export default function MethodPage() {
               </ul>
             ) : (
               <p className={styles.sectionNote}>Every planned {kindLabel(suite.subjectKind).toLowerCase()} has a complete run ({run.length}).</p>
+            )}
+
+            <h3>Not ranked</h3>
+            {unranked.length ? (
+              <ul className={styles.list}>
+                {unranked.map((u) => (
+                  <li key={u.entry.id}>
+                    <Link href={modelHref(u.entry.subject.id)}>{u.entry.subject.label}</Link>: {u.reasons.join("; ")}.
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.sectionNote}>{latest.length ? "Every complete run is ranked on at least one measure." : "No complete runs yet."}</p>
             )}
 
             {suite.limits.length ? (

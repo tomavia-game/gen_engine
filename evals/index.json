@@ -294,7 +294,7 @@
     }
    ],
    "limits": [
-    "One image per brief and one repetition per model: a single unlucky or lucky picture moves a model's numbers a lot.",
+    "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",
     "Nine briefs, one per library category; results may not hold for other subjects or kinds of art.",
     "A real library run regenerates a rejected image up to twice; here every image gets one attempt, so validity is the first-try pass rate.",
     "Animation is not judged: frame consistency compares sizes, colours and foot lines, not whether the poses read as the asked actions or face the right way.",
@@ -536,7 +536,7 @@
     }
    ],
    "limits": [
-    "Eight briefs with two repetitions each by default: a small sample of one kind of drawing.",
+    "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
     "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
     "One request per brief with no repair round: the product would not get a second try either."
    ]
@@ -615,6 +615,22 @@
      "kind": "measured"
     },
     {
+     "id": "goldAgreementSecond",
+     "label": "Second labeller agreement",
+     "about": "The same agreement against the second labeller's gold set (an OpenAI model, not Claude, labelling the same slots blind), over the slots it found an acceptable asset for.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "goldAgreementBoth",
+     "label": "Both labellers agreement",
+     "about": "Share of slots, among those where the two labellers share an acceptable asset, whose final asset both labellers accept: the strictest reading of the gold set.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
      "id": "baselineAgreement",
      "label": "No-model agreement",
      "about": "The same agreement for the asset job's own offline picks on the same game, so the model can be compared with using no model at all.",
@@ -648,8 +664,8 @@
     },
     {
      "id": "mismatches",
-     "label": "Mismatches",
-     "about": "Shared sprites plus wrong era or place: picks a player would notice as a mistake.",
+     "label": "Wrong picks a player would notice",
+     "about": "Count per game of picks a player would notice as a mistake: named characters sharing one sprite plus assets from the wrong era or place (the two columns above added up).",
      "unit": "count",
      "better": "lower",
      "kind": "measured",
@@ -701,8 +717,9 @@
    "limits": [
     "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+    "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 213 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 90% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1689 accept-or-reject decisions is 0.77. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
-    "Two repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game."
+    "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game."
    ]
   },
   {
@@ -804,9 +821,9 @@
     },
     {
      "id": "unproven",
-     "label": "Picks broke the game",
-     "about": "1 when the game with the picks failed verification while the same game without them passed.",
-     "unit": "count",
+     "label": "Games the picks broke",
+     "about": "Share of games where the game with the model's element picks failed verification while the same game without them passed: a bug the picks brought in.",
+     "unit": "share",
      "better": "lower",
      "kind": "measured",
      "category": "bugs"
@@ -862,7 +879,7 @@
     }
    ],
    "limits": [
-    "Four games (two hand-written fixtures and two stored generated games) with two repetitions each by default.",
+    "Four games (two hand-written fixtures and two stored generated games) with three repetitions each by default.",
     "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
     "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
     "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",
@@ -950,8 +967,17 @@
     },
     {
      "id": "errorsBefore",
-     "label": "Errors before repair",
-     "about": "Blocking errors in the game as the models wrote it: static checks run again on the authored sections, plus the errors the first playtest run listed (at most three); a lower bound when a model repair round rewrote the sections before the playtests.",
+     "label": "Bugs in what the models wrote (before repair)",
+     "about": "Blocking errors in the game as the models wrote it, before any repair: static checks run again on the authored sections, plus the errors the first playtest run listed (at most three); a lower bound when a model repair round rewrote the sections before the playtests.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "category": "bugs"
+    },
+    {
+     "id": "issuesShipped",
+     "label": "Bugs left in what ships",
+     "about": "Errors plus warnings left in the shipped game's report and not fixed by code (errors shipped + warnings shipped). A game that failed ships nothing and reports no value here, so this mean covers shipped games only and n says how many; whether a game shipped at all is the \"Verified game shipped\" column.",
      "unit": "count",
      "better": "lower",
      "kind": "measured",
@@ -1256,7 +1282,8 @@
     }
    ],
    "limits": [
-    "One game per prompt per line-up: whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise.",
+    "Whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise. Three repetitions per prompt by default.",
+    "Fewer prompts with three repetitions beat all five prompts once: the lead runs a subset of the prompts (chosen with --items) three times each rather than every prompt once, so a ranked number has a spread behind it. The prompts not run are named in the run's limits.",
     "Image generation is off: art comes only from the library, so the numbers show the text models and the library, not generated sprites.",
     "No visual check and no screenshots: nothing here looks at the game in a browser, so draw calls and how the game reads on screen are not measured; visual complexity counts assets, decor and entity kinds in code.",
     "Bugs before repair are counted from the game as written, checked statically again after the run, plus the errors the first playtest run listed (it lists at most three); when a model repair round ran before the playtests, only the repaired text is kept by the pipeline, so the count is a lower bound for that game.",
@@ -2225,6 +2252,126 @@
      "min": 0,
      "max": 1,
      "n": 8
+    }
+   }
+  },
+  {
+   "id": "elements--subq-savant-1.4--20261214-aee10f7",
+   "file": "runs/elements/subq-savant-1.4--20261214-aee10f7.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "subq-savant-1.4",
+    "label": "SubQ Savant 1.4",
+    "provider": "subq",
+    "models": {
+     "model": "subq-savant-1.4"
+    }
+   },
+   "date": "2026-12-14T07:55:25.452Z",
+   "commit": "aee10f7283329b21eb750a02ac0bf8ac376475b6",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 6,
+   "okItems": 6,
+   "spendUsd": 0.0101,
+   "latest": false,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6
+    },
+    "dollars": {
+     "mean": 0.001678,
+     "min": 0.000797,
+     "max": 0.003304,
+     "n": 6
+    },
+    "genSeconds": {
+     "mean": 47.106667,
+     "min": 24.11,
+     "max": 105,
+     "n": 6
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 6
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
+    },
+    "picks": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 6
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
+    },
+    "picksProven": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 6
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
+    },
+    "seconds": {
+     "mean": 58.631667,
+     "min": 35.92,
+     "max": 117.41,
+     "n": 6
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6
+    },
+    "usd": {
+     "mean": 0.001678,
+     "min": 0.0008,
+     "max": 0.0033,
+     "n": 6
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6
     }
    }
   },
@@ -6200,5 +6347,5 @@
    }
   }
  ],
- "totalSpendUsd": 14.2453
+ "totalSpendUsd": 14.2554
 }

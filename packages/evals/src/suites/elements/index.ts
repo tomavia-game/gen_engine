@@ -62,7 +62,7 @@ export function makeSuite(deps: { verify: VerifyFn }): Suite {
     title: "Combining gameplay elements",
     about: "The encounters request a game sends with the gameplay-element library on: the model sees six proven enemy behaviours that suit the game and may put one or two on its enemies. Its answer is compiled with the game's other sections and the game is played by the verifier's bots.",
     subjectKind: "text",
-    defaultReps: 2,
+    defaultReps: 3,
     seeds: [SEED],
     items: elementsGames().map((g) => {
       const r = request(g);
@@ -70,7 +70,7 @@ export function makeSuite(deps: { verify: VerifyFn }): Suite {
     }),
     metrics: METRICS,
     limits: [
-      "Four games (two hand-written fixtures and two stored generated games) with two repetitions each by default.",
+      "Four games (two hand-written fixtures and two stored generated games) with three repetitions each by default.",
       "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
       "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
       "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",

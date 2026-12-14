@@ -25,7 +25,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
   const [editToken, setEditToken] = useState<string>();
   // The creator's own browser remembers which model wrote this game (lib/creator.ts); others are not told.
-  const [savant, setSavant] = useState(false);
+  const [savant, setSavant] = useState(game.model === "savant");
   const [bundle, setBundle] = useState<GameBundle>();
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -52,7 +52,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   useEffect(() => {
     const token = getEditToken(game.id);
     setEditToken(token);
-    setSavant(Boolean(token) && getJobEntryForGame(game.id)?.model === "savant");
+    // The record says who wrote the game (GameRecord.model); the creator's own browser also knows it for games made before that was recorded.
+    setSavant(game.model === "savant" || (Boolean(token) && getJobEntryForGame(game.id)?.model === "savant"));
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
 

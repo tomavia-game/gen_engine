@@ -89,7 +89,7 @@ describe("image-gen pieces", () => {
 });
 
 describe("image-gen dry runs", () => {
-  const opts = { dry: true, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234" };
+  const opts = { dry: true, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234", reps: 1 };
 
   it("runs every brief through the library's processing for an image model and saves small WebP samples", async () => {
     const roots = scratch();
@@ -112,7 +112,7 @@ describe("image-gen dry runs", () => {
     const veh = run.items.find((i) => i.item === "vehicle")!;
     expect(veh.metrics.frameConsistency).toBe(1);
     expect(run.items.find((i) => i.item === "texture")!.metrics.seamOk).toBe(1);
-    expect(run.summary.checksPassed).toEqual({ mean: 1, min: 1, max: 1, n: 9 });
+    expect(run.summary.checksPassed).toMatchObject({ mean: 1, min: 1, max: 1, n: 9 });
   });
 
   it("gives identical results twice and runs another image model", async () => {

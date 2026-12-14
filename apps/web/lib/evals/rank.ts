@@ -2,37 +2,21 @@
  * Pure logic behind the /evals pages: which runs count, how subjects rank on a metric, what each
  * leaderboard holds and which value is best in a column. No file access here, so it is tested
  * without data on disk.
+ *
+ * The ranking rule itself (same code and art library, three repetitions, overlapping spreads tie)
+ * is `@gen/evals/rank`, the one implementation the site and the package share.
  */
 import { CATEGORIES, CATEGORY_LABELS, type Category, type EvalIndex, type IndexEntry, type MetricDef, type Stat, type SuiteInfo } from "@gen/evals/record";
+import { placeOf, rankMetric, type Ranked, type Unranked, type UnrankedReason } from "@gen/evals/rank";
+
+export { MIN_REPS, UNRANKED, type Ranked, type Unranked, type UnrankedReason } from "@gen/evals/rank";
 
 /** The runs leaderboards and tables use: the newest complete run per suite and subject. */
 export function latestRuns(index: EvalIndex, suite?: string): IndexEntry[] {
   return index.runs.filter((r) => r.latest && (!suite || r.suite === suite));
 }
 
-export interface RankedRow<T> {
-  item: T;
-  stat: Stat;
-  /** 1-based, ties share a rank ("1, 2, 2, 4"); null when the metric is not ranked. */
-  rank: number | null;
-}
-
-/**
- * Orders rows by a metric's mean in its `better` direction. Rows without the metric are left out.
- * A metric with `better: "none"` is listed from high to low and never ranked.
- */
-export function rankRows<T>(rows: { item: T; stat: Stat | undefined }[], better: MetricDef["better"]): RankedRow<T>[] {
-  const present = rows.filter((r): r is { item: T; stat: Stat } => !!r.stat && Number.isFinite(r.stat.mean));
-  const dir = better === "lower" ? 1 : -1;
-  const sorted = [...present].sort((a, b) => dir * (a.stat.mean - b.stat.mean));
-  return sorted.map((r) => ({
-    item: r.item,
-    stat: r.stat,
-    rank: better === "none" ? null : 1 + sorted.filter((o) => dir * (o.stat.mean - r.stat.mean) < 0).length,
-  }));
-}
-
-/** Where a bar starts and ends: shares run to 100%, judged scores to 5, anything else to the largest value shown. */
+/** Where a bar starts and ends: shares run to 100%, judged scores to 5, anything else to the largest value or spread end shown. */
 export function barMax(metric: MetricDef, values: number[]): number {
   if (metric.unit === "share") return 1;
   if (metric.kind === "judged" || (metric.unit === "score" && values.every((v) => v <= 5))) return 5;
@@ -42,10 +26,16 @@ export function barMax(metric: MetricDef, values: number[]): number {
 
 export const barFraction = (value: number, max: number) => (max > 0 ? Math.max(0, Math.min(1, value / max)) : 0);
 
+/** The values a bar scale must hold for a stat: its mean and, when recorded, its spread across repetitions. */
+export const statExtent = (s: Stat) => [s.mean, ...(s.repMax !== undefined ? [s.repMax] : [])];
+
 export interface LeaderboardBlock {
   suite: SuiteInfo;
   metric: MetricDef;
-  rows: RankedRow<IndexEntry>[];
+  /** Rows the rule ranks, best first; tied rows share a rank. */
+  ranked: Ranked<IndexEntry>[];
+  /** Rows shown below the ranked ones, each with the reason it is not ranked. */
+  unranked: Unranked<IndexEntry>[];
   max: number;
 }
 
@@ -66,8 +56,8 @@ export function leaderboards(index: EvalIndex): Leaderboard[] {
     for (const suite of index.suites) {
       const latest = latestRuns(index, suite.id);
       for (const metric of suite.metrics.filter((x) => x.category === category)) {
-        const rows = rankRows(latest.map((e) => ({ item: e, stat: e.summary[metric.id] })), metric.better);
-        blocks.push({ suite, metric, rows, max: barMax(metric, rows.map((r) => r.stat.mean)) });
+        const { ranked, unranked } = rankMetric(latest, metric);
+        blocks.push({ suite, metric, ranked, unranked, max: barMax(metric, [...ranked, ...unranked].flatMap((r) => statExtent(r.stat))) });
       }
     }
     return { category, label: CATEGORY_LABELS[category], blocks };
@@ -79,25 +69,37 @@ export function reportedMetrics(suite: SuiteInfo, entries: { summary: Record<str
   return suite.metrics.filter((m) => entries.some((e) => e.summary[m.id] !== undefined));
 }
 
-/** For each ranked metric, the subject ids holding the best mean (all of them on a tie). */
+/** For each metric, the subject ids ranked first by the rule (all of them on a tie). */
 export function bestPerColumn(metrics: MetricDef[], entries: IndexEntry[]): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
   for (const m of metrics) {
     if (m.better === "none") continue;
-    const ranked = rankRows(entries.map((e) => ({ item: e.subject.id, stat: e.summary[m.id] })), m.better);
-    // A column where every row ties has no "best" worth highlighting.
+    const { ranked } = rankMetric(entries, m);
+    // A column where every ranked row ties, or only one is ranked, has no "best" worth highlighting.
     if (ranked.length < 2 || ranked.every((r) => r.rank === 1)) continue;
-    out.set(m.id, new Set(ranked.filter((r) => r.rank === 1).map((r) => r.item)));
+    out.set(m.id, new Set(ranked.filter((r) => r.rank === 1).map((r) => r.entry.subject.id)));
   }
   return out;
 }
 
-/** A subject's place among the latest runs of a suite on one metric: "2nd of 7". */
-export function rankOf(entries: IndexEntry[], metric: MetricDef, subjectId: string): { rank: number; of: number } | null {
-  if (metric.better === "none") return null;
-  const ranked = rankRows(entries.map((e) => ({ item: e.subject.id, stat: e.summary[metric.id] })), metric.better);
-  const mine = ranked.find((r) => r.item === subjectId);
-  return mine && mine.rank !== null ? { rank: mine.rank, of: ranked.length } : null;
+export type Place = { rank: number; tied: boolean; of: number } | { reason: UnrankedReason };
+
+/** A subject's place among the latest runs of a suite on one metric: "=2nd of 7", or why it is not ranked. */
+export function rankOf(entries: IndexEntry[], metric: MetricDef, subjectId: string): Place | null {
+  const mine = entries.find((e) => e.subject.id === subjectId && e.latest);
+  return mine ? placeOf(entries, metric, mine.id) : null;
+}
+
+/** For the method page: every latest run of a suite that is not ranked on any of its ranked metrics, with the reasons. */
+export function unrankedRuns(index: EvalIndex, suite: SuiteInfo): { entry: IndexEntry; reasons: UnrankedReason[] }[] {
+  const latest = latestRuns(index, suite.id);
+  const out = new Map<string, { entry: IndexEntry; reasons: Set<UnrankedReason>; ranked: boolean }>();
+  for (const m of suite.metrics.filter((x) => x.better !== "none")) {
+    const r = rankMetric(latest, m);
+    for (const row of r.ranked) (out.get(row.entry.id) ?? out.set(row.entry.id, { entry: row.entry, reasons: new Set(), ranked: false }).get(row.entry.id)!).ranked = true;
+    for (const row of r.unranked) (out.get(row.entry.id) ?? out.set(row.entry.id, { entry: row.entry, reasons: new Set(), ranked: false }).get(row.entry.id)!).reasons.add(row.reason);
+  }
+  return [...out.values()].filter((x) => !x.ranked && x.reasons.size).map((x) => ({ entry: x.entry, reasons: [...x.reasons] }));
 }
 
 export interface ExpectedSubject {
