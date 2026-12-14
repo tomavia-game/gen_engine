@@ -60,3 +60,35 @@ NODE_USE_ENV_PROXY=1 node scripts/study/revise.mjs study-runs/a/drowned-archive 
 3. From `revisions.json`: `outcome`, `httpStatus`, `httpBody` if present, `version`, `changes`, `seconds`, `cost` and `error`.
 4. Whether the revised bundle kept the saved controls.
 5. Any server error, quoted exactly as the server sent it (status and body). Do not paraphrase it.
+
+## Changed plan (lead, 11:10 UTC): what is run after the Milestone 1 deploy, in this order
+
+On the new build `drowned-archive`'s fights are real (the quest-skip fix, #35) and its last boss cannot be beaten by the bot as stored, so a revision there cannot be proved, for a fault the game already had. The checks therefore are:
+
+1. **Controls save on `drowned-archive`** (section 1 above, unchanged): an old game takes a new feature; the first conditional write on a record with no `rev`.
+2. **A request on `drowned-archive` that must NOT cost an edit.** `{"revisions":["Add more water to the lower floors."]}` through `revise.mjs --via api`. Expected outcome: `unproven` (or `unsupported`), and the game's count of used edits unchanged (stream E's rule: a revision is not counted, and not refused as the creator's fault, for a problem the published game already had).
+3. **A real revision that publishes, on `pumpkin-watch`** (or `cannery-row` if that fails): `{"revisions":["Make the crows a little slower."]}`. Expected: `published`, version + 1, one edit used.
+4. **The three counters before and after each of 2 and 3**: the game's `revisions` as the creator sees them (edits used of `REVISION_LIMITS.perGame`, attempts today of `attemptsPerDay`, and the game's `version`):
+
+```bash
+revs() { node -e '
+  const fs=require("fs"); const d=process.argv[1];
+  const t=JSON.parse(fs.readFileSync(d+"/secret.json","utf8")).editToken, id=JSON.parse(fs.readFileSync(d+"/state.json","utf8")).gameId;
+  const api=require("./infra/outputs.json").apiUrl;
+  fetch(api+"api/games/"+id,{headers:{"x-edit-token":t}}).then(r=>r.json()).then(j=>console.log(JSON.stringify({version:j.game.version,published:j.game.published,revisions:j.game.revisions})));
+' "$1"; }
+NODE_USE_ENV_PROXY=1 revs study-runs/a/drowned-archive     # before and after step 2
+NODE_USE_ENV_PROXY=1 revs study-runs/a/pumpkin-watch       # before and after step 3
+```
+
+   The token is read from `secret.json` and never printed.
+5. **Heat Run's wreck scenario in three cameras** (acceptance row 2.2), with stream B's frame list: the command is in `docs/study/README.md` (play-live, `--scenario wreck`); output to `study-runs/live-wreck/after/`, WebP copies to `docs/study/2026-12-14/heat-run-wreck/after/` beside `before/`.
+6. **The republished Bit Bounce in the real player** (row 6.2 is not claimed: stream G's scripted player has no win on the fixed build): `scripts/heavy.sh --browser node scripts/study/play-live.mjs --url https://gen-engine-ten.vercel.app/g/z3kzksdssb3vbgi4 --out study-runs/live-bitbounce/after --mode guide --budget 30`; record how far a scripted person gets: deaths, survival time in the boss fight, the boss's health left at each death.
+7. **The gallery check** rides on round B's first game: it appears in the gallery with no further step, and every round B game can be reached through the gallery's pages.
+
+## Added by the lead at 11:23 UTC
+
+8. **The play-data notice on the title screen.** Photograph the title screen of one game with a browser save and one without, at 1280x800 and at 1366x650: the notice card must not sit on the Continue or start button (`play-live.mjs --size 1280x800` and `--size 1366x650`, title shots only; the game with a save is an open world played for a minute first in the same browser context).
+9. **Round B's no-fighting game (08, hotel-heron's successor):** read the job's change list word for word; it must not blame playability for what the peace repair removed.
+10. **Every round B boss fight:** walk into the boss during its first seconds after the intro and write down whether touching it hurts (a merge fault left bosses harmless by touch until their first attack ended).
+11. **The creator's bar on a phone** (lead, 11:58 UTC): open one of the study's own games as its creator at 390x780 with touch (`play-live.mjs <run-dir> --title-only --touch --size 390x780`) and look at the bar above the game: the game's name must not sit under a button and the difficulty label must not be cut. File it for the owner of the bar's layout if the live site shows it.

@@ -182,3 +182,4 @@ The machine's gate allows two headless browsers. Measured speed under software W
 - **Product change handed in:** the "started" signal for the visual check's screenshots (Milestone 1).
 - **Acceptance row 2.2:** the Heat Run "before" record is in `docs/study/2026-12-14/heat-run-wreck/before/`.
 - **Spend:** $12.88 of $88 (the share after $12 moved to stream L).
+- 12:00 UTC: Woolwind's saved-state pass is held back (its queue was stopped after the continuous run) so the wreck scenario's browser test and the after-deploy checks get the next free slot.

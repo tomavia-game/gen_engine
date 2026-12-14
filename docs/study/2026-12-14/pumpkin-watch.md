@@ -96,9 +96,11 @@ No level-up, no draft, no Sickle Whirl, Crow Charm or Ember Husk from the waves,
 
 ### In the real player
 
-Two runs on the live play page in headless Chromium, 2D renderer, 1280x720 (`scripts/study/play-live.mjs`; about 3 fps, so all times are sim time). `live/` is the continuous run from a fresh start following the guide by keyboard, stopped by its 20 minute wall budget; `live-states/` is the stitched tour from botplay's two saved states. 0 console or page errors, 0 failed requests; one HUD finding in both: the tracker's title "GUARD THE PUMPKIN FIELD TILL DAWN" is cut to "GUARD THE PUMPKIN FIELD TILL D..." on every frame (pumpkin-watch-14).
+**A full playthrough was achieved on the second continuous run** (`live2/`, improved script: keeps an auto weapon's reach, steps out of a warned attack after a 0.35 s reaction, counts real deaths): won from a fresh start by play alone at 132.6 sim s, no injected jump, 1 death, the Stag beaten in its second life during wave 4 of 9. The first continuous run ("Run 1" below) never finished: most of that was the script, which walked into the Stag's reach and never dodged (fixed since); the game's part was #125 (pumpkin-watch-11): every fall put the Stag back to full health, so each of its 11 deaths to the Stag threw the fight away. In run 2 that cost one 43.5 s life, and the second life had to start the Stag from full health again.
 
-**A full playthrough (fresh start, by the guide, to the ending) was not achieved.** The continuous run played 317 s, reached wave 8 of 9 and level 5, fell 12 times and never finished: since 36.5 s the only stage is "Defeat the Thiadoth Vetreir Stag", and the Stag heals to full every time the player falls (pumpkin-watch-11), so it has to be beaten in one life; it never was. 11 of the 12 falls were to the Stag at 0.2 to 2.1 tiles, the last to a Field Rat. What kills the scripted player is mostly the script: it walks into melee range of whatever it fights (it closes to 1.4 tiles whatever its weapon is, though the Straw Darts fire on their own at range 3), never uses the dodge, and steps back only one step from a telegraph, so it stands under the Stag's charge, slam and bone ring (`028`, `041`, `050`: Hollis is under the Stag's body). Darkness is not the cause: the arena is a dusky green field with pools of lamplight and fireflies where every foe and telegraph is visible (the night barely comes across, `017`, `045`, `052`). A person who keeps their distance would do much better (the Node bots, which dodge, beat the Stag in 44 to 53 s losing 15 to 90% of their health); but a learning person is also likely to fall once in a fight that starts in the first 20 seconds among the waves, and every fall throws the whole fight away. One more continuous run with a longer budget was not made: with the same script it would only add falls.
+Run 1 and the stitched tour: two runs on the live play page in headless Chromium, 2D renderer, 1280x720 (`scripts/study/play-live.mjs`; about 3 fps, so all times are sim time). `live/` is the continuous run from a fresh start following the guide by keyboard, stopped by its 20 minute wall budget; `live-states/` is the stitched tour from botplay's two saved states. 0 console or page errors, 0 failed requests; one HUD finding in both: the tracker's title "GUARD THE PUMPKIN FIELD TILL DAWN" is cut to "GUARD THE PUMPKIN FIELD TILL D..." on every frame (pumpkin-watch-14).
+
+**Run 1 did not reach the ending.** The continuous run played 317 s, reached wave 8 of 9 and level 5, fell 12 times and never finished: since 36.5 s the only stage is "Defeat the Thiadoth Vetreir Stag", and the Stag heals to full every time the player falls (pumpkin-watch-11), so it has to be beaten in one life; it never was. 11 of the 12 falls were to the Stag at 0.2 to 2.1 tiles, the last to a Field Rat. What kills the scripted player is mostly the script: it walks into melee range of whatever it fights (it closes to 1.4 tiles whatever its weapon is, though the Straw Darts fire on their own at range 3), never uses the dodge, and steps back only one step from a telegraph, so it stands under the Stag's charge, slam and bone ring (`028`, `041`, `050`: Hollis is under the Stag's body). Darkness is not the cause: the arena is a dusky green field with pools of lamplight and fireflies where every foe and telegraph is visible (the night barely comes across, `017`, `045`, `052`). A person who keeps their distance would do much better (the Node bots, which dodge, beat the Stag in 44 to 53 s losing 15 to 90% of their health); but a learning person is also likely to fall once in a fight that starts in the first 20 seconds among the waves, and every fall throws the whole fight away. One more continuous run with a longer budget was not made: with the same script it would only add falls.
 
 Continuous run (`study-runs/a/pumpkin-watch/live/`), in play order:
 
@@ -121,7 +123,32 @@ Continuous run (`study-runs/a/pumpkin-watch/live/`), in play order:
 
 Stitched run (`study-runs/a/pumpkin-watch/live-states/`, 65 s, 3 falls, 2 jumps): the start state repeats the opening and the Stag's arrival before wave 1 (`016`, `017`); level 2 offers Light Feet / Ember Heart / Sharp Straw (`021`); a fall at 49.8 s by the Stag at 1.0 tile. The `boss-harvest_moon_stag.json` state (`026`: "Survive 1 wave", "WAVE 0 / 9") plays the same fight: level 2 (Seed Sense / Extra Dart / Thick Burlap), two more falls to the Stag at 25.4 s and 48.7 s (`029`, `031`), the boss back to full after each.
 
-Boss fight lengths in the real player (for the difficulty table): first encounter from the intro at 19.0 s to the first fall at 60.5 s (41.5 s; the Stag reached phase 2 at 51.3 s and about a quarter of its health); every later life 16 to 29 s (mean about 21 s) before the next fall; never won in 382 sim s over both runs.
+**Run 2 (continuous, full playthrough)** (`study-runs/a/pumpkin-watch/live2/`, 35 screenshots, 0 console errors, 0 failed requests; the one HUD finding again: the tracker title cut, pumpkin-watch-14), in play order:
+
+| Sim s | Shot | What the screen showed |
+|---|---|---|
+| 1.8 to 8 | `001` to `008` | Title card, the three intro lines (the Stag's name in the first), the goal card, the yard, "PUMPKIN FIELD: GUARD THE LANTERN PUMPKINS..." over "PUMPKIN FIELD". |
+| 10.6 to 14.6 | `009` to `014` | Old Tobin: the tracker goes "Survive 5 waves (0 of 5)" then at once "Survive 1 wave in Pumpkin Field." (pumpkin-watch-01, #35). |
+| 17.4 to 20.5 | `015` to `017` | Into the arena: the Stag's intro and boss bar before any wave ("WAVE 0 / 9 next in 2s"), then "INCOMING WAVE 1 OF 9" at 18.9 s; "What now?" says "Survive 1 wave". |
+| 26.6 | `018-boss_touch_harvest_moon_stag.png` | Boss touch: walking into the Stag's body hurt, health 100 to 70 in 2 hits (8.6 s after its intro), inside its ring of bones ![boss touch](img/pumpkin-watch-09-run2-boss-touch.webp). |
+| 38 to 44.9 | `019` to `021` | The Stag in the cabbage rows, a fire-dart volley; phase 2 at 43.0 s ("ENRAGED. DASH THROUGH THE GAPS."); wave 1 cleared at 44.8 s and the only goal left is "Defeat the Thiadoth Vetreir Stag", with a charge telegraph (a long orange band) across the field. |
+| 48.4 | `022-wave_2_of_9.png` | Wave 2 starts while the Stag fights; boss bar at about 40%; Hollis at 2 hearts. |
+| 60.1 to 62.8 | `023`, `024` | The one death, to the Stag's attacks (the last warned attack was a ring of bones 1.2 s earlier; the Stag 8.7 tiles away at the moment of death): "YOU FELL — The Lantern Pumpkins went dark and the night closed in before dawn..." (pumpkin-watch-03). Respawn in the yard at full health. |
+| 65.9 to 68.8 | `025`, `026` | Back in the arena the Stag's intro plays again and its bar is full (pumpkin-watch-11, #125). LEVEL 2: Quick Hands / Stuffed Tight / Seed Sense (Quick Hands taken). |
+| 80 to 99 | `027` to `029` | Wave 2 cleared at 80.0 s, wave 3 at 83.9 s; LEVEL 3: Extra Dart / Thick Burlap / Hard Knocks (Hard Knocks taken); the Stag at about 70% (`029`). |
+| 108.2 to 122 | `030`, `031` | Phase 2 again at 108.2 s; wave 3 cleared at 118.3 s with the toast "You got Sickle Whirl. Sickles now circle you." (the first wave reward ever seen: it comes when the wave is cleared before the next one starts, pumpkin-watch-12); wave 4 at 121.6 s. |
+| 129.1 | `032-periodic.png` | Hollis at 6 of 100 health, the Stag's bar nearly empty, fire darts hitting for 14 and 28 ![Stag nearly down](img/pumpkin-watch-07-run2-stag-low.webp). |
+| 131.4 to 132.6 | `033` to `035` | The Stag dies (its line "The Stag fades into moonlight. The night is over..." is replaced at once by the card); VICTORY "STRAW SENTINEL — Dawn breaks. The pumpkins are safe." (1:44, 45 defeated, 1 fall, 2899 damage dealt, 200 taken, 9 items) ![victory](img/pumpkin-watch-08-run2-victory.webp). The card uses the quest's own win line, not the spec's win text. |
+
+**The Stag numbers (for stream G)**, with a player who keeps its distance and steps out of a warned attack after 0.35 s:
+- Lives used on the Stag: **2** (1 death). Run 1, with a player who stood in its reach: 12 lives, 11 deaths to the Stag, never beaten in 317 s.
+- Life 1: from the intro at 17.4 s to the death at 60.1 s, **42.7 s**; the Stag entered phase 2 (50%) at 43.0 s and stood at about 40% at 48.4 s (`022`), so it died with the Stag a little under half health; the player had also taken 2 hits (30) from touching its body at 26 s.
+- Life 2: from the second intro at 65.9 s (the Stag back to full) to its death at 131.4 s, **65.5 s**; phase 2 at 108.2 s; the player finished at **6 of 100** health.
+- Total time fighting the Stag: about 108 s of a 133 s game; it is never out of the fight from 17.4 s.
+- The win: after #35's skip (pumpkin-watch-01) the waves needed were 1, so the Stag stage began at 44.8 s; the game ended when the Stag died, **during wave 4 of 9**, at level 3 (**2 level-ups**). Waves 5 to 9, the Crow Charm, the Ember Husk and the darkening were never reached.
+- Measured against the build's window (30 to 70% of the player's health, 40 to 120 s): one full life lost plus 94% of the second, over two lives of 43 and 66 s. For a reacting person this is a hard fight, not the "too easy" one the build reported (pumpkin-watch-09, #52).
+
+Run 1 boss fight lengths: first encounter from the intro at 19.0 s to the first fall at 60.5 s (41.5 s; the Stag reached phase 2 at 51.3 s and about a quarter of its health); every later life 16 to 29 s (mean about 21 s) before the next fall; never won in 382 sim s over both runs.
 
 ## Issues
 
@@ -137,6 +164,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **First guess at the cause:** as drowned-archive-01: the model put `advance_quest` on the first node of the conversation its own talk stage names; the talk objective and the action each complete a stage (`packages/sim/src/logic/quests.ts` `updateQuests`, `completeStage`; `advance_quest` in `packages/sim/src/logic/index.ts`); compile keeps the action (confirmed in code and trace).
 - **Why the build did not catch it:** the solver and the bot treat the skip as a legal path; no verify code flags a survive stage completed by an action rather than by waves, or a game won before any level-up in a game with a draft; nothing compares the bot's 47 s with `meta.minutes: 7`.
 - **Real player (part 2):** confirmed: talking to Old Tobin moves the tracker from "Survive 5 waves (0 of 5)" to "Survive 1 wave" within the second (`live/009`, `010`), and after wave 1 the only goal left is the Stag (`018`). In the real player the game did not end in a minute only because the scripted player could not beat the Stag.
+- **Real player (run 2):** confirmed by the full playthrough: only wave 1 was needed before the Stag stage (44.8 s); the game ended at wave 4 of 9 when the Stag died.
 
 ### pumpkin-watch-02: The Stag is in the arena from the start, not in the last wave; it is fought during wave 1 and 2, and even as written the game ends at wave 7 of 9
 - **GitHub:** [#68](https://github.com/tomavia-game/gen_engine/issues/68)
@@ -147,6 +175,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **First guess at the cause:** `packages/worldgen/src/top/arena.ts` puts every fight beat (`waves`, `boss`) into the one arena room, and the boss spawns as a live boss in that room; there is no "dormant until stage N" for a regional boss the way wave enemies are dormant until their wave. The model's beats list `waves` then `boss` in order, which the arena layout does not turn into a sequence.
 - **Why the build did not catch it:** the bot wins; no check compares when a boss is met with the stage that names it, or flags a defeat stage that is already complete when it begins.
 - **Real player (part 2):** confirmed and worse than the bots showed: the Stag's intro plays at 19.0 s, before wave 1 (`live/015`), and from then on the fight runs through every wave. With pumpkin-watch-11 (the Stag back to full health after each fall) and pumpkin-watch-12 (waves never count as cleared while it lives), the continuous run spent 317 s and 12 falls on one boss with waves 2 to 8 piling up around it.
+- **Real player (run 2):** confirmed: the Stag's intro at 17.4 s, before wave 1 at 18.9 s; it was fought through waves 1 to 4 for about 108 of the game's 133 s.
 
 ### pumpkin-watch-03: There is nothing to defend: the Lantern Pumpkins are pylons nothing attacks, the game cannot be lost, and a toast says a beetle smashed a pumpkin whatever happens
 - **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50), [#69](https://github.com/tomavia-game/gen_engine/issues/69)
@@ -157,6 +186,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **First guess at the cause:** the model wrote the pumpkins as objects and the darkening as a scripted rule, but no objective uses them; the arena layout places objects as calm beats in the yard (`packages/worldgen/src/top/arena.ts`), away from the fight; `defend` in a waves game exists in the vocabulary but nothing in compile turns "guard the X" in the brief into one. Verify's `quest.defend_unthreatened` looks at defend stages only.
 - **Why the build did not catch it:** the brief's checklist has no line for the defence (its twist is prose); `plainTextIssues` does not compare a lose text with the lose rule; no check for rules whose toast describes an event the rule does not cause.
 - **Real player (part 2):** confirmed: no enemy went near the obelisks in 317 s; every fall card (`live/029`, `032`, `039`, `051`) shows the lose text "The Lantern Pumpkins went dark and the night closed in before dawn", although the pumpkins are untouched and the player simply respawns in the yard. The scripted toast at wave 5 never showed, because wave 5 was never cleared (pumpkin-watch-12).
+- **Real player (run 2):** confirmed: the one fall card again shows "The Lantern Pumpkins went dark..."; the win card says "Dawn breaks. The pumpkins are safe." though nothing ever threatened them.
 
 ### pumpkin-watch-04: The scarecrow is a farm girl, the pumpkins are stone obelisks, the crows are gargoyles: the field has no pumpkin and no scarecrow in it
 - **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#58](https://github.com/tomavia-game/gen_engine/issues/58), [#60](https://github.com/tomavia-game/gen_engine/issues/60), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#63](https://github.com/tomavia-game/gen_engine/issues/63)
@@ -215,6 +245,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **First guess at the cause:** `packages/verify/src/dynamic/balance.ts` steers only `hp` and `damage` multipliers within limits; when the window is not reached it warns and nothing in repair acts on the hint.
 - **Why the build did not catch it:** it did, as a warning; warnings do not block or trigger a repair.
 - **Real player (part 2):** contradicted for a player who does not dodge: the scripted player fell to the Stag 11 times and never beat it (first fight 41.5 s to a fall at about a quarter of its health; later lives 16 to 29 s). "Too easy" holds only for the bots, which dodge every telegraph and fight it with the waves cleared. The verify window measures one bot fight, not a fight among the waves with the boss resetting after each fall (pumpkin-watch-11).
+- **Real player (run 2):** contradicted for a human-like player: with a 0.35 s reaction the Stag took 2 lives (42.7 s, then 65.5 s from full health) and the win came with 6 of 100 health left: far above the 30 to 70% window, not below it. The build measured a bot that dodges every telegraph; a person learning the fight loses a life to it (#52).
 
 ### pumpkin-watch-10: The "bigger and bigger waves" are 3 to 7 enemies each, 47 in the whole night
 - **GitHub:** [#116](https://github.com/tomavia-game/gen_engine/issues/116)
@@ -234,6 +265,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** in a survivor arena the boss fight starts when its stage begins (pumpkin-watch-02); a fall there either keeps the boss's damage or restarts the night, but does not let the waves run on while the boss alone resets.
 - **First guess at the cause:** `resetBoss` in `packages/sim/src/boss/machine.ts` ("Player died mid-fight: put the boss back to sleep at full health"), called from `packages/sim/src/modes.ts` on respawn, is right for a boss room a player walks into; here the boss shares the wave room (`packages/worldgen/src/top/arena.ts`) and the waves (`packages/sim/src/logic/waves.ts`) do not reset with it.
 - **Why the build did not catch it:** the bots never fall in this fight; no playtest makes the player fall mid-boss and looks at what resets.
+- **Real player (run 2):** confirmed: after the fall at 60.1 s the Stag's intro played again at 65.9 s with a full bar, so the 42.7 s of the first life counted for nothing and the second life needed 65.5 s (#125). It is why the full run took two lives rather than one.
 
 ### pumpkin-watch-12: Wave rewards and the darkening never come when the waves overlap: in 317 s only wave 1 was ever "cleared"
 - **GitHub:** new
@@ -243,6 +275,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** a reward promised "at wave 3" arrives when wave 3 is reached or survived, whether or not its last rat is dead (or rules on `wave_cleared` match "n or more").
 - **First guess at the cause:** `packages/sim/src/logic/waves.ts` `updateWaves` (clear only on an empty `spawned` list, the wave number of the merged wave) and the exact match of `wave_cleared` rules in `packages/sim/src/logic/index.ts` (`nMatch`: `!rule.n || rule.n === n`); `startWave` appends the new wave's enemies to the same `spawned` list (confirmed in code). The model keyed rewards to "wave N cleared", which the bots always reach because they clear every wave.
 - **Why the build did not catch it:** the bots clear each wave before its timer; no check that a rule on a numbered wave can be skipped.
+- **Real player (run 2):** refined: when the player clears each wave before the next starts, the rewards do come: waves 2 and 3 were cleared and "You got Sickle Whirl" played at 118.3 s. The defect is only for overlapping waves, as in run 1 (#137).
 
 ### pumpkin-watch-13: The chest prompt shows an internal id: "Use pumpkin field chest o5"
 - **GitHub:** new
@@ -261,6 +294,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** the quest title wraps or the box grows; a 33-letter title fits.
 - **First guess at the cause:** the tracker's title line is a single line with `text-overflow: ellipsis` at a fixed width (runtime HUD styles); the spooky UI theme's letter-spaced capitals make it longer than the parchment theme's.
 - **Why the build did not catch it:** no layout check on the quest title length.
+- **Real player (run 2):** confirmed again (26 frames).
 
 ### pumpkin-watch-15: The region banner repeats the region's name: "PUMPKIN FIELD: GUARD THE LANTERN PUMPKINS..." over "PUMPKIN FIELD"
 - **GitHub:** new (the same as drowned-archive-11)
@@ -295,6 +329,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 | Bot: finished at low / mid / high skill | 3 / 3 / 3 on the play seed (9 of 9 over three seeds); as written 3 / 3 / 3 |
 | Bot: simulated minutes to finish (mid) | 0.8 (0:47); as written 2:25 |
 | Bot: falls (low / mid / high) | 0 / 0 / 0 (as written too) |
-| Real player: sim minutes played, share reached without an injected jump | continuous 5.3 min (317 s) without a jump, stopped by the budget at wave 8 of 9 with the Stag unbeaten, ending not reached; stitched 1.1 min (65 s), 2 jumps, ending not reached; full playthrough: no |
-| Console errors / failed requests / HUD findings | 0 / 0 / 1 (the tracker title cut, pumpkin-watch-14); real-player falls 12 (continuous) and 3 (stitched), 14 of 15 to the Stag; Stag fights: first 41.5 s to a fall, later lives 16 to 29 s, never won |
+| Real player: sim minutes played, share reached without an injected jump | **full playthrough: yes** (run 2: won at 132.6 s, 2.2 min, from a fresh start, no injected jump; Stag beaten in its second life during wave 4 of 9, 2 level-ups); run 1: 317 s, stopped by the budget at wave 8 with the Stag unbeaten; stitched: 65 s, 2 jumps, not finished |
+| Console errors / failed requests / HUD findings | 0 / 0 / 1 (the tracker title cut, pumpkin-watch-14), in every run |
+| Real player: falls and the Stag | run 2: 1 fall (to the Stag at 60.1 s); Stag lives 2: 42.7 s (Stag a little under half health at the fall), 65.5 s (won, player at 6/100); boss touch 30 damage. Run 1: 12 falls, 11 to the Stag, lives 16 to 42 s, never won. Stitched: 3 falls, all to the Stag |
 | Issues: blocker / major / minor / polish | 1 / 4 / 7 / 4 |

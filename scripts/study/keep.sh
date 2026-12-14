@@ -24,6 +24,8 @@ for dir in "${dirs[@]}"; do
   done
   # A flat copy named by slug for the lead's replay gate (scripts/replay-gate.sh names a game by its file).
   [ -f "$dir"bundle.json ] && mkdir -p "$docs/$date/bundles" && cp "$dir"bundle.json "$docs/$date/bundles/$slug.json"
+  # The real-player runs: the report and the event log (screenshots stay out; evidence images go to img/).
+  for l in live live-states live2; do [ -f "$dir$l/report.md" ] && mkdir -p "$out/$l" && cp "$dir$l/report.md" "$dir$l/log.jsonl" "$out/$l/" 2>/dev/null || true; done
   cp "$dir"plan-*.json "$dir"bundle-v*.json "$out/" 2>/dev/null || true
   [ -d "$dir/states" ] && tar -czf "$out/states.tar.gz" -C "$dir" states
   [ -d "$dir/local-standin" ] && tar -czf "$out/local-standin.tar.gz" -C "$dir" --exclude=assets local-standin

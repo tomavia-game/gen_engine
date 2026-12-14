@@ -3,6 +3,10 @@
 // Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
 import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
+import { writeReport } from "./report.mjs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 let bad = 0;
 const check = (ok, what) => {
@@ -97,6 +101,81 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   const seal = [{ id: 4, kind: "enemy", ref: "bat", x: 20, y: 5, z: 1, hp: 5, d: 15 }];
   check(P.huntTarget(st(1200, { near: [], seal, sealed: true }))?.id === 4, "a shut room's last foe is hunted even out of sight and out of the near list");
   check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
+}
+
+// One spike touch puts the player back twice in a row: counted once.
+{
+  const { run, h } = fakeH();
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 0 };
+  await P.observe({ ...base, tick: 100, hp: 90 }, [{ t: "respawn", tick: 100, x: 3, y: 3 }, { t: "respawn", tick: 101, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 130, hp: 90 }, [{ t: "respawn", tick: 130, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 400, hp: 80 }, [{ t: "respawn", tick: 400, x: 3, y: 3 }]);
+  check(run.hazards?.length === 2, `two touches with three put-backs in the first second count 2 (got ${run.hazards?.length})`);
+}
+
+// The end: the sim's end event ends the run with the card taken, no key pressed; back on the title is a finding.
+{
+  const { run, h, shots } = fakeH();
+  const pressed = [];
+  h.keys = { held: new Set(), hold: async (k) => pressed.push(k), release: async () => {}, tap: async (k) => pressed.push(k), press: async (k) => pressed.push(k) };
+  h.page = { waitForTimeout: async () => {}, evaluate: async () => "THE END | You won | Play again" };
+  h.S = async () => ({ ...base, tick: 11350, mode: "won" });
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 11330 };
+  await P.observe({ ...base, tick: 11331, mode: "won" }, [{ t: "end", result: "won", text: "The pearls are found.", tick: 11331 }]);
+  check(P.ended && run.ending?.result === "won" && /Play again/.test(run.ending.card) && shots.includes("ending_won") && pressed.length === 0, `the end event ends the run: card "${run.ending?.card}", shot taken, ${pressed.length} key(s) pressed`);
+  const Q = new Player(h);
+  Q.seen.help = Q.seen.pause = true;
+  Q.prev = { ...base, tick: 11331, mode: "won" };
+  Q.endEvent = { t: "end", result: "won" };
+  Q.ended = true;
+  await Q.observe({ ...base, tick: 30, mode: "title" }, []);
+  check(!!run.restartAfterEnd, "back on the title after the end card is recorded as a finding");
+}
+
+// Boss touch: walk into the boss after its intro; "hurt" when a hit landed or health fell while touching.
+for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did NOT hurt"]]) {
+  const { run, h } = fakeH();
+  h.keys = { held: new Set(), hold: async () => {}, release: async () => {}, tap: async () => {} };
+  h.waitTicks = async () => {};
+  h.opts = { react: 0.35, stuckSec: 40 };
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  const boss = { id: 7, kind: "boss", ref: "owl", x: 5.3, y: 5, d: 0.3, w: 3, h: 3, hp: 100, los: true, tel: 0 };
+  const st = (tick, hp) => ({ ...base, tick, hp, near: [boss], boss: { phase: 0, phases: 2, hp: 100, maxHp: 100 } });
+  P.prev = st(0, 100);
+  await P.observe(st(60, 100), [{ t: "boss", ref: "owl", state: "intro", phase: 0, bark: "", tick: 60 }]);
+  check(P.touch?.phase === "approach", "a boss intro starts the touch probe");
+  await P.touchBoss(st(70, 100));
+  if (hurt) await P.observe(st(80, 90), [{ t: "player_hurt", dmg: 10, x: 5, y: 5, tick: 80 }]);
+  h.S = async () => st(170, hurt ? 90 : 100);
+  await P.touchBoss(st(170, hurt ? 90 : 100));
+  const r = run.bossTouches?.[0];
+  check(r?.result === want && r.hpBefore === 100 && r.hpAfter === (hurt ? 90 : 100), `${want}: health ${r?.hpBefore} -> ${r?.hpAfter}, ${r?.hits} hit(s), ${r?.sinceIntro} s after the intro`);
+}
+
+// The report of a run over several saved states sums their sim time and lists each; a stop from outside
+// is not called a crash.
+{
+  const dir = mkdtempSync(join(tmpdir(), "live-report-"));
+  const run = {
+    url: "https://x/g/abc", gameId: "abc", size: "1280x720", camera: "-", renderer: "3d", mode: "tour", fromState: "missions", startedAt: "-",
+    beats: [], errors: [], failedRequests: [], stuck: [], injected: [{ what: "start from a", state: true }, { what: "jump", sim: 50 }, { what: "start from b", state: true }],
+    deaths: [], dom: new Map(), shots: 3, renderers: [], counts: {}, wallMs: 600000, stopped: "SIGTERM",
+    segments: [
+      { file: "a.json", mission: "m1", startTick: 1000, endTick: 1000 + 300 * 60, sim: 300, result: "time", passed: false, jumps: 1, injectedBefore: 1 },
+      { file: "b.json", mission: "m2", startTick: 5000, sim: 0, injectedBefore: 3 },
+    ],
+    lastSnap: { tick: 5000 + 320 * 60, quests: [] },
+  };
+  writeReport(run, dir);
+  const md = readFileSync(join(dir, "report.md"), "utf8");
+  check(/Played 620 sim seconds/.test(md), "a two-state run reports 300 + 320 = 620 sim seconds played");
+  check(/stopped from outside \(SIGTERM\)/.test(md) && !/crashed/.test(md), "a SIGTERM reads as stopped from outside, not a crash");
+  check(/\| a\.json \| m1 \| 300 \| no \| 1 \|/.test(md) && /\| b\.json \| m2 \| 320 \| no \| 0 \|/.test(md), "each state is listed with its mission, sim seconds, pass and jumps");
 }
 
 console.log(bad ? `${bad} check(s) failed` : "all checks passed");
