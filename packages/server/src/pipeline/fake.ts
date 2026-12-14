@@ -47,7 +47,8 @@ import {
  * be proved, "nothing" changes nothing and "explode" throws; "latelimit" is refused by the
  * whole-game limits check after the rewrite and the playtest (`worked`: it uses an edit, code
  * review 5 finding 1) and "oldfault" ends unsupported after that work because of a fault the game
- * already had (`preexisting`: it uses none); any other request publishes the game with
+ * already had (`preexisting`: it uses none) and "untrue" ends unsupported after that work because the edited game
+ * would promise something it does not do (`uncounted`: it uses none); any other request publishes the game with
  * " (edit <n>)" on its tagline. Refusal of the request itself is checkNotes' job ("refuse"), before the job.
  */
 
@@ -350,6 +351,13 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
     return {
       outcome: "refused", areas: ["text"], changes: [], cost: cost(usd), worked: true, stats: { ms: 1, editCalls: 1, ladder: "first" },
       reason: "The new version would have text that breaks the content rules that hold for every game, so we did not make it. Your game is unchanged.",
+    };
+  }
+  if (/\buntrue\b/i.test(p)) {
+    return {
+      outcome: "unsupported", areas: ["text"], changes: [], cost: cost(usd), worked: true, uncounted: true, stats: { ms: 1, editCalls: 1, ladder: "direct" },
+      reason: "This game has no way for the pumpkins to be smashed, so it cannot be lost that way. Nothing was changed.",
+      suggestions: ["Change a name or a line of dialogue."],
     };
   }
   if (/\boldfault\b/i.test(p)) {

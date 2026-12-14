@@ -223,7 +223,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
       const outcome = out.outcome === "published" ? "failed" : out.outcome;
       const error = out.reason || REVISION_REASONS[outcome];
       // Code review 5, finding 1: a refusal or an unsupported request that came after paid work uses the edit.
-      const refund = refundable(outcome, { worked: revisionWorked(out), preexisting: revisionPreexisting(out) });
+      const refund = refundable(outcome, { worked: revisionWorked(out), preexisting: revisionPreexisting(out), uncounted: out.uncounted === true });
       result = { outcome, error, refund, extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
       if (!refund && !(await revisionEnded(storage, job.id))) {
         // The work was done, so the edit stays used; the history lists it at the game's unchanged version.

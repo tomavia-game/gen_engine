@@ -71,7 +71,7 @@ export type RevisionArea = (typeof REVISION_AREAS)[number];
  * edits (the work was done; design-review-1 ruling 17); "failed" never does (a fault, refunded).
  * "refused" and "unsupported" use one only when they came after paid work (RevisionOutput.worked,
  * code review 5 finding 1). An ending caused by a fault the game had before the edit
- * (RevisionOutput.preexisting) never uses one. The server applies this rule and writes the
+ * (RevisionOutput.preexisting), or one the engine could not make as asked (RevisionOutput.uncounted), never uses one. The server applies this rule and writes the
  * answer on the job as JobRevision.counted.
  */
 export type RevisionOutcome = "published" | "refused" | "unsupported" | "unchanged" | "unproven" | "failed";
@@ -202,6 +202,12 @@ export interface RevisionOutput {
    * edits, even when work was done.
    */
   preexisting?: boolean;
+  /**
+   * The request could not be done as asked by this engine: the edited game would have told the creator something
+   * false (a lose condition the rules do not have, a count the text quotes wrong), so nothing was published. It
+   * never uses one of the creator's edits, even after work (revise/truth.ts in @gen/pipeline).
+   */
+  uncounted?: boolean;
   /**
    * How the revision went, for operators (the server stores it with the job's build record, never in public
    * files): the reading of the request, the path taken, what differed, what strayed. Not for the creator.
