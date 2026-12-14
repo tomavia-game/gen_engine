@@ -275,18 +275,71 @@ function majority(m: Uint8Array): Uint8Array {
   return n;
 }
 
+/** Cells of the mask grid across (and down) a facade image. */
+export const GLASS_GRID = G;
+/** Window ids a punched facade's glass alpha tells apart (windowCell.ts). */
+export const WINDOW_IDS = 12;
+/** Glass more than this far below ALPHA_GLASS is no window id: the shader reads any id as glass all the same. */
+export const ALPHA_GLASS_MIN = ALPHA_GLASS - 2 * WINDOW_IDS + 1;
+
 /**
- * Write the mask into an RGBA image's alpha: ALPHA_GLASS on windows (ALPHA_CURTAIN on a curtain
- * wall), ALPHA_WALL elsewhere; ALPHA_PLAIN everywhere when there is no mask.
+ * Which window each glass cell of a punched facade belongs to, so the world shader lights a window as one
+ * (windowCell.ts): cells within two cells of each other are one window (the shards of a pane between glazing
+ * bars too), across the image's left and right edges as well, since the image repeats along a wall. Each cell
+ * gets `id + WINDOW_IDS * shift`: `id` counts windows (modulo WINDOW_IDS), `shift` is 1 for the part of a window
+ * cut by the image's edge that lies in the copy after the one its left part starts in. 255 for wall.
+ */
+export function windowIds(mask: Uint8Array): Uint8Array {
+  const out = new Uint8Array(G * G).fill(255);
+  const ux = new Int32Array(G * G);
+  let next = 0;
+  const stack: number[] = [];
+  for (let start = 0; start < G * G; start++) {
+    if (!mask[start] || out[start] !== 255) continue;
+    // Walk the window on unwrapped columns, so a window cut by the edge knows which part lies one copy on.
+    const cells: number[] = [];
+    out[start] = 0;
+    ux[start] = start % G;
+    stack.push(start);
+    while (stack.length) {
+      const i = stack.pop()!;
+      cells.push(i);
+      const y = Math.floor(i / G);
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const ny = y + dy;
+          if (ny < 0 || ny >= G) continue;
+          const nux = ux[i]! + dx;
+          const j = ny * G + (((nux % G) + G) % G);
+          if (!mask[j] || out[j] !== 255) continue;
+          out[j] = 0;
+          ux[j] = nux;
+          stack.push(j);
+        }
+    }
+    let left = Infinity;
+    for (const i of cells) left = Math.min(left, ux[i]!);
+    const id = next++ % WINDOW_IDS;
+    for (const i of cells) out[i] = id + WINDOW_IDS * Math.min(1, Math.floor(ux[i]! / G) - Math.floor(left / G));
+  }
+  return out;
+}
+
+/**
+ * Write the mask into an RGBA image's alpha: glass on windows, ALPHA_WALL elsewhere; ALPHA_PLAIN everywhere when
+ * there is no mask. Punched glass is ALPHA_GLASS minus its window id (windowIds), down to ALPHA_GLASS_MIN; a curtain
+ * wall's glass is ALPHA_CURTAIN.
  */
 export function writeGlassAlpha(px: Uint8ClampedArray | Uint8Array, size: number, mask: Uint8Array | null, curtain = false): void {
   const cell = size / G;
+  const ids = mask && !curtain ? windowIds(mask) : null;
   for (let y = 0; y < size; y++) {
     const row = Math.min(G - 1, Math.floor(y / cell)) * G;
     for (let x = 0; x < size; x++) {
       const k = (y * size + x) * 4 + 3;
-      const glass = mask ? mask[row + Math.min(G - 1, Math.floor(x / cell))]! : 0;
-      px[k] = Math.min(px[k]!, !mask ? ALPHA_PLAIN : glass ? (curtain ? ALPHA_CURTAIN : ALPHA_GLASS) : ALPHA_WALL);
+      const c = row + Math.min(G - 1, Math.floor(x / cell));
+      const glass = mask ? mask[c]! : 0;
+      px[k] = Math.min(px[k]!, !mask ? ALPHA_PLAIN : glass ? (curtain ? ALPHA_CURTAIN : ALPHA_GLASS - ids![c]!) : ALPHA_WALL);
     }
   }
 }

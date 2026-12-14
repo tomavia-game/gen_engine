@@ -79,7 +79,7 @@ describe("the picker and the visual plan agree on what kind of thing an asset is
     expect(slots).toBeGreaterThan(200);
     // What the report adds beyond the picker is only what the picker does not judge.
     console.log(`kind agreement: ${games.length} games, ${slots} entity slots; wrong kind by picker ${added.picker}, by the report's own lexicon where the picker has no opinion ${added.lexicon}, law ${added.law}, setting ${added.setting}, one look ${added.look}`);
-  });
+  }, 360_000); // every stored game through the offline resolver in one test: 90 s on the integration branch, 128 s on main (CI, 2026-12-14), and it grows with each stored game; the global limit is 120 s
 
   const study = process.env.STUDY_DIR;
   it.skipIf(!study)("over the study's games (STUDY_DIR)", () => {

@@ -16,6 +16,7 @@
 import * as THREE from "three";
 import { Flag, type EntityView, type SimEvent, type SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
+import { fitWorldLabels, type WorldLabel } from "./labelFit";
 import { BUBBLE_RANGE, bubbleScale, wrapBubble } from "./lifeText";
 import { fadeAt, hideOwn, screenSize, withinFar } from "./view3";
 
@@ -79,11 +80,16 @@ interface Bubble {
   mat: THREE.SpriteMaterial;
   text: string;
   aspect: number;
+  /** Unfitted size this frame; `finish` keeps the bubble whole on screen from it (./labelFit.ts). */
+  sx: number;
+  sy: number;
 }
 
 class LifeLayer implements OpenExtra {
   private root = new THREE.Group();
   private bubbles: Bubble[] = [];
+  /** Bubbles drawn this frame (the first `shown` of `bubbles`). */
+  private shown = 0;
   private compRing: THREE.Mesh;
   private rings: THREE.Mesh[] = [];
   private chevrons: THREE.Sprite[] = [];
@@ -158,6 +164,16 @@ class LifeLayer implements OpenExtra {
     this.syncEvent(state, cam);
   }
 
+  /** After the camera moved: a bubble near the screen edge is moved inward, never cut (nearest first, as drawn). */
+  finish(): void {
+    const labels: WorldLabel[] = [];
+    for (const b of this.bubbles.slice(0, this.shown)) {
+      const p = b.sprite.position;
+      labels.push({ sprite: b.sprite, pos: [p.x, p.y, p.z], sx: b.sx, sy: b.sy, cx: 0.5, cy: 0 });
+    }
+    if (labels.length) fitWorldLabels(this.ctx.view().camera, labels);
+  }
+
   /** D2: the height an entity's feet are drawn at: the ground plus its own height (a roof, a jump). */
   private foot(e: EntityView): number {
     return this.ctx.stand(e.x, e.y) + Math.max(0, e.z ?? 0);
@@ -185,11 +201,14 @@ class LifeLayer implements OpenExtra {
       b.mat.opacity = fadeAt(view, e.x, e.y);
       const h = this.foot(e) + HEAD * Math.max(0.8, e.scale || 1);
       const s = bubbleScale(Math.hypot(e.x - cam.x, h - cam.y, e.y - cam.z));
-      b.sprite.scale.set(s * b.aspect, s, 1);
+      b.sx = s * b.aspect;
+      b.sy = s;
+      b.sprite.scale.set(b.sx, b.sy, 1);
       b.sprite.center.set(0.5, 0);
       b.sprite.position.set(e.x, h, e.y);
       b.sprite.visible = true;
     }
+    this.shown = n;
     for (let i = n; i < this.bubbles.length; i++) this.bubbles[i]!.sprite.visible = false;
   }
 
@@ -200,7 +219,7 @@ class LifeLayer implements OpenExtra {
       const sprite = new THREE.Sprite(mat);
       sprite.renderOrder = 8;
       this.root.add(sprite);
-      b = { sprite, mat, text: "", aspect: 1 };
+      b = { sprite, mat, text: "", aspect: 1, sx: 1, sy: 1 };
       this.bubbles[i] = b;
     }
     if (b.text !== text) {

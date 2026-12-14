@@ -166,7 +166,6 @@ export class OpenAIProvider {
           } as unknown as OpenAI.Images.ImageEditParamsNonStreaming, { signal: controller.signal })
         : await this.client.images.generate(params, { signal: controller.signal });
       const b64 = r.data?.[0]?.b64_json;
-      if (!b64) throw new Error(`${req.label}: image response had no data`);
       const u = r.usage as { input_tokens?: number; output_tokens?: number; input_tokens_details?: { text_tokens?: number; image_tokens?: number } } | undefined;
       const usage: Usage = {
         tokensIn: u?.input_tokens_details?.text_tokens ?? u?.input_tokens ?? 0,
@@ -177,6 +176,8 @@ export class OpenAIProvider {
         cacheWrite: 0,
         images: 1,
       };
+      // A response that reports usage but carries no picture was generated and billed: the error carries the usage (router.ts books it).
+      if (!b64) throw Object.assign(new Error(`${req.label}: image response had no data`), u ? { usage } : {});
       return { result: { bytes: new Uint8Array(Buffer.from(b64, "base64")), mime: `image/${req.format}` }, usage };
     } finally {
       clearTimeout(timer);
