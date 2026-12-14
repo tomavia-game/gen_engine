@@ -1,0 +1,64 @@
+{
+  "plan": {
+    "title": "Tick Tock Climb",
+    "pitch": "Wall jump and dash up a giant clock, then knock down the Brass Owl at the top. You are a tiny clockwork mouse scaling a giant grandfather clock with perfect jumps.",
+    "loop": "Read the rhythm of gears, weights and pendulums, then jump, wall jump and dash through. Each short room ends at a checkpoint, so every death is a quick, fair retry.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Clock Base",
+        "about": "Teaches wall jump, dash and stomping Tick Beetles; first spike pits."
+      },
+      {
+        "name": "Gear Works",
+        "about": "Ride spinning gears and dodge Bolt Turrets; earn the Spring Boots at the end."
+      },
+      {
+        "name": "Pendulum Shaft",
+        "about": "Climb with double jump past swinging pendulums, falling weights and Brass Moths."
+      },
+      {
+        "name": "Clock Face",
+        "about": "A quiet rest, then the duel with the Brass Owl behind the clock face."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Whit",
+        "role": "You",
+        "about": "A wind-up mouse who wants to see the top of the clock."
+      },
+      {
+        "name": "Old Tinker",
+        "role": "mentor",
+        "about": "An old wind-up mouse who tells you to climb and warns about the Brass Owl."
+      },
+      {
+        "name": "Pip",
+        "role": "guide",
+        "about": "A shy cricket who tells you where the Spring Boots are and how the Chime Gates blink."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Old Tinker sends you to climb the clock to its face."
+      },
+      {
+        "title": "Part 2",
+        "about": "Pip shows you the Spring Boots in the Gear Works."
+      },
+      {
+        "title": "Part 3",
+        "about": "You grab the Winding Key above the pendulums."
+      },
+      {
+        "title": "Part 4",
+        "about": "You beat the Brass Owl and see the clock face."
+      }
+    ],
+    "systems": [],
+    "minutes": 8
+  },
+  "planRound": 0
+}

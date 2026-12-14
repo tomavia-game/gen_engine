@@ -1,0 +1,1070 @@
+{
+  "id": "75irdbqzi99xqna6",
+  "status": "done",
+  "prompt": "An open-world city game on a rain-soaked orbital ring station. I am a hover-bike courier who smuggles medicine past corporate security. I can take any hover-bike or cargo hauler I find, earn the trust of two rival dock crews, lose the security patrols when they chase me, and at the end break into the Governor's spire to switch the station's medicine supply back on.",
+  "summary": "A rain-soaked orbital ring station where a hover-bike courier smuggles medicine, takes jobs from rival dock crews, escapes security patrols",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "survival_sandbox",
+          "label": "Gather, craft and build",
+          "hint": "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."
+        },
+        {
+          "id": "open_adventure",
+          "label": "Open adventure",
+          "hint": "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."
+        }
+      ],
+      "default": "city_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "mixed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About twenty to thirty minutes in one open world."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About thirty to forty-five minutes in one open world."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "About forty-five to sixty minutes in one open world."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story should the dock crews and the Governor have?",
+      "options": [
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few crew bosses and a clear goal with a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable crew leaders, side jobs and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are."
+    },
+    {
+      "id": "tone",
+      "text": "Should the station feel like a neon noir city or a brighter, hopeful rescue run?",
+      "options": [
+        {
+          "id": "retro_scifi",
+          "label": "Neon noir city",
+          "hint": "Glowing rain, synth music and a gritty dock feel."
+        },
+        {
+          "id": "heroic",
+          "label": "Bright hopeful rescue",
+          "hint": "Sunnier lights and brave music for the medicine run."
+        },
+        {
+          "id": "mysterious",
+          "label": "Foggy secret station",
+          "hint": "Hazy streets and hidden corners that hide the Governor's secrets."
+        }
+      ],
+      "default": "retro_scifi",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        }
+      ],
+      "default": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth",
+      "kind": "many",
+      "max": 9,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 5120
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 37
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 25809
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 52435
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 185252
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 131640
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 131272
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 90002
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Rain Ring Courier",
+    "tagline": "Ride hover-bikes across a rainy ring station, smuggle medicine, and storm the Governor's Spire.",
+    "cast": [
+      "Nix",
+      "Doc Juno",
+      "Captain Rook",
+      "Sela Marr",
+      "Dex",
+      "Warden Kessler"
+    ],
+    "regions": [
+      "Lantern Row",
+      "Kettle Docks",
+      "Hush Gardens",
+      "Glass Mile",
+      "Coil Yards",
+      "Governor's Spire"
+    ],
+    "notes": [
+      "Every Med Case you deliver relights a street's neon",
+      "Lit streets make security give up the chase faster",
+      "Pick one dock crew to ride beside you into the Spire"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/py2vam2ki6zbnduu/a/e3eca57a51-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 2.8223,
+    "tokensIn": 824943,
+    "tokensOut": 87381,
+    "images": 2
+  },
+  "mature": {
+    "themes": [
+      "crime",
+      "police"
+    ],
+    "confirmed": false
+  },
+  "createdAt": 1797252817134,
+  "updatedAt": 1797253333652,
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "M",
+    "combat": "mixed",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "rich",
+    "tone": "retro_scifi",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "review": true,
+  "gameId": "py2vam2ki6zbnduu",
+  "plan": {
+    "title": "Rain Ring Courier",
+    "pitch": "Ride hover-bikes across a rainy ring station, smuggle medicine, and storm the Governor's Spire. You are Nix, a hover-bike courier on the rainy Halo Ring station, and you smuggle Med Cases to the Night Clinic in Lantern Row after Warden Kessler shut off the station's medicine.",
+    "loop": "Take a job, grab or steal a ride, dodge patrols and deliver Med Cases; each delivery earns Credits, crew trust and relit streets.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Lantern Row",
+        "about": "Home streets: learn riding, stealing a bike and losing one star of security."
+      },
+      {
+        "name": "Kettle Docks",
+        "about": "Rust Crew turf: cargo haulers, brawls and the first two-star escape."
+      },
+      {
+        "name": "Hush Gardens",
+        "about": "Quiet streets for sneaking and tailing; Tide Crew hides here."
+      },
+      {
+        "name": "Glass Mile",
+        "about": "Security's home: heavy patrols, rooftop snipers and the finale's hover-bike chase to the Spire Gate."
+      },
+      {
+        "name": "Coil Yards",
+        "about": "Sealed pump district: destroy the Valve Locks under a timer, then escape."
+      },
+      {
+        "name": "Governor's Spire",
+        "about": "Climb past Spire Sentries with your crew companion, beat Warden Kessler, switch the medicine on."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Nix",
+        "role": "You",
+        "about": "Nix wants to switch the station's medicine back on so the Night Clinic can save people the way it once saved her."
+      },
+      {
+        "name": "Doc Juno",
+        "role": "main quest giver, acts 1 and 3",
+        "about": "Juno wants Med Cases brought to the Night Clinic so her patients get better."
+      },
+      {
+        "name": "Captain Rook",
+        "role": "Rust Crew leader, giver and possible companion",
+        "about": "Rook wants the Rust Crew to run Kettle Docks without security in their way."
+      },
+      {
+        "name": "Sela Marr",
+        "role": "Tide Crew leader, act 2 giver and possible companion",
+        "about": "Sela wants the fastest rider on the ring in her crew, and a way into the Governor's Spire."
+      },
+      {
+        "name": "Dex",
+        "role": "shopkeeper",
+        "about": "Dex wants Credits, and wants Nix alive to keep spending them."
+      },
+      {
+        "name": "Warden Kessler",
+        "role": "rival and final boss",
+        "about": "Kessler wants every district dark, quiet and doing what the Governor says."
+      },
+      {
+        "name": "Tally",
+        "role": "clinic nurse",
+        "about": "Tally wants the Night Clinic's shelves full and its sign lit again."
+      },
+      {
+        "name": "Wick",
+        "role": "informant",
+        "about": "Wick wants Credits and a safe way off Glass Mile."
+      },
+      {
+        "name": "Pell",
+        "role": "witness, can be lost or saved",
+        "about": "Pell wants to tell the ring where the medicine pumps are, and live to see it."
+      },
+      {
+        "name": "Ivo",
+        "role": "boss's lieutenant",
+        "about": "Ivo wants to catch Nix and win Kessler's praise."
+      }
+    ],
+    "story": [
+      {
+        "title": "Empty Shelves",
+        "about": "The Night Clinic in Lantern Row is out of medicine, so you start running Med Cases for Doc Juno. Missions: First Run, Hauler at Pier Nine, Lights On."
+      },
+      {
+        "title": "Wet Streets",
+        "about": "Kessler burned the Night Clinic's sign, so you go to the Tide Crew in Hush Gardens to find out where the medicine is kept. Missions: Garden Shadows, Data Car Chase, Juno's Old Badge, Witness Run."
+      },
+      {
+        "title": "Lockdown",
+        "about": "The ring is on lockdown, so you break the Valve Locks in Coil Yards and get the Spire Keycard to reach the Medicine Switch. Missions: Valve Locks, Pick Your Crew."
+      },
+      {
+        "title": "Lockdown Run",
+        "about": "With your crew companion, you chase the Lockdown Skimmer on hover-bikes across Glass Mile to the Spire Gate, open it with the Spire Keycard, climb past the Spire Sentries, beat Warden Kessler and switch on the Medicine Switch."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 40
+  },
+  "planRound": 1,
+  "changes": [
+    "\"Hauler at Pier Nine\" was made simpler to be playable: Defeat 3 Dock Brawlers at Pier Nine; Steal the Cargo Hauler and drive it to the Rust Crew Hangar at the Kettle Docks; Escape the Ring Security; Drive to Night Clinic in Lantern Row.",
+    "\"Garden Shadows\" was made simpler to be playable: Follow Wick to the Rain Garden Tower in the Hush Gardens without being seen; Defeat 3 Sec Gunners at Rain Garden Tower; Talk to Sela Marr at the Tide Crew Den.",
+    "\"Witness Run\" was made simpler to be playable: Talk to Pell at Skybridge Plaza; Defeat 3 Riot Wardens at Skybridge Plaza; Take Pell to the Tide Crew Den in the Hush Gardens; Talk to Pell at the Tide Crew Den.",
+    "\"Lockdown Run\" was made simpler to be playable: Drive to the Spire Gate in the Glass Mile; Reach the Spire Lobby in Governor's Spire; Defeat Warden Kessler in the Spire; Use the Medicine Switch in the Spire."
+  ],
+  "visuals": {
+    "reachable": 82,
+    "matched": 36,
+    "derived": 46,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "dock_brawler",
+        "how": "matched",
+        "slot": "enemy:dock_brawler"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "patrol_drone",
+        "how": "matched",
+        "slot": "enemy:patrol_drone"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "riot_warden",
+        "how": "matched",
+        "slot": "enemy:riot_warden"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "sec_gunner",
+        "how": "matched",
+        "slot": "enemy:sec_gunner"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "spire_sentry",
+        "how": "matched",
+        "slot": "enemy:spire_sentry"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "tower_marksman",
+        "how": "matched",
+        "slot": "enemy:tower_marksman"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "cab_pod",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "dock_brawler",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "patrol_drone",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "riot_warden",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "sec_gunner",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "spire_sentry",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "tower_marksman",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "cargo_hauler",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "cab_pod",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "dock_brawler",
+        "how": "matched",
+        "slot": "enemy:dock_brawler"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "riot_warden",
+        "how": "matched",
+        "slot": "enemy:riot_warden"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "sec_gunner",
+        "how": "matched",
+        "slot": "enemy:sec_gunner"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "spire_sentry",
+        "how": "matched",
+        "slot": "enemy:spire_sentry"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "tower_marksman",
+        "how": "matched",
+        "slot": "enemy:tower_marksman"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "dock_barge",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "cargo_hauler",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "cab_pod",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "warden_kessler",
+        "how": "derived"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "warden_kessler",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "viper",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "dock_barge",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "cargo_hauler",
+        "how": "matched",
+        "slot": "vehicle:_wreck_heavy"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "cab_pod",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "cab_pod",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "lockdown_skimmer",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "patrol_cruiser",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "rain_skimmer",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "dock_barge",
+        "how": "matched",
+        "slot": "vehicle:_wreck_boat"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "cargo_hauler",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "cargo_hauler",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "viper",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "dock_barge",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "dock_barge",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "viper",
+        "how": "matched",
+        "slot": "vehicle:_wreck_hover"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "lockdown_skimmer",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "patrol_cruiser",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "rain_skimmer",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "viper",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "viper",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "lockdown_skimmer",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "patrol_cruiser",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "rain_skimmer",
+        "how": "matched",
+        "slot": "vehicle:_wreck_hover"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "lockdown_skimmer",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "patrol_cruiser",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "rain_skimmer",
+        "how": "derived"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "lockdown_skimmer",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "patrol_cruiser",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "rain_skimmer",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "object.broken",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "valve_lock_a",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "valve_lock_b",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "valve_lock_c",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "valve_lock_d",
+        "how": "derived"
+      },
+      {
+        "state": "boss.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "warden_kessler",
+        "how": "derived"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "warden_kessler",
+        "how": "derived"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "warden_kessler",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.shocked",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.burning",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "player.shocked",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "object.closed",
+        "subject": "keycard_chest",
+        "how": "matched",
+        "slot": "object:keycard_chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "rust_riot_chest",
+        "how": "matched",
+        "slot": "object:rust_riot_chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "spire_door",
+        "how": "derived"
+      },
+      {
+        "state": "object.closed",
+        "subject": "tide_coil_chest",
+        "how": "matched",
+        "slot": "object:tide_coil_chest"
+      },
+      {
+        "state": "object.on",
+        "subject": "clinic_altar",
+        "how": "derived"
+      },
+      {
+        "state": "object.on",
+        "subject": "medicine_switch_lever",
+        "how": "matched",
+        "slot": "object:medicine_switch_lever"
+      },
+      {
+        "state": "object.on",
+        "subject": "spire_portal",
+        "how": "matched",
+        "slot": "object:spire_portal"
+      },
+      {
+        "state": "object.open",
+        "subject": "keycard_chest",
+        "how": "matched",
+        "slot": "object:keycard_chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "rust_riot_chest",
+        "how": "matched",
+        "slot": "object:rust_riot_chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "spire_door",
+        "how": "derived"
+      },
+      {
+        "state": "object.open",
+        "subject": "tide_coil_chest",
+        "how": "matched",
+        "slot": "object:tide_coil_chest"
+      },
+      {
+        "state": "object.off",
+        "subject": "medicine_switch_lever",
+        "how": "matched",
+        "slot": "object:medicine_switch_lever"
+      }
+    ],
+    "ms": 2.2,
+    "base": {
+      "matched": 47,
+      "poor": 9,
+      "wrong_kind": 0,
+      "generated": 1,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "npc:captain_rook",
+          "how": "poor",
+          "look": "broad bearded man, orange hard hat, grease-stained vest, steel arm brace, rust-red scarf Rust Crew leader, mission giver",
+          "asset": "chr_m_captain",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "npc:ivo",
+          "how": "poor",
+          "look": "muscular man, black visor helmet, grey security armor, red shoulder stripe, stun rod Kessler's lieutenant and patrol lea",
+          "asset": "chr_fb_rain_commuter",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "vehicle:dock_barge",
+          "how": "poor",
+          "look": "Dock Barge flat rusty cargo barge, green lamp, rope-wrapped bow",
+          "asset": "veh_fb_harbour_ferry",
+          "why": "never generated for this kind (a vehicle needs a sheet of five directional views)"
+        },
+        {
+          "slot": "vehicle:lockdown_skimmer",
+          "how": "poor",
+          "look": "Lockdown Skimmer matte black armored skimmer, red lights, rear data vault",
+          "asset": "veh_fb_highway_patrol_car",
+          "why": "never generated for this kind (a vehicle needs a sheet of five directional views)"
+        },
+        {
+          "slot": "item:boost_coil",
+          "how": "poor",
+          "look": "Boost Coil teal coiled wire module with a bright blue spark",
+          "asset": "itm_wire_whisk",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:neon_koi_charms",
+          "how": "poor",
+          "look": "Neon Koi Charms tiny glowing pink and orange fish charm on a chain",
+          "asset": "itm_alien_relic",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:pulse_rifle_item",
+          "how": "poor",
+          "look": "Pulse Rifle black rifle with cyan light strips and a short stock",
+          "asset": "itm_ray_gun",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:static_grenade_item",
+          "how": "poor",
+          "look": "Static Grenade round grey grenade with crackling blue lightning",
+          "asset": "itm_frost_flask",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:stun_pistol_item",
+          "how": "poor",
+          "look": "Stun Pistol compact silver pistol with a blue glowing barrel",
+          "asset": "itm_ray_gun",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "boss.hurt",
+        "subject": "warden_kessler",
+        "slot": "boss:warden_kessler",
+        "how": "off"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "warden_kessler",
+        "slot": "boss:warden_kessler",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 11,
+    "madeNewArt": 1
+  }
+}
