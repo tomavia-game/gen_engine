@@ -1,4 +1,65 @@
 import type { MetricDef } from "../../record";
 
 /** The columns of the "games" suite. Pure data: the site's index is built from it without loading the suite's code. */
-export const METRICS: MetricDef[] = [];
+const m = (id: string, label: string, unit: MetricDef["unit"], better: MetricDef["better"], about: string, category?: MetricDef["category"]): MetricDef => ({
+  id, label, about, unit, better, kind: "measured", ...(category ? { category } : {}),
+});
+
+export const METRICS: MetricDef[] = [
+  // Overview entries.
+  m("shipped", "Verified game shipped", "share", "higher", "Share of prompts that ended in a game the pipeline's own playtest bots finished and shipped; refusals, deadlines and failed repair ladders count as 0.", "validity"),
+  m("gameUsd", "Dollars per game", "usd", "lower", "Metered model spend for the intake and the whole pipeline of one prompt at list prices, failed games included (the same number as the usd column, as this suite's cost entry).", "cost"),
+  m("gameSeconds", "Seconds per game", "seconds", "lower", "Wall-clock seconds from the intake call to the finished bundle or the failure, failed games included (the same number as the seconds column, as this suite's speed entry).", "speed_generation"),
+  m("errorsBefore", "Errors before repair", "count", "lower", "Blocking errors in the game as the models wrote it: static checks run again on the authored sections, plus the errors the first playtest run listed (at most three); a lower bound when a model repair round rewrote the sections before the playtests.", "bugs"),
+  m("worldComplexity", "Visual complexity", "score", "higher", "Distinct library assets the bundle uses (alternates included) + distinct decor slots in the built world + entity kinds (enemy, person and boss types and distinct object types) + decor pieces per 1000 tiles, rounded; shipped games only.", "complexity"),
+
+  // Time.
+  m("pipelineSeconds", "Pipeline seconds", "seconds", "lower", "Seconds on the pipeline's own deadline clock, from the brief to the bundle (no intake); shipped games only."),
+
+  // How verification went.
+  m("passedFirstTime", "Passed first time", "share", "higher", "1 when the first full verification (playtests included) passed with no ladder step; static code fixes and static model repairs before it do not count against it."),
+  m("fullRuns", "Full verification runs", "count", "lower", "Full verifications (static checks, playtests, balance) the repair ladder ran, the first included."),
+  m("ladderSteps", "Ladder steps", "count", "lower", "Simplification steps the repair ladder took (trim, open, layouts, softer, bare, spine, single, or the open-world mission steps)."),
+  m("repairRounds", "Model repair rounds", "count", "lower", "Rounds in which a model was asked to repair what verification found."),
+  m("compileRepairs", "Compile repairs", "count", "lower", "Things the compiler fixed or filled in code while turning the models' sections into a game (dropped dead rules, added recipes, stage lines from templates)."),
+  m("firstRunErrors", "Errors in the first playtest run", "count", "lower", "Blocking errors the first full verification listed (it lists at most three); 0 when it passed."),
+  m("warnsBefore", "Warnings before repair", "count", "lower", "Warnings when the game as written is checked statically again (text, unused flags, unreachable dialogue)."),
+  m("errorsShipped", "Errors shipped", "count", "lower", "Blocking errors left in the shipped game's report, not fixed by code; shipped games only (should be 0)."),
+  m("warnsShipped", "Warnings shipped", "count", "lower", "Warnings left in the shipped game's report and not fixed by code; shipped games only."),
+
+  // What was cut.
+  m("cuts", "Things cut", "count", "lower", "Lines in the repair ladder's list of what it cut or changed to make the game playable, plus things static degradation removed before the playtests."),
+  m("staticRemovals", "Removed before playtests", "count", "lower", "Broken pieces (a quest, a rule, a shop row) static degradation removed before any playtest because no repair fixed them."),
+  m("regionsAuthored", "Regions written", "count", "none", "Regions (districts in an open world) of the game as the models wrote it."),
+  m("regionsKept", "Regions shipped", "count", "none", "Regions of the shipped game; shipped games only."),
+  m("regionsKeptShare", "Regions kept", "share", "higher", "Regions shipped divided by regions written; shipped games only."),
+  m("storyMissionsAuthored", "Story missions written", "count", "none", "Story missions and the finale of an open world as written (the authored sections compiled again); open worlds only."),
+  m("storyMissionsKept", "Story missions shipped", "count", "none", "Story missions and the finale of the shipped open world; open worlds only."),
+
+  // Text.
+  m("textIssuesBefore", "Text problems before", "count", "lower", "Plain-text check problems (no verb, too wordy, cryptic) in the models' game text before the text pass repaired it."),
+  m("textIssuesAfter", "Text problems after", "count", "lower", "Plain-text check problems left after the text pass's rewrites and templates."),
+  m("comprehensionPassed", "Comprehension passed", "share", "higher", "Share of the text pass's comprehension checks (a small model reading the opening cold: goal, first step, place) that passed; usually a first look and, after a repair, a second."),
+
+  // Model calls.
+  m("calls", "Model calls", "count", "none", "Text, vision and moderation calls the intake and the pipeline made, retries included."),
+  m("tokensOut", "Output tokens", "count", "none", "Output tokens of every call (thinking included where the provider counts it)."),
+  m("failedCalls", "Failed calls", "count", "lower", "Calls that ended in an error (timeout, HTTP error, unparsable reply, refusal)."),
+  m("schemaSlips", "Schema slips", "count", "lower", "Replies that did not match the requested JSON schema (router notes \"did not match\"), schemas a provider's strict mode rejected at every level, and failed calls whose error names JSON or the schema."),
+  m("retries", "Corrective retries", "count", "lower", "Calls asked again: after a reply that did not match its schema (\"asked again\"), or after a failed call followed by another call with the same label."),
+  m("truncatedCalls", "Replies cut off", "count", "lower", "Calls that stopped at their output allowance (stop reason max_tokens, length or incomplete)."),
+  m("degradedStages", "Stages on defaults", "count", "lower", "Pipeline stages that fell back to code defaults or a weaker path, by the pipeline's own notes (a fill stage failed, a skeleton part failed, a brief by the fallback model, asset matching by offline search)."),
+
+  // Art.
+  m("slotsResolved", "Art slots filled", "count", "none", "Art slots in the shipped bundle that have an asset; shipped games only."),
+  m("slotsGenerated", "Art slots generated", "count", "none", "Art slots filled by an image generated for this game (0 here: images are off); shipped games only."),
+  m("slotsMissing", "Art slots missing", "count", "lower", "Slots the shipped game needs art for (the pipeline's own slot list) with no asset in the bundle; shipped games only."),
+  m("distinctAssets", "Distinct assets", "count", "higher", "Different library assets the bundle uses, alternates included; shipped games only."),
+
+  // The built world.
+  m("decorCount", "Decor pieces", "count", "none", "Decor placed in the shipped game's built world (every area, on the spec's own seed); shipped games only."),
+  m("decorPer1000Tiles", "Decor density", "ratio", "higher", "Decor pieces per 1000 tiles of the built world's areas; shipped games only."),
+  m("distinctDecorSlots", "Decor kinds", "count", "higher", "Distinct decor slot keys in the built world; shipped games only."),
+  m("entityKinds", "Entity kinds", "count", "higher", "Enemy, person and boss types plus distinct object types in the shipped spec; shipped games only."),
+  m("checklistPassed", "Design checklist", "share", "higher", "Share of the brief's design checklist items the shipped game meets; shipped games only."),
+];
