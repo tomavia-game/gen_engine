@@ -67,7 +67,7 @@ export function initScript(o) {
         if (e.t === "player_hurt" && st.fight) {
           try {
             const vs = c.state, pl = vs?.entities?.find((x) => x.id === vs.player.entity);
-            extra = { hpAfter: vs?.player?.hp };
+            extra = { hpAfter: vs?.player?.hp, bossHp: vs?.boss ? `${vs.boss.hp}/${vs.boss.maxHp}` : undefined };
             extra.near = (vs?.entities ?? []).filter((x) => x.hp > 0 && pl && x.id !== pl.id && (x.kind === "boss" || x.kind === "enemy" || x.kind === "projectile" || x.kind === "zone") && Math.hypot(x.x - pl.x, x.y - pl.y) < 6)
               .sort((x, y) => Math.hypot(x.x - pl.x, x.y - pl.y) - Math.hypot(y.x - pl.x, y.y - pl.y)).slice(0, 4)
               .map((x) => ({ ref: x.ref, kind: x.kind, d: Math.round(Math.hypot(x.x - pl.x, x.y - pl.y) * 100) / 100, anim: x.anim, animT: x.animT, tels: (x.telegraphs ?? []).map((t) => t.kind ?? t.shape ?? "tel") }));

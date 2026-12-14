@@ -56,7 +56,7 @@ lives.forEach((l, i) => {
     tally[k] = (tally[k] ?? 0) + 1;
   }
   const last = hits.at(-1);
-  md += `- **Death ${i + 1}** at ${sec(l.end)} s, life lasted ${sec(l.end - l.start)} s, at ${l.pos.join(",")}: ${hits.length} hits (${hits.map(({ h }) => h.dmg).join("+")}). Killing hit: ${last ? `${last.c.what}; nearest: ${last.c.near}` : "no hit logged"}.\n`;
+  md += `- **Death ${i + 1}** at ${sec(l.end)} s, life lasted ${sec(l.end - l.start)} s, at ${l.pos.join(",")}: ${hits.length} hits (${hits.map(({ h }) => h.dmg).join("+")}). Killing hit: ${last ? `${last.c.what}; nearest: ${last.c.near}` : "no hit logged"}.${last?.h.bossHp ? ` Boss health then: ${last.h.bossHp}.` : ""}\n`;
 });
 md += `\n## Hits by cause (all lives)\n\n| Cause | Hits |\n|---|---|\n`;
 for (const [k, n] of Object.entries(tally).sort((a, b) => b[1] - a[1])) md += `| ${k} | ${n} |\n`;
