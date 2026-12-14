@@ -50,6 +50,14 @@ export const SIDE = {
   groundPoundSpeed: 30,
   /** Pixels-of-forgiveness, in tiles: nudge around a corner the head clips. */
   cornerCorrection: 0.25,
+  /**
+   * Falling (or dashing) into a wall whose top is at most this far above the feet steps up onto
+   * it: a jump a few pixels short of a ledge still lands (research 5.4, Celeste's 4 px). Only adds
+   * reach; the world generator's arc model does not count on it.
+   */
+  ledgeSnap: 0.25,
+  /** A wall jump is allowed with the wall this far (tiles) off the body (Celeste: 3/8 of a body width). */
+  wallJumpReach: 0.2,
   climbSpeed: 4.5,
   /** Seconds of invulnerability after being hurt. */
   hurtInvuln: 1.0,

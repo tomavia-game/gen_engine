@@ -9,7 +9,7 @@ import type { Game } from "../game";
 import { setAnim } from "../entity";
 import { FEEL } from "../feel";
 import { approach, sign } from "../math";
-import { HIT_D, moveBody, supported, touchingWall } from "../world/collide";
+import { HIT_D, HIT_L, HIT_R, moveBody, snapOntoLedge, supported, touchingWall } from "../world/collide";
 import { emitMove, groundPoundImpact, hazardCheck, trackSafeSpot } from "./common";
 
 export function updateSidePlayer(g: Game): void {
@@ -47,9 +47,13 @@ export function updateSidePlayer(g: Game): void {
 
   // Walls
   e.wall = touchingWall(grid, e, -1) ? -1 : touchingWall(grid, e, 1) ? 1 : 0;
-  if (!e.grounded && e.wall !== 0 && g.has("wall_jump")) {
+  // A wall jump reaches a little further than the slide: a press just off the wall still counts.
+  const nearWall = e.grounded || !g.has("wall_jump") ? 0
+    : e.wall !== 0 ? e.wall
+    : touchingWall(grid, e, -1, SIDE.wallJumpReach) ? -1 : touchingWall(grid, e, 1, SIDE.wallJumpReach) ? 1 : 0;
+  if (nearWall !== 0) {
     P.wallT = SIDE.coyoteTime;
-    P.wallDir = e.wall;
+    P.wallDir = nearWall;
   } else P.wallT -= dt;
 
   // Ladders
@@ -152,7 +156,12 @@ export function updateSidePlayer(g: Game): void {
       e.vx = P.dashDirX * SIDE.dashSpeed;
       e.vy = 0;
       P.dashT -= dt;
-      const hits = moveBody(grid, g.platforms, e, e.vx * dt * f, 0, 0);
+      let hits = moveBody(grid, g.platforms, e, e.vx * dt * f, 0, 0);
+      // Dash corner correction: clipping the lip of a ledge pops up onto it and keeps dashing.
+      if (hits & (P.dashDirX > 0 ? HIT_R : HIT_L) && snapOntoLedge(grid, e, P.dashDirX, SIDE.ledgeSnap)) {
+        hits &= ~(HIT_L | HIT_R);
+        e.vx = P.dashDirX * SIDE.dashSpeed;
+      }
       e.hits = hits;
       e.grounded = supported(grid, g.platforms, e);
       if (P.dashT <= 0) e.vx = P.dashDirX * run;
@@ -244,7 +253,15 @@ export function updateSidePlayer(g: Game): void {
 
   const wasGrounded = e.grounded;
   const fallSpeed = e.vy;
-  const hits = moveBody(grid, g.platforms, e, e.vx * dt, dy, SIDE.cornerCorrection);
+  const vx = e.vx;
+  let hits = moveBody(grid, g.platforms, e, e.vx * dt, dy, SIDE.cornerCorrection);
+  // Ledge forgiveness: falling into a wall just below its top while pressing toward it lands on it.
+  const into = mx > 0 ? HIT_R : mx < 0 ? HIT_L : 0;
+  if (into && hits & into && !(hits & HIT_D) && fallSpeed > 0 && !P.inWater && snapOntoLedge(grid, e, sign(mx), SIDE.ledgeSnap)) {
+    hits = (hits & ~(HIT_L | HIT_R)) | HIT_D;
+    e.vx = vx;
+    e.vy = 0;
+  }
   e.hits = hits;
   e.grounded = (hits & HIT_D) !== 0 || (e.vy >= 0 && supported(grid, g.platforms, e));
   if (e.grounded && !wasGrounded) {
