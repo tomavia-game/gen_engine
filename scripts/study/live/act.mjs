@@ -266,11 +266,21 @@ export class Player {
         case "job":
           if (e.state !== "step") add(`job_${e.state}`, e.text);
           break;
+        case "death":
+          // A death is what the sim says is one: the player's own death event (modes.ts).
+          if (e.kind === "player") {
+            this.lastDeathTick = e.tick;
+            this.death(s.mode === "dead" ? s : p);
+          }
+          break;
         case "respawn":
-          // A fall or a knock-down that respawns without the death screen (side-view pits, hazards).
-          if (p.mode !== "dead" && s.mode !== "dead") {
-            this.death(p, "respawned without the death screen");
-            add("respawn", `respawned at ${e.x.toFixed(1)},${e.y.toFixed(1)} (was at ${p.x?.toFixed(1)},${p.y?.toFixed(1)})`);
+          // A respawn with no death before it is a hazard touch or a fall into a pit: some health lost and
+          // put back on the last safe ground (player/common.ts). Listed apart from deaths.
+          if (e.tick - (this.lastDeathTick ?? -1e9) > 600) {
+            const hz = { tick: e.tick, sim: this.h.simSec(s), area: s.area, from: p.x !== undefined ? [+p.x.toFixed(1), +p.y.toFixed(1)] : null, to: [+e.x.toFixed(1), +e.y.toFixed(1)], hp: `${Math.round(s.hp)}/${s.maxHp}` };
+            (this.h.run.hazards ??= []).push(hz);
+            this.h.log({ kind: "hazard", ...hz });
+            if ((this.h.run.hazards.length ?? 0) <= 5) add("hazard", `put back on safe ground at ${hz.to.join(",")} (was at ${hz.from?.join(",")}), health ${hz.hp}`);
           }
           break;
         case "end":
@@ -315,10 +325,14 @@ export class Player {
         case "failed":
           add("mission_failed_card", `${s.o?.failed?.title}: ${s.o?.failed?.why}`);
           break;
-        case "dead":
-          this.death(s);
+        case "dead": {
+          // Counted by the death event; the death screen adds its text (or counts it when the event was missed).
+          const last = this.h.run.deaths[this.h.run.deaths.length - 1];
+          if (last && s.tick - (this.lastDeathTick ?? -1e9) < 180) last.text = s.deathText || last.text;
+          else this.death(s);
           add("death", s.deathText);
           break;
+        }
         case "won":
         case "lost":
           add(`ending_${s.mode}`, await this.text());

@@ -26,7 +26,7 @@ export function writeReport(run, out) {
   L.push(`- Quests done: ${questsDone}; ${firstInjection ? `first injected jump at sim ${firstInjection.sim}s (${firstInjection.stuckAt ?? ""})` : "no injected jump"}`);
   L.push(`- Ending: ${ending ? `${ending.beat.replace("ending_", "")} at sim ${ending.sim}s${run.injected.length ? ` (with ${run.injected.length} injected jump(s))` : " (played through without injection)"}` : "not reached"}`);
   if (run.gaveUp) L.push(`- Gave up at: "${run.gaveUp.guide}" (${run.gaveUp.area} ${run.gaveUp.pos?.join(",")})`);
-  L.push(`- Deaths: ${run.deaths.length}; stuck points: ${run.stuck.length}; injected jumps: ${run.injected.length}; screenshots: ${run.shots}`);
+  L.push(`- Deaths: ${run.deaths.length} (by the sim's death event); hazard touches put back on safe ground: ${run.hazards?.length ?? 0}; stuck points: ${run.stuck.length}; injected jumps: ${run.injected.length}; screenshots: ${run.shots}`);
   L.push(`- Errors: ${run.errors.length} console/page errors; ${run.failedRequests.length} failed requests; ${dom.length} distinct HUD findings`);
   L.push("");
   if (run.segments?.length) {
@@ -54,7 +54,8 @@ export function writeReport(run, out) {
   for (const d of dom) rows.push(["hud", d.kind, `first tick ${d.tick}, seen ${d.count}x`, `${d.what}${d.rect ? ` @${d.rect.x},${d.rect.y} ${d.rect.w}x${d.rect.h}` : ""}`, d.first]);
   for (const st of run.stuck) rows.push(["stuck", `episode ${st.episode}`, `sim ${st.sim}s`, `${st.area}${st.region ? `/${st.region}` : ""} at ${st.pos?.join(",")}: "${st.guide ?? "(no guide)"}"${st.how ? ` how "${st.how}"` : ""}; ${st.dist === null ? "no marker in this area" : `${st.dist} tiles from ${st.target?.label ?? "the marker"}`}${st.noRoute ? " (no walkable way to it on the live map)" : ""}; tried ${st.tried.join(", ")}`, st.shot]);
   for (const j of run.injected) rows.push(["injected", "jump", `sim ${j.sim}s`, j.what, ""]);
-  for (const d of run.deaths) rows.push(["death", d.boss ? `boss ${d.boss}` : "fall", `sim ${d.sim}s`, `${d.area}${d.region ? `/${d.region}` : ""} at ${d.pos?.join(",")}: ${d.text || "(no death text)"}${d.nearest ? `; nearest foe ${d.nearest}` : ""}`, ""]);
+  for (const d of run.deaths) rows.push(["death", d.boss ? `boss ${d.boss}` : "death", `sim ${d.sim}s`, `${d.area}${d.region ? `/${d.region}` : ""} at ${d.pos?.join(",")}: ${d.text || "(no death text)"}${d.nearest ? `; nearest foe ${d.nearest}` : ""}`, ""]);
+  for (const z of run.hazards ?? []) rows.push(["hazard", "touch", `sim ${z.sim}s`, `${z.area} from ${z.from?.join(",")} put back at ${z.to.join(",")}, health ${z.hp}`, ""]);
   for (const r of run.renderers.slice(1)) rows.push(["renderer", r.fallback ? "fallback" : "switch", `tick ${r.tick}`, `now ${r.kind}`, ""]);
   if (run.crash) rows.push(["script", "crash", "", run.crash.split("\n")[0], "crash.png"]);
   if (!rows.length) L.push("None.");
