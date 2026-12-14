@@ -10,7 +10,7 @@
  */
 import {
   CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available,
-  type AimMode, type CameraMode, type MusicMood, type OpenFamily, type OpenFeature, type SfxKit, type TreatmentId, type UiThemeId, type WeaponKind,
+  type AimMode, type CameraMode, type Difficulty, type MusicMood, type OpenFamily, type OpenFeature, type SfxKit, type TreatmentId, type UiThemeId, type WeaponKind,
 } from "@gen/spec";
 import { GENRES, type GenreId } from "./genre_ids";
 import { recipeFor } from "./genres";
@@ -383,8 +383,9 @@ export function impliedBy(answers: Partial<Record<AxisId, string>>): Implies {
  * The design sheet (docs/FLESHOUT.md, O1): every axis that applies to a game becomes a
  * question, grouped into sections, with a one-line `help` saying what it changes. The
  * questions intake is least sure about (and the camera of an open world) are shown up
- * front; the rest sit under "More options" (`advanced`). Accepting every default
- * ("Surprise me") gives exactly the game intake read from the prompt.
+ * front; the rest sit under "More options" (`advanced`). Difficulty is always asked, up
+ * front, for every game (DIFFICULTY_SHEET). Accepting every default ("Surprise me") gives
+ * exactly the game intake read from the prompt.
  *
  * Four questions exist only on the sheet, never in the intake model's schema: the
  * camera and world size of an open world, its optional systems (`features`, several
@@ -407,7 +408,7 @@ export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: st
   camera: { group: "World", help: "The camera the game starts in." },
   combat: { group: "Play", help: "Decides the weapons you get and how you aim them." },
   progression: { group: "Play", help: "Decides what you earn as you go: new moves, gear, level-up choices or collectibles." },
-  difficulty: { group: "Play", help: "Sets how tough enemies are and how forgiving a defeat is." },
+  difficulty: { group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." },
   length: { group: "Play", help: "Sets the play time, and with it the number of places and quests." },
   narrative: { group: "Story", help: "Decides how many characters, conversations and side quests there are." },
   tone: { group: "Story", help: "Sets the look, the music and the mood of the writing." },
@@ -421,6 +422,24 @@ export const SHEET_TEXT: Readonly<Record<"camera" | "size" | "features" | "notes
   features: "Which extra systems should the world have?",
   notes: "Anything else we should know?",
 };
+
+/**
+ * The difficulty question as the creator sees it on the sheet (stream G): always asked, up front in
+ * the Play group, for every kind of game, because verification proves the game with a player of the
+ * level chosen here (`PROFILE_FOR` in @gen/spec). Each option says who it is for, then what changes.
+ * The prompts keep the axis's own wording (ONBOARDING_AXES, read by the intake model and quoted in
+ * the brief's preference lines), so a default game's prompts do not change with this text.
+ */
+export const DIFFICULTY_SHEET: readonly { id: Difficulty; label: string; hint: string }[] = [
+  { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
+  { id: "standard", label: "Balanced", hint: "For someone who plays now and then. A fair challenge most players finish." },
+  { id: "tough", label: "Tough", hint: "For practised players. Hard fights and tricky jumps." },
+];
+
+/** The difficulty a sheet starts on: intake's reading of the prompt when it is a difficulty, else standard. */
+export function sheetDifficulty(read: string | undefined): Difficulty {
+  return DIFFICULTY_SHEET.find((d) => d.id === read)?.id ?? "standard";
+}
 
 /** Player-facing cards for each camera mode (CAMERA_MODES). */
 export const CAMERA_OPTIONS: Readonly<Record<CameraMode, { label: string; desc: string }>> = {
@@ -500,6 +519,18 @@ export function sheetFamily(choice: Partial<Record<AxisId, string>>, secondary =
   return openFamilyFor(choice.genre ?? "", secondary) || (choice.structure === "open_world" ? "core" : "");
 }
 
+/** Play time of an open world per length answer; a regional game uses the length option's own range (#117). */
+export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
+
+const MINUTE_WORDS: Readonly<Record<number, string>> = { 20: "twenty", 30: "thirty", 45: "forty-five", 60: "sixty" };
+
+/** The length option's hint for an open world: the open-world range in words. */
+export function openLengthHint(id: string): string | undefined {
+  const r = OPEN_LENGTH_MINUTES[id];
+  if (!r) return undefined;
+  return `About ${MINUTE_WORDS[r[0]] ?? r[0]} to ${MINUTE_WORDS[r[1]] ?? r[1]} minutes in one open world.`;
+}
+
 /** One question of the sheet before intake's wording is applied (the pipeline turns it into an OnboardingQuestion). */
 export interface SheetQuestion {
   id: SheetId;
@@ -556,16 +587,30 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
   skip.delete("genre");
   if (recipe && recipe.view !== "any") skip.add("view");
   if (family) for (const a of ["view", "structure"] as const) skip.add(a);
+  // Difficulty is never settled away: the playtests are run for the level the creator picks here.
+  skip.delete("difficulty");
   const upFront = new Set<SheetId>(input.upFront ?? pickOnboardingQuestions(known, 3).map((a) => a.id));
 
   const out: SheetQuestion[] = [];
   for (const axis of ONBOARDING_AXES) {
     if (skip.has(axis.id)) continue;
-    const ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    if (axis.id === "difficulty") {
+      // Always up front and always in the sheet's own words, whatever the other questions are.
+      out.push({
+        id: "difficulty", kind: "one", ...SHEET_PLACE.difficulty, text: axis.question,
+        options: DIFFICULTY_SHEET.map((d) => ({ id: d.id, label: d.label, hint: d.hint })),
+        default: sheetDifficulty(choice.difficulty), advanced: false,
+      });
+      continue;
+    }
+    let ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    // An open world is a top-view world: a side-view genre is never offered the open-world layout,
+    // and so never the open-world questions below (#119).
+    if (axis.id === "structure" && !family && recipe?.view === "side") ids = ids.filter((id) => id !== "open_world");
     const options = ids
       .map((id) => axis.options.find((o) => o.id === id))
       .filter((o): o is AxisOption => !!o)
-      .map((o) => ({ id: o.id, label: o.label, hint: o.desc }));
+      .map((o) => ({ id: o.id, label: o.label, hint: (axis.id === "length" && family && openLengthHint(o.id)) || o.desc }));
     if (options.length < 2) continue;
     const def = options.some((o) => o.id === choice[axis.id]) ? choice[axis.id] : options[0]!.id;
     out.push({ id: axis.id, kind: "one", ...SHEET_PLACE[axis.id], text: axis.question, options, default: def, advanced: !upFront.has(axis.id) });

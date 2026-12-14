@@ -55,6 +55,20 @@ function bang(s: number, tail = 0.35): Layer[] {
   ];
 }
 
+/** Crash loudness (0.5..1, from speed) from which glass breaks and metal scrapes: a hard crash, not a nudge. */
+export const CRASH_GLASS_AT = 0.8;
+
+/** A hard crash: glass shards scattering, a sprinkle of fragments and a scrape of metal. */
+function crashGlass(s: number): Layer[] {
+  return [
+    fm(3200, 2.76, 1.5, 0.25, 0.09 * s, { at: 0.05 }),
+    fm(4100, 2.76, 1.2, 0.2, 0.07 * s, { at: 0.09 }),
+    fm(2700, 2.76, 1.6, 0.3, 0.06 * s, { at: 0.15 }),
+    noise("highpass", 6000, 0.25, 0.14 * s, { at: 0.06, env: env(0.005, 0.25) }),
+    noise("bandpass", 1100, 0.4, 0.16 * s, { q: 5, at: 0.06, f2: 700, env: env(0.02, 0.38) }),
+  ];
+}
+
 type Recipe = (p: SoundParams) => SoundDef;
 
 export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
@@ -101,6 +115,7 @@ export const OPEN_RECIPES: Record<OpenSoundName, Recipe> = {
       noise("bandpass", 3200, 0.25, 0.3 * s, { q: 2, at: 0.03 }),
       fm(820, 2.3, 4, 0.4, 0.08 * s, { at: 0.04 }),
       noise("highpass", 5000, 0.15, 0.15 * s, { at: 0.08 }),
+      ...(s >= CRASH_GLASS_AT ? crashGlass(s) : []),
     ] };
   },
 

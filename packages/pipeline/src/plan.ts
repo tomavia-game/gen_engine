@@ -13,6 +13,7 @@
  *   the mature themes it adds). It never rewrites the text.
  */
 import { fleshPlan, fleshSystems } from "./authoring/flesh";
+import { decidedCamera, specMinutes } from "./authoring/axes";
 import type { CheckNotes, GamePlan, JobCost, PipelineHost, PipelineInput, PlanOutput, RunPlan } from "@gen/spec";
 import { BRIEF_EXTRA_KEYS, briefSchema, type BriefOut } from "./authoring/schemas";
 import type { StoryOut } from "./authoring/story";
@@ -39,9 +40,13 @@ import type { Clock } from "./util/clock";
 export { isPlanState, type PlanState };
 
 export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<PlanOutput> {
-  const { run, state, meter } = await prepareRun(input, host, deps);
   const before = planStateOf(input);
   const changes = (input.planChanges ?? []).map((c) => c.trim()).filter(Boolean);
+  const revising = !!before && changes.length > 0;
+  // The progress screen shows the job while the plan is written (issue #113): the design stage runs with a plain
+  // note from the start, before the names check and the model calls, and is done when the plan is ready.
+  await planProgress(host, "running", PLAN_PCT.start, revising ? "Revising the plan with your change" : "Writing the plan");
+  const { run, state, meter } = await prepareRun(input, host, deps);
 
   // Revising: the newest change request is checked the way a prompt is. A refused one leaves the plan as it was.
   if (before && changes.length) {
@@ -51,7 +56,9 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
     }
     const brief = await reviseBrief(run, before, changes);
     run.creatorNotes = [run.creatorNotes, ...changes.map((c) => `Change asked for: ${c}`)].filter(Boolean).join("\n");
+    if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Revising the story" });
     const story = run.open ? await stageStory(run, brief) : null;
+    await run.progress("brief", "done", PLAN_PCT.ready, { note: "Plan ready" });
     const next: PlanState = { ...before, brief, story: story ?? (run.open ? before.story : null), changes: [...before.changes, ...changes.filter((c) => !before.changes.includes(c))] };
     return { ok: true, plan: gamePlanOf(next, run), state: next, cost: addCost(meter.total(), check.cost) };
   }
@@ -66,9 +73,19 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
     run.log(`[brief] failed: ${String((err as Error).message).slice(0, 200)}`);
     brief = await stageBrief(run, "mid");
   }
+  if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Writing the story" });
   const story = run.open ? await stageStory(run, brief) : null;
+  await run.progress("brief", "done", PLAN_PCT.ready, { note: "Plan ready" });
   const next: PlanState = { v: 1, intake: state, answers: input.answers ?? {}, ...(run.creatorNotes ? { notes: run.creatorNotes } : {}), brief, story, changes: [] };
   return { ok: true, plan: gamePlanOf(next, run), state: next, cost: meter.total() };
+}
+
+/** Overall progress while the plan is written: past intake (5), well short of the build's brief (20). */
+const PLAN_PCT = { start: 8, story: 12, ready: 15 } as const;
+
+/** A progress update that never fails the plan (the host may be down for a moment). */
+async function planProgress(host: PipelineHost, status: "running" | "done", pct: number, note: string): Promise<void> {
+  await host.progress({ stage: "brief", status, pct, note }).catch(() => {});
 }
 
 export const runPlan: RunPlan = (input, host) => runPlanDetailed(input, host);
@@ -120,20 +137,23 @@ export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "n
         ...(s.finale?.title ? [{ title: t(s.finale.title, 60), about: t(s.finale.beat, 300) }] : []),
       ]
     : (b.beats ?? []).map((x, i) => ({ title: `Part ${i + 1}`, about: t(x, 300) }));
-  // The family's core systems, then the ones the sheet decided (docs/FLESHOUT.md), then the loop.
+  // The family's core systems, then the ones the sheet decided (docs/FLESHOUT.md). The loop has its own line (#104).
   const flesh = run.open ? fleshSystems(fleshPlan(run.open, run.axes)) : [];
-  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), ...flesh, t(b.loop, 160)];
+  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), ...flesh];
   if (s?.endings?.length) systems.push(`A story in ${s.acts?.length || 3} acts with ${s.endings.length} endings`);
   return {
     title: t(b.title, 60),
     pitch: t([b.tagline, s?.premise || b.fantasy].filter(Boolean).join(" "), 400),
     loop: t(b.loop, 300),
     view: run.open ? "open" : run.axes.view,
+    // The camera the spec will start in (compile's decidedCamera; absent there means overhead).
+    ...(run.open ? { camera: decidedCamera(run.axes, true).camera ?? "overhead" } : {}),
     places: (b.regions ?? []).map((r) => ({ name: t(r.name, 40), about: t(r.purpose, 200) })),
     cast: [{ name: t(b.player?.name, 40), role: "You", about: t(s?.player?.want || b.player?.concept, 200) }, ...cast].filter((c) => c.name).slice(0, 13),
     story,
     systems: systems.filter(Boolean),
-    minutes: Math.max(5, Math.min(90, Math.round(Number(b.minutes) || (run.open ? 45 : 15)))),
+    // The same figure compile writes to meta.minutes (#117).
+    minutes: specMinutes(run.axes, b.minutes, !!run.open),
     ...(run.notes.length ? { caveats: run.notes.map((n) => t(n, 200)) } : {}),
   };
 }

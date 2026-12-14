@@ -1,7 +1,7 @@
 // Revise a finished study game with the edit prompts of its config, in order, each only after the
 // previous one ended, the way its creator would (docs/feedback/streams/e-revise.md).
 //
-//   NODE_USE_ENV_PROXY=1 scripts/heavy.sh --browser node scripts/study/revise.mjs <run-dir> [--site URL] [--via web|api] [--config FILE]
+//   NODE_USE_ENV_PROXY=1 scripts/heavy.sh --browser node scripts/study/revise.mjs <run-dir> [--site URL] [--api URL] [--via web|api] [--config FILE]
 //   (NODE_USE_ENV_PROXY=1 lets Node's fetch reach a remote site through the workspace proxy)
 //
 // <run-dir> is a folder make-web.mjs (or make.mjs) wrote: state.json (gameId), secret.json (the edit
@@ -25,12 +25,15 @@
 // Resumable: a revision with an outcome is never sent again; one with a job id but no outcome is
 // polled to its end, not re-sent. Revisions do not spend the site's games-per-IP slots, but each
 // request counts against the game's eight attempts a day.
+// The revise POST is never retried (a failure is recorded with its status and body verbatim), and
+// the script's own calls go to the API's own address (scripts/study/site.mjs).
 // Exit codes: 0 all ended, 1 an error, 2 usage, 4 the site said 429 (this game's attempts for today are
-// spent), 5 the site said 503 (the day's budget is spent).
+// spent), 5 the site said 503 (the day's budget is spent), 6 the site's security checkpoint.
 import { createRequire } from "node:module";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { apiBase, checkpoint, pace } from "./site.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -48,6 +51,9 @@ const secret = await readJson(join(dir, "secret.json"), {});
 const cfg = await readJson(resolve(opt("config", join(dir, "config.json"))), {});
 const site = opt("site", state.site ?? process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app").replace(/\/$/, "");
 let via = opt("via", "web");
+// The script's own calls (the revise POST with --via api, every poll, the game record) go to the
+// API's own address (--api, STUDY_API, infra/outputs.json for the live site); pages stay on the site.
+const api0 = apiBase(site, opt("api"));
 const slug = state.slug ?? cfg.slug ?? "game";
 const log = (m) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${slug}: ${m}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -67,7 +73,7 @@ await mkdir(join(dir, "web"), { recursive: true });
 async function api(method, path, body) {
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(site + path, {
+      const res = await fetch(api0 + path, {
         method,
         headers: { "content-type": "application/json", "x-edit-token": token },
         body: body ? JSON.stringify(body) : undefined,
@@ -169,8 +175,11 @@ async function openPage() {
 }
 const shot = (name) => page.screenshot({ path: join(dir, "web", `${name}.png`) }).catch(() => {});
 
+let loads = 0;
 async function openDrawer(i) {
-  await page.goto(`${site}/g/${gameId}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  // Paced like a person: a few seconds between two page loads, never a reload loop.
+  if (loads++) await pace();
+  await checkpoint(page, await page.goto(`${site}/g/${gameId}`, { waitUntil: "domcontentloaded", timeout: 60_000 }));
   const btn = page.locator('[data-testid="creator-button"]');
   const ok = await btn.waitFor({ timeout: 60_000 }).then(() => true, () => false);
   if (!ok) return false;
@@ -202,7 +211,8 @@ async function reviseWeb(e, i) {
     const res = await resP;
     e.httpStatus = res.status();
     let data = {};
-    try { data = await res.json(); } catch { /* not JSON */ }
+    const raw = await res.text().catch(() => "");
+    try { data = JSON.parse(raw); } catch { data = { raw: raw.slice(0, 500) }; }
     if (!res.ok()) return httpRefusal(e, res.status(), data, (await drawer.locator('[data-testid="revise-error"]').innerText().catch(() => "")).trim());
     e.jobId = data.job?.id;
     await saveRec();
@@ -265,6 +275,8 @@ async function reviseApi(e) {
 // later run sends it again; anything else is recorded as the outcome.
 function httpRefusal(e, status, data, shown) {
   e.httpError = errText(data);
+  // Verbatim, for the first writes on records made before a deploy.
+  e.httpBody = data;
   if (shown) e.pageText = shown;
   if (status === 429 || status === 503) {
     delete e.startedAt;

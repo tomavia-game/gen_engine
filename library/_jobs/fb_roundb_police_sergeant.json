@@ -1,0 +1,123 @@
+{
+ "job": "fb_roundb_police_sergeant",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_police_sergeant",
+   "kind": "character",
+   "name": "Police Sergeant",
+   "tags": [
+    "police",
+    "sergeant",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "law",
+    "officer",
+    "captain",
+    "chief",
+    "humanoid",
+    "blue",
+    "dark",
+    "broad",
+    "man"
+   ],
+   "desc": "NPC: a broad adult man police sergeant in a dark blue uniform with a peaked cap and sergeant stripes, hands behind his back.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_police_sergeant.webp",
+   "w": 1052,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 124,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 126,
+      "y": 8,
+      "w": 189,
+      "h": 318,
+      "px": 90,
+      "py": 318
+     },
+     {
+      "x": 317,
+      "y": 10,
+      "w": 181,
+      "h": 316,
+      "px": 85,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 500,
+      "y": 3,
+      "w": 191,
+      "h": 323,
+      "px": 66,
+      "py": 323
+     },
+     {
+      "x": 693,
+      "y": 0,
+      "w": 175,
+      "h": 326,
+      "px": 69,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 870,
+      "y": 9,
+      "w": 182,
+      "h": 317,
+      "px": 98,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.327,
+   "colors": [
+    "#494a55",
+    "#666567",
+    "#37261a",
+    "#e5b887",
+    "#684527"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "law",
+    "police",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_police_sergeant#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:43.733Z"
+}

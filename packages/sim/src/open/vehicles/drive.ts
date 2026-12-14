@@ -3,15 +3,18 @@
  *
  * Direction steering (docs/OPENWORLD.md, Vehicles): the control is a world direction
  * and a magnitude ("push the stick where you want to go"), plus a handbrake. The
- * vehicle turns toward the direction at a rate that depends on its speed, accelerates
- * toward its top speed scaled by the magnitude, slows down by itself for sharp
- * corners, brakes and then reverses when the direction is more than
- * VEHICLE.reverseAngle behind it, and keeps only part of its sideways velocity each
- * second (grip), so fast cars slide and heavy ones plough.
+ * vehicle turns toward the direction at a rate that peaks at low speed and falls
+ * toward the top, accelerates toward its top speed scaled by the magnitude with
+ * front-loaded thrust, rolls on when the stick is let go (the player's vehicle), slows
+ * down by itself for sharp corners, brakes and then reverses when the direction is
+ * more than VEHICLE.reverseAngle behind it, and keeps only part of its sideways
+ * velocity each second (grip), so fast cars slide and heavy ones plough. Numbers in
+ * VEHICLE ("Handling feel"); behaviours in packages/sim/src/parity/driving.test.ts.
  *
  * Collision with the grid is a square collider swept in sub-steps; which tiles block
- * depends on the kind (boats only water, mounts hop Low tiles). An impact above
- * VEHICLE.crashSpeed damages the vehicle (collide.ts).
+ * depends on the kind (boats only water, mounts hop Low tiles). A shallow contact
+ * glances along the wall; an impact above VEHICLE.crashSpeed into the wall damages
+ * the vehicle (collide.ts).
  */
 import { VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -30,6 +33,11 @@ export interface DriveInput {
   brake: boolean;
   /** AI drivers: slow down to the wanted speed with the footbrake rather than by coasting. */
   stop?: boolean;
+  /**
+   * With no throttle the vehicle rolls on (VEHICLE.rollDrag) instead of engine-braking at its full `coast`.
+   * Set for the player's vehicle; AI drivers and driverless vehicles keep the full coast.
+   */
+  roll?: boolean;
 }
 
 export const NO_DRIVE: DriveInput = { x: 0, y: 0, mag: 0, brake: false };
@@ -40,11 +48,24 @@ const REVERSE = (VEHICLE.reverseAngle * Math.PI) / 180;
 /** Stick angles below this (radians) never slow the vehicle; the full corner slow-down is reached 1.2 rad later. */
 const CORNER_FREE = 0.35;
 
-/** Turn rate (rad/s) at a forward speed share s = |speed| / top: tight at low speed, looser near the top. */
-export function turnRateAt(st: VehStats, s: number): number {
+/**
+ * Turn rate (rad/s) at a forward speed share s = |speed| / top: from the kind's pivot share at a standstill up
+ * to its peak at VEHICLE.turnPeakShare of top speed, then falling to VEHICLE.turnAtTop of the peak by
+ * VEHICLE.turnFallEnd, so the car is nimble in town and calm at speed. `handbrake` skips the fall-off: the
+ * handbrake is the tool for a tight corner at speed.
+ */
+export function turnRateAt(st: VehStats, s: number, handbrake = false): number {
   const a = Math.min(1, Math.abs(s));
-  const low = st.pivot + (1 - st.pivot) * Math.min(1, a / 0.25);
-  return st.turn * low * (1.15 - 0.4 * a);
+  const P = VEHICLE.turnPeakShare;
+  const low = st.pivot + (1 - st.pivot) * Math.min(1, a / P);
+  const fall = handbrake ? 1 : 1 - (1 - VEHICLE.turnAtTop) * clamp((a - P) / (VEHICLE.turnFallEnd - P), 0, 1);
+  return st.turn * low * (1.15 - 0.4 * Math.min(a, P)) * fall;
+}
+
+/** Forward thrust as a multiple of the acceleration at speed share s: front-loaded, tapering near the top. */
+export function thrustAt(s: number): number {
+  const a = clamp(s, 0, 1);
+  return VEHICLE.thrustPeak * Math.max(VEHICLE.thrustFloor, 1 - (VEHICLE.thrustExp === 2 ? a * a : Math.pow(a, VEHICLE.thrustExp)));
 }
 
 /**
@@ -59,6 +80,14 @@ export function steer(g: Game, v: Entity, inp: DriveInput, topMul = 1): void {
   let top = st.top * topMul;
   if (mount && inp.brake) top *= VEHICLE.gallop;
   const handbrake = inp.brake && !mount;
+
+  // A spin from an off-centre hit (collide.ts): turn by it and let it die away.
+  const spin = (v.ai.spin as number | undefined) ?? 0;
+  if (spin) {
+    v.dir = angDiff(v.dir + spin * dt, 0);
+    const left = spin * Math.max(0, 1 - VEHICLE.spinDamp * dt);
+    v.ai.spin = Math.abs(left) < 0.05 ? 0 : left;
+  }
 
   let h = v.dir;
   let hx = Math.cos(h);
@@ -88,9 +117,13 @@ export function steer(g: Game, v: Entity, inp: DriveInput, topMul = 1): void {
     } else {
       const sharp = clamp((Math.abs(delta) - CORNER_FREE) / 1.2, 0, 1);
       target = top * mag * (1 - VEHICLE.cornerSlow * sharp);
-      rate = f0 < -0.5 ? st.acc * VEHICLE.brake : f0 <= target ? st.acc : st.acc * st.coast;
+      rate = f0 < -0.5 ? st.acc * VEHICLE.brake : f0 <= target ? st.acc * thrustAt(f0 / Math.max(1e-6, top)) : st.acc * st.coast;
       turnTo = want;
     }
+  } else if (inp.roll && !inp.stop) {
+    // Stick let go: drag that is strong at speed and gentle near a stop, so the car rolls on.
+    const R = VEHICLE.rollFloor;
+    rate = st.acc * st.coast * VEHICLE.rollDrag * (R + (1 - R) * Math.min(1, Math.abs(f0) / Math.max(1, st.top)));
   }
   if (inp.stop && f0 > target) rate = Math.max(rate, st.acc * VEHICLE.brake);
   if (handbrake) {
@@ -101,7 +134,7 @@ export function steer(g: Game, v: Entity, inp: DriveInput, topMul = 1): void {
   // 1. Turn the heading (needs some speed unless the kind can pivot).
   if (turnTo === turnTo) {
     const s = f0 / Math.max(1, st.top);
-    const omega = turnRateAt(st, s) * (handbrake ? 1.3 : 1);
+    const omega = handbrake ? turnRateAt(st, s, true) * VEHICLE.handbrakeYaw : turnRateAt(st, s);
     const d = angDiff(turnTo, h);
     const step = omega * dt;
     h += d > step ? step : d < -step ? -step : d;
@@ -114,7 +147,8 @@ export function steer(g: Game, v: Entity, inp: DriveInput, topMul = 1): void {
   let f = v.vx * hx + v.vy * hy;
   let l = -v.vx * hy + v.vy * hx;
   f = approach(f, target, rate * dt);
-  const grip = st.grip * (handbrake ? VEHICLE.handbrakeGrip : 1);
+  // The handbrake, and a hard spin, break the tyres loose.
+  const grip = st.grip * (handbrake || Math.abs(spin) > 1 ? VEHICLE.handbrakeGrip : 1);
   l *= Math.max(0, 1 - grip * dt);
   if (Math.abs(l) < 1e-4) l = 0;
   if (Math.abs(f) < 1e-4 && target === 0) f = 0;
@@ -207,9 +241,16 @@ function bisect(d: number, ok: (d: number) => boolean): number {
   return lo;
 }
 
+const GLANCE = (VEHICLE.glanceAngle * Math.PI) / 180;
+/** A glance swings the heading along the wall only when it already points within this of the wall's line (radians). */
+const GLANCE_HEADING = Math.PI / 3;
+
 /**
  * Integrate one tick: move with collision and report the wall impact speed (the
- * velocity component into the wall), bouncing a little off it.
+ * velocity component into the wall). A glancing contact on one axis (under
+ * VEHICLE.glanceAngle between the velocity and the wall) keeps most of the speed along
+ * the wall and swings the heading along it; a steeper hit stops the car and bounces it
+ * a little off the wall.
  */
 export function integrate(g: Game, v: Entity): number {
   const dt = g.dt;
@@ -219,6 +260,23 @@ export function integrate(g: Game, v: Entity): number {
   const hits = moveVehicle(g, v, vx * dt, vy * dt);
   v.hits = hits;
   let impact = 0;
+  if (hits === HIT_X || hits === HIT_Y) {
+    const into = hits === HIT_X ? vx : vy;
+    const along = hits === HIT_X ? vy : vx;
+    if (Math.abs(along) > 0.5 && Math.atan2(Math.abs(into), Math.abs(along)) < GLANCE) {
+      impact = Math.abs(into);
+      const keep = along - Math.sign(along) * Math.min(Math.abs(along), Math.abs(into) * VEHICLE.glanceFriction);
+      if (hits === HIT_X) (v.vx = 0), (v.vy = keep);
+      else (v.vx = keep), (v.vy = 0);
+      // The wall's line, the way nearest the nose (a car reversing along a wall keeps facing the way it did).
+      let wall = hits === HIT_X ? (along > 0 ? Math.PI / 2 : -Math.PI / 2) : along > 0 ? 0 : Math.PI;
+      if (Math.abs(angDiff(wall, v.dir)) > Math.PI / 2) wall = angDiff(wall + Math.PI, 0);
+      const d = angDiff(wall, v.dir);
+      if (Math.abs(d) <= GLANCE_HEADING) v.dir = angDiff(v.dir + d * VEHICLE.glanceAlign, 0);
+      v.ai.spd = v.vx * Math.cos(v.dir) + v.vy * Math.sin(v.dir);
+      return impact;
+    }
+  }
   if (hits & HIT_X) {
     impact = Math.max(impact, Math.abs(vx));
     v.vx = -vx * 0.2;

@@ -54,8 +54,10 @@ export interface GameInput extends InputSource {
    */
   readonly profile: BindingProfile;
   setProfile(profile: BindingProfile): void;
-  /** Pad triggers become accelerator and brake while driving (set from state by camera.ts). */
+  /** In a vehicle: the vehicle's buttons apply, and the pad's triggers are the pedals (set from state by camera.ts). */
   setDriving(on: boolean): void;
+  /** In build mode: the build buttons apply (Place, Mine; set from state by camera.ts). */
+  setBuilding(on: boolean): void;
   /** G2: what the prompt stack does with Space, B, X and Y this tick (set by camera.ts). */
   setPromptContext(ctx: PromptContext): void;
   /** G2: sneaking is toggled on (Q, the left stick click, the touch Sneak button). */
@@ -404,6 +406,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
       return cancel;
     },
     setDriving: (on) => core.setDriving(on),
+    setBuilding: (on) => core.setBuilding(on),
     setPromptContext: (ctx) => core.setPromptContext(ctx),
     get sneaking() {
       return core.sneaking;

@@ -12,7 +12,9 @@ import { MODEL_CHOICES, type ApiHealth, type Job, type ModelChoice } from "@gen/
 /** Creator-facing words for the Savant switch and the tag on its jobs. */
 export const SAVANT_COPY = {
   label: "Write it with SubQ Savant",
-  help: "A small, low-cost model writes your game. It takes longer, up to thirteen minutes for an open world, and the game may come out simpler.",
+  // True for what the pipeline does on SubQ (packages/pipeline, stages/pace-plan.ts): a job ends by the
+  // worker's 15-minute wall, and an open world that would not fit at the model's measured pace is made regional.
+  help: "A small, low-cost model writes your game. It is slower: a game can take up to fifteen minutes. When the model is running slowly, an open world may be made as a smaller game with regions instead, and the game may come out simpler.",
   tag: "Written with SubQ Savant",
   /** The play bar has room for a short tag only. */
   short: "SubQ Savant",

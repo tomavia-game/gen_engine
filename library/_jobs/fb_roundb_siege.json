@@ -1,0 +1,277 @@
+{
+ "job": "fb_roundb_siege",
+ "group": "fb_roundb_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sandbag_barricade",
+   "kind": "prop",
+   "name": "Sandbag Barricade",
+   "tags": [
+    "sandbag",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "structure",
+    "sandbags",
+    "outbreak",
+    "low",
+    "curved",
+    "wall",
+    "stacked"
+   ],
+   "desc": "A low curved wall of stacked sandbags with a plank across the top.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_sandbag_barricade.webp",
+   "w": 512,
+   "h": 205,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 205,
+      "px": 256,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.956,
+   "colors": [
+    "#d9aa75",
+    "#a77649",
+    "#875a36",
+    "#250c02",
+    "#482815"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "structure",
+    "barricade",
+    "sandbags",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
+   "id": "prop_boarded_doorway",
+   "kind": "prop",
+   "name": "Boarded Doorway",
+   "tags": [
+    "boarded",
+    "doorway",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "structure",
+    "outbreak",
+    "nailed",
+    "shut",
+    "crossed",
+    "wooden"
+   ],
+   "desc": "A doorway nailed shut with crossed wooden planks and a chain.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_boarded_doorway.webp",
+   "w": 459,
+   "h": 461,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 459,
+      "h": 461,
+      "px": 230,
+      "py": 461
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.815,
+   "colors": [
+    "#a8673a",
+    "#c69b75",
+    "#393529",
+    "#281409",
+    "#68654a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "structure",
+    "barricade",
+    "boarded",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
+   "id": "prop_supply_stack",
+   "kind": "prop",
+   "name": "Supply Stack",
+   "tags": [
+    "supply",
+    "stack",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "container",
+    "supplies",
+    "outbreak",
+    "taped",
+    "cardboard",
+    "boxes",
+    "water"
+   ],
+   "desc": "A stack of taped cardboard boxes, a water drum and a first aid case.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_supply_stack.webp",
+   "w": 512,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 382,
+      "px": 256,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.723,
+   "colors": [
+    "#c98546",
+    "#c75536",
+    "#374a57",
+    "#597885",
+    "#e9b677"
+   ],
+   "roles": [
+    "modern",
+    "container",
+    "supplies",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
+   "id": "prop_oil_drum_fire",
+   "kind": "prop",
+   "name": "Oil Drum Fire",
+   "tags": [
+    "oil",
+    "drum",
+    "fire",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "light",
+    "outbreak",
+    "glowing",
+    "rusty",
+    "burning"
+   ],
+   "desc": "A rusty oil drum with a fire burning inside it, glowing.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_oil_drum_fire.webp",
+   "w": 310,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 512,
+      "px": 155,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.922,
+   "colors": [
+    "#774627",
+    "#786548",
+    "#582a16",
+    "#a65929",
+    "#260c03"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "modern",
+    "light",
+    "drum",
+    "fire",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:54:16.346Z"
+}

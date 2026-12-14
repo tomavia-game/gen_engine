@@ -36,4 +36,188 @@ The owner calls the mechanics of the live open-world game "Heat Run" janky and a
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+### Design (2026-12-14, first hour)
+
+**What was found reading the code** (`packages/sim/src/open/vehicles/`, `VEHICLE` in `tuning.ts`):
+
+- Acceleration is linear to top speed; letting go of the throttle brakes almost as hard as accelerating (`coast` 0.9), so a car feels sticky rather than rolling.
+- A wall hit removes the velocity into the wall but never turns the car: a glancing touch leaves the nose pointing into the wall while the car grinds along it. Vehicle pairs exchange momentum along an axis only; an off-centre hit never spins anyone.
+- Damage has two states only: fine, then at 0 hp burning for `wreckDelay` 3 s (`Flag.Wrecking`) and gone. The explosion removes the entity (`g.remove`), so there is no wreck: that is why Heat Run has nothing to draw. Damage never changes how the vehicle drives until it burns. The blast damage is flat inside the radius and pushes nothing but enemies.
+- The collider is one axis-aligned square per vehicle. That stays (an oriented box would change every lane-fitting rule and the bot); it is listed as a known weakness.
+
+**The destruction contract** (additive; new file `packages/spec/src/destruction.ts`, one flag and optional event fields in `sim.ts`). Proposed to stream B; B draws each stage and event.
+
+- Stages of a vehicle, derived, never stored: `DamageStage = "intact" | "dented" | "smoking" | "burning" | "wreck"`. `damageStage(view)` is a pure function of `hp / maxHp` and flags that every renderer can call on any `EntityView`, including in games published before this round: `Flag.Wrecked` gives `wreck`, `Flag.Wrecking` gives `burning`, at or under `VEHICLE.stage.smoking` of max hp `smoking`, at or under `VEHICLE.stage.dented` `dented`, else `intact`.
+- `Flag.Wrecked = 1 << 23`: the burnt husk left after the explosion. It is still an entity of kind `vehicle` (same id, ref, position and heading, `anim: "dead"`, hp 0): solid, pushable by other vehicles, never enterable, never damaged again, never driven. It stays `VEHICLE.wreckLinger` seconds and is then removed once the player cannot see it (or at `wreckLingerMax` whatever they see); at most `VEHICLE.wreckCap` husks exist. A husk is not saved: after a load it is gone.
+- New event `{ t: "destruct"; id; kind: EntityKind; ref; stage: DamageStage | "gone"; from: DamageStage; x; y; dir; cause: "crash" | "shot" | "blast" | "fire" | "world" }` at every change of stage (`gone` when a husk is removed, so the renderer can fade it). The existing `vehicle` event with `state: "wreck"` still fires when burning starts, and `explosion` still fires at the blast; both keep their meaning so current audio and effects keep working.
+- Optional fields on existing events: `explosion.source?` (entity id of what blew up) and `explosion.chain?` (true when another blast set it off); `crash.other?` (entity hit, 0 for a wall), `crash.nx?`, `crash.ny?` (contact normal, for sparks at the contact side), `crash.dmg?`.
+- The sequence: damage lowers hp through the stages (smoking also takes `VEHICLE.smokingTop` off the top speed and misfires acceleration); at 0 hp the vehicle burns for `wreckDelay` with the blast circle telegraphed (unchanged fairness: the player can always get out); the blast hurts with a falloff from the centre, pushes vehicles and walkers outward, and sets a vehicle it kills burning with the shorter `chainDelay` (still at least `FAIR.minTell`); occupants: AI crews get out when burning starts (as today), the player still inside at the blast is thrown out and hurt (as today); the husk remains.
+- Breakable objects keep their `object` event with `state: "break"` this round; `destruct` carries `kind` so they can join later without a contract change.
+
+**Driving** (numbers in `VEHICLE`, measured before and after on Heat Run's own spec and world):
+
+1. Front-loaded acceleration: thrust falls as speed nears the top, so half the top speed comes early and the last tenth takes a while; time to top speed stays per kind.
+2. Coasting rolls: engine braking is a fraction of what it is now; the footbrake and handbrake keep their strength.
+3. Glancing wall hits deflect: under a contact angle the heading swings along the wall and most of the speed is kept, no damage under the crash speed; a square hit still stops and damages.
+4. Off-centre vehicle hits spin the lighter vehicle (a tap on the rear quarter turns a car round), with AI drivers recovering through their normal steering.
+5. Damage that drives: the smoking stage lowers the top speed and acceleration.
+6. Explosion: falloff, push, chain reaction, husk.
+
+**Other families**: side-view and top-view movement, on-foot combat, the wanted level, bosses and the survival loop get parity tests from the research note; fixes where a test fails and the fix is safe for the bots.
+
+**Parity tests** live in `packages/sim/src/parity/` (one file per family), run in `pnpm vitest run packages/sim`, and read their thresholds from one table (`parity/reference.ts`) that cites the research note.
+
+**Measurement**: `packages/verify/scripts/handling.ts <bundle.json>` builds the game's world from its seed and drives its vehicles with scripted input; it prints the table in "Measurements" below.
+
+**Work packages**
+
+| Package | Who | Files |
+|---|---|---|
+| R: research note | worker | `docs/feedback/research/mechanics-reference.md` |
+| M: measurement script and the before table | stream lead | `packages/verify/scripts/handling.ts` |
+| X: destruction contract, stages, blast, husk | stream lead | `packages/spec/src/destruction.ts`, `sim.ts`, `tuning.ts`, `vehicles/collide.ts` |
+| D: driving handling and collisions feel, the bot's driving kept working | worker | `vehicles/drive.ts`, `vehicles/collide.ts` (pair and wall contact), `tuning.ts`, `verify/src/dynamic/open/drive.ts` only if needed |
+| F: side-view and top-view movement parity | worker | `packages/sim/src/parity/`, movement code |
+| K: combat, wanted, boss, survival parity | worker | `packages/sim/src/parity/`, the systems the tests point at |
+
+**Decisions**
+
+- A husk is not saved and world-spawned vehicles that blew up stay gone (as today). Reason: saves stay the same shape and old saves load unchanged.
+- The square collider stays. Reason: lane fitting, traffic and the bot's driving are all built on it; the gain does not pay for the risk in this round.
+- The player inside a vehicle at the blast is thrown out and hurt, not killed. Reason: the open-world fairness floors; the burning warning already tells them to get out.
+- Verify edits are kept to what the bot needs to drive under the new handling; stream G is told of each.
+
+### Spend
+
+$0.00 of $5. No paid model or image call was made: research used the session's own web search, everything else ran locally.
+
+### Evidence (rows of docs/feedback/ACCEPTANCE.md)
+
+- **2.2** (with B): sim side proven by `packages/sim/src/parity/destruction.test.ts` (11 tests: stages and their events, slower when smoking, fuse, blast falloff, push, chain reaction, the wreck that stays, removal out of sight, the cap, saves) and by `handling.ts` on Heat Run's bundle: after the blast the vehicle is "burnt wreck (solid)" with events `vehicle:wreck destruct:burning explosion destruct:wreck` (before: "nothing (entity removed)"). The browser replay after the deploy is B's and J's.
+- **2.3**: the table below (Heat Run) and `packages/sim/src/parity/driving.test.ts` (26 assertions; the value before and now for each is in "Parity results" below).
+- **2.4**: `docs/feedback/research/mechanics-reference.md`; each parity file cites the section its thresholds come from.
+
+### Parity results (what each family's tests found and what changed)
+
+Tests are in `packages/sim/src/parity/` (its README says which thresholds are measured reference values and which are chosen here). Totals on this branch: 8 files; every assertion passes, 1 is skipped and 13 are kept as todos with their measured value and the reason.
+
+**Driving** (`driving.test.ts`; sedan unless said; all bands chosen here, no measured source exists):
+
+| Behaviour | Band | Before | Now |
+|---|---|---|---|
+| Time to 50% of top speed as a share of time to 99% | 0.2 to 0.35 | 0.51 | 0.29 |
+| Time to 90% as a share of the kind's `accel` seconds | 0.6 to 1.2 | passes | 0.92 |
+| Coasting from top speed to a stop | 4 to 6 s | 2.4 s | 4.5 s |
+| Coast time against footbrake time | at least 3 times | 2.9 (distance) | 5.3 |
+| Footbrake against the time to reach 99% | at least 2.5 times faster | passes | 3.1 |
+| 30 degree glance at top speed: speed kept, heading | at least 0.6, within 10 degrees of the wall | 0.40, nose-in | about 0.85, 1.5 degrees |
+| 20 degree glance: damage, speed kept | none, at least 0.8 | not asserted | passes |
+| Yaw rate at top speed against its peak | 0.45 to 0.6 | 0.71 | 0.55 |
+| Handbrake turn from 60% of top speed: 45 degrees | within 1 s, losing at most 30% | not asserted | 0.25 s, 26% |
+| Tap on the rear quarter: the struck car turns | 60 to 120 degrees | 0 | about 64 |
+| A van turns from the same tap | under 0.6 of a car | 0 | about 0.4 |
+| Centred hit | under 5 degrees | 0 | 0 |
+| Ramming a parked twin at top speed: own damage | at least 5% of hit points | 0 | about 13% |
+| Traffic driving into a still player | no damage, no spin | passes | passes |
+| A scooter into a van: the van's speed change | under 25% | not asserted | about 18% |
+
+**Destruction** (`destruction.test.ts`): 11 tests, listed under Evidence 2.2.
+
+**Side view** (`side.test.ts`; measured sources for most bands): already inside the bands before this round: run to top speed 6 frames, stop 5, coyote time 6 frames, jump buffer 7, shortest hop 0.27 of a full jump, apex hang gravity 0.55, fall gravity 1.6 times rise, head corner correction, wall-jump lock 9 frames, dash 4.1 tiles in 11 frames. Built, off by default: a dash that clips a ledge's lip pops onto it (`SIDE.dashLedgeSnap`); a wall jump works with the wall up to 0.2 tiles away (`SIDE.wallJumpReach`; reach 0.07 to 0.27 body widths). Built but off (`SIDE.ledgeSnap: 0`): catching a ledge the player falls just short of, because the guide-following bot then climbs somewhere it never leaves. Todos: the hang band is narrower than the reference (0.12 against 0.25 to 0.5; widening it raises the jump past `sideEnvelope`), terminal fall speed against jump speed (1.33 against 1.5 to 2.3; worldgen reads it).
+
+**Top view** (`top.test.ts`): already inside: walk to top speed 5 frames, stop 4, diagonals normalised, dodge 13 frames and invulnerable throughout, presses buffered 10 frames, 0.9 s of invulnerability after a hit. Built but off: in regional games a hit that pushes the player clear (0.27 to 1.27 body widths with `TOP.knockbackHold` at 0.1 s). It is 0 because two committed gameplay elements lost their bot proof with it; a todo. Tried and taken back: the dodge cooldown at 0.55 s (convention 0.2 to 0.6): with the combat changes the open-world bot lost the survival reference game's finale on seed 4, so it is 0.7 as before and a todo. Todos: dodge length (5.7 body widths, longer than the reference, must not shrink), a vulnerable tail on the roll.
+
+**Combat** (`combat.test.ts`): built, off by default (see the table of switches in the Log): top-view guns with `facing` or `twin_stick` aim soft-lock within 20 degrees of the aim when the line of fire is clear (`FEEL.aimAssistDeg`; before, a shot 12 degrees off missed). Already inside: no gun startup, 5 to 13 shots a second, reloads 0.8 to 1.8 s that can start early, 2 to 4 pistol hits on an ordinary enemy, hit-stop 3 to 9 frames, melee startup 1 frame and whole swing 11 to 20, combo presses buffered, stagger 0.25 s.
+
+**Wanted level** (`wanted.test.ts`): changed: five stars clear in 90 s out of sight (was 92; `WANTED.escape[5]`). Already inside: heat only from seen crimes, arrest and no shooting at one star, more responders per star, pursuers spawn past every camera, the search circle, the garage. Todos, each would make the chase harder: three stars at once for hitting an officer, roadblocks, a car switch moving the search.
+
+**Bosses** (`boss.test.ts`): built, off by default: a boss does no contact damage during its intro and its phase change (it hurt a player standing in it). Already inside: every telegraph at least 0.4 s at every speed tier, 1.0 s recovery, no pattern twice running, at most four minions, a telegraph-reading bot takes no hits. Skipped, for stream G: 0.8 s minimum on area warnings (0.425 s today at speed 5); every version made the bot miss the Emberwake boss's time budget.
+
+**Survival** (`survival.test.ts`): changed: each tool tier is at least 1.5 times faster than the one below (`BLOCKS.power` tiers 3 to 5), hunger lasts 8 to 20 minutes from full (was 5 to 15; `NEEDS.hungerSeconds`), dusk is announced 60 s ahead (was 30; `CLOCK.duskWarning`). Already inside: the right tool is 3.2 times faster than a bare hand, wrong-tier blocks never break, first tool in about 12 s, starving never kills, night is 37.5% of the cycle, no hostile spawns in light or near home.
+
+### Replay gate
+
+`scripts/replay-gate.sh` against `docs/feedback/replay/main-before.tsv`; verdicts in `docs/feedback/streams/c-mechanics/replay-after.tsv`. The compare output is in the Log below (latest run). What the runs taught:
+
+- The bots' paths are sensitive to any timing change: a stored game can flip between pass and fail with no fault in the change. Three such flips were traced to faults that exist on the round's opening code and show only on some paths:
+  1. A sealed room with a non-objective enemy left alive in it: the hunt goal reports "no walkable path" instead of clearing the room (flesh-b and flesh-c "make GTA", seed 9153). Reproduced on the opening code by playing the finale on its own. Stream K has it.
+  2. A hunt that walks into another region's entrance and then stands inside it (flesh-d "make minecraft", seed 9153, `gloom_den`). Stream K has it.
+  3. A vehicle boarded inside a lot ringed by posts: the bot drove at the same post, reversed straight back and repeated. Fixed here in the bot (`verify/src/dynamic/open/drive.ts`: from the second reverse in a row it comes forward to one side, and headway is not judged meanwhile). This was the one case where the handling change itself (more thrust off the line, less yaw) removed the luck the old path depended on.
+
+### Evidence for the design review's items (docs/feedback/reviews/design-review-1.md)
+
+- **Design review 14, motion in the browser**: `packages/runtime/scripts/motion-check.mjs` drives the real player in a headless browser (virtual 60 Hz, real key events) on Heat Run's bundle and the city fixture in the three cameras and the 2D fallback. Before and after tables: `c-mechanics/motion-before.md`, `motion-after.md`. Headline numbers on Heat Run: camera lag behind the car's heading in a full-lock turn, chase 98.6 to 12.6 degrees mean and first person 98.6 to 5.4; on a 50 Hz display 20 of 49 cruising frames repeated or skipped a sim step, now 0; frames per second in the slalom where the car's picture stepped by more than 10 degrees, chase 2.51 to 0; input reaches the sim and the drawn car in the same frame, before and after (no input fault found). Blind judging: `c-mechanics/motion-judging.md` (three judges: chase and first person 3 of 3 for the new build; overhead 0 of 3, two preferred the old fixed view with low confidence; 2D no visible difference). The pass or fail flow for the combined browser run: `scripts/heavy.sh --browser node packages/runtime/scripts/motion-check.mjs --flow --out DIR` (14 steps, about 30 s; 14 of 14 pass on this branch, and the 50 Hz and camera-lag steps fail on the code before it).
+- **Design review 9, stored games**: see "Replay gate".
+- **Design review 34, sources**: `packages/sim/src/parity/README.md` and the head of each parity file say which thresholds are measured and which are chosen here; the blocked pages were sent to the lead and are listed at the top of the research note.
+
+### Measurements
+
+Heat Run (`arhg8c3druvcv2ef`, its own spec, world and seed), `packages/verify/scripts/handling.ts`. Before is the round's opening code; after is this branch. Each cell is before → after.
+
+| Measure | rust_scooter | street_sedan | neon_viper | cargo_van | police_cruiser |
+|---|---|---|---|---|---|
+| time to 50% of top speed (s) | 0.8 → 0.55 | 1.12 → 0.77 | 0.92 → 0.62 | 1.7 → 1.17 | 1.1 → 0.77 |
+| time to 99% of top speed (s) | 1.6 → 1.92 | 2.18 → 2.63 | 1.78 → 2.15 | 3.37 → 4.08 | 2.18 → 2.63 |
+| coasting from top speed to a stop (s) | 1.75 → 3.27 | 2.4 → 4.5 | 2.23 → 4.22 | 3.3 → 6.12 | 2.42 → 4.53 |
+| coasting distance (tiles) | 12.59 → 19.34 | 19.42 → 29.83 | 34.9 → 53.62 | 16.48 → 25.3 | 24.28 → 37.3 |
+| stopping distance, footbrake (tiles) | 4.28 (same) | 6.64 (same) | 5.76 (same) | 6.29 (same) | 8.29 (same) |
+| turning circle radius at full throttle, 60 degree steer (tiles) | 3.03 → 3.44 | 5.61 → 6.41 | 11.24 → 12.79 | 5.48 → 6.29 | 7.08 → 8.02 |
+| head-on into a wall at top speed: hit points lost (%) | 27.5 (same) | 13.33 (same) | 50.5 (same) | 2.14 (same) | 18.67 (same) |
+| 30 degree glance along a wall, stick held: share of speed kept | 0.03 → 0.76 | 0.06 → 0.82 | 0 → 0.12 | 0.39 → 0.8 | 0.06 → 0.82 |
+| ... heading swung along the wall (degrees) | 0 → 27.28 | 0 → 28.41 | 0 → 23.3 | 0 → 28.99 | 0 → 28.41 |
+| ramming a parked twin at top speed: own hit points lost (%) | 0 → 27.5 | 0 → 13.33 | 0 → 50.5 | 0 → 2.14 | 0 → 18.67 |
+| fatal damage to blast (s) | 3.02 (same) | 3.02 (same) | 3.02 (same) | 3.02 (same) | 3.02 (same) |
+| what is left after the blast | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) |
+
+Reading it: a car now gets off the line faster and takes longer over the last tenth (the reference shape: half the top speed in the first 20 to 35% of the time), rolls when the throttle is released instead of stopping in two seconds, turns less sharply at speed, slides along a wall it brushes instead of sticking nose-in, is damaged by the crashes its driver causes, and leaves a burnt wreck. Stopping distance, head-on damage and the fuse were already inside the reference ranges and are unchanged. The fast car (speed tier 5) still loses most of its speed and half its hit points on a 30 degree glance at its top speed: at 31 tiles per second the speed into the wall is itself a hard crash.
+
+
+### Log
+
+- 2026-12-14: design written; research worker started.
+- Contract agreed with stream B and the lead: one derivation (`damageStage` in `destruction.ts`, thresholds in `VEHICLE.stage`), stages `intact, dented, smoking, burning, wreck`, `gone` only as an event value. B dropped its own thresholds.
+- Research note written (48 sources; its limits are stated at its top: most vehicle numbers are conventions, the platformer numbers are measured from source code).
+- Destruction landed (`12f3ef1`): stages, the `destruct` event, blast falloff, push and chain reaction, the wreck that stays. Sim, open-world bot, runtime tests and the acceptance run passed on it.
+- Driving landed (worker D, merged): `thrustAt` (front-loaded), rolling coast for the player's vehicle only (AI traffic keeps its engine braking so junction timing is unchanged), `turnRateAt` falling to `turnAtTop` of its peak, glancing wall hits (`glanceAngle`), spin from off-centre hits (`ai.spin`), and the player's car paying for the share of a crash its own motion brought. The bot needed no change. One recorded hash (`combat/look.test.ts`, city) was re-recorded on purpose: traffic drives with the new model.
+- Movement and combat workers merged (see "Parity results"). The top-view dodge cooldown was tried at 0.55 s and put back to 0.7: with the combat changes the bot lost the survival reference finale on seed 4.
+- Browser motion merged (worker P): `render3d/open/smooth.ts`, camera follow in `rig.ts` and `orbitCam.ts`, interpolation from the pose one tick back. Open question from the blind judging: from above, two of three judges preferred the old view that turns later; the overhead follow (`MOTION.follow.overhead`, 0.15 s) is the knob.
+- Two faults handed to stream B's `draw()`: the view hysteresis hook (`dirFrame(c.dir, camYaw, c.view)`; C adds the line once B's drawing work is on the integration branch) and the wreck's apparent heading (B fixed it: the burnt body uses the car's own directional frames).
+- Decisions after review: the driven vehicle takes `VEHICLE.spinPlayer` (0.4) of a spin, so the player's tap turns the other car more than their own; smoking AI vehicles are slower too (`damageTop`); the crash event carries `other`, `dmg` and, for vehicle pairs, `nx, ny` (a wall hit has no direction yet).
+
+- Hand-in for Milestone 1 sent: commit `80a2c7d8` (typecheck of everything clean; sim, spec and runtime 2218 tests passed; open-world bot tests 85 passed; acceptance run 2 of 2; replay gate 24 unchanged, 1 fixed, 2 broken, both bot softlocks stream K took; browser flow 14 of 14).
+- Study round A, issues #90 and #91 (the goat-riding game), merged after the hand-in:
+  - **#90, a mount told to "Drive to".** Root cause: every engine-written line about vehicles had car words written into it, with two unrelated special cases for mounts; tests only used the city fixture and no text check ties the verb to the vehicle kind. Fix: one table, `VEHICLE_WORDS` in `packages/spec/src/vehicle-words.ts` (drive, ride, sail; get in or on; the noun), read by the sim through `guide/ride.ts` and by the pipeline's text pass; a line that names no vehicle takes the words of what the player is in, else of what the game has. Tests: `guide/ride.test.ts` (9 cases fail on the old code), `vehicle-words.test.ts`, `pipeline/src/text/open-text.test.ts`, `runtime/src/ui/labels.test.ts`. Left: compile's default stage text (`compile/open/missions.ts`) still says "Drive to" when a model leaves a stage line empty, and model-written dialogue is not checked for the verb.
+  - **#91, riding over a doorway took the rider inside on foot.** Root cause: `checkExits` took any exit the player's centre touched, and a driver's centre is the vehicle's, so every vehicle kind entered buildings and left the vehicle behind; no test drove over a door. Fix: a driving or riding player does not take an exit (a hint says to get off or out first), and the guide's "enter" line says so. Test: `open/vehicles/doorway.test.ts` (8 cases fail on the old code, including a race started on a doorstep).
+- Second hand-in sent: commit `423704f8` (the two study fixes and the overhead camera decision below). Checked: typecheck clean; sim, spec, runtime and the pipeline's text and identity tests 2283 passed; acceptance run 2 of 2; verify 480 passed.
+- Decision, from the lead after the blind judging: the overhead camera keeps its old trail (commit `6f8cad28`); the damped follow is used for chase and first person only, and stays available from above behind `MOTION.overheadFollow` (off) until a second judging round with more captures.
+- Whole suite run on the branch (`pnpm test`): 4138 passed, 6 failed. Four failures are in `packages/evals` (a slot count of 18 against 17 in the match suite's gold files) and fail the same way on the integration branch without this stream's work: stream A's. Two were ours: `packages/pipeline/src/elements/library.test.ts`, the proofs of the gameplay elements `tithe` (top view, healer) and `overreach_warden` (top view, shielded), broken by the knockback carry in regional top view (the bot was pushed out of reach on every seed). The pipeline package's tests had not been run before the first hand-in; that was the miss. Fix: `TOP.knockbackHold` is 0 (the old behaviour), the target kept as a todo. Lesson: a change to on-foot feel must run `packages/pipeline/src/elements` too, because the element library is proven by bots on the sim.
+- Ruling from the lead after the stacked integration run: for Milestone 1 a regional game plays on foot exactly as before. The stacked run showed what this stream's own checks had missed: the element proofs (above), the difficulty stream's recorded bot runs on a regional top-view game (times, deaths and damage moved) and a stored side-view game whose boss an invulnerable bot no longer beat inside the limit. The replay gate reports only pass or fail of stored games, so it did not show that drift.
+- Answer (the lead's option a): every on-foot change that can alter a regional bot's playthrough is behind a number or switch and off. With them off, `packages/pipeline/src/elements/library.test.ts` and the whole of `packages/verify/src/dynamic/human` pass unchanged, which shows nothing else in this stream's merge moves regional play.
+
+  | Change | Switch | Now | Built value (tested by the parity file, which turns it on for itself) |
+  |---|---|---|---|
+  | Top-view aim assist | `FEEL.aimAssistDeg` | 0 | 20 |
+  | Boss harmless during intro and phase change | `FEEL.bossCalm` | false | true |
+  | Dash pops onto a clipped ledge | `SIDE.dashLedgeSnap` | 0 | 0.25 |
+  | Wall jump from slightly off the wall | `SIDE.wallJumpReach` | 0.06 (the old reach) | 0.2 |
+  | Catching a ledge when falling short | `SIDE.ledgeSnap` | 0 | 0.2 |
+  | Knockback that carries (regional top view) | `TOP.knockbackHold` | 0 | 0.1 |
+  | Top-view dodge cooldown | `TOP.dashCooldown` | 0.7 (as before) | 0.55 |
+  | Overhead camera's damped follow | `MOTION.overheadFollow` | false | true |
+
+  They go on in Milestone 2 one at a time, each with the bots taught first and the element proofs, the recorded bot runs and the replay gate rerun.
+- Still on, on purpose, and open-world only: driving, destruction, the chase and first-person camera follow, hunger, the dusk warning, tool tiers, the five-star escape time, the mount wording and the doorway rule. Two recorded open-world bot runs in `verify/src/dynamic/open/human.identity.test.ts` differ because of them (a city mission 81.9 s to 76.6 s; a survival mission's log); the difficulty stream re-records those once.
+- Final tip for Milestone 1: `25596c60`. On it: typecheck clean; acceptance run 2 of 2; vehicle, parity, element-proof, recorded-bot and open-world bot tests pass except the two recorded open-world runs that differ on purpose.
+- Two stored games the lead traced to this stream's merge:
+  - Tick Tock Climb (`docs/study/2026-12-14/bundles/clockwork-mouse.json`): an invulnerable bot no longer beat its boss inside the limit. Passes again with the on-foot changes off. Which of them did it is not isolated (the boss switch, the wall-jump reach or the dash ledge pop); it must be named before any of them goes on.
+  - flesh-f "make GTA", seed 1234, "Burn Notice": the giver stood between a van the bot had left, a parked car and a wall; the van's door was nearer, so the sim's prompt and the press went to the van, and the bot kept trying a "clear spot" that was not clear. Fixed in the bot (`open/bot.ts`: after four seconds it moves the vehicle, a step it already had but could not reach). A sim rule was tried too (the guide's target takes the press over a vehicle parked beside them) and taken out: it is the better behaviour for players, but it shifted a knife-edge finale of the city reference game on seed 2 in the acceptance run. It is a Milestone 2 candidate. Still open in that file: the next mission, "Ride Out", now sticks on its escape stage; not diagnosed.
+- The eval result files a workflow committed to this branch were removed.
+
+### What the next agent must know
+
+- The bots are sensitive to timing: any change to movement, combat or driving can flip a stored game between pass and fail through a latent fault somewhere else. When the replay gate reports a BROKEN line, first play that mission on its own on the opening code (`scripts/open-playtest.ts <file> <seed> <quest> --log`); if it fails there too, the fault is old.
+- `wrecking(v)` is true for a burning vehicle and for a burnt wreck; `wrecked(v)` only for the wreck. Anything that must skip dead vehicles should use `wrecking`.
+- `e.ai.stg` exists only on vehicles that were damaged at least once; do not set it at spawn, or every recorded state hash changes.
+- AI drivers do not roll when they lift off (only the player's vehicle does), on purpose: junction timing depends on it.
+- A change to on-foot feel must be checked against `packages/pipeline/src/elements/library.test.ts` and `packages/verify/src/dynamic/human` as well as the sim and verify suites: both record how the bots play and move with any feel change.
+- Open items: turning the switched-off on-foot changes on one at a time (table in the Log), a second judging round for the overhead camera's follow (off for now), the view hysteresis line in stream B's `draw()`, a contact direction for wall crashes, the 0.8 s floor on boss area warnings and the 0.55 s dodge cooldown (both waiting on the bots), an oriented collider.

@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_sail_skimmer",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_sail_skimmer",
+   "kind": "vehicle",
+   "name": "Sail Skimmer",
+   "tags": [
+    "sail",
+    "skimmer",
+    "vehicle",
+    "hover",
+    "fantasy",
+    "sky",
+    "skiff",
+    "boat",
+    "blue",
+    "glowing",
+    "hovering",
+    "wheels",
+    "wooden",
+    "hull",
+    "directional"
+   ],
+   "desc": "Vehicle: small hovering skiff with no wheels, a wooden boat hull, one tall cream triangular sail and two glowing blue lift pads underneath. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_sail_skimmer.webp",
+   "w": 1545,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 384,
+      "px": 83,
+      "py": 384
+     },
+     {
+      "x": 168,
+      "y": 10,
+      "w": 245,
+      "h": 374,
+      "px": 123,
+      "py": 374
+     },
+     {
+      "x": 415,
+      "y": 44,
+      "w": 349,
+      "h": 340,
+      "px": 175,
+      "py": 340
+     },
+     {
+      "x": 766,
+      "y": 8,
+      "w": 253,
+      "h": 376,
+      "px": 127,
+      "py": 376
+     },
+     {
+      "x": 1021,
+      "y": 25,
+      "w": 171,
+      "h": 359,
+      "px": 86,
+      "py": 359
+     }
+    ],
+    "top": [
+     {
+      "x": 1194,
+      "y": 187,
+      "w": 351,
+      "h": 197,
+      "px": 176,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 384,
+      "px": 83,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.878,
+   "colors": [
+    "#f8d8a7",
+    "#583525",
+    "#975836",
+    "#c67848",
+    "#47675a"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_sail_skimmer#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:13.062Z"
+}

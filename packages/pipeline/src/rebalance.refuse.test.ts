@@ -1,0 +1,109 @@
+/**
+ * The refusals of rebalanceBundle, with verification replaced by crafted reports (the real
+ * verify is exercised by rebalance.test.ts on the Bit Bounce bundle).
+ */
+import { describe, expect, it, vi } from "vitest";
+import { parseSpec, type GameBundle, type GameSpec, type HumanReport, type VerifyReport } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
+
+const next: { report?: VerifyReport; spec?: (s: GameSpec) => GameSpec } = {};
+vi.mock("./adapters/verify", () => ({
+  runVerify: async (spec: GameSpec) => ({ spec: next.spec ? next.spec(spec) : spec, report: next.report! }),
+}));
+const { rebalanceBundle, reverify, RebalanceError } = await import("./rebalance");
+
+const spec = Object.values(FIXTURES).find((s) => !s.open)!;
+const bundle: GameBundle = { spec, assets: { base: "", slots: {}, assets: [] } as unknown as GameBundle["assets"], balance: { "boss.hp": 2 } };
+const human = (verdict: "ok" | "hard"): HumanReport => ({
+  version: 1, difficulty: "standard", profile: "average", seeds: 3,
+  bosses: [{ ref: "boss", tries: verdict === "ok" ? 2 : 7, wonShare: verdict === "ok" ? 1 : 0.3, firstTryShare: 0, seconds: 50, hpLostPct: 70, verdict }],
+  regions: [], stages: {}, tightJumps: 0, minutes: 5, verdict, line: "x", ms: 10,
+} as unknown as HumanReport);
+const report = (over: Partial<VerifyReport> = {}): VerifyReport => ({
+  ok: true, issues: [], playtests: [{ outcome: "won" } as unknown as VerifyReport["playtests"][number]], balance: {}, checklist: [], ms: 1, human: human("ok"), ...over,
+});
+
+async function codeOf(p: Promise<unknown>): Promise<string> {
+  const e = await p.catch((err: unknown) => err);
+  expect(e).toBeInstanceOf(RebalanceError);
+  return (e as InstanceType<typeof RebalanceError>).code;
+}
+
+describe("rebalanceBundle refuses", () => {
+  it("a game with a blocking error", async () => {
+    next.spec = undefined;
+    next.report = report({ issues: [{ code: "playtest.softlock", severity: "error", path: "", message: "stuck" }] });
+    expect(await codeOf(rebalanceBundle(bundle))).toBe("unplayable");
+  });
+
+  it("a game the bot never won", async () => {
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect(await codeOf(rebalanceBundle(bundle))).toBe("unplayable");
+  });
+
+  it("a game nobody played", async () => {
+    next.report = report({ playtests: [] });
+    expect(await codeOf(rebalanceBundle(bundle))).toBe("not_played");
+  });
+
+  it("a boss the human profile still finds hard", async () => {
+    next.report = report({ human: human("hard") });
+    expect(await codeOf(rebalanceBundle(bundle))).toBe("boss_hard");
+  });
+
+  it("a spec verification changed, unless the caller accepts the fixed spec", async () => {
+    next.report = report();
+    next.spec = (s) => parseSpec({ ...s, meta: { ...s.meta, minutes: s.meta.minutes + 1 } });
+    expect(await codeOf(rebalanceBundle(bundle))).toBe("spec_changed");
+    const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
+    expect(out.bundle.spec.meta.minutes).toBe(spec.meta.minutes + 1);
+    expect(out.changed).toBe(true);
+    // reverify runs on with the repaired spec and says what the repair was ("passes after a code repair").
+    next.report = report({ issues: [{ code: "ramp.step", severity: "warn", path: "regions[1]", message: "The second region was far harder than the first; its difficulty was lowered.", fixed: true }] });
+    const re = await reverify(bundle, {});
+    expect(re.ok).toBe(true);
+    expect(re.bundle!.spec.meta.minutes).toBe(spec.meta.minutes + 1);
+    expect(re.repaired).toEqual(["The second region was far harder than the first; its difficulty was lowered."]);
+    // Still not proven after the repair: a refusal with codes, as for any game.
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect((await reverify(bundle, {})).ok).toBe(false);
+    // Nothing needed repairing: no `repaired`.
+    next.spec = undefined;
+    next.report = report();
+    expect((await reverify(bundle, {})).repaired).toBeUndefined();
+  });
+
+  it("nothing when the balance and the record come out the same (apart from the time taken)", async () => {
+    next.report = report({ balance: { "boss.hp": 2 } });
+    const first = await rebalanceBundle(bundle);
+    expect(first.changed).toBe(true); // the bundle had no human record
+    next.report = report({ balance: { "boss.hp": 2 }, human: { ...human("ok"), ms: 999 } });
+    const second = await rebalanceBundle(first.bundle);
+    expect(second.changed).toBe(false);
+    expect(second.bundle.spec).toBe(first.bundle.spec);
+  });
+
+  it("keeps the creator's bias keys it does not set", async () => {
+    next.report = report({ balance: { "boss.hp": 1.5 } });
+    const out = await rebalanceBundle({ ...bundle, balance: { "boss.hp": 2, "bias.boss.hp": 0.8, "bias.boss.damage": 1.2 } });
+    expect(out.bundle.balance).toEqual({ "boss.hp": 1.5, "bias.boss.hp": 0.8, "bias.boss.damage": 1.2 });
+    next.report = report({ balance: { "boss.hp": 1.5 }, human: { ...human("ok"), ms: 5 } });
+    expect((await rebalanceBundle(out.bundle)).changed).toBe(false);
+  });
+
+  it("reverify answers ok:false with the reason instead of throwing", async () => {
+    next.spec = undefined;
+    next.report = report({ human: human("hard") });
+    const hard = await reverify(bundle, {});
+    expect(hard.ok).toBe(false);
+    expect(hard.bundle).toBeUndefined();
+    expect(hard.notes[0]).toMatch(/still finds boss too hard/);
+    // Codes for the republish report: verification's own blocking codes, or the refusal's when it named none.
+    expect(hard.codes!.length).toBeGreaterThan(0);
+    expect(hard.codes!.every((c) => /^[a-z_]+\.[a-z_.]+$/.test(c))).toBe(true);
+    next.report = report({ human: human("hard"), issues: [{ code: "human.boss_hard", severity: "error", path: "bosses[0]", message: "too hard" }] });
+    expect((await reverify(bundle, {})).codes).toEqual(["human.boss_hard"]);
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect((await reverify(bundle, {})).ok).toBe(false);
+  });
+});

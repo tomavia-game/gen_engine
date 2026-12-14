@@ -81,6 +81,29 @@ describe("mock API", () => {
     expect(job.summary).not.toMatch(/\[reuse\]/);
   });
 
+  it("asks the difficulty up front; the answer reaches the game record and the playtest line", async () => {
+    const created = await call("POST", "/jobs", { prompt: "A really hard climb up a frozen mountain" });
+    const job = created.body.job as Job;
+    const q = job.questions!.find((x) => x.id === "difficulty")!;
+    expect(q).toMatchObject({ group: "Play", default: "tough" });
+    expect(q.advanced).toBeUndefined();
+    expect(q.options.map((o) => o.label)).toEqual(["Relaxed", "Balanced", "Tough"]);
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const t0 = Date.now();
+    await call("POST", `/jobs/${job.id}/start`, { answers: { difficulty: "relaxed" } });
+    vi.setSystemTime(t0 + 30_000);
+    let j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.playtest).toBeUndefined();
+    await call("POST", `/jobs/${job.id}/shots`, { shots: [] });
+    vi.setSystemTime(t0 + 40_000);
+    j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.status).toBe("done");
+    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our newcomer /) });
+    const game = (await call("GET", `/games/${j.gameId}`)).body.game as { difficulty?: string };
+    expect(game.difficulty).toBe("relaxed");
+  });
+
   it("the design sheet and plan review: plan, refused change, revision, build", async () => {
     const created = await call("POST", "/jobs", { prompt: "A lighthouse keeper on a stormy island" });
     const job = created.body.job as Job;
@@ -127,14 +150,17 @@ describe("mock API", () => {
     let game = (await call("GET", `/games/${done.gameId}`)).body.game as { specUrl: string; version: number; published: boolean };
     expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
 
-    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: "nope", controls: {} })).status).toBe(403);
-    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: { keyboard: { attack: ["Space"] } } })).status).toBe(400);
+    // The token travels in the x-edit-token header only, as on the server.
+    const tok = { "x-edit-token": job.editToken! };
+    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: {} })).status).toBe(401);
+    expect((await call("POST", `/games/${done.gameId}/controls`, { controls: {} }, { "x-edit-token": "nope" })).status).toBe(403);
+    expect((await call("POST", `/games/${done.gameId}/controls`, { controls: { keyboard: { attack: ["Space"] } } }, tok)).status).toBe(400);
     await call("POST", `/games/${done.gameId}/publish`, { editToken: job.editToken });
-    const saved = await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: { keyboard: { item: ["KeyR"] } } });
+    const saved = await call("POST", `/games/${done.gameId}/controls`, { controls: { keyboard: { item: ["KeyR"] } } }, tok);
     game = saved.body.game as typeof game;
     expect(game).toMatchObject({ published: true, version: 2 });
     expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { item: ["KeyR"] } });
-    game = (await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: {} })).body.game as typeof game;
+    game = (await call("POST", `/games/${done.gameId}/controls`, { controls: {} }, tok)).body.game as typeof game;
     expect((await bundleAt(game.specUrl)).spec.controls).toBeUndefined();
   });
 
@@ -219,21 +245,25 @@ describe("mock API", () => {
     expect((await game()).revisions).toMatchObject({ used: 0, history: [] });
     expect((await game()).revisions?.activeJobId).toBeUndefined();
 
-    // Unproven: fails at the playtest, the version stays.
+    // Unproven: fails at the playtest, the version stays, and it uses an edit (design-review-1 ruling 17).
     const unp = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "unproven change" })).body.job as Job;
     vi.setSystemTime((t += 20_000));
     expect((await call("GET", `/jobs/${unp.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome: "unproven" } });
     expect((await game()).version).toBe(1);
+    expect((await game()).revisions).toMatchObject({ used: 1, history: [{ n: 1, version: 1, prompt: "unproven change", outcome: "unproven", changes: [] }] });
 
-    for (const [word, outcome] of [["nothing", "unchanged"], ["explode", "failed"]] as const) {
+    // Unchanged uses one; a fault is refunded.
+    for (const [word, outcome, used] of [["nothing", "unchanged", 2], ["explode", "failed", 2]] as const) {
       const j = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `${word} at all` })).body.job as Job;
       vi.setSystemTime((t += 20_000));
       expect((await call("GET", `/jobs/${j.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome } });
+      expect((await game()).revisions?.used).toBe(used);
     }
-    expect((await game()).revisions?.used).toBe(0);
+    expect((await game()).revisions?.history.map((h) => h.outcome)).toEqual(["unproven", "unchanged"]);
 
-    // Three published revisions, each a new version with a history entry.
-    for (let n = 1; n <= REVISION_LIMITS.perGame; n++) {
+    // The third counted edit publishes the next version with a history entry.
+    {
+      const n = 3;
       const r = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `Make the last boss easier, round ${n}` });
       expect(r.status).toBe(200);
       const job = r.body.job as Job;
@@ -244,13 +274,14 @@ describe("mock API", () => {
       expect(mid.stages.some((s) => s.status === "running")).toBe(true);
       vi.setSystemTime((t += 20_000));
       const done = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
-      expect(done).toMatchObject({ status: "done", pct: 100, revision: { outcome: "published", version: n + 1 } });
+      expect(done).toMatchObject({ status: "done", pct: 100, revision: { outcome: "published", version: 2 } });
       expect(done.revision?.changes?.length).toBeGreaterThan(0);
       const g = await game();
-      expect(g.version).toBe(n + 1);
-      expect(g.specUrl).toContain(`v=${n + 1}`);
-      expect(g.revisions).toMatchObject({ used: n, limit: 3 });
-      expect(g.revisions?.history.at(-1)).toMatchObject({ n, version: n + 1, prompt: `Make the last boss easier, round ${n}` });
+      expect(g.version).toBe(2);
+      expect(g.specUrl).toContain("v=2");
+      expect(g.revisions).toMatchObject({ used: 3, limit: 3 });
+      expect(g.revisions?.history.at(-1)).toMatchObject({ n, version: 2, prompt: `Make the last boss easier, round ${n}` });
+      expect(g.revisions?.history.at(-1)?.outcome).toBeUndefined();
     }
     const fourth = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "One more please" });
     expect(fourth).toMatchObject({ status: 409, body: { code: "revision_limit", error: "You have used all 3 edits for this game." } });

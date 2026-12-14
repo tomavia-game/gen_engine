@@ -57,6 +57,8 @@ Art only is the default because the one measurement with real models so far was 
 
 Measured on the fixtures: close requests score 0.70 to 0.93 offline and 0.69 to 0.85 with embeddings; a neighbouring genre 0.31 and 0.56; everything else at most 0.26.
 
+**Same subject, not only the same kind of game.** The axes are the design sheet's answers, so two games with the same answers and nothing else in common (a robot in a clock tower, a knight on an ice mountain) would pass on the axes alone. A card is used only when it is also about the same subject: its keywords overlap the request's by at least 0.25, or both have an embedding and their plain cosine is at least 0.94 (`REFERENCE_TUNING.subject`). Measured on six platformer requests with identical axes: the pair about the same subject had keyword overlap 0.64 and cosine 0.975; the fourteen pairs about different subjects had overlap 0.00 to 0.19 and cosine 0.84 to 0.92. A card written for a game that had no stored request (keywords from look tags) does not pass this gate, so games published before cards existed lend nothing until a game about the same thing is made after them; their names are still avoided, which uses a lower bar.
+
 ## Where a pack enters
 
 - **Art, in code** (`packages/pipeline/src/assets/reference.ts`, three one-line calls in `resolve.ts`). For an entity with the same role and vocabulary id whose look tags overlap enough, the proven library asset becomes the pick when the offline pick is poor, or goes first in the shortlist when it is good. A sprite generated for a close game is reused instead of drawing a new one when the look tags nearly match (a stricter bar), which saves an image call. Its bytes are copied: fetched from the source game's URL and stored in the new game with `host.putAsset`, so the slot and manifest entry carry the new game's URL and removing the source game does not break the copy. Only http(s) URLs are fetched (8 s timeout); a failed fetch, a reply that is not an image or one over 4 MB means the sprite is not reused and the slot gets a newly drawn one. World slots prefer a proven choice among their own candidates. All existing guards still apply (species and sex of cast, one asset per named character).
@@ -84,6 +86,8 @@ Everything stored data adds to a prompt goes through `storedContext(run, stage)`
 - A failure anywhere (cards do not load, the embedding call fails, a card cannot be built or stored) degrades to a run without references; it never fails a job or a publish.
 
 ## Limits and what is next
+
+- **Set-ups in prompts are off by default and unmeasured.** The one on/off measurement (four games per arm, 2026-12-14) offered no set-ups, because no library card had a human verdict yet; it showed only that art reuse and avoided names did no large harm. `PIPELINE_REFERENCES=all` stays an opt-in until an `all` arm is measured against cards with verdict `ok` (the numbers are in `docs/feedback/streams/f-gallery.md`).
 
 - All cards are read with one query per job. Fine for thousands of games; beyond that the listing should move behind an index, which the `loadReferences` seam allows without touching the pipeline.
 - A removed game's card is deleted by the ops workflow. Games made after sprite copying hold their own copy of every reused sprite; games made before it (the gallery stream's first deploy) may still point at another game's sprite URL, so check the card's game id in other bundles before removing a game made before then.

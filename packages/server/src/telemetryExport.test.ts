@@ -3,7 +3,8 @@ import type { GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { versionKeys } from "./keys";
-import { bundleAreas, closedFromStorage, epochStarts, epochsFromStorage, storeLive } from "./telemetryExport";
+import { baselinesFromStorage, bundleAreas, closedFromStorage, dryRunPending, epochStarts, epochsFromStorage, exportMode, exportSettleMs, overlayFs, publishedSpec, storeLive } from "./telemetryExport";
+import type { Storage } from "./storage/types";
 import { makeTestServer, putTestGame } from "./testing";
 
 const h = (version: number, reason: string) => ({ version, at: version, reason });
@@ -62,11 +63,102 @@ describe("what a game version's bundle allows", () => {
     expect(await epochs("nosuchgame01")).toEqual([1]);
   });
 
+  it("fails on a storage error instead of treating the game as unknown", async () => {
+    const failing = {
+      getFile: async () => {
+        throw new Error("throttled");
+      },
+      getGame: async () => {
+        throw new Error("throttled");
+      },
+    };
+    await expect(publishedSpec(failing, "gameabcd0001", 1)).rejects.toThrow("throttled");
+    await expect(closedFromStorage(failing, () => ({}))("gameabcd0001", 1)).rejects.toThrow("throttled");
+    await expect(epochsFromStorage(failing)("gameabcd0001")).rejects.toThrow("throttled");
+    await expect(baselinesFromStorage(failing)("gameabcd0001", 1)).rejects.toThrow("throttled");
+    // A missing bundle or record is still the default.
+    const empty = { getFile: async () => null, getGame: async () => null };
+    expect(await closedFromStorage(empty, () => ({}))("gameabcd0001", 1)).toBeNull();
+    expect(await epochsFromStorage(empty)("gameabcd0001")).toEqual([1]);
+    expect(await baselinesFromStorage(empty)("gameabcd0001", 1)).toBeNull();
+    const enc = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
+    const withHuman = { getFile: async () => enc({ human: { stages: { "main:0": 12, "main:1": 0 }, bosses: [{ ref: "king", tries: 2, seconds: 30 }] } }) };
+    expect(await baselinesFromStorage(withHuman)("gameabcd0001", 1)).toEqual({ stages: { "main:0": 12 }, bosses: { king: { attempts: 2, seconds: 30 } } });
+    expect(await baselinesFromStorage({ getFile: async () => new TextEncoder().encode("{not json") })("gameabcd0001", 1)).toBeNull();
+  });
+
   it("stores the live copy only when the export made one", async () => {
     const { deps } = makeTestServer();
     expect(await storeLive(deps.storage, null, 1)).toBe(false);
     expect(await deps.storage.getPlayData()).toBeNull();
     expect(await storeLive(deps.storage, { lessons: { v: 1 }, calibration: { v: 1 }, index: { v: 1 } }, 7)).toBe(true);
     expect(await deps.storage.getPlayData()).toEqual({ lessons: { v: 1 }, calibration: { v: 1 }, index: { v: 1 }, at: 7 });
+  });
+});
+
+describe("what an export run may write (code review 3, m2)", () => {
+  const repo = "/r/telemetry";
+  it("writes production's state only when told it is the authoritative run", () => {
+    expect(exportMode({ storage: "aws", write: true, dir: repo, repoTelemetryDir: repo })).toEqual({ dryRun: false, files: true, pending: "storage", live: true });
+    expect(exportMode({ storage: "aws", write: false, dir: "/tmp/look", repoTelemetryDir: repo })).toEqual({ dryRun: true, files: true, pending: "folder", live: false });
+    // A dry run on the repository's own folder writes no file at all.
+    expect(exportMode({ storage: "aws", write: false, dir: repo, repoTelemetryDir: repo })).toEqual({ dryRun: true, files: false, pending: "memory", live: false });
+    expect(exportMode({ storage: "aws", write: false, dir: `${repo}/`, repoTelemetryDir: repo }).files).toBe(false);
+  });
+
+  it("treats local storage as writable: it is not shared", () => {
+    for (const write of [true, false]) {
+      expect(exportMode({ storage: "local", write, dir: repo, repoTelemetryDir: repo })).toEqual({ dryRun: false, files: true, pending: "storage", live: true });
+    }
+  });
+
+  it("keeps a dry run's pending numbers in its folder, reads production's for the rest, and never writes the storage", async () => {
+    const writes: string[] = [];
+    const storage = {
+      getTelemetryPending: async (g: string) => (g === "prod0001" ? { game: g, from: "production" } : null),
+      putTelemetryPending: async () => void writes.push("put"),
+      deleteTelemetryPending: async () => void writes.push("delete"),
+    } as unknown as Storage;
+    const fs = overlayFs({ read: async () => null, write: async () => { throw new Error("disk"); }, list: async () => [], remove: async () => { throw new Error("disk"); } });
+    const p = dryRunPending<unknown>(storage, fs, "/d/pending");
+    expect(await p.load("prod0001")).toEqual({ game: "prod0001", from: "production" });
+    expect(await p.load("none0001")).toBeNull();
+    await p.save("prod0001", { game: "prod0001", from: "dry" });
+    expect(await p.load("prod0001")).toEqual({ game: "prod0001", from: "dry" });
+    // A removal is remembered, so production's entry is not read back.
+    await p.remove("prod0001");
+    expect(await p.load("prod0001")).toBeNull();
+    expect(writes).toEqual([]);
+    expect(await fs.list("/d/pending")).toEqual(["prod0001.json"]);
+  });
+
+  it("lays writes over the disk without touching it", async () => {
+    const disk = new Map([["/t/state.json", "s"], ["/t/games/a.json", "a"]]);
+    const base = {
+      read: async (p: string) => disk.get(p) ?? null,
+      write: async () => { throw new Error("wrote the disk"); },
+      list: async (p: string) => [...disk.keys()].filter((k) => k.startsWith(`${p}/`) && !k.slice(p.length + 1).includes("/")).map((k) => k.slice(p.length + 1)),
+      remove: async () => { throw new Error("removed from the disk"); },
+    };
+    const fs = overlayFs(base);
+    await fs.write("/t/games/b.json", "b");
+    await fs.remove("/t/games/a.json");
+    await fs.write("/t/state.json", "s2");
+    expect(await fs.read("/t/games/a.json")).toBeNull();
+    expect(await fs.read("/t/games/b.json")).toBe("b");
+    expect(await fs.read("/t/state.json")).toBe("s2");
+    expect(await fs.list("/t/games")).toEqual(["b.json"]);
+    expect(disk.get("/t/state.json")).toBe("s");
+  });
+});
+
+describe("the export's settle window (code review 3, m9)", () => {
+  it("defaults to three minutes and never lets a run against AWS go under a truncated minute plus the API timeout", () => {
+    expect(exportSettleMs("aws", undefined)).toEqual({ ms: 180_000, raised: false });
+    expect(exportSettleMs("aws", "")).toEqual({ ms: 180_000, raised: false });
+    expect(exportSettleMs("aws", "0")).toEqual({ ms: 90_000, raised: true });
+    expect(exportSettleMs("aws", "300000")).toEqual({ ms: 300_000, raised: false });
+    expect(exportSettleMs("local", "0")).toEqual({ ms: 0, raised: false });
+    expect(exportSettleMs("local", "junk")).toEqual({ ms: 180_000, raised: false });
   });
 });

@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rename, rm, writeFile, copyFile as fsCopyFile } from "node:fs/promises";
+import { link, mkdir, readFile, readdir, rename, rm, writeFile, copyFile as fsCopyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -9,11 +9,13 @@ import {
   type PlayData,
   TELEMETRY_DAY_RE,
   telemetryKey,
+  telemetryMinute,
   type PutOptions,
   type Storage,
   type StoredGame,
   type StoredJob,
   type StoredTelemetry,
+  type TelemetryMeta,
 } from "./types";
 import type { Job } from "@gen/spec";
 
@@ -26,8 +28,10 @@ import type { Job } from "@gen/spec";
  *   db/refs/<gameId>.json (reference cards)
  *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
  *   db/teldata.json             the live copy of the play-data aggregates (private)
+ *   db/builds/<jobId>.json     build records (operator-only, never served)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
- *   <dataDir>/telemetry/<day>/<ms>#<random>.json   raw play telemetry, { receivedAt, batch };
+ *   <dataDir>/telemetry/<day>/<minute ms>#<random>.json   raw play telemetry, { receivedAt, batch, newSender? },
+ *                                arrival in whole minutes (telemetryKey);
  *                                outside files/, so /api/files/ can never serve it
  * The library is read in place from <libraryDir> and served as /api/files/lib/...
  */
@@ -160,7 +164,7 @@ export class LocalStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number): Promise<StoredGame[]> {
+  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
     let names: string[];
     try {
       names = await readdir(this.db("games"));
@@ -171,7 +175,7 @@ export class LocalStorage implements Storage {
     for (const name of names) {
       if (!name.endsWith(".json")) continue;
       const g = await this.readJson<StoredGame>(this.db("games", name));
-      if (g?.published) games.push(g);
+      if (g?.published && (before === undefined || (g.publishedAt ?? g.createdAt) < before)) games.push(g);
     }
     games.sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0));
     return games.slice(0, limit);
@@ -229,6 +233,19 @@ export class LocalStorage implements Storage {
   async getCounter(name: string): Promise<number> {
     const cur = await this.readJson<{ n: number; expires: number }>(this.db("counters", `${encodeURIComponent(name)}.json`));
     return cur && cur.expires > Date.now() ? cur.n : 0;
+  }
+
+  async putBuildRecord(jobId: string, json: string): Promise<void> {
+    await this.writeAtomic(this.db("builds", `${encodeURIComponent(jobId)}.json`), json);
+  }
+
+  async getBuildRecord(jobId: string): Promise<string | null> {
+    try {
+      return await readFile(this.db("builds", `${encodeURIComponent(jobId)}.json`), "utf8");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw err;
+    }
   }
 
   async putFile(key: string, bytes: Uint8Array, _opts: PutOptions): Promise<void> {
@@ -299,9 +316,27 @@ export class LocalStorage implements Storage {
     return { lessons: d.lessons ?? null, calibration: d.calibration ?? null, index: d.index ?? null, at: d.at };
   }
 
-  async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
-    const path = join(this.dataDir, "telemetry", dayKey(receivedAt), `${telemetryKey(receivedAt)}.json`);
-    await this.writeAtomic(path, JSON.stringify({ receivedAt, batch }));
+  async putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void> {
+    // Whole minutes only, in the name and the record alike (telemetryKey; code review 3, m9).
+    const minute = telemetryMinute(receivedAt);
+    const dir = join(this.dataDir, "telemetry", dayKey(minute));
+    await this.ensureRoot();
+    await mkdir(dir, { recursive: true });
+    const tmp = join(dir, `.${randomBytes(6).toString("hex")}.tmp`);
+    await writeFile(tmp, JSON.stringify({ receivedAt: minute, batch, ...(meta?.newSender ? { newSender: true } : {}) }));
+    try {
+      // link() fails on an existing name: a key already taken in this minute draws a new suffix.
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await link(tmp, join(dir, `${telemetryKey(minute)}.json`));
+          return;
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "EEXIST" || attempt >= 4) throw err;
+        }
+      }
+    } finally {
+      await rm(tmp, { force: true });
+    }
   }
 
   async listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]> {
@@ -322,10 +357,11 @@ export class LocalStorage implements Storage {
     const oldest = Date.now() - TELEMETRY_LIMITS.retentionDays * 86_400_000;
     const out: StoredTelemetry[] = [];
     for (const key of keys) {
-      const rec = await this.readJson<{ receivedAt?: unknown; batch?: unknown }>(join(dir, `${key}.json`)).catch(() => null);
+      const rec = await this.readJson<{ receivedAt?: unknown; batch?: unknown; newSender?: unknown }>(join(dir, `${key}.json`)).catch(() => null);
       const batch = rec ? parseTelemetryBatch(rec.batch) : null;
       if (!rec || !batch || typeof rec.receivedAt !== "number" || rec.receivedAt < oldest) continue;
-      out.push({ day, key, receivedAt: rec.receivedAt, batch });
+      // Records from before m9 hold milliseconds; every listed arrival is reported in whole minutes.
+      out.push({ day, key, receivedAt: telemetryMinute(rec.receivedAt), batch, ...(rec.newSender === true ? { newSender: true } : {}) });
       if (out.length >= limit) break;
     }
     return out;

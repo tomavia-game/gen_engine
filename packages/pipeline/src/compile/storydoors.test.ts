@@ -12,6 +12,7 @@ import { gateStoryDoors } from "./storydoors";
 const bundle = JSON.parse(readFileSync(fileURLToPath(new URL("../../../../docs/study/2026-12-14/bundles/hotel-heron.json", import.meta.url)), "utf8"));
 const heron = (): GameSpec => parseSpec(JSON.parse(JSON.stringify(bundle.spec ?? bundle)));
 const codes = (s: GameSpec, sev?: string) => staticCheck(s).issues.filter((i) => !i.fixed && (!sev || i.severity === sev)).map((i) => i.code);
+const shows = (s: GameSpec, door: string) => staticCheck(s).issues.filter((i) => i.code === "object.story_door_ungated" && !i.fixed && i.message.includes(`door ${door} `));
 
 describe("story doors (#66)", () => {
   it("the shipped game has two story doors with no gate, and verify says so", () => {
@@ -43,4 +44,27 @@ describe("story doors (#66)", () => {
     gateStoryDoors(s, () => {});
     expect(s.objects.find((o) => o.id === "cellar_door")!.gate).toBeUndefined();
   });
+});
+
+describe("a door opened by its own use stays usable (review d6)", () => {
+  const withSelfOpener = (shape: "rule" | "stage") => {
+    const s = heron();
+    const door = s.objects.find((o) => o.id === "cellar_door")!;
+    expect(door.gate).toBeUndefined();
+    const open = { do: "open", ref: "cellar_door", n: 0, at: "", text: "" } as GameSpec["rules"][number]["do"][number];
+    if (shape === "rule") s.rules.push({ id: "cellar_creaks_open", on: "interact", ref: "cellar_door", n: 0, if: [], do: [open], once: true } as GameSpec["rules"][number]);
+    else s.quests[0]!.stages.splice(1, 0, { text: "Open the Cellar Door", objective: { type: "activate", ref: "cellar_door", to: "", n: 1 }, then: [open] } as GameSpec["quests"][number]["stages"][number]);
+    return s;
+  };
+
+  for (const shape of ["rule", "stage"] as const) {
+    it(`a ${shape === "rule" ? "rule on interact with" : "stage that activates"} the door itself does not gate it, and verify does not warn`, () => {
+      const s = withSelfOpener(shape);
+      expect(shows(s, "cellar_door")).toEqual([]);
+      gateStoryDoors(s, () => {});
+      expect(s.objects.find((o) => o.id === "cellar_door")!.gate).toBeUndefined();
+      // The hotel's story doors are still gated.
+      for (const id of ["vane_room_door", "finch_room_door"]) expect(s.objects.find((o) => o.id === id)!.gate?.kind).toBe("flag");
+    });
+  }
 });

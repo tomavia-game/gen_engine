@@ -35,6 +35,14 @@ export interface PlaytestResult {
   stuck?: { area: string; x: number; y: number; objective: string; note: string };
   bossFights: Record<string, { won: boolean; seconds: number; hpLostPct: number; attempts: number }>;
   error?: string;
+  /**
+   * Set on a run that did not start at the beginning: "boss" is a replay from the situation at the first boss
+   * fight (the confirming run after balance). Absent on a whole playthrough. A partial run that is won shows the
+   * fights can be won with the final numbers, not that the game was played through.
+   */
+  from?: "boss";
+  /** The human profile at the controls, when the run was played as a person of the chosen difficulty (human.ts). */
+  profile?: import("./human").HumanProfileId;
 }
 
 export interface VerifyReport {

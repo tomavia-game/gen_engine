@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_desert_jackal",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_desert_jackal",
+   "kind": "enemy",
+   "name": "Desert Jackal",
+   "tags": [
+    "desert",
+    "jackal",
+    "canine",
+    "night",
+    "dunes",
+    "enemy",
+    "chaser",
+    "charger",
+    "ambusher",
+    "animal",
+    "quadruped",
+    "black",
+    "grey",
+    "lean",
+    "sandy"
+   ],
+   "desc": "A desert enemy, a lean sandy-grey jackal, a wild animal on all four legs with no clothes and no weapon, with big pointed ears, a black-tipped tail and bared teeth; suits the chaser, charger, ambusher archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "mountain"
+   ],
+   "file": "enemy/enm_desert_jackal.webp",
+   "w": 1933,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 315,
+      "h": 259,
+      "px": 143,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 317,
+      "y": 5,
+      "w": 319,
+      "h": 258,
+      "px": 128,
+      "py": 258
+     },
+     {
+      "x": 638,
+      "y": 13,
+      "w": 327,
+      "h": 250,
+      "px": 186,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 967,
+      "y": 60,
+      "w": 329,
+      "h": 203,
+      "px": 176,
+      "py": 203
+     }
+    ],
+    "attack": [
+     {
+      "x": 1298,
+      "y": 5,
+      "w": 342,
+      "h": 258,
+      "px": 46,
+      "py": 258
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1642,
+      "y": 0,
+      "w": 291,
+      "h": 263,
+      "px": 129,
+      "py": 263
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.979,
+   "colors": [
+    "#a6856a",
+    "#d5aa76",
+    "#351a0d",
+    "#896446",
+    "#48352a"
+   ],
+   "roles": [
+    "animal",
+    "quadruped",
+    "chaser",
+    "charger",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_desert_jackal#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:58:42.267Z"
+}

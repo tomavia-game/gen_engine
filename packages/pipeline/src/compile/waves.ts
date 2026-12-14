@@ -16,8 +16,8 @@ const SECONDS_WITHOUT_WAVES = 60;
  *   (3, 5, 9 becomes 3, 2, 4);
  * - then each stage asks for at most the waves still left after the earlier stages, and at
  *   least one;
- * - in a main quest the last survive stage takes the waves still left, so the stages add up to
- *   the waves the game runs (#108). The stage lines are made to name their own n by verify's
+ * - in a main quest the last survive stage takes the waves its own region still has, so the
+ *   stages add up to the waves that region runs (#108; never waves of another region). The stage lines are made to name their own n by verify's
  *   wave-text fix (text.wave_count).
  * A game whose waves were all removed gets survive stages in seconds again.
  */
@@ -46,12 +46,30 @@ export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: 
       fix(`quest ${q.id}: survive stage asked for ${s.objective.n} waves; now ${n} (the game has ${pool} ${pool === 1 ? "wave" : "waves"} and each stage counts its own)`);
       s.objective.n = n;
     });
-    // The main quest's survive stages play every wave the game runs (issue #108): the last one takes the
-    // waves left over, so "Survive 5" then "Survive 1" in a game of 9 becomes 5 then 4.
+    // The main quest's survive stages play every wave their region runs (issue #108): the last one takes the
+    // waves its region has left, so "Survive 5" then "Survive 1" in a region of 9 becomes 5 then 4. Each stage
+    // counts in its own region (review d8): the one its line names, else the first wave region no earlier
+    // survive stage used. Waves of another region are never asked of it.
+    if (!q.main) continue;
+    const waveRegions = regions.filter((r) => r.waves && r.enemies.length);
+    const regionOf = new Map<Quest["stages"][number], Region>();
+    const usedRegions = new Set<string>();
+    for (const st of stages) {
+      const text = st.text.toLowerCase();
+      const named = waveRegions.find((r) => text.includes(r.name.toLowerCase()) || text.includes(r.id.replace(/_/g, " ")));
+      const r = named ?? waveRegions.find((x) => !usedRegions.has(x.id)) ?? waveRegions[waveRegions.length - 1];
+      if (!r) continue;
+      regionOf.set(st, r);
+      usedRegions.add(r.id);
+    }
     const last = stages[stages.length - 1]!;
-    if (q.main && left > 0) {
-      fix(`quest ${q.id}: the survive stages covered ${pool - left} of ${pool} waves; the last now asks for ${last.objective.n + left}`);
-      last.objective.n += left;
+    const home = regionOf.get(last);
+    if (!home) continue;
+    const before = stages.slice(0, -1).filter((st) => regionOf.get(st) === home).reduce((n, st) => n + st.objective.n, 0);
+    const room = home.waves!.count - before - last.objective.n;
+    if (room > 0) {
+      fix(`quest ${q.id}: the survive stages in ${home.id} covered ${before + last.objective.n} of its ${home.waves!.count} waves; the last now asks for ${last.objective.n + room}`);
+      last.objective.n += room;
     }
   }
 }

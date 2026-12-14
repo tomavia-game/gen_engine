@@ -5,6 +5,7 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { collectRefs, refExists } from "./refs";
+import { mendEmptyChests } from "./chests";
 
 type Any = Record<string, unknown> & unknown[];
 
@@ -35,6 +36,14 @@ function deleteAt(spec: unknown, t: (string | number)[]) {
 }
 
 export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
+  // A chest whose item was cut holds nothing: refill or remove it, then prune what named it (#98 review).
+  for (let round = 0; round < 3; round++) {
+    pruneOnce(spec, log);
+    if (!mendEmptyChests(spec, log)) break;
+  }
+}
+
+function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
   for (let iter = 0; iter < 8; iter++) {
     const bad = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
     if (!bad.length) break;
@@ -92,5 +101,25 @@ export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
     spec.quests = spec.quests.filter((q) => q.stages.length > 0);
     if (spec.recipes) spec.recipes = spec.recipes.filter((r) => r.inputs.length > 0);
     for (const r of spec.regions) if (r.boss && !r.beats.some((b) => b.beat === "boss")) r.boss = "";
+  }
+}
+
+/**
+ * An `activate` stage pointed at a pylon. A written pylon is a thing to defend: the player cannot hit it, and
+ * only a boss's own shield pylons break, so "light the four braziers" written with pylons could never be done
+ * (a stored game: the stage softlocked once the finale had to be finished to win; before, the boss's death won
+ * the game first). The object becomes a torch, which a press lights and which sets the object's flag. A pylon
+ * some stage defends stays a pylon.
+ */
+export function lightPylons(s: Pick<GameSpec, "quests" | "objects">, fix: (m: string) => void): void {
+  const defended = new Set(s.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "defend").map((st) => st.objective.ref)));
+  const names = (ref: string, id: string) => id === ref || id.startsWith(`${ref}_`);
+  for (const q of s.quests) for (const st of q.stages) {
+    if (st.objective.type !== "activate") continue;
+    for (const o of s.objects) {
+      if (o.type !== "pylon" || !names(st.objective.ref, o.id) || [...defended].some((d) => names(d, o.id))) continue;
+      o.type = "torch";
+      fix(`object ${o.id}: quest ${q.id} asks to use it, and a pylon cannot be used; it is a torch now`);
+    }
   }
 }

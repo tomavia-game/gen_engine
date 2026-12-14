@@ -19,6 +19,9 @@ import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
 import type { Camera } from "./camera";
 import type { TelegraphLayer } from "./telegraphs";
+import { topLook, topLookInit } from "./open/flesh2d/look";
+import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
+import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -119,6 +122,8 @@ class EntityGfx {
   phase: number;
   trailT = 0;
   recheck = 0;
+  /** Seconds to the next stun star. */
+  starT = 0;
   e: EntityView | null = null;
 
   constructor(readonly id: number, env: EntityEnv) {
@@ -147,6 +152,7 @@ export class EntityLayer {
   private time = 0;
   private markerTex: Texture;
   private playerId = -1;
+  private readonly tl = topLookInit();
   /** Visible area in tiles; entities well outside it skip drawing. */
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
 
@@ -249,10 +255,12 @@ export class EntityLayer {
       g.e = e;
       if (tick !== g.tick) {
         // New sim tick: shift current to previous. Large jumps (teleports, respawns) snap.
-        const jump = Math.hypot(e.x - g.cx, e.y - g.cy) > 3;
-        g.px = jump ? e.x : g.cx;
-        g.py = jump ? e.y : g.cy;
-        g.pz = jump ? e.z : g.cz;
+        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
+        const n = ticksSince(g.tick, tick);
+        const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n, 3);
+        g.px = jump ? e.x : prevPose(g.cx, e.x, n);
+        g.py = jump ? e.y : prevPose(g.cy, e.y, n);
+        g.pz = jump ? e.z : prevPose(g.cz, e.z, n);
         g.cx = e.x;
         g.cy = e.y;
         g.cz = e.z;
@@ -310,8 +318,12 @@ export class EntityLayer {
       // V1 animals (G2): their own art when the library has it, else a creature placeholder, never the projectile orb.
       case "creature":
         return lib.visual(`creature:${e.ref}`, `ph:creature:${e.ref}`, () => creatureArt("enemy", e.ref, { accent, tint }));
-      case "pickup":
-        return lib.visual(`item:${e.ref}`, `ph:item:${e.ref}`, () => itemArt(e.ref, accent));
+      case "pickup": {
+        // A block item shows its block's art and a gun its weapon, as the bag and hotbar do.
+        const slots = itemIconRef(spec, e.ref).slots;
+        const key = slots.find((k) => lib.has(k)) ?? slots[slots.length - 1]!;
+        return lib.visual(key, `ph:item:${e.ref}`, () => itemArt(e.ref, accent));
+      }
       case "object": {
         const type = this.objectType(e);
         const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
@@ -346,9 +358,11 @@ export class EntityLayer {
     const top = env.view === "top";
     const x = g.px + (g.cx - g.px) * alpha;
     const y = g.py + (g.cy - g.py) * alpha;
-    const z = g.pz + (g.cz - g.pz) * alpha;
+    // Open worlds: roofs are flat in top view, so a raised body gets a small lift instead of its height; sneaking dims it.
+    const tl = topLook(top ? e.flags : 0, g.pz + (g.cz - g.pz) * alpha, this.tl);
+    const z = tl.z;
     g.root.position.set(x * T, y * T);
-    g.root.zIndex = top ? y * T + (e.kind === "projectile" ? 4 : e.kind === "zone" ? -T * 2 : 0) : SIDE_ORDER[e.kind]! * 1000;
+    g.root.zIndex = top ? (y + tl.sort) * T + (e.kind === "projectile" ? 4 : e.kind === "zone" ? -T * 2 : 0) : SIDE_ORDER[e.kind]! * 1000;
 
     if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z, dt);
     if (e.kind === "zone") return this.drawZone(g, e, x, y);
@@ -399,10 +413,12 @@ export class EntityLayer {
       g.sq += g.sqV * h;
     }
     g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
-    let stretch = g.sq;
+    let stretch = g.sq + tl.squash;
     let lean = 0, bob = 0, offX = 0;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
-    if (creature) {
+    // Animals and passers-by walk with the same cycle (their walk frames advance with it).
+    const walker = walks(e.kind);
+    if (walker) {
       if (e.anim === "move" || e.anim === "climb") {
         g.walk += dt * Math.max(2, speed * 1.4);
         bob = -Math.abs(Math.sin(g.walk * Math.PI)) * (procedural ? 0.1 : 0.035);
@@ -435,12 +451,16 @@ export class EntityLayer {
         stretch += 0.05 + Math.sin(this.time * 18) * 0.03;
       } else if (e.anim === "hurt") {
         lean = -0.15 * (e.facing < 0 ? -1 : 1);
-      } else if (e.anim === "stun") {
-        lean = Math.sin(this.time * 9) * 0.14;
       } else if (e.anim === "wall") {
         stretch += 0.06;
       }
     }
+    // Stunned (a foe's stun anim, or the player's Stunned flag): the body wobbles under circling stars.
+    const stunned = walker && isStunned(e);
+    if (stunned) lean = Math.sin(this.time * 9) * 0.14;
+    // An object state the art has no frame for gets a drawn stand-in (a chest lit inside, a door ajar).
+    const so = objType ? objectStandIn(objType, e.anim, (n) => !!v.frames[n]?.length) : null;
+    if (so) offX += so.shiftX * ((f.tex.width * sx) / T);
     if (g.recoil > 0) {
       offX -= g.recoil * (e.facing < 0 ? -1 : 1);
       g.recoil = Math.max(0, g.recoil - dt * 0.8);
@@ -460,9 +480,9 @@ export class EntityLayer {
       pop = t < 0.7 ? easeOut(t / 0.7) * 1.15 : 1.15 - ((t - 0.7) / 0.3) * 0.15;
     }
 
-    const sxF = sx * (1 - stretch * 0.6) * pop;
-    const syF = sy * (1 + stretch) * pop;
-    g.body.scale.set(flip * sxF / sx, syF / sy);
+    const sxF = sx * (1 - stretch * 0.6) * pop * tl.scale;
+    const syF = sy * (1 + stretch) * pop * tl.scale;
+    g.body.scale.set((flip * sxF * (so?.narrow ?? 1)) / sx, (syF * (so?.squashY ?? 1)) / sy);
     g.sprite.scale.set(sx, sy);
     g.flash.scale.set(sx, sy);
     g.body.rotation = lean;
@@ -475,8 +495,8 @@ export class EntityLayer {
       const lift = Math.min(1, z / 3);
       const w = Math.max(0.5, (f.tex.width * Math.abs(sx)) / T) * (top ? 0.7 : 0.6) * (1 - lift * 0.4);
       g.shadow.scale.set((w * T) / 128, (w * T * (top ? 0.45 : 0.3)) / 64);
-      g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5);
-      g.shadow.position.set(0, top ? 0 : 2);
+      g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5) * tl.shadowAlpha;
+      g.shadow.position.set(tl.shadowDx * T, top ? tl.shadowDy * T : 2);
     } else g.shadow.visible = false;
 
     // Tints and flashes.
@@ -486,8 +506,10 @@ export class EntityLayer {
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
     if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     g.sprite.tint = tint;
     let fl = e.hurtT >= 0 && e.hurtT < 9 ? 1 - e.hurtT / 9 : 0;
+    if (so) fl = Math.max(fl, so.lit);
     if (e.anim === "tell") fl = Math.max(fl, 0.18 + 0.18 * Math.sin(this.time * 24));
     g.flash.alpha = fl * 0.9;
     g.flash.visible = fl > 0.01;
@@ -496,8 +518,7 @@ export class EntityLayer {
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
     else if (e.flags & Flag.Hidden) a = 0.45;
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
-    if (objType === "door" && e.anim === "open" && !v.frames.open) a = 0.15;
-    g.body.alpha = a;
+    g.body.alpha = a * tl.alpha;
     // Rim: a slightly larger copy behind the sprite outlines creatures against busy painted scenery.
     // Hostiles get a dark red edge, the player a warm light one; one extra batched sprite each.
     if (creature) {
@@ -519,7 +540,13 @@ export class EntityLayer {
 
     // Aura: elites glow, the player gets a faint backlight in dark scenes so it stays the clearest thing.
     const darkScene = env.lights.preset.level < 0.6;
-    if (e.flags & Flag.Elite || (e.kind === "player" && darkScene) || e.kind === "pickup" || (e.flags & Flag.Shielded)) {
+    if (so && so.glow > 0) {
+      g.aura.visible = true;
+      g.aura.tint = so.glowWarm ? 0xffd070 : hex(env.palette.key);
+      g.aura.scale.set((Math.max(0.8, hTiles) * 0.9 * T) / 64);
+      g.aura.position.set(0, (bob - z - hTiles * so.glowAt) * T);
+      g.aura.alpha = so.glow * (0.85 + 0.15 * Math.sin(this.time * 3 + g.phase));
+    } else if (e.flags & Flag.Elite || (e.kind === "player" && darkScene) || e.kind === "pickup" || (e.flags & Flag.Shielded)) {
       g.aura.visible = true;
       const col = e.flags & Flag.Shielded ? 0x9fdcff : e.kind === "player" ? hex(env.palette.key) : hex(env.palette.accent);
       g.aura.tint = col;
@@ -533,6 +560,13 @@ export class EntityLayer {
     if (env.quality === "high" && creature && a > 0) {
       if (e.flags & Flag.Burning && Math.random() < 0.4) env.fx.flame(x, y - hTiles * 0.5, 0.25);
       if (e.flags & Flag.Poisoned && Math.random() < 0.15) env.fx.trail(x + (Math.random() - 0.5) * 0.5, y - hTiles * 0.6, 0x9dff4a, 0.18, 0.5, false);
+    }
+    if (stunned && a > 0) {
+      g.starT -= dt;
+      if (g.starT <= 0) {
+        g.starT = 0.3;
+        env.fx.stars(x, y - z - hTiles - 0.1, 0xffe27a, 2, 0.35, 0.4);
+      }
     }
     if (objType && e.anim === "on" && /torch|campfire|checkpoint|flame_jet/.test(objType) && Math.random() < 0.6) {
       env.fx.flame(x, y - hTiles * (objType === "campfire" ? 0.25 : 0.85), 0.32, objType === "flame_jet" ? -3 : -1);

@@ -14,6 +14,7 @@ import type { PlanHints } from "./brain";
 import { WorldKnowledge } from "./knowledge";
 import { playthrough, runIssues } from "./playtest";
 import { dyn, issue, stageBudget, timed, worldFor } from "./shared";
+import { humanOn } from "./human/on";
 
 export interface BalanceTargets {
   /** Seconds a boss fight should take a mid-skill player. */
@@ -172,13 +173,14 @@ export interface BalanceOutcome {
   issues: Issue[];
 }
 
-export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, main: { bot: Bot; run: PlaytestRun }, t = TARGETS, maxSeconds?: number, budgetMs = t.budgetMs): BalanceOutcome {
+export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, main: { bot: Bot; run: PlaytestRun }, t = TARGETS, maxSeconds?: number, budgetMs = t.budgetMs, opts: { noBosses?: boolean } = {}): BalanceOutcome {
   const issues: Issue[] = [];
   const t0 = performance.now();
   const balance: Record<string, number> = { ...balanceRegions(spec, main.run, t) };
   const bosses: BossBalance[] = [];
   const know = new WorldKnowledge(spec, world);
-  for (const b of spec.bosses) {
+  // With the human stage on, boss fights are tuned there, against a person's rate of hitting (human/stage.ts).
+  for (const b of opts.noBosses ? [] : spec.bosses) {
     const pl = know.placements(b.id, "boss")[0];
     if (!pl) continue;
     const start = main.bot.bossStarts.find((s) => s.ref === b.id)?.at;
@@ -198,7 +200,9 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
   const changed = Object.keys(balance).length > 0;
   // A playthrough stuck on navigation or a missing piece cannot be fixed by numbers: no re-check then.
   const fixable = main.run.result.outcome === "won" || main.run.result.outcome === "lost";
-  if (fixable && (changed || main.run.result.outcome === "lost")) {
+  // With boss steering left to the human stage, a run lost at a boss is confirmed there, after it has steered.
+  const later = !!opts.noBosses && main.run.result.outcome === "lost" && main.bot.bossStarts.length > 0;
+  if (fixable && !later && (changed || main.run.result.outcome === "lost")) {
     // Only boss numbers changed: replay from the first boss fight's situation to the end (cheaper, same check).
     const bossOnly = Object.keys(balance).every((k) => spec.bosses.some((b) => k.startsWith(`${b.id}.`)));
     const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
@@ -236,7 +240,7 @@ export const balanceStage: VerifyStage = {
     const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
     const replay = first ? main.run.ms * Math.max(0.2, 1 - first.seconds / Math.max(1, main.run.result.seconds)) : main.run.ms;
     const budget = Math.max(1500, Math.min(TARGETS.budgetMs, stageBudget(ctx, 1, 0, Infinity) - replay));
-    const out = autoBalance(ctx.spec, world, main.seed, d.hints, main, TARGETS, ctx.options.maxSeconds, budget);
+    const out = autoBalance(ctx.spec, world, main.seed, d.hints, main, TARGETS, ctx.options.maxSeconds, budget, { noBosses: humanOn(ctx) });
     ctx.report.balance = out.balance;
     ctx.report.issues.push(...out.issues);
     if (out.recheck) ctx.report.playtests.push(out.recheck.result);
@@ -251,5 +255,8 @@ export function playFrom(spec: GameSpec, world: BuiltWorld, seed: number, balanc
   sim.inject(at);
   sim.drainEvents();
   const bot = new Bot(sim, spec, { seed, hints, maxSeconds: maxSeconds ?? 1200, maxBossAttempts: 3 });
-  return bot.run();
+  const run = bot.run();
+  // Not a whole playthrough: readers of report.playtests must be able to tell (PlaytestResult.from).
+  run.result.from = "boss";
+  return run;
 }

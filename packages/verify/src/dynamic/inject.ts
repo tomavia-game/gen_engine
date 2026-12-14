@@ -220,7 +220,7 @@ export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hin
     const key = `${st.quest}:${st.stage}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const { sim, bot } = fresh(spec, world, seed, { ...st.at, godMode: true }, hints);
+    const { sim, bot } = fresh(spec, world, seed, { ...st.at, godMode: true, ...heldBossAt(spec, world, q.stages[st.stage]!.objective, st.at) }, hints);
     const done = () => {
       const v = sim.state.quests.find((x) => x.id === st.quest);
       return !!v && (v.state === "done" || v.stage > st.stage);
@@ -261,3 +261,15 @@ export const injectStage: VerifyStage = {
     });
   },
 };
+
+/**
+ * A defeat stage whose boss the world holds back until the area's last wave (worldgen top/arena.ts, #68): the
+ * stage begins once the waves are done, but a snapshot does not carry the area's wave memory, so the injected
+ * replay would run every wave again before the boss appears. The boss is brought in as the waves end would
+ * (the sim's bossPhase injection of a held boss marks the waves done and spawns it).
+ */
+export function heldBossAt(spec: GameSpec, world: BuiltWorld, o: { type: string; ref: string }, at: Injection): Pick<Injection, "bossPhase"> {
+  if (o.type !== "defeat" || !spec.bosses.some((b) => b.id === o.ref) || !at.area) return {};
+  const held = world.areas[at.area]?.spawns.some((sp) => sp.kind === "boss" && sp.ref === o.ref && sp.dormant);
+  return held ? { bossPhase: { ref: o.ref, phase: 0 } } : {};
+}

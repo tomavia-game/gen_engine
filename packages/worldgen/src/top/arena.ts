@@ -111,7 +111,9 @@ export function buildTopArena(ctx: LayoutCtx): Area {
   // Only when the region really runs waves (a waves setting and enemies to fill them), or it would never wake.
   const wavesAt = fights.find((m) => m.beat.beat === "waves")?.index;
   const bossAt = fights.find((m) => m.beat.beat === "boss")?.index;
-  if (region.boss && region.waves && region.enemies.length && wavesAt !== undefined && bossAt !== undefined && wavesAt < bossAt) {
+  // Not in an open world: there a special region's fight is a mission stage the player (and the
+  // per-mission playtest) may reach with the waves never started, and a dormant boss would never wake.
+  if (!ctx.spec.open && region.boss && region.waves && region.enemies.length && wavesAt !== undefined && bossAt !== undefined && wavesAt < bossAt) {
     for (const sp of b.spawns) if (sp.kind === "boss" && sp.ref === region.boss) sp.dormant = true;
   }
   // Pylons a defend stage names stand in the arena, between its centre and the wave spawn points, where the

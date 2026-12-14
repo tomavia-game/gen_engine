@@ -7,7 +7,7 @@ import {
   type Confidence, type TelemetryKind,
 } from "@gen/spec";
 import {
-  ATTEMPT_SLOTS, HOT_CELL, canonical, newVerAcc, withoutEarlyPositions,
+  ATTEMPT_SLOTS, HOT_CELL, canonical, newVerAcc, peopleOf, withoutEarlyPositions,
   type BossAcc, type GameAcc, type StageAcc, type VerAcc,
 } from "./acc";
 import { autoView, humanView, type GameView } from "./epoch";
@@ -16,10 +16,28 @@ import { byKey, countQuartiles, isoTime, ratio, share, sig3 } from "./util";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 
-/** Confidence of one game's numbers: by its sessions. */
-export function confidenceOf(sessions: number): Confidence {
+/**
+ * Confidence of one game's numbers: "ok" needs the session floor and the people floor
+ * (TELEMETRY_LIMITS.minPeopleForConfidence: distinct senders, once per day), so one sender's
+ * sessions alone never make a game "ok".
+ */
+export function confidenceOf(sessions: number, people: number): Confidence {
   if (sessions <= 0) return "none";
-  return sessions < TELEMETRY_LIMITS.minSessionsForConfidence ? "low" : "ok";
+  return sessions >= TELEMETRY_LIMITS.minSessionsForConfidence && people >= TELEMETRY_LIMITS.minPeopleForConfidence ? "ok" : "low";
+}
+
+/**
+ * People's play of a game (merged over its latest epoch) is shown in the committed files only
+ * from the session floor and TELEMETRY_LIMITS.minPeopleForGame people; under it the human
+ * sections of the game's file are empty and its human accumulator stays in the private store.
+ */
+export function humanAtFloor(v: VerAcc): boolean {
+  return v.began >= TELEMETRY_LIMITS.minSessionsForPositions && peopleOf(v) >= TELEMETRY_LIMITS.minPeopleForGame;
+}
+
+/** People's play good enough for numbers across games (index "ok", lessons, calibration). */
+export function humanOk(v: VerAcc): boolean {
+  return confidenceOf(v.began, peopleOf(v)) === "ok";
 }
 
 /** Confidence of a number pooled over games: "ok" needs the session floor and the distinct-games floor. */
@@ -106,6 +124,16 @@ export function finished(s: StageAcc): number {
   return Math.min(s.done, s.reach);
 }
 
+/**
+ * Games won and lost of a version, capped so that won + lost is at most the sessions that
+ * began: one end per batch and one begin per session can still disagree when batches are lost
+ * or a client lies, and a summary never shows more endings than sessions.
+ */
+export function endsOf(v: VerAcc): { won: number; lost: number } {
+  const won = Math.max(0, Math.min(v.won, v.began));
+  return { won, lost: Math.max(0, Math.min(v.lost, v.began - won)) };
+}
+
 export function median(h: Hist): number | null {
   const m = histQuantile(h, 0.5);
   return m === null ? null : sig3(m);
@@ -169,7 +197,7 @@ export function faredOfView(view: GameView): GameFared {
       quitAt = r.key;
     }
   }
-  const won = Math.min(v.won, began);
+  const won = endsOf(v).won;
   const toWin = histQuantile(v.endWon, 0.5);
   return GameFared.parse({
     game: view.game,
@@ -188,7 +216,8 @@ export function faredOfView(view: GameView): GameFared {
     pastFirst: first ? share(finished(first.s), began) : 0,
     quitAt,
     quitShare: share(quitN, began),
-    confidence: confidenceOf(began),
+    people: peopleOf(v),
+    confidence: confidenceOf(began, peopleOf(v)),
   });
 }
 
@@ -311,16 +340,24 @@ export interface ExportCursor {
 
 /**
  * A game's file. Every section is people's play in the game's latest content epoch, except
- * `automated` (sessions driven by automation, apart) and `all` (people's play over every
+ * `automated` (sessions whose header carries the client's `auto` label, apart) and `all` (people's play over every
  * version). A game with automated play only gets `fared` with 0 sessions and confidence "none".
+ *
+ * `withholdHuman` (the export sets it when people's play is under `humanAtFloor`): the file is
+ * written as for a game with no people's sessions, and its accumulator carries no people's
+ * versions (the export keeps those in the private pending store).
  */
-export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[]): GameSummary {
-  const hv = humanView(acc, epochs);
+export function summarizeGame(
+  acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[], opts: { withholdHuman?: boolean } = {},
+): GameSummary {
+  const anyHuman = humanView(acc, epochs);
   const av = autoView(acc, epochs);
-  if (!hv && !av) throw new Error(`no play data for ${acc.game}`);
+  if (!anyHuman && !av) throw new Error(`no play data for ${acc.game}`);
+  if (opts.withholdHuman) acc = { ...acc, versions: {} };
+  const hv = opts.withholdHuman ? null : anyHuman;
   const fared = hv ? faredOfView(hv) : {
-    ...faredOfView(av!), sessions: 0, wins: 0, winRate: 0, minutes: 0, minutesToWin: null, fallsPer: 0, stuckPer: 0,
-    helpPer: 0, pastFirst: 0, quitAt: null, quitShare: 0, confidence: "none" as const,
+    ...faredOfView((av ?? anyHuman)!), sessions: 0, wins: 0, winRate: 0, minutes: 0, minutesToWin: null, fallsPer: 0, stuckPer: 0,
+    helpPer: 0, pastFirst: 0, quitAt: null, quitShare: 0, people: 0, confidence: "none" as const,
   };
   const v = hv?.v ?? newVerAcc();
   const positions = v.began >= TELEMETRY_LIMITS.minSessionsForPositions;
@@ -371,7 +408,7 @@ export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor |
     all: {
       versions: Object.keys(acc.versions).map(Number).sort((a, b) => a - b),
       sessions: all.reduce((s, x) => s + x.began, 0),
-      wins: all.reduce((s, x) => s + x.won, 0),
+      wins: all.reduce((s, x) => s + endsOf(x).won, 0),
       minutes: sig3(all.reduce((s, x) => s + x.played10, 0) / 600),
     },
     notes: notesOf(v, positions),
@@ -411,7 +448,7 @@ function automatedOf(view: GameView | null) {
   const diff = difficultyOf(v);
   return {
     sessions: v.began,
-    wins: Math.min(v.won, v.began),
+    wins: endsOf(v).won,
     stages: ordered.map(stageRow),
     bosses: byKey(v.bosses).map(([ref, b]) => bossRow(ref, b, diff)),
     quits: quitRows(v, ordered),

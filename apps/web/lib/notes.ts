@@ -13,6 +13,16 @@
 import type { Job } from "@gen/spec";
 import { SAVANT_COPY } from "./models";
 
+/** Plain lines from the visual plan's counts. Empty when the job has no plan (jobs made before it). */
+export function visualLines(v: Job["visuals"]): string[] {
+  if (!v || !v.reachable) return [];
+  const things = (n: number) => `${n} ${n === 1 ? "thing" : "things"}`;
+  const out = [`Checked ${things(v.reachable)} this game can show, such as a hurt enemy, an opened chest or a burning car: ${v.matched} use painted art, ${v.derived} are drawn by the engine.`];
+  if (v.generated > 0) out.push(`Made ${v.generated} new ${v.generated === 1 ? "picture" : "pictures"} for this game.`);
+  if (v.missing > 0) out.push(`${things(v.missing)} ${v.missing === 1 ? "has" : "have"} no picture yet.`);
+  return out;
+}
+
 export interface JobNoteGroup {
   id: string;
   heading: string;
@@ -68,7 +78,7 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
   {
     id: "changes",
     heading: "What we changed to make it playable",
-    lead: "The bots could not finish the game as planned, so the workshop changed it:",
+    lead: "The game differs from what you asked for in these ways:",
     tone: "changed",
     reads: "job.changes",
     more: (n) => `And ${n} more change${n === 1 ? "" : "s"} like these.`,
@@ -89,23 +99,22 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     from: (job) => job.reuse?.lines,
   },
   {
-    // Stream G: one plain line from the human playtest for the chosen difficulty (HumanReport.line).
-    // Not on Job yet; the report lives on the bundle (`GameBundle.human`).
+    // Stream G: one plain sentence from the human playtest for the chosen difficulty (Job.playtest.line,
+    // which the job runner takes from VerifyReport.human). Shown as written.
     id: "playtest",
     heading: "How it plays",
-    reads: "job.human.line (pending: stream G)",
+    reads: "job.playtest.line",
     from: (job) => {
-      const h = pending(job, "human") as { line?: unknown } | undefined;
-      return typeof h?.line === "string" ? [h.line] : undefined;
+      const line = job.playtest?.line?.trim();
+      return line ? [line] : undefined;
     },
   },
   {
-    // Stream B: the visual plan's coverage (`Job.visuals`, VisualCoverage). Not on Job yet; reads its
-    // plain lines when it has them.
+    // Stream B: the visual plan's coverage (`Job.visuals`, VisualCoverage): what the game can show and how it is drawn.
     id: "visuals",
     heading: "How it looks",
-    reads: "job.visuals.lines (pending: stream B)",
-    from: (job) => stringList((pending(job, "visuals") as { lines?: unknown } | undefined)?.lines),
+    reads: "job.visuals",
+    from: (job) => visualLines(job.visuals),
   },
   {
     id: "model",

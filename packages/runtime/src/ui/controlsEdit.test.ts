@@ -4,9 +4,9 @@
  * edit, removing a key, presets, touch options, reset).
  */
 import { describe, expect, it } from "vitest";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Button, CONTROL_DEFAULTS, controlIssues, mergeControls, resolveControls, type ControlsSpec } from "@gen/spec";
-import { controlRows, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, usedActions } from "./controlsEdit";
+import { capGroups, controlRows, focusAfterEdit, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, unbindAll, undoEdit, undoFor, usedActions } from "./controlsEdit";
 import { memoryControls } from "../../dev-ui/controlsMock";
 
 const ids = (groups: ReturnType<typeof controlRows>) => groups.flatMap((g) => g.rows.map((r) => r.id));
@@ -82,6 +82,28 @@ describe("rows per kind and device", () => {
     expect(row(pad, "craft")).toMatchObject({ editable: true, labels: ["D-Up"] });
     // City has no blocks: no building rows.
     if (!(city.blocks?.length)) expect(kb.map((x) => x.id)).not.toContain("building");
+  });
+
+  it("open world: Get out, Handbrake, Horn, Place and Mine are editable rows on both devices (design review 15)", () => {
+    const vale = OPEN_FIXTURES.open_sundered_vale!;
+    const used = usedActions(vale, -1);
+    for (const device of ["keyboard", "gamepad"] as const) {
+      const g = controlRows("open", device, resolveControls("open"), used);
+      for (const id of ["exit", "handbrake", "horn", "place", "mine"]) expect(row(g, id), `${device} ${id}`).toMatchObject({ editable: true });
+      for (const id of ["accelerate", "brake"]) expect(row(g, id), `${device} ${id}`).toMatchObject({ editable: false });
+      expect(row(g, "exit")!.follows).toBeUndefined();
+    }
+    const kb = controlRows("open", "keyboard", resolveControls("open"), used);
+    expect(row(kb, "exit")!.labels).toEqual(["E"]);
+    expect(row(kb, "handbrake")!.labels).toEqual(["Shift", "Space"]);
+    expect(row(kb, "horn")!.labels).toEqual(["G"]);
+    expect(row(kb, "place")!.labels).toEqual(["J", "LMB"]);
+    expect(row(kb, "mine")!.labels).toEqual(["K", "RMB"]);
+    // Moving Get out leaves Talk and use on E; the line says only what moved.
+    const e = rebind("open", null, null, "keyboard", "exit", 0, "KeyO");
+    expect(e.issues).toEqual([]);
+    expect(e.player).toEqual({ keyboard: { exit: ["KeyO"] } });
+    expect(e.message).toBe("Get out is now O.");
   });
 
   it("every editable row of a kind is an action with its own binding on that device", () => {
@@ -201,5 +223,87 @@ describe("editing through a ControlsChoice", () => {
     c.set(rebind(c.kind, c.game(), c.player(), "keyboard", "jump", 0, "KeyN").player);
     expect(await c.saveAsGame!()).toEqual({ ok: true, message: "Saved." });
     expect(saved).toEqual({ keyboard: { item: ["KeyR"], jump: ["KeyN"] } });
+  });
+});
+
+describe("focus after an edit", () => {
+  it("goes back to the button that started the capture, then the row's Change, then a remove button", () => {
+    expect(focusAfterEdit("jump", 0)).toEqual(['[data-gx-ctl-change="jump"]', '[data-gx-ctl-row="jump"] [data-gx-ctl-remove]']);
+    expect(focusAfterEdit("map", 1)).toEqual(['[data-gx-ctl-add="map"]', '[data-gx-ctl-change="map"]', '[data-gx-ctl-row="map"] [data-gx-ctl-remove]']);
+  });
+});
+
+describe("caps and the inputs under them", () => {
+  it("both Shift keys are one cap whose remove button takes both off; other caps stand for one input", () => {
+    expect(capGroups("keyboard", ["ShiftLeft", "ShiftRight", "Space"])).toEqual([
+      { label: "Shift", inputs: ["ShiftLeft", "ShiftRight"] }, { label: "Space", inputs: ["Space"] },
+    ]);
+    expect(capGroups("keyboard", ["ShiftRight", "KeyQ"])).toEqual([{ label: "Right Shift", inputs: ["ShiftRight"] }, { label: "Q", inputs: ["KeyQ"] }]);
+    // Every row's caps are its labels, and between them they hold every input once.
+    for (const kind of ["side", "top", "open"] as const) {
+      for (const device of ["keyboard", "gamepad"] as const) {
+        for (const g of controlRows(kind, device, resolveControls(kind))) {
+          for (const r of g.rows.filter((x) => x.editable)) {
+            expect(r.capInputs!.length, `${kind} ${device} ${r.id}`).toBe(r.labels.length);
+            expect(r.capInputs!.flat().sort()).toEqual([...r.inputs].sort());
+          }
+        }
+      }
+    }
+  });
+
+  it("the open world's Dash row: removing Space takes Space off, not the right Shift", () => {
+    const g = controlRows("open", "keyboard", resolveControls("open"));
+    const dash = g.flatMap((x) => x.rows).find((r) => r.id === "dash")!;
+    const i = dash.labels.indexOf("Space");
+    expect(dash.capInputs![i]).toEqual(["Space"]);
+    const e = unbindAll("open", undefined, undefined, "keyboard", "dash", dash.capInputs![i]!);
+    expect(e.issues).toEqual([]);
+    expect(resolveControls("open", e.player).keyboard.dash).toEqual(["ShiftLeft", "ShiftRight"]);
+    const both = unbindAll("open", undefined, undefined, "keyboard", "dash", ["ShiftLeft", "ShiftRight"]);
+    expect(resolveControls("open", both.player).keyboard.dash).toEqual(["Space"]);
+    expect(both.message).toBe("Removed Shift from Dash or sprint. Dash or sprint is now Space.");
+  });
+});
+
+describe("undo of the last change", () => {
+  it("a rebind with a swap is undone whole: both actions are back", () => {
+    const c = memoryControls("side");
+    const before = c.player();
+    const e = rebind(c.kind, c.game(), before, "keyboard", "jump", 0, "KeyE");
+    expect(c.set(e.player)).toEqual([]);
+    const u = undoFor(c.kind, c.game(), before, e)!;
+    expect(u).toEqual({ player: {} });
+    const back = undoEdit(c.kind, c.game(), u);
+    expect(back.issues).toEqual([]);
+    expect(back.message).toBe("Undone. Your controls are as they were before that change.");
+    expect(c.set(back.player)).toEqual([]);
+    expect(c.resolved().keyboard.jump).toEqual(["Space"]);
+    expect(c.resolved().keyboard.interact).toEqual(["KeyE"]);
+  });
+
+  it("restores only the one change, on top of earlier ones and of the game's own controls", () => {
+    const c = memoryControls("side", { game: { keyboard: { jump: ["KeyN"] } } });
+    expect(c.set(rebind(c.kind, c.game(), c.player(), "keyboard", "attack", 0, "KeyZ").player)).toEqual([]);
+    const before = c.player();
+    const removed = unbindAll(c.kind, c.game(), before, "keyboard", "attack", ["Mouse0"]);
+    expect(c.set(removed.player)).toEqual([]);
+    expect(c.resolved().keyboard.attack).toEqual(["KeyZ"]);
+    expect(c.set(undoEdit(c.kind, c.game(), undoFor(c.kind, c.game(), before, removed)!).player)).toEqual([]);
+    expect(c.resolved().keyboard.attack).toEqual(["KeyZ", "Mouse0"]);
+    expect(c.resolved().keyboard.jump).toEqual(["KeyN"]);
+  });
+
+  it("a preset is undone; an edit that changed nothing or was refused offers no undo", () => {
+    const c = memoryControls("open");
+    const before = c.player();
+    const p = presetEdit(c.kind, c.game(), before, "left_handed");
+    expect(c.set(p.player)).toEqual([]);
+    expect(undoFor(c.kind, c.game(), before, p)).toEqual({ player: {} });
+    const same = presetEdit(c.kind, c.game(), {}, "wasd");
+    expect(undoFor(c.kind, c.game(), {}, same)).toBeNull();
+    const bad = rebind("side", null, {}, "keyboard", "move_up", 0, "Mouse0");
+    expect(bad.issues.length).toBeGreaterThan(0);
+    expect(undoFor("side", null, {}, bad)).toBeNull();
   });
 });

@@ -3,7 +3,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { endsCutOff, parseSpec, type GameSpec } from "@gen/spec";
 import { dropStale, refreshText } from "./stale";
-import { enforcePlainText, goalTemplate, questTitleTemplate, trimToSentences } from "./templates";
+import { enforcePlainText, goalTemplate, noJump, questTitleTemplate, trimToSentences } from "./templates";
+import { goneNames, saysJump } from "@gen/verify";
+import { FIXTURES } from "@gen/spec/fixtures";
 import { clip } from "../util/text";
 
 /** A stored game of the study of 2026-12-14. */
@@ -55,7 +57,8 @@ describe("clipped model strings (#93)", () => {
     for (const [tone, want] of tones) expect(clip(tone, 80)).toBe(want);
     expect(endsCutOff(clip("Soft ticking, sudden mechanical shocks and a brave little mouse", 30))).toBe(false);
     const pitch = "Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster, works to be the only one who leaves alive.";
-    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm.");
+    // One short sentence is under MIN_SENTENCE_SHARE of 120, so the clip keeps words up to the last clause.
+    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster");
     expect(clip("Give it to Sal (his crew fights beside you in the Cannery, he takes half the money)", 80, { clause: true })).toBe("Give it to Sal (his crew fights beside you in the Cannery)");
   });
 });
@@ -99,5 +102,47 @@ describe("one toast per event in Pearls in the Snow (#120)", () => {
     enforcePlainText(s);
     expect(rule().do.map((a) => a.do)).toEqual(["open", "set_music"]);
     expect(s.quests[0]!.stages[2]!.then.filter((a) => a.do === "toast").map((a) => a.text)).toEqual(["Lady Vane lied. Her door is open."]);
+  });
+});
+
+describe("review fixes (d10)", () => {
+  const fox = () => structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
+
+  it("noJump: never inside the spec's names, never where something must be crossed", () => {
+    const s = fox();
+    s.items[0]!.name = "Jump Boots";
+    s.npcs[0]!.name = "Jumping Jack";
+    expect(noJump("Jumping Jack sells Jump Boots. Jump out of the way when I slam!", s)).toBe("Jumping Jack sells Jump Boots. Dodge out of the way when I slam!");
+    expect(noJump("Jump over the pit.", s)).toBe("Jump over the pit.");
+    expect(saysJump(s, "Jumping Jack sells Jump Boots.")).toBe(false);
+    expect(saysJump(s, "Jump over the pit.")).toBe(true); // left as written, and still warned
+  });
+
+  it("questTitleTemplate cuts only at a place phrase outside the spec's names", () => {
+    const s = fox();
+    s.items.find((i) => i.id === "letter_fen")!.name = "Letter in a Bottle";
+    s.npcs.find((n) => n.id === "postmaster_ode")!.name = "Ode";
+    const q = s.quests.find((x) => x.id === "the_route")!;
+    q.stages = [{ ...q.stages[1]!, objective: { ...q.stages[1]!.objective, to: "postmaster_ode" } }];
+    expect(questTitleTemplate(s, s.quests.indexOf(q))).toBe("Bring the Letter in a Bottle to Ode");
+  });
+
+  it("a cut quest's instruction-shaped title is not a stale name; a real name is", () => {
+    const before = fox();
+    const route = before.quests.find((x) => x.id === "the_route")!;
+    before.quests.push({ ...structuredClone(route), id: "chat", title: "Talk to Ode", main: false }, { ...structuredClone(route), id: "moth", title: "The Moth Errand", main: false });
+    const gone = goneNames(before, fox());
+    expect(gone).not.toContain("Talk to Ode");
+    expect(gone).toContain("The Moth Errand");
+    expect(dropStale("Talk to Ode at the Post Office. He has three letters.", gone)).toBe("Talk to Ode at the Post Office. He has three letters.");
+  });
+});
+
+describe("text.cut_off never buys a model call by itself (code review B5)", () => {
+  it("paidIssues drops cut_off and keeps the rest", async () => {
+    const { paidIssues } = await import("./pass");
+    const issue = (code: string) => ({ code, path: "text.goal", message: "", hint: "" }) as Parameters<typeof paidIssues>[0][number];
+    expect(paidIssues([issue("text.cut_off")])).toEqual([]);
+    expect(paidIssues([issue("text.cut_off"), issue("text.goal_vague")]).map((i) => i.code)).toEqual(["text.goal_vague"]);
   });
 });

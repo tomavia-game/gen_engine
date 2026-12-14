@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_cannery_worker",
+ "group": "fb_folk_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_cannery_worker",
+   "kind": "character",
+   "name": "Cannery Worker",
+   "tags": [
+    "cannery",
+    "worker",
+    "npc",
+    "adult",
+    "woman",
+    "period",
+    "pedestrian",
+    "harbor",
+    "fish",
+    "noir",
+    "1930s",
+    "red",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: an adult woman cannery worker of the 1930s in a red headscarf, a long rubber apron and boots, carrying a wooden crate of fish.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_cannery_worker.webp",
+   "w": 943,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 106,
+      "h": 320,
+      "px": 57,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 108,
+      "y": 12,
+      "w": 179,
+      "h": 315,
+      "px": 88,
+      "py": 315
+     },
+     {
+      "x": 289,
+      "y": 12,
+      "w": 189,
+      "h": 315,
+      "px": 95,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 480,
+      "y": 6,
+      "w": 165,
+      "h": 321,
+      "px": 66,
+      "py": 321
+     },
+     {
+      "x": 647,
+      "y": 0,
+      "w": 143,
+      "h": 327,
+      "px": 59,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 792,
+      "y": 12,
+      "w": 151,
+      "h": 315,
+      "px": 76,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.672,
+   "colors": [
+    "#574735",
+    "#392516",
+    "#77746a",
+    "#e2ab76",
+    "#986737"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_cannery_worker#0",
+    "batch": "fb_folk_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:17.291Z"
+}

@@ -20,9 +20,10 @@ import type { Entity } from "../../entity";
 import { setAnim, setFlag } from "../../entity";
 import type { Game } from "../../game";
 import { hurtPlayer } from "../../combat/damage";
+import { rideWords } from "../../guide/ride";
 import { vdata } from "./data";
 import { steer, integrate } from "./drive";
-import { forwardSpeed, isVehicle, statsOf, wrecking } from "./entity";
+import { damageTop, forwardSpeed, isVehicle, statsOf, wrecking } from "./entity";
 import { exitSpot, unloadCrew } from "./crew";
 import { adopt } from "./dyn";
 import { notify, vehicleEvent } from "./events";
@@ -95,7 +96,8 @@ export function enterVehicle(g: Game, v: Entity, instant = false): boolean {
   const d = vdata(g);
   if (d.drive || !v.alive || v.gone || wrecking(v)) return false;
   if (!canTake(g, v)) {
-    g.emit({ t: "toast", text: "You can only drive vehicles you own." });
+    const w = rideWords(g, v.ref);
+    g.emit({ t: "toast", text: `You can only ${w.go} ${w.noun}s you own.` });
     return false;
   }
   const driven = v.ai.drv === "ai";
@@ -142,11 +144,12 @@ function finishEnter(g: Game, v: Entity): void {
   notify("driver", g, v, "enter");
   g.signal("vehicle_entered", v.ref, 0);
   const st = statsOf(g, v);
+  const off = rideWords(g, v.ref).getOut.replace(/^get /, "");
   g.hint(
     "drive",
     st.impl.handbrake
-      ? "Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you out."
-      : "Steer with {move}: push where you want to go. Hold {dash} to gallop. {interact} gets you off.",
+      ? `Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you ${off}.`
+      : `Steer with {move}: push where you want to go. Hold {dash} to gallop. {interact} gets you ${off}.`,
   );
 }
 
@@ -165,7 +168,7 @@ export function exitVehicle(g: Game, force = false): boolean {
   }
   const spot = exitSpot(g, v, TOP.bodyW, TOP.bodyH, p.mask, force || wrecking(v) ? 24 : 4);
   if (!spot && !force && !wrecking(v)) {
-    g.emit({ t: "toast", text: "Steer to the shore to get out." });
+    g.emit({ t: "toast", text: `Steer to the shore to ${rideWords(g, v.ref).getOut}.` });
     return false;
   }
   d.drive = 0;
@@ -264,7 +267,7 @@ function drivePlayer(g: Game, v: Entity): void {
   const locked = p.stunT > 0;
   const mx = locked ? 0 : inp.moveX;
   const my = locked ? 0 : inp.moveY;
-  steer(g, v, { x: mx, y: my, mag: Math.min(1, Math.sqrt(mx * mx + my * my)), brake: g.held(Button.Dash) }, wrecking(v) ? 0.6 : 1);
+  steer(g, v, { x: mx, y: my, mag: Math.min(1, Math.sqrt(mx * mx + my * my)), brake: g.held(Button.Dash), roll: true }, damageTop(v));
   const impact = integrate(g, v);
   if (impact > 0) onImpact(g, v, null, impact);
   if (g.pressed(Button.Jump)) {

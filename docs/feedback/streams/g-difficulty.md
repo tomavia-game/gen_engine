@@ -49,7 +49,7 @@ Branch `claude/dazzling-turing-xmvez6-difficulty`. Budget share: $8. Request 6 i
 
 ### Spend
 
-Running total: **$0.00** of $8 (2026-12-14: nothing paid yet; all work so far is local bots and free web reads).
+Running total: **$0.63** of $8 (2026-12-14: one real-model regional game made locally on the OpenAI stand-ins to exercise the difficulty answer and the human stage end to end; everything else was local bots and free web reads).
 
 ### Finding 1: why verification passed the Bit Bounce boss (2026-12-14)
 
@@ -126,8 +126,197 @@ For H to compute `pace.ratio` it needs the profile's own times per stage of each
 
 **Order and workers.** (1) research doc (worker, running); (2) hands, head and the fight harness with the Bit Bounce regression (lead); then in parallel: (3) the human stage for regional games with balance and codes, (4) the open-world side (missions, timers, hunger, the open balance), (5) the sheet, card, play page and progress line, (6) calibration reader with H; then (7) Bit Bounce published and fought in the real player, (8) fixtures at three difficulties, timings, acceptance run, whole suite.
 
+### What is built (2026-12-14, milestone 1)
+
+- **Contract** (`packages/spec/src/human.ts`, additive): `HumanProfile`, `HumanPass`, `HumanReport`, `PlayCalibration`, `HumanOptions`, `PROFILE_FOR`, `paceKind`. Numbers in `tuning.ts`: `HUMAN` (three profiles), `HUMAN_PASS` (window per difficulty), `HUMAN_SEEDS` (3), `HUMAN_FIGHT_SECONDS` (3,000 simulated seconds of steering per game), `HUMAN_BUDGET_MS`, `HUMAN_CALIBRATION`, `HUMAN_FALLS_PER_10MIN`. Optional `VerifyReport.human`, `VerifyOptions.human`, `GameBundle.human`, `Job.playtest`, `GameRecord.difficulty`.
+- **The model** (`packages/verify/src/dynamic/human/human.ts`): hands (`filter`), head (`see`, `familiarity`, `edge`, `readFor`, `pause`, `newPlace`), tally. Hooks: `Bot.step` (outside trials), the dialogue wait and the guide-text reading in `bot.ts`, `notice()` in `combat.ts`, the imperfect choice in `dodge.ts`, the mistimed jump in `nav-side.ts`.
+- **The fight harness** (`human/fight.ts`): a chain of attempts by one person.
+- **The stage** (`human/stage.ts`, registered after `balance`): fights judged and steered per boss, the mid bot's confirming replay, one whole playthrough by the profile, `report.human` with its plain line, codes `human.*`. Boss steering moved here from the mid-bot balance (which still balances regions); `human.boss_hard` is an error and belongs to the ladder's boss class (`packages/pipeline/src/stages/fixes.ts`).
+- **Calibration reader** (`human/calibrate.ts`), described in `packages/verify/README.md`.
+- **Design sheet and site**: the difficulty question is always on the sheet (Play group) with plain help and intake's reading as the default; label on the game card and play page; the playtest line on the progress screen (`Job.playtest.line`). Screenshots in `g-shots/`. `identity.test.ts` hashes unchanged.
+- **Tests**: `human/human.test.ts` (each behaviour), `fight.test.ts` (real sim: patience, learning across attempts, profile order), `legacy.test.ts` (bots without a person are unchanged against results recorded at d90af96), `calibrate.test.ts`, `bitbounce.test.ts` (the regression), `fixtures.test.ts` (both regional games at three difficulties, deterministic).
+- **Scripts**: `packages/verify/scripts/bitbounce-repro.ts`, `human-table.ts`.
+
+### Measured (2026-12-14)
+
+**The Bit Bounce boss with the human profiles** (10 seeds, `bitbounce-repro.ts`):
+
+| Fight | Player | Won within patience | Won at try 1, 2, 3... | Winning attempt | First attempt |
+|---|---|---|---|---|---|
+| As written | mid bot, one attempt | 10/10 | | 15 s, 31% health lost | |
+| As written | newcomer (4 tries) | 9/10 | 2, 2, 2, 3 | 35 s, 80% lost | 34 s, boss at 28% |
+| As written | average (6 tries) | 10/10 | 8, 2 | 29 s, 74% lost | boss at 5% |
+| As written | practised (10 tries) | 10/10 | 10 | 21 s, 58% lost | |
+| As shipped (health x3.76, damage x0.5) | mid bot, one attempt | 9/10 | | 50 s, 68% lost | |
+| As shipped | newcomer (4 tries) | 0/10 | | | 55 s, boss at 67% |
+| As shipped | average (6 tries) | 5/10 | 0, 0, 0, 2, 2, 1 | 69 s, 91% lost | 48 s, boss at 51% |
+| As shipped | practised (10 tries) | 10/10 | 1, 6, 1, 1, 1 | 58 s, 87% lost | boss at 19% |
+
+So the game shipped as a standard game in which half of average players never beat the boss in six tries and nobody average beats it before the fourth: "almost unbeatable", as reported. The standard window is "usually won by try 1 to 3 by at least two thirds of seeds": the shipped fight fails it, the fight as written passes it, and the human stage now keeps it as written (no multipliers).
+
+**Regional games at each difficulty** (`human-table.ts`; 3 seeds a fight; "usual try" is the median winning try; re-measured after the first-try target was added, see "Finding 2"):
+
+| Game | Difficulty | Profile | Boss | Usual try | Won | First try | Seconds | Health lost | Multipliers found | Minutes | Human stage | Verify, now |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| side_emberwake | relaxed | newcomer | rime_warden | 1 | 100% | 100% | 40 | 27% | health x0.42, damage x0.28 | 4.0 | 3.3 s | 7.5 s |
+| side_emberwake | standard | average | rime_warden | 2 | 100% | 33% | 66 | 78% | damage x0.31 | 7.3 | 5.8 s | 7.8 s |
+| side_emberwake | tough | practised | rime_warden | 3 | 100% | 0% | 44 | 40% | damage x0.27 | 4.3 | 3.6 s | 4.9 s |
+| top_lanternfox | relaxed | newcomer | the_unread | 1 | 100% | 100% | 78 | 62% | damage x0.4 | 5.5 | 4.2 s | 7.3 s |
+| top_lanternfox | standard | average | the_unread | 1 | 100% | 67% | 58 | 61% | damage x0.4 | 4.6 | 4.1 s | 5.9 s |
+| top_lanternfox | tough | practised | the_unread | 2 | 100% | 0% | 56 | 67% | damage x0.91 | 3.9 | 9.9 s | 11.5 s |
+| Bit Bounce spec | relaxed | newcomer | metastable | 1 | 100% | 100% | 34 | 59% | none | 2.8 | 1.0 s | 1.5 s |
+| Bit Bounce spec | standard | average | metastable | 2 | 100% | 33% | 30 | 90% | damage x1.26 | 2.2 | 2.3 s | 2.9 s |
+| Bit Bounce spec | tough | practised | metastable | 3 | 100% | 0% | 46 | 81% | health x2.42, damage x0.5 | 2.5 | 2.3 s | 3.0 s |
+| Tick Tock Climb (study A) | relaxed | newcomer | brass_owl | 1 | 100% | 67% | 64 | 57% | health x0.4, damage x0.41 | 1.4 | 10.3 s | 14.1 s |
+| Tick Tock Climb (study A) | standard | average | brass_owl | 2 | 100% | 33% | 55 | 112% (heals) | health x0.4, damage x0.4 | 1.3 | 1.8 s | 4.3 s |
+| Tick Tock Climb (study A) | tough | practised | brass_owl | 2 | 100% | 33% | 56 | 130% (heals) | health x0.4, damage x0.37 | 2.0 | 14.9 s | 18.0 s |
+
+Before the human stage a verify of the two fixtures took 2 to 5 s (4.8, 2.2, 2.5 s for Emberwake at the three difficulties; 4.5, 5.0, 4.0 s for Lanternfox).
+
+Verification time for a regional game is 1.5 to 12 s with the human stage against 2 to 5 s before (on an idle 4-core machine), and up to 18 s for a three-phase boss with summons and a shield (Tick Tock Climb); all far inside the 170 s pipeline deadline. The stage runs only on a candidate the earlier stages passed, so the ladder's failing candidates do not pay for it. Open-world numbers follow when that part lands.
+
+What the table says: both fixture bosses were far too hard for people as written (every profile lost every seed at multiplier 1), and the three difficulties now come out in order on every game: a relaxed game is usually won at the first try, a balanced one at the second, a tough one at the second or third and rarely at the first.
+
+### Finding 2: one balance target for every difficulty flattened tough games (study round A, finding 6)
+
+Two games of study round A were made as "tough" and shipped gentle: Tick Tock Climb (regional; boss health x0.38, damage x0.13) and Fog and Rye (open-world city; boss damage x0.32). The cause is the same mechanism as Finding 1 seen from the other side: the old balance steered every boss to one window (won by the mid-skill bot in 40 to 120 s losing 30 to 70% of its health) whatever the difficulty, so the engine's tough multipliers (boss damage x1.3, player health x0.9) were simply steered away again.
+
+Measured on Tick Tock Climb with the practised profile: as shipped it wins at the first try on 2 seeds of 3. Two changes: the window is per difficulty and judged with that difficulty's player (above), and inside the window steering goes on until the share of first-try wins is in the difficulty's range (`HUMAN_PASS.firstTry`: relaxed 60 to 100%, standard 30 to 70%, tough 0 to 40%) and the usual winning try is not in the upper half of the window. Re-verified, the same boss gets damage x0.37 (2.8 times what it shipped with) and the practised profile usually wins it at the second try. This boss stays at health x0.4 because much of its damage comes from summoned owlets and a turret that boss multipliers do not scale (study issue clockwork-mouse-04); it is as hard as multipliers can honestly make it for that player. Test: `human/tough.test.ts` (as shipped it leans easy for a tough game; re-verified it does not). The open-world game is covered with the open-world pass.
+
+### Deliverable 7: Bit Bounce re-balanced, and a scripted fight in the real player (2026-12-14, worker)
+
+**The verification function.** `rebalanceBundle(bundle, { difficulty?, acceptSpecFixes?, human? })` and `reverify(bundle, env)` in `packages/pipeline/src/rebalance.ts` (exported from `@gen/pipeline`). No model calls: the pipeline's own verify runs on the stored spec (balance and the human stage for its difficulty). The spec is kept byte for byte (refused as `spec_changed` if verify's fixes would alter it, unless `acceptSpecFixes`), the assets are the same object, `balance` and `human` are new, and the creator's `bias.*` keys are carried over. It refuses (`RebalanceError`: `unplayable`, `not_played`, `boss_hard`) a game the pipeline's shipping rule (`verdict` / `openVerdict`) would not ship or whose boss the profile still finds too hard; `reverify` turns those into `{ ok: false, notes }`. A `difficulty` override sets `spec.meta.difficulty` (the only spec change it makes). Stream F's republish (`PipelineImpl.reverify`, `scripts/republish.ts`, the ops request) publishes the result.
+
+**Local end to end** (before the scope moved the server side to stream F; done with a server `rebalanceGame` that has since been dropped from this branch): the live v1 bundle (with assets) seeded as an old-style record (no history, no `ver`) in a local `.data/`, the dev API serving it; re-balanced; `GET /api/games/z3kzksdssb3vbgi4` then answered version 2 with `specUrl .../v2/bundle.json`; the v2 bundle has `balance` `{bug_walker.damage 1.25, noise_flyer.damage 1.25}` (no Metastable multiplier), `human.verdict` ok, line "Playtested for a balanced game: our average player beat Metastable on the first try and finished in about 2 minutes."; v1 still on disk with x3.76; history `[{version 2, reason rebalanced}]`, picture, token hash and gallery time unchanged; a second run published nothing. 2.6 to 4 s a run.
+
+**The scripted fight** (`packages/runtime/scripts/boss-fight.mjs`, the real player on the dev page, keyboard presses through Playwright; starts at the bot's recorded situation at the boss via `__genPlayer.sim.inject`). Policy: approach to about a tile from the boss's edge, attack every 0.35 to 0.5 s, direction changes 0.18 to 0.24 s late, react to a warning after 0.25 to 0.4 s (back off from a swing or slam, jump a charge), no forward simulation. Each try a fresh page at full health; three runs of up to three tries per version. Game seconds.
+
+| Version | Boss health | Tries won | Seconds per try | Boss health left at the fall |
+|---|---|---|---|---|
+| v1 (shipped: hp x3.76, damage x0.5) | 1,925 | 0 of 9 | 26 to 38 (mean 35) | 73 to 83% (mean 77%) |
+| v2 (re-balanced: no boss multiplier) | 512 | 0 of 9 | 16 to 24 (mean 20) | 50 to 64% (mean 58%) |
+
+(One v1 try was first logged as a win: the boss bar vanished when the player fell and woke outside the arena; the script now requires the win screen or the boss at zero, and that try is counted as a loss here.)
+
+What it says: the scripted person deals about 11 to 12 damage a second on both versions and loses about 5 health a second on v2 (3 on v1, at half damage). On v1 a try takes away about a fifth of the boss; on v2 about two fifths. Neither version is beaten by this script: v2 is roughly twice as close per try, but the scripted player needs about 46 s of survival on v2 and gets 20. Most of its damage is the boss's body and its swing right after a charge, both taken standing next to it, which the human model's dodge (a forward simulation of the next second) avoids and this script does not. So either this script is clumsier than the "average" profile (likely: it has no dodge planning at all), or the average profile's 87% health lost on its winning first try leaves too thin a margin for a real average player. Worth a look before calling Metastable fixed: the profile wins with 13% health to spare. Screenshots: `g-shots/boss-fight-v1.png` (the intro of the fight), `g-shots/boss-fight-v2.png` (mid-fight, v2). No win screenshot exists.
+
+### What was found on the way (and changed)
+
+- **Each imperfection alone must not decide a fight.** First version: a reversal kept moving the old way for the latency, and a dodge not chosen well was any of four other plans; either alone turned fights the mid bot won comfortably into losses. Now a reversal stops first, a start from rest takes half the latency, and a poorer dodge is the second or third best plan. Ablation on both fixture bosses: each component alone costs one win in six; together they give practised 4/6, average 2/6, newcomer 0/6 at the first try on a boss the mid bot beats 6/6.
+- **The person's clock is not the game's clock.** Timers inside the model used simulation ticks, which restart on every attempt; later attempts never attacked. They use the person's own count of ticks played.
+- **A missed jump must not change the route.** Keeping the state after a mistimed jump left the bot in places its navigator could not leave (a false softlock on Emberwake's climb). A miss now costs the time of the fall and a retry; after five misses of one jump it is reported (`human.jump_tight`) and then made. The health a fall would cost is not counted.
+- **Learning single warnings does not show between attempts**: all seven of Metastable's patterns present as two warning shapes, seen a dozen times within the first attempt. What carries over is knowledge of the fight as a whole (`Human.edge`, per attempt at that boss), acting on hit timing, movement lateness, reactions and the choice of a way out. Shipped boss, average player, mean boss health left by attempt: 42, 38, 38, 25, 32, 14%.
+- **A budget in wall-clock time made results depend on machine load** (two fixture checks failed only while other tests ran). Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`); the clock is an outer limit (20 times the nominal budget, or the time left on the job when the caller gives it), and a boss it cuts is reported as `human.boss_unmeasured`.
+- **The bot offers an attack only every 0.12 s**, so a person's real press gap is the profile's rounded up to the next offer (average 0.33 s becomes about 0.39 s) and a declined chance costs 0.12 s, less than `attackUptime` suggests. Known; the windows were set with it in.
+
+### Weak, and not done yet
+
+- The profiles' numbers are researched where research exists (reaction, reading, lapses) and estimates elsewhere (attack uptime, wrong presses, learning, patience); `docs/feedback/research/human-play.md` marks which. Real play will correct them through the calibration file; until stream H's export has data they are the best available guess.
+- Region falls, tight jumps, time per stage and shop prices come from one whole playthrough (one seed); boss fights from three.
+- The whole-playthrough softlock of the profile is a warning (`human.stuck`), not an error: it may be the bot's limit under human inputs, not the game's.
+- Fights use three bot seeds on the world seed the game ships with, which is the world people play.
+
+### Evidence (rows of `docs/feedback/ACCEPTANCE.md` and rulings of design review 1)
+
+Updated at each milestone. "Run" is the command; all are deterministic and need no model.
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 6.1 profiles model the four things | `scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/human` | 75 tests pass: each behaviour on its own (`human.test.ts`), with the real sim (`fight.test.ts`), the old bots unchanged (`legacy.test.ts`) | `packages/verify/src/dynamic/human/` |
+| 6.1 how the profiles fare on the reference games | `tsx packages/verify/scripts/human-table.ts` | The table under "Measured"; regional done, open worlds pending | this doc |
+| 6.2 the cause, with numbers | `tsx packages/verify/scripts/bitbounce-repro.ts 10` | Finding 1 and the table "The Bit Bounce boss with the human profiles" | this doc |
+| 6.2 a test holds the balance pass to the human profile | `bitbounce.test.ts` | As shipped: verdict hard for the standard profile. Re-verified: no boss multipliers, verdict ok, usual winning try within 1 to 3 | `human/bitbounce.test.ts` |
+| 6.2 the live game re-balanced and replayed | pending: tool and local proof with a worker; the live run needs the Milestone 1 deploy | | |
+| 6.3 the sheet asks before generation | design, pipeline, server and web tests (621 pass); headless browser screenshots with the fixture pipeline | The question is on every sheet, the answer reaches `spec.meta.difficulty`, the label and the playtest line are shown | `g-shots/sheet-difficulty.png`, `progress-playtest-line.png`, `play-difficulty-tag.png`, `gallery-card-difficulty.png` |
+| 6.3 a real-model run | `pnpm --filter @gen/pipeline gen "<a side-view platformer ... for my little sister who is new to games>" --no-images --answer difficulty=relaxed` (OpenAI stand-ins, $0.63, 145 s) | `meta.difficulty` relaxed; `bundle.human`: newcomer beat the boss on the first try in 49 s losing 52%, whole game 2.3 minutes, human stage 1.1 s. (The ladder simplified this game to its main path for navigation reasons of its own.) | scratch output, not committed |
+| 6.4 the pass follows the difficulty | `bitbounce.test.ts` ("judges the same fight differently for each difficulty") and `fixtures.test.ts` | The shipped fight passes a relaxed game (the newcomer, with the engine's relaxed multipliers) and fails a standard and a tough one; both regional fixtures pass at all three with different multipliers | `human/` |
+| 7.4 a reader of the telemetry files | `scripts/heavy.sh pnpm vitest run packages/pipeline/src/calibration.test.ts packages/verify/src/dynamic/human/calibrate.test.ts packages/verify/src/dynamic/human/calibrated.test.ts` | A non-empty file of H's shape moves detour, learning and timing error the right way and verify reports `human.calibrated`; the empty file returns the very same profile. The test against H's own aggregator output is in place and skipped until H's sample file is on the integration branch (it passed in a throwaway checkout of H's branch: 6 passed) | `packages/pipeline/src/calibration.ts`, `packages/verify/src/dynamic/human/calibrate.ts` |
+| Review 8: same answer on a slow machine | `bitbounce.test.ts` ("finds the same numbers whatever the wall-clock budget") | Steering is budgeted in simulated seconds; a budget of 10,000 s of clock gives identical balance and report; a clock already run out gives the error `human.boss_unmeasured`, never a pass. Open worlds: pending (worker) | |
+| Review 9: stored results before and after | `PIPELINE_HUMAN=0 tsx packages/pipeline/scripts/replay.ts packages/pipeline/smoke-results/a_*.json <new bundle> --ladder`, then the same without the switch | 6 stored regional results with specs: the same ladder path for each before and after (5 pass at the first run, the lighthouse cat goes to the last resort both times). Ladder time 26.9, 2.8, 7.6, 10.8, 1.7, 1.4 s before; 25.9, 3.7, 15.7, 9.9, 1.8, 1.6 s after | |
+| Review 2: E's balance edits judged by the harness | `checkBossFight(spec, boss, balance)` exported from `@gen/verify`, tested in `bitbounce.test.ts` | E calls it; fails the shipped multipliers, passes none | `human/check.ts` |
+| Review 3 and 22: one calibration type, through the host seam | same tests | `PlayCalibration` is removed; the reader takes H's `Calibration` (the blocks `pace`, `paceByDifficulty`, `bossesByDifficulty`, `fallsByDifficulty`); it reaches verify through `PipelineHost.playData?()` and `PIPELINE_TELEMETRY=0` switches it off; a host without the method (the identity test's) changes nothing | |
+| Finding 6 of study round A | `human/tough.test.ts` | See Finding 2 | |
+| The browser flow (rows 6.3 and 6.4 as a person sees them) | `scripts/heavy.sh --browser node apps/web/scripts/difficulty-flow.mjs --base <site with PIPELINE=fake> --out <dir>` | 5 of 5 steps pass on the merged code, about one minute | `g-shots/` |
+| The replay gate | `scripts/replay-gate.sh run` and `compare` against `docs/feedback/replay/main-before.tsv` | First reading (with the first open-world pass, wall-clock budget, loaded machine): 25 unchanged, 1 fixed (the fox courier, seed 1234), 2 broken: two stored survival open worlds end with `human.boss_hard`. Being fixed with the open-world pass; the gate is re-run before hand-in | |
+| Review 18: republish action | pending with the re-balance worker (`rebalanceBundle`, `rebalanceGame`, a request handled by the ops workflow) | | |
+| Review 26: PIPELINE.md says where the difficulty comes from | `docs/PIPELINE.md` | Done with the sheet work | |
+
+### Open worlds (worker g-open, 2026-12-14)
+
+What is built (`packages/verify/src/dynamic/open/human.ts`, `pace.ts`; the README's open-world section has the details): `OpenBot` takes an optional `Human`; the open stage runs `openHumanPass` after the mission playtests passed, with the profile for `spec.meta.difficulty`, inside `HUMAN_OPEN.budgetMs` (20 s), and puts a `HumanReport` on the report when no other stage made one. Bosses are fought by the profile from their saved start (chains, `HUMAN_SEEDS` seeds, stopped early when settled) and steered from the mid-bot balance; timers, nightfall and hunger are estimated from the bot's recorded stage seconds at the person's pace; one mission is replayed with a person to check the estimate.
+
+Both reference games verified in full with `meta.difficulty` set to each value (`scripts/open-human.ts`, plain Node, the fixture's own seed; times are wall clock on the build machine with other work running):
+
+| Game, difficulty (profile) | Mid-bot balance (hp, damage) | Profile before steering | Human balance | Profile after: tries, won share, seconds, health lost | Verdict | Pass ms | Verify ms |
+|---|---|---|---|---|---|---|---|
+| City, relaxed (newcomer) | 0.73, 0.5 | hard, 4 tries | 0.19, 0.17 | 1, 1.0, 64 s, 40% (2 seeds) | ok | 10,602 | 31,489 |
+| City, standard (average) | 0.25, 0.25 | hard, 5 tries | 0.15, 0.18 | 1, 1.0, 36 s, 51% (2 seeds) | ok | 9,758 | 23,692 |
+| City, tough (practised) | 0.19, 0.13 | trivial, 1 try | 0.19, 0.17 | 2, 1.0, 49 s, 71% (2 seeds) | ok | 10,841 | 27,566 |
+| Survival, relaxed (newcomer) | none | hard, 4 tries | 0.35, 0.34 | 1, 1.0, 40 s, 41% (2 seeds) | ok | 20,213 | 41,721 |
+| Survival, standard (average) | 0.79, 0.5 | hard, 5 tries | 0.52, 0.35 | 1, 1.0, 58 s, 121% (1 seed) | ok | 20,730 | 30,596 |
+| Survival, tough (practised) | 0.86, 0.22 | trivial, 1 try | 0.86, 0.38 | 1, 1.0, 82 s, 141% (1 seed of 2 finished) | trivial (warning) | 18,941 | 35,445 |
+
+What it says: the mid bot's balance is far from a person's in both games. A person needs the bosses at roughly half the mid bot's health multiplier and two thirds of its damage at standard; the practised player finds the mid-bot balance too easy. Health lost over 100% is healing during the fight. Steering is budget bound: an attempt costs 0.7 to 1.5 s of wall clock (about 2 ms a tick, a third of it the forward model's save and load), so the survival game's verdicts after steering often rest on one or two seeds (the report's `seeds` says how many).
+
+Timers: the city's only timed story stage (`m5_relays` stage 1, timer tier 2) gave 42 s on the fixture's seed; the replay with a person used 29 to 33 s at every difficulty (9 to 13 s to spare). With the tier changed on seed 1 (the bot used 24 to 34 s): tier 1, 46 s, estimates 46 / 39 / 36 s for newcomer / average / practised; tier 2, 38 s, 46 / 39 / 36 (tight for relaxed and standard); tier 3, 32 s, 37 / 33 / 31 (tight for relaxed and standard); tiers 4 and 5 hit `MISSION.minTimer` (30 s), 29 / 26 / 25. The survival game has no timed stage; its first campfire comes long before nightfall at every pace; hunger was tight once for the newcomer on seed 1 (the story empties the bar 1.7 times, its food fills it 1.6 times).
+
+The pace estimate against real replays (average profile, seed 1, every story mission without a boss, two replay seeds each): the city's missions took 0.85 of the estimate in all (0.45 to 1.16 per mission; the low ones are escapes and chases, whose length the law and the target set), the survival game's 1.18 (0.85 to 1.52; the person reads more guide lines than the bot's run shows, because the bot finishes some steps before a line is sampled).
+
+Decisions:
+
+- 2026-12-14: under pressure (at the wheel, a running clock, a tail, chase, escort, race or escape) the person reads on the move and does not stop to look around. Reason: deferring the pauses spent them all at once when the person left the car, and a taxi job's "get back in within 12 seconds" was lost to reading owed from the whole drive. Consequence: wayfinding at the wheel is not in the model (the person drives the bot's route); the estimate gives driving only the lapse factor to match.
+- 2026-12-14: tails and escapes are paced by their target and the law, not the player; the estimate keeps the bot's seconds for them.
+- 2026-12-14: a chain is played to one try past the difficulty's range, not to the profile's full patience (a practised player's ten tries would cost ten seconds a seed); a seed not won by then counts as not won within the patience.
+- 2026-12-14: the budget is 20 s, not a third of `HUMAN_BUDGET_MS`: one judged boss alone takes 3 to 12 s.
+
+Open: the pipeline's reaction to `human.boss_hard` on an open world (the open repair ladder does not know it yet; the pass runs by default on every open-world verify); per-step pace calibration from H's file; regions outside boss fights are not measured with the profile in open worlds.
+
+### Code review 4 (2026-12-14): what changed, what is modelled, what is deliberate
+
+Fixes on the merged tree (`human/budget.test.ts` holds the first two):
+
+- **A fight chain the budget cut is not judged** (finding 2). `humanFight` marks a chain stopped by the simulated-time purse or the clock (`cut`); `judgeBoss` judges complete chains only and says how many (`HumanBossResult.judged`); with none complete the boss is `unproven` and the issue is `human.unproven` with the numbers, never `human.boss_hard`. A purse overshoot is charged to the bosses that follow.
+- **The creator's line says "finished" only after a won playthrough** (finding 3). Otherwise it says what happened ("... beat X on the second try in a test fight, but gave up on X after 6 tries when playing the whole game"; "... the whole game was not played through as that player for lack of time"). A playthrough that was lost, stuck or skipped makes `report.human.verdict` at least `unproven`, so nothing is borrowed from that game as proven.
+- **Time** (findings 6 and 7). The stage's outer clock comes from the caller (`HumanOptions.clockMs`; the pipeline passes the time left on the job's deadline plus half the ladder's grace, at least 8 s), and is never more than 20 times the nominal budget (240 s). The whole playthrough is clock-gated in every case. `human.boss_unmeasured` (the clock ran out before or while a boss was fought) is a warning: the verdict is `unproven`, and no model repair or simplification rung is spent on it. Steering the clock cut short keeps the last complete measurement and says so. `REGIONAL_BUDGET.fullVerifyMs` is 30 s (was 20 s).
+- **Measured cost** over the stored regional games (`packages/verify/scripts/human-cost.ts`, 9 games, the stage ran on the 6 that pass the earlier stages; build machine, idle): stage median 3.6 s, worst 28.7 s (a boss rush with four bosses); whole verify median 4.4 s, worst 37.2 s.
+- **Region easing** (finding 8): once per enemy per run (the strongest easing any of its regions asks for, never the product), not below 0.35 of what it was, the message states the final multiplier and that the game was not played again with it. A hard region makes the whole verdict `unproven`, not `hard`.
+- **The sheet's help** (finding 10) is true for every game: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." For an open world on this milestone that means the bot plays every story mission with the level's settings; the human profile's pass for open worlds is not on by default yet (`HumanOptions.open`).
+- **`PIPELINE_HUMAN=0`** (finding 12) is read from the host's environment in the pipeline's verify call; `process.env` remains the fallback for scripts.
+
+What the shop fix and the region easing depend on: both happen only when the profile's whole playthrough ran and (for shops) was won. When the clock skipped it, the report says so and neither is applied.
+
+**What the model does and does not do** (finding 9):
+
+| The owner's words | Modelled | Not modelled |
+|---|---|---|
+| getting used to the controls | timing error and wrong presses are higher in the first minutes and for the first uses of each button, and fall with use | rebinding, or a control scheme that is itself confusing |
+| not understanding the next step | time: reading each new instruction and line of dialogue, looking around and sometimes setting off the wrong way in a place not seen before | misunderstanding: the person always follows the engine's guide in the end; a wrong reading of an instruction is not simulated |
+| a delay at each step | late starts and reversals, a person's press rate, pauses | |
+| not playing perfectly | mistimed and wrong presses, lapses, panic at low health, a second-best dodge, learning a fight over attempts | a missed jump costs time and a retry, not health or a life (a deadly jump only warns: `human.jump_tight`) |
+| limited patience | tries per boss before giving up; the whole game against its stated length (a warning) | `stuckMinutes` is defined and not yet used |
+
+**Ways a game too hard for people can still ship, and which are deliberate:**
+
+1. *The profile's whole playthrough was lost although the test fights passed.* Ships with `human.stuck` (a warning), verdict `unproven`, and a line that says what happened. Deliberate for now: the fights are measured on three seeds and the playthrough on one, so the playthrough alone is not treated as proof the game is broken. My recommendation for Milestone 2: send it back to the ladder's boss rung when the playthrough lost at a boss whose fights leaned hard, and keep it a warning otherwise; decide with round B's games.
+2. *A boss the main playthrough never met.* Not measured. Not deliberate: issue #54, being fixed (`human.boss_unmet`, measured from an injected situation).
+3. *The stage is skipped when earlier stages left errors.* Deliberate: such a game does not ship as it is; the ladder changes it and it is verified again.
+4. *Open worlds.* The human pass is opt-in on this milestone, so an open world's bosses are balanced for the mid-skill bot as before. Not the end state: the pass with a simulated-time budget is ready for Milestone 2.
+
+Stream E's revisions: a per-boss "harder" is to be accepted only when `checkBossFight` passes for the game's difficulty; the function is exported from `@gen/verify`, and E's production call arrives with E's own hand-in (it is not in this tree).
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
 - 2026-12-14: the mid bot stays as the cheap "is it finishable" proof; the profile is the difficulty proof. Reason: verification time; a softlock found by the mid bot does not need a slower player to find it again.
 - 2026-12-14: an out-of-window boss for the profile is an error after balance, not a warning. Reason: finding 1, point 2.
+- 2026-12-14: boss steering moved from the mid bot to the profile; the mid bot's boss window (40 to 120 s at its own hitting rate) is no longer used for regional games. Reason: it is the mechanism that broke Bit Bounce. The mid bot still replays from the first boss to confirm the game ends; where a tough game is beyond it, the profile's own playthrough is the proof.
+- 2026-12-14: the profile's detour factor is the research's "with a marker" value (1.05 to 1.25), because the HUD always shows a waypoint.
+- 2026-12-14: attack uptime is 0.55 / 0.7 / 0.85, above the research doc's estimate (0.4 / 0.55 / 0.7). Reason: the bot already only attacks in openings, so the lower values counted hesitation twice (ablation above).
+- 2026-12-14: "tough" accepts a boss usually won at the first try (window try 1 to 5) unless every seed wins first try with little health lost. Reason: with three seeds a median of 1 against 2 is noise; the profile and the damage target (the first attempt should cost about all of the health) carry the difference.
+- 2026-12-14: the human stage runs when the only blocking issues are a missed brief requirement or a stage replay that timed out in a game the main run won, as the pipeline's own shipping rule does.
+
+### Calibration (as built)
+
+- One type: stream H's `Calibration` (`packages/spec/src/telemetry.ts`); `PlayCalibration` is gone from `human.ts`. The reader (`fromTelemetry(cal, difficulty)` in `packages/verify/src/dynamic/human/calibrate.ts`) uses only H's simple blocks, `paceByDifficulty` (preferred) or `pace`, `bossesByDifficulty` and `fallsByDifficulty`; their ratios are people over the profile that proved the game, so no conversion. The empty file returns the very same profile. A moved profile adds an info issue `human.calibrated`.
+- Delivery: `PipelineHost.playData?()` (H's signature, H implements the server side); `packages/pipeline/src/calibration.ts` passes `human.calibration` to every full verification when the file has data, unless `PIPELINE_TELEMETRY=0`. The fake and identity hosts give none, so the default path is unchanged.
+- How far the profiles are from the mid bot (`packages/verify/scripts/pace-table.ts`, both regional fixtures, three bot seeds, summed seconds per kind; for information): go newcomer 2.5, average 1.9, practised 1.8; talk 44, 34, 27 (the bot answers at once, a person reads; three short stages); use 0.9, 1.4, 1.5; collect 1.4, 1.1, 1.3; boss stage with retries 2.3, 3.4, 2.0; whole game 2.3, 2.4, 1.8.

@@ -27,10 +27,16 @@ import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import { pushStep } from "../push";
 import { sneakNow } from "./sneak";
+import { StageWatch } from "./unplayed";
 import { eatChoice, starvingFood } from "./eat";
 import { wildSource } from "./wild";
 import type { FightSample } from "../balance";
+import type { Human } from "../human/human";
+import { TEMPER } from "../human/fight";
+import { PaceLog } from "./pace";
 
+/** A person knows a place once they have been within this many tiles of it (cells of the area this wide). */
+const PLACE_CELL = 16;
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 250;
 
@@ -51,6 +57,13 @@ export interface OpenBotOptions {
    * is under way, then press Retry and play it to the end. A drilled failure does not use up `maxRetries`.
    */
   drill?: boolean;
+  /**
+   * A person at the controls (stream G; ../human/human.ts): every input this bot sends while playing passes
+   * through their hands (on foot, at the wheel, shooting, building), new instructions and offers are read
+   * before they are acted on, and travel to a place not seen before is slower. The body's temperament follows
+   * the profile (TEMPER). Absent: the bot plays exactly as without the option.
+   */
+  human?: Human;
 }
 
 /** A stage a person can fail: a clock, a fail condition, or an escort (issue #1: these must survive Retry). */
@@ -79,7 +92,10 @@ const SWEEP_TICKS = 15 * 60;
 export class OpenBot {
   readonly body: Bot;
   readonly sim: Sim;
-  readonly opts: Required<OpenBotOptions>;
+  readonly opts: Required<Omit<OpenBotOptions, "human">>;
+  readonly human: Human | null;
+  /** Where each stage's time went (pace.ts), for the human pass's estimates; set by the orchestrator. */
+  pace: PaceLog | null = null;
   readonly log: string[] = [];
   readonly driver: Driver;
   readonly chaser: Chaser;
@@ -172,7 +188,10 @@ export class OpenBot {
       get world() { return real.world; },
       get state() { return real.state; },
       // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
-      step: (i) => real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i),
+      step: (i) => {
+        real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i);
+        self.stageWatch?.observe(real.state);
+      },
       drainEvents() {
         const ev = real.drainEvents();
         // Events of a forward-model trial (a dodge plan) may be rolled back: not ours to see.
@@ -190,7 +209,12 @@ export class OpenBot {
       solidAt: (x, y) => real.solidAt(x, y),
       blockAt: real.blockAt ? (x, y) => real.blockAt!(x, y) : undefined,
     };
-    this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9, gunner: true });
+    this.human = opts.human ?? null;
+    this.body = new Bot(this.sim, spec, {
+      seed: opts.seed, skill: this.human ? TEMPER[this.human.profile.id] : "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9, gunner: true,
+      ...(this.human ? { human: this.human } : {}),
+    });
+    if (this.human) this.body.situation = () => this.humanSituation();
     this.driver = new Driver(this);
     this.chaser = new Chaser(this);
     this.survival = (spec.blocks?.length ?? 0) > 0 ? new Survival(this) : null;
@@ -338,6 +362,8 @@ export class OpenBot {
 
   /** The quest this bot plays (set by the orchestrator; names a boss start's mission). */
   quest = "";
+  /** Stages of that quest seen active after a step, from the start of `run` (unplayed.ts). */
+  private stageWatch: StageWatch | null = null;
 
   private fightSample(won: boolean, left: number): FightSample {
     const st = this.real.state;
@@ -351,6 +377,7 @@ export class OpenBot {
     const edge = Button.Attack | Button.Secondary | Button.Special | Button.Interact | Button.Item | Button.Jump | Button.Next | Button.Prev | Button.Reload;
     const b = (input.buttons & ~edge) | (input.buttons & edge & ~this.body.held);
     this.body.step({ ...input, buttons: b });
+    this.pace?.tick(this.real.state, this.driving(), b, input.moveX !== 0 || input.moveY !== 0);
   }
 
   /**
@@ -366,6 +393,7 @@ export class OpenBot {
     let onTheWay = !!walkIn;
     const deaths0 = this.state.stats.deaths;
     this.progressT = this.tick;
+    this.stageWatch = this.quest ? new StageWatch(this.spec, this.quest, this.state) : null;
     let outcome: OpenRunResult["outcome"] = "timeout";
     let stuck: OpenStuck | undefined;
     let error: string | undefined;
@@ -425,6 +453,8 @@ export class OpenBot {
       deaths: this.state.stats.deaths - deaths0, retries: this.retries, drove: round1(this.drove), log: this.log,
     };
     if (this.drills) res.drills = this.drills;
+    const unplayed = this.stageWatch?.unplayed() ?? [];
+    if (unplayed.length) res.unplayed = unplayed;
     if (stuck) res.stuck = stuck;
     if (error) res.error = error;
     return res;
@@ -455,6 +485,10 @@ export class OpenBot {
     switch (st.mode) {
       case "offer": {
         const q = st.open?.offer?.quest ?? "";
+        if (this.human && this.reading(`offer:${q}`, () => {
+          const o = st.open?.offer;
+          return o ? `${o.title} ${o.desc} ${o.first}` : "";
+        })) return null;
         const yes = this.accept(q);
         this.say(`offer ${q}: ${yes ? "accept" : "decline"}`);
         this.step({ ...NO_INPUT, ui: { type: yes ? "accept" : "decline" } });
@@ -464,6 +498,7 @@ export class OpenBot {
       }
       case "failed": {
         const f = st.open?.failed;
+        if (this.human && this.reading(`failed:${f?.quest}:${this.retries + this.drills}`, () => `${f?.title ?? ""} ${f?.why ?? ""}`)) return null;
         this.say(`mission failed: ${f?.why ?? "?"}`);
         if (f?.canRetry && this.drilling) {
           // The drill's own failure: Retry, as a person would, without using up a real retry.
@@ -514,6 +549,82 @@ export class OpenBot {
   }
 
   /**
+   * A person reads a card before they answer it: true while they still are (a quiet tick was stepped).
+   * The card's text is taken once per key.
+   */
+  private reading(key: string, text: () => string): boolean {
+    const h = this.human!;
+    if (key !== this.readKey) {
+      this.readKey = key;
+      const secs = h.readFor(text());
+      h.tally.readSeconds += secs;
+      this.readUntil = this.tick + Math.round(secs * 60);
+    }
+    if (this.tick >= this.readUntil) return false;
+    this.step(NO_INPUT);
+    return true;
+  }
+  private readKey = "";
+  private readUntil = 0;
+  /** With a person: the guide text last read, and the coarse cells of the map they have been through. */
+  private guideText = "";
+  private readonly seenCells = new Set<string>();
+
+  /** The person's sense of place: has this point (a coarse cell of the area) been seen? */
+  private cellKey(area: string, x: number, y: number): string {
+    return `${area}:${Math.floor(x / PLACE_CELL)},${Math.floor(y / PLACE_CELL)}`;
+  }
+  /** Each step with a person: read a new instruction, remember where they have been. */
+  private humanLooks(): void {
+    const h = this.human!;
+    const st = this.state;
+    if ((st.tick & 15) !== 0) return;
+    const p = this.me();
+    this.seenCells.add(this.cellKey(st.areaId, p.x, p.y));
+    const g = st.guide;
+    const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
+    if (text && text !== this.guideText) {
+      this.guideText = text;
+      // Counters and distances tick in the text ("Place 3 more planks"): a person reads an instruction once,
+      // and a glance does for one they have read before.
+      const gist = text.replace(/\d+(\.\d+)?/g, "#");
+      if (!this.readTexts.has(gist)) {
+        this.readTexts.add(gist);
+        // Under pressure (at the wheel, against a clock, keeping something in sight) it is read on the move.
+        if (this.humanSituation().danger) h.tally.readSeconds += h.readFor(text);
+        else h.pause(h.readFor(text));
+      }
+    }
+  }
+  private readonly readTexts = new Set<string>();
+  /**
+   * The moment as the person's hands see it (Bot.situation). Under pressure they do not stop to read or look
+   * around, and a pause owed is not taken until it is over: following something they must keep in sight (a tail,
+   * a chase, an escort, a race, an escape), at the wheel, or against a running clock. (Deferring the pauses
+   * instead, as `busy` would, spent them all at once the moment the person left the car: a taxi job's "get back
+   * in within 12 seconds" was lost to reading owed from the whole drive.)
+   */
+  private humanSituation(): { danger: boolean } {
+    const st = this.state;
+    const qv = this.quest ? st.quests.find((q) => q.id === this.quest && q.state === "active") : undefined;
+    const type = qv ? this.spec.quests.find((q) => q.id === this.quest)?.stages[qv.stage]?.objective.type : undefined;
+    const follow = type === "tail" || type === "chase" || type === "escort" || type === "race" || this.goal.kind === "chase" || this.goal.kind === "escape";
+    return { danger: follow || this.driving() || (qv?.timeLeft ?? -1) >= 0 };
+  }
+  /** A new goal: heading for a place not seen before is slower and may start the wrong way. */
+  private humanGoal(g: Goal): void {
+    const h = this.human!;
+    // Something to keep in sight (a tail, a chase) is followed, not looked for; the way to a place at the wheel is
+    // found at speed (the pass's estimate adds the detour driving costs a person).
+    if (!("x" in g) || !("area" in g) || g.kind === "chase" || this.humanSituation().danger) return h.knownPlace();
+    const k = this.cellKey(g.area, g.x, g.y);
+    if (this.seenCells.has(k)) return h.knownPlace();
+    // Set off for once: a goal that flickers back to the same place is not a new place each time.
+    this.seenCells.add(k);
+    h.newPlace();
+  }
+
+  /**
    * Drill Retry (opts.drill): once a timed stage's clock is running (its begin actions have run where they belong,
    * which for a mission taken indoors is outside), or a few seconds into another failable stage, fail it on purpose.
    * The failed card's Retry follows; the run must still finish the mission.
@@ -547,6 +658,7 @@ export class OpenBot {
 
   private play(): string | null {
     const st = this.state;
+    if (this.human) this.humanLooks();
     // The mission's own counter moving (seconds survived, foes down, blocks placed) is progress, whatever the
     // bot is doing: a survive stage is won by standing at home, which never gets any nearer to anything.
     const qv = this.quest ? st.quests.find((q) => q.id === this.quest) : undefined;
@@ -606,6 +718,7 @@ export class OpenBot {
         if (this.opts.debug && st.guide) this.say(`  guide reason: ${st.guide.reason}; target ${JSON.stringify(st.guide.target)}`);
         this.best = { key: "", d: Infinity, t: 0, left: Infinity };
         this.unreachableSince = -1;
+        if (this.human) this.humanGoal(this.goal);
       }
     }
     if (this.driving()) this.drove += 1 / 60;
@@ -770,14 +883,25 @@ export class OpenBot {
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
         if (d < reach && e && !this.driving()) {
-          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+          // The sim marks what the press goes to (Flag.Interactable): when that is the target itself, press.
+          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : e.flags & Flag.Interactable ? null : this.closerVehicle(e, d) ?? this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null;
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // Wedged beside the target for a while with the prompt on it: press anyway. The sim gives the press to
+            // the target when it is no farther than the vehicle's edge, and closerVehicle errs toward the vehicle
+            // (a giver half a tile nearer than a car parked beside him held a mission back for a minute).
+            if (e.flags & Flag.Interactable && st.tick - this.sideFor.t > 3 * 60 && st.tick - (this.pressT.get(key) ?? -999) > 90) {
+              this.pressT.set(key, st.tick);
+              this.step({ ...NO_INPUT, buttons: Button.Interact });
+              return null;
+            }
             // First a place beside the target from which the press reaches it (nearer than every vehicle's
             // edge and every other person): a giver against a wall with a scooter parked in front of her.
             const clear = g.kind === "board" ? null : this.clearSpot(e, key);
-            if (clear) {
+            // (Not for ever: a spot that looked clear and still leaves the press with a parked vehicle is given
+            // four seconds, then the vehicle is moved, below.)
+            if (clear && !(other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60)) {
               const nr = this.nav().drive(clear.x, clear.y, 0.15);
               if (nr.kind === "move") this.step(nr.input);
               else this.walkTo(clear.x, clear.y);
@@ -833,7 +957,10 @@ export class OpenBot {
         // A person or thing beside a door: the walk up to them stays off the doorway.
         const nav = this.nav();
         nav.beside = g.kind !== "board";
-        const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, true);
+        // A person far from the one they must talk to drives there, whether or not that person is streamed in yet.
+        // (The bot walks up on foot: with the human's slower starts, a giver who streams in and out at the edge of
+        // the view flipped the goal between "board" and "walk" faster than the car could pull away.)
+        const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, !this.human || d < this.opts.driveOver);
         nav.beside = false;
         return out;
       }

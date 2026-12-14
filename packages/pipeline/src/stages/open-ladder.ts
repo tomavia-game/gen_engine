@@ -19,9 +19,12 @@
  * The steps are pure functions of the spec and the report (tested in open-ladder.test.ts).
  */
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
+import { settleFinale } from "../compile/open/seals";
+import { finaleRegion } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
+import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
 import { obtainable } from "../compile/open/flesh/settle";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
@@ -110,10 +113,37 @@ export interface OpenStep {
   kind: "soften" | "simplify" | "boss" | "cut_side" | "quiet" | "plain" | "cut_story" | "strip" | "open" | "sure" | "home" | "none";
 }
 
-const finish = (s: GameSpec): GameSpec => {
+/** A step's result, pruned, with the finale rules settled (see settleFinale); `plain` for the steps that open the way. */
+const finish = (s: GameSpec, plain = false): GameSpec => {
   pruneDangling(s, () => {});
+  healCuts(s);
+  settleFinale(s, { plain });
   return parseSpec(s);
 };
+
+/**
+ * What a cut story mission leaves behind that the static checks reject (open.story_act, life.ref: both were
+ * left by the sure path on both reference games, so that last resort could not pass): an act with no story
+ * mission goes and the acts after it move up, and a companion who waited for a cut mission can be asked along
+ * from the start.
+ */
+function healCuts(s: GameSpec): void {
+  const life = s.open?.life;
+  for (const c of life?.companions ?? []) if (c.after && !s.quests.some((q) => q.id === c.after)) c.after = "";
+  const acts = s.open?.story?.acts;
+  if (!acts?.length) return;
+  const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
+  for (let n = acts.length; n >= 1; n--) {
+    if (acts.length <= 1 || s.quests.some((q) => main(q) && q.mission!.act === n)) continue;
+    acts.splice(n - 1, 1);
+    for (const q of s.quests) {
+      const m = q.mission;
+      if (m?.act === undefined) continue;
+      if (m.act > n) m.act--;
+      else if (m.act === n) m.act = Math.min(n, acts.length);
+    }
+  }
+}
 
 /** Is a landmark or region id somewhere in an open district (route objectives must end there)? */
 function inOpen(spec: GameSpec, id: string): boolean {
@@ -290,6 +320,42 @@ function usedLater(spec: GameSpec, item: string): boolean {
 
 const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal", "tail", "tame", "discover", "job", "buy"]);
 
+/**
+ * Stages the open playtest saw pass in the moment they began (`playtest.open_stage_unplayed`: a talk with the
+ * giver the player just took the mission from, a place the mission was already at) are dropped. What the stage
+ * did goes with the stage it passed with: its begin and completion actions ran when the stage before it ended,
+ * so they move to that stage's completion (for a first stage, which passed on taking the mission, its begin
+ * actions go to the new first stage's begin and its completion actions to that stage's completion). A mission
+ * keeps at least one stage. Paths index the spec the report was made for, which `s` still is: stages are
+ * dropped from the last up, so earlier paths stay right.
+ */
+export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
+  const out: string[] = [];
+  const hits: { qi: number; k: number }[] = [];
+  for (const i of report.issues) {
+    if (i.code !== "playtest.open_stage_unplayed") continue;
+    const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
+    if (m && !hits.some((h) => h.qi === Number(m[1]) && h.k === Number(m[2]))) hits.push({ qi: Number(m[1]), k: Number(m[2]) });
+  }
+  hits.sort((a, b) => a.qi - b.qi || b.k - a.k);
+  for (const { qi, k } of hits) {
+    const q = s.quests[qi];
+    if (!q?.mission || q.stages.length < 2 || !q.stages[k]) continue;
+    const st = q.stages[k]!;
+    if (k > 0) {
+      const prev = q.stages[k - 1]!;
+      prev.then = [...(prev.then ?? []), ...(st.begin ?? []), ...(st.then ?? [])];
+    } else {
+      const next = q.stages[1]!;
+      if ((st.begin ?? []).length) next.begin = [...(st.begin ?? []), ...(next.begin ?? [])];
+      next.then = [...(st.then ?? []), ...(next.then ?? [])];
+    }
+    q.stages.splice(k, 1);
+    out.push(`mission ${q.id} stage ${k + 1}: ${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""} passed in the moment it began; dropped`);
+  }
+  return out;
+}
+
 /** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
 function cutStory(spec: GameSpec, q: Quest): boolean {
   const req = q.mission!.requires.filter((g) => g.kind === "quest");
@@ -322,7 +388,13 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     const order = ["none", "soften", "simplify", "boss", "cut_side", "quiet", "plain", "cut_story"];
     if (order.indexOf(k) > order.indexOf(kind)) kind = k;
   };
-  const faults = missionFaults(s, report);
+  // Stages the player never got to play (they passed in the moment they began): dropped first, at no cost.
+  const before = new Map(s.quests.map((q) => [q.id, q.stages.length]));
+  const dropped = dropUnplayed(s, report);
+  if (dropped.length) changes.push(...dropped), set("simplify");
+  // A mission that lost a stage here is played again before anything else is changed in it: the report's
+  // stage numbers no longer match its stages.
+  const faults = missionFaults(s, report).filter((f) => s.quests.find((q) => q.id === f.quest)?.stages.length === before.get(f.quest));
   // A story mission the plan never reached (the static solver gave no plan, or the budget ran out) has no fault row:
   // unproven missions with no run are left to the seed and model rungs.
   for (const f of faults) {
@@ -440,6 +512,15 @@ function wayTo(spec: GameSpec, target: string): { from: string; to: string }[] {
   return out.reverse();
 }
 
+/** Is this gate the finale's plain seal: a quest gate, on a way into the region the finale ends in, on a mission the finale requires? */
+function plainSeal(s: GameSpec, from: string, to: string, g: { kind: string; ref: string }): boolean {
+  if (g.kind !== "quest") return false;
+  const finale = s.quests.find((q) => q.mission?.kind === "finale");
+  const region = finaleRegion(s);
+  if (!finale || !region || (to !== region && from !== region)) return false;
+  return finale.mission!.requires.some((r) => r.kind === "quest" && r.ref === g.ref);
+}
+
 /** Drop the gates on these connections (both directions) and the door objects carrying the same gate; the changes made. */
 function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
   const changes: string[] = [];
@@ -448,6 +529,10 @@ function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
       const c = s.regions.find((r) => r.id === a)?.connections.find((x) => x.to === b);
       if (!c?.gate) continue;
       const g = c.gate;
+      // The finale's seal in its plain form (a quest gate on a mission the finale requires) is open whenever the
+      // finale is offered: it bars nothing, so it is not a gate to open. Counting it made this step "open" the
+      // same way again and again after settleFinale put the seal back (a stored game: eleven steps, no change).
+      if (plainSeal(s, a, b, g)) continue;
       delete c.gate;
       // Door objects in either region holding the same gate would still bar the way.
       for (const o of s.objects) if (o.gate && o.gate.kind === g.kind && o.gate.ref === g.ref && (o.region === a || o.region === b)) delete o.gate;
@@ -471,7 +556,7 @@ export function openWayStep(spec: GameSpec, report: VerifyReport): OpenStep {
     if (target) changes.push(...openWays(s, wayTo(s, target)));
   }
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes: [...new Set(changes)], kind: "open" };
+  return { spec: finish(s, true), changes: [...new Set(changes)], kind: "open" };
 }
 
 /**
@@ -505,18 +590,30 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
     const r = /^recipes\[(\d+)\]\.inputs\[(\d+)\]/.exec(i.path);
     if (r) inputs.push([Number(r[1]), Number(r[2])]);
   }
-  // A requirement loop or an unreachable win that survived compile: a tool chain that needs what only it can
-  // mine. Break it as compile does; else hand-mine the blocks the message names, else every natural block.
+  // A requirement loop or an unreachable win that survived compile may be a tool chain that needs what only it can
+  // mine. The tool ladder is kept whenever it can be (issue #34: an ice-shelf game lost every tier here to a win
+  // that a stray win action made unreachable, which flattening did not even cure):
+  // 1. break the first rung's cycle as compile does, then mend the ladder rung by rung (a block one tier lower, or
+  //    growing in front of the seal it sits behind);
+  // 2. a needed tool still out of reach: the blocks its chain lacks are mined by hand;
+  // 3. the ladder is whole: only a block the message names goes one tier lower; nothing names one, tiers stay.
   const loops = blocking(report).filter((i) => i.code === "progress.circular" || i.code === "win.unreachable");
   if (loops.length && s.blocks?.length) {
-    const c = breakToolCycles(s);
+    const code = loops[0]!.code;
+    const c = [...breakToolCycles(s), ...alignToolLadder(s, code)];
     changes.push(...c);
-    if (!c.length) {
-      const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
-      const named = natural.filter((b) => loops.some((i) => new RegExp(`\\b${b.id}\\b`).test(i.message)));
-      for (const b of named.length ? named : natural) {
-        changes.push(`block ${b.id} is mined by hand (tier ${b.tier} -> 0): ${loops[0]!.code}`);
+    const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
+    const need = neededTools(s);
+    const stuck = toolLadder(s).gaps.filter((g) => need.has(g.tool.id)).flatMap((g) => g.lacks);
+    if (stuck.length) {
+      for (const b of natural.filter((x) => x.drops.some((d) => stuck.includes(d.item)))) {
+        changes.push(`${minedLine(b.id, b.tier, 0)}: ${code}`);
         b.tier = 0;
+      }
+    } else if (!c.length) {
+      for (const b of natural.filter((x) => loops.some((i) => new RegExp(`\\b${x.id}\\b`).test(i.message)))) {
+        changes.push(`${minedLine(b.id, b.tier, b.tier - 1)}: ${code}`);
+        b.tier--;
       }
     }
   }
@@ -590,7 +687,7 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
     if (cutStory(s, q)) changes.push(`story mission ${q.id} cut; the chain goes around it`);
   }
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes, kind: "sure" };
+  return { spec: finish(s, true), changes, kind: "sure" };
 }
 
 /** Is the finale still unproven because the bot could not get somewhere (to its giver, to its fight)? */
@@ -670,5 +767,5 @@ export function finaleHome(spec: GameSpec, report: VerifyReport): OpenStep {
   }
   void fault;
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes, kind: "home" };
+  return { spec: finish(s, true), changes, kind: "home" };
 }

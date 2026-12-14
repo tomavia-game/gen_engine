@@ -1,8 +1,7 @@
-# Fleshing-out run F, the measurement on the code that goes to main (after the fixes run E led to: walking up to
-# a gated door that already stands open counts as opening it; a station's same-named material is the item that
-# places it; a road route ends on the goal district's own roads; headway along a road route counts as progress).
-# One prompt at a time: the two prompts the round was asked to get close to.
+# 2026-12-14, feedback round, stream L: round A's detective prompt (Pearls in the Snow, study issue #36) after the
+# deciding-choice work: the prompt sentence for choices (fe3a4937), the compile repair, choice.decides_nothing,
+# the conversation rule (#35), story doors (#66) and the core-keeping ladder (#38). One prompt, default models.
+@branch claude/dazzling-turing-xmvez6-regional
 @concurrency 1
-@out flesh-f
-[mature] make GTA
-make minecraft
+@out feedback-l-choice
+A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.

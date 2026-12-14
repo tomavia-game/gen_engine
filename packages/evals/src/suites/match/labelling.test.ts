@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Asset } from "@gen/spec";
 import { libraryManifest, matchGames } from "./games";
 import { loadGold } from "./index";
-import { agreementOf, bothGold, cleanReply, labelSlots, loadAgreement, loadSecond, pairsOf, secondRequest, type LabelSlot } from "./labelling";
+import { agreementOf, bothGold, cleanReply, diffGold, labelSlots, loadAgreement, loadSecond, pairsFromFiles, secondRequest, type LabelSlot } from "./labelling";
 import { agreement } from "./score";
 
 describe("agreement between two labellers", () => {
@@ -45,27 +45,52 @@ describe("agreement between two labellers", () => {
   });
 });
 
+describe("diffing the gold set after a library change", () => {
+  const asset = (id: string) => ({ id }) as Asset;
+  const slot = (key: string, ids: string[]): LabelSlot => ({ key, kind: "enemy", text: "", prefer: [], candidates: ids.map(asset) });
+
+  it("compares recorded shortlists exactly, as sets", () => {
+    const gold = { slots: {
+      a: { ok: ["x"], why: "", shortlist: ["x", "y"] },
+      b: { ok: ["x"], why: "", shortlist: ["x", "y"] },
+      gone: { ok: [], why: "", shortlist: ["x"] },
+    } };
+    const d = diffGold(gold, [slot("a", ["y", "x"]), slot("b", ["x", "z"]), slot("new", ["x", "y"])], undefined);
+    expect(d).toMatchObject({ removed: ["gone"], added: ["new"], changed: ["b"], unchanged: ["a"] });
+    expect(d.why.b).toMatch(/new on the shortlist: z; left the shortlist: y/);
+  });
+
+  it("without a recorded shortlist, flags new library ids and acceptable ids that left", () => {
+    const gold = { slots: { a: { ok: ["x"], why: "" }, b: { ok: ["x"], why: "" }, c: { ok: ["w"], why: "" } } };
+    const d = diffGold(gold, [slot("a", ["x", "y"]), slot("b", ["x", "fresh"]), slot("c", ["x", "y"])], new Set(["w", "x", "y"]));
+    expect(d).toMatchObject({ changed: ["b", "c"], unchanged: ["a"] });
+    expect(() => diffGold(gold, [slot("a", ["x"])], undefined)).toThrow(/--since/);
+  });
+});
+
 describe("the second labeller's files", () => {
   const m = libraryManifest();
 
-  it("answer every slot of every game with 0 to 5 ids from its shortlist, by a model that is not Claude", () => {
+  // These hold under any library: they compare the two labellers' files with each other, never with today's shortlists.
+  it("answer exactly the first labeller's slots, with 0 to 5 ids from the shortlist it labelled, by a model that is not Claude", () => {
     for (const g of matchGames()) {
       const s = loadSecond(g.id);
       expect(s, g.id).toBeDefined();
       expect(s!.labelledBy).toMatch(/^openai:/);
-      const slots = labelSlots(g, m);
-      expect(Object.keys(s!.slots).sort()).toEqual(slots.map((x) => x.key).sort());
-      for (const x of slots) {
-        const ok = s!.slots[x.key]!.ok;
-        expect(ok.length).toBeLessThanOrEqual(5);
-        for (const id of ok) expect(x.candidates.map((a) => a.id)).toContain(id);
+      const first = loadGold(g.id);
+      expect(Object.keys(s!.slots).sort(), g.id).toEqual(Object.keys(first.slots).sort());
+      for (const [key, slot] of Object.entries(s!.slots)) {
+        expect(slot.ok.length, `${g.id} ${key}`).toBeLessThanOrEqual(5);
+        for (const id of slot.ok) expect(first.slots[key]!.shortlist, `${g.id} ${key}`).toContain(id);
       }
     }
   });
 
-  it("match agreement.json, recomputed", () => {
+  it("match agreement.json, recomputed from the two sets of files", () => {
     const file = loadAgreement()!;
-    for (const g of matchGames()) expect(file.games[g.id]).toEqual(agreementOf(pairsOf(loadGold(g.id), loadSecond(g.id)!, labelSlots(g, m))));
+    const all = matchGames().flatMap((g) => pairsFromFiles(loadGold(g.id), loadSecond(g.id)!));
+    for (const g of matchGames()) expect(file.games[g.id], g.id).toEqual(agreementOf(pairsFromFiles(loadGold(g.id), loadSecond(g.id)!)));
+    expect(file.overall).toEqual(agreementOf(all));
     expect(file.overall.slots).toBe(Object.values(file.games).reduce((n, a) => n + a.slots, 0));
   });
 

@@ -7,9 +7,16 @@ name: evals
 # Every line is checked against the known suites, models and items before anything runs
 # (packages/evals/src/request.ts); a line is passed to the eval command as an argument list,
 # never through a shell. Keep runs short and few: Actions minutes are shared with the deploys.
+# The request file must hold comments only whenever it is handed in or merged: a merge that carries run
+# lines changes the file on the target branch and starts the same paid runs there. On 2026-12-14 that
+# happened twelve times (eleven runs to the end on other streams' branches, one cancelled on the
+# integration branch) and cost $42.48: docs/feedback/streams/a-evals.md, "The accidental workflow runs".
 on:
   push:
-    branches: [main, 'claude/dazzling-turing-xmvez6*']
+    # Only the evals stream's own branch. The request file travels with every merge, so a wider list
+    # (main, or every branch of a round) starts the same paid runs wherever a merge that carries run
+    # lines is pushed (see the header). To run on another branch, use workflow_dispatch.
+    branches: ['claude/dazzling-turing-xmvez6-evals']
     paths:
       - evals/request
   workflow_dispatch:

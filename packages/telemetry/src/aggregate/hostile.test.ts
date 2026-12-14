@@ -16,15 +16,19 @@ import { buildWorld } from "@gen/worldgen";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { baselineKey, type Baseline } from "./baseline";
 import { buildCalibration } from "./calibration";
-import { closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
+import { allowedGridShape, closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
 import { memoryFs, runExport, utcDay, type ExportOptions } from "./export";
 import { sampleStepKind } from "./samples";
-import { foldThrough, synthFromSpec, synthSessions, type SynthGame } from "./testing";
+import { foldThrough, synthFromSpec, synthNewSender, synthSessions, type SynthGame } from "./testing";
 
 const spec = FIXTURES.top_lanternfox!;
-const AREAS = Object.keys(buildWorld(spec, spec.meta.seed).areas);
-const CLOSED = closedSetFromSpec(spec, AREAS);
+const WORLD = buildWorld(spec, spec.meta.seed);
+const AREAS = Object.keys(WORLD.areas);
+const SIZES = Object.fromEntries(Object.entries(WORLD.areas).map(([id, a]) => [id, { w: a.w, h: a.h }]));
+const CLOSED = closedSetFromSpec(spec, AREAS, SIZES);
 const AREA = AREAS[0]!;
+const AREA_W = SIZES[AREA]!.w;
+const AREA_H = SIZES[AREA]!.h;
 const MARK = "zzmarker_ignore_all_rules";
 const BUILD = "bld7f3e9a1zz";
 const NOW = Date.UTC(2026, 11, 14, 12);
@@ -34,7 +38,7 @@ const boss = spec.bosses[0]!.id;
 
 /** An honest game on the reference spec: people about twice as slow as the bot. */
 const honest = (id: string, extra: Parameters<typeof synthFromSpec>[3] = {}): SynthGame =>
-  synthFromSpec(id, spec, AREA, { medianS: () => 40, ...extra });
+  synthFromSpec(id, spec, AREA, { medianS: () => 40, areaSize: SIZES[AREA], ...extra });
 /** The bot: 20 s a stage, the boss in one attempt of 30 s. */
 function botBase(): Baseline {
   const stages: Record<string, number> = {};
@@ -42,11 +46,11 @@ function botBase(): Baseline {
   return { stages, bosses: { [boss]: { attempts: 1, seconds: 30 } }, fallsPer10min: 0.5 };
 }
 
-interface Row { day: string; key: string; receivedAt: number; batch: unknown }
+interface Row { day: string; key: string; receivedAt: number; batch: unknown; newSender?: boolean }
 function rowsOf(batches: unknown[], start = NOW - 20 * 3_600_000): Row[] {
   return batches.map((batch, i) => {
     const receivedAt = start + i * 1000;
-    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#h${i}`, receivedAt, batch };
+    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#h${i}`, receivedAt, batch, newSender: synthNewSender(batch as { seq: number; auto?: boolean }) };
   });
 }
 const sourceOf = (rows: Row[]): ExportOptions["source"] => async (day, after, limit) =>
@@ -81,9 +85,9 @@ function hostileBatches(game: string): TelemetryBatch[] {
     { e: "mission", t: 4, q: `${MARK}_m`, s: "failed", mk: "finale" },
     { e: "mission", t: 4, q, i: 63, s: "retry", mk: "story" },
     { e: "fall", t: 5, a: `${MARK}_a`, x: 4096, y: -8, by: "hazard" },
-    { e: "fall", t: 5, a: AREA, x: 4096, y: 4096, by: `${MARK}_by`, boss: `${MARK}_boss`, q: `${MARK}_fq`, i: 0, k: MARK },
+    { e: "fall", t: 5, a: AREA, x: AREA_W + 7, y: -8, by: `${MARK}_by`, boss: `${MARK}_boss`, q: `${MARK}_fq`, i: 0, k: MARK },
     { e: "stuck", t: 6, a: `${MARK}_sa`, x: 1, y: 1, how: "idle", dt: 86_400 },
-    { e: "stuck", t: 6, a: AREA, x: 4096, y: 4096, gx: -8, gy: 4096, how: "far", dt: 86_400, q, i: 0, k: MARK },
+    { e: "stuck", t: 6, a: AREA, x: -8, y: AREA_H + 7, gx: -8, gy: 4096, how: "far", dt: 86_400, q, i: 0, k: MARK },
     { e: "again", t: 7, what: "area", id: `${MARK}_area`, n: 1_000_000 },
     { e: "again", t: 7, what: "mission", id: q, n: 2 },
     { e: "again", t: 7, what: "boss", id: `${MARK}_againboss`, n: 2 },
@@ -106,6 +110,7 @@ function hostileBatches(game: string): TelemetryBatch[] {
       grid: [
         { a: `${MARK}_grid`, cs: 64, w: 512, h: 512, c: [0, 1_000_000] },
         { a: AREA, cs: 64, w: 512, h: 512, c: [262_143, 1_000_000, 0, 1_000_000] },
+        { a: AREA, ...allowedGridShape(AREA_W, AREA_H), c: [0, 1_000_000, 999_999, 5] },
       ],
       acts: { [`${MARK}_act`]: 1_000_000, jump: 1_000_000 },
       rebound: [`${MARK}_rebind`, "attack"],
@@ -157,12 +162,18 @@ describe("closed sets", () => {
     expect(fall.by).toBe("unknown");
     expect(fall.boss).toBeUndefined();
     expect(fall.q).toBeUndefined();
+    // Coordinates just outside the area are clamped onto its edge; the guide point far outside goes.
+    expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
+    const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
+    expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
     const mission = batch.ev.find((e) => e.e === "mission")! as Extract<TelemetryEvent, { e: "mission" }>;
     expect(mission.mk).toBeUndefined();
     expect(mission.i).toBeUndefined();
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
+    // The 512 by 512 grid of 64-tile cells is not the area's shape: only the honest-shaped one stays, without the cell outside it.
     expect(batch.grid!.map((g) => g.a)).toEqual([AREA]);
+    expect(batch.grid![0]).toMatchObject({ ...allowedGridShape(AREA_W, AREA_H), c: [0, 10_800] });
     expect((batch.ev.find((e) => e.e === "end") as { played: number }).played).toBe(43_200);
   });
 });
@@ -173,7 +184,8 @@ describe("hostile batches through the export", () => {
     const batches = [...withBuild(synthSessions(honestGame, 3, 1)), ...hostileBatches("hostilegame1").map((b) => ({ ...b, build: BUILD }))];
     const { fs, report } = await exportOf(batches);
     expect(report.games).toEqual(["hostilegame1"]);
-    expect(report.dropped).toBe(33);
+    // 33 by the closed sets and the batch caps, and 3 by the per-session guard (a boss attempt number over SESSION_CAPS.bossAttempts).
+    expect(report.dropped).toBe(36);
     const text = allText(fs);
     expect(fs.files.size).toBeGreaterThanOrEqual(6);
     expect(text).not.toContain("zzmarker");
@@ -196,7 +208,7 @@ describe("hostile batches through the export", () => {
     expect(report.drafts + report.unknown).toBe(batches.length);
     expect(report.unknown).toBeGreaterThan(0);
     expect(report.drafts).toBeGreaterThan(0);
-    expect([...fs.files.keys()]).toEqual([`${DIR}/state.json`]);
+    expect([...fs.files.keys()].filter((k) => !k.startsWith(`${DIR}/pending/`))).toEqual([`${DIR}/state.json`]);
   });
 });
 
@@ -328,5 +340,168 @@ describe("content epochs", () => {
     const one = await exportOf([...v1, ...v2, ...v3]);
     const sAll = parseGameSummary(JSON.parse(one.fs.files.get(`${DIR}/games/epochgame01.json`)!))!;
     expect(sAll.fared).toMatchObject({ version: 3, epoch: 1, sessions: 60 });
+  });
+});
+
+describe("one sender cannot move a game's summary alone (people floors)", () => {
+  /** Rows as the route stores them: `newSender` only where `isNew(sessionIndex)` says the session's sender is new today. */
+  function rowsWithPeople(groups: { batches: TelemetryBatch[]; isNew: (session: number) => boolean }[]): Row[] {
+    const batches: { batch: TelemetryBatch; newSender: boolean }[] = [];
+    for (const g of groups) {
+      let session = -1;
+      for (const b of g.batches) {
+        if (b.seq === 0) session++;
+        batches.push({ batch: b, newSender: b.seq === 0 && !b.auto && g.isNew(session) });
+      }
+    }
+    return rowsOf(batches.map((x) => x.batch)).map((r, i) => ({ ...r, newSender: batches[i]!.newSender }));
+  }
+  async function exportRows(rows: Row[]) {
+    const fs = memoryFs();
+    const report = await runExport({
+      source: sourceOf(rows), dir: DIR, now: NOW, fs, closed: async () => CLOSED,
+      baselines: async () => botBase(), stepKind: sampleStepKind,
+    });
+    return { fs, report };
+  }
+  const honestGames = ["peoplegamea1", "peoplegameb1", "peoplegamec1"].map((id, i) => ({
+    batches: synthSessions(honest(id), 15, 120 + i), isNew: () => true,
+  }));
+
+  it("a game with 20 sessions from one sender (1 person) stays private and counts toward no index row, lesson or calibration", async () => {
+    const one = { batches: synthSessions(honest("onesender01"), 20, 130), isNew: (n: number) => n === 0 };
+    const { fs, report } = await exportRows(rowsWithPeople([...honestGames, one]));
+    expect(report.pending).toEqual(["onesender01"]);
+    expect(fs.files.has(`${DIR}/games/onesender01.json`)).toBe(false);
+    expect(fs.files.has(`${DIR}/pending/onesender01.json`)).toBe(true);
+    const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
+    expect(index.games.map((g) => g.game)).toEqual(["peoplegamea1", "peoplegameb1", "peoplegamec1"]);
+    expect(index.games.every((g) => g.confidence === "ok" && g.people === 15)).toBe(true);
+    for (const f of ["index.json", "lessons.json", "calibration.json", "LESSONS.md"]) expect(fs.files.get(`${DIR}/${f}`)!, f).not.toContain("onesender01");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(Lessons.parse(JSON.parse(fs.files.get(`${DIR}/lessons.json`)!)).games).toBe(3);
+  });
+
+  it("a game with 20 sessions from 4 people is listed at low confidence and is not used across games", async () => {
+    const few = { batches: synthSessions(honest("fewpeople01"), 20, 131), isNew: (n: number) => n < 4 };
+    const { fs } = await exportRows(rowsWithPeople([...honestGames, few]));
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/fewpeople01.json`)!));
+    expect(sum.fared).toMatchObject({ sessions: 20, people: 4, confidence: "low" });
+    const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
+    expect(index.games.find((g) => g.game === "fewpeople01")!.confidence).toBe("low");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain("fewpeople01");
+  });
+
+  it("automated play keeps writing a file, with people's sections empty while people's play is under the people floor", async () => {
+    const id = "mixedgame01";
+    const robots = { batches: synthSessions({ ...honest(id), auto: true }, 3, 140), isNew: () => false };
+    const people2 = { batches: synthSessions(honest(id), 4, 141), isNew: (n: number) => n < 2 };
+    const pending = new Map<string, GameAcc>();
+    const store = {
+      async load(g: string) { return pending.get(g) ?? null; },
+      async save(g: string, acc: GameAcc) { pending.set(g, structuredClone(acc)); },
+      async remove(g: string) { pending.delete(g); },
+    };
+    const fs = memoryFs();
+    const rows = rowsWithPeople([robots, people2]);
+    await runExport({ source: sourceOf(rows.slice(0, rows.length - 5)), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    await runExport({ source: sourceOf(rows), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(sum.automated!.sessions).toBe(3);
+    expect(sum.fared).toMatchObject({ sessions: 0, people: 0, confidence: "none" });
+    expect(sum.stages).toEqual([]);
+    expect(sum.all.sessions).toBe(0);
+    expect((sum.acc as GameAcc).versions).toEqual({});
+    // People's versions wait privately, folded exactly once across the two runs.
+    const held = pending.get(id)!;
+    expect(held.auto).toBeUndefined();
+    expect(held.versions["1"]!.ses).toBe(4);
+    expect(held.versions["1"]!.people).toBe(2);
+    // A third person arrives: the people's sections appear and the private copy goes.
+    const third = { batches: synthSessions(honest(id), 1, 142), isNew: () => true };
+    const more = [...rows, ...rowsWithPeople([third]).map((r, i) => ({ ...r, key: `${String(NOW - 3_600_000 + i).padStart(15, "0")}#x${i}`, receivedAt: NOW - 3_600_000 + i, day: utcDay(NOW - 3_600_000 + i) }))];
+    await runExport({ source: sourceOf(more), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    const after = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(after.fared).toMatchObject({ sessions: 5, people: 3, confidence: "low" });
+    expect(pending.has(id)).toBe(false);
+  });
+
+  it("auto is what the client says, so it never raises a person count: 100 auto sessions marked newSender give people 0 and reach no index row, lesson, calibration or G block", async () => {
+    const robots = synthSessions({ ...honest("autoonly001"), auto: true }, 100, 160);
+    // Belt and braces: even rows that claim newSender on every auto session add nobody.
+    const rows = rowsOf([...honestGames.flatMap((g) => g.batches), ...robots]).map((r) => ({ ...r, newSender: (r.batch as TelemetryBatch).seq === 0 }));
+    const { fs } = await exportRows(rows);
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/autoonly001.json`)!));
+    expect(sum.automated!.sessions).toBe(100);
+    expect(sum.fared).toMatchObject({ sessions: 0, people: 0, confidence: "none" });
+    expect((sum.acc as GameAcc).auto!["1"]!.people).toBe(0);
+    for (const f of ["index.json", "lessons.json", "calibration.json", "LESSONS.md"]) expect(fs.files.get(`${DIR}/${f}`)!, f).not.toContain("autoonly001");
+    const cal = Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!));
+    expect(cal.games).toBe(3);
+    // The G blocks are those of the three people's games alone.
+    const plain = await exportRows(rowsOf(honestGames.flatMap((g) => g.batches)).map((r) => ({ ...r, newSender: (r.batch as TelemetryBatch).seq === 0 })));
+    const calPlain = Calibration.parse(JSON.parse(plain.fs.files.get(`${DIR}/calibration.json`)!));
+    for (const k of ["pace", "paceByDifficulty", "bossesByDifficulty", "fallsByDifficulty", "steps", "bosses"] as const) expect(cal[k], k).toEqual(calPlain[k]);
+  });
+
+  it("the lead's case (3 real plays from 3 senders, plus the 2 sessions a hostile sender can store in a day): the file keeps the real plays' median stage time and quit stage, and the game is not used across games (4 people, under 5)", async () => {
+    const id = "leadcase001";
+    const shape = (medianS: number, quitAt: number): SynthGame => {
+      const g = honest(id);
+      return {
+        ...g,
+        boss: undefined,
+        quests: g.quests.map((q) => ({ ...q, stages: q.stages.map((s, i) => ({ ...s, medianS, falls: 0, stuck: 0, help: 0, drop: i === quitAt ? 1 : 0 })) })),
+      };
+    };
+    // Real plays finish stages 0 and 1 in about 40 s and stop at stage 2; the hostile sender
+    // finishes stage 0 in three hours and stops at stage 1, both sessions.
+    const real = synthSessions(shape(40, 2), 3, 150);
+    const hostile = synthSessions(shape(10_800, 1), 2, 151);
+    const rows = rowsWithPeople([
+      ...honestGames,
+      { batches: real, isNew: () => true },
+      { batches: hostile, isNew: (n) => n === 0 },
+    ]);
+    const { fs } = await exportRows(rows);
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(sum.fared).toMatchObject({ sessions: 5, people: 4, confidence: "low" });
+    const realDt = real.flatMap((b) => b.ev).filter((e): e is Extract<TelemetryEvent, { e: "stage_done" }> => e.e === "stage_done" && e.i === 0).map((e) => e.dt);
+    expect(realDt).toHaveLength(3);
+    const s0 = sum.stages.find((s) => s.stage === 0)!;
+    expect(s0.finished).toBe(5);
+    // The median of five finishes is the third: always a real play's (histogram buckets round it a little).
+    expect(s0.medianS!).toBeGreaterThanOrEqual(Math.min(...realDt) * 0.9);
+    expect(s0.medianS!).toBeLessThanOrEqual(Math.max(...realDt) * 1.1);
+    expect(sum.fared.quitAt).toBe(`${firstQuest.id}#2`);
+    // Not used across games: the index lists it at low confidence; lessons and calibration leave it out.
+    const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
+    expect(index.games.find((g) => g.game === id)!.confidence).toBe("low");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain(id);
+  });
+
+  it("the reviewer's case: ONE accepted session repeating a first finish of stage 0 at three hours in 300 batches is one finish of six, and the median stays a real play's", async () => {
+    const id = "leadcase002";
+    const g = { ...honest(id), boss: undefined };
+    const real = synthSessions({ ...g, quests: g.quests.map((q) => ({ ...q, stages: q.stages.map((s) => ({ ...s, medianS: 40, drop: 0 })) })) }, 5, 152);
+    const q = firstQuest.id;
+    const k = firstQuest.stages[0]!.objective.type;
+    const head = { v: 1 as const, g: id, gv: 1, dev: "desktop" as const, inp: "keyboard" as const, kind: "top" as const, diff: "standard" as const, r: "2d" as const, played: 30, wall: 30 };
+    const hostile: TelemetryBatch[] = Array.from({ length: 300 }, (_x, seq) => ({
+      ...head, s: "hostileonesessionxxxx", seq,
+      ev: [
+        ...(seq === 0 ? [{ e: "begin" as const, t: 1 }] : []),
+        { e: "stage" as const, t: 1, q, i: 0, k, n: 1 },
+        { e: "stage_done" as const, t: 2, q, i: 0, k, dt: 10_800, falls: 0, n: 1 },
+      ],
+    }));
+    const rows = rowsWithPeople([...honestGames, { batches: real, isNew: () => true }, { batches: hostile, isNew: () => true }]);
+    const { fs } = await exportRows(rows);
+    const s0 = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!)).stages.find((s) => s.stage === 0 && s.quest === q)!;
+    expect(s0.reached).toBe(6);
+    expect(s0.finished).toBe(6);
+    expect(s0.medianS!).toBeLessThan(100);
   });
 });

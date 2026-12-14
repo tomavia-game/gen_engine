@@ -2,7 +2,7 @@
 
 /**
  * The Revise section of the creator area: how many edits are left, the request box, the
- * running request's stages, how the last one ended, and the history of published edits.
+ * running request's stages, how the last one ended, and the history of counted edits.
  * State lives in useRevision; this component only shows it and keeps the draft text.
  */
 import { useEffect, useId, useRef, useState } from "react";
@@ -12,11 +12,14 @@ import {
   charCount,
   editsLeft,
   editsLeftText,
-  FRESH_START,
+  freshStartText,
   historyNewestFirst,
+  historyOutcomeText,
   notifyHelp,
   promptProblem,
   REVISE_EXAMPLES,
+  unchangedLine,
+  USES_ONE_EDIT,
   whenText,
 } from "../../../lib/revise";
 import { StageLedger } from "../../make/StageLedger";
@@ -31,14 +34,14 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
   const [notify, setNotify] = useState(false);
   const [permission, setPermission] = useState<NotifyPermission>("default");
   const [touched, setTouched] = useState(false);
-  const ids = { box: useId(), count: useId(), help: useId(), notify: useId(), fresh: useId() };
+  const ids = { box: useId(), count: useId(), help: useId(), notify: useId(), fresh: useId(), uses: useId() };
 
   // Read on the client only (the server render knows nothing of the browser's permission).
   useEffect(() => setPermission(notifyPermission()), []);
 
   const problem = promptProblem(text);
   const over = text.trim().length > REVISION_LIMITS.promptChars;
-  const blocked = !!running || left === 0 || revision.submitting;
+  const blocked = !!running || left === 0 || revision.submitting || revision.broken;
   const help = notifyHelp(permission);
 
   async function toggleNotify(want: boolean) {
@@ -80,7 +83,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
         <div className={styles.failed} role="status" data-testid="revise-failed">
           <p className={styles.failedTitle}>{ended.notice.title}</p>
           {ended.notice.reason ? <p>{ended.notice.reason}</p> : null}
-          <p>Your game is unchanged, and this did not use one of your edits.</p>
+          <p data-testid="revise-count-line">{unchangedLine(ended.notice)}</p>
           {ended.notice.suggestions.length ? (
             <>
               <p className={styles.small}>You could ask for one of these instead:</p>
@@ -123,7 +126,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            aria-describedby={`${ids.count} ${ids.help} ${ids.fresh}`}
+            aria-describedby={`${ids.count} ${ids.help} ${ids.uses} ${ids.fresh}`}
             aria-invalid={touched && !!problem ? true : undefined}
             placeholder="Say what to change, for example: make the last boss easier."
             readOnly={blocked}
@@ -157,10 +160,6 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
           </label>
           {help ? <p className={styles.small}>{help}</p> : null}
 
-          <p id={ids.fresh} className={styles.fresh}>
-            {FRESH_START}
-          </p>
-
           {touched && problem ? (
             <p className={styles.error} role="alert">
               {problem}
@@ -172,11 +171,20 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
             </p>
           ) : null}
 
+          {/* Said before anything is sent, next to the button that sends it (rulings 6 and 17). */}
           <div className={styles.actions}>
             <button type="submit" className="btn btn-seal" disabled={blocked || (!!problem && touched)} data-testid="revise-submit">
               {revision.submitting ? <span className="spinner" aria-hidden="true" /> : null}
               Make this edit
             </button>
+            <div className={styles.before}>
+              <p id={ids.uses} className={styles.fresh} data-testid="revise-uses">
+                {USES_ONE_EDIT}
+              </p>
+              <p id={ids.fresh} className={styles.fresh} data-testid="revise-fresh">
+                {freshStartText(revision.open)}
+              </p>
+            </div>
           </div>
         </form>
       ) : null}
@@ -250,6 +258,9 @@ function History({ revision }: { revision: RevisionState }) {
               <time dateTime={new Date(e.at).toISOString()}>{whenText(e.at, now)}</time>
             </div>
             <p className={styles.entryPrompt}>“{e.prompt}”</p>
+            <p className={styles.small} data-testid="revise-history-outcome" data-outcome={e.outcome ?? "published"}>
+              {historyOutcomeText(e)}
+            </p>
             {e.changes.length ? (
               <ul className={styles.changes}>
                 {e.changes.map((c, i) => (

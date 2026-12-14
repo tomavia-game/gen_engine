@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_vintage_coupe",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_coupe",
+   "kind": "vehicle",
+   "name": "Vintage Coupe",
+   "tags": [
+    "vintage",
+    "coupe",
+    "vehicle",
+    "fast car",
+    "period",
+    "fast",
+    "noir",
+    "red",
+    "1930s",
+    "door",
+    "long",
+    "bonnet",
+    "swooping",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s two-door coupe with a long bonnet, swooping mudguards, round headlamps, whitewall tyres and deep red paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_coupe.webp",
+   "w": 1709,
+   "h": 272,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 188,
+      "h": 266,
+      "px": 94,
+      "py": 266
+     },
+     {
+      "x": 190,
+      "y": 7,
+      "w": 278,
+      "h": 265,
+      "px": 139,
+      "py": 265
+     },
+     {
+      "x": 470,
+      "y": 79,
+      "w": 354,
+      "h": 193,
+      "px": 177,
+      "py": 193
+     },
+     {
+      "x": 826,
+      "y": 35,
+      "w": 297,
+      "h": 237,
+      "px": 149,
+      "py": 237
+     },
+     {
+      "x": 1125,
+      "y": 0,
+      "w": 198,
+      "h": 272,
+      "px": 99,
+      "py": 272
+     }
+    ],
+    "top": [
+     {
+      "x": 1325,
+      "y": 85,
+      "w": 384,
+      "h": 187,
+      "px": 192,
+      "py": 94
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 188,
+      "h": 266,
+      "px": 94,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 7,
+   "hueShare": 0.883,
+   "colors": [
+    "#a73936",
+    "#782824",
+    "#c7554c",
+    "#481915",
+    "#767877"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_coupe#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:24.315Z"
+}

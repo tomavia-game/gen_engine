@@ -34,6 +34,10 @@ export function designKnowledge(view: View, genres: string[], tags: string[], n 
 
 const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
 
+/** What "no fighting" rules out, in the vocabulary's own words. Added to the axes of a no-combat game only. */
+export const NO_FIGHTING =
+  "No fighting, and that is a promise to the creator: no bosses, no quest or mission stage that defeats, clears or chases anything, no combat beats, no gate opened by beating a boss or clearing a place, every weapon of kind none (or no weapon), no companion who fights. The game is won by finishing its main quest or its finale, never by a fight. The climax is a set-piece of timing, puzzles or a chase the player runs, and the checklist includes the no-fighting requirement.";
+
 export function axesText(axes: Axes): string {
   const imp = axes.implies ?? {};
   const suggests = [
@@ -51,6 +55,10 @@ export function axesText(axes: Axes): string {
     `Combat: ${optionLabel("combat", axes.combat)}; world: ${optionLabel("structure", axes.structure)}; growth: ${optionLabel("progression", axes.progression)}; story: ${optionLabel("narrative", axes.narrative)}`,
     `Feel: ${optionLabel("tone", axes.mood)}${axes.tone ? ` (${axes.tone})` : ""}; length: ${optionLabel("length", axes.length)}; difficulty: ${axes.difficulty}. The feel sets look, sound, mood and word choice; it never makes text vaguer.`,
     suggests.length ? `These choices suggest: ${suggests.join("; ")}.` : "",
+    // Only for a game whose creator chose no fighting (study #49, sky-shepherd): every stage that
+    // reads the axes is told what that rules out, so no stage writes a fight a repair must remove.
+    // Every other game's prompts are unchanged.
+    axes.combat === "none" ? NO_FIGHTING : "",
     axes.references.length ? `References (feel and mechanics only, never names or content): ${axes.references.map((r) => r.feel).join(" | ")}` : "",
   ].filter(Boolean).join("\n");
 }
@@ -296,7 +304,7 @@ You are the narrative designer. Write one dialogue graph per NPC. Every conversa
 - Entry points (starts) are checked in order and the first whose conditions hold is used; the last has no conditions. Use them so characters react to progress: before and after their quest (quest op active/done), after the key choice (flag is), after the boss (flag set by a rule or quest). Typical graph: first meeting, a repeat line that restates the current step, and an after-the-event line that points to what is next.
 - You receive, per character, what they must tell the player (the step they give, with the target and place, what they sell, or a useful fact). Their first line says it, with those exact names. Never leave it out, never hint at it instead.
 - Actions in dialogue make things happen: start_quest for side quests, give_item for gifts, keys and letters, set_flag to remember choices, grant_ability rarely. Only reference ids that exist in the skeleton. Flags you test must be set somewhere (by you, a rule, or an object).
-- When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Each choice's text names only the action ("Accuse the gardener"), never its result. When the brief says a choice decides the ending, give each wrong option a lose action whose text says what went wrong and what to try, and set the quest's choice flag only on the right option. Name choice flags "chose_<option>" (a rules designer reacts to those names).
+- When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Each choice's text says its consequence. Name choice flags "chose_<option>" (a rules designer reacts to those names).
 - Keep it short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.
 
 ${open ? `${OPEN_NARRATIVE}\n\n` : ""}${stageSkills("narrative", open)}`;

@@ -17,9 +17,9 @@ import { baselineKey, type Baseline, type Baselines } from "./baseline";
 import { humanView, type EpochMap } from "./epoch";
 import { histQuantile, histMerge, type Hist } from "./hist";
 import {
-  bossStats, confidenceAcross, difficultyOf, finished, kindOf, passesFloors, stageRefs, type Difficulty,
+  bossStats, confidenceAcross, difficultyOf, finished, humanOk, kindOf, passesFloors, stageRefs, type Difficulty,
 } from "./summary";
-import { countQuartiles, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
+import { countQuartiles, getOwn, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
 
 /** People's time over the bot's is clamped to this range before any median. */
 export const RATIO_MIN = 0.25;
@@ -41,17 +41,24 @@ export interface PlayedGame {
   base: Baseline | null;
 }
 
-/** Every game's people's play in its latest content epoch, with its baseline; sorted by game id. */
+/**
+ * Every game's people's play in its latest content epoch, with its baseline; sorted by game id.
+ *
+ * The one place that decides which games count across games: lessons, the calibration's rows
+ * and the blocks G acts on all read this list. A game is in it only when its own confidence is
+ * "ok" (`humanOk`: TELEMETRY_LIMITS.minSessionsForConfidence sessions AND minPeopleForConfidence
+ * people), so one sender's sessions, or a game few people played, never move a cross-game number.
+ */
 export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {}, epochs: EpochMap = {}): PlayedGame[] {
   const out: PlayedGame[] = [];
   for (const acc of accs) {
-    const view = humanView(acc, epochs[acc.game]);
-    if (!view || view.v.began <= 0) continue;
-    const withBase = view.versions.find((n) => baselines[baselineKey(acc.game, n)]);
+    const view = humanView(acc, getOwn(epochs, acc.game));
+    if (!view || !humanOk(view.v)) continue;
+    const withBase = view.versions.find((n) => getOwn(baselines, baselineKey(acc.game, n)));
     out.push({
       game: acc.game, version: view.version, epoch: view.epoch, versions: view.versions,
       kind: kindOf(view.v), difficulty: difficultyOf(view.v), v: view.v,
-      base: withBase === undefined ? null : baselines[baselineKey(acc.game, withBase)]!,
+      base: withBase === undefined ? null : getOwn(baselines, baselineKey(acc.game, withBase))!,
     });
   }
   return out.sort((a, b) => (a.game < b.game ? -1 : a.game > b.game ? 1 : 0));
@@ -129,7 +136,7 @@ function bossGame(p: PlayedGame): BossGame | null {
     st.wonAt.forEach((n, i) => (wonAt[i] += n));
     st.quitAt.forEach((n, i) => (quitAt[i] += n));
     histMerge(winDt, b.winDt);
-    const bot = p.base?.bosses[ref];
+    const bot = getOwn(p.base?.bosses, ref);
     if (bot) {
       botS.push(bot.seconds);
       botA.push(bot.attempts);
@@ -188,7 +195,7 @@ export function buildCalibration(
       const s = r.s;
       if (!s.k || s.reach <= 0) continue;
       const m = mine.get(s.k) ?? mine.set(s.k, { dt: {}, bots: [], ratios: [], n: 0, stages: 0, falls: 0, help: 0, stuck: 0, reach: 0, done: 0 }).get(s.k)!;
-      m.n += s.dones;
+      m.n += s.dones - (s.replays ?? 0);
       m.stages++;
       histMerge(m.dt, s.dt);
       m.falls += s.falls;
@@ -207,7 +214,7 @@ export function buildCalibration(
     }
     if (options.stepKind) {
       for (const [ref, b] of Object.entries(p.v.bosses)) {
-        const bot = p.base?.bosses[ref];
+        const bot = getOwn(p.base?.bosses, ref);
         const human = histQuantile(b.winDt, 0.5);
         if (bot && bot.seconds > 0 && human !== null) push(gamePace, "boss", clampRatio(human / bot.seconds));
       }

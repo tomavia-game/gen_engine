@@ -18,6 +18,8 @@ export interface SfxCall {
   params: SoundParams;
   /** Seconds after now. */
   delay?: number;
+  /** Turn every other effect down by `db` for `s` seconds while this one plays (the vehicle blast). */
+  duck?: { db: number; s: number };
 }
 
 type Handler<E> = (e: E, c: MapContext) => SfxCall[];
@@ -39,6 +41,8 @@ export interface MapContext {
   guns: boolean;
   /** Open world: what a block is made of, for mining and placing sounds. */
   material(blockId: string): string;
+  /** Open world: a vehicle's kind by its spec id ("car" when unknown). */
+  vehicleKind(ref: string): string;
 }
 
 /** Tiles from the camera centre to full left or right. */
@@ -90,6 +94,37 @@ const JOB_SOUNDS = { start: "job_start", step: "job_step", done: "job_done", fai
 
 const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
 
+/** The vehicle blast turns the other effects down by about 6 dB for about 400 ms (research note, section 2.5). */
+export const BLAST_DUCK = { db: -6, s: 0.4 } as const;
+/** Blast size (sound strength) by vehicle kind; unknown kinds are a car. */
+const BLAST_SIZE: Record<string, number> = { heavy: 1, boat: 0.9, cart: 0.6, car: 0.7, fast_car: 0.7, hover: 0.6, bike: 0.4, mount: 0.4 };
+
+type Destruct = Extract<SimEvent, { t: "destruct" }>;
+
+/** What each destruction stage sounds like (destruction.ts). intact and gone are silent; wreck is the layered blast. */
+export const DESTRUCT_STAGE_SOUNDS: Record<Destruct["stage"], SoundName | null> = {
+  intact: null, dented: "metal_crunch", smoking: "engine_cough", burning: "veh_wreck", wreck: "veh_blast", gone: null,
+};
+
+/**
+ * Sounds for a change of damage stage. The sim fires, in one tick, `vehicle` wreck, `destruct`
+ * burning, `explosion` (with `source`) and `destruct` wreck: the fire's whoosh belongs to the
+ * `vehicle` event and the blast to `destruct` wreck, so neither sounds twice.
+ */
+export function destructSounds(e: Destruct, c: MapContext): SfxCall[] {
+  const sound = DESTRUCT_STAGE_SOUNDS[e.stage];
+  if (!sound) return [];
+  if (e.stage === "burning" && c.batch.some((b) => b.t === "vehicle" && b.state === "wreck" && b.id === e.id)) return [];
+  // A crash already sounds its own metal; a dent from it adds nothing.
+  if (e.stage === "dented" && c.batch.some((b) => b.t === "crash" && b.id === e.id)) return [];
+  if (e.stage === "wreck") {
+    const size = BLAST_SIZE[c.vehicleKind(e.ref)] ?? BLAST_SIZE.car!;
+    return [placed(c, e.x, e.y, sound, 9, { duck: BLAST_DUCK, params: { strength: size } })];
+  }
+  const priority = e.stage === "burning" ? 8 : 5;
+  return [placed(c, e.x, e.y, sound, priority, { vol: e.stage === "dented" ? 0.8 : e.stage === "smoking" ? 0.7 : 1 })];
+}
+
 export const EVENT_SOUNDS: EventSounds = {
   hit: (e, c) => {
     // The player's own damage is voiced by player_hurt.
@@ -134,7 +169,11 @@ export const EVENT_SOUNDS: EventSounds = {
     const ent = c.state.entities.find((x) => x.id === e.id);
     return ent?.kind === "boss" ? [placed(c, e.x, e.y, "boss_tell", 8)] : [placed(c, e.x, e.y, "tell", 6)];
   },
-  explosion: (e, c) => [placed(c, e.x, e.y, "explosion", 7, { params: { element: e.element, strength: Math.min(1, e.r / 4) } })],
+  explosion: (e, c) => {
+    // A vehicle going up: its `destruct` wreck event plays the layered blast, so the generic one stays quiet.
+    if (e.source !== undefined && c.batch.some((b) => b.t === "destruct" && b.stage === "wreck" && b.id === e.source)) return [];
+    return [placed(c, e.x, e.y, "explosion", 7, { params: { element: e.element, strength: Math.min(1, e.r / 4) } })];
+  },
   pickup: (e, c) => {
     const kind = c.itemKind(e.item) ?? "consumable";
     const params: SoundParams = kind === "currency" ? { streak: c.streak() } : {};
@@ -169,6 +208,8 @@ export const EVENT_SOUNDS: EventSounds = {
     vol: e.state === "siren_on" || e.state === "siren_off" ? 0.6 : 1,
   })],
   crash: (e, c) => [placed(c, e.x, e.y, "crash", 7, { params: { strength: Math.min(1, e.speed / 20) } })],
+  // Damage stages (destruction.ts).
+  destruct: (e, c) => destructSounds(e, c),
   wanted: (e) => {
     if (e.level === e.from) return [];
     return [call(e.level > e.from ? "wanted_up" : "wanted_down", 9)];
@@ -240,13 +281,14 @@ export class EventMapper {
   private items = new Map<string, ItemKind>();
   private gunIds = new Set<string>();
   private materials = new Map<string, string>();
+  private vehicleKinds = new Map<string, string>();
   private guns: boolean;
-
   constructor(spec: GameSpec) {
     for (const it of spec.items) this.items.set(it.id, it.kind);
     this.guns = !!spec.open?.arsenal;
     if (spec.open) for (const w of spec.weapons) if (w.ammo) this.gunIds.add(w.id);
     for (const b of spec.blocks ?? []) this.materials.set(b.id, blockMaterial(b));
+    for (const v of spec.vehicles ?? []) this.vehicleKinds.set(v.id, v.kind);
   }
 
   map(events: readonly SimEvent[], state: SimState, now: number): SfxCall[] {
@@ -260,6 +302,7 @@ export class EventMapper {
       isGun: (id) => this.gunIds.has(id),
       guns: this.guns,
       material: (id) => this.materials.get(id) ?? "stone",
+      vehicleKind: (ref) => this.vehicleKinds.get(ref) ?? "car",
       at: (x, y) => {
         const dx = x - cam.x;
         const dy = y - cam.y;

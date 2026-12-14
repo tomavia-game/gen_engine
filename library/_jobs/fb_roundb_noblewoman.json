@@ -1,0 +1,122 @@
+{
+ "job": "fb_roundb_noblewoman",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_noblewoman",
+   "kind": "character",
+   "name": "Lady in an Evening Gown",
+   "tags": [
+    "lady",
+    "evening",
+    "gown",
+    "npc",
+    "modern",
+    "adult",
+    "hotel",
+    "manor",
+    "noble",
+    "guest",
+    "mystery",
+    "humanoid",
+    "civilian",
+    "period",
+    "blue"
+   ],
+   "desc": "NPC: an elegant adult woman in her fifties with grey hair pinned up, a long dark blue evening gown, a pearl necklace and a fur stole.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_noblewoman.webp",
+   "w": 832,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 95,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 97,
+      "y": 9,
+      "w": 159,
+      "h": 312,
+      "px": 77,
+      "py": 312
+     },
+     {
+      "x": 258,
+      "y": 8,
+      "w": 167,
+      "h": 313,
+      "px": 82,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 427,
+      "y": 1,
+      "w": 142,
+      "h": 320,
+      "px": 47,
+      "py": 320
+     },
+     {
+      "x": 571,
+      "y": 0,
+      "w": 129,
+      "h": 321,
+      "px": 47,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 702,
+      "y": 9,
+      "w": 130,
+      "h": 312,
+      "px": 70,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.447,
+   "colors": [
+    "#464659",
+    "#ebb787",
+    "#2c2a37",
+    "#da9767",
+    "#a67b56"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_noblewoman#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:28.696Z"
+}

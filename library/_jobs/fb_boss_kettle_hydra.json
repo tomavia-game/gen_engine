@@ -1,0 +1,109 @@
+{
+ "job": "fb_boss_kettle_hydra",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_kettle_hydra",
+   "kind": "boss",
+   "name": "Kettle Hydra",
+   "tags": [
+    "kettle",
+    "hydra",
+    "kitchen",
+    "steam",
+    "copper",
+    "boss",
+    "village",
+    "construct",
+    "beast",
+    "giant",
+    "black",
+    "headed",
+    "whose",
+    "heads",
+    "aimed burst"
+   ],
+   "desc": "A village boss, a three-headed hydra whose heads are whistling copper kettles on long jointed steaming spout necks, rising from one big black iron stove pot; suits aimed_burst, sweep_melee, rain attack patterns.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "factory"
+   ],
+   "file": "boss/bos_kettle_hydra.webp",
+   "w": 1675,
+   "h": 981,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 483,
+      "h": 493,
+      "px": 237,
+      "py": 493
+     }
+    ],
+    "tell": [
+     {
+      "x": 485,
+      "y": 0,
+      "w": 547,
+      "h": 494,
+      "px": 251,
+      "py": 494
+     }
+    ],
+    "attack": [
+     {
+      "x": 1034,
+      "y": 31,
+      "w": 641,
+      "h": 463,
+      "px": 264,
+      "py": 463
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 496,
+      "w": 564,
+      "h": 485,
+      "px": 238,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.867,
+   "colors": [
+    "#483835",
+    "#271a18",
+    "#775648",
+    "#987666",
+    "#d8b9a7"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "beast",
+    "giant",
+    "aimed_burst",
+    "sweep_melee",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_kettle_hydra#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:44.816Z"
+}

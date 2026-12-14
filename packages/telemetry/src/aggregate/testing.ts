@@ -7,7 +7,7 @@
  */
 import { telemetryKindOf, type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryKind } from "@gen/spec";
 import { foldBatch, newGameAcc, type GameAcc } from "./acc";
-import { sanitizeBatch, type ClosedSet } from "./closed";
+import { allowedGridShape, sanitizeBatch, type ClosedSet } from "./closed";
 
 export interface SynthStage {
   /** Objective type. */
@@ -47,7 +47,8 @@ export interface SynthGame {
   /** Fought after the last quest; winning it wins the game. Without one, finishing the quests wins. */
   boss?: SynthBoss;
   /** The area played in, in tiles, and the grid cell size. */
-  area?: { id: string; w: number; h: number; cs: number };
+  /** The area played in, in tiles (grids take the recorder's shape for this size). */
+  area?: { id: string; w: number; h: number };
   /** Chance a session leaves the page once and comes back (a quit then a resume). */
   away?: number;
   /** Enemy ids that knock the player down besides hazards (default ["grunt"]). */
@@ -88,8 +89,11 @@ interface Timed {
 }
 
 /** The batches of one session, in order. */
+const DEFAULT_AREA = { id: "field", w: 120, h: 80 };
+
 export function synthSession(game: SynthGame, rand: () => number): TelemetryBatch[] {
-  const area = game.area ?? { id: "field", w: 120, h: 80, cs: 8 };
+  const area = game.area ?? DEFAULT_AREA;
+  const shape = allowedGridShape(area.w, area.h);
   const foes = game.foes?.length ? game.foes : ["grunt"];
   const s = Array.from({ length: 20 }, () => ALPHABET[Math.floor(rand() * 64)]).join("");
   const out: Timed[] = [];
@@ -172,15 +176,23 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
     const upto = chunk[chunk.length - 1]!.played;
     const dp = Math.max(0, Math.round((upto - lastPlayed) * 10) / 10);
     lastPlayed = upto;
-    const gw = Math.ceil(area.w / area.cs);
-    const gh = Math.ceil(area.h / area.cs);
+    // Cells are drawn on a fixed 8-tile lattice (so the random stream, and every other number of
+    // a synthetic session, does not depend on the grid shape) and sent in the recorder's shape.
+    const gw = Math.ceil(area.w / 8);
+    const gh = Math.ceil(area.h / 8);
     const c: number[] = [];
     const used = new Set<number>();
     for (let m = 0; m < 4; m++) {
       const idx = Math.floor(rand() * gw * gh);
       if (used.has(idx)) continue;
       used.add(idx);
-      c.push(idx, 1 + Math.floor(rand() * 20));
+      const cx = Math.min(shape.w - 1, Math.floor(((idx % gw) * 8) / shape.cs));
+      const cy = Math.min(shape.h - 1, Math.floor((Math.floor(idx / gw) * 8) / shape.cs));
+      const n = 1 + Math.floor(rand() * 20);
+      const at = cy * shape.w + cx;
+      const k = c.findIndex((x, j) => j % 2 === 0 && x === at);
+      if (k >= 0) c[k + 1]! += n;
+      else c.push(at, n);
     }
     batches.push({
       v: 1, s, g: game.id, gv: game.version ?? 1, seq: batches.length,
@@ -188,7 +200,7 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
       r: game.kind.startsWith("open") ? "3d" : "2d",
       played: dp, wall: Math.round(dp * 11) / 10,
       ev: chunk.map((x) => x.ev),
-      grid: [{ a: area.id, cs: area.cs, w: gw, h: gh, c }],
+      grid: [{ a: area.id, cs: shape.cs, w: shape.w, h: shape.h, c }],
       acts: { jump: 1 + Math.floor(rand() * 30), attack: Math.floor(rand() * 10) },
       fps: [0, 0, 1, 2, Math.max(0, Math.round(dp) - 3)],
       ...(rand() < 0.05 ? { rebound: ["jump"] } : {}),
@@ -245,22 +257,43 @@ export function closedFor(game: SynthGame): ClosedSet {
     if (q.main !== false) main.push(q.id);
   }
   const bosses = game.boss ? [game.boss.ref] : [];
+  const area = game.area ?? DEFAULT_AREA;
   return {
-    stages, main: main.sort(), missions: {}, areas: [(game.area ?? { id: "field" }).id], bosses,
+    stages, main: main.sort(), missions: {}, areas: [area.id], bosses, areaSizes: { [area.id]: { w: area.w, h: area.h } },
     causes: [...(game.foes?.length ? game.foes : ["grunt"]), ...bosses].sort(),
     kind: game.kind, difficulty: game.diff ?? "standard",
   };
 }
 
-/** Folds raw batches into an accumulator through a closed set, as the export does. */
-export function foldThrough(acc: GameAcc, batches: readonly TelemetryBatch[], closed: ClosedSet): GameAcc {
-  for (const b of batches) foldBatch(acc, sanitizeBatch(b, closed).batch);
+/**
+ * What the route would store beside a synthetic batch: `newSender` on every session's first
+ * batch (people's play only), as if each session were a different person.
+ */
+export function synthNewSender(batch: { seq: number; auto?: boolean }): boolean {
+  return batch.seq === 0 && !batch.auto;
+}
+
+/**
+ * Folds raw batches into an accumulator through a closed set, as the export does. Each
+ * session counts as a new person unless `people` says otherwise ("one": every session is one
+ * sender's, so only the first counts).
+ */
+export function foldThrough(acc: GameAcc, batches: readonly TelemetryBatch[], closed: ClosedSet, people: "each" | "one" | "none" = "each"): GameAcc {
+  let first = true;
+  for (const b of batches) {
+    let newSender = people !== "none" && synthNewSender(b);
+    if (newSender && people === "one") {
+      newSender = first;
+      first = false;
+    }
+    foldBatch(acc, sanitizeBatch(b, closed).batch, { newSender });
+  }
   return acc;
 }
 
-/** The accumulator of `sessions` synthetic sessions of a game. */
-export function accOf(game: SynthGame, sessions: number, seed: number): GameAcc {
-  return foldThrough(newGameAcc(game.id), synthSessions(game, sessions, seed), closedFor(game));
+/** The accumulator of `sessions` synthetic sessions of a game (each from a different person unless `people` says otherwise). */
+export function accOf(game: SynthGame, sessions: number, seed: number, people: "each" | "one" | "none" = "each"): GameAcc {
+  return foldThrough(newGameAcc(game.id), synthSessions(game, sessions, seed), closedFor(game), people);
 }
 
 /**
@@ -269,7 +302,11 @@ export function accOf(game: SynthGame, sessions: number, seed: number): GameAcc 
  */
 export function synthFromSpec(
   id: string, spec: GameSpec, areaId: string,
-  opts: { medianS?: (k: string) => number; drop?: (k: string) => number; boss?: Partial<SynthBoss>; version?: number; auto?: boolean } = {},
+  opts: {
+    medianS?: (k: string) => number; drop?: (k: string) => number; boss?: Partial<SynthBoss>; version?: number; auto?: boolean;
+    /** The area's real size in tiles (the closed set's `areaSizes`); default 64 by 48. */
+    areaSize?: { w: number; h: number };
+  } = {},
 ): SynthGame {
   const b = spec.bosses[0];
   return {
@@ -286,7 +323,7 @@ export function synthFromSpec(
       })),
     })),
     ...(b ? { boss: { ref: b.id, winP: 0.4, medianWinS: 60, patience: 6, ...opts.boss } } : {}),
-    area: { id: areaId, w: 64, h: 48, cs: 8 },
+    area: { id: areaId, w: opts.areaSize?.w ?? 64, h: opts.areaSize?.h ?? 48 },
     foes: spec.enemies.map((e) => e.id),
     ...(opts.auto ? { auto: true } : {}),
   };

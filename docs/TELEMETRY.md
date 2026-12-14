@@ -1,0 +1,59 @@
+# Play telemetry
+
+How people really play the games made with gen_engine, recorded anonymously and fed back into later games. This page is the short reference: the rules, the constants and where each lives. The design, its decisions and the evidence are in [feedback/streams/h-telemetry.md](feedback/streams/h-telemetry.md); what is collected, how long it is kept and how to switch it off is in [OPERATIONS.md](OPERATIONS.md) ("Play telemetry"); the package is described in [`packages/telemetry/README.md`](../packages/telemetry/README.md) and in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## The path
+
+```
+player shell (packages/runtime/src/telemetry) -> recorder (packages/telemetry/src/record)
+  -> POST /api/telemetry (packages/server/src/telemetry.ts) -> private table, 90 days
+  -> telemetry-export workflow (packages/server/scripts/telemetry-export.ts, packages/telemetry/src/aggregate)
+  -> telemetry/ in the repository, and a private live copy in the table
+  -> PipelineHost.playData -> the pipeline's design context, verification's human model, the reference ranking
+```
+
+## The rules
+
+1. **Anonymous.** A batch holds a random id made for one play, the game and version, and events built from ids of the game's own spec, fixed words and small numbers. No account, name, free text, address or user agent. A beacon is a same-origin request, so the browser attaches the site's cookies to it like to any other; the site sets none for players, and the server never reads a cookie on this route. The contract is `TelemetryBatch` in `packages/spec/src/telemetry.ts`; it is strict, so a field that is not listed is refused.
+2. **The player decides.** A line on the play page says play data is recorded; the pause menu switches it off; Do Not Track and Global Privacy Control count as off. Verification modes, drafts and games without an id are never recorded.
+3. **Nothing a client sends is trusted.** Objective kinds and action names must be in the engine's vocabulary at the route. At the export every id is checked against the game's own published bundle (`sanitizeBatch`); what the game does not have is dropped, and the build id never reaches a file. Lessons name only vocabulary ids and fixed words, are written by code from numbers, and are checked again before they enter a prompt.
+4. **One sender cannot move a game's numbers alone.** The route records at most two plays per sender per game per day as people; later ones are answered and not stored. A play exists only if its first batch was accepted. The only thing kept about a sender is a counter under a keyed hash of the address (the key: the address, the UTC day, a random secret made for that day and held only in the table, and `TELEMETRY_SALT` when set); it expires with the counter after two days and never reaches the export, a log or a file. The stored record of a sender's first play of a game that day carries one anonymous bit, and the export adds those up as `people`.
+5. **Scripted play is not people.** A browser driven by automation marks its batches `auto`. They are exported in their own section of a game's file and never count toward people, a floor or any number the pipeline reads. The mark is a label the client sets, not proof of scripted play, and is trusted only to lower what a session counts for.
+6. **Raw data is private and expires; the files are aggregates.** Raw batches live in the private table for 90 days, never in the bucket, with the arrival time in whole minutes only (key, record and expiry). The export is incremental (a cursor in `telemetry/state.json`; it passes no batch younger than its settle window, three minutes, which covers a whole minute of arrival) and keeps each game's mergeable accumulator in the game's own file. Only the workflow's run on `main` (`TELEMETRY_EXPORT_WRITE=1`) writes production's private pending store and live copy; any other run against production is a dry run.
+7. **Play data belongs to a content epoch**: the versions of a game since its last publish that was not a controls save.
+8. **Play data never starts a deploy.** The export commits under `telemetry/` only, with `[skip ci]`, and writes a private live copy that the running functions read through `PipelineHost.playData`. `PIPELINE_TELEMETRY=0` switches its use off; `TELEMETRY=0` switches collection off.
+
+## The floors
+
+All in `TELEMETRY_LIMITS` (`packages/spec/src/telemetry.ts`), and nowhere else:
+
+| Constant | Value | What it gates |
+|---|---|---|
+| `minSessionsForPositions` | 3 | A game's own numbers appear in its file only from this many plays that began (scripted plays: the same number, for the automated section) |
+| `minPeopleForGame` | 3 | and from this many distinct senders (counted once per day) |
+| `minSessionsForConfidence` | 10 | A game's numbers are "ok" (used by the index ranking, lessons and calibration) only from this many plays |
+| `minPeopleForConfidence` | 5 | and this many distinct senders |
+| `minGamesForConfidence` | 3 | A number that crosses games (a lesson, a calibration row, the blocks verification reads) is "ok" only from this many distinct games |
+
+A session contributes each first reach, first finish and boss attempt once (the export deduplicates per session before folding, and the route stores each batch number of a session once), so with at most two recorded plays per sender per day and five senders needed, one sender is at most two of six finishes of a stage, under half, and a median stays inside the range of the honest plays. A sender counts once per UTC day: the same address on five days is five people. The pipeline applies a second, stricter check where a lesson enters a prompt (`packages/pipeline/src/lessons.ts`).
+
+What stays possible, on purpose stated: a sender who returns on several days or uses several addresses counts as several; someone who knows a published game's ids can send false outcomes for it inside these caps.
+
+## The caps at the route
+
+Environment variables of the API function, with their defaults: `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 2, `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 40, `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` 3000, `TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY` 6000, `TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY` 300, `TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY` 200, `TELEMETRY_MAX_BATCHES_PER_DAY` 20000. Beyond a per-sender batch cap or the daily total the answer is 429; beyond a per-game cap or a per-sender session cap it is 204 and nothing is stored. A batch is at most 24 kB, a play at most 400 batches (`TELEMETRY_LIMITS`). A `begin` event only on a play's first batch (`seq` 0) and at most one there; at most one `end` in any batch; otherwise 400.
+
+A caller who talks to the API's public address directly can present any sender address (the sender is the leftmost `X-Forwarded-For` entry), so the per-sender caps and the `people` count resist accident and casual misuse, not a determined caller. What bounds such a caller is the per-game and global caps, the closed sets and the floors of distinct games. Closing it needs a secret shared by the site and the API, which is not set up yet.
+
+Worst case with every cap reached, per day (DynamoDB on-demand, assumed $0.625 per million write units and $0.25 per GB-month): 20,000 stored batches of at most 24 kB at 24 write units each (0.48 million units, 0.48 GB) and at most six one-unit counter writes each (0.12 million), so about 0.6 million write units, about $0.38 a day. Kept 90 days, the batches level off at about 43 GB, about $11 a month; with the writes about $22 a month in all (about 75 cents a day), and only if the caps are filled every day. Refused requests are not bounded by the caps: each costs up to five one-unit counter writes (about $3 per million) and a Lambda invocation, limited only by the rate the function URL accepts. `docs/OPERATIONS.md` ("Play telemetry") has the breakdown.
+
+## The files
+
+`telemetry/games/<id>.json` (one game: per stage reached, finished, median time, falls, retries, stuck; bosses by attempt; where people stop; a heat grid; scripted play apart), `telemetry/index.json` (one row per game), `telemetry/lessons.json` and `LESSONS.md` (findings across games), `telemetry/calibration.json` (people against the profile that proved each game), `telemetry/state.json` (the export's cursor). Formats: `GameSummary`, `TelemetryIndex`, `Lessons`, `Calibration` in `packages/spec/src/telemetry.ts`.
+
+## Checking it
+
+- `scripts/heavy.sh pnpm vitest run packages/telemetry packages/server/src/telemetry.test.ts packages/server/src/telemetry.path.test.ts packages/pipeline/src/lessons.test.ts packages/pipeline/src/lessons.seam.test.ts`
+- The browser flow: `scripts/flows.sh telemetry`, or the long form with the export: `scripts/heavy.sh --browser node apps/web/scripts/telemetry-e2e.mjs --full --out <dir>`.
+- The export by hand: `STORAGE=local pnpm --filter @gen/server telemetry:export`; on the live data: append a dated line to `telemetry/export-request` on `main`. A look at the live data without writing it: the same with `STORAGE=aws` (and the table, bucket and CDN variables) and `TELEMETRY_DIR` set to a scratch folder, without `TELEMETRY_EXPORT_WRITE`: a dry run (`docs/OPERATIONS.md`, "Running the export").
+- The dry run and the raw keys: `scripts/heavy.sh pnpm vitest run packages/server/src/telemetryExport.test.ts packages/server/src/telemetry.path.test.ts packages/server/src/storage/aws.test.ts`.

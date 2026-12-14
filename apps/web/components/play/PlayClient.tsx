@@ -7,6 +7,7 @@ import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { SAVANT_COPY } from "../../lib/models";
+import { difficultyLabel } from "../../lib/site";
 import { jobNotes, type JobNoteGroup } from "../../lib/notes";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
@@ -32,9 +33,13 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   // The creator's own browser remembers which model wrote this game (lib/creator.ts); others are not told.
   const [savant, setSavant] = useState(game.model === "savant");
   const [bundle, setBundle] = useState<GameBundle>();
+  /** The site's health says it collects play telemetry: only then does the player start the collector and the page say so. */
+  const [telemetryOn, setTelemetryOn] = useState(false);
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
+  // The play-data notice as a card over the stage: the whole sentence, wrapped, never clipped by the bar.
+  const [dataCard, setDataCard] = useState(false);
   // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
   // The creator's note: the game is in the gallery, with the job's notes (lib/notes.ts: what changed, what it reused, ...).
@@ -93,9 +98,14 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     let alive = true;
     setLoadError(undefined);
     setBundle(undefined); // a new version (specUrl) shows the curtain while it loads
-    api
-      .getBundle(game.specUrl)
-      .then((b) => alive && setBundle(b))
+    // Health is read once per page and shared; the bundle is shown only once it is known, so the
+    // player mounts with telemetry on or off from the start (null health: off).
+    Promise.all([api.getBundle(game.specUrl), api.health()])
+      .then(([b, h]) => {
+        if (!alive) return;
+        setTelemetryOn(h?.telemetry === true);
+        setBundle(b);
+      })
       .catch((err: unknown) => alive && setLoadError(err instanceof ApiError ? err.message : "We couldn't load this game."));
     return () => {
       alive = false;
@@ -109,6 +119,40 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     const t = setTimeout(() => setStageEmpty(!stageRef.current?.querySelector("canvas")), 2500);
     return () => clearTimeout(t);
   }, [bundle, showNotice]);
+
+  // The site's health is asked for as the page opens, so the curtain can show the notice while the game loads.
+  useEffect(() => {
+    let alive = true;
+    void api.health().then((h) => alive && h?.telemetry === true && setTelemetryOn(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // The card opens by itself once when a game arrives, while the game's own title screen waits for a
+  // first press, and is gone with that press: it is read before play, never over it. After that it
+  // opens only from the bar's "Play data" label.
+  useEffect(() => {
+    if (!bundle || !telemetryOn) return;
+    setDataCard(true);
+  }, [bundle, telemetryOn]);
+  useEffect(() => {
+    if (!dataCard) return;
+    const stage = stageRef.current;
+    const close = () => setDataCard(false);
+    // Any key that is not just moving focus to the card, and any press on the stage, is the player going on.
+    const onKey = (e: KeyboardEvent) => {
+      // Keys pressed on the card or on the label that opens it belong to them, not to the game.
+      const on = e.target instanceof Element ? e.target.closest('#telemetry-card, [data-testid="telemetry-tag"]') : null;
+      if (!on && e.key !== "Tab" && e.key !== "Shift") close();
+    };
+    window.addEventListener("keydown", onKey);
+    stage?.addEventListener("pointerdown", close);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      stage?.removeEventListener("pointerdown", close);
+    };
+  }, [dataCard]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -185,7 +229,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
-            telemetry={TELEMETRY}
+            telemetry={telemetryOn ? TELEMETRY : undefined}
             onSaveControls={onSaveControls}
             className={styles.player}
           />
@@ -220,9 +264,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <span className="spinner" aria-hidden="true" /> Unrolling the map…
             </p>
           )}
-          <p className={styles.telemetryNote} data-testid="telemetry-note">
-            {TELEMETRY_NOTE}
-          </p>
+          {telemetryOn ? (
+            <p className={styles.telemetryNote} data-testid="telemetry-note">
+              {TELEMETRY_NOTE}
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -245,16 +291,23 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           <span className={styles.barName}>{game.title}</span>
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
+          {difficultyLabel(game.difficulty) ? (
+            <span className={styles.levelTag} title="The difficulty it was made and playtested for" data-testid="difficulty-tag">
+              {difficultyLabel(game.difficulty)}
+            </span>
+          ) : null}
           {savant ? (
             <span className={styles.modelTag} title={SAVANT_COPY.tag} data-testid="model-tag">
               <span className="visually-hidden">Written with </span>
               {SAVANT_COPY.short}
             </span>
           ) : null}
-          {/* Stays in the bar while the game is on screen; the curtain shows the same line in full before play. */}
-          <span className={styles.dataTag} title={TELEMETRY_NOTE} data-testid="telemetry-tag">
-            Anonymous play data is recorded. Turn it off in the pause menu.
-          </span>
+          {/* A short label that always fits; the whole sentence is the card over the stage. */}
+          {telemetryOn ? (
+            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag">
+              Play data
+            </button>
+          ) : null}
         </div>
         <div className={styles.tools}>
           {isCreator && game.published ? (
@@ -302,6 +355,15 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             </button>
           </div>
           <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+        </div>
+      ) : null}
+
+      {telemetryOn && dataCard ? (
+        <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
+          <p>{TELEMETRY_NOTE}</p>
+          <button type="button" className={styles.dataCardClose} onClick={() => setDataCard(false)} aria-label="Close this notice">
+            OK
+          </button>
         </div>
       ) : null}
 

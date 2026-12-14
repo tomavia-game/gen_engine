@@ -77,7 +77,8 @@ describe("no key to nothing after a rung that opens locks (#67)", () => {
     const authored = clone(FIXTURES.top_lanternfox!);
     const out = openFix.apply(clone(authored)).spec;
     const changes = creatorChanges(authored, out);
-    expect(changes).toContainEqual(expect.stringMatching(/^Locks? (was|were) opened to make the game playable: .+\.$/));
+    // The opened lock is said once, in the change list's own sentence for an opened way.
+    expect(changes.filter((l) => /Mill Cellars/.test(l) && /no longer needs/.test(l))).toHaveLength(1);
     expect(changes).toContainEqual(expect.stringMatching(/^Keys? (was|were) cut because no lock needs (it|them) any more: .+\.$/));
   });
 

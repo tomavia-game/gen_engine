@@ -16,7 +16,7 @@
  * Not played: growing a crop from seed (planting and waiting); a food only that gives
  * leaves the bot stuck with a note saying so.
  */
-import { Flag, Tile, districtAt, type Creature, type Objective } from "@gen/spec";
+import { CREATURES, Flag, Tile, districtAt, t5, type Creature, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 
@@ -77,7 +77,7 @@ const SHORE_REACH = 140;
  * lives in (the sim draws the catch from the fish named for the bobber's district, else from those named for
  * none). Spots in `bad` (given up as out of reach) are passed over.
  */
-function shore(bot: OpenBot, list: Creature[], bad: Set<number>): { x: number; y: number; wx: number; wy: number } | null {
+function shore(bot: OpenBot, list: Creature[], bad: Set<number>, reach = SHORE_REACH): { x: number; y: number; wx: number; wy: number } | null {
   const area = bot.area();
   const all = creatures(bot).filter((c) => c.kind === "fish");
   const want = new Set(list.map((c) => c.id));
@@ -98,7 +98,7 @@ function shore(bot: OpenBot, list: Creature[], bad: Set<number>): { x: number; y
   const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= area.w || y >= area.h ? Tile.Solid : area.tiles[y * area.w + x]!);
   let best: { x: number; y: number; wx: number; wy: number } | null = null;
   let bd = Infinity;
-  for (let r = 1; r <= SHORE_REACH && r - 2 <= bd; r++) {
+  for (let r = 1; r <= reach && r - 2 <= bd; r++) {
     for (let i = -r; i <= r; i++) {
       for (const [wx, wy] of [[mx + i, my - r], [mx + i, my + r], [mx - r, my + i], [mx + r, my + i]] as const) {
         if (tile(wx, wy) !== Tile.Water || !here(wx, wy)) continue;
@@ -132,7 +132,9 @@ export function fishSource(bot: OpenBot, item: string, why: string): Goal | null
   if (k && k.item === item && k.area === bot.state.areaId && !bot.fishBad.has(Math.floor(k.y) * bot.area().w + Math.floor(k.x))) {
     return { kind: "fish", area: k.area, x: k.x, y: k.y, wx: k.wx, wy: k.wy, why: `${why}: fish for ${item}` };
   }
-  const spot = shore(bot, list, bot.fishBad);
+  // The fish's water may lie past the near search (ice-shelf, study round A: the lake of the char's district was at
+  // the far edge of the map, 200 tiles from home): then the whole map is searched once.
+  const spot = shore(bot, list, bot.fishBad) ?? shore(bot, list, bot.fishBad, Math.max(bot.area().w, bot.area().h));
   if (!spot) return { kind: "stuck", why, note: `no water's edge in reach where ${list.map((c) => c.name).join(" or ")} can be caught` };
   bot.fishing = { item, area: bot.state.areaId, ...spot };
   return { kind: "fish", area: bot.state.areaId, ...spot, why: `${why}: fish for ${item}` };
@@ -157,16 +159,27 @@ export function tameGoal(bot: OpenBot, o: Objective): Goal | null {
   if (!list.length || !bot.area().open) return null;
   const s = bot.survival;
   const have = (item: string) => bot.state.player.inventory[item] ?? 0;
-  // Prefer an animal whose food is held.
-  const fed = list.filter((c) => have(c.food) > 0);
-  if (!fed.length) {
-    const c = list[0]!;
+  // The animal being tamed is kept until it is tame or gone: feeds count per animal, so feeding whichever is
+  // nearest each time tames none (a stored game: one fish at a time, a different husky each trip, 300 s).
+  const st = bot.state;
+  const mem = taming.get(bot);
+  const kept = mem ? st.entities.find((x) => x.id === mem.id && x.kind === "creature" && x.hp > 0 && !(x.flags & Flag.Tame)) : undefined;
+  if (mem && !kept) taming.delete(bot);
+  // Prefer an animal whose food is held; before the first feed, hold every feed the taming takes, so they
+  // follow one another as a person's would.
+  const want = (c: Creature) => (kept ? 1 : t5(CREATURES.feeds, c.hp));
+  const ready = (kept ? list.filter((c) => c.id === kept.ref) : list).filter((c) => have(c.food) >= want(c));
+  if (!ready.length) {
+    const c = (kept ? list.find((x) => x.id === kept.ref) : undefined) ?? list[0]!;
     const why = `tame ${c.name}: get ${c.food} to feed it`;
-    const g = s?.need(c.food, 1, why) ?? wildSource(bot, c.food, why) ?? fishSource(bot, c.food, why);
+    const g = s?.need(c.food, want(c), why) ?? wildSource(bot, c.food, why) ?? fishSource(bot, c.food, why);
     return g ?? { kind: "stuck", why, note: `the bot cannot get ${c.food} (grown food is not played)` };
   }
-  const st = bot.state;
-  const e = nearestAnimal(bot, new Set(fed.map((c) => c.id)));
-  if (!e) return roam(bot, fed, `tame ${fed[0]!.name}: find one`);
-  return { kind: "feed", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `tame ${fed.find((c) => c.id === st.entities.find((x) => x.id === e.id)?.ref)?.name}: feed it` };
+  const e = kept ? { id: kept.id, x: kept.x, y: kept.y } : nearestAnimal(bot, new Set(ready.map((c) => c.id)));
+  if (!e) return roam(bot, ready, `tame ${ready[0]!.name}: find one`);
+  taming.set(bot, { id: e.id });
+  return { kind: "feed", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `tame ${ready.find((c) => c.id === st.entities.find((x) => x.id === e.id)?.ref)?.name}: feed it` };
 }
+
+/** The animal each bot is taming (see tameGoal). */
+const taming = new WeakMap<OpenBot, { id: number }>();
