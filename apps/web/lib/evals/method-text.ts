@@ -26,6 +26,16 @@ export const JUDGING_TEXT = [
   "The judges are models, not people, and they belong to one of the families compared in the drawing suite. In that suite they scored two OpenAI models above every Claude model, so the scores do not simply favour their own family, but a person might still judge differently. The picking suite's gold set was labelled by two models (one Claude, one OpenAI) that never saw each other's answers; they agree on 95% of slots (Cohen's kappa 0.80).",
 ];
 
+/** What the ranked runs found, in plain sentences; every figure is in the suite pages. */
+export const FINDINGS_TEXT = [
+  "Picking art from the library: all seven text models agree with the labelled answers on about 94% of slots, against 90% for the engine's own search with no model. The models tie, so the cheapest one does this job as well as the dearest.",
+  "Whole games on two prompts: the Claude line-up shipped six of six, the OpenAI line-up three of six. It shipped the top-view game every time and the side-view game never; the engine refused that game instead of shipping it cut down.",
+  "Drawing small graphics as SVG: every model but one returned valid drawings every time. Blind judges put GPT-6.2 Astra and GPT-6.2 Sol first, then Claude Opus, Claude Sonnet, and the three small models together.",
+  "Image models: all three pass the art library's own checks on at least 25 of 27 sheets; the judges find GPT Image 2.6 Sunburst closest to the library's style and GPT Image 2.6 Flare three times as fast at the same price.",
+  "Editing an existing sprite into a new pose: GPT Image 2.6 Flare gave a legless inkpot arms and legs in three of three \"hurt\" edits. Each of those pictures passed every shape check (one figure, a clean background, the right size, not an unchanged copy); the blind judges scored them 2 of 5 for faithfulness, and a count of thin parts gained against the input flagged all three. The same edits by GPT Image 2.6 Sunburst scored 4 to 5. A picture can pass the checks and still be the wrong character, which is why that column is judged.",
+  "The picking suite was measured before a fix to the engine's matching job (it now builds each shortlist from the game's refined needs, which changes the open-world games' shortlists most). The ranked picking numbers are for the job as it was on the Milestone 1 build; the labelled answers for the open-world games have to be redone before that suite is run again.",
+];
+
 /** What the live site showed on the same day, for scale beside the whole-games suite. Not measured by the evals. */
 export const LIVE_CONTEXT_TEXT = [
   "The whole-games suite runs the pipeline as the site does, but not on the site. On the live site on 14 December 2026, two rounds of eight games made by the study had one and two jobs end without a game, and the three open worlds that finished told their creators of two, four and five things the build had changed to make them playable; regional games were told of none or one. Until 13:06 UTC that day the live stack could not read its library of earlier games, so every live game before then was made without references to them.",
