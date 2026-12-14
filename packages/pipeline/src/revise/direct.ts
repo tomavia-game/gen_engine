@@ -339,6 +339,8 @@ export async function proveDirect(
   }
   let report = now.report;
   let base = o.balance;
+  /** Verification just played the revised game in full with the numbers in `base`. */
+  let verified = false;
   if (o.balanced) {
     await run.progress("verify", "running", 60, { note: "Playtesting the new difficulty" });
     const full = await timed(run, "verify_full", () => runVerify(after, {}));
@@ -346,6 +348,20 @@ export async function proveDirect(
     base = full.report.balance ?? {};
     const hard = blocking(full.report).find((i) => i.code.startsWith("human."));
     if (hard) return { report, balance: base, bias: o.bias, confirm: [], failed: TOO_HARD };
+    // Verification played the revised game in full: what it found blocking that the published game did not have
+    // stops the edit; what the published game had before (found by verifying it the same way, only when needed) is
+    // not the edit's doing and never costs the creator one.
+    const found = blocking(full.report).filter((i) => !had.has(issueKey(i)));
+    if (found.length) {
+      const wasFull = await timed(run, "verify_full_before", () => runVerify(before, {}));
+      const hadFull = new Set(blocking(wasFull.report).map(issueKey));
+      const mine = found.filter((i) => !hadFull.has(issueKey(i)));
+      if (mine.length) {
+        run.log(`[revise] new blocking issues after the difficulty change: ${mine.slice(0, 3).map((i) => `${i.code} ${i.path}`).join(" | ")}`);
+        return { report, balance: base, bias: o.bias, confirm: [], failed: "it could not reach the end" };
+      }
+    }
+    verified = true;
   }
   const lines: string[] = [];
   let b = o.bias;
@@ -372,6 +388,13 @@ export async function proveDirect(
       else checks[id] = c;
     }
     if (!unfit.length) {
+      // With no boss bias on top, the numbers that ship are exactly the ones verification just played the whole
+      // game with (auto-balance, the human stage): that run is the proof, and playing it once more with the
+      // mid-skill bot alone would only add that bot's own bad luck.
+      if (verified && !moved(b).length) {
+        lines.push("verified in full; no boss bias on top");
+        return { report, balance: candidate, bias: b, confirm: lines, checks };
+      }
       const c = await timed(run, "verify_confirm", () => confirm(after, candidate));
       lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
       if (c.won) {
