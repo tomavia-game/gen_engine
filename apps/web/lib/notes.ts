@@ -229,7 +229,16 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     heading: "Built on games like it",
     lead: "Your story and your ideas are new. These parts come from similar games in the gallery that played well:",
     reads: "job.reuse.lines",
-    from: (job) => job.reuse?.lines,
+    // A job whose library could not be read reused nothing: its one line has its own group below.
+    from: (job) => (job.reuse?.library ? undefined : job.reuse?.lines),
+  },
+  {
+    // The library of published games could not be read for this job (ReuseNote.library): said plainly,
+    // under its own heading and with no lead, never under "Built on games like it".
+    id: "library",
+    heading: "Earlier games were not checked",
+    reads: "job.reuse.lines",
+    from: (job) => (job.reuse?.library ? job.reuse.lines : undefined),
   },
   {
     // Stream G: one plain sentence from the human playtest for the chosen difficulty (Job.playtest.line,
