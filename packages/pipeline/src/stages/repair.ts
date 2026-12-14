@@ -31,7 +31,7 @@ import { elementsOn } from "../elements/switch";
 import { isLibraryBehavior } from "../compile/elements";
 import { pruneDangling } from "../compile/prune";
 import { DECIDING_LINE, decideChoices } from "../compile/deciding";
-import { CALM_LINE } from "./calm";
+import { CALM_LINE, GUARD_LINE } from "./calm";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -893,7 +893,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   const changes = creatorChanges(authored, v.spec, { renamed: built.names });
   // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
   for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^(static|peace): /, ""))]) {
-    if ((line.startsWith(DECIDING_LINE) || line.startsWith(CALM_LINE)) && !changes.includes(line)) changes.push(line);
+    if ((line.startsWith(DECIDING_LINE) || line.startsWith(CALM_LINE) || line === GUARD_LINE) && !changes.includes(line)) changes.push(line);
   }
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests);

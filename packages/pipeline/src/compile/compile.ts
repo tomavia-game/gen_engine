@@ -42,6 +42,7 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { calmPeace } from "../stages/calm";
+import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
@@ -1099,7 +1100,16 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   pruneDangling(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
-  // A regional game that promises no fighting places no enemy: every one of them hurts (#127).
+  // A regional game that promises no fighting places no enemy: every one of them hurts (#127). A stealth
+  // puzzle is built on guards to get past: its brief carries that, and its guards stay (guardsKept).
+  {
+    const g = spec as unknown as GameSpec;
+    const guarded = g.enemies.some((e) => e.archetype === "guard") && !g.brief.checklist.some((c) => c.check === "uses_archetype" && c.ref === "guard");
+    if (!g.open && a.axes.genre === "stealth_puzzle" && guarded && promisesPeace(g) && g.brief.checklist.length < 16) {
+      g.brief.checklist.push({ id: "c_uses_archetype_guard", text: "Guards to sneak past.", check: "uses_archetype", ref: "guard", n: 0 });
+      fix("a stealth puzzle without fighting keeps its guards: checklist line uses_archetype guard added");
+    }
+  }
   calmPeace(spec as unknown as GameSpec, fix);
   // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
   fillEmptyChests(spec as unknown as GameSpec, fix);

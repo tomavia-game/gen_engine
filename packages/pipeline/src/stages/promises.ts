@@ -209,8 +209,11 @@ export function peaceFix(addPromise: boolean): Fix {
         changes.push("the sheet's \"no fighting\" added to the brief's checklist");
       }
       // No enemy in a regional game without fighting: every one can hurt the unarmed player (#127, stages/calm.ts).
-      calmPeace(s, (m) => changes.push(m));
-      if (!fightsIn(s).length) return changes.length ? { spec: finish(s), changes } : { spec, changes };
+      // With fights, after D's fightOnlyNeeds below (it picks the chest's region from the enemy lists).
+      if (!fightsIn(s).length) {
+        calmPeace(s, (m) => changes.push(m));
+        return changes.length ? { spec: finish(s), changes } : { spec, changes };
+      }
 
       const held = playerWeaponIds(s);
       for (const w of s.weapons) if (held.has(w.id) && !HARMLESS_WEAPONS.has(w.kind)) (changes.push(`weapon ${w.id}: ${w.kind} -> none`), (w.kind = "none"));
@@ -231,6 +234,7 @@ export function peaceFix(addPromise: boolean): Fix {
         home.beats.push({ beat: "treasure", ref: item });
         changes.push(`item ${item}: now in a chest in ${home.id}, because only fighting ${from} gave it`);
       }
+      calmPeace(s, (m) => changes.push(m));
 
       // Fight stages become trips to the fight's place.
       for (const q of s.quests) {

@@ -6,10 +6,12 @@
  * not touched. Called by compile and by the ladder's peace repair (stages/promises.ts).
  */
 import type { GameSpec } from "@gen/spec";
-import { hurtingEnemies } from "@gen/verify/peace-enemies";
+import { guardsKept, hurtingEnemies } from "@gen/verify/peace-enemies";
 
 /** How the creator's line about this repair opens (stages/repair.ts picks it up by these words). */
 export const CALM_LINE = "You asked for no fighting:";
+/** The creator's line when a stealth game keeps its guards. */
+export const GUARD_LINE = "Guards can still hurt you if they catch you: sneaking past them is the game.";
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
@@ -35,9 +37,11 @@ export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
     ...spec.objects.map((o) => o.item).filter(Boolean),
     ...(spec.player.items ?? []).map((i) => i.item),
   ]);
+  const gone = new Set(hurting.map((h) => h.enemy));
   for (const r of spec.regions) {
-    if (!r.enemies.length) continue;
-    for (const { enemy } of r.enemies) {
+    const out = r.enemies.filter((e) => gone.has(e.enemy));
+    if (!out.length) continue;
+    for (const { enemy } of out) {
       for (const d of spec.enemies.find((e) => e.id === enemy)?.drops ?? []) {
         if (!needed.has(d.item) || placed.has(d.item)) continue;
         r.beats.push({ beat: "treasure", ref: d.item });
@@ -45,12 +49,12 @@ export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
         log(`item ${d.item}: now in a chest in ${r.id}, because only fighting ${enemy} gave it`);
       }
     }
-    log(`region ${r.id}: no fighting promised; its enemies (${r.enemies.map((e) => e.enemy).join(", ")}) were taken out`);
-    r.enemies = [];
+    log(`region ${r.id}: no fighting promised; its enemies (${out.map((e) => e.enemy).join(", ")}) were taken out`);
+    r.enemies = r.enemies.filter((e) => !gone.has(e.enemy));
   }
   const strip = (arr: { do: string }[] | undefined) => {
     if (!arr) return;
-    for (let i = arr.length - 1; i >= 0; i--) if (arr[i]!.do === "spawn_enemy") { arr.splice(i, 1); log("a spawn_enemy action was removed: no fighting promised"); }
+    for (let i = arr.length - 1; i >= 0; i--) if (arr[i]!.do === "spawn_enemy" && gone.has((arr[i] as { ref?: string }).ref ?? "")) { arr.splice(i, 1); log("a spawn_enemy action was removed: no fighting promised"); }
   };
   for (const r of spec.rules) strip(r.do);
   for (const q of spec.quests) for (const st of q.stages) { strip(st.then); strip(st.begin); }
@@ -58,4 +62,5 @@ export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
   for (const d of spec.dialogues) for (const n of d.nodes) { strip(n.do); for (const c of n.choices ?? []) strip(c.do); }
   spec.rules = spec.rules.filter((r) => r.do.length > 0);
   log(calmLine(names));
+  if (guardsKept(spec) && spec.regions.some((r) => r.enemies.length)) log(GUARD_LINE);
 }
