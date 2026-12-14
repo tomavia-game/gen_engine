@@ -271,7 +271,7 @@ export class Fx3 {
         cell: PCELL.smoke, x: x + Math.cos(a) * R * 0.2, y: y + Math.sin(a) * R * 0.2, z: R * (0.25 + e * 0.4),
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 1.2 + e * 2.4, max: BLAST.fireballLife * (hot ? 0.55 : 0.8 + this.r() * 0.4),
         size: R * (hot ? 0.7 : 0.9), size1: R * (hot ? 1.2 : 1.9), color: hot ? 0xffe2a0 : mix(color, 0xff5a10, this.r() * 0.5),
-        alpha: 1, alpha1: 0, drag: 3.2, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 2, add: true, flat: false,
+        alpha: 1, alpha1: 0, drag: 3.2, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 2, add: true, flat: false, smoke: false,
       });
       this.ps.emit(o);
     }
@@ -281,7 +281,7 @@ export class Fx3 {
       Object.assign(o, {
         cell: PCELL.smoke, x: x + Math.cos(a) * R * 0.5, y: y + Math.sin(a) * R * 0.5, z: R * 0.6,
         vx: Math.cos(a) * R * 1.5, vy: Math.sin(a) * R * 1.5, vz: 2 + this.r() * 1.5, max: 0.9 + this.r() * 0.4,
-        size: R * 0.8, size1: R * 1.8, color: 0x2a2220, alpha: 0.55, alpha1: 0, drag: 3, gravity: 0, rot: this.r() * 6, vr: 0.8, add: false, flat: false,
+        size: R * 0.8, size1: R * 1.8, color: 0x2a2220, alpha: 0.55, alpha1: 0, drag: 3, gravity: 0, rot: this.r() * 6, vr: 0.8, add: false, flat: false, smoke: true,
       });
       this.ps.emit(o);
     }
@@ -302,7 +302,7 @@ export class Fx3 {
     const o = this.ps.make();
     Object.assign(o, {
       cell: PCELL.smoke, x, y, z, vx: vx + (this.r() - 0.5) * 0.5, vy: vy + (this.r() - 0.5) * 0.5, vz: rise * (0.7 + this.r() * 0.6),
-      max: life, size, size1: size * 2.4, color, alpha, alpha1: 0, drag: 0.6, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 1.2, add: false, flat: false, upright: true,
+      max: life, size, size1: size * 2.4, color, alpha, alpha1: 0, drag: 0.6, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 1.2, add: false, flat: false, upright: true, smoke: true,
     });
     this.ps.emit(o);
   }
