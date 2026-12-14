@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_ghost_mail_carrier",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ghost_mail_carrier",
+   "kind": "enemy",
+   "name": "Ghost Mail Carrier",
+   "tags": [
+    "ghost",
+    "mail",
+    "carrier",
+    "postman",
+    "letters",
+    "mailbag",
+    "enemy",
+    "shadow",
+    "shielded",
+    "guard",
+    "lobber",
+    "shooter",
+    "spirit",
+    "flying",
+    "blue"
+   ],
+   "desc": "A shadow enemy, a hunched grey ghost mail carrier in a soggy blue cap holding a big mail sack in front, dripping ink; suits the shielded, guard, lobber, shooter archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library",
+    "ruins"
+   ],
+   "file": "enemy/enm_ghost_mail_carrier.webp",
+   "w": 1379,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 259,
+      "px": 98,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 35,
+      "w": 243,
+      "h": 224,
+      "px": 156,
+      "py": 224
+     },
+     {
+      "x": 447,
+      "y": 35,
+      "w": 214,
+      "h": 224,
+      "px": 136,
+      "py": 224
+     }
+    ],
+    "tell": [
+     {
+      "x": 663,
+      "y": 8,
+      "w": 209,
+      "h": 251,
+      "px": 118,
+      "py": 251
+     }
+    ],
+    "attack": [
+     {
+      "x": 874,
+      "y": 53,
+      "w": 265,
+      "h": 206,
+      "px": 156,
+      "py": 206
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1141,
+      "y": 25,
+      "w": 238,
+      "h": 234,
+      "px": 124,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.226,
+   "colors": [
+    "#271916",
+    "#978888",
+    "#776c73",
+    "#483b45",
+    "#b4a49c"
+   ],
+   "roles": [
+    "spirit",
+    "flying",
+    "shielded",
+    "guard",
+    "lobber",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_ghost_mail_carrier#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:58:19.159Z"
+}

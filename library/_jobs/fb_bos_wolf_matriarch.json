@@ -1,0 +1,113 @@
+{
+ "job": "fb_bos_wolf_matriarch",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_wolf_matriarch",
+   "kind": "boss",
+   "name": "Pale Wolf Matriarch",
+   "tags": [
+    "pale",
+    "wolf",
+    "matriarch",
+    "boss",
+    "snow",
+    "animal",
+    "quadruped",
+    "giant",
+    "ice",
+    "leap",
+    "charge",
+    "summon",
+    "blue",
+    "white",
+    "glowing"
+   ],
+   "desc": "A snow boss, a giant white wolf with a thick frosted mane, glowing ice-blue eyes and icicles along its back; suits leap, charge, summon attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "boss/bos_fb_wolf_matriarch.webp",
+   "w": 1465,
+   "h": 938,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 43,
+      "w": 655,
+      "h": 435,
+      "px": 346,
+      "py": 435
+     }
+    ],
+    "tell": [
+     {
+      "x": 657,
+      "y": 0,
+      "w": 653,
+      "h": 478,
+      "px": 262,
+      "py": 478
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 568,
+      "w": 804,
+      "h": 370,
+      "px": 437,
+      "py": 370
+     }
+    ],
+    "hurt": [
+     {
+      "x": 806,
+      "y": 480,
+      "w": 659,
+      "h": 458,
+      "px": 309,
+      "py": 458
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 216,
+   "hueShare": 0.078,
+   "colors": [
+    "#e7dad7",
+    "#a9a5b8",
+    "#8889a5",
+    "#fbf9f6",
+    "#6a6887"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fd8ff"
+   },
+   "roles": [
+    "boss",
+    "animal",
+    "quadruped",
+    "giant",
+    "wolf",
+    "ice",
+    "snow",
+    "leap",
+    "charge",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_wolf_matriarch#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:38.221Z"
+}

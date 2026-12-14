@@ -1,0 +1,120 @@
+{
+ "job": "fb_veh_motor_launch",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 456/414/234/431/464 differ too much"
+ ],
+ "assets": [
+  {
+   "id": "veh_fb_motor_launch",
+   "kind": "vehicle",
+   "name": "Motor Launch",
+   "tags": [
+    "motor",
+    "launch",
+    "vehicle",
+    "boat",
+    "modern",
+    "harbor",
+    "water",
+    "grey",
+    "open",
+    "wooden",
+    "directional"
+   ],
+   "desc": "Vehicle: open wooden motor launch boat with a grey hull, rope fenders along the sides, a small windscreen and an outboard motor. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_motor_launch.webp",
+   "w": 1674,
+   "h": 319,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 191,
+      "h": 314,
+      "px": 96,
+      "py": 314
+     },
+     {
+      "x": 193,
+      "y": 35,
+      "w": 254,
+      "h": 284,
+      "px": 127,
+      "py": 284
+     },
+     {
+      "x": 449,
+      "y": 159,
+      "w": 374,
+      "h": 160,
+      "px": 187,
+      "py": 160
+     },
+     {
+      "x": 825,
+      "y": 24,
+      "w": 257,
+      "h": 295,
+      "px": 129,
+      "py": 295
+     },
+     {
+      "x": 1084,
+      "y": 0,
+      "w": 203,
+      "h": 319,
+      "px": 102,
+      "py": 319
+     }
+    ],
+    "top": [
+     {
+      "x": 1289,
+      "y": 129,
+      "w": 385,
+      "h": 190,
+      "px": 193,
+      "py": 95
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 191,
+      "h": 314,
+      "px": 96,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.745,
+   "colors": [
+    "#784626",
+    "#d68749",
+    "#595658",
+    "#482916",
+    "#a76736"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_motor_launch#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:37.424Z"
+}

@@ -1,0 +1,78 @@
+{
+ "job": "fb_street_facade_deep_window_tower",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_deep_window_tower",
+   "kind": "texture",
+   "name": "Deep Window Tower Facade",
+   "tags": [
+    "deep",
+    "window",
+    "tower",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "wall",
+    "building",
+    "storey",
+    "office",
+    "stone",
+    "depth",
+    "pale"
+   ],
+   "desc": "Seamless facade texture for downtown: a pale stone office tower wall: one storey of two tall windows set deep in thick stone reveals with painted shadow inside each reveal, a projecting ledge with a shadow under it along the bottom.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_fb_facade_deep_window_tower.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.086,
+   "colors": [
+    "#cabaa6",
+    "#6b747b",
+    "#a6998b",
+    "#e2d2bb",
+    "#5d5c5c"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "office",
+    "stone",
+    "tower",
+    "depth"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_deep_window_tower#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:41:44.261Z"
+}

@@ -1,0 +1,121 @@
+{
+ "job": "fb_chr_tarp_hermit",
+ "group": "fb_folk_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_tarp_hermit",
+   "kind": "character",
+   "name": "Tarp Hermit",
+   "tags": [
+    "tarp",
+    "hermit",
+    "npc",
+    "adult",
+    "man",
+    "wasteland",
+    "pedestrian",
+    "elder",
+    "post apocalyptic",
+    "white",
+    "elderly",
+    "long",
+    "beard",
+    "patchwork",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a wasteland open world: an elderly man with a long white beard, a patchwork poncho of faded tarps and a walking stick made from a bent pipe.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "character/chr_fb_tarp_hermit.webp",
+   "w": 1202,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 169,
+      "h": 320,
+      "px": 80,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 171,
+      "y": 34,
+      "w": 195,
+      "h": 314,
+      "px": 103,
+      "py": 314
+     },
+     {
+      "x": 368,
+      "y": 31,
+      "w": 199,
+      "h": 317,
+      "px": 103,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 569,
+      "y": 17,
+      "w": 198,
+      "h": 331,
+      "px": 72,
+      "py": 331
+     },
+     {
+      "x": 769,
+      "y": 0,
+      "w": 203,
+      "h": 348,
+      "px": 77,
+      "py": 348
+     }
+    ],
+    "hurt": [
+     {
+      "x": 974,
+      "y": 22,
+      "w": 228,
+      "h": 326,
+      "px": 138,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.941,
+   "colors": [
+    "#684529",
+    "#462a17",
+    "#976539",
+    "#e8aa76",
+    "#b87647"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "wasteland"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_tarp_hermit#0",
+    "batch": "fb_folk_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:21.002Z"
+}

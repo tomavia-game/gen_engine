@@ -30,7 +30,7 @@ import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open
 import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
-import { fixSeals, raiseSupply, sealPromised } from "./open/seals";
+import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
@@ -754,6 +754,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
+    // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
+    sealFinale({ regions, quests, items, npcs, objects, start, open }, fix);
     // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
     const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
@@ -766,10 +768,19 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   /* --------------------------------------------------------- win and lose */
 
   const rwin = { ...o(sk.win) };
-  // An open world is won by its finale mission (or its boss).
-  if (oc && str(rwin.kind || "quest") === "quest") {
-    const fin = quests.find((q) => q.mission?.kind === "finale");
-    if (fin) (rwin.kind = "quest"), (rwin.ref = fin.id);
+  // An open world is won by finishing its finale mission: a boss the finale
+  // does not fight leaves a finished story that never ends, and a flag or boss win outside the finale lets the
+  // game be won around the story (study round A, sky-shepherd-01 and ringside-couriers-03). A final boss still
+  // stands in the way: the finale gets its defeat stage below unless the creator asked for no fighting.
+  const openFinale = oc ? quests.find((q) => q.mission?.kind === "finale") : undefined;
+  const openLast = openFinale?.stages[openFinale.stages.length - 1]?.objective;
+  // A boss win agrees with the finale when defeating that boss is the finale's last stage: it is kept as written.
+  const bossAgrees = str(rwin.kind) === "boss" && openLast?.type === "defeat" && openLast.ref === t.boss.resolve(rwin.ref);
+  if (openFinale && !bossAgrees) {
+    const was = str(rwin.kind || "quest");
+    if (was !== "quest") fix(`win: an open world is won by its finale; the ${was} win${str(rwin.ref) ? ` (${str(rwin.ref)})` : ""} became finishing "${openFinale.title}"`);
+    rwin.kind = "quest";
+    rwin.ref = openFinale.id;
   }
   let winKind = (["quest", "boss", "flag", "survive"].includes(str(rwin.kind)) ? rwin.kind : "quest") as GameSpec["win"]["kind"];
   let winRef = "";
@@ -815,7 +826,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // The final boss must stand between the player and the win: if the main quest never asks for it, it does now.
     const finalBoss = lastBoss();
     const chain = [mainQuest, ...quests.filter((q) => q.main && q !== mainQuest)];
-    if (finalBoss && !chain.some((q) => q.stages.some((st) => st.objective.type === "defeat" && st.objective.ref === finalBoss))) {
+    // A peaceful open world (combat "none" on the sheet) is not handed a boss fight its finale never asked for.
+    if (finalBoss && !(openFinale && !combatOn) && !chain.some((q) => q.stages.some((st) => st.objective.type === "defeat" && st.objective.ref === finalBoss))) {
       const b = bosses.find((x) => x.id === finalBoss)!;
       const stage = { text: clip(`Defeat ${b.name}`, 80), objective: { type: "defeat" as const, ref: finalBoss, to: "", n: 1 }, then: [] };
       if (mainQuest.stages.length >= 8) mainQuest.stages[7] = stage;

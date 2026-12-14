@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_plank_raft",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_plank_raft",
+   "kind": "vehicle",
+   "name": "Plank Raft",
+   "tags": [
+    "plank",
+    "raft",
+    "vehicle",
+    "boat",
+    "rustic",
+    "water",
+    "survival",
+    "tropical",
+    "flat",
+    "lashed",
+    "logs",
+    "planks",
+    "rope",
+    "directional"
+   ],
+   "desc": "Vehicle: flat raft of lashed logs and planks with a rope rail, a small lantern on a post and a long steering oar. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_plank_raft.webp",
+   "w": 1896,
+   "h": 340,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 37,
+      "w": 228,
+      "h": 303,
+      "px": 114,
+      "py": 303
+     },
+     {
+      "x": 230,
+      "y": 63,
+      "w": 329,
+      "h": 277,
+      "px": 165,
+      "py": 277
+     },
+     {
+      "x": 561,
+      "y": 127,
+      "w": 380,
+      "h": 213,
+      "px": 190,
+      "py": 213
+     },
+     {
+      "x": 943,
+      "y": 18,
+      "w": 323,
+      "h": 322,
+      "px": 162,
+      "py": 322
+     },
+     {
+      "x": 1268,
+      "y": 0,
+      "w": 242,
+      "h": 340,
+      "px": 121,
+      "py": 340
+     }
+    ],
+    "top": [
+     {
+      "x": 1512,
+      "y": 161,
+      "w": 384,
+      "h": 179,
+      "px": 192,
+      "py": 90
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 37,
+      "w": 228,
+      "h": 303,
+      "px": 114,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.976,
+   "colors": [
+    "#c67949",
+    "#774629",
+    "#462918",
+    "#e59859",
+    "#986538"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_plank_raft#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:30.960Z"
+}

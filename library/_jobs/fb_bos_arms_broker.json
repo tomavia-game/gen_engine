@@ -1,0 +1,110 @@
+{
+ "job": "fb_bos_arms_broker",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_arms_broker",
+   "kind": "boss",
+   "name": "Arms Broker",
+   "tags": [
+    "arms",
+    "broker",
+    "boss",
+    "modern",
+    "man",
+    "gang",
+    "criminal",
+    "dealer",
+    "bomb lob",
+    "aimed burst",
+    "summon",
+    "grey",
+    "silver",
+    "tall",
+    "gaunt"
+   ],
+   "desc": "A modern boss, a tall gaunt older man arms broker with slick grey hair, a long charcoal coat and silver cufflinks carrying a metal briefcase; suits bomb_lob, aimed_burst, summon attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_fb_arms_broker.webp",
+   "w": 1822,
+   "h": 516,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 516,
+      "px": 110,
+      "py": 516
+     }
+    ],
+    "tell": [
+     {
+      "x": 238,
+      "y": 16,
+      "w": 472,
+      "h": 500,
+      "px": 218,
+      "py": 500
+     }
+    ],
+    "attack": [
+     {
+      "x": 712,
+      "y": 72,
+      "w": 655,
+      "h": 444,
+      "px": 266,
+      "py": 444
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1369,
+      "y": 30,
+      "w": 453,
+      "h": 486,
+      "px": 270,
+      "py": 486
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 5,
+   "hueShare": 0.882,
+   "colors": [
+    "#493737",
+    "#281a18",
+    "#68524c",
+    "#88746a",
+    "#e7a985"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "gang",
+    "criminal",
+    "dealer",
+    "modern",
+    "bomb_lob",
+    "aimed_burst",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_arms_broker#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:47.732Z"
+}

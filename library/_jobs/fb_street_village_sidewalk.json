@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_village_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_village_sidewalk",
+   "kind": "texture",
+   "name": "Village Sidewalk",
+   "tags": [
+    "village",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "narrow",
+    "edge",
+    "packed",
+    "earth",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for village: a narrow edge of packed earth with flat stepping stones and short grass tufts.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_fb_village_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.98,
+   "colors": [
+    "#b5874c",
+    "#88693b",
+    "#b79a73",
+    "#5b5933",
+    "#d8b279"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_village_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:36.843Z"
+}

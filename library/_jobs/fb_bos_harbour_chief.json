@@ -1,0 +1,110 @@
+{
+ "job": "fb_bos_harbour_chief",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_harbour_chief",
+   "kind": "boss",
+   "name": "Harbour Chief",
+   "tags": [
+    "harbour",
+    "chief",
+    "boss",
+    "modern",
+    "woman",
+    "law",
+    "harbor",
+    "official",
+    "summon",
+    "wall",
+    "aimed burst",
+    "grey",
+    "brass",
+    "tall",
+    "adult"
+   ],
+   "desc": "A modern boss, a tall adult woman harbour authority chief in a long grey coat with brass buttons and a peaked cap holding a heavy signal lantern; suits summon, wall, aimed_burst attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_fb_harbour_chief.webp",
+   "w": 1884,
+   "h": 501,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 501,
+      "px": 158,
+      "py": 501
+     }
+    ],
+    "tell": [
+     {
+      "x": 296,
+      "y": 18,
+      "w": 483,
+      "h": 483,
+      "px": 258,
+      "py": 483
+     }
+    ],
+    "attack": [
+     {
+      "x": 781,
+      "y": 36,
+      "w": 640,
+      "h": 465,
+      "px": 280,
+      "py": 465
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1423,
+      "y": 11,
+      "w": 461,
+      "h": 490,
+      "px": 243,
+      "py": 490
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.946,
+   "colors": [
+    "#684739",
+    "#7b6359",
+    "#392a25",
+    "#a67956",
+    "#944a35"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "law",
+    "harbor",
+    "official",
+    "modern",
+    "summon",
+    "wall",
+    "aimed_burst"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_harbour_chief#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:54.555Z"
+}

@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_jungle_panther",
+ "group": "fb_foes_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_jungle_panther",
+   "kind": "enemy",
+   "name": "Jungle Panther",
+   "tags": [
+    "jungle",
+    "panther",
+    "enemy",
+    "tropical",
+    "ambusher",
+    "charger",
+    "quadruped",
+    "animal",
+    "cat",
+    "yellow",
+    "black",
+    "sleek"
+   ],
+   "desc": "A tropical enemy, a sleek black jungle panther with yellow eyes crouched low to pounce; suits the ambusher, charger archetypes.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "enemy/enm_fb_jungle_panther.webp",
+   "w": 2046,
+   "h": 570,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 41,
+      "w": 378,
+      "h": 268,
+      "px": 163,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 380,
+      "y": 39,
+      "w": 402,
+      "h": 270,
+      "px": 161,
+      "py": 270
+     },
+     {
+      "x": 784,
+      "y": 42,
+      "w": 408,
+      "h": 267,
+      "px": 222,
+      "py": 267
+     }
+    ],
+    "tell": [
+     {
+      "x": 1194,
+      "y": 0,
+      "w": 371,
+      "h": 309,
+      "px": 192,
+      "py": 309
+     }
+    ],
+    "attack": [
+     {
+      "x": 1567,
+      "y": 45,
+      "w": 479,
+      "h": 264,
+      "px": 59,
+      "py": 264
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 311,
+      "w": 360,
+      "h": 259,
+      "px": 208,
+      "py": 259
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.42,
+   "colors": [
+    "#4b4445",
+    "#352c28",
+    "#786558",
+    "#a68b74",
+    "#794438"
+   ],
+   "roles": [
+    "quadruped",
+    "animal",
+    "cat",
+    "jungle",
+    "tropical",
+    "ambusher",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_jungle_panther#0",
+    "batch": "fb_foes_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:36.393Z"
+}

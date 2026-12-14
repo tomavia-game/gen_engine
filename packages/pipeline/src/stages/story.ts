@@ -15,7 +15,7 @@ import type { BriefOut } from "../authoring/schemas";
 import { storySchema, type StoryOut } from "../authoring/story";
 import { openPartSystem } from "../prompts/stages";
 import { actUser, missionPlan, storySystem, storyUser } from "../prompts/story";
-import { referenceBlock } from "../reference/block";
+import { storedContext } from "../context/stored";
 import { budgetOf } from "../util/budget";
 import { slug } from "../util/text";
 import { timed, type Run } from "./context";
@@ -23,10 +23,12 @@ import { writeTimeout } from "./design";
 
 /** The bible. Null on failure: the game is built without acts, as before. */
 export async function stageStory(run: Run, brief: BriefOut): Promise<StoryOut | null> {
+  // Stored context (context/stored.ts: names published games close to this one took); no context part when there is none.
+  const stored = storedContext(run, "story");
   try {
     const out = await timed(run, "story", () =>
       run.models.json<StoryOut>({
-        role: "top", label: "story", system: storySystem(), user: storyUser(run.prompt, run.axes, run.open ?? "core", JSON.stringify(brief), run.creatorNotes),
+        role: "top", label: "story", system: storySystem(), ...(stored ? { context: stored } : {}), user: storyUser(run.prompt, run.axes, run.open ?? "core", JSON.stringify(brief), run.creatorNotes),
         schema: storySchema().json, schemaName: "story", effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(budgetOf(run).storyMs),
       }),
     );
@@ -89,8 +91,8 @@ export async function stageActMissions(run: Run, brief: BriefOut, plans: string,
 }
 
 async function actMissions(run: Run, brief: BriefOut, plans: string, story: StoryOut, act: number, acts: number, plan: ReturnType<typeof missionPlan>): Promise<MissionOut[]> {
-  // Proven open-world set-ups from close published games (reference/block.ts); no context part when there are none.
-  const refs = referenceBlock(run.references, "open");
+  // Stored context (context/stored.ts: proven open-world set-ups from close published games); no context part when there is none.
+  const refs = storedContext(run, "open");
   const out = await timed(run, `missions_act${act}`, () =>
     run.models.json<MissionsOut>({
       role: "mid", label: `missions_act${act}`, system: openPartSystem("missions"), ...(refs ? { context: refs } : {}),

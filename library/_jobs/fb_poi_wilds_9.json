@@ -1,0 +1,153 @@
+{
+ "job": "fb_poi_wilds_9",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_hunters_cabin",
+   "kind": "prop",
+   "name": "Hunter'S Cabin",
+   "tags": [
+    "hunters",
+    "cabin",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "shop",
+    "hunter",
+    "log",
+    "pelts",
+    "drying",
+    "frame"
+   ],
+   "desc": "A small log cabin with pelts drying on a frame and antlers over the door.",
+   "biomes": [
+    "forest",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_hunters_cabin.webp",
+   "w": 489,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 489,
+      "h": 512,
+      "px": 245,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.927,
+   "colors": [
+    "#a76737",
+    "#784627",
+    "#482717",
+    "#c8844a",
+    "#e5a768"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "shop",
+    "hunter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_9#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_traders_wagon",
+   "kind": "prop",
+   "name": "Trader'S Wagon",
+   "tags": [
+    "traders",
+    "wagon",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "shop",
+    "trader",
+    "covered",
+    "side",
+    "open"
+   ],
+   "desc": "A covered trader's wagon with its side open on shelves of goods and a lantern.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "mountain",
+    "swamp",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_traders_wagon.webp",
+   "w": 507,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 507,
+      "h": 512,
+      "px": 254,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.932,
+   "colors": [
+    "#472618",
+    "#f6d6a7",
+    "#784628",
+    "#a76738",
+    "#e6bb86"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "shop",
+    "trader",
+    "wagon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_9#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:07.157Z"
+}

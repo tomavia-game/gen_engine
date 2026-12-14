@@ -43,6 +43,22 @@ describe("publishDrafts", () => {
     expect((await publishDrafts(deps, { apply: true })).map((r) => r.outcome)).toEqual(["skipped"]);
   });
 
+  it("refuses to publish every draft when the count is not the one the dry run printed", async () => {
+    const { deps } = makeTestServer();
+    await seed(deps, "draft00000000001");
+    await seed(deps, "draft00000000002");
+    await expect(publishDrafts(deps, { apply: true, expect: 5 })).rejects.toThrow(/expects 5 drafts to publish but there are 2/);
+    expect(await deps.storage.listPublishedGames(10)).toEqual([]);
+    expect((await publishDrafts(deps, { apply: true, expect: 2 })).map((r) => r.outcome)).toEqual(["published", "published"]);
+  });
+
+  it("finds a named game even when the listing would stop before it", async () => {
+    const { deps } = makeTestServer();
+    for (let n = 1; n <= 4; n++) await seed(deps, `draft0000000000${n}`);
+    const rows = await publishDrafts(deps, { apply: true, only: ["draft00000000004"], limit: 2 });
+    expect(rows.map((r) => [r.id, r.outcome])).toEqual([["draft00000000004", "published"]]);
+  });
+
   it("publishes only the named games when asked", async () => {
     const { deps } = makeTestServer();
     await seed(deps, "draft00000000001");

@@ -1,0 +1,146 @@
+{
+ "job": "fb_poi_haunted_3",
+ "group": "fb_poi_haunted",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_lantern_tree",
+   "kind": "prop",
+   "name": "Lantern Tree",
+   "tags": [
+    "lantern",
+    "tree",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "landmark",
+    "huge",
+    "dead",
+    "twisted",
+    "lanterns"
+   ],
+   "desc": "A huge dead twisted tree with lanterns hanging from its branches and crows.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_lantern_tree.webp",
+   "w": 436,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 436,
+      "h": 512,
+      "px": 218,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.779,
+   "colors": [
+    "#674638",
+    "#492517",
+    "#886657",
+    "#b68a67",
+    "#d5a779"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "landmark",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_3#1",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_graveyard_gate",
+   "kind": "prop",
+   "name": "Graveyard Gate",
+   "tags": [
+    "graveyard",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "ruin",
+    "wrought",
+    "iron",
+    "cemetery",
+    "gates",
+    "between"
+   ],
+   "desc": "Wrought iron cemetery gates between stone pillars with gravestones behind.",
+   "biomes": [
+    "haunted",
+    "crypt"
+   ],
+   "file": "prop/prop_poi_graveyard_gate.webp",
+   "w": 512,
+   "h": 504,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 504,
+      "px": 256,
+      "py": 504
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.88,
+   "colors": [
+    "#37150b",
+    "#4a3635",
+    "#a88668",
+    "#886a56",
+    "#695546"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "ruin",
+    "graveyard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_3#1",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:39:23.570Z"
+}

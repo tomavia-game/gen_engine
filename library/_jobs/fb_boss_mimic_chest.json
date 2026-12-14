@@ -1,0 +1,108 @@
+{
+ "job": "fb_boss_mimic_chest",
+ "group": "fb_bosses",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_mimic_chest",
+   "kind": "boss",
+   "name": "Mimic Chest",
+   "tags": [
+    "mimic",
+    "chest",
+    "treasure",
+    "coins",
+    "gold",
+    "boss",
+    "castle",
+    "construct",
+    "giant",
+    "red",
+    "purple",
+    "huge",
+    "greedy",
+    "slam",
+    "summon"
+   ],
+   "desc": "A castle boss, a huge greedy treasure chest mimic with a wide toothy lid, a long purple tongue, red gem eyes and gold coins spilling out; suits slam, summon, bomb_lob attack patterns.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "ruins"
+   ],
+   "file": "boss/bos_mimic_chest.webp",
+   "w": 1760,
+   "h": 978,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 64,
+      "w": 514,
+      "h": 423,
+      "px": 249,
+      "py": 423
+     }
+    ],
+    "tell": [
+     {
+      "x": 516,
+      "y": 0,
+      "w": 502,
+      "h": 487,
+      "px": 159,
+      "py": 487
+     }
+    ],
+    "attack": [
+     {
+      "x": 1020,
+      "y": 72,
+      "w": 740,
+      "h": 415,
+      "px": 342,
+      "py": 415
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 489,
+      "w": 518,
+      "h": 489,
+      "px": 215,
+      "py": 489
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.876,
+   "colors": [
+    "#381916",
+    "#984835",
+    "#57352a",
+    "#966a57",
+    "#c68958"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "giant",
+    "slam",
+    "summon",
+    "bomb_lob"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_mimic_chest#1",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:54:32.290Z"
+}

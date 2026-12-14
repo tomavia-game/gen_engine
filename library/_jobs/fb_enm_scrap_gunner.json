@@ -1,0 +1,122 @@
+{
+ "job": "fb_enm_scrap_gunner",
+ "group": "fb_foes_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_scrap_gunner",
+   "kind": "enemy",
+   "name": "Scrap Gunner",
+   "tags": [
+    "scrap",
+    "gunner",
+    "enemy",
+    "wasteland",
+    "shooter",
+    "raider",
+    "bandit",
+    "gun",
+    "adult",
+    "short",
+    "mohawk"
+   ],
+   "desc": "A wasteland enemy, an adult wasteland raider with a short mohawk, spiked shoulder pads and a scrap-metal chest plate holding a rusty rifle; suits the shooter archetype.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "enemy/enm_fb_scrap_gunner.webp",
+   "w": 1297,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 193,
+      "h": 304,
+      "px": 55,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 9,
+      "w": 221,
+      "h": 295,
+      "px": 90,
+      "py": 295
+     },
+     {
+      "x": 418,
+      "y": 11,
+      "w": 195,
+      "h": 293,
+      "px": 87,
+      "py": 293
+     }
+    ],
+    "tell": [
+     {
+      "x": 615,
+      "y": 12,
+      "w": 204,
+      "h": 292,
+      "px": 84,
+      "py": 292
+     }
+    ],
+    "attack": [
+     {
+      "x": 821,
+      "y": 24,
+      "w": 269,
+      "h": 280,
+      "px": 91,
+      "py": 280
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1092,
+      "y": 20,
+      "w": 205,
+      "h": 284,
+      "px": 95,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.984,
+   "colors": [
+    "#67462a",
+    "#392515",
+    "#886746",
+    "#da9a65",
+    "#b77748"
+   ],
+   "roles": [
+    "humanoid",
+    "raider",
+    "bandit",
+    "gun",
+    "scrap",
+    "wasteland",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_scrap_gunner#0",
+    "batch": "fb_foes_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:30.787Z"
+}

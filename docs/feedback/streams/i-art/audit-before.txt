@@ -1,0 +1,92 @@
+Library: 2394 assets. Games: 123.
+
+| Kind of game | Games | Slots | Poor entity matches | World fallbacks | Poor per game |
+|---|---|---|---|---|---|
+| open city | 24 | 4395 | 203 | 347 | 22.9 |
+| open core | 11 | 1777 | 76 | 118 | 17.6 |
+| open survival | 21 | 3771 | 235 | 161 | 18.9 |
+| side regional | 37 | 3543 | 190 | 0 | 5.1 |
+| top regional | 30 | 3401 | 199 | 0 | 6.6 |
+| **all** | 123 | 16887 | 903 | 626 | 12.4 |
+
+| Slot | open city | open core | open survival | side regional | top regional | all |
+|---|---|---|---|---|---|---|
+| block | - | - | 39/355 | - | - | 39/355 (11%) |
+| boss | 21/24 | 3/11 | 13/21 | 34/49 | 24/28 | 95/133 (71%) |
+| creature | - | 2/15 | 10/78 | - | - | 12/93 (13%) |
+| enemy | 31/162 | 23/69 | 48/129 | 77/204 | 71/170 | 250/734 (34%) |
+| item | 43/336 | 9/159 | 47/805 | 3/297 | 2/263 | 104/1860 (6%) |
+| npc | 32/143 | 10/58 | 42/110 | 40/88 | 61/114 | 185/513 (36%) |
+| objtype | 0/288 | 1/141 | 0/266 | 0/461 | 0/517 | 1/1673 (0%) |
+| ped | 16/76 | 0/27 | - | - | - | 16/103 (16%) |
+| player | 0/24 | 2/11 | 0/21 | 5/37 | 8/30 | 15/123 (12%) |
+| poi | 277/308 | 99/114 | 157/203 | - | - | 533/625 (85%) |
+| proj | 9/136 | 4/46 | 8/77 | 11/116 | 14/88 | 46/463 (10%) |
+| terrain | 70/845 | 18/282 | 4/423 | 0/241 | 0/309 | 92/2100 (4%) |
+| vehicle | 17/235 | 18/58 | 5/11 | - | - | 40/304 (13%) |
+| weapon | 34/99 | 5/27 | 23/64 | 20/66 | 19/62 | 101/318 (32%) |
+
+World fallbacks (open worlds), most frequent:
+  22  poi safehouse in city
+  21  poi dock in harbor
+  21  poi station in downtown
+  19  poi tower in mountain
+  17  road in factory
+  17  marking in factory
+  17  sidewalk in factory
+  17  roof in factory
+  16  poi garage in city
+  15  poi armory in city
+  15  poi cave in mountain
+  13  poi race_start in harbor
+  11  poi hangout in city
+  11  poi job in harbor
+  11  poi job in downtown
+  11  poi tower in downtown
+  10  poi property in city
+  10  poi safehouse in village
+  10  roof in village
+  9  poi hangout in harbor
+  9  poi property in downtown
+  8  poi job in city
+  8  poi hangout in downtown
+  8  poi shop in village
+  8  poi fishing in beach
+  8  poi camp in forest
+  8  poi ruin in mountain
+  7  poi tower in harbor
+  7  poi ruin in swamp
+  7  poi race_start in downtown
+  7  roof in farm
+  7  poi home in forest
+  6  poi home in meadow
+  6  poi hangout in farm
+  6  poi ruin in factory
+  6  poi workshop in mountain
+  5  poi property in harbor
+  5  poi tower in factory
+  5  poi home in beach
+  5  poi hangout in suburbs
+
+District style / biome in open worlds:
+  highlands/mountain 30, harbor/harbor 23, oldtown/city 22, downtown/downtown 21, industrial/factory 17, shore/beach 15, wilds/forest 14, residential/suburbs 10, village/village 10, farmland/farm 7, wilds/meadow 6, wasteland/desert 6, shore/swamp 6, wasteland/crystal_cave 5, wasteland/haunted 5, wasteland/volcano 4, wilds/snow 4, highlands/cave 3, wasteland/ruins 3, wilds/swamp 2, shore/snow 2, wasteland/snow 2, wilds/jungle 2, wilds/haunted 2, oldtown/ruins 1, wilds/cave 1, oldtown/desert 1, downtown/city 1, wasteland/cave 1
+
+Biomes per kind of game:
+  open city: city 24, factory 23, harbor 21, downtown 21, suburbs 10, lab 9, desert 5, farm 3, mountain 2, village 2, castle 1
+  open core: village 8, mountain 8, farm 6, volcano 6, beach 4, forest 4, harbor 3, cave 3, jungle 2, city 1, downtown 1, factory 1, lab 1, desert 1, swamp 1, ruins 1, temple 1
+  open survival: mountain 22, haunted 13, beach 11, snow 10, forest 10, crystal_cave 9, swamp 7, cave 7, meadow 6, volcano 6, ruins 3, crypt 3, desert 2
+  side regional: library 18, snow 12, castle 11, mountain 10, village 9, meadow 6, underwater 6, ruins 5, sky_islands 5, city 5, forest 4, desert 4, autumn_woods 4, temple 4, factory 4, beach 3, cave 2, crystal_cave 2, sewer 2, haunted 1, jungle 1, volcano 1, dungeon 1
+  top regional: village 22, swamp 11, crystal_cave 9, cave 8, crypt 8, meadow 6, haunted 6, ruins 5, dungeon 4, castle 4, farm 4, sewer 3, beach 3, temple 2, candyland 2, forest 1, city 1, factory 1, mountain 1, library 1, jungle 1, volcano 1
+
+Words in poor looks:
+  block: bed 20, blanket 15, campfire 8, ring 8, stones 8, wooden 8, straw 8, thick 4, fur 4, pillow 4, wool 4, frame 4, logs 4, mud 4, wet 4, soil 4, camp 4, cabin 3, around 3, burning 3, bog 3, driftwood 3, log 3, trunk 3, simple 3, crackling 2, frost 2, blocky 2, flame 2, cosy 2
+  boss: hair 17, crown 15, man 14, arms 14, suit 14, spirit 10, cane 9, brass 9, cloak 8, older 8, mist 8, teal 8, sun 7, letters 7, thick 7, root 7, fog 7, flame 6, queen 6, tattered 6, slicked 6, pistol 6, glow 6, heavy 6, tree 6, gnarled 6, bark 6, floating 6, towering 6, swirling 5
+  creature: tail 3, sled 3, dog 3, blocky 3, char 2, belly 2, tan 2, torn 2, ear 2, wild 2, thick 2, strong 2, cream 2, river 1, otter 1, glossy 1, whiskered 1, sleek 1, lake 1, back 1, dust 1, coyote 1, lean 1, left 1, husky 1, ruff 1, traces 1, cave 1, trout 1, spots 1
+  enemy: shell 19, rusty 17, legs 17, dripping 17, iron 16, horns 16, ink 14, back 14, wings 13, brass 13, stone 13, mouth 13, toad 12, skin 12, claws 12, curled 12, icy 11, belly 11, mossy 11, heavy 10, beetle 9, arms 9, water 9, fur 8, frosty 8, broad 8, suit 8, vest 8, wooden 8, teal 8
+  item: gun 23, compact 22, submachine 20, pistol 19, grip 19, magazine 18, semi 14, automatic 13, worn 13, workbench 8, wooden 8, furnace 7, bed 7, stock 6, barrel 6, wool 5, leather 5, steel 5, curved 5, campfire 4, pelt 4, folding 4, hunter 4, bow 4, string 4, cabin 3, ink 3, hare 3, handgun 3, scuffed 3
+  npc: giver 39, shopkeeper 37, woman 30, man 29, quest 26, mentor 24, apron 24, brass 21, scarf 18, stall 17, patched 17, spectacles 16, hair 15, rival 14, boss 14, wooden 14, badger 13, striped 13, satchel 12, vest 12, oversized 12, guide 12, lantern 11, belt 11, fur 11, cheerful 10, shawl 10, stained 10, goggles 10, leather 10
+  ped: night 6, commuter 5, umbrella 5, raincoat 4, jacket 3, neon 3, man 3, farmhand 3, straw 3, work 3, shirt 3, faded 3, hooded 2, tired 2, clubber 2, sneakers 2, hurried 2, walk 2, sunburnt 2, canvas 2, cantina 2, regular 2, woman 2, dusty 2, boots 2, rain 2, briefcase 2, wide 2, glittery 1, loud 1
+  player: ink 10, goblin 7, spectacles 7, waistcoat 7, stained 6, coin 4, pouch 4, origami 4, bird 4, cream 4, paper 4, quill 4, human 3, ledger 3, child 2, cap 2, young 2, knight 2, cape 2, steel 2, sword 2, boots 2, lines 2, wings 2, singed 2, wing 2, tips 2, cuffs 2, faded 2, leather 2
+  proj: fuse 13, lit 8, bomb 7, suit 5, leather 4, soot 4, squat 4, rusty 4, cube 3, thick 3, man 3, hair 3, steel 3, arms 3, ledger 3, copper 3, burning 2, rag 2, sling 2, iron 2, cracks 2, spark 2, smoke 2, blast 2, pipe 2, ends 2, taped 2, sparking 2, tree 2, spirit 2
+  vehicle: wooden 6, bow 6, pony 6, open 5, rope 5, cart 5, torn 5, dented 5, cracked 4, harbor 4, launch 4, motorboat 4, rusty 4, hay 4, skiff 4, patched 4, courier 4, rust 4, wild 4, mane 4, stripe 4, saddle 4, scooter 3, fenders 3, piled 3, wheels 3, sail 3, cargo 3, back 3, chestnut 3
+  weapon: fuse 30, bomb 26, pipe 15, blast 15, steel 15, taped 14, ends 13, spinning 11, spark 10, toss 9, fists 9, burst 8, bare 7, glass 7, sling 7, leather 7, brass 7, disc 7, trail 7, lit 7, glint 7, flare 6, rag 6, quick 6, coin 6, ember 5, flash 5, ring 5, sparks 5, arc 5

@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_medieval_7",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_town_well",
+   "kind": "prop",
+   "name": "Town Well",
+   "tags": [
+    "town",
+    "well",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "landmark",
+    "stone",
+    "shingled",
+    "roof",
+    "bucket"
+   ],
+   "desc": "A stone well with a little shingled roof, a bucket and a rope winch.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_town_well.webp",
+   "w": 384,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 512,
+      "px": 192,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.93,
+   "colors": [
+    "#482714",
+    "#d56b45",
+    "#a88569",
+    "#874a26",
+    "#a96536"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "landmark",
+    "well"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_7#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_village_notice_board",
+   "kind": "prop",
+   "name": "Village Notice Board",
+   "tags": [
+    "village",
+    "notice",
+    "board",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "job",
+    "wooden",
+    "shingled",
+    "roof"
+   ],
+   "desc": "A wooden notice board under a small shingled roof with pinned blank parchment slips.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_village_notice_board.webp",
+   "w": 442,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 512,
+      "px": 221,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#f4ca96",
+    "#b56a38",
+    "#874a26",
+    "#562b16",
+    "#e57849"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "job",
+    "board"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_7#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:41.504Z"
+}

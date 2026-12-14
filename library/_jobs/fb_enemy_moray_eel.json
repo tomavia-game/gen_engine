@@ -1,0 +1,129 @@
+{
+ "job": "fb_enemy_moray_eel",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_moray_eel",
+   "kind": "enemy",
+   "name": "Moray Eel",
+   "tags": [
+    "moray",
+    "eel",
+    "fish",
+    "enemy",
+    "sea",
+    "ambusher",
+    "chaser",
+    "charger",
+    "aquatic",
+    "serpent",
+    "grey",
+    "pale",
+    "glowing",
+    "long",
+    "slick"
+   ],
+   "desc": "A sea enemy, a long slick grey eel with needle teeth, ragged fins and pale glowing eyes; suits the ambusher, chaser, charger archetypes.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_moray_eel.webp",
+   "w": 1745,
+   "h": 599,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 86,
+      "w": 440,
+      "h": 222,
+      "px": 183,
+      "py": 222
+     }
+    ],
+    "walk": [
+     {
+      "x": 442,
+      "y": 104,
+      "w": 479,
+      "h": 204,
+      "px": 199,
+      "py": 204
+     },
+     {
+      "x": 923,
+      "y": 69,
+      "w": 431,
+      "h": 239,
+      "px": 165,
+      "py": 239
+     }
+    ],
+    "tell": [
+     {
+      "x": 1356,
+      "y": 0,
+      "w": 389,
+      "h": 308,
+      "px": 138,
+      "py": 308
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 374,
+      "w": 530,
+      "h": 225,
+      "px": 220,
+      "py": 225
+     }
+    ],
+    "hurt": [
+     {
+      "x": 532,
+      "y": 310,
+      "w": 346,
+      "h": 289,
+      "px": 130,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.574,
+   "colors": [
+    "#686568",
+    "#452617",
+    "#878589",
+    "#99645a",
+    "#674847"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "aquatic",
+    "serpent",
+    "ambusher",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_moray_eel#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:11.452Z"
+}

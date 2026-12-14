@@ -1,0 +1,114 @@
+{
+ "job": "fb_bos_junk_colossus",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_junk_colossus",
+   "kind": "boss",
+   "name": "Junk Colossus",
+   "tags": [
+    "junk",
+    "colossus",
+    "boss",
+    "wasteland",
+    "robot",
+    "construct",
+    "giant",
+    "scrap",
+    "slam",
+    "laser sweep",
+    "charge",
+    "red",
+    "glowing",
+    "walking",
+    "welded"
+   ],
+   "desc": "A wasteland boss, a giant walking robot welded from car parts and oil drums with a crane arm and one glowing red eye; suits slam, laser_sweep, charge attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "boss/bos_fb_junk_colossus.webp",
+   "w": 1637,
+   "h": 965,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 485,
+      "px": 228,
+      "py": 485
+     }
+    ],
+    "tell": [
+     {
+      "x": 442,
+      "y": 3,
+      "w": 500,
+      "h": 482,
+      "px": 264,
+      "py": 482
+     }
+    ],
+    "attack": [
+     {
+      "x": 944,
+      "y": 30,
+      "w": 693,
+      "h": 455,
+      "px": 288,
+      "py": 455
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 487,
+      "w": 512,
+      "h": 478,
+      "px": 219,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.919,
+   "colors": [
+    "#573728",
+    "#785746",
+    "#281b17",
+    "#a77758",
+    "#d9a579"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ff6a50"
+   },
+   "roles": [
+    "boss",
+    "robot",
+    "construct",
+    "giant",
+    "scrap",
+    "wasteland",
+    "slam",
+    "laser_sweep",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_junk_colossus#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:38.693Z"
+}

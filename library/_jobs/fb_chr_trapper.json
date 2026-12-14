@@ -1,0 +1,117 @@
+{
+ "job": "fb_chr_trapper",
+ "group": "fb_folk_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_trapper",
+   "kind": "character",
+   "name": "Trapper",
+   "tags": [
+    "trapper",
+    "npc",
+    "adult",
+    "man",
+    "snow",
+    "pedestrian",
+    "hunter",
+    "woods",
+    "winter",
+    "brown",
+    "wiry",
+    "fur",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a snow open world: a wiry adult man trapper with a fur trapper hat, a thick brown coat, snowshoes strapped to the back and rabbit pelts hanging from the belt.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/chr_fb_trapper.webp",
+   "w": 1082,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 123,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 15,
+      "w": 195,
+      "h": 312,
+      "px": 102,
+      "py": 312
+     },
+     {
+      "x": 322,
+      "y": 15,
+      "w": 201,
+      "h": 312,
+      "px": 103,
+      "py": 312
+     }
+    ],
+    "cast": [
+     {
+      "x": 525,
+      "y": 2,
+      "w": 189,
+      "h": 325,
+      "px": 80,
+      "py": 325
+     },
+     {
+      "x": 716,
+      "y": 0,
+      "w": 180,
+      "h": 327,
+      "px": 79,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 898,
+      "y": 6,
+      "w": 184,
+      "h": 321,
+      "px": 99,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.978,
+   "colors": [
+    "#472b16",
+    "#684627",
+    "#965929",
+    "#b68958",
+    "#d4ab77"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_trapper#0",
+    "batch": "fb_folk_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:38.049Z"
+}

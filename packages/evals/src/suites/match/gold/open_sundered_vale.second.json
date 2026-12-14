@@ -1,0 +1,315 @@
+{
+ "game": "open_sundered_vale",
+ "labelledBy": "openai:gpt-6.2-astra, from library descriptions",
+ "date": "2026-12-14",
+ "promptHash": "3c0ee2ff23d5db39b124351f1a92013b52381da0686295c917606fcaedf592dd",
+ "slots": {
+  "player": {
+   "ok": [
+    "chr_ranger_girl"
+   ],
+   "why": "The young ranger's green hooded cloak gives her the silhouette of a traveler in the Vale."
+  },
+  "enemy:gloomling": {
+   "ok": [
+    "enm_m_shadow_imp",
+    "enm_shadow_imp"
+   ],
+   "why": "Both are small, eye-lit shadow creatures, with the white-eyed imp matching best."
+  },
+  "enemy:mire_wisp": {
+   "ok": [
+    "enm_m_bog_wisp"
+   ],
+   "why": "The bog wisp has the trailing light and floating silhouette of a marsh will-o'-wisp."
+  },
+  "enemy:stone_beetle": {
+   "ok": [
+    "enm_acorn_beetle",
+    "enm_frost_mite"
+   ],
+   "why": "Both read as beetles, and the acorn beetle has a prominent shell and a charging role."
+  },
+  "enemy:delve_crawler": {
+   "ok": [],
+   "why": "Neither the spider nor the worm has a centipede's long plated body lined with legs."
+  },
+  "enemy:ash_hound": {
+   "ok": [
+    "enm_m_ash_hound",
+    "enm_m_gloom_wolf"
+   ],
+   "why": "The ash hound has ember-flecked fur, while the gloom wolf offers a similar smoky canine silhouette."
+  },
+  "enemy:ember_imp": {
+   "ok": [
+    "enm_fire_imp",
+    "enm_icicle_imp"
+   ],
+   "why": "Both are little projectile-throwing imps, but the fire imp's fireball looks more like a tossed ember."
+  },
+  "proj:ember_imp": {
+   "ok": [
+    "prj_fireball"
+   ],
+   "why": "A compact fireball with a trail reads as a flying coal."
+  },
+  "enemy:spire_sentinel": {
+   "ok": [
+    "enm_obsidian_brute",
+    "enm_shadow_knight"
+   ],
+   "why": "The brute captures the cracked obsidian body, while the shade knight captures the dark armored guard silhouette."
+  },
+  "boss:hollow_king": {
+   "ok": [
+    "bos_m_hollow_king"
+   ],
+   "why": "The hollow bronze armor and orange-lit chest identify this boss."
+  },
+  "proj:hollow_king": {
+   "ok": [
+    "prj_fireball"
+   ],
+   "why": "A trailing fireball suits the fire coming from the king's glowing armor."
+  },
+  "npc:bramble": {
+   "ok": [],
+   "why": "None of the guides has a scarecrow body or pumpkin-lantern head."
+  },
+  "npc:ottoline": {
+   "ok": [
+    "npc_ghost_lady"
+   ],
+   "why": "The translucent woman reads as Ottoline's ghost, though she lacks the miner's helmet."
+  },
+  "item:oak_log": {
+   "ok": [
+    "itm_log"
+   ],
+   "why": "The short bark-covered log depicts cut timber."
+  },
+  "item:plank": {
+   "ok": [
+    "itm_plank"
+   ],
+   "why": "The icon shows a stack of sawn wooden planks."
+  },
+  "item:fiber": {
+   "ok": [
+    "itm_fibre_bundle"
+   ],
+   "why": "The tied grass fibers depict the harvested material rather than a food crop."
+  },
+  "item:stone": {
+   "ok": [
+    "itm_stone_chunk"
+   ],
+   "why": "The rough grey chunk reads as ordinary unworked stone."
+  },
+  "item:coal": {
+   "ok": [
+    "itm_coal"
+   ],
+   "why": "The black lump is recognizable as coal."
+  },
+  "item:iron_ore": {
+   "ok": [
+    "itm_iron_ore"
+   ],
+   "why": "The rust-red chunk with mineral flecks depicts unrefined iron ore."
+  },
+  "item:iron_ingot": {
+   "ok": [
+    "itm_iron_ingot",
+    "itm_copper_ingot",
+    "itm_gold_ingot"
+   ],
+   "why": "All three have a cast metal ingot shape, with the iron version already the right finish."
+  },
+  "item:sunstone": {
+   "ok": [
+    "itm_sunstone",
+    "itm_crystal_shard_2",
+    "itm_crystal_shard",
+    "itm_comet_shard"
+   ],
+   "why": "The orange sunstone matches directly, while the other shards offer recolorable mineral-fragment silhouettes."
+  },
+  "item:berries": {
+   "ok": [
+    "itm_red_berries",
+    "itm_berries"
+   ],
+   "why": "Both depict handfuls of berries, with the red berries matching without recoloring."
+  },
+  "item:wood_axe": {
+   "ok": [
+    "itm_wooden_axe"
+   ],
+   "why": "The carved wooden axe head identifies the crude tool tier."
+  },
+  "item:wood_pick": {
+   "ok": [
+    "itm_wooden_pick"
+   ],
+   "why": "The carved wooden pick head distinguishes it from stone and metal picks."
+  },
+  "item:stone_axe": {
+   "ok": [
+    "itm_stone_axe"
+   ],
+   "why": "The chipped stone axe head is visibly lashed to its handle."
+  },
+  "item:stone_pick": {
+   "ok": [
+    "itm_stone_pick"
+   ],
+   "why": "The cord-bound stone pick head matches the requested mining tool."
+  },
+  "item:iron_pick": {
+   "ok": [
+    "itm_iron_pick",
+    "itm_pickaxe"
+   ],
+   "why": "The iron pick matches the material explicitly, and the generic pickaxe retains the mining-tool silhouette."
+  },
+  "item:sword_item": {
+   "ok": [
+    "itm_iron_sword"
+   ],
+   "why": "The plain iron sword is the requested inventory weapon."
+  },
+  "item:sunkey": {
+   "ok": [
+    "itm_sunkey"
+   ],
+   "why": "The blazing stone set into dark iron distinguishes this key from ordinary keys."
+  },
+  "item:plank_wall_item": {
+   "ok": [],
+   "why": "Loose boards depict the plank resource, not an assembled wall section."
+  },
+  "item:cobble_wall_item": {
+   "ok": [],
+   "why": "A single clay brick does not look like a section of cobblestone masonry."
+  },
+  "item:workbench_item": {
+   "ok": [],
+   "why": "None shows a bench surface or legs beneath the tools."
+  },
+  "item:furnace_item": {
+   "ok": [],
+   "why": "None depicts a stone chamber with a furnace opening."
+  },
+  "item:anvil_item": {
+   "ok": [],
+   "why": "Neither an ingot nor a handheld tool has an anvil's horn and broad striking face."
+  },
+  "item:bed_item": {
+   "ok": [],
+   "why": "No candidate shows a bed frame or quilt."
+  },
+  "item:torch_item": {
+   "ok": [
+    "itm_torch_stick"
+   ],
+   "why": "The unlit wooden torch is recognizable as the placeable light source."
+  },
+  "item:raw_venison": {
+   "ok": [
+    "itm_raw_meat"
+   ],
+   "why": "The uncooked red cut of meat suits raw venison."
+  },
+  "item:roast_venison": {
+   "ok": [
+    "itm_roast_leg",
+    "itm_roast_meat"
+   ],
+   "why": "Both depict individual portions of browned meat on the bone."
+  },
+  "item:wheat": {
+   "ok": [
+    "itm_wheat_bundle"
+   ],
+   "why": "The tied golden stalks depict harvested wheat rather than grain seeds."
+  },
+  "item:wheat_seeds": {
+   "ok": [
+    "itm_wheat_seed_pouch",
+    "itm_seed_pouch_2",
+    "itm_seed_pouch"
+   ],
+   "why": "Each depicts seeds in a pouch, with the visible golden grain identifying wheat most clearly."
+  },
+  "item:milk": {
+   "ok": [
+    "itm_milk_pail",
+    "itm_milk_bottle"
+   ],
+   "why": "Both depict milk, but only the wooden pail matches the requested farm container."
+  },
+  "item:fishing_rod": {
+   "ok": [],
+   "why": "None has a fishing pole and line."
+  },
+  "item:raw_trout": {
+   "ok": [
+    "itm_raw_fish"
+   ],
+   "why": "The whole silver uncooked fish fits a freshly caught trout."
+  },
+  "item:grilled_trout": {
+   "ok": [
+    "itm_fish_skewer",
+    "itm_grilled_fish"
+   ],
+   "why": "Both show grilled fish, and the skewer includes the requested stick."
+  },
+  "item:campfire_item": {
+   "ok": [],
+   "why": "Separate log and stone icons do not depict logs arranged inside a fire ring."
+  },
+  "item:sun_coin": {
+   "ok": [
+    "itm_bronze_coin",
+    "itm_gold_coin"
+   ],
+   "why": "The worn bronze coin matches the relic, and the star-stamped coin offers a similar celestial motif."
+  },
+  "item:miners_note": {
+   "ok": [
+    "itm_folded_note",
+    "itm_torn_page",
+    "itm_wax_letter"
+   ],
+   "why": "All depict a loose written message, with the folded plain note closest to the miner's paper."
+  },
+  "item:forge_note": {
+   "ok": [
+    "itm_torn_page",
+    "itm_folded_note"
+   ],
+   "why": "The torn yellowed page looks like a damaged book leaf, while the folded note still reads as a loose paper message."
+  },
+  "weapon:fists": {
+   "ok": [],
+   "why": "Every candidate puts an object in the fighter's bare hands."
+  },
+  "weapon:iron_sword": {
+   "ok": [
+    "wpn_steel_shortsword"
+   ],
+   "why": "The plain metal blade and leather grip match the equipped sword."
+  },
+  "weapon:sling": {
+   "ok": [],
+   "why": "None has a leather sling's pouch and cords."
+  },
+  "proj:sling": {
+   "ok": [],
+   "why": "The slot specifies no projectile, and none of the sprites depicts a sling stone."
+  }
+ }
+}

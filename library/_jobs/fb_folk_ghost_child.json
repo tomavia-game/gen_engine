@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_ghost_child",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_ghost_child",
+   "kind": "character",
+   "name": "Ghost Child",
+   "tags": [
+    "ghost",
+    "child",
+    "npc",
+    "villager",
+    "haunted",
+    "crypt",
+    "village",
+    "spirit",
+    "white",
+    "brass",
+    "tiny",
+    "oversized",
+    "nightgown",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a tiny white ghost child in an oversized nightgown with a small brass bell on a ribbon and a faint glow.",
+   "biomes": [
+    "haunted",
+    "crypt",
+    "village"
+   ],
+   "file": "character/npc_ghost_child.webp",
+   "w": 1391,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 202,
+      "h": 320,
+      "px": 121,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 204,
+      "y": 4,
+      "w": 217,
+      "h": 317,
+      "px": 119,
+      "py": 317
+     },
+     {
+      "x": 423,
+      "y": 5,
+      "w": 214,
+      "h": 316,
+      "px": 129,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 639,
+      "y": 28,
+      "w": 245,
+      "h": 293,
+      "px": 134,
+      "py": 293
+     }
+    ],
+    "cast": [
+     {
+      "x": 886,
+      "y": 0,
+      "w": 242,
+      "h": 321,
+      "px": 128,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1130,
+      "y": 5,
+      "w": 261,
+      "h": 316,
+      "px": 171,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.749,
+   "colors": [
+    "#fbe6c6",
+    "#d8b7aa",
+    "#b79899",
+    "#593418",
+    "#f9d49b"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "npc",
+    "spirit",
+    "child"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_ghost_child#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:07.327Z"
+}

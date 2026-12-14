@@ -64,6 +64,8 @@ const nextConfig: NextConfig = {
     "@gen/verify",
     "@gen/assets",
     "@gen/pipeline",
+    // The /evals pages import only its pure record schemas (`@gen/evals/record`).
+    "@gen/evals",
   ],
   env: {
     API_ORIGIN: apiOrigin,
