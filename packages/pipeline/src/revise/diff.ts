@@ -91,7 +91,7 @@ function winWords(spec: GameSpec): string {
   const w = spec.win;
   if (w.kind === "boss") {
     const b = spec.bosses.find((x) => x.id === w.ref);
-    return b ? `defeat ${bossInSentence(b.name)}` : "defeat the final boss";
+    return b ? `defeat ${bossSay(spec)(b)}` : "defeat the final boss";
   }
   if (w.kind === "survive") return "survive to the end";
   if (w.kind === "quest") {
@@ -134,8 +134,20 @@ function otherText(spec: GameSpec): Map<string, string> {
   return m;
 }
 
-export function diffSpecs(before: GameSpec, after: GameSpec): string[] {
+/** A boss's name in a sentence: a boss who is also a character of the game is a person ("Silas Crane"), never "the Silas Crane". */
+const bossSay = (spec: GameSpec) => (b: { name: string }) => (spec.npcs.some((n) => n.name.trim() === b.name.trim()) ? personInSentence(b.name) : bossInSentence(b.name));
+
+export interface DiffOptions {
+  /**
+   * How each biased boss feels to the player after the revision (balance.ts biasBalance): the
+   * bias decides, not the tier score, so one line per boss says the direction the request asked.
+   */
+  bossFeel?: Record<string, "easier" | "harder">;
+}
+
+export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}): string[] {
   const out: Line[] = [];
+  const sayBoss = bossSay(after);
   const add = (p: number, text: string) => out.push({ p, text });
 
   /* ---------------------------------------------------- the game itself */
@@ -155,7 +167,7 @@ export function diffSpecs(before: GameSpec, after: GameSpec): string[] {
     if (old.difficulty !== r.difficulty) add(6, `${where} got ${r.difficulty < old.difficulty ? "easier" : "harder"}.`);
     if (old.boss !== r.boss && r.boss && old.boss) {
       const b = after.bosses.find((x) => x.id === r.boss);
-      if (b) add(4, `${cap(bossInSentence(b.name))} now waits ${inPlace(r.name)}.`);
+      if (b) add(4, `${cap(sayBoss(b))} now waits ${inPlace(r.name)}.`);
     }
     const lm = (x: typeof r) => x.landmarks.map((l) => l.name);
     const newMarks = lm(r).filter((n) => !lm(old).includes(n));
@@ -163,8 +175,14 @@ export function diffSpecs(before: GameSpec, after: GameSpec): string[] {
   }
 
   /* ----------------------------------------------------------- bosses */
-  table(out, { one: "boss", many: "bosses", a: "a", say: (b) => bossInSentence(b.name), p: 3 }, before.bosses, after.bosses);
-  strength(out, 5, before.bosses, after.bosses, bossScore, (b) => bossInSentence(b.name), "beat", "bosses");
+  table(out, { one: "boss", many: "bosses", a: "a", say: sayBoss, p: 3 }, before.bosses, after.bosses);
+  const feel = o.bossFeel ?? {};
+  const unfelt = (xs: GameSpec["bosses"]) => xs.filter((b) => !feel[b.id]);
+  strength(out, 5, unfelt(before.bosses), unfelt(after.bosses), bossScore, sayBoss, "beat", "bosses");
+  for (const b of after.bosses) {
+    const f = feel[b.id];
+    if (f && before.bosses.some((x) => x.id === b.id)) add(5, `${cap(sayBoss(b))} is ${f} to beat.`);
+  }
 
   /* --------------------------------------------- quests and missions */
   const qw = questWord(after);
@@ -250,7 +268,7 @@ export function diffSpecs(before: GameSpec, after: GameSpec): string[] {
       if (old && (old.look?.tags ?? "") !== (x.look?.tags ?? "")) looks.push(say(x));
     }
   };
-  looked(before.bosses, after.bosses, (b) => bossInSentence(b.name));
+  looked(before.bosses, after.bosses, sayBoss);
   looked(before.npcs, after.npcs, (n) => personInSentence(n.name));
   looked(before.enemies, after.enemies, (e) => thing(e.name));
   looked(before.items, after.items, (i) => thing(i.name));
