@@ -19,28 +19,21 @@
  */
 import {
   CLOCK, HUMAN, HUMAN_OPEN, HUMAN_PASS, HUMAN_SEEDS, NEEDS, PROFILE_FOR,
-  type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanProfile, type HumanReport, type HumanVerdict, type Issue,
+  type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass, type HumanProfile, type HumanReport, type HumanVerdict, type Issue,
 } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { FightSample } from "../balance";
 import { Human } from "../human/human";
+import type { FightOptions, HumanFight } from "../human/fight";
+import { judgeBoss, leanDir, steerHumanBoss, triesToMeasure } from "../human/judge";
 import { issue } from "../shared";
 import { OpenBot, type BossStart } from "./bot";
-import { measureOpenFight, OPEN_TARGETS } from "./balance";
 import { missionDirector } from "./director";
 import { missionCap, playMission, type MissionRun } from "./playtest";
 import type { MissionPlan } from "../../open/plan";
 import type { StageTime } from "./pace";
 
 /* ------------------------------------------------------------------ bosses */
-
-export interface OpenHumanFight {
-  ref: string;
-  seed: number;
-  /** Attempts made, the winning one included; the attempt that won (0: never within the patience). */
-  attempts: FightSample[];
-  wonAt: number;
-}
 
 /**
  * One attempt by this person at a boss from its saved start: a fresh sim (a respawn restores the fight), ended
@@ -54,6 +47,9 @@ export function humanOpenAttempt(spec: GameSpec, world: BuiltWorld, start: BossS
   bot.director = missionDirector(start.quest);
   bot.accept = (q) => q === start.quest;
   bot.quest = start.quest;
+  // The save is taken as the boss appeared, so its intro is not seen again: the attempt is announced here, under
+  // the key the body's own announcement would use (it counts once either way).
+  human.fighting(start.ref, `${start.ref}:${botSeed}:1`);
   let won = false;
   bot.listeners.push((e) => {
     if (e.t === "boss" && e.ref === start.ref && e.state === "defeated") won = true;
@@ -73,91 +69,57 @@ export function humanOpenAttempt(spec: GameSpec, world: BuiltWorld, start: BossS
 }
 
 /**
- * A chain of attempts by one person until they win, run out of patience (`tries`, default the profile's), or the
- * wall clock passes `deadline`.
+ * A chain of attempts by one person, as human/fight.ts `humanFight` plays it for a regional game (same options:
+ * tries, a shared purse of simulated seconds, hopeless, the wall clock only as an outer abort), from an open-world
+ * boss start. Returns the regional `HumanFight`, so the regional judging and steering apply as they are.
  */
-export function humanOpenFight(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, profile: HumanProfile, seed: number, o: { minutesPlayed?: number; deadline?: number; cap?: number; tries?: number } = {}): OpenHumanFight {
+export function humanOpenFight(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, profile: HumanProfile, seed: number, o: FightOptions = {}): HumanFight {
   const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed });
   const attempts: FightSample[] = [];
-  let wonAt = 0;
   const tries = o.tries ?? profile.bossTries;
+  let cut: HumanFight["cut"];
   for (let i = 0; i < tries; i++) {
-    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) break;
-    const a = humanOpenAttempt(spec, world, start, balance, human, seed * 131 + i, o.cap ?? HUMAN_OPEN.fightCap);
-    attempts.push(a);
-    if (a.won) {
-      wonAt = i + 1;
+    // Cut by the clock or the simulated-time purse: incomplete, and not to be judged as lost (human/fight.ts).
+    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) {
+      cut = "clock";
       break;
     }
+    if (i > 0 && o.purse && o.purse.seconds <= 0) {
+      cut = "purse";
+      break;
+    }
+    const a = humanOpenAttempt(spec, world, start, balance, human, seed * 131 + i, o.cap ?? HUMAN_OPEN.fightCap);
+    if (o.purse) o.purse.seconds -= a.seconds;
+    attempts.push(a);
+    if (a.won) break;
+    if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
   }
-  return { ref: start.ref, seed, attempts, wonAt };
+  return { ref: start.ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human, ...(cut ? { cut } : {}) };
 }
 
-/** Chains that ended in a win or used up the attempts (not cut short by the wall clock). */
-export const finished = (fights: OpenHumanFight[], profile: HumanProfile, d: Difficulty): number =>
-  fights.filter((f) => f.wonAt > 0 || f.attempts.length >= attemptsFor(profile, d)).length;
-
-/**
- * Attempts a chain is played to: the profile's patience, but no further than one try past the difficulty's range.
- * A seed not won by then already says "more tries than this difficulty allows", and every further attempt costs
- * about a second of wall clock (it counts as not won within the patience: a little stricter on the win share).
- */
-export function attemptsFor(profile: HumanProfile, d: Difficulty): number {
-  return Math.max(1, Math.min(profile.bossTries, HUMAN_PASS[d].tries[1] + 1));
-}
-
-const median = (xs: number[]): number => {
-  if (!xs.length) return 0;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
-};
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * A boss as the difficulty's profile met it over several seeds (the Design in the stream doc): hard when fewer
- * than `winShare` of the seeds win within the profile's patience or the usual number of tries is above the range;
- * trivial when every seed wins at the first try losing little health, or the usual tries are below the range.
- * A chain cut short by the wall clock that never won is not a loss: with no seed finished, the boss is unproven.
+ * Whatever the seeds still to come do (lose every try, win at the first try untouched, or win within the range),
+ * the regional `judgeBoss` verdict and the way the fight leans stay the same: those seeds need not be fought. Deterministic, so it changes
+ * no answer, only the cost.
  */
-export function judgeOpenBoss(ref: string, fights: OpenHumanFight[], profile: HumanProfile, d: Difficulty): HumanBossResult {
-  const pass = HUMAN_PASS[d];
-  const patience = attemptsFor(profile, d);
-  const done = fights.filter((f) => f.wonAt > 0 || f.attempts.length >= patience);
-  const wins = done.filter((f) => f.wonAt > 0);
-  const tries = median(done.map((f) => (f.wonAt > 0 ? f.wonAt : patience + 1)));
-  const winning = wins.map((f) => f.attempts[f.wonAt - 1]!);
-  const wonShare = done.length ? wins.length / done.length : 0;
-  const firstTryShare = done.length ? wins.filter((f) => f.wonAt === 1).length / done.length : 0;
-  let verdict: HumanVerdict = "ok";
-  if (!done.length) verdict = "unproven";
-  else if (wonShare < pass.winShare || tries > pass.tries[1]) verdict = "hard";
-  else if ((firstTryShare === 1 && winning.every((a) => a.hpLostPct < pass.trivialHpLost)) || tries < pass.tries[0]) verdict = "trivial";
-  return {
-    ref, tries: r1(tries), wonShare: r2(wonShare), firstTryShare: r2(firstTryShare),
-    seconds: r1(median(winning.map((a) => a.seconds))), hpLostPct: Math.round(median(winning.map((a) => a.hpLostPct))), verdict,
+export function settled(ref: string, fights: HumanFight[], seeds: number, pass: HumanPass, limit: number): boolean {
+  const left = seeds - fights.length;
+  if (left <= 0) return true;
+  const lose = (): FightSample => ({ won: false, seconds: 60, hpLostPct: 100, bossLeftPct: 50 });
+  const make = (wonAt: number, hp: number): HumanFight => {
+    const attempts = [...Array.from({ length: wonAt ? wonAt - 1 : limit }, lose), ...(wonAt ? [{ won: true, seconds: (pass.seconds[0] + pass.seconds[1]) / 2, hpLostPct: hp, bossLeftPct: 0 }] : [])];
+    return { ref, won: wonAt > 0, tries: attempts.length, attempts, human: fights[0]!.human };
   };
-}
-
-/**
- * One step of the multipliers toward the window from what the person's attempts showed. Health follows the
- * fight's length at the person's rate of hitting (the extrapolated time of an attempt against the window's
- * short end); damage follows the tries (softer when they lose too often, harder when they never lose).
- */
-export function steerStep(hp: number, dmg: number, fights: OpenHumanFight[], verdict: HumanVerdict, d: Difficulty): { hp: number; dmg: number } {
-  const pass = HUMAN_PASS[d];
-  const s = HUMAN_OPEN.steer;
-  const all = fights.flatMap((f) => f.attempts);
-  // Time to bring the boss down at this person's rate: a lost attempt is extrapolated from the health it took off.
-  const T = median(all.map((a) => a.seconds / (a.won ? 1 : Math.max(0.05, 1 - a.bossLeftPct / 100))));
-  const target = pass.seconds[0] + (pass.seconds[1] - pass.seconds[0]) * s.secondsAt;
-  let hpMul = 1;
-  if (T > pass.seconds[1] || (verdict === "trivial" && T < pass.seconds[0]) || (verdict === "hard" && T > target)) hpMul = clamp(target / Math.max(1, T), s.hpStep[0], s.hpStep[1]);
-  // Never won at all: a bigger step (the person is far from the window, and every round costs seconds).
-  const none = verdict === "hard" && fights.every((f) => f.wonAt === 0);
-  const dmgMul = verdict === "hard" ? s.hardDamage ** (none ? 2 : 1) : verdict === "trivial" ? s.trivialDamage : 1;
-  return { hp: r2(clamp(hp * hpMul, s.hp[0], s.hp[1])), dmg: r2(clamp(dmg * dmgMul, s.damage[0], s.damage[1])) };
+  const cases = [make(0, 0), make(1, 0), make(pass.tries[0], 60), make(Math.min(limit, pass.tries[1]), 60)];
+  // The verdict and which way an in-window fight leans (what steering acts on) must both be settled.
+  const v = cases.map((c) => {
+    const b = judgeBoss(ref, [...fights, ...Array.from({ length: left }, () => c)], pass, limit);
+    return `${b.verdict}:${leanDir(b, pass)}`;
+  });
+  return v.every((x) => x === v[0]);
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -189,7 +151,9 @@ export function paceFactors(profile: HumanProfile, stages: StageTime[]): PaceFac
   const lapse = 1 + (profile.lapsePerMinute * profile.lapseSeconds) / 60;
   // The person's hands hold back attack presses to their own rate and take only some chances (human.ts filter).
   const rate = (g: number) => Math.max(1, (Math.max(profile.pressGap, g) / g) / Math.max(0.1, profile.attackUptime)) * lapse;
-  return { travel: profile.detour * lapse, drive: lapse, fight: rate(botGap), work: rate(workGap), botGap: r2(botGap), workGap: r2(workGap) };
+  // Work (no foe near) is not limited to the fight's press rate (Moment.work): only lapses and slips slow it.
+  const slips = 1 + profile.wrongPress[1];
+  return { travel: profile.detour * lapse, drive: lapse, fight: rate(botGap), work: lapse * slips, botGap: r2(botGap), workGap: r2(workGap) };
 }
 
 /** One stage as the profile would play it: seconds, and the seconds of a running clock it would use. */
@@ -202,19 +166,18 @@ export interface StageEstimate {
 
 /**
  * Seconds this profile needs for a stage the bot played in `s.seconds`. Reading a new instruction stops a person
- * (once per instruction in the game: `read` holds the gists already read); under a clock they read on the move,
+ * (as Human.readGuide counts it; `human` remembers what was read); under a clock they read on the move,
  * so the clock estimate leaves reading out. A wrong first turn costs the way there and back on a stage with travel.
  */
-export function estimateStage(profile: HumanProfile, f: PaceFactors, s: StageTime, read: Set<string>, human: Human): Omit<StageEstimate, "key"> {
+export function estimateStage(profile: HumanProfile, f: PaceFactors, s: StageTime, human: Human): Omit<StageEstimate, "key"> {
   // Following someone takes as long as their way does, whoever follows.
   if (TARGET_PACED.has(s.type)) return { seconds: s.seconds, clock: s.used, read: 0 };
   const travel = Math.max(0, s.seconds - s.fight - s.work - s.drive);
   let words = 0;
+  // As the person reads in play (Human.readGuide): new instructions, and each how line once. `human` keeps what was read.
   for (const t of s.texts) {
-    const gist = t.replace(/\d+(\.\d+)?/g, "#");
-    if (read.has(gist)) continue;
-    read.add(gist);
-    words += human.readFor(t);
+    const [instruction = "", reason = "", how = ""] = t.split("\n");
+    words += human.readGuide(instruction, reason, how);
   }
   const wrong = travel > HUMAN_OPEN.minTravelForWrongWay ? profile.wrongWay * profile.wrongWaySeconds * HUMAN_OPEN.wrongWayLegs : 0;
   const play = travel * f.travel + s.drive * f.drive + s.fight * f.fight + s.work * f.work + wrong + s.starts * profile.moveLatency;
@@ -262,8 +225,10 @@ export interface OpenHumanArgs {
   seeds?: number;
   /** Steer bosses outside the window (default true). */
   steer?: boolean;
-  /** Replay one story mission with a person when the budget allows (default true). */
+  /** Replay one story mission with a person when it is short enough (default true). */
   replay?: boolean;
+  /** Simulated seconds of boss fighting for the whole pass (default HUMAN_OPEN.fightSeconds). */
+  fightSeconds?: number;
 }
 
 export interface OpenHumanReplay {
@@ -282,8 +247,8 @@ export interface OpenHumanResult {
   profile: HumanProfile["id"];
   seeds: number;
   bosses: HumanBossResult[];
-  /** Per-boss fights (every attempt), for tables and tests. */
-  fights: OpenHumanFight[];
+  /** Per-boss fights (every attempt) of the measurement each verdict rests on, for tables and tests. */
+  fights: HumanFight[];
   /** Seconds per stage, "questId:stageIndex" (the walk to the giver is stage -1, left out here). */
   stages: Record<string, number>;
   minutes: number;
@@ -298,17 +263,20 @@ export interface OpenHumanResult {
   verdict: HumanVerdict;
   line: string;
   ms: number;
-  /** Wall-clock ms of the boss fights (first measurement, steering) and attempts made in all. */
-  timing: { measure: number; steer: number; attempts: number };
+  /** Wall-clock ms of the boss fights and of the replay, and simulated seconds of fighting spent. */
+  timing: { bosses: number; replay: number; fightSeconds: number };
 }
 
 /**
- * The human pass. `budgetMs` is wall-clock: bosses take what they need first (they decide the verdict), then the
- * replay if a share is left; pace checks cost nothing. What the budget cannot afford is reported as unproven.
+ * The human pass. What it measures is bounded by simulated quantities only, so a slow machine gets the same answer
+ * as a fast one: a purse of simulated seconds of fighting shared by the bosses (`fightSeconds`), fixed seeds and
+ * steering rounds, and a replay only for a mission whose estimated length is under `HUMAN_OPEN.replaySeconds`.
+ * `budgetMs` is the nominal wall-clock cost; the clock aborts only at `HUMAN_OPEN.abortFactor` times it, and a boss
+ * it cuts is `human.boss_unmeasured` (a warning: the game is unproven for its difficulty and nothing is repaired for it), anything else `human.unproven`.
  */
 export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResult {
   const t0 = performance.now();
-  const deadline = t0 + budgetMs;
+  const deadline = t0 + budgetMs * HUMAN_OPEN.abortFactor;
   const { spec } = a;
   const d: Difficulty = a.difficulty ?? spec.meta.difficulty ?? "standard";
   const profile = a.profile ?? HUMAN[PROFILE_FOR[d]];
@@ -322,13 +290,12 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   // Pace: per stage of every passed run of the first seed, in run order.
   const allStages = runs.flatMap((r) => r.stages ?? []);
   const pace = paceFactors(profile, allStages);
-  const read = new Set<string>();
   const est = new Map<string, StageEstimate>();
   const missionSeconds = new Map<string, number>();
   for (const r of runs) {
     let total = 0;
     for (const s of r.stages ?? []) {
-      const e = estimateStage(profile, pace, s, read, reader);
+      const e = estimateStage(profile, pace, s, reader);
       const key = `${r.quest}:${s.stage}`;
       est.set(key, { key, ...e });
       total += e.seconds;
@@ -340,7 +307,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   // has played by then (the controls have settled that much).
   const balance = { ...a.balance };
   const steered: Record<string, number> = {};
-  const fights: OpenHumanFight[] = [];
+  const fights: HumanFight[] = [];
   const bosses: HumanBossResult[] = [];
   const starts: { start: BossStart; minutes: number }[] = [];
   let played = 0;
@@ -348,83 +315,82 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     for (const s of r.bossStarts ?? []) if (!starts.some((x) => x.start.ref === s.ref)) starts.push({ start: s, minutes: played / 60 });
     played += missionSeconds.get(r.quest) ?? 0;
   }
-  const timing = { measure: 0, steer: 0, attempts: 0 };
-  /** Fewest seeds a boss's verdict rests on (chains cut short by the budget do not count). */
+  const pass = HUMAN_PASS[d];
+  const limit = triesToMeasure(profile, pass);
+  const timing = { bosses: 0, replay: 0, fightSeconds: 0 };
+  /** Fewest seeds a boss's verdict rests on. */
   let measured = nSeeds;
-  const bossShare = a.replay === false ? 1 : HUMAN_OPEN.bossShare;
-  starts.forEach(({ start, minutes }, i) => {
+  const b0 = performance.now();
+  // The simulated fighting time left, shared by the bosses still to come (as the regional stage splits it).
+  let fightSeconds = a.fightSeconds ?? HUMAN_OPEN.fightSeconds;
+  starts.forEach(({ start, minutes }, k) => {
     const name = spec.bosses.find((b) => b.id === start.ref)?.name ?? start.ref;
     const bi = spec.bosses.findIndex((b) => b.id === start.ref);
-    const mine = t0 + budgetMs * bossShare;
-    if (mine - performance.now() < HUMAN_OPEN.minBossMs) {
-      // Not even one attempt fits: say so instead of overrunning the budget.
+    const path = bi >= 0 ? `bosses[${bi}]` : "";
+    const unmeasured = () => {
       bosses.push({ ref: start.ref, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven" });
       measured = 0;
-      issues.push(issue("human.unproven", bi >= 0 ? `bosses[${bi}]` : "", `${name} was not fought by ${whoWords(profile.id)}: the human pass had no time left for it.`));
-      return;
-    }
-    const until = performance.now() + Math.max(HUMAN_OPEN.minBossMs, (mine - performance.now()) / (starts.length - i));
-    const measure = (bal: Record<string, number>, seeds = nSeeds): OpenHumanFight[] => {
-      const out: OpenHumanFight[] = [];
-      for (let k = 0; k < seeds; k++) {
-        if (k > 0 && performance.now() > until) break;
-        // Seeds still to come cannot change the verdict: save the wall clock.
-        if (k >= 2 && settled(start.ref, out, seeds, profile, d)) break;
-        out.push(humanOpenFight(spec, world, start, bal, profile, firstSeed * 1009 + k + 1, { minutesPlayed: minutes, deadline: until, tries: attemptsFor(profile, d) }));
+      issues.push(issue("human.boss_unmeasured", path, `The clock ran out before ${name} could be fought as the ${profile.id} profile (the pass's outer limit of ${Math.round(budgetMs * HUMAN_OPEN.abortFactor)} ms).`, `Verify again; if it repeats, lower ${name}'s toughness so its fights are shorter.`));
+    };
+    if (performance.now() > deadline) return unmeasured();
+    const purse = { seconds: fightSeconds / (starts.length - k) };
+    fightSeconds -= purse.seconds;
+    const spent0 = purse.seconds;
+    const base = { hp: balance[`${start.ref}.hp`] ?? 1, dmg: balance[`${start.ref}.damage`] ?? 1 };
+    // Every full measurement by its multipliers, so the fights reported are those the verdict rests on.
+    const seen = new Map<string, HumanFight[]>();
+    const key = (h: number, d: number) => `${r2(h)}:${r2(d)}`;
+    const measure = (hp: number, dmg: number, probe = false): HumanFight[] => {
+      const out: HumanFight[] = [];
+      const seeds = probe ? 1 : nSeeds;
+      const bal = { ...balance, [`${start.ref}.hp`]: hp, [`${start.ref}.damage`]: dmg };
+      for (let j = 0; j < seeds; j++) {
+        if (j > 0 && (purse.seconds <= 0 || performance.now() > deadline)) break;
+        // Seeds still to come cannot change the verdict: they need not be fought.
+        if (j >= 2 && settled(start.ref, out, seeds, pass, limit)) break;
+        out.push(humanOpenFight(spec, world, start, bal, profile, firstSeed * 1009 + j + 1, {
+          tries: probe ? 1 : limit, minutesPlayed: minutes, cap: HUMAN_OPEN.fightCap, hopeless: 40, deadline, purse,
+        }));
       }
+      if (!probe) seen.set(key(hp, dmg), out);
       return out;
     };
-    const m0 = performance.now();
-    let f = measure(balance);
-    timing.measure += performance.now() - m0;
-    timing.attempts += f.reduce((x, y) => x + y.attempts.length, 0);
-    const s0 = performance.now();
-    let res = judgeOpenBoss(start.ref, f, profile, d);
-    const before = res;
-    // Steering from the mid-bot balance, a few rounds while the boss's share of the budget lasts.
-    if (a.steer !== false) {
-      let hp = balance[`${start.ref}.hp`] ?? 1;
-      let dmg = balance[`${start.ref}.damage`] ?? 1;
-      for (let round = 0; round < HUMAN_OPEN.steer.rounds && (res.verdict === "hard" || res.verdict === "trivial") && performance.now() < until; round++) {
-        const next = steerStep(hp, dmg, f, res.verdict, d);
-        if (next.hp === hp && next.dmg === dmg) break;
-        const trial = { ...balance, [`${start.ref}.hp`]: next.hp, [`${start.ref}.damage`]: next.dmg };
-        // A boss made harder for the profile must still fall to the mid bot (which proved the mission).
-        if (res.verdict === "trivial" && !measureOpenFight(spec, world, start, trial, firstSeed * 31 + 7, OPEN_TARGETS.fightCap).won) break;
-        // Steering rounds probe on fewer seeds (an attempt costs about a second of wall clock); the verdict is theirs.
-        const f2 = measure(trial, Math.min(nSeeds, HUMAN_OPEN.steer.seeds));
-        timing.attempts += f2.reduce((x, y) => x + y.attempts.length, 0);
-        const r2 = judgeOpenBoss(start.ref, f2, profile, d);
-        // Keep a step that did not make things worse: a softer boss that is still out of reach for this person is
-        // a step on the way (the next round goes further), not a reason to stop.
-        if (!worse(r2, res, d)) {
-          ({ hp, dmg } = next);
-          f = f2;
-          res = r2;
-        } else break;
-      }
-      if (hp !== (balance[`${start.ref}.hp`] ?? 1)) steered[`${start.ref}.hp`] = balance[`${start.ref}.hp`] = hp;
-      if (dmg !== (balance[`${start.ref}.damage`] ?? 1)) steered[`${start.ref}.damage`] = balance[`${start.ref}.damage`] = dmg;
+    let res: HumanBossResult;
+    let hp = base.hp;
+    let dmg = base.dmg;
+    let before: HumanBossResult;
+    if (a.steer === false) {
+      res = before = judgeBoss(start.ref, measure(hp, dmg), pass, limit);
+    } else {
+      const out = steerHumanBoss(start.ref, balance, measure, pass, limit, { rounds: HUMAN_OPEN.steer.rounds, deadline, purse });
+      ({ result: res, before } = out);
+      hp = out.hp;
+      dmg = out.damage;
+      // A boss made harder than the mid bot's balance (a tough game leaning easy) need not fall to the mid bot: the
+      // profile's own wins at these numbers are the proof a person can finish it, as in the regional stage.
     }
-    timing.steer += performance.now() - s0;
-    fights.push(...f);
+    timing.fightSeconds += spent0 - purse.seconds;
+    fightSeconds += Math.max(0, purse.seconds);
+    if (performance.now() > deadline) return unmeasured();
+    if (hp !== base.hp) steered[`${start.ref}.hp`] = balance[`${start.ref}.hp`] = hp;
+    if (dmg !== base.dmg) steered[`${start.ref}.damage`] = balance[`${start.ref}.damage`] = dmg;
+    const last = seen.get(key(hp, dmg)) ?? [];
+    fights.push(...last);
     bosses.push(res);
     const who = whoWords(profile.id);
-    const n = finished(f, profile, d);
-    measured = Math.min(measured, n);
-    const seen = `${who} over ${n} seed${n === 1 ? "" : "s"}: usually won on try ${res.tries}, ${Math.round(res.wonShare * 100)}% of seeds won within ${attemptsFor(profile, d)} tries`;
-    const path = bi >= 0 ? `bosses[${bi}]` : "";
+    const n = Math.max(1, last.length);
+    measured = Math.min(measured, last.length || nSeeds);
+    const said = `${who} over ${n} seed${n === 1 ? "" : "s"}: usually won on try ${res.tries}, ${Math.round(res.wonShare * 100)}% of seeds won within ${limit} tries`;
     if (steered[`${start.ref}.hp`] !== undefined || steered[`${start.ref}.damage`] !== undefined) {
-      issues.push(issue("balance.applied", path, `Human balance for ${name} (${d}): health x${balance[`${start.ref}.hp`] ?? 1}, damage x${balance[`${start.ref}.damage`] ?? 1}; before: ${before.verdict}, tries ${before.tries}; after: ${res.verdict}, tries ${res.tries}.`));
+      issues.push(issue("human.balanced", path, `For ${who} (${d}) ${name} was ${before.verdict} (usual try ${before.tries}); now health x${hp}, damage x${dmg}: ${res.verdict}, usual try ${res.tries}.`));
     }
     if (res.verdict === "hard") {
-      issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${seen}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
+      issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${said}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
     } else if (res.verdict === "trivial") {
-      issues.push(issue("human.boss_trivial", path, `${name} is too easy for a ${d} game: ${seen}, losing ${res.hpLostPct}% health.`, `Raise ${name}'s toughness or attack power.`));
-    } else if (res.verdict === "unproven") {
-      issues.push(issue("human.unproven", path, `${name} was not fought by ${who}: the human pass ran out of time.`));
+      issues.push(issue("human.boss_trivial", path, `${name} is too easy for a ${d} game: ${said}, losing ${res.hpLostPct}% health.`, `Raise ${name}'s toughness or attack power.`));
     }
   });
+  timing.bosses = Math.round(performance.now() - b0);
 
   // Timers: every stage the clock ran on, its estimate against what the clock gave.
   const timers: TimerCheck[] = [];
@@ -435,40 +401,39 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     timers.push({ path: `quests[${qi}].stages[${s.stage}]`, quest: r.quest, stage: s.stage, timer: s.timer, estimate: e.clock, spare: r1(s.timer - e.clock) });
   }
 
-  // Replay one mission with a person: a timed story mission first (the tightest), else the one with the most fighting.
+  // Replay one mission with a person: a timed story mission first (the tightest), else the one with the most fighting,
+  // among those a person would finish within HUMAN_OPEN.replaySeconds by the estimate (a simulated rule).
   let replay: OpenHumanReplay | undefined;
   if (a.replay !== false) {
-    const left = deadline - performance.now();
-    // The wall clock a replay costs: the bot's run, stretched by the person's pace.
-    const cost = (r: MissionRun) => r.cpuMs * Math.max(1, (missionSeconds.get(r.quest) ?? r.seconds) / Math.max(1, r.seconds));
-    const pick = pickReplay(runs, timers, (r) => cost(r) < left);
-    if (pick && left > HUMAN_OPEN.minReplayMs) {
-      const m = (a.plan?.missions ?? []).find((x) => x.quest === pick.quest);
-      if (m) {
-        const r0 = performance.now();
-        const human = new Human(profile, firstSeed * 7 + 3, { minutesPlayed: played / 120 });
-        const { run } = playMission(spec, world, firstSeed, m, { human, balance, cap: Math.round(missionCap(spec, m) * profile.timeFactor), maxBossDeaths: profile.bossTries });
-        const real = (run.stages ?? []).filter((s) => s.stage >= 0);
-        const seconds = r1(real.reduce((x, s) => x + s.seconds, 0));
-        const estimate = r1((pick.stages ?? []).filter((s) => s.stage >= 0).reduce((x, s) => x + (est.get(`${pick.quest}:${s.stage}`)?.seconds ?? 0), 0));
-        replay = { quest: pick.quest, outcome: run.outcome, seconds, estimate, ratio: estimate > 0 ? r2(seconds / estimate) : 0, ms: Math.round(performance.now() - r0) };
-        // The replay measured the clocks of this mission: those stand in for the estimates.
-        for (const s of real) {
-          const t = timers.find((x) => x.quest === pick.quest && x.stage === s.stage);
-          if (t && s.timer > 0) Object.assign(t, { estimate: s.used, spare: r1(s.timer - s.used), replayed: true });
-        }
-        const title = spec.quests.find((q) => q.id === pick.quest)?.title ?? pick.quest;
-        if (run.outcome !== "done") {
-          const qi = spec.quests.findIndex((q) => q.id === pick.quest);
-          const why = run.stuck ? `${run.stuck.objective}: ${run.stuck.note}` : run.outcome;
-          const timedOut = /time ran out|time_out/i.test(why);
-          issues.push(timedOut
-            ? issue("human.timer_tight", `quests[${qi}]`, `${whoWords(profile.id, true)} ran out of time on "${title}" when it was replayed with a person at the controls (${why.slice(0, 200)}).`, "Raise the stage's timer tier or shorten its route.")
-            : issue("human.unproven", `quests[${qi}]`, `"${title}" replayed with ${whoWords(profile.id)} did not finish (${run.outcome}: ${why.slice(0, 200)}); the mid bot finished it, so this is reported, not failed.`));
-        }
+    const pick = pickReplay(runs, timers, (r) => (missionSeconds.get(r.quest) ?? Infinity) <= HUMAN_OPEN.replaySeconds);
+    const m = pick && (a.plan?.missions ?? []).find((x) => x.quest === pick.quest);
+    if (pick && m && performance.now() <= deadline) {
+      const r0 = performance.now();
+      const human = new Human(profile, firstSeed * 7 + 3, { minutesPlayed: played / 120 });
+      const { run } = playMission(spec, world, firstSeed, m, { human, balance, cap: Math.round(missionCap(spec, m) * profile.timeFactor), maxBossDeaths: profile.bossTries });
+      timing.replay = Math.round(performance.now() - r0);
+      const real = (run.stages ?? []).filter((s) => s.stage >= 0);
+      const seconds = r1(real.reduce((x, s) => x + s.seconds, 0));
+      const estimate = r1((pick.stages ?? []).filter((s) => s.stage >= 0).reduce((x, s) => x + (est.get(`${pick.quest}:${s.stage}`)?.seconds ?? 0), 0));
+      replay = { quest: pick.quest, outcome: run.outcome, seconds, estimate, ratio: estimate > 0 ? r2(seconds / estimate) : 0, ms: timing.replay };
+      // The replay measured the clocks of this mission: those stand in for the estimates.
+      for (const s of real) {
+        const t = timers.find((x) => x.quest === pick.quest && x.stage === s.stage);
+        if (t && s.timer > 0) Object.assign(t, { estimate: s.used, spare: r1(s.timer - s.used), replayed: true });
       }
+      const title = spec.quests.find((q) => q.id === pick.quest)?.title ?? pick.quest;
+      if (run.outcome !== "done") {
+        const qi = spec.quests.findIndex((q) => q.id === pick.quest);
+        const why = run.stuck ? `${run.stuck.objective}: ${run.stuck.note}` : run.outcome;
+        const timedOut = /time ran out|time_out/i.test(why);
+        issues.push(timedOut
+          ? issue("human.timer_tight", `quests[${qi}]`, `${whoWords(profile.id, true)} ran out of time on "${title}" when it was replayed with a person at the controls (${why.slice(0, 200)}).`, "Raise the stage's timer tier or shorten its route.")
+          : issue("human.unproven", `quests[${qi}]`, `"${title}" replayed with ${whoWords(profile.id)} did not finish (${run.outcome}: ${why.slice(0, 200)}); the mid bot finished it, so this is reported, not failed.`));
+      }
+    } else if (pick) {
+      issues.push(issue("human.unproven", "", `No mission was replayed with ${whoWords(profile.id)}: the clock's outer limit had passed; timers and pace are estimates from the bot's runs.`));
     } else if (pickReplay(runs, timers, () => true)) {
-      issues.push(issue("human.unproven", "", `No mission was replayed with ${whoWords(profile.id)} for lack of time; timers and pace are estimates from the bot's runs.`));
+      issues.push(issue("human.unproven", "", `No mission was replayed with ${whoWords(profile.id)}: none is short enough (${HUMAN_OPEN.replaySeconds} s at the person's pace); timers and pace are estimates from the bot's runs.`));
     }
   }
 
@@ -497,35 +462,8 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   return {
     difficulty: d, profile: profile.id, seeds: bosses.length ? measured : nSeeds, bosses, fights, stages, minutes, timers, pace, ...(replay ? { replay } : {}),
     balance, steered, issues, verdict, line: humanLine(spec, d, profile.id, bosses, timers), ms,
-    timing: { measure: Math.round(timing.measure), steer: Math.round(timing.steer), attempts: timing.attempts },
+    timing: { ...timing, fightSeconds: Math.round(timing.fightSeconds) },
   };
-}
-
-/**
- * Whatever the seeds still to come do (lose every try, win at the first try untouched, or win within the range), the
- * verdict stays the same.
- */
-export function settled(ref: string, fights: OpenHumanFight[], seeds: number, profile: HumanProfile, d: Difficulty): boolean {
-  const left = seeds - fights.length;
-  if (left <= 0) return true;
-  const n = attemptsFor(profile, d);
-  const lose = (): FightSample => ({ won: false, seconds: 60, hpLostPct: 100, bossLeftPct: 50 });
-  const make = (wonAt: number, hp: number): OpenHumanFight => ({
-    ref, seed: -1, wonAt, attempts: [...Array.from({ length: Math.max(0, (wonAt || n) - (wonAt ? 1 : 0)) }, lose), ...(wonAt ? [{ won: true, seconds: 60, hpLostPct: hp, bossLeftPct: 0 }] : [])],
-  });
-  const pass = HUMAN_PASS[d];
-  const cases = [make(0, 0), make(1, 0), make(pass.tries[0], 60), make(Math.min(n, pass.tries[1]), 60)];
-  const v = cases.map((c) => judgeOpenBoss(ref, [...fights, ...Array.from({ length: left }, () => c)], profile, d).verdict);
-  return v.every((x) => x === v[0]);
-}
-
-/** A step is worse when it leaves ok, flips hard to trivial or back, or takes the tries and win share further out. */
-function worse(n: HumanBossResult, o: HumanBossResult, d: Difficulty): boolean {
-  if (n.verdict === "ok" || n.verdict === o.verdict && n.verdict === "unproven") return false;
-  if (o.verdict === "ok" || n.verdict !== o.verdict) return true;
-  const pass = HUMAN_PASS[d];
-  const dist = (r: HumanBossResult) => Math.max(0, pass.winShare - r.wonShare) * 4 + Math.max(0, r.tries - pass.tries[1]) + Math.max(0, pass.tries[0] - r.tries) + (r.verdict === "trivial" ? Math.max(0, pass.trivialHpLost - r.hpLostPct) / 100 : 0);
-  return dist(n) > dist(o);
 }
 
 function pickReplay(runs: MissionRun[], timers: TimerCheck[], affordable: (r: MissionRun) => boolean): MissionRun | undefined {
@@ -538,15 +476,28 @@ function pickReplay(runs: MissionRun[], timers: TimerCheck[], affordable: (r: Mi
 }
 
 /**
+ * Seconds from the start hour to the first nightfall: the deadline a person plays to in a survival game's first day.
+ *
+ * Nightfall, not the dusk warning (code review 5, h6). The warning is notice that night is coming, shown so a person
+ * can head home or light a fire; nothing hostile comes before night itself, so a light built after the warning and
+ * before nightfall is in time. The person's pace (the estimate) already carries their reading, lapses and detours, so
+ * taking the warning off as well counted a margin twice, and it tied this check to a number tuned for the HUD: when
+ * the warning was doubled from 30 to 60 s, every survival game lost 30 s here.
+ */
+export function secondsToNightfall(clock: { startHour: number; dayLength: number }): number {
+  const day = CLOCK.dayLength[Math.max(1, Math.min(5, clock.dayLength)) - 1]!;
+  return (((CLOCK.night - clock.startHour) % 24 + 24) % 24) / 24 * day;
+}
+
+/**
  * Survival nights: a game whose nights are dangerous must let the profile reach light or a bed before the first
  * night falls. The story chain's estimated seconds up to the first stage that builds a light or a bed are compared
- * with the seconds from the start hour to nightfall (less the dusk warning).
+ * with the seconds from the start hour to nightfall (secondsToNightfall).
  */
-function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageEstimate>, profile: HumanProfile): Issue[] {
+export function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageEstimate>, profile: HumanProfile): Issue[] {
   const clock = spec.open?.clock;
   if (!clock || !clock.nights || !spec.blocks?.length) return [];
-  const day = CLOCK.dayLength[Math.max(1, Math.min(5, clock.dayLength)) - 1]!;
-  const toNight = (((CLOCK.night - clock.startHour) % 24 + 24) % 24) / 24 * day - CLOCK.duskWarning;
+  const toNight = secondsToNightfall(clock);
   const safe = new Set(spec.blocks.filter((b) => b.light || b.object === "bed").map((b) => b.id));
   let t = 0;
   for (const r of chain) {
@@ -558,7 +509,7 @@ function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageE
         if (t <= toNight) return [];
         const qi = spec.quests.indexOf(q!);
         return [issue("human.timer_tight", `quests[${qi}].stages[${s.stage}]`,
-          `Night falls ${Math.round(toNight + CLOCK.duskWarning)} s into the game, but ${whoWords(profile.id)} would build the first light or bed ("${q!.title}", stage ${s.stage + 1}) only after about ${Math.round(t)} s.`,
+          `Night falls ${Math.round(toNight)} s into the game, but ${whoWords(profile.id)} would build the first light or bed ("${q!.title}", stage ${s.stage + 1}) only after about ${Math.round(t)} s.`,
           "Start the game earlier in the day (open.clock.startHour), lengthen the day (open.clock.dayLength), or ask for a campfire or torch in the first mission.")];
       }
     }
@@ -617,6 +568,13 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
 }
 
 /**
+ * A story mission or the finale the mid bot finished. Only the finale may end in "won" (the open-world rule: only the
+ * finale wins the game); a story mission whose run ended with the game won has a wrong win condition, which the static
+ * check blocks, so it is not a finished mission here (code review 5, h7: the arm that accepted it is gone).
+ */
+export const finished = (r: Pick<MissionRun, "kind" | "outcome">): boolean => r.outcome === "done" || (r.kind === "finale" && r.outcome === "won");
+
+/**
  * The open-world human pass as the verify stage runs it: only after every story mission and the finale passed (a
  * game the mid bot cannot finish is not measured for people), inside `budgetMs`. Returns the pass's result, or the
  * issue saying why it did not run. The caller puts `openHumanReport(result)` on the report and the steered balance
@@ -624,7 +582,7 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
  */
 export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number } = {}): { result?: OpenHumanResult; issues: Issue[] } {
   const main = rep.runs.filter((r) => r.kind === "story" || r.kind === "finale");
-  const failed = main.filter((r) => r.outcome !== "done" && r.outcome !== "won");
+  const failed = main.filter((r) => !finished(r));
   const skipped = (plan?.missions ?? []).filter((m) => (m.kind === "story" || m.kind === "finale") && rep.skipped.includes(m.quest));
   if (!main.length || failed.length || skipped.length) {
     const why = !main.length ? "no story mission was played" : failed.length ? `the mid bot did not finish ${failed.map((r) => r.quest).join(", ")}` : `${skipped.map((m) => m.quest).join(", ")} were not played for lack of time`;
@@ -632,7 +590,5 @@ export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; ski
   }
   const budgetMs = o.budgetMs ?? HUMAN_OPEN.budgetMs;
   const result = openHumanPass({ spec, worldFor, runs: rep.runs, balance: rep.balance, plan, ...(o.seeds ? { seeds: o.seeds } : {}) }, budgetMs);
-  const issues = [...result.issues];
-  if (result.ms > budgetMs * HUMAN_OPEN.overBudget) issues.push(issue("human.over_budget", "", `The human pass took ${(result.ms / 1000).toFixed(1)} s against a budget of ${(budgetMs / 1000).toFixed(1)} s.`));
-  return { result, issues };
+  return { result, issues: [...result.issues] };
 }

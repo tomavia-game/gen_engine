@@ -80,11 +80,19 @@ export interface MissionFault {
 /** Words of a stuck report that say the bot could not get somewhere (explain.ts and bot.ts in @gen/verify). */
 const ROUTE = /no headway|no walkable path|cannot reach|no open way|exit toward|unreachable/;
 
+/**
+ * A boss fight lost: by the bot (playtest.open_mission_lost), or by the difficulty's human profile even after its
+ * balance (human.boss_hard). Both are softened the same way. NOT here: human.boss_unmeasured, a boss the wall
+ * clock cut before it could be fought. It is a warning and never leads to a repair, or what ships would depend on
+ * how loaded the machine was (code review 5).
+ */
+const BOSS_LOST = new Set(["playtest.open_mission_lost", "human.boss_hard"]);
+
 /** Missions the open playtest issues blame (codes playtest.open_mission_*; a lost boss fight names its mission in the message). */
 export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFault[] {
   const out: MissionFault[] = [];
   for (const i of blocking(report).concat(report.issues.filter((x) => x.severity === "warn" && x.code.startsWith("playtest.open_mission")))) {
-    if (!i.code.startsWith("playtest.open_mission")) continue;
+    if (!i.code.startsWith("playtest.open_mission") && !BOSS_LOST.has(i.code)) continue;
     let quest = "";
     let stage = -1;
     let boss = "";
@@ -96,6 +104,8 @@ export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFaul
     const b = /^bosses\[(\d+)\]/.exec(i.path);
     if (b) boss = spec.bosses[Number(b[1])]?.id ?? "";
     if (!quest) quest = /\(([a-z0-9_]+), (?:story|side|activity|finale), seed/.exec(i.message)?.[1] ?? "";
+    // A human.* boss issue names only the boss: its mission is the one that has it defeated.
+    if (!quest && boss) quest = spec.quests.find((q) => q.mission && q.stages.some((x) => x.objective.type === "defeat" && x.objective.ref === boss))?.id ?? "";
     if (stage < 0 && quest) {
       const q = spec.quests.find((x) => x.id === quest);
       const sm = new RegExp(`${quest} stage (\\d+)`).exec(i.message);
@@ -485,7 +495,7 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
     }
     if (!done && level <= 2 + chase && st) {
-      const r = simplify(s, q, k, f.code === "playtest.open_mission_lost");
+      const r = simplify(s, q, k, BOSS_LOST.has(f.code));
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set(st.objective.type === "defeat" ? "boss" : "simplify");
     }
     if (!done && (kindM === "side" || kindM === "activity")) {
@@ -741,7 +751,7 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
   // A boss fight the bot lost (after auto-balance) is softened one tier, as the boss rung does: the sure path
   // is often reached with no time left for the per-mission rungs.
   for (const f of missionFaults(s, report)) {
-    if (f.code !== "playtest.open_mission_lost") continue;
+    if (!BOSS_LOST.has(f.code)) continue;
     const ob = s.quests.find((q) => q.id === f.quest)?.stages[f.stage]?.objective;
     const ref = f.boss || (ob?.type === "defeat" ? ob.ref : "");
     const b = s.bosses.find((x) => x.id === ref);

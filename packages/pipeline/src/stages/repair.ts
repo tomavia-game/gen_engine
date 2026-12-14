@@ -11,11 +11,11 @@
  */
 import type { GameSpec, Gate, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
-import { playCalibration, withCalibration } from "../calibration";
+import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, easeFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, easeFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText, notReported } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
@@ -171,17 +171,12 @@ export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
  * the decision to skip the playtests keeps the threshold it had before the human stage existed.
  */
 export const STATIC_ONLY_MS = 20_000;
-/** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
-const HUMAN_CLOCK_FLOOR_MS = 8_000;
-
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
-  // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
-  const cal = await playCalibration(run.host);
-  // The human stage gets what is left of the job's clock (and the grace the ladder has), and the host's off switch.
-  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(run.host.env.PIPELINE_HUMAN === "0" ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
-  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
+  // The human stage's clock, the host's off switch and the play calibration (verify-options.ts), as for a revision.
+  const opts = await fullVerifyOptions(run, options);
+  const r = await timed(run, "verify_full", () => runVerify(spec, opts));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   // Seeds on which the doors were tested (the inject stage ran), and which doors leaked there (locks.ts).
@@ -369,8 +364,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     }
     if (classes.has("count") && !logicOnly(issues) && !applied.some((f) => f.name === "counts")) fixes.push(countFix);
     if (classes.has("boss")) {
-      const ids = [...new Set(issues.filter((i) => classify(i) === "boss").map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x))];
-      if (applied.filter((f) => f.name.startsWith("bosses")).length < 2) fixes.push(bossFix(ids.length ? ids : undefined));
+      // The boss and what it summons, never a place (study issue #53).
+      fixes.push(...bossRound(spec, issues, applied));
       // A fight lost even when invulnerable: a player armed only with a stomp cannot reach a hovering boss.
       if (!applied.includes(weaponFix) && weaponFix.apply(spec).changes.length) fixes.push(weaponFix);
     }
@@ -447,13 +442,15 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       // Ease before cutting: the places the bot got stuck in are built one tier gentler, then one more (easeFix).
       ...(stuckHere.length ? [{ fix: easeFix(stuckHere), seeds: 2, note: "Making the hard places easier" }, { fix: easeFix(stuckHere), seeds: 2, note: "Making the hard places easier" }] : []),
       { fix: softerFix, seeds: 2, note: "Softening the fights" },
+      ...(blocking(v.report).some((i) => classify(i) === "boss") ? [{ fix: summonFix(), seeds: 1, note: "Fewer summons in the fights" }] : []),
       { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id), core), seeds: 2, note: "Clearing the stuck spots" },
       { fix: spineFix(false, core), seeds: 3, note: "Keeping the main path only" },
       { fix: spineFix(true, core), seeds: 4, note: "Making a sure path" },
     ];
     let cur = spec;
     let done = false;
-    for (const step of steps) {
+    // A failure that is only a boss fight is answered at the fight before anything else (study issue #53).
+    for (const step of bossFirst(steps, blocking(v.report))) {
       if (done) break;
       const final = step.fix.name === "spine" || step.fix.name === "single";
       // Past the deadline, the cheaper steps are skipped: the spine is the quickest sure way to a playable game.

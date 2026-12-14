@@ -29,6 +29,9 @@ import { kill } from "../combat/damage";
 import { memory } from "../area";
 import { pct } from "../stats";
 
+/** A boss's collider (w, h) in tiles for its look.scale. */
+export const bossSize = (side: boolean, scale: number): [number, number] => [(side ? 2 : 1.8) * scale, (side ? 2.6 : 1.4) * scale];
+
 export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | null {
   const def = g.spec.bosses.find((b) => b.id === ref);
   if (!def) {
@@ -36,7 +39,8 @@ export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | 
     return null;
   }
   const sc = def.look.scale ?? 1;
-  const e = g.newEntity("boss", ref, x, y, (g.side ? 2 : 1.8) * sc, (g.side ? 2.6 : 1.4) * sc);
+  const [bw, bh] = bossSize(g.side, sc);
+  const e = g.newEntity("boss", ref, x, y, bw, bh);
   e.team = Team.Hostile;
   e.hp = e.maxHp = bossMaxHp(g.spec, def, regionDifficulty(g), g.balance);
   e.scale = sc;

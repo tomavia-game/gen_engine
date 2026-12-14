@@ -77,7 +77,7 @@ describe("what the creator is told", () => {
   });
 
   it("says one try, not one tries", () => {
-    expect(humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", tries: 2 }], 0, "hard")).toMatch(/in 1 try\b/);
+    expect(humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", tries: 2, wonShare: 0.33 }], 0, "hard")).toMatch(/in 1 try\b/);
   });
 
   it("says finished only after a won playthrough", () => {

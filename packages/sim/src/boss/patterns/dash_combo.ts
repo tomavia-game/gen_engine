@@ -11,6 +11,7 @@ import { aimAtPlayer, halt, holdArmed, sense, tellReady } from "../../ai/helpers
 import { mainTell } from "../../ai/kit";
 import { HIT_D, HIT_L, HIT_R, HIT_U } from "../../world/collide";
 import { atkDamage } from "../helpers";
+import { chargeBand } from "../helpers";
 import { bcy, endAll, tellMany } from "../kit";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -32,7 +33,8 @@ function tell(b: Entity, g: Game, atk: BossAttack): void {
   const p = b.boss!.pat;
   p.dir = dir(b, g);
   p.len = len(b, g, atk, p.dir);
-  tellMany(g, b, atk, [["line", b.x, bcy(g, b), p.len + b.w * 0.5, g.side ? b.h * 0.9 : b.w, p.dir]], 0.75);
+  const band = chargeBand(g, b, bcy(g, b));
+  tellMany(g, b, atk, [["line", b.x, band.y, p.len + b.w * 0.5, band.w, p.dir]], 0.75);
   setAnim(b, "tell");
 }
 
@@ -53,7 +55,7 @@ export const dash_combo: BossPatternModule = {
         p.len = len(b, g, atk, p.dir);
       }
       tg.x = b.x;
-      tg.y = bcy(g, b);
+      tg.y = chargeBand(g, b, bcy(g, b)).y;
       tg.dir = p.dir;
       tg.r = p.len + b.w * 0.5;
       b.facing = Math.cos(p.dir) >= 0 ? 1 : -1;

@@ -10,7 +10,8 @@ import { DIFFICULTY_SHEET } from "@gen/design";
 import { designChoices, difficultyFromPrompt, choiceFromIntake, type IntakeState } from "./axes";
 import { preferenceLines } from "../prompts/preferences";
 import { intake } from "../stages/intake";
-import { gameBundle, runPipelineDetailed } from "../run";
+import { runPipelineDetailed } from "../run";
+import { finishHuman } from "../finish";
 import { CostMeter } from "../providers/cost";
 import { FakeModels, VirtualClock, fakeHost, fakeIntake } from "../testing/fake";
 
@@ -114,16 +115,14 @@ describe("the bundle carries what the playtests found", () => {
     version: 1, difficulty: "standard", profile: "average", seeds: 3, bosses: [], regions: [], stages: {}, tightJumps: 0, minutes: 12,
     verdict: "ok", line: "Playtested for a balanced game: our average player beat the boss on try 2.", ms: 10,
   };
-  const spec = FIXTURES.side_emberwake!;
-  const assets = { base: "", slots: {}, assets: {} } as never;
+  const report = (h?: HumanReport) => ({ ok: true, issues: [], playtests: [], balance: { hp: 1.1 }, checklist: [], ms: 0, ...(h ? { human: h } : {}) });
 
+  // The finished bundle's human record (finish.ts finishHuman; the unused gameBundle() helper is gone, code review 5 h12).
   it("copies report.human into the bundle when the human stage ran", () => {
-    expect(gameBundle(spec, assets, { balance: { hp: 1.1 }, human }).human).toEqual(human);
-    expect(gameBundle(spec, assets, { balance: { hp: 1.1 }, human }).balance).toEqual({ hp: 1.1 });
+    expect(finishHuman(report(human), undefined, false)).toEqual({ human });
   });
 
   it("leaves the bundle as before when it did not", () => {
-    const b = gameBundle(spec, assets, { balance: {} });
-    expect(Object.keys(b).sort()).toEqual(["assets", "balance", "spec"]);
+    expect(finishHuman(report(), undefined, false)).toEqual({});
   });
 });
