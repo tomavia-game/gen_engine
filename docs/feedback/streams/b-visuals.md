@@ -396,3 +396,15 @@ Owed after round C, from the same reader: a sign within 18 tiles is drawn over v
 
 Running: #132 with the interior ground drawn to the screen edges, #143, #142 and the runtime half of #146, two workers.
 
+
+### The 30 s husk at night, looked at as pictures (22:40 UTC)
+
+The lead asked that someone look at the frame the numbers called "just readable". The frames are `strip/husk30_*.webp`; this is what the lead of this stream sees in them.
+- **Overhead, night, away from lamps: not a car.** A dim blue-grey lump with two small embers on a black scorch. It says "something burnt here"; nothing says car. The number (body 30 on ground 14) was true and misleading: the lump is visible, its shape is not.
+- **Chase, night, away from lamps: a car, just.** A dark low car shape with one small flame at its side. Without the flame it would pass for a parked car in the dark; nothing says burnt-out except the flame and the scorch.
+- **Under a lamp: the measurement was of the wrong place.** The sim moves the husk 3 to 6 tiles from where it blew up in those two runs (the scorch stays), so the earlier lamp numbers measured empty ground or a facade. Why the sim moves it is not found; the worker's unchecked guess is that the harness spawns the car overlapping the lamp post and the sim pushes it out. Away from lamps the husk does not move.
+- So, for the owner's example at night: the stages up to and including the blast read; the wreck that remains reads as a wreck in the chase camera only while its flame lasts, and from overhead it does not read as a car. Owed: a husk that keeps a car's outline from above at night (a pale rim on the charred body, a broken silhouette: open bonnet, a missing wheel, so it differs from a parked car), and the harness's lamp spot.
+
+### #209: the hero hidden behind a boundary bush (regional top view)
+
+Planted boundary sprites sort by their foot line, so a bush south of the hero is drawn over them and nothing faded it. Now scenery that covers the player, a hostile on screen, or the person a marker points at eases to 0.38 alpha and back (`render2d/cover.ts`, pure, 12 tests); the ghost shows only while something hides the hero, in a tone chosen against what covers them; the quest pin floats above the drawn top of the sprite (`Renderer.drawnTop`, an optional addition to the runtime's own `contracts.ts`, not `@gen/spec`). Drawing only. Proof on The Drowned Archive's first frame in `b-visuals/cover/`: before, only the hat tip shows; after, the hero is readable behind see-through leaves. Seen by the lead of this stream: readable, but dim and small against the foliage; a first-time player would still have to look for them. The diorama 3D renderer protects only the player (one see-through hole); enemies and marked people there are not covered. Only this one game was shot.
