@@ -50,7 +50,7 @@ export const slot = {
    * road (asphalt or packed dirt), marking (lane lines, tiled along a road), sidewalk,
    * facade (building wall, tiles horizontally per floor) and roof.
    */
-  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform" | "road" | "marking" | "sidewalk" | "facade" | "roof") => `terrain:${biome}:${part}`,
+  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform" | "road" | "marking" | "sidewalk" | "facade" | "roof" | "sky") => `terrain:${biome}:${part}`,
   /** Open world: a vehicle or mount (directional sprite set, see Asset.dirs). */
   vehicle: (id: string) => `vehicle:${id}`,
   /** Open world: an ambient pedestrian look. */

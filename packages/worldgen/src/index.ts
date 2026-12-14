@@ -11,3 +11,5 @@ export { renderOpenPpm } from "./open/preview";
 export { planWorld, type WorldPlan, type RegionPlan } from "./plan";
 export { jumper, canJump, SAFE } from "./physics";
 export { enemyFloor, type EnemyFloor } from "./density";
+export { islandsJoined, type IslandsJoin } from "./check/islands";
+export { specialDoorWays, portalWays, type SpecialDoorWay, type PortalWay } from "./open/ways";

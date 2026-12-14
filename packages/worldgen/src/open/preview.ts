@@ -50,7 +50,7 @@ export function renderOpenPpm(world: BuiltWorld, area: Area, scale = 3, blockKin
       else if (key.endsWith(":path")) c = [168, 140, 96];
       else if (key.endsWith(":platform")) c = [140, 100, 60];
       else if (key === "terrain:meadow:floor" && !key.startsWith(`terrain:${area.biome}`)) c = [92, 150, 70];
-      if (t === Tile.Water) c = [40, 96, 170];
+      if (t === Tile.Water) c = key.endsWith(":sky") ? [196, 224, 246] : [40, 96, 170];
       if (t === Tile.Low) c = [120, 100, 70];
       if (t === Tile.Solid) {
         const mk = area.materials[area.mat[i] ?? 0]?.key ?? "";

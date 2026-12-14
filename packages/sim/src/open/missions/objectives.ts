@@ -15,6 +15,7 @@ import { tickEscort } from "./escort";
 import { destination, destroyVehicles, landmarkPoint, objectsBroken, tagged } from "./places";
 import { markDelivered } from "./park";
 import { tickRace } from "./race";
+import { ramChased } from "./ram";
 import { gathered } from "../survival/api";
 
 const counter = (g: Game, q: QuestData, key: string): number => stageOf(g, q.id)?.c[key] ?? 0;
@@ -108,9 +109,13 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
       const alive = list.filter((e) => !deps.wrecked(g, e) && e.alive);
       if (list.length) s.c.seen = 1;
       if (s.c.seen && !alive.length) s.c.caught = 1;
-      // The target waits where it was spawned until the player comes within chaseStart, then
-      // runs: a chase begins in reach, wherever the stage was taken (and on every retry).
-      if (!s.c.go && alive.some((e) => near(e.x, e.y, p.x, p.y, MISSION.chaseStart))) s.c.go = 1;
+      // The target waits where it was spawned until the player comes within chaseStart in a vehicle,
+      // or hurts it, then runs: a chase begins in reach and with a ride, wherever the stage was taken
+      // (and on every retry). A target spawned beside the place the mission is taken does not drive
+      // off while the player is still on foot looking for a vehicle (round A: ringside-couriers-04).
+      // A chased walker (no vehicle) runs once the player is within chaseStart, on foot or not.
+      if (!s.c.go && alive.some((e) => ((e.kind !== "vehicle" || !!deps.vehicle(g)) && near(e.x, e.y, p.x, p.y, MISSION.chaseStart)) || e.hp < e.maxHp)) s.c.go = 1;
+      if (s.c.go) ramChased(g, s, alive);
       const dest = destination(g, o);
       for (const e of alive) {
         if (!s.c.go) deps.hold(g, e);
