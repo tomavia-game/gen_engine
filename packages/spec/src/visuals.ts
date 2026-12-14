@@ -14,6 +14,26 @@
  * Pure data. Additive: a bundle made before this file existed has none of
  * the state slots and every state then falls to its stand-in.
  */
+import { damageStage, type DamageStage } from "./destruction";
+import type { EntityView } from "./sim";
+import { VEHICLE } from "./tuning";
+
+/**
+ * @deprecated Use `damageStage` (destruction.ts). Kept because it was exported for an hour on
+ * 2026-12-14 and the contract is additive. It IS `damageStage`: one derivation of a vehicle's
+ * damage, stream C's, with the thresholds in `VEHICLE.stage` and the wreck read from `Flag.Wrecked`.
+ */
+export const vehicleVisualState = (e: Pick<EntityView, "hp" | "maxHp" | "flags">): DamageStage => damageStage(e);
+/** @deprecated The same value as `DamageStage`. */
+export type VehicleVisualState = DamageStage;
+/**
+ * @deprecated Read `VEHICLE.stage`. These are that table's numbers under the old names (smoke began
+ * at what is now `dented`, flames at what is now `smoking`); nothing in the engine reads them.
+ */
+export const VEHICLE_VISUAL = {
+  get smokeAt(): number { return VEHICLE.stage.dented; },
+  get fireAt(): number { return VEHICLE.stage.smoking; },
+} as const;
 
 /** Size classes that share one wreck. A mount is an animal and has none. */
 export type WreckClass = "car" | "heavy" | "bike" | "boat" | "cart" | "hover";
