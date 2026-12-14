@@ -199,8 +199,8 @@ const screens = css`
   color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.8)}
 .gx-title-name{font-size:clamp(2.4em,10cqmin,5.2em);line-height:.98;margin:0;animation:gx-rise .8s ease .15s both;text-wrap:balance}
 .gx-title-tag{font-size:1.2em;font-style:italic;opacity:.95;animation:gx-rise .8s ease .3s both;text-wrap:balance}
-.gx-title-syn{font-size:.98em;line-height:1.45;opacity:.86;max-width:38em;animation:gx-rise .8s ease .45s both;
-  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+/* #140: the synopsis is shown whole (up to the spec's 400 characters), never cut with an ellipsis; short screens leave it out. */
+.gx-title-syn{font-size:.98em;line-height:1.45;opacity:.86;max-width:38em;animation:gx-rise .8s ease .45s both;text-wrap:pretty}
 .gx-prompt{margin-top:.8em;display:inline-flex;align-items:center;gap:.6em;font-size:1.05em;font-weight:700;padding:.55em 1.3em;border-radius:99px;
   background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.35);animation:gx-rise .8s ease .7s both}
 .gx-prompt>span{animation:gx-blink 2.2s ease-in-out infinite}
@@ -361,7 +361,8 @@ const guidance = css`
 .gx-helpbtn-key{position:absolute;left:50%;bottom:-.95em;transform:translateX(-50%);font-size:.62em;pointer-events:none}
 .gx-quests{max-width:21em;min-width:13em}
 .gx-quest-title{gap:.45em}
-.gx-quest-title span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* #141: a title wraps (to two lines at PLAIN_LIMITS.questTitle) rather than lose its end; the lines under it move down. */
+.gx-quest-title span{min-width:0;overflow-wrap:anywhere;line-height:1.2}
 .gx-quest.is-main{padding:.55em .8em .6em}
 .gx-quest.is-main .gx-quest-text{font-size:1em}
 .gx-quest.is-side{font-size:.88em}
@@ -454,6 +455,13 @@ const guidance = css`
 .gx-brief{width:min(30em,60cqw)}
 .gx-objcard{max-width:min(30em,60cqw)}
 .gx-ui[data-kind="touch"] .gx-center:has(.gx-brief){top:12cqh}
+/* The column's right edge stays left of the widest tracker (21em of quests, the buttons, the edge). */
+.gx-tc{width:min(30em,44cqw,112cqw - 51em)}
+/* #126: the boss bar and its caption head the top-centre column (play/layout.ts, bossSlot); the
+   banners start below the tallest column (bar, caption, wave counter, a two-line hint). */
+.gx-tc.has-boss .gx-boss{width:100%}
+.gx-ui .gx-tc.has-boss~.gx-center{top:calc(var(--gx-et) + 12em)}
+.gx-ui[data-kind="touch"] .gx-tc.has-boss .gx-hint{margin-top:0}
 `;
 
 const touch = css`
@@ -498,7 +506,6 @@ const responsive = css`
 .gx-ui[data-kind="touch"] .gx-hint{margin-top:3.6em}
 @container (max-height:520px){
   .gx-ui{font-size:clamp(11px,2.9cqmin,18px)}
-  .gx-title-syn{-webkit-line-clamp:2;font-size:.9em}
   .gx-title-tag{font-size:1.05em}
   .gx-title-body{gap:.4em;padding-bottom:1cqh}
   .gx-prompt{margin-top:.3em}

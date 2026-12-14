@@ -12,12 +12,16 @@
 export const FLESH_CSS = `
 .gx-fl-col{position:absolute;left:var(--gx-el);top:calc(var(--gx-et) + 6.6em);bottom:calc(var(--gx-eb) + 18em);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:min(14em,34cqw);pointer-events:none;overflow:hidden;transition:opacity .2s}
 /* A landscape phone has no height between the menu row and the stick: the column sits right of the minimap cluster, under the top-centre cards, left of the player. */
-.gx-ow[data-kind="touch"] .gx-fl-col{left:23cqw;top:var(--gx-fl-cardsend,calc(var(--gx-et) + 6em));bottom:calc(var(--gx-eb) + 9em);width:min(14em,22cqw);font-size:.86em}
+.gx-ow[data-kind="touch"] .gx-fl-col{left:max(23cqw,var(--gx-fl-clusterright,0px));top:max(var(--gx-fl-cardsend,calc(var(--gx-et) + 6em)),calc(var(--gx-et) + 2.4em));bottom:calc(var(--gx-eb) + 9em);width:min(14em,22cqw);font-size:.86em}
 @container (max-aspect-ratio: 3/4){
   .gx-fl-col{width:min(12em,40cqw)}
   .gx-ow[data-kind="touch"] .gx-fl-col{left:var(--gx-el);top:var(--gx-fl-coltop,calc(var(--gx-et) + 15.5em));bottom:calc(var(--gx-eb) + 15em);width:min(12em,40cqw)}
 }
 .gx-fl-col:empty{display:none}
+/* #140: the toasts head the status column (flesh/index.tsx), so they push the chips down rather than cover them;
+   on touch they follow the top-centre cards instead (the column there is short, beside the minimap's menu row). */
+.gx-fl-col>.gx-toasts{margin-top:0;max-width:100%}
+.gx-fl-top>.gx-toasts{margin-top:0;align-items:center}
 .gx-fl-top,.gx-fl-bottom{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.5em;pointer-events:none}
 .gx-fl-top{top:calc(var(--gx-et) + 3.4em);left:calc(var(--gx-el) + 19em);right:calc(var(--gx-er) + 28em)}
 .gx-fl-bottom{bottom:calc(var(--gx-eb) + 4.6em);left:0;right:0;margin-inline:auto;width:min(30em,64cqw)}

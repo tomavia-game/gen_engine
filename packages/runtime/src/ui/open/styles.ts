@@ -18,6 +18,16 @@ const OPEN_CSS = css`
 .gx-ow [data-gx-ui],.gx-ow button{pointer-events:auto}
 /* One mission panel replaces the tracker in open worlds. */
 .gx-ui:has(.gx-ow) .gx-tr .gx-quests{display:none}
+/* #140: the centre cards and banners never reach under the mission panel: centred as before, no wider
+   than twice the room between the centre line (44cqw) and the panel. On touch they sit between the
+   minimap cluster and the panel (flesh/index.tsx measures both). */
+.gx-ui:has(.gx-ow){--gx-ow-centrecap:calc(2 * (56cqw - var(--gx-er) - 3.8em - min(21em,40cqw)))}
+.gx-ui:has(.gx-ow) .gx-center>*{max-width:min(94cqw,var(--gx-ow-centrecap))}
+.gx-ui:has(.gx-ow) .gx-center>.gx-objcard{max-width:min(30em,60cqw,var(--gx-ow-centrecap))}
+.gx-ui:has(.gx-ow) .gx-center>.gx-brief{width:min(30em,60cqw,var(--gx-ow-centrecap))}
+.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center{left:var(--gx-fl-clusterright,0px);right:var(--gx-fl-panelleft,12cqw)}
+.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center>*{max-width:100%}
+.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center>.gx-brief{width:min(30em,60cqw,100%)}
 
 /* mission panel */
 .gx-ow-panel{position:absolute;right:calc(var(--gx-er) + 3.2em);top:var(--gx-et);width:min(21em,40cqw);display:flex;flex-direction:column;gap:.35em}
@@ -50,7 +60,8 @@ const OPEN_CSS = css`
 .gx-root[data-theme="parchment"] .gx-ow-mini{box-shadow:0 0 0 3px #8a6238,0 0 0 5px #f6e8c8,0 4px 14px rgba(30,15,5,.45)}
 .gx-root[data-theme="cozy"] .gx-ow-mini{box-shadow:0 0 0 3px #fff8ee,0 0 0 5px var(--gx-accent),0 4px 14px rgba(0,0,0,.3)}
 .gx-ow-minimap-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
-.gx-ow-place{position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);white-space:nowrap;max-width:15em;overflow:hidden;text-overflow:ellipsis;
+/* #140: the place under the minimap wraps rather than lose its end ("Inside Velvet Ro..."); a short name stays one line. */
+.gx-ow-place{position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);width:max-content;max-width:15em;overflow-wrap:anywhere;text-align:center;
   padding:.1em .6em;border-radius:99px;font-size:.72em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
   background:rgba(10,12,20,.86);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 /* Long generated names ("Inside Lamp Row Safehouse") wrap onto two lines rather than lose their end. */
@@ -282,8 +293,10 @@ const OPEN_CSS = css`
 .gx-ow[data-kind="touch"] .gx-ow-mini{width:8em;height:8em}
 /* Right edge, above the touch buttons and below the mission panel. */
 .gx-ow[data-kind="touch"] .gx-ow-right{bottom:auto;top:30cqh}
+/* #140: on touch the way-out line sits under the minimap it points at, not under the mission panel,
+   where the weapon chip and the buttons leave it no room; no wider than the menu row. */
+.gx-ow-cluster>.gx-ow-wayout{max-width:16em;margin-top:.2em}
 .gx-ow[data-kind="touch"] .gx-ow-speed{display:none}
-.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-tl .gx-toasts{position:absolute;left:100%;top:0;margin:0 0 0 .6em;width:max-content}
 .gx-ow[data-kind="touch"] .gx-ow-build{bottom:auto;top:30cqh}
 
 @container (max-height:520px){
