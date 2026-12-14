@@ -3,7 +3,8 @@ import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, 
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
+import { choiceFix, gateFix, pylonFix, settleCounts, unplayedFix, winFix } from "./repair";
+import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -319,6 +320,28 @@ describe("gates that gate", () => {
     expect(wayIn(gateFix.apply(s).spec).map((c) => c.gate)).toEqual([{ kind: "quest", ref: pre, n: 1 }]);
     const sound = city();
     expect(gateFix.apply(sound).spec).toBe(sound);
+  });
+});
+
+describe("an unplayed stage of a stored game, as a model-free repair", () => {
+  it("is dropped with its actions kept, the mission stays, and the change is one plain line", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
+    const q = s.quests[qi]!;
+    const k = 1;
+    q.stages[k]!.then = [...q.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
+    const before = parseSpec(s);
+    const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
+    const r = unplayedFix(report([], [i])).apply(before);
+    const after = r.spec.quests[qi]!;
+    expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
+    expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);
+    expect(r.changes).toHaveLength(1);
+    const lines = diffSpecs(before, r.spec);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join(" ")).toContain(before.quests[qi]!.title);
+    // Nothing reported: the same spec comes back.
+    expect(unplayedFix(report([], [])).apply(before).spec).toBe(before);
   });
 });
 
