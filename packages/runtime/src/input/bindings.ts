@@ -4,6 +4,7 @@
  * uses: what the player reads is what the game does.
  */
 import { Button, type View } from "@gen/spec";
+import { boundLabels } from "./inForce";
 
 /** Abstract game actions. Each maps to one `Button` bit except `pause`. */
 export type Action = "jump" | "attack" | "secondary" | "special" | "dash" | "interact" | "item" | "pause";
@@ -142,6 +143,9 @@ export function bindingLabel(
   view: View,
   profile: "classic" | "open" = "classic",
 ): string[] {
+  // An action the creator or the player rebound shows what is bound (input/inForce.ts).
+  const bound = boundLabels(action, kind, profile === "open" ? "open" : view);
+  if (bound) return bound;
   // The open-world profile (openBindings.ts) keeps every classic key and adds a few.
   if (profile === "open") {
     if (kind === "keyboard" && action === "dash") return ["Shift", "Space"];

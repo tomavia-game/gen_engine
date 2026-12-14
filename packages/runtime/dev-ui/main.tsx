@@ -8,13 +8,15 @@
  *   bare=1            hide the dev toolbar (screenshots)
  *   noproject=1       no projection (a harness without a renderer: no waypoint)
  *   state=ow_*        open-world scenarios (openMocks.ts); game=city|survival overrides the reference game
+ *   controls=1        offer Pause, Controls with an in-memory ControlsChoice (controlsMock.ts);
+ *                     controls=creator also offers "Save as this game's controls"
  * The page runs a fake sim at 60 Hz, so every menu can be driven with the
  * real input layer. `window.__dev` exposes the sim for automated checks.
  */
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { UI_THEMES, type GameSpec } from "@gen/spec";
+import { UI_THEMES, controlKind, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
 import { createDomInput, type GameInput } from "../src/input/dom";
 import { readFrame } from "../src/input/camera";
@@ -22,6 +24,7 @@ import type { InputKind } from "../src/contracts";
 import { MockSim, PLAYER_AT, SCENARIOS, mockAssets, scenario, type Scenario, type ScenarioSetup } from "./mocks";
 import { OPEN_SCENARIOS, openScenario, openUi, type OpenScenario, type OpenSetup } from "./openMocks";
 import { Scene } from "./Scene";
+import { memoryControls } from "./controlsMock";
 
 const q = new URLSearchParams(location.search);
 const openName = (OPEN_SCENARIOS as readonly string[]).includes(q.get("state") ?? "") ? (q.get("state") as OpenScenario) : null;
@@ -45,6 +48,17 @@ function App(): ReactElement {
   const spec = setup.spec;
   const assets = useMemo(() => mockAssets(spec, q.get("card") === "1"), [spec]);
   const sim = useMemo(() => new MockSim(spec, setup, openName ? openUi : undefined), [spec, setup]);
+  const controls = useMemo(() => {
+    const mode = q.get("controls");
+    if (!mode) return undefined;
+    const creator = mode === "creator"
+      ? async (c: unknown) => {
+        sim.log.push({ type: "save_controls", controls: c });
+        return { ok: true, message: "Saved. Everyone who plays this game now gets these controls." };
+      }
+      : undefined;
+    return memoryControls(controlKind(spec), { creator });
+  }, [spec, sim]);
   const yaw = setup.yaw ?? 0;
   const camera = useMemo(() => () => ({ yaw }), [yaw]);
   const saves = useMemo(() => {
@@ -144,6 +158,7 @@ function App(): ReactElement {
             world={setup.world}
             view={openName ? camera : undefined}
             saves={saves}
+            controls={controls}
           />
         ) : null}
       </div>

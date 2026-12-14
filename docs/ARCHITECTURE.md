@@ -102,7 +102,7 @@ Exports `runIntake` and `runPipeline` (the `PipelineHost` seam), plus `compile`,
 
 `handleApi(request)` is a framework-agnostic handler on web-standard `Request` and `Response`, so the same code runs inside Next.js locally, in the API Lambda, and in a small Node dev server. Dependencies are built from the environment on first use: storage adapter (`STORAGE=local|aws`), pipeline (`PIPELINE=real|fake|auto`), job launcher (in process locally, async Lambda invoke on AWS) and limits. `runJob` runs the pipeline for one job and never throws, so an async Lambda invoke is never retried into a second paid run.
 
-Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id`; `POST /api/games/:id/publish`; and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN.
+Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id` (with the game's revisions when the edit token is presented); `POST /api/games/:id/publish`; `POST /api/games/:id/revise` (a revision job: the creator's change, proved by the bots and published as the next version, at most three per game); and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN.
 
 ### `apps/web`: the site
 
@@ -157,6 +157,7 @@ browser ──► Vercel (Next.js, apps/web)
 - **Intake** runs inside the API request (`POST /api/jobs`), so the player sees questions immediately. Its model call is capped at 30 seconds by its own deadline.
 - **The worker** loads the job, runs `runPipeline` with a `JobHost`, writes progress to the job record after every stage, and finally writes the draft bundle and a game record. The pipeline's own deadline is 170 seconds; the Lambda limit is 600.
 - **Screenshots**: when the pipeline reaches the visual check, `JobHost.requestShots` writes a draft bundle, sets the job to `needs_shots` with its URL, and polls storage for up to `SHOTS_WAIT_MS` (25 s by default) while the creator's browser renders it off screen and uploads up to three small WebP or JPEG images. If nothing arrives, the check is skipped, never failed.
+- **Revisions**: `POST /api/games/:id/revise` checks the request (token, limits, budget, the per-game lock, the content check) inside the API request and launches the worker with a revision job; the worker runs `runRevision` on the game's current bundle and publishes a proved result as the next version through `publishVersion`. Any other outcome leaves the game as it was.
 - **Polling**: the progress screen polls `GET /api/jobs/:id`. A running job with no update for 12 minutes is reported as failed.
 - **Publishing** copies the draft bundle to a versioned key and marks the game published (DynamoDB index `gsi1`), which puts it in the gallery. Only a holder of the edit token, returned once when the job starts, can publish.
 
@@ -166,7 +167,7 @@ browser ──► Vercel (Next.js, apps/web)
 |---|---|---|
 | Jobs (status, stages, reveal, cost, intake state) | DynamoDB `job#<id>`, 30-day TTL | `.data/db/jobs/<id>.json` |
 | Games (record, draft keys, edit token hash) | DynamoDB `game#<id>` | `.data/db/games/` |
-| Per-IP daily job counters, daily spend counter | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
+| Per-IP daily job counters, daily spend counter, revision attempts and locks (`revtry#`, `revlock#`) | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
 | Client screenshots, waiting for the visual check | DynamoDB `shots#<jobId>`, 1-day TTL | `.data/db/shots/` |
 | Draft bundles `games/<id>/draft/<hash>/bundle.json` | S3 via CloudFront | `.data/files/`, served at `/api/files/` |
 | Published bundles `games/<id>/v<n>/bundle.json` | S3 via CloudFront | same |
