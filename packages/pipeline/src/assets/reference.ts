@@ -27,8 +27,8 @@
 import { createHash } from "node:crypto";
 import type { Asset, AssetManifest, GameSpec, PackArt, PackSprite, PipelineHost, ReferencePack, ReferenceRole, ResolvedAssets } from "@gen/spec";
 import { slug } from "../util/text";
-import { entitySlots, type SlotNeed } from "./slots";
-import type { Candidate } from "./offline";
+import type { SlotNeed } from "./slots";
+import { entityNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { attributesAgree, coloursAgree } from "../reference/attributes";
@@ -192,9 +192,19 @@ export class ReferenceUse {
         // game says the thing is, and the model that reviews the shortlist tends to take its first entry.
         // The proven asset is offered right behind it (a chef that worked in a similar game must not lead
         // the list for a librarian whose own pick is good). When the pick is the proven asset, nothing moves.
-        const head = cur.candidates[0];
-        const behind = !head || head === own || head.asset.id === proven.asset.id ? candidates : [head, first, ...cur.candidates.slice(1).filter((c) => c !== own)];
-        picks.set(need.key, { ...cur, candidates: behind });
+        // The pick is the candidate the slot ended up with, which is not always the first: the matcher takes
+        // one further down to avoid a repeat. The order of the others is kept.
+        const pickAt = cur.candidates.findIndex((c) => c.asset.id === cur.slot.asset);
+        if (cur.slot.asset === proven.asset.id) {
+          // The pick is the proven asset itself: nothing moves.
+        } else if (pickAt < 0) {
+          // The pick is not in its own shortlist (a pick carried over): the proven asset is offered first among the rest.
+          picks.set(need.key, { ...cur, candidates });
+        } else {
+          const rest = cur.candidates.filter((c) => c !== own);
+          const at = rest.findIndex((c) => c.asset.id === cur.slot.asset);
+          picks.set(need.key, { ...cur, candidates: [...rest.slice(0, at + 1), first, ...rest.slice(at + 1)] });
+        }
       }
       this.art.set(need.key, { asset: proven.asset.id, from: proven.art.from });
     }
@@ -229,7 +239,8 @@ export class ReferenceUse {
   async reuseSprites(pack: ReferencePack | null | undefined, spec: GameSpec, picks: Map<string, PickLike>, generated: Map<string, { slot: Slot; asset: Asset }>, target: SpriteCopyTarget): Promise<void> {
     if (!pack?.sprites.length) return;
     const chosen: { key: string; s: PackSprite }[] = [];
-    const needs = entitySlots(spec)
+    // The refined needs the asset job matched these picks against (offline.ts `entityNeeds`).
+    const needs = entityNeeds(spec)
       .filter((n) => n.genPriority > 0 && !generated.has(n.key))
       .filter((n) => {
         const p = picks.get(n.key);

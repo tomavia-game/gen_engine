@@ -509,7 +509,7 @@ export class Engine {
   /* ------------------------------------------------------- objectives */
 
   /** Objectives satisfied by the state itself (not by an action at a place). */
-  stateMet(o: Objective, s: S, P: Map<string, number>): boolean {
+  stateMet(o: Objective, s: S, P: Map<string, number>, q = ""): boolean {
     switch (o.type) {
       case "reach": {
         if (s.regions.has(o.ref)) return true;
@@ -856,13 +856,13 @@ export class Engine {
     // In an open world the finale mission's last stage completes on the same blow that wins (its rewards and "Mission passed").
     if (this.o && s.won === 0) {
       const P = this.positions(s);
-      for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return (x) => this.completeStage(x, q);
+      for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
     }
     if (s.won === 0 && m.spec.win.kind !== "survive" && this.winCondition(s)) return (x) => { x.won = 1; return [x]; };
     if (s.won === 0 && m.spec.win.kind === "survive") return (x) => { x.won = 1; return [x]; };
     const P = this.positions(s);
 
-    for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return (x) => this.completeStage(x, q);
+    for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
     if (this.o) { const step = this.eagerOpen(s); if (step) return step; }
 
     for (const c of m.conns) {

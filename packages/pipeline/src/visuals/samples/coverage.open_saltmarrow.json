@@ -582,31 +582,13 @@
   }
  ],
  "base": {
-  "matched": 60,
-  "poor": 5,
-  "wrong_kind": 1,
+  "matched": 62,
+  "poor": 4,
+  "wrong_kind": 0,
   "generated": 0,
   "reused": 0,
   "none": 0,
   "items": [
-   {
-    "slot": "weapon:firebomb",
-    "how": "poor",
-    "look": "Firebomb glass bottle with a burning rag",
-    "asset": "itm_firebomb",
-    "why": "no image was asked for (the bundle carries no record of the job's images)",
-    "outcome": "not_asked",
-    "name": "Firebomb"
-   },
-   {
-    "slot": "item:gull_crate",
-    "how": "wrong_kind",
-    "look": "Gull Crate wooden crate stamped with a brass gull",
-    "asset": "itm_crate_of_bottles",
-    "why": "a crate drawn by Crate Of Bottles; no image was asked for (the bundle carries no record of the job's images)",
-    "outcome": "not_asked",
-    "name": "Gull Crate"
-   },
    {
     "slot": "enemy:syndicate_driver",
     "how": "poor",
@@ -646,6 +628,6 @@
   ],
   "made": []
  },
- "needsNewArt": 6,
+ "needsNewArt": 4,
  "madeNewArt": 0
 }

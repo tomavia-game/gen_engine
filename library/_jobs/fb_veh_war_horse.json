@@ -1,7 +1,7 @@
 {
  "job": "fb_veh_war_horse",
  "group": "fb_vehicles",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -25,83 +25,83 @@
    ],
    "desc": "Mount: tall powerful black war horse with a flowing mane, feathered hooves and a black leather saddle with silver studs, no rider. Directional sprite set: five angled views and a top view.",
    "biomes": [],
-   "file": "vehicle/veh_fb_war_horse.webp",
-   "w": 1470,
-   "h": 359,
+   "file": "vehicle/veh_fb_war_horse_r1.webp",
+   "w": 1388,
+   "h": 347,
    "frames": {
     "dir": [
      {
       "x": 0,
-      "y": 43,
-      "w": 132,
-      "h": 316,
-      "px": 66,
-      "py": 316
+      "y": 39,
+      "w": 105,
+      "h": 308,
+      "px": 53,
+      "py": 308
      },
      {
-      "x": 134,
-      "y": 70,
-      "w": 230,
-      "h": 289,
-      "px": 115,
-      "py": 289
+      "x": 107,
+      "y": 51,
+      "w": 225,
+      "h": 296,
+      "px": 113,
+      "py": 296
      },
      {
-      "x": 366,
-      "y": 73,
-      "w": 345,
-      "h": 286,
-      "px": 173,
-      "py": 286
+      "x": 334,
+      "y": 76,
+      "w": 330,
+      "h": 271,
+      "px": 165,
+      "py": 271
      },
      {
-      "x": 713,
-      "y": 6,
-      "w": 234,
-      "h": 353,
-      "px": 117,
-      "py": 353
+      "x": 666,
+      "y": 12,
+      "w": 220,
+      "h": 335,
+      "px": 110,
+      "py": 335
      },
      {
-      "x": 949,
+      "x": 888,
       "y": 0,
-      "w": 135,
-      "h": 359,
-      "px": 68,
-      "py": 359
+      "w": 114,
+      "h": 347,
+      "px": 57,
+      "py": 347
      }
     ],
     "top": [
      {
-      "x": 1086,
-      "y": 242,
+      "x": 1004,
+      "y": 231,
       "w": 384,
-      "h": 117,
+      "h": 116,
       "px": 192,
-      "py": 59
+      "py": 58
      }
     ],
     "idle": [
      {
       "x": 0,
-      "y": 43,
-      "w": 132,
-      "h": 316,
-      "px": 66,
-      "py": 316
+      "y": 39,
+      "w": 105,
+      "h": 308,
+      "px": 53,
+      "py": 308
      }
     ]
    },
    "tiles": 1.6,
    "facing": "none",
-   "hue": 13,
-   "hueShare": 0.745,
+   "hue": 20,
+   "hueShare": 0.188,
    "colors": [
-    "#473937",
-    "#261b19",
-    "#68534b",
-    "#967967",
-    "#b69a87"
+    "#342c29",
+    "#554a48",
+    "#766967",
+    "#958a87",
+    "#19120e"
    ],
    "roles": [
     "mount",
@@ -113,11 +113,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_veh_war_horse#0",
+    "sheet": "fb_veh_war_horse#1",
     "batch": "fb_vehicles"
    },
    "dirs": 5
   }
  ],
- "finishedAt": "2026-12-14T07:22:37.445Z"
+ "finishedAt": "2026-12-14T13:02:12.956Z"
 }

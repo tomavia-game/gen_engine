@@ -94,7 +94,7 @@ describe("a person of the wrong trade", () => {
     expect(person).toBeGreaterThan(200);
     expect(hits.length / person).toBeLessThan(0.1);
     console.log(`trade rule: ${games.length} games, ${person} person slots, ${hits.length} flagged\n${hits.join("\n")}`);
-  }, 120_000);
+  }, 360_000); // every stored game in one test: past the global 120 s on a loaded machine
 });
 
 function stored(dir: string, out: [string, GameSpec][] = []): [string, GameSpec][] {

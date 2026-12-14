@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_vintage_coupe_2",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_coupe_2",
+   "kind": "vehicle",
+   "name": "Vintage Coupe",
+   "tags": [
+    "vintage",
+    "coupe",
+    "vehicle",
+    "car",
+    "period",
+    "civilian",
+    "noir",
+    "brown",
+    "1930s",
+    "door",
+    "long",
+    "bonnet",
+    "round",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s two-door coupe with a long bonnet, round separate headlamps, running boards, a sloping back and rust-brown paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_coupe_2.webp",
+   "w": 1762,
+   "h": 293,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 187,
+      "h": 293,
+      "px": 94,
+      "py": 293
+     },
+     {
+      "x": 189,
+      "y": 7,
+      "w": 311,
+      "h": 286,
+      "px": 156,
+      "py": 286
+     },
+     {
+      "x": 502,
+      "y": 81,
+      "w": 383,
+      "h": 212,
+      "px": 192,
+      "py": 212
+     },
+     {
+      "x": 887,
+      "y": 41,
+      "w": 309,
+      "h": 252,
+      "px": 155,
+      "py": 252
+     },
+     {
+      "x": 1198,
+      "y": 2,
+      "w": 183,
+      "h": 291,
+      "px": 92,
+      "py": 291
+     }
+    ],
+    "top": [
+     {
+      "x": 1383,
+      "y": 109,
+      "w": 379,
+      "h": 184,
+      "px": 190,
+      "py": 92
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 187,
+      "h": 293,
+      "px": 94,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.939,
+   "colors": [
+    "#783a25",
+    "#38241a",
+    "#a75837",
+    "#775847",
+    "#c87448"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_coupe_2#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T19:52:31.836Z"
+}

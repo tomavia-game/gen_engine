@@ -19,8 +19,8 @@ import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authorin
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
-import { entitySlots, personScale, type SlotNeed } from "./slots";
-import { allNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
+import { personScale, type SlotNeed } from "./slots";
+import { allNeeds, entityNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
@@ -29,7 +29,7 @@ import { spendQueue } from "./spend";
 import type { SpriteOutcome } from "../visuals/base";
 import { JUDGE_HOLD_USD, judgeSprite, oneBody } from "../visuals/judge";
 import { checkBaseSprite } from "../visuals/imageCheck";
-import { cardHeroMismatch } from "./cardhero";
+import { cardHeroMismatch, lookHead } from "./cardhero";
 import { imageHoldUsd, type ImageCallKind } from "../providers/cost";
 
 export const STYLE_BIBLE =
@@ -92,6 +92,12 @@ export type ImageKind = keyof typeof IMAGE_CALLS;
 export const imageHold = (kind: ImageKind): number => imageHoldUsd(IMAGE_CALLS[kind]);
 
 /** A fit that marks a slot for a custom sprite. */
+/** Whether an asset's name or tags carry the word (or its plural or singular). */
+const namesIt = (a: Asset, word: string): boolean => {
+  const w = word.replace(/s$/, "");
+  return [...a.name.toLowerCase().split(/[^a-z]+/), ...a.tags].some((t) => t === word || t === w || t === `${w}s`);
+};
+
 export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
 
 export class AssetJob {
@@ -258,7 +264,8 @@ export class AssetJob {
    * fails or time is short the offline picks stand.
    */
   private async matchEntities(spec: GameSpec): Promise<void> {
-    const needs = entitySlots(spec).filter((n) => !this.picks.has(n.key));
+    // The same needs every other path resolves (offline.ts `entityNeeds`), so what ships is what the audits measure.
+    const needs = entityNeeds(spec).filter((n) => !this.picks.has(n.key));
     const offline = resolveNeeds(this.manifest, needs);
     for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
     this.reference.preferArt(this.run.references, spec, needs, this.picks, this.manifest);
@@ -311,6 +318,10 @@ export class AssetJob {
         if (offline && chosen.score < offline.score * MODEL_MARGIN) continue;
         const kind = kindOf(n);
         if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
+        // The offline pick is named for what the look says the thing is ("young human librarian": the Archive
+        // Librarian) and the model's choice is not (a chef, second on words like "apron"): the name stands.
+        const head = lookHead(n.text);
+        if (head && offline && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
           const fig = figureOf(n.text);
           if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
@@ -368,8 +379,9 @@ export class AssetJob {
   private async generateSprites(spec: GameSpec): Promise<void> {
     await this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated, { gameId: this.run.gameId, host: this.run.host, log: this.run.log });
     // The one order (onscreen.ts through spend.ts): the hero and bosses, then wrong kind, poor, unresolved, each by
-    // how much the thing is on screen. The picker's verdict (`wrong_kind`, #56) is read first there.
-    const queue = spendQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+    // how much the thing is on screen. The picker's verdict (`wrong_kind`, #56) is read first there. The needs are
+    // the refined ones the job resolved (entityNeeds, stream I), so the queue and the picks speak of the same look.
+    const queue = spendQueue(spec, entityNeeds(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
       return p && { asset: p.slot.asset, fit: p.fit };
     }, this.manifest);
