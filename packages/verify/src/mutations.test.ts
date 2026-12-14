@@ -824,6 +824,27 @@ const cases: Case[] = [
     ],
   },
 
+  {
+    name: "a giver who names themselves; a boss in person who gives directions", fixture: L,
+    mutate: (s) => {
+      const [a, b] = [s.npcs[0]!, s.npcs[1]!];
+      const da = s.dialogues.find((d) => d.id === a.dialogue)!;
+      da.nodes.find((n) => n.who === a.id)!.text = `Talk to ${a.name} by the well. That is me!`;
+      b.name = s.bosses[0]!.name;
+      const db = s.dialogues.find((d) => d.id === b.dialogue)!;
+      db.nodes.find((n) => n.who === b.id)!.text = `Head on to ${s.regions[1]!.name} next.`;
+    },
+    want: [
+      { code: "text.self_named", path: /^dialogues\[\d+\]\.nodes\[\d+\]\.text$/ },
+      { code: "text.foe_directions", path: /^dialogues\[\d+\]\.nodes\[\d+\]\.text$/ },
+    ],
+  },
+  {
+    name: "a banner naming a place the game does not have", fixture: L,
+    mutate: (s) => { s.regions[0]!.intro = `${s.regions[0]!.name}: Stand at the Accuse Altar and wait.`; },
+    want: [{ code: "text.unknown_place", path: "regions[0].intro" }],
+  },
+
   /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
