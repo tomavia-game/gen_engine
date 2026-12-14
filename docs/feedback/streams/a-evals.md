@@ -107,3 +107,7 @@ Whole games are measured per line-up, not per single model: that is the unit the
 ### Log
 
 - 2026-12-14: design written and pushed.
+- 2026-12-14: the core landed (`3accfd1`): `packages/evals` with the record (`src/record.ts`), subjects, the runner (dry runs with fake models and a frozen clock, a result file rewritten after every item, `--resume`), the index builder and the CLI. The command is `pnpm --filter @gen/evals eval <suite> --model <id>` (pnpm reads `run <x>` as a script name, so the script is called `eval`). The runner refuses a Claude subject without a key: the pipeline's router would quietly answer with an OpenAI stand-in and the result would carry the wrong name.
+- 2026-12-14: blind judging landed (`36b0f4e`): `judge pack` writes anonymised packets (letters shuffled per item with a seeded generator, the key kept outside the packet), `judge merge` folds every judge's score into the run files.
+- 2026-12-14: four workers started on their own worktrees: W1 `image-gen`, W2 `vector`, `match`, `elements`, W3 `games` and the workflow, W4 the site. Each may spend at most $1.50 to $2 on a sanity run; the full paid runs are the lead's.
+- 2026-12-14: the live `/api/health` already lists `savant` (the stack kept a key from the earlier round). That key predates today's rotation, so the live check still waits for the lead's word that the new secret is deployed.
