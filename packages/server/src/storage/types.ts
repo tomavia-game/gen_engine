@@ -60,6 +60,18 @@ export function telemetryKey(receivedAt: number): string {
   return `${String(Math.max(0, Math.floor(receivedAt))).padStart(13, "0")}#${newId(8)}`;
 }
 
+/** The play-data aggregates as the export last stored them (Storage.putPlayData). */
+export interface PlayData {
+  lessons: unknown;
+  calibration: unknown;
+  index: unknown;
+  /** When the export stored them (ms). */
+  at: number;
+}
+
+/** The names under which the play-data parts are stored, in a fixed order. */
+export const PLAY_DATA_PARTS = ["lessons", "calibration", "index"] as const;
+
 export interface PutOptions {
   contentType: string;
   /** Cache-Control header for the stored object. */
@@ -133,6 +145,24 @@ export interface Storage {
   getTelemetryPending(gameId: string): Promise<unknown | null>;
   putTelemetryPending(gameId: string, value: unknown): Promise<void>;
   deleteTelemetryPending(gameId: string): Promise<void>;
+
+  /**
+   * A random secret for one UTC day ("2026-12-14"), made on first use (32 random bytes, hex)
+   * and shared by every API instance: the first writer wins a conditional put and the others
+   * read its value. Kept private (never in the bucket) and forgotten after two days. The
+   * telemetry route salts its sender hash with it, so the hash cannot be brute-forced back to
+   * an address from anything in the repository.
+   */
+  getOrCreateDailySecret(day: string): Promise<string>;
+
+  /**
+   * The live copy of the play-data aggregates (telemetry/lessons.json, calibration.json,
+   * index.json) that the export writes and the running pipeline reads through
+   * PipelineHost.playData. Private: never in the bucket. A reader sees a complete set (the
+   * one before a write in progress, or the new one) or null, never a mixture.
+   */
+  putPlayData(data: PlayData): Promise<void>;
+  getPlayData(): Promise<PlayData | null>;
 
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;

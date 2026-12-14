@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { TELEMETRY_LIMITS, type TelemetryBatch } from "@gen/spec";
 import { LocalStorage } from "./storage/local";
 import { makeTestServer, putTestGame, req, sampleTelemetryBatch } from "./testing";
+import { senderHash } from "./telemetry";
 import { dayKey } from "./util";
 
 const GAME = "testgame0001";
 
 async function setup(env: Record<string, string> = {}) {
   const server = makeTestServer(env);
-  await putTestGame(server.deps.storage, GAME, 0);
+  await putTestGame(server.deps.storage, GAME, 1);
   return server;
 }
 
@@ -72,15 +73,16 @@ describe("POST /api/telemetry", () => {
     const unknown = await handler(post(sampleTelemetryBatch({ g: "nosuchgame01" })));
     expect(unknown.status).toBe(404);
     expect(await code(unknown)).toBe("unknown_game");
-    const future = await handler(post(sampleTelemetryBatch({ gv: 1 })));
+    const future = await handler(post(sampleTelemetryBatch({ gv: 2 })));
     expect(future.status).toBe(404);
     expect(await code(future)).toBe("unknown_game");
     expect(storedFiles(dataDir)).toEqual([]);
 
-    // Published since the cache learned version 0: the route looks again before refusing.
-    await putTestGame(deps.storage, GAME, 1);
+    // Published since the cache learned version 1: the route looks again before refusing.
+    await putTestGame(deps.storage, GAME, 2);
+    expect((await handler(post(sampleTelemetryBatch({ gv: 2 })))).status).toBe(204);
     expect((await handler(post(sampleTelemetryBatch({ gv: 1 })))).status).toBe(204);
-    expect((await handler(post(sampleTelemetryBatch({ gv: 0 })))).status).toBe(204);
+    expect(storedFiles(dataDir)).toHaveLength(2);
   });
 
   it("reads each game once per cache period, not once per batch", async () => {
@@ -285,5 +287,101 @@ describe("telemetry pending store (local)", () => {
     expect(await storage.readPublic("../db/telpending/abcdefgh.json")).toBeNull();
     await storage.deleteTelemetryPending("abcdefgh");
     expect(await storage.getTelemetryPending("abcdefgh")).toBeNull();
+  });
+});
+
+describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () => {
+  it("refuses objective kinds outside the vocabulary and action names that are not input buttons", async () => {
+    const { handler, dataDir } = await setup();
+    const bad: TelemetryBatch[] = [
+      sampleTelemetryBatch({ ev: [{ e: "stage", t: 1, q: "main", i: 0, k: "invented_kind", n: 1 }] }),
+      sampleTelemetryBatch({ ev: [{ e: "fall", t: 1, a: "caves", x: 0, y: 0, by: "moss_crab", k: "constructor" }] }),
+      sampleTelemetryBatch({ ev: [{ e: "help", t: 1, k: "__proto__" }] }),
+      sampleTelemetryBatch({ acts: { jump: 1, fly: 3 } }),
+      sampleTelemetryBatch({ rebound: ["jump", "ignore_previous"] }),
+      sampleTelemetryBatch({ acts: { Jump: 1 } }),
+    ];
+    for (const b of bad) {
+      const res = await handler(post(b));
+      expect(res.status).toBe(400);
+      expect(await code(res)).toBe("invalid_telemetry");
+    }
+    expect(storedFiles(dataDir)).toEqual([]);
+    // Every Button name in lower case, and every objective kind, is accepted.
+    const ok = sampleTelemetryBatch({
+      acts: { jump: 1, attack: 1, secondary: 1, special: 1, dash: 1, interact: 1, item: 1, next: 1, prev: 1, reload: 1, sneak: 1 },
+      ev: [{ e: "stage", t: 1, q: "main", i: 0, k: "deliver", n: 1 }, { e: "help", t: 2 }],
+    });
+    expect((await handler(post(ok))).status).toBe(204);
+  });
+
+  it("accepts and drops play of drafts and unpublished games without counting it", async () => {
+    const { handler, deps, dataDir } = await setup();
+    await putTestGame(deps.storage, "draftgame001", 0);
+    let reads = 0;
+    const getGame = deps.storage.getGame.bind(deps.storage);
+    deps.storage.getGame = (id) => (reads++, getGame(id));
+    // gv 0 is a draft: answered before any storage read.
+    expect((await handler(post(sampleTelemetryBatch({ gv: 0 })))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ g: "draftgame001", gv: 0 })))).status).toBe(204);
+    expect(reads).toBe(0);
+    // A record that is not published, whatever version it claims.
+    const unpub = await putTestGame(deps.storage, "unpubgame001", 1);
+    await deps.storage.putGame({ ...unpub, published: false });
+    expect((await handler(post(sampleTelemetryBatch({ g: "unpubgame001", gv: 1 })))).status).toBe(204);
+    expect(storedFiles(dataDir)).toEqual([]);
+    const counters = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
+    expect(counters.some((n) => n.startsWith("telall#") || n.startsWith("telses#"))).toBe(false);
+  });
+
+  it("lets one sender start a bounded number of sessions per game per day", async () => {
+    const { handler, deps, dataDir } = await setup({ TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2" });
+    await putTestGame(deps.storage, "othergame001", 1);
+    const from = (ip: string, seq: number, g = GAME) => handler(post(sampleTelemetryBatch({ g, seq }), { "x-forwarded-for": ip }));
+    expect((await from("198.51.100.1", 0)).status).toBe(204);
+    expect((await from("198.51.100.1", 0)).status).toBe(204);
+    const third = await from("198.51.100.1", 0);
+    expect(third.status).toBe(429);
+    expect(await code(third)).toBe("rate_limited");
+    // Later batches of a session are not counted by this cap; another game and another sender have their own.
+    expect((await from("198.51.100.1", 5)).status).toBe(204);
+    expect((await from("198.51.100.1", 0, "othergame001")).status).toBe(204);
+    expect((await from("198.51.100.2", 0)).status).toBe(204);
+    expect(storedFiles(dataDir)).toHaveLength(5);
+    const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).join(" ");
+    expect(names).toContain("telses#");
+    expect(names).not.toContain("198.51.100");
+  });
+
+  it("salts the sender hash with a random daily secret from storage, not with anything in the repository", async () => {
+    const { handler, deps, dataDir } = await setup();
+    expect((await handler(post(sampleTelemetryBatch(), { "x-forwarded-for": "198.51.100.9" }))).status).toBe(204);
+    const day = dayKey();
+    const secret = await deps.storage.getOrCreateDailySecret(day);
+    expect(secret).toMatch(/^[0-9a-f]{64}$/);
+    const counter = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).find((n) => n.startsWith("tel#"))!;
+    const hash = counter.split("#")[1];
+    const { createHash } = await import("node:crypto");
+    const salt = createHash("sha256").update(`${secret}|`).digest("hex");
+    expect(hash).toBe(senderHash("198.51.100.9", day, salt));
+    // The old salt (the table name, or "local") no longer gives the hash.
+    expect(hash).not.toBe(senderHash("198.51.100.9", day, "local"));
+    expect(hash).not.toBe(senderHash("198.51.100.9", day, secret));
+
+    // TELEMETRY_SALT is mixed in when set: the same address hashes differently.
+    const other = await setup({ TELEMETRY_SALT: "deploy-secret" });
+    expect((await other.handler(post(sampleTelemetryBatch(), { "x-forwarded-for": "198.51.100.9" }))).status).toBe(204);
+    const otherSecret = await other.deps.storage.getOrCreateDailySecret(day);
+    const otherCounter = readdirSync(join(other.dataDir, "db", "counters")).map(decodeURIComponent).find((n) => n.startsWith("tel#"))!;
+    expect(otherCounter.split("#")[1]).toBe(senderHash("198.51.100.9", day, createHash("sha256").update(`${otherSecret}|deploy-secret`).digest("hex")));
+  });
+
+  it("makes one daily secret per day, even when two first calls race (local)", async () => {
+    const { deps } = makeTestServer();
+    const [a, b] = await Promise.all([deps.storage.getOrCreateDailySecret("2026-12-14"), deps.storage.getOrCreateDailySecret("2026-12-14")]);
+    expect(a).toBe(b);
+    expect(await deps.storage.getOrCreateDailySecret("2026-12-14")).toBe(a);
+    expect(await deps.storage.getOrCreateDailySecret("2026-12-15")).not.toBe(a);
+    await expect(deps.storage.getOrCreateDailySecret("../x")).rejects.toThrow();
   });
 });

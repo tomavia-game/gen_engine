@@ -54,6 +54,14 @@ export interface PipelineHost {
    * that already exist). The server stores the card of a new version itself when it publishes.
    */
   saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
+  /**
+   * Aggregates of real play (docs/feedback/streams/h-telemetry.md): the parsed contents of
+   * telemetry/lessons.json, calibration.json and index.json as the export last wrote them, or
+   * null when there are none. Optional: a host without it (tests, the identity test, the CLI)
+   * gives the pipeline no play data and every request stays byte-identical. Readers parse
+   * with parseLessons, parseCalibration and parseTelemetryIndex, which never throw.
+   */
+  playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null>;
 }
 
 export interface IntakeOutput {

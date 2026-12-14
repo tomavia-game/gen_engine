@@ -6,6 +6,7 @@ import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Referen
 import { dayKey } from "../util";
 import {
   EMPTY_MANIFEST,
+  type PlayData,
   TELEMETRY_DAY_RE,
   telemetryKey,
   type PutOptions,
@@ -23,6 +24,8 @@ import type { Job } from "@gen/spec";
  * Layout:
  *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json, db/counters/<name>.json,
  *   db/refs/<gameId>.json (reference cards)
+ *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
+ *   db/teldata.json             the live copy of the play-data aggregates (private)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
  *   <dataDir>/telemetry/<day>/<ms>#<random>.json   raw play telemetry, { receivedAt, batch };
  *                                outside files/, so /api/files/ can never serve it
@@ -227,6 +230,42 @@ export class LocalStorage implements Storage {
 
   async deleteTelemetryPending(gameId: string): Promise<void> {
     await rm(this.db("telpending", `${encodeURIComponent(gameId)}.json`), { force: true });
+  }
+
+  async getOrCreateDailySecret(day: string): Promise<string> {
+    if (!TELEMETRY_DAY_RE.test(day)) throw new Error(`Invalid day: ${day}`);
+    return this.withLock(`salt:${day}`, async () => {
+      const path = this.db("telsalt", `${day}.json`);
+      const cur = await this.readJson<{ salt?: unknown }>(path).catch(() => null);
+      if (cur && typeof cur.salt === "string" && cur.salt.length >= 32) return cur.salt;
+      const salt = randomBytes(32).toString("hex");
+      await this.writeAtomic(path, JSON.stringify({ salt }));
+      // Days older than two are forgotten, as the AWS items expire.
+      await this.dropOldSalts(day);
+      return salt;
+    });
+  }
+
+  private async dropOldSalts(today: string): Promise<void> {
+    const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - 2 * 86_400_000).toISOString().slice(0, 10);
+    let names: string[];
+    try {
+      names = await readdir(this.db("telsalt"));
+    } catch {
+      return;
+    }
+    for (const n of names) if (n.endsWith(".json") && n.slice(0, -5) < cutoff) await rm(this.db("telsalt", n), { force: true });
+  }
+
+  async putPlayData(data: PlayData): Promise<void> {
+    // One file written by rename: a reader sees the old file or the new one.
+    await this.writeAtomic(this.db("teldata.json"), JSON.stringify(data));
+  }
+
+  async getPlayData(): Promise<PlayData | null> {
+    const d = await this.readJson<Partial<PlayData>>(this.db("teldata.json")).catch(() => null);
+    if (!d || typeof d !== "object" || typeof d.at !== "number") return null;
+    return { lessons: d.lessons ?? null, calibration: d.calibration ?? null, index: d.index ?? null, at: d.at };
   }
 
   async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {

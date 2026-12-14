@@ -58,7 +58,7 @@ export function sampleTelemetryBatch(overrides: Partial<TelemetryBatch> = {}): T
     v: TELEMETRY_VERSION,
     s: "AbCdEfGhIjKlMnOp_-12",
     g: "testgame0001",
-    gv: 0,
+    gv: 1,
     seq: 0,
     dev: "desktop",
     inp: "keyboard",

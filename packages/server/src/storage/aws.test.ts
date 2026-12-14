@@ -247,4 +247,68 @@ describe("AwsStorage", () => {
     expect(await storage.listTelemetry("2001-01-01", null, 10)).toEqual([]);
     expect(await storage.listTelemetry("tel#x", null, 10)).toEqual([]);
   });
+  it("makes one telemetry salt per day with a conditional put, so two instances agree", async () => {
+    const { ddb, s3, storage } = setup();
+    const other = new AwsStorage({ region: "us-east-1", tableName: "table", bucketName: "bucket", cdnBase: "https://cdn.example", clients: { ddb: ddb as never, s3: s3 as never } });
+    const [a, b] = await Promise.all([storage.getOrCreateDailySecret("2026-12-14"), other.getOrCreateDailySecret("2026-12-14")]);
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(b).toBe(a);
+    expect(await other.getOrCreateDailySecret("2026-12-14")).toBe(a);
+    const item = ddb.items.get("telsalt#2026-12-14|salt")!;
+    expect(item.salt).toBe(a);
+    expect(Number(item.ttl) - Math.floor(Date.now() / 1000)).toBeGreaterThan(2 * 86_400 - 60);
+    expect(await storage.getOrCreateDailySecret("2026-12-15")).not.toBe(a);
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("stores the live play data in chunks under one head, round-trips a large index and never uses the bucket", async () => {
+    const { ddb, s3, storage } = setup();
+    expect(await storage.getPlayData()).toBeNull();
+    // About 1 MB of index, with non-ASCII text so chunk sizes are bytes, not characters.
+    const index = { v: 1, games: Array.from({ length: 9000 }, (_, i) => ({ game: `game${String(i).padStart(8, "0")}`, note: "café ünïcode ✓ ".repeat(4) })) };
+    const lessons = { v: 1, lessons: [{ text: "Escort stages are abandoned often." }] };
+    await storage.putPlayData({ lessons, calibration: { v: 1 }, index, at: 123 });
+    const chunks = [...ddb.items.values()].filter((it) => it.pk === "teldata" && it.sk !== "head");
+    expect(chunks.filter((c) => String(c.sk).startsWith("index#")).length).toBeGreaterThan(2);
+    for (const c of chunks) {
+      expect(String(c.sk)).toMatch(/^(lessons|calibration|index)#\d{3}$/);
+      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
+    }
+    expect(await storage.getPlayData()).toEqual({ lessons, calibration: { v: 1 }, index, at: 123 });
+
+    // A smaller set replaces it and its leftover chunks are deleted.
+    await storage.putPlayData({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
+    expect([...ddb.items.values()].filter((it) => it.pk === "teldata")).toHaveLength(4);
+    expect(await storage.getPlayData()).toEqual({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("never gives a reader half of a set being written: the previous complete set or null", async () => {
+    const { ddb, storage } = setup();
+    const big = (tag: string) => ({ v: 1, games: Array.from({ length: 4000 }, (_, i) => ({ game: `${tag}${i}`, pad: "x".repeat(100) })) });
+    const first = { lessons: { v: 1, tag: "first" }, calibration: { v: 1 }, index: big("a"), at: 1 };
+    await storage.putPlayData(first);
+    const seen: unknown[] = [];
+    const send = ddb.send.bind(ddb);
+    let puts = 0;
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      const r = await send(cmd);
+      // After every write of the second set, a reader looks.
+      if (cmd.constructor.name === "PutCommand" && cmd.input.Item?.pk === "teldata") {
+        puts++;
+        ddb.send = send;
+        seen.push(await storage.getPlayData());
+        ddb.send = wrapped;
+      }
+      return r;
+    };
+    const wrapped = ddb.send;
+    const second = { lessons: { v: 1, tag: "second" }, calibration: { v: 1 }, index: big("b"), at: 2 };
+    await storage.putPlayData(second);
+    ddb.send = send;
+    expect(puts).toBeGreaterThan(3);
+    for (const s of seen.slice(0, -1)) expect([JSON.stringify(first), "null"]).toContain(JSON.stringify(s));
+    expect(seen.at(-1)).toEqual(second);
+    expect(await storage.getPlayData()).toEqual(second);
+  });
 });
