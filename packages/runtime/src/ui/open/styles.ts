@@ -121,7 +121,8 @@ const OPEN_CSS = css`
 .gx-ow-gun-key{font-size:.8em}
 .gx-ow-car{width:12.5em;display:flex;flex-direction:column;gap:.25em;padding:.45em .7em .55em!important}
 .gx-ow-car-head{display:flex;align-items:center;gap:.4em;font-weight:800}
-.gx-ow-car-head span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The vehicle's name wraps (a playthrough found "Rusty Coupe" cut with an ellipsis on a phone). */
+.gx-ow-car-head span{min-width:0;line-height:1.15;overflow-wrap:anywhere}
 .gx-ow-car-head small{margin-left:auto;font-size:.7em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gx-good)}
 .gx-ow-speed{position:relative;height:3.6em;display:flex;align-items:flex-end;justify-content:center;gap:.25em}
 .gx-ow-speed svg{position:absolute;left:50%;top:0;width:6.4em;transform:translateX(-50%);overflow:visible}

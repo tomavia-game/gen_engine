@@ -42,6 +42,12 @@ describe("lines that wrap rather than cut (#141, #140)", () => {
     for (const body of r) expect(body).not.toMatch(CUTS);
   });
 
+  it("the vehicle card's name wraps", () => {
+    const r = rules(OPEN_CSS, ".gx-ow-car-head span");
+    expect(r.length).toBeGreaterThan(0);
+    for (const body of r) expect(body).not.toMatch(CUTS);
+  });
+
   it("a place label longer than one pill line takes the two-line style", () => {
     expect(placeLabel("Velvet Room", "Pier Row")).toEqual({ text: "Inside Velvet Room", long: true });
     expect(placeLabel("", "Pier Row")).toEqual({ text: "Pier Row", long: false });

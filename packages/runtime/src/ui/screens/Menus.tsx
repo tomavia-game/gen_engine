@@ -2,7 +2,7 @@
 import { useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
-import { Glyph } from "../Glyph";
+import { ConfirmPrompt, Glyph } from "../Glyph";
 import { Icon, statIcon } from "../icons";
 import { ItemIcon } from "../play/Status";
 import { formatTime } from "../labels";
@@ -98,7 +98,11 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
         <div className="gx-modal-head">
           <div>
             <h2 className="gx-modal-title gx-display">Level {state.player.level}</h2>
-            <div className="gx-modal-sub">Choose an upgrade</div>
+            {/* Which input takes a card (a playthrough found no hint here; the card is the one focused). */}
+            <div className="gx-modal-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".2em .6em" }} data-testid="levelup-hint">
+              <span>Choose an upgrade.</span>
+              <ConfirmPrompt text="to take it" />
+            </div>
           </div>
         </div>
         <div className="gx-cards" ref={ref}>
