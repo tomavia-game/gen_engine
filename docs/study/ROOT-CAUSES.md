@@ -919,6 +919,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a period game ranks present-day art down and period art up, and period art stays out of other games.
 - **Round C:** (to be replayed)
 
+### #133: [L] A chest prompt shows an internal id ("Use pumpkin field chest o5")
+- **Seen in:** pumpkin-watch, round A; severity minor; area runtime
+- **Symptom:** By the barn in Straw Sentinel the interact prompt read "E Use pumpkin field chest o5".
+- **Root cause:** `interactTarget` (`packages/runtime/src/ui/labels.ts`) fell back to the entity's ref when no spec object matched; chests and doors the world generator makes for beats have only a generated ref (`<region>_chest_o<n>`), so the prompt humanised the id. The text checks read the model's text, not the runtime's prompts.
+- **Fix:** this commit (5af841fa): for a generated object (ref ending `_o<n>`), the type comes from the entity's variant, giving the type's verb and plain noun ("Open chest").
+- **Check:** `packages/runtime/src/ui/labels.test.ts` ("reads as a plain chest, never its internal id").
+- **Round C:**
+
 ## web
 
 ## server
