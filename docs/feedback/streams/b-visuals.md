@@ -150,6 +150,15 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 
 7. **From the research note** (`docs/feedback/research/visual-states.md`; its sources are search summaries of named pages, because page fetches were blocked): smoke changes tint smoothly with health (light at `dented`, dark at `smoking`, never pure black, alpha blended); large flames are kept for `burning` so fire always means "the blast is coming" (`smoking` gets at most a small flicker); no hit-stop from the renderer; flames and smoke columns turn only around the vertical axis so they read from overhead; effects spawn on time, not per frame; caps: 24 scorch decals (12 at low quality), 6 to 10 debris pieces with one bounce, full fire on at most 4 vehicles at once; shake scaled per camera (chase 1, overhead 0.6, first person 0.5). The explosion flipbook's first frame is a flash and frames are held unevenly (about 560 ms in all); the smoke flipbook's base is a light grey (about 70% value) so a multiply tint keeps its shading.
 
+### Evidence (rows of `docs/feedback/ACCEPTANCE.md` this stream owns)
+
+| Row | What was run | Result | Files |
+|---|---|---|---|
+| 2.1 visual plan | (pending merge of `visuals-plan`) worker's run of `packages/pipeline/scripts/visual-plan.ts` over the four fixtures and stored results | reported: 26 to 87 reachable states per game, missing 0 everywhere, 0.3 to 4 ms per game; not yet re-run on the stream branch | `packages/pipeline/src/visuals/`, `packages/verify/src/visuals/` |
+| 2.2 Heat Run | not yet: needs P3, P4 and the deploy | open | `docs/feedback/streams/b-visuals/` |
+| 2.2 coverage test | `scripts/heavy.sh pnpm vitest run packages/runtime/src/presentation` | passes in report mode: 184 rows, 94 gaps listed; strict mode not yet on | `packages/runtime/src/presentation/`, `b-visuals/coverage-report.md` |
+| 2.4 research (B's part) | research note with named sources (search summaries; page fetches were blocked) | merged; the changes it caused are decision 7 above, each naming the finding | `docs/feedback/research/visual-states.md` |
+
 ### Spend
 
 | Date | What | Dollars |
