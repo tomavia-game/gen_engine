@@ -192,6 +192,9 @@ describe("reverify brings a stored open world forward with the compile settles (
     expect(re.ok).toBe(true);
     expect(both(re.bundle!.spec, member)).toBe(true);
     expect(re.notes.join(" ")).toMatch(/The code repairs of the newer checks were not kept: with them the playtest failed \(playtest.open_mission_stuck\)/);
+    // The same facts as fields, so a reader does not depend on the wording of the notes.
+    expect(re.repairsNotKept).toBe(true);
+    expect(re.conditions?.length).toBeGreaterThan(0);
   });
 });
 
