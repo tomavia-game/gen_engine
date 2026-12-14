@@ -30,6 +30,24 @@ Everything the streams handed in by the freeze and that passed the gates. By tas
 
 Kill switches the owner can set as repository variables (they take effect at the next deploy): `REVISIONS=0` (the revise route answers 503 and the edit button is hidden), `OPEN_WORLDS=0`. The human stage of verification (`PIPELINE_HUMAN`), reference reuse (`PIPELINE_REFERENCES`) and play telemetry (`PIPELINE_TELEMETRY`) are read from the function's environment, which the stack does not pass yet: switching one of them off is a one-line change of its default and a deploy (about fifteen minutes).
 
+## What is known not to be met
+
+Written before the push so that nobody finds it out by playing. Each line has a number behind it and a place where it goes next; none of them makes a newly made game unwinnable as far as the gates can tell.
+
+| What | The state, as measured | Where it goes |
+|---|---|---|
+| The Bit Bounce boss (row 6.2 of `ACCEPTANCE.md`) | The cause is found (balance multiplied the boss's health by 3.76 at the bot's pace) and the balance pass is now held to a model of a person. In the simulation the practised profile wins after re-balancing. In the real browser player a scripted player won 0 of 46 tries: 23 on the boss as it is live, 23 on the re-balanced one. The stream's reading of those tries: the re-balanced boss can be beaten by a player who keeps attacking about once a second while stepping out of the warned attacks, and not by one who attacks much less | People settle it on the live site after the deploy. G, Milestone 2: a floor for bosses on the hard setting and floors for tall bosses |
+| A mystery told by talking (round A's detective prompt) | Three real-model runs of that prompt on today's code all shipped a husk: two places, one to three people, a quest of "talk, then reach", no accusation. The first full playtest fails on a logic fault that no geometry repair can mend, and the ladder goes down to its last resort. The creator is told what was cut; the game is not the one asked for | L, Milestone 2: the causes are fixed on a worker branch with tests; then one real-model run to see the whole game |
+| `hotel-heron`, published in round A | Fails verification on the fault it was published with: its deciding choice decides nothing (issue #36). A new game with that fault is repaired at compile and blocked by verify | F says whether the republish path runs the compile repair or the game needs a revision by its creator |
+| Stored open worlds | Ten stored open worlds (two of them study games on the live site) fail the new finale and key rules as stored: the last fight can be had before the story reaches it, a key opens nothing, or finishing the finale does not win. Each is repaired when it is rebuilt (the ladder's table in `streams/k-openworld.md`) | The two published ones are repaired by the republish after the deploy (lead, F) |
+| New art for a state that has none (row 2.1) | The visual plan lists, for every game, which states have art, which are derived and which are missing. Drawing the missing ones for one game is proved on one real job and ships switched off (`PIPELINE_STATE_IMAGES`) | B, after the evals' ranked runs say which image model to pay for |
+| The frames from the real player (row 4.1) | Two blind judges preferred the new picture in 73% and 74% of 192 pairs from the art audit. The 28 before and after frames taken in the real player are not judged blind | I, Milestone 2 |
+| On-foot feel in regional games | Aim assist, the calm boss body at a phase change, the dash ledge pop, the wider wall-jump reach, the held knockback and the overhead camera follow are all off: with them on, eight recorded playthroughs changed and one stored boss could not be beaten | C, Milestone 2, one at a time, bots first |
+| The guide's "door held shut by other enemies" step (review 5, h3) | Right when the foe asked for is in the player's own room. A foe that can be walked to in another room still loses the step to another room's shut door until the player enters its room: a detour of one step | K, Milestone 2, with a walking reach inside an area |
+| The other review 5 findings ruled for Milestone 2 | g6 to g8, h6 to h12, e2, e9 to e11, e13, e15 and what is left of d3, d6 and d8; each is in `reviews/code-review-5.md` with its owner | The owners |
+| A Savant game made through the live page and played (row 8.2) | Two Savant jobs finished on the live stack through the API; none was made through the page and played in a browser yet | A, after the deploy |
+| New games on the code that ships (rows 4.2 and 9.1) | Round A's seven games were made on the old code. Round B (fifteen prompts) is made and played on this build | J, after the deploy |
+
 ## The gates
 
 From `docs/FEEDBACK.md`, "Gates before every push to main". Results are filled in as each is run on the final tree; a gate that is not green is named, with the reason the push went ahead or did not.
