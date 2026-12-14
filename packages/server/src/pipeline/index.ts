@@ -42,7 +42,11 @@ export interface PipelineImpl {
  */
 export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[]; /** Not ok: the blocking verification issue codes, most frequent first. */ codes?: string[]; /** Ok, and the stored spec had to be repaired by the engine's own code fixes first: what they changed, in plain lines. The bundle then holds the repaired spec. */ repaired?: string[] }>;
 
-export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<ReferenceCard>;
+/**
+ * The card of a stored bundle. `previous` is the card it replaces (a republish): the pipeline keeps
+ * what that card says the game is when it came from the creator's request, which a bundle no longer holds.
+ */
+export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard) => Promise<ReferenceCard>;
 
 export const fakePipeline: PipelineImpl = { name: "fake", runIntake: fakeRunIntake, runPipeline: fakeRunPipeline, runPlan: fakeRunPlan, checkNotes: fakeCheckNotes, runRevision: fakeRunRevision, buildReference: fakeBuildReference, reverify: fakeReverify };
 

@@ -37,6 +37,17 @@ describe("the subject gate: the same sheet answers are not the same game", () =>
     expect(buildPack(q, [robot, cardFor(KNIGHT, "knight")])!.sources.map((s) => s.gameId)).toEqual(["robot"]);
   });
 
+  it("a card that says its keywords are look tags never passes, whatever overlaps", () => {
+    const q = queryOf({ axes, prompt: ROBOT_AGAIN, mature: false });
+    const robot = cardFor(ROBOT, "robot");
+    expect(similarity(q, robot)).toBeGreaterThanOrEqual(REFERENCE_TUNING.useAt);
+    const look = { ...robot, what: { ...robot.what, subject: "look" as const } };
+    expect(similarity(q, look)).toBeLessThan(REFERENCE_TUNING.useAt);
+    expect(buildPack(q, [look])).toBeNull();
+    // The other two labels do not change a score.
+    for (const subject of ["request", "text"] as const) expect(similarity(q, { ...robot, what: { ...robot.what, subject } })).toBe(similarity(q, robot));
+  });
+
   it("with embeddings: a cosine as high as different subjects measured (0.915) is not enough; the same subject's (0.975) is", () => {
     const q = queryOf({ axes, prompt: ROBOT, mature: false });
     q.what = { ...q.what, embedding: unit };

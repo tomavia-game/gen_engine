@@ -10,6 +10,7 @@
  */
 import type { GameBundle, ReferenceCard } from "@gen/spec";
 import type { ServerDeps } from "./deps";
+import { updateGame } from "./games";
 import { versionKeys } from "./keys";
 import { PublishError, publishVersion } from "./publish";
 
@@ -24,6 +25,8 @@ export interface RepublishOutcome {
   outcome: "would_republish" | "would_repair" | "republished" | "unchanged" | "not_proved" | "skipped";
   /** would_repair, or republished after a repair: what the code repair changed. */
   repairs?: string[];
+  /** The version that was checked (absent when the game could not be read). A verdict is recorded only while the game is still at it. */
+  version?: number;
   /** The new version, or why nothing was published. */
   note: string;
   /** What verification said, for the log. */
@@ -50,8 +53,10 @@ function comparable(bundle: GameBundle): string {
 async function rebuiltCard(deps: Pick<ServerDeps, "storage" | "pipeline">, id: string, bundle: GameBundle, env: Record<string, string | undefined>): Promise<{ reference?: ReferenceCard }> {
   try {
     if (!deps.pipeline.buildReference) return {};
-    const [fresh, stored] = await Promise.all([deps.pipeline.buildReference(bundle, env), deps.storage.getReference(id)]);
-    return { reference: stored ? { ...fresh, what: stored.what } : fresh };
+    // The pipeline decides what the new card says the game is: the stored card's subject when that came from the
+    // creator's request, else the game's own text (reference/card.ts), so a republished game can be a reference.
+    const stored = await deps.storage.getReference(id);
+    return { reference: await deps.pipeline.buildReference(bundle, env, stored ?? undefined) };
   } catch (err) {
     console.error(`[gen/server] game ${id}: could not rebuild its reference card`, err);
     return {};
@@ -68,12 +73,12 @@ export const REPUBLISH_ALL_LIMIT = 200;
  * passes with different balance or human numbers), `not_proved` (it fails; `notes` say why)
  * or `skipped`.
  */
-export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined> }): Promise<RepublishOutcome[]> {
+export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined>; mark?: boolean }): Promise<RepublishOutcome[]> {
   const { storage, pipeline } = deps;
   if (ids === "all") ids = (await storage.listPublishedGames(REPUBLISH_ALL_LIMIT)).map((g) => g.id);
   const out: RepublishOutcome[] = [];
   for (const id of ids) {
-    const row = { id, title: "", notes: [] as string[] };
+    const row: { id: string; title: string; notes: string[]; version?: number } = { id, title: "", notes: [] };
     try {
       const game = await storage.getGame(id);
       if (!game) {
@@ -81,6 +86,8 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
         continue;
       }
       row.title = game.title;
+      // The version that is checked: the verdict belongs to it and to no later one.
+      row.version = game.version;
       if (!pipeline.reverify) {
         out.push({ ...row, outcome: "skipped", note: "this pipeline cannot re-verify a stored game" });
         continue;
@@ -117,6 +124,23 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
     } catch (err) {
       const stale = err instanceof PublishError && err.code === "stale";
       out.push({ ...row, outcome: "skipped", note: stale ? "the game changed while it was being verified; run the request again" : String((err as Error).message).slice(0, 160) });
+    }
+  }
+  // With `mark`, the verdict of a check is recorded on each game (never its bundle): the creator's page can then
+  // say that a game no longer verifies. A republished game needs no mark: its new version starts unchecked.
+  if (opts.mark && !opts.apply) {
+    const VERDICT = { unchanged: "passes", would_republish: "new_numbers", would_repair: "repair", not_proved: "fails" } as const;
+    for (const row of out) {
+      const verdict = VERDICT[row.outcome as keyof typeof VERDICT];
+      if (!verdict) continue;
+      try {
+        // Only on the version that was checked: a revision or a controls save published while the run went on
+        // is a different game, and an old version's "fails" must never be shown on it.
+        const checked = row.version;
+        await updateGame(deps, row.id, (g) => (g.version !== checked ? null : { ...g, check: { version: g.version, at: Date.now(), verdict, ...(verdict === "fails" && row.codes?.length ? { codes: row.codes } : {}) } }));
+      } catch (err) {
+        console.error(`[gen/server] game ${row.id}: could not record its check`, err);
+      }
     }
   }
   return out;
