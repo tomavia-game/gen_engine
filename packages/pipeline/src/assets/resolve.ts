@@ -20,6 +20,7 @@ import { timed, type Run } from "../stages/context";
 import { entitySlots, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { ReferenceUse } from "./reference";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -44,6 +45,8 @@ export class AssetJob {
   private titleHero?: Asset;
   titleCard?: Promise<string | undefined>;
   imagesUsed = 0;
+  /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
+  readonly reference = new ReferenceUse();
 
   constructor(private run: Run) {}
 
@@ -131,6 +134,7 @@ export class AssetJob {
     const needs = entitySlots(spec).filter((n) => !this.picks.has(n.key));
     const offline = resolveNeeds(this.manifest, needs);
     for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: p.slot.asset ? (p.poor ? "poor" : "ok") : "none", candidates: p.candidates });
+    this.reference.preferArt(this.run.references, spec, needs, this.picks, this.manifest);
     const pinned = this.pinTitleHero(needs);
     const ask = needs.filter((n) => !n.world && !n.sameAs && n.key !== pinned && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
     if (!ask.length || !this.run.deadline.has(35_000)) {
@@ -222,6 +226,7 @@ export class AssetJob {
   }
 
   private async generateSprites(spec: GameSpec): Promise<void> {
+    this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated);
     if (!this.run.deadline.has(60_000)) {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;
@@ -270,6 +275,7 @@ export class AssetJob {
     // Slots new since the preview (and every world slot) resolve offline.
     const fresh = resolveNeeds(this.manifest, needs.filter((n) => !this.picks.has(n.key)));
     for (const [k, p] of fresh) this.picks.set(k, { slot: p.slot, fit: p.poor ? "poor" : "ok", candidates: p.candidates });
+    this.reference.preferWorld(this.run.references, needs, this.picks);
     const titleUrl = await this.titleCard;
     const slots: ResolvedAssets["slots"] = {};
     const extra: Asset[] = [];
