@@ -98,6 +98,15 @@ describe("presentation coverage: rules of the table", () => {
     expect(codeOf("render2d/Renderer2D.ts")).toMatch(/for \(const ev of events\) \{\s*this\.fx\.handle\(ev\);/);
     expect(codeOf("render3d/Renderer3D.ts")).toMatch(/for \(const ev of events\) \{\s*this\.fx\.handle\(ev\);/);
   });
+
+  it("runs the 2D open-world flesh layer that the flesh2d and look2d probes test", () => {
+    // Renderer2D hands the open scene its effects, overlay and events; the scene runs the layer; the entity layer applies topLook.
+    expect(codeOf("render2d/Renderer2D.ts")).toMatch(/buildOpenScene\([^)]*\{ fx: this\.fx, overlay: this\.entities\.overlay \}\)/);
+    expect(codeOf("render2d/Renderer2D.ts")).toMatch(/this\.cur\.open\?\.frame\([^)]*, events\)/);
+    expect(codeOf("render2d/open/index.ts")).toMatch(/fl\.frame\(state, events, dt, flesh\?\.fx/);
+    expect(codeOf("render2d/open/flesh2d/layer.ts")).toMatch(/fleshEvent\(fx, ev, w\)[\s\S]*planFlesh\(state, this\.plan\)/);
+    expect(codeOf("render2d/entities.ts")).toMatch(/topLook\(top \? e\.flags : 0/);
+  });
 });
 
 describe("presentation coverage: probes and source checks", () => {

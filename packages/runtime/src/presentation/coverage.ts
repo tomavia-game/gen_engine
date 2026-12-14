@@ -64,6 +64,8 @@ const LOOK = W("a look, not a sound");
 const IN_WORLD = W("shown in the world, not HUD news");
 
 const F2 = P("fx2"), F3 = P("fx3"), A = P("audio"), H = P("hud");
+/** The 2D open-world fallback's flesh layer (render2d/open/flesh2d/): event effects and what its plan draws. */
+const FL2 = (note: string) => P("flesh2d", note);
 
 // Files, relative to packages/runtime/src.
 const R2D = "render2d/Renderer2D.ts", R3D = "render3d/Renderer3D.ts";
@@ -270,7 +272,7 @@ const EVENT_ROWS: Row[] = [
   ...(["retry", "abandoned"] as const).map((s) => ev("mission", s, { ...NW4, audio: A, hud: H })),
   ev("race", null, {
     r2d: REG, r3d: REG,
-    open3d: G("passing a race gate shows nothing at the gate: add a burst and a ring at x, y"), open2d: G("passing a race gate shows nothing at the gate: add a burst and a ring at x, y"),
+    open3d: G("passing a race gate shows nothing at the gate: add a burst and a ring at x, y"), open2d: FL2("a gold ring burst, stars and a light at the gate"),
     audio: A, hud: H,
   }),
   ...(["dawn", "day", "dusk", "night"] as const).map((p) => ev("clock", p, {
@@ -279,47 +281,47 @@ const EVENT_ROWS: Row[] = [
   }, "phase")),
   ev("discover", null, { ...NW4, audio: A, hud: H }),
   ev("save", null, { ...NW4, audio: A, hud: W("the shell shows 'Saved' once the browser write succeeded") }),
-  ev("block", "hit", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "crack overlay and chips"), open2d: G("a block being mined shows nothing until it is gone: add chips and a crack (render2d has no block case)"), audio: A, hud: IN_WORLD }),
-  ev("block", "mined", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block clears with dust"), open2d: G("the cell just clears through edits: add debris and dust in the block's colour"), audio: A, hud: IN_WORLD }),
-  ev("block", "placed", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block appears with a puff"), open2d: S(OPEN2, /applyEdits\(area/, "the cell is redrawn with the block; no puff"), audio: A, hud: IN_WORLD }),
+  ev("block", "hit", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "crack overlay and chips"), open2d: FL2("chips in the block's colour, a flash and a crack over the tile that deepens with progress"), audio: A, hud: IN_WORLD }),
+  ev("block", "mined", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block clears with dust"), open2d: FL2("debris in the block's colour, dust, a ring and a small shake; the cell clears through edits"), audio: A, hud: IN_WORLD }),
+  ev("block", "placed", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block appears with a puff"), open2d: FL2("the cell is redrawn with the block and a puff of dust"), audio: A, hud: IN_WORLD }),
   ev("craft", null, { ...NW4, audio: A, hud: H }),
-  ev("say", null, { r2d: REG, r3d: REG, open3d: S(LIFE3, /e\.say/, "a speech bubble over the speaker"), open2d: G("no speech bubbles in the 2D fallback: draw EntityView.say over the speaker"), audio: A, hud: W("drawn in the world over the speaker") }),
-  ev("world_event", "start", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.event/, "a marker over the street event"), open2d: G("no street event marker in the 2D fallback"), audio: A, hud: S(LIFEH, /state\.open\?\.event|open\.event/, "the street event card") }),
+  ev("say", null, { r2d: REG, r3d: REG, open3d: S(LIFE3, /e\.say/, "a speech bubble over the speaker"), open2d: FL2("a speech bubble with the line over the speaker, fading in and out"), audio: A, hud: W("drawn in the world over the speaker") }),
+  ev("world_event", "start", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.event/, "a marker over the street event"), open2d: FL2("a pulsing blue ring and a \"!\" marker where the event is, gone with the event"), audio: A, hud: S(LIFEH, /state\.open\?\.event|open\.event/, "the street event card") }),
   ...(["done", "missed"] as const).map((s) => ev("world_event", s, { r2d: REG, r3d: REG, open3d: W("the result is a HUD card; the marker leaves with the event"), open2d: W("the result is a HUD card"), audio: A, hud: H })),
   ...(["joined", "left", "down", "up"] as const).map((s) => ev("companion", s, {
     r2d: REG, r3d: REG,
     open3d: S(LIFE3, /state\.open\?\.companions/, s === "down" ? "a cross over a downed companion" : "a marker over each companion"),
-    open2d: G("companions are not marked in the 2D fallback (no ally ring, no down cross)"),
+    open2d: FL2(s === "down" ? "a red ring and a red cross over the downed companion" : s === "left" ? "a puff where the companion leaves; the ring goes" : "a green ring at the feet and a chevron overhead, with a burst"),
     audio: A, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list"),
   })),
   ev("call", null, { ...NW4, audio: A, hud: S(STORYH, /CallView|\.call\b/, "the call card") }),
   ev("act", null, { ...NW4, audio: A, hud: H }),
   ...(["hidden", "noticed", "spotted"] as const).map((s) => ev("stealth", s, {
-    r2d: REG, r3d: REG, open3d: S(STORY3, /state\.open\?\.stealth/, "sight cones fill with notice"), open2d: G("no sight cones or notice in the world in the 2D fallback"),
+    r2d: REG, r3d: REG, open3d: S(STORY3, /state\.open\?\.stealth/, "sight cones fill with notice"), open2d: FL2(s === "hidden" ? "amber sight cones on the ground" : s === "noticed" ? "cones warm toward red and a \"?\" over the watcher" : "red cones and a pulsing \"!\" over the watcher"),
     audio: A, hud: S(STORYH, /state\.open\?\.stealth/, "the notice meter"),
   })),
   ...(["up", "down", "zip", "vault"] as const).map((s) => ev("climb", s, {
     r2d: REG, r3d: REG, open3d: S(VM, /ev\.t === "climb"/, "the hands reach; the body is drawn at roof height (Flag.Raised)"),
-    open2d: G("render2d ignores Flag.Raised and climb events: the player on a roof is drawn at street level and a climb, zip or vault shows nothing"),
+    open2d: FL2(s === "zip" ? "a pale streak of sparks and a ring" : s === "vault" ? "a scuff of dust" : "dust at the wall and a pale ring; the body lifts onto the roof (Flag.Raised)"),
     audio: A, hud: IN_WORLD,
   })),
   ev("secret", null, {
     r2d: REG, r3d: REG,
     open3d: G("the secret's glint just goes out (explore.ts foundIds): add a burst and a light where it was found"),
-    open2d: G("the glint just goes out (marks.ts): add a burst where it was found"),
+    open2d: FL2("a burst of glints, a glow and a light where it was; the glint goes out"),
     audio: A, hud: S(EXPLH, /v\.found/, "the found counter"),
   }),
   ...(["enter", "leave"] as const).map((s) => ev("building", s, {
-    r2d: REG, r3d: REG, open3d: G("going in or out of an ordinary building shows nothing at the door (no door swing, no fade)"), open2d: G("as open3d"),
+    r2d: REG, r3d: REG, open3d: G("going in or out of an ordinary building shows nothing at the door (no door swing, no fade)"), open2d: FL2("a warm flash of light at the door"),
     audio: A, hud: IN_WORLD,
   })),
   ...(["low", "empty"] as const).map((s) => ev("need", s, { ...NW4, audio: A, hud: S(WILDH, /hunger/, "the needs bars, red below a third") })),
   ev("need", "ok", { ...NW4, audio: W("recovering needs no cue"), hud: S(WILDH, /hunger/, "the needs bars") }),
   ev("eat", null, { ...NW4, open3d: S(VM, /showFood\(/, "the hands show the food"), audio: A, hud: S(WILDH, /hunger/, "the needs bar refills") }),
-  ev("tame", null, { ...NW4, open3d: S(WILD3, /Flag\.Tame/, "a tamed animal gets its collar"), open2d: G("a tamed animal looks the same as a wild one in the 2D fallback"), audio: A, hud: G("no HUD notice of its own: relies on the sim's toast; add a card naming the animal and what it does now") }),
-  ev("grown", null, { r2d: REG, r3d: REG, open3d: S(WILD3, /needs\?\.crops/, "crop cards grow by stage"), open2d: G("crops are not drawn by stage in the 2D fallback: a ripe crop looks like a seedling"), audio: A, hud: IN_WORLD }),
-  ...(["cast", "bite", "miss"] as const).map((s) => ev("fish", s, { ...NW4, open3d: S(WILD3, /needs\?\.fishing/, "the line and bobber, red on a bite"), open2d: G("no fishing line or bobber in the 2D fallback"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") })),
-  ev("fish", "catch", { ...NW4, open3d: S(ITEMS3, /ev\.t === "fish"/, "the caught fish is held up"), open2d: G("a catch shows nothing in the 2D fallback"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") }),
+  ev("tame", null, { ...NW4, open3d: S(WILD3, /Flag\.Tame/, "a tamed animal gets its collar"), open2d: FL2("a burst of pink stars and a ring; then a heart overhead and a pink collar ring"), audio: A, hud: G("no HUD notice of its own: relies on the sim's toast; add a card naming the animal and what it does now") }),
+  ev("grown", null, { r2d: REG, r3d: REG, open3d: S(WILD3, /needs\?\.crops/, "crop cards grow by stage"), open2d: FL2("crops drawn by stage on tilled soil (shoots, green heads, gold heads) and a sparkle when grown"), audio: A, hud: IN_WORLD }),
+  ...(["cast", "bite", "miss"] as const).map((s) => ev("fish", s, { ...NW4, open3d: S(WILD3, /needs\?\.fishing/, "the line and bobber, red on a bite"), open2d: FL2(s === "miss" ? "a ripple where the bobber was" : "the line and bobber from the player, red and dipping on a bite, with a splash"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") })),
+  ev("fish", "catch", { ...NW4, open3d: S(ITEMS3, /ev\.t === "fish"/, "the caught fish is held up"), open2d: FL2("a splash of droplets at the bobber and stars over the player"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") }),
   ...(["start", "step", "done", "failed"] as const).map((s) => ev("job", s, { ...NW4, open3d: S(CITY3, /o\?\.job/, "the job's target marker"), audio: A, hud: S(CITYH, /\.job\b/, "the job panel") })),
   ...(["bought", "income"] as const).map((s) => ev("property", s, { ...NW4, open3d: S(CITY3, /o\?\.properties/, "the property sign turns owned"), audio: A, hud: S(CITYH, /propert/, "the property prompt and bank") })),
   ev("busted", null, { ...NW4, audio: A, hud: H }),
@@ -382,10 +384,10 @@ const FLAG_ROWS: Row[] = [
     open2d: G("the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)"),
     audio: G("no fire crackle or hiss while the fuse burns: add a loop that rises to the blast"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
   }),
-  flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: G("allies are not marked in the 2D fallback"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }),
-  flag("Tame", { r2d: REG, r3d: REG, open3d: S(WILD3, /Flag\.Tame/, "a collar on a tamed animal"), open2d: G("a tamed animal looks wild in the 2D fallback"), audio: LOOK, hud: NOHUD }),
-  flag("Sneaking", { r2d: REG, r3d: REG, open3d: G("the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body"), open2d: G("as open3d"), audio: W("quiet by nature"), hud: S(STORYH, /sneaking/, "the notice meter says Sneaking") }),
-  flag("Raised", { r2d: REG, r3d: REG, open3d: S(E3, /Flag\.Raised/, "drawn at roof height"), open2d: G("render2d ignores Flag.Raised: a player or foe on a roof is drawn at street level; add a lift and a drop shadow"), audio: LOOK, hud: NOHUD }),
+  flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: P("look2d", "a green ring and chevron"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }, { ...SAMPLE_ENTITY, id: 31, kind: "npc", ref: "rook", flags: Flag.Ally }),
+  flag("Tame", { r2d: REG, r3d: REG, open3d: S(WILD3, /Flag\.Tame/, "a collar on a tamed animal"), open2d: P("look2d", "a heart overhead and a pink collar ring"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 32, kind: "creature", ref: "fox_pup", flags: Flag.Tame | Flag.Ally }),
+  flag("Sneaking", { r2d: REG, r3d: REG, open3d: G("the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body"), open2d: P("look2d", "dimmed and crouched (entities.ts applies topLook)"), audio: W("quiet by nature"), hud: S(STORYH, /sneaking/, "the notice meter says Sneaking") }, { ...SAMPLE_ENTITY, id: 33, kind: "player", ref: "player", flags: Flag.Sneaking }),
+  flag("Raised", { r2d: REG, r3d: REG, open3d: S(E3, /Flag\.Raised/, "drawn at roof height"), open2d: P("look2d", "on the flat-painted roof: a small lift, larger, a drop shadow to the south-east, sorted over street props (entities.ts applies topLook)"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 34, kind: "player", ref: "player", z: 5.8, flags: Flag.Raised }),
 ];
 
 /* --------------------------------------------------------------- anim rows */
