@@ -199,6 +199,24 @@ describe("open-world ladder steps", () => {
     expect(r.kind).toBe("boss");
     expect(r.spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
   });
+
+  it("a boss the difficulty's human profile could not beat, or could not be measured on, is softened like a lost fight; a tight timer does not block", () => {
+    const s = city();
+    const bi = s.bosses.findIndex((b) => b.id === "glass_queen");
+    const won = story(s).map((q) => row(q));
+    for (const code of ["human.boss_hard", "human.boss_unmeasured"]) {
+      const issue: Issue = { code, severity: "error", path: `bosses[${bi}]`, message: "The Glass Queen is too hard for a standard game." };
+      expect(openVerdict(s, report(won, [issue])).pass).toBe(false);
+      expect(missionFaults(s, report(won, [issue]))).toEqual([{ quest: "m6_finale", stage: s.quests.find((q) => q.id === "m6_finale")!.stages.findIndex((x) => x.objective.type === "defeat"), boss: "glass_queen", code, route: false }]);
+      const r = openStep(s, report(won, [issue]), new Map([["m6_finale", 1]]));
+      expect(r.kind).toBe("boss");
+      expect(r.spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
+      expect(surePath(s, report(won, [issue])).spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
+    }
+    const tight: Issue = { code: "human.timer_tight", severity: "warn", path: "quests[7].stages[0]", message: "The clock gives 38 s; our average player would need about 40 s." };
+    expect(openVerdict(s, report(won, [tight])).pass).toBe(true);
+    expect(missionFaults(s, report(won, [tight]))).toEqual([]);
+  });
 });
 
 describe("item counts an open world cannot meet", () => {

@@ -18,7 +18,7 @@ import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
 import { SideNav } from "./nav-side";
 import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
-import type { Human } from "./human/human";
+import type { Human, Moment } from "./human/human";
 import type { Drive, RegionStats, Task, TracePoint } from "./types";
 
 export interface BotOptions {
@@ -312,7 +312,7 @@ export class Bot {
   }
 
   /** What the person's hands need to know about this tick. */
-  private moment(): { hpFrac: number; danger: boolean; steady: boolean } {
+  private moment(): Moment {
     const st = this.sim.state;
     const me = this.me();
     if (st.tick - this.dangerT >= 6) {
@@ -320,7 +320,9 @@ export class Bot {
       this.danger = !!st.boss || st.entities.some((e) => (e.kind === "enemy" || e.kind === "boss" || e.kind === "projectile") && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 7 && Math.abs(e.y - me.y) < 5);
     }
     const s = this.situation?.();
-    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger || !!s?.danger, steady: (!this.side || (me.flags & Flag.Grounded) !== 0) && !s?.busy };
+    // No foe near and none targeted: an attack press is work (a rock, a tree, a crate), not a fight.
+    const work = !this.danger && !this.combat.target;
+    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger || !!s?.danger, steady: (!this.side || (me.flags & Flag.Grounded) !== 0) && !s?.busy, work };
   }
 
   /** Buttons to hold for a press this tick: a button held last tick is released first. */
@@ -718,7 +720,7 @@ export class Bot {
       const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
       if (text && text !== this.guideText) {
         this.guideText = text;
-        this.human.pause(this.human.readFor(text));
+        this.human.pause(this.human.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
       }
     }
     if (this.dirty || st.tick - this.taskT > 30) {

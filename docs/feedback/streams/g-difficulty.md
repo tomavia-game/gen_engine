@@ -269,6 +269,31 @@ Decisions:
 - 2026-12-14: a chain is played to one try past the difficulty's range, not to the profile's full patience (a practised player's ten tries would cost ten seconds a seed); a seed not won by then counts as not won within the patience.
 - 2026-12-14: the budget is 20 s, not a third of `HUMAN_BUDGET_MS`: one judged boss alone takes 3 to 12 s.
 
+Second round (2026-12-14, worker g-open):
+
+- The pass is bounded by simulated time only: `HUMAN_OPEN.fightSeconds` (1,000 s of boss fighting per game, split as the regional stage splits `HUMAN_FIGHT_SECONDS`), fixed seeds and rounds, and a replay only for a mission a person finishes within `HUMAN_OPEN.replaySeconds` (180 s) by the estimate. The clock aborts at `abortFactor` (4) times `budgetMs` (25 s): a boss it cuts is `human.boss_unmeasured` (error), anything else `human.unproven`. Tested: identical balance and HumanReport at the default budget and at 100 times it; a zero budget gives `human.boss_unmeasured`.
+- Judging and steering are the regional ones (`human/judge.ts`, moved out of `stage.ts` to break an import cycle), lean steering included. The mid bot no longer vetoes a boss made harder for the profile.
+- The open ladder classes `human.boss_hard` and `human.boss_unmeasured` with `playtest.open_mission_lost` (soften the boss); `human.timer_tight` does not block.
+- The two stored survival games the replay gate saw break (`make_minecraft.json`, `a_survival_game_on_a_frozen_island_where_you_hun.json`, flesh-d, seed 9153): the first pass's wall-clock budget cut steering after the first measurement on a loaded machine (both bosses measured "hard, usual try 5" before steering; the frozen island's second chain was cut by the clock). On an idle machine the old code passed them (Gloom King x0.64/x0.24, Pale Warden x1.05/x0.62). With the simulated budget both pass: Gloom King health x1.13, damage x0.25, usual try 2; Pale Warden x1.58/x0.88 (the mid-bot balance), usual try 1.5.
+
+Pass wall clock after the change (plain Node, fixture's seed; fighting seconds used of 1,000):
+
+| Game | Relaxed | Standard | Tough |
+|---|---|---|---|
+| City | 8.0 s (206) | 3.3 s (94) | 7.0 s (270) |
+| Survival | 10.2 s (139) | 9.4 s (175) | 8.1 s (196) |
+
+Cannery-row ("Fog and Rye", round A finding 6; `scripts/cannery-row.ts`):
+
+| Row | Mid-bot balance | After the pass | Profile: tries, first-try share, health lost | 
+|---|---|---|---|
+| Shipped (tough, practised, no steering) | hp 1.34, dmg 0.32 | same | 1, 1.0, 83% (ok, leans easy: first-try share above 0.4) |
+| Tough (practised) | 1.34, 0.32 | 1.34, 0.32 | 1, 1.0, 83% |
+| Standard (average) | 1.38, 0.67 | 1.38, 0.87 | 1, 0.67, 359% |
+| Relaxed (newcomer) | 1.92, 2.0 | 0.31, 0.43 | 1, 1.0, 62% |
+
+Tough could not be made harder by multipliers: steering raised Victor Krall's damage x0.32 → 0.42 → 0.54 → 0.70 → 0.91 and the practised player still won every first try, losing 104% → 264% of their health (it heals through the fight with what it carries), so every step was the same miss and `steerHumanBoss` kept the first. What would: fewer or dearer heals before the finale, or a tie-break toward the last step in the lean's direction.
+
 Open: the pipeline's reaction to `human.boss_hard` on an open world (the open repair ladder does not know it yet; the pass runs by default on every open-world verify); per-step pace calibration from H's file; regions outside boss fights are not measured with the profile in open worlds.
 
 ### Decisions
