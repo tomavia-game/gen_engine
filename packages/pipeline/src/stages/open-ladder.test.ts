@@ -4,8 +4,8 @@ import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { settleFinale } from "../compile/open/seals";
 const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
-import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, gateFix, pylonFix, settleCounts, unplayedFix, winFix } from "./repair";
+import { dropUnplayed, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
+import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
 import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
 
@@ -81,7 +81,10 @@ describe("open-world ladder steps", () => {
     expect(a.kind).toBe("simplify");
     const q = a.spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(q.stages).toHaveLength(n - 1);
-    expect(q.stages[0]!.then.map((x) => x.do)).toEqual([...q0.stages[0]!.then.map((x) => x.do), "call", "set_flag"]);
+    // Its completion actions run when the stage before it is done; its begin actions (here a call) begin with the
+    // stage after it, which is when they ran before (code review 5, e10).
+    expect(q.stages[0]!.then.map((x) => x.do)).toEqual([...q0.stages[0]!.then.map((x) => x.do), "set_flag"]);
+    expect(q.stages[1]!.begin?.some((x) => x.do === "call" && x.ref === "rook_tamsin")).toBe(true);
     expect(a.changes).toHaveLength(1);
     expect(a.changes[0]).toMatch(/mission m2_hot_cargo stage 2: .* passed in the moment it began; dropped/);
     // A first stage: its actions go to the new first stage.
@@ -371,38 +374,80 @@ describe("what any rung leaves has the finale rules settled (code review 5, e3)"
   });
 });
 
-describe("an unplayed stage of a stored game, as a model-free repair", () => {
+describe("an unplayed stage, dropped by the ladder", () => {
   it("is dropped with its actions kept, the mission stays, and the change is one plain line", () => {
-    const s = city();
-    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
-    const q = s.quests[qi]!;
+    const before = city();
+    const qi = before.quests.findIndex((q) => q.id === "m4_witness");
     const k = 1;
-    q.stages[k]!.then = [...q.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
-    const before = parseSpec(s);
+    before.quests[qi]!.stages[k]!.then = [...before.quests[qi]!.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
     const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
-    const r = unplayedFix(report([], [i])).apply(before);
+    const s = structuredClone(before);
+    const changes = dropUnplayed(s, report([], [i]));
     // A first stage that passed as the mission was taken: its actions move to the new first stage's begin.
-    const first = city();
-    const fq = first.quests[qi]!;
     // What is safe to run twice (a flag) goes to its begin, which runs again on every retry; what must happen once
     // (money) stays in its completion actions (code review 5, e1 and B2).
+    const first = city();
+    const fq = first.quests[qi]!;
     fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "set_flag", ref: "witness_first", n: 0, at: "", text: "" }, { do: "give_money", ref: "", n: 2, at: "", text: "" }];
-    const fb = parseSpec(first);
-    const fr = unplayedFix(report([], [{ ...i, path: `quests[${qi}].stages[0]` }])).apply(fb).spec.quests[qi]!;
-    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "set_flag" && a.ref === "witness_first")).toBe(true);
-    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "give_money")).toBe(false);
-    expect(fr.stages[0]!.then.filter((a) => a.do === "give_money")).toHaveLength(1);
-    const after = r.spec.quests[qi]!;
+    dropUnplayed(first, report([], [{ ...i, path: `quests[${qi}].stages[0]` }]));
+    expect((fq.stages[0]!.begin ?? []).some((a) => a.do === "set_flag" && a.ref === "witness_first")).toBe(true);
+    expect((fq.stages[0]!.begin ?? []).some((a) => a.do === "give_money")).toBe(false);
+    expect(fq.stages[0]!.then.filter((a) => a.do === "give_money")).toHaveLength(1);
+    const after = s.quests[qi]!;
     expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
     expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);
-    expect(r.changes).toHaveLength(1);
-    const lines = diffSpecs(before, r.spec);
+    expect(changes).toHaveLength(1);
+    const lines = diffSpecs(before, parseSpec(s));
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.join(" ")).toContain(before.quests[qi]!.title);
-    // Reported as a warning (as it is in Milestone 1): nothing is dropped.
-    expect(unplayedFix(report([], [{ ...i, severity: "warn" }])).apply(before).spec).toBe(before);
-    // Nothing reported: the same spec comes back.
-    expect(unplayedFix(report([], [])).apply(before).spec).toBe(before);
+    // Reported as a warning (as it is now): nothing is dropped.
+    const warned = city();
+    expect(dropUnplayed(warned, report([], [{ ...i, severity: "warn" }]))).toEqual([]);
+    expect(warned).toEqual(city());
+  });
+});
+
+// Code review 5, e2, e9, e10: what dropping an unplayed stage must keep.
+describe("dropUnplayed", () => {
+  const unplayed = (qi: number, k: number): Issue => ({ code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" });
+
+  it("a dropped stage's spawns begin with the stage after it, owned by a stage that is active when they appear (e10)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m3c_file");
+    const q = s.quests[qi]!;
+    // The collect of the bribe file (stage 2) puts the file down and makes a call as it begins.
+    const begin: string[] = q.stages[1]!.begin!.map((a) => a.do);
+    dropUnplayed(s, report([], [unplayed(qi, 1)]));
+    expect(q.stages.map((x) => x.objective.type)).toEqual(["reach", "deliver"]);
+    expect(q.stages[1]!.begin!.map((a) => a.do)).toEqual([...begin.filter((d) => d === "call"), ...begin.filter((d) => d !== "call")]);
+    expect(q.stages[0]!.then.some((a) => a.do === "spawn_item")).toBe(false);
+  });
+
+  it("a rule on a later stage of the mission follows the drop (e9)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m3c_file");
+    s.rules.push({ id: "file_home", on: "quest_stage", ref: "m3c_file", n: 3, if: [], do: [{ do: "toast", ref: "", n: 0, at: "", text: "Rook has the file." }], once: true });
+    const out = dropUnplayed(s, report([], [unplayed(qi, 1)]));
+    expect(s.rules.find((r) => r.id === "file_home")!.n).toBe(2);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatch(/rule file_home: now waits on stage 2/);
+  });
+
+  it("a mission whose only stage passed at once becomes a talk with its giver; one with no giver is left and named (e2)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m1_wheels");
+    const q = s.quests[qi]!;
+    const out = dropUnplayed(s, report([], [unplayed(qi, 0)]));
+    expect(q.stages).toHaveLength(1);
+    expect(q.stages[0]!.objective).toMatchObject({ type: "talk", ref: q.mission!.giver });
+    expect(q.stages[0]!.fail).toBeUndefined();
+    expect(out[0]).toMatch(/its only stage, steal courier_van, passed in the moment it began; it is a talk with rook_tamsin/);
+    const ai = s.quests.findIndex((x) => x.id === "a_harbor_sprint");
+    const a = s.quests[ai]!;
+    const was = JSON.stringify(a.stages);
+    const left = dropUnplayed(s, report([], [unplayed(ai, 0)]));
+    expect(JSON.stringify(a.stages)).toBe(was);
+    expect(left[0]).toMatch(/left as it is/);
   });
 });
 

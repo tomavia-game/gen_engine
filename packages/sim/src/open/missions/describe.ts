@@ -37,7 +37,7 @@ import { isLawFaction } from "./objectives";
 import { escortEntity } from "./escort";
 import { offerable } from "./offers";
 import { beginOf, destroyObjects, destroyVehicles, isVehicleId, landmarkPoint, tagged, thingName, type Point } from "./places";
-import { raceGates } from "./race";
+import { raceGates, raceTier } from "./race";
 
 /** " (6 so far)" once something is done, for counted gathering and building. */
 const soFar = (have: number, goal: number) => (goal > 1 && have > 0 ? ` (${Math.min(have, goal)} so far)` : "");
@@ -160,7 +160,7 @@ function race(p: Planner, o: Objective, q: QuestData | null): Plan | null {
     const to = finish ? ` to ${finish.label} ${p.c.where(finish.area, finish)}` : "";
     return p.go({ text: sentence(`Race${from}${to} through ${count(n, "checkpoint")}`), reason: "", spot: start ?? finish });
   }
-  const gates = s.gates.length ? s.gates : raceGates(p.g, o, p.g.player);
+  const gates = s.gates.length ? s.gates : raceGates(p.g, o, p.g.player, raceTier(p.g, s.quest));
   const i = Math.min(s.c.gate ?? 0, gates.length - 1);
   const pt = gates[i];
   const area = finish?.area ?? p.g.area.id;
