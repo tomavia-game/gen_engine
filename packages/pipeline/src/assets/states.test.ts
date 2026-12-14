@@ -1,3 +1,4 @@
+import { DRAWN_FX } from "@gen/spec";
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { artBranchManifest, legacyManifest, stateArtManifest } from "../testing/stateArt";
@@ -25,13 +26,15 @@ describe("state-visual slots", () => {
     const slots = structuredClone(base.slots);
     const set = resolveStateSlots(city, stateArtManifest, slots);
     expect(slots["fx:explosion"]).toEqual({ asset: "fx_explosion_seq" });
-    expect(slots["fx:smoke"]).toEqual({ asset: "fx_smoke_seq" });
+    // Smoke and fire have art in this manifest, but no renderer draws it (DRAWN_FX): no slot, so the plan cannot call them matched.
+    expect(slots["fx:smoke"]).toBeUndefined();
+    expect(slots["fx:fire"]).toBeUndefined();
     expect(slots["vehicle:_wreck_car"]).toEqual({ asset: "veh_wreck_car_dirs" });
     // No directional heavy wreck: the legacy one stays as open.ts resolved it.
     if (base.slots["vehicle:_wreck_heavy"]) expect(slots["vehicle:_wreck_heavy"]).toEqual(base.slots["vehicle:_wreck_heavy"]);
     expect(set).toContain("vehicle:_wreck_car");
-    // The fire loop, not the explosion that also carries "fire"; the wreck's scorch mark from its row.
-    expect(slots["fx:fire"]).toEqual({ asset: "fx_fire_loop" });
+    // The fire loop, not the explosion that also carries "fire", is what the pool would give once a renderer draws it.
+    expect(fxPool(stateArtManifest, "fire")[0]?.id).toBe("fx_fire_loop");
     expect(slots["fx:scorch"]).toEqual({ asset: "fx_scorch" });
     // Art the fake library lacks is not invented.
     expect(slots["fx:debris_metal"]).toBeUndefined();
@@ -62,7 +65,10 @@ describe("state-visual slots", () => {
     const got = (k: string) => slots[k]?.asset;
     expect([got("vehicle:_wreck_car"), got("vehicle:_wreck_heavy"), got("vehicle:_wreck_bike"), got("vehicle:_wreck_boat"), got("vehicle:_wreck_cart"), got("vehicle:_wreck_hover")])
       .toEqual(["veh_wreck_car_dirs", "veh_wreck_truck_dirs", "veh_wreck_bike_dirs", "veh_wreck_boat_dirs", "veh_wreck_cart_dirs", "veh_wreck_hover_dirs"]);
-    expect([got("fx:explosion"), got("fx:fire"), got("fx:smoke"), got("fx:debris_metal"), got("fx:debris_wood"), got("fx:scorch"), got("fx:water_blast")])
-      .toEqual(["fx_explosion_seq", "fx_fire_loop", "fx_smoke_seq", "fx_debris_metal", "fx_debris_wood", "fx_scorch", "fx_water_blast"]);
+    // Only the effects the open-world renderers draw from art get a slot (DRAWN_FX.open); the pools hold the brief's assets for the rest.
+    expect([got("fx:explosion"), got("fx:debris_metal"), got("fx:scorch")]).toEqual(["fx_explosion_seq", "fx_debris_metal", "fx_scorch"]);
+    expect(Object.keys(slots).filter((k) => k.startsWith("fx:")).sort()).toEqual(DRAWN_FX.open.map((f) => `fx:${f}`).sort());
+    expect([fxPool(art!, "fire")[0]?.id, fxPool(art!, "smoke")[0]?.id, fxPool(art!, "debris_wood")[0]?.id, fxPool(art!, "water_blast")[0]?.id])
+      .toEqual(["fx_fire_loop", "fx_smoke_seq", "fx_debris_wood", "fx_water_blast"]);
   });
 });
