@@ -286,7 +286,7 @@ export const CODES = {
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "peace.enemy_hurts": { severity: "warn", desc: "A regional game that promises no fighting places an enemy, and every regional enemy can hurt the unarmed player (a warning: a stored spec is not rebuilt; compile and the peace repair remove them)." },
-  "verify.solver_disagrees": { severity: "info", desc: "A playtest won a game the progression solver calls unwinnable (win.unreachable)." },
+  "verify.solver_disagrees": { severity: "info", desc: "A playtest won a game the progression solver calls unwinnable (win.unreachable). A warning when the sim outranks the solver (outrank.ts): every whole run won and, for progress.softlock, the solver's path played in the sim leaves the stage completable; the claim then no longer blocks." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
   "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },
 

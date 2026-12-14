@@ -86,3 +86,23 @@ describe("code fixes", () => {
     expect(out.objects.some((o) => o.gate && o.gate.kind !== "boss")).toBe(false);
   });
 });
+
+describe("verdict after the sim outranks the solver (round B's detective hotel)", () => {
+  it("a won game whose solver claim the sim disproved ships; a real softlock does not", async () => {
+    const { outrankSolver } = await import("@gen/verify");
+    const spec = FIXTURES.top_lanternfox!;
+    const mk = () => ({
+      ok: false, balance: {}, checklist: [], ms: 0,
+      issues: [{ code: "progress.softlock", severity: "error" as const, path: "win", message: `after talk to ode, stage 2 of ${spec.win.ref} (collect x) is never completed` }],
+      playtests: [{ seed: 1, skill: "mid" as const, outcome: "won" as const, seconds: 300, deaths: 0, kills: 0, damageTaken: 0, questsDone: [spec.win.ref], regionsVisited: [], bossFights: {} }],
+    });
+    const play = (completed: boolean) => () => ({ driven: true, completed, steps: ["talk to ode"], seconds: 20, note: "" });
+    const disproved = mk();
+    outrankSolver(spec, disproved, () => ({}) as never, play(true));
+    expect(verdict(disproved).pass).toBe(true);
+    expect(disproved.issues.map((i) => i.code)).toEqual(["verify.solver_disagrees"]);
+    const real = mk();
+    outrankSolver(spec, real, () => ({}) as never, play(false));
+    expect(verdict(real).pass).toBe(false);
+  });
+});

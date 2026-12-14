@@ -12,6 +12,8 @@ import type { Ctx, StaticOptions } from "./context";
 import { runStatic } from "./static";
 import { evaluateChecklist } from "./checklist";
 import { DYNAMIC_STAGES } from "./dynamic";
+import { worldFor } from "./dynamic/shared";
+import { outrankSolver } from "./outrank";
 
 export interface StageContext {
   /** The spec as given to verify. Never mutated. */
@@ -106,6 +108,8 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         message: "No playtest stage ran, so ok reflects static checks only.",
       });
     }
+    // Every whole run won where the solver says it cannot be: the sim outranks the solver (outrank.ts).
+    if (dynamicRan) outrankSolver(ctx.spec, report, (seed) => worldFor(ctx, seed));
     // The bot won a game the solver calls unwinnable: one of the two models is wrong. Counted on its own
     // (a note, not a verdict), so such disagreements can be found and fixed where they are.
     const unreachable = report.issues.find((i) => i.code === "win.unreachable" && !i.fixed);

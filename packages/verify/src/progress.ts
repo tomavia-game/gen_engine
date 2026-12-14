@@ -167,8 +167,8 @@ function everMet(m: Model, u: Union, id: string): boolean {
   }
 }
 
-/** Find a reachable state from which no win is reachable, and explain it. */
-function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
+/** A reachable state from which no win is reachable (the one progress.softlock reports), or -1. */
+export function softlockNode(res: SearchResult): number {
   const { nodes } = res;
   const pred: number[][] = nodes.map(() => []);
   nodes.forEach((n, i) => n.succ.forEach((j) => pred[j]!.push(i)));
@@ -179,7 +179,13 @@ function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
     const i = stack.pop()!;
     for (const p of pred[i]!) if (!canWin[p]) { canWin[p] = 1; stack.push(p); }
   }
-  const stuck = nodes.findIndex((n, i) => !canWin[i] && !n.s.lost && n.s.won === 0);
+  return nodes.findIndex((n, i) => !canWin[i] && !n.s.lost && n.s.won === 0);
+}
+
+/** Find a reachable state from which no win is reachable, and explain it. */
+function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
+  const { nodes } = res;
+  const stuck = softlockNode(res);
   if (stuck < 0) return;
 
   // Explain from what is still possible after the fatal step.
