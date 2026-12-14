@@ -27,6 +27,8 @@ import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanO
 import { runVerify } from "./adapters/verify";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
+import { gateFix, winFix } from "./stages/repair";
+import { diffSpecs } from "./revise/diff";
 
 export interface RebalanceOptions {
   /** Balance for this difficulty instead of the one the game was made for (changes spec.meta.difficulty). */
@@ -135,8 +137,12 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
   void env;
   try {
     // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
-    const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
-    const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(out.report);
+    // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
+    // verification reports as errors and does not apply by itself.
+    const gated = gateFix.apply(bundle.spec);
+    const stored = winFix.apply(gated.spec).spec;
+    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true });
+    const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
     const notes: string[] = [];
     if (out.bundle.human) notes.push(out.bundle.human.line);
     for (const ref of bossRefs(bundle, out.bundle)) {
@@ -152,8 +158,15 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
 }
 
 /** What verification's code fixes changed in a stored spec, one plain line each (the fixed issues' own sentences). */
-function repairLines(report: VerifyReport): string[] {
-  const lines = [...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean))];
+function repairLines(before: GameSpec, after: GameSpec, report: VerifyReport): string[] {
+  // What a creator would see changed, in the revision diff's plain words; failing that, the fixed issues' own sentences.
+  let lines: string[] = [];
+  try {
+    lines = diffSpecs(before, after);
+  } catch {
+    lines = [];
+  }
+  if (!lines.length) lines = [...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean))];
   return (lines.length ? lines : ["The stored game was brought up to the current build's form; nothing a player sees changed."]).slice(0, 12);
 }
 

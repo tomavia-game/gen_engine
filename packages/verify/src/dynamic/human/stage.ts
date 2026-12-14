@@ -191,6 +191,7 @@ export const humanStage: VerifyStage = {
           const human = new Human(profile, main.seed);
           const { bot, run } = playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human });
           const r = run.result;
+          r.profile = profile.id;
           ctx.report.playtests.push(r);
           if (r.outcome === "won") ended = true;
           minutes = r1(r.seconds / 60);
