@@ -4,7 +4,7 @@
  * apply invulnerability, shields, blocking, armour, crits, knockback,
  * stagger, status effects, feel (hit-stop, shake) and events, then `kill`.
  */
-import { harmBand } from "../boss/helpers";
+import { harmBand, harmHalfWidth } from "../boss/helpers";
 import { Flag, SIDE, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import { hasFlag, setAnim, Team } from "../entity";
@@ -225,6 +225,8 @@ export function contactDamage(g: Game): void {
     if (!overlap(g, p, e, 0.2)) continue;
     // Fairness floor: a grounded boss's body harms only near the ground, so a floor jump clears its charge.
     if (e.kind === "boss" && p.y < e.y - harmBand(g, e)) continue;
+    // ... and only near its middle, so a running jump crosses it (FAIR.sideBodyCross).
+    if (e.kind === "boss" && Math.abs(p.x - e.x) > harmHalfWidth(g, e) + p.w * 0.4) continue;
     if (g.side && g.has("stomp") && e.kind === "enemy" && p.vy > 0) {
       const prevBottom = p.y - p.vy * g.dt;
       if (prevBottom <= e.y - e.h + 0.35) {

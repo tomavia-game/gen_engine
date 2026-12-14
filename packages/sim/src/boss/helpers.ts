@@ -1,5 +1,5 @@
 /** Helpers for boss patterns: damage and tell timing from tiers, capped minions. */
-import { FAIR, type Boss, type BossAttack } from "@gen/spec";
+import { FAIR, SIDE, type Boss, type BossAttack } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
 import { bal, bossDamage, bossTell } from "../stats";
@@ -69,6 +69,22 @@ export function harmBand(g: Game, b: Entity): number {
   // A boss a floor jump already clears with room to spare is left exactly as it was.
   if (b.h * 0.9 <= FAIR.sideBodyTall * g.env.jumpHeight) return Infinity;
   return Math.min(b.h, FAIR.sideBodyClear * g.env.jumpHeight);
+}
+
+/**
+ * Side view, a tall boss on the ground (finite `harmBand`): how far from its centre its body harms on contact,
+ * so that a running floor jump crosses the harmful part while the feet are above the band (FAIR.sideBodyCross
+ * of that distance; the player's own half-width counted). Infinity when the body is not tall or is already narrow
+ * enough, so other bosses are left exactly as they were.
+ */
+export function harmHalfWidth(g: Game, b: Entity): number {
+  const band = harmBand(g, b);
+  if (band === Infinity) return Infinity;
+  // Seconds of a full jump spent above the band: the rise and the (faster) fall, apex hang left out.
+  const above = Math.sqrt(Math.max(0, 1 - band / g.env.jumpHeight));
+  const air = SIDE.jumpApexTime * above * (1 + 1 / Math.sqrt(SIDE.fallGravityMul));
+  const half = (g.env.runSpeed * air * FAIR.sideBodyCross) / 2 - g.player.w * 0.4;
+  return half < b.w * 0.4 ? Math.max(0, half) : Infinity;
 }
 
 /** The warning of a body charge in side view: as tall as what will harm, sitting on the boss's feet. */

@@ -149,6 +149,13 @@ export const FAIR = {
    */
   sideBodyTall: 0.8,
   sideBodyClear: 0.5,
+  /**
+   * The same boss, across: its body harms only within a width that a running floor jump crosses while the
+   * feet are above the `sideBodyClear` band, with this share of the jump to spare. Without it a player with
+   * no dash or double jump could never get past a boss drawn at twice the size (3.8 tiles of harm against
+   * 3 tiles crossed at the lowest speed tier) and was pinned in any corner it walked them into.
+   */
+  sideBodyCross: 0.8,
 } as const;
 
 /** Enemy stat multiplier for region difficulty 1..10. */
