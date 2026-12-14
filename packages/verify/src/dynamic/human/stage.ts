@@ -18,7 +18,7 @@
  * afford. The result is `report.human`.
  */
 import {
-  HUMAN, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
+  HUMAN, TEST_PLAYER, TEST_PLAYER_NOTE, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import type { VerifyStage } from "../../pipeline";
@@ -151,12 +151,6 @@ const OUTER_LIMIT = 20;
 
 const LABEL: Record<Difficulty, string> = { relaxed: "a relaxed", standard: "a balanced", tough: "a tough" };
 const WHO: Record<HumanProfile["id"], string> = { newcomer: "newcomer", average: "average player", practised: "practised player" };
-/** What kind of test player each profile is, in the creator's line (said once, in brackets). */
-const KIND: Record<HumanProfile["id"], string> = {
-  newcomer: "new to games: reacts slowly, makes many mistakes, a few tries",
-  average: "average skill: reacts later than a bot, makes mistakes, a limited number of tries",
-  practised: "practised: reacts quickly, makes few mistakes, many tries",
-};
 const ordinal = (n: number) => (n <= 1 ? "first" : n === 2 ? "second" : n === 3 ? "third" : `${n}th`);
 
 /** One plain sentence for the creator. */
@@ -177,11 +171,12 @@ function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanPro
   bosses = bosses.filter((b) => !skip.includes(b.ref));
   const head = `Playtested for ${LABEL[difficulty]} game`;
   // Says what kind of test player it was, once; never a claim about people (integration review, wording).
+  // `our test player (average skill)`, and once, after the first mention, what a test player is (TEST_PLAYER_NOTE).
   let introduced = false;
-  const who = () => {
-    if (introduced) return "our test player";
+  const who = (end = false) => {
+    if (introduced) return "that player";
     introduced = true;
-    return `our test player (${KIND[profile.id]})`;
+    return `our ${TEST_PLAYER[profile.id]}, ${TEST_PLAYER_NOTE}${end ? "" : ","}`;
   };
   const judged = bosses.filter((b) => b.verdict !== "unproven");
   const last = judged[judged.length - 1];
@@ -208,15 +203,15 @@ function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanPro
   const partly = bosses.filter((b) => b.verdict === "unproven" && !untested.includes(b.ref)).map((b) => name(b.ref));
   if (never.length || partly.length) {
     const said: string[] = [];
-    if (never.length) said.push(`${never.join(" and ")} ${never.length > 1 ? "were" : "was"} not tested with ${who()}`);
+    if (never.length) said.push(`${never.join(" and ")} ${never.length > 1 ? "were" : "was"} not tested with ${who(true)}`);
     if (partly.length) said.push(`${partly.join(" and ")} ${partly.length > 1 ? "were" : "was"} not fully tested for lack of time`);
     const tail = minutes > 0 || played ? "" : `, and the whole game was not played through`;
     return `${head}: ${parts.length ? `${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}, but ` : ""}${said.join(", and ")}${tail}.`;
   }
-  if (!parts.length) return verdict === "unproven" ? `${head}: there was no time to play it through with ${who()}.` : `${head}.`;
+  if (!parts.length) return verdict === "unproven" ? `${head}: there was no time to play it through with ${who(true)}.` : `${head}.`;
   // An honest label: a fight that had to be made easier than written is said to be so.
   const eased = judged.filter((b) => b.eased && b.verdict !== "hard").map((b) => name(b.ref));
-  const tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because our test player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
+  const tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because that player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
   return `${head}: ${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}.${tail}`;
 }
 
