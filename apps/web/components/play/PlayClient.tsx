@@ -25,8 +25,6 @@ type Access = "checking" | "ok" | "private";
 const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
 
 const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
-/** How long the notice stays on screen by itself once the game is there; the bar's "Play data" button brings it back. */
-const TELEMETRY_CARD_MS = 14_000;
 
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
@@ -122,13 +120,39 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     return () => clearTimeout(t);
   }, [bundle, showNotice]);
 
-  // Shown by itself for a while each time the game loads, so every player can read how to turn it off.
+  // The site's health is asked for as the page opens, so the curtain can show the notice while the game loads.
+  useEffect(() => {
+    let alive = true;
+    void api.health().then((h) => alive && h?.telemetry === true && setTelemetryOn(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // The card opens by itself once when a game arrives, while the game's own title screen waits for a
+  // first press, and is gone with that press: it is read before play, never over it. After that it
+  // opens only from the bar's "Play data" label.
   useEffect(() => {
     if (!bundle || !telemetryOn) return;
     setDataCard(true);
-    const t = setTimeout(() => setDataCard(false), TELEMETRY_CARD_MS);
-    return () => clearTimeout(t);
   }, [bundle, telemetryOn]);
+  useEffect(() => {
+    if (!dataCard) return;
+    const stage = stageRef.current;
+    const close = () => setDataCard(false);
+    // Any key that is not just moving focus to the card, and any press on the stage, is the player going on.
+    const onKey = (e: KeyboardEvent) => {
+      // Keys pressed on the card or on the label that opens it belong to them, not to the game.
+      const on = e.target instanceof Element ? e.target.closest('#telemetry-card, [data-testid="telemetry-tag"]') : null;
+      if (!on && e.key !== "Tab" && e.key !== "Shift") close();
+    };
+    window.addEventListener("keydown", onKey);
+    stage?.addEventListener("pointerdown", close);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      stage?.removeEventListener("pointerdown", close);
+    };
+  }, [dataCard]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -280,8 +304,9 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           ) : null}
           {/* A short label that always fits; the whole sentence is the card over the stage. */}
           {telemetryOn ? (
-            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" data-testid="telemetry-tag">
-              Play data
+            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag">
+              <span className={styles.dataTagText}>Play data</span>
+              <span className={styles.dataTagIcon} aria-hidden="true">i</span>
             </button>
           ) : null}
         </div>
