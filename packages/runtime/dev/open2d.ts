@@ -8,11 +8,15 @@
  *        assets=none  quality=low  world=real  edits=1  frames=<n>
  *        flesh=1 (companions, bubbles, cones, pets, crops, fishing, and one of each event near the end)
  *        sneak=1  roof=1
+ *        stage=intact|dented|smoking|burning|wreck|all (three vehicles in a damage stage beside the start, or one of each)
+ *        blast=<n> (the middle burning vehicle blows up n frames before the shot)  crash=1 (a crash and a skid near the end)
+ *        wreckart=derived (drop the class wreck slots: the husk is the vehicle's own top frame charred)
  */
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Tile, type BuiltWorld, type ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { mockOpenState, mockOpenWorld } from "../src/render2d/open";
+import { MOCK_STAGES, mockBlastEvents, mockCrashEvents, mockVehicleStages, type MockStage } from "../src/render2d/open/mock";
 import { addFleshMock, mockFleshEvents } from "../src/render2d/open/flesh2d/mock";
 import { resolveBuildWorld } from "../src/player/deps";
 
@@ -43,6 +47,7 @@ async function main(): Promise<void> {
     const res = await fetch(`./dist/open/${game}.json`);
     if (res.ok) assets = (await res.json()) as ResolvedAssets;
   }
+  if (q.get("wreckart") === "derived") for (const k of Object.keys(assets.slots)) if (k.startsWith("vehicle:_wreck_")) delete assets.slots[k];
   const at = q.get("at")?.split(",").map(Number);
   if (at && at.length === 2) area.anchors.start = { x: at[0]!, y: at[1]! };
   const hour = Number(q.get("hour") ?? "12");
@@ -59,6 +64,10 @@ async function main(): Promise<void> {
   }
   const flesh = q.get("flesh") === "1";
   if (flesh) addFleshMock(spec, world, state, { sneak: q.get("sneak") === "1", roof: q.get("roof") === "1" });
+  const stage = q.get("stage") as MockStage | "all" | null;
+  const blast = Number(q.get("blast") ?? "0");
+  const staged = stage && (stage === "all" || MOCK_STAGES.includes(stage)) ? mockVehicleStages(spec, state, blast && stage !== "all" ? "burning" : stage) : [];
+  const crash = q.get("crash") === "1";
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer2D();
   await r.init({ canvas, spec, world, assets, quality: q.get("quality") === "low" ? "low" : "high" });
@@ -76,7 +85,10 @@ async function main(): Promise<void> {
     const ve = state.open?.vehicle ? state.entities.find((e) => e.id === state.open!.vehicle!.entity) : undefined;
     if (ve) Object.assign(state.entities[0]!, { x: ve.x, y: ve.y });
     const t0 = performance.now();
-    r.frame(state, flesh && i === frames - 5 ? mockFleshEvents(spec, world, state) : [], 1, 1 / 60);
+    const events = flesh && i === frames - 5 ? mockFleshEvents(spec, world, state) : [];
+    if (blast && i === frames - blast && staged.length) events.push(...mockBlastEvents(state, staged[Math.floor(staged.length / 2)]!));
+    if (crash && i % 6 === 0 && i > frames - 40) events.push(...mockCrashEvents(state).filter((e) => e.t === "vehicle" || i === frames - 6));
+    r.frame(state, events, 1, 1 / 60);
     times.push(performance.now() - t0);
     if (i % 10 === 0) await new Promise((res) => requestAnimationFrame(() => res(null)));
   }
