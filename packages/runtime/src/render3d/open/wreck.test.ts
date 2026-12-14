@@ -1,5 +1,8 @@
 /** Vehicle destruction in the 3D open world: stages, the burnt body's art, effects per stage, scorch marks, the blast. */
 import { describe, expect, it } from "vitest";
+import { NO_INPUT, type SimEvent } from "@gen/spec";
+import { damageVehicle } from "@gen/sim/open/vehicles/index";
+import { ROAD_Y, cityVehicleSpec, rideAt, vehicleGame } from "@gen/sim/open/vehicles/testkit";
 import { BlastClaims, vehLook } from "../../render2d/open/wreck2d";
 import { vehEvent, type VehSink } from "../../render2d/open/vehfx";
 import { burns, mountDown, stageOf } from "./wreckPlan";
@@ -247,3 +250,70 @@ describe("a mount is an animal: hurt, then gone (code review 5, f1)", () => {
     expect(vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage: "gone", from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high")).toBe(1);
   });
 });
+
+describe("a mount at zero health, with the sim's real events (stream C's sim on the merged tree)", () => {
+  // The sim's own test world: a rider on a horse, shot until it has nothing left (packages/sim parity test, same set-up).
+  function ride() {
+    const g = vehicleGame(cityVehicleSpec(), { god: false });
+    const horse = rideAt(g, "test_horse", 60, ROAD_Y + 1);
+    g.drainEvents();
+    const events: SimEvent[] = [];
+    const views: { hp: number; maxHp: number; flags: number; anim: string }[] = [];
+    const see = () => {
+      events.push(...g.drainEvents());
+      // The entity as the sim holds it, for as long as it is in the world (what its view would carry).
+      if (!horse.gone) views.push({ hp: horse.hp, maxHp: horse.maxHp, flags: horse.flags, anim: horse.anim });
+    };
+    damageVehicle(g, horse, horse.maxHp * 0.8, 0, "shot");
+    see();
+    for (let i = 0; i < 30; i++) (g.step(NO_INPUT), see());
+    damageVehicle(g, horse, 99999, 0, "shot");
+    see();
+    for (let i = 0; i < 60 * 6; i++) (g.step(NO_INPUT), see());
+    return { id: horse.id, events, views };
+  }
+
+  it("the sim fires one event for it, gone from intact, and never a fuse, a wreck or an explosion", () => {
+    const r = ride();
+    const own = r.events.filter((e) => e.t === "destruct" && e.id === r.id);
+    expect(own.map((e) => (e.t === "destruct" ? `${e.from}>${e.stage}` : ""))).toEqual(["intact>gone"]);
+    expect(r.events.some((e) => e.t === "explosion" || (e.t === "vehicle" && e.state === "wreck"))).toBe(false);
+    // While it lived, hurt to a fifth of its health: both renderers still draw it as itself, with no effects.
+    expect(r.views.length).toBeGreaterThan(10);
+    for (const v of r.views) {
+      expect(stageOf("mount", v as never)).toBe("intact");
+      expect(mountDown("mount", v as never)).toBe(false);
+      const look = vehLook(v as never, 0, "low", true, "mount");
+      expect(look.fx.smoke + look.fx.flames + look.fx.sparks).toBe(0);
+    }
+  });
+
+  it("the 3D effects draw a scuff of dust for it and nothing else: no blast, flash, shake, debris or scorch", () => {
+    const r = ride();
+    const { ps, out } = recorder();
+    const fx = new Fx3(ps, palette, look, "high");
+    const scorch: number[][] = [];
+    let blastAsked = 0;
+    fx.onScorch = (x, y, rr) => scorch.push([x, y, rr]);
+    fx.vehicleKind = (id) => (id === r.id ? "mount" : null);
+    fx.vehicleAt = () => (blastAsked++, null);
+    for (const ev of r.events) if (ev.t === "destruct" || ev.t === "explosion") fx.handle(ev);
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.every((p) => !p.add && !p.bounces)).toBe(true);
+    expect(scorch).toEqual([]);
+    expect(blastAsked).toBe(0);
+    expect(fx.flashAmt).toBe(0);
+    expect(fx.trauma).toBe(0);
+  });
+
+  it("the 2D fallback draws a scuff of dust for it and nothing else", () => {
+    const r = ride();
+    const calls: string[] = [];
+    const sink = new Proxy({}, { get: (_t, k) => (...a: unknown[]) => (calls.push(String(k)), k === "flipbook" ? false : void a) }) as unknown as VehSink;
+    const animal = (id: number | undefined) => (id === r.id ? { x: 60, y: ROAD_Y + 1, dir: 0, len: 1.6, wid: 0.7, speed: 0, animal: true } : null);
+    const claims = new BlastClaims();
+    for (const ev of r.events) if (ev.t === "destruct" || ev.t === "explosion") vehEvent(sink, ev, animal, claims, "low");
+    expect(calls).toEqual(["dust"]);
+  });
+});
+
