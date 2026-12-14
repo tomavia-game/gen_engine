@@ -26,12 +26,13 @@ export const getGameRecord = cache(async (id: string): Promise<GameRecord | null
   }
 });
 
-export async function listPublished(limit = 24): Promise<{ games: GameRecord[]; error?: string }> {
+/** One page of the gallery, newest first. `before` (a `next` from the page above) gives the older page. */
+export async function listPublished(limit = 24, before?: number): Promise<{ games: GameRecord[]; next?: number; error?: string }> {
   try {
-    const res = await call(`/api/games?limit=${limit}`);
+    const res = await call(`/api/games?limit=${limit}${before ? `&before=${before}` : ""}`);
     if (!res.ok) return { games: [], error: `status ${res.status}` };
-    const body = (await res.json()) as { games?: GameRecord[] };
-    return { games: body.games ?? [] };
+    const body = (await res.json()) as { games?: GameRecord[]; next?: number };
+    return { games: body.games ?? [], ...(typeof body.next === "number" ? { next: body.next } : {}) };
   } catch (err) {
     return { games: [], error: String(err) };
   }
