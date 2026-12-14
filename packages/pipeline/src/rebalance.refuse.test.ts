@@ -6,9 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameBundle, type GameSpec, type HumanReport, type VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
-const next: { report?: VerifyReport; spec?: (s: GameSpec) => GameSpec } = {};
+const next: { report?: VerifyReport; spec?: (s: GameSpec) => GameSpec; options?: (o: { staticOnly?: boolean; known?: string[] }) => void } = {};
 vi.mock("./adapters/verify", () => ({
-  runVerify: async (spec: GameSpec) => ({ spec: next.spec ? next.spec(spec) : spec, report: next.report! }),
+  runVerify: async (spec: GameSpec, options: { staticOnly?: boolean; known?: string[] } = {}) => (next.options?.(options), { spec: next.spec ? next.spec(spec) : spec, report: next.report! }),
 }));
 const { rebalanceBundle, reverify, RebalanceError } = await import("./rebalance");
 
@@ -105,6 +105,27 @@ describe("rebalanceBundle refuses", () => {
     expect((await reverify(bundle, {})).codes).toEqual(["human.boss_hard"]);
     next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
     expect((await reverify(bundle, {})).ok).toBe(false);
+  });
+});
+
+describe("reverify carries what a stored open world already had", () => {
+  it("a condition of a newer check is passed to verification as known and named in the notes; other errors are not", async () => {
+    const open = parseSpec(structuredClone(Object.values(FIXTURES).find((s) => s.open)!));
+    const calls: { staticOnly?: boolean; known?: string[] }[] = [];
+    next.options = (o) => calls.push(o);
+    next.report = report({
+      human: undefined,
+      issues: [
+        { code: "open.companion_early", severity: "error", path: "open.life.companions[1].after", message: "x" },
+        { code: "win.unreachable", severity: "error", path: "win", message: "y" },
+      ],
+      playtests: [{ outcome: "won", questsDone: open.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]],
+    });
+    const re = await reverify({ ...bundle, spec: open, balance: {} }, {});
+    next.options = undefined;
+    expect(calls.find((c) => !c.staticOnly)?.known).toEqual(["open.companion_early|open.life.companions[1].after"]);
+    // The mocked report keeps win.unreachable an error, so this game is still refused: only the listed codes are carried.
+    expect(re.ok).toBe(false);
   });
 });
 
