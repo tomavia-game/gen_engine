@@ -111,4 +111,17 @@ $0.00 of $10 so far.
 
 ## Notes and log
 
-- 2026-12-14: started; evidence fetched; design above pushed.
+- 2026-12-14: started; evidence fetched; design above pushed (`35da3d6`).
+- 2026-12-14: workers A (stage rule), B (islands), C (chases, change notices) started, each in its own worktree; worker D (survival tool ladder, ice-shelf) started when stream J pushed the stand-in run (`docs/study/2026-12-14/data/ice-shelf/local-standin.tar.gz` on the study branch).
+- 2026-12-14: finding 2 done by the lead (`ce3952a`): the win follows the finale. Decision changed from the design: a boss win is kept when defeating that boss is the finale's last stage, because the survival reference game is written that way and the two then agree; every other boss, flag or survive win of an open world becomes the finale quest.
+- 2026-12-14: finding 5 done by the lead (`74efd52`): the finale's special region is sealed (`finaleSeal`, `sealFinale`, `gateFix`); idle keys are errors and become plain items when nothing fits them. Decision: a place another mission needs before the finale is open on purpose and is left alone. Not done here: unread `<district>_open` flags for open districts whose mission text does not say "opens" (still `flag.unused`, a warning; `sealPromised` covers the case where the text says so).
+- 2026-12-14: on the shipped bundles, `staticCheck` after these two commits: sky-shepherd reports `open.win_not_finale`; ringside-couriers reports `open.win_not_finale` and `open.finale_open`; cannery-row reports neither (its boss win is its finale's last stage, its cannery is gated). After `gateFix` and `winFix` both specs are free of these errors and the solver wins.
+- Stream J filed round A as issues #33 to #122; 27 carry `[K]`. The first wave (this design) covers #33, #34, #39, #41, #42, #44, #45, #71, #72 and part of #40 and #43. A second wave of workers takes the minors once the first is merged: #46 (ensureTargets places), #73 (clear before the boss), #74, #75 (spawns on top of the player), #76 to #84 (mission text and stage shapes), #85 (side activities unproven), #110, #111.
+- Note for whoever runs `scripts/study-k/repro.ts`: chained story runs of an L world take many CPU minutes per mission on a loaded machine; write its output to a file, not through `tail`.
+
+## Evidence
+
+| Row | What was run | Result |
+|---|---|---|
+| 4.6 / 4.7, #33 | the tests named in `docs/study/ROOT-CAUSES.md` #33; `staticCheck` and `winFix` on the sky-shepherd bundle | tests fail on the old code and pass now; the bundle's win becomes its finale |
+| 4.6 / 4.7, #41 | the tests named in ROOT-CAUSES #41; `staticCheck` and `gateFix` on the ringside-couriers bundle | tests pass; the Spire is shut behind the Spire Keycard |
