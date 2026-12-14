@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageStatus } from "@gen/spec";
-import { buildChanges, CHANGES_SHOWN, displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, opensGameItself, screenFor, stageRows, timing } from "./progress";
+import { buildChanges, CHANGES_SHOWN, displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, opensGameItself, playtestLine, redirectDelay, screenFor, stageRows, timing } from "./progress";
 
 const st = (id: StageStatus["id"], status: StageStatus["status"]): StageStatus => ({ id, label: id, status });
 
@@ -120,5 +120,19 @@ describe("what the build changed (#3)", () => {
     expect(opensGameItself({ status: "done", gameId: "g1", changes: [] })).toBe(true);
     expect(opensGameItself({ status: "done", gameId: "g1", changes: cut })).toBe(false);
     expect(opensGameItself({ status: "running", gameId: "g1" })).toBe(false);
+  });
+});
+
+describe("the playtest line", () => {
+  it("is shown as written once the job has one, and hidden otherwise", () => {
+    const line = "Playtested for a balanced game: our average player beat Metastable on try 2.";
+    expect(playtestLine({ playtest: { difficulty: "standard", line } })).toBe(line);
+    expect(playtestLine({})).toBeUndefined();
+    expect(playtestLine({ playtest: { difficulty: "standard", line: " " } })).toBeUndefined();
+  });
+
+  it("gives the creator time to read it before the game opens", () => {
+    expect(redirectDelay({}, 1800)).toBe(1800);
+    expect(redirectDelay({ playtest: { difficulty: "tough", line: "Playtested for a tough game." } }, 1800)).toBeGreaterThan(1800);
   });
 });

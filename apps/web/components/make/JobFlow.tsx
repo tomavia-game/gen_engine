@@ -7,7 +7,7 @@ import type { Job } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
 import { jobModel } from "../../lib/models";
-import { isRefusal, opensGameItself, screenFor } from "../../lib/progress";
+import { isRefusal, opensGameItself, redirectDelay, screenFor } from "../../lib/progress";
 import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
 import { Onboarding, type StartChoice } from "./Onboarding";
@@ -47,6 +47,7 @@ export function JobFlow({ id }: { id: string }) {
   const status = job?.status;
   const gameId = job?.gameId;
   const opens = !!job && opensGameItself(job);
+  const delay = job ? redirectDelay(job, REDIRECT_MS) : REDIRECT_MS;
   useEffect(() => {
     if (status === "running" || status === "needs_shots" || status === "questions" || status === "review") setActiveJob(id);
     if (status === "failed") setActiveJob(null);
@@ -57,10 +58,10 @@ export function JobFlow({ id }: { id: string }) {
       setActiveJob(null);
       // A build that cut or simplified something keeps the creator here to read what changed (Progress lists it).
       if (!opens) return;
-      const t = setTimeout(() => router.replace(`/g/${encodeURIComponent(gameId)}`), REDIRECT_MS);
+      const t = setTimeout(() => router.replace(`/g/${encodeURIComponent(gameId)}`), delay);
       return () => clearTimeout(t);
     }
-  }, [status, gameId, id, router, job?.editToken, opens]);
+  }, [status, gameId, id, router, job?.editToken, opens, delay]);
 
   async function start({ answers, mode, mature, notes, review }: StartChoice) {
     if (!job) return;

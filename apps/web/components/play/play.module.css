@@ -250,6 +250,19 @@
   color: var(--brass-300);
 }
 
+/* The difficulty the game was made and playtested for (GameRecord.difficulty). */
+.levelTag {
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 208, 143, 0.35);
+  color: var(--parchment-200);
+}
+
 /* Only in the creator's browser, for a game SubQ Savant wrote. */
 .modelTag {
   flex: none;
