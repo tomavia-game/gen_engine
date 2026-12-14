@@ -100,7 +100,9 @@ if (onSheet) {
     const text = ((await note.locator("li, p").last().textContent()) ?? "").trim();
     expect(/^Playtested for a (relaxed|balanced|tough) game/.test(text), `the line reads "${text}"`);
     expect(text.includes("relaxed"), `the line is not about the chosen difficulty: "${text}"`);
-    expect(text.length < 200 && text.endsWith("."), `not one plain sentence: "${text}"`);
+    // One sentence: it ends with a full stop and holds no other sentence end. The test player's note
+    // (TEST_PLAYER_NOTE in @gen/spec) makes it longer than a bare result, so the bound is generous.
+    expect(text.length < 400 && text.endsWith(".") && !/[.!?]\s+[A-Z]/.test(text.slice(0, -1)), `not one plain sentence: "${text}"`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: join(out, "progress-playtest-line.png") });
     return text;
