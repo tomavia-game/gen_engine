@@ -17,6 +17,7 @@ import { findRepoRoot } from "./config";
 import type { Storage } from "./storage/types";
 
 export const PLAY_DATA_TTL_MS = 10 * 60_000;
+export const PLAY_DATA_EMPTY_TTL_MS = 30_000;
 
 export type PlayDataView = { lessons?: unknown; calibration?: unknown; index?: unknown } | null;
 
@@ -37,7 +38,12 @@ export function readPlayData(storage: Storage, opts: PlayDataOptions = {}): Prom
   const hit = cache.get(storage);
   if (hit && hit.until > now) return hit.value;
   const value = load(storage, opts);
-  cache.set(storage, { value, until: now + PLAY_DATA_TTL_MS });
+  const entry: Entry = { value, until: now + PLAY_DATA_TTL_MS };
+  cache.set(storage, entry);
+  // Nothing read (no copy yet, a read during the export's write, a failure) is believed only briefly.
+  void value.then((v) => {
+    if (v === null) entry.until = Math.min(entry.until, now + PLAY_DATA_EMPTY_TTL_MS);
+  });
   return value;
 }
 
