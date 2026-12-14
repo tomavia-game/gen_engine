@@ -382,6 +382,10 @@ Run: `docs/study/2026-12-14-b/data/ice-shelf/live/` (33 screenshots, 216 sim sec
 
 **What the library lacks for this game:** polar structures other than cabins (tent, container, wreck cabin), shipwreck pieces (hull, bow, scrap heaps), a driftwood pile, arctic ground cover (drifts, hummocks, lichen) in place of grass, holly and flowers, a plain cabin or shop interior set for snow, a flare gun icon. **Fits:** the hero painting on the title, the snow ground, dusk sky and falling snow, Tomas's portrait matching his sprite, the loaded sled and fur piles.
 
+### #195 (J's play of round B): grass on an ice shelf (20:35 UTC)
+
+Cause: missing art. Plant blocks pick among props with roles `block` and `plant`; the library had tall grass, a berry bush and crops. Drawn (one sheet, $0.04, looked at, `i-art/fb_blocks_cold_1.webp`): frost moss, a lichen tuft, an arctic willow, a snowy berry shrub, a driftwood pile, wreck timbers. On the stored Last Light Ice spec the Frost Moss, Driftwood Pile and Snow Berry blocks now resolve to them (test "#195, #194"). Not covered: the Wreck Scrap ore cube, and holly and alpine flowers as snow and mountain decor. Ledger $69.27; round total **$28.00 of $50**; library 3,207 assets, 3,216 locked files.
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.

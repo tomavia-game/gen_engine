@@ -48,7 +48,9 @@ function fakeDynamo() {
             if (!cur || cur.rev !== input.ExpressionAttributeValues[":r"]) fail();
           } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
             if (!cur || cur.rev !== undefined) fail();
-          } else if (input.ConditionExpression === "doc = :was") {
+          } else if (input.ConditionExpression === "#d = :was") {
+            // The name is aliased, never bare (a reserved word would fail every write on the real table).
+            expect(input.ExpressionAttributeNames).toEqual({ "#d": "doc" });
             if (!cur || cur.doc !== input.ExpressionAttributeValues[":was"]) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
