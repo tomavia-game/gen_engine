@@ -108,10 +108,50 @@ export function questionBeforeAccusing(spec: GameSpec, fix: (msg: string) => voi
   const ready = `${q.id}_s${q.stages.length - 1}_done`;
   const before = q.stages[q.stages.length - 2]!;
   if (!before.then.some((a) => a.do === "set_flag" && a.ref === ready)) before.then = [...before.then, { do: "set_flag", ref: ready, n: 0, at: "", text: "" } as Action];
-  for (const { d, n } of asks) for (const st of d.starts) {
-    if (st.node !== n.id || st.if.some((c) => c.test === "flag" && c.ref === ready)) continue;
-    st.if = [...st.if, { test: "flag", ref: ready, op: "is", n: 0 } as (typeof st.if)[number]];
-  }
+  gateAccusation(spec, asks, ready);
   fix(`quest ${q.id}: before the accusation, ${clues.length} clue(s) to find and ${talks.length} suspect(s) to question were added as stages (${added.map((a) => `${a.stage.objective.type} ${a.stage.objective.ref}`).join(", ")}); the accusation is offered once they are done`);
   fix(QUESTION_LINE);
+}
+
+type Dialogue = GameSpec["dialogues"][number];
+type Node = Dialogue["nodes"][number];
+type Cond = Dialogue["starts"][number]["if"][number];
+
+/** The line a conversation falls back to while the accusation still waits (the engine's guide says where to go). */
+export const NOT_YET_LINE = "Question everyone and find every clue first. Then come back to me.";
+
+/**
+ * The accusation can be reached only once `ready` is set, however the conversation leads to it (review of
+ * c453617a, finding 4). The sim takes the first start whose conditions hold, else the LAST start
+ * (logic/dialogue.ts), and a node can lead to another by `next` or by a choice. So:
+ *   - every start that points at the accusation node waits for `ready`;
+ *   - when such a start is the conversation's last start, an unconditional start after it leads to a plain
+ *     "not yet" line, so the fallback never lands on the accusation;
+ *   - a choice that leads to the accusation waits for `ready` too;
+ *   - a node that runs straight into the accusation (`next`) ends there instead; the gated start (added
+ *     first if the conversation had none) is then the only way in.
+ */
+export function gateAccusation(spec: GameSpec, asks: { d: Dialogue; n: Node }[], ready: string): void {
+  const flag = (): Cond => ({ test: "flag", ref: ready, op: "is", n: 0 }) as Cond;
+  const waits = (c: Cond[]) => c.some((x) => x.test === "flag" && x.ref === ready && x.op === "is");
+  for (const d of new Set(asks.map((a) => a.d))) {
+    const targets = new Set(asks.filter((a) => a.d === d).map((a) => a.n.id));
+    for (const st of d.starts) if (targets.has(st.node) && !waits(st.if)) st.if = [...st.if, flag()];
+    for (const node of d.nodes) {
+      if (targets.has(node.id)) continue;
+      for (const c of node.choices) if (targets.has(c.next) && !waits(c.if)) c.if = [...c.if, flag()];
+      if (targets.has(node.next) && !node.choices.length) {
+        const to = node.next;
+        node.next = "end";
+        if (!d.starts.some((st) => st.node === to)) d.starts.unshift({ node: to, if: [flag()] } as Dialogue["starts"][number]);
+      }
+    }
+    const last = d.starts[d.starts.length - 1];
+    if (last && targets.has(last.node)) {
+      const who = spec.npcs.find((p) => p.dialogue === d.id)?.id ?? d.nodes[0]?.who ?? "narrator";
+      const id = "not_yet";
+      if (!d.nodes.some((x) => x.id === id)) d.nodes.push({ id, who, text: NOT_YET_LINE, emote: "neutral", next: "end", choices: [], do: [] } as unknown as Node);
+      d.starts.push({ node: id, if: [] } as unknown as Dialogue["starts"][number]);
+    }
+  }
 }
