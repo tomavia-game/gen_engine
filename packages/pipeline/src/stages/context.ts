@@ -1,4 +1,4 @@
-import type { GameSpec, OpenFamily, PipelineHost, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { GameSpec, Lesson, OpenFamily, PipelineHost, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -41,6 +41,12 @@ export interface Run {
   open?: OpenFamily;
   /** The creator's free-text note (PipelineInput.notes): binding wishes for the brief and the story bible. */
   creatorNotes?: string;
+  /**
+   * Lessons from real play for this run, read once from PipelineHost.playData and already
+   * checked (lessons.ts loadRunLessons). Absent when there are none: the requests are then
+   * byte-identical to a run without play data.
+   */
+  lessons?: Lesson[];
   /** The story bible of an open world (stages/story.ts), once written; later stages write from it. */
   story?: StoryOut | null;
   /**
@@ -49,6 +55,11 @@ export interface Run {
    * enough; then no prompt byte, asset pick or output field changes.
    */
   references?: ReferencePack | null;
+  /**
+   * Names published games close to this one already took (reference/names.ts, ruling 21), loaded
+   * by prepareRun before the brief. Empty or absent: no stage request changes by a byte.
+   */
+  takenNames?: string[];
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;

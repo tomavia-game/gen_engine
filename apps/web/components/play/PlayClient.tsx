@@ -20,12 +20,17 @@ import styles from "./play.module.css";
 
 type Access = "checking" | "ok" | "private";
 
+/** Play telemetry goes to the site's own API (same origin, so the beacon needs no CORS preflight). */
+const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
+
+const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
+
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
   const [editToken, setEditToken] = useState<string>();
   // The creator's own browser remembers which model wrote this game (lib/creator.ts); others are not told.
-  const [savant, setSavant] = useState(false);
+  const [savant, setSavant] = useState(game.model === "savant");
   const [bundle, setBundle] = useState<GameBundle>();
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -52,7 +57,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   useEffect(() => {
     const token = getEditToken(game.id);
     setEditToken(token);
-    setSavant(Boolean(token) && getJobEntryForGame(game.id)?.model === "savant");
+    // The record says who wrote the game (GameRecord.model); the creator's own browser also knows it for games made before that was recorded.
+    setSavant(game.model === "savant" || (Boolean(token) && getJobEntryForGame(game.id)?.model === "savant"));
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
 
@@ -179,6 +185,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
+            telemetry={TELEMETRY}
             onSaveControls={onSaveControls}
             className={styles.player}
           />
@@ -213,6 +220,9 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <span className="spinner" aria-hidden="true" /> Unrolling the map…
             </p>
           )}
+          <p className={styles.telemetryNote} data-testid="telemetry-note">
+            {TELEMETRY_NOTE}
+          </p>
         </div>
       ) : null}
 
@@ -241,6 +251,10 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               {SAVANT_COPY.short}
             </span>
           ) : null}
+          {/* Stays in the bar while the game is on screen; the curtain shows the same line in full before play. */}
+          <span className={styles.dataTag} title={TELEMETRY_NOTE} data-testid="telemetry-tag">
+            Anonymous play data is recorded. Turn it off in the pause menu.
+          </span>
         </div>
         <div className={styles.tools}>
           {isCreator && game.published ? (

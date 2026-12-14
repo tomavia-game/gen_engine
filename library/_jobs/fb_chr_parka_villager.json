@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_parka_villager",
+ "group": "fb_folk_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_parka_villager",
+   "kind": "character",
+   "name": "Parka Villager",
+   "tags": [
+    "parka",
+    "villager",
+    "npc",
+    "adult",
+    "woman",
+    "snow",
+    "pedestrian",
+    "village",
+    "winter",
+    "white",
+    "grey",
+    "brown",
+    "wool",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a snow open world: an adult woman in a grey wool parka with a white fur-lined hood, patched mittens and a brown satchel.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/chr_fb_parka_villager.webp",
+   "w": 1018,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 122,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 124,
+      "y": 8,
+      "w": 188,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     },
+     {
+      "x": 314,
+      "y": 9,
+      "w": 198,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 514,
+      "y": 4,
+      "w": 171,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     },
+     {
+      "x": 687,
+      "y": 0,
+      "w": 161,
+      "h": 324,
+      "px": 65,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 850,
+      "y": 7,
+      "w": 168,
+      "h": 317,
+      "px": 80,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.973,
+   "colors": [
+    "#472919",
+    "#876b55",
+    "#664a38",
+    "#e8cba5",
+    "#caa479"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_parka_villager#0",
+    "batch": "fb_folk_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:38.265Z"
+}

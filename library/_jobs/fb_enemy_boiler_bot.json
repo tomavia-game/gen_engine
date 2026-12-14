@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_boiler_bot",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_boiler_bot",
+   "kind": "enemy",
+   "name": "Boiler Bot",
+   "tags": [
+    "boiler",
+    "bot",
+    "kettle",
+    "steam",
+    "copper",
+    "turret",
+    "enemy",
+    "machine",
+    "lobber",
+    "shooter",
+    "robot",
+    "squat",
+    "rusty",
+    "steaming",
+    "monster"
+   ],
+   "desc": "A machine enemy, a squat rusty boiler robot with a steaming copper kettle tank, riveted plates and a short mortar arm; suits the lobber, shooter, turret archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_boiler_bot.webp",
+   "w": 1460,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 233,
+      "h": 259,
+      "px": 86,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 235,
+      "y": 2,
+      "w": 231,
+      "h": 257,
+      "px": 81,
+      "py": 257
+     },
+     {
+      "x": 468,
+      "y": 9,
+      "w": 234,
+      "h": 250,
+      "px": 95,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 704,
+      "y": 28,
+      "w": 227,
+      "h": 231,
+      "px": 95,
+      "py": 231
+     }
+    ],
+    "attack": [
+     {
+      "x": 933,
+      "y": 33,
+      "w": 279,
+      "h": 226,
+      "px": 92,
+      "py": 226
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1214,
+      "y": 14,
+      "w": 246,
+      "h": 245,
+      "px": 110,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.988,
+   "colors": [
+    "#472717",
+    "#68442b",
+    "#966a46",
+    "#954a29",
+    "#c66838"
+   ],
+   "roles": [
+    "robot",
+    "lobber",
+    "shooter",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_boiler_bot#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:56.453Z"
+}

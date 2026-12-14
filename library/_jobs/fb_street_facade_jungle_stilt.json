@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_jungle_stilt",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_jungle_stilt",
+   "kind": "texture",
+   "name": "Jungle Stilt Facade",
+   "tags": [
+    "jungle",
+    "stilt",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "planks",
+    "tropical",
+    "hut",
+    "dark",
+    "rough",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for jungle: a wall of dark rough planks and woven reed panels: one storey with one open window with a rolled leaf blind.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "texture/jungle/tex_fb_facade_jungle_stilt.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.954,
+   "colors": [
+    "#594739",
+    "#876747",
+    "#352b23",
+    "#b58956",
+    "#d6a568"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "planks",
+    "tropical",
+    "hut"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_jungle_stilt#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:41:42.461Z"
+}

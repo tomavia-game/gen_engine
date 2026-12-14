@@ -1,0 +1,140 @@
+{
+ "job": "fb_poi_modern_14",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_bronze_statue",
+   "kind": "prop",
+   "name": "Bronze Statue",
+   "tags": [
+    "bronze",
+    "statue",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "landmark",
+    "rider",
+    "horseback",
+    "tall"
+   ],
+   "desc": "A bronze statue of a rider on horseback on a tall stone plinth.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_bronze_statue.webp",
+   "w": 336,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 512,
+      "px": 168,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.909,
+   "colors": [
+    "#a88569",
+    "#d6ab86",
+    "#775937",
+    "#573719",
+    "#997647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "landmark",
+    "statue"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_14#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_plaza_fountain",
+   "kind": "prop",
+   "name": "Plaza Fountain",
+   "tags": [
+    "plaza",
+    "fountain",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "landmark",
+    "round",
+    "stone",
+    "tiers"
+   ],
+   "desc": "A round stone plaza fountain with three tiers of spraying water.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs"
+   ],
+   "file": "prop/prop_poi_plaza_fountain.webp",
+   "w": 422,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 512,
+      "px": 211,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.518,
+   "colors": [
+    "#b89777",
+    "#887866",
+    "#f4dab7",
+    "#d9b38a",
+    "#695a46"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "landmark",
+    "fountain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_14#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:55.157Z"
+}

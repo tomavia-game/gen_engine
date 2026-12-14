@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_market_woman",
+ "group": "fb_folk_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_market_woman",
+   "kind": "character",
+   "name": "Market Woman",
+   "tags": [
+    "market",
+    "woman",
+    "npc",
+    "adult",
+    "medieval",
+    "pedestrian",
+    "kingdom",
+    "red",
+    "green",
+    "white",
+    "plump",
+    "seller",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a medieval open world: a plump adult woman market seller with a green dress, a white linen head scarf and a wicker basket of red apples.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "character/chr_fb_market_woman.webp",
+   "w": 1124,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 154,
+      "h": 320,
+      "px": 79,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 156,
+      "y": 11,
+      "w": 194,
+      "h": 314,
+      "px": 94,
+      "py": 314
+     },
+     {
+      "x": 352,
+      "y": 11,
+      "w": 197,
+      "h": 314,
+      "px": 95,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 551,
+      "y": 2,
+      "w": 197,
+      "h": 323,
+      "px": 78,
+      "py": 323
+     },
+     {
+      "x": 750,
+      "y": 0,
+      "w": 173,
+      "h": 325,
+      "px": 79,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 925,
+      "y": 8,
+      "w": 199,
+      "h": 317,
+      "px": 97,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.725,
+   "colors": [
+    "#797538",
+    "#e5cba6",
+    "#595727",
+    "#361b09",
+    "#f4e3c7"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "medieval",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_market_woman#0",
+    "batch": "fb_folk_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:51.888Z"
+}

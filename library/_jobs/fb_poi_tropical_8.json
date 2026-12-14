@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_tropical_8",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_surf_race_flags",
+   "kind": "prop",
+   "name": "Surf Race Flags",
+   "tags": [
+    "surf",
+    "race",
+    "flags",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "beach",
+    "start",
+    "flag",
+    "poles"
+   ],
+   "desc": "A beach race start of two flag poles on the sand with a rope of floats.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_surf_race_flags.webp",
+   "w": 497,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 497,
+      "h": 512,
+      "px": 249,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.85,
+   "colors": [
+    "#ebb668",
+    "#986736",
+    "#c68a48",
+    "#462a15",
+    "#e5683a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "race_start",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_8#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_spear_and_net_hut",
+   "kind": "prop",
+   "name": "Spear And Net Hut",
+   "tags": [
+    "spear",
+    "net",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "armory",
+    "shop",
+    "weathered",
+    "spears",
+    "nets",
+    "harpoons"
+   ],
+   "desc": "A weathered hut with spears, nets and harpoons on racks outside.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "prop/prop_poi_spear_and_net_hut.webp",
+   "w": 487,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 487,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.921,
+   "colors": [
+    "#392616",
+    "#684627",
+    "#a97539",
+    "#e9b767",
+    "#d69948"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "armory",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_8#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:44.005Z"
+}

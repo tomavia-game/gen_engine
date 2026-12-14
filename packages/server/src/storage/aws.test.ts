@@ -10,7 +10,8 @@ import type { GameBundle, GameRecord, Job } from "@gen/spec";
 import { loadConfig } from "../config";
 import { createDeps } from "../deps";
 import { createApiHandler } from "../handler";
-import { pollJob, req } from "../testing";
+import { pollJob, req, sampleTelemetryBatch } from "../testing";
+import { TELEMETRY_LIMITS } from "@gen/spec";
 import { AwsStorage } from "./aws";
 
 type Item = Record<string, unknown>;
@@ -36,8 +37,10 @@ function fakeDynamo() {
             if (!cur || cur.status !== input.ExpressionAttributeValues[":s"]) fail();
           } else if (input.ConditionExpression === "attribute_not_exists(pk)") {
             if (cur) fail();
-          } else if (input.ConditionExpression === "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))") {
-            if (!cur || (cur.ver !== undefined && cur.ver !== input.ExpressionAttributeValues[":v"])) fail();
+          } else if (input.ConditionExpression === "#r = :r") {
+            if (!cur || cur.rev !== input.ExpressionAttributeValues[":r"]) fail();
+          } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
+            if (!cur || cur.rev !== undefined) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
           return {};
@@ -59,10 +62,19 @@ function fakeDynamo() {
             const all = [...items.values()].filter((i) => i.gsi1pk === v).sort((a, b) => Number(b.gsi1sk) - Number(a.gsi1sk));
             return { Items: clone(all.slice(0, input.Limit)) };
           }
-          const all = [...items.values()].filter((i) => i.pk === v).sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
+          const after = input.ExpressionAttributeValues[":after"];
+          if (input.KeyConditionExpression !== (after === undefined ? "pk = :p" : "pk = :p AND sk > :after")) {
+            throw new Error(`fake dynamo: unexpected key condition ${input.KeyConditionExpression}`);
+          }
+          // Binary (code point) order, as DynamoDB sorts string keys.
+          const all = [...items.values()]
+            .filter((i) => i.pk === v && (after === undefined || String(i.sk) > after))
+            .sort((a, b) => (String(a.sk) < String(b.sk) ? -1 : String(a.sk) > String(b.sk) ? 1 : 0));
+          if (input.ScanIndexForward === false) all.reverse();
           const from = input.ExclusiveStartKey ? all.findIndex((i) => key(i) === key(input.ExclusiveStartKey)) + 1 : 0;
-          const page = all.slice(from, from + PAGE);
-          const more = from + PAGE < all.length;
+          const size = Math.min(PAGE, input.Limit ?? PAGE);
+          const page = all.slice(from, from + size);
+          const more = from + size < all.length;
           return { Items: clone(page), LastEvaluatedKey: more ? { pk: page.at(-1)!.pk, sk: page.at(-1)!.sk } : undefined };
         }
       }
@@ -204,5 +216,114 @@ describe("AwsStorage", () => {
     expect(await storage.getCounter("x")).toBe(0);
     expect((await storage.loadLibrary()).assets).toEqual([]);
     expect(await storage.getFile("nope")).toBeNull();
+  });
+
+  it("stores telemetry as private table items with a TTL, never in the bucket", async () => {
+    const { ddb, s3, storage } = setup();
+    const at = Date.UTC(2026, 11, 14, 23, 59, 59, 123);
+    const batch = sampleTelemetryBatch();
+    await storage.putTelemetry(batch, at);
+    const [item] = [...ddb.items.values()];
+    expect(Object.keys(item).sort()).toEqual(["doc", "pk", "sk", "ttl"]);
+    expect(item.pk).toBe("tel#2026-12-14");
+    expect(item.sk).toMatch(new RegExp(`^${String(at).padStart(13, "0")}#[a-z0-9]{8}$`));
+    expect(JSON.parse(item.doc as string)).toEqual(batch);
+    expect(item.ttl).toBe(Math.floor(at / 1000) + TELEMETRY_LIMITS.retentionDays * 86_400);
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("lists a day's telemetry in arrival order across pages, after a key, skipping expired and unreadable items", async () => {
+    const { ddb, storage } = setup();
+    const t0 = Date.now();
+    const day = new Date(t0).toISOString().slice(0, 10);
+    for (let i = 0; i < 9; i++) await storage.putTelemetry(sampleTelemetryBatch({ seq: i }), t0 + i);
+    const items = [...ddb.items.values()].sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
+    // TTL deletion is lazy: an item past its ttl can still be read and must be skipped.
+    items[2].ttl = 1;
+    items[5].doc = "{not json";
+    items[6].doc = JSON.stringify({ v: 9 });
+
+    const all = await storage.listTelemetry(day, null, 100);
+    expect(all.map((t) => t.batch.seq)).toEqual([0, 1, 3, 4, 7, 8]);
+    expect(all.map((t) => t.receivedAt)).toEqual([0, 1, 3, 4, 7, 8].map((i) => t0 + i));
+    expect(all.every((t) => t.day === day)).toBe(true);
+
+    // Paging by the last key returned, at most `limit` per call, across the fake's 2-item pages.
+    const seen: number[] = [];
+    let after: string | null = null;
+    for (;;) {
+      const page = await storage.listTelemetry(day, after, 3);
+      if (!page.length) break;
+      expect(page.length).toBeLessThanOrEqual(3);
+      seen.push(...page.map((t) => t.batch.seq));
+      after = page.at(-1)!.key;
+    }
+    expect(seen).toEqual([0, 1, 3, 4, 7, 8]);
+    expect(await storage.listTelemetry("2001-01-01", null, 10)).toEqual([]);
+    expect(await storage.listTelemetry("tel#x", null, 10)).toEqual([]);
+  });
+  it("makes one telemetry salt per day with a conditional put, so two instances agree", async () => {
+    const { ddb, s3, storage } = setup();
+    const other = new AwsStorage({ region: "us-east-1", tableName: "table", bucketName: "bucket", cdnBase: "https://cdn.example", clients: { ddb: ddb as never, s3: s3 as never } });
+    const [a, b] = await Promise.all([storage.getOrCreateDailySecret("2026-12-14"), other.getOrCreateDailySecret("2026-12-14")]);
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(b).toBe(a);
+    expect(await other.getOrCreateDailySecret("2026-12-14")).toBe(a);
+    const item = ddb.items.get("telsalt#2026-12-14|salt")!;
+    expect(item.salt).toBe(a);
+    expect(Number(item.ttl) - Math.floor(Date.now() / 1000)).toBeGreaterThan(2 * 86_400 - 60);
+    expect(await storage.getOrCreateDailySecret("2026-12-15")).not.toBe(a);
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("stores the live play data in chunks under one head, round-trips a large index and never uses the bucket", async () => {
+    const { ddb, s3, storage } = setup();
+    expect(await storage.getPlayData()).toBeNull();
+    // About 1 MB of index, with non-ASCII text so chunk sizes are bytes, not characters.
+    const index = { v: 1, games: Array.from({ length: 9000 }, (_, i) => ({ game: `game${String(i).padStart(8, "0")}`, note: "café ünïcode ✓ ".repeat(4) })) };
+    const lessons = { v: 1, lessons: [{ text: "Escort stages are abandoned often." }] };
+    await storage.putPlayData({ lessons, calibration: { v: 1 }, index, at: 123 });
+    const chunks = [...ddb.items.values()].filter((it) => it.pk === "teldata" && it.sk !== "head");
+    expect(chunks.filter((c) => String(c.sk).startsWith("index#")).length).toBeGreaterThan(2);
+    for (const c of chunks) {
+      expect(String(c.sk)).toMatch(/^(lessons|calibration|index)#\d{3}$/);
+      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
+    }
+    expect(await storage.getPlayData()).toEqual({ lessons, calibration: { v: 1 }, index, at: 123 });
+
+    // A smaller set replaces it and its leftover chunks are deleted.
+    await storage.putPlayData({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
+    expect([...ddb.items.values()].filter((it) => it.pk === "teldata")).toHaveLength(4);
+    expect(await storage.getPlayData()).toEqual({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("never gives a reader half of a set being written: the previous complete set or null", async () => {
+    const { ddb, storage } = setup();
+    const big = (tag: string) => ({ v: 1, games: Array.from({ length: 4000 }, (_, i) => ({ game: `${tag}${i}`, pad: "x".repeat(100) })) });
+    const first = { lessons: { v: 1, tag: "first" }, calibration: { v: 1 }, index: big("a"), at: 1 };
+    await storage.putPlayData(first);
+    const seen: unknown[] = [];
+    const send = ddb.send.bind(ddb);
+    let puts = 0;
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      const r = await send(cmd);
+      // After every write of the second set, a reader looks.
+      if (cmd.constructor.name === "PutCommand" && cmd.input.Item?.pk === "teldata") {
+        puts++;
+        ddb.send = send;
+        seen.push(await storage.getPlayData());
+        ddb.send = wrapped;
+      }
+      return r;
+    };
+    const wrapped = ddb.send;
+    const second = { lessons: { v: 1, tag: "second" }, calibration: { v: 1 }, index: big("b"), at: 2 };
+    await storage.putPlayData(second);
+    ddb.send = send;
+    expect(puts).toBeGreaterThan(3);
+    for (const s of seen.slice(0, -1)) expect([JSON.stringify(first), "null"]).toContain(JSON.stringify(s));
+    expect(seen.at(-1)).toEqual(second);
+    expect(await storage.getPlayData()).toEqual(second);
   });
 });

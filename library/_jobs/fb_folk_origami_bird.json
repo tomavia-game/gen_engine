@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_origami_bird",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_origami_bird",
+   "kind": "character",
+   "name": "Origami Bird",
+   "tags": [
+    "origami",
+    "bird",
+    "hero",
+    "player",
+    "library",
+    "sky",
+    "paper",
+    "animal",
+    "flying",
+    "orange",
+    "amber",
+    "folded",
+    "cream",
+    "map",
+    "chibi"
+   ],
+   "desc": "Playable hero: a small origami bird folded from cream map paper with faded ink lines, singed orange wing tips and a bright amber eye.",
+   "biomes": [
+    "library",
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "character/chr_origami_bird.webp",
+   "w": 2027,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 305,
+      "h": 320,
+      "px": 168,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 307,
+      "y": 8,
+      "w": 310,
+      "h": 312,
+      "px": 156,
+      "py": 312
+     },
+     {
+      "x": 619,
+      "y": 5,
+      "w": 304,
+      "h": 315,
+      "px": 166,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 925,
+      "y": 50,
+      "w": 329,
+      "h": 270,
+      "px": 166,
+      "py": 270
+     }
+    ],
+    "attack": [
+     {
+      "x": 1256,
+      "y": 29,
+      "w": 455,
+      "h": 291,
+      "px": 123,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1713,
+      "y": 29,
+      "w": 314,
+      "h": 291,
+      "px": 157,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 34,
+   "hueShare": 0.965,
+   "colors": [
+    "#e9c996",
+    "#351b08",
+    "#d6a76a",
+    "#a77847",
+    "#ca6528"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "flying"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_origami_bird#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:53.191Z"
+}

@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_town_crier",
+ "group": "fb_folk_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_town_crier",
+   "kind": "character",
+   "name": "Town Crier",
+   "tags": [
+    "town",
+    "crier",
+    "npc",
+    "adult",
+    "man",
+    "medieval",
+    "pedestrian",
+    "herald",
+    "kingdom",
+    "red",
+    "gold",
+    "brass",
+    "tall",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a medieval open world: a tall adult man town crier in a red and gold tabard and a feathered cap ringing a brass hand bell.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "character/chr_fb_town_crier.webp",
+   "w": 1175,
+   "h": 338,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 167,
+      "h": 320,
+      "px": 77,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 169,
+      "y": 19,
+      "w": 195,
+      "h": 319,
+      "px": 99,
+      "py": 319
+     },
+     {
+      "x": 366,
+      "y": 18,
+      "w": 196,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "cast": [
+     {
+      "x": 564,
+      "y": 0,
+      "w": 207,
+      "h": 338,
+      "px": 79,
+      "py": 338
+     },
+     {
+      "x": 773,
+      "y": 0,
+      "w": 197,
+      "h": 338,
+      "px": 81,
+      "py": 338
+     }
+    ],
+    "hurt": [
+     {
+      "x": 972,
+      "y": 9,
+      "w": 203,
+      "h": 329,
+      "px": 118,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.991,
+   "colors": [
+    "#67371b",
+    "#381a0c",
+    "#f4d6a8",
+    "#b84829",
+    "#d6aa77"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_town_crier#0",
+    "batch": "fb_folk_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:53.436Z"
+}

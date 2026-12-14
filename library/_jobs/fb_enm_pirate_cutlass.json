@@ -1,0 +1,122 @@
+{
+ "job": "fb_enm_pirate_cutlass",
+ "group": "fb_foes_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_pirate_cutlass",
+   "kind": "enemy",
+   "name": "Pirate Swordsman",
+   "tags": [
+    "pirate",
+    "swordsman",
+    "enemy",
+    "tropical",
+    "chaser",
+    "charger",
+    "bandit",
+    "sea",
+    "red",
+    "blue",
+    "adult",
+    "bandana",
+    "striped"
+   ],
+   "desc": "A tropical enemy, an adult pirate in a red bandana, a striped shirt and a torn blue sash swinging a curved cutlass; suits the chaser, charger archetypes.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "enemy/enm_fb_pirate_cutlass.webp",
+   "w": 1385,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 171,
+      "h": 304,
+      "px": 70,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 173,
+      "y": 24,
+      "w": 202,
+      "h": 292,
+      "px": 97,
+      "py": 292
+     },
+     {
+      "x": 377,
+      "y": 25,
+      "w": 225,
+      "h": 291,
+      "px": 98,
+      "py": 291
+     }
+    ],
+    "tell": [
+     {
+      "x": 604,
+      "y": 0,
+      "w": 224,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     }
+    ],
+    "attack": [
+     {
+      "x": 830,
+      "y": 40,
+      "w": 326,
+      "h": 276,
+      "px": 108,
+      "py": 276
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1158,
+      "y": 37,
+      "w": 227,
+      "h": 279,
+      "px": 113,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.841,
+   "colors": [
+    "#573b24",
+    "#795536",
+    "#565965",
+    "#a89787",
+    "#e29c65"
+   ],
+   "roles": [
+    "humanoid",
+    "pirate",
+    "bandit",
+    "sea",
+    "tropical",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_pirate_cutlass#0",
+    "batch": "fb_foes_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:21.864Z"
+}

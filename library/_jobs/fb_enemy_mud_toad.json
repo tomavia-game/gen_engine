@@ -1,0 +1,131 @@
+{
+ "job": "fb_enemy_mud_toad",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_mud_toad",
+   "kind": "enemy",
+   "name": "Mud Toad",
+   "tags": [
+    "mud",
+    "toad",
+    "frog",
+    "warty",
+    "enemy",
+    "swamp",
+    "hopper",
+    "lobber",
+    "chaser",
+    "animal",
+    "yellow",
+    "pale",
+    "plump",
+    "olive",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a plump warty olive toad with yellow eyes, a pale belly and wet mud-caked skin; suits the hopper, lobber, chaser archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer",
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_mud_toad.webp",
+   "w": 2000,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 299,
+      "h": 259,
+      "px": 140,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 301,
+      "y": 16,
+      "w": 360,
+      "h": 258,
+      "px": 132,
+      "py": 258
+     },
+     {
+      "x": 663,
+      "y": 7,
+      "w": 315,
+      "h": 267,
+      "px": 155,
+      "py": 267
+     }
+    ],
+    "tell": [
+     {
+      "x": 980,
+      "y": 14,
+      "w": 317,
+      "h": 260,
+      "px": 145,
+      "py": 260
+     }
+    ],
+    "attack": [
+     {
+      "x": 1299,
+      "y": 16,
+      "w": 391,
+      "h": 258,
+      "px": 170,
+      "py": 258
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1692,
+      "y": 0,
+      "w": 308,
+      "h": 274,
+      "px": 124,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 37,
+   "hueShare": 0.979,
+   "colors": [
+    "#674829",
+    "#a78837",
+    "#3a2615",
+    "#886736",
+    "#dbb776"
+   ],
+   "roles": [
+    "animal",
+    "hopper",
+    "lobber",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_mud_toad#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:26:59.949Z"
+}

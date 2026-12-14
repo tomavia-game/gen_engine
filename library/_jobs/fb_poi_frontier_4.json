@@ -1,0 +1,138 @@
+{
+ "job": "fb_poi_frontier_4",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_timber_water_tower",
+   "kind": "prop",
+   "name": "Timber Water Tower",
+   "tags": [
+    "timber",
+    "water",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "wooden",
+    "tank",
+    "tall"
+   ],
+   "desc": "A wooden water tank on tall timber legs with a hanging spout.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_timber_water_tower.webp",
+   "w": 338,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 338,
+      "h": 512,
+      "px": 169,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.967,
+   "colors": [
+    "#472718",
+    "#d57a36",
+    "#874726",
+    "#b45c2a",
+    "#f7a747"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "tower"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_4#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_mine_entrance",
+   "kind": "prop",
+   "name": "Mine Entrance",
+   "tags": [
+    "mine",
+    "entrance",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "cave",
+    "timbered",
+    "rocky",
+    "hill"
+   ],
+   "desc": "A timbered mine entrance in a rocky hill with ore cart rails running out.",
+   "biomes": [
+    "desert",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_mine_entrance.webp",
+   "w": 481,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 481,
+      "h": 512,
+      "px": 241,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.816,
+   "colors": [
+    "#472819",
+    "#c87639",
+    "#695449",
+    "#874827",
+    "#a78668"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "cave",
+    "mine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_4#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:08.541Z"
+}

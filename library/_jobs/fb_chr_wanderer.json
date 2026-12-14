@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_wanderer",
+ "group": "fb_folk_wasteland",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_wanderer",
+   "kind": "character",
+   "name": "Wanderer",
+   "tags": [
+    "wanderer",
+    "npc",
+    "adult",
+    "man",
+    "wasteland",
+    "pedestrian",
+    "drifter",
+    "traveller",
+    "post apocalyptic",
+    "grey",
+    "lean",
+    "long",
+    "tattered",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a wasteland open world: a lean adult man wanderer in a long tattered grey duster coat with a scarf over the mouth and a bedroll on the back.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "character/chr_fb_wanderer.webp",
+   "w": 1156,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 129,
+      "h": 320,
+      "px": 80,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 131,
+      "y": 17,
+      "w": 222,
+      "h": 315,
+      "px": 127,
+      "py": 315
+     },
+     {
+      "x": 355,
+      "y": 19,
+      "w": 211,
+      "h": 313,
+      "px": 110,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 568,
+      "y": 8,
+      "w": 189,
+      "h": 324,
+      "px": 85,
+      "py": 324
+     },
+     {
+      "x": 759,
+      "y": 0,
+      "w": 184,
+      "h": 332,
+      "px": 85,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 945,
+      "y": 18,
+      "w": 211,
+      "h": 314,
+      "px": 122,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.99,
+   "colors": [
+    "#563a27",
+    "#765638",
+    "#8a7359",
+    "#361b0d",
+    "#e4ab75"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "wasteland"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_wanderer#1",
+    "batch": "fb_folk_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:36.163Z"
+}

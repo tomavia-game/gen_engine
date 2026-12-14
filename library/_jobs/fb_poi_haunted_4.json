@@ -1,0 +1,147 @@
+{
+ "job": "fb_poi_haunted_4",
+ "group": "fb_poi_haunted",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_witch_hut",
+   "kind": "prop",
+   "name": "Witch Hut",
+   "tags": [
+    "witch",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "shop",
+    "crooked",
+    "stilts",
+    "cauldron",
+    "herbs"
+   ],
+   "desc": "A hut on crooked stilts with a cauldron and herbs by the door.",
+   "biomes": [
+    "swamp",
+    "haunted"
+   ],
+   "file": "prop/prop_poi_witch_hut.webp",
+   "w": 401,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 401,
+      "h": 512,
+      "px": 201,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.825,
+   "colors": [
+    "#29140a",
+    "#774629",
+    "#a66837",
+    "#562b19",
+    "#c98646"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "shop",
+    "witch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_4#1",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_fog_lantern_jetty",
+   "kind": "prop",
+   "name": "Fog Lantern Jetty",
+   "tags": [
+    "fog",
+    "lantern",
+    "jetty",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "dock",
+    "fishing",
+    "rotting",
+    "lanterns",
+    "posts",
+    "flat"
+   ],
+   "desc": "A rotting jetty with lanterns on posts and a flat punt boat.",
+   "biomes": [
+    "swamp",
+    "haunted"
+   ],
+   "file": "prop/prop_poi_fog_lantern_jetty.webp",
+   "w": 512,
+   "h": 493,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 493,
+      "px": 256,
+      "py": 493
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.876,
+   "colors": [
+    "#583925",
+    "#180a04",
+    "#875837",
+    "#b57b57",
+    "#585944"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "dock",
+    "fishing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_4#1",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:38.852Z"
+}

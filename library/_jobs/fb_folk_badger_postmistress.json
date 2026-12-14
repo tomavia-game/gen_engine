@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_badger_postmistress",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_badger_postmistress",
+   "kind": "character",
+   "name": "Badger Postmistress",
+   "tags": [
+    "badger",
+    "postmistress",
+    "npc",
+    "villager",
+    "village",
+    "library",
+    "forest",
+    "crystal cave",
+    "mail",
+    "post",
+    "elder",
+    "animal",
+    "green",
+    "grey",
+    "brass"
+   ],
+   "desc": "NPC: an old grey badger postmistress with round spectacles, a green postal apron, a brass bell at the belt and a stack of sealed letters.",
+   "biomes": [
+    "village",
+    "library",
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "crystal_cave"
+   ],
+   "file": "character/npc_badger_postmistress.webp",
+   "w": 1354,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 199,
+      "h": 320,
+      "px": 107,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 201,
+      "y": 3,
+      "w": 218,
+      "h": 317,
+      "px": 112,
+      "py": 317
+     },
+     {
+      "x": 421,
+      "y": 4,
+      "w": 207,
+      "h": 316,
+      "px": 113,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 630,
+      "y": 16,
+      "w": 218,
+      "h": 304,
+      "px": 90,
+      "py": 304
+     }
+    ],
+    "cast": [
+     {
+      "x": 850,
+      "y": 1,
+      "w": 238,
+      "h": 319,
+      "px": 106,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1090,
+      "y": 6,
+      "w": 264,
+      "h": 314,
+      "px": 171,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.856,
+   "colors": [
+    "#876a57",
+    "#36190a",
+    "#e8cba7",
+    "#6a6432",
+    "#67381b"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_badger_postmistress#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:00.915Z"
+}

@@ -1,0 +1,128 @@
+{
+ "job": "fb_enm_red_eyed_raven",
+ "group": "fb_foes_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_red_eyed_raven",
+   "kind": "enemy",
+   "name": "Red-Eyed Raven",
+   "tags": [
+    "red",
+    "eyed",
+    "raven",
+    "enemy",
+    "haunted",
+    "flyer",
+    "swarm",
+    "flying",
+    "bird",
+    "night",
+    "black",
+    "glowing",
+    "ragged",
+    "feathers"
+   ],
+   "desc": "A haunted enemy, a big black raven with ragged feathers and glowing red eyes; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "enemy/enm_fb_red_eyed_raven.webp",
+   "w": 1490,
+   "h": 241,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 241,
+      "px": 83,
+      "py": 241
+     }
+    ],
+    "walk": [
+     {
+      "x": 206,
+      "y": 105,
+      "w": 303,
+      "h": 136,
+      "px": 119,
+      "py": 136
+     },
+     {
+      "x": 511,
+      "y": 79,
+      "w": 226,
+      "h": 162,
+      "px": 88,
+      "py": 162
+     }
+    ],
+    "tell": [
+     {
+      "x": 739,
+      "y": 37,
+      "w": 242,
+      "h": 204,
+      "px": 124,
+      "py": 204
+     }
+    ],
+    "attack": [
+     {
+      "x": 983,
+      "y": 15,
+      "w": 243,
+      "h": 226,
+      "px": 197,
+      "py": 226
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1228,
+      "y": 14,
+      "w": 262,
+      "h": 227,
+      "px": 165,
+      "py": 227
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.208,
+   "colors": [
+    "#4b434a",
+    "#2a252a",
+    "#776865",
+    "#988576",
+    "#190d09"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ff6a50"
+   },
+   "roles": [
+    "flying",
+    "bird",
+    "raven",
+    "night",
+    "haunted",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_red_eyed_raven#0",
+    "batch": "fb_foes_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:20.023Z"
+}

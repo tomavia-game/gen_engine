@@ -2,8 +2,19 @@ import { mkdir, readFile, readdir, rename, rm, writeFile, copyFile as fsCopyFile
 import { existsSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
-import type { AssetManifest, ReferenceCard, Shot } from "@gen/spec";
-import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type StoredJob } from "./types";
+import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type ReferenceCard, type Shot, type TelemetryBatch } from "@gen/spec";
+import { dayKey } from "../util";
+import {
+  EMPTY_MANIFEST,
+  type PlayData,
+  TELEMETRY_DAY_RE,
+  telemetryKey,
+  type PutOptions,
+  type Storage,
+  type StoredGame,
+  type StoredJob,
+  type StoredTelemetry,
+} from "./types";
 import type { Job } from "@gen/spec";
 
 /**
@@ -13,7 +24,11 @@ import type { Job } from "@gen/spec";
  * Layout:
  *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json (and <jobId>.started.json), db/counters/<name>.json,
  *   db/refs/<gameId>.json (reference cards)
+ *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
+ *   db/teldata.json             the live copy of the play-data aggregates (private)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
+ *   <dataDir>/telemetry/<day>/<ms>#<random>.json   raw play telemetry, { receivedAt, batch };
+ *                                outside files/, so /api/files/ can never serve it
  * The library is read in place from <libraryDir> and served as /api/files/lib/...
  */
 export class LocalStorage implements Storage {
@@ -103,14 +118,20 @@ export class LocalStorage implements Storage {
   }
 
   async putGame(game: StoredGame): Promise<void> {
-    await this.withLock(`game:${game.id}`, () => this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game)));
+    await this.withLock(`game:${game.id}`, async () => {
+      const cur = await this.getGame(game.id);
+      game.rev = Math.max(cur?.rev ?? 0, game.rev ?? 0) + 1;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+    });
   }
 
-  async putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean> {
+  async putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean> {
     return this.withLock(`game:${game.id}`, async () => {
       const cur = await this.getGame(game.id);
-      if (expectedVersion === null ? cur !== null : !cur || cur.version !== expectedVersion) return false;
-      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+      if (expected === null ? cur !== null : !cur || (cur.rev ?? 0) !== (expected.rev ?? 0)) return false;
+      const rev = (expected?.rev ?? 0) + 1;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify({ ...game, rev }));
+      game.rev = rev;
       return true;
     });
   }
@@ -228,6 +249,86 @@ export class LocalStorage implements Storage {
     const to = this.filePath(toKey);
     await mkdir(dirname(to), { recursive: true });
     await fsCopyFile(this.filePath(fromKey), to);
+  }
+
+  async getTelemetryPending(gameId: string): Promise<unknown | null> {
+    return this.readJson<unknown>(this.db("telpending", `${encodeURIComponent(gameId)}.json`));
+  }
+
+  async putTelemetryPending(gameId: string, value: unknown): Promise<void> {
+    await this.writeAtomic(this.db("telpending", `${encodeURIComponent(gameId)}.json`), JSON.stringify(value));
+  }
+
+  async deleteTelemetryPending(gameId: string): Promise<void> {
+    await rm(this.db("telpending", `${encodeURIComponent(gameId)}.json`), { force: true });
+  }
+
+  async getOrCreateDailySecret(day: string): Promise<string> {
+    if (!TELEMETRY_DAY_RE.test(day)) throw new Error(`Invalid day: ${day}`);
+    return this.withLock(`salt:${day}`, async () => {
+      const path = this.db("telsalt", `${day}.json`);
+      const cur = await this.readJson<{ salt?: unknown }>(path).catch(() => null);
+      if (cur && typeof cur.salt === "string" && cur.salt.length >= 32) return cur.salt;
+      const salt = randomBytes(32).toString("hex");
+      await this.writeAtomic(path, JSON.stringify({ salt }));
+      // Days older than two are forgotten, as the AWS items expire.
+      await this.dropOldSalts(day);
+      return salt;
+    });
+  }
+
+  private async dropOldSalts(today: string): Promise<void> {
+    const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - 2 * 86_400_000).toISOString().slice(0, 10);
+    let names: string[];
+    try {
+      names = await readdir(this.db("telsalt"));
+    } catch {
+      return;
+    }
+    for (const n of names) if (n.endsWith(".json") && n.slice(0, -5) < cutoff) await rm(this.db("telsalt", n), { force: true });
+  }
+
+  async putPlayData(data: PlayData): Promise<void> {
+    // One file written by rename: a reader sees the old file or the new one.
+    await this.writeAtomic(this.db("teldata.json"), JSON.stringify(data));
+  }
+
+  async getPlayData(): Promise<PlayData | null> {
+    const d = await this.readJson<Partial<PlayData>>(this.db("teldata.json")).catch(() => null);
+    if (!d || typeof d !== "object" || typeof d.at !== "number") return null;
+    return { lessons: d.lessons ?? null, calibration: d.calibration ?? null, index: d.index ?? null, at: d.at };
+  }
+
+  async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
+    const path = join(this.dataDir, "telemetry", dayKey(receivedAt), `${telemetryKey(receivedAt)}.json`);
+    await this.writeAtomic(path, JSON.stringify({ receivedAt, batch }));
+  }
+
+  async listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]> {
+    if (!TELEMETRY_DAY_RE.test(day) || limit <= 0) return [];
+    const dir = join(this.dataDir, "telemetry", day);
+    let names: string[];
+    try {
+      names = await readdir(dir);
+    } catch {
+      return [];
+    }
+    // Keys are fixed length, so file-name order is arrival order (as the AWS sort key).
+    const keys = names
+      .filter((n) => n.endsWith(".json"))
+      .map((n) => n.slice(0, -".json".length))
+      .filter((k) => afterKey === null || k > afterKey)
+      .sort();
+    const oldest = Date.now() - TELEMETRY_LIMITS.retentionDays * 86_400_000;
+    const out: StoredTelemetry[] = [];
+    for (const key of keys) {
+      const rec = await this.readJson<{ receivedAt?: unknown; batch?: unknown }>(join(dir, `${key}.json`)).catch(() => null);
+      const batch = rec ? parseTelemetryBatch(rec.batch) : null;
+      if (!rec || !batch || typeof rec.receivedAt !== "number" || rec.receivedAt < oldest) continue;
+      out.push({ day, key, receivedAt: rec.receivedAt, batch });
+      if (out.length >= limit) break;
+    }
+    return out;
   }
 
   publicUrl(key: string): string {

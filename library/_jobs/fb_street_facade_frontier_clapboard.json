@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_frontier_clapboard",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_frontier_clapboard",
+   "kind": "texture",
+   "name": "Frontier Clapboard Facade",
+   "tags": [
+    "frontier",
+    "clapboard",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "desert",
+    "wall",
+    "building",
+    "storey",
+    "wood",
+    "western",
+    "sun",
+    "faded",
+    "wooden"
+   ],
+   "desc": "Seamless facade texture for desert: a sun-faded wooden false-front wall of horizontal boards: one storey with one tall window and a plank ledge along the bottom.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/tex_fb_facade_frontier_clapboard.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.916,
+   "colors": [
+    "#e5b868",
+    "#c69b59",
+    "#757879",
+    "#e8c897",
+    "#987549"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "wood",
+    "frontier",
+    "western"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_frontier_clapboard#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:48.098Z"
+}

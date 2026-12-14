@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_wilds_4",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_mossy_arch_ruin",
+   "kind": "prop",
+   "name": "Mossy Arch Ruin",
+   "tags": [
+    "mossy",
+    "arch",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "broken",
+    "stone",
+    "archway",
+    "fallen"
+   ],
+   "desc": "A broken mossy stone archway with fallen columns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_mossy_arch_ruin.webp",
+   "w": 463,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 463,
+      "h": 512,
+      "px": 232,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.858,
+   "colors": [
+    "#685847",
+    "#482a07",
+    "#a78768",
+    "#d6ab77",
+    "#e9c697"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "ruin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_4#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_jungle_temple_ruin",
+   "kind": "prop",
+   "name": "Jungle Temple Ruin",
+   "tags": [
+    "jungle",
+    "temple",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "dark",
+    "vine",
+    "choked",
+    "stepped",
+    "stone"
+   ],
+   "desc": "A vine-choked stepped stone ruin with a dark doorway.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_poi_jungle_temple_ruin.webp",
+   "w": 444,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 444,
+      "h": 512,
+      "px": 222,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.724,
+   "colors": [
+    "#282626",
+    "#675848",
+    "#c9a578",
+    "#967958",
+    "#888727"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "ruin",
+    "temple"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_4#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:47.087Z"
+}

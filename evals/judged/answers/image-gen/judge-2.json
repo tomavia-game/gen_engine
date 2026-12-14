@@ -1,0 +1,258 @@
+{
+ "scores": {
+  "backdrop-r1": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "E": {
+    "style": 2,
+    "readability": 3,
+    "faithfulness": 2
+   }
+  },
+  "boss-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 2,
+    "readability": 3,
+    "faithfulness": 2
+   },
+   "E": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "character-r1": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "D": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "E": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  },
+  "effects-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 2
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "D": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "enemy-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 2
+   },
+   "E": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "items-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 2
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "D": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "props-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 2,
+    "readability": 3,
+    "faithfulness": 2
+   },
+   "D": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "texture-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "vehicle-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  }
+ },
+ "notes": {
+  "backdrop-r1": "All show terraced tea hills with huts and trees; E is on a baked checkerboard with a more photographic finish, D is dark and noisy, and the others add distant ridges or faded edge ghosts.",
+  "boss-r1": "All four poses are present everywhere; B has the clearest outline, bell and silhouette, C is muddy, and D is a realistic render on a checkerboard background.",
+  "character-r1": "All have six poses of the right girl; D has the cleanest chibi outline and a true lighting pole, A and B carry a hanging lantern instead, and E sits on a checkerboard.",
+  "effects-r1": "Every sheet has the nine effects in order but none is transparent (cream fill, or a checkerboard for B, which is also pale and outline-free), so faithfulness is capped.",
+  "enemy-r1": "C best matches the brief with round rivet eyes, clear wind-up and storybook outline; B is glossier and adds a wind-up key, A has glowing eyes, and D is on a checkerboard.",
+  "items-r1": "All sixteen items are present and readable in every sheet, but all have an opaque background (B a checkerboard), and all are more detailed than the simple library icons.",
+  "props-r1": "All nine props are present but on opaque backgrounds; B is softest and closest to the library hand, D is over-detailed, and C is near-photographic on a checkerboard.",
+  "texture-r1": "E and A are calm cracked square tiles with grass in the joints; B and D lose the grass and cracks into irregular pavers, and C and D are over-saturated.",
+  "vehicle-r1": "A and B give six consistent, correctly ordered views of the scooter; C's rear three-quarter view is ambiguous, D adds a roof and windscreen that were not asked for, and E is on a checkerboard."
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "job": "fb_boss_ghost_postmaster",
+ "group": "fb_bosses",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_ghost_postmaster",
+   "kind": "boss",
+   "name": "Ghost Postmaster",
+   "tags": [
+    "ghost",
+    "postmaster",
+    "postman",
+    "mail",
+    "letters",
+    "envelope",
+    "courier",
+    "boss",
+    "shadow",
+    "spirit",
+    "undead",
+    "humanoid",
+    "flying",
+    "giant",
+    "grey"
+   ],
+   "desc": "A shadow boss, a tall drowned ghost postman in a tattered grey postal coat and peaked cap, glowing pale eyes, a swirl of floating sealed letters around him; suits fan, summon, teleport_strike attack patterns.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library",
+    "ruins",
+    "crypt",
+    "village",
+    "city",
+    "beach",
+    "mountain"
+   ],
+   "file": "boss/bos_ghost_postmaster.webp",
+   "w": 1683,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 419,
+      "h": 501,
+      "px": 190,
+      "py": 501
+     }
+    ],
+    "tell": [
+     {
+      "x": 421,
+      "y": 25,
+      "w": 571,
+      "h": 476,
+      "px": 289,
+      "py": 476
+     }
+    ],
+    "attack": [
+     {
+      "x": 994,
+      "y": 74,
+      "w": 689,
+      "h": 427,
+      "px": 255,
+      "py": 427
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 503,
+      "w": 495,
+      "h": 484,
+      "px": 207,
+      "py": 484
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.457,
+   "colors": [
+    "#362926",
+    "#776967",
+    "#574948",
+    "#988678",
+    "#d9c4a9"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "spirit",
+    "undead",
+    "humanoid",
+    "flying",
+    "giant",
+    "fan",
+    "summon",
+    "teleport_strike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_ghost_postmaster#1",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:53:11.760Z"
+}

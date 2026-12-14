@@ -1,7 +1,7 @@
 {
  "job": "fb_veh_wreck_hover_dirs",
  "group": "fb_state_wrecks",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -26,92 +26,92 @@
    "desc": "Wrecked vehicle for every hover of that size class, in the six views of a vehicle sheet: burnt-out hover car wreck with no wheels resting flat on its belly, a dead hulk: rounded body burnt to soot black and dull grey, canopy glass gone, thruster pads dark and cracked.",
    "biomes": [],
    "file": "vehicle/veh_wreck_hover_dirs.webp",
-   "w": 1946,
-   "h": 259,
+   "w": 1803,
+   "h": 290,
    "frames": {
     "dir": [
      {
       "x": 0,
-      "y": 1,
-      "w": 252,
-      "h": 258,
-      "px": 126,
-      "py": 258
+      "y": 0,
+      "w": 232,
+      "h": 290,
+      "px": 116,
+      "py": 290
      },
      {
-      "x": 254,
-      "y": 22,
-      "w": 321,
-      "h": 237,
-      "px": 161,
-      "py": 237
+      "x": 234,
+      "y": 45,
+      "w": 279,
+      "h": 245,
+      "px": 140,
+      "py": 245
      },
      {
-      "x": 577,
-      "y": 79,
-      "w": 383,
-      "h": 180,
-      "px": 192,
-      "py": 180
+      "x": 515,
+      "y": 114,
+      "w": 368,
+      "h": 176,
+      "px": 184,
+      "py": 176
      },
      {
-      "x": 962,
-      "y": 27,
-      "w": 321,
-      "h": 232,
-      "px": 161,
-      "py": 232
+      "x": 885,
+      "y": 75,
+      "w": 289,
+      "h": 215,
+      "px": 145,
+      "py": 215
      },
      {
-      "x": 1285,
-      "y": 17,
-      "w": 276,
-      "h": 242,
-      "px": 138,
-      "py": 242
+      "x": 1176,
+      "y": 36,
+      "w": 240,
+      "h": 254,
+      "px": 120,
+      "py": 254
      }
     ],
     "top": [
      {
-      "x": 1563,
-      "y": 0,
-      "w": 383,
-      "h": 259,
-      "px": 192,
-      "py": 130
+      "x": 1418,
+      "y": 66,
+      "w": 385,
+      "h": 224,
+      "px": 193,
+      "py": 112
      }
     ],
     "idle": [
      {
       "x": 0,
-      "y": 1,
-      "w": 252,
-      "h": 258,
-      "px": 126,
-      "py": 258
+      "y": 0,
+      "w": 232,
+      "h": 290,
+      "px": 116,
+      "py": 290
      }
     ],
     "wreck": [
      {
-      "x": 254,
-      "y": 22,
-      "w": 321,
-      "h": 237,
-      "px": 161,
-      "py": 237
+      "x": 234,
+      "y": 45,
+      "w": 279,
+      "h": 245,
+      "px": 140,
+      "py": 245
      }
     ]
    },
    "tiles": 1.6,
    "facing": "none",
-   "hue": 18,
-   "hueShare": 0.688,
+   "hue": 20,
+   "hueShare": 0.42,
    "colors": [
-    "#251b17",
-    "#473a36",
-    "#68544a",
-    "#977867",
-    "#975847"
+    "#352c27",
+    "#574a45",
+    "#786a65",
+    "#19120d",
+    "#95847a"
    ],
    "roles": [
     "wreck",
@@ -120,11 +120,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_veh_wreck_hover_dirs#0",
+    "sheet": "fb_veh_wreck_hover_dirs#1",
     "batch": "fb_state_wrecks"
    },
    "dirs": 5
   }
  ],
- "finishedAt": "2026-12-14T06:56:13.051Z"
+ "finishedAt": "2026-12-14T07:01:09.841Z"
 }

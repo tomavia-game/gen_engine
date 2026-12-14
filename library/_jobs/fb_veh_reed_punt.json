@@ -1,0 +1,123 @@
+{
+ "job": "fb_veh_reed_punt",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 442/388/188/353/405 differ too much"
+ ],
+ "assets": [
+  {
+   "id": "veh_fb_reed_punt",
+   "kind": "vehicle",
+   "name": "Reed Punt",
+   "tags": [
+    "reed",
+    "punt",
+    "vehicle",
+    "boat",
+    "haunted",
+    "swamp",
+    "rustic",
+    "water",
+    "green",
+    "narrow",
+    "flat",
+    "bottomed",
+    "bundled",
+    "directional"
+   ],
+   "desc": "Vehicle: narrow flat-bottomed punt boat made of bundled green reeds with a long wooden pole lying in it. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_reed_punt.webp",
+   "w": 1563,
+   "h": 301,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 146,
+      "h": 301,
+      "px": 73,
+      "py": 301
+     },
+     {
+      "x": 148,
+      "y": 36,
+      "w": 239,
+      "h": 265,
+      "px": 120,
+      "py": 265
+     },
+     {
+      "x": 389,
+      "y": 175,
+      "w": 379,
+      "h": 126,
+      "px": 190,
+      "py": 126
+     },
+     {
+      "x": 770,
+      "y": 61,
+      "w": 255,
+      "h": 240,
+      "px": 128,
+      "py": 240
+     },
+     {
+      "x": 1027,
+      "y": 25,
+      "w": 150,
+      "h": 276,
+      "px": 75,
+      "py": 276
+     }
+    ],
+    "top": [
+     {
+      "x": 1179,
+      "y": 172,
+      "w": 384,
+      "h": 129,
+      "px": 192,
+      "py": 65
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 146,
+      "h": 301,
+      "px": 73,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 46,
+   "hueShare": 0.918,
+   "colors": [
+    "#585826",
+    "#393716",
+    "#787634",
+    "#a89746",
+    "#d9c677"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "haunted"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_reed_punt#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:48.701Z"
+}

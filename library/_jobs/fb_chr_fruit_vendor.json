@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_fruit_vendor",
+ "group": "fb_folk_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_fruit_vendor",
+   "kind": "character",
+   "name": "Fruit Vendor",
+   "tags": [
+    "fruit",
+    "vendor",
+    "npc",
+    "adult",
+    "woman",
+    "tropical",
+    "pedestrian",
+    "market",
+    "food",
+    "island",
+    "yellow",
+    "cheerful",
+    "wide",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: a cheerful adult woman fruit vendor with a wide woven sun hat, a yellow sundress and a basket of mangoes and bananas.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_fruit_vendor.webp",
+   "w": 972,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 126,
+      "h": 320,
+      "px": 61,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 128,
+      "y": 4,
+      "w": 177,
+      "h": 316,
+      "px": 92,
+      "py": 316
+     },
+     {
+      "x": 307,
+      "y": 5,
+      "w": 176,
+      "h": 315,
+      "px": 92,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 485,
+      "y": 0,
+      "w": 167,
+      "h": 320,
+      "px": 62,
+      "py": 320
+     },
+     {
+      "x": 654,
+      "y": 1,
+      "w": 154,
+      "h": 319,
+      "px": 64,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 810,
+      "y": 3,
+      "w": 162,
+      "h": 317,
+      "px": 73,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.974,
+   "colors": [
+    "#f9c55a",
+    "#e99a65",
+    "#683718",
+    "#a96628",
+    "#3a2318"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_fruit_vendor#0",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:15.249Z"
+}

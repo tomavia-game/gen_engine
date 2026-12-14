@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_island_elder",
+ "group": "fb_folk_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_island_elder",
+   "kind": "character",
+   "name": "Island Elder",
+   "tags": [
+    "island",
+    "elder",
+    "npc",
+    "adult",
+    "man",
+    "tropical",
+    "pedestrian",
+    "village",
+    "blue",
+    "white",
+    "elderly",
+    "short",
+    "beard",
+    "straw",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: an elderly man with a short white beard, a straw hat, a loose blue flowered shirt and a carved walking stick.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_island_elder.webp",
+   "w": 1008,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 123,
+      "h": 320,
+      "px": 53,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 6,
+      "w": 184,
+      "h": 315,
+      "px": 93,
+      "py": 315
+     },
+     {
+      "x": 311,
+      "y": 10,
+      "w": 184,
+      "h": 311,
+      "px": 94,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 497,
+      "y": 2,
+      "w": 164,
+      "h": 319,
+      "px": 54,
+      "py": 319
+     },
+     {
+      "x": 663,
+      "y": 0,
+      "w": 156,
+      "h": 321,
+      "px": 56,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 821,
+      "y": 6,
+      "w": 187,
+      "h": 315,
+      "px": 84,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.799,
+   "colors": [
+    "#eaa669",
+    "#d5b78a",
+    "#764a29",
+    "#a58b67",
+    "#b87747"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_island_elder#0",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:13.381Z"
+}

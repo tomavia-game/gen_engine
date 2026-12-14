@@ -1,0 +1,440 @@
+{
+ "job": "fb_animals_far_haunted",
+ "group": "fb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_shaggy_alien_beast",
+   "kind": "creature",
+   "name": "Shaggy Alien Beast",
+   "tags": [
+    "shaggy",
+    "alien",
+    "beast",
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "prey",
+    "scifi",
+    "grazer",
+    "blue",
+    "gentle"
+   ],
+   "desc": "Animal (herd, steed, prey): a big gentle shaggy blue alien herd beast with four stubby legs and two long curling horns, side view facing right.",
+   "biomes": [
+    "alien",
+    "space_station",
+    "snow"
+   ],
+   "file": "creature/crt_shaggy_alien_beast.webp",
+   "w": 384,
+   "h": 346,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 346,
+      "px": 192,
+      "py": 346
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 205,
+   "hueShare": 0.422,
+   "colors": [
+    "#7896a7",
+    "#a6b8b8",
+    "#5a748a",
+    "#e8d9b7",
+    "#475769"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "prey",
+    "alien",
+    "scifi",
+    "grazer",
+    "shaggy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_far_haunted#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_alien_runner",
+   "kind": "creature",
+   "name": "Alien Runner",
+   "tags": [
+    "alien",
+    "runner",
+    "animal",
+    "creature",
+    "steed",
+    "prey",
+    "scifi",
+    "bird",
+    "riding",
+    "orange",
+    "tall",
+    "legged"
+   ],
+   "desc": "Animal (steed, prey): a tall two-legged alien runner bird with orange feathers, a long neck and a bare back, side view facing right.",
+   "biomes": [
+    "alien",
+    "desert",
+    "space_station"
+   ],
+   "file": "creature/crt_alien_runner.webp",
+   "w": 367,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 367,
+      "h": 384,
+      "px": 184,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.999,
+   "colors": [
+    "#e89749",
+    "#683819",
+    "#ca7439",
+    "#967a67",
+    "#985837"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "prey",
+    "alien",
+    "scifi",
+    "bird",
+    "runner",
+    "riding"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_far_haunted#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_pet_drone",
+   "kind": "creature",
+   "name": "Pet Drone",
+   "tags": [
+    "pet",
+    "drone",
+    "animal",
+    "creature",
+    "scifi",
+    "robot",
+    "machine",
+    "flying",
+    "glowing",
+    "blue",
+    "white",
+    "round",
+    "hovering"
+   ],
+   "desc": "Animal (pet): a small round hovering pet drone of white panels with one friendly glowing blue eye and two little rotors, side view facing right.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "downtown",
+    "alien",
+    "factory"
+   ],
+   "file": "creature/crt_pet_drone.webp",
+   "w": 384,
+   "h": 248,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 248,
+      "px": 192,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.336,
+   "colors": [
+    "#f3e5c8",
+    "#d9c6a9",
+    "#99c4c8",
+    "#b6a998",
+    "#686767"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "scifi",
+    "robot",
+    "drone",
+    "machine",
+    "flying",
+    "glowing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_far_haunted#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_ghost_hound",
+   "kind": "creature",
+   "name": "Ghost Hound",
+   "tags": [
+    "ghost",
+    "hound",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "fantasy",
+    "dog",
+    "spirit",
+    "glowing",
+    "spooky",
+    "blue",
+    "translucent",
+    "ghostly",
+    "softly"
+   ],
+   "desc": "Animal (pet, prey): a translucent ghostly hound with a softly glowing blue outline and a wispy tail, side view facing right.",
+   "biomes": [
+    "haunted",
+    "crypt"
+   ],
+   "file": "creature/crt_ghost_hound.webp",
+   "w": 384,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 307,
+      "px": 192,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 202,
+   "hueShare": 0.825,
+   "colors": [
+    "#b8e6f7",
+    "#97bad8",
+    "#e6fbfc",
+    "#76bbf3",
+    "#569ad8"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "fantasy",
+    "ghost",
+    "dog",
+    "hound",
+    "spirit",
+    "glowing",
+    "spooky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_far_haunted#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_ghost_horse",
+   "kind": "creature",
+   "name": "Ghost Horse",
+   "tags": [
+    "ghost",
+    "horse",
+    "animal",
+    "creature",
+    "steed",
+    "fantasy",
+    "spirit",
+    "riding",
+    "glowing",
+    "spooky",
+    "blue",
+    "white",
+    "translucent",
+    "ghostly"
+   ],
+   "desc": "Animal (steed): a translucent blue-white ghostly horse with a wispy mane, glowing eyes and a bare back, side view facing right.",
+   "biomes": [
+    "haunted",
+    "crypt",
+    "castle"
+   ],
+   "file": "creature/crt_ghost_horse.webp",
+   "w": 384,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 326,
+      "px": 192,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "right",
+   "hue": 201,
+   "hueShare": 0.802,
+   "colors": [
+    "#b7e7f7",
+    "#96bad8",
+    "#e6fbfc",
+    "#7ac4f4",
+    "#5aa9e9"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "fantasy",
+    "ghost",
+    "horse",
+    "spirit",
+    "riding",
+    "glowing",
+    "spooky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_far_haunted#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_glow_moth",
+   "kind": "creature",
+   "name": "Glow Moth",
+   "tags": [
+    "glow",
+    "moth",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "insect",
+    "night",
+    "glowing",
+    "spooky",
+    "green",
+    "white",
+    "pale",
+    "soft"
+   ],
+   "desc": "Animal (prey, pet): a big soft white moth with pale green glowing spots on its wings, resting with wings open, side view facing right.",
+   "biomes": [
+    "haunted",
+    "forest",
+    "swamp",
+    "jungle"
+   ],
+   "file": "creature/crt_glow_moth.webp",
+   "w": 384,
+   "h": 218,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 218,
+      "px": 192,
+      "py": 218
+     }
+    ]
+   },
+   "tiles": 0.45,
+   "facing": "right",
+   "hue": 42,
+   "hueShare": 0.531,
+   "colors": [
+    "#d8caa7",
+    "#b8b997",
+    "#785936",
+    "#f3f7c8",
+    "#a89777"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "insect",
+    "moth",
+    "night",
+    "glowing",
+    "spooky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_far_haunted#0",
+    "batch": "fb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:00:52.926Z"
+}

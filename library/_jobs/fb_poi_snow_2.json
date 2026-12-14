@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_snow_2",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_fur_trading_post",
+   "kind": "prop",
+   "name": "Fur Trading Post",
+   "tags": [
+    "fur",
+    "trading",
+    "post",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "shop",
+    "armory",
+    "log",
+    "furs",
+    "skis"
+   ],
+   "desc": "A log trading post with furs, skis and snowshoes hanging on the porch.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_fur_trading_post.webp",
+   "w": 450,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 450,
+      "h": 512,
+      "px": 225,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.802,
+   "colors": [
+    "#482519",
+    "#f5eae9",
+    "#874729",
+    "#b86737",
+    "#d88647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "shop",
+    "armory",
+    "trading"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_2#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_ranger_station",
+   "kind": "prop",
+   "name": "Ranger Station",
+   "tags": [
+    "ranger",
+    "station",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "job",
+    "green",
+    "roofed",
+    "radio"
+   ],
+   "desc": "A green-roofed ranger station with a radio aerial, a snowy porch and a pinned notice board.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_ranger_station.webp",
+   "w": 413,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 413,
+      "h": 512,
+      "px": 207,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.615,
+   "colors": [
+    "#382718",
+    "#f5ebe9",
+    "#c87737",
+    "#985529",
+    "#767b58"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "station",
+    "job",
+    "ranger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_2#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:51.300Z"
+}
