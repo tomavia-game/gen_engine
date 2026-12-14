@@ -200,8 +200,10 @@ export interface HumanOptions {
   /** Skip the human stage (the cheap proofs still run). */
   off?: boolean;
   calibration?: PlayCalibration;
-  /** Wall-clock budget for the stage in milliseconds (default HUMAN_BUDGET_MS). */
+  /** Wall-clock budget for the stage in milliseconds (default HUMAN_BUDGET_MS). What is measured is bounded by `fightSeconds`; the clock only stops a run on a machine several times slower than expected. */
   budgetMs?: number;
+  /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */
+  fightSeconds?: number;
   /** Bot seeds per fight (default HUMAN_SEEDS). */
   seeds?: number;
 }

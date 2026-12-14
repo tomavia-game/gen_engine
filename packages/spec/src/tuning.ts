@@ -176,6 +176,8 @@ export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
 /** Bot seeds per measured fight, and the wall-clock budget of the human stage (ms). */
 export const HUMAN_SEEDS = 3;
 export const HUMAN_BUDGET_MS = 12_000;
+/** Simulated seconds of boss fighting the human stage may spend measuring and steering, all bosses of a game together. */
+export const HUMAN_FIGHT_SECONDS = 3000;
 
 /** Calibration from real play: entries with fewer samples are ignored; no value moves by more than `maxShift` times. */
 export const HUMAN_CALIBRATION = { minSamples: 30, maxShift: 1.5 } as const;

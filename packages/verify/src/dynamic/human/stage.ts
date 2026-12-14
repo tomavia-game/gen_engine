@@ -14,11 +14,11 @@
  *    keep missing, time per quest stage, the total against the game's stated length, and shop prices against
  *    what they held.
  *
- * It runs only on a game the earlier stages passed, inside a wall-clock budget, and says what it could not
+ * It runs only on a game the earlier stages passed, inside a budget of simulated fighting time, and says what it could not
  * afford. The result is `report.human`.
  */
 import {
-  HUMAN, HUMAN_BUDGET_MS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
+  HUMAN, HUMAN_BUDGET_MS, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import { hasErrors, type VerifyStage } from "../../pipeline";
@@ -80,6 +80,9 @@ export interface HumanBossBalance {
 export interface SteerOptions {
   seeds: number;
   rounds: number;
+  /** Simulated seconds of fighting this boss may cost (the deterministic budget). */
+  purse: { seconds: number };
+  /** Wall-clock safety only: far beyond what the purse allows on a healthy machine. */
   deadline: number;
   minutesPlayed: number;
   gunner?: boolean;
@@ -91,7 +94,7 @@ export interface SteerOptions {
  * models both as proportional and takes a damped step; the best measurement wins.
  */
 export function steerHumanBoss(
-  ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean) => HumanFight[], pass: HumanPass, limit: number, o: Pick<SteerOptions, "rounds" | "deadline">,
+  ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean) => HumanFight[], pass: HumanPass, limit: number, o: Pick<SteerOptions, "rounds" | "deadline" | "purse">,
 ): HumanBossBalance {
   let hp = base[`${ref}.hp`] ?? 1;
   let dmg = base[`${ref}.damage`] ?? 1;
@@ -126,7 +129,7 @@ export function steerHumanBoss(
   // Damage levels known to be too much and too little: once both are known the next try lies between them.
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
   let easyAt = 0;
-  while (rounds < o.rounds && best.miss > 0.999 && performance.now() < o.deadline) {
+  while (rounds < o.rounds && best.miss > 0.999 && o.purse.seconds > 0 && performance.now() < o.deadline) {
     rounds++;
     const s = step(fights, m.verdict);
     if (s.hpMul === 1 && s.dmgMul === 1) break;
@@ -147,7 +150,7 @@ export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string,
   const limit = triesToMeasure(profile, pass);
   const measure = (hp: number, dmg: number, probe = false) =>
     Array.from({ length: probe ? 1 : o.seeds }, (_, i) => humanFight(spec, world, ref, start, { ...base, [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, profile, seed * 31 + i, hints, {
-      tries: probe ? 1 : limit, minutesPlayed: o.minutesPlayed, cap: pass.seconds[1] * 2, hopeless: 40, deadline: o.deadline, gunner: o.gunner,
+      tries: probe ? 1 : limit, minutesPlayed: o.minutesPlayed, cap: pass.seconds[1] * 2, hopeless: 40, deadline: o.deadline, purse: o.purse, gunner: o.gunner,
     }));
   return steerHumanBoss(ref, base, measure, pass, limit, o);
 }
@@ -186,14 +189,19 @@ export const humanStage: VerifyStage = {
       const lostAtBoss = main?.run.result.outcome === "lost" && main.bot.bossStarts.length > 0;
       const proven = d.balance?.recheck ? d.balance.recheck.result.outcome === "won" : main?.run.result.outcome === "won" || lostAtBoss;
       // (A brief requirement the game misses is the ladder's business, not a reason to skip the person.)
-      if (!main || !proven || hasErrors(ctx.report.issues.filter((i) => i.code !== "checklist.fail"))) return;
+      // A stage replay that timed out although the whole run was won does not block either, as in the pipeline's own rule (stages/fixes.ts).
+      const won = main?.run.result.outcome === "won";
+      if (!main || !proven || hasErrors(ctx.report.issues.filter((i) => i.code !== "checklist.fail" && !(won && i.code === "inject.quest_stage")))) return;
       const t0 = performance.now();
       const spec = ctx.spec;
       const difficulty = spec.meta.difficulty as Difficulty;
       const pass = HUMAN_PASS[difficulty];
       const profile = calibrate(HUMAN[PROFILE_FOR[difficulty]], difficulty, ctx.options.human?.calibration);
       const budget = ctx.options.human?.budgetMs ?? HUMAN_BUDGET_MS;
-      const end = t0 + budget;
+      // The budget that decides what is measured is simulated time (the same on any machine); the clock is a
+      // safety far beyond it, and whatever it cuts is reported.
+      const hardEnd = t0 + budget * 4;
+      let fightSeconds = ctx.options.human?.fightSeconds ?? HUMAN_FIGHT_SECONDS;
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -207,16 +215,18 @@ export const humanStage: VerifyStage = {
       starts.forEach((s, k) => {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
-        if (performance.now() > end - 300) {
+        if (performance.now() > hardEnd) {
           unproven = true;
           issues.push(issue("human.unproven", `bosses[${bi}]`, `No time was left to fight ${s.ref} as the ${profile.id} profile.`));
           return;
         }
-        // Each boss gets its share of what is left; the last third is kept for the whole playthrough.
-        const share = (end - performance.now()) * 0.66 / (starts.length - k);
+        // Each boss gets its share of the simulated fighting time that is left.
+        const purse = { seconds: fightSeconds / (starts.length - k) };
+        fightSeconds -= purse.seconds;
         const out = balanceHumanBoss(spec, world, s.ref, s.at, balance, profile, pass, main.seed, d.hints, {
-          seeds, rounds: 4, deadline: performance.now() + share, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6,
+          seeds, rounds: 5, purse, deadline: hardEnd, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6,
         });
+        fightSeconds += Math.max(0, purse.seconds);
         bosses.push(out.result);
         const was = { hp: balance[`${s.ref}.hp`] ?? 1, dmg: balance[`${s.ref}.damage`] ?? 1 };
         if (out.hp !== was.hp || out.damage !== was.dmg) {
@@ -260,7 +270,7 @@ export const humanStage: VerifyStage = {
       const cap = playCap(spec, ctx.options.maxSeconds) * profile.timeFactor;
       const cost = main.run.ms * profile.timeFactor * 2.5;
       if (!issues.some((i) => i.code === "human.boss_hard")) {
-        if (performance.now() + cost > end + budget * 0.25 && ended) {
+        if (performance.now() + cost > hardEnd && ended) {
           unproven = true;
           issues.push(issue("human.unproven", "", `No time was left to play the whole game as the ${profile.id} profile (about ${Math.round(cost)} ms needed); the fights were measured.`));
         } else {

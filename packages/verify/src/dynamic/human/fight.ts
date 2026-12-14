@@ -41,6 +41,12 @@ export interface FightOptions {
   tries?: number;
   /** Wall-clock time (performance.now()) after which no new attempt starts. */
   deadline?: number;
+  /**
+   * Simulated seconds of fighting still affordable, shared by the fights that are given the same object: each
+   * attempt is taken off it, and no further attempt starts once it is used up. Counting simulated time, not the
+   * clock, keeps what verification finds the same on a fast and a slow machine.
+   */
+  purse?: { seconds: number };
   /** Stop after two attempts in a row that leave the boss more than this share of its health (percent): steering needs no more to know the fight is too hard. */
   hopeless?: number;
   /** Open-world arsenal: fight with the gun in hand. */
@@ -77,7 +83,9 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
   const tries = o.tries ?? profile.bossTries;
   for (let i = 0; i < tries; i++) {
     if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) break;
+    if (i > 0 && o.purse && o.purse.seconds <= 0) break;
     const a = humanAttempt(spec, world, ref, start, balance, human, seed * 131 + i, hints, o);
+    if (o.purse) o.purse.seconds -= a.seconds;
     attempts.push(a);
     if (a.won) break;
     if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
