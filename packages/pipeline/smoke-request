@@ -1,7 +1,9 @@
 # 2026-12-14, feedback round, stream A: the prompt that failed on the live site with the Savant switch
 # (job 9tzbaahgv9v6s92j), after the adaptive pace work (streamed calls, caps and deadline from the measured
 # pace, fewer calls open when slow, the decision against the 900 s wall). One prompt, Savant on every text role.
-@concurrency 1
-@out savant-b
-@env MODEL_PRESET=savant
-a small top-down game about a lighthouse keeper's cat who relights three lamps
+# Done: run 49243285209 finished verified in 624.6 s (packages/pipeline/smoke-results/savant-b/). The lines are
+# commented out so the file requests nothing; a new request needs its own "@branch <name>" line.
+# @concurrency 1
+# @out savant-b
+# @env MODEL_PRESET=savant
+# a small top-down game about a lighthouse keeper's cat who relights three lamps

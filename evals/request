@@ -1,11 +1,12 @@
-# KEEP THIS FILE FREE OF RUN LINES WHEN IT IS HANDED IN OR MERGED. A push to the evals stream's branch that
-# changes this file starts the lines below with the repository's paid model keys. The file travels with every
-# merge, so run lines left in it can start the same runs again wherever the workflow is allowed to run. Add
-# lines on the evals branch, push, and comment them out again in the commit that records the results.
+# KEEP THIS FILE FREE OF RUN LINES WHEN IT IS HANDED IN OR MERGED.
 #
-# Requests for the evals workflow (.github/workflows/evals.yml). Pushing a change to this file on
-# claude/dazzling-turing-xmvez6-evals runs every line below that is not a comment, one at
-# a time, with the repository's model keys (Claude included), and commits the result files to evals/.
+# Requests for the evals workflow (.github/workflows/evals.yml). Pushing a change to this file runs every
+# line below that is not a comment, one at a time, with the repository's paid model keys (Claude included),
+# and commits the result files to evals/ on the same branch, but only on the branch the request names:
+#   @branch <branch name>
+# The file travels with every merge; on any other branch the workflow sees the request is not its own and
+# runs nothing. Add the @branch line and the run lines on your branch, push, and comment them all out
+# again in the commit that records the results.
 #
 # One run per line:
 #   <suite> <model or line-up> [--reps N] [--items a,b]
