@@ -9,6 +9,7 @@
  *   POST /api/jobs/:id/shots       { shots: Shot[] }          -> { job }   client screenshots for the visual check
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
+ *   POST /api/games/:id/revise     { editToken, prompt }      -> { job, game }  revise a finished game (revision.ts)
  *   GET  /api/games?limit=n                                    -> { games } recently published
  *   GET  /api/health                                           -> ApiHealth
  */
@@ -255,6 +256,8 @@ export interface Job {
   reuse?: import("./reference").ReuseNote;
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
+  /** This job revises an existing game (revision.ts); `prompt` is the creator's change request. Absent for a job that makes a game. */
+  revision?: import("./revision").JobRevision;
   createdAt: number;
   updatedAt: number;
 }
@@ -290,6 +293,8 @@ export interface GameRecord {
   open?: boolean;
   /** The camera the game starts in (spec.meta.camera), for the game card. */
   camera?: string;
+  /** The game's revisions (revision.ts). Returned only to the holder of the edit token. */
+  revisions?: import("./revision").RevisionInfo;
 }
 
 /** What the play page fetches from specUrl: everything needed to run the game. */
