@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { GamePlayerProps, InputSource } from "../contracts";
+import { replaceRetiredFiles } from "../assets/retired";
 import { Hud } from "../ui";
 import { Crosshair } from "../ui/camera/Crosshair";
 import { PlayerController, type PlayerStatus } from "./controller";
@@ -21,6 +22,9 @@ export function GamePlayer(props: GamePlayerProps) {
   const [fell, setFell] = useState<"slow" | "failed" | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
+  // The one point where a game's stored asset entries enter the runtime: renderers and HUD
+  // all draw from this copy, with redrawn-in-place library files swapped (assets/retired.ts).
+  const assets = useMemo(() => replaceRetiredFiles(props.assets), [props.assets]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -28,6 +32,7 @@ export function GamePlayer(props: GamePlayerProps) {
     // Callbacks read the latest props so a parent re-render doesn't restart the game.
     const live: GamePlayerProps = {
       ...props,
+      assets,
       onEnd: (r, s) => propsRef.current.onEnd?.(r, s),
       onShots: props.onShots ? (shots) => propsRef.current.onShots?.(shots) : undefined,
       // The creator's save of the controls; read live so a parent re-render need not restart the game.
@@ -51,7 +56,7 @@ export function GamePlayer(props: GamePlayerProps) {
     };
     // A new game, asset set or seed means a new run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.spec, props.assets, props.seed, props.balance, !!props.onShots, props.gameId]);
+  }, [props.spec, assets, props.seed, props.balance, !!props.onShots, props.gameId]);
 
   // A host that changes `renderer` mid-game switches without restarting the game.
   const rendererProp = useRef(props.renderer);
@@ -76,7 +81,7 @@ export function GamePlayer(props: GamePlayerProps) {
         <Hud
           store={kit.store}
           spec={props.spec}
-          assets={props.assets}
+          assets={assets}
           input={kit.input}
           paused={paused}
           onPauseToggle={ctrl.togglePause}
