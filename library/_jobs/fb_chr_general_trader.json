@@ -1,7 +1,7 @@
 {
  "job": "fb_chr_general_trader",
  "group": "fb_folk_frontier",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -31,14 +31,14 @@
     "village"
    ],
    "file": "character/chr_fb_general_trader.webp",
-   "w": 1092,
-   "h": 328,
+   "w": 1102,
+   "h": 337,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 8,
-      "w": 155,
+      "y": 17,
+      "w": 162,
       "h": 320,
       "px": 64,
       "py": 320
@@ -46,61 +46,61 @@
     ],
     "walk": [
      {
-      "x": 157,
-      "y": 12,
-      "w": 180,
-      "h": 316,
-      "px": 88,
-      "py": 316
+      "x": 164,
+      "y": 20,
+      "w": 192,
+      "h": 317,
+      "px": 90,
+      "py": 317
      },
      {
-      "x": 339,
-      "y": 13,
-      "w": 178,
-      "h": 315,
-      "px": 89,
-      "py": 315
+      "x": 358,
+      "y": 20,
+      "w": 174,
+      "h": 317,
+      "px": 90,
+      "py": 317
      }
     ],
     "cast": [
      {
-      "x": 519,
-      "y": 1,
-      "w": 188,
-      "h": 327,
-      "px": 65,
-      "py": 327
+      "x": 534,
+      "y": 6,
+      "w": 196,
+      "h": 331,
+      "px": 64,
+      "py": 331
      },
      {
-      "x": 709,
+      "x": 732,
       "y": 0,
-      "w": 180,
-      "h": 328,
-      "px": 72,
-      "py": 328
+      "w": 178,
+      "h": 337,
+      "px": 70,
+      "py": 337
      }
     ],
     "hurt": [
      {
-      "x": 891,
-      "y": 7,
-      "w": 201,
-      "h": 321,
-      "px": 109,
-      "py": 321
+      "x": 912,
+      "y": 9,
+      "w": 190,
+      "h": 328,
+      "px": 104,
+      "py": 328
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 27,
-   "hueShare": 0.936,
+   "hue": 24,
+   "hueShare": 0.961,
    "colors": [
-    "#774727",
-    "#482815",
-    "#d7ab76",
-    "#a76a36",
-    "#b98756"
+    "#76452b",
+    "#dbb686",
+    "#47291a",
+    "#b56c35",
+    "#c9976a"
    ],
    "roles": [
     "npc",
@@ -111,10 +111,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_chr_general_trader#0",
+    "sheet": "fb_chr_general_trader#1",
     "batch": "fb_folk_frontier"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:12:36.333Z"
+ "finishedAt": "2026-12-14T07:44:55.199Z"
 }

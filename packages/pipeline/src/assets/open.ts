@@ -14,7 +14,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
-import { TOWN_SETTINGS, settingOf } from "./setting";
+import { SETTINGS, settingOf } from "./setting";
 import type { SlotNeed } from "./slots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -28,6 +28,10 @@ export interface PoolStep {
 export interface OpenNeed extends SlotNeed {
   /** Where to look, in order; the first non-empty step is the pool. */
   steps?: PoolStep[];
+  /** A pool of its own, tried before the steps (the art of a named place: its kind's set pieces and the biome's buildings together). */
+  pool?: (a: Asset) => boolean;
+  /** Roles that rule an asset out of every step, while any other asset answers it (another setting's set pieces). */
+  avoid?: string[];
   /** Target hue in degrees for the asset's dominant colour (vehicle paint). */
   paint?: number;
 }
@@ -66,9 +70,17 @@ export function paintHue(tags: string): number | undefined {
 
 /** The first non-empty pool among a need's steps. Wrecks only answer steps that ask for them. */
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
+  if (need.pool) {
+    const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a));
+    if (own.length) return own;
+  }
   for (const s of need.steps ?? []) {
     const wreck = s.roles.includes("wreck");
     const pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    // A frontier depot tagged for farmland is not a medieval kingdom's landmark: leave out what belongs to
+    // another setting unless the step has nothing else.
+    const fit = need.avoid?.length ? pool.filter((a) => !a.roles.some((r) => need.avoid!.includes(r))) : pool;
+    if (fit.length) return fit;
     if (pool.length) return pool;
   }
   return [];
@@ -88,6 +100,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // for art without such a role, so a game whose setting has no art of its own resolves as before.
   const setting = settingOf(spec);
   const themed = setting && setting !== "modern" ? setting : undefined;
+  const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -153,20 +166,34 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     if (r.layout !== "top_open") continue;
     for (const l of r.landmarks) {
       if (!l.poi) continue;
+      // A named sight is looked up by its name among everything that stands in the biome (the farm's windmill,
+      // the forest's great oak), with sights made as such (statues, fountains) and the game's setting preferred.
       const steps: PoolStep[] = l.poi === "landmark"
-        ? [
-          // A sight made as one (a statue, a fountain, a great tree) before any building of the biome.
-          ...(setting ? [{ roles: ["poi", "landmark", setting], biome: r.biome }] : []),
-          { roles: ["poi", "landmark"], biome: r.biome }, { roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] },
-        ]
+        ? [{ roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] }]
         : [
-          // The setting's own piece for this biome; for town settings the setting's piece anywhere
-          // (a medieval capital is biome `city`, whose own pieces are modern); then as before.
+          // The setting's own piece for this biome, then the setting's piece anywhere (a medieval capital is
+          // biome `city`, whose own pieces are modern; a pirate port is biome `harbor`); then as before.
           ...(setting ? [{ roles: ["poi", l.poi, setting], biome: r.biome }] : []),
-          ...(setting && TOWN_SETTINGS.has(setting) ? [{ roles: ["poi", l.poi, setting] }] : []),
+          ...(setting ? [{ roles: ["poi", l.poi, setting] }] : []),
           { roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] },
         ];
-      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure", ...(setting ? [setting] : [])], steps }));
+      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure", ...(setting ? [setting] : [])], steps, avoid: otherSettings }));
+      // The place's own picture (`landmark:<id>`, which the 3D renderer puts on the wall with the door) is looked
+      // up by its name among the set pieces of its kind and the biome's own buildings together: "Hilde's Barn"
+      // finds the farm's barn, "The Rusty Anchor" a hangout. Never another setting's piece, never block art.
+      const kind = l.poi;
+      out.push(need({
+        key: slot.landmark(l.id), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, steps, avoid: otherSettings,
+        // A kind of place leans on its kind's set pieces; a sight is found by its name.
+        prefer: [kind, ...(kind === "landmark" ? [] : ["poi"]), ...(setting ? [setting] : []), "structure"],
+        pool: (a) => {
+          if (a.roles.includes("block") || a.roles.some((x) => otherSettings.includes(x as never))) return false;
+          const here = a.biomes.includes(r.biome);
+          // A sight belongs to its biome; a kind of place also comes from the game's setting wherever the district lies, or from the pieces made for no biome.
+          if (a.roles.includes("poi")) return a.roles.includes(kind) && (here || (kind !== "landmark" && (a.biomes.length === 0 || (!!setting && a.roles.includes(setting)))));
+          return here && a.roles.includes("structure");
+        },
+      }));
     }
     const style = r.district?.style ?? "wilds";
     const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(SETTLED.has(style) ? ["facade", "roof"] : [])];

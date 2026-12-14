@@ -9,7 +9,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSpec, type GameSpec } from "@gen/spec";
-import { settingOf, type Setting } from "./setting";
+import type { AssetManifest } from "@gen/spec";
+import { allNeeds, resolveNeeds } from "./offline";
+import { SETTINGS, settingOf, type Setting } from "./setting";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../smoke-results");
 
@@ -59,5 +61,32 @@ describe("the setting of the stored open worlds", () => {
     expect([...new Set(silent.map((r) => r.title))].sort()).toEqual(["Border Dust", "The Last Lamp"]);
     const right = rows.filter((r) => (r.got ?? "none") === r.label).length;
     expect(right / rows.length).toBeGreaterThan(0.95);
+  });
+
+  it("no place of a stored game wears another setting's building, and nearly every place is the right kind", () => {
+    const manifest = JSON.parse(readFileSync(path.resolve(dir, "../../../library/manifest.json"), "utf8")) as AssetManifest;
+    const byId = new Map(manifest.assets.map((a) => [a.id, a]));
+    const foreign: string[] = [];
+    let places = 0, rightKind = 0;
+    for (const g of games) {
+      const setting = settingOf(g);
+      if (!setting) continue;
+      const others = SETTINGS.filter((s) => s !== setting);
+      const { needs } = allNeeds(g);
+      const picks = resolveNeeds(manifest, needs);
+      for (const r of g.regions) for (const l of r.landmarks) {
+        if (!l.poi) continue;
+        for (const key of [`landmark:${l.id}`, `poi:${l.poi}:${r.biome}`]) {
+          const a = byId.get(picks.get(key)?.slot.asset ?? "");
+          if (!a) continue;
+          if (a.roles.some((x) => others.includes(x as Setting))) foreign.push(`${g.meta.title}: ${l.name} -> ${a.id}`);
+          if (key.startsWith("landmark:") && l.poi !== "landmark") { places++; if (a.roles.includes(l.poi)) rightKind++; }
+        }
+      }
+    }
+    expect([...new Set(foreign)]).toEqual([]);
+    expect(places).toBeGreaterThan(300);
+    // The rest are places found by their name among the biome's own buildings ("Hilde's Barn" is the farm's barn).
+    expect(rightKind / places).toBeGreaterThan(0.85);
   });
 });

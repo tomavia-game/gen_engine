@@ -1,7 +1,7 @@
 {
  "job": "fb_bos_overseer",
  "group": "fb_bosses_open",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -32,60 +32,60 @@
     "alien"
    ],
    "file": "boss/bos_fb_overseer.webp",
-   "w": 1411,
-   "h": 980,
+   "w": 1937,
+   "h": 939,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 702,
-      "h": 489,
-      "px": 343,
-      "py": 489
+      "w": 595,
+      "h": 464,
+      "px": 283,
+      "py": 464
      }
     ],
     "tell": [
      {
-      "x": 704,
-      "y": 0,
-      "w": 707,
-      "h": 489,
-      "px": 344,
-      "py": 489
+      "x": 597,
+      "y": 8,
+      "w": 586,
+      "h": 456,
+      "px": 277,
+      "py": 456
      }
     ],
     "attack": [
      {
-      "x": 0,
-      "y": 491,
-      "w": 693,
-      "h": 489,
-      "px": 322,
-      "py": 489
+      "x": 1185,
+      "y": 54,
+      "w": 752,
+      "h": 410,
+      "px": 294,
+      "py": 410
      }
     ],
     "hurt": [
      {
-      "x": 695,
-      "y": 491,
-      "w": 686,
-      "h": 489,
-      "px": 335,
-      "py": 489
+      "x": 0,
+      "y": 466,
+      "w": 607,
+      "h": 473,
+      "px": 254,
+      "py": 473
      }
     ]
    },
    "tiles": 3.2,
    "facing": "right",
-   "hue": 24,
-   "hueShare": 0.619,
+   "hue": 26,
+   "hueShare": 0.703,
    "colors": [
-    "#bab7b6",
-    "#573937",
-    "#381b15",
-    "#775549",
-    "#f7d5aa"
+    "#a5a7aa",
+    "#493428",
+    "#976738",
+    "#c9c8c5",
+    "#b98548"
    ],
    "roles": [
     "boss",
@@ -100,10 +100,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_bos_overseer#0",
+    "sheet": "fb_bos_overseer#1",
     "batch": "fb_bosses_open"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:20:12.085Z"
+ "finishedAt": "2026-12-14T07:47:44.876Z"
 }

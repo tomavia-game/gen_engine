@@ -14,6 +14,8 @@ import type { GameSpec } from "@gen/spec";
 
 export type Setting = "frontier" | "medieval" | "wasteland" | "snow" | "tropical" | "scifi" | "haunted" | "modern";
 
+export const SETTINGS: Setting[] = ["frontier", "medieval", "wasteland", "snow", "tropical", "scifi", "haunted", "modern"];
+
 /** How much a region of a biome speaks for a setting. */
 const BIOME_VOTES: Record<string, Partial<Record<Setting, number>>> = {
   downtown: { modern: 2 }, suburbs: { modern: 2 }, harbor: { modern: 1 }, city: { modern: 0.5, medieval: 0.5 },
@@ -37,9 +39,6 @@ const WORDS: [Setting, RegExp][] = [
   ["haunted", /\b(haunted|ghosts?|spooky|cursed|undead|graveyards?|witch\w*|vampires?|gothic|eerie|ghouls?)\b/],
   ["modern", /\b(modern|police|cops?|gangs?|gangsters?|heists?|taxis?|mafia|cartels?|skyscrapers?|corporate|detectives?|nightclubs?|subway|smugglers?)\b/],
 ];
-
-/** Settings whose set pieces belong to a kind of town rather than to the land: they go with the game wherever a district lies. */
-export const TOWN_SETTINGS = new Set<Setting>(["frontier", "medieval", "wasteland", "scifi"]);
 
 export function settingOf(spec: GameSpec): Setting | undefined {
   const score = new Map<Setting, number>();
