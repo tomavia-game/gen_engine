@@ -3,12 +3,14 @@
  * rest scattered near them at least 2.4 tiles apart, each landing spot marked
  * by a circle telegraph that stays until its bomb lands. Each bomb bursts
  * and leaves a lingering hazard pool of the attack's element (fire when it
- * has none) for a few seconds. Side view: true gravity arcs; top view: lobs.
+ * has none) for a few seconds. Side view: true gravity arcs, each mark moved
+ * in to the farthest spot an arc under the speed cap reaches (a target beyond
+ * that used to be marked where no bomb landed); top view: lobs.
  */
 import type { BossPatternModule } from "../registry";
 import { halt, tellReady } from "../../ai/helpers";
 import { expireMarks, mainTell, markTell } from "../../ai/kit";
-import { lobBomb } from "../../ai/archetypes/lobber";
+import { lobBomb, lobReachX } from "../../ai/archetypes/lobber";
 import { atkDamage } from "../helpers";
 import { arenaFloor, arenaOf, endAll, tellMany } from "../kit";
 import type { Entity } from "../../entity";
@@ -20,7 +22,9 @@ export const poolVariant = (element: string) => `pool_${element === "none" ? "fi
 function targets(b: Entity, g: Game, n: number): number[][] {
   const a = arenaOf(b, g);
   const p = g.player;
-  const clampX = (x: number) => Math.max(a.x + 1, Math.min(a.x + a.w - 1, x));
+  const inArena = (x: number) => Math.max(a.x + 1, Math.min(a.x + a.w - 1, x));
+  // Side view: only where an arc under the speed cap lands, so each mark is where its bomb comes down.
+  const clampX = (x: number) => (g.side ? lobReachX(b, g, inArena(x), (fx) => arenaFloor(b, g, fx)) : inArena(x));
   const clampY = (y: number) => Math.max(a.y + 1, Math.min(a.y + a.h - 1, y));
   const pts: number[][] = [[clampX(p.x), g.side ? arenaFloor(b, g, clampX(p.x)) : clampY(p.y)]];
   for (let tries = 0; pts.length < n && tries < 50; tries++) {
