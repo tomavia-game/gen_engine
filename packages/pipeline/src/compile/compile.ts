@@ -49,6 +49,7 @@ import { settleFlesh } from "./open/flesh/settle";
 import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
+import { settleKeySources } from "./open/keysource";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -1075,6 +1076,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
+  // A story key's only source is the mission that gives it (issue #81).
+  if (ow) settleKeySources(spec as unknown as GameSpec, fix);
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).

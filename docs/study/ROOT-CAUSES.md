@@ -298,6 +298,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not done:** a crew left with no members is not given new ones (its people stay NPCs).
 - **Round C:** (to be replayed)
 
+### #81: The Cannery Key sits in a strongbox reachable two missions before the mission that hands it out
+- **Seen in:** cannery-row, round A; severity minor; area pipeline
+- **Symptom:** the Cannery Key, which "Top of the Smokestack" hands out near the end, also lay in the Depot Strongbox of the Tar Yards Depot, open during "Smoke at the Depot", two missions earlier.
+- **Root cause:** objects are written beside the story, and compile checks only that a key opens something (`sealFinale`, `compile/open/seals.ts`) and that the story can get it; the mission plan proves a winning path exists, not that a key cannot be had early. No check compared a gate item's sources with the story mission that hands it out.
+- **Fix:** `settleKeySources` (`compile/open/keysource.ts`, after `settleFlesh`): an object holding an item a gate asks for that a story mission hands out is shut until that mission is done (a quest gate: it still opens, later); a shop stops selling it and an enemy stops dropping it.
+- **Check:** verify `open.key_early` (error, `packages/verify/src/open/keys.ts`; mutation case in `open/mutations.test.ts`; fires on the Fog and Rye bundle at the strongbox). Compile test `packages/pipeline/src/compile/open/keysource.test.ts`.
+- **Rule:** a key the story hands out has no source before the mission that hands it out.
+- **Not done:** a recipe that makes such a key early is not checked.
+- **Round C:** (to be replayed)
+
 ### #82: "Tame your first sky-goat" tames a Cloud Sheep, and the player already owns the goat
 - **Seen in:** sky-shepherd, round A; severity minor; area pipeline
 - **Symptom:** "A Goat Named Barley" asked to "Tame an animal"; the engine picked a Cloud Sheep; the reward was the mount Bramble, which the player had from the start, while the Wild Sky-Goat that tames into Bramble was never asked for.

@@ -46,6 +46,16 @@ const cases: Case[] = [
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
   {
+    // Issue #81: the Cannery Key in a strongbox open two missions before the mission that hands it out.
+    name: "keys: a chest holds the key a story mission hands out", fixture: V,
+    mutate: (s) => {
+      s.quests.find((q) => q.id === "q5_sunkey")!.rewards.push({ do: "give_item", ref: "sunkey", n: 1, at: "", text: "" });
+      s.objects.push({ ...structuredClone(s.objects[0] ?? {}), id: "old_strongbox", type: "chest", name: "Old Strongbox", region: "greenhollow", at: "", item: "sunkey", flag: "", text: "", hidden: false, look: { tags: "iron box" } } as never);
+      delete (s.objects[s.objects.length - 1] as { gate?: unknown }).gate;
+    },
+    want: [{ code: "open.key_early", message: /mission q5_sunkey hands out/ }],
+  },
+  {
     // Issue #80: a companion the story meets in act 2 joins after the first mission.
     name: "cast: a companion who joins before the story meets them", fixture: S,
     mutate: (s) => { s.open!.life!.companions[1]!.after = "m1_wheels"; },

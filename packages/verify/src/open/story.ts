@@ -19,6 +19,7 @@ import { forEachActionList } from "../view";
 import { isDistrict } from "./model";
 import { checkEndingReach } from "./endings";
 import { checkCast } from "./cast";
+import { checkKeys } from "./keys";
 
 const storyKind = (k: string | undefined) => k === "story" || k === "finale";
 
@@ -29,6 +30,7 @@ export function checkStory(ctx: Ctx): void {
   checkEndings(ctx, spec);
   checkEndingReach(ctx);
   checkCast(ctx);
+  checkKeys(ctx);
   checkCalls(ctx, spec);
   checkTails(ctx, spec);
   checkSneak(ctx, spec);
