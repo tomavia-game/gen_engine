@@ -390,6 +390,9 @@ describe("the last resorts agree with the finale rules (code review 4, finding 1
       const region = r.spec.regions.find((x) => x.layout !== "top_open" && x.id !== r.spec.start && fin.stages.some((st) => st.objective.ref === x.id || x.boss === st.objective.ref || x.landmarks.some((l) => l.id === st.objective.ref)));
       const ways = r.spec.regions.flatMap((x) => x.connections.filter((c) => c.to === region?.id && x.id !== region?.id));
       for (const c of ways) expect(c.gate?.kind, `${step.name}: ${JSON.stringify(c)}`).toBe("quest");
+      // Taken again on its own result, the step finds nothing to open: the plain seal bars nothing, so the ladder
+      // moves on instead of opening the same way over and over (a stored game spent its whole budget that way).
+      if (step === openWayStep) expect(step(r.spec, rep).kind, "second openWayStep").toBe("none");
       // And nothing else blocking is left: an act emptied by the cuts is gone, no companion waits for a cut mission
       // (a checklist miss is a design goal the ladder reports, never a blocker).
       expect(errors.filter((i) => i.code !== "checklist.fail").map((i) => `${i.code} ${i.path}`), `${step.name} leaves`).toEqual([]);

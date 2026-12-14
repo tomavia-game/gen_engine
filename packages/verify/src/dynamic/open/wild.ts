@@ -16,7 +16,7 @@
  * Not played: growing a crop from seed (planting and waiting); a food only that gives
  * leaves the bot stuck with a note saying so.
  */
-import { Flag, Tile, districtAt, type Creature, type Objective } from "@gen/spec";
+import { CREATURES, Flag, Tile, districtAt, t5, type Creature, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 
@@ -159,16 +159,27 @@ export function tameGoal(bot: OpenBot, o: Objective): Goal | null {
   if (!list.length || !bot.area().open) return null;
   const s = bot.survival;
   const have = (item: string) => bot.state.player.inventory[item] ?? 0;
-  // Prefer an animal whose food is held.
-  const fed = list.filter((c) => have(c.food) > 0);
-  if (!fed.length) {
-    const c = list[0]!;
+  // The animal being tamed is kept until it is tame or gone: feeds count per animal, so feeding whichever is
+  // nearest each time tames none (a stored game: one fish at a time, a different husky each trip, 300 s).
+  const st = bot.state;
+  const mem = taming.get(bot);
+  const kept = mem ? st.entities.find((x) => x.id === mem.id && x.kind === "creature" && x.hp > 0 && !(x.flags & Flag.Tame)) : undefined;
+  if (mem && !kept) taming.delete(bot);
+  // Prefer an animal whose food is held; before the first feed, hold every feed the taming takes, so they
+  // follow one another as a person's would.
+  const want = (c: Creature) => (kept ? 1 : t5(CREATURES.feeds, c.hp));
+  const ready = (kept ? list.filter((c) => c.id === kept.ref) : list).filter((c) => have(c.food) >= want(c));
+  if (!ready.length) {
+    const c = (kept ? list.find((x) => x.id === kept.ref) : undefined) ?? list[0]!;
     const why = `tame ${c.name}: get ${c.food} to feed it`;
-    const g = s?.need(c.food, 1, why) ?? wildSource(bot, c.food, why) ?? fishSource(bot, c.food, why);
+    const g = s?.need(c.food, want(c), why) ?? wildSource(bot, c.food, why) ?? fishSource(bot, c.food, why);
     return g ?? { kind: "stuck", why, note: `the bot cannot get ${c.food} (grown food is not played)` };
   }
-  const st = bot.state;
-  const e = nearestAnimal(bot, new Set(fed.map((c) => c.id)));
-  if (!e) return roam(bot, fed, `tame ${fed[0]!.name}: find one`);
-  return { kind: "feed", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `tame ${fed.find((c) => c.id === st.entities.find((x) => x.id === e.id)?.ref)?.name}: feed it` };
+  const e = kept ? { id: kept.id, x: kept.x, y: kept.y } : nearestAnimal(bot, new Set(ready.map((c) => c.id)));
+  if (!e) return roam(bot, ready, `tame ${ready[0]!.name}: find one`);
+  taming.set(bot, { id: e.id });
+  return { kind: "feed", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `tame ${ready.find((c) => c.id === st.entities.find((x) => x.id === e.id)?.ref)?.name}: feed it` };
 }
+
+/** The animal each bot is taming (see tameGoal). */
+const taming = new WeakMap<OpenBot, { id: number }>();

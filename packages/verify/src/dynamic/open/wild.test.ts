@@ -45,6 +45,18 @@ describe("the bot tames", () => {
     expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
   }, 180_000);
 
+  // A stored survival game (frozen island, seed 24991, "The Wild Husky"): holding one fish of the two a husky takes,
+  // the bot fed whichever husky was nearest, went for one more fish, and fed another husky: 300 s, none tame.
+  it("holding fewer feeds than the taming takes, gets the rest first and then feeds one animal", () => {
+    const spec = tameSpec(false);
+    spec.player.items.push({ item: "raw_venison", n: 1 });
+    const run = play(spec);
+    expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
+    const feed = run.log.findIndex((l) => /goal feed/.test(l));
+    const get = run.log.findIndex((l) => /get raw_venison|get Raw Venison/i.test(l));
+    if (get >= 0) expect(get, run.log.join("\n")).toBeLessThan(feed);
+  }, 240_000);
+
   it("hunts a deer for the meat first when it holds none", () => {
     const run = play(tameSpec(false));
     expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
