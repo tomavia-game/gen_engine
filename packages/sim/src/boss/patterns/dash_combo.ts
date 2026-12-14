@@ -10,8 +10,7 @@ import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, holdArmed, sense, tellReady } from "../../ai/helpers";
 import { mainTell } from "../../ai/kit";
 import { HIT_D, HIT_L, HIT_R, HIT_U } from "../../world/collide";
-import { atkDamage } from "../helpers";
-import { chargeBand } from "../helpers";
+import { bodyStrike, chargeBand, restContact } from "../helpers";
 import { bcy, endAll, tellMany } from "../kit";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -39,6 +38,8 @@ function tell(b: Entity, g: Game, atk: BossAttack): void {
 }
 
 export const dash_combo: BossPatternModule = {
+  // The body is the attack: each dash along its own line telegraph.
+  body: true,
   start(b, atk, g) {
     halt(b, g);
     b.boss!.pat = { st: "tell", n: 0, count: dashCount(atk.power), dir: 0, len: 0, dist: 0, wait: 0 };
@@ -63,7 +64,7 @@ export const dash_combo: BossPatternModule = {
       endAll(b, 0.2);
       p.st = "dash";
       p.dist = 0;
-      b.dmg = atkDamage(g, b, atk);
+      bodyStrike(g, b, atk);
       setAnim(b, "dash");
       g.emit({ t: "attack", id: b.id, weapon: b.ref, kind: "dash", x: b.x, y: bcy(g, b), dir: p.dir, combo: p.n });
       return false;
@@ -77,7 +78,7 @@ export const dash_combo: BossPatternModule = {
       const wall = g.side && b.gravity ? b.hits & (HIT_L | HIT_R) : b.hits & (HIT_L | HIT_R | HIT_U | HIT_D);
       if (p.dist >= p.len || (wall && p.dist > 0.3)) {
         halt(b, g);
-        b.dmg = b.boss!.contact;
+        b.dmg = restContact(b);
         p.n++;
         if (p.n >= p.count) return true;
         p.st = "pause";
@@ -94,6 +95,6 @@ export const dash_combo: BossPatternModule = {
     return false;
   },
   end(b) {
-    if (b.boss) b.dmg = b.boss.contact;
+    if (b.boss) b.dmg = restContact(b);
   },
 };

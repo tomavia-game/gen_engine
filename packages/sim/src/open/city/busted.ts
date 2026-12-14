@@ -23,7 +23,7 @@ import type { Game } from "../../game";
 import type { HitOpts } from "../../combat/damage";
 import { respawn } from "../../modes";
 import { core, openArea, respawnPoints, worldPoint } from "../core";
-import { clearWanted, factionOf, lawFaction, lawMembers, money, stars, takeMoney, currency } from "../crime";
+import { clearWanted, factionOf, lawFaction, lawMembers, money, stars, takeMoney } from "../crime";
 import { isDriving } from "../vehicles";
 import { dropArmor } from "./armor";
 import { city, usesCity } from "./data";
@@ -89,8 +89,9 @@ export function carryOutBust(g: Game): void {
   if (d.run) endJob(g, "failed", "you were arrested.");
   clearWanted(g);
   g.emit({ t: "busted", cost: took });
-  const cur = g.spec.items.find((i) => i.id === currency(g))?.name ?? "money";
-  g.emit({ t: "toast", text: took > 0 ? `Busted. You paid ${took} ${cur.toLowerCase()} and kept your gear.` : "Busted. You kept your gear." });
+  // #134: one line for the arrest, written by the respawn note once the player is let go
+  // (it names the place), instead of a toast here and a knockout toast after it.
+  core(g).arrested = { cost: took };
   const at = wakePoint(g);
   if (at) g.d.checkpoint = at;
   // Through the core's respawn: its next tick counts it (grace, missions fail timed stages).

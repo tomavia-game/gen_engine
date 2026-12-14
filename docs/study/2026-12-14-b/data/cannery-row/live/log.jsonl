@@ -1,0 +1,870 @@
+{"wall":3914,"kind":"beat","beat":"content_notice","note":"CONTENT NOTICE Contains: violence, guns, crime, police, gore, strong language Play →","shot":"001-content_notice.png","sim":0,"pos":null,"hp":"","guide":null}
+{"wall":6623,"kind":"console-warning","text":"[.WebGL-0x3bd400eed800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":9648,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":0}
+{"wall":28072,"kind":"console-warning","text":"[.WebGL-0x3bd400eed800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":35662,"kind":"console-warning","text":"[.WebGL-0x3bd400eed800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":35668,"kind":"open","source":"player","game":{"move_up":["ArrowUp"],"move_down":["ArrowDown"],"move_left":["ArrowLeft"],"move_right":["ArrowRight"],"attack":["KeyA","Mouse0"],"secondary":["KeyS","Mouse2"],"special":["KeyD","Mouse1"],"place":["KeyA","Mouse0"],"mine":["KeyS","Mouse2"]},"changed":{"KeyW":"ArrowUp","KeyS":"ArrowDown","KeyA":"ArrowLeft","KeyD":"ArrowRight","Space":"ShiftLeft","KeyJ":"KeyA","KeyK":"KeyS","KeyL":"KeyD","ShiftRight":"ShiftLeft"}}
+{"wall":35670,"kind":"console-warning","text":"[.WebGL-0x3bd400eed800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":38350,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":0}
+{"wall":67572,"kind":"beat","beat":"title","note":"Fog and Rye | Run liquor past the police, shoot out with the Crane Gang, and take your docks back. | YOUR GOAL | Defeat Silas Crane in Crane Cannery and take back your harbour. | You are Cal Rourke, a bootlegger back from five years in prison. Steal trucks, haul Liquor Crates to Pier Six, and win gunfights against the Crane Gang across the harbour. Use the Foghorn's fog to lose the police, then storm Crane Cannery and defeat Silas Crane. | Press | Enter | to begin","shot":"002-title.png","tick":45,"sim":0.8,"mode":"title","area":"open","region":"tallow_row","pos":[65.5,143.5],"hp":"90/90","fps":0.5,"renderer":"3d","info":{"calls":150,"tris":60252,"texMB":55.1},"guide":null,"stage":""}
+{"wall":78284,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":105}
+{"wall":83118,"kind":"beat","beat":"intro_1","note":"Start in Tallow Row. Talk to Ma Dolan at the Lamp Tavern. She has your first job. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":105,"sim":1.8,"mode":"intro","area":"open","region":"tallow_row","pos":[65.5,143.5],"hp":"90/90","fps":0.5,"renderer":"3d","info":{"calls":150,"tris":60274,"texMB":55.1},"guide":null,"stage":""}
+{"wall":101181,"kind":"beat","beat":"intro_2","note":"Crane framed you and sent you up the river. Now the harbour is his. | Press | Enter | to start | Skip | Esc","shot":"004-intro_2.png","tick":145,"sim":2.4,"mode":"intro","area":"open","region":"tallow_row","pos":[65.5,143.5],"hp":"90/90","fps":0.8,"renderer":"3d","info":{"calls":150,"tris":60290,"texMB":55.1},"guide":null,"stage":""}
+{"wall":115003,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":190}
+{"wall":134708,"kind":"beat","beat":"briefing","note":"Lamp Tavern | NEXT | Talk to Ma Dolan in Lamp Tavern in Tallow Row. | Ma Dolan offers Borrowed Truck. | HOW | Walk up to Ma Dolan and press | E | . | THENBorrowed Truck: Steal the Liquor Truck at Lamp Tavern in Tallow Row. | Coloured markers on the map are jobs. To see them all, press M. | TALLOW ROW | Lamp Tavern | 3 m | 20:01 | Day 1 | 0 | Map | M | Items | C | REVOLVER | 0 | /10 | 0 | Tavern Cellar is for sale: 400 dollars | You need 400 more dollars. Missions and side jobs pay. | Brass Bottle Caps 0 / 6 | 90/90 | H | TALLOW ROW: MA DOLAN WAITS AT THE LAMP TAVERN WITH YOUR FIRST JOB. | Tall","shot":"005-briefing.png","tick":190,"sim":3.2,"mode":"playing","area":"open","region":"tallow_row","pos":[65.5,143.5],"hp":"90/90","fps":0.6,"renderer":"3d","info":{"calls":162,"tris":60682,"texMB":57.9},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":""}
+{"wall":149323,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":255}
+{"wall":160695,"kind":"beat","beat":"first_play","note":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","shot":"006-first_play.png","tick":260,"sim":4.3,"mode":"playing","area":"open","region":"tallow_row","pos":[65.5,143.5],"hp":"90/90","fps":0.3,"renderer":"3d","info":{"calls":170,"tris":60914,"texMB":58.3},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":""}
+{"wall":170580,"kind":"event","tick":86,"t":"dialogue","state":"open","id":"intro"}
+{"wall":170580,"kind":"event","tick":166,"t":"banner","text":"Tallow Row","sub":"Tallow Row: Ma Dolan waits at the Lamp Tavern with your first job."}
+{"wall":170580,"kind":"event","tick":166,"t":"hint","about":"dash","text":"Press {dash} to roll. You cannot be hurt while rolling."}
+{"wall":170580,"kind":"event","tick":166,"t":"act","n":1,"title":"Out and Owed","text":"You are out of prison and broke. Work for Ma Dolan at the Lamp Tavern in Tallow Row to get back on your feet."}
+{"wall":170580,"kind":"event","tick":225,"t":"lesson","about":"move","state":"show"}
+{"wall":177610,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":310}
+{"wall":191828,"kind":"beat","beat":"act_1","note":"Out and Owed: You are out of prison and broke. Work for Ma Dolan at the Lamp Tavern in Tallow Row to get back on your feet.","shot":"007-act_1.png","tick":310,"sim":5.2,"mode":"playing","area":"open","region":"tallow_row","pos":[65.5,143.5],"hp":"90/90","fps":0.4,"renderer":"3d","info":{"calls":168,"tris":59004,"texMB":58.3},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":""}
+{"wall":209617,"kind":"event","tick":363,"t":"hint","about":"vehicle","text":"Press {interact} to get in."}
+{"wall":209618,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":380}
+{"wall":227744,"kind":"event","tick":415,"t":"vehicle","id":2,"ref":"rusty_coupe","state":"enter","x":68.5,"y":142.5}
+{"wall":227744,"kind":"event","tick":415,"t":"hint","about":"drive","text":"Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you out."}
+{"wall":227744,"kind":"event","tick":416,"t":"lesson","about":"move","state":"done"}
+{"wall":227744,"kind":"event","tick":420,"t":"object","id":42,"ref":"door_cannery","type":"door","state":"close","x":143.5,"y":113.5}
+{"wall":227744,"kind":"event","tick":420,"t":"object","id":43,"ref":"tallow_row_door_o1","type":"door","state":"close","x":140,"y":105.5}
+{"wall":227744,"kind":"event","tick":420,"t":"object","id":44,"ref":"tallow_row_door_o2","type":"door","state":"close","x":141.5,"y":176.5}
+{"wall":232701,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":450}
+{"wall":242744,"kind":"dom","finding":{"kind":"truncated","key":"trunc|span \"Rusty Coupe\"","what":"span \"Rusty Coupe\" is cut short with an ellipsis (105x20 in 88x20)","rect":{"x":1112,"y":459,"w":88,"h":20}},"shot":"008-vehicle_rusty_coupe.png","tick":450}
+{"wall":242744,"kind":"beat","beat":"vehicle_rusty_coupe","note":"got in","shot":"008-vehicle_rusty_coupe.png","tick":450,"sim":7.5,"mode":"playing","area":"open","region":"tallow_row","pos":[68.5,142.5],"hp":"90/90","fps":0.8,"renderer":"3d","info":{"calls":211,"tris":74318,"texMB":64.7},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":""}
+{"wall":259824,"kind":"event","tick":506,"t":"vehicle","id":2,"ref":"rusty_coupe","state":"exit","x":68.5,"y":142.5}
+{"wall":259824,"kind":"event","tick":507,"t":"lesson","about":"look","state":"show"}
+{"wall":262887,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":555}
+{"wall":286189,"kind":"event","tick":640,"t":"building","state":"enter","x":7,"y":7.5}
+{"wall":286189,"kind":"event","tick":640,"t":"area","from":"open","to":"int_lamp_tavern"}
+{"wall":290477,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":655}
+{"wall":291659,"kind":"dom","finding":{"kind":"truncated","key":"trunc|div.gx-cl-after \"THENBorrowed Truck: Steal the Liquor Truck at Lamp Ta","what":"div.gx-cl-after \"THENBorrowed Truck: Steal the Liquor Truck at Lamp Tavern in\" is cut short with an ellipsis (285x47 in 285x31)","rect":{"x":918,"y":186,"w":285,"h":31}},"shot":"009-building.png","tick":655}
+{"wall":291659,"kind":"dom","finding":{"kind":"truncated","key":"trunc|div.gx-ow-place \"INSIDE LAMP TAVERN\"","what":"div.gx-ow-place \"INSIDE LAMP TAVERN\" is cut short with an ellipsis (167x17 in 161x17)","rect":{"x":9,"y":595,"w":161,"h":17}},"shot":"009-building.png","tick":655}
+{"wall":291659,"kind":"beat","beat":"building","note":"went into a building","shot":"009-building.png","tick":655,"sim":10.9,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[7,7.5],"hp":"90/90","fps":0.4,"renderer":"3d","info":{"calls":30,"tris":9402,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":55}},"stage":""}
+{"wall":296245,"kind":"beat","beat":"area_int_lamp_tavern","note":"from open","shot":"010-area_int_lamp_tavern.png","tick":700,"sim":11.7,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[7,7.5],"hp":"90/90","fps":1.6,"renderer":"3d","info":{"calls":30,"tris":9402,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":55}},"stage":""}
+{"wall":296245,"kind":"trip","from":{"x":65.5,"y":143.5},"to":{"x":68.5,"y":144.3},"label":"Lamp Tavern","routeTiles":3,"how":"on foot","sim":5.8,"rodeSec":0,"footSec":5.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":645}
+{"wall":303409,"kind":"event","tick":745,"t":"hint","about":"sprint","text":"Hold {dash} to sprint."}
+{"wall":321290,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":905}
+{"wall":326069,"kind":"event","tick":928,"t":"hint","about":"interact","text":"Press {interact} to talk to Ma Dolan."}
+{"wall":332449,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":975}
+{"wall":334624,"kind":"event","tick":956,"t":"dialogue","state":"open","id":"ma_dolan_talk"}
+{"wall":334624,"kind":"event","tick":956,"t":"dialogue","state":"node","id":"ma_dolan_talk"}
+{"wall":336368,"kind":"dom","finding":{"kind":"over-modal","key":"over|div.gx-ow-actchip[Act 1 of 3] \"Act 1 of 3\"","what":"div.gx-ow-actchip[Act 1 of 3] \"Act 1 of 3\" is drawn over the open screen (div.gx-screen.gx-dlgwrap \"Ma Dolan Steal the Liquor Truck an) at 5 of 5 sample points","rect":{"x":594,"y":684,"w":93,"h":21},"rect2":{"x":364,"y":608,"w":679,"h":98}},"shot":"011-dialogue.png","tick":1000}
+{"wall":336368,"kind":"beat","beat":"dialogue","note":"Ma Dolan: Steal the Liquor Truck and drive it to Back Alley Garage in Tallow Row. I'll pay you in Dollars. You're broke, kid, and I'm tired of watching.","shot":"011-dialogue.png","tick":1000,"sim":16.7,"mode":"dialogue","area":"int_lamp_tavern","region":"tallow_row","pos":[2,3],"hp":"90/90","fps":1.4,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":55}},"stage":""}
+{"wall":339132,"kind":"event","tick":1021,"t":"dialogue","state":"close","id":"ma_dolan_talk"}
+{"wall":339132,"kind":"event","tick":1021,"t":"mission","quest":"borrowed_truck","state":"offered","title":"Borrowed Truck","text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","reward":50}
+{"wall":340363,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1045}
+{"wall":343914,"kind":"beat","beat":"offer","note":"Borrowed Truck: Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","shot":"012-offer.png","tick":1045,"sim":17.4,"mode":"offer","area":"int_lamp_tavern","region":"tallow_row","pos":[2,3],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Borrowed Truck.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":55}},"stage":""}
+{"wall":347108,"kind":"event","tick":1086,"t":"quest","quest":"borrowed_truck","state":"started","text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern."}
+{"wall":347108,"kind":"event","tick":1086,"t":"mission","quest":"borrowed_truck","state":"started","title":"Borrowed Truck","text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","reward":50}
+{"wall":347108,"kind":"event","tick":1086,"t":"lesson","about":"look","state":"done"}
+{"wall":350138,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1110}
+{"wall":351861,"kind":"beat","beat":"quest_started","note":"borrowed_truck: Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","shot":"013-quest_started.png","tick":1110,"sim":18.5,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[2,3],"hp":"90/90","fps":1.9,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":355689,"kind":"beat","beat":"mission_started","note":"Borrowed Truck: Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","shot":"014-mission_started.png","tick":1160,"sim":19.3,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[2,3],"hp":"90/90","fps":1.9,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":355689,"kind":"trip","from":{"x":11.1,"y":7.9},"to":{"x":3.5,"y":3.5},"label":"Ma Dolan","routeTiles":9,"how":"on foot","sim":5.4,"rodeSec":0,"footSec":1.9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":1105}
+{"wall":361365,"kind":"event","tick":1176,"t":"lesson","about":"interact","state":"show"}
+{"wall":367517,"kind":"beat","beat":"what_now","note":"the way out | STORY MISSION | Step 1 of 3 | Borrowed Truck | Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern. | HOW | Walk up to it and press | E | to get in. | THENLose the Harbour Police: get out of sight and leave the search circle. | Do not wreck the Liquor Truck | INSIDE LAMP TAVERN | the way out | 1 m | 20:37 | Day 1 | 0 | Map | M | Items | C | REVOLVER | 0 | /10 | 0 | Act 1 of 3 | TIP 3/6 | Press | E | beside people, doors and things to use them. A marker over someone means they have a job for you. | Brass Bottle Caps 0 / 6 | 90/90 | H | Shift | S | D | What now? ","shot":"015-what_now.png","tick":1250,"sim":20.8,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[7,8.4],"hp":"90/90","fps":1.7,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":372365,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1280}
+{"wall":374644,"kind":"event","tick":1295,"t":"building","state":"leave","x":68.5,"y":143.5}
+{"wall":374644,"kind":"event","tick":1295,"t":"area","from":"int_lamp_tavern","to":"open"}
+{"wall":379966,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1320}
+{"wall":20000,"kind":"settle-timeout"}
+{"wall":400493,"kind":"beat","beat":"area_open","note":"from int_lamp_tavern","shot":"016-area_open.png","tick":1320,"sim":22,"mode":"playing","area":"open","region":"tallow_row","pos":[68.5,143.5],"hp":"90/90","fps":1.7,"renderer":"3d","info":{"calls":30,"tris":9404,"texMB":13.6},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"open","x":65.39206627185288,"y":141.69008074997782,"label":"the Liquor Truck","entity":63}},"stage":"borrowed_truck#0 0/1"}
+{"wall":403922,"kind":"beat","beat":"guide","note":"Steal the Liquor Truck at Lamp Tavern in Tallow Row.","shot":"017-guide.png","tick":1540,"sim":25.7,"mode":"playing","area":"open","region":"tallow_row","pos":[68.5,143.5],"hp":"90/90","fps":1.6,"renderer":"3d","info":{"calls":172,"tris":56978,"texMB":66.1},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"open","x":65.39206627185288,"y":141.69008074997782,"label":"the Liquor Truck","entity":63}},"stage":"borrowed_truck#0 0/1"}
+{"wall":403922,"kind":"trip","from":{"x":2,"y":3},"to":{"x":7,"y":9.5},"label":"the way out","routeTiles":9,"how":"on foot","sim":3.4,"rodeSec":0,"footSec":2.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":1310}
+{"wall":409828,"kind":"event","tick":1589,"t":"building","state":"enter","x":7,"y":7.5}
+{"wall":409828,"kind":"event","tick":1589,"t":"area","from":"open","to":"int_lamp_tavern"}
+{"wall":410659,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1600}
+{"wall":413421,"kind":"beat","beat":"building","note":"went into a building","shot":"018-building.png","tick":1600,"sim":26.7,"mode":"transition","area":"int_lamp_tavern","region":"tallow_row","pos":[7,7.5],"hp":"90/90","fps":0.8,"renderer":"3d","info":{"calls":30,"tris":9402,"texMB":13.6},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":417046,"kind":"beat","beat":"guide","note":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","shot":"019-guide.png","tick":1645,"sim":27.4,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[7,7.5],"hp":"90/90","fps":2.5,"renderer":"3d","info":{"calls":30,"tris":9402,"texMB":13.6},"guide":{"text":"Steal the Liquor Truck at Lamp Tavern in Tallow Row. Leave Lamp Tavern.","how":"Walk up to it and press {interact} to get in.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":417047,"kind":"trip","from":{"x":68.5,"y":143.5},"to":{"x":65.4,"y":141.7},"label":"the Liquor Truck","routeTiles":3,"how":"on foot","sim":4.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":1590}
+{"wall":423529,"kind":"event","tick":1768,"t":"building","state":"leave","x":68.5,"y":143.5}
+{"wall":423529,"kind":"event","tick":1768,"t":"area","from":"int_lamp_tavern","to":"open"}
+{"wall":423529,"kind":"trip","from":{"x":7,"y":7.5},"to":{"x":7,"y":9.5},"label":"the way out","routeTiles":2,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":1770}
+{"wall":440106,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1980}
+{"wall":448396,"kind":"event","tick":2010,"t":"vehicle","id":95,"ref":"liquor_truck","state":"enter","x":65.39,"y":141.69}
+{"wall":448396,"kind":"event","tick":2011,"t":"lesson","about":"interact","state":"done"}
+{"wall":448396,"kind":"event","tick":2022,"t":"object","id":136,"ref":"tallow_row_door_o1","type":"door","state":"close","x":140,"y":105.5}
+{"wall":448396,"kind":"event","tick":2022,"t":"object","id":138,"ref":"door_cannery","type":"door","state":"close","x":143.5,"y":113.5}
+{"wall":448396,"kind":"event","tick":2022,"t":"object","id":141,"ref":"tallow_row_door_o2","type":"door","state":"close","x":141.5,"y":176.5}
+{"wall":448396,"kind":"event","tick":2042,"t":"vehicle","id":115,"ref":"delivery_sedan","state":"horn","x":21,"y":129.72}
+{"wall":454971,"kind":"beat","beat":"vehicle_liquor_truck","note":"got in","shot":"020-vehicle_liquor_truck.png","tick":2055,"sim":34.3,"mode":"playing","area":"open","region":"tallow_row","pos":[65.4,141.7],"hp":"90/90","fps":1.3,"renderer":"3d","info":{"calls":214,"tris":74024,"texMB":64.8},"guide":{"text":"Drive the Liquor Truck to Back Alley Garage in Tallow Row.","how":"Drive it with {move} to the marker. Avoid crashing it.","why":"","target":{"area":"open","x":45.5,"y":136.5,"label":"Back Alley Garage"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":463431,"kind":"beat","beat":"guide","note":"Drive the Liquor Truck to Back Alley Garage in Tallow Row.","shot":"021-guide.png","tick":2105,"sim":35.1,"mode":"playing","area":"open","region":"tallow_row","pos":[65.4,141.7],"hp":"90/90","fps":1.5,"renderer":"3d","info":{"calls":214,"tris":74030,"texMB":64.8},"guide":{"text":"Drive the Liquor Truck to Back Alley Garage in Tallow Row.","how":"Drive it with {move} to the marker. Avoid crashing it.","why":"","target":{"area":"open","x":45.5,"y":136.5,"label":"Back Alley Garage"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":473544,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2185}
+{"wall":482617,"kind":"beat","beat":"periodic","note":"Drive the Liquor Truck to Back Alley Garage in Tallow Row.","shot":"022-periodic.png","tick":2185,"sim":36.4,"mode":"playing","area":"open","region":"tallow_row","pos":[66.4,141.6],"hp":"90/90","fps":1.1,"renderer":"3d","info":{"calls":216,"tris":77684,"texMB":64.8},"guide":{"text":"Drive the Liquor Truck to Back Alley Garage in Tallow Row.","how":"Drive it with {move} to the marker. Avoid crashing it.","why":"","target":{"area":"open","x":45.5,"y":136.5,"label":"Back Alley Garage"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":484779,"kind":"event","tick":2102,"t":"lesson","about":"map","state":"show"}
+{"wall":484779,"kind":"event","tick":2214,"t":"vehicle","id":102,"ref":"delivery_sedan","state":"horn","x":121.61,"y":150.34}
+{"wall":484779,"kind":"event","tick":2229,"t":"vehicle","id":100,"ref":"delivery_sedan","state":"horn","x":117.55,"y":149.52}
+{"wall":495010,"kind":"event","tick":2274,"t":"vehicle","id":110,"ref":"delivery_sedan","state":"horn","x":37.75,"y":168.9}
+{"wall":495010,"kind":"event","tick":2292,"t":"vehicle","id":113,"ref":"delivery_sedan","state":"horn","x":88.21,"y":103.76}
+{"wall":505100,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2340}
+{"wall":523805,"kind":"beat","beat":"map","note":"STORY MISSION | Step 1 of 3 | Borrowed Truck | Drive the Liquor Truck to Back Alley Garage in Tallow Row. | HOW | Drive it with | Arrows | to the marker. Avoid crashing it. | THENLose the Harbour Police: get out of sight and leave the search circle. | Do not wreck the Liquor Truck | Act 1 of 3 | 90/90 | Map | Items | You are in Tallow Row | Route: Back Alley Garage, 25 m | Close | M | Esc | Drag to move, scroll or left and right to zoom, click a spot to set a waypoint. | Back Alley Garage | Your next step | Crane Bounty | Side job (pays per run) · Bank Hill | Crate Run | Side job (pays per run","shot":"023-map.png","tick":2465,"sim":41.1,"mode":"menu","area":"open","region":"tallow_row","pos":[68,131.7],"hp":"90/90","fps":1.5,"renderer":"3d","info":{"calls":217,"tris":74420,"texMB":68.8},"guide":{"text":"Drive the Liquor Truck to Back Alley Garage in Tallow Row.","how":"Drive it with {move} to the marker. Avoid crashing it.","why":"","target":{"area":"open","x":45.5,"y":136.5,"label":"Back Alley Garage"}},"stage":"borrowed_truck#0 0/1"}
+{"wall":530192,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2525}
+{"wall":530883,"kind":"event","tick":2476,"t":"lesson","about":"map","state":"done"}
+{"wall":530883,"kind":"event","tick":2518,"t":"vehicle","id":144,"ref":"roadster","state":"horn","x":73.99,"y":85.51}
+{"wall":541204,"kind":"event","tick":2567,"t":"lesson","about":"drive","state":"done"}
+{"wall":541204,"kind":"event","tick":2568,"t":"vehicle","id":100,"ref":"delivery_sedan","state":"horn","x":121.61,"y":150.34}
+{"wall":548978,"kind":"event","tick":2628,"t":"vehicle","id":102,"ref":"delivery_sedan","state":"horn","x":119.93,"y":159.22}
+{"wall":561006,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2745}
+{"wall":570924,"kind":"event","tick":2809,"t":"vehicle","id":102,"ref":"delivery_sedan","state":"horn","x":119.94,"y":159.42}
+{"wall":593800,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2950}
+{"wall":624086,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3155}
+{"wall":636209,"kind":"event","tick":3257,"t":"vehicle","id":113,"ref":"delivery_sedan","state":"horn","x":53.5,"y":95.26}
+{"wall":636210,"kind":"event","tick":3263,"t":"vehicle","id":115,"ref":"delivery_sedan","state":"horn","x":20.49,"y":128.95}
+{"wall":641807,"kind":"event","tick":3302,"t":"vehicle","id":102,"ref":"delivery_sedan","state":"horn","x":119.59,"y":160.31}
+{"wall":651329,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3370}
+{"wall":663562,"kind":"armory","tick":3412,"t":"discover","poi":"iggys_pawn_shop","name":"Iggy's Pawn Shop"}
+{"wall":663563,"kind":"event","tick":3412,"t":"toast","text":"Discovered Iggy's Pawn Shop"}
+{"wall":663563,"kind":"garage","tick":3412,"t":"discover","poi":"back_alley_garage","name":"Back Alley Garage"}
+{"wall":663563,"kind":"event","tick":3412,"t":"toast","text":"Discovered Back Alley Garage"}
+{"wall":663563,"kind":"event","tick":3464,"t":"wanted","level":1,"from":0}
+{"wall":663563,"kind":"event","tick":3464,"t":"quest","quest":"borrowed_truck","state":"advanced","text":"Lose the Harbour Police: get out of sight and leave the search circle."}
+{"wall":663563,"kind":"event","tick":3465,"t":"call","from":"ma_dolan","name":"Ma Dolan","text":"A cop saw you take it. Keep your head down, Cal."}
+{"wall":663563,"kind":"event","tick":3465,"t":"toast","text":"The Harbour Police are after you. Get out of their sight and leave the search circle on the minimap."}
+{"wall":663563,"kind":"event","tick":3465,"t":"lesson","about":"wanted","state":"show"}
+{"wall":671500,"kind":"beat","beat":"wanted","note":"1 star(s)","shot":"024-wanted.png","tick":3475,"sim":57.9,"mode":"playing","area":"open","region":"tallow_row","pos":[49.6,138],"hp":"90/90","fps":1.4,"renderer":"3d","info":{"calls":209,"tris":62058,"texMB":73.5},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"borrowed_truck#1 0/1"}
+{"wall":679809,"kind":"beat","beat":"quest_advanced","note":"borrowed_truck: Lose the Harbour Police: get out of sight and leave the search circle.","shot":"025-quest_advanced.png","tick":3525,"sim":58.8,"mode":"playing","area":"open","region":"tallow_row","pos":[42.7,137],"hp":"90/90","fps":1.1,"renderer":"3d","info":{"calls":200,"tris":56790,"texMB":73.5},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"borrowed_truck#1 0/1"}
+{"wall":681737,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3575}
+{"wall":688124,"kind":"beat","beat":"call","note":"A cop saw you take it. Keep your head down, Cal.","shot":"026-call.png","tick":3575,"sim":59.6,"mode":"playing","area":"open","region":"tallow_row","pos":[35.3,137],"hp":"90/90","fps":1.3,"renderer":"3d","info":{"calls":189,"tris":50300,"texMB":73.5},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"borrowed_truck#1 0/1"}
+{"wall":695950,"kind":"event","tick":3491,"t":"toast","text":"A garage visit costs 60. You have 0."}
+{"wall":701295,"kind":"beat","beat":"pause_menu","note":"STORY MISSION | Step 2 of 3 | Borrowed Truck | Lose the Harbour Police: get out of sight and leave the search circle. | HOW | Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear. | THENTalk to Ma Dolan in Lamp Tavern in Tallow Row. | Harbour Police lost sight of you. Stay out of the circle on the map. | TALLOW ROW | 22:09 | Day 1 | 0 | Map | M | Items | C | Liquor Truck | 25 | km/h | Condition | REVOLVER | 0 | /10 | 0 | Act 1 of 3 | TIP 6/6 | The Harbour Police are after you. Get out of their sight and leave the search circle on ","shot":"027-pause_menu.png","tick":3685,"sim":61.4,"mode":"playing","area":"open","region":"tallow_row","pos":[18.9,136.8],"hp":"90/90","fps":1.3,"renderer":"3d","info":{"calls":164,"tris":42704,"texMB":73.5},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"borrowed_truck#1 0/1"}
+{"wall":707200,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3720}
+{"wall":711744,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3750}
+{"wall":740769,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3955}
+{"wall":743138,"kind":"event","tick":3956,"t":"vehicle","id":110,"ref":"delivery_sedan","state":"horn","x":53.5,"y":95.27}
+{"wall":755549,"kind":"beat","beat":"periodic","note":"Lose the Harbour Police: get out of sight and leave the search circle.","shot":"028-periodic.png","tick":4035,"sim":67.3,"mode":"playing","area":"open","region":"tallow_row","pos":[14.9,143.6],"hp":"90/90","fps":1.5,"renderer":"3d","info":{"calls":175,"tris":50062,"texMB":73.5},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"borrowed_truck#1 0/1"}
+{"wall":756957,"kind":"event","tick":4040,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":756957,"kind":"event","tick":4085,"t":"vehicle","id":115,"ref":"delivery_sedan","state":"horn","x":53.5,"y":98.98}
+{"wall":764570,"kind":"event","tick":4115,"t":"vehicle","id":158,"ref":"courier_motorcycle","state":"horn","x":86.69,"y":104.15}
+{"wall":769457,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4180}
+{"wall":770046,"kind":"event","tick":4148,"t":"wanted","level":0,"from":1}
+{"wall":770047,"kind":"event","tick":4148,"t":"quest","quest":"borrowed_truck","state":"advanced","text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row."}
+{"wall":770047,"kind":"event","tick":4149,"t":"toast","text":"You lost the Harbour Police."}
+{"wall":770047,"kind":"event","tick":4149,"t":"lesson","about":"wanted","state":"done"}
+{"wall":776318,"kind":"beat","beat":"quest_advanced","note":"borrowed_truck: Talk to Ma Dolan in Lamp Tavern in Tallow Row.","shot":"029-quest_advanced.png","tick":4190,"sim":69.8,"mode":"playing","area":"open","region":"tallow_row","pos":[15.6,141.3],"hp":"90/90","fps":1.4,"renderer":"3d","info":{"calls":166,"tris":38612,"texMB":73.5},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":"borrowed_truck#2 0/1"}
+{"wall":783229,"kind":"event","tick":4261,"t":"vehicle","id":156,"ref":"delivery_sedan","state":"horn","x":34.62,"y":99.83}
+{"wall":783229,"kind":"event","tick":4266,"t":"vehicle","id":115,"ref":"delivery_sedan","state":"horn","x":53.5,"y":96.4}
+{"wall":783229,"kind":"event","tick":4267,"t":"vehicle","id":113,"ref":"delivery_sedan","state":"horn","x":32.79,"y":101.03}
+{"wall":800869,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4430}
+{"wall":802608,"kind":"event","tick":4442,"t":"vehicle","id":156,"ref":"delivery_sedan","state":"horn","x":34.62,"y":99.83}
+{"wall":802608,"kind":"event","tick":4448,"t":"vehicle","id":113,"ref":"delivery_sedan","state":"horn","x":32.79,"y":101.03}
+{"wall":816135,"kind":"event","tick":4544,"t":"vehicle","id":110,"ref":"delivery_sedan","state":"horn","x":35,"y":94.97}
+{"wall":830173,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4670}
+{"wall":840988,"kind":"event","tick":4725,"t":"vehicle","id":110,"ref":"delivery_sedan","state":"horn","x":34.98,"y":95.7}
+{"wall":849185,"kind":"event","tick":4813,"t":"hint","about":"secondary","text":"Press {secondary} to swing the Brass Knuckles. Press it twice in a row for a combo."}
+{"wall":858218,"kind":"event","tick":4872,"t":"rep","faction":"harbour_police","value":-3,"attitude":"neutral"}
+{"wall":858218,"kind":"event","tick":4872,"t":"crime","crime":"law","x":49.39,"y":141.93}
+{"wall":858218,"kind":"event","tick":4872,"t":"wanted","level":1,"from":0}
+{"wall":858218,"kind":"event","tick":4876,"t":"toast","text":"The Harbour Police are after you. Get out of their sight and leave the search circle on the minimap."}
+{"wall":862235,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4890}
+{"wall":866287,"kind":"beat","beat":"wanted","note":"1 star(s)","shot":"030-wanted.png","tick":4890,"sim":81.5,"mode":"playing","area":"open","region":"tallow_row","pos":[49.7,140.8],"hp":"90/90","fps":1.3,"renderer":"3d","info":{"calls":218,"tris":78812,"texMB":73.5},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":"borrowed_truck#2 0/1"}
+{"wall":871742,"kind":"event","tick":4906,"t":"hit","target":118,"source":1,"dmg":24,"x":53.06454946582084,"y":141.36375858091185,"crit":false,"element":"none","killed":true}
+{"wall":871742,"kind":"enemy","tick":4906,"t":"death","id":118,"ref":"patrolman","x":53.06454946582084,"y":141.36375858091185}
+{"wall":871742,"kind":"event","tick":4906,"t":"rep","faction":"harbour_police","value":-11,"attitude":"neutral"}
+{"wall":871742,"kind":"event","tick":4928,"t":"rep","faction":"harbour_police","value":-14,"attitude":"neutral"}
+{"wall":871742,"kind":"event","tick":4932,"t":"pickup","item":"dollars","n":1,"x":53.17882960410872,"y":141.19353674043091}
+{"wall":871742,"kind":"event","tick":4932,"t":"money","n":1,"total":1}
+{"wall":871742,"kind":"event","tick":4962,"t":"hit","target":108,"source":1,"dmg":24,"x":58.48251588776451,"y":139.68298448262024,"crit":false,"element":"none","killed":true}
+{"wall":871742,"kind":"enemy","tick":4962,"t":"death","id":108,"ref":"patrolman","x":58.48251588776451,"y":139.68298448262024}
+{"wall":871742,"kind":"event","tick":4962,"t":"rep","faction":"harbour_police","value":-22,"attitude":"neutral"}
+{"wall":877080,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5010}
+{"wall":877082,"kind":"event","tick":4984,"t":"hint","about":"item","text":"Press {item} to use Bandages when you are hurt."}
+{"wall":877082,"kind":"event","tick":4984,"t":"pickup","item":"bandages","n":1,"x":58.48251588776451,"y":139.68298448262024}
+{"wall":877082,"kind":"event","tick":5003,"t":"object","id":175,"ref":"tallow_row_door_o1","type":"door","state":"close","x":140,"y":105.5}
+{"wall":885283,"kind":"event","tick":5018,"t":"object","id":177,"ref":"door_cannery","type":"door","state":"close","x":143.5,"y":113.5}
+{"wall":885284,"kind":"event","tick":5033,"t":"object","id":182,"ref":"tallow_row_door_o2","type":"door","state":"close","x":141.5,"y":176.5}
+{"wall":891585,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5125}
+{"wall":900726,"kind":"event","tick":5146,"t":"vehicle","id":95,"ref":"liquor_truck","state":"exit","x":71.45,"y":141.03}
+{"wall":908687,"kind":"beat","beat":"weapon_wheel","note":"STORY MISSION | Step 3 of 3 | Borrowed Truck | Talk to Ma Dolan in Lamp Tavern in Tallow Row. | HOW | Walk up to Ma Dolan and press | E | . | THENThat finishes Borrowed Truck. | Act 1 of 3 | 90/90 | Revolver | Revolver | 0 loaded · 0 spare | Enter | choose · | Esc | close","shot":"031-weapon_wheel.png","tick":5220,"sim":87,"mode":"menu","area":"open","region":"tallow_row","pos":[71.8,139.5],"hp":"90/90","fps":1.5,"renderer":"3d","info":{"calls":193,"tris":55974,"texMB":74.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":"borrowed_truck#2 0/1"}
+{"wall":909807,"kind":"trip","from":{"x":68.5,"y":143.5},"to":{"x":65.4,"y":141.7},"label":"the Liquor Truck","routeTiles":4,"how":"on foot","sim":56.2,"rodeSec":0,"footSec":2,"crashes":0,"skids":0,"condition":"","reached":false,"tick":5190}
+{"wall":913198,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5280}
+{"wall":919988,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5310}
+{"wall":921404,"kind":"beat","beat":"menu_weapons","note":"","shot":"032-menu_weapons.png","tick":5310,"sim":88.5,"mode":"menu","area":"open","region":"tallow_row","pos":[71.8,139.5],"hp":"90/90","fps":1.7,"renderer":"3d","info":{"calls":193,"tris":55972,"texMB":74.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":"borrowed_truck#2 0/1"}
+{"wall":930279,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5395}
+{"wall":936387,"kind":"event","tick":5421,"t":"wanted","level":0,"from":1}
+{"wall":936387,"kind":"event","tick":5421,"t":"toast","text":"The fog hides you. Your wanted level drops by 1."}
+{"wall":936387,"kind":"event","tick":5422,"t":"toast","text":"You lost the Harbour Police."}
+{"wall":936387,"kind":"event","tick":5450,"t":"hint","about":"special","text":"Press {special} to throw the Molotov. It bursts after a moment."}
+{"wall":950284,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5535}
+{"wall":980015,"kind":"event","tick":5721,"t":"vehicle","id":158,"ref":"courier_motorcycle","state":"horn","x":45.95,"y":117.43}
+{"wall":980015,"kind":"event","tick":5721,"t":"toast","text":"The fog lifts. The police can see you again."}
+{"wall":980697,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5740}
+{"wall":985416,"kind":"event","tick":5780,"t":"vehicle","id":194,"ref":"courier_motorcycle","state":"horn","x":37.73,"y":168.67}
+{"wall":990269,"kind":"event","tick":5818,"t":"vehicle","id":160,"ref":"delivery_sedan","state":"horn","x":61.37,"y":141.08}
+{"wall":999839,"kind":"beat","beat":"periodic","note":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","shot":"033-periodic.png","tick":5860,"sim":97.7,"mode":"playing","area":"open","region":"tallow_row","pos":[70.5,143.1],"hp":"90/90","fps":1.9,"renderer":"3d","info":{"calls":177,"tris":51256,"texMB":74.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"","target":{"area":"open","x":68.5,"y":144.29999999999998,"label":"Lamp Tavern"}},"stage":"borrowed_truck#2 0/1"}
+{"wall":1009993,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5985}
+{"wall":1016601,"kind":"event","tick":6013,"t":"vehicle","id":195,"ref":"courier_motorcycle","state":"horn","x":46.57,"y":117.13}
+{"wall":1035817,"kind":"event","tick":6204,"t":"vehicle","id":197,"ref":"delivery_sedan","state":"horn","x":20.49,"y":128.95}
+{"wall":1040012,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6235}
+{"wall":1040684,"kind":"event","tick":6233,"t":"vehicle","id":158,"ref":"courier_motorcycle","state":"horn","x":20.22,"y":122.24}
+{"wall":1050239,"kind":"event","tick":6304,"t":"vehicle","id":198,"ref":"courier_motorcycle","state":"horn","x":53.5,"y":95.34}
+{"wall":1060481,"kind":"event","tick":6385,"t":"vehicle","id":197,"ref":"delivery_sedan","state":"horn","x":20.49,"y":128.95}
+{"wall":1066330,"kind":"event","tick":6414,"t":"vehicle","id":158,"ref":"courier_motorcycle","state":"horn","x":20.22,"y":122.24}
+{"wall":1071578,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6475}
+{"wall":1097829,"kind":"event","tick":6649,"t":"vehicle","id":199,"ref":"courier_motorcycle","state":"horn","x":53.5,"y":95.31}
+{"wall":1100930,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6690}
+{"wall":1108153,"kind":"event","tick":6715,"t":"vehicle","id":160,"ref":"delivery_sedan","state":"horn","x":88.21,"y":103.77}
+{"wall":1124468,"kind":"event","tick":6863,"t":"vehicle","id":194,"ref":"courier_motorcycle","state":"horn","x":37.69,"y":168.66}
+{"wall":1130238,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6930}
+{"wall":1141895,"kind":"event","tick":7034,"t":"vehicle","id":200,"ref":"liquor_truck","state":"horn","x":30.89,"y":167.14}
+{"wall":1161407,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7200}
+{"wall":1163843,"kind":"event","tick":7215,"t":"vehicle","id":200,"ref":"liquor_truck","state":"horn","x":30.89,"y":167.14}
+{"wall":1171508,"kind":"event","tick":7259,"t":"building","state":"enter","x":7,"y":7.5}
+{"wall":1171508,"kind":"event","tick":7259,"t":"area","from":"open","to":"int_lamp_tavern"}
+{"wall":1175058,"kind":"beat","beat":"building","note":"went into a building","shot":"034-building.png","tick":7320,"sim":122,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[7,7.5],"hp":"90/90","fps":2.9,"renderer":"3d","info":{"calls":30,"tris":9402,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":206}},"stage":"borrowed_truck#2 0/1"}
+{"wall":1175058,"kind":"trip","from":{"x":71.8,"y":139.5},"to":{"x":68.5,"y":144.3},"label":"Lamp Tavern","routeTiles":6,"how":"on foot","sim":35.3,"rodeSec":0,"footSec":33.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":7310}
+{"wall":1186832,"kind":"event","tick":7491,"t":"quest","quest":"borrowed_truck","state":"done","text":"Borrowed Truck"}
+{"wall":1186832,"kind":"event","tick":7491,"t":"pickup","item":"revolver_item","n":1,"x":5.089841265792232,"y":4.470075753434698}
+{"wall":1186832,"kind":"event","tick":7491,"t":"dialogue","state":"open","id":"ma_dolan_talk"}
+{"wall":1186832,"kind":"event","tick":7491,"t":"dialogue","state":"node","id":"ma_dolan_talk"}
+{"wall":1186832,"kind":"event","tick":7491,"t":"call","from":"ma_dolan","name":"Ma Dolan","text":"Take the Revolver. Iggy sells ammo. Come back, I have more work."}
+{"wall":1189581,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7535}
+{"wall":1190405,"kind":"beat","beat":"quest_done","note":"borrowed_truck: Borrowed Truck","shot":"035-quest_done.png","tick":7535,"sim":125.6,"mode":"dialogue","area":"int_lamp_tavern","region":"tallow_row","pos":[5.1,4.5],"hp":"90/90","fps":2.7,"renderer":"3d","info":{"calls":32,"tris":9422,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Rye to Pier Six.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":206}},"stage":""}
+{"wall":1193693,"kind":"beat","beat":"call","note":"Take the Revolver. Iggy sells ammo. Come back, I have more work.","shot":"036-call.png","tick":7580,"sim":126.3,"mode":"dialogue","area":"int_lamp_tavern","region":"tallow_row","pos":[5.1,4.5],"hp":"90/90","fps":2.5,"renderer":"3d","info":{"calls":32,"tris":9422,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Rye to Pier Six.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":206}},"stage":""}
+{"wall":1196512,"kind":"event","tick":7626,"t":"dialogue","state":"close","id":"ma_dolan_talk"}
+{"wall":1196512,"kind":"event","tick":7626,"t":"pickup","item":"dollars","n":50,"x":5.089841265792232,"y":4.470075753434698}
+{"wall":1196512,"kind":"event","tick":7626,"t":"money","n":50,"total":51}
+{"wall":1196512,"kind":"event","tick":7626,"t":"rep","faction":"harbour_police","value":-27,"attitude":"neutral"}
+{"wall":1196512,"kind":"event","tick":7626,"t":"mission","quest":"borrowed_truck","state":"passed","title":"Borrowed Truck","text":"Mission passed. You earned 50 Dollars.","reward":50}
+{"wall":1198236,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7665}
+{"wall":1200181,"kind":"beat","beat":"mission_passed","note":"Borrowed Truck: Mission passed. You earned 50 Dollars.","shot":"037-mission_passed.png","tick":7665,"sim":127.8,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[5.1,4.5],"hp":"90/90","fps":2.8,"renderer":"3d","info":{"calls":32,"tris":9408,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Rye to Pier Six.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":206}},"stage":""}
+{"wall":1204154,"kind":"beat","beat":"periodic","note":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","shot":"038-periodic.png","tick":7740,"sim":129,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[3.7,2.7],"hp":"90/90","fps":2.6,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Rye to Pier Six.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":206}},"stage":""}
+{"wall":1210149,"kind":"event","tick":7826,"t":"mission","quest":"rye_to_pier_six","state":"offered","title":"Rye to Pier Six","text":"Collect 3 Liquor Crates (0 of 3).","reward":120}
+{"wall":1211261,"kind":"beat","beat":"offer","note":"Rye to Pier Six: Collect 3 Liquor Crates (0 of 3).","shot":"039-offer.png","tick":7840,"sim":130.7,"mode":"offer","area":"int_lamp_tavern","region":"tallow_row","pos":[4.7,4.1],"hp":"90/90","fps":2.6,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Talk to Ma Dolan in Lamp Tavern in Tallow Row.","how":"Walk up to Ma Dolan and press {interact}.","why":"Ma Dolan offers Rye to Pier Six.","target":{"area":"int_lamp_tavern","x":3.5,"y":3.5,"label":"Ma Dolan","entity":206}},"stage":""}
+{"wall":1214619,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7895}
+{"wall":1214619,"kind":"event","tick":7866,"t":"quest","quest":"rye_to_pier_six","state":"started","text":"Collect 3 Liquor Crates (0 of 3). Go to Lamp Tavern for the Liquor Crate. Leave Lamp Tavern."}
+{"wall":1214619,"kind":"event","tick":7866,"t":"mission","quest":"rye_to_pier_six","state":"started","title":"Rye to Pier Six","text":"Collect 3 Liquor Crates (0 of 3). Go to Lamp Tavern for the Liquor Crate. Leave Lamp Tavern.","reward":120}
+{"wall":1218148,"kind":"beat","beat":"quest_started","note":"rye_to_pier_six: Collect 3 Liquor Crates (0 of 3). Go to Lamp Tavern for the Liquor Crate. Leave Lamp Tavern.","shot":"040-quest_started.png","tick":7905,"sim":131.8,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[4.7,4.1],"hp":"90/90","fps":2.6,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Go to Lamp Tavern for the Liquor Crate. Leave Lamp Tavern.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"rye_to_pier_six#0 0/3"}
+{"wall":1219677,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7950}
+{"wall":1221848,"kind":"beat","beat":"mission_started","note":"Rye to Pier Six: Collect 3 Liquor Crates (0 of 3). Go to Lamp Tavern for the Liquor Crate. Leave Lamp Tavern.","shot":"041-mission_started.png","tick":7950,"sim":132.5,"mode":"playing","area":"int_lamp_tavern","region":"tallow_row","pos":[4.7,4.1],"hp":"90/90","fps":2.6,"renderer":"3d","info":{"calls":31,"tris":9404,"texMB":13.6},"guide":{"text":"Go to Lamp Tavern for the Liquor Crate. Leave Lamp Tavern.","how":"Follow the route on the minimap to the marker. Press {interact} beside a vehicle to get in and get there faster.","why":"","target":{"area":"int_lamp_tavern","x":7,"y":9.5,"label":"the way out"}},"stage":"rye_to_pier_six#0 0/3"}
+{"wall":1221848,"kind":"trip","from":{"x":7,"y":7.5},"to":{"x":3.5,"y":3.5},"label":"Ma Dolan","routeTiles":5,"how":"on foot","sim":9.8,"rodeSec":0,"footSec":7.6,"crashes":0,"skids":0,"condition":"","reached":true,"tick":7895}
+{"wall":1225998,"kind":"event","tick":8024,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":1242717,"kind":"event","tick":8205,"t":"building","state":"leave","x":68.5,"y":143.5}
+{"wall":1242717,"kind":"event","tick":8205,"t":"area","from":"int_lamp_tavern","to":"open"}
+{"wall":1242717,"kind":"event","tick":8246,"t":"pickup","item":"liquor_crate","n":3,"x":68.5,"y":143.5}
+{"wall":1242717,"kind":"event","tick":8246,"t":"quest","quest":"rye_to_pier_six","state":"advanced","text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2)."}
+{"wall":1244733,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8275}
+{"wall":1250040,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8275}
+{"wall":1262342,"kind":"beat","beat":"quest_advanced","note":"rye_to_pier_six: Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","shot":"042-quest_advanced.png","tick":8275,"sim":137.9,"mode":"playing","area":"open","region":"tallow_row","pos":[68.5,143.5],"hp":"90/90","fps":2.2,"renderer":"3d","info":{"calls":32,"tris":9538,"texMB":13.6},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.5,"y":58.5,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 0/2"}
+{"wall":1262343,"kind":"trip","from":{"x":4.7,"y":4.1},"to":{"x":7,"y":9.5},"label":"the way out","routeTiles":7,"how":"on foot","sim":6.2,"rodeSec":0,"footSec":4.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":8265}
+{"wall":1262343,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":1.23,"routeLeft":113.8,"tick":8265}
+{"wall":1269023,"kind":"ride-on","ride":"rusty_coupe","sim":4.3,"tick":8520}
+{"wall":1271439,"kind":"event","tick":8495,"t":"vehicle","id":213,"ref":"rusty_coupe","state":"enter","x":69.49,"y":142.82}
+{"wall":1271439,"kind":"event","tick":8504,"t":"object","id":260,"ref":"tallow_row_door_o2","type":"door","state":"close","x":141.5,"y":176.5}
+{"wall":1271439,"kind":"event","tick":8504,"t":"object","id":261,"ref":"door_cannery","type":"door","state":"close","x":143.5,"y":113.5}
+{"wall":1271439,"kind":"event","tick":8504,"t":"object","id":262,"ref":"tallow_row_door_o1","type":"door","state":"close","x":140,"y":105.5}
+{"wall":1278993,"kind":"event","tick":8563,"t":"vehicle","id":231,"ref":"delivery_sedan","state":"horn","x":45.52,"y":118.77}
+{"wall":1280436,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8600}
+{"wall":1284594,"kind":"event","tick":8604,"t":"vehicle","id":222,"ref":"courier_motorcycle","state":"horn","x":37.74,"y":168.67}
+{"wall":1294706,"kind":"event","tick":8644,"t":"vehicle","id":239,"ref":"liquor_truck","state":"horn","x":114.99,"y":122.98}
+{"wall":1302480,"kind":"event","tick":8731,"t":"vehicle","id":242,"ref":"courier_motorcycle","state":"horn","x":53.5,"y":95.39}
+{"wall":1311576,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8795}
+{"wall":1318234,"kind":"event","tick":8825,"t":"vehicle","id":239,"ref":"liquor_truck","state":"horn","x":114.99,"y":122.98}
+{"wall":1342736,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9015}
+{"wall":1369944,"kind":"event","tick":9157,"t":"vehicle","id":228,"ref":"delivery_sedan","state":"horn","x":149.45,"y":136.24}
+{"wall":1369945,"kind":"event","tick":9163,"t":"vehicle","id":222,"ref":"courier_motorcycle","state":"horn","x":53.19,"y":143.7}
+{"wall":1372719,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9185}
+{"wall":1378299,"kind":"event","tick":9211,"t":"vehicle","id":241,"ref":"liquor_truck","state":"horn","x":54.09,"y":141.68}
+{"wall":1401586,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9395}
+{"wall":1427007,"kind":"event","tick":9532,"t":"vehicle","id":231,"ref":"delivery_sedan","state":"horn","x":54.27,"y":140.74}
+{"wall":1431478,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9575}
+{"wall":1461789,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9790}
+{"wall":1461797,"kind":"event","tick":9795,"t":"vehicle","id":222,"ref":"courier_motorcycle","state":"horn","x":53.46,"y":95.33}
+{"wall":1469489,"kind":"event","tick":9822,"t":"vehicle","id":271,"ref":"delivery_sedan","state":"horn","x":55.59,"y":61.93}
+{"wall":1490826,"kind":"event","tick":9955,"t":"banner","text":"Gull Wharf","sub":"Gull Wharf: Knox Varga's Crane Torpedoes and Bruisers hold the piers."}
+{"wall":1490826,"kind":"property","tick":9959,"t":"discover","poi":"harlan_warehouse","name":"Harlan Warehouse"}
+{"wall":1490826,"kind":"event","tick":9959,"t":"toast","text":"Discovered Harlan Warehouse"}
+{"wall":1491591,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9990}
+{"wall":1497425,"kind":"beat","beat":"district_gull_wharf","note":"","shot":"043-district_gull_wharf.png","tick":10000,"sim":166.7,"mode":"playing","area":"open","region":"gull_wharf","pos":[50.6,92.5],"hp":"90/90","fps":1.3,"renderer":"3d","info":{"calls":226,"tris":62818,"texMB":73.8},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.5,"y":58.5,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 0/2"}
+{"wall":1507958,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","shot":"044-periodic.png","tick":10085,"sim":168.1,"mode":"playing","area":"open","region":"gull_wharf","pos":[39.7,83.1],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":209,"tris":66294,"texMB":73.8},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.5,"y":58.5,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 0/2"}
+{"wall":1520537,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10235}
+{"wall":1526554,"kind":"event","tick":10267,"t":"rep","faction":"crane_gang","value":-3,"attitude":"neutral"}
+{"wall":1526554,"kind":"event","tick":10279,"t":"vehicle","id":213,"ref":"rusty_coupe","state":"skid","x":40.84,"y":86.94}
+{"wall":1540788,"kind":"event","tick":10361,"t":"rep","faction":"crane_gang","value":-6,"attitude":"neutral"}
+{"wall":1540788,"kind":"event","tick":10375,"t":"rep","faction":"crane_gang","value":-9,"attitude":"neutral"}
+{"wall":1551223,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10495}
+{"wall":1559288,"kind":"event","tick":10521,"t":"vehicle","id":213,"ref":"rusty_coupe","state":"exit","x":37.18,"y":87.14}
+{"wall":1559288,"kind":"event","tick":10521,"t":"hit","target":246,"source":213,"dmg":36,"x":38.289344993216496,"y":87.69860311715998,"crit":false,"element":"none","killed":true}
+{"wall":1559288,"kind":"enemy","tick":10521,"t":"death","id":246,"ref":"crane_bruiser","x":38.289344993216496,"y":87.69860311715998}
+{"wall":1559288,"kind":"event","tick":10545,"t":"pickup","item":"dollars","n":1,"x":37.957166465786564,"y":87.91702005280858}
+{"wall":1559288,"kind":"event","tick":10545,"t":"pickup","item":"bandages","n":1,"x":37.957166465786564,"y":87.91702005280858}
+{"wall":1559288,"kind":"event","tick":10545,"t":"money","n":1,"total":52}
+{"wall":1559288,"kind":"event","tick":10563,"t":"player_hurt","dmg":23,"x":37.27453257830448,"y":88.36587146721911}
+{"wall":1566180,"kind":"event","tick":10597,"t":"vehicle","id":271,"ref":"delivery_sedan","state":"horn","x":37.45,"y":36.6}
+{"wall":1566180,"kind":"trip","from":{"x":68.5,"y":143.5},"to":{"x":26.5,"y":58.5},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":39.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":1,"condition":"","reached":false,"tick":10645}
+{"wall":1571648,"kind":"trip","from":{"x":37.4,"y":88.4},"to":{"x":38.2,"y":92.3},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":0.9,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":10700}
+{"wall":1580442,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10785}
+{"wall":1584967,"kind":"event","tick":10764,"t":"player_hurt","dmg":19,"x":39.33779491133775,"y":94.33058285933026}
+{"wall":1584967,"kind":"event","tick":10840,"t":"player_hurt","dmg":23,"x":35.330735674103394,"y":94.77822667292469}
+{"wall":1584967,"kind":"event","tick":10840,"t":"hint","about":"low_hp","text":"Your health is low. Press {item} to use Bandages."}
+{"wall":1593778,"kind":"trip","from":{"x":39.3,"y":95.3},"to":{"x":36.9,"y":92.5},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":3.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":10925}
+{"wall":1598498,"kind":"trip","from":{"x":40.3,"y":95.7},"to":{"x":35,"y":91},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":10975}
+{"wall":1604467,"kind":"event","tick":11016,"t":"vehicle","id":307,"ref":"liquor_truck","state":"horn","x":55.02,"y":62}
+{"wall":1604467,"kind":"event","tick":11033,"t":"vehicle","id":296,"ref":"delivery_sedan","state":"horn","x":34.97,"y":84.51}
+{"wall":1611129,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11085}
+{"wall":1612341,"kind":"event","tick":11060,"t":"player_hurt","dmg":19,"x":33.56319923172757,"y":92.29950326730676}
+{"wall":1612341,"kind":"event","tick":11086,"t":"hit","target":247,"source":213,"dmg":21,"x":36.642609922776,"y":87.02281028791714,"crit":false,"element":"none","killed":true}
+{"wall":1612341,"kind":"enemy","tick":11086,"t":"death","id":247,"ref":"crane_bruiser","x":36.642609922776,"y":87.02281028791714}
+{"wall":1612341,"kind":"event","tick":11093,"t":"vehicle","id":222,"ref":"courier_motorcycle","state":"horn","x":37.53,"y":91.85}
+{"wall":1612341,"kind":"event","tick":11106,"t":"toast","text":"The fog lifts. The police can see you again."}
+{"wall":1612341,"kind":"trip","from":{"x":37.5,"y":89.8},"to":{"x":34.9,"y":92},"label":"a Crane Torpedo","routeTiles":8,"how":"on foot","sim":2.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":11120}
+{"wall":1617294,"kind":"event","tick":11160,"t":"vehicle","id":308,"ref":"delivery_sedan","state":"horn","x":20.95,"y":129.03}
+{"wall":1624670,"kind":"event","tick":11225,"t":"vehicle","id":296,"ref":"delivery_sedan","state":"horn","x":34.97,"y":84.51}
+{"wall":1624670,"kind":"event","tick":11227,"t":"pickup","item":"dollars","n":1,"x":36.08240014731722,"y":86.99612578870264}
+{"wall":1624670,"kind":"event","tick":11227,"t":"money","n":1,"total":53}
+{"wall":1624670,"kind":"trip","from":{"x":35.2,"y":94},"to":{"x":33.8,"y":90.9},"label":"a Crane Torpedo","routeTiles":3,"how":"on foot","sim":2.3,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":11255}
+{"wall":1629689,"kind":"event","tick":11274,"t":"vehicle","id":222,"ref":"courier_motorcycle","state":"horn","x":37.53,"y":91.85}
+{"wall":1629689,"kind":"trip","from":{"x":36.7,"y":86.5},"to":{"x":34.2,"y":88.9},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":0.9,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":11310}
+{"wall":1640467,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11410}
+{"wall":1667619,"kind":"event","tick":11706,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":1670167,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11750}
+{"wall":1682248,"kind":"event","tick":11852,"t":"vehicle","id":325,"ref":"delivery_sedan","state":"horn","x":53.32,"y":61.97}
+{"wall":1682249,"kind":"event","tick":11879,"t":"player_hurt","dmg":19,"x":35.524912638881574,"y":90.28090731531883}
+{"wall":1682249,"kind":"player","tick":11879,"t":"death","id":1,"ref":"player","x":35.524912638881574,"y":90.28090731531883}
+{"wall":1682249,"kind":"event","tick":11880,"t":"money","n":-7,"total":46}
+{"wall":1687303,"kind":"beat","beat":"death","note":"A Crane Torpedo shot you down on the Gull Wharf. Watch for its aim line, step aside before it fires, then close in and strike.","shot":"045-death.png","tick":11905,"sim":198.4,"mode":"dead","area":"open","region":"gull_wharf","pos":[35.5,90.3],"hp":"0/90","fps":2.2,"renderer":"3d","info":{"calls":195,"tris":59964,"texMB":76.3},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":32.04757096833596,"y":87.20661925179638,"label":"a Crane Torpedo","entity":248}},"stage":"rye_to_pier_six#1 0/2"}
+{"wall":1699965,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","shot":"046-periodic.png","tick":12005,"sim":200.1,"mode":"playing","area":"open","region":"tallow_row","pos":[68.5,143.5],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":182,"tris":59306,"texMB":76.3},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.5,"y":58.5,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 0/2"}
+{"wall":1700664,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12055}
+{"wall":1701396,"kind":"event","tick":11976,"t":"respawn","x":68.5,"y":143.5}
+{"wall":1701396,"kind":"event","tick":11982,"t":"toast","text":"A Crane Torpedo took you down. You woke up at Lamp Tavern. You lost 7 Dollars."}
+{"wall":1701396,"kind":"trip","from":{"x":34.6,"y":89.6},"to":{"x":32.2,"y":88.9},"label":"a Crane Torpedo","routeTiles":3,"how":"on foot","sim":12.4,"rodeSec":0,"footSec":8.9,"crashes":0,"skids":0,"condition":"","reached":false,"tick":12055}
+{"wall":1701396,"kind":"ride-fetch","ride":"liquor_truck","vk":"heavy","owned":false,"d":10.35,"routeLeft":67.1,"tick":12055}
+{"wall":1715819,"kind":"event","tick":12145,"t":"vehicle","id":308,"ref":"delivery_sedan","state":"horn","x":54.76,"y":139.67}
+{"wall":1734227,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12265}
+{"wall":1740425,"kind":"ride-on","ride":"liquor_truck","sim":4.5,"tick":12325}
+{"wall":1743821,"kind":"event","tick":12300,"t":"vehicle","id":214,"ref":"liquor_truck","state":"enter","x":58.33,"y":141.6}
+{"wall":1743821,"kind":"event","tick":12301,"t":"vehicle","id":332,"ref":"delivery_sedan","state":"horn","x":88.21,"y":103.76}
+{"wall":1760655,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12445}
+{"wall":1788282,"kind":"event","tick":12634,"t":"vehicle","id":222,"ref":"courier_motorcycle","state":"horn","x":80.93,"y":138.56}
+{"wall":1788282,"kind":"event","tick":12653,"t":"vehicle","id":308,"ref":"delivery_sedan","state":"horn","x":79.51,"y":138.84}
+{"wall":1790657,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12665}
+{"wall":1802199,"kind":"event","tick":12755,"t":"vehicle","id":338,"ref":"courier_motorcycle","state":"horn","x":85.3,"y":138.66}
+{"wall":1821247,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12865}
+{"wall":1826428,"kind":"event","tick":12911,"t":"vehicle","id":340,"ref":"delivery_sedan","state":"horn","x":45.97,"y":116.66}
+{"wall":1850609,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13095}
+{"wall":1876537,"kind":"event","tick":13251,"t":"rep","faction":"crane_gang","value":-12,"attitude":"neutral"}
+{"wall":1880138,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13335}
+{"wall":1886226,"kind":"event","tick":13373,"t":"vehicle","id":339,"ref":"courier_motorcycle","state":"horn","x":53.5,"y":95.35}
+{"wall":1891387,"kind":"event","tick":13452,"t":"vehicle","id":308,"ref":"delivery_sedan","state":"horn","x":88.21,"y":103.8}
+{"wall":1899099,"kind":"event","tick":13476,"t":"vehicle","id":214,"ref":"liquor_truck","state":"exit","x":33.72,"y":90.06}
+{"wall":1899099,"kind":"trip","from":{"x":68.5,"y":143.5},"to":{"x":26.5,"y":58.5},"label":"a Crane Torpedo","routeTiles":11,"how":"on foot","sim":24.6,"rodeSec":0,"footSec":3.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":13530}
+{"wall":1899100,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":4.91,"routeLeft":56.3,"tick":13530}
+{"wall":1903961,"kind":"event","tick":13545,"t":"player_hurt","dmg":19,"x":35.2340936487389,"y":90.24001137821892}
+{"wall":1908957,"kind":"trip","from":{"x":35.2,"y":90.2},"to":{"x":37.8,"y":91.7},"label":"a Crane Torpedo","routeTiles":5,"how":"on foot","sim":1.8,"rodeSec":0,"footSec":0.9,"crashes":0,"skids":0,"condition":"","reached":false,"tick":13640}
+{"wall":1912507,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13640}
+{"wall":1920007,"kind":"trip","from":{"x":29.8,"y":81.7},"to":{"x":35.5,"y":88.2},"label":"a Crane Torpedo","routeTiles":9,"how":"on foot","sim":1.8,"rodeSec":0,"footSec":1.1,"crashes":0,"skids":0,"condition":"","reached":true,"tick":13750}
+{"wall":1928918,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","shot":"047-periodic.png","tick":13805,"sim":230.1,"mode":"playing","area":"open","region":"gull_wharf","pos":[36.3,90.4],"hp":"71/90","fps":2.2,"renderer":"3d","info":{"calls":197,"tris":53596,"texMB":76.5},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (0 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":34.00250403119611,"y":88.60921154842694,"label":"a Crane Torpedo","entity":344}},"stage":"rye_to_pier_six#1 0/2"}
+{"wall":1929818,"kind":"event","tick":13830,"t":"vehicle","id":374,"ref":"delivery_sedan","state":"horn","x":53.5,"y":95.3}
+{"wall":1929818,"kind":"event","tick":13845,"t":"player_hurt","dmg":19,"x":34.906814714111235,"y":90.00204786698224}
+{"wall":1938419,"kind":"trip","from":{"x":38.8,"y":87.6},"to":{"x":34.3,"y":88.1},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":3.3,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":13945}
+{"wall":1940871,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13945}
+{"wall":1944217,"kind":"event","tick":13999,"t":"vehicle","id":339,"ref":"courier_motorcycle","state":"horn","x":37.39,"y":88.12}
+{"wall":1965273,"kind":"event","tick":14130,"t":"vehicle","id":373,"ref":"delivery_sedan","state":"horn","x":34.95,"y":84.74}
+{"wall":1965273,"kind":"event","tick":14144,"t":"vehicle","id":376,"ref":"delivery_sedan","state":"horn","x":53.5,"y":96.38}
+{"wall":1970938,"kind":"trip","from":{"x":34.9,"y":84.6},"to":{"x":32.4,"y":88.3},"label":"a Crane Torpedo","routeTiles":5,"how":"on foot","sim":5.1,"rodeSec":0,"footSec":4.2,"crashes":0,"skids":0,"condition":"","reached":true,"tick":14250}
+{"wall":1971408,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14250}
+{"wall":1981731,"kind":"event","tick":14313,"t":"vehicle","id":373,"ref":"delivery_sedan","state":"horn","x":36.84,"y":86.34}
+{"wall":1981731,"kind":"event","tick":14339,"t":"vehicle","id":374,"ref":"delivery_sedan","state":"horn","x":38.42,"y":87.84}
+{"wall":1986658,"kind":"gave-up-foe","foe":"crane_torpedo","id":344,"d":1.74,"tick":14415}
+{"wall":1994997,"kind":"event","tick":14441,"t":"player_hurt","dmg":19,"x":29.92758704440713,"y":89.30024120845049}
+{"wall":1994998,"kind":"event","tick":14450,"t":"vehicle","id":339,"ref":"courier_motorcycle","state":"horn","x":38.15,"y":91.69}
+{"wall":1994998,"kind":"event","tick":14459,"t":"hit","target":344,"source":1,"dmg":24,"x":29.4,"y":89.73250891642925,"crit":false,"element":"none","killed":true}
+{"wall":1994998,"kind":"enemy","tick":14459,"t":"death","id":344,"ref":"crane_torpedo","x":29.4,"y":89.73250891642925}
+{"wall":1994998,"kind":"event","tick":14459,"t":"rep","faction":"crane_gang","value":-20,"attitude":"neutral"}
+{"wall":1994998,"kind":"event","tick":14465,"t":"pickup","item":"dollars","n":5,"x":29.4,"y":89.73250891642925}
+{"wall":1994998,"kind":"event","tick":14465,"t":"money","n":5,"total":51}
+{"wall":1994998,"kind":"event","tick":14482,"t":"pickup","item":"drum_magazine","n":1,"x":29.066214603427095,"y":89.52311002740441}
+{"wall":1994998,"kind":"event","tick":14505,"t":"vehicle","id":373,"ref":"delivery_sedan","state":"horn","x":36.84,"y":86.34}
+{"wall":1994998,"kind":"trip","from":{"x":32.6,"y":88.2},"to":{"x":31,"y":90.2},"label":"a Crane Torpedo","routeTiles":3,"how":"on foot","sim":4.2,"rodeSec":0,"footSec":1.9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":14500}
+{"wall":1997535,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14500}
+{"wall":2000436,"kind":"event","tick":14531,"t":"vehicle","id":374,"ref":"delivery_sedan","state":"horn","x":38.42,"y":87.84}
+{"wall":2000436,"kind":"event","tick":14533,"t":"clock","phase":"dawn","day":2}
+{"wall":2000436,"kind":"event","tick":14533,"t":"toast","text":"Morning: the night's danger is going."}
+{"wall":2000436,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":4.88,"routeLeft":35.3,"tick":14555}
+{"wall":2002702,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14555}
+{"wall":2011829,"kind":"event","tick":14636,"t":"vehicle","id":339,"ref":"courier_motorcycle","state":"horn","x":38.15,"y":91.69}
+{"wall":2011829,"kind":"event","tick":14643,"t":"vehicle","id":376,"ref":"delivery_sedan","state":"horn","x":40.92,"y":87.52}
+{"wall":2017869,"kind":"ride-on","ride":"rusty_coupe","sim":2.8,"tick":14725}
+{"wall":2019799,"kind":"event","tick":14700,"t":"vehicle","id":355,"ref":"rusty_coupe","state":"enter","x":32.17,"y":86.4}
+{"wall":2032065,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14850}
+{"wall":2036629,"kind":"event","tick":14900,"t":"vehicle","id":392,"ref":"delivery_sedan","state":"horn","x":53.5,"y":95.27}
+{"wall":2060245,"kind":"event","tick":15075,"t":"vehicle","id":374,"ref":"delivery_sedan","state":"horn","x":50.75,"y":88.25}
+{"wall":2060245,"kind":"event","tick":15081,"t":"vehicle","id":392,"ref":"delivery_sedan","state":"horn","x":53.5,"y":95.27}
+{"wall":2062018,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15110}
+{"wall":2085701,"kind":"event","tick":15256,"t":"vehicle","id":374,"ref":"delivery_sedan","state":"horn","x":50.75,"y":88.25}
+{"wall":2091643,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15360}
+{"wall":2092765,"kind":"event","tick":15342,"t":"vehicle","id":376,"ref":"delivery_sedan","state":"horn","x":37.47,"y":36.51}
+{"wall":2099967,"kind":"event","tick":15411,"t":"vehicle","id":373,"ref":"delivery_sedan","state":"horn","x":37.59,"y":41.27}
+{"wall":2099967,"kind":"dock","tick":15434,"t":"discover","poi":"pier_six","name":"Pier Six"}
+{"wall":2099967,"kind":"event","tick":15434,"t":"toast","text":"Discovered Pier Six"}
+{"wall":2099967,"kind":"event","tick":15434,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":2114928,"kind":"event","tick":15511,"t":"vehicle","id":355,"ref":"rusty_coupe","state":"exit","x":32.1,"y":60.65}
+{"wall":2114928,"kind":"event","tick":15512,"t":"vehicle","id":339,"ref":"courier_motorcycle","state":"horn","x":55.63,"y":61.98}
+{"wall":2114928,"kind":"event","tick":15523,"t":"vehicle","id":376,"ref":"delivery_sedan","state":"horn","x":37.47,"y":36.51}
+{"wall":2114928,"kind":"event","tick":15554,"t":"player_hurt","dmg":18,"x":30.909886088869655,"y":60.93025998091262}
+{"wall":2114928,"kind":"trip","from":{"x":28.4,"y":89.3},"to":{"x":26.5,"y":58.5},"label":"a Crane Torpedo","routeTiles":32,"how":"on foot","sim":17.8,"rodeSec":0,"footSec":2.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":15570}
+{"wall":2114928,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":1.07,"routeLeft":25.9,"tick":15570}
+{"wall":2120385,"kind":"ride-on","ride":"rusty_coupe","sim":0.9,"tick":15625}
+{"wall":2120386,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15625}
+{"wall":2127660,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","shot":"048-periodic.png","tick":15640,"sim":260.7,"mode":"playing","area":"open","region":"gull_wharf","pos":[32.1,60.7],"hp":"15/90","fps":1.6,"renderer":"3d","info":{"calls":182,"tris":45476,"texMB":76.5},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.47247611724866,"y":60.276217258930785,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2128760,"kind":"event","tick":15600,"t":"vehicle","id":355,"ref":"rusty_coupe","state":"enter","x":32.13,"y":60.73}
+{"wall":2135736,"kind":"event","tick":15706,"t":"vehicle","id":355,"ref":"rusty_coupe","state":"exit","x":32.13,"y":60.73}
+{"wall":2135736,"kind":"event","tick":15712,"t":"player_hurt","dmg":18,"x":30.933912972266,"y":61.009477291607425}
+{"wall":2135736,"kind":"player","tick":15712,"t":"death","id":1,"ref":"player","x":30.933912972266,"y":61.009477291607425}
+{"wall":2135736,"kind":"event","tick":15713,"t":"money","n":-7,"total":44}
+{"wall":2139658,"kind":"beat","beat":"death","note":"A Crane Torpedo shot you down on the Gull Wharf. Watch for its aim line, step aside before it fires, then close in and strike.","shot":"049-death.png","tick":15765,"sim":262.8,"mode":"dead","area":"open","region":"gull_wharf","pos":[30.9,61],"hp":"0/90","fps":2,"renderer":"3d","info":{"calls":196,"tris":45574,"texMB":76.5},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.52086406229482,"y":59.94233318558662,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2145136,"kind":"event","tick":15811,"t":"respawn","x":68.5,"y":143.5}
+{"wall":2145136,"kind":"event","tick":15817,"t":"toast","text":"A Crane Torpedo took you down. You woke up at Lamp Tavern. You lost 7 Dollars."}
+{"wall":2153329,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15885}
+{"wall":2184099,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16085}
+{"wall":2194578,"kind":"event","tick":16159,"t":"vehicle","id":436,"ref":"courier_motorcycle","state":"horn","x":86.69,"y":104.13}
+{"wall":2210837,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16295}
+{"wall":2229909,"kind":"event","tick":16444,"t":"toast","text":"The fog lifts. The police can see you again."}
+{"wall":2239287,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16550}
+{"wall":2251669,"kind":"ride-fetch","ride":"delivery_sedan","vk":"car","owned":false,"d":8.84,"routeLeft":58.3,"tick":16655}
+{"wall":2257083,"kind":"event","tick":16700,"t":"vehicle","id":437,"ref":"delivery_sedan","state":"horn","x":20.95,"y":129.05}
+{"wall":2270250,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16845}
+{"wall":2275277,"kind":"event","tick":16877,"t":"vehicle","id":451,"ref":"roadster","state":"horn","x":19.63,"y":106.36}
+{"wall":2280557,"kind":"trader","tick":16934,"t":"world_event","state":"start","text":"A trader has stopped to the southeast, in Tallow Row selling Molotov, which no shop sells. Go and buy one before they move on.","x":82.5,"y":125.5}
+{"wall":2287373,"kind":"ride-on","ride":"delivery_sedan","sim":6.2,"tick":17025}
+{"wall":2289543,"kind":"event","tick":17000,"t":"vehicle","id":245,"ref":"delivery_sedan","state":"enter","x":54.5,"y":91.5}
+{"wall":2295792,"kind":"beat","beat":"vehicle_delivery_sedan","note":"got in","shot":"050-vehicle_delivery_sedan.png","tick":17050,"sim":284.2,"mode":"playing","area":"open","region":"gull_wharf","pos":[54.5,91.5],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":202,"tris":66118,"texMB":79.1},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.52086406229482,"y":59.94233318558662,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2301788,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17140}
+{"wall":2302309,"kind":"event","tick":17084,"t":"vehicle","id":443,"ref":"liquor_truck","state":"horn","x":35.01,"y":85.64}
+{"wall":2307774,"kind":"event","tick":17161,"t":"crime","crime":"theft","x":51.53,"y":89}
+{"wall":2307774,"kind":"event","tick":17161,"t":"wanted","level":1,"from":0}
+{"wall":2307774,"kind":"event","tick":17161,"t":"crime","crime":"theft","x":51.53,"y":89}
+{"wall":2307774,"kind":"event","tick":17162,"t":"toast","text":"The Harbour Police are after you. Get out of their sight and leave the search circle on the minimap."}
+{"wall":2312833,"kind":"beat","beat":"wanted","note":"1 star(s)","shot":"051-wanted.png","tick":17200,"sim":286.7,"mode":"playing","area":"open","region":"gull_wharf","pos":[44.8,89.3],"hp":"90/90","fps":1.5,"renderer":"3d","info":{"calls":194,"tris":55026,"texMB":79.1},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":26.52086406229482,"y":59.94233318558662,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2320020,"kind":"event","tick":17219,"t":"vehicle","id":245,"ref":"delivery_sedan","state":"skid","x":40.7,"y":89.41}
+{"wall":2320020,"kind":"vehicle","tick":17273,"t":"destruct","id":451,"ref":"roadster","stage":"dented","from":"intact","x":41.97,"y":83.71,"dir":-1.7674054820204201,"cause":"crash"}
+{"wall":2330110,"kind":"event","tick":17401,"t":"vehicle","id":451,"ref":"roadster","state":"horn","x":42.09,"y":83.84}
+{"wall":2330110,"kind":"event","tick":17402,"t":"wanted","level":2,"from":1}
+{"wall":2330618,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17410}
+{"wall":2341338,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","shot":"052-periodic.png","tick":17465,"sim":291.1,"mode":"playing","area":"open","region":"gull_wharf","pos":[37.3,85],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":210,"tris":72908,"texMB":79.1},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":25.36294582884316,"y":60.6840708735171,"label":"a Crane Torpedo","entity":224}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2342441,"kind":"event","tick":17490,"t":"vehicle","id":245,"ref":"delivery_sedan","state":"skid","x":40.25,"y":81.69}
+{"wall":2349311,"kind":"event","tick":17564,"t":"vehicle","id":245,"ref":"delivery_sedan","state":"skid","x":38.18,"y":69.78}
+{"wall":2354615,"kind":"event","tick":17582,"t":"vehicle","id":475,"ref":"police_cruiser","state":"siren_on","x":88.35,"y":125.35}
+{"wall":2359037,"kind":"event","tick":17643,"t":"clock","phase":"day","day":2}
+{"wall":2360520,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17680}
+{"wall":2390338,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17960}
+{"wall":2416142,"kind":"vehicle","tick":18205,"t":"destruct","id":245,"ref":"delivery_sedan","stage":"dented","from":"intact","x":27.79,"y":52.42,"dir":-2.0109296808866266,"cause":"shot"}
+{"wall":2420261,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18245}
+{"wall":2425346,"kind":"event","tick":18304,"t":"vehicle","id":475,"ref":"police_cruiser","state":"horn","x":35.49,"y":59.64}
+{"wall":2432149,"kind":"event","tick":18326,"t":"vehicle","id":245,"ref":"delivery_sedan","state":"exit","x":25.74,"y":55.01}
+{"wall":2432149,"kind":"trip","from":{"x":31.1,"y":60.9},"to":{"x":26.6,"y":59.9},"label":"a Crane Torpedo","routeTiles":5,"how":"on foot","sim":46.8,"rodeSec":0,"footSec":23.1,"crashes":0,"skids":3,"condition":"","reached":true,"tick":18375}
+{"wall":2432149,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":7.49,"routeLeft":47.1,"tick":18375}
+{"wall":2438066,"kind":"event","tick":18434,"t":"player_hurt","dmg":12,"x":28.852168844576465,"y":61.7}
+{"wall":2449158,"kind":"event","tick":18467,"t":"rep","faction":"harbour_police","value":-30,"attitude":"neutral"}
+{"wall":2449158,"kind":"event","tick":18467,"t":"crime","crime":"law","x":30.07,"y":62.5}
+{"wall":2449158,"kind":"event","tick":18467,"t":"wanted","level":3,"from":2}
+{"wall":2449158,"kind":"event","tick":18467,"t":"rep","faction":"harbour_police","value":-33,"attitude":"hostile"}
+{"wall":2449158,"kind":"event","tick":18467,"t":"crime","crime":"law","x":29.4,"y":61.8}
+{"wall":2449158,"kind":"event","tick":18481,"t":"hit","target":304,"source":1,"dmg":24,"x":30.67632708728944,"y":61.96202603013373,"crit":false,"element":"none","killed":true}
+{"wall":2449158,"kind":"enemy","tick":18481,"t":"death","id":304,"ref":"patrolman","x":30.67632708728944,"y":61.96202603013373}
+{"wall":2449158,"kind":"event","tick":18481,"t":"rep","faction":"harbour_police","value":-36,"attitude":"hostile"}
+{"wall":2449158,"kind":"event","tick":18481,"t":"crime","crime":"law","x":28.9,"y":61.06}
+{"wall":2449158,"kind":"event","tick":18481,"t":"rep","faction":"harbour_police","value":-44,"attitude":"hostile"}
+{"wall":2449158,"kind":"event","tick":18481,"t":"crime","crime":"murder","x":30.68,"y":61.96}
+{"wall":2449158,"kind":"event","tick":18491,"t":"pickup","item":"dollars","n":5,"x":29.92391066339407,"y":61.8290745418537}
+{"wall":2449158,"kind":"event","tick":18491,"t":"money","n":5,"total":49}
+{"wall":2449158,"kind":"event","tick":18512,"t":"player_hurt","dmg":18,"x":29.1934351609842,"y":61.7}
+{"wall":2451327,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18545}
+{"wall":2459437,"kind":"event","tick":18556,"t":"hit","target":495,"source":1,"dmg":24,"x":29.037341396912975,"y":61.15715541700371,"crit":false,"element":"none","killed":true}
+{"wall":2459437,"kind":"enemy","tick":18556,"t":"death","id":495,"ref":"patrolman","x":29.037341396912975,"y":61.15715541700371}
+{"wall":2459437,"kind":"event","tick":18556,"t":"hit","target":461,"source":1,"dmg":24,"x":30.753380442881454,"y":61.71666131408067,"crit":false,"element":"none","killed":true}
+{"wall":2459437,"kind":"enemy","tick":18556,"t":"death","id":461,"ref":"patrolman","x":30.753380442881454,"y":61.71666131408067}
+{"wall":2459437,"kind":"event","tick":18556,"t":"rep","faction":"harbour_police","value":-52,"attitude":"hostile"}
+{"wall":2459437,"kind":"event","tick":18556,"t":"crime","crime":"murder","x":29.04,"y":61.16}
+{"wall":2459437,"kind":"event","tick":18556,"t":"rep","faction":"harbour_police","value":-60,"attitude":"hostile"}
+{"wall":2459437,"kind":"event","tick":18556,"t":"crime","crime":"murder","x":30.75,"y":61.72}
+{"wall":2459437,"kind":"event","tick":18562,"t":"pickup","item":"dollars","n":5,"x":29.037341396912975,"y":61.15715541700371}
+{"wall":2459437,"kind":"event","tick":18562,"t":"money","n":5,"total":54}
+{"wall":2459437,"kind":"event","tick":18566,"t":"pickup","item":"dollars","n":5,"x":29.985060196845794,"y":61.70807672004938}
+{"wall":2459437,"kind":"event","tick":18566,"t":"money","n":5,"total":59}
+{"wall":2459437,"kind":"event","tick":18581,"t":"pickup","item":"dollars","n":1,"x":29.985060196845794,"y":61.70807672004938}
+{"wall":2459437,"kind":"event","tick":18581,"t":"money","n":1,"total":60}
+{"wall":2459437,"kind":"trip","from":{"x":26.2,"y":56.1},"to":{"x":31,"y":57.5},"label":"a Crane Torpedo","routeTiles":5,"how":"on foot","sim":3.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":18595}
+{"wall":2468432,"kind":"event","tick":18666,"t":"vehicle","id":443,"ref":"liquor_truck","state":"horn","x":37.37,"y":35.73}
+{"wall":2474227,"kind":"event","tick":18730,"t":"wanted","level":4,"from":3}
+{"wall":2474227,"kind":"trip","from":{"x":29.3,"y":61.7},"to":{"x":26.2,"y":59.8},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":2.9,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":18770}
+{"wall":2479190,"kind":"event","tick":18786,"t":"player_hurt","dmg":18,"x":26.543643012887983,"y":65.91528266527403}
+{"wall":2479190,"kind":"event","tick":18808,"t":"vehicle","id":505,"ref":"delivery_sedan","state":"horn","x":44.29,"y":34.32}
+{"wall":2479190,"kind":"trip","from":{"x":26.5,"y":65.9},"to":{"x":24.1,"y":63.1},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":0.9,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":18825}
+{"wall":2480680,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18840}
+{"wall":2483130,"kind":"event","tick":18853,"t":"vehicle","id":443,"ref":"liquor_truck","state":"horn","x":37.37,"y":35.73}
+{"wall":2488722,"kind":"event","tick":18931,"t":"player_hurt","dmg":18,"x":22.74986077732332,"y":58.70476139696349}
+{"wall":2496442,"kind":"event","tick":18968,"t":"rep","faction":"crane_gang","value":-23,"attitude":"neutral"}
+{"wall":2496442,"kind":"event","tick":18998,"t":"vehicle","id":505,"ref":"delivery_sedan","state":"horn","x":44.29,"y":34.32}
+{"wall":2496442,"kind":"trip","from":{"x":25.2,"y":64.1},"to":{"x":24,"y":61.9},"label":"a Crane Torpedo","routeTiles":4,"how":"on foot","sim":3.1,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":19010}
+{"wall":2500157,"kind":"event","tick":19034,"t":"player_hurt","dmg":18,"x":27.19157714482011,"y":58.94157459605535}
+{"wall":2500157,"kind":"trip","from":{"x":26.8,"y":58.3},"to":{"x":29,"y":60.8},"label":"a Crane Torpedo","routeTiles":2,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":19055}
+{"wall":2509230,"kind":"trip","from":{"x":27.4,"y":59.3},"to":{"x":29.2,"y":61},"label":"a Crane Torpedo","routeTiles":2,"how":"on foot","sim":1.6,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":19150}
+{"wall":2511461,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19175}
+{"wall":2514001,"kind":"event","tick":19181,"t":"player_hurt","dmg":18,"x":29.553827257105034,"y":65.3085686647138}
+{"wall":2514001,"kind":"player","tick":19181,"t":"death","id":1,"ref":"player","x":29.553827257105034,"y":65.3085686647138}
+{"wall":2514002,"kind":"event","tick":19182,"t":"money","n":-9,"total":51}
+{"wall":2517452,"kind":"beat","beat":"death","note":"A Crane Torpedo shot you down on the Gull Wharf. Watch for its aim line, step aside before it fires, then close in and strike.","shot":"053-death.png","tick":19205,"sim":320.1,"mode":"dead","area":"open","region":"gull_wharf","pos":[29.6,65.3],"hp":"0/90","fps":1.9,"renderer":"3d","info":{"calls":205,"tris":56342,"texMB":82.1},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":28.926129644837076,"y":64.65592924759929,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2527291,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","shot":"054-periodic.png","tick":19280,"sim":321.3,"mode":"playing","area":"open","region":"tallow_row","pos":[68.5,143.5],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":216,"tris":63400,"texMB":82.1},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":28.926129644837076,"y":64.65592924759929,"label":"a Crane Torpedo","entity":225}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2528439,"kind":"event","tick":19261,"t":"respawn","x":68.5,"y":143.5}
+{"wall":2528440,"kind":"event","tick":19267,"t":"wanted","level":0,"from":4}
+{"wall":2528440,"kind":"trader","tick":19267,"t":"world_event","state":"missed","text":"The trader moved on.","x":82.5,"y":125.5}
+{"wall":2528440,"kind":"event","tick":19267,"t":"toast","text":"A Crane Torpedo took you down. You woke up at Lamp Tavern. You lost 9 Dollars."}
+{"wall":2528440,"kind":"event","tick":19268,"t":"toast","text":"You lost the Harbour Police."}
+{"wall":2528440,"kind":"event","tick":19278,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":2528440,"kind":"event","tick":19301,"t":"vehicle","id":475,"ref":"police_cruiser","state":"siren_off","x":28.73,"y":55.96}
+{"wall":2540653,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19440}
+{"wall":2556492,"kind":"event","tick":19542,"t":"vehicle","id":514,"ref":"delivery_sedan","state":"horn","x":45.52,"y":118.73}
+{"wall":2561085,"kind":"event","tick":19595,"t":"vehicle","id":537,"ref":"delivery_sedan","state":"horn","x":41.75,"y":119}
+{"wall":2571517,"kind":"event","tick":19680,"t":"vehicle","id":533,"ref":"courier_motorcycle","state":"horn","x":37.71,"y":168.67}
+{"wall":2573506,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19690}
+{"wall":2577434,"kind":"event","tick":19723,"t":"vehicle","id":514,"ref":"delivery_sedan","state":"horn","x":45.52,"y":118.73}
+{"wall":2581522,"kind":"event","tick":19776,"t":"vehicle","id":537,"ref":"delivery_sedan","state":"horn","x":41.75,"y":119}
+{"wall":2599735,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19935}
+{"wall":2630784,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20240}
+{"wall":2654872,"kind":"event","tick":20476,"t":"vehicle","id":556,"ref":"delivery_sedan","state":"horn","x":37.93,"y":89.71}
+{"wall":2663121,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20560}
+{"wall":2674902,"kind":"event","tick":20717,"t":"vehicle","id":548,"ref":"courier_motorcycle","state":"horn","x":46.07,"y":116.49}
+{"wall":2689238,"kind":"event","tick":20870,"t":"vehicle","id":569,"ref":"courier_motorcycle","state":"horn","x":38.25,"y":86.77}
+{"wall":2689802,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20865}
+{"wall":2706138,"kind":"hunt-ranged","foe":"crane_torpedo","d":2.61,"tick":20990}
+{"wall":2708070,"kind":"event","tick":21003,"t":"vehicle","id":540,"ref":"delivery_sedan","state":"horn","x":42.27,"y":86.08}
+{"wall":2713693,"kind":"hunt-ranged","foe":"crane_torpedo","d":3,"tick":21065}
+{"wall":2720059,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":21140}
+{"wall":2720071,"kind":"beat","beat":"periodic","note":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","shot":"055-periodic.png","tick":21140,"sim":352.3,"mode":"playing","area":"open","region":"gull_wharf","pos":[39.1,86],"hp":"90/90","fps":2,"renderer":"3d","info":{"calls":189,"tris":53412,"texMB":82.2},"guide":{"text":"Defeat 2 Crane Torpedos on the Gull Wharf (1 of 2).","how":"Aim at it and press {attack} to fire. Keep moving with {move} so you are hard to hit.","why":"","target":{"area":"open","x":38.11255027618792,"y":88.99519427324205,"label":"a Crane Torpedo","entity":492}},"stage":"rye_to_pier_six#1 1/2"}
+{"wall":2721169,"kind":"event","tick":21089,"t":"vehicle","id":570,"ref":"delivery_sedan","state":"horn","x":46.13,"y":86.32}
+{"wall":2721169,"kind":"event","tick":21130,"t":"explosion","x":37.37056999684357,"y":89.62762675384532,"r":1.76,"element":"fire"}
+{"wall":2721169,"kind":"event","tick":21130,"t":"rep","faction":"crane_gang","value":-26,"attitude":"neutral"}
+{"wall":2721169,"kind":"event","tick":21130,"t":"crime","crime":"assault","x":37.97,"y":89.11}
+{"wall":2721169,"kind":"event","tick":21167,"t":"vehicle","id":556,"ref":"delivery_sedan","state":"horn","x":37.48,"y":36.51}
+{"wall":2721169,"kind":"event","tick":21181,"t":"vehicle","id":514,"ref":"delivery_sedan","state":"horn","x":37.59,"y":41.32}
+{"wall":2721169,"kind":"event","tick":21193,"t":"vehicle","id":540,"ref":"delivery_sedan","state":"horn","x":42.27,"y":86.08}
+{"wall":2727028,"kind":"hunt-ranged","foe":"crane_torpedo","d":3.39,"tick":21190}
+{"wall":2728970,"kind":"event","tick":21258,"t":"explosion","x":38.272982037905315,"y":89.92600537921273,"r":1.76,"element":"fire"}
+{"wall":2728970,"kind":"event","tick":21258,"t":"hit","target":492,"source":1,"dmg":16,"x":39.26252776837324,"y":89.38627287538719,"crit":false,"element":"fire","killed":true}
+{"wall":2728970,"kind":"enemy","tick":21258,"t":"death","id":492,"ref":"crane_torpedo","x":39.26252776837324,"y":89.38627287538719}
+{"wall":2728970,"kind":"event","tick":21258,"t":"wanted","level":2,"from":0}
+{"wall":2728970,"kind":"event","tick":21258,"t":"quest","quest":"rye_to_pier_six","state":"advanced","text":"Lose the Harbour Police: get out of sight and leave the search circle."}
+{"wall":2728970,"kind":"event","tick":21258,"t":"rep","faction":"crane_gang","value":-34,"attitude":"hostile"}
+{"wall":2728970,"kind":"event","tick":21264,"t":"toast","text":"The Harbour Police are after you. Get out of their sight and leave the search circle on the minimap."}
+{"wall":2734425,"kind":"beat","beat":"wanted","note":"2 star(s)","shot":"056-wanted.png","tick":21270,"sim":354.5,"mode":"playing","area":"open","region":"gull_wharf","pos":[39.1,86],"hp":"90/90","fps":1.9,"renderer":"3d","info":{"calls":190,"tris":53252,"texMB":82.2},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"rye_to_pier_six#2 0/1"}
+{"wall":2739186,"kind":"beat","beat":"quest_advanced","note":"rye_to_pier_six: Lose the Harbour Police: get out of sight and leave the search circle.","shot":"057-quest_advanced.png","tick":21320,"sim":355.3,"mode":"playing","area":"open","region":"gull_wharf","pos":[39.1,86],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":188,"tris":53124,"texMB":82.2},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"rye_to_pier_six#2 0/1"}
+{"wall":2739186,"kind":"trip","from":{"x":31.2,"y":63.8},"to":{"x":28.9,"y":64.7},"label":"a Crane Torpedo","routeTiles":2,"how":"on foot","sim":35.3,"rodeSec":0,"footSec":20.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21265}
+{"wall":2744921,"kind":"event","tick":21362,"t":"vehicle","id":556,"ref":"delivery_sedan","state":"horn","x":37.48,"y":36.51}
+{"wall":2744921,"kind":"trip","from":{"x":39.1,"y":86},"to":{"x":124.1,"y":86},"label":"away from the search circle","routeTiles":3,"how":"on foot","sim":2.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21410}
+{"wall":2744921,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":29.03,"routeLeft":89.1,"tick":21410}
+{"wall":2751623,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":21450}
+{"wall":2754449,"kind":"event","tick":21458,"t":"wanted","level":1,"from":2}
+{"wall":2754449,"kind":"event","tick":21458,"t":"toast","text":"The fog hides you. Your wanted level drops by 1."}
+{"wall":2754449,"kind":"trip","from":{"x":45,"y":86.8},"to":{"x":130,"y":86.8},"label":"away from the search circle","routeTiles":32,"how":"on foot","sim":1.7,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21510}
+{"wall":2754450,"kind":"ride-fetch","ride":"rusty_coupe","vk":"car","owned":true,"d":29.08,"routeLeft":84.6,"tick":21510}
+{"wall":2760543,"kind":"event","tick":21563,"t":"building","state":"enter","x":7,"y":7.5}
+{"wall":2760543,"kind":"event","tick":21563,"t":"area","from":"open","to":"int_harlan_warehouse"}
+{"wall":2763841,"kind":"beat","beat":"building","note":"went into a building","shot":"058-building.png","tick":21575,"sim":359.6,"mode":"transition","area":"int_harlan_warehouse","region":"gull_wharf","pos":[7,7.5],"hp":"90/90","fps":1.9,"renderer":"3d","info":{"calls":22,"tris":5724,"texMB":14.9},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"rye_to_pier_six#2 0/1"}
+{"wall":2767123,"kind":"beat","beat":"area_int_harlan_warehouse","note":"from open","shot":"059-area_int_harlan_warehouse.png","tick":21625,"sim":360.4,"mode":"playing","area":"int_harlan_warehouse","region":"gull_wharf","pos":[7,7.5],"hp":"90/90","fps":3.1,"renderer":"3d","info":{"calls":22,"tris":5724,"texMB":14.9},"guide":{"text":"Lose the Harbour Police: get out of sight and leave the search circle.","how":"Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.","why":"","target":null},"stage":"rye_to_pier_six#2 0/1"}
+{"wall":2767124,"kind":"trip","from":{"x":45.8,"y":86.4},"to":{"x":120.8,"y":86.4},"label":"away from the search circle","routeTiles":85,"how":"on foot","sim":0.9,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21565}
+{"wall":2770897,"kind":"event","tick":21728,"t":"toast","text":"The fog lifts. The police can see you again."}
+{"wall":2779385,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":21855}
+{"wall":2779717,"kind":"trip","from":{"x":7,"y":7.5},"to":{"x":10,"y":6},"label":"away from the search circle","routeTiles":4,"how":"on foot","sim":2.3,"rodeSec":0,"footSec":1.4,"crashes":0,"skids":0,"condition":"","reached":true,"tick":21860}
+{"wall":2784986,"kind":"trip","from":{"x":11,"y":4.2},"to":{"x":10,"y":4.2},"label":"away from the search circle","routeTiles":2,"how":"on foot","sim":1.4,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":true,"tick":21945}
+{"wall":2790678,"kind":"trip","from":{"x":11,"y":5.9},"to":{"x":10,"y":5.9},"label":"away from the search circle","routeTiles":2,"how":"on foot","sim":1.5,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":22035}
+{"wall":2793438,"kind":"event","tick":22058,"t":"wanted","level":0,"from":1}
+{"wall":2793438,"kind":"event","tick":22058,"t":"quest","quest":"rye_to_pier_six","state":"done","text":"Rye to Pier Six"}
+{"wall":2793438,"kind":"event","tick":22058,"t":"pickup","item":"dollars","n":120,"x":10.971428571428559,"y":3.02857142857144}
+{"wall":2793438,"kind":"event","tick":22058,"t":"money","n":120,"total":171}
+{"wall":2793438,"kind":"event","tick":22058,"t":"rep","faction":"crane_gang","value":-39,"attitude":"hostile"}
+{"wall":2793438,"kind":"event","tick":22058,"t":"mission","quest":"rye_to_pier_six","state":"passed","title":"Rye to Pier Six","text":"Mission passed. You earned 120 Dollars.","reward":120}
+{"wall":2793438,"kind":"event","tick":22058,"t":"call","from":"iggy_sloane","name":"Iggy Sloane","text":"Heard you ran Pier Six. I'll give you credit, just keep the cops off my door."}
+{"wall":2793438,"kind":"event","tick":22059,"t":"toast","text":"You lost the Harbour Police."}
+{"wall":2796418,"kind":"dom","finding":{"kind":"truncated","key":"trunc|div.gx-cl-after \"THENThe Foghorn Tower: Reach the Foghorn Tower on the","what":"div.gx-cl-after \"THENThe Foghorn Tower: Reach the Foghorn Tower on the Gull W\" is cut short with an ellipsis (285x47 in 285x31)","rect":{"x":918,"y":206,"w":285,"h":31}},"shot":"060-quest_done.png","tick":22090}
+{"wall":2796418,"kind":"beat","beat":"quest_done","note":"rye_to_pier_six: Rye to Pier Six","shot":"060-quest_done.png","tick":22090,"sim":368.2,"mode":"playing","area":"int_harlan_warehouse","region":"gull_wharf","pos":[11,3],"hp":"90/90","fps":3.2,"renderer":"3d","info":{"calls":24,"tris":5734,"texMB":14.9},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf. Leave Harlan Warehouse.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"int_harlan_warehouse","x":7,"y":9.5,"label":"the way out"}},"stage":""}
+{"wall":2799021,"kind":"beat","beat":"mission_passed","note":"Rye to Pier Six: Mission passed. You earned 120 Dollars.","shot":"061-mission_passed.png","tick":22140,"sim":369,"mode":"playing","area":"int_harlan_warehouse","region":"gull_wharf","pos":[11,3],"hp":"90/90","fps":3.4,"renderer":"3d","info":{"calls":23,"tris":5726,"texMB":14.9},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf. Leave Harlan Warehouse.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"int_harlan_warehouse","x":7,"y":9.5,"label":"the way out"}},"stage":""}
+{"wall":2802015,"kind":"beat","beat":"call","note":"Heard you ran Pier Six. I'll give you credit, just keep the cops off my door.","shot":"062-call.png","tick":22185,"sim":369.8,"mode":"playing","area":"int_harlan_warehouse","region":"gull_wharf","pos":[11,3],"hp":"90/90","fps":3.5,"renderer":"3d","info":{"calls":23,"tris":5726,"texMB":14.9},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf. Leave Harlan Warehouse.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"int_harlan_warehouse","x":7,"y":9.5,"label":"the way out"}},"stage":""}
+{"wall":2802016,"kind":"trip","from":{"x":11,"y":4.7},"to":{"x":10,"y":4.7},"label":"away from the search circle","routeTiles":2,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":22080}
+{"wall":2809267,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":22335}
+{"wall":2814916,"kind":"event","tick":22354,"t":"building","state":"leave","x":48.5,"y":83.5}
+{"wall":2814916,"kind":"event","tick":22354,"t":"area","from":"int_harlan_warehouse","to":"open"}
+{"wall":2834493,"kind":"beat","beat":"guide","note":"Talk to Nell Vance at Pier Six on the Gull Wharf.","shot":"063-guide.png","tick":22415,"sim":373.6,"mode":"playing","area":"open","region":"gull_wharf","pos":[48.5,83.5],"hp":"90/90","fps":2.6,"renderer":"3d","info":{"calls":22,"tris":5742,"texMB":14.9},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":587}},"stage":""}
+{"wall":2834494,"kind":"trip","from":{"x":11,"y":3},"to":{"x":7,"y":9.5},"label":"the way out","routeTiles":8,"how":"on foot","sim":5.4,"rodeSec":0,"footSec":3.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22405}
+{"wall":2842384,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":22685}
+{"wall":2868708,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":22945}
+{"wall":2870150,"kind":"beat","beat":"periodic","note":"Talk to Nell Vance at Pier Six on the Gull Wharf.","shot":"064-periodic.png","tick":22945,"sim":382.4,"mode":"playing","area":"open","region":"gull_wharf","pos":[41.6,83.3],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":182,"tris":58784,"texMB":63},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":587}},"stage":""}
+{"wall":2871245,"kind":"event","tick":22958,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":2871245,"kind":"event","tick":22975,"t":"vehicle","id":606,"ref":"courier_motorcycle","state":"horn","x":86.76,"y":104.11}
+{"wall":2900046,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":23285}
+{"wall":2900919,"kind":"event","tick":23286,"t":"vehicle","id":612,"ref":"delivery_sedan","state":"horn","x":55.61,"y":61.93}
+{"wall":2906033,"kind":"event","tick":23317,"t":"vehicle","id":610,"ref":"delivery_sedan","state":"horn","x":37.44,"y":36.35}
+{"wall":2924146,"kind":"event","tick":23498,"t":"vehicle","id":610,"ref":"delivery_sedan","state":"horn","x":37.44,"y":36.35}
+{"wall":2933193,"kind":"event","tick":23596,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2933193,"kind":"event","tick":23596,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2933699,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":23630}
+{"wall":2936409,"kind":"beat","beat":"dialogue","note":"Knox Varga: Head on to Bank Hill next. Nothing for you on my pier, jailbird. Silas hears every word, and I'll be the one who keeps Pier Six.","shot":"065-dialogue.png","tick":23630,"sim":393.8,"mode":"dialogue","area":"open","region":"gull_wharf","pos":[25.7,57.2],"hp":"90/90","fps":1.9,"renderer":"3d","info":{"calls":182,"tris":48864,"texMB":67.7},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":587}},"stage":""}
+{"wall":2939784,"kind":"event","tick":23671,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2940678,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":23695}
+{"wall":2944225,"kind":"event","tick":23706,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2944225,"kind":"event","tick":23706,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2946965,"kind":"event","tick":23751,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2955389,"kind":"event","tick":23781,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2955389,"kind":"event","tick":23781,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2958596,"kind":"event","tick":23861,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2959451,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":23885}
+{"wall":2962817,"kind":"event","tick":23896,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2962817,"kind":"event","tick":23896,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2966360,"kind":"event","tick":23941,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2971715,"kind":"event","tick":23976,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2971715,"kind":"event","tick":23976,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2973913,"kind":"event","tick":24021,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2980270,"kind":"event","tick":24046,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2980270,"kind":"event","tick":24046,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2983016,"kind":"event","tick":24091,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2983016,"kind":"event","tick":24094,"t":"vehicle","id":636,"ref":"liquor_truck","state":"horn","x":44.63,"y":34.31}
+{"wall":2984767,"kind":"event","tick":24116,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2984767,"kind":"event","tick":24116,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2988866,"kind":"event","tick":24141,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":2989840,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":24160}
+{"wall":2993876,"kind":"event","tick":24171,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":2993876,"kind":"event","tick":24171,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":2996089,"kind":"event","tick":24221,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3000245,"kind":"event","tick":24246,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3000245,"kind":"event","tick":24246,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3003330,"kind":"event","tick":24296,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3008155,"kind":"event","tick":24321,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3008156,"kind":"event","tick":24321,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3010771,"kind":"event","tick":24366,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3015248,"kind":"event","tick":24396,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3015248,"kind":"event","tick":24396,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3018127,"kind":"event","tick":24441,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3020420,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":24490}
+{"wall":3022657,"kind":"event","tick":24476,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3022657,"kind":"event","tick":24476,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3025338,"kind":"event","tick":24521,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3025339,"kind":"event","tick":24541,"t":"vehicle","id":612,"ref":"delivery_sedan","state":"horn","x":34.83,"y":80.82}
+{"wall":3025339,"kind":"event","tick":24541,"t":"vehicle","id":625,"ref":"liquor_truck","state":"horn","x":35.45,"y":84.18}
+{"wall":3030252,"kind":"event","tick":24551,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3030252,"kind":"event","tick":24551,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3033406,"kind":"event","tick":24591,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3037538,"kind":"event","tick":24626,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3037538,"kind":"event","tick":24626,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3040787,"kind":"event","tick":24671,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3042664,"kind":"event","tick":24706,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3042664,"kind":"event","tick":24706,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3049512,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":24765}
+{"wall":3051300,"kind":"beat","beat":"periodic","note":"Talk to Nell Vance at Pier Six on the Gull Wharf.","shot":"066-periodic.png","tick":24765,"sim":412.8,"mode":"playing","area":"open","region":"gull_wharf","pos":[25.7,57.2],"hp":"90/90","fps":2.1,"renderer":"3d","info":{"calls":179,"tris":46876,"texMB":67.7},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":587}},"stage":""}
+{"wall":3052140,"kind":"event","tick":24746,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3056025,"kind":"event","tick":24826,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3056025,"kind":"event","tick":24826,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3058759,"kind":"event","tick":24866,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3058759,"kind":"event","tick":24883,"t":"vehicle","id":625,"ref":"liquor_truck","state":"horn","x":35.44,"y":84.28}
+{"wall":3058759,"kind":"event","tick":24894,"t":"vehicle","id":612,"ref":"delivery_sedan","state":"horn","x":36.04,"y":82.52}
+{"wall":3058759,"kind":"event","tick":24895,"t":"vehicle","id":624,"ref":"delivery_sedan","state":"horn","x":54.64,"y":61.95}
+{"wall":3062946,"kind":"event","tick":24901,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3062946,"kind":"event","tick":24901,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3065799,"kind":"event","tick":24936,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3068935,"kind":"event","tick":24971,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3068935,"kind":"event","tick":24971,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3074218,"kind":"event","tick":25031,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3074219,"kind":"event","tick":25053,"t":"vehicle","id":630,"ref":"delivery_sedan","state":"horn","x":37.13,"y":36.22}
+{"wall":3078610,"kind":"event","tick":25061,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3078610,"kind":"event","tick":25061,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3080599,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":25115}
+{"wall":3080611,"kind":"event","tick":25101,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3080611,"kind":"event","tick":25106,"t":"vehicle","id":636,"ref":"liquor_truck","state":"horn","x":38.94,"y":37.1}
+{"wall":3086125,"kind":"event","tick":25126,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3086125,"kind":"event","tick":25126,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3088412,"kind":"event","tick":25171,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3096346,"kind":"event","tick":25201,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3096346,"kind":"event","tick":25201,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3099518,"kind":"event","tick":25281,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3104206,"kind":"event","tick":25316,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3104206,"kind":"event","tick":25316,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3106447,"kind":"event","tick":25366,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3108478,"kind":"event","tick":25391,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3108478,"kind":"event","tick":25391,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3109873,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":25405}
+{"wall":3113288,"kind":"event","tick":25441,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3117646,"kind":"event","tick":25471,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3117646,"kind":"event","tick":25471,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3120712,"kind":"event","tick":25521,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3120712,"kind":"event","tick":25543,"t":"vehicle","id":630,"ref":"delivery_sedan","state":"horn","x":37.13,"y":36.22}
+{"wall":3125765,"kind":"event","tick":25556,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3125765,"kind":"event","tick":25556,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3128595,"kind":"event","tick":25616,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3128595,"kind":"event","tick":25616,"t":"vehicle","id":636,"ref":"liquor_truck","state":"horn","x":38.94,"y":37.1}
+{"wall":3133159,"kind":"event","tick":25651,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3133159,"kind":"event","tick":25651,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3136127,"kind":"event","tick":25706,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3140136,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":25760}
+{"wall":3141456,"kind":"event","tick":25741,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3141456,"kind":"event","tick":25741,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3144706,"kind":"event","tick":25801,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3149588,"kind":"event","tick":25836,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3149588,"kind":"event","tick":25836,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3151696,"kind":"event","tick":25886,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3156999,"kind":"event","tick":25916,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3156999,"kind":"event","tick":25916,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3159721,"kind":"event","tick":25976,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3166076,"kind":"event","tick":26006,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3166076,"kind":"event","tick":26006,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3169191,"kind":"event","tick":26076,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3171028,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":26115}
+{"wall":3174128,"kind":"event","tick":26111,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3174128,"kind":"event","tick":26111,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3176840,"kind":"event","tick":26161,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3179528,"kind":"event","tick":26196,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3179528,"kind":"event","tick":26196,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3184942,"kind":"event","tick":26251,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3189554,"kind":"event","tick":26286,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3189554,"kind":"event","tick":26286,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3192987,"kind":"event","tick":26336,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3195472,"kind":"event","tick":26371,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3195472,"kind":"event","tick":26371,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3200166,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":26415}
+{"wall":3201800,"kind":"event","tick":26426,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3205757,"kind":"event","tick":26461,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3205758,"kind":"event","tick":26461,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3210724,"kind":"event","tick":26526,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3214532,"kind":"event","tick":26556,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3214532,"kind":"event","tick":26556,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3224029,"kind":"beat","beat":"periodic","note":"Talk to Nell Vance at Pier Six on the Gull Wharf.","shot":"067-periodic.png","tick":26640,"sim":444,"mode":"playing","area":"open","region":"gull_wharf","pos":[25.7,57.2],"hp":"90/90","fps":1.8,"renderer":"3d","info":{"calls":178,"tris":44762,"texMB":67.7},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":587}},"stage":""}
+{"wall":3224887,"kind":"event","tick":26616,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3229640,"kind":"event","tick":26698,"t":"vehicle","id":624,"ref":"delivery_sedan","state":"horn","x":37.45,"y":36.59}
+{"wall":3229640,"kind":"event","tick":26701,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3229640,"kind":"event","tick":26701,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3230681,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":26745}
+{"wall":3232158,"kind":"event","tick":26736,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3238111,"kind":"event","tick":26766,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3238111,"kind":"event","tick":26766,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3238111,"kind":"ambush","tick":26766,"t":"world_event","state":"start","text":"Crane Torpedos are closing in to the north, on the Gull Wharf. Fight them off or get away.","x":39.5,"y":15.5}
+{"wall":3240380,"kind":"event","tick":26821,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3247084,"kind":"event","tick":26851,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3247085,"kind":"event","tick":26851,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3250684,"kind":"event","tick":26916,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3254501,"kind":"event","tick":26951,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3254501,"kind":"event","tick":26951,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3257058,"kind":"event","tick":26991,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3257058,"kind":"event","tick":27004,"t":"vehicle","id":625,"ref":"liquor_truck","state":"horn","x":37.59,"y":41.73}
+{"wall":3259924,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":27040}
+{"wall":3259926,"kind":"event","tick":27021,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3259926,"kind":"event","tick":27021,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3264629,"kind":"event","tick":27066,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3270621,"kind":"event","tick":27096,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3270621,"kind":"event","tick":27096,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3273120,"kind":"event","tick":27161,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3273120,"kind":"event","tick":27178,"t":"vehicle","id":624,"ref":"delivery_sedan","state":"horn","x":37.45,"y":36.59}
+{"wall":3278853,"kind":"event","tick":27186,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3278853,"kind":"event","tick":27186,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3281888,"kind":"event","tick":27246,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3286166,"kind":"event","tick":27281,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3286166,"kind":"event","tick":27281,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3289218,"kind":"event","tick":27326,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3290277,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":27345}
+{"wall":3295699,"kind":"event","tick":27356,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3295700,"kind":"event","tick":27356,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3298870,"kind":"event","tick":27426,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3300719,"kind":"event","tick":27461,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3300719,"kind":"event","tick":27461,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3305772,"kind":"event","tick":27506,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3308356,"kind":"event","tick":27531,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3308356,"kind":"event","tick":27531,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3313633,"kind":"event","tick":27586,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3320709,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":27665}
+{"wall":3322184,"kind":"event","tick":27621,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3322184,"kind":"event","tick":27621,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3326724,"kind":"event","tick":27706,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3330783,"kind":"event","tick":27741,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3330783,"kind":"event","tick":27741,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3334437,"kind":"event","tick":27776,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3340109,"kind":"event","tick":27806,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3340109,"kind":"event","tick":27806,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3343182,"kind":"event","tick":27856,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3348462,"kind":"event","tick":27889,"t":"vehicle","id":625,"ref":"liquor_truck","state":"horn","x":36.09,"y":39.08}
+{"wall":3348462,"kind":"event","tick":27891,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3348462,"kind":"event","tick":27891,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3348462,"kind":"event","tick":27891,"t":"vehicle","id":612,"ref":"delivery_sedan","state":"horn","x":37.6,"y":43.12}
+{"wall":3349949,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":27945}
+{"wall":3350472,"kind":"event","tick":27936,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3355422,"kind":"event","tick":27961,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3355422,"kind":"event","tick":27961,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3359009,"kind":"event","tick":28011,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3364021,"kind":"event","tick":28046,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3364022,"kind":"event","tick":28046,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3367217,"kind":"event","tick":28096,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3371716,"kind":"event","tick":28130,"t":"player_hurt","dmg":19,"x":25.704927810740987,"y":57.1898635961151}
+{"wall":3371716,"kind":"event","tick":28137,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3371716,"kind":"event","tick":28137,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3378338,"kind":"event","tick":28206,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3381190,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":28245}
+{"wall":3382920,"kind":"event","tick":28241,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3382921,"kind":"event","tick":28241,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3386457,"kind":"event","tick":28291,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3391574,"kind":"event","tick":28326,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3391574,"kind":"event","tick":28326,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3394040,"kind":"event","tick":28371,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3399794,"kind":"event","tick":28396,"t":"vehicle","id":624,"ref":"delivery_sedan","state":"horn","x":33.54,"y":39.17}
+{"wall":3399794,"kind":"event","tick":28401,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3399794,"kind":"event","tick":28401,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3405554,"kind":"beat","beat":"periodic","note":"Talk to Nell Vance at Pier Six on the Gull Wharf.","shot":"068-periodic.png","tick":28480,"sim":474.7,"mode":"playing","area":"open","region":"gull_wharf","pos":[25.7,57.3],"hp":"52/90","fps":1.9,"renderer":"3d","info":{"calls":190,"tris":46904,"texMB":70.3},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":587}},"stage":""}
+{"wall":3406447,"kind":"event","tick":28456,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3406447,"kind":"event","tick":28475,"t":"player_hurt","dmg":19,"x":25.68086895787953,"y":57.33675182658089}
+{"wall":3406447,"kind":"event","tick":28504,"t":"vehicle","id":612,"ref":"delivery_sedan","state":"horn","x":37.58,"y":39.15}
+{"wall":3406447,"kind":"event","tick":28521,"t":"vehicle","id":625,"ref":"liquor_truck","state":"horn","x":36.33,"y":35.91}
+{"wall":3411084,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":28570}
+{"wall":3411904,"kind":"event","tick":28531,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3411904,"kind":"event","tick":28531,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3414881,"kind":"event","tick":28591,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3419394,"kind":"event","tick":28626,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3419394,"kind":"event","tick":28626,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3422416,"kind":"event","tick":28676,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3426655,"kind":"event","tick":28711,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3426655,"kind":"event","tick":28711,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3429630,"kind":"event","tick":28756,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3429630,"kind":"event","tick":28784,"t":"player_hurt","dmg":19,"x":25.643572609109572,"y":57.469683356738294}
+{"wall":3433294,"kind":"event","tick":28791,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3433294,"kind":"event","tick":28791,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3439057,"kind":"event","tick":28861,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3440098,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":28880}
+{"wall":3441031,"kind":"event","tick":28887,"t":"vehicle","id":641,"ref":"delivery_sedan","state":"horn","x":37.6,"y":42.98}
+{"wall":3441031,"kind":"event","tick":28891,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3441031,"kind":"event","tick":28891,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3445538,"kind":"event","tick":28931,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3445538,"kind":"event","tick":28951,"t":"vehicle","id":612,"ref":"delivery_sedan","state":"horn","x":37.58,"y":39.15}
+{"wall":3451659,"kind":"event","tick":28961,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3451660,"kind":"event","tick":28961,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3453987,"kind":"event","tick":29016,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3453987,"kind":"event","tick":29022,"t":"vehicle","id":625,"ref":"liquor_truck","state":"horn","x":36.33,"y":35.91}
+{"wall":3453987,"kind":"event","tick":29033,"t":"vehicle","id":624,"ref":"delivery_sedan","state":"horn","x":34.01,"y":40.81}
+{"wall":3458766,"kind":"event","tick":29046,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3458766,"kind":"event","tick":29046,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3461818,"kind":"event","tick":29096,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3466749,"kind":"event","tick":29126,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3466750,"kind":"event","tick":29126,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3469493,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":29190}
+{"wall":3470021,"kind":"event","tick":29176,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3470021,"kind":"event","tick":29197,"t":"player_hurt","dmg":19,"x":25.61978799754396,"y":57.6169782801536}
+{"wall":3473634,"kind":"event","tick":29206,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3473634,"kind":"event","tick":29206,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3473634,"kind":"event","tick":29206,"t":"vehicle","id":630,"ref":"delivery_sedan","state":"horn","x":37.62,"y":46.71}
+{"wall":3479902,"kind":"event","tick":29271,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3483975,"kind":"event","tick":29296,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3483975,"kind":"event","tick":29296,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3487665,"kind":"event","tick":29341,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3493210,"kind":"event","tick":29373,"t":"vehicle","id":641,"ref":"delivery_sedan","state":"horn","x":37.6,"y":42.98}
+{"wall":3493210,"kind":"event","tick":29376,"t":"dialogue","state":"open","id":"knox_varga_talk"}
+{"wall":3493210,"kind":"event","tick":29376,"t":"dialogue","state":"node","id":"knox_varga_talk"}
+{"wall":3495779,"kind":"event","tick":29416,"t":"dialogue","state":"close","id":"knox_varga_talk"}
+{"wall":3495779,"kind":"event","tick":29436,"t":"player_hurt","dmg":19,"x":25.590969297495803,"y":57.75723069593195}
+{"wall":3495779,"kind":"player","tick":29436,"t":"death","id":1,"ref":"player","x":25.590969297495803,"y":57.75723069593195}
+{"wall":3495779,"kind":"event","tick":29437,"t":"money","n":-25,"total":146}
+{"wall":3501914,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":29460}
+{"wall":3509040,"kind":"event","tick":29446,"t":"respawn","x":68.5,"y":143.5}
+{"wall":3509041,"kind":"ambush","tick":29452,"t":"world_event","state":"missed","text":"You got away from them.","x":39.5,"y":15.5}
+{"wall":3509041,"kind":"event","tick":29452,"t":"toast","text":"You went down. You woke up at Lamp Tavern. You lost 25 Dollars."}
+{"wall":3531837,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":29700}
+{"wall":3551587,"kind":"event","tick":29834,"t":"vehicle","id":664,"ref":"delivery_sedan","state":"horn","x":20.68,"y":129.38}
+{"wall":3551588,"kind":"event","tick":29868,"t":"vehicle","id":673,"ref":"courier_motorcycle","state":"horn","x":19.9,"y":127.77}
+{"wall":3561017,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":29945}
+{"wall":3571618,"kind":"event","tick":30015,"t":"vehicle","id":664,"ref":"delivery_sedan","state":"horn","x":20.68,"y":129.38}
+{"wall":3577555,"kind":"event","tick":30049,"t":"vehicle","id":673,"ref":"courier_motorcycle","state":"horn","x":19.9,"y":127.77}
+{"wall":3577555,"kind":"event","tick":30073,"t":"toast","text":"The Foghorn blows. Fog hides you from the police."}
+{"wall":3590974,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":30195}
+{"wall":3605131,"kind":"beat","beat":"periodic","note":"Talk to Nell Vance at Pier Six on the Gull Wharf.","shot":"069-periodic.png","tick":30280,"sim":504.7,"mode":"playing","area":"open","region":"gull_wharf","pos":[44.4,100.3],"hp":"90/90","fps":1.5,"renderer":"3d","info":{"calls":177,"tris":58374,"texMB":71.4},"guide":{"text":"Talk to Nell Vance at Pier Six on the Gull Wharf.","how":"Walk up to Nell Vance and press {interact}.","why":"Nell Vance offers The Foghorn Tower.","target":{"area":"open","x":24.5,"y":57.5,"label":"Nell Vance","entity":691}},"stage":""}
