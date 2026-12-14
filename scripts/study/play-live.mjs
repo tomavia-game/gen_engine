@@ -40,6 +40,7 @@ import { initScript, snapshot, drainTap, domCheck, specIds, hudText } from "./li
 import { Player } from "./live/act.mjs";
 import { loadState } from "./live/state.mjs";
 import { writeReport } from "./live/report.mjs";
+import { pageBindings, makeTranslator, resolveKeyboard } from "./live/keys.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -277,15 +278,31 @@ function record(beat, note, file, s) {
   say(`${file || "(no shot)"} ${beat}${note ? `: ${note.slice(0, 120)}` : ""}`);
 }
 
+// Every key the player presses goes through the game's own bindings (live/keys.mjs): the player is
+// written with the default keys and `tr` maps each to what this game binds to the same action.
+const MOUSE = { Mouse0: "left", Mouse1: "middle", Mouse2: "right" };
 const keys = {
   held: new Set(),
+  tr: (k) => k,
+  async down(k) {
+    const t = this.tr(k);
+    if (!t) return;
+    if (MOUSE[t]) await page.mouse.down({ button: MOUSE[t] });
+    else await page.keyboard.down(t);
+  },
+  async up(k) {
+    const t = this.tr(k);
+    if (!t) return;
+    if (MOUSE[t]) await page.mouse.up({ button: MOUSE[t] });
+    else await page.keyboard.up(t);
+  },
   async hold(list) {
     for (const k of [...this.held]) if (!list.includes(k)) {
-      await page.keyboard.up(k);
+      await this.up(k);
       this.held.delete(k);
     }
     for (const k of list) if (!this.held.has(k)) {
-      await page.keyboard.down(k);
+      await this.down(k);
       this.held.add(k);
     }
   },
@@ -293,10 +310,16 @@ const keys = {
     await this.hold([]);
   },
   async tap(k, ticks = 0) {
-    await page.keyboard.down(k);
+    await this.down(k);
     if (ticks) await waitTicks(ticks);
     else await page.waitForTimeout(60);
-    await page.keyboard.up(k);
+    await this.up(k);
+  },
+  async press(k) {
+    const t = this.tr(k);
+    if (!t) return;
+    if (MOUSE[t]) await page.mouse.click(W / 2, H / 2, { button: MOUSE[t] });
+    else await page.keyboard.press(t);
   },
 };
 
@@ -360,6 +383,14 @@ try {
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000, polling: 500 });
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.renderer, null, { timeout: 300000, polling: 500 });
   ids = await page.evaluate(specIds);
+  // The game's bindings: from the player when it exposes them, else the kind's defaults with spec.controls on top.
+  const b = await page.evaluate(pageBindings);
+  if (b) {
+    keys.tr = makeTranslator(b.kind, b.keyboard ?? resolveKeyboard(b.kind, b.game));
+    run.bindings = { source: b.source, kind: b.kind, game: b.game?.keyboard ?? null, changed: keys.tr.map };
+    log({ kind: "bindings", ...run.bindings });
+    if (Object.keys(keys.tr.map).length) say(`bindings (${b.source}): ${Object.entries(keys.tr.map).map(([a, c]) => `${a}->${c || "(none)"}`).join(" ")}`);
+  }
   let s = await S();
   run.view = s.view;
   run.open = s.open;

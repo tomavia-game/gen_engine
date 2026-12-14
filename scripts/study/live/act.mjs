@@ -75,8 +75,9 @@ export class Player {
     return this.h.page.evaluate(hudText);
   }
 
+  /** A key press through the game's bindings (play-live.mjs keys.press). */
   async press(k) {
-    await this.h.page.keyboard.press(k);
+    await this.h.keys.press(k);
   }
 
   /** Forget the step being worked on (a new state was loaded). */

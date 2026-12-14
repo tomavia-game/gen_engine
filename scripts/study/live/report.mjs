@@ -18,6 +18,7 @@ export function writeReport(run, out) {
   L.push("");
   L.push(`- Page: ${run.url.replace(/\?.*$/, "")} (game ${run.gameId})`);
   L.push(`- View: ${run.view}${run.open ? `, open world (${run.family})` : ""}; renderer ${run.renderers.map((r) => r.kind + (r.fallback ? " (fallback)" : "")).join(" -> ") || "?"}; camera ${run.camera}; size ${run.size}${run.touch ? " (touch)" : ""}`);
+  if (run.bindings) L.push(`- Key bindings (${run.bindings.source}): ${Object.keys(run.bindings.changed).length ? Object.entries(run.bindings.changed).map(([a, c]) => `${a} pressed as ${c || "(unbound)"}`).join(", ") : "the defaults"}`);
   L.push(`- Mode: ${run.mode}${run.fromState ? `; started from ${run.fromState}` : ""}; started ${run.startedAt}`);
   L.push(`- Played ${simSec.toFixed(0)} sim seconds in ${(wall / 60).toFixed(1)} wall minutes (${wall ? (simSec / wall).toFixed(2) : "?"} sim s per wall s)${run.budgetHit ? "; stopped by the budget" : ""}${run.crash ? "; the script crashed (see below)" : ""}`);
   const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);
