@@ -360,7 +360,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Real player (pass 1):** Not applicable to play.
 
 ### sky-shepherd-19: On the goat, the rider is not drawn: a saddled horse runs off with nobody on it
-- **GitHub:** new (related to [#58](https://github.com/tomavia-game/gen_engine/issues/58))
+- **GitHub:** [#158](https://github.com/tomavia-game/gen_engine/issues/158); new (related to [#58](https://github.com/tomavia-game/gen_engine/issues/58))
 - **Severity / area:** minor / runtime
 - **Evidence:** pass 1, `062`–`067` (340–456 s): from the moment Juniper gets on the Bramble, the screen shows the library's `veh_brown_horse` with an empty saddle, seen from behind and side-on, and Juniper nowhere. In the "goat" fantasy of the prompt, riding is the one thing the player does most. ![riderless](img/sky-shepherd-03-riderless-goat.webp)
 - **Reproduce:** game `mzx2mip3axz69yff`, fresh start or `states/over_the_long_rope_bridge-1.json`; walk to the Bramble at Home Fold, press E, ride.
@@ -369,7 +369,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the build's visual check was skipped for this game (no screenshots uploaded), and no runtime test draws a mounted player with mount art.
 
 ### sky-shepherd-20: Walking up to Tamsin walks you into the house behind her stall, where there is no wall, door or map to find the way out
-- **GitHub:** same defect as [#144](https://github.com/tomavia-game/gen_engine/issues/144) for the inside (interiors look like yards, ordinary buildings have no minimap), related to [#148](https://github.com/tomavia-game/gen_engine/issues/148); new for the stall on a doorway
+- **GitHub:** [#159](https://github.com/tomavia-game/gen_engine/issues/159); same defect as [#144](https://github.com/tomavia-game/gen_engine/issues/144) for the inside (interiors look like yards, ordinary buildings have no minimap), related to [#148](https://github.com/tomavia-game/gen_engine/issues/148); new for the stall on a doorway
 - **Severity / area:** minor / worldgen (and runtime)
 - **Evidence:** pass 1: Tamsin's Stall (the shop POI at 230, 258) is built into the front of a generated house (`int_b13`) whose doorway is beside her. Going to Tamsin at 98.3 s and leaving her toward the terraces at 129.7 s, the player was taken inside twice (`028`, `038`). Inside: a painted orchard and houses, a lawn with benches, **no walls and no door**, a black minimap, "the way out 2 m" (`029`–`041`). The script stood at (5, 5.5) pressing forward into a bench for 53 s (stuck beat at 172.4 s, `041`). With nothing on screen to say which way is out, a person would lose time here too. ![inside int_b13](img/sky-shepherd-04-house-interior-stuck.webp)
 - **Reproduce:** fresh start; follow the guide to Tamsin at Tamsin's Stall, then turn toward the Blossom Terraces.
@@ -378,7 +378,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bots walk around doorways (`onDoorway` in the open bot) and never enter a building by mistake.
 
 ### sky-shepherd-21: After leaving a building, the chase camera is inside a roof or a wall
-- **GitHub:** new (related to [#148](https://github.com/tomavia-game/gen_engine/issues/148), which is the camera inside small rooms)
+- **GitHub:** [#160](https://github.com/tomavia-game/gen_engine/issues/160); new (related to [#148](https://github.com/tomavia-game/gen_engine/issues/148), which is the camera inside small rooms)
 - **Severity / area:** minor / runtime
 - **Evidence:** pass 1: `022` (42 s, out of Wren's Cottage): the whole frame is red roof tile and a grey wall top; `042` (182.5 s, out of `int_b13`): red roof tile, with the prompt "Go in: walk through the door"; `043` (186 s): a red wall filling the lower half; `060` (320 s, out of Wren's Cottage again): a red wall. Each time it lasts a second or two of play, until the player walks away from the door. ![camera in the roof](img/sky-shepherd-05-camera-in-roof.webp)
 - **Reproduce:** fresh start; go into Wren's Cottage and come out.
@@ -387,7 +387,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** not checked; the visual check was skipped for this game.
 
 ### sky-shepherd-22: A bark's speech bubble grows to a quarter of the screen when the speaker is near the camera
-- **GitHub:** new (ringside-couriers pass 1 saw a bubble run off the screen's edge)
+- **GitHub:** [#161](https://github.com/tomavia-game/gen_engine/issues/161); new (ringside-couriers pass 1 saw a bubble run off the screen's edge)
 - **Severity / area:** polish / runtime
 - **Evidence:** `024`, `025` (60–66 s) and `061` (336 s): Barley's bark "Snort. Rook is near. I do not like it." is drawn in letters about 60 px high across the top of the frame, cut at the left edge, under a giant "!" job marker. ![giant bubble](img/sky-shepherd-06-giant-bark-bubble.webp)
 - **Reproduce:** fresh start; walk past Barley at Home Fold with the chase camera.
@@ -396,7 +396,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the DOM pass sees these as world sprites, not HUD boxes.
 
 ### sky-shepherd-23: Barley stands at the mount, so E to get on the Bramble talks to Barley instead
-- **GitHub:** related to [#153](https://github.com/tomavia-game/gen_engine/issues/153) (a companion's prompts take the action keys)
+- **GitHub:** [#162](https://github.com/tomavia-game/gen_engine/issues/162); related to [#153](https://github.com/tomavia-game/gen_engine/issues/153) (a companion's prompts take the action keys)
 - **Severity / area:** polish / runtime (and worldgen for the placement)
 - **Evidence:** both times the player went to the Bramble at Home Fold, the first E opened Barley's lines ("Bleat! Head on to the Blossom Terraces next...", 66.3 s, `025`; "Head on to the Blossom Terraces, my shepherd. Rook is there. Snort.", 336.3 s, `061`); the guide had said "Get on the Bramble at Home Fold". Mounted at 340.2 s.
 - **Expected:** the step's target takes E (the guide says to get on the goat), or the NPC does not stand on the mount.
@@ -404,7 +404,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bot steps to the far side of a target when a person is closer (`closerPerson` in the open bot).
 
 ### sky-shepherd-24: Inside Wren's Cottage stands a whole log cabin in an orchard
-- **GitHub:** new (related to [#144](https://github.com/tomavia-game/gen_engine/issues/144) and to ringside-couriers' log-cabin safehouse slot)
+- **GitHub:** [#163](https://github.com/tomavia-game/gen_engine/issues/163); new (related to [#144](https://github.com/tomavia-game/gen_engine/issues/144) and to ringside-couriers' log-cabin safehouse slot)
 - **Severity / area:** polish / pipeline
 - **Evidence:** `009`–`016`, `054`–`059`: the interior of Granny's cottage shows a lawn, apple trees, maypoles and beer tables, and in the middle a two-storey log cabin with a porch: the safehouse object "Wren's Safe Bed" (tags "small cottage bed with patchwork quilt") drawn with `prop_log_cabin`. ![cabin inside](img/sky-shepherd-09-cabin-in-cottage.webp)
 - **Expected:** a bed inside a cottage room.
@@ -412,7 +412,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the asset table does not flag building-sized props placed in interiors.
 
 ### sky-shepherd-25: The tutorial teaches swinging the crook and eating for hunger, in a game with no fighting and no hunger; the taming food is the "eat" item
-- **GitHub:** the attack hint belongs to [#43](https://github.com/tomavia-game/gen_engine/issues/43); the hunger hint is new
+- **GitHub:** [#164](https://github.com/tomavia-game/gen_engine/issues/164); the attack hint belongs to [#43](https://github.com/tomavia-game/gen_engine/issues/43); the hunger hint is new
 - **Severity / area:** minor / sim
 - **Evidence:** `log.jsonl`: tick 6635 (112 s), on Tamsin's free Clover Bundles: "Eat Clover Bundle with F, or from your inventory. Food fills your hunger and heals a little." The quick slot (F) then holds the 4 Clover Bundles (`037` on), the very item the next step needs for taming. Tick 13501 (225 s): "Press J to swing Shepherd's Crook." The spec has no `open.needs`.
 - **Expected:** no hunger hint without hunger; the item a tame step needs is not offered as a snack (a person pressing F would eat the only way to finish the mission); no attack lesson in a no-fighting game.
@@ -420,7 +420,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** hints are not checked against the spec's systems.
 
 ### sky-shepherd-26: Meadowfold's open ground is wooden floorboards, meeting the meadow in long straight seams
-- **GitHub:** related to [#59](https://github.com/tomavia-game/gen_engine/issues/59) (the tile set follows the wrong kind of place)
+- **GitHub:** [#165](https://github.com/tomavia-game/gen_engine/issues/165); related to [#59](https://github.com/tomavia-game/gen_engine/issues/59) (the tile set follows the wrong kind of place)
 - **Severity / area:** minor / pipeline (world slots)
 - **Evidence:** `044`–`053`: wide stretches between the village and the Blossom Terraces are orange plank flooring (`terrain:village:floor` = `tex_village_floor`, a wooden-floor texture: checked in `library/texture/village/`), with ruler-straight seams against the green meadow floor. From the chase camera it reads as a huge wooden deck. ![floorboards](img/sky-shepherd-07-hopper-floorboards.webp)
 - **Expected:** grass, earth or cobbles outdoors; interior floors indoors; soft district edges.
@@ -428,7 +428,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check that a district's ground texture is an outdoor one.
 
 ### sky-shepherd-27: The goat has a car's dashboard: km/h and a "Condition" bar
-- **GitHub:** new (the same wording family as [#90](https://github.com/tomavia-game/gen_engine/issues/90))
+- **GitHub:** comment on [#90](https://github.com/tomavia-game/gen_engine/issues/90); new (the same wording family as [#90](https://github.com/tomavia-game/gen_engine/issues/90))
 - **Severity / area:** polish / runtime
 - **Evidence:** `062`–`067`: the vehicle card reads "Bramble · YOURS", a speedometer "0 / 18 / 33 km/h" and a "Condition" bar for a ridden animal.
 - **Expected:** for a mount, something like a stamina or gallop bar and no km/h; "Condition" fits a cart, not a goat.
