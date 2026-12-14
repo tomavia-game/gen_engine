@@ -20,7 +20,8 @@
 //   2. Land two or three hits, 0.35 to 0.5 s apart.
 //   3. Step back out of reach (about three tiles from its edge) and stay there about a second.
 //   4. A warning: after the reaction time, move out of its shape (away from a cone, circle or
-//      short line); a long line on the floor or a charging boss is jumped when it comes close.
+//      short line). A charge (a long line on the floor, then the boss dashing at the player) is
+//      jumped from the floor: run at the boss and jump when it is 2 to 4 tiles away (both policies).
 //      After a charge, wait out the swing that follows it (about a second) before closing in.
 //   5. Low health changes nothing (there are no heals in this fight).
 //   If the boss comes into the player's space anyway, step back at once.
@@ -95,6 +96,9 @@ await context.route(/^https:\/\/[^/]+\.cloudfront\.net\//, async (route) => {
   }
 });
 
+/** Game seconds from a decision to the key reaching the game, measured on jumps (starts at a guess). */
+let harnessLag = 0.2;
+
 /** Small seeded generator so each run's timing differs a little and the whole script repeats exactly. */
 function rng(seed) {
   let s = seed >>> 0 || 1;
@@ -114,7 +118,7 @@ const read = (page) =>
       hp: st.player.hp, maxHp: st.player.maxHp, x: me?.x ?? 0, y: me?.y ?? 0,
       boss: st.boss ? { hp: st.boss.hp, maxHp: st.boss.maxHp, phase: st.boss.phase } : null,
       shots: st.entities.filter((e) => e.kind === "projectile" || e.kind === "zone" || (e.kind === "enemy")).map((e) => `${e.kind[0]}${e.ref}@${e.x.toFixed(0)},${e.y.toFixed(0)}`).slice(0, 4).join(" "),
-      bx: b?.x, by: b?.y, bw: b?.w ?? 1, banim: b?.anim, tells,
+      bx: b?.x, by: b?.y, bvx: b?.vx ?? 0, bw: b?.w ?? 1, banim: b?.anim, tells,
     };
   }, boss);
 
@@ -198,7 +202,7 @@ async function attempt(label, runIx, tryIx, who, shoot) {
   let sawBoss = false, dir = 0, wantDir = 0, dirAt = 0, nextHit = 0, fleeUntil = 0, tellSeen = -1, jumped = false, shot = false;
   let bossLeft = 1, lastHp = 1e9, lastX = 0, fleeFrom = 0, fleeSide = 0;
   // spaced: hits landed this visit, the end of the current step back, the end of the wait after a charge.
-  let presses = 0, visitHits = 0, backUntil = 0, chargeSeen = false, waitUntil = 0, lastHurtSeen = "";
+  let spaceUpAt = 0, jumpAt = 3, jumpT = -1, floorY = 23, presses = 0, visitHits = 0, backUntil = 0, chargeSeen = false, waitUntil = 0, lastHurtSeen = "";
   const done = async (res) => {
     const hurts = await page.evaluate(() => window.__hurts ?? []).catch(() => []);
     await page.close();
@@ -252,22 +256,37 @@ async function attempt(label, runIx, tryIx, who, shoot) {
     if (warned && tellSeen < 0) tellSeen = t;
     if (!warned) (tellSeen = -1, (jumped = false));
     const reacted = warned && t - tellSeen >= react;
-    if (charge && reacted && !jumped && s.banim === "dash" && gapX < 1.2 + 1.5 * r()) {
+    if (TRACE && s.banim === "dash") console.log(`  dash t ${t.toFixed(2)} gap ${gapX.toFixed(1)} vx ${s.bvx.toFixed(1)} y ${s.y.toFixed(1)} tellSeen ${tellSeen.toFixed(2)} charge ${charge}`);
+    // A charging boss coming at the player: run at it and jump over it from the floor when it is 2 to 4
+    // tiles away (running toward it shortens the time spent over its body, so the jump clears it).
+    const coming = s.banim === "dash" && Math.sign(s.bvx) === -Math.sign(dx) && Math.abs(s.bvx) > 1;
+    // The harness itself takes a moment from a decision to the key reaching the game (a state read, then
+    // the key events, through a renderer slower than real time); that lag is measured on every jump and
+    // allowed for, so the take-off happens 2 to 4 tiles away as the person means it to.
+    if (jumpT >= 0 && s.y < floorY - 0.15) (harnessLag = 0.5 * harnessLag + 0.5 * (t - jumpT), (jumpT = -1));
+    if (charge && reacted && !jumped && coming && gapX < jumpAt + harnessLag * Math.abs(s.bvx)) {
       jumped = true;
-      await page.keyboard.press("Space", { delay: 250 });
+      if (s.y > 22) (floorY = s.y), (jumpT = t);
+      if (TRACE) console.log(`  JUMP t ${t.toFixed(2)} gap ${gapX.toFixed(1)} boss vx ${s.bvx.toFixed(1)} lag ${harnessLag.toFixed(2)}`);
+      await hold(page, "Space", true), (spaceUpAt = t + 0.45); // a full jump: the key is held in game time
+      await hold(page, dx < 0 ? "ArrowLeft" : "ArrowRight", true);
+      await hold(page, dx < 0 ? "ArrowRight" : "ArrowLeft", false);
+      dir = wantDir = Math.sign(dx);
     }
+    if (!s.tells.length && s.banim !== "dash") jumpAt = 2 + 2 * r(); // the next charge's jump point
     if (near && reacted && fleeUntil < t) (fleeUntil = t + 0.6 + 0.3 * r(), (fleeFrom = t), (fleeSide = 0));
     if (POLICY === "spaced") {
       if (s.banim === "dash") chargeSeen = true;
       else if (chargeSeen) (chargeSeen = false, (waitUntil = t + 1.0 + 0.3 * r())); // the swing that follows a charge
     }
     let want;
-    if (t < fleeUntil) {
+    if (jumped && coming) want = Math.sign(dx);
+    else if (t < fleeUntil) {
       want = s.x >= (near?.x ?? s.bx ?? s.x) ? 1 : -1;
       // Backed against a wall: go the other way, over the boss.
       if (Math.abs(s.x - lastX) < 0.05 && t - fleeFrom > 0.3 && !fleeSide) {
         fleeSide = -want;
-        await page.keyboard.press("Space", { delay: 200 });
+        await hold(page, "Space", true), (spaceUpAt = t + 0.45);
       }
       if (fleeSide) want = fleeSide;
     } else if (POLICY === "naive") {
@@ -292,6 +311,9 @@ async function attempt(label, runIx, tryIx, who, shoot) {
       await hold(page, "ArrowRight", dir > 0);
     }
     lastX = s.x;
+    // Jump height depends on how long Space is held, so the hold is measured in game time: a slow
+    // software renderer runs the game slower than the wall clock, and a wall-clock hold cut jumps short.
+    if (spaceUpAt && t >= spaceUpAt) (spaceUpAt = 0, await hold(page, "Space", false));
     const mayHit = POLICY === "naive" ? t >= fleeUntil && gapX <= reach + 1.4 : t >= fleeUntil && t >= backUntil && t >= waitUntil && !warned && gapX <= reach + 1.4 && gapX >= 0.3;
     if (mayHit && t >= nextHit) {
       // Face the boss with a tap when standing still, then swing.

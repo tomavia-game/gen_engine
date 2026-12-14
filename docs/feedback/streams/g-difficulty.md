@@ -224,6 +224,30 @@ What kills it: **Metastable's charge cannot be jumped from the floor.** The boss
 
 So by the lead's rule: `spaced` cannot win v2, and I did not tune it further. The profile is too generous for this fight in one specific way: its dodge finds an answer (a platform or wall jump) that a person does not see and cannot learn from the screen in a few tries. Two things for the model and the game: (1) the human dodge could be limited to answers a person can see, e.g. moving out of the shape and a jump from where they stand, with platform or wall answers only after the person has seen them work; (2) a charge whose band is taller than the player's jump is a fairness gap the sim could close (`FAIR`: a body dash in side view must be jumpable from the floor, or the boss's band limited to the jump height). No win screenshot.
 
+**Third round: on the build with the fix for tall bosses** (168e666: a grounded side-view boss too tall to jump harms only within half the player's jump height above its feet). Bundles: A is the shipped v1 (hp x3.76, damage x0.5) on the new build, which is what the live game becomes at the deploy before any re-balance. B is re-verified on the new build: `rebalanceBundle` and `human-table.ts bitbounce --difficulty=standard` both find no boss multiplier (balance `bug_walker.damage 1.25, noise_flyer.damage 1.25`), and the average profile wins at try 1 with 70% of its health lost. Script changes for this round: both policies meet a charge by running at the boss and jumping from the floor when it is 2 to 4 tiles away. Space is now held for 0.45 s of game time, not wall time: under the slow software renderer the old 0.3 s wall-clock hold had cut every jump short, which also weakens the second round's jumps. The script measures its own input lag (about 0.2 to 0.3 game seconds from a decision to the jump leaving the ground) and allows for it.
+
+| Bundle | Policy | Runs x tries | Tries won | First win per run | Seconds per try | Boss health left on losses | Attack presses per try |
+|---|---|---|---|---|---|---|---|
+| B (re-verified, no boss multipliers) | spaced | 3 x 5 | 0 / 15 | none, none, none | 24 to 45 (mean 33) | 78 to 94% (mean 87%) | 5.3 |
+| B | naive | 2 x 4 | 0 / 8 | none, none | 22 to 32 (mean 27) | 34 to 64% (mean 53%) | 18.5 |
+| A (shipped multipliers) | spaced | 3 x 5 | 0 / 15 | none, none, none | 49 to 100 (mean 71) | 88 to 95% (mean 92%) | 11.7 |
+| A | naive | 2 x 4 | 0 / 8 | none, none | 42 to 59 (mean 51) | 63 to 74% (mean 72%) | 39.8 |
+
+| Bundle, policy | Damage taken on losses, by source |
+|---|---|
+| B spaced | contact 31%, unlabelled 22%, sweep 21%, charge (body) 15%, fan 10%, projectiles 1% |
+| B naive | fan 26%, sweep 26%, charge (body) 21%, contact 15%, unlabelled 8%, dash combo 3% |
+| A spaced | contact 31%, unlabelled 26%, sweep 19%, charge (body) 13%, fan 9%, projectiles 3% |
+| A naive | sweep 25%, charge (body) 23%, fan 20%, unlabelled 18%, contact 13% |
+
+What changed: the charge's share of damage fell from 35 to 52% to 12 to 23% (the floor jump now clears it when timed). Survival is longer: on B, spaced lasts 33 s against 23 s before, and naive 27 s against 21 s. Still no win with either policy on either bundle (0 of 46 again). The best try is naive on B, which left the boss at 34%.
+
+What kills it now:
+- *spaced*: it barely attacks (5 swings a try). Contact with the boss's body is the largest single source (31%): the boss walks into the player during the waits, and the half-second it takes to turn and step back is too slow to keep clear. Then the sweep (about 20%), and hits while the boss is moving that carry no label (about 22%; most likely fan shots that vanish on impact before the label is read).
+- *naive*: it hits three times as often and comes closest, but the fan and the sweep (about 25% each) and the charges it still misses (about 20%) take its health in under 30 s.
+
+The average profile, by contrast, wins at its first try with 30% health left. The gap is spacing against a boss that stalks, the sweep after a charge, and the fan: the profile's dodge still chooses among simulated futures, which neither policy can. No win screenshot.
+
 ### What was found on the way (and changed)
 
 - **Each imperfection alone must not decide a fight.** First version: a reversal kept moving the old way for the latency, and a dodge not chosen well was any of four other plans; either alone turned fights the mid bot won comfortably into losses. Now a reversal stops first, a start from rest takes half the latency, and a poorer dodge is the second or third best plan. Ablation on both fixture bosses: each component alone costs one win in six; together they give practised 4/6, average 2/6, newcomer 0/6 at the first try on a boss the mid bot beats 6/6.
