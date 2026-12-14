@@ -7,6 +7,7 @@ import { hudText } from "./page.mjs";
 import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
 import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER } from "./travel.mjs";
 import { Walker } from "./walker.mjs";
+import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, PLACE_NEAR, WARM_ENOUGH } from "./survive.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
 const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
@@ -143,6 +144,8 @@ export class Player {
   constructor(h) {
     this.h = h;
     this.prev = null;
+    this.lights = []; // torches and fires this player placed: places to warm up at (survive.mjs)
+    this.warming = false;
     this.seen = { area: new Set(), region: new Set(), wave: new Set(), boss: new Set(), vehicle: new Set(), dialogue: new Set(), building: 0, night: 0, shop: new Set(), menu: new Set(), help: false, map: false, pause: false };
     this.lastGuideBeat = -1e9;
     this.lastPeriodic = 0;
@@ -684,6 +687,14 @@ export class Player {
     if (hunt && !(foe && foe.d < 2.4)) return this.hunt(s, hunt);
     if (foe && !fleeing && !s.o?.vehicle && (foe.d < (s.view === "side" ? 2.6 : 2.4) || (foe.kind === "boss" && foe.d < 8))) return this.fight(s, foe);
     if (s.o?.vehicle) return this.drive(s, tgt);
+    // Survival: a red Food or Warmth bar first, then a step to craft or place (often with no marker:
+    // "Make 4 Planks." is done from the crafting screen wherever the player stands).
+    if (s.open && s.o?.needs && (await this.tend(s))) return;
+    const sv = s.open ? survivalStep(s.guide, (await this.specInfo()).items) : null;
+    if (sv && this.survivalOk(s)) {
+      if (sv.verb === "craft" && (!tgt || dist < this.reachFor(s))) return this.craft(s, sv);
+      if (sv.verb === "place" && (!tgt || sv.here || dist < PLACE_NEAR)) return this.build(s, tgt, sv);
+    }
     if (tgt && !tgt.escape && dist < this.reachFor(s)) return this.interact(s, tgt);
     this.travel(s, tgt);
     if (tgt && s.open && (await this.maybeRide(s, tgt))) return;
@@ -1067,13 +1078,22 @@ export class Player {
     const text = s.guide?.text ?? "";
     // Breaking, mining and fighting are the attack button; the rest is interact.
     if (/\{attack\}/.test(how) && !/\{interact\}/.test(how)) {
+      // A short step toward it first: in games that aim by facing, a swing goes where the player faces, and
+      // the block in front wins over the one under the mouse (Last Light Ice: the axe kept hitting the Wreck
+      // Scrap beside the Driftwood Pile it was sent to).
+      if (s.open && s.view !== "side") {
+        await h.keys.hold(this.dirKeys(s, tgt.x - s.x, tgt.y - s.y));
+        await h.waitTicks(3);
+        await h.keys.release();
+      }
       await this.aim(s, tgt);
       await h.keys.tap("KeyJ", 4);
       await h.waitTicks(10);
       return;
     }
-    if (/\{craft\}/.test(how)) return this.craft(s);
-    if (/\{build\}/.test(how)) return this.build(s, tgt);
+    const sv = survivalStep(s.guide, (await this.specInfo()).items);
+    if (sv?.verb === "craft") return this.craft(s, sv);
+    if (sv?.verb === "place") return this.build(s, tgt, sv);
     if (/\{item\}/.test(how)) {
       await h.keys.tap("KeyF", 4);
       await h.waitTicks(10);
@@ -1096,54 +1116,233 @@ export class Player {
     }
   }
 
-  async craft(s) {
-    const { h } = this;
-    await this.press("KeyC");
-    await h.page.waitForTimeout(1000);
-    if (!this.seen.menu.has("craft-shot")) {
-      this.seen.menu.add("craft-shot");
-      await h.shot("craft_menu", await this.text(), { raw: true });
-    }
-    const made = await h.page.evaluate(() => {
-      const b = [...document.querySelectorAll(".gx-ui button")].find((x) => /^\s*Make\b/i.test(x.textContent || "") && !x.disabled);
-      if (b) b.click();
-      return b ? b.textContent.trim().slice(0, 60) : "";
+  /** The spec's items and blocks, as the survival verbs need them (read once). */
+  async specInfo() {
+    this.specCache ??= await this.h.page.evaluate(() => {
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      return {
+        items: c.spec.items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, n: i.n })),
+        blocks: (c.spec.blocks ?? []).map((b) => ({ id: b.id, name: b.name, kind: b.kind, item: b.item ?? "" })),
+      };
     });
-    await h.page.waitForTimeout(600);
-    h.log({ kind: "craft", made, tick: s.tick });
-    await this.press("Escape");
-    await h.page.waitForTimeout(600);
+    return this.specCache;
   }
 
-  /** Build mode: pick the block the step names from the hotbar, aim beside the marker and place it. */
-  async build(s, tgt) {
-    const { h } = this;
-    await this.press("KeyB");
-    await h.page.waitForTimeout(800);
-    const picked = await h.page.evaluate((text) => {
-      const c = document.querySelector("[data-gen-player]").__genPlayer;
-      const item = c.spec.items.filter((i) => i.name && text.includes(i.name)).sort((a, b) => b.name.length - a.name.length)[0];
-      const b = item && [...document.querySelectorAll(".gx-ow-hot")].find((x) => (x.getAttribute("aria-label") || "").startsWith(`${item.name},`));
-      if (b) b.click();
-      return b ? item.name : "";
-    }, s.guide?.text ?? "");
-    if (!this.seen.menu.has("build-shot")) {
-      this.seen.menu.add("build-shot");
-      await h.shot("build_mode", `${picked || "(no block picked)"}: ${s.guide?.text}`);
+  /**
+   * Whether to try the survival step again: after three tries at the same step that changed nothing, leave
+   * it to the stuck rules (a stuck beat says what the crafting screen or the build bar said).
+   */
+  survivalOk(s) {
+    const sig = norm(s.guide?.text);
+    if (this.svTry?.sig !== sig) this.svTry = { sig, n: 0 };
+    return this.svTry.n < 3;
+  }
+
+  svResult(s, ok, what) {
+    if (ok) {
+      this.svTry = null;
+      return;
     }
-    // A free spot next to the player, toward the marker.
-    const dx = tgt.x - s.x, dy = tgt.y - s.y, l = Math.hypot(dx, dy) || 1;
-    const spot = { x: Math.floor(s.x + (dx / l) * 1.6) + 0.5, y: Math.floor(s.y + (dy / l) * 1.6) + 0.5 };
-    await this.aim(s, spot);
+    this.svTry ??= { sig: norm(s.guide?.text), n: 0 };
+    this.svTry.n++;
+    if (this.svTry.n === 3) {
+      this.h.log({ kind: "survival-failed", step: s.guide?.text, what, tick: s.tick });
+      this.progress.tried.push(`${what} (3 times)`);
+    }
+  }
+
+  /** Wait (wall time; menus freeze the sim's clock) until `test` holds for the live state. */
+  async until(test, ms = 6000) {
+    const t0 = Date.now();
+    for (;;) {
+      const n = await this.h.S();
+      if (n && test(n)) return n;
+      if (Date.now() - t0 > ms) return n;
+      await this.h.page.waitForTimeout(250);
+    }
+  }
+
+  /**
+   * The crafting screen as a person uses it: {craft} opens it, the row for the step's item is found by its
+   * name, its Make button is clicked as often as the step asks ("Make 4 Planks" and "Plank ×2": twice),
+   * the screen is closed. When the row is not ready its status line ("You need 2 more Plank Fibre", "Needs
+   * a Workbench nearby") is logged as what stopped it.
+   */
+  async craft(s, step) {
+    const { h } = this;
+    await h.keys.release();
+    const io = {
+      menu: async () => (await h.S())?.o?.menu ?? "",
+      open: async () => {
+        await this.press("KeyC");
+        await this.until((n) => n.o?.menu === "craft", 4000);
+        if (!this.seen.menu.has("craft-shot")) {
+          this.seen.menu.add("craft-shot");
+          await h.shot("craft_menu", `${step.name} x${step.count}: ${await this.text()}`, { raw: true });
+        }
+      },
+      settle: () => h.page.waitForTimeout(400),
+      rows: () => h.page.evaluate(() => [...document.querySelectorAll(".gx-ow-recipe")].map((row) => {
+        const nm = row.querySelector(".gx-shop-name");
+        const small = nm?.querySelector("small");
+        const btns = [...row.querySelectorAll("button.gx-ow-mk")];
+        return {
+          name: (nm?.childNodes[0]?.textContent ?? "").trim(),
+          per: small ? Number(small.textContent.replace(/[^0-9]/g, "")) || 1 : 1,
+          ready: row.classList.contains("is-ready"),
+          status: row.querySelector(".gx-ow-rstatus")?.textContent?.trim() ?? "",
+          five: btns[1]?.getAttribute("aria-disabled") === "false",
+        };
+      })),
+      make: async (row, five) => {
+        const label = `Make ${five ? 5 : 1} ${row.name}`;
+        const before = (await h.S())?.inv?.[step.item] ?? 0;
+        try {
+          await h.page.locator(`.gx-ow-recipe button[aria-label=${JSON.stringify(label)}]`).first().click({ timeout: 8000 });
+        } catch (e) {
+          h.log({ kind: "craft-click-failed", label, why: e.message.slice(0, 160) });
+          return false;
+        }
+        await this.until((n) => (n.inv?.[step.item] ?? 0) > before, 8000);
+        return true;
+      },
+      have: async (id) => (await h.S())?.inv?.[id] ?? 0,
+      close: async () => {
+        if ((await h.S())?.o?.menu) await this.press("Escape");
+        await this.until((n) => !n.o?.menu, 3000);
+      },
+      log: (r) => h.log({ ...r, tick: s.tick }),
+    };
+    const r = await craftWith(io, step);
+    this.svResult(s, r.made > 0, `crafting ${step.name}: ${r.why || "made none"}`);
     await h.waitTicks(6);
-    await h.page.mouse.down();
+  }
+
+  /**
+   * Build mode as a person uses it: {build}, the block picked on the hotbar, the mouse moved over a cell
+   * next to the player while the status line is read ("Place the Torch" / "Can't place here: ..."), a click
+   * where it says yes, a few steps aside when nothing in reach takes it (a road, a doorway), {build} again
+   * to leave. Torches and fires placed are remembered as places to warm up at.
+   */
+  async build(s, tgt, step) {
+    const { h } = this;
+    await h.keys.release();
+    const info = await this.specInfo();
+    const io = {
+      build: async () => (await h.S())?.o?.build ?? null,
+      enter: async () => {
+        await this.press("KeyB");
+        await this.until((n) => !!n.o?.build, 4000);
+      },
+      select: async (item, name) => {
+        await h.page.locator(`.gx-ow-hot[aria-label^=${JSON.stringify(`${name},`)}]`).first().click({ timeout: 5000 }).catch(() => {});
+        await this.until((n) => n.o?.build?.item === item, 3000);
+        if (!this.seen.menu.has("build-shot")) {
+          this.seen.menu.add("build-shot");
+          await h.shot("build_mode", `${name}: ${s.guide?.text}`);
+        }
+      },
+      aim: async (cell) => {
+        const n = (await h.S()) ?? s;
+        await this.aim(n, { x: cell.x + 0.5, y: cell.y + 0.5 });
+        await h.waitTicks(3);
+      },
+      click: async () => {
+        await h.page.mouse.down();
+        await h.waitTicks(4);
+        await h.page.mouse.up();
+        await h.waitTicks(6);
+      },
+      have: async (id) => (await h.S())?.inv?.[id] ?? 0,
+      player: async () => {
+        const n = (await h.S()) ?? s;
+        return { x: n.x, y: n.y };
+      },
+      move: async (dx, dy) => {
+        const n = (await h.S()) ?? s;
+        await h.keys.hold(this.dirKeys(n, dx, dy));
+        await h.waitTicks(Math.round((Math.hypot(dx, dy) / 4) * 60));
+        await h.keys.release();
+        await h.waitTicks(4);
+      },
+      leave: async () => {
+        if ((await h.S())?.o?.build) await this.press("KeyB");
+        await this.until((n) => !n.o?.build, 3000);
+      },
+      log: (r) => h.log({ ...r, tick: s.tick }),
+    };
+    const r = await placeWith(io, step, tgt && tgt.area === s.area ? tgt : null);
+    if (info.blocks.some((b) => b.kind === "light" && b.item === step.item)) for (const c of r.cells) this.lights.push({ ...c, area: s.area });
+    this.svResult(s, r.placed > 0, `placing ${step.name}: ${r.why || "placed none"}`);
     await h.waitTicks(6);
-    await h.page.mouse.up();
-    await h.waitTicks(10);
-    const n = await h.S();
-    h.log({ kind: "build", picked, spot, ok: n?.o?.build?.ok, why: n?.o?.build?.why, tick: s.tick });
-    if (n?.o?.build) await this.press("KeyB");
-    await h.waitTicks(6);
+  }
+
+  /**
+   * Needs as a person sees them on the HUD (the Food and Warmth bars, red below a third): eat from the food
+   * row's Eat button; when cold, stand by a light placed earlier, else place a carried torch and stand by
+   * it, else walk to the nearest light remembered. Returns true when it acted this slice.
+   */
+  async tend(s) {
+    const { h } = this;
+    const hud = await h.page.evaluate(() => {
+      const bars = {};
+      for (const m of document.querySelectorAll(".gx-ow-wild [role=meter]")) bars[m.getAttribute("aria-label")] = Number(m.getAttribute("aria-valuenow")) / 100;
+      return { bars, eat: [...document.querySelectorAll(".gx-fl-eat")].map((b) => b.getAttribute("aria-label") || "") };
+    });
+    // The bars when the HUD shows them (hidden under a card: the same numbers from the state).
+    const hunger = hud.bars.Food ?? s.o.needs.hunger, warmth = hud.bars.Warmth ?? s.o.needs.warmth;
+    const want = needAction({ hunger, warmth, foods: hud.eat.length, warming: this.warming });
+    if (!want) {
+      this.warming = false;
+      return false;
+    }
+    if (want === "eat") {
+      await h.keys.release();
+      h.log({ kind: "need", what: "eat", button: hud.eat[0], hunger, tick: s.tick });
+      await h.page.locator(".gx-fl-eat").first().click({ timeout: 5000 }).catch(() => {});
+      await h.waitTicks(10);
+      if (!this.seen.menu.has("eat-shot")) {
+        this.seen.menu.add("eat-shot");
+        await h.shot("eat", hud.eat[0]);
+      }
+      return true;
+    }
+    if (!this.warming) h.log({ kind: "need", what: "cold", warmth, tick: s.tick });
+    this.warming = true;
+    const here = this.lights.filter((l) => l.area === s.area);
+    if (nearestLight(here, s.x, s.y, 4)) {
+      await h.keys.release();
+      await h.waitTicks(30);
+      return true;
+    }
+    const info = await this.specInfo();
+    const light = carriedLight(info.items, info.blocks, s.inv);
+    if (light) {
+      await this.build(s, null, { verb: "place", item: light.item, name: light.name, count: 1 });
+      return true;
+    }
+    // None in the bag: make one on the crafting screen if a light can be made here (at most once a minute).
+    if (!this.lightTry || s.tick - this.lightTry > 3600) {
+      this.lightTry = s.tick;
+      for (const l of lightItems(info.items, info.blocks)) {
+        await this.craft(s, { verb: "craft", item: l.item, name: l.name, count: 1 });
+        if (((await h.S())?.inv?.[l.item] ?? 0) > 0) {
+          h.log({ kind: "need", what: `cold: made a ${l.name} to stand by`, tick: s.tick });
+          return true;
+        }
+      }
+    }
+    const far = nearestLight(here, s.x, s.y, 30);
+    if (far && warmth < WARM_ENOUGH) {
+      await this.walk(s, { area: s.area, x: far.x + 0.5, y: far.y + 0.5 });
+      return true;
+    }
+    if (!this.coldNoted) {
+      this.coldNoted = true;
+      h.log({ kind: "need", what: "cold, nothing to warm up by (no torch in the bag, no light placed nearby)", warmth, tick: s.tick });
+    }
+    this.warming = false;
+    return false;
   }
 
   /** Aim the mouse at a world point (open worlds and twin-stick games aim with it). */

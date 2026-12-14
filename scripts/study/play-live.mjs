@@ -54,6 +54,12 @@
 //   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
+// Survival open worlds (live/survive.mjs): steps to craft are done on the crafting screen ({craft}, the row the
+// guide names, its Make button as often as asked), steps to place in build mode ({build}, the block on the
+// hotbar, the mouse over a free cell next to the player while the status line says yes, a click); a red Food
+// bar is answered with the food row's Eat button and a red Warmth bar by standing at a torch (placing one
+// from the bag). Beds are slept in when the guide says so, like any other {interact} step.
+//
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, appendFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
