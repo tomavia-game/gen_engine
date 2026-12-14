@@ -103,14 +103,20 @@ export class LocalStorage implements Storage {
   }
 
   async putGame(game: StoredGame): Promise<void> {
-    await this.withLock(`game:${game.id}`, () => this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game)));
+    await this.withLock(`game:${game.id}`, async () => {
+      const cur = await this.getGame(game.id);
+      game.rev = Math.max(cur?.rev ?? 0, game.rev ?? 0) + 1;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+    });
   }
 
-  async putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean> {
+  async putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean> {
     return this.withLock(`game:${game.id}`, async () => {
       const cur = await this.getGame(game.id);
-      if (expectedVersion === null ? cur !== null : !cur || cur.version !== expectedVersion) return false;
-      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+      if (expected === null ? cur !== null : !cur || (cur.rev ?? 0) !== (expected.rev ?? 0)) return false;
+      const rev = (expected?.rev ?? 0) + 1;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify({ ...game, rev }));
+      game.rev = rev;
       return true;
     });
   }

@@ -22,6 +22,7 @@ import { checkSurvival } from "./survival";
 import { checkWild } from "./wild";
 import { checkConsistency } from "./consistency";
 import { checkOpenings } from "./openings";
+import { checkFinaleSeal } from "./finale";
 import { supplyEstimate } from "./supply";
 import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
@@ -37,6 +38,7 @@ export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
 export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
+export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
@@ -57,6 +59,7 @@ export function checkOpen(ctx: Ctx): void {
   checkLife(ctx);
   checkConsistency(ctx);
   checkOpenings(ctx);
+  checkFinaleSeal(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
     const bi = (spec.blocks ?? []).findIndex((b) => b.id === row.blocks[0]);

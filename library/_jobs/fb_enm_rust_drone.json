@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_rust_drone",
+ "group": "fb_foes_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_rust_drone",
+   "kind": "enemy",
+   "name": "Rust Drone",
+   "tags": [
+    "rust",
+    "drone",
+    "enemy",
+    "wasteland",
+    "flyer",
+    "shooter",
+    "robot",
+    "flying",
+    "machine",
+    "scrap",
+    "red",
+    "grey",
+    "rusty",
+    "round"
+   ],
+   "desc": "A wasteland enemy, a rusty grey round scrap drone with one red lens, short stubby rotors and dangling wires; suits the flyer, shooter archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "enemy/enm_fb_rust_drone.webp",
+   "w": 1583,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 268,
+      "px": 117,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 238,
+      "y": 61,
+      "w": 317,
+      "h": 207,
+      "px": 152,
+      "py": 207
+     },
+     {
+      "x": 557,
+      "y": 63,
+      "w": 290,
+      "h": 205,
+      "px": 140,
+      "py": 205
+     }
+    ],
+    "tell": [
+     {
+      "x": 849,
+      "y": 14,
+      "w": 199,
+      "h": 254,
+      "px": 80,
+      "py": 254
+     }
+    ],
+    "attack": [
+     {
+      "x": 1050,
+      "y": 95,
+      "w": 289,
+      "h": 173,
+      "px": 202,
+      "py": 173
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1341,
+      "y": 6,
+      "w": 242,
+      "h": 262,
+      "px": 163,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.845,
+   "colors": [
+    "#28150b",
+    "#483528",
+    "#987559",
+    "#775b46",
+    "#c78559"
+   ],
+   "roles": [
+    "robot",
+    "flying",
+    "machine",
+    "scrap",
+    "wasteland",
+    "flyer",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_rust_drone#0",
+    "batch": "fb_foes_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:00.288Z"
+}

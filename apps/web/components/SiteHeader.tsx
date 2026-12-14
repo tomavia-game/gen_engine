@@ -23,6 +23,9 @@ export function SiteHeader() {
           <Link href="/gallery" className={styles.link}>
             Gallery
           </Link>
+          <Link href="/evals" className={styles.link}>
+            Evals
+          </Link>
           <Link href="/#make" className={`btn btn-brass ${styles.cta}`}>
             New game
           </Link>
@@ -39,6 +42,7 @@ export function SiteFooter() {
         <span>Every game is written, painted and playtested in the workshop, then played right here in your browser.</span>
         <span className={styles.footLinks}>
           <Link href="/gallery">Gallery</Link>
+          <Link href="/evals">Model evals</Link>
           <Link href="/">Make a game</Link>
         </span>
       </div>

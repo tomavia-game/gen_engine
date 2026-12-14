@@ -1,0 +1,119 @@
+{
+ "job": "fb_veh_trawler",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_trawler",
+   "kind": "vehicle",
+   "name": "Fishing Trawler",
+   "tags": [
+    "fishing",
+    "trawler",
+    "vehicle",
+    "boat",
+    "modern",
+    "harbor",
+    "water",
+    "red",
+    "orange",
+    "white",
+    "hull",
+    "directional"
+   ],
+   "desc": "Vehicle: fishing trawler boat with a red hull, a white wheelhouse, a tall net boom and orange floats. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_trawler.webp",
+   "w": 1654,
+   "h": 372,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 171,
+      "h": 372,
+      "px": 86,
+      "py": 372
+     },
+     {
+      "x": 173,
+      "y": 16,
+      "w": 249,
+      "h": 356,
+      "px": 125,
+      "py": 356
+     },
+     {
+      "x": 424,
+      "y": 103,
+      "w": 373,
+      "h": 269,
+      "px": 187,
+      "py": 269
+     },
+     {
+      "x": 799,
+      "y": 58,
+      "w": 273,
+      "h": 314,
+      "px": 137,
+      "py": 314
+     },
+     {
+      "x": 1074,
+      "y": 28,
+      "w": 194,
+      "h": 344,
+      "px": 97,
+      "py": 344
+     }
+    ],
+    "top": [
+     {
+      "x": 1270,
+      "y": 181,
+      "w": 384,
+      "h": 191,
+      "px": 192,
+      "py": 96
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 171,
+      "h": 372,
+      "px": 86,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.864,
+   "colors": [
+    "#765a47",
+    "#b84635",
+    "#483628",
+    "#987558",
+    "#87352a"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_trawler#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:58.598Z"
+}

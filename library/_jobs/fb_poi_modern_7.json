@@ -1,0 +1,151 @@
+{
+ "job": "fb_poi_modern_7",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_dockside_tavern",
+   "kind": "prop",
+   "name": "Dockside Tavern",
+   "tags": [
+    "dockside",
+    "tavern",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "bar",
+    "harbor",
+    "weathered",
+    "old",
+    "boathouse"
+   ],
+   "desc": "A weathered harbor tavern in an old boathouse with coiled ropes and lanterns by the door.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_poi_dockside_tavern.webp",
+   "w": 403,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 403,
+      "h": 512,
+      "px": 202,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.964,
+   "colors": [
+    "#673826",
+    "#986747",
+    "#b88865",
+    "#3a231a",
+    "#695747"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "bar",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_7#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_corner_store",
+   "kind": "prop",
+   "name": "Corner Store",
+   "tags": [
+    "corner",
+    "store",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "shop",
+    "food",
+    "convenience",
+    "lit",
+    "windows"
+   ],
+   "desc": "A corner convenience store with big lit windows, crates of fruit outside and a plain awning.",
+   "biomes": [
+    "suburbs",
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_corner_store.webp",
+   "w": 435,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 435,
+      "h": 512,
+      "px": 218,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.754,
+   "colors": [
+    "#f2cda4",
+    "#666948",
+    "#c76946",
+    "#4a4834",
+    "#d5a77a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "shop",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_7#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:31.228Z"
+}

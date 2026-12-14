@@ -1,0 +1,107 @@
+{
+ "job": "fb_bos_pirate_queen",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_pirate_queen",
+   "kind": "boss",
+   "name": "Pirate Queen",
+   "tags": [
+    "pirate",
+    "queen",
+    "boss",
+    "tropical",
+    "woman",
+    "captain",
+    "sea",
+    "dash combo",
+    "sweep melee",
+    "summon",
+    "red",
+    "grey",
+    "tall",
+    "older"
+   ],
+   "desc": "A tropical boss, a tall older woman pirate captain with a grey braid, a long red captain coat and a feathered tricorn hat holding a cutlass; suits dash_combo, sweep_melee, summon attack patterns.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "boss/bos_fb_pirate_queen.webp",
+   "w": 1543,
+   "h": 984,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 505,
+      "px": 166,
+      "py": 505
+     }
+    ],
+    "tell": [
+     {
+      "x": 305,
+      "y": 9,
+      "w": 508,
+      "h": 496,
+      "px": 286,
+      "py": 496
+     }
+    ],
+    "attack": [
+     {
+      "x": 815,
+      "y": 35,
+      "w": 728,
+      "h": 470,
+      "px": 319,
+      "py": 470
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 507,
+      "w": 527,
+      "h": 477,
+      "px": 322,
+      "py": 477
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.892,
+   "colors": [
+    "#472a26",
+    "#a73736",
+    "#694338",
+    "#c98846",
+    "#a86736"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "pirate",
+    "captain",
+    "sea",
+    "tropical",
+    "dash_combo",
+    "sweep_melee",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_pirate_queen#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:44.519Z"
+}

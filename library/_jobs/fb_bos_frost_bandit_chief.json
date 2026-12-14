@@ -1,0 +1,105 @@
+{
+ "job": "fb_bos_frost_bandit_chief",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_frost_bandit_chief",
+   "kind": "boss",
+   "name": "Frost Bandit Chief",
+   "tags": [
+    "frost",
+    "bandit",
+    "chief",
+    "boss",
+    "snow",
+    "man",
+    "outlaw",
+    "slam",
+    "sweep melee",
+    "summon",
+    "broad",
+    "adult"
+   ],
+   "desc": "A snow boss, a broad adult man bandit chief in a bear-fur cloak and an iron helmet holding a great axe; suits slam, sweep_melee, summon attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "boss/bos_fb_frost_bandit_chief.webp",
+   "w": 1847,
+   "h": 988,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 553,
+      "h": 517,
+      "px": 240,
+      "py": 517
+     }
+    ],
+    "tell": [
+     {
+      "x": 555,
+      "y": 1,
+      "w": 540,
+      "h": 516,
+      "px": 310,
+      "py": 516
+     }
+    ],
+    "attack": [
+     {
+      "x": 1097,
+      "y": 47,
+      "w": 750,
+      "h": 470,
+      "px": 424,
+      "py": 470
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 519,
+      "w": 564,
+      "h": 469,
+      "px": 298,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.966,
+   "colors": [
+    "#573729",
+    "#865a46",
+    "#b88768",
+    "#d9a985",
+    "#351d15"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "bandit",
+    "outlaw",
+    "chief",
+    "snow",
+    "slam",
+    "sweep_melee",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_frost_bandit_chief#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:39.705Z"
+}

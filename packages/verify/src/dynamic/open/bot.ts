@@ -85,6 +85,9 @@ export interface BossStart {
 /** What to do next, with a label for reports ("m1_wheels stage 1: ..."). */
 export type Director = (bot: OpenBot) => { goal: Goal; label: string };
 
+/** Ticks a hunt keeps clearing whatever else is hostile in the area after finding no way to its own targets. */
+const SWEEP_TICKS = 15 * 60;
+
 export class OpenBot {
   readonly body: Bot;
   readonly sim: Sim;
@@ -447,6 +450,9 @@ export class OpenBot {
     if (error) res.error = error;
     return res;
   }
+
+  /** Hunting everything hostile in the area for a while, after no way was found to the enemies a hunt goal names. */
+  private sweep = { key: "", until: 0 };
 
   stuckInfo(note: string): OpenStuck {
     const p = this.me();
@@ -1072,7 +1078,15 @@ export class OpenBot {
       }
       case "hunt":
       case "boss": {
-        const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? g.refs : undefined, provoke: true, engageR: 14 });
+        // No way to the enemies asked for while others still stand here: a room that stays shut until it is
+        // cleared (a `clear` gate on its door) opens only when those are down, so they are hunted first, as a
+        // person told "defeat every enemy here" by the guide would (the "make GTA" finale, seed 9153: one
+        // gunner at 9 hp kept the bot from the last two guards in the next room).
+        if (g.kind === "hunt" && this.nav().lastNote.startsWith("no walkable path")) this.sweep = { key: goalKey(g), until: st.tick + SWEEP_TICKS };
+        const sweeping = g.kind === "hunt" && this.sweep.key === goalKey(g) && st.tick < this.sweep.until;
+        const others = sweeping ? [...new Set(st.entities.filter((e) => e.kind === "enemy" && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden)).map((e) => e.ref))] : [];
+        const hunted = g.kind === "hunt" ? (others.length ? [...new Set([...g.refs, ...others])] : g.refs) : [];
+        const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? hunted : undefined, provoke: true, engageR: 14 });
         if (f.engaged && this.driving()) {
           this.driver.getOut();
           return null;
@@ -1098,11 +1112,13 @@ export class OpenBot {
         let foe = this.body.combat.target;
         // Hunting foes that hide until approached (ambushers): walk up to the nearest one, as a person
         // searching the place would, so it shows itself.
-        if (g.kind === "hunt" && !(foe && foe.hp > 0 && g.refs.includes(foe.ref))) {
+        if (g.kind === "hunt" && !(foe && foe.hp > 0 && hunted.includes(foe.ref))) {
           const me = this.me();
           let bd = Infinity;
           for (const e of st.entities) {
-            if (e.kind !== "enemy" || e.hp <= 0 || !g.refs.includes(e.ref)) continue;
+            if (e.kind !== "enemy" || e.hp <= 0) continue;
+            // While sweeping the room, the enemies in the way come first: the ones asked for cannot be reached yet.
+            if (sweeping && others.length ? g.refs.includes(e.ref) || !others.includes(e.ref) || !(e.flags & Flag.Hostile) : !g.refs.includes(e.ref)) continue;
             const d = Math.hypot(e.x - me.x, e.y - me.y);
             if (d < bd) (bd = d), (foe = e);
           }

@@ -1,0 +1,120 @@
+{
+ "job": "fb_veh_dune_buggy",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_dune_buggy",
+   "kind": "vehicle",
+   "name": "Dune Buggy",
+   "tags": [
+    "dune",
+    "buggy",
+    "vehicle",
+    "fast car",
+    "wasteland",
+    "desert",
+    "offroad",
+    "fast",
+    "yellow",
+    "low",
+    "sand",
+    "open",
+    "directional"
+   ],
+   "desc": "Vehicle: low sand-yellow dune buggy with an open roll cage, big knobbly tyres, a spare wheel and patched scrap panels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_dune_buggy.webp",
+   "w": 1911,
+   "h": 340,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 340,
+      "px": 125,
+      "py": 340
+     },
+     {
+      "x": 251,
+      "y": 20,
+      "w": 332,
+      "h": 320,
+      "px": 166,
+      "py": 320
+     },
+     {
+      "x": 585,
+      "y": 92,
+      "w": 372,
+      "h": 248,
+      "px": 186,
+      "py": 248
+     },
+     {
+      "x": 959,
+      "y": 49,
+      "w": 314,
+      "h": 291,
+      "px": 157,
+      "py": 291
+     },
+     {
+      "x": 1275,
+      "y": 40,
+      "w": 250,
+      "h": 300,
+      "px": 125,
+      "py": 300
+     }
+    ],
+    "top": [
+     {
+      "x": 1527,
+      "y": 98,
+      "w": 384,
+      "h": 242,
+      "px": 192,
+      "py": 121
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 340,
+      "px": 125,
+      "py": 340
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.895,
+   "colors": [
+    "#46352a",
+    "#695548",
+    "#281c14",
+    "#ecb558",
+    "#977559"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "wasteland"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_dune_buggy#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:18.418Z"
+}

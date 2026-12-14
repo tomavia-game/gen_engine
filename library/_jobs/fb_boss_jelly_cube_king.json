@@ -1,0 +1,118 @@
+{
+ "job": "fb_boss_jelly_cube_king",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_jelly_cube_king",
+   "kind": "boss",
+   "name": "Jelly Cube King",
+   "tags": [
+    "jelly",
+    "cube",
+    "king",
+    "block",
+    "square",
+    "boss",
+    "shadow",
+    "blob",
+    "construct",
+    "royal",
+    "giant",
+    "yellow",
+    "gold",
+    "purple",
+    "glowing"
+   ],
+   "desc": "A shadow boss, a giant grumpy purple jelly cube monster with a tiny gold crown, a wide jagged grin, glowing yellow eyes and thick block fists; suits slam, leap, summon attack patterns.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "candyland"
+   ],
+   "file": "boss/bos_jelly_cube_king.webp",
+   "w": 1920,
+   "h": 956,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 577,
+      "h": 470,
+      "px": 265,
+      "py": 470
+     }
+    ],
+    "tell": [
+     {
+      "x": 579,
+      "y": 0,
+      "w": 579,
+      "h": 473,
+      "px": 250,
+      "py": 473
+     }
+    ],
+    "attack": [
+     {
+      "x": 1160,
+      "y": 34,
+      "w": 760,
+      "h": 439,
+      "px": 252,
+      "py": 439
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 475,
+      "w": 606,
+      "h": 481,
+      "px": 312,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 304,
+   "hueShare": 0.785,
+   "colors": [
+    "#773778",
+    "#974896",
+    "#55285b",
+    "#c669a7",
+    "#e898c6"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "blob",
+    "construct",
+    "royal",
+    "giant",
+    "slam",
+    "leap",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_jelly_cube_king#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:07.562Z"
+}

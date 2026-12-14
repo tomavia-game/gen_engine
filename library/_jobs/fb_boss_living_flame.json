@@ -1,0 +1,117 @@
+{
+ "job": "fb_boss_living_flame",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_living_flame",
+   "kind": "boss",
+   "name": "Living Flame",
+   "tags": [
+    "living",
+    "flame",
+    "blaze",
+    "burning",
+    "pages",
+    "ember",
+    "boss",
+    "fire",
+    "spirit",
+    "elemental",
+    "flying",
+    "giant",
+    "orange",
+    "yellow",
+    "white"
+   ],
+   "desc": "A fire boss, a towering wall of living flame with an orange and white core, glowing yellow eyes and burning book pages swirling around it; suits spikes, charge, laser_sweep attack patterns.",
+   "biomes": [
+    "volcano",
+    "desert",
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "boss/bos_living_flame.webp",
+   "w": 1885,
+   "h": 955,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 511,
+      "h": 482,
+      "px": 264,
+      "py": 482
+     }
+    ],
+    "tell": [
+     {
+      "x": 513,
+      "y": 5,
+      "w": 610,
+      "h": 478,
+      "px": 312,
+      "py": 478
+     }
+    ],
+    "attack": [
+     {
+      "x": 1125,
+      "y": 0,
+      "w": 760,
+      "h": 483,
+      "px": 282,
+      "py": 483
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 485,
+      "w": 523,
+      "h": 470,
+      "px": 266,
+      "py": 470
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.971,
+   "colors": [
+    "#c84826",
+    "#f98728",
+    "#fdb648",
+    "#fcd798",
+    "#872a17"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "spirit",
+    "elemental",
+    "flying",
+    "giant",
+    "spikes",
+    "charge",
+    "laser_sweep"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_living_flame#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:14.100Z"
+}

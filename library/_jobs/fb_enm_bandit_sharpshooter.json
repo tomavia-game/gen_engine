@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_bandit_sharpshooter",
+ "group": "fb_foes_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_bandit_sharpshooter",
+   "kind": "enemy",
+   "name": "Bandit Sharpshooter",
+   "tags": [
+    "bandit",
+    "sharpshooter",
+    "enemy",
+    "frontier",
+    "sniper",
+    "shooter",
+    "outlaw",
+    "criminal",
+    "gun",
+    "western",
+    "grey",
+    "brown",
+    "adult",
+    "poncho"
+   ],
+   "desc": "A frontier enemy, an adult bandit sharpshooter in a grey poncho and a flat brown hat holding a long rifle; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "enemy/enm_fb_bandit_sharpshooter.webp",
+   "w": 1584,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 230,
+      "h": 304,
+      "px": 89,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 232,
+      "y": 8,
+      "w": 250,
+      "h": 296,
+      "px": 108,
+      "py": 296
+     },
+     {
+      "x": 484,
+      "y": 10,
+      "w": 251,
+      "h": 294,
+      "px": 119,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 737,
+      "y": 19,
+      "w": 254,
+      "h": 285,
+      "px": 80,
+      "py": 285
+     }
+    ],
+    "attack": [
+     {
+      "x": 993,
+      "y": 20,
+      "w": 335,
+      "h": 284,
+      "px": 112,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1330,
+      "y": 6,
+      "w": 254,
+      "h": 298,
+      "px": 132,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.992,
+   "colors": [
+    "#77492a",
+    "#462a19",
+    "#876955",
+    "#aa8565",
+    "#e39959"
+   ],
+   "roles": [
+    "humanoid",
+    "outlaw",
+    "bandit",
+    "criminal",
+    "gun",
+    "western",
+    "frontier",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bandit_sharpshooter#0",
+    "batch": "fb_foes_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:56.813Z"
+}

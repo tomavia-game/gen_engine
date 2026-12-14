@@ -1,0 +1,115 @@
+{
+ "job": "fb_boss_sun_spirit",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_sun_spirit",
+   "kind": "boss",
+   "name": "Sun Spirit",
+   "tags": [
+    "sun",
+    "spirit",
+    "blazing",
+    "radiant",
+    "golden",
+    "boss",
+    "sky",
+    "elemental",
+    "flying",
+    "giant",
+    "orange",
+    "gold",
+    "white",
+    "glowing",
+    "floating"
+   ],
+   "desc": "A sky boss, a floating golden sun spirit crowned with a blazing disc halo, a fiery orange mane, flowing flame robes and a glowing white face; suits fan, ring, rain attack patterns.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow",
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "boss/bos_sun_spirit.webp",
+   "w": 1972,
+   "h": 973,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 564,
+      "h": 497,
+      "px": 284,
+      "py": 497
+     }
+    ],
+    "tell": [
+     {
+      "x": 566,
+      "y": 2,
+      "w": 633,
+      "h": 495,
+      "px": 319,
+      "py": 495
+     }
+    ],
+    "attack": [
+     {
+      "x": 1201,
+      "y": 12,
+      "w": 771,
+      "h": 485,
+      "px": 326,
+      "py": 485
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 499,
+      "w": 588,
+      "h": 474,
+      "px": 319,
+      "py": 474
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.867,
+   "colors": [
+    "#fbdaa7",
+    "#fcc957",
+    "#fba728",
+    "#f77728",
+    "#e8a669"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "spirit",
+    "elemental",
+    "flying",
+    "giant",
+    "fan",
+    "ring",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_sun_spirit#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:17.361Z"
+}

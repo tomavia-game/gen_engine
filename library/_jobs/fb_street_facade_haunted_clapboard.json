@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_haunted_clapboard",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_haunted_clapboard",
+   "kind": "texture",
+   "name": "Haunted Clapboard Facade",
+   "tags": [
+    "haunted",
+    "clapboard",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "wood",
+    "gothic",
+    "spooky",
+    "grey",
+    "dark",
+    "peeling"
+   ],
+   "desc": "Seamless facade texture for haunted: a peeling dark grey clapboard wall: one storey with one tall narrow window with a crooked shutter and a sagging board along the bottom.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/tex_fb_facade_haunted_clapboard.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.074,
+   "colors": [
+    "#585757",
+    "#3a3937",
+    "#787369",
+    "#968878",
+    "#b5a998"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "wood",
+    "gothic",
+    "spooky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_haunted_clapboard#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:57.116Z"
+}

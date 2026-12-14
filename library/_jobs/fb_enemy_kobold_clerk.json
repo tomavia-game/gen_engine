@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_kobold_clerk",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_kobold_clerk",
+   "kind": "enemy",
+   "name": "Kobold Clerk",
+   "tags": [
+    "kobold",
+    "clerk",
+    "stamp",
+    "paper",
+    "enemy",
+    "library",
+    "shooter",
+    "lobber",
+    "humanoid",
+    "red",
+    "green",
+    "brown",
+    "monster"
+   ],
+   "desc": "A library enemy, a small red-brown kobold clerk in a green eyeshade and ink apron, flinging rubber stamps and paper clips; suits the shooter, lobber archetypes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "cave",
+    "crystal_cave",
+    "mountain"
+   ],
+   "file": "enemy/enm_kobold_clerk.webp",
+   "w": 1595,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 241,
+      "h": 259,
+      "px": 124,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 243,
+      "y": 9,
+      "w": 257,
+      "h": 254,
+      "px": 130,
+      "py": 254
+     },
+     {
+      "x": 502,
+      "y": 18,
+      "w": 257,
+      "h": 245,
+      "px": 128,
+      "py": 245
+     }
+    ],
+    "tell": [
+     {
+      "x": 761,
+      "y": 0,
+      "w": 246,
+      "h": 263,
+      "px": 124,
+      "py": 263
+     }
+    ],
+    "attack": [
+     {
+      "x": 1009,
+      "y": 22,
+      "w": 324,
+      "h": 241,
+      "px": 114,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1335,
+      "y": 19,
+      "w": 260,
+      "h": 244,
+      "px": 141,
+      "py": 244
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.866,
+   "colors": [
+    "#a85538",
+    "#773925",
+    "#28160b",
+    "#483a36",
+    "#69534a"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_kobold_clerk#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:56.714Z"
+}

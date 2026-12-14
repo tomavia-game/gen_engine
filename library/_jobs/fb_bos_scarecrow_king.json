@@ -1,0 +1,113 @@
+{
+ "job": "fb_bos_scarecrow_king",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_scarecrow_king",
+   "kind": "boss",
+   "name": "Scarecrow King",
+   "tags": [
+    "scarecrow",
+    "king",
+    "boss",
+    "haunted",
+    "construct",
+    "giant",
+    "straw",
+    "farm",
+    "sweep melee",
+    "summon",
+    "teleport strike",
+    "orange",
+    "black",
+    "glowing",
+    "towering"
+   ],
+   "desc": "A haunted boss, a towering scarecrow with a carved pumpkin head with glowing orange eyes, a tattered black coat and a long scythe; suits sweep_melee, summon, teleport_strike attack patterns.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "boss/bos_fb_scarecrow_king.webp",
+   "w": 1942,
+   "h": 971,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 559,
+      "h": 503,
+      "px": 238,
+      "py": 503
+     }
+    ],
+    "tell": [
+     {
+      "x": 561,
+      "y": 3,
+      "w": 570,
+      "h": 500,
+      "px": 331,
+      "py": 500
+     }
+    ],
+    "attack": [
+     {
+      "x": 1133,
+      "y": 56,
+      "w": 809,
+      "h": 447,
+      "px": 311,
+      "py": 447
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 505,
+      "w": 650,
+      "h": 466,
+      "px": 336,
+      "py": 466
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.913,
+   "colors": [
+    "#372a26",
+    "#67473a",
+    "#96564b",
+    "#b88658",
+    "#d8a569"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ff6a50"
+   },
+   "roles": [
+    "boss",
+    "construct",
+    "giant",
+    "straw",
+    "farm",
+    "haunted",
+    "sweep_melee",
+    "summon",
+    "teleport_strike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_scarecrow_king#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:18.978Z"
+}

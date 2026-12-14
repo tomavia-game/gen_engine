@@ -1,0 +1,139 @@
+{
+ "job": "fb_poi_wasteland_7",
+ "group": "fb_poi_wasteland",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_bounty_post",
+   "kind": "prop",
+   "name": "Bounty Post",
+   "tags": [
+    "bounty",
+    "post",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "job",
+    "welded",
+    "scrap",
+    "pinned",
+    "photos"
+   ],
+   "desc": "A post of welded scrap with pinned photos showing only faces.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_bounty_post.webp",
+   "w": 269,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 512,
+      "px": 135,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.966,
+   "colors": [
+    "#684637",
+    "#e8b688",
+    "#986549",
+    "#38241b",
+    "#d69769"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "job",
+    "bounty"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_7#1",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_welding_workshop",
+   "kind": "prop",
+   "name": "Welding Workshop",
+   "tags": [
+    "welding",
+    "workshop",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "scrap",
+    "homemade",
+    "crane"
+   ],
+   "desc": "A scrap welding workshop with a homemade crane and sparks.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "factory"
+   ],
+   "file": "prop/prop_poi_welding_workshop.webp",
+   "w": 512,
+   "h": 488,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 488,
+      "px": 256,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.835,
+   "colors": [
+    "#573729",
+    "#271b15",
+    "#975639",
+    "#6a5448",
+    "#977867"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_7#1",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:38:59.677Z"
+}

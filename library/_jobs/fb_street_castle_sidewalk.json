@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_castle_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_castle_sidewalk",
+   "kind": "texture",
+   "name": "Castle Sidewalk",
+   "tags": [
+    "castle",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "large",
+    "worn",
+    "flagstones",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for castle: large worn grey flagstones with mossy joints.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/tex_fb_castle_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 58,
+   "hueShare": 0.32,
+   "colors": [
+    "#898678",
+    "#aaa494",
+    "#676838",
+    "#858747",
+    "#6d6c64"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_castle_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:42.192Z"
+}

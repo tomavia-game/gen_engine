@@ -3,7 +3,8 @@ import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, 
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, settleCounts } from "./repair";
+import { choiceFix, gateFix, settleCounts, winFix } from "./repair";
+import { staticCheck } from "@gen/verify";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const row = (quest: string, outcome: PlaytestResult["outcome"] = "won"): PlaytestResult => ({
@@ -256,6 +257,61 @@ describe("static code fixes", () => {
     const r = choiceFix([`quests[${qi}].stages[${k}].objective.ref`]).apply(s);
     expect(r.spec.quests[qi]!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
     expect(r.changes).toHaveLength(1);
+  });
+});
+
+describe("the win follows the finale", () => {
+  it("a boss or flag win of an open world becomes finishing the finale; a sound game is left alone", () => {
+    const s = city();
+    s.win = { ...s.win, kind: "flag", ref: "some_lever_on" };
+    const r = winFix.apply(s);
+    expect(r.spec.win).toMatchObject({ kind: "quest", ref: "m6_finale" });
+    expect(r.changes).toHaveLength(1);
+    expect(staticCheck(r.spec).issues.some((i) => i.code === "open.win_not_finale")).toBe(false);
+    const sound = city();
+    expect(winFix.apply(sound).spec).toBe(sound);
+  });
+});
+
+describe("gates that gate", () => {
+  // Study round A, ringside-couriers-03: the Spire open from the first minute, its keycard opening nothing.
+  const ungated = () => {
+    const s = city();
+    for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
+    return s;
+  };
+  const wayIn = (s: GameSpec) => s.regions.flatMap((r) => r.connections.filter((c) => c.to === "nightjar_tower" && r.id !== "nightjar_tower"));
+
+  it("the finale's region, open from the start, is shut behind the flag the story sets for it", () => {
+    const s = ungated();
+    expect(staticCheck(s).issues.some((i) => i.code === "open.finale_open" && i.severity === "error")).toBe(true);
+    const r = gateFix.apply(s);
+    expect(wayIn(r.spec).map((c) => c.gate)).toEqual([{ kind: "flag", ref: "tower_open", n: 1 }]);
+    expect(staticCheck(r.spec).issues.filter((i) => i.code === "open.finale_open")).toEqual([]);
+  });
+
+  it("an idle key the story hands out becomes the gate; one nothing hands out becomes a plain item", () => {
+    const s = ungated();
+    s.items.push({ ...s.items[0]!, id: "tower_keycard", name: "Tower Keycard", kind: "key" }, { ...s.items[0]!, id: "odd_key", name: "Odd Key", kind: "key" });
+    s.quests.find((q) => q.id === "m5_relays")!.rewards.push({ do: "give_item", ref: "tower_keycard", n: 1, at: "", text: "" });
+    const r = gateFix.apply(parseSpec(s));
+    expect(wayIn(r.spec).map((c) => c.gate)).toEqual([{ kind: "key", ref: "tower_keycard", n: 1 }]);
+    expect(r.spec.items.find((i) => i.id === "odd_key")!.kind).toBe("quest");
+    expect(r.spec.items.find((i) => i.id === "tower_keycard")!.kind).toBe("key");
+    expect(staticCheck(r.spec).issues.filter((i) => i.code === "open.finale_open" || i.code === "open.key_opens_nothing")).toEqual([]);
+  });
+
+  it("with no key and no flag, the way in opens when the mission before the finale is done; a sound game is left alone", () => {
+    const s = ungated();
+    for (const q of s.quests) {
+      q.rewards = q.rewards.filter((a) => !(a.do === "set_flag" && a.ref === "tower_open"));
+      for (const st of q.stages) st.then = st.then.filter((a) => !(a.do === "set_flag" && a.ref === "tower_open"));
+    }
+    const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
+    const pre = fin.mission!.requires.filter((g) => g.kind === "quest").map((g) => g.ref).pop()!;
+    expect(wayIn(gateFix.apply(s).spec).map((c) => c.gate)).toEqual([{ kind: "quest", ref: pre, n: 1 }]);
+    const sound = city();
+    expect(gateFix.apply(sound).spec).toBe(sound);
   });
 });
 
