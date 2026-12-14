@@ -210,6 +210,10 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
 
+  // A stage that repeats the one before it is never played (mergeRepeats): the two become one.
+  const bossIds = new Set(w.spec.bosses.map((b) => b.id));
+  for (const q of missions) mergeRepeats(q, fix, bossIds);
+
   // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
   const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
@@ -556,6 +560,53 @@ export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
  * the ref as a prefix. When none exist (the objects are written by another
  * part in parallel), create n breakable objects at the stage's place.
  */
+/**
+ * Objective kinds whose second stage in a row with the same ref and destination asks for nothing new: the
+ * same person talked to again, the same place reached again, the same pursuit lost again, the same state held.
+ * Counted kinds (defeat of enemies, activate, deliver, gather, craft, build, destroy, the routes...) ask
+ * for more each time and are never merged.
+ */
+const REPEATABLE_STATE = new Set(["talk", "reach", "escape", "drive", "choice", "clear", "buy"]);
+
+function repeats(a: QuestStage["objective"], b: QuestStage["objective"], bosses: ReadonlySet<string>): boolean {
+  if (a.type !== b.type || a.ref !== b.ref || (a.to ?? "") !== (b.to ?? "")) return false;
+  if (REPEATABLE_STATE.has(b.type)) return true;
+  // Holding an item, or a boss that is down, stays true: a second stage asking for no more is already met.
+  if (b.type === "collect") return b.n <= a.n;
+  return b.type === "defeat" && bosses.has(b.ref);
+}
+
+/**
+ * A stage that repeats the stage before it (same objective, ref and destination) passed in the moment it
+ * began, so the player never played it (study round A: "Reach the Coolant Pump" then "Reach the Coolant
+ * Pump unseen"; two talks with Sal in a row). The two become one stage: the later one's begin actions, fail
+ * conditions and timer apply from the start of the first (its text too when it carries them: it says what
+ * the step asks), and both stages' completion actions run when it is done.
+ */
+export function mergeRepeats(q: Quest, fix: (m: string) => void, bosses: ReadonlySet<string> = new Set()): void {
+  for (let i = 1; i < q.stages.length; i++) {
+    const a = q.stages[i - 1]!;
+    const b = q.stages[i]!;
+    if (!repeats(a.objective, b.objective, bosses)) continue;
+    const strict = (b.begin ?? []).length > 0 || (b.fail ?? []).length > 0 || !!b.timer;
+    const begin = [...(a.begin ?? []), ...(b.begin ?? [])];
+    const fail = [...(a.fail ?? [])];
+    for (const f of b.fail ?? []) if (!fail.some((x) => x.kind === f.kind && x.ref === f.ref)) fail.push(f);
+    const timer = b.timer || a.timer;
+    const merged: QuestStage = {
+      text: strict ? b.text : a.text,
+      objective: { ...a.objective, n: Math.max(a.objective.n, b.objective.n) },
+      then: [...a.then, ...b.then],
+    };
+    if (begin.length) merged.begin = begin;
+    if (timer) merged.timer = timer;
+    if (fail.length) merged.fail = fail.slice(0, 3);
+    q.stages.splice(i - 1, 2, merged);
+    fix(`mission ${q.id} stage ${i + 1}: repeated stage ${i} (${b.objective.type} ${b.objective.ref || b.objective.to}); the two are one stage`);
+    i--;
+  }
+}
+
 function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: string, fix: (m: string) => void): void {
   const objs = w.spec.objects;
   if (w.spec.vehicles.some((v) => v.id === ob.ref)) return;

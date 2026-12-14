@@ -55,6 +55,29 @@ describe("open-world ladder steps", () => {
     expect(s.regions.length).toBe(city().regions.length);
   });
 
+  it("a stage that passed in the moment it began is dropped; what it did moves to the stage it passed with", () => {
+    const s = city();
+    const q0 = s.quests.find((q) => q.id === "m2_hot_cargo")!;
+    const qi = s.quests.indexOf(q0);
+    const n = q0.stages.length;
+    q0.stages[1]!.then = [{ do: "set_flag", ref: "marker_one", n: 0, at: "", text: "" }];
+    q0.stages[1]!.begin = [{ do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Go." }];
+    const unplayed = (k: number): Issue => ({ code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" });
+    // A second issue for another mission's stage in the same step; a fault in the same mission waits for the next run.
+    const a = openStep(s, report([], [unplayed(1), unplayed(1), stuck(s, "m2_hot_cargo", 2)]), new Map());
+    expect(a.kind).toBe("simplify");
+    const q = a.spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages).toHaveLength(n - 1);
+    expect(q.stages[0]!.then.map((x) => x.do)).toEqual([...q0.stages[0]!.then.map((x) => x.do), "call", "set_flag"]);
+    expect(a.changes).toHaveLength(1);
+    expect(a.changes[0]).toMatch(/mission m2_hot_cargo stage 2: .* passed in the moment it began; dropped/);
+    // A first stage: its actions go to the new first stage.
+    const b = openStep(s, report([], [unplayed(0)]), new Map());
+    const qb = b.spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(qb.stages[0]!.objective).toEqual(q0.stages[1]!.objective);
+    expect(qb.stages[0]!.begin?.map((x) => x.do)).toEqual([...(q0.stages[0]!.begin ?? []).map((x) => x.do), "call"]);
+  });
+
   it("a hand-over the bot cannot make becomes a talk with the person it was for", () => {
     let s = city();
     const q0 = s.quests.find((q) => q.id === "m2_hot_cargo")!;
