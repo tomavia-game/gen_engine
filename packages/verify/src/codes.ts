@@ -237,6 +237,7 @@ export const CODES = {
   "playtest.opening_hard": { severity: "warn", desc: "In the first minutes the low-skill bot fell outside a boss region: a difficulty step a first-time player meets before learning anything (dynamic/opening.ts)." },
   "playtest.open_traffic_stalled": { severity: "warn", desc: "Over the open-world mission runs fewer than half of the driven cars near the player were moving (issue #31): traffic stands still." },
   "playtest.open_escape_failed": { severity: "warn", desc: "The bot could not lose three or five wanted stars from the first story mission's start (issue #14): a chase the player may not get out of." },
+  "playtest.open_stage_unplayed": { severity: "error", desc: "A stage of a story mission or the finale began and passed within one step of the simulation, so the player never played it (a talk to someone already talked to, an escape with nothing in pursuit)." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
