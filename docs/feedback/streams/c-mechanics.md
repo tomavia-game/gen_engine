@@ -207,6 +207,11 @@ Reading it: a car now gets off the line faster and takes longer over the last te
 
   They go on in Milestone 2 one at a time, each with the bots taught first and the element proofs, the recorded bot runs and the replay gate rerun.
 - Still on, on purpose, and open-world only: driving, destruction, the chase and first-person camera follow, hunger, the dusk warning, tool tiers, the five-star escape time, the mount wording and the doorway rule. Two recorded open-world bot runs in `verify/src/dynamic/open/human.identity.test.ts` differ because of them (a city mission 81.9 s to 76.6 s; a survival mission's log); the difficulty stream re-records those once.
+- Final tip for Milestone 1: `25596c60`. On it: typecheck clean; acceptance run 2 of 2; vehicle, parity, element-proof, recorded-bot and open-world bot tests pass except the two recorded open-world runs that differ on purpose.
+- Two stored games the lead traced to this stream's merge:
+  - Tick Tock Climb (`docs/study/2026-12-14/bundles/clockwork-mouse.json`): an invulnerable bot no longer beat its boss inside the limit. Passes again with the on-foot changes off. Which of them did it is not isolated (the boss switch, the wall-jump reach or the dash ledge pop); it must be named before any of them goes on.
+  - flesh-f "make GTA", seed 1234, "Burn Notice": the giver stood between a van the bot had left, a parked car and a wall; the van's door was nearer, so the sim's prompt and the press went to the van, and the bot kept trying a "clear spot" that was not clear. Fixed in the bot (`open/bot.ts`: after four seconds it moves the vehicle, a step it already had but could not reach). A sim rule was tried too (the guide's target takes the press over a vehicle parked beside them) and taken out: it is the better behaviour for players, but it shifted a knife-edge finale of the city reference game on seed 2 in the acceptance run. It is a Milestone 2 candidate. Still open in that file: the next mission, "Ride Out", now sticks on its escape stage; not diagnosed.
+- The eval result files a workflow committed to this branch were removed.
 
 ### What the next agent must know
 

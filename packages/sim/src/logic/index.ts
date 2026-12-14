@@ -375,18 +375,27 @@ function checkExits(g: Game): void {
       break;
     }
   }
+  const riding = (p.flags & Flag.Driving) !== 0;
+  // Got off or out on a doorway: the player is put down beside the vehicle, which stands on the door and is a
+  // body they cannot walk through. The hint said "get off to go in", so getting off there goes in.
+  if (!riding && d.exitRide) {
+    const id = d.exitRide;
+    d.exitRide = "";
+    inside = g.area.exits.find((ex) => ex.id === id) ?? inside;
+  } else if (riding && !inside) d.exitRide = "";
   if (d.exitGuard) {
     if (!inside) d.exitGuard = false;
     return;
   }
   if (!inside) return;
   // Doors are for walkers: a player driving or riding over a doorway stays outside and in the seat (a race
-  // past a shop's door, a mount on a doorstep). Getting off (Interact) and walking in takes the door; the guard
-  // keeps a rider who stops on the doorway and gets off from being pulled in until they step off and back on.
-  if (p.flags & Flag.Driving) {
-    const w = rideWords(g);
-    g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} to go in. You cannot ${w.go} inside.` });
-    d.exitGuard = true;
+  // past a shop's door, a mount on a doorstep), and is told once per crossing.
+  if (riding) {
+    if (d.exitRide !== inside.id) {
+      const w = rideWords(g);
+      g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} to go in. You cannot ${w.go} inside.` });
+    }
+    d.exitRide = inside.id;
     return;
   }
   const mem = memory(g, g.area.id);

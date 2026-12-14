@@ -27,6 +27,9 @@ import type { Plan, Planner, Spot } from "../../guide/plan";
 import { ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS } from "../../guide/registry";
 import { itemCount, itemName, itemOne, itemPlural, landmarkName, npcName } from "../../guide/names";
 import { rideWords } from "../../guide/ride";
+
+/** Vehicle flags of one that burns or is a burnt wreck: out of the game for every lookup below. */
+const DEAD_VEHICLE = Flag.Wrecking | Flag.Wrecked;
 import { capitalize, count, definite, indefinite, plural, progressOf, sentence } from "../../guide/words";
 import { missions, stageOf } from "./data";
 import { missionDeps } from "./deps";
@@ -91,12 +94,13 @@ function liveSpot(p: Planner, e: Entity, label: string): Spot {
  */
 function trackedEntity(p: Planner, q: QuestData | null, ref: string, kinds: string[]): Entity | undefined {
   const g = p.g;
-  if (q) for (const e of tagged(g, q.id)) if (e.ref === ref && e.alive && kinds.includes(e.kind)) return e;
+  // A burning vehicle or a burnt wreck is no longer the thing to get back to or to wreck (Flag.Wrecking, Flag.Wrecked).
+  if (q) for (const e of tagged(g, q.id)) if (e.ref === ref && e.alive && kinds.includes(e.kind) && !(e.flags & DEAD_VEHICLE)) return e;
   if (q && beginOf(p.k.quests.get(q.id)?.stages[q.stage]?.begin, ref)?.at) return undefined;
   let best: Entity | undefined;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.ref !== ref || !e.alive || e.gone || !kinds.includes(e.kind)) continue;
+    if (e.ref !== ref || !e.alive || e.gone || !kinds.includes(e.kind) || e.flags & DEAD_VEHICLE) continue;
     const d = (e.x - p.c.px) ** 2 + (e.y - p.c.py) ** 2;
     if (d < bd) (bd = d), (best = e);
   }
@@ -208,7 +212,8 @@ function destroy(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   let best: Spot | null = null;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {
-    if (!e.alive || e.gone || !(objs.includes(e.ref) || vehicles.includes(e.ref))) continue;
+    // A vehicle counts once it burns (objectives.ts): the burning one and its wreck are done, not the next target.
+    if (!e.alive || e.gone || !(objs.includes(e.ref) || vehicles.includes(e.ref)) || (e.kind === "vehicle" && e.flags & DEAD_VEHICLE)) continue;
     const d = (e.x - p.c.px) ** 2 + (e.y - p.c.py) ** 2;
     if (d < bd) (bd = d), (best = liveSpot(p, e, definite(e.kind === "vehicle" ? thingName(g.spec, e.ref) : g.spec.objects.find((x) => x.id === e.ref)?.name ?? "it")));
   }
