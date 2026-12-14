@@ -291,6 +291,42 @@ function usedLater(spec: GameSpec, item: string): boolean {
 
 const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal", "tail", "tame", "discover", "job", "buy"]);
 
+/**
+ * Stages the open playtest saw pass in the moment they began (`playtest.open_stage_unplayed`: a talk with the
+ * giver the player just took the mission from, a place the mission was already at) are dropped. What the stage
+ * did goes with the stage it passed with: its begin and completion actions ran when the stage before it ended,
+ * so they move to that stage's completion (for a first stage, which passed on taking the mission, its begin
+ * actions go to the new first stage's begin and its completion actions to that stage's completion). A mission
+ * keeps at least one stage. Paths index the spec the report was made for, which `s` still is: stages are
+ * dropped from the last up, so earlier paths stay right.
+ */
+export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
+  const out: string[] = [];
+  const hits: { qi: number; k: number }[] = [];
+  for (const i of report.issues) {
+    if (i.code !== "playtest.open_stage_unplayed") continue;
+    const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
+    if (m && !hits.some((h) => h.qi === Number(m[1]) && h.k === Number(m[2]))) hits.push({ qi: Number(m[1]), k: Number(m[2]) });
+  }
+  hits.sort((a, b) => a.qi - b.qi || b.k - a.k);
+  for (const { qi, k } of hits) {
+    const q = s.quests[qi];
+    if (!q?.mission || q.stages.length < 2 || !q.stages[k]) continue;
+    const st = q.stages[k]!;
+    if (k > 0) {
+      const prev = q.stages[k - 1]!;
+      prev.then = [...(prev.then ?? []), ...(st.begin ?? []), ...(st.then ?? [])];
+    } else {
+      const next = q.stages[1]!;
+      if ((st.begin ?? []).length) next.begin = [...(st.begin ?? []), ...(next.begin ?? [])];
+      next.then = [...(st.then ?? []), ...(next.then ?? [])];
+    }
+    q.stages.splice(k, 1);
+    out.push(`mission ${q.id} stage ${k + 1}: ${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""} passed in the moment it began; dropped`);
+  }
+  return out;
+}
+
 /** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
 function cutStory(spec: GameSpec, q: Quest): boolean {
   const req = q.mission!.requires.filter((g) => g.kind === "quest");
@@ -323,7 +359,13 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     const order = ["none", "soften", "simplify", "boss", "cut_side", "quiet", "plain", "cut_story"];
     if (order.indexOf(k) > order.indexOf(kind)) kind = k;
   };
-  const faults = missionFaults(s, report);
+  // Stages the player never got to play (they passed in the moment they began): dropped first, at no cost.
+  const before = new Map(s.quests.map((q) => [q.id, q.stages.length]));
+  const dropped = dropUnplayed(s, report);
+  if (dropped.length) changes.push(...dropped), set("simplify");
+  // A mission that lost a stage here is played again before anything else is changed in it: the report's
+  // stage numbers no longer match its stages.
+  const faults = missionFaults(s, report).filter((f) => s.quests.find((q) => q.id === f.quest)?.stages.length === before.get(f.quest));
   // A story mission the plan never reached (the static solver gave no plan, or the budget ran out) has no fault row:
   // unproven missions with no run are left to the seed and model rungs.
   for (const f of faults) {

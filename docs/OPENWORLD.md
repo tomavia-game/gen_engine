@@ -279,6 +279,27 @@ A mission is a `Quest` with `mission` metadata. Missions replace dialogue-starte
 - **Failure and retry.** A failed stage enters mode `failed` with the reason (`state.open.failed`); `retry` removes the stage's tagged entities, restores the player to where the stage began (position, the vehicle they had), re-runs `begin` and restarts the timer; `abandon` (also in the pause menu) resets the mission to available. Retry is always offered: a mission never softlocks, also when it was taken indoors: begin actions wait until the player is in the area they spawn into and out of any transition, a retry drops the stage's stored outdoor spawns, and a timed step's clock starts at the building's door. The open bot drills this (`drill`: fail every failable story stage once, retry, finish).
 - **Completion.** Rewards: money tier, `rep`, the quest's reward actions; `mission` event passed with the amount; the next missions become available. A vehicle delivered by a steal or drive stage that stands by a door is moved to the kerb once the player gets out.
 
+#### What counts in a mission stage
+
+A mission stage asks for its act after it begins (stream K, study round A finding 1: whole missions finished on accept, stealth stages never happened, because `talk` and `reach` read whole-game memory). The rule holds for quests with `mission` metadata in a game with `spec.open` (`packages/sim/src/open/missions/acts.ts`); regional quests and open-world quests without `mission` keep the old memory. Each stage record carries the mark `c.since` from its begin; a record saved before the rule has no mark and its stage plays to the old rule, and a mission stage whose record is not made yet (a stage set by state injection) counts nothing until the mission system makes it.
+
+| Objective | Progress made before the stage began | Rule in a mission stage |
+|---|---|---|
+| talk | does not count | a conversation with that person that starts after the stage began (`interact` signal; `c.talked`) |
+| reach | does not count | the player is in the district or region, or at the landmark (the test that marks a landmark seen), while the stage is active; being there when it begins counts |
+| escape | does not count | the pursuit is over: wanted level under the bound; with a faction named, none of its members sees the player, and when that faction is the law the stars must be under the bound too; never in the tick the stage begins |
+| collect | counts | what is held (plus what was gained and used up on the spot) is state |
+| choice | counts | a choice already made stays made |
+| clear | counts | a district cleared stays cleared |
+| defeat of a boss | counts | a dead boss stays dead |
+| buy | counts | property owned is state |
+| destroy | counts | objects already broken stay broken; wrecked vehicles count from the stage's start |
+| activate | counts | uses of the object so far (a one-use switch cannot be used again); a repeat of an object an earlier stage of the same quest used counts from the stage's start |
+| defeat of enemies, deliver, survive, defend, discover, tame, job | from the stage's start | counted from a base taken when it begins, or per stage (unchanged) |
+| chase, race, escort, steal, drive, gather, craft, build, tail | from the stage's start | counters in the stage record, which a retry resets (unchanged) |
+
+The guide is unchanged by the rule: a talk stage points at the person and a reach stage at the place, whether or not the player met them before. The open bot follows it, so it walks back to the person or the place. Two guards keep such stages from shipping unplayed: compile merges a stage that repeats the one before it (same objective, ref and destination, for kinds where a repeat asks for nothing new: talk, reach, escape, drive, choice, clear, buy, a collect of no more, a boss) and drops a first stage that only talks to the mission's own giver or reaches the place it is taken at (`compile/open/missions.ts`); the open playtest reports a story or finale stage that began and passed within one step as `playtest.open_stage_unplayed` (error), and the repair ladder drops that stage (`dropUnplayed` in `stages/open-ladder.ts`), moving its begin and completion actions to the stage it passed with.
+
 Every new objective type is describable and locatable:
 
 | Objective | Instruction (engine-written) | Target |
@@ -349,6 +370,7 @@ Encounters, tables, narrative and rules stages are unchanged; rules may use the 
 - Begin actions that objectives need: `spawn_vehicle` for chase and steal targets, `give_vehicle` for races when the player owns no fast vehicle.
 - The law faction's ranks from its members sorted by toughness when missing; `open.wanted.faction` set to the first law faction.
 - One payout per mission: its money is its `reward` tier, shown on the offer card, so a `give_money` among its rewards is dropped (a fine stays).
+- A first stage that only talks to the mission's own giver, or only reaches the place the mission is taken at, is dropped (taking the offer was that talk, and the player is there), and a stage that repeats the stage before it is merged into it (see [What counts in a mission stage](#what-counts-in-a-mission-stage)).
 - A district the story says a mission opens (a mission sets a flag and its text says the district opens) is sealed behind that flag on its connection from the neighbour nearest the start, when nothing that can come before the mission needs it (`sealPromised`); a promise that cannot be kept so, or whose gate a repair rung opens, is dropped from the text after the ladder (`dropUnkeptPromises`; verify warns `open.gate_promise`).
 - Shop prices from tiers (`ECONOMY.price`); ammo for every sold gun; one ammo item per gun, and a source for the ammo of every gun the player can get (`compile/open/ammo.ts`).
 - Survival closure: a station block and its recipe for every station a recipe names; a tool item for every tool gate tier; seal blocks for every tool gate; abundance raised where V1's supply estimate is short.
@@ -424,6 +446,7 @@ The bot gains skills in `packages/verify/src/dynamic/open/`, using the same body
 - **Building**: place block items on free cells in a ring around home within `homeRadius`, never on its own escape cells.
 - **Missions**: accept offers in the solver's order; race through checkpoints; chase and ram or shoot; escort at the escort's pace; steal and deliver; retry a failed stage once with a different route.
 - **Nights**: sleep when a bed exists and nights are dangerous; otherwise stay in light.
+- **Unplayed stages**: the bot watches the quest it plays after every step; a stage never seen active (it began and passed within one step) is listed on the run (`OpenRunResult.unplayed`, `unplayed.ts`) and reported for story missions and the finale as `playtest.open_stage_unplayed`.
 - **Retry drill** (`OpenBotOptions.drill`): once a failable story stage is under way (its clock running, its begin actions run where they belong), fail it on purpose (`Injection.failQuest`), press Retry and finish. A drilled failure does not use up `maxRetries`.
 
 ### Proving completable within the time budget
