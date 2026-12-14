@@ -402,6 +402,16 @@ export class Player {
       this.seen.map = true;
       await this.peek("KeyM", "map");
     }
+    // The weapon wheel once in an open world, when there is more than one weapon to pick from (held V).
+    if (s.mode === "playing" && s.open && !this.seen.wheel && h.simSec(s) > 50 && !s.o?.vehicle && [s.weapons.primary, s.weapons.secondary, s.weapons.special].filter(Boolean).length > 1) {
+      this.seen.wheel = true;
+      await h.keys.release();
+      await h.keys.down("KeyV");
+      await h.page.waitForTimeout(1500);
+      await h.shot("weapon_wheel", await this.text(), { raw: true });
+      await h.keys.up("KeyV");
+      await h.page.waitForTimeout(400);
+    }
     if (s.mode === "playing" && !this.seen.pause && h.simSec(s) > 60) {
       this.seen.pause = true;
       await this.peek("Escape", "pause_menu");
@@ -473,18 +483,35 @@ export class Player {
     const { h } = this;
     await h.keys.release();
     await h.page.waitForTimeout(500);
-    // A person buys something they can afford once (the first affordable item), then leaves.
+    // A person buys one thing they can afford, then leaves: rounds for a gun they carry when the shop
+    // has them, else the first affordable item. The keyboard selection is moved onto it first (the shop
+    // opens with focus on some row; Enter buys the focused one).
     const k = `bought:${s.shop?.npc}`;
     if (!this.seen.shop.has(k) && s.shop?.items.some((i) => i.affordable)) {
       this.seen.shop.add(k);
-      const i = s.shop.items.findIndex((x) => x.affordable);
-      for (let j = 0; j < i; j++) {
-        await this.press("ArrowDown");
-        await h.page.waitForTimeout(120);
+      const ammo = await h.page.evaluate(() => {
+        const c = document.querySelector("[data-gen-player]").__genPlayer;
+        const w = c.state.player.weapons;
+        const held = [w.primary, w.secondary, w.special, ...Object.keys(c.state.player.inventory)];
+        return (c.spec.weapons || []).filter((x) => held.includes(x.id) && x.ammo).map((x) => x.ammo);
+      });
+      let i = s.shop.items.findIndex((x) => x.affordable && ammo.includes(x.item));
+      if (i < 0) i = s.shop.items.findIndex((x) => x.affordable);
+      const focused = () => h.page.evaluate(() => [...document.querySelectorAll(".gx-ui .gx-shop-row")].indexOf(document.activeElement));
+      let at = await focused();
+      for (let n = 0; n < 16 && at !== i; n++) {
+        await this.press(at < i ? "ArrowDown" : "ArrowUp");
+        await h.page.waitForTimeout(150);
+        at = await focused();
       }
-      await this.press("Enter");
+      if (at !== i) {
+        // The keys did not reach it (focus elsewhere): click it as a mouse user would.
+        await h.page.evaluate((n) => document.querySelectorAll(".gx-ui .gx-shop-row")[n]?.click(), i);
+      } else await this.press("Enter");
       await h.page.waitForTimeout(600);
-      h.log({ kind: "bought", item: s.shop.items[i].item, tick: s.tick });
+      const label = await h.page.evaluate((n) => document.querySelectorAll(".gx-ui .gx-shop-row")[n]?.getAttribute("aria-label") ?? "", i);
+      h.log({ kind: "bought", item: s.shop.items[i].item, label, by: at === i ? "keys" : "click", ammo: ammo.includes(s.shop.items[i].item), tick: s.tick });
+      await h.shot("shop_bought", `${label}`, { raw: true });
     }
     await this.press("Backspace");
     await h.page.waitForTimeout(700);
