@@ -502,7 +502,11 @@ export function lessonsMarkdown(l: Lessons): string {
     );
   }
   if (l.lessons.length === 0) {
-    lines.push("No lessons yet: there is not enough play data, or nothing stands out.");
+    lines.push(
+      `No lessons yet. A game's own numbers appear once ${TELEMETRY_LIMITS.minPeopleForGame} different people have played it, ` +
+        `and a lesson needs at least ${LESSON_FLOOR.sessions} players in ${LESSON_FLOOR.games} games` +
+        (l.sessions > 0 ? "; with the play counted so far nothing stands out." : `; so far ${l.sessions} people's sessions are counted.`),
+    );
     return lines.join("\n") + "\n";
   }
   for (const topic of Object.keys(TOPIC_TITLE) as Lesson["topic"][]) {

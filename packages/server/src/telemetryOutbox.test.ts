@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { TelemetryBatch } from "@gen/spec";
 import type { Storage } from "./storage/types";
-import { exportMaxRows, exportMode, outboxPathProblem } from "./telemetryExport";
+import { exportMaxRows, exportMode, exportResume, outboxPathProblem } from "./telemetryExport";
 import { PRIVATE_CURSOR_ID, PROBE_ID, automatedLine, exportTelemetryRun, probeExportPermissions } from "./telemetryExportRun";
 import { LEGACY_GUARD_PENDING_ID, applyOutbox, isGuardState, parseOutbox, sameCursor, stateCursor, type PrivateOp } from "./telemetryOutbox";
 import { makeTestServer, putTestGame, req, sampleTelemetryBatch } from "./testing";
@@ -282,6 +282,24 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     expect(exportMaxRows(" 5000 ")).toBe(5000);
     expect(exportMaxRows("0")).toBeUndefined();
     expect(exportMaxRows("many")).toBeUndefined();
+    expect(exportResume("next-day")).toBe("next-day");
+    expect(exportResume(" next-day ")).toBe("next-day");
+    expect(exportResume("yes")).toBeUndefined();
+    expect(exportResume(undefined)).toBeUndefined();
+  });
+
+  it("the workflow commits state.json and the files it describes in one commit, from the branch head, and applies private state only on main after it", () => {
+    const yml = readFileSync(resolve(serverDir, "../../.github/workflows/telemetry-export.yml"), "utf8");
+    // One add of the whole folder and one commit: state.json's number never lands without its files.
+    expect(yml.match(/^\s*git add .*$/gm)!.map((l) => l.trim())).toEqual(["git add -A telemetry"]);
+    expect(yml.match(/^\s*git commit /gm)).toHaveLength(1);
+    expect(yml).toContain("ref: ${{ github.ref }}");
+    const steps = yml.split(/\n      - /).slice(1);
+    const names = steps.map((s) => /name: (.+)/.exec(s)?.[1] ?? "").filter(Boolean);
+    expect(names).toEqual(["Export", "Commit telemetry/", "Apply private state"]);
+    for (const s of steps.filter((x) => /name: (Commit telemetry\/|Apply private state)/.test(x))) expect(s).toContain("if: github.ref == 'refs/heads/main'");
+    // A run that stopped prints its own lines as annotations before failing.
+    expect(yml.indexOf("grep -E '^(notice|warning):' export.log")).toBeLessThan(yml.indexOf('exit "$status"'));
   });
 
   it("refuses an outbox it cannot read rather than apply part of it", () => {

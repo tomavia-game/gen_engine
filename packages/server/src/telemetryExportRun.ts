@@ -84,6 +84,8 @@ export interface ExportRunOptions {
   outbox?: string;
   /** Raw rows this run reads at most (default: runExport's MAX_ROWS). */
   maxRows?: number;
+  /** A person's decision after a run stopped on a position mismatch (runExport's `resume`). */
+  resume?: "next-day";
 }
 
 export interface ExportRunResult {
@@ -167,6 +169,7 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
     sessions,
     cursorStore,
     ...(opts.maxRows !== undefined ? { maxRows: opts.maxRows } : {}),
+    ...(opts.resume ? { resume: opts.resume } : {}),
     fs,
   });
 

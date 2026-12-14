@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { TelemetryBatch } from "@gen/spec";
 import { parseCalibration, parseGameSummary, parseLessons, parseTelemetryIndex } from "@gen/spec";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
-import { memoryFs, runExport as runWith, utcDay, type ExportFs, type ExportOptions, type PendingStore, type RawSource } from "./export";
+import { PositionMismatch, memoryFs, runExport as runWith, startCursor, utcDay, type ExportFs, type ExportOptions, type PendingStore, type RawSource } from "./export";
 import { SAMPLE_GAME, closedFor, foldThrough, synthNewSender, synthSessions, totalPlay, type SynthGame } from "./testing";
 
 const DAY = 86_400_000;
@@ -337,6 +337,99 @@ describe("games under the floor", () => {
     const r = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: old });
     expect(r.read + r.skipped).toBe(data.length - cut);
     expect(JSON.parse(old.files.get("/t/state.json")!)).toMatchObject({ exports: 2, cursor: { key: "" } });
+  });
+
+  it("two failed pushes in a row still start again from the first start: the position never advances twice on unpushed work", async () => {
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 9, 41), T0);
+    const a = Math.floor(data.length / 3);
+    const b = 2 * a;
+    const fs = memoryFs();
+    await runExport({ source: sourceOf(data.slice(0, a)), dir: DIR, now: T0 + DAY, fs });
+    const pushed = new Map(fs.files);
+    const position = () => JSON.parse(fs.files.get("/t/pending/cursor.json")!);
+    const startKey = position().cursor.key;
+    // Each failed push: the files and the private writes go back, only the private position stays.
+    const lose = () => {
+      const kept = fs.files.get("/t/pending/cursor.json")!;
+      fs.files.clear();
+      for (const [k, v] of pushed) fs.files.set(k, v);
+      fs.files.set("/t/pending/cursor.json", kept);
+    };
+    const r2 = await runExport({ source: sourceOf(data.slice(0, b)), dir: DIR, now: T0 + DAY, fs });
+    expect(r2.read + r2.skipped).toBe(b - a);
+    expect(position()).toMatchObject({ exports: 2, prev: { key: startKey }, cursor: { key: data[b - 1]!.key } });
+    lose();
+    const r3 = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
+    expect(r3.read + r3.skipped).toBe(data.length - a);
+    // Still export 2, still starting where the first failed run started.
+    expect(position()).toMatchObject({ exports: 2, prev: { key: startKey }, cursor: { key: data[data.length - 1]!.key } });
+    lose();
+    const r4 = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
+    expect(r4.read + r4.skipped).toBe(data.length - a);
+    expect(r4.exports).toBe(2);
+    const ref = memoryFs();
+    await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: ref });
+    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
+  });
+
+  it("stops and reads nothing when the private position is more than one export ahead of state.json, behind it, or missing; a person may resume from the next day", async () => {
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 4, 42), T0);
+    const fs = memoryFs();
+    await runExport({ source: sourceOf(data.slice(0, 2)), dir: DIR, now: T0 + DAY, fs });
+    await runExport({ source: sourceOf(data.slice(0, 4)), dir: DIR, now: T0 + DAY, fs });
+    expect(data.length).toBeGreaterThan(4);
+    const state = JSON.parse(fs.files.get("/t/state.json")!);
+    const priv = JSON.parse(fs.files.get("/t/pending/cursor.json")!);
+    expect([state.exports, priv.exports]).toEqual([2, 2]);
+    const attempt = async (stateExports: number | null, position: object | null) => {
+      const f = memoryFs(new Map(fs.files));
+      if (stateExports === null) f.files.delete("/t/state.json");
+      else f.files.set("/t/state.json", JSON.stringify({ ...state, exports: stateExports }));
+      if (position === null) f.files.delete("/t/pending/cursor.json");
+      else f.files.set("/t/pending/cursor.json", JSON.stringify(position));
+      const before = new Map(f.files);
+      const source = sourceOf(data);
+      const run = runExport({ source, dir: DIR, now: T0 + DAY, fs: f });
+      await expect(run).rejects.toBeInstanceOf(PositionMismatch);
+      await expect(run).rejects.toThrow(/nothing was read/);
+      expect(source.calls).toBe(0);
+      expect(f.files).toEqual(before);
+      return f;
+    };
+    await attempt(2, { ...priv, exports: 4 }); // two ahead: a reverted commit
+    await attempt(2, { ...priv, exports: 1 }); // behind: a restored table
+    await attempt(2, null); // the private position is gone and state.json names only a day
+    await attempt(null, priv); // state.json deleted after two exports
+    // The decision of a person: go on from the day after the committed one. Nothing of that day is read again.
+    const f = await attempt(2, { ...priv, exports: 4 });
+    const later = [...data, ...rowsOf(synthSessions(SAMPLE_GAME, 1, 43), T0 + 2 * DAY)];
+    const r = await runExport({ source: sourceOf(later), dir: DIR, now: T0 + 3 * DAY, fs: f, resume: "next-day" });
+    expect(r.read + r.skipped).toBe(later.length - data.length);
+    expect(JSON.parse(f.files.get("/t/pending/cursor.json")!).exports).toBe(3);
+    // The plain cases, as a table.
+    const c = (key: string) => ({ day: "2026-12-10", key });
+    const st = (exports: number, cursor: { day: string; key: string } | null) => ({ v: 1 as const, cursor, exports, lastExportAt: null });
+    expect(startCursor(st(0, null), null)).toBeNull();
+    expect(startCursor(st(3, c("")), { v: 1, exports: 3, cursor: c("k3"), prev: c("k2") })).toEqual(c("k3"));
+    expect(startCursor(st(3, c("")), { v: 1, exports: 4, cursor: c("k4"), prev: c("k3") })).toEqual(c("k3"));
+    expect(startCursor(st(1, c("old-exact-key")), null)).toEqual(c("old-exact-key"));
+    expect(() => startCursor(st(3, c("")), { v: 1, exports: 5, cursor: c("k5"), prev: c("k4") })).toThrow("the export's private position belongs to export 5 but state.json is at export 3; nothing was read");
+    expect(() => startCursor(st(3, c("")), null)).toThrow("state.json is at export 3 but the export's private position is missing; nothing was read");
+  });
+
+  it("writes state.json's new number only together with the files it describes: last, and not at all when a file write fails", async () => {
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 4, 44), T0);
+    const fs = memoryFs();
+    const order: string[] = [];
+    const logging: ExportFs = { ...fs, write: async (p, t) => { order.push(p); await fs.write(p, t); } };
+    await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: logging });
+    const committed = order.filter((p) => !p.includes("/pending/"));
+    expect(committed[committed.length - 1]).toBe("/t/state.json");
+    expect(committed.filter((p) => p === "/t/state.json")).toHaveLength(1);
+    const broken = memoryFs();
+    const failing: ExportFs = { ...broken, write: async (p, t) => { if (p.endsWith("index.json")) throw new Error("disk full"); await broken.write(p, t); } };
+    await expect(runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: failing })).rejects.toThrow("disk full");
+    expect(broken.files.has("/t/state.json")).toBe(false);
   });
 
   it("drops held play that a lost run already released into the file, instead of counting it twice", async () => {

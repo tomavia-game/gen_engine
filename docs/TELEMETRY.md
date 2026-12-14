@@ -27,6 +27,18 @@ player shell (packages/runtime/src/telemetry) -> recorder (packages/telemetry/sr
 
 The floors decide whether a game has a file. They would not stop a day with one play from showing as that day's change to the file, and the repository keeps every version. So new play waits in the private store and is released into the game's file only in groups: people's play when at least 3 new people have arrived in the game's latest epoch since the file was last written, scripted play from 3 new automated sessions. `index.json`, `lessons.json` and `calibration.json` are built from released play only. The committed files say which day the export read to and never the minute: the exact position is private. What is left: a release is counted per game, so inside one release of three people a version of the game that only one of them played shows that one play in the file's `acc` and `all` sections.
 
+## The one private write before the push
+
+The rule from code review 5 stands: the export's private state (held play, the per-session guard, the live copy) is written only after the files are pushed, through the outbox. One item bends it on purpose and should not be "fixed" back: the export's exact position (`telacc#cursor`) is written by the export itself before the push. It has to be: the committed files may name only the day, so nothing committed can tell the next run where exactly the last one stopped. The item cannot put the private state ahead of the files because it is only ever read against `state.json`:
+
+- it holds the run's number, where the run ended and where it **started**;
+- the same number as `state.json`: the run was pushed, reading goes on after its end;
+- one ahead of `state.json`: the push failed, the run is made again from its start. A second failed push writes the same number and the same start, so the position never moves forward twice on work that was not pushed;
+- `state.json`'s number is written last, and the workflow commits it in the one commit that carries the files it describes;
+- anything else (more than one ahead, behind, missing beside a `state.json` that names only a day) means a table was restored or a commit reverted. The run stops with "the export's private position ..." and reads nothing; a person decides. The decision the workflow offers is its `resume` input set to `next-day` on a manual run: go on from the day after the committed one, counting nothing twice and losing what arrived later on that day.
+
+Tests: `packages/telemetry/src/aggregate/export.test.ts` ("two failed pushes in a row", "stops and reads nothing", "writes state.json's new number only together with the files") and `packages/server/src/telemetryOutbox.test.ts` (the workflow's one commit).
+
 ## Release order
 
 The API is deployed before the site, and rolled back after it (`docs/OPERATIONS.md`, "Release order"). The API refuses a batch with a field it does not know (rule 3), and a newer player can send one: today `read` on `stage_done`. Every field added to the contract after its first release is optional, and `withoutNewerFields` in `packages/runtime/src/telemetry/transport.ts` lists them: a batch refused with 400 is sent once more without them, and the play goes on in the older form. A new such field is added there in the release that adds it to `@gen/spec`.

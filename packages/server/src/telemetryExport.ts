@@ -210,6 +210,11 @@ export function exportMaxRows(raw: string | undefined): number | undefined {
   return raw?.trim() && Number.isInteger(n) && n >= 1 ? n : undefined;
 }
 
+/** TELEMETRY_EXPORT_RESUME: "next-day" is the only value; anything else is no decision. */
+export function exportResume(raw: string | undefined): "next-day" | undefined {
+  return raw?.trim() === "next-day" ? "next-day" : undefined;
+}
+
 /** The line a dry run prints, so the workflow log says plainly that production was not touched. */
 export const DRY_RUN_NOTICE = "notice: dry run: production's pending store and live copy were not written";
 

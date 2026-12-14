@@ -120,6 +120,8 @@ export interface ExportOptions {
   cursorStore?: CursorStore;
   /** Raw rows one run reads at most (default MAX_ROWS); the next run goes on from there. */
   maxRows?: number;
+  /** A person's decision after a PositionMismatch: go on from the day after the committed one. */
+  resume?: "next-day";
 }
 
 /** The export's exact position, private: after export number `exports` it stood at `cursor`, before it at `prev`. */
@@ -327,21 +329,36 @@ function parsePrivateCursor(value: unknown): PrivateCursor | null {
   return x && typeof x === "object" && x.v === 1 && typeof x.exports === "number" && ok(x.cursor) && ok(x.prev) ? (x as PrivateCursor) : null;
 }
 
+/** Thrown before anything is read when the private position and state.json disagree; a person decides. */
+export class PositionMismatch extends Error {}
+
 /**
  * Where a run starts reading, from the committed state (which names only a day) and the private
  * position. The private position is saved before a run's files are committed, with the run's
- * number: when the committed state carries that number the run's files were pushed and reading
- * goes on after it; when the committed state is one behind, the push failed and the run is made
- * again from where it started.
+ * number and where the run started: when the committed state carries that number the run's
+ * files were pushed and reading goes on after it; when the committed state is one behind, the
+ * push failed and the run is made again from where it started (however often: the position
+ * never moves forward twice on work that was not pushed).
+ *
+ * Anything else means the two were not written by the same history (a restored table, a
+ * reverted commit, a deleted state.json): the run stops with PositionMismatch and reads nothing,
+ * unless `resume` is "next-day", a person's decision to go on from the day after the committed
+ * one (what arrived later on that day is then not counted; nothing is counted twice).
  */
-export function startCursor(state: ExportState, priv: PrivateCursor | null, problems: string[]): ExportCursor | null {
+export function startCursor(state: ExportState, priv: PrivateCursor | null, resume?: "next-day"): ExportCursor | null {
   if (priv && priv.exports === state.exports) return priv.cursor;
   if (priv && priv.exports === state.exports + 1) return priv.prev;
-  if (!state.cursor) return null;
-  // A state written before the exact position became private still carries it.
-  if (state.cursor.key !== "") return state.cursor;
-  problems.push(`The export's private position does not match state.json (export ${state.exports}); reading goes on from the day after ${state.cursor.day}, and what arrived later on that day is not counted.`);
-  return { day: nextDay(state.cursor.day), key: "" };
+  // Nothing private yet: a first run, or a state written before the exact position became private (it still carries the key).
+  if (!priv && (!state.cursor || state.cursor.key !== "")) return state.cursor;
+  if (resume === "next-day") {
+    const day = state.cursor?.day ?? priv?.cursor?.day;
+    return day ? { day: nextDay(day), key: "" } : null;
+  }
+  throw new PositionMismatch(
+    priv
+      ? `the export's private position belongs to export ${priv.exports} but state.json is at export ${state.exports}; nothing was read`
+      : `state.json is at export ${state.exports} but the export's private position is missing; nothing was read`,
+  );
 }
 
 export async function runExport(opts: ExportOptions): Promise<ExportReport> {
@@ -403,17 +420,17 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   } catch {
     problems.push("The export's private position could not be read.");
   }
-  if (state === "bad" || state === null) {
-    // No usable state.json. A missing one beside a private position of the first export means
-    // that export's files were never committed: it is made again. Otherwise the private position
-    // is taken as pushed and reading goes on after it, so a lost state never folds a batch twice.
-    if (state === "bad") problems.push(`state.json could not be read; reading again from ${priv?.cursor ? `the export's private position (${priv.cursor.day})` : "the oldest raw data kept"}.`);
-    const firstNeverPushed = state === null && priv?.exports === 1;
-    state = firstNeverPushed || !priv
-      ? { v: 1, cursor: null, exports: 0, lastExportAt: null }
-      : { v: 1, cursor: publicCursor(priv.cursor), exports: priv.exports, lastExportAt: null };
+  if (state === "bad") {
+    // An unreadable state.json: the private position is taken as pushed and reading goes on after
+    // it, so a damaged file never folds a batch twice.
+    problems.push(`state.json could not be read; reading again from ${priv?.cursor ? `the export's private position (${priv.cursor.day})` : "the oldest raw data kept"}.`);
+    state = priv ? { v: 1, cursor: publicCursor(priv.cursor), exports: priv.exports, lastExportAt: null } : { v: 1, cursor: null, exports: 0, lastExportAt: null };
+  } else if (state === null) {
+    // No state.json: export 0. Beside a private position of export 1 that run was never
+    // committed and is made again; beside a later one startCursor stops the run.
+    state = { v: 1, cursor: null, exports: 0, lastExportAt: null };
   }
-  const start = startCursor(state, priv, problems);
+  const start = startCursor(state, priv, opts.resume);
   let guardState: unknown = null;
   try {
     guardState = await sessionStore.load();
