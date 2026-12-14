@@ -561,7 +561,10 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
   const out: SheetQuestion[] = [];
   for (const axis of ONBOARDING_AXES) {
     if (skip.has(axis.id)) continue;
-    const ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    let ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    // An open world is a top-view world: a side-view genre is never offered the open-world layout,
+    // and so never the open-world questions below (#119).
+    if (axis.id === "structure" && !family && recipe?.view === "side") ids = ids.filter((id) => id !== "open_world");
     const options = ids
       .map((id) => axis.options.find((o) => o.id === id))
       .filter((o): o is AxisOption => !!o)

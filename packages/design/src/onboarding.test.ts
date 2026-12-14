@@ -134,6 +134,14 @@ describe("design sheet", () => {
     expect(sheet.find((q) => q.id === "genre")!.default).toBe("top_down_adventure");
   });
 
+  it("a side-view genre is never offered an open world, so no open-world questions (#119)", () => {
+    const sheet = designSheet({ known: { genre: "precision_platformer" }, choice: choiceOf({ genre: "precision_platformer", view: "side" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
+    const ids = sheet.map((q) => q.id);
+    for (const id of ["camera", "size", "features"] as const) expect(ids).not.toContain(id);
+    expect(sheet.find((q) => q.id === "structure")?.options.map((o) => o.id) ?? []).not.toContain("open_world");
+    expect(sheet.find((q) => q.id === "genre")!.options.map((o) => o.id)).not.toContain("city_sandbox");
+  });
+
   it("an open city: camera up front, size and systems under More options, genres limited to open worlds", () => {
     const sheet = designSheet({
       known: { genre: "city_sandbox", structure: "open_world" },
