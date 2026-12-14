@@ -1,69 +1,76 @@
 import { describe, expect, it } from "vitest";
-import { HUMAN, HUMAN_CALIBRATION, HUMAN_FALLS_PER_10MIN, HUMAN_PASS, type HumanProfile, type PlayCalibration } from "@gen/spec";
-import { calibrate, loadCalibration, meanTries, paceFactor } from "./calibrate";
+import { readFileSync } from "node:fs";
+import {
+  EMPTY_CALIBRATION, HUMAN, HUMAN_CALIBRATION, HUMAN_FALLS_PER_10MIN, HUMAN_PASS, parseCalibration, type Calibration, type HumanProfile,
+} from "@gen/spec";
+import {
+  applyCalibration, calibrate, calibrationNote, calibrationShift, fromTelemetry, hasPlayData, meanTries, paceFactor, statsPaceFactor,
+  type CalibrationBlocks, type PlayStats,
+} from "./calibrate";
 
 const N = HUMAN_CALIBRATION.minSamples;
 const MAX = HUMAN_CALIBRATION.maxShift;
-const cal = (o: Partial<PlayCalibration> = {}): PlayCalibration => ({ version: 1, sessions: 100, pace: {}, bosses: {}, falls: {}, ...o });
+const cal = (o: Partial<PlayStats> = {}): PlayStats => ({ version: 1, sessions: 100, pace: {}, bosses: {}, falls: {}, ...o });
 const avg = HUMAN.average;
 /** Keys whose values differ between two profiles. */
 const moved = (a: HumanProfile, b: HumanProfile) => (Object.keys(a) as (keyof HumanProfile)[]).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).sort();
 
-describe("calibrate", () => {
+describe("applyCalibration (the rules)", () => {
   it("returns the very same profile with no calibration, an empty one, or only thin entries", () => {
-    expect(calibrate(avg, "standard")).toBe(avg);
-    expect(calibrate(avg, "standard", cal())).toBe(avg);
+    expect(applyCalibration(avg, "standard")).toBe(avg);
+    expect(applyCalibration(avg, "standard", cal())).toBe(avg);
     const thin = cal({ pace: { go: { ratio: 1.4, n: N - 1 } }, bosses: { standard: { wonByAttempt: [0.1], quit: 0.5, n: N - 1 } }, falls: { standard: { per10min: 5, n: 2 } } });
-    expect(calibrate(avg, "standard", thin)).toBe(avg);
+    expect(applyCalibration(avg, "standard", thin)).toBe(avg);
     // Neutral entries (people exactly as the profile) change nothing either.
-    expect(calibrate(avg, "standard", cal({ pace: { go: { ratio: 1, n: N } } }))).toBe(avg);
+    expect(applyCalibration(avg, "standard", cal({ pace: { go: { ratio: 1, n: N } } }))).toBe(avg);
   });
 
   it("never changes the profile it was given", () => {
     const before = JSON.stringify(avg);
-    calibrate(avg, "standard", cal({ pace: { go: { ratio: 1.3, n: N }, talk: { ratio: 1.3, n: N } }, falls: { standard: { per10min: 3, n: N } } }));
+    applyCalibration(avg, "standard", cal({ pace: { go: { ratio: 1.3, n: N }, talk: { ratio: 1.3, n: N } }, falls: { standard: { per10min: 3, n: N } } }));
     expect(JSON.stringify(avg)).toBe(before);
   });
 
   it("is deterministic", () => {
     const c = cal({ pace: { go: { ratio: 1.2, n: N }, boss: { ratio: 1.3, n: N }, defeat: { ratio: 0.9, n: 2 * N } }, bosses: { standard: { wonByAttempt: [0.2, 0.2, 0.2], quit: 0.2, n: N } } });
-    expect(calibrate(avg, "standard", c)).toEqual(calibrate(avg, "standard", c));
+    expect(applyCalibration(avg, "standard", c)).toEqual(applyCalibration(avg, "standard", c));
   });
 
   it("go: scales the detour by people's travel time over the profile's, never under the shortest way", () => {
-    expect(calibrate(avg, "standard", cal({ pace: { go: { ratio: 1.2, n: N } } })).detour).toBeCloseTo(avg.detour * 1.2, 9);
-    expect(moved(avg, calibrate(avg, "standard", cal({ pace: { go: { ratio: 1.2, n: N } } })))).toEqual(["detour"]);
-    expect(calibrate(avg, "standard", cal({ pace: { go: { ratio: 0.7, n: N } } })).detour).toBe(1);
+    expect(applyCalibration(avg, "standard", cal({ pace: { go: { ratio: 1.2, n: N } } })).detour).toBeCloseTo(avg.detour * 1.2, 9);
+    expect(moved(avg, applyCalibration(avg, "standard", cal({ pace: { go: { ratio: 1.2, n: N } } })))).toEqual(["detour"]);
+    expect(applyCalibration(avg, "standard", cal({ pace: { go: { ratio: 0.7, n: N } } })).detour).toBe(1);
   });
 
   it("talk: people slower over words read slower, and take longer to notice the text", () => {
-    const p = calibrate(avg, "standard", cal({ pace: { talk: { ratio: 1.25, n: N } } }));
+    const p = applyCalibration(avg, "standard", cal({ pace: { talk: { ratio: 1.25, n: N } } }));
     expect(p.readWordsPerSecond).toBeCloseTo(avg.readWordsPerSecond / 1.25, 9);
     expect(p.readOrient).toBeCloseTo(avg.readOrient * 1.25, 9);
     expect(moved(avg, p)).toEqual(["readOrient", "readWordsPerSecond"]);
-    const q = calibrate(avg, "standard", cal({ pace: { talk: { ratio: 0.8, n: N } } }));
+    const q = applyCalibration(avg, "standard", cal({ pace: { talk: { ratio: 0.8, n: N } } }));
     expect(q.readWordsPerSecond).toBeGreaterThan(avg.readWordsPerSecond);
   });
 
   it("boss and defeat: longer fights make presses and reactions slower, modestly (square root)", () => {
-    const p = calibrate(avg, "standard", cal({ pace: { boss: { ratio: 1.44, n: N } } }));
+    const p = applyCalibration(avg, "standard", cal({ pace: { boss: { ratio: 1.44, n: N } } }));
     expect(p.pressGap).toBeCloseTo(avg.pressGap * 1.2, 9);
     expect(p.reaction).toBeCloseTo(avg.reaction * 1.2, 9);
     expect(moved(avg, p)).toEqual(["pressGap", "reaction"]);
     // Both kinds: geometric mean weighted by samples. 1.44 (n) and 1 (3n): (1.44^(1/4))^(1/2).
-    const q = calibrate(avg, "standard", cal({ pace: { boss: { ratio: 1.44, n: N }, defeat: { ratio: 1, n: 3 * N } } }));
+    const q = applyCalibration(avg, "standard", cal({ pace: { boss: { ratio: 1.44, n: N }, defeat: { ratio: 1, n: 3 * N } } }));
     expect(q.pressGap).toBeCloseTo(avg.pressGap * Math.pow(1.44, 1 / 8), 9);
-    const faster = calibrate(avg, "standard", cal({ pace: { defeat: { ratio: 0.81, n: N } } }));
+    const faster = applyCalibration(avg, "standard", cal({ pace: { defeat: { ratio: 0.81, n: N } } }));
     expect(faster.pressGap).toBeCloseTo(avg.pressGap * 0.9, 9);
   });
 
   it("use, collect, drive, craft and build move no profile value; paceFactor hands them on, clamped", () => {
     const c = cal({ pace: { use: { ratio: 1.3, n: N }, collect: { ratio: 1.3, n: N }, drive: { ratio: 3, n: N }, craft: { ratio: 0.1, n: N }, build: { ratio: 1.3, n: N - 1 } } });
-    expect(calibrate(avg, "standard", c)).toBe(avg);
-    expect(paceFactor(c, "use")).toBe(1.3);
-    expect(paceFactor(c, "drive")).toBe(MAX);
-    expect(paceFactor(c, "craft")).toBe(1 / MAX);
-    expect(paceFactor(c, "build")).toBe(1);
+    expect(applyCalibration(avg, "standard", c)).toBe(avg);
+    expect(statsPaceFactor(c, "use")).toBe(1.3);
+    expect(statsPaceFactor(c, "drive")).toBe(MAX);
+    expect(statsPaceFactor(c, "craft")).toBe(1 / MAX);
+    expect(statsPaceFactor(c, "build")).toBe(1);
+    expect(statsPaceFactor(undefined, "go")).toBe(1);
     expect(paceFactor(undefined, "go")).toBe(1);
   });
 
@@ -71,7 +78,7 @@ describe("calibrate", () => {
     const [lo, hi] = HUMAN_PASS.standard.tries;
     const mid = (lo + hi) / 2;
     // Everyone wins at attempt 4, against a middle of 2 at standard: sqrt(2).
-    const later = calibrate(avg, "standard", cal({ bosses: { standard: { wonByAttempt: [0, 0, 0, 1], quit: 0, n: N } } }));
+    const later = applyCalibration(avg, "standard", cal({ bosses: { standard: { wonByAttempt: [0, 0, 0, 1], quit: 0, n: N } } }));
     const s = Math.sqrt(4 / mid);
     expect(later.learnExposures).toBeCloseTo(avg.learnExposures * s, 9);
     expect(later.notice[0]).toBeCloseTo(avg.notice[0] / s, 9);
@@ -81,13 +88,13 @@ describe("calibrate", () => {
     expect(later.dodgeSkill[1]).toBe(avg.dodgeSkill[1]);
     expect(moved(avg, later)).toEqual(["dodgeSkill", "learnExposures", "notice"]);
     // Everyone at the first try: the profile gets better, but a first sight never beats knowing it.
-    const sooner = calibrate(avg, "standard", cal({ bosses: { standard: { wonByAttempt: [1], quit: 0, n: N } } }));
+    const sooner = applyCalibration(avg, "standard", cal({ bosses: { standard: { wonByAttempt: [1], quit: 0, n: N } } }));
     expect(sooner.learnExposures).toBeLessThan(avg.learnExposures);
     expect(sooner.notice[0]).toBeGreaterThan(avg.notice[0]);
     expect(sooner.notice[0]).toBeLessThanOrEqual(sooner.notice[1]);
     expect(sooner.dodgeSkill[0]).toBeLessThanOrEqual(sooner.dodgeSkill[1]);
     // Only the game's own difficulty counts.
-    expect(calibrate(avg, "tough", cal({ bosses: { standard: { wonByAttempt: [0, 0, 0, 1], quit: 0, n: N } } }))).toBe(avg);
+    expect(applyCalibration(avg, "tough", cal({ bosses: { standard: { wonByAttempt: [0, 0, 0, 1], quit: 0, n: N } } }))).toBe(avg);
   });
 
   it("bosses: abandoned fights count as the profile's patience plus one, and the shares need not add up to one", () => {
@@ -95,12 +102,12 @@ describe("calibrate", () => {
     expect(meanTries({ wonByAttempt: [1, 1], quit: 0 }, 6)).toBeCloseTo(1.5, 9);
     expect(meanTries({ wonByAttempt: [0.5], quit: 0.5 }, 6)).toBeCloseTo((1 + 7) / 2, 9);
     expect(meanTries({ wonByAttempt: [], quit: 0 }, 6)).toBeUndefined();
-    const quitters = calibrate(avg, "standard", cal({ bosses: { standard: { wonByAttempt: [0.3], quit: 0.7, n: N } } }));
+    const quitters = applyCalibration(avg, "standard", cal({ bosses: { standard: { wonByAttempt: [0.3], quit: 0.7, n: N } } }));
     expect(quitters.learnExposures).toBeGreaterThan(avg.learnExposures);
   });
 
   it("is monotonic in the tries people took", () => {
-    const at = (k: number) => calibrate(avg, "standard", cal({ bosses: { standard: { wonByAttempt: Array.from({ length: k }, (_, i) => (i === k - 1 ? 1 : 0)), quit: 0, n: N } } }));
+    const at = (k: number) => applyCalibration(avg, "standard", cal({ bosses: { standard: { wonByAttempt: Array.from({ length: k }, (_, i) => (i === k - 1 ? 1 : 0)), quit: 0, n: N } } }));
     for (let k = 1; k < 6; k++) {
       expect(at(k + 1).learnExposures).toBeGreaterThanOrEqual(at(k).learnExposures);
       expect(at(k + 1).notice[0]).toBeLessThanOrEqual(at(k).notice[0]);
@@ -109,12 +116,12 @@ describe("calibrate", () => {
 
   it("falls: people who fall more than the profile is balanced to make its timing and attention worse", () => {
     const ref = HUMAN_FALLS_PER_10MIN.standard;
-    const more = calibrate(avg, "standard", cal({ falls: { standard: { per10min: ref * 2.25, n: N } } }));
+    const more = applyCalibration(avg, "standard", cal({ falls: { standard: { per10min: ref * 2.25, n: N } } }));
     // sqrt(2.25) = 1.5, at the clamp.
     expect(more.timingSd).toBeCloseTo(avg.timingSd * 1.5, 9);
     expect(more.lapsePerMinute).toBeCloseTo(avg.lapsePerMinute * 1.5, 9);
     expect(moved(avg, more)).toEqual(["lapsePerMinute", "timingSd"]);
-    const none = calibrate(avg, "standard", cal({ falls: { standard: { per10min: 0, n: N } } }));
+    const none = applyCalibration(avg, "standard", cal({ falls: { standard: { per10min: 0, n: N } } }));
     // No falls at all: as steady as the clamp allows.
     expect(none.timingSd).toBeCloseTo(avg.timingSd / MAX, 9);
   });
@@ -132,7 +139,7 @@ describe("calibrate", () => {
     });
     for (const base of Object.values(HUMAN)) {
       for (const c of [wild, calm]) {
-        const p = calibrate(base, "standard", c);
+        const p = applyCalibration(base, "standard", c);
         for (const k of Object.keys(base) as (keyof HumanProfile)[]) {
           const a = base[k];
           const b = p[k];
@@ -148,44 +155,113 @@ describe("calibrate", () => {
   });
 });
 
-describe("loadCalibration", () => {
-  const good = {
-    version: 1,
-    sessions: 412,
-    pace: { go: { ratio: 1.2, n: 80 }, talk: { ratio: 0.9, n: 40 } },
-    bosses: { standard: { wonByAttempt: [0.3, 0.3, 0.2], quit: 0.2, n: 55 } },
-    falls: { relaxed: { per10min: 0.7, n: 33 } },
-  };
+/* ------------------------------------------------------------ stream H's file */
 
-  it("reads a well-formed file as it is", () => {
-    expect(loadCalibration(JSON.parse(JSON.stringify(good)))).toEqual(good);
+/** H's file with its simple blocks (typed structurally: this branch's `Calibration` may not have them yet). */
+const file = (o: CalibrationBlocks, sessions = 200): Calibration =>
+  ({ ...EMPTY_CALIBRATION, generatedAt: "2026-12-14T00:00:00.000Z", sessions, games: 5, ...o }) as Calibration;
+
+describe("fromTelemetry and calibrate on stream H's file", () => {
+  it("the empty file (and the committed one) is no data: the very same profile", () => {
+    expect(fromTelemetry(EMPTY_CALIBRATION, "standard")).toBeUndefined();
+    expect(hasPlayData(EMPTY_CALIBRATION)).toBe(false);
+    expect(calibrate(avg, "standard", EMPTY_CALIBRATION)).toBe(avg);
+    const raw = JSON.parse(readFileSync(new URL("../../../../../telemetry/calibration.json", import.meta.url), "utf8"));
+    for (const c of [raw, parseCalibration(raw)]) {
+      expect(hasPlayData(c)).toBe(false);
+      expect(calibrate(avg, "standard", c)).toBe(avg);
+    }
+    expect(calibrate(avg, "standard", undefined)).toBe(avg);
+    expect(calibrate(avg, "standard", file({ pace: {}, paceByDifficulty: {}, bossesByDifficulty: {}, fallsByDifficulty: {} }))).toBe(avg);
   });
 
-  it("gives undefined, never a throw, for anything that is not a version 1 calibration", () => {
-    for (const bad of [undefined, null, 3, "x", [], {}, { version: 2, sessions: 1 }, { version: 1 }, { version: 1, sessions: -1 }, { version: 1, sessions: "many" }, { ...good, pace: [] }, { ...good, bosses: 5 }, { ...good, falls: "none" }]) {
-      expect(() => loadCalibration(bad)).not.toThrow();
-      expect(loadCalibration(bad)).toBeUndefined();
+  it("pace: people over the proving profile, used as it is; the game's difficulty first", () => {
+    const p = calibrate(avg, "standard", file({ pace: { go: { ratio: 1.3, n: N }, talk: { ratio: 0.8, n: N }, defeat: { ratio: 1.44, n: N } } }));
+    expect(p.detour).toBeCloseTo(avg.detour * 1.3, 9);
+    expect(p.readWordsPerSecond).toBeCloseTo(avg.readWordsPerSecond / 0.8, 9);
+    expect(p.pressGap).toBeCloseTo(avg.pressGap * 1.2, 9);
+    expect(p.reaction).toBeCloseTo(avg.reaction * 1.2, 9);
+    // A per-difficulty entry wins over the pooled one; another difficulty's does not count.
+    const c = file({ pace: { go: { ratio: 1.3, n: N } }, paceByDifficulty: { standard: { go: { ratio: 1.1, n: N } }, tough: { go: { ratio: 0.7, n: N } } } });
+    expect(calibrate(avg, "standard", c).detour).toBeCloseTo(avg.detour * 1.1, 9);
+    expect(calibrate(avg, "relaxed", c).detour).toBeCloseTo(avg.detour * 1.3, 9);
+    expect(paceFactor(c, "go", "tough")).toBeCloseTo(0.7, 9);
+    // A ratio of 1: the profile is right, nothing moves.
+    expect(calibrate(avg, "standard", file({ pace: { go: { ratio: 1, n: N } } }))).toBe(avg);
+  });
+
+  it("ignores entries with too few samples", () => {
+    const thin = file({
+      pace: { go: { ratio: 1.4, n: N - 1 } },
+      bossesByDifficulty: { standard: { wonByAttempt: [0, 0, 0, 0.5], quit: 0.5, n: N - 1 } },
+      fallsByDifficulty: { standard: { per10min: 5, n: 2 } },
+    });
+    expect(hasPlayData(thin)).toBe(true);
+    expect(calibrate(avg, "standard", thin)).toBe(avg);
+  });
+
+  it("bosses: wins at each attempt, the game's difficulty only", () => {
+    const c = file({ bossesByDifficulty: { standard: { wonByAttempt: [0, 0.1, 0.1, 0.2, 0.2, 0.1, 0.05, 0.05], quit: 0.2, n: 60 } } });
+    const late = calibrate(avg, "standard", c);
+    expect(late.learnExposures).toBeGreaterThan(avg.learnExposures);
+    expect(late.learnExposures).toBeLessThanOrEqual(avg.learnExposures * HUMAN_CALIBRATION.maxShift + 1e-9);
+    expect(late.notice[0]).toBeLessThan(avg.notice[0]);
+    expect(calibrate(avg, "relaxed", c)).toBe(avg);
+    const early = calibrate(avg, "standard", file({ bossesByDifficulty: { standard: { wonByAttempt: [0.9, 0.1, 0, 0, 0, 0, 0, 0], quit: 0, n: 60 } } }));
+    expect(early.learnExposures).toBeLessThan(avg.learnExposures);
+  });
+
+  it("falls: per ten minutes against the difficulty's yardstick", () => {
+    const ref = HUMAN_FALLS_PER_10MIN.standard;
+    const p = calibrate(avg, "standard", file({ fallsByDifficulty: { standard: { per10min: ref * 1.21, n: 40 } } }));
+    expect(p.timingSd).toBeCloseTo(avg.timingSd * 1.1, 9);
+    expect(p.lapsePerMinute).toBeCloseTo(avg.lapsePerMinute * 1.1, 9);
+    const q = calibrate(avg, "standard", file({ fallsByDifficulty: { standard: { per10min: ref * 0.81, n: 40 } } }));
+    expect(q.timingSd).toBeCloseTo(avg.timingSd * 0.9, 9);
+  });
+
+  it("never throws on malformed input; malformed entries are dropped one by one", () => {
+    const bad: unknown[] = [
+      undefined, null, 3, "x", [], {}, { v: 2 }, { pace: "fast" }, { pace: { go: { ratio: "fast", n: 99 } }, bossesByDifficulty: { standard: 5 }, fallsByDifficulty: [] },
+      { pace: { swim: { ratio: 2, n: 99 }, go: { ratio: -1, n: 99 }, talk: { ratio: 2 } }, bossesByDifficulty: { standard: { wonByAttempt: [0.5, "x"], quit: 0, n: 99 }, hard: { wonByAttempt: [1], quit: 0, n: 99 } } },
+      { fallsByDifficulty: { standard: { per10min: Number.NaN, n: 99 } }, paceByDifficulty: { standard: [1, 2] } },
+    ];
+    for (const b of bad) {
+      expect(() => fromTelemetry(b, "standard")).not.toThrow();
+      expect(fromTelemetry(b, "standard")).toBeUndefined();
+      expect(calibrate(avg, "standard", b as Calibration)).toBe(avg);
+      // Through H's parser first, as the pipeline does.
+      expect(calibrate(avg, "standard", parseCalibration(b))).toBe(avg);
+    }
+    const mixed = fromTelemetry({ pace: { go: { ratio: 1.2, n: 50 }, swim: { ratio: 2, n: 99 } }, bossesByDifficulty: { tough: { wonByAttempt: [1, "x"], quit: 0, n: 40 } } }, "standard")!;
+    expect(mixed.pace).toEqual({ go: { ratio: 1.2, n: 50 } });
+    expect(mixed.bosses).toEqual({});
+  });
+
+  it("an extreme file moves nothing further than maxShift", () => {
+    const wild = file({
+      pace: { go: { ratio: 50, n: 400 }, talk: { ratio: 50, n: 400 }, boss: { ratio: 50, n: 400 } },
+      bossesByDifficulty: { standard: { wonByAttempt: [], quit: 1, n: 400 } },
+      fallsByDifficulty: { standard: { per10min: 500, n: 400 } },
+    });
+    const p = calibrate(avg, "standard", wild);
+    expect(Object.keys(calibrationShift(avg, p)).length).toBeGreaterThan(5);
+    for (const [k, f] of Object.entries(calibrationShift(avg, p))) {
+      expect(f, k).toBeLessThanOrEqual(HUMAN_CALIBRATION.maxShift + 1e-9);
+      expect(f, k).toBeGreaterThanOrEqual(1 / HUMAN_CALIBRATION.maxShift - 1e-9);
     }
   });
+});
 
-  it("treats missing sections as empty", () => {
-    expect(loadCalibration({ version: 1, sessions: 0 })).toEqual({ version: 1, sessions: 0, pace: {}, bosses: {}, falls: {} });
-  });
-
-  it("drops malformed entries and unknown keys and keeps the rest", () => {
-    const c = loadCalibration({
-      ...good,
-      pace: { ...good.pace, swim: { ratio: 1, n: 99 }, use: { ratio: -1, n: 99 }, build: { ratio: 1.1 }, craft: "fast" },
-      bosses: { ...good.bosses, tough: { wonByAttempt: [0.5, "x"], quit: 0, n: 99 }, hard: { wonByAttempt: [1], quit: 0, n: 99 } },
-      falls: { ...good.falls, standard: { per10min: Number.NaN, n: 99 } },
-      extra: true,
-    });
-    expect(c).toEqual(good);
-  });
-
-  it("feeds calibrate: the parsed file moves the profile the same way as the object", () => {
-    const c = loadCalibration(JSON.parse(JSON.stringify(good)))!;
-    expect(calibrate(avg, "standard", c)).toEqual(calibrate(avg, "standard", good as PlayCalibration));
-    expect(calibrate(avg, "standard", c)).not.toBe(avg);
+describe("calibrationShift and calibrationNote", () => {
+  it("say which parameters moved and by what factor, and nothing when nothing moved", () => {
+    expect(calibrationShift(avg, avg)).toEqual({});
+    expect(calibrationNote(avg, avg)).toBeUndefined();
+    const c = file({ pace: { go: { ratio: 1.2, n: N } }, bossesByDifficulty: { standard: { wonByAttempt: [0, 0, 0, 0.5, 0.5], quit: 0, n: 60 } } });
+    const p = calibrate(avg, "standard", c);
+    const s = calibrationShift(avg, p);
+    expect(s.detour).toBeCloseTo(1.2, 9);
+    expect(Object.keys(s).sort()).toEqual(["detour", "dodgeSkill[0]", "learnExposures", "notice[0]"]);
+    expect(calibrationNote(avg, p, c)).toMatch(/^The average profile was adjusted to how people really play \(200 play sessions\): .*detour x1\.2/);
   });
 });

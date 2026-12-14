@@ -7,6 +7,7 @@
  * in `@gen/verify` (`src/dynamic/human/`). Everything here is optional on the things that carry it: a
  * game, report or bundle without it behaves exactly as before.
  */
+import type { Calibration } from "./telemetry";
 import type { ObjectiveType } from "./vocab";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
@@ -178,28 +179,17 @@ export function paceKind(objectiveType: string, o: { boss?: boolean } = {}): Pac
   return k === "defeat" && o.boss && objectiveType === "defeat" ? "boss" : k;
 }
 
-/**
- * Calibration from real play (written by the telemetry export into `telemetry/calibration.json`, read by
- * `@gen/verify`). Optional everywhere: with no file the researched profiles are used as they are. An entry
- * with too few samples is ignored and every adjustment is clamped (HUMAN_CALIBRATION in tuning.ts).
- */
-export interface PlayCalibration {
-  version: 1;
-  /** Play sessions behind the file. */
-  sessions: number;
-  /** People's median time for a step of this kind over the proving profile's time for the same step. */
-  pace: Partial<Record<PaceKind, { ratio: number; n: number }>>;
-  /** Boss fights by the game's difficulty: the share won at attempt 1, 2, 3..., the share abandoned, the fights counted. */
-  bosses: Partial<Record<Difficulty, { wonByAttempt: number[]; quit: number; n: number }>>;
-  /** Falls outside boss fights per ten minutes of play. */
-  falls: Partial<Record<Difficulty, { per10min: number; n: number }>>;
-}
-
 /** Options of the human stage of verification. */
 export interface HumanOptions {
   /** Skip the human stage (the cheap proofs still run). */
   off?: boolean;
-  calibration?: PlayCalibration;
+  /**
+   * Calibration from real play: stream H's `telemetry/calibration.json` (`Calibration` in telemetry.ts), as
+   * parsed by `parseCalibration`. Optional: without it, or with nothing usable in it, the researched profiles
+   * are used as they are. `@gen/verify` (`dynamic/human/calibrate.ts`) reads it; rows with few samples or a
+   * confidence other than "ok" are ignored and every adjustment is clamped (HUMAN_CALIBRATION in tuning.ts).
+   */
+  calibration?: Calibration;
   /** Wall-clock budget for the stage in milliseconds (default HUMAN_BUDGET_MS). What is measured is bounded by `fightSeconds`; the clock only stops a run on a machine several times slower than expected. */
   budgetMs?: number;
   /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */

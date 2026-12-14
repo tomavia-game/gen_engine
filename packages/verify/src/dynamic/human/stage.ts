@@ -26,7 +26,7 @@ import { playFrom } from "../balance";
 import type { PlanHints } from "../brain";
 import { playthrough, shopIssues } from "../playtest";
 import { dyn, issue, placePath, playCap, timed, worldFor } from "../shared";
-import { calibrate } from "./calibrate";
+import { calibrate, calibrationNote } from "./calibrate";
 import { humanOn } from "./on";
 import { TEMPER, humanFight, type HumanFight } from "./fight";
 import { Human } from "./human";
@@ -197,6 +197,8 @@ export const humanStage: VerifyStage = {
       const difficulty = spec.meta.difficulty as Difficulty;
       const pass = HUMAN_PASS[difficulty];
       const profile = calibrate(HUMAN[PROFILE_FOR[difficulty]], difficulty, ctx.options.human?.calibration);
+      const calibrated = calibrationNote(HUMAN[PROFILE_FOR[difficulty]], profile, ctx.options.human?.calibration);
+      if (calibrated) ctx.report.issues.push(issue("human.calibrated", "", calibrated));
       const budget = ctx.options.human?.budgetMs ?? HUMAN_BUDGET_MS;
       // The budget that decides what is measured is simulated time (the same on any machine); the clock is a
       // safety far beyond it, and whatever it cuts is reported.
