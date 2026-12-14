@@ -550,11 +550,13 @@
   {
     "number": 190,
     "seen_add": "cannery-row-rev1, cannery-row-rev3",
-    "comment": "Round B, Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`, made the same day; doc `docs/study/2026-12-14-b/cannery-row.md`, section Edits): edits 1 and 3 both got \"This game was made with an older version of the engine, so we can't add or remove things in it.\" Edit 1 (job `3eeh8uuyysr9kpwa`, 16.6 s) asked for harder gunmen and boss; edit 3 (job `xt3jwh8vp65m4yza`, 13.8 s, after a published edit made version 2) asked to add a mission burning the gang's stash. Edit 2 between them was made, so the game is not too old to edit. Edit 3 is also close to the game's own Burn the Stills mission, which the page did not mention. Data: `data/cannery-row/revisions.json`, `web/rev1-after.webp`, `web/rev3-after.webp`."
+    "comment": "Round B, Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`, made the same day; doc `docs/study/2026-12-14-b/cannery-row.md`, section Edits): edits 1 and 3 both got \"This game was made with an older version of the engine, so we can't add or remove things in it.\" Edit 1 (job `3eeh8uuyysr9kpwa`, 16.6 s) asked for harder gunmen and boss; edit 3 (job `xt3jwh8vp65m4yza`, 13.8 s, after a published edit made version 2) asked to add a mission burning the gang's stash. Edit 2 between them was made, so the game is not too old to edit. Edit 3 is also close to the game's own Burn the Stills mission, which the page did not mention. Data: `data/cannery-row/revisions.json`, `web/rev1-after.webp`, `web/rev3-after.webp`.",
+    "posted": true
   },
   {
     "number": 191,
     "seen_add": "cannery-row-rev1",
-    "comment": "Round B, Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`): \"The fights are too easy for a tough game. Make the gang gunmen and the boss hit harder.\" was refused (job `3eeh8uuyysr9kpwa`), and the refusal itself says \"You can still change its text, its difficulty and how it looks\" and suggests \"Make the game or a boss easier or harder.\" The edit panel's examples include \"Make the last boss easier\". The boss's balance stays hp x0.68, damage x0.5 on a game asked to be tough (#51). Data: `data/cannery-row/revisions.json`, `web/rev1-after.webp`."
+    "comment": "Round B, Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`): \"The fights are too easy for a tough game. Make the gang gunmen and the boss hit harder.\" was refused (job `3eeh8uuyysr9kpwa`), and the refusal itself says \"You can still change its text, its difficulty and how it looks\" and suggests \"Make the game or a boss easier or harder.\" The edit panel's examples include \"Make the last boss easier\". The boss's balance stays hp x0.68, damage x0.5 on a game asked to be tough (#51). Data: `data/cannery-row/revisions.json`, `web/rev1-after.webp`.",
+    "posted": true
   }
 ]

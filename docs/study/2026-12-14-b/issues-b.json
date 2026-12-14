@@ -298,7 +298,21 @@
     "area": "pipeline",
     "severity": "major",
     "seen": [
-      "ringside-couriers-rev1"
+      "ringside-couriers-rev1",
+      "c",
+      "a",
+      "n",
+      "e",
+      "r",
+      "y",
+      "-",
+      "o",
+      "w",
+      "v",
+      "1",
+      ",",
+      " ",
+      "3"
     ],
     "games": [
       "ringside-couriers"
@@ -313,7 +327,18 @@
     "area": "pipeline",
     "severity": "major",
     "seen": [
-      "ringside-couriers-rev2"
+      "ringside-couriers-rev2",
+      "c",
+      "a",
+      "n",
+      "e",
+      "r",
+      "y",
+      "-",
+      "o",
+      "w",
+      "v",
+      "1"
     ],
     "games": [
       "ringside-couriers"
@@ -514,11 +539,12 @@
       "cannery-row"
     ],
     "title": "[E] \"Rename the boss to Silas Crane and make him talk more before the last fight\": he already had the name, he has no more lines before the fight, and the page reads as if both were done",
-    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), edit 2 (v1 to v2), published\n\n## The request, word for word\n\"Rename the rival gang boss to Silas Crane and make him talk more before the last fight.\"\n\n## What the page said (job `2cdtnmm2gnd7xcie`, 45.6 s, $0.0424, published)\n> Rewrote what Silas Crane says.\n> Rewrote 4 other lines of text.\n\n![rev2-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/cannery-row/web/rev2-after.webp)\n\n## What is wrong\n- The rename: the boss was already Silas Crane in version 1 (the model's own choice; boss id and balance key `silas_crane`). Nothing was renamed, which is right, but the page does not say the name was already his.\n- \"Talk more before the last fight\": not made. Before the fight he has 10 lines in both versions (4 calls, 3 NPC barks, 2 dialogue nodes, the intro); no node, call or bark was added. Dialogue went from 46 to 51 words and the intro from 15 to 17.\n- What changed is his two dialogue nodes, his intro and his three in-fight phase barks. The phase-1 bark is never shown in play (`b-cr-boss-bark1`).\n- \"Rewrote 4 other lines of text\" are Silas's lines too (the boss intro and barks), so a creator reads two changes where there is one, and \"other\" suggests text elsewhere in the game changed. Names, quests, calls, map, death texts and balance are identical.\n- Bot finale on v2 (seed 1511842571): intro at 650.6 s with the new line, phase 2 at 669.9 s and phase 3 at 686.3 s with the new barks, defeated at 700.9 s.\n\n## Cause\nGuess: the revise step can rewrite existing text but not add a dialogue node or a call, so it rewrote the lines it had. The change list is built from the diff (`packages/pipeline/src/revise/diff.ts`): NPC speech counts dialogue nodes and NPC barks only, boss lines fall under `otherText`, and a request part with no matching change (or one already true) is never named.\n\n## Expected\nThe page says that Silas Crane already had that name, and either adds lines before the fight (a call before King of the Cannery, a dialogue node) or says plainly that it could only reword the lines he has. A boss's own lines are listed with his name.\n\n## Check to add\n- Revise test with this job's recorded answer: a request part with no matching change is named in the outcome; a rename to the current name is reported as already true; boss lines are counted with the character.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n"
+    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), edit 2 (v1 to v2), published\n\n## The request, word for word\n\"Rename the rival gang boss to Silas Crane and make him talk more before the last fight.\"\n\n## What the page said (job `2cdtnmm2gnd7xcie`, 45.6 s, $0.0424, published)\n> Rewrote what Silas Crane says.\n> Rewrote 4 other lines of text.\n\n![rev2-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/cannery-row/web/rev2-after.webp)\n\n## What is wrong\n- The rename: the boss was already Silas Crane in version 1 (the model's own choice; boss id and balance key `silas_crane`). Nothing was renamed, which is right, but the page does not say the name was already his.\n- \"Talk more before the last fight\": not made. Before the fight he has 10 lines in both versions (4 calls, 3 NPC barks, 2 dialogue nodes, the intro); no node, call or bark was added. Dialogue went from 46 to 51 words and the intro from 15 to 17.\n- What changed is his two dialogue nodes, his intro and his three in-fight phase barks. The phase-1 bark is never shown in play (`b-cr-boss-bark1`).\n- \"Rewrote 4 other lines of text\" are Silas's lines too (the boss intro and barks), so a creator reads two changes where there is one, and \"other\" suggests text elsewhere in the game changed. Names, quests, calls, map, death texts and balance are identical.\n- Bot finale on v2 (seed 1511842571): intro at 650.6 s with the new line, phase 2 at 669.9 s and phase 3 at 686.3 s with the new barks, defeated at 700.9 s.\n\n## Cause\nGuess: the revise step can rewrite existing text but not add a dialogue node or a call, so it rewrote the lines it had. The change list is built from the diff (`packages/pipeline/src/revise/diff.ts`): NPC speech counts dialogue nodes and NPC barks only, boss lines fall under `otherText`, and a request part with no matching change (or one already true) is never named.\n\n## Expected\nThe page says that Silas Crane already had that name, and either adds lines before the fight (a call before King of the Cannery, a dialogue node) or says plainly that it could only reword the lines he has. A boss's own lines are listed with his name.\n\n## Check to add\n- Revise test with this job's recorded answer: a request part with no matching change is named in the outcome; a rename to the current name is reported as already true; boss lines are counted with the character.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n",
+    "number": 207
   },
   {
     "key": "b-cr-boss-bark1",
-    "owner": "E",
+    "owner": "C",
     "area": "sim",
     "severity": "minor",
     "seen": [
@@ -528,7 +554,8 @@
     "games": [
       "cannery-row"
     ],
-    "title": "[E] A boss's phase-1 bark is never shown: the fight opens with the intro and barks play only on a phase change, so an edit that rewrites it changes nothing a player sees",
-    "body": "**Severity:** minor · **Area:** sim (found through revise) · **Owner:** stream E · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), versions 1 and 2\n\n## What the player sees\nSilas Crane's fight shows his intro, then the phase 2 and phase 3 barks. His phase-1 bark (v1 \"My boys shoot where you stand. Keep moving and the bullets miss you!\", v2 \"Nell sent you to die, Cal. My boys shoot where you stand, so keep moving!\") never appears. It is the line that teaches phase 1's dodge. Edit 2 rewrote it, and the page counted it among the \"4 other lines\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/cannery-row/bundle-v2.json` (seed 1511842571). Chain the ten story missions with `playMission` and log `boss` events: intro at 650.6 s (`state: \"intro\", phase: 1`, bark = `intro`), phase 2 at 669.9 s, phase 3 at 686.3 s, defeated at 700.9 s. No event carries `phases[0].bark`.\n\n## Cause\n`packages/sim/src/boss/machine.ts`: the fight start emits `{ t: \"boss\", state: \"intro\", phase: 1, bark: def.intro }` (line 114). A phase change emits `def.phases[n].bark` for phase `n + 1` (line 264). `phases[0].bark` is read nowhere in the sim or the runtime. This holds for every boss in every game.\n\n## Expected\nThe phase-1 bark is shown after the intro (or merged into it), or the schema and prompts stop asking for a line that is never shown, and the revise step does not count it as a change.\n\n## Check to add\nA sim test that every non-empty bark of a fixture boss reaches a `boss` event over a full fight.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour.\n- [ ] Seen right on the live site: a boss fight shows its phase-1 bark.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n"
+    "title": "[C] A boss's phase-1 bark is never shown: the fight opens with the intro and barks play only on a phase change, so an edit that rewrites it changes nothing a player sees",
+    "body": "**Severity:** minor · **Area:** sim (found through revise) · **Owner:** stream C · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), versions 1 and 2\n\n## What the player sees\nSilas Crane's fight shows his intro, then the phase 2 and phase 3 barks. His phase-1 bark (v1 \"My boys shoot where you stand. Keep moving and the bullets miss you!\", v2 \"Nell sent you to die, Cal. My boys shoot where you stand, so keep moving!\") never appears. It is the line that teaches phase 1's dodge. Edit 2 rewrote it, and the page counted it among the \"4 other lines\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/cannery-row/bundle-v2.json` (seed 1511842571). Chain the ten story missions with `playMission` and log `boss` events: intro at 650.6 s (`state: \"intro\", phase: 1`, bark = `intro`), phase 2 at 669.9 s, phase 3 at 686.3 s, defeated at 700.9 s. No event carries `phases[0].bark`.\n\n## Cause\n`packages/sim/src/boss/machine.ts`: the fight start emits `{ t: \"boss\", state: \"intro\", phase: 1, bark: def.intro }` (line 114). A phase change emits `def.phases[n].bark` for phase `n + 1` (line 264). `phases[0].bark` is read nowhere in the sim or the runtime. This holds for every boss in every game.\n\n## Expected\nThe phase-1 bark is shown after the intro (or merged into it), or the schema and prompts stop asking for a line that is never shown, and the revise step does not count it as a change.\n\n## Check to add\nA sim test that every non-empty bark of a fixture boss reaches a `boss` event over a full fight.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour.\n- [ ] Seen right on the live site: a boss fight shows its phase-1 bark.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n",
+    "number": 208
   }
 ]

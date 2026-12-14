@@ -1,16 +1,23 @@
 # Round B issues
 
-31 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (91). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+33 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (93). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
+| C | 0 | 0 | 1 | 0 | 1 |
 | D | 0 | 0 | 1 | 0 | 1 |
-| E | 0 | 5 | 5 | 1 | 11 |
+| E | 0 | 5 | 6 | 1 | 12 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
 | K | 1 | 1 | 5 | 0 | 7 |
 | L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 10 | 17 | 2 | 31 |
+| **All** | 2 | 10 | 19 | 2 | 33 |
+
+## Stream C
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#208](https://github.com/tomavia-game/gen_engine/issues/208) | minor | sim | A boss's phase-1 bark is never shown: the fight opens with the intro and barks play only on a phase change, so an edit that rewrites it changes nothing a player sees | cannery-row-rev2, cannery-row-b |
 
 ## Stream D
 
@@ -22,8 +29,8 @@
 
 | Issue | Severity | Area | What | Per-game ids |
 |---|---|---|---|---|
-| [#190](https://github.com/tomavia-game/gen_engine/issues/190) | major | pipeline | A game made today is refused an edit as "made with an older version of the engine": a hover-bike chase request | ringside-couriers-rev1 |
-| [#191](https://github.com/tomavia-game/gen_engine/issues/191) | major | pipeline | "Make the security patrols tougher" is refused as unsupported while the page suggests "Make the game or a boss easier or harder" | ringside-couriers-rev2 |
+| [#190](https://github.com/tomavia-game/gen_engine/issues/190) | major | pipeline | A game made today is refused an edit as "made with an older version of the engine": a hover-bike chase request | ringside-couriers-rev1, c, a, n, e, r, y, -, o, w, v, 1, ,,  , 3 |
+| [#191](https://github.com/tomavia-game/gen_engine/issues/191) | major | pipeline | "Make the security patrols tougher" is refused as unsupported while the page suggests "Make the game or a boss easier or harder" | ringside-couriers-rev2, c, a, n, e, r, y, -, o, w, v, 1 |
 | [#192](https://github.com/tomavia-game/gen_engine/issues/192) | major | pipeline | An edit that adds water and one puzzle is refused because the new version "changed parts you did not ask about", and it uses an edit | drowned-archive-rev1 |
 | [#199](https://github.com/tomavia-game/gen_engine/issues/199) | major | pipeline | "I lose if all the pumpkins are smashed" is published as text only: no lose condition, pumpkins outside the fight, and the goal, intro, sign and lose text promise it | pumpkin-watch-rev2 |
 | [#200](https://github.com/tomavia-game/gen_engine/issues/200) | major | pipeline | "The Stag only in the last wave" is not made, the change line reads as if it were, and the new banner says "Wave 9" on Stag Hill | pumpkin-watch-rev1 |
@@ -33,6 +40,7 @@
 | [#204](https://github.com/tomavia-game/gen_engine/issues/204) | minor | pipeline | "Add two rooms with pendulums and moving gears to jump across" put the pendulums and gears into the old rooms as pathless floor saws and platforms; on seeds 1 and 2 the new Gear Blade stops every bot | clockwork-mouse-rev |
 | [#205](https://github.com/tomavia-game/gen_engine/issues/205) | minor | pipeline | Adding two rooms silently re-balanced the owl (damage x0.2 to x0.1) and left text that says the Winding Key opens the Clock Face | clockwork-mouse-rev |
 | [#206](https://github.com/tomavia-game/gen_engine/issues/206) | minor | pipeline | "Make the owl a bit easier" raised the owl's damage multiplier from x0.1 to x0.18 while lowering every attack tier; the moths that do the killing were not touched | clockwork-mouse-rev |
+| [#207](https://github.com/tomavia-game/gen_engine/issues/207) | minor | pipeline | "Rename the boss to Silas Crane and make him talk more before the last fight": he already had the name, he has no more lines before the fight, and the page reads as if both were done | cannery-row-rev2 |
 
 ## Stream F
 
