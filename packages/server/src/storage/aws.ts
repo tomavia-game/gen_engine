@@ -24,6 +24,7 @@ import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type St
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
  *                 / ~done      n, written last so readers never see a partial upload
+ *                 / ~started   ttl: the client has begun rendering (cleared with the shots)
  *
  * S3 holds bundles, per-game assets and the library (lib/...); public URLs go
  * through CloudFront. The library manifest is cached in memory.
@@ -43,6 +44,8 @@ const DAY = 86_400;
 const JOB_TTL = 30 * DAY;
 const SHOTS_TTL = DAY;
 const SHOTS_DONE = "~done";
+/** The started mark sits under the same key as the shots, so deleteShots clears it with them. */
+const SHOTS_STARTED = "~started";
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
@@ -231,7 +234,7 @@ export class AwsStorage implements Storage {
   async getShots(jobId: string): Promise<Shot[] | null> {
     const items = await this.shotItems(jobId);
     const done = items.find((it) => it.sk === SHOTS_DONE);
-    const shots = items.filter((it) => it.sk !== SHOTS_DONE);
+    const shots = items.filter((it) => it.sk !== SHOTS_DONE && it.sk !== SHOTS_STARTED);
     if (!done || shots.length !== Number(done.n)) return null;
     return shots
       .sort((a, b) => String(a.sk).localeCompare(String(b.sk)))
@@ -242,6 +245,15 @@ export class AwsStorage implements Storage {
     for (const k of await this.shotItems(jobId, true)) {
       await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: k.pk, sk: k.sk } }));
     }
+  }
+
+  async putShotsStarted(jobId: string): Promise<void> {
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `shots#${jobId}`, sk: SHOTS_STARTED, ttl: this.nowSec() + SHOTS_TTL } }));
+  }
+
+  async getShotsStarted(jobId: string): Promise<boolean> {
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `shots#${jobId}`, sk: SHOTS_STARTED }, ConsistentRead: true }));
+    return !!res.Item;
   }
 
   async addToCounter(name: string, by: number, ttlSeconds: number): Promise<number> {

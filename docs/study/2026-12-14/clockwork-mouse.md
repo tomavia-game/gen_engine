@@ -130,6 +130,7 @@ Severity: **blocker** (cannot finish, or the game is not what was asked for at a
 Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### clockwork-mouse-01: A precision platformer about a climb ships as one flat boss arena: no climb, no rooms, no jumps, no pendulums, gears or weights
+- **GitHub:** [#38](https://github.com/tomavia-game/gen_engine/issues/38)
 - **Severity / area:** blocker / pipeline
 - **Evidence:** `spec.regions` is one region, `clock_face`, `side_arena`, beats `intro > treasure(spring_boots) > landmark > rest > boss`. The built world (`buildWorld(spec, 1257617179)`) is 130 x 32 with a flat floor at y 24, low bumps, two short runs of one-way ledges in the boss room, no hazard tile, no moving object: spawns are a checkpoint, the Spring Boots chest, one owlet, the Chime Bell pylon, a second checkpoint, two doors and the boss. The bots walk right and fight; high skill on seed 1 finishes the game in 49 s with 2 kills. The written game (from `Job.reveal` and `Job.changes`) had Pendulum Hall, Gear Works, Weight Shaft ("a vertical climb past crushing weights") and the Clock Face. The tagline still promises "Wall jump and dash up a giant clock". The genre recipe the brief followed asks for 3 to 5 regions with `platforming`, `hazards`, `moving_platforms` and `vertical` beats and says "hazards and movement are the challenge".
 - **Reproduce:** game `55vhr4mabxmnegie`, seed 1257617179; load the bundle and build the world, or play the page.
@@ -138,6 +139,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the ladder accepts any step the mid bot wins (`verdict` in `fixes.ts`); the checklist lines it breaks are not blocking (clockwork-mouse-05); no check asks whether what ships is still the genre and structure the sheet chose (a `stages` structure with one region, a platformer with no platforming beat).
 
 ### clockwork-mouse-02: The repair ladder answered a boss fight it could not win by cutting the places; the fight's real danger (summoned owlets) was never touched
+- **GitHub:** [#53](https://github.com/tomavia-game/gen_engine/issues/53)
 - **Severity / area:** major / pipeline (with verify)
 - **Evidence:** timeline: rung 1 "Adjusting the game (seed+1, counts, bosses)" then "Adjusting the game (bosses)" (no second seed: the navigation fault was gone and only a boss-class fault was left, `classify` in `fixes.ts`: `playtest.lost`, `balance.failed`, `inject.boss_phase`, `boss.too_tough`); the model round did not pass; then every simplification step to "Making a sure path". In the shipped game every bot death is last hit by an owlet (the boss's `summon` and `shield_phase` minion in phase 2, and the region's enemy mix, weight 3) or the cuckoo turret, never by the owl. In the reconstruction (see Playthrough) the bots climbed all three cut regions on seeds 1, 2 and 4 and lost only at the boss. The shipped boss was softened at least four times on the way (`bossFix` twice in rung 1, once in `softerFix`, once more inside `spineFix`): toughness 1, all 11 attacks at power 1 and speed 1, the floor of every scale.
 - **Reproduce:** `study-runs/a/clockwork-mouse/botplay.md`, seed 1 mid (deaths at 2:19 and 3:18 by owlets); `states/boss-brass_owl.json` on the play seed.
@@ -146,6 +148,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the ladder records which steps it took (`ladder.steps`), not whether a step addressed the class of fault that was failing; verify's `playtest.lost` names the region and the boss but not what dealt the damage.
 
 ### clockwork-mouse-03: Nothing of the game as written or of the ladder's runs is stored, so why the places were cut cannot be found out
+- **GitHub:** [#47](https://github.com/tomavia-game/gen_engine/issues/47)
 - **Severity / area:** minor / server (with pipeline)
 - **Evidence:** the bundle has `spec`, `assets`, `balance`; the job record has `stages`, `reveal`, `cost`, `changes`. `runPipeline` returns `report` (with every ladder step as `repair.code` issues and every `pipeline.note`) and a `debug` with `sections`, `notes` and `repair.ladder` (including `ladder.runs`: one line per full verify with its first three blocking codes and messages); `packages/server/src/jobs/run.ts` uses only `out.bundle`, `out.cost`, `out.changes` and logs `report ok=`. A failed job keeps its sections in `PipelineError.detail` for `scripts/replay.ts`; a successful one that was cut to one region keeps nothing.
 - **Reproduce:** fetch `job.json` and `bundle.json` for job `dwx7p8qmrs8j6449`.
@@ -154,6 +157,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** not a check; an observability gap.
 
 ### clockwork-mouse-04: A game asked to be tough ships with the weakest boss the scales allow, and auto-balance still finds the fight out of its window
+- **GitHub:** [#51](https://github.com/tomavia-game/gen_engine/issues/51), [#52](https://github.com/tomavia-game/gen_engine/issues/52)
 - **Severity / area:** major / verify
 - **Evidence:** boss `brass_owl`: toughness 1 (of 5), every attack power 1 and speed 1; bundle balance `brass_owl.hp 0.38`, `brass_owl.damage 0.13`; with `DIFFICULTY_SETTING.tough` (enemy damage x1.3) the owl deals 0.17 of what a standard boss of tier 1 would. verify: "After auto-balance (hp x0.38, damage x0.13) the fight with brass_owl is won in 92s at 141% of the player's health; the target is 40-120s and 30-70%." High skill on seed 1 kills it in 15.4 s losing 9% health. The genre recipe says the boss's "attacks are dodged by movement alone"; this one fights through a stream of owlets.
 - **Reproduce:** `states/boss-brass_owl.json` (play seed) with the bundle balance.
@@ -162,6 +166,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `balance.boss_window` is a warning; nothing compares the shipped boss with `meta.difficulty`, and no check reports that a boss's fight damage comes mostly from adds.
 
 ### clockwork-mouse-05: verify reports two errors on the shipped spec; the build treats them as warnings and the job says "done"
+- **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48), [#49](https://github.com/tomavia-game/gen_engine/issues/49)
 - **Severity / area:** minor / pipeline (with verify)
 - **Evidence:** static and full verify of the shipped spec: `error checklist.fail brief.checklist[3]` "The climb has 4 stages ... 1 region (need 4)" and `error checklist.fail brief.checklist[4]` "Weight Shaft is a vertical climb ... 0 side_vertical regions (need 1)".
 - **Reproduce:** `node_modules/.bin/tsx scripts/study/inspect.ts study-runs/a/clockwork-mouse`.
@@ -170,6 +175,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** it did, and chose to ship.
 
 ### clockwork-mouse-06: The beetles the prompt asked to stomp never appear; written enemies and items are left behind as dead data
+- **GitHub:** [#96](https://github.com/tomavia-game/gen_engine/issues/96)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `enemy.unused` for `tick_beetle` (walker) and `spring_beetle` (hopper); `item.unobtainable` for `brass_wings` (double jump, the recipe's earned ability) and `cog_toss` (an item copy of the starting weapon). The loading-screen note promised "Stomp a Tick Beetle to bounce to a higher ledge". The `stomp` ability and its checklist line pass, with nothing stompable but owlets. `gear_teeth` survives only as the boss's drop (chance 1), with the text "Find all 4 to complete the Find 4 Gear Teeth quest" for a quest that was cut.
 - **Reproduce:** `inspect.md`, "Verify, static only".
@@ -178,6 +184,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `enemy.unused` and `item.unobtainable` are warnings; no checklist line names the beetles (`min_enemies 3` passes on the written enemies, whether placed or not).
 
 ### clockwork-mouse-07: The creator is told four lines; three characters, both beetles, every jump and hazard section, the double jump and the boss's softening went unmentioned
+- **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `Job.reveal.cast` during the build: Whisk, Old Tock, Nib, Lumen; the shipped `npcs` and `dialogues` are empty. `Job.changes` lists the two checklist lines, the three places and the side quest only.
 - **Reproduce:** `job.json` (`reveal`, `changes`) against `bundle.json`.
@@ -186,6 +193,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no test compares `reveal` with what ships.
 
 ### clockwork-mouse-08: The duplicated briefing and stale lines: the goal is shown three times, one boss line is a fragment
+- **GitHub:** [#92](https://github.com/tomavia-game/gen_engine/issues/92), [#93](https://github.com/tomavia-game/gen_engine/issues/93), [#118](https://github.com/tomavia-game/gen_engine/issues/118)
 - **Severity / area:** polish / pipeline
 - **Evidence:** `text.goal` "Defeat the Brass Owl in Clock Face." and `text.intro` ["Defeat the Brass Owl in Clock Face.", "Defeat the Brass Owl in Clock Face."]. Phase 2 bark "Then my shield falls and you can hit me!" (starts with "Then", the first half went); "in Clock Face" without an article for a place called "Clock Face" (the engine's guide says the same, `packages/sim/src/guide/`); `meta.tone` cut mid-phrase: "... soft ticking, sudden mechanical".
 - **Reproduce:** `inspect.md`, "Player-facing text".
@@ -194,6 +202,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` checks each line alone, not repeats across lines.
 
 ### clockwork-mouse-09: The inside of a grandfather clock is drawn as an outdoor stone castle with banners and a banquet
+- **GitHub:** [#59](https://github.com/tomavia-game/gen_engine/issues/59)
 - **Severity / area:** major / pipeline (asset choice; the library has a usable `factory` set)
 - **Evidence:** ![setting](img/clockwork-mouse-01-setting.webp) Left: the title card, which is exactly the prompt (brass gears, a pendulum, hanging weights, the clock face, the owl, the mouse with a wind-up key). Right: what the game draws, region biome `castle`: `bg_castle_far` (green hills with a castle on the horizon under the sky), `bg_castle_mid` (castle walls and towers), `bg_castle_near` (red battlements with banners), grey flagstone ground, battlement platforms; props `prop_castle_banquet_table` (a roast and fruit), `prop_castle_cannon`, `prop_castle_dropped_helmet`, `prop_castle_battlement_wall` as both landmarks "Chime Bells" and "Owl Perch". The library has a `factory` biome with three backdrop layers, a cap, gear piles, pipes, pendant lamps, boilers, and the vocabulary describes `factory` as "Machines, conveyor belts, gears, steam".
 - **Reproduce:** `assets.json` slots `backdrop:castle:*`, `terrain:castle:*`, `prop:castle:*`, `landmark:*`; pictures at `https://d1zhf2wxpvvme5.cloudfront.net/lib/backdrop/castle/`.
@@ -202,6 +211,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the visual check was skipped (no screenshots through the API); no check compares the biome with the brief's setting.
 
 ### clockwork-mouse-10: The cast and props are the wrong things: owlets are purple stone gargoyles, the Chime Bell a crystal obelisk, the thrown cog a flintlock firing a shuriken
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#58](https://github.com/tomavia-game/gen_engine/issues/58), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#88](https://github.com/tomavia-game/gen_engine/issues/88)
 - **Severity / area:** minor / pipeline (asset choice; assets for owlet and clock pieces)
 - **Evidence:** ![cast](img/clockwork-mouse-02-cast.webp) `enemy:owlet` ("Owlet", flyer) = `enm_gargoyle` (purple stone gargoyle, text 4.7); `enemy:cuckoo_turret` = `enm_cannon_turret` (a little castle tower with a cannon and legs; flagged poor, the library's best was the gargoyle again); `object:chime_bell_pylon` ("golden hanging bell with a glowing rim") = `obj_pylon_wood` (stone obelisk with a blue crystal); `weapon:cog_toss` ("spinning brass cog") = `wpn_cannon_arm` (a flintlock pistol), its projectile `proj:cog_toss` = `prj_shuriken` while `item:cog_toss` is the right `itm_gear`; `proj:brass_owl` = `prj_bullet`; `proj:cuckoo_turret` = a wooden arrow. The hero (`chr_mouse_knight`, thimble helmet, red cape, needle sword) is a good mouse but not clockwork (no key, no brass) and holds a sword in a game where he throws cogs. The unused Spring Beetle would have been a bog frog. The generated boss sprite (a riveted brass owl with gear-wheel chest and amber eyes) is excellent.
 - **Reproduce:** `assets.json` slots; pictures under `https://d1zhf2wxpvvme5.cloudfront.net/lib/`.
@@ -210,6 +220,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** only three slots were flagged poor; the owlet and the pylon scored above the threshold.
 
 ### clockwork-mouse-11: The sheet offers open-world questions for a side-view platformer, with five open-world systems pre-ticked
+- **GitHub:** [#119](https://github.com/tomavia-game/gen_engine/issues/119)
 - **Severity / area:** polish / pipeline (the sheet is `designSheet` in `packages/design/src/onboarding.ts`)
 - **Evidence:** `intake.json`: questions `camera` ("Behind your shoulder", "Through your eyes"), `size` ("Districts worth a ride between them") and `features` with `interiors, secrets, bystanders, companions, animals` ticked, each marked "Only used if you pick an open world"; `structure` offers "A big open world". The prompt names a side-view precision platformer.
 - **Reproduce:** intake of the prompt above.
@@ -218,6 +229,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** by design; no rule that the open-world layout is offered only for genres an open world can carry (a side view cannot).
 
 ### clockwork-mouse-12: "A quick game, about five to eight minutes" plays in one to three
+- **GitHub:** [#94](https://github.com/tomavia-game/gen_engine/issues/94)
 - **Severity / area:** polish / pipeline
 - **Evidence:** `meta.minutes: 8`; bot runs 0:49 to 3:19, median about 1:58. A person who is still learning will take longer, but the build cut the content that made up the length.
 - **Reproduce:** `botplay.md`.
@@ -226,12 +238,14 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check of measured play time against `meta.minutes`.
 
 ### clockwork-mouse-13: The progress list shows "Writing, casting and painting" and "Choosing the art" running until the end
+- **GitHub:** [#112](https://github.com/tomavia-game/gen_engine/issues/112)
 - **Severity / area:** polish / server
 - **Evidence:** `timeline.jsonl`: `fill:running:9737:Checking the game's text` from 07:02:07 and `assets:running:Finding art` from 07:01:57 to 07:04:04, beside verify and repair. Same defect as cannery-row-17.
 - **Reproduce:** the stored timeline.
 - **Expected / first guess / why:** see cannery-row-17 (one issue for both).
 
 ### clockwork-mouse-14: (lead, from a reconstruction) a `side_vertical` region whose `vertical` beat follows the opening landing gives a world the bot cannot route, while `checkWorld` passes it
+- **GitHub:** [#97](https://github.com/tomavia-game/gen_engine/issues/97)
 - **Severity / area:** minor / verify (or worldgen: whichever is wrong about the geometry)
 - **Evidence:** reconstruction of the cut Weight Shaft: the shipped spec with one region `weight_shaft` (`side_vertical`, `factory`, size M, beats `intro, vertical, rest, exit` or `intro, vertical, hazards, rest, exit`) before the Clock Face, start there. Seed 1257617179, every skill: SOFTLOCK after 20 s, 0 jumps tried, "no jump route from the ledge at x 2-32, y 48 (or 64) to 33.5,12.0 within the jump envelope (max climb 3.6, max gap 6.4)". `checkWorld(spec, world)` ok on the same seed. With `hazards` before `vertical`, or with `teach wall_jump` (always a shaft) in its place, the same seed plays through. The built map has a 3-wide wall-jump shaft (pillar at x 5, one-way at its top) entered from the floor of the landing band.
 - **Reproduce:** edit `bundle.json` as above (one python or jq edit of `regions` and `start`), then `node_modules/.bin/tsx packages/verify/scripts/playtest.ts <file> --skill high`. Not the shipped game; it shows one way the written game may have failed on its first seed.
