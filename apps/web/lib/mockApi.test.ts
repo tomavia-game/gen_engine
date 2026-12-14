@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { REVISION_LIMITS, type GameRecord, type Job } from "@gen/spec";
+import { REVISION_LIMITS, TEST_PLAYER, TEST_PLAYER_NOTE, type GameRecord, type Job } from "@gen/spec";
 import { handleMockApi } from "./mockApi";
 
 const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
@@ -99,7 +99,7 @@ describe("mock API", () => {
     vi.setSystemTime(t0 + 40_000);
     j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
     expect(j.status).toBe("done");
-    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our newcomer /) });
+    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringContaining(`Playtested for a relaxed game: our ${TEST_PLAYER.newcomer}, ${TEST_PLAYER_NOTE}, `) });
     const game = (await call("GET", `/games/${j.gameId}`)).body.game as { difficulty?: string };
     expect(game.difficulty).toBe("relaxed");
   });
