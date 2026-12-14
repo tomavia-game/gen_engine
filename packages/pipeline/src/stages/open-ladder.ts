@@ -333,7 +333,9 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
   const out: string[] = [];
   const hits: { qi: number; k: number }[] = [];
   for (const i of report.issues) {
-    if (i.code !== "playtest.open_stage_unplayed") continue;
+    // Only while the code is an error. As a warning (Milestone 1) such a stage ships as it is: dropping it as a
+    // rider of another repair changed missions nobody asked to change (a stored game's finale ended up plain).
+    if (i.code !== "playtest.open_stage_unplayed" || i.severity !== "error") continue;
     const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
     if (m && !hits.some((h) => h.qi === Number(m[1]) && h.k === Number(m[2]))) hits.push({ qi: Number(m[1]), k: Number(m[2]) });
   }
