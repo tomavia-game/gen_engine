@@ -1868,6 +1868,126 @@
    }
   },
   {
+   "id": "elements--gpt-6.2-astra--20261214-d4e6897",
+   "file": "runs/elements/gpt-6.2-astra--20261214-d4e6897.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-astra",
+    "label": "GPT-6.2 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T07:49:07.709Z",
+   "commit": "d4e6897b51d07d38c87a29011c93a83d0c7e8992",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.7124,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 7
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.089048,
+     "min": 0.0766,
+     "max": 0.1068,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 11.31875,
+     "min": 8.38,
+     "max": 17.25,
+     "n": 8
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picks": {
+     "mean": 0.875,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 7
+    },
+    "picksProven": {
+     "mean": 0.875,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 26.40875,
+     "min": 14.02,
+     "max": 48.13,
+     "n": 8
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.089048,
+     "min": 0.0766,
+     "max": 0.1068,
+     "n": 8
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 7
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    }
+   }
+  },
+  {
    "id": "elements--gpt-6.2-sol--20261214-2b592aa",
    "file": "runs/elements/gpt-6.2-sol--20261214-2b592aa.json",
    "suite": "elements",
@@ -5959,5 +6079,5 @@
    }
   }
  ],
- "totalSpendUsd": 12.8789
+ "totalSpendUsd": 13.5913
 }

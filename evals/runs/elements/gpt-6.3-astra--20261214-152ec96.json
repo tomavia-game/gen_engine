@@ -1,0 +1,227 @@
+{
+ "schema": 1,
+ "id": "elements--gpt-6.3-astra--20261214-152ec96",
+ "suite": "elements",
+ "subject": {
+  "kind": "text",
+  "id": "gpt-6.3-astra",
+  "label": "GPT-6.3 Astra",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-6.3-astra"
+  }
+ },
+ "commit": "152ec96e96a017b1b83709f523f5452bdaced2fb",
+ "date": "2026-12-14T07:52:40.938Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "side_emberwake",
+   "top_lanternfox",
+   "stored_fox_courier",
+   "stored_lighthouse_cat"
+  ],
+  "hash": "192a7fd594e9954618ec660203aabec6b0ed246ef1b6d9691805475a6add24a0",
+  "seeds": [
+   7
+  ]
+ },
+ "reps": 2,
+ "spendUsd": 0.2153,
+ "usdEstimated": true,
+ "seconds": 45.7,
+ "complete": false,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 10.65,
+   "usd": 0.07,
+   "metrics": {
+    "genSeconds": 6.51,
+    "dollars": 0.07,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\nverified: yes; control: yes"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 2,
+   "ok": true,
+   "seconds": 11.35,
+   "usd": 0.06996,
+   "metrics": {
+    "genSeconds": 6.51,
+    "dollars": 0.06996,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 0,
+    "customBehaviors": 0,
+    "verified": 0,
+    "controlVerified": 0,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "failed",
+    "control": "failed",
+    "playtests": "won,won"
+   },
+   "tallies": {
+    "verifyErrors": {
+     "inject.boss_phase": 1
+    }
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\nverified: no; control: no"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 1,
+   "ok": true,
+   "seconds": 23.73,
+   "usd": 0.07534,
+   "metrics": {
+    "genSeconds": 11.9,
+    "dollars": 0.075344,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 1,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 1
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked ward on seal_golem (brute)\nverified: yes; control: yes"
+  }
+ ],
+ "summary": {
+  "archetypeFit": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "controlVerified": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 1,
+   "n": 3
+  },
+  "customBehaviors": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3
+  },
+  "dollars": {
+   "mean": 0.071768,
+   "min": 0.06996,
+   "max": 0.075344,
+   "n": 3
+  },
+  "genSeconds": {
+   "mean": 8.306667,
+   "min": 6.51,
+   "max": 11.9,
+   "n": 3
+  },
+  "offered": {
+   "mean": 6,
+   "min": 6,
+   "max": 6,
+   "n": 3
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 3
+  },
+  "picks": {
+   "mean": 0.333333,
+   "min": 0,
+   "max": 1,
+   "n": 3
+  },
+  "picksKept": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "picksProven": {
+   "mean": 0.333333,
+   "min": 0,
+   "max": 1,
+   "n": 3
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 3
+  },
+  "seconds": {
+   "mean": 15.243333,
+   "min": 10.65,
+   "max": 23.73,
+   "n": 3
+  },
+  "unproven": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3
+  },
+  "usd": {
+   "mean": 0.071767,
+   "min": 0.06996,
+   "max": 0.07534,
+   "n": 3
+  },
+  "validPicks": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "verified": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 1,
+   "n": 3
+  }
+ },
+ "notes": [
+  "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model)."
+ ],
+ "limits": [
+  "Four games (two hand-written fixtures and two stored generated games) with two repetitions each by default.",
+  "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
+  "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
+  "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",
+  "Picking no element is allowed by the prompt; those repetitions report no pick shares."
+ ]
+}
