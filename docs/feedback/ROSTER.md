@@ -16,4 +16,4 @@ The lead session integrates and deploys. Each stream lead is a cloud session wit
 | I art | `session_01J6Tbpsk2vtp4RCNLuzF5Jj` | `claude/dazzling-turing-xmvez6-art` | [streams/i-art.md](streams/i-art.md) |
 | J study | `session_01J6Tbpsn6he4bjSjQv6tRJP` | `claude/dazzling-turing-xmvez6-study` | [streams/j-study.md](streams/j-study.md) |
 | K open worlds | `session_01J6Tbps4KFgkNTmQAmJoeUQ` | `claude/dazzling-turing-xmvez6-openworld` | [streams/k-openworld.md](streams/k-openworld.md) |
-| L regional games | (id added when the session exists) | `claude/dazzling-turing-xmvez6-regional` | [streams/l-regional.md](streams/l-regional.md) |
+| L regional games | `session_01J6Tbps6pZkSnYaugUcE6kf` | `claude/dazzling-turing-xmvez6-regional` | [streams/l-regional.md](streams/l-regional.md) |
