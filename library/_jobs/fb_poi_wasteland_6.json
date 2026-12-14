@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_wasteland_6",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_sandbag_watch_post",
+   "kind": "prop",
+   "name": "Sandbag Watch Post",
+   "tags": [
+    "sandbag",
+    "watch",
+    "post",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "station",
+    "sandbags",
+    "scrap",
+    "searchlight"
+   ],
+   "desc": "A watch post of sandbags and scrap with a searchlight.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_sandbag_watch_post.webp",
+   "w": 379,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 379,
+      "h": 512,
+      "px": 190,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.977,
+   "colors": [
+    "#472916",
+    "#a66938",
+    "#784728",
+    "#c88748",
+    "#e5ab64"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "station",
+    "watch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_6#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_dome_cantina",
+   "kind": "prop",
+   "name": "Dome Cantina",
+   "tags": [
+    "dome",
+    "cantina",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "hangout",
+    "bar",
+    "corrugated",
+    "sheet",
+    "string"
+   ],
+   "desc": "A cantina in a dome of corrugated sheet with string lights.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_dome_cantina.webp",
+   "w": 512,
+   "h": 503,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 503,
+      "px": 256,
+      "py": 503
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.929,
+   "colors": [
+    "#472917",
+    "#784528",
+    "#a86837",
+    "#c88647",
+    "#786459"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "hangout",
+    "bar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_6#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:44.624Z"
+}

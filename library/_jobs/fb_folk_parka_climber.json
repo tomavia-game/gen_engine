@@ -1,0 +1,118 @@
+{
+ "job": "fb_folk_parka_climber",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_parka_climber",
+   "kind": "character",
+   "name": "Parka Climber",
+   "tags": [
+    "parka",
+    "climber",
+    "npc",
+    "villager",
+    "snow",
+    "mountain",
+    "expedition",
+    "humanoid",
+    "blue",
+    "young",
+    "fur",
+    "hood",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a young climber in a blue parka with a fur hood, a rope coil over the shoulder and an ice axe.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/npc_parka_climber.webp",
+   "w": 1316,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 320,
+      "px": 88,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 10,
+      "w": 208,
+      "h": 310,
+      "px": 86,
+      "py": 310
+     },
+     {
+      "x": 412,
+      "y": 9,
+      "w": 203,
+      "h": 311,
+      "px": 90,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 617,
+      "y": 28,
+      "w": 229,
+      "h": 292,
+      "px": 86,
+      "py": 292
+     }
+    ],
+    "cast": [
+     {
+      "x": 848,
+      "y": 4,
+      "w": 223,
+      "h": 316,
+      "px": 100,
+      "py": 316
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1073,
+      "y": 16,
+      "w": 243,
+      "h": 304,
+      "px": 151,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.782,
+   "colors": [
+    "#f6d5a9",
+    "#462817",
+    "#885737",
+    "#466b96",
+    "#f7ba87"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_parka_climber#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:10.492Z"
+}

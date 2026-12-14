@@ -1,0 +1,123 @@
+{
+ "job": "fb_enemy_aphid",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_aphid",
+   "kind": "enemy",
+   "name": "Aphid",
+   "tags": [
+    "aphid",
+    "bug",
+    "tiny",
+    "enemy",
+    "forest",
+    "swarm",
+    "chaser",
+    "insect",
+    "flying",
+    "green",
+    "round",
+    "bright",
+    "monster"
+   ],
+   "desc": "A forest enemy, a tiny round bright green aphid bug with big dot eyes and thin legs; suits the swarm, chaser archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "candyland"
+   ],
+   "file": "enemy/enm_aphid.webp",
+   "w": 1261,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 223,
+      "px": 82,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 188,
+      "y": 71,
+      "w": 231,
+      "h": 152,
+      "px": 121,
+      "py": 152
+     },
+     {
+      "x": 421,
+      "y": 56,
+      "w": 217,
+      "h": 167,
+      "px": 42,
+      "py": 167
+     }
+    ],
+    "tell": [
+     {
+      "x": 640,
+      "y": 11,
+      "w": 201,
+      "h": 212,
+      "px": 96,
+      "py": 212
+     }
+    ],
+    "attack": [
+     {
+      "x": 843,
+      "y": 52,
+      "w": 208,
+      "h": 171,
+      "px": 165,
+      "py": 171
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1053,
+      "y": 20,
+      "w": 208,
+      "h": 203,
+      "px": 75,
+      "py": 203
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 66,
+   "hueShare": 0.637,
+   "colors": [
+    "#382506",
+    "#e8d9a8",
+    "#c8c897",
+    "#97a825",
+    "#593915"
+   ],
+   "roles": [
+    "insect",
+    "flying",
+    "swarm",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_aphid#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:34.696Z"
+}

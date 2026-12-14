@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_frontier_8",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_wagon_camp",
+   "kind": "prop",
+   "name": "Wagon Camp",
+   "tags": [
+    "wagon",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "covered",
+    "wagons",
+    "drawn",
+    "ring",
+    "around"
+   ],
+   "desc": "Covered wagons drawn up in a ring around a campfire.",
+   "biomes": [
+    "desert",
+    "meadow"
+   ],
+   "file": "prop/prop_poi_wagon_camp.webp",
+   "w": 512,
+   "h": 470,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 470,
+      "px": 256,
+      "py": 470
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.962,
+   "colors": [
+    "#fbd9a5",
+    "#673818",
+    "#e8b986",
+    "#371a09",
+    "#c98647"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "camp",
+    "wagon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_8#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_mission_ruin",
+   "kind": "prop",
+   "name": "Mission Ruin",
+   "tags": [
+    "mission",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "crumbling",
+    "adobe",
+    "broken",
+    "bell"
+   ],
+   "desc": "A crumbling adobe mission with a broken bell tower.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_poi_mission_ruin.webp",
+   "w": 512,
+   "h": 475,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 475,
+      "px": 256,
+      "py": 475
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.965,
+   "colors": [
+    "#f7c488",
+    "#e7a869",
+    "#784728",
+    "#b77948",
+    "#482714"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "ruin",
+    "mission"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_8#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:27.443Z"
+}

@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_scifi_1",
+ "group": "fb_poi_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_habitat_dome",
+   "kind": "prop",
+   "name": "Habitat Dome",
+   "tags": [
+    "habitat",
+    "dome",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "home",
+    "safehouse",
+    "white",
+    "airlock",
+    "door"
+   ],
+   "desc": "A white habitat dome with an airlock door and round windows.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_habitat_dome.webp",
+   "w": 488,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.702,
+   "colors": [
+    "#f8d7b8",
+    "#b89887",
+    "#786866",
+    "#e6ba98",
+    "#fdf3d7"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "home",
+    "safehouse",
+    "habitat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_1#0",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_prefab_module",
+   "kind": "prop",
+   "name": "Prefab Module",
+   "tags": [
+    "prefab",
+    "module",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "property",
+    "empty",
+    "habitat",
+    "pad"
+   ],
+   "desc": "An empty prefab habitat module on a pad with its door sealed.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_prefab_module.webp",
+   "w": 512,
+   "h": 496,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 496,
+      "px": 256,
+      "py": 496
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.845,
+   "colors": [
+    "#f7d5b8",
+    "#b99886",
+    "#e5ba99",
+    "#96786a",
+    "#685957"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "property",
+    "module"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_1#0",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:49.165Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_young_settler",
+ "group": "fb_folk_wasteland",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_young_settler",
+   "kind": "character",
+   "name": "Young Settler",
+   "tags": [
+    "young",
+    "settler",
+    "npc",
+    "adult",
+    "woman",
+    "wasteland",
+    "pedestrian",
+    "camp",
+    "post apocalyptic",
+    "red",
+    "black",
+    "short",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a wasteland open world: a young adult woman settler with short red hair, a padded vest of black rubber patches, fingerless gloves and a crate of tins.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "character/chr_fb_young_settler.webp",
+   "w": 930,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 106,
+      "h": 320,
+      "px": 33,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 108,
+      "y": 22,
+      "w": 193,
+      "h": 311,
+      "px": 96,
+      "py": 311
+     },
+     {
+      "x": 303,
+      "y": 22,
+      "w": 191,
+      "h": 311,
+      "px": 96,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 496,
+      "y": 9,
+      "w": 151,
+      "h": 324,
+      "px": 44,
+      "py": 324
+     },
+     {
+      "x": 649,
+      "y": 0,
+      "w": 125,
+      "h": 333,
+      "px": 46,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 776,
+      "y": 13,
+      "w": 154,
+      "h": 320,
+      "px": 79,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.957,
+   "colors": [
+    "#786645",
+    "#382517",
+    "#69442a",
+    "#e8a877",
+    "#97381c"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "wasteland"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_young_settler#1",
+    "batch": "fb_folk_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:00.910Z"
+}

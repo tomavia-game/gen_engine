@@ -1,0 +1,147 @@
+{
+ "game": "stored_mole_shop",
+ "labelledBy": "agent, from library descriptions",
+ "eras": [
+  "fantasy",
+  "medieval"
+ ],
+ "biomes": [
+  "village",
+  "cave",
+  "crystal_cave",
+  "ruins",
+  "forest",
+  "meadow",
+  "autumn_woods",
+  "farm",
+  "mountain",
+  "temple",
+  "swamp",
+  "library"
+ ],
+ "slots": {
+  "player": {
+   "ok": [
+    "chr_fox_courier",
+    "chr_penguin_courier"
+   ],
+   "why": "No mole hero; a small animal courier with a scarf and satchel is the closest figure and role."
+  },
+  "enemy:dust_beetle": {
+   "ok": [
+    "enm_acorn_beetle"
+   ],
+   "why": "The only beetle; the turtle and crab are other animals."
+  },
+  "enemy:sleepy_bat": {
+   "ok": [
+    "enm_gem_bat",
+    "enm_forest_bat",
+    "enm_snow_bat",
+    "enm_gumdrop_bat"
+   ],
+   "why": "Any small bat; the flaming bat is too fierce for a cosy cave. Not the spider."
+  },
+  "enemy:puddle_toad": {
+   "ok": [
+    "enm_bog_frog",
+    "enm_poison_toad"
+   ],
+   "why": "A toad: the fat bog frog is exact in form; the poison toad is a toad. Slimes are not."
+  },
+  "enemy:root_grabber": {
+   "ok": [],
+   "why": "No root or plant creature in the shortlist; snakes, scorpions, worms and mimics are other things."
+  },
+  "npc:grandpa_thimble": {
+   "ok": [
+    "npc_mole_digger",
+    "npc_owl_mentor"
+   ],
+   "why": "The only mole; the owl mentor with a cane is a fair second for an elderly animal mentor."
+  },
+  "npc:bramble": {
+   "ok": [
+    "npc_cat_shopkeeper"
+   ],
+   "why": "No hedgehog; an animal shopkeeper with an apron is the closest. The human merchants break the all-animal cast."
+  },
+  "npc:wick": {
+   "ok": [],
+   "why": "No bat character in the shortlist."
+  },
+  "npc:fen": {
+   "ok": [
+    "npc_frog_sage"
+   ],
+   "why": "A frog villager; the samurai frog is a hero with a katana."
+  },
+  "npc:hazel": {
+   "ok": [
+    "npc_sheep_farmer"
+   ],
+   "why": "No badger; the shawled sheep villager is the only elderly-looking animal. Humans break the cast."
+  },
+  "item:thank_you_stamp": {
+   "ok": [
+    "itm_stamp"
+   ],
+   "why": "Exact match: a postage stamp."
+  },
+  "item:glowworm_lantern": {
+   "ok": [
+    "itm_lantern_relic",
+    "itm_lantern_charm"
+   ],
+   "why": "A lantern: the brass lantern, or the glowing lantern charm."
+  },
+  "item:pond_flippers": {
+   "ok": [
+    "itm_swim_flippers"
+   ],
+   "why": "Exact match: flippers (hue can turn them green)."
+  },
+  "item:seed_letter": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "An envelope; seed pouches are not letters."
+  },
+  "item:wool_parcel": {
+   "ok": [
+    "itm_hidden_package"
+   ],
+   "why": "Exact match: brown paper parcel tied with string."
+  },
+  "item:faded_letter": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "An envelope with a wax seal."
+  },
+  "item:button": {
+   "ok": [
+    "itm_gear_token",
+    "itm_copper_coin",
+    "itm_gold_coin"
+   ],
+   "why": "A small round brass disc used as money: brass token or coins. Not rifle rounds or a gold bar."
+  },
+  "item:clover_tea": {
+   "ok": [
+    "itm_tea_cup"
+   ],
+   "why": "Exact match: steaming cup of tea."
+  },
+  "item:stout_satchel": {
+   "ok": [],
+   "why": "No leather bag that is not stuffed with banknotes; armour and runes are other things."
+  },
+  "weapon:no_attack": {
+   "ok": [],
+   "why": "Empty paws: every candidate is a weapon, so none is right."
+  }
+ }
+}

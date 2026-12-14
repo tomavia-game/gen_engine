@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_ghoul",
+ "group": "fb_foes_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_ghoul",
+   "kind": "enemy",
+   "name": "Ghoul",
+   "tags": [
+    "ghoul",
+    "enemy",
+    "haunted",
+    "ambusher",
+    "chaser",
+    "undead",
+    "grave",
+    "pale",
+    "bony",
+    "long",
+    "claws"
+   ],
+   "desc": "A haunted enemy, a pale bony ghoul with long claws, grave dirt and torn burial rags, crouched low; suits the ambusher, chaser archetypes.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "enemy/enm_fb_ghoul.webp",
+   "w": 1890,
+   "h": 345,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 41,
+      "w": 254,
+      "h": 304,
+      "px": 78,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 256,
+      "y": 50,
+      "w": 271,
+      "h": 295,
+      "px": 79,
+      "py": 295
+     },
+     {
+      "x": 529,
+      "y": 55,
+      "w": 330,
+      "h": 290,
+      "px": 146,
+      "py": 290
+     }
+    ],
+    "tell": [
+     {
+      "x": 861,
+      "y": 0,
+      "w": 320,
+      "h": 345,
+      "px": 111,
+      "py": 345
+     }
+    ],
+    "attack": [
+     {
+      "x": 1183,
+      "y": 43,
+      "w": 465,
+      "h": 302,
+      "px": 144,
+      "py": 302
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1650,
+      "y": 24,
+      "w": 240,
+      "h": 321,
+      "px": 106,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.973,
+   "colors": [
+    "#4a3626",
+    "#6a5547",
+    "#a58969",
+    "#c5aa88",
+    "#d9c5a7"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "ghoul",
+    "grave",
+    "haunted",
+    "ambusher",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_ghoul#0",
+    "batch": "fb_foes_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:24.027Z"
+}

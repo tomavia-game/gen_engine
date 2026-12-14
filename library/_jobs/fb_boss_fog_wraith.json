@@ -1,0 +1,118 @@
+{
+ "job": "fb_boss_fog_wraith",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fog_wraith",
+   "kind": "boss",
+   "name": "Fog Wraith",
+   "tags": [
+    "fog",
+    "wraith",
+    "mist",
+    "ghost",
+    "keeper",
+    "lantern",
+    "boss",
+    "sea",
+    "spirit",
+    "undead",
+    "flying",
+    "giant",
+    "grey",
+    "pale",
+    "tall"
+   ],
+   "desc": "A sea boss, a tall drifting spirit of grey sea fog shaped like a robed woman, pale lantern-glow eyes, misty hair, rusted keys hanging at the belt; suits ring, teleport_strike, wall attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins",
+    "castle",
+    "village",
+    "city"
+   ],
+   "file": "boss/bos_fog_wraith.webp",
+   "w": 1410,
+   "h": 974,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 588,
+      "h": 498,
+      "px": 296,
+      "py": 498
+     }
+    ],
+    "tell": [
+     {
+      "x": 590,
+      "y": 1,
+      "w": 656,
+      "h": 497,
+      "px": 354,
+      "py": 497
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 508,
+      "w": 801,
+      "h": 466,
+      "px": 326,
+      "py": 466
+     }
+    ],
+    "hurt": [
+     {
+      "x": 803,
+      "y": 500,
+      "w": 607,
+      "h": 474,
+      "px": 323,
+      "py": 474
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.15,
+   "colors": [
+    "#878a86",
+    "#a7a59a",
+    "#555959",
+    "#383938",
+    "#d6c8b7"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "spirit",
+    "undead",
+    "flying",
+    "giant",
+    "ring",
+    "teleport_strike",
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_fog_wraith#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:16.063Z"
+}

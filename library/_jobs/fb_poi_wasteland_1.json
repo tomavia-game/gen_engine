@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_wasteland_1",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_scrap_fort",
+   "kind": "prop",
+   "name": "Scrap Fort",
+   "tags": [
+    "scrap",
+    "fort",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "home",
+    "property",
+    "walls",
+    "car",
+    "doors",
+    "metal",
+    "sheets"
+   ],
+   "desc": "Walls of car doors, metal sheets and tyres around a lookout tower.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_scrap_fort.webp",
+   "w": 409,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 409,
+      "h": 512,
+      "px": 205,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.853,
+   "colors": [
+    "#482914",
+    "#774926",
+    "#a86936",
+    "#866a57",
+    "#c88648"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "home",
+    "property",
+    "fort"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_1#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_bunker_hatch",
+   "kind": "prop",
+   "name": "Bunker Hatch",
+   "tags": [
+    "bunker",
+    "hatch",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "safehouse",
+    "round",
+    "steel",
+    "concrete"
+   ],
+   "desc": "A round steel bunker hatch in a concrete pad ringed with sandbags.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_bunker_hatch.webp",
+   "w": 512,
+   "h": 435,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 435,
+      "px": 256,
+      "py": 435
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.921,
+   "colors": [
+    "#d6b798",
+    "#967a67",
+    "#dba767",
+    "#b69779",
+    "#976838"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "safehouse",
+    "bunker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_1#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:20.541Z"
+}

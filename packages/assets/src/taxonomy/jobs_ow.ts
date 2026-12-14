@@ -64,12 +64,12 @@ function vehicleJobs(): Job[] {
 /** The modern cast's biomes: the three city biomes and the old town. */
 export const MODERN_BIOMES = ["downtown", "suburbs", "harbor", "city"];
 const OW_THEME_BIOMES: Record<string, string[]> = { ...THEME_BIOMES, modern: MODERN_BIOMES, night: ["forest", "meadow", "swamp", "mountain", "farm", "suburbs", "autumn_woods"] };
-const ADULT = "adult proportions, a grown-up figure about five heads tall in the same painted storybook style";
+export const ADULT = "adult proportions, a grown-up figure about five heads tall in the same painted storybook style";
 const NPC_POSES_M = ["standing idle", "walking with left foot forward", "walking with right foot forward", "talking with one hand raised in a friendly gesture", "waving hello with one hand high", "startled and flinching back with hands up"];
 const ANIM_HERO: AnimName[] = ["idle", "walk", "walk", "jump", "attack", "hurt"];
 const ANIM_NPC_M: AnimName[] = ["idle", "walk", "walk", "cast", "cast", "hurt"];
-const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
-const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
+export const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
+export const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
 
 export function modernCharacterJob(c: CharacterDef, npc: boolean): Job {
   return {
@@ -212,10 +212,14 @@ function itemJobsOw(uid: Uid): Job[] {
 
 /* ------------------------------------------------------------------ blocks */
 
-export function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front"): Job {
+/** A facade tile with nothing at its edges: one storey, one opening in the middle, plain wall all round. */
+const FACADE_VIEW = "seen straight on as a flat front elevation with no perspective. The tile is exactly one storey of the wall and repeats left to right along the wall and once per floor. Exactly ONE window or opening, centred in the tile and no wider than half of it; the outer fifth of the tile on all four sides is plain wall material only, so nothing is cut by an edge; any ledge, sill or trim line sits well inside the tile. No ground, no roofline, no sky, no plants, nothing that appears only once on a real building. Soft flat brushwork";
+
+export function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front" | "facade"): Job {
   return {
     id, group, slice: false, type: "texture", model: FLARE, size: "1024x1024", quality: "medium", cols: 1, rows: 1,
-    prompt: view === "front"
+    ...(view === "facade" ? { seam: "match" as const } : {}),
+    prompt: view === "facade" ? texturePrompt(`${subject}, ${FACADE_VIEW}`, "side") : view === "front"
       ? texturePrompt(`${subject}, seen straight on as a flat front elevation with no perspective, tiling left to right along the wall and top to bottom one storey per tile`, "side")
       : texturePrompt(subject, view),
     entries: [entry],

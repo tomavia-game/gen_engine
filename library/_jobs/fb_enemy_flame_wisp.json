@@ -1,0 +1,131 @@
+{
+ "job": "fb_enemy_flame_wisp",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_flame_wisp",
+   "kind": "enemy",
+   "name": "Flame Wisp",
+   "tags": [
+    "flame",
+    "wisp",
+    "orb",
+    "light",
+    "enemy",
+    "haunted",
+    "flyer",
+    "healer",
+    "orbiter",
+    "spirit",
+    "flying",
+    "cyan",
+    "blue",
+    "glowing",
+    "floating"
+   ],
+   "desc": "A haunted enemy, a small floating blue flame spirit with a glowing cyan core, a tiny face and a wispy trail; suits the flyer, healer, orbiter archetypes.",
+   "biomes": [
+    "haunted",
+    "snow",
+    "mountain",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_flame_wisp.webp",
+   "w": 1815,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 260,
+      "h": 259,
+      "px": 78,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 262,
+      "y": 65,
+      "w": 336,
+      "h": 199,
+      "px": 100,
+      "py": 199
+     },
+     {
+      "x": 600,
+      "y": 50,
+      "w": 307,
+      "h": 214,
+      "px": 193,
+      "py": 214
+     }
+    ],
+    "tell": [
+     {
+      "x": 909,
+      "y": 45,
+      "w": 284,
+      "h": 219,
+      "px": 160,
+      "py": 219
+     }
+    ],
+    "attack": [
+     {
+      "x": 1195,
+      "y": 22,
+      "w": 336,
+      "h": 242,
+      "px": 272,
+      "py": 242
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1533,
+      "y": 0,
+      "w": 282,
+      "h": 264,
+      "px": 63,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 215,
+   "hueShare": 0.434,
+   "colors": [
+    "#4687b9",
+    "#442c26",
+    "#7876a9",
+    "#a69ab8",
+    "#385688"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "spirit",
+    "flying",
+    "flyer",
+    "healer",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_flame_wisp#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:55.787Z"
+}

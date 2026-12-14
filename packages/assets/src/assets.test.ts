@@ -185,9 +185,10 @@ describe("the generated library", () => {
     for (const k of available(ITEM_KINDS)) expect(m.assets.some((a) => a.kind === "item" && a.roles.includes(k)), k).toBe(true);
     const animals = m.assets.filter((a) => a.kind === "creature");
     for (const k of Object.keys(CREATURE_KINDS)) expect(animals.filter((a) => a.roles.includes(k)).length, k).toBeGreaterThanOrEqual(4);
-    // One side view per file, so a renderer can show the whole image as a card.
+    // One side view per file, so a renderer can show the whole image as a card; animated ones
+    // (role `animated`) are a strip of idle and two walk frames, which the 3D layer plays.
     for (const a of animals) {
-      expect(Object.keys(a.frames), a.id).toEqual(["idle"]);
+      expect(Object.keys(a.frames), a.id).toEqual(a.roles.includes("animated") ? ["idle", "walk"] : ["idle"]);
       expect(a.facing, a.id).toBe("right");
     }
     expect(m.assets.filter((a) => a.kind === "prop" && a.roles.includes("crop") && a.roles.includes("block")).length).toBeGreaterThanOrEqual(8);

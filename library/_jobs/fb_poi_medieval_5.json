@@ -1,0 +1,148 @@
+{
+ "job": "fb_poi_medieval_5",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_wizard_tower",
+   "kind": "prop",
+   "name": "Wizard Tower",
+   "tags": [
+    "wizard",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "landmark",
+    "magic",
+    "blue",
+    "glowing",
+    "crooked",
+    "round",
+    "stone",
+    "pointed"
+   ],
+   "desc": "A crooked round stone tower with a pointed blue roof and a glowing top window.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "prop/prop_poi_wizard_tower.webp",
+   "w": 249,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 512,
+      "px": 125,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.656,
+   "colors": [
+    "#d8a878",
+    "#977967",
+    "#472718",
+    "#685857",
+    "#884729"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0d0ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "tower",
+    "landmark",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_5#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_castle_gatehouse",
+   "kind": "prop",
+   "name": "Castle Gatehouse",
+   "tags": [
+    "castle",
+    "gatehouse",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "lair",
+    "gate",
+    "great",
+    "twin",
+    "round"
+   ],
+   "desc": "A great castle gatehouse with twin round towers, a raised portcullis and a drawbridge.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_poi_castle_gatehouse.webp",
+   "w": 512,
+   "h": 510,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 510,
+      "px": 256,
+      "py": 510
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.802,
+   "colors": [
+    "#c79976",
+    "#987768",
+    "#674538",
+    "#765b57",
+    "#e7b786"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "lair",
+    "gate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_5#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:37.458Z"
+}

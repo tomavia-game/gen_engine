@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_net_mender",
+ "group": "fb_folk_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_net_mender",
+   "kind": "character",
+   "name": "Net Mender",
+   "tags": [
+    "net",
+    "mender",
+    "npc",
+    "adult",
+    "woman",
+    "tropical",
+    "pedestrian",
+    "fishing",
+    "harbor",
+    "island",
+    "orange",
+    "brown",
+    "older",
+    "skin",
+    "bright"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: an older woman with brown skin, a bright orange head wrap, a flowered wrap skirt and a fishing net over one arm.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_net_mender.webp",
+   "w": 1069,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 134,
+      "h": 320,
+      "px": 75,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 136,
+      "y": 10,
+      "w": 185,
+      "h": 313,
+      "px": 94,
+      "py": 313
+     },
+     {
+      "x": 323,
+      "y": 10,
+      "w": 178,
+      "h": 313,
+      "px": 90,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 503,
+      "y": 0,
+      "w": 194,
+      "h": 323,
+      "px": 81,
+      "py": 323
+     },
+     {
+      "x": 699,
+      "y": 1,
+      "w": 189,
+      "h": 322,
+      "px": 84,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 890,
+      "y": 7,
+      "w": 179,
+      "h": 316,
+      "px": 92,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#b85635",
+    "#482814",
+    "#ebc898",
+    "#874a25",
+    "#c79967"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_net_mender#0",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:56.536Z"
+}

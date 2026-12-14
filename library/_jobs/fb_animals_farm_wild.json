@@ -1,0 +1,417 @@
+{
+ "job": "fb_animals_farm_wild",
+ "group": "fb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_ox",
+   "kind": "creature",
+   "name": "Ox",
+   "tags": [
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "mammal",
+    "ox",
+    "cattle",
+    "horns",
+    "farm",
+    "working",
+    "brown",
+    "wide",
+    "curved",
+    "bare"
+   ],
+   "desc": "Animal (herd, steed): a big brown ox with wide curved horns and a bare back, side view facing right.",
+   "biomes": [
+    "farm",
+    "village",
+    "meadow",
+    "desert"
+   ],
+   "file": "creature/crt_ox.webp",
+   "w": 384,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 324,
+      "px": 192,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#97562c",
+    "#67391c",
+    "#b97645",
+    "#e7b888",
+    "#d99868"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "mammal",
+    "ox",
+    "cattle",
+    "horns",
+    "farm",
+    "working"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_farm_wild#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_goose",
+   "kind": "creature",
+   "name": "Goose",
+   "tags": [
+    "goose",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "bird",
+    "farm",
+    "eggs",
+    "orange",
+    "white",
+    "beak"
+   ],
+   "desc": "Animal (herd, prey): a white farm goose with an orange beak, standing, side view facing right.",
+   "biomes": [
+    "farm",
+    "village",
+    "meadow",
+    "swamp"
+   ],
+   "file": "creature/crt_goose.webp",
+   "w": 339,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 339,
+      "h": 384,
+      "px": 170,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.828,
+   "colors": [
+    "#f8e4c7",
+    "#e7c9a8",
+    "#c7aa98",
+    "#5a3419",
+    "#b85618"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "bird",
+    "goose",
+    "farm",
+    "eggs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_farm_wild#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_rooster",
+   "kind": "creature",
+   "name": "Rooster",
+   "tags": [
+    "rooster",
+    "animal",
+    "creature",
+    "herd",
+    "bird",
+    "chicken",
+    "farm",
+    "small",
+    "gold",
+    "green",
+    "dark",
+    "proud",
+    "strutting",
+    "golden",
+    "neck"
+   ],
+   "desc": "Animal (herd): a proud strutting rooster with golden neck feathers and dark green sickle feathers, side view facing right.",
+   "biomes": [
+    "farm",
+    "village",
+    "suburbs",
+    "meadow"
+   ],
+   "file": "creature/crt_rooster.webp",
+   "w": 348,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 348,
+      "h": 384,
+      "px": 174,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.55,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.592,
+   "colors": [
+    "#49543a",
+    "#472a13",
+    "#d68925",
+    "#c84628",
+    "#697654"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "bird",
+    "rooster",
+    "chicken",
+    "farm",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_farm_wild#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_toad",
+   "kind": "creature",
+   "name": "Toad",
+   "tags": [
+    "toad",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "amphibian",
+    "swamp",
+    "spooky",
+    "small",
+    "brown",
+    "warty",
+    "olive",
+    "sitting"
+   ],
+   "desc": "Animal (prey, pet): a warty brown and olive toad sitting, side view facing right.",
+   "biomes": [
+    "swamp",
+    "haunted",
+    "forest",
+    "meadow"
+   ],
+   "file": "creature/crt_toad.webp",
+   "w": 384,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 302,
+      "px": 192,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 0.35,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.999,
+   "colors": [
+    "#a77937",
+    "#78562a",
+    "#583517",
+    "#c79a66",
+    "#e3bc85"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "toad",
+    "amphibian",
+    "swamp",
+    "spooky",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_farm_wild#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_beaver",
+   "kind": "creature",
+   "name": "Beaver",
+   "tags": [
+    "beaver",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "river",
+    "rodent",
+    "brown",
+    "flat",
+    "paddle",
+    "tail"
+   ],
+   "desc": "Animal (prey, pet): a brown beaver with a flat paddle tail and big front teeth, side view facing right.",
+   "biomes": [
+    "forest",
+    "swamp",
+    "meadow",
+    "snow"
+   ],
+   "file": "creature/crt_beaver.webp",
+   "w": 384,
+   "h": 226,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 226,
+      "px": 192,
+      "py": 226
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#a96634",
+    "#784626",
+    "#492914",
+    "#896656",
+    "#c78349"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "beaver",
+    "river",
+    "rodent"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_farm_wild#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_badger",
+   "kind": "creature",
+   "name": "Badger",
+   "tags": [
+    "badger",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "burrow",
+    "white",
+    "black",
+    "grey",
+    "striped"
+   ],
+   "desc": "Animal (prey, pet): a grey badger with a black and white striped face, side view facing right.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "farm",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_badger.webp",
+   "w": 384,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 236,
+      "px": 192,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.981,
+   "colors": [
+    "#967a68",
+    "#594438",
+    "#482914",
+    "#b5957b",
+    "#f2d8b9"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "badger",
+    "burrow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_farm_wild#0",
+    "batch": "fb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:10.621Z"
+}

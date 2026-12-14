@@ -1,0 +1,123 @@
+{
+ "job": "fb_veh_dog_sled",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 488/445/199/430/463 differ too much"
+ ],
+ "assets": [
+  {
+   "id": "veh_fb_dog_sled",
+   "kind": "vehicle",
+   "name": "Dog Sled",
+   "tags": [
+    "dog",
+    "sled",
+    "vehicle",
+    "cart",
+    "snow",
+    "dogs",
+    "cargo",
+    "blue",
+    "white",
+    "grey",
+    "wooden",
+    "canvas",
+    "directional"
+   ],
+   "desc": "Vehicle: wooden dog sled with a blue canvas cargo bag, pulled by a team of four grey and white sled dogs in harness, no driver. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_dog_sled.webp",
+   "w": 1520,
+   "h": 310,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 310,
+      "px": 60,
+      "py": 310
+     },
+     {
+      "x": 122,
+      "y": 28,
+      "w": 247,
+      "h": 282,
+      "px": 124,
+      "py": 282
+     },
+     {
+      "x": 371,
+      "y": 184,
+      "w": 380,
+      "h": 126,
+      "px": 190,
+      "py": 126
+     },
+     {
+      "x": 753,
+      "y": 37,
+      "w": 270,
+      "h": 273,
+      "px": 135,
+      "py": 273
+     },
+     {
+      "x": 1025,
+      "y": 16,
+      "w": 109,
+      "h": 294,
+      "px": 55,
+      "py": 294
+     }
+    ],
+    "top": [
+     {
+      "x": 1136,
+      "y": 218,
+      "w": 384,
+      "h": 92,
+      "px": 192,
+      "py": 46
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 310,
+      "px": 60,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.651,
+   "colors": [
+    "#75665b",
+    "#975828",
+    "#f7e6d5",
+    "#372519",
+    "#465a76"
+   ],
+   "roles": [
+    "cart",
+    "vehicle",
+    "snow",
+    "dogs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_dog_sled#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:24:26.593Z"
+}

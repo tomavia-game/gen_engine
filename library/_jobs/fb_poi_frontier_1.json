@@ -1,0 +1,137 @@
+{
+ "job": "fb_poi_frontier_1",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_saloon",
+   "kind": "prop",
+   "name": "Saloon",
+   "tags": [
+    "saloon",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "hangout",
+    "storey",
+    "wooden",
+    "swinging",
+    "half"
+   ],
+   "desc": "A two-storey wooden saloon with swinging half doors and a railed balcony.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_poi_saloon.webp",
+   "w": 403,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 403,
+      "h": 512,
+      "px": 202,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.966,
+   "colors": [
+    "#e7a866",
+    "#c65a3b",
+    "#582716",
+    "#774826",
+    "#9a6438"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "hangout",
+    "saloon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_1#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_general_store",
+   "kind": "prop",
+   "name": "General Store",
+   "tags": [
+    "general",
+    "store",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "shop",
+    "false",
+    "front",
+    "shaded"
+   ],
+   "desc": "A false-front general store with a shaded porch, barrels and sacks of flour.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_general_store.webp",
+   "w": 474,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 474,
+      "h": 512,
+      "px": 237,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.816,
+   "colors": [
+    "#e5c49b",
+    "#966b47",
+    "#48472a",
+    "#b88558",
+    "#2a2725"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_1#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:59.616Z"
+}

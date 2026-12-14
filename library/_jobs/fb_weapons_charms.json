@@ -1,0 +1,387 @@
+{
+ "job": "fb_weapons_charms",
+ "group": "fb_weapons",
+ "attempt": 5,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_spark_orb",
+   "kind": "weapon",
+   "name": "Spark Orb",
+   "tags": [
+    "spark",
+    "orb",
+    "magic",
+    "ranged",
+    "fire",
+    "ember",
+    "weapon",
+    "held",
+    "orange",
+    "gold",
+    "glowing",
+    "fireball",
+    "golden",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a small glowing orange ember fireball with a golden spark trail, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_spark_orb.webp",
+   "w": 133,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 133,
+      "h": 384,
+      "px": 67,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.833,
+   "colors": [
+    "#f79708",
+    "#f56804",
+    "#fbc827",
+    "#381506",
+    "#d84705"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic",
+    "ranged",
+    "spark",
+    "fire",
+    "orb",
+    "ember"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_charms#5",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_sun_orb",
+   "kind": "weapon",
+   "name": "Sun Orb",
+   "tags": [
+    "sun",
+    "orb",
+    "magic",
+    "ranged",
+    "fire",
+    "weapon",
+    "held",
+    "gold",
+    "glowing",
+    "golden",
+    "warm",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a glowing golden sun orb with warm rays, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_sun_orb.webp",
+   "w": 180,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 384,
+      "px": 90,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.893,
+   "colors": [
+    "#f59808",
+    "#f9b827",
+    "#b95604",
+    "#fcd758",
+    "#391804"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic",
+    "ranged",
+    "sun",
+    "orb",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_charms#5",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_water_wand",
+   "kind": "weapon",
+   "name": "Water Wand",
+   "tags": [
+    "water",
+    "wand",
+    "magic",
+    "ranged",
+    "melee",
+    "splash",
+    "weapon",
+    "held",
+    "blue",
+    "slim",
+    "glass",
+    "jet",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a slim blue glass wand with a jet of water spraying from its tip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_water_wand.webp",
+   "w": 125,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 384,
+      "px": 63,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 203,
+   "hueShare": 0.703,
+   "colors": [
+    "#c7e7f6",
+    "#88c7e8",
+    "#f8fbfb",
+    "#57a8d8",
+    "#3788c6"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic",
+    "ranged",
+    "melee",
+    "water",
+    "wand",
+    "splash"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_charms#5",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_ward_charm",
+   "kind": "weapon",
+   "name": "Ward Charm",
+   "tags": [
+    "ward",
+    "charm",
+    "magic",
+    "ranged",
+    "bell",
+    "weapon",
+    "held",
+    "blue",
+    "brass",
+    "pale",
+    "knotted",
+    "straw",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a small knotted straw charm with a brass bell and a pale blue glow, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_ward_charm.webp",
+   "w": 243,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 384,
+      "px": 122,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.403,
+   "colors": [
+    "#b8d8e9",
+    "#e9b966",
+    "#b67829",
+    "#965918",
+    "#f7d489"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic",
+    "ranged",
+    "charm",
+    "bell"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_charms#5",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_iron_harpoon",
+   "kind": "weapon",
+   "name": "Iron Harpoon",
+   "tags": [
+    "iron",
+    "harpoon",
+    "ranged",
+    "thrown",
+    "spear",
+    "weapon",
+    "held",
+    "black",
+    "heavy",
+    "barbed",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a heavy black iron harpoon with a barbed head and a coiled rope, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_iron_harpoon.webp",
+   "w": 81,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 81,
+      "h": 384,
+      "px": 41,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.75,
+   "colors": [
+    "#473529",
+    "#150b06",
+    "#755b47",
+    "#967b65",
+    "#b69c84"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "harpoon",
+    "spear"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_charms#5",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_lasso",
+   "kind": "weapon",
+   "name": "Lasso",
+   "tags": [
+    "lasso",
+    "ranged",
+    "thrown",
+    "rope",
+    "weapon",
+    "held",
+    "coiled",
+    "tan",
+    "wide",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a coiled tan rope lasso with a wide loop, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_lasso.webp",
+   "w": 160,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 384,
+      "px": 80,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.984,
+   "colors": [
+    "#a66a28",
+    "#49240a",
+    "#784619",
+    "#e8b767",
+    "#c58839"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "rope",
+    "lasso"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_charms#5",
+    "batch": "fb_weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:01:38.471Z"
+}

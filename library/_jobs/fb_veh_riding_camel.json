@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_riding_camel",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_riding_camel",
+   "kind": "vehicle",
+   "name": "Riding Camel",
+   "tags": [
+    "riding",
+    "camel",
+    "vehicle",
+    "mount",
+    "frontier",
+    "wasteland",
+    "desert",
+    "red",
+    "orange",
+    "humped",
+    "striped",
+    "directional"
+   ],
+   "desc": "Mount: one-humped riding camel with a striped red and orange blanket, a saddle and tassels on the bridle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_riding_camel.webp",
+   "w": 1453,
+   "h": 347,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 58,
+      "w": 144,
+      "h": 289,
+      "px": 72,
+      "py": 289
+     },
+     {
+      "x": 146,
+      "y": 57,
+      "w": 229,
+      "h": 290,
+      "px": 115,
+      "py": 290
+     },
+     {
+      "x": 377,
+      "y": 89,
+      "w": 339,
+      "h": 258,
+      "px": 170,
+      "py": 258
+     },
+     {
+      "x": 718,
+      "y": 10,
+      "w": 207,
+      "h": 337,
+      "px": 104,
+      "py": 337
+     },
+     {
+      "x": 927,
+      "y": 0,
+      "w": 140,
+      "h": 347,
+      "px": 70,
+      "py": 347
+     }
+    ],
+    "top": [
+     {
+      "x": 1069,
+      "y": 201,
+      "w": 384,
+      "h": 146,
+      "px": 192,
+      "py": 73
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 58,
+      "w": 144,
+      "h": 289,
+      "px": 72,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.993,
+   "colors": [
+    "#e4a769",
+    "#b87747",
+    "#572919",
+    "#965937",
+    "#b73b34"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "frontier",
+    "wasteland",
+    "camel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_riding_camel#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:08.979Z"
+}

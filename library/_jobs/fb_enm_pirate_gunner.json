@@ -1,0 +1,123 @@
+{
+ "job": "fb_enm_pirate_gunner",
+ "group": "fb_foes_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_pirate_gunner",
+   "kind": "enemy",
+   "name": "Pirate Gunner",
+   "tags": [
+    "pirate",
+    "gunner",
+    "enemy",
+    "tropical",
+    "shooter",
+    "bandit",
+    "gun",
+    "sea",
+    "red",
+    "black",
+    "dark",
+    "adult",
+    "tricorn",
+    "hat"
+   ],
+   "desc": "A tropical enemy, an adult pirate in a black tricorn hat and a long dark red coat aiming a flintlock pistol; suits the shooter archetype.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "enemy/enm_fb_pirate_gunner.webp",
+   "w": 1519,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 304,
+      "px": 59,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 217,
+      "y": 10,
+      "w": 251,
+      "h": 294,
+      "px": 99,
+      "py": 294
+     },
+     {
+      "x": 470,
+      "y": 12,
+      "w": 256,
+      "h": 292,
+      "px": 115,
+      "py": 292
+     }
+    ],
+    "tell": [
+     {
+      "x": 728,
+      "y": 13,
+      "w": 221,
+      "h": 291,
+      "px": 112,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 951,
+      "y": 16,
+      "w": 309,
+      "h": 288,
+      "px": 111,
+      "py": 288
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1262,
+      "y": 17,
+      "w": 257,
+      "h": 287,
+      "px": 174,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.966,
+   "colors": [
+    "#472917",
+    "#883926",
+    "#664b35",
+    "#a76835",
+    "#c78649"
+   ],
+   "roles": [
+    "humanoid",
+    "pirate",
+    "bandit",
+    "gun",
+    "sea",
+    "tropical",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_pirate_gunner#0",
+    "batch": "fb_foes_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:23.280Z"
+}

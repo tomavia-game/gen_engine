@@ -1,0 +1,76 @@
+{
+ "job": "fb_street_facade_harbor_brick_warehouse",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_harbor_brick_warehouse",
+   "kind": "texture",
+   "name": "Harbor Brick Warehouse Facade",
+   "tags": [
+    "harbor",
+    "brick",
+    "warehouse",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "depth",
+    "dark",
+    "old",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for harbor: an old dark brick harbor warehouse wall: one storey with one tall arched loading door set deep in the wall, an iron hoist beam above and a stone sill along the bottom.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_fb_facade_harbor_brick_warehouse.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.918,
+   "colors": [
+    "#58453a",
+    "#865945",
+    "#352c26",
+    "#977a62",
+    "#b6987a"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "warehouse",
+    "brick",
+    "depth"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_harbor_brick_warehouse#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:41:50.756Z"
+}

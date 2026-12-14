@@ -1,0 +1,252 @@
+{
+ "job": "fb_spooky_tall_a",
+ "group": "fb_spooky",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_moss_hung_tree",
+   "kind": "prop",
+   "name": "Moss-Hung Tree",
+   "tags": [
+    "moss",
+    "hung",
+    "tree",
+    "haunted",
+    "tall",
+    "spooky",
+    "dark forest",
+    "grey",
+    "pale",
+    "dark",
+    "eerie",
+    "scenery",
+    "crooked"
+   ],
+   "desc": "A tall crooked dark tree draped in long strands of pale grey hanging moss, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_moss_hung_tree.webp",
+   "w": 186,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 448,
+      "px": 93,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.221,
+   "colors": [
+    "#564848",
+    "#382828",
+    "#696667",
+    "#898784",
+    "#aaa395"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_a#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_black_pine",
+   "kind": "prop",
+   "name": "Black Pine",
+   "tags": [
+    "black",
+    "pine",
+    "haunted",
+    "tall",
+    "spooky",
+    "dark forest",
+    "dark",
+    "eerie",
+    "scenery",
+    "crooked"
+   ],
+   "desc": "A tall crooked black pine with drooping dark needles, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_black_pine.webp",
+   "w": 185,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 448,
+      "px": 93,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.209,
+   "colors": [
+    "#383539",
+    "#575856",
+    "#291b1a",
+    "#767469",
+    "#775937"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_a#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_ghost_birch",
+   "kind": "prop",
+   "name": "Ghost Birch",
+   "tags": [
+    "ghost",
+    "birch",
+    "haunted",
+    "tall",
+    "spooky",
+    "dark forest",
+    "white",
+    "pale",
+    "dark",
+    "eerie",
+    "scenery"
+   ],
+   "desc": "A tall pale white birch with bare thin branches and dark knots like watching eyes, a tall prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_ghost_birch.webp",
+   "w": 168,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 168,
+      "h": 448,
+      "px": 84,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.566,
+   "colors": [
+    "#55382a",
+    "#887776",
+    "#d9c6b7",
+    "#6a5549",
+    "#a99488"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_a#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_hanging_moss",
+   "kind": "prop",
+   "name": "Hanging Moss",
+   "tags": [
+    "hanging",
+    "moss",
+    "haunted",
+    "spooky",
+    "dark forest",
+    "grey",
+    "pale",
+    "dark",
+    "eerie",
+    "ceiling",
+    "long",
+    "ragged",
+    "strands"
+   ],
+   "desc": "Long ragged strands of pale grey moss hanging down from a dark branch, a hanging prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_hanging_moss.webp",
+   "w": 167,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 448,
+      "px": 84,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.164,
+   "colors": [
+    "#8a8685",
+    "#685956",
+    "#aaa498",
+    "#473739",
+    "#cbc4b5"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_tall_a#0",
+    "batch": "fb_spooky"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:13.515Z"
+}

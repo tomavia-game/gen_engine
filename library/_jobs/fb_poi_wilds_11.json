@@ -1,0 +1,152 @@
+{
+ "job": "fb_poi_wilds_11",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_foresters_lodge",
+   "kind": "prop",
+   "name": "Forester'S Lodge",
+   "tags": [
+    "foresters",
+    "lodge",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "station",
+    "job",
+    "ranger",
+    "green",
+    "door",
+    "watch"
+   ],
+   "desc": "A forester's lodge with a green door, a watch bell and a pinned notice post.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_foresters_lodge.webp",
+   "w": 478,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 478,
+      "h": 512,
+      "px": 239,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.726,
+   "colors": [
+    "#a76839",
+    "#774827",
+    "#482815",
+    "#797537",
+    "#c7844a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "station",
+    "job",
+    "ranger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_11#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_travellers_tavern",
+   "kind": "prop",
+   "name": "Travellers' Tavern",
+   "tags": [
+    "travellers",
+    "tavern",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "hangout",
+    "inn",
+    "roadside",
+    "logs",
+    "lantern",
+    "bench"
+   ],
+   "desc": "A roadside tavern of logs with a lantern and a bench by the door.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "autumn_woods",
+    "meadow",
+    "farm"
+   ],
+   "file": "prop/prop_poi_travellers_tavern.webp",
+   "w": 502,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 502,
+      "h": 512,
+      "px": 251,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.943,
+   "colors": [
+    "#b8753a",
+    "#784825",
+    "#482815",
+    "#995736",
+    "#d99755"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "hangout",
+    "inn"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_11#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:15.508Z"
+}

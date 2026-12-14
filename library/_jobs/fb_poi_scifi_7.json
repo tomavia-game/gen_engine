@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_scifi_7",
+ "group": "fb_poi_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_glowing_fissure",
+   "kind": "prop",
+   "name": "Glowing Fissure",
+   "tags": [
+    "glowing",
+    "fissure",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "cave",
+    "purple",
+    "entrance",
+    "alien",
+    "rock"
+   ],
+   "desc": "A cave entrance in purple alien rock with a glowing fissure.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_poi_glowing_fissure.webp",
+   "w": 487,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 487,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 296,
+   "hueShare": 0.656,
+   "colors": [
+    "#874788",
+    "#56275a",
+    "#291437",
+    "#c778a8",
+    "#e798a6"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "cave"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_7#0",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_fabricator_bay",
+   "kind": "prop",
+   "name": "Fabricator Bay",
+   "tags": [
+    "fabricator",
+    "bay",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "workshop",
+    "module",
+    "robotic",
+    "arms",
+    "workbench"
+   ],
+   "desc": "A workshop module with robotic arms over a workbench.",
+   "biomes": [
+    "lab",
+    "space_station"
+   ],
+   "file": "prop/prop_poi_fabricator_bay.webp",
+   "w": 512,
+   "h": 511,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 511,
+      "px": 256,
+      "py": 511
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.669,
+   "colors": [
+    "#483738",
+    "#685757",
+    "#b79789",
+    "#777877",
+    "#29140b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "workshop",
+    "fabricator"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_7#0",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:14.010Z"
+}

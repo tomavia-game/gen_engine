@@ -48,6 +48,8 @@ describe("save slot", () => {
     expect(specHash(city)).toBe(specHash(JSON.parse(JSON.stringify(city)) as GameSpec));
     expect(specHash(city)).not.toBe(specHash({ ...city, meta: { ...city.meta, title: city.meta.title + "!" } }));
     expect(specHash(city)).toMatch(/^[0-9a-f]{16}$/);
+    // A version that differs only in its controls is the same game to a save (design review 1, item 6).
+    expect(specHash({ ...city, controls: { keyboard: { interact: ["KeyN"] } } })).toBe(specHash(city));
   });
 
   it("keys saves by game id, else by a slug of the title", () => {

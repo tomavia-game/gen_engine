@@ -1,0 +1,149 @@
+{
+ "job": "fb_poi_modern_6",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_nightclub",
+   "kind": "prop",
+   "name": "Nightclub",
+   "tags": [
+    "nightclub",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "club",
+    "purple",
+    "black",
+    "glowing",
+    "fronted"
+   ],
+   "desc": "A black-fronted nightclub with a glowing purple neon strip over the door and a short velvet rope.",
+   "biomes": [
+    "downtown",
+    "city"
+   ],
+   "file": "prop/prop_poi_nightclub.webp",
+   "w": 422,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 512,
+      "px": 211,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 355,
+   "hueShare": 0.589,
+   "colors": [
+    "#382729",
+    "#672637",
+    "#c57a37",
+    "#874929",
+    "#79545a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#d0a0ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "club"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_6#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_sidewalk_cafe",
+   "kind": "prop",
+   "name": "Sidewalk Cafe",
+   "tags": [
+    "sidewalk",
+    "cafe",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "shop",
+    "food",
+    "striped",
+    "awning",
+    "round",
+    "outdoor"
+   ],
+   "desc": "A small cafe with a striped awning, two round outdoor tables and potted plants.",
+   "biomes": [
+    "city",
+    "suburbs",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_sidewalk_cafe.webp",
+   "w": 429,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 429,
+      "h": 512,
+      "px": 215,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.724,
+   "colors": [
+    "#fbd9b7",
+    "#b95837",
+    "#596549",
+    "#373928",
+    "#eab58a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "shop",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_6#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:28.738Z"
+}

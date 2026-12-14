@@ -1,0 +1,112 @@
+{
+ "job": "fb_bos_woman_outlaw",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_woman_outlaw",
+   "kind": "boss",
+   "name": "Woman Outlaw",
+   "tags": [
+    "woman",
+    "outlaw",
+    "boss",
+    "modern",
+    "criminal",
+    "gun",
+    "frontier",
+    "aimed burst",
+    "dash combo",
+    "fan",
+    "black",
+    "crimson",
+    "tall",
+    "adult"
+   ],
+   "desc": "A modern boss, a tall adult woman outlaw in a long black coat, a crimson scarf and a flat black hat aiming a revolver; suits aimed_burst, dash_combo, fan attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "village"
+   ],
+   "file": "boss/bos_fb_woman_outlaw.webp",
+   "w": 1516,
+   "h": 986,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 356,
+      "h": 500,
+      "px": 158,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 358,
+      "y": 15,
+      "w": 510,
+      "h": 485,
+      "px": 267,
+      "py": 485
+     }
+    ],
+    "attack": [
+     {
+      "x": 870,
+      "y": 53,
+      "w": 646,
+      "h": 447,
+      "px": 260,
+      "py": 447
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 502,
+      "w": 536,
+      "h": 484,
+      "px": 319,
+      "py": 484
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.945,
+   "colors": [
+    "#48332c",
+    "#281b17",
+    "#883934",
+    "#96664b",
+    "#d9b798"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "outlaw",
+    "criminal",
+    "gun",
+    "frontier",
+    "modern",
+    "aimed_burst",
+    "dash_combo",
+    "fan"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_woman_outlaw#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:46.708Z"
+}

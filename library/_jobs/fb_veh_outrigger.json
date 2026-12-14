@@ -1,0 +1,119 @@
+{
+ "job": "fb_veh_outrigger",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_outrigger",
+   "kind": "vehicle",
+   "name": "Outrigger Canoe",
+   "tags": [
+    "outrigger",
+    "canoe",
+    "vehicle",
+    "boat",
+    "tropical",
+    "island",
+    "water",
+    "long",
+    "carved",
+    "wooden",
+    "side",
+    "directional"
+   ],
+   "desc": "Vehicle: long carved wooden outrigger canoe with a side float on two poles and a small woven palm-leaf sail. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_outrigger.webp",
+   "w": 1591,
+   "h": 332,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 332,
+      "px": 87,
+      "py": 332
+     },
+     {
+      "x": 175,
+      "y": 6,
+      "w": 243,
+      "h": 326,
+      "px": 122,
+      "py": 326
+     },
+     {
+      "x": 420,
+      "y": 99,
+      "w": 369,
+      "h": 233,
+      "px": 185,
+      "py": 233
+     },
+     {
+      "x": 791,
+      "y": 11,
+      "w": 239,
+      "h": 321,
+      "px": 120,
+      "py": 321
+     },
+     {
+      "x": 1032,
+      "y": 3,
+      "w": 173,
+      "h": 329,
+      "px": 87,
+      "py": 329
+     }
+    ],
+    "top": [
+     {
+      "x": 1207,
+      "y": 174,
+      "w": 384,
+      "h": 158,
+      "px": 192,
+      "py": 79
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 332,
+      "px": 87,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.928,
+   "colors": [
+    "#683824",
+    "#a86636",
+    "#e8a668",
+    "#c88649",
+    "#857a37"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_outrigger#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:55.939Z"
+}

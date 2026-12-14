@@ -1,0 +1,121 @@
+{
+ "job": "fb_chr_night_clubber",
+ "group": "fb_folk_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_night_clubber",
+   "kind": "character",
+   "name": "Night Clubber",
+   "tags": [
+    "night",
+    "clubber",
+    "npc",
+    "adult",
+    "man",
+    "modern",
+    "pedestrian",
+    "nightlife",
+    "club",
+    "city",
+    "green",
+    "purple",
+    "brown",
+    "dark",
+    "skin"
+   ],
+   "desc": "NPC and passer-by of a modern place: an adult man with brown skin in a glittery purple jacket, dark jeans and neon green sneakers.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_night_clubber.webp",
+   "w": 936,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 85,
+      "h": 320,
+      "px": 40,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 87,
+      "y": 24,
+      "w": 188,
+      "h": 315,
+      "px": 96,
+      "py": 315
+     },
+     {
+      "x": 277,
+      "y": 23,
+      "w": 191,
+      "h": 316,
+      "px": 97,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 470,
+      "y": 5,
+      "w": 152,
+      "h": 334,
+      "px": 50,
+      "py": 334
+     },
+     {
+      "x": 624,
+      "y": 0,
+      "w": 147,
+      "h": 339,
+      "px": 51,
+      "py": 339
+     }
+    ],
+    "hurt": [
+     {
+      "x": 773,
+      "y": 19,
+      "w": 163,
+      "h": 320,
+      "px": 86,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.32,
+   "colors": [
+    "#4a4756",
+    "#371a08",
+    "#c87836",
+    "#676a73",
+    "#784766"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_night_clubber#0",
+    "batch": "fb_folk_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:29.765Z"
+}

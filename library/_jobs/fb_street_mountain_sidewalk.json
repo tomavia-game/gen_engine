@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_mountain_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_mountain_sidewalk",
+   "kind": "texture",
+   "name": "Mountain Sidewalk",
+   "tags": [
+    "mountain",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "narrow",
+    "edge",
+    "flat",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for mountain: a narrow edge of flat grey slate stepping stones with gravel between.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "texture/mountain/tex_fb_mountain_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.142,
+   "colors": [
+    "#888786",
+    "#696867",
+    "#a7a39b",
+    "#4a4947",
+    "#898657"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_mountain_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:31.764Z"
+}
