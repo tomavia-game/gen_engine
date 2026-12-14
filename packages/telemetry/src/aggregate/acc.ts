@@ -147,6 +147,16 @@ export interface GameAcc {
   game: string;
   /** Per published version ("0" = draft). */
   versions: Record<string, VerAcc>;
+  /**
+   * Only on an accumulator held in the export's private pending store: the export cursor it
+   * was saved at, so a repeated run does not fold a batch into it twice. Never in a file.
+   */
+  seen?: { day: string; key: string } | null;
+}
+
+/** Sessions that began play, over every version. */
+export function beganSessions(acc: GameAcc): number {
+  return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
 }
 
 export function newGameAcc(game: string): GameAcc {

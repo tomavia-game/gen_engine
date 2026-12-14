@@ -2,8 +2,9 @@
  * `telemetry/lessons.json` and `LESSONS.md`: findings across games. Each lesson is one plain
  * sentence written by code from its numbers, with its sample size. A lesson exists only when
  * its numbers pass a floor (enough players and games) and say something (a rate clearly
- * different from the rest of its group, or a plain failure such as many players never
- * getting past the first step); lessons are ranked by how far they are from the norm.
+ * worse than the rest of its group, or a plain failure such as many players never getting
+ * past the first step; win rates by difficulty and length are reported either way); lessons
+ * are ranked by how far they are from the norm.
  */
 import { Lessons, TELEMETRY_KINDS, type Lesson, type TelemetryKind } from "@gen/spec";
 import type { GameAcc } from "./acc";
@@ -160,11 +161,12 @@ function objectiveLessons(games: PlayedGame[]): Candidate[] {
         timeVsBot: r, groupTimeVsBot: r0, stuckPer: ratio(o.stuck, o.reach), helpPer: ratio(o.help, o.reach),
       };
       const sampleText = sample(o.games.size, o.reach);
-      if (normDrop !== null && propDiffers(drop, o.reach, normDrop)) {
+      // Only stages that lose clearly more players than the rest are worth a designer's time.
+      if (normDrop !== null && drop > normDrop && propDiffers(drop, o.reach, normDrop)) {
         const main = `In ${KIND_LABEL[kind]}, ${pct(drop)} of players who start a stage that asks them to ${verb} never finish it, against ${pct(normDrop)} for other stages ${sampleText}`;
         const extra = r !== null ? `it takes people a median of ${times(r)} times as long as the playtest bot` : null;
         out.push(lesson("objective", k, kind, main, extra, numbers, o.reach, o.games.size, Math.abs(drop - normDrop)));
-      } else if (r !== null && r0 !== null && o.ratios.length >= 2 && (r / r0 >= 1.5 || r / r0 <= 1 / 1.5)) {
+      } else if (r !== null && r0 !== null && o.ratios.length >= 2 && r / r0 >= 1.5) {
         const main = `In ${KIND_LABEL[kind]}, people take a median of ${times(r)} times as long as the playtest bot on stages that ask them to ${verb}, against ${times(r0)} times on other stages ${sampleText}`;
         out.push(lesson("objective", k, kind, main, null, numbers, o.reach, o.games.size, Math.min(1, Math.abs(Math.log(r / r0)) / Math.log(4))));
       }
@@ -205,7 +207,7 @@ function bossLessons(games: PlayedGame[]): Candidate[] {
       const first = x.first / x.fights;
       const never = 1 - x.wins / x.fights;
       const norm = fO > 0 ? firstO / fO : null;
-      const differs = norm !== null && propDiffers(first, x.fights, norm);
+      const differs = norm !== null && first < norm && propDiffers(first, x.fights, norm);
       if (!differs && never < BOSS_NEVER_WON) continue;
       const where = kind === "all" ? `On ${d} difficulty` : `In ${KIND_LABEL[kind]} on ${d} difficulty`;
       const main = `${where}, players beat a boss on the first try in ${pct(first)} of fights and never beat it in ${pct(never)} ${sample(x.games.size, x.fights, "fights")}`;
@@ -266,7 +268,7 @@ function onboardingLessons(games: PlayedGame[]): Candidate[] {
     const pastO = others.reduce((s, p) => s + Math.min(firstOf(p)!.s.done, p.v.began), 0);
     const rate = past / began;
     const norm = beganO > 0 ? pastO / beganO : null;
-    const differs = norm !== null && propDiffers(rate, began, norm);
+    const differs = norm !== null && rate < norm && propDiffers(rate, began, norm);
     if (!differs && rate >= FIRST_STEP_PASS) continue;
     const t = histQuantile(tDone, 0.5);
     const helpPer = help / began;
@@ -316,7 +318,7 @@ function mechanicLessons(games: PlayedGame[]): Candidate[] {
       // A cause other kinds of game do not have (no bosses, no police) is no finding.
       if (nO <= 0) continue;
       const r0 = nO / minutesO;
-      if (!rateDiffers(n, x.minutes, r0)) continue;
+      if (n / x.minutes <= r0 || !rateDiffers(n, x.minutes, r0)) continue;
       const r = n / x.minutes;
       const main = `In ${KIND_LABEL[kind]}, players are knocked down by ${CAUSE_LABEL[cause] ?? cause} ${times(r * 10)} times per ten minutes of play, against ${times(r0 * 10)} in other kinds of game ${sample(x.games, x.sessions)}`;
       out.push(lesson("mechanic", cause, kind, main, null, { per10min: r * 10, groupPer10min: r0 * 10, falls: n, minutes: x.minutes }, x.sessions, x.games, Math.abs(r - r0) / (r + r0)));
