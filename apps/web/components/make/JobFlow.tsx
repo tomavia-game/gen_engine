@@ -1,5 +1,6 @@
 "use client";
 
+import { failureLine } from "../../lib/failure";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -156,7 +157,8 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <Failure
         refusal={refused}
-        message={job.error}
+        // A refusal keeps the server's own reason; other failures get a plain sentence for their kind.
+        message={refused ? job.error : failureLine(job)}
         prompt={job.prompt}
         retrying={retrying}
         retryError={retryError}
