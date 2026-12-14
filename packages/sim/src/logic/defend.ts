@@ -147,7 +147,8 @@ function defendTargets(g: Game): Entity[] {
 
 /**
  * The defend target a wave or defend attacker goes for (issue #69): the nearest live target of an active
- * defend stage, when it is nearer to the attacker than the player is. Distances only, no randomness.
+ * defend stage that the player is not guarding (farther than DEFEND.threat from it), when it is nearer to the
+ * attacker than the player is. Distances only, no randomness.
  */
 export function siegeTarget(g: Game, e: Entity): Entity | undefined {
   const targets = defendTargets(g);
@@ -157,6 +158,9 @@ export function siegeTarget(g: Game, e: Entity): Entity | undefined {
   let best: Entity | undefined;
   let bd = p.alive ? d2(p.x, p.y) : Infinity;
   for (const t of targets) {
+    // A target the player stands guard over (within DEFEND.threat) is defended by the player: the attackers
+    // come for the player there, as they always did; a target left alone is what they go for.
+    if (p.alive && (p.x - t.x) ** 2 + (p.y - t.y) ** 2 <= DEFEND.threat * DEFEND.threat) continue;
     const d = d2(t.x, t.y);
     if (d < bd) { bd = d; best = t; }
   }
