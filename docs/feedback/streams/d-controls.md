@@ -36,6 +36,67 @@ Branch `claude/dazzling-turing-xmvez6-controls`. Budget share: $2. Request 2 in 
 - The web flow with the fixture pipeline (`PIPELINE=fake`): controls set on the sheet arrive in the built game's spec and in its hints.
 - A game with no `spec.controls` behaves as before (the fixtures' tests are unchanged).
 
+## Design (2026-12-14, stream lead)
+
+### What the code looks like today, in one paragraph
+
+Bindings are static tables in `packages/runtime/src/input/bindings.ts` (classic) and `openBindings.ts` (open worlds), read by `InputCore` (`core.ts`), `readPads` (`gamepad.ts`) and a few HUD listeners (`ui/open/keys.tsx` for the weapon-wheel hold, `ui/HelpGlyph.tsx` for "What now?"). Every key or button a player *reads* comes from one function, `controlLabel(action, kind, view, profile)`: glyphs, `TokenText` (the sim's `{jump}` tokens), the controls list in Pause and "What now?", `OpenKey`. The sim never sees a key. So: make the tables per-instance data compiled from one shared action table, make `controlLabel` read the bindings in force, and every hint follows.
+
+### The contract (`packages/spec/src/controls.ts`, new)
+
+- `ControlKind = "side" | "top" | "open"` (`controlKind(spec)`: `open` when `spec.open`, else `spec.meta.view`).
+- `CONTROL_ACTIONS`: one table. Each row: `id`, `name` (plain words), `kinds` it exists in, `context` (`foot`, `vehicle`, `build`, `menu`), `required`, per device whether it can be rebound, and for derived rows `follows` (an open world's vehicle and build rows are the same physical control as a foot row: Accelerate follows Move up, Handbrake follows Dash, Get out follows Interact, Place follows Attack; on a pad Accelerate and Brake are the analog triggers and are fixed).
+- `CONTROL_DEFAULTS[kind]`: the keyboard-and-mouse and gamepad bindings as they are today, exactly. Inputs are strings: `KeyboardEvent.code` (`"KeyW"`, `"Space"`), `"Mouse0".."Mouse2"`, pad button names (`"A"`, `"RB"`, `"LT"`, `"Up"`).
+- `ControlsSpec` (zod, all optional): `{ keyboard?: Record<actionId, string[]>, gamepad?: Record<actionId, string[]>, touch?: { stick?: "left" | "right", size?: "small" | "medium" | "large" } }`. **Sparse**: only actions that differ from the kind's defaults. At most three inputs per action. This one shape is used for `spec.controls` (the creator's defaults), `StartJobRequest.controls`, `PipelineInput.controls` and a player's own overrides in the browser.
+- `resolveControls(kind, game?, player?)`: defaults, then the game's, then the player's. `controlIssues(kind, controls)`: unknown action or input, an action that cannot be rebound on that device, a reserved input (Escape, Tab, Enter), a required action left with nothing, two actions of one context on one input. Pairs the engine already shares on purpose are listed in the table and allowed (open worlds: Space and the pad's B are Dash and, while a climb or jump is offered, Jump; the pad's X and Y are Attack and Special and, while a prompt shows choices, the second and third choice).
+- `fitControls(kind, controls)`: what is kept for a kind (entries for actions the kind lacks and entries that raise an issue are dropped), used by compile and by the player for stored overrides, so a stale or foreign entry can never break input.
+- `CONTROL_PRESETS`: keyboard "WASD" (default), "Arrow keys", "Left-handed" (IJKL with the actions on the left hand); gamepad "Standard" and "Southpaw-style alternate" (bumpers and triggers swapped with face buttons where it matters). `inputLabel(input)` gives the cap text ("W", "Space", "LMB", "RB").
+- Single optional fields elsewhere: `GameSpec.controls`, `StartJobRequest.controls`, `PipelineInput.controls`, and exports in `index.ts`. No change to `sim.ts`. One new API route type (`SaveControlsRequest`) in `api.ts`.
+
+### Runtime (`packages/runtime`)
+
+- `input/compiled.ts` (new): `compileBindings(kind, resolved)` produces what the core needs (key to button bit, key to direction, pause keys, intent keys, camera-turn keys, mouse buttons, pad button list, pad intents, the shared-key rules). A test proves that compiling the defaults gives the tables of today field for field, so a game without `spec.controls` and a player without overrides get exactly today's input; the existing input tests stay as they are.
+- `InputCore.setBindings(compiled)`, used by key, mouse and pad paths in place of the static tables; `GameInput.capture(fn)` hands the next key, mouse button or pad button to the rebinding screen without it reaching the game or the menu navigation.
+- `controlLabel` asks the bindings in force. For an action whose binding is the default it returns today's labels unchanged; for a changed one it derives the labels from the inputs (and the derived rows from the rows they follow). The weapon-wheel hold and the "What now?" key read the same bindings.
+- `player/controls.ts` (new): the player's overrides per game in `localStorage` (`gx.controls:<saveKey>`, the camera choice's pattern), fitted on load; `controlsSummary()` for stream H (which actions were rebound, per device, and the touch options; no key names).
+- Pause, Controls (`ui/screens/Controls.tsx`, new): the list for the device in use, grouped as today; choose a row, press the new key; a conflict names the other action and offers to swap; presets; "Reset to this game's controls"; touch options (stick side, button size). Saved at once. With the creator's callback present it also shows "Save as this game's controls".
+- Touch (`ui/TouchControls.tsx`, `ui/open/OpenTouch.tsx`): stick side mirrors the layout, size scales the buttons.
+
+### Before generation (`apps/web`, `packages/server`, `packages/pipeline`)
+
+- `apps/web/components/make/ControlsSection.tsx` and `apps/web/lib/controls.ts`: a folded "Controls" section on the sheet (one line in `Onboarding.tsx`, nothing restructured): presets, per-action rebinding by pressing a key or a pad button, conflicts shown, reset. It shows the actions of the kind the sheet's answers lead to. Sent only when something differs from the defaults.
+- Server: `parseControls` in `validate.ts` refuses a request with issues (400 with the issue in plain words); the job record carries it to the build (also through the plan review).
+- Pipeline: `PipelineInput.controls`; `applyControls(spec, controls)` in `packages/pipeline/src/compile/controls.ts` fits it to the kind of the game that was actually built and writes `spec.controls`, once, on the final spec. Absent input writes nothing, so the default path stays byte-identical (`identity.test.ts` untouched). The fixture pipeline does the same.
+
+### After generation, for the creator
+
+`POST /api/games/:id/controls { editToken, controls }`: validates against the game's kind, loads the newest bundle of the game, replaces `spec.controls` and publishes the result as the next version through stream F's publish function. No model call; not a revision. Until F's function lands, a stub of the same shape lives in `packages/server/src/controls/publish-stub.ts`: `publishVersion(deps, game, bundle, { reason: "controls" }) -> StoredGame`. The play page's creator area gets one button, "Save as this game's controls", next to E's Revise entry.
+
+### Decisions and their reasons
+
+1. **Sparse overrides, not full maps.** A stored game keeps following engine defaults for everything its creator did not touch, and a player's override survives the creator saving new defaults.
+2. **Vehicle and build rows follow foot rows in this round.** Driving reads the move keys through `drive.ts`; splitting them is a second input model for little gain. The table has the rows and the context, so splitting later is a data change.
+3. **Fixed: Escape (pause and back), Tab, Enter, mouse wheel, the number keys' weapon slots, the pad's Start, Back and analog triggers while driving.** They are either browser-sensitive or carry tap-and-hold meanings.
+4. **Labels are a module-level view of the bindings in force** (as `setLookLabels` already is), set by the player shell. Two live players on one page would share it; the site never does that (the screenshot taker is hidden and takes no input).
+5. **The server validates against the kind the answers lead to; compile fits again to the kind that was built.** A game that falls back from open world to top view must not ship bindings for actions it lacks.
+6. **Touch "bindings" are layout options**, since a touch button is its own label.
+
+### Order and workers
+
+| Step | Who | What |
+|---|---|---|
+| 0 | lead | `spec/controls.ts` with tests, the optional fields, the interface additions in `runtime/src/contracts.ts` and `input/dom.ts` as types |
+| 1 | worker A | Runtime input: compiled bindings, core, pad, capture, labels, wheel and help keys, persistence, summary |
+| 1 | worker B | Runtime UI: Pause Controls screen, touch options (against the step 0 interface) |
+| 1 | worker C | Web sheet section, server validation and route, pipeline carry and `applyControls`, fixture pipeline, play page button, publish stub |
+| 2 | lead | Merge, review, fix |
+| 3 | worker D | Headless checks: side-view and open-world fixtures in the real player (rebind, new key works, old does not, hint shows it, survives reload); the web flow with `PIPELINE=fake` |
+| 4 | lead | Whole suite, docs, hand-in |
+
+### Spend
+
+$0 so far. Nothing in this stream needs a model call.
+
 ## Notes and log
 
-(The lead of this stream writes here.)
+- 2026-12-14: design written and pushed.
