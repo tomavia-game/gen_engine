@@ -5,7 +5,7 @@ import { EstTag, JudgedTag, kindLabel, modelHref, SubNav, suiteHref } from "../.
 import styles from "../../../../components/evals/evals.module.css";
 import { expectedSubjects, loadEvals, loadRun } from "../../../../lib/evals/data";
 import { betterWords, formatDate, shortCommit, UNIT_WORDS } from "../../../../lib/evals/format";
-import { JUDGING_TEXT, METHOD_INTRO, PRICES_TEXT, RANKING_TEXT } from "../../../../lib/evals/method-text";
+import { FINDINGS_TEXT, JUDGING_TEXT, LIVE_CONTEXT_TEXT, METHOD_INTRO, PRICES_TEXT, RANKING_TEXT } from "../../../../lib/evals/method-text";
 import { coverage, unrankedRuns } from "../../../../lib/evals/rank";
 
 export const dynamic = "force-static";
@@ -68,6 +68,24 @@ export default function MethodPage() {
         </h2>
         <div className={styles.prose}>
           {PRICES_TEXT.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="findings">
+        <h2 id="findings">What the ranked runs found</h2>
+        <div className={styles.prose}>
+          {FINDINGS_TEXT.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="live">
+        <h2 id="live">Beside the live site</h2>
+        <div className={styles.prose}>
+          {LIVE_CONTEXT_TEXT.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>

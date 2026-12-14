@@ -29,7 +29,10 @@ gold_fresh() {
 run() { scripts/heavy.sh pnpm --filter @gen/evals eval "$@" --resume 2>&1 | grep -E "ok,|FAILED|rror" | cut -c1-260; }
 for s in "${suites[@]}"; do
   case "$s" in
-    image-gen) for m in gpt-image-2.6-flare gpt-image-2.6-sunburst gpt-image-2.5-flare gpt-image-2.5-sunburst; do run image-gen --model "$m"; done ;;
+    image-gen)
+      # The two models the product uses get every item, sprite edits included; the older model the sheets only.
+      for m in gpt-image-2.6-flare gpt-image-2.6-sunburst; do run image-gen --model "$m"; done
+      run image-gen --model gpt-image-2.5-flare --items character,enemy,boss,vehicle,props,texture,effects,items,backdrop ;;
     match)
       if [ "${EVALS_ALLOW_STALE:-0}" != 1 ] && ! gold_fresh; then
         echo "not running match: the gold set is stale (relabel it, or set EVALS_ALLOW_STALE=1)" >&2
