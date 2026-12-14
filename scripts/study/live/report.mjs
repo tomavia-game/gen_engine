@@ -20,6 +20,8 @@ export function writeReport(run, out) {
   L.push(`- View: ${run.view}${run.open ? `, open world (${run.family})` : ""}; renderer ${run.renderers.map((r) => r.kind + (r.fallback ? " (fallback)" : "")).join(" -> ") || "?"}; camera ${run.camera}; size ${run.size}${run.touch ? " (touch)" : ""}`);
   L.push(`- Mode: ${run.mode}${run.fromState ? `; started from ${run.fromState}` : ""}; started ${run.startedAt}`);
   L.push(`- Played ${simSec.toFixed(0)} sim seconds in ${(wall / 60).toFixed(1)} wall minutes (${wall ? (simSec / wall).toFixed(2) : "?"} sim s per wall s)${run.budgetHit ? "; stopped by the budget" : ""}${run.crash ? "; the script crashed (see below)" : ""}`);
+  const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);
+  if (fps.length) L.push(`- Frame rate on this machine: median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
   L.push(`- Quests done: ${questsDone}; ${firstInjection ? `first injected jump at sim ${firstInjection.sim}s (${firstInjection.stuckAt ?? ""})` : "no injected jump"}`);
   L.push(`- Ending: ${ending ? `${ending.beat.replace("ending_", "")} at sim ${ending.sim}s${run.injected.length ? ` (with ${run.injected.length} injected jump(s))` : " (played through without injection)"}` : "not reached"}`);
   if (run.gaveUp) L.push(`- Gave up at: "${run.gaveUp.guide}" (${run.gaveUp.area} ${run.gaveUp.pos?.join(",")})`);
@@ -49,7 +51,7 @@ export function writeReport(run, out) {
   for (const e of dedupe(run.errors, (x) => x.text.slice(0, 160))) rows.push(["error", e.kind, `tick ${e.tick}${e.n > 1 ? ` (x${e.n})` : ""}`, e.text.slice(0, 300), ""]);
   for (const r of dedupe(run.failedRequests, (x) => x.url)) rows.push(["network", r.status ? `HTTP ${r.status}` : r.why, `tick ${r.tick}${r.n > 1 ? ` (x${r.n})` : ""}`, r.url, ""]);
   for (const d of dom) rows.push(["hud", d.kind, `first tick ${d.tick}, seen ${d.count}x`, `${d.what}${d.rect ? ` @${d.rect.x},${d.rect.y} ${d.rect.w}x${d.rect.h}` : ""}`, d.first]);
-  for (const st of run.stuck) rows.push(["stuck", `episode ${st.episode}`, `sim ${st.sim}s`, `${st.area}${st.region ? `/${st.region}` : ""} at ${st.pos?.join(",")}: "${st.guide ?? "(no guide)"}"${st.how ? ` how "${st.how}"` : ""}; ${st.dist === null ? "no marker in this area" : `${st.dist} tiles from ${st.target?.label ?? "the marker"}`}; tried ${st.tried.join(", ")}`, st.shot]);
+  for (const st of run.stuck) rows.push(["stuck", `episode ${st.episode}`, `sim ${st.sim}s`, `${st.area}${st.region ? `/${st.region}` : ""} at ${st.pos?.join(",")}: "${st.guide ?? "(no guide)"}"${st.how ? ` how "${st.how}"` : ""}; ${st.dist === null ? "no marker in this area" : `${st.dist} tiles from ${st.target?.label ?? "the marker"}`}${st.noRoute ? " (no walkable way to it on the live map)" : ""}; tried ${st.tried.join(", ")}`, st.shot]);
   for (const j of run.injected) rows.push(["injected", "jump", `sim ${j.sim}s`, j.what, ""]);
   for (const d of run.deaths) rows.push(["death", d.boss ? `boss ${d.boss}` : "fall", `sim ${d.sim}s`, `${d.area}${d.region ? `/${d.region}` : ""} at ${d.pos?.join(",")}: ${d.text || "(no death text)"}${d.nearest ? `; nearest foe ${d.nearest}` : ""}`, ""]);
   for (const r of run.renderers.slice(1)) rows.push(["renderer", r.fallback ? "fallback" : "switch", `tick ${r.tick}`, `now ${r.kind}`, ""]);

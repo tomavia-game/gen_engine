@@ -518,6 +518,8 @@ export class Player {
       }
       this.routeFor = key;
       this.routeAge = 0;
+      // No way on foot to the marker (a closed door, a gap, water): head straight at it and say so.
+      this.noRoute = !this.route;
       if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];
     }
     // Follow the route cell by cell (nav.mjs stepAlong); "blocked" counts slices without movement.
@@ -831,9 +833,9 @@ export class Player {
     const info = {
       area: s.area, region: s.o?.region, pos: [+(px ?? 0).toFixed(1), +(py ?? 0).toFixed(1)], guide: s.guide?.text, how: s.guide?.how, why: s.guide?.why,
       target: t, dist: Number.isFinite(dist) ? +dist.toFixed(1) : null, quests: s.quests.filter((x) => x.state === "active").map((x) => `${x.id}#${x.stage} ${x.instruction} (${x.progress}/${x.goal})`),
-      tried, episode: P.episodes, sim: h.simSec(s), vehicle: s.o?.vehicle?.name ?? "", recent: this.recent ?? [],
+      noRoute: !!this.noRoute, tried, episode: P.episodes, sim: h.simSec(s), vehicle: s.o?.vehicle?.name ?? "", recent: this.recent ?? [],
     };
-    const file = await h.shot(`stuck_${P.episodes}`, `${s.guide?.text ?? "(no guide)"} | ${dist === Infinity ? "no marker here" : `${info.dist} tiles from the marker`}`);
+    const file = await h.shot(`stuck_${P.episodes}`, `${s.guide?.text ?? "(no guide)"} | ${dist === Infinity ? "no marker here" : `${info.dist} tiles from the marker`}${this.noRoute ? " | no walkable way to the marker" : ""}`);
     h.run.stuck.push({ ...info, shot: file, tick: s.tick });
     h.log({ kind: "stuck", ...info, shot: file, tick: s.tick });
     if (P.episodes === 1) {

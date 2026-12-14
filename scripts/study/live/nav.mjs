@@ -30,6 +30,23 @@ export function routeTop([from, to, margin, maxCells]) {
       cost[y * w + x] = k;
     }
   }
+  // Closed doors are solid in the grid but open when walked into (or with the key in the bag): passable,
+  // at a cost, so the route goes through a door rather than finding no way at all.
+  const inv = s.player.inventory || {};
+  for (const sp of area.spawns || []) {
+    if (sp.kind !== "object") continue;
+    const def = (c.spec.objects || []).find((o) => o.id === sp.ref);
+    if ((def?.type ?? sp.objectType) !== "door") continue;
+    const g = sp.props?.gate ?? def?.gate;
+    if (g && (g.kind === "key" || g.kind === "items") && (inv[g.ref] ?? 0) < (g.n || 1)) continue;
+    if (g && g.kind !== "key" && g.kind !== "items") continue;
+    const dw = sp.props?.w ?? 1, dh = sp.props?.h ?? 1;
+    for (let yy = Math.floor(sp.y); yy < Math.ceil(sp.y + dh); yy++) {
+      for (let xx = Math.floor(sp.x); xx < Math.ceil(sp.x + dw); xx++) {
+        if (xx >= x0 && xx <= x1 && yy >= y0 && yy <= y1 && cost[(yy - y0) * w + (xx - x0)] === Infinity) cost[(yy - y0) * w + (xx - x0)] = 3;
+      }
+    }
+  }
   const idx = (x, y) => (y - y0) * w + (x - x0);
   const sx = Math.floor(from.x), sy = Math.floor(from.y), gx = Math.floor(to.x), gy = Math.floor(to.y);
   if (sx < x0 || sx > x1 || sy < y0 || sy > y1) return null;
