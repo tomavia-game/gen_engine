@@ -43,14 +43,16 @@ const base = (arg("base") ?? `http://localhost:${port}`).replace(/\/+$/, "");
 const data = arg("data") ?? (ownServer ? mkdtempSync(join(tmpdir(), "gen-tel-e2e-")) : null);
 const out = arg("out", join(data ?? tmpdir(), "telemetry-out"));
 mkdirSync(out, { recursive: true });
-const env = { ...process.env, PORT: String(port), STORAGE: "local", PIPELINE: "fake", API_ORIGIN: "local", ...(data ? { DATA_DIR: data } : {}), SHOTS_WAIT_MS: "0", FAKE_PIPELINE_STEP_MS: "5", NEXT_TELEMETRY_DISABLED: "1", PUBLIC_BASE_URL: base };
+// Started as scripts/flows.sh starts the site: the API in process, the fixture pipeline, its own data folder.
+const env = { ...process.env, PORT: String(port), STORAGE: "local", PIPELINE: "fake", ...(data ? { DATA_DIR: data } : {}), FAKE_PIPELINE_STEP_MS: "400", NEXT_TELEMETRY_DISABLED: "1" };
+delete env.NEXT_PUBLIC_MOCK_API;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(`[telemetry ${new Date().toISOString().slice(11, 19)}]`, ...a);
 
 let server = null;
 let serverLog = "";
 if (ownServer) {
-  server = spawn("pnpm", ["--filter", "@gen/web", "exec", "next", "dev", "-p", String(port)], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
+  server = spawn("pnpm", ["exec", "next", "dev", "-p", String(port)], { cwd: join(root, "apps", "web"), env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   server.stdout.on("data", (d) => (serverLog += d));
   server.stderr.on("data", (d) => (serverLog += d));
 }
