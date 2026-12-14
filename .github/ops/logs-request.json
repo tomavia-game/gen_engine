@@ -1,9 +1,8 @@
 {
-  "note": "2026-12-14 the build record of a finished round B job that began after the permission fix (what the reference check loaded and decided), and its worker lines",
+  "note": "2026-12-14 every worker line of the invocation that built a round B job after the permission fix (what the reference check logged)",
   "group": "worker",
   "pattern": "iwgprd7tzkm4bisy",
-  "minutes": 45,
-  "context": false,
-  "limit": 60,
-  "record": "iwgprd7tzkm4bisy"
+  "minutes": 50,
+  "context": true,
+  "limit": 400
 }
