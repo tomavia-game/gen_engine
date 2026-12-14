@@ -467,13 +467,15 @@ const guidance = css`
   .gx-tl{max-width:22cqw}
   .gx-tc{left:40cqw;width:min(30em,34cqw)}
   .gx-quests{max-width:min(21em,28cqw);min-width:min(13em,28cqw)}
-  /* The narrower column wraps its hint to more lines: the banners start lower. */
-  .gx-ui .gx-tc.has-boss~.gx-center{top:calc(var(--gx-et) + 17em)}
 }
 /* #126: the boss bar and its caption head the top-centre column (play/layout.ts, bossSlot); the
    banners start below the tallest column (bar, caption, wave counter, a two-line hint). */
 .gx-tc.has-boss .gx-boss{width:100%}
 .gx-ui .gx-tc.has-boss~.gx-center{top:calc(var(--gx-et) + 12em)}
+/* In a tall or narrow window the narrower column wraps its hint to more lines: the banners start lower. */
+@container (max-aspect-ratio:3/2){
+  .gx-ui .gx-tc.has-boss~.gx-center{top:calc(var(--gx-et) + 17em)}
+}
 .gx-ui[data-kind="touch"] .gx-tc.has-boss .gx-hint{margin-top:0}
 `;
 
