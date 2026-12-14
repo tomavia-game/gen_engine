@@ -4,9 +4,10 @@
 // openBindings.ts). It is a simple player on purpose: where it makes no progress for a while it
 // records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
-import { routeTop, roadRoute, sideProbe, project } from "./nav.mjs";
+import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys } from "./nav.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
+const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
 
 /** A guide/quest signature that ignores running counts, so "2 of 5" ticking up is progress, not a new step. */
 const norm = (t) => (t || "").replace(/\d+/g, "#");
@@ -451,6 +452,7 @@ export class Player {
     // Fight what is close and hostile, unless the step is a drive.
     // Running from the law is not a fight unless the step says so.
     const fleeing = s.o?.wanted > 0 && !/defeat|fight|take down|kill|shoot|destroy|clear/i.test(s.guide?.text ?? "");
+    this.note(s, foe, tgt);
     if (foe && !fleeing && !s.o?.vehicle && (foe.d < (s.view === "side" ? 2.6 : 2.4) || (foe.kind === "boss" && foe.d < 8))) return this.fight(s, foe);
     if (s.o?.vehicle) return this.drive(s, tgt);
     if (tgt && !tgt.escape && dist < this.reachFor(s)) return this.interact(s, tgt);
@@ -458,6 +460,13 @@ export class Player {
     // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
     return this.wander(s);
+  }
+
+  /** What the player is about to do, kept for the stuck report (and logged each slice with --trace). */
+  note(s, foe, tgt) {
+    const r = { tick: s.tick, pos: [+s.x.toFixed(2), +s.y.toFixed(2)], keys: [...this.h.keys.held].join("+"), foe: foe ? `${foe.ref}@${foe.d}${foe.los ? "" : " (hidden)"}` : "", to: tgt ? [+tgt.x.toFixed(1), +tgt.y.toFixed(1)] : null, next: this.route?.[0] ? [this.route[0].x, this.route[0].y] : null };
+    this.recent = [...(this.recent ?? []).slice(-7), r];
+    if (this.h.opts.trace) this.h.log({ kind: "act", ...r });
   }
 
   /** A point well outside the search circle, away from its centre (or straight on when there is none). */
@@ -479,7 +488,8 @@ export class Player {
   }
 
   foe(s) {
-    return s.near.find((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0) ?? null;
+    this.ignored ??= new Map();
+    return s.near.find((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0 && n.los && !((this.ignored.get(n.id) ?? -1) > s.tick)) ?? null;
   }
 
   /** Keys for a ground direction (dx, dy in world tiles), camera-relative in open worlds. */
@@ -510,10 +520,16 @@ export class Player {
       this.routeAge = 0;
       if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];
     }
-    const pts = this.route;
-    while (pts.length > 1 && Math.hypot(pts[0].x - s.x, pts[0].y - s.y) < 0.7) pts.shift();
-    const p = pts[0];
-    const keys = this.dirKeys(s, p.x - s.x, p.y - s.y);
+    // Follow the route cell by cell (nav.mjs stepAlong); "blocked" counts slices without movement.
+    const moved = this.lastWalk ? Math.hypot(s.x - this.lastWalk.x, s.y - this.lastWalk.y) : 1;
+    this.blocked = moved < 0.04 ? (this.blocked ?? 0) + 1 : 0;
+    this.lastWalk = { x: s.x, y: s.y };
+    if (this.blocked >= 6) this.route = null;
+    const st = stepAlong({ x: s.x, y: s.y }, this.route ?? [{ x: tgt.x, y: tgt.y }], this.blocked);
+    const p = st.q;
+    // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
+    // (Z and X) and walk forward, as a person steers with those cameras (open-shell.mjs, steer).
+    const keys = s.open && s.cam && s.cam !== "overhead" ? this.steerKeys(s, p) : this.axisDirKeys(s, st.dx, st.dy);
     // Run on long stretches in open worlds (Space is sprint there), as a person would.
     if (s.open && Math.hypot(tgt.x - s.x, tgt.y - s.y) > 25 && !/sneak|quiet|unseen|tail/i.test(s.guide?.how ?? "")) keys.push("Space");
     // A long way on foot in a city: take a car, as the how line suggests.
@@ -527,7 +543,41 @@ export class Player {
       }
     }
     await h.keys.hold(keys);
-    await h.waitTicks(SLICE);
+    await h.waitTicks(WALK_SLICE);
+  }
+
+  /** Keys for a thresholded world offset: overhead regional games directly, open worlds camera-relative. */
+  axisDirKeys(s, dx, dy) {
+    if (!s.open) return axisKeys(dx, dy);
+    const yaw = s.yaw;
+    const f = dx * Math.sin(yaw) - dy * Math.cos(yaw);
+    const r = dx * Math.cos(yaw) + dy * Math.sin(yaw);
+    return axisKeys(Math.abs(r) > 0.2 ? r : 0, Math.abs(f) > 0.2 ? -f : 0);
+  }
+
+  /** Forward plus a turn key toward p (camera-relative steering for the chase and first-person views). */
+  steerKeys(s, p) {
+    const bx = p.x - s.x, by = p.y - s.y;
+    const fx = Math.sin(s.yaw), fy = -Math.cos(s.yaw);
+    const ang = Math.atan2(fx * by - fy * bx, fx * bx + fy * by);
+    const keys = Math.abs(ang) > 1.6 ? [] : ["KeyW"];
+    if (Math.abs(ang) > 0.25) keys.push(ang > 0 ? "KeyX" : "KeyZ");
+    return keys;
+  }
+
+  /** Turn the view to face p (chase and first person), so an attack or a use goes where the person looks. */
+  async face(s, p) {
+    if (!s.open || !s.cam || s.cam === "overhead") return;
+    for (let i = 0; i < 8; i++) {
+      const n = (await this.h.S()) ?? s;
+      const bx = p.x - n.x, by = p.y - n.y;
+      const fx = Math.sin(n.yaw), fy = -Math.cos(n.yaw);
+      const ang = Math.atan2(fx * by - fy * bx, fx * bx + fy * by);
+      if (Math.abs(ang) < 0.2) break;
+      await this.h.keys.hold([ang > 0 ? "KeyX" : "KeyZ"]);
+      await this.h.waitTicks(Math.max(3, Math.min(20, Math.round(Math.abs(ang) * 12))));
+      await this.h.keys.release();
+    }
   }
 
   async wander(s) {
@@ -552,11 +602,13 @@ export class Player {
       return;
     }
     if (/\{craft\}/.test(how)) return this.craft(s);
+    if (/\{build\}/.test(how)) return this.build(s, tgt);
     if (/\{item\}/.test(how)) {
       await h.keys.tap("KeyF", 4);
       await h.waitTicks(10);
       return;
     }
+    await this.face(s, tgt);
     this.interactTries++;
     if (/hold \{interact\}/i.test(how)) await h.keys.tap("KeyE", 45);
     else await h.keys.tap("KeyE", 3);
@@ -592,14 +644,55 @@ export class Player {
     await h.page.waitForTimeout(600);
   }
 
+  /** Build mode: pick the block the step names from the hotbar, aim beside the marker and place it. */
+  async build(s, tgt) {
+    const { h } = this;
+    await this.press("KeyB");
+    await h.page.waitForTimeout(800);
+    const picked = await h.page.evaluate((text) => {
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      const item = c.spec.items.filter((i) => i.name && text.includes(i.name)).sort((a, b) => b.name.length - a.name.length)[0];
+      const b = item && [...document.querySelectorAll(".gx-ow-hot")].find((x) => (x.getAttribute("aria-label") || "").startsWith(`${item.name},`));
+      if (b) b.click();
+      return b ? item.name : "";
+    }, s.guide?.text ?? "");
+    if (!this.seen.menu.has("build-shot")) {
+      this.seen.menu.add("build-shot");
+      await h.shot("build_mode", `${picked || "(no block picked)"}: ${s.guide?.text}`);
+    }
+    // A free spot next to the player, toward the marker.
+    const dx = tgt.x - s.x, dy = tgt.y - s.y, l = Math.hypot(dx, dy) || 1;
+    const spot = { x: Math.floor(s.x + (dx / l) * 1.6) + 0.5, y: Math.floor(s.y + (dy / l) * 1.6) + 0.5 };
+    await this.aim(s, spot);
+    await h.waitTicks(6);
+    await h.page.mouse.down();
+    await h.waitTicks(6);
+    await h.page.mouse.up();
+    await h.waitTicks(10);
+    const n = await h.S();
+    h.log({ kind: "build", picked, spot, ok: n?.o?.build?.ok, why: n?.o?.build?.why, tick: s.tick });
+    if (n?.o?.build) await this.press("KeyB");
+    await h.waitTicks(6);
+  }
+
   /** Aim the mouse at a world point (open worlds and twin-stick games aim with it). */
   async aim(s, p) {
+    await this.face(s, p);
     const sp = await this.h.page.evaluate(project, [p.x, p.y]);
     if (sp && sp.visible) await this.h.page.mouse.move(sp.x, sp.y);
   }
 
   async fight(s, foe) {
     const { h } = this;
+    // A foe whose health does not move for a while cannot be hit from here (out of reach, invulnerable
+    // for now): leave it be for half a minute and get on with the step.
+    const f = this.fighting;
+    if (!f || f.id !== foe.id || f.hp !== foe.hp) this.fighting = { id: foe.id, hp: foe.hp, since: s.tick };
+    else if ((s.tick - f.since) / 60 > 8) {
+      this.ignored.set(foe.id, s.tick + 30 * 60);
+      h.log({ kind: "gave-up-foe", foe: foe.ref, id: foe.id, d: foe.d, tick: s.tick });
+      this.fighting = null;
+    }
     await this.aim(s, foe);
     const dx = foe.x - s.x, dy = foe.y - s.y;
     let keys;
@@ -738,7 +831,7 @@ export class Player {
     const info = {
       area: s.area, region: s.o?.region, pos: [+(px ?? 0).toFixed(1), +(py ?? 0).toFixed(1)], guide: s.guide?.text, how: s.guide?.how, why: s.guide?.why,
       target: t, dist: Number.isFinite(dist) ? +dist.toFixed(1) : null, quests: s.quests.filter((x) => x.state === "active").map((x) => `${x.id}#${x.stage} ${x.instruction} (${x.progress}/${x.goal})`),
-      tried, episode: P.episodes, sim: h.simSec(s), vehicle: s.o?.vehicle?.name ?? "",
+      tried, episode: P.episodes, sim: h.simSec(s), vehicle: s.o?.vehicle?.name ?? "", recent: this.recent ?? [],
     };
     const file = await h.shot(`stuck_${P.episodes}`, `${s.guide?.text ?? "(no guide)"} | ${dist === Infinity ? "no marker here" : `${info.dist} tiles from the marker`}`);
     h.run.stuck.push({ ...info, shot: file, tick: s.tick });

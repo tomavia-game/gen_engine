@@ -103,12 +103,8 @@ export function routeTop([from, to, margin, maxCells]) {
   if (end < 0) return null;
   const cells = [];
   for (let i = end; i >= 0; i = prev[i]) cells.unshift({ x: (i % w) + x0 + 0.5, y: Math.floor(i / w) + y0 + 0.5 });
-  // Thin: keep a point where the direction changes.
-  const pts = [];
-  for (let k = 1; k < cells.length; k++) {
-    const a = cells[k - 1], b = cells[k], n2 = cells[k + 1];
-    if (!n2 || Math.sign(b.x - a.x) !== Math.sign(n2.x - b.x) || Math.sign(b.y - a.y) !== Math.sign(n2.y - b.y)) pts.push(b);
-  }
+  // Every cell, so a walker following a point a couple of cells ahead never strays far off the way.
+  const pts = cells.slice(1);
   pts.push({ x: to.x, y: to.y });
   return pts;
 }
@@ -201,4 +197,45 @@ export function project([x, y]) {
   // HUD coordinates are relative to the player's host element.
   const b = document.querySelector("[data-gen-player]").getBoundingClientRect();
   return { x: b.left + p.x, y: b.top + p.y, visible: p.visible };
+}
+
+/**
+ * Node side: where to head next along a route of cell centres (routeTop), from p. Drops the cells
+ * already passed and returns the world offset to steer by: toward the next cell, with each axis
+ * counted only when it is off by more than a little, so the 8-way keys go diagonal exactly when
+ * both axes need it and a walker hugging one side of a corridor recentres before a corner.
+ * `blocked` (no movement last time) nudges sideways off the wall.
+ */
+export function stepAlong(p, route, blocked = 0) {
+  let ni = 0, nd = Infinity;
+  for (let i = 0; i < Math.min(route.length, 14); i++) {
+    const d = Math.hypot(route[i].x - p.x, route[i].y - p.y);
+    if (d < nd) (nd = d), (ni = i);
+  }
+  // Head for the cell after the nearest one, so the point steered at is always ahead.
+  route.splice(0, nd < 1.2 ? ni + 1 : ni);
+  if (!route.length) route.push(p);
+  const q = route[0];
+  let dx = q.x - p.x, dy = q.y - p.y;
+  const far = route[Math.min(route.length - 1, 3)];
+  // On a straight run, look a few cells ahead for the main direction; keep the small correction.
+  const mx = Math.abs(dx) > 0.22 ? dx : 0, my = Math.abs(dy) > 0.22 ? dy : 0;
+  let ox = mx || (Math.abs(far.x - p.x) > 0.22 ? far.x - p.x : 0), oy = my || (Math.abs(far.y - p.y) > 0.22 ? far.y - p.y : 0);
+  if (blocked) {
+    // Slide: try the other axis alone, alternating.
+    if (blocked % 2) ox = 0;
+    else oy = 0;
+    if (!ox && !oy) ox = blocked % 4 < 2 ? 1 : -1;
+  }
+  return { dx: ox, dy: oy, q };
+}
+
+/** Keys for a world offset with the overhead view (screen up is -y): an axis counts when non-zero. */
+export function axisKeys(dx, dy) {
+  const k = [];
+  if (dy < 0) k.push("KeyW");
+  else if (dy > 0) k.push("KeyS");
+  if (dx < 0) k.push("KeyA");
+  else if (dx > 0) k.push("KeyD");
+  return k;
 }

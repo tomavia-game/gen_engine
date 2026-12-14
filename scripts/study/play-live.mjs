@@ -27,9 +27,10 @@
 //   --touch            a phone: touch emulated (the HUD's touch layout); input is still keys
 //   --shot-every SEC   a periodic screenshot every SEC sim seconds (default 30)
 //   --max-shots N      cap on screenshots (default 300)
-//   --stuck SEC        sim seconds without progress before a stuck beat (default 40)
+//   --stuck SEC        sim seconds without progress before a stuck beat (default 40, 25 in tour mode)
 //   --choice first|vary  dialogue answers (default first)
 //   --sim-limit SEC    stop after this many sim seconds of play (default none)
+//   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
 import { createRequire } from "node:module";
@@ -77,7 +78,7 @@ const mode = arg("mode", "guide");
 const touch = flag("touch");
 const shotEvery = Number(arg("shot-every", "30"));
 const maxShots = Number(arg("max-shots", "300"));
-const stuckSec = Number(arg("stuck", "40"));
+const stuckSec = Number(arg("stuck", mode === "tour" ? "25" : "40"));
 const choice = arg("choice", "first");
 const perState = Number(arg("per-state", "90"));
 const simLimit = Number(arg("sim-limit", "0"));
@@ -229,6 +230,12 @@ async function shot(beat, note = "", opts = {}) {
     return "";
   }
   if (!opts.raw && s?.open) await settle(opts.settle ?? 20000);
+  // On a phone the keys the script plays with switch the HUD to its keyboard layout; a touch on an empty
+  // spot of the world brings back the touch layout a player would see (as open-shell.mjs does).
+  if (touch && !opts.raw && s?.mode === "playing") {
+    await page.touchscreen.tap(W * 0.5, H * 0.32).catch(() => {});
+    await page.waitForTimeout(400);
+  }
   const n = String(++run.shots).padStart(3, "0");
   const safe = beat.replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48);
   const file = `${n}-${safe}.png`;
@@ -261,6 +268,7 @@ function record(beat, note, file, s) {
   const rec = {
     kind: "beat", beat, note, shot: file, tick: s?.tick, sim: simSec(s), mode: s?.mode, area: s?.area, region: s?.o?.region,
     pos: s?.x !== undefined ? [+s.x.toFixed(1), +s.y.toFixed(1)] : null, hp: s ? `${Math.round(s.hp)}/${s.maxHp}` : "",
+    fps: s?.fps, renderer: s?.kind, info: s?.info ?? undefined,
     guide: s?.guide ? { text: s.guide.text, how: s.guide.how, why: s.guide.why, target: s.guide.t } : null,
     stage: s?.quests?.filter((q) => q.state === "active").map((q) => `${q.id}#${q.stage} ${q.progress}/${q.goal}`).join(", "),
   };
@@ -295,7 +303,7 @@ const keys = {
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
   inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace") },
 };
 
 // ---------------------------------------------------------------- the run

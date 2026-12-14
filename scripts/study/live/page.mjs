@@ -28,7 +28,19 @@ export function initScript(o) {
   }
   // Events too frequent to log one by one are counted instead.
   const NOISY = new Set(["move_fx", "shake", "hitstop", "flash", "attack", "shoot", "tell", "spawn", "hit", "blocked", "ambience", "crash", "block", "weapon", "say", "save", "clock_tick"]);
-  const st = (window.__study = { events: [], counts: {}, taps: 0 });
+  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0 });
+  // Frames per second of the page (the renderer draws once per animation frame).
+  let frames = 0, since = performance.now();
+  const count = (t) => {
+    frames++;
+    if (t - since >= 2000) {
+      st.fps = +((frames * 1000) / (t - since)).toFixed(1);
+      frames = 0;
+      since = t;
+    }
+    requestAnimationFrame(count);
+  };
+  requestAnimationFrame(count);
   setInterval(() => {
     const c = document.querySelector("[data-gen-player]")?.__genPlayer;
     const sim = c?.sim;
@@ -65,7 +77,15 @@ export function snapshot() {
       if (e.id === pe.id || e.hp <= 0) continue;
       if (e.kind !== "enemy" && e.kind !== "boss" && e.kind !== "npc" && e.kind !== "vehicle" && e.kind !== "creature" && e.kind !== "pickup" && e.kind !== "object") continue;
       const d = Math.hypot(e.x - pe.x, e.y - pe.y);
-      if (d < 14) near.push({ id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0 });
+      // In sight: nothing solid on the straight line between (a foe behind a wall is not one to fight).
+      let los = true;
+      if (d < 14 && c.sim?.solidAt) {
+        const n = Math.ceil(d / 0.3);
+        const top = c.spec.meta.view !== "side";
+        const py = top ? pe.y : pe.y - pe.h / 2, ey = top ? e.y : e.y - e.h / 2;
+        for (let k = 1; k < n && los; k++) if (c.sim.solidAt(pe.x + ((e.x - pe.x) * k) / n, py + ((ey - py) * k) / n)) los = false;
+      }
+      if (d < 14) near.push({ los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0 });
     }
     near.sort((a, b) => a.d - b.d);
   }
@@ -91,7 +111,7 @@ export function snapshot() {
       build: o.build ? { ok: o.build.ok, why: o.build.why } : null, nearby: o.nearby ?? null, needs: o.needs ?? null, job: o.job ?? null,
       call: o.call ? { name: o.call.name, text: o.call.text } : null, waypoint: o.waypoint,
     } : null,
-    fallback: !!document.querySelector("[data-gen-fallback]"),
+    fallback: !!document.querySelector("[data-gen-fallback]"), fps: window.__study?.fps ?? 0,
     info: r?.info ? { calls: r.info.calls, tris: r.info.triangles, texMB: r.info.texMB } : null,
   };
 }
