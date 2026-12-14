@@ -4,7 +4,7 @@
  * steps back to that distance while the conversation is open, never into a wall, and walking is untouched.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { TOP } from "@gen/spec";
+import { Tile, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import { Game } from "../game";
 import { startDialogue } from "../logic/dialogue";
@@ -76,6 +76,19 @@ describe("regional top view", () => {
     talkAt(g, npc, 0.4);
     expect(g.player.x).toBeGreaterThanOrEqual(1 + g.player.w / 2 - 1e-6);
   });
+
+  for (const [name, tile] of [["water", Tile.Water], ["a pit", Tile.Pit], ["a hazard", Tile.Hazard]] as const) {
+    it(`switched on: never onto ${name} (the player stays on the ground they stood on)`, () => {
+      T.npcSpace = 0.95;
+      const { g, npc } = regional();
+      // The column just west of where the player stands is unsafe; the step back from the NPC points into it.
+      const col = Math.floor(npc.x - 0.4) - 1;
+      for (let y = 1; y < 10; y++) g.grid.set(col, y, tile);
+      talkAt(g, npc, 0.4);
+      expect(g.grid.atf(g.player.x, g.player.y)).toBe(Tile.Empty);
+      expect(g.player.x).toBeGreaterThanOrEqual(col + 1);
+    });
+  }
 
   it("switched on: walking is untouched (the player still walks straight through the NPC's spot)", () => {
     T.npcSpace = 0.95;

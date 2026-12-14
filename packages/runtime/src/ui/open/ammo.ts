@@ -11,10 +11,10 @@
  *
  * Pure, so the card and the wheel cannot drift apart and a test can read it.
  */
-import type { ArsenalView, GameSpec } from "@gen/spec";
+import { THROWN_WEAPON_KINDS, type ArsenalView, type GameSpec } from "@gen/spec";
 
-/** Weapon kinds that are thrown, one unit each. */
-const THROWN: ReadonlySet<string> = new Set(["thrown_bomb"]);
+/** Weapon kinds that are thrown, one unit each: the sim's own list (arsenal.ts reads the same one). */
+const THROWN: ReadonlySet<string> = new Set(THROWN_WEAPON_KINDS);
 
 export type AmmoLine =
   /** A gun. `mag` is -1 when the weapon is not the one in hand (the view holds only that magazine). */

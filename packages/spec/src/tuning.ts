@@ -1254,3 +1254,9 @@ export function blockHits(hardness: number, blockTier: number, toolTier: number,
   const power = BLOCKS.power[Math.max(0, Math.min(5, Math.round(toolTier)))]! * (rightTool ? 1 : BLOCKS.wrongTool);
   return Math.max(1, Math.ceil(tier(BLOCKS.hits, hardness) / power));
 }
+
+/**
+ * Weapon kinds that are thrown: their ammo is the things carried (bottles, bombs), one a throw, with no magazine.
+ * The one list for the simulation (open/crime/arsenal.ts) and the HUD's ammo line (runtime ui/open/ammo.ts).
+ */
+export const THROWN_WEAPON_KINDS: readonly string[] = ["thrown_bomb", "boomerang"];

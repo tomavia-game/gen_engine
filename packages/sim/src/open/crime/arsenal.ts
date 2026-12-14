@@ -24,7 +24,7 @@
  *
  * Without spec.open.arsenal nothing here runs and weapons never run dry.
  */
-import { ARSENAL, Button, t5, type ArsenalView, type Item, type Weapon } from "@gen/spec";
+import { ARSENAL, Button, t5, THROWN_WEAPON_KINDS, type ArsenalView, type Item, type Weapon } from "@gen/spec";
 import type { Game } from "../../game";
 import { takeItem, type ItemKindImpl } from "../../logic/items";
 import type { AmmoHook } from "../../combat/weapons";
@@ -33,7 +33,7 @@ import { drivingPrimary } from "./vehicles";
 
 const MELEE = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
 /** Thrown weapons count their ammo as things carried (bottles, bombs): no free first magazine. */
-const THROWN = new Set(["thrown_bomb", "boomerang"]);
+const THROWN: ReadonlySet<string> = new Set(THROWN_WEAPON_KINDS);
 const freeFirst = (w: Weapon) => !!w.ammo && !THROWN.has(w.kind);
 
 export const hasArsenal = (g: Game) => !!g.spec.open?.arsenal;
