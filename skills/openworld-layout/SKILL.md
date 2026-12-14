@@ -14,6 +14,7 @@ An open world is one seamless map made of districts. Players find their way by n
 - The district list: every region with layout `top_open` is a district of the one world. Other regions (`top_dungeon`, `top_arena`, `top_interior`) are separate places entered through a door from a district.
 - Each district's style (`downtown`, `oldtown`, `harbor`, `wilds`, `highlands`...), biome, difficulty, traffic and pedestrian tiers, water, safety and turf faction.
 - The home landmark and the start district.
+- The layout: one land, or islands joined by bridges.
 - Which connections are gated, and by what.
 - The named landmarks of each district and their point-of-interest kind.
 
@@ -29,6 +30,8 @@ An open world is one seamless map made of districts. Players find their way by n
 8. **Traffic and pedestrians match the style:** busy downtown (traffic 4, peds 4), quiet suburbs (2, 2), none in the wilds. Survival worlds have no traffic.
 9. **One district holds each gang's turf at most two;** the home district is nobody's turf.
 
+9a. **Islands only when asked for.** The open-world settings choose `land` (one ground, the default) or `islands`. Choose islands when the creator asks for islands, an archipelago, floating islands, or districts apart on water or in the sky. Then each district is its own island, every connection between two districts is a bridge (a gate stands on the bridge: a lifting bridge for a key or flag, a wall for a tool), and a connection gated by a vehicle is a channel with no bridge, crossed by boat. Sky islands (`sky_islands` biome) make the channels open sky. Never choose islands for a plain city or forest.
+
 ## Off the roads: interiors, roofs, secrets and notes
 
 10. **Exploration is tiers by family.** City: interiors 2 to 3, roofs 2 to 4, secrets 2 to 3 and a collectible. Survival and adventure: interiors 1 to 2, roofs 0 to 1, secrets 2 to 4. The engine builds the rooms, ladders, zip lines and stashes; the game chooses how many.
@@ -42,6 +45,7 @@ An open world is one seamless map made of districts. Players find their way by n
 
 - [ ] Four to six `top_open` districts, and the finale in a special region?
 - [ ] Neighbouring districts differ in style and biome?
+- [ ] Layout islands only when the creator asked for islands, an archipelago or floating islands?
 - [ ] Home landmark, first giver and a service in the start district?
 - [ ] One sealed district per act, each with a gate a story mission or tool tier opens?
 - [ ] Two to four named landmarks per district, each with a point-of-interest kind?

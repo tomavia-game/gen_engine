@@ -199,8 +199,16 @@ export function sealPromised(regions: Region[], start: string, quests: Quest[], 
 export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void, o: { plain?: boolean } = {}): void {
   const seal = finaleSeal(s, o);
   if (seal) {
-    for (const w of seal.ways) s.regions[w.from]!.connections[w.conn]!.gate = { ...seal.gate };
-    const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets` : `the mission before the finale (${seal.gate.ref})`;
+    // The connection the world generator reads for the door (created on the district's side when only the
+    // region named the district), and portals in.
+    for (const w of seal.ways) {
+      const cs = s.regions[w.from]!.connections;
+      if (w.conn >= 0) cs[w.conn]!.gate = { ...seal.gate };
+      else cs.push({ to: seal.region, gate: { ...seal.gate } });
+    }
+    for (const oi of seal.portals) s.objects[oi]!.gate = { ...seal.gate };
+    const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets`
+      : seal.by === "written" ? `${seal.gate.kind} ${seal.gate.ref}, the gate written on another way in` : `the mission before the finale (${seal.gate.ref})`;
     fix(`open world: ${seal.region}, where the story ends, was open from the start; the way in is shut behind ${what}`);
   }
   for (const id of idleKeys(s)) {

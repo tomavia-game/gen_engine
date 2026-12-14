@@ -92,6 +92,11 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       return `Follow ${npc ? personInSentence(npc.name) : "them"}${to ? ` to ${to}` : ""} without being seen`;
     }
     case "discover": {
+      if (o.ref === "collectible") {
+        const it = spec.items.find((i) => i.id === spec.open?.explore?.collectible);
+        const name = it?.name ?? "hidden find";
+        return `Find ${n > 1 ? `${n} ${plural(name)}` : indefinite(name)}`;
+      }
       const what = o.ref === "secret" ? ["hidden stash", "hidden stashes"] : o.ref ? [o.ref.replace(/_/g, " "), plural(o.ref.replace(/_/g, " "))] : ["new place", "new places"];
       return `Find ${n > 1 ? `${n} ${what[1]}` : indefinite(what[0]!)}${o.ref === "secret" ? " in a building or on a roof" : " on the map"}`;
     }

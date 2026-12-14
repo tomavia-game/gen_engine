@@ -123,5 +123,7 @@ export function openBlock(oc: OpenCtx, ctx: Ctx, spec: Pick<GameSpec, "vehicles"
     startVehicle,
     deathCost: int(bo.deathCost, survival ? 0 : 1, 0, 5),
     map: str(bo.map) === "full" ? "full" : "explore",
+    // Set only for islands: a land world keeps the field absent, as every game made before it.
+    ...(str(bo.layout) === "islands" ? { layout: "islands" as const } : {}),
   };
 }

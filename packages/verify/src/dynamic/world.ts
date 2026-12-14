@@ -25,7 +25,7 @@
  * generator scatters is downgraded to info when the built world holds enough.
  */
 import { ECONOMY, type BuiltWorld, type GameSpec, type Issue, type Spawn } from "@gen/spec";
-import { checkWorld, type CheckIssue } from "@gen/worldgen";
+import { checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
@@ -162,6 +162,11 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
     const ri = spec.regions.findIndex((r) => r.id === world.areas[ci.area]?.regionId || r.id === ci.area);
     issues.push(issue("world.check", ri >= 0 ? `regions[${ri}]` : "", `${tag}The world check flags ${ci.kind} in ${ci.area}: ${ci.what}.`,
       `Usually a generator limit; if a playtest also stalls there, simplify the beats of ${ci.area} near that spot.`));
+  }
+  // Islands promised by the brief: every district on its own land, joined only by bridges.
+  for (const j of islandsJoined(spec, world)) {
+    issues.push(issue("open.islands_joined", "", `${tag}The game asks for islands, but the land of ${j.a} and ${j.b} touches at ${j.x},${j.y} with no bridge between them.`,
+      "A world generator fault, not the spec's: build again on another seed, and report it if it stays."));
   }
   const checkMs = performance.now() - t;
 

@@ -136,6 +136,7 @@ export const CODES = {
   "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get, or a mechanic the game lacks (#50: a gift nobody gives, a wrong giver or place for an item, a fight with someone nobody fights, an ability the player starts with or never needs, an object to guard that cannot be lost, an enemy never placed, an item effect its kind cannot have, a buy for something free or not sold)." },
   "text.condition_unkept": { severity: "warn", desc: "Mission text sets a condition (stay unseen, a time limit, fishing) its stage does not keep." },
   "text.count_mismatch": { severity: "warn", desc: "Text quotes a number of an item or foe (\"bring me 10 Sparks\") that is not the count the game asks of it." },
+  "text.stray_place": { severity: "warn", desc: "A mission's stage line names a landmark or district the stage does not send the player to (issue #76); the text pass rewrites it from the stage." },
   "text.stray_item": { severity: "warn", desc: "A mission's description or stage line names a tool or other thing to get that none of its stages asks for." },
   "open.craft_repeated": { severity: "warn", desc: "Two story missions ask the player to make the same one-off tool, weapon, armour or station." },
 
@@ -183,6 +184,7 @@ export const CODES = {
   "open.seal_kind": { severity: "error", desc: "A gate between two districts of a kind the world generator cannot build as a crossing." },
   "open.seal_leak": { severity: "error", desc: "A sealed district also joins another district without the gate, so the seal would leak or cut that way off." },
   "open.seal_multiple": { severity: "error", desc: "A district is sealed from more than one neighbour; a seal has exactly one crossing." },
+  "open.islands_joined": { severity: "error", desc: "The game asks for islands (open.layout islands) but in the built world two districts' land touches without a bridge between them." },
   "open.finale_open": { severity: "error", desc: "The special region the finale ends in is open from the start although no other mission needs it." },
   "open.key_opens_nothing": { severity: "error", desc: "A key item of an open world that no connection or door names." },
   "open.win_not_finale": { severity: "error", desc: "An open world's win condition is not its finale: finishing the last mission would not win, or the game could be won without it." },
@@ -224,12 +226,17 @@ export const CODES = {
   "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },
   "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
   "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
+  "open.ending_unreachable": { severity: "error", desc: "An ending waits on a flag only a dialogue choice sets, and no story mission makes the player meet that choice before the finale's last stage (issue #40)." },
+  "open.companion_early": { severity: "error", desc: "A companion can join before the first story mission that meets them (one they give, or that talks to or escorts them) (issue #80)." },
+  "open.faction_shared_member": { severity: "error", desc: "Two factions list the same enemy kind as a member (issue #80)." },
+  "open.key_early": { severity: "error", desc: "An item a gate asks for that a story mission hands out can also be had before that mission: from an object, a shop or a drop (issue #81)." },
   "open.story_ref": { severity: "error", desc: "A call or the rival names someone who is not an NPC of the game." },
   "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
   "open.story_no_sneak": { severity: "warn", desc: "A stage fails when the player is seen, but the player can never sneak." },
 
   /* C1 city depth (src/open/city.ts): side jobs and property. */
   "city.job_invalid": { severity: "error", desc: "A side job that cannot run: an unknown kind, vehicle, place, target or faction, a taxi without a vehicle, a vigilante not working for the law, a vehicle nobody can get." },
+  "city.job_unnamed": { severity: "error", desc: "A mission's job stage names no job, so the sim runs any job, whatever its line says (issue #77)." },
   "city.property_invalid": { severity: "error", desc: "A property whose place is not a district landmark of poi kind property, or whose vehicle does not exist." },
   "city.buy_unaffordable": { severity: "error", desc: "A mission asks the player to buy a property the story money before it cannot pay for (a warning or note when side jobs can earn the rest)." },
 
