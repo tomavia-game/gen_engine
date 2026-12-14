@@ -8,7 +8,7 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { confineCheck } from "./confine";
 import { diffSpecs } from "./diff";
-import { restoreStrayText, reviewOnlyEdits } from "./run";
+import { limitHits, restoreStrayText } from "./run";
 import { normalise } from "./triage";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
@@ -58,19 +58,13 @@ describe("renaming a mission", () => {
   });
 });
 
-describe("the content review of an edit", () => {
-  it("keeps what it rewrote in the edited lines and puts back what the edit had not touched", () => {
-    const published = FIXTURES.open_saltmarrow!;
-    const edited = clone(published);
-    edited.quests[0]!.title = "A Title The Creator Asked For";
-    const reviewed = clone(edited);
-    reviewed.quests[0]!.title = "A Title The Review Toned Down";
-    reviewed.weapons[0]!.look = { ...reviewed.weapons[0]!.look, tags: "something else entirely" };
-    reviewed.items[0]!.desc = "A line the review rewrote though nobody touched it.";
-    const out = reviewOnlyEdits(published, edited, reviewed);
-    expect(out.quests[0]!.title).toBe("A Title The Review Toned Down");
-    expect(out.weapons[0]!.look).toEqual(published.weapons[0]!.look);
-    expect(out.items[0]!.desc).toBe(published.items[0]!.desc);
+describe("the content limits hold for the whole game", () => {
+  it("finds a line that breaks a limit wherever it is, and nothing in a clean game", () => {
+    const clean = FIXTURES.open_saltmarrow!;
+    expect(limitHits(clean)).toEqual([]);
+    const bad = clone(clean);
+    bad.items[0]!.desc = "First, mix 200 grams of ammonium nitrate with the fuel, then pack it.";
+    expect(limitHits(bad).map((h) => h.limit)).toEqual([4]);
   });
 });
 

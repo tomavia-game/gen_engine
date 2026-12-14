@@ -27,6 +27,7 @@ import { build, verifyAndRepair, type RepairResult } from "../stages/repair";
 import { runVerify } from "../adapters/verify";
 import { blocking } from "../stages/fixes";
 import type { Run, Sections } from "../stages/context";
+import { collectText, contentLimitHits } from "@gen/verify";
 import { timed } from "../stages/context";
 import { openWorldsEnabled } from "../stages/open";
 import { PipelineError } from "../errors";
@@ -208,6 +209,15 @@ const OLDER_GAME = "This game was made with an older version of the engine, so w
 export async function runRevisionDetailed(input: RevisionInput, host: PipelineHost, deps: RevisionDeps = {}): Promise<{ output: RevisionOutput; debug: RevisionDebug }> {
   const { run, meter, deadline, policy, asked } = prepare(input, host, deps);
   const before = input.bundle.spec;
+  // Lines the content review rewrote or removed for the four limits (stages/review.ts), wherever they are: the
+  // limits hold for the whole revised game, so such a line stays rewritten, is named in what changed, and is not
+  // taken for the edit straying outside what was asked.
+  const reviewPaths = new Set<string>();
+  const noteReview = (pre: GameSpec, post: GameSpec): GameSpec => {
+    for (const d of diffById(pre, post)) if (typeof d.before === "string" && typeof d.after === "string") reviewPaths.add(d.path);
+    return post;
+  };
+  const reviewLine = () => (reviewPaths.size ? [`Rewrote ${reviewPaths.size === 1 ? "1 line" : `${reviewPaths.size} lines`} to keep the game inside the content rules.`] : []);
   const debug: RevisionDebug = { timings: run.timings, notes: run.notes, balance: { notes: [], bias: {} }, breakdown: [] as unknown as RevisionDebug["breakdown"], totalMs: 0 };
   let editCalls = 0;
   let areas: RevisionArea[] = [];
@@ -229,6 +239,9 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   debug.triage = tri;
   areas = tri.areas;
   if (tri.refused) return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
+  // The four content limits hold for the whole game, old text included (CONTENT_LIMITS; the same code check
+  // verification runs at creation). A game whose stored text breaks one is not edited and nothing is published.
+  if (limitHits(before).length) return done({ outcome: "refused", reason: LIMITS_BEFORE, suggestions: [] });
   if (!tri.supported) return done({ outcome: "unsupported", reason: tri.reason, suggestions: tri.suggestions });
   await run.progress("intake", "done", 10);
 
@@ -240,7 +253,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   /* ------------------------------- no structure changes: edit the spec in place */
   if (isDirect(tri)) {
     debug.path = "direct";
-    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => reviewOnlyEdits(before, s, markMature((await contentReview(run, s, policy)).spec, policy)) });
+    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)) });
     editCalls = d.editCalls;
     debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
     debug.balance.bias = d.bias;
@@ -252,11 +265,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const art = await reviseAssets(run, input.bundle, d.spec);
     await run.progress("assets", "done", 95);
     const after = parseSpec(art.spec);
-    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : [])]);
+    if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
+    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...reviewLine()]);
     if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
-    const outside = confineCheck(before, after, areas);
-    if (!outside.ok) {
-      debug.outside = outside.outside.slice(0, 20);
+    const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path));
+    if (outside.length) {
+      debug.outside = outside.slice(0, 20);
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
     }
     // A text or look edit changes nothing a fight depends on and runs no human stage: the previous report stands.
@@ -341,7 +355,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // which add the themes this request brought when the creator confirmed 18+.
   rr.spec = carryOver(before, rr.spec);
   const review = await contentReview(run, rr.spec, policy);
-  rr.spec = reviewOnlyEdits(before, rr.spec, markMature(review.spec, policy));
+  rr.spec = noteReview(rr.spec, markMature(review.spec, policy));
 
   /* ------------------- boss bias: judged for the game's own players, then confirmed by play */
   // The same rule as a direct edit (direct.ts proveDirect; design review 1 ruling 2, code review 4 finding 4): each
@@ -405,13 +419,14 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
-  const changes = capLines(diffSpecs(before, after, feel));
+  if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: rr.ladder.path });
+  const changes = capLines([...diffSpecs(before, after, feel), ...reviewLine()]);
   if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
   // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.
   const engineFix = (path: string) => (same.had ?? []).includes("open.finale_open") && /^regions\{[^}]+\}\.connections\b/.test(path);
-  const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path));
+  const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
     return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
@@ -422,39 +437,13 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
 }
 
-/** The value at an id-keyed path of confine.ts ("weapons{pipe_bomb}.look.tags"), with its holder, or null. */
-function holderAt(spec: GameSpec, path: string): { holder: Record<string, unknown>; key: string } | null {
-  let cur: unknown = spec;
-  const segs = path.split(".");
-  for (let i = 0; i < segs.length; i++) {
-    const m = /^([A-Za-z_]\w*)(?:\{([^}]*)\}|\[(\d+)\])?$/.exec(segs[i]!);
-    if (!m || !cur || typeof cur !== "object") return null;
-    if (i === segs.length - 1 && m[2] === undefined && m[3] === undefined) return { holder: cur as Record<string, unknown>, key: m[1]! };
-    let next: unknown = (cur as Record<string, unknown>)[m[1]!];
-    if (m[2] !== undefined) next = Array.isArray(next) ? next.find((x) => x && typeof x === "object" && ["id", "boss", "region"].some((k) => (x as Record<string, unknown>)[k] === m[2])) : undefined;
-    else if (m[3] !== undefined) next = Array.isArray(next) ? next[Number(m[3])] : undefined;
-    cur = next;
-  }
-  return null;
+/** Hits of the content limits' code check (verify's text.limit) anywhere in a game's text. */
+export function limitHits(spec: GameSpec): { path: string; limit: number }[] {
+  return collectText(spec).flatMap((t) => (t.text ? contentLimitHits(t.text).map((h) => ({ path: t.path, limit: h.limit })) : []));
 }
 
-/**
- * The content review of a direct edit applies to what the edit wrote, not to the rest of the game: the
- * published text passed its review when the game was made, and a line the request did not touch must
- * come out exactly as it went in. Every string the review changed that the edit itself had left as
- * published is put back.
- */
-export function reviewOnlyEdits(published: GameSpec, edited: GameSpec, reviewed: GameSpec): GameSpec {
-  for (const d of diffById(edited, reviewed)) {
-    const was = holderAt(published, d.path);
-    const mid = holderAt(edited, d.path);
-    const now = holderAt(reviewed, d.path);
-    if (!was || !mid || !now) continue;
-    const v = was.holder[was.key];
-    if (typeof v === "string" && mid.holder[mid.key] === v) now.holder[now.key] = v;
-  }
-  return reviewed;
-}
+const LIMITS_BEFORE = "This game has text that breaks the content rules that hold for every game, so it can't be edited. Your game is unchanged.";
+const LIMITS_AFTER = "The new version would have text that breaks the content rules that hold for every game, so we did not make it. Your game is unchanged.";
 
 /**
  * Puts stray text back: for every differing path outside the request's areas that is a line of text

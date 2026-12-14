@@ -6,6 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { collectText } from "@gen/verify";
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -143,6 +144,34 @@ describe("a boss bias is judged for the game's own players", () => {
   const fx = JSON.parse(readFileSync(path.join(__dirname, "../../../verify/src/dynamic/human/fixtures/bitbounce.v1.json"), "utf8")) as { spec: unknown; balance: Record<string, number> };
   const bit = parseSpec(fx.spec);
   const boss = bit.bosses.find((b) => b.id === bit.win.ref) ?? bit.bosses[bit.bosses.length - 1]!;
+
+  // The four content limits hold for the whole revised game, old text included (the lead's ruling on the content
+  // review of a revision): the code check refuses; the model's review of a mature game rewrites, and that stays.
+  it("a game whose stored text breaks a content limit is not edited: refused before any rewrite, nothing published", async () => {
+    const bad = structuredClone(settle(ember));
+    bad.items[0]!.desc = "First, mix 200 grams of ammonium nitrate with the fuel, then pack it.";
+    const r = await revise(bad, "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Climb the mountain and put out the Rime Warden's frost." }], renames: [] }) });
+    expect(r.output.outcome).toBe("refused");
+    expect(r.output.reason).toMatch(/breaks the content rules that hold for every game/);
+    expect(r.output.bundle).toBeUndefined();
+    expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
+  });
+
+  it("a mature game: a line the limits review rewrites today stays rewritten, is named, and does not stop the edit", async () => {
+    const spec = structuredClone(settle(ember));
+    spec.meta = { ...spec.meta, mature: true, themes: ["violence"] };
+    const old = collectText(spec).find((t) => /^items\[\d+\]\.desc$/.test(t.path) && t.text)!;
+    const s = reviseSetup(spec, "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Climb the mountain and put out the Rime Warden's frost." }], renames: [] }) });
+    s.input.mature = true;
+    const json = s.models.json.bind(s.models);
+    s.models.json = (async (req: { label: string }) => (req.label === "content_review" ? { violations: [{ path: old.path, limit: 4, problem: "says how it is made", rewrite: "A thing you carry." }] } : json(req as never))) as never;
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
+    expect(r.output.outcome).toBe("published");
+    const after = r.output.bundle!.spec;
+    expect(collectText(after).find((t) => t.path === old.path)!.text).toBe("A thing you carry.");
+    expect(after.text.goal).toBe("Climb the mountain and put out the Rime Warden's frost.");
+    expect(r.output.changes.join(" ")).toMatch(/Rewrote 1 line to keep the game inside the content rules\./);
+  });
 
   // The same judge on the path that rebuilds the game (code review 4, finding 4): an addition that also makes the
   // boss harder ships the bias only when the game's own players can still win the fight.
