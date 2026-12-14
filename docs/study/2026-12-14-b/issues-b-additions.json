@@ -252,5 +252,65 @@
     "seen_add": "cannery-row-b",
     "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): mostly still: one \"Damn Crane.\" in the whole game; nothing stronger, although 18+ was confirmed and the prompt asks for strong language.",
     "posted": true
+  },
+  {
+    "number": 35,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch` (game `jxkh2ypzuwx9u2r3`, same prompt): fixed for this game. No talk stage; the first stage is \"Survive 8 waves in Pumpkin Patch\", and stream D's real player played all eight (1 of 8 to 8 of 8) before the boss."
+  },
+  {
+    "number": 68,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: the Stag now has its own region, Stag Hill, reached after wave 8 (\"Reach Stag Hill\", then \"Defeat the Autumn Moon Stag\"); it is no longer live during the waves. It comes after the last wave rather than in it, which the creator's revision asks for."
+  },
+  {
+    "number": 107,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: the boss is now the \"Autumn Moon Stag\", readable and in keeping, and `Job.changes` tells the creator: \"The boss now called \\\"Autumn Moon Stag\\\" was renamed, because the name first written for it belongs to an existing game.\" Fixed for this game (also the rename part of #48)."
+  },
+  {
+    "number": 108,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: 8 waves everywhere (tagline, intro, sign, tracker \"Survive 8 waves (n of 8)\", HUD \"WAVE n / 8\"). Fixed for this game."
+  },
+  {
+    "number": 109,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: the Sickle Ring comes only from wave 3's rule (banner at 65 s in the real run); no reward chest by the start. Fixed for this game. The Crow Feather Charm, \"Earned at wave 5\", now has no source at all (see #50)."
+  },
+  {
+    "number": 69,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: still nothing to defend: no defend objective, nothing attacks the pumpkins, a fall just respawns. The false text is gone (the lose text no longer says the pumpkins went dark; no fake \"smashed a pumpkin\" toast). The creator's second revision asks for exactly this: \"Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.\""
+  },
+  {
+    "number": 125,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch` (stream D's real run): the Stag still goes back to full health on each fall (intro again at 217.0 s and 241.9 s; won on the third life: 15.8, 20.6, 23.7 s). Less harm now: the waves are over before the Stag, so only the boss fight restarts."
+  },
+  {
+    "number": 134,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch` (stream D's real run, `docs/study/2026-12-14-b/data/pumpkin-watch/`live/): both falls on Stag Hill end on spike touches (fall 1: the Stag to 12 health, then two spikes; fall 2: the Stag twice, then seven spike touches of 9 in 8 s, each putting the player back at 22.9,32.9 one tile above the spikes), and both cards say \"The Autumn Moon Stag overran you on Stag Hill. Keep moving to dodge its charges, and try again.\""
+  },
+  {
+    "number": 50,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: \"Each wave you survive lights a jack-o'-lantern\" (intro, sign, toast after every wave): the eight torch objects in the yard never light; their flags `lantern_1_lit` to `lantern_8_lit` are read by nothing (shipped `flag.unused`, and `stag_portal` is gated on `lantern_8_lit`); the rule only adds a variable and hands over a \"Moon Pumpkin\". The Crow Feather Charm, \"Earned at wave 5 in Pumpkin Patch\", has no source (`item.unobtainable`)."
+  },
+  {
+    "number": 116,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: 41 enemies over 8 waves (about 5 a wave); verify `playtest.region_trivial` (the mid bot lost 0% health in 130 s); stream D's real player cleared all eight waves without a fall. At \"standard\" the waves play like \"relaxed\"."
+  },
+  {
+    "number": 88,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: Corn Kernel Shot fires `prj_fireball`, the Sickle Ring's projectile is `prj_coin_shot`, the Stag throws `prj_rock`; the Sickle Ring item icon is a soup ladle; the Seed Spitter is an Acorn Beetle and the Rat Burrow a Plague Rat (flagged poor; the library has `enm_burrow_mound`)."
+  },
+  {
+    "number": 94,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: \"quick\" (five to eight minutes) asked; the bots finish in 2:29 to 3:02, stream D's real player in 3:57 by the victory card; the build's own sentence says \"about 3 minutes\"."
   }
 ]
