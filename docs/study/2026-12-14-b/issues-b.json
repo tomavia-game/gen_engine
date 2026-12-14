@@ -58,5 +58,97 @@
     "title": "[L] Round B: the failure sentence blames \"the hazards in Wine Cellar\" in a game asked to have no fighting",
     "body": "**Severity:** minor · **Area:** pipeline (the failure sentence) · **Owner:** stream L · **Seen in:** round B, `hotel-heron`, job `8spgc25rcdqj69pp`\n\n## What the creator sees\n\"We could not make the hazards in Wine Cellar playable, so we stopped instead of giving you a single Dining Room. Try again, or ask for a shorter or easier game.\" The creator asked for a detective mystery \"with no fighting at all\" on the relaxed setting: they did not ask for hazards or a wine cellar, cannot tell what to change, and \"shorter or easier\" does not fit a softlock in the story's order (codes `progress.softlock`, `structure.core_lost`).\n\n## Evidence\n- `docs/study/2026-12-14-b/data/hotel-heron/job.json` (`error`, `failure`). Related: #127 (round A's game put a biting hound on the only way on in the same no-fighting mystery).\n\n## Expected\nThe sentence names the real reason in the creator's terms (\"a clue could be picked up before the story asked for it, and we could not fix the order\") and an advice that can help; and a no-fighting game gets no hazards to fail on.\n\n## Check to add\n- Pipeline test: the failure sentence is built from the failing codes; `progress.softlock` never yields the hazards sentence.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
     "number": 172
+  },
+  {
+    "key": "b-05",
+    "owner": "L",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "drowned-archive-b-05"
+    ],
+    "games": [
+      "drowned-archive"
+    ],
+    "title": "[L] Round B: the plate step marks the plate, not the block, and moves on to the next step while the player only stands on a hold plate",
+    "body": "**Severity:** minor · **Area:** sim (the guide) · **Owner:** stream L · **Seen in:** round B, `drowned-archive`, game `ecdsffnywgtx937j` (v1), seed 361983706\n\n## What the player sees\nIn the Upper Stacks the tracker says \"Push the block onto the pressure plate in the Upper Stacks.\" (how-line: \"A door on the way opens while its pressure plate is held down.\"), but the marker sits on the plate, in a notch of the top wall; the push block stands seven tiles away, unmarked. Stepping onto the plate opens the door, and the guide at once says \"Open the chest in the Upper Stacks to get the Brass Key\" with \"the chest 15 m\". Walking toward the chest takes the player off the plate, the door shuts, and the guide goes back to the plate.\n\n## Steps to reproduce\nGame `ecdsffnywgtx937j`, seed 361983706: talk to Mara, take the Archive Stair to the Upper Stacks, walk to the marker (plate `upper_stacks_pressure_plate_o2` at 22.5,46.5) and read the tracker.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/drowned-archive/live/` (one continuous run following the guide, 948 sim s): 247 on/off pairs of the plate and of `upper_stacks_door_o12`, 263 trips alternating between \"the pressure plate\" and \"the chest\", no quest finished. Frames `016-guide.webp` (marker on the plate), `018-guide.webp` (standing on the plate, guide already at the chest), `163-guide.webp` (still there at 948 s); copies in `docs/study/2026-12-14-b/img/drowned-archive-03-*.webp` to `-05-*.webp`.\n- The bots solve it (a replay of the high bot pushes `upper_stacks_push_block_o3` seven tiles left and three up; the door stays open). A person who reads the line would push the block; the scripted player followed the marker. The defect is that the marker and the step's completion both point the wrong way.\n\n## Cause\n`setFlag` in `packages/sim/src/guide/plan.ts`: for a pressure plate it writes \"Push the block onto ...\" when the area has a push block, but the step's `spot` is the plate, and the step is skipped as soon as the flag is set; a hold plate's flag is set while anything stands on it, the player included (confirmed in code).\n\n## Expected\nFor a plate a block has to hold: the marker points at the block (better: says which way to push it), and the player standing on a hold plate does not count as done (or the guide says that the door stays open only while something heavy stays on the plate).\n\n## Check to add\n- Sim guide test: a hold plate with a push block in its area; with the player standing on the plate, the guide's target is still the block and the next step is not shown.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] The study's guide-following player clears the Upper Stacks of this game."
+  },
+  {
+    "key": "b-06",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "drowned-archive-b-06"
+    ],
+    "games": [
+      "drowned-archive"
+    ],
+    "title": "[I] Round B: the librarian hero is drawn as the library's Chef Hero though the spec, the portrait and the title card use the Archive Librarian",
+    "body": "**Severity:** minor · **Area:** pipeline (asset choice) · **Owner:** stream I · **Seen in:** round B, `drowned-archive`, game `ecdsffnywgtx937j` (v1)\n\n## What the player sees\nThe title card and the dialogue portrait show a young librarian with glasses and a lantern staff; in play the hero is a cook in a tall white hat swinging a frying pan.\n\n## Evidence\n- Spec `player.look`: tags \"young human librarian, green cardigan, ink-stained apron, brass lantern in one hand, long quill-shaped sword\", `asset: chr_archive_librarian`.\n- `docs/study/2026-12-14-b/data/drowned-archive/assets.json`: `player` = `chr_chef` (Chef Hero), alts `chr_ranger_girl`, `chr_young_mage`, `chr_archive_librarian`; `portrait:player` = `chr_archive_librarian`. Both library assets are playable heroes with idle, walk, jump, attack and hurt frames; the librarian is tagged `caster`, the chef `melee`, and the player's primary weapon is a sword.\n- Frames `live/016-guide.webp`, `live/018-guide.webp` (the chef in the Upper Stacks), `live/002-title.webp` (the librarian on the title card).\n\n## Cause\nGuess: the player slot's ranking (`rankPool` in `packages/pipeline/src/assets/offline.ts`) lets the role (a melee hero) outweigh both the look tags and the asset the spec itself names; the portrait slot has no role filter and keeps the named asset. Related: #55 (role and one word beat the look), #62 (one character, two looks).\n\n## Expected\nWhen the spec names a library hero with the frames the player needs, it is the player's sprite; the sprite, the portrait and the title card show the same character.\n\n## Check to add\n- Pipeline test: a spec whose `player.look.asset` is a playable library hero resolves `player` and `portrait:player` to that asset whatever the weapon's role.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-lead-1",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "drowned-archive-b-lead-1"
+    ],
+    "games": [
+      "drowned-archive"
+    ],
+    "title": "[I] The hero pick does not fit the game: the archive's scribe-rescuer is drawn as a cook (chr_chef)",
+    "body": "**Severity:** major · **Area:** pipeline (asset choice; B for the plan's judge) · **Owner:** stream I, with B · **Seen in:** round B, The Drowned Archive (`ecdsffnywgtx937j`)\n\n## What the player sees\nThe hero of a flooded-library dungeon is a cook in a white toque and apron (`player` slot = `chr_chef`; alternates offered: `chr_ranger_girl`, `chr_young_mage`, `chr_archive_librarian`, and the portrait uses `chr_archive_librarian`, so the face and the body are two characters). ![what now](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/img/drowned-archive-02-what-now-plate.webp)\n\n## Evidence\n- `docs/study/2026-12-14-b/data/drowned-archive/assets.json` (`slots.player`). In round A's sky-islands game (`mzx2mip3axz69yff`) `chr_chef` was an alternate for the player, not the pick (`chr_farm_girl`); the lead reports it appearing as that hero too: see the next issue on frames served from the wrong copy.\n\n## Cause\nNot read yet. The plan's judge (B) did not reject a player sprite whose tags (cook) share nothing with the hero's description, and the picker preferred it over an archive librarian that was offered and used for the portrait (#55, #57: role and one shared word beat the look tags).\n\n## Check to add\n- Pipeline test on this bundle's needs: the player slot never takes a sprite whose role tags contradict the hero's described job when an alternate matches; the player's body and portrait come from the same character.\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen right in a round C game.",
+    "number": 176
+  },
+  {
+    "key": "b-lead-2",
+    "owner": "I",
+    "area": "assets",
+    "severity": "major",
+    "seen": [
+      "drowned-archive-b-lead-2",
+      "sky-shepherd-b-lead-2"
+    ],
+    "games": [
+      "drowned-archive",
+      "sky-shepherd"
+    ],
+    "title": "[I] Library pictures were replaced under their old file names: stored games cut the new sheet with their old frame lists",
+    "body": "**Severity:** major · **Area:** assets · **Owner:** stream I · **Seen in:** round B, The Drowned Archive (new frames) and round A's Woolwind (old frames), reported by the lead\n\n## What goes wrong\n`chr_chef` was replaced in Milestone 1 under its old file name. Stored games carry their own frame lists (rectangles into the sheet), and the CDN serves one file: so a game stored before the change cuts the new sheet with the old rectangles (or the reverse), and its sprite is drawn with pieces of the wrong frames, or blank.\n\n## Evidence\n- Lead's report (19:58 UTC). The study's frames to compare: round B The Drowned Archive `docs/study/2026-12-14-b/data/drowned-archive/live/` (player in every frame), and any round A game whose bundle names `chr_chef` among its picks or alternates. Screenshots of the player sprite in both are to be taken in the next real-player runs and added here.\n\n## Root cause (for ROOT-CAUSES.md)\nThe rule \"new art gets new names\" lived only in a comment in a deploy script; nothing tested it, so a regenerated picture was published under its old id.\n\n## Check to add\n- Assets test: for every id in `library/manifest.json` at the base commit, the image's hash and frame list are unchanged on the new tree, unless the id is new (compare against the committed ledger); a changed picture must get a new id.\n- A game's bundle names the image by content hash or version, not by id alone, or the loader refuses a sheet whose size does not match the frame list.\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Woolwind (round A) and The Drowned Archive (round B) both show their player correctly in the real player on the new build.",
+    "number": 177
+  },
+  {
+    "key": "b-lead-3",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "pumpkin-watch-b-lead-3"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[L] Straw Sentinel promises a level bar filled by collecting seeds; experience comes only from kills and nothing spends the seed",
+    "body": "**Severity:** minor · **Area:** pipeline (text vs systems) · **Owner:** stream L · **Seen in:** round B, Straw Sentinel (`jxkh2ypzuwx9u2r3`), found by stream D's detectors\n\n## What the player reads\nThe Harvest Seed's item text and the synopsis promise a level bar that fills as the player collects seeds. In the game, experience comes only from kills, and nothing reads or spends the Harvest Seed.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/pumpkin-watch/bundle.json` (the item text and synopsis; the spec's progression). Same family as #50 (text promises what the game lacks).\n\n## Check to add\n- Verify: an item whose text promises a use (fills, unlocks, opens, spends) is read by some rule, shop, gate or progression in the spec; otherwise the text pass rewrites it.\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen fixed in a new or replayed game.",
+    "number": 178
+  },
+  {
+    "key": "b-lead-4",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "cannery-row-b-lead-4",
+      "ringside-couriers-b-lead-4"
+    ],
+    "games": [
+      "cannery-row",
+      "ringside-couriers"
+    ],
+    "title": "[I] The live asset job matched the bare slot list while every audit used the refined needs: a revolver drawn as a ray gun",
+    "body": "**Severity:** major · **Area:** pipeline (asset resolution) · **Owner:** stream I · **Seen in:** round B's city games, Fog and Rye (`rpcrzhsdpczbrktn`) and Rain Ring Courier (`py2vam2ki6zbnduu`), found by stream I\n\n## What the player sees\nA revolver drawn as a ray gun, a 1930s landlady as a scribe, a firebomb as a seed bomb.\n\n## Cause\nThe live asset job matched the bare slot list, while every audit and test used the refined needs (with the look tags), so the audits passed on what the site never ran. Fixed by stream I in `ff47fee4`.\n\n## Check to add\n- Pipeline test through the same entry point the server's job calls: the refined needs reach the matcher (a revolver need resolves to a revolver).\n\n## Done when\n- [ ] Fix and the check above in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Round C's city game shows the right weapons and people.",
+    "number": 179
   }
 ]

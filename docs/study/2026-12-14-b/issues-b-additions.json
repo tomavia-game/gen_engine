@@ -1,0 +1,47 @@
+[
+  {
+    "number": 35,
+    "seen_add": "drowned-archive-b (fixed)",
+    "comment": "Round B, `drowned-archive` (game `ecdsffnywgtx937j`, same prompt as round A): fixed for this game. No conversation carries `advance_quest`; in the real player talking to Mara moves the main quest one stage, to Pell (`docs/study/2026-12-14-b/data/drowned-archive/live/009-quest_advanced.webp`), and every winning bot run fights the Ink Warden (`botplay.md`)."
+  },
+  {
+    "number": 54,
+    "seen_add": "drowned-archive-b (fixed)",
+    "comment": "Round B, `drowned-archive`: the build played the Ink Warden (its playtest sentence: \"our average player beat Ink Warden on the first try\") and the study's bots fight it in every run: first try at high skill on all three seeds, a second try at mid on two of three, the low bot loses on two. Fixed for this game."
+  },
+  {
+    "number": 67,
+    "seen_add": "drowned-archive-b (fixed)",
+    "comment": "Round B, `drowned-archive`: no ladder step ran (only `seed+1`), and the locks are in the world: brass-key doors `hall_door` and `raft_door`, the Vault Key door, a plate-held door and a switch-held door, and ability gates for light and swim. The keys open things. Fixed for this game."
+  },
+  {
+    "number": 134,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive` (`botplay.md`): every death in the Deep Vault shows the game's lose text \"The Ink Warden overwhelmed you. Bomb the inkwell pylons when its shield is up...\", also when a Seal Knight or an Ink Lurker in an ordinary combat room did it (5 such deaths over 9 runs, e.g. play seed, low, 3:03, Seal Knight, combat room at 86.2,5.9). In the Drowned Stacks the same kind of death gets the right card (\"An Ink Lurker knocked you down in the Drowned Stacks...\")."
+  },
+  {
+    "number": 50,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: Lantern Oil \"Bought at Tolly's Lamp Shop after Pell returns\" and Cork Boots \"Bought at Tolly's Lamp Shop after Ivo returns\", toasts \"Pell is safe. Tolly now sells Lantern Oil\" and \"Ivo is safe. Tolly now sells Cork Boots\", Pell and Ivo say to buy them from Tolly: both are given straight to the player by rules (`pell_home_stock`, `ivo_home_stock`), and Tolly's stock never changes (Tea Cake, Inkpot Bomb). Choosing the Steel Quill gives it twice (the choice's `give_item` and rule `choice_steel_quill`). Six `flag.unused` warnings shipped (pell_home, ivo_home, dara_home, chose_heart_page, torch_a_lit, torch_b_lit)."
+  },
+  {
+    "number": 86,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: the 60-penny sword is gone, but so is the purchase the prompt asked for (\"buy lantern oil and a better quill-sword from the shop in town\"): Tolly sells Tea Cakes (4) and Inkpot Bombs (40); the oil is handed over by a rule and the Steel Quill is one of Pell's two thank-you gifts. Nothing checks that the shop sells what the prompt said to buy."
+  },
+  {
+    "number": 105,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive` (v1, before the creator's edit \"Add more water to the lower floors\" was applied): still 13 water tiles in the Upper Stacks and none in the Drowned Stacks or the Deep Vault (`buildWorld` on seed 361983706). Swimming is a door (`drowned_stacks_door_o1`, gate `ability swim`). The Drowned Stacks banner says \"Ink Lurkers hide in the water\"."
+  },
+  {
+    "number": 106,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: the rescues are still `talk` stages. The scribes now say they are going home and set `pell_home`, `ivo_home`, `dara_home`, but nothing reads those flags (shipped `flag.unused` warnings), so nobody appears in Inkwell Town."
+  },
+  {
+    "number": 92,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: the build's playtest sentence drops the article: \"our average player beat Ink Warden on the first try\"; the model's stage line \"Defeat the Ink Warden in Warden's Vault\" still drops it before a place name."
+  }
+]
