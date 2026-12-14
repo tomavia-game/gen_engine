@@ -70,7 +70,7 @@ describe("full flow", () => {
     expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
-      ["assetsUrl", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
+      ["assetsUrl", "contentVersion", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
     );
     const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
     expect(thumb.headers.get("content-type")).toBe("image/png");

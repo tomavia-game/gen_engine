@@ -293,6 +293,15 @@ export interface GameRecord {
   open?: boolean;
   /** The camera the game starts in (spec.meta.camera), for the game card. */
   camera?: string;
+  /** Which text models wrote the game (the job's ModelChoice). Absent on games made before it was recorded and means "default". */
+  model?: ModelChoice;
+  /**
+   * The version whose content this one plays: the newest version not made by a controls
+   * save. Play data of versions with the same contentVersion belongs together; a revision
+   * or re-balance starts a new one. Absent on games published before it was recorded
+   * (read it as `version`).
+   */
+  contentVersion?: number;
   /** The game's revisions (revision.ts). Returned only to the holder of the edit token. */
   revisions?: import("./revision").RevisionInfo;
 }

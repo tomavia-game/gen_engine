@@ -1,4 +1,4 @@
-import type { AssetManifest, ControlsSpec, GameRecord, Job, ReferenceCard, Shot } from "@gen/spec";
+import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec } from "@gen/spec";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -18,6 +18,8 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planState?: unknown;
   /** The creator's change requests, oldest first; the last one is applied by the next plan phase. */
   planChanges?: string[];
+  /** A revision job's lock token (revise/lock.ts), given back by the worker when the job ends. */
+  revisionLock?: number;
   /**
    * The controls set on the design sheet (StartJobRequest.controls), checked at start and
    * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
@@ -26,7 +28,8 @@ export interface StoredJob extends Omit<Job, "editToken"> {
 }
 
 /** A game as stored: the public GameRecord plus server-only fields. */
-export interface StoredGame extends GameRecord {
+/** `revisions` is stored in its own shape; the public RevisionInfo is built from it for the creator (handler.ts). */
+export interface StoredGame extends Omit<GameRecord, "revisions"> {
   editTokenHash: string;
   jobId: string;
   /** Storage keys of the latest draft bundle and its resolved assets, copied on publish. */
@@ -37,6 +40,10 @@ export interface StoredGame extends GameRecord {
   updatedAt?: number;
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
   history?: { version: number; at: number; reason: string }[];
+  /** Published revisions (docs/feedback/streams/e-revise.md). Shown only to the edit-token holder as GameRecord.revisions. */
+  revisions?: { used: number; history: RevisionEntry[] };
+  /** The revision job running now, if any; reported as revisions.activeJobId while it runs. */
+  revisingJobId?: string;
 }
 
 export interface PutOptions {

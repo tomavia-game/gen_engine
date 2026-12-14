@@ -4,6 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
+import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
@@ -77,6 +78,11 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     console.error(`[gen/server] runJob: job ${jobId} not found`);
     return;
   }
+  // A revision of a finished game (jobs/revise.ts); every other job goes on exactly as before.
+  if (job.status === "running" && job.revision) {
+    await runRevisionJob(job, deps);
+    return;
+  }
   if (job.status !== "running" || !job.gameId || !job.editTokenHash) {
     console.warn(`[gen/server] runJob: job ${jobId} is ${job.status}; not running it`);
     return;
@@ -103,7 +109,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       gameId,
       bundle: out.bundle,
       reason: "created",
-      create: { jobId, editTokenHash: job.editTokenHash },
+      create: { jobId, editTokenHash: job.editTokenHash, ...(job.model ? { model: job.model } : {}) },
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
       // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
       ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),

@@ -21,13 +21,14 @@ export function decompile(spec: GameSpec): {
   open?: OpenSections;
 } {
   const open = decompileOpen(spec);
-  const genre = open ? OPEN_GENRE[open.family] : spec.meta.view === "side" ? "action_platformer" : "top_down_adventure";
   const axes: Axes = {
-    ...defaultAxes(spec.meta.view, { genre, combat: "mixed", difficulty: spec.meta.difficulty, ...(open ? { structure: "open_world" } : {}) }),
+    ...defaultAxes(spec.meta.view, { ...writtenAxes(spec, open?.family), difficulty: spec.meta.difficulty }),
     ...(open?.family === "both" ? { secondaryGenre: "survival_sandbox" as const } : {}),
     tone: spec.meta.tone,
     // A game with permadeath had it chosen by its creator; compile keeps it only then (deathRule).
     ...(spec.lose.death === "permadeath" ? { permadeath: true } : {}),
+    // The camera an open world starts in was the creator's choice; compile writes it from the axes (decidedCamera).
+    ...(open && spec.meta.camera ? { camera: spec.meta.camera } : {}),
   };
   const brief: BriefOut = {
     title: spec.meta.title, tagline: spec.meta.tagline, tone: spec.meta.tone, minutes: spec.meta.minutes, difficulty: spec.meta.difficulty,
@@ -40,7 +41,9 @@ export function decompile(spec: GameSpec): {
     enemies: spec.enemies.map((e) => ({ name: e.name, archetype: e.archetype, concept: e.look.tags, region: "" })),
     bosses: spec.bosses.map((b) => ({ name: b.name, title: b.title, concept: b.look.tags, phases: [], region: spec.regions.find((r) => r.boss === b.id)?.id ?? "" })),
     progression: "", beats: [], choice: "",
-    checklist: spec.brief.checklist.map((c) => ({ text: c.text, check: c.check, ref: c.ref, n: c.n })),
+    // The engagement entries are compile's own (c_engaging_*): it adds them again under the same ids, where a
+    // written-out copy would come back under a new one.
+    checklist: spec.brief.checklist.filter((c) => !c.id.startsWith("c_engaging_")).map((c) => ({ text: c.text, check: c.check, ref: c.ref, n: c.n })),
     designNotes: [], titleCard: spec.meta.synopsis,
   };
   const skeleton: SkeletonOut = {
@@ -100,6 +103,32 @@ export function decompile(spec: GameSpec): {
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
   return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}) };
+}
+
+/**
+ * The axes a compiled game shows it was made with, as far as compile reads them back: decompiled specs carry
+ * no intake, and a revision (packages/pipeline/src/revise/) builds a published game again from its sections,
+ * so what compile decided from the axes must come out the same.
+ * - combat: compile adds its engagement goals (c_engaging_*) to every game with fighting and to no other, so a
+ *   game with an attack and a fighting goal fought; one without either did not.
+ * - genre: a fighting game without a boss goal was of a genre whose climax is no boss fight (compile adds
+ *   c_engaging_boss to all others). The stand-in genre is one compile treats alike in every other respect.
+ * - structure: a side-view hub survives compile only in a game built for backtracking.
+ */
+function writtenAxes(spec: GameSpec, family?: keyof typeof OPEN_GENRE): { genre: string; combat: string; structure?: string } {
+  if (family) return { genre: OPEN_GENRE[family], combat: "mixed", structure: "open_world" };
+  const side = spec.meta.view === "side";
+  const checks = new Set(spec.brief.checklist.map((c) => c.check));
+  const combat = hasAttack(spec) && checks.has("min_enemies") ? "mixed" : "none";
+  const bossless = combat !== "none" && !checks.has("has_boss") && !checks.has("boss_min_phases");
+  const genre = bossless ? (side ? "precision_platformer" : "cozy_exploration") : side ? "action_platformer" : "top_down_adventure";
+  return { genre, combat, ...(side && spec.regions.some((r) => r.layout === "side_hub") ? { structure: "connected" } : {}) };
+}
+
+/** The player can attack: a primary weapon of a kind that hits, or any such weapon (compile's combatOn). */
+function hasAttack(spec: GameSpec): boolean {
+  const primary = spec.weapons.find((w) => w.id === spec.player.primary);
+  return primary ? primary.kind !== "none" : spec.weapons.some((w) => w.kind !== "none");
 }
 
 /** A compiled bark as the narrative section writes it (the inverse of compile/open/story.ts buildBarks). */
