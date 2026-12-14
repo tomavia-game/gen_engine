@@ -33,6 +33,7 @@ import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
+import { applyKeep } from "../revise/keep";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
@@ -66,6 +67,7 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   const elements = !!run.host && elementsOn(run.host.env);
   const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
   applyTextFixes(spec, s.textFixes);
+  if (s.keep?.length) applyKeep(spec, s.keep);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);
   const r = renameProtected(parsed);

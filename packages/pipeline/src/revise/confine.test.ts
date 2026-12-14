@@ -97,12 +97,23 @@ describe("run.ts does not publish a change outside the request", () => {
       };
     };
     const frozen = JSON.stringify(s.input.bundle);
-    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: verify as never });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: verify as never, storedFails: async () => true });
     expect(r.output.outcome).toBe("unsupported");
     expect(r.output.reason).toMatch(/did not use an edit/);
     expect(r.output.worked).toBe(true);
     expect(r.output.preexisting).toBe(true);
     expect(r.output.bundle).toBeUndefined();
     expect(JSON.stringify(s.input.bundle)).toBe(frozen);
+    // The stored game passes today's verification: then it was the change the playtest could not finish, the
+    // creator is told so, and the work counts (the study's third live revision).
+    const s2 = reviseSetup(settle(ember), "Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), {
+      revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }),
+    });
+    const r2 = await runRevisionDetailed(s2.input, s2.h.host, { models: s2.models, meter: s2.meter, clock: s2.clock, verify: verify as never, storedFails: async () => false });
+    expect(r2.output.outcome).toBe("unproven");
+    expect(r2.output.reason).toMatch(/^Our playtest could not finish the game with that change/);
+    expect(r2.output.reason).toMatch(/Your game is unchanged\.$/);
+    expect(r2.output.preexisting).toBeUndefined();
+    expect(r2.output.bundle).toBeUndefined();
   });
 });
