@@ -10,6 +10,7 @@ import { Waypoint } from "./Waypoint";
 import { WaveMarkers } from "./WaveMarkers";
 import { HelpGlyph } from "../HelpGlyph";
 import { OpenHud } from "../open";
+import { bossSlot } from "./layout";
 
 export function PauseButton({ onClick }: { onClick(): void }): ReactElement {
   return (
@@ -35,8 +36,10 @@ export function HelpButton(): ReactElement {
  * shop or level-up panel is open over play.
  */
 export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }): ReactElement {
-  const { kind, state } = useHud();
+  const { kind, state, view } = useHud();
   const transition = state.mode === "transition";
+  // #126: in side view the boss bar and its caption go to the top centre (play/layout.ts).
+  const bossTop = bossSlot(view, kind, !!state.open) === "top";
   return (
     <>
       {!quiet && !transition ? <Waypoint /> : null}
@@ -59,15 +62,17 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
       </div>
       {!quiet && !transition ? (
         <>
-          <div className="gx-tc">
+          <div className={`gx-tc${bossTop && state.boss ? " has-boss" : ""}`}>
+            {bossTop ? <BossBar /> : null}
+            {bossTop ? <Bark /> : null}
             <WaveAndTimer />
             <HintView />
           </div>
           <Banners />
           <div className="gx-bc">
             {!state.open ? <InteractPrompt /> : null}
-            <Bark />
-            <BossBar />
+            {!bossTop ? <Bark /> : null}
+            {!bossTop ? <BossBar /> : null}
           </div>
           {kind !== "touch" ? <div className="gx-br"><AbilitySlots /></div> : null}
         </>

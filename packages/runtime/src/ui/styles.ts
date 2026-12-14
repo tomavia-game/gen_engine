@@ -454,6 +454,13 @@ const guidance = css`
 .gx-brief{width:min(30em,60cqw)}
 .gx-objcard{max-width:min(30em,60cqw)}
 .gx-ui[data-kind="touch"] .gx-center:has(.gx-brief){top:12cqh}
+/* The column's right edge stays left of the widest tracker (21em of quests, the buttons, the edge). */
+.gx-tc{width:min(30em,44cqw,112cqw - 51em)}
+/* #126: the boss bar and its caption head the top-centre column (play/layout.ts, bossSlot); the
+   banners start below the tallest column (bar, caption, wave counter, a two-line hint). */
+.gx-tc.has-boss .gx-boss{width:100%}
+.gx-ui .gx-tc.has-boss~.gx-center{top:calc(var(--gx-et) + 12em)}
+.gx-ui[data-kind="touch"] .gx-tc.has-boss .gx-hint{margin-top:0}
 `;
 
 const touch = css`
