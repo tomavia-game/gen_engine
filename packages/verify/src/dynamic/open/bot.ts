@@ -777,6 +777,14 @@ export class OpenBot {
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // Wedged beside the target for a while with the prompt on it: press anyway. The sim gives the press to
+            // the target when it is no farther than the vehicle's edge, and closerVehicle errs toward the vehicle
+            // (a giver half a tile nearer than a car parked beside him held a mission back for a minute).
+            if (e.flags & Flag.Interactable && st.tick - this.sideFor.t > 3 * 60 && st.tick - (this.pressT.get(key) ?? -999) > 90) {
+              this.pressT.set(key, st.tick);
+              this.step({ ...NO_INPUT, buttons: Button.Interact });
+              return null;
+            }
             // First a place beside the target from which the press reaches it (nearer than every vehicle's
             // edge and every other person): a giver against a wall with a scooter parked in front of her.
             const clear = g.kind === "board" ? null : this.clearSpot(e, key);
