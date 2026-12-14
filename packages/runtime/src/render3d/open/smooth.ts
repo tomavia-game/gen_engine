@@ -29,13 +29,36 @@ export const MOTION = {
   follow: { first: 0.03, chase: 0.08, overhead: 0.15 },
   /** Smooth time of the chase camera swinging round to look back while reversing (and forward again). */
   reverse: 0.45,
+  /**
+   * Fastest the vehicle cameras turn on their own, degrees per second: the follow never whips
+   * round (a swing back from looking behind, a car spun by a crash) faster than this. Steering,
+   * even with the handbrake, turns a car slower, so the follow of a turn is untouched.
+   */
+  maxCamTurn: 300,
   /** Below this speed (tiles per second) the overhead camera's follow fades out, so a parked car being shoved does not swing the view. */
   followSpeed: 3,
   /** Degrees past a boundary between two directional views before the view changes. */
   viewBand: 8,
   /** A drawn move longer than this many tiles in one sim tick is a teleport and snaps instead of sliding. */
   snapPerTick: 4,
+  /**
+   * Fastest a vehicle's drawn heading turns, degrees per second. The sim swings a car along a wall it
+   * glances off by up to 30 degrees in one tick (easing out over the next three); drawn at once that
+   * reads as the car being rotated in place. Steering, even with the handbrake, stays far below this
+   * (about 80 to 200 degrees a second), so it never lags a turn the driver makes.
+   */
+  maxDrawnTurn: 540,
 } as const;
+
+/**
+ * The drawn heading moved toward `target` by at most `maxStep` radians, the short way round; a
+ * teleport (`snap`) or a first frame (`drawn` undefined) takes the target as it is.
+ */
+export function limitTurn(drawn: number | undefined, target: number, maxStep: number, snap = false): number {
+  if (drawn === undefined || snap || !Number.isFinite(drawn)) return target;
+  const d = wrapAngle(target - drawn);
+  return Math.abs(d) <= maxStep ? target : drawn + Math.sign(d) * maxStep;
+}
 
 const TAU = Math.PI * 2;
 /** Angle wrapped into -pi..pi. */
@@ -67,7 +90,7 @@ export interface Follow {
  * critically damped (the closed form of "SmoothDamp"), frame-rate independent, no overshoot of a
  * step and none after a turn ends. Returns the new value.
  */
-export function followAngle(f: Follow, target: number, dt: number, t: number): number {
+export function followAngle(f: Follow, target: number, dt: number, t: number, maxRate = Infinity): number {
   if (dt <= 0) return f.v;
   if (t <= 1e-4) {
     f.rate = 0;
@@ -85,6 +108,11 @@ export function followAngle(f: Follow, target: number, dt: number, t: number): n
   if (to - f.v > 0 === out > to) {
     out = to;
     f.rate = 0;
+  }
+  // Never faster than maxRate (radians per second).
+  if (Math.abs(out - f.v) > maxRate * dt) {
+    out = f.v + Math.sign(out - f.v) * maxRate * dt;
+    f.rate = Math.sign(f.rate) * Math.min(Math.abs(f.rate), maxRate);
   }
   f.v = out;
   return f.v;

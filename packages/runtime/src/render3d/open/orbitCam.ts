@@ -137,7 +137,7 @@ export class OrbitCam extends Cam3 {
         const gate = Math.min(1, Math.abs(d.speed) / MOTION.followSpeed);
         const err = Math.abs(wrapAngle(want - this.yaw));
         const t = err > Math.PI / 2 ? MOTION.reverse : MOTION.follow.overhead;
-        this.yaw = followAngle(this.follow, want, dt, t / Math.max(0.05, gate));
+        this.yaw = followAngle(this.follow, want, dt, t / Math.max(0.05, gate), (MOTION.maxCamTurn * Math.PI) / 180);
       }
       const look = Math.min(6, Math.abs(d.speed) * 0.32);
       ax = Math.cos(d.heading) * look * Math.sign(d.speed || 1);

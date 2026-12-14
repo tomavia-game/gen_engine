@@ -15,7 +15,7 @@ import { T, type SharedTextures } from "../context";
 import type { Camera } from "../camera";
 import type { LightLayer } from "../lighting";
 import { vehiclePaint, vehicleTrim } from "./looks";
-import { isJump, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
+import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -36,6 +36,8 @@ interface Gfx {
   burn: number;
   /** Drawn upright from the wreck art (three-quarter view), not rotated. */
   upright: boolean;
+  /** The heading drawn last frame; undefined snaps (a new vehicle, a teleport). */
+  hd?: number;
 }
 
 export interface VehicleArt {
@@ -74,6 +76,7 @@ export class VehicleLayer {
         g.px = jump ? e.x : prevPose(g.cx, e.x, n);
         g.py = jump ? e.y : prevPose(g.cy, e.y, n);
         g.pd = jump ? e.dir : prevAngle(g.cd, e.dir, n);
+        if (jump) g.hd = undefined;
         g.cx = e.x;
         g.cy = e.y;
         g.cd = e.dir;
@@ -83,7 +86,8 @@ export class VehicleLayer {
       if (key !== g.key) this.applyArt(g, e);
       const x = g.px + (g.cx - g.px) * alpha;
       const y = g.py + (g.cy - g.py) * alpha;
-      const d = g.pd + angleDelta(g.pd, g.cd) * alpha;
+      // The drawn heading turns no faster than MOTION.maxDrawnTurn: a wall glance swings, never snaps.
+      const d = (g.hd = limitTurn(g.hd, g.pd + angleDelta(g.pd, g.cd) * alpha, ((MOTION.maxDrawnTurn * Math.PI) / 180) * dt));
       g.root.position.set(x * T, y * T);
       g.root.zIndex = y * T + 1;
       g.body.rotation = g.upright ? 0 : d;

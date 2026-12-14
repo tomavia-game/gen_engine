@@ -310,7 +310,7 @@ export class CameraRig extends OrbitCam {
       const back = this.mode === "chase" && d.speed < -0.5;
       const want = yawFor(back ? d.heading + Math.PI : d.heading);
       const t = Math.abs(wrapAngle(want - this.follow.v)) > Math.PI / 2 ? MOTION.reverse : MOTION.follow[this.mode];
-      followAngle(this.follow, want, dt, t);
+      followAngle(this.follow, want, dt, t, (MOTION.maxCamTurn * Math.PI) / 180);
       if (this.idle > CAMERA.recentre) {
         // Swing back behind the vehicle once the player stops looking around: eased in, never a whip.
         const ease = Math.min(1, (this.idle - CAMERA.recentre) / RECENTRE_EASE);

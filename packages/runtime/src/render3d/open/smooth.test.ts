@@ -84,6 +84,18 @@ describe("the camera's heading follow", () => {
     expect(f.v).toBeGreaterThan(Math.PI - 0.06);
   });
 
+  it("never turns faster than the cap", () => {
+    const f = { v: 0, rate: 0 };
+    let max = 0;
+    for (let i = 0; i < 120; i++) {
+      const v0 = f.v;
+      followAngle(f, 3, 1 / 60, 0.05, (MOTION.maxCamTurn * Math.PI) / 180);
+      max = Math.max(max, Math.abs(f.v - v0) * 60);
+    }
+    expect(max).toBeLessThanOrEqual((MOTION.maxCamTurn * Math.PI) / 180 + 1e-9);
+    expect(f.v).toBeCloseTo(3, 3);
+  });
+
   it("does not pass the target in one long frame", () => {
     const f = { v: 0, rate: 0 };
     followAngle(f, 1, 0.5, 0.03);
@@ -140,5 +152,23 @@ describe("directional views", () => {
     expect(dirView(-179 * DEG, { i: 4, flip: false })).toEqual({ i: 4, flip: false });
     expect(dirView(-150 * DEG, { i: 4, flip: false })).toEqual({ i: 4, flip: false });
     expect(dirView(-140 * DEG, { i: 4, flip: false })).toEqual({ i: 3, flip: true });
+  });
+});
+
+describe("drawn heading", () => {
+  it("turns at most the limit per frame, the short way, and leaves ordinary steering alone", async () => {
+    const { limitTurn } = await import("./smooth");
+    const step = ((MOTION.maxDrawnTurn * Math.PI) / 180) / 60;
+    // A 30 degree swing from a wall glance takes several frames.
+    let d = 0;
+    let frames = 0;
+    while (Math.abs(d - 30 * DEG) > 1e-9 && frames < 100) (d = limitTurn(d, 30 * DEG, step)), frames++;
+    expect(frames).toBeGreaterThan(2);
+    expect(frames).toBeLessThan(8);
+    // Steering at 200 degrees a second is drawn exactly.
+    expect(limitTurn(0, (200 * DEG) / 60, step)).toBeCloseTo((200 * DEG) / 60, 12);
+    expect(limitTurn(Math.PI - 0.01, -Math.PI + 0.01, step)).toBeCloseTo(-Math.PI + 0.01, 9);
+    expect(limitTurn(undefined, 2, step)).toBe(2);
+    expect(limitTurn(0, 2, step, true)).toBe(2);
   });
 });

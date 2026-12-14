@@ -24,7 +24,7 @@ import type { Frame3, TexBridge } from "../textures";
 import type { GlowBatch } from "./glows";
 import { buildVehicleGeometry, makeVehicleMaterial, vehicleSize, type VehicleUniforms } from "./vehicleModel";
 import { tagColor } from "./fallbackArt";
-import { dirView, isJump, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
+import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
 
 export interface VehicleEnv {
   spec: GameSpec;
@@ -70,6 +70,8 @@ interface Car {
   seen: boolean;
   phase: number;
   rider: boolean;
+  /** The sim ticked a teleport this frame: the drawn heading snaps instead of turning (smooth.ts limitTurn). */
+  snapped: boolean;
 }
 
 export class Vehicles3 {
@@ -120,7 +122,7 @@ export class Vehicles3 {
     c = {
       id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, frames: null, len: 0, art: false, recheck: 0,
       px: e.x, py: e.y, cx: e.x, cy: e.y, pd: e.dir, cd: e.dir, tick, x: e.x, y: e.y, dir: e.dir, speed: 0, turn: 0, roll: 0,
-      seen: true, phase: (e.id * 0.618) % 1, rider,
+      seen: true, phase: (e.id * 0.618) % 1, rider, snapped: true,
     };
     this.cars.set(e.id, c);
     return c;
@@ -174,6 +176,7 @@ export class Vehicles3 {
         c.px = jump ? e.x : prevPose(c.cx, e.x, n);
         c.py = jump ? e.y : prevPose(c.cy, e.y, n);
         c.pd = jump ? e.dir : prevAngle(c.cd, e.dir, n);
+        c.snapped ||= jump;
         c.cx = e.x;
         c.cy = e.y;
         c.cd = e.dir;
@@ -182,7 +185,9 @@ export class Vehicles3 {
       const x = c.px + (c.cx - c.px) * alpha, y = c.py + (c.cy - c.py) * alpha;
       let dd = c.cd - c.pd;
       dd = Math.atan2(Math.sin(dd), Math.cos(dd));
-      const dir = c.pd + dd * alpha;
+      // The drawn heading turns no faster than MOTION.maxDrawnTurn: a wall glance swings, never snaps.
+      const dir = limitTurn(c.snapped ? undefined : c.dir, c.pd + dd * alpha, ((MOTION.maxDrawnTurn * Math.PI) / 180) * dt);
+      c.snapped = false;
       const sp = Math.hypot(e.vx, e.vy) * (Math.cos(Math.atan2(e.vy, e.vx) - dir) < 0 ? -1 : 1);
       c.turn += (dd * 60 - c.turn) * Math.min(1, dt * 6);
       c.x = x;
