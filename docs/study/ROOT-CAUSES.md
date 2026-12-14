@@ -46,7 +46,7 @@ Group entries under the area headings below, in issue order. An issue that stays
 
 ## verify
 
-### #99: [L] The top-view bot cuts through spikes beside a free lane and softlocks
+### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
 - **Seen in:** hotel-heron (world seed 2), round A; severity minor; area verify
 - **Symptom:** On world seed 2 every bot walked into the Cold Cellar's spike room, cut through the spikes toward the exit, died five times and softlocked, while a three-cell lane through the same room was free; the build needed three world rerolls.
 - **Root cause:** `TopNav.cost` in `packages/verify/src/dynamic/nav-top.ts` priced a hazard cell at 12 and a cell beside one like open floor, so A* took the short route through a one-cell gap between spikes and a wall; a corner or a hazard return put the body back on the spikes, and the replanned route was the same. Rerolling the world hid it; no check looks for repeated hazard deaths beside a free lane.
