@@ -37,6 +37,7 @@ import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
 import { areasOfPath, confineCheck, diffById } from "./confine";
+import { getText, pathForKey, setText } from "../text/keys";
 import { applyBalanceOps, biasBalance, biasFor, carriedBias, combineBias, harderBias, softenBias, type BossBias } from "./balance";
 import { confirmBalance, type BossCheck, type CheckBossFight } from "./confirm";
 import { COULD_NOT_FINISH, isDirect, reviseDirect } from "./direct";
@@ -384,6 +385,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const art = await reviseAssets(run, input.bundle, rr.spec);
   await run.progress("assets", "done", 95);
   const after = parseSpec(art.spec);
+  // A line of text the rebuild worded differently in a part the request did not touch goes back to its published
+  // wording (text cannot break a game); only what is still outside the request's areas after that stops the publish.
+  const restored = restoreStrayText(before, after, areas);
+  if (restored) run.notes.push(`revise: ${restored} stray text lines put back to their published wording`);
 
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
@@ -398,6 +403,25 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // one only when balance was not touched.
   const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, balance, !areas.includes("balance"));
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
+}
+
+/**
+ * Puts stray text back: for every differing path outside the request's areas that is a line of text
+ * in both games (text/keys.ts), the published wording is written back into `after`. Returns how many.
+ */
+export function restoreStrayText(before: GameSpec, after: GameSpec, areas: readonly RevisionArea[]): number {
+  const check = confineCheck(before, after, areas);
+  if (check.ok) return 0;
+  let n = 0;
+  for (const o of check.outside) {
+    const pa = pathForKey(after, o.path);
+    const pb = pathForKey(before, o.path);
+    if (!pa || !pb) continue;
+    const old = getText(before, pb);
+    if (typeof old !== "string" || typeof getText(after, pa) !== "string") continue;
+    if (setText(after, pa, old)) n++;
+  }
+  return n;
 }
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */

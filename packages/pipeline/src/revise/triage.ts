@@ -79,7 +79,7 @@ export async function triage(run: Run, spec: GameSpec, request: string, earlier:
   }
 }
 
-function normalise(out: TriageOut, spec: GameSpec, request: string): Triage {
+export function normalise(out: TriageOut, spec: GameSpec, request: string): Triage {
   const areas = REVISION_AREAS.filter((a) => (out.areas ?? []).includes(a));
   const balance: BalanceOp[] = (out.balance ?? []).map((b) => ({ target: b.target as BalanceOp["target"], ref: b.ref ?? "", direction: b.direction === "harder" ? "harder" : "easier", steps: b.amount === "a_lot" ? 2 : 1 }));
   const supported = out.supported !== false;
@@ -104,6 +104,21 @@ function normalise(out: TriageOut, spec: GameSpec, request: string): Triage {
   if (t.rename && !t.renames.length && k.renames.length) {
     t.renames = k.renames;
     t.renameOnly = k.renameOnly;
+  }
+  // "Rename the first mission to X" is a rename, not a change to the missions: when the request adds and removes
+  // nothing and everything it concerns is either renamed or only re-balanced, the areas that would rebuild the
+  // game are dropped and the edit is made on the stored spec.
+  if (t.supported && t.renames.length && !t.adds && !/\b(add|remove|delete|replace|swap|cut|drop|another|more|fewer|extra|steps?|stages?|rewards?|order)\b/i.test(request)) {
+    const slug = (x: string) => x.toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    const same = (x: string, y: string) => x.trim().toLowerCase() === y.trim().toLowerCase();
+    const renamedIds = [...namedThings(spec), ...spec.quests.map((q) => ({ id: q.id, name: q.title }))].filter((x) => t.renames.some(([from]) => same(from, x.name))).map((x) => x.id);
+    const explained = new Set([...t.renames.map(([from]) => slug(from)), ...renamedIds, ...t.balance.map((o) => o.ref).filter(Boolean)]);
+    // A new name may contain the name of something else in the game ("First Blood Money" and an item called Money).
+    for (const id of namedIds(spec, t.renames.map(([, to]) => to).join(" . "))) explained.add(id);
+    if (t.concerns.every((c) => explained.has(c))) {
+      t.areas = t.areas.filter((a) => a === "text" || a === "balance" || a === "look");
+      if (!t.areas.includes("text")) t.areas.unshift("text");
+    }
   }
   if (t.renameOnly && t.areas.some((a) => a !== "text")) t.renameOnly = false;
   if (!t.supported && !t.suggestions.length) t.suggestions = ["Change a name or a line of dialogue.", "Make the game easier or harder.", "Add or remove an enemy or an item."];
