@@ -52,6 +52,8 @@ import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
 import { ChunkStreamer } from "./streamer";
 import { Vehicles3 } from "./vehicles";
+import { Decals3 } from "./decals";
+import { FxArt3 } from "./fxArt";
 import { MAX_CUT, cutUniforms, makeWaterMaterial, makeWorldMaterial, type WaterUniforms, type WorldUniforms } from "./worldMaterial";
 
 export interface OpenInit {
@@ -105,6 +107,11 @@ export class OpenWorld3D {
   readonly heights: OpenHeights;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
+  /** Scorch marks (decals.ts): one draw, cleared with the area. */
+  readonly scorch: Decals3;
+  /** Painted explosion flipbooks and debris when the bundle has them (fxArt.ts). */
+  private fxArt: FxArt3;
+  private fxArtSet = false;
   /** Barriers with one crossing: raised bridges, padlock beacons over locked crossings (gates.ts). */
   private gates: Gates3;
   private gatesSeen = false;
@@ -201,8 +208,13 @@ export class OpenWorld3D {
     this.glows = new GlowBatch(o.glowTex, o.shared, o.quality === "high" ? 900 : 400);
     this.gates = new Gates3(area, (b) => this.blockDefs[b], this.heights, this.glows);
     this.chunkEnv.gap = (i) => this.gates.gapTiles().has(i);
+    this.scorch = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality);
+    this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y));
+    // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
+    o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
+    o.fx.onScorch = (x, y, r) => this.scorch.blast(x, y, r);
     this.vehicles = new Vehicles3({
-      spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx,
+      spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx, decals: this.scorch,
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
     });
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
@@ -219,13 +231,16 @@ export class OpenWorld3D {
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
-    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group);
+    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.fxArt.cards.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`),
       // D2: animals (resolved `creature:<id>` art) and every item, which can turn up anywhere in an open world (drops, catches, crafts, stashes).
       ...(spec.creatures ?? []).filter((c) => c.kind !== "fish").map((c) => `creature:${c.id}`), ...spec.items.map((i) => `item:${i.id}`),
-      "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
+      "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike",
+      // State art (docs/feedback/streams/b-visuals.md): each vehicle's own wreck, the newer wreck classes and the effects.
+      ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}#wreck`), "vehicle:_wreck_boat", "vehicle:_wreck_cart", "vehicle:_wreck_hover",
+      "fx:explosion", "fx:debris_metal", "fx:scorch"].filter((k) => o.lib.has(k)));
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
     const ctx = {
@@ -736,6 +751,18 @@ export class OpenWorld3D {
       for (const i of this.chunks.keys()) this.streamer.markDirty(i);
     }
     this.glows.begin();
+    this.o.fx.view = this.cam.mode;
+    if (!this.fxArtSet) {
+      // Painted effects take over from the stand-ins once their art has loaded.
+      const lib = this.o.lib;
+      const scorch = this.fxArt.slot("scorch");
+      if (scorch) this.scorch.setArt(scorch);
+      const boom = this.fxArt.has("explosion") || this.fxArt.has("debris");
+      if (boom) this.o.fx.art = this.fxArt;
+      this.fxArtSet = (!lib.has("fx:scorch") || !!scorch) && (!(lib.has("fx:explosion") || lib.has("fx:debris_metal")) || boom || this.time > 20);
+    }
+    this.vehicles.focus.x = this.cam.fx;
+    this.vehicles.focus.y = this.cam.fy;
     this.vehicles.hideOwn = this.cam.mode === "first";
     this.vehicles.sync(state.entities, state.tick, alpha, dt, this.cam.yaw, this.playerVehicle(state));
     this.peds.horizonYaw = this.cam.mode === "overhead" ? null : this.cam.yaw;
@@ -805,6 +832,8 @@ export class OpenWorld3D {
         }
       }
     this.glows.end();
+    this.scorch.update(dt);
+    this.fxArt.update(dt);
     this.build.update(dt, state.open?.build ?? null);
     this.fronts.update(dt, fx, fy, this.radius, l.night, this.cam.cam.position);
     this.sky.update(this.cam.cam.position);
@@ -933,6 +962,11 @@ export class OpenWorld3D {
     for (const x of this.extras) x.dispose();
     this.extras = [];
     this.vehicles.dispose();
+    if (this.o.fx.art === this.fxArt) this.o.fx.art = null;
+    this.o.fx.vehicleAt = null;
+    this.o.fx.onScorch = null;
+    this.fxArt.dispose();
+    this.scorch.dispose();
     this.pedCards.dispose();
     this.fronts.dispose();
     this.peds.clear();

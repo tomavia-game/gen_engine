@@ -12,6 +12,71 @@ import type { BiomeLook } from "../assets/biomes";
 import { PCELL } from "./textures";
 import type { Particles } from "./particles";
 
+/**
+ * The vehicle blast and the generic explosion (docs/feedback/streams/b-visuals.md, Design 2 and 4).
+ * Times in seconds, sizes in tiles, counts at high quality (low quality halves them).
+ */
+export const BLAST = {
+  /** White flash over the screen: one or two frames (about 40 ms). */
+  flash: 0.6,
+  flashDecay: 45,
+  /** The smoke column starts a few frames after the flash. */
+  smokeDelay: 0.05,
+  /** Fireball: hot core, rolling orange body, dark edge; fraction of the blast radius. */
+  fireballPuffs: 14,
+  fireballLife: 0.75,
+  fireballSize: 0.75,
+  /** Ground shock ring, to this many radii. */
+  ringTo: 1.5,
+  ringLife: 0.45,
+  sparks: 30,
+  /** Spark life, a range. */
+  sparkLife: [0.5, 1.5] as readonly [number, number],
+  /** Debris chunks thrown out (a range), their life and gravity. */
+  debrisMin: 6,
+  debrisMax: 10,
+  debrisLife: 2.4,
+  debrisGravity: 20,
+  /** Smoke column: puffs emitted over `smokeFor` seconds, each rising for `smokeLife`. */
+  smokePuffs: 16,
+  smokeFor: 1.4,
+  smokeLife: 2.6,
+  /** Light: radius in blast radii, seconds. */
+  lightR: 4,
+  lightLife: 0.7,
+  /** Camera trauma (0..1) by camera: the chase camera takes the full shake, the closer views less. */
+  shake: { chase: 1, overhead: 0.6, first: 0.5 } as Readonly<Record<"chase" | "overhead" | "first", number>>,
+  /** Flipbook (`fx:explosion` frames): how long each of eight frames is held, ms (about 560 in all), and size in blast radii. */
+  flipHold: [40, 50, 60, 70, 75, 80, 90, 95] as readonly number[],
+  flipSize: 2.2,
+  /** Scorch mark radius in blast radii. */
+  scorch: 0.95,
+} as const;
+
+/** What the renderer knows about a vehicle that blew up (its own record of it). */
+export interface BlastVehicle {
+  kind: string;
+  /** Heading, sim radians. */
+  dir: number;
+  /** Length and width, tiles. */
+  len: number;
+  wid: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Painted effect art a renderer can play when the bundle resolves it (`fx:explosion` frames as
+ * a flipbook, `fx:debris_metal` frames as chunks). Absent or false: the procedural stand-in.
+ */
+export interface FxArtSink {
+  has(name: "explosion" | "debris"): boolean;
+  /** Play a flipbook once at a point (`z` above the ground), `size` tiles wide over `life` seconds. */
+  flipbook(name: "explosion", x: number, y: number, z: number, size: number, holdMs: readonly number[]): void;
+  /** One thrown chunk with gravity and one bounce. */
+  chunk(x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number, life: number): void;
+}
+
 export interface TempLight {
   x: number;
   y: number;
@@ -21,6 +86,9 @@ export interface TempLight {
   life: number;
   max: number;
 }
+
+/** Blast radius used when only the destruction event announces a vehicle blast (VEHICLE.explodeRadius). */
+const BLAST_R = 2.5;
 
 export class Fx3 {
   readonly lights: TempLight[] = [];
@@ -34,6 +102,21 @@ export class Fx3 {
   bodyH: (id: number) => number = () => 0.7;
   /** Damage number sink (x, y, height, value, colour, big). */
   number: ((x: number, y: number, z: number, v: number, c: number, big: boolean) => void) | null = null;
+  /** Scorch mark sink (x, y, radius): the open world's decal layer. */
+  onScorch: ((x: number, y: number, r: number) => void) | null = null;
+  /**
+   * The vehicle an explosion at (x, y) belongs to, from the renderer's own record (a car that was
+   * burning there; `id` when the event names it), or null for any other explosion.
+   */
+  vehicleAt: ((x: number, y: number, id?: number) => BlastVehicle | null) | null = null;
+  /** The camera the open world draws with, for the blast's shake. */
+  view: "overhead" | "chase" | "first" = "overhead";
+  /** Painted effect art, when the bundle has it. */
+  art: FxArtSink | null = null;
+  /** Emissions scheduled a little later (the smoke column after the fireball). */
+  private later: { t: number; run: () => void }[] = [];
+  /** Blasts drawn in the last moment, so one blast announced by two events draws once. */
+  private recent: { x: number; y: number; t: number }[] = [];
 
   constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high") {}
 
@@ -70,14 +153,14 @@ export class Fx3 {
     }
   }
 
-  sparks(x: number, y: number, z: number, color: number, n: number, speed = 7): void {
+  sparks(x: number, y: number, z: number, color: number, n: number, speed = 7, life: readonly [number, number] = [0.2, 0.45]): void {
     const o = this.ps.make();
     for (let i = 0; i < this.n(n); i++) {
       const a = this.r() * Math.PI * 2, e = (this.r() - 0.3) * 1.6;
       const sp = speed * (0.4 + this.r() * 0.8);
       Object.assign(o, {
         cell: PCELL.spark, x, y, z, vx: Math.cos(a) * Math.cos(e) * sp, vy: Math.sin(a) * Math.cos(e) * sp, vz: Math.sin(e) * sp + 2,
-        max: 0.2 + this.r() * 0.25, size: 0.18 + this.r() * 0.1, size1: 0.04, color: i % 3 === 0 ? 0xffffff : color,
+        max: life[0] + this.r() * (life[1] - life[0]), size: 0.18 + this.r() * 0.1, size1: 0.04, color: i % 3 === 0 ? 0xffffff : color,
         alpha: 1, alpha1: 0, drag: 4, gravity: 14, rot: this.r() * 6, vr: 0, add: true, flat: false,
       });
       this.ps.emit(o);
@@ -142,7 +225,7 @@ export class Fx3 {
     Object.assign(o, {
       cell: PCELL.dot, x: x + (this.r() - 0.5) * size * 0.5, y: y + (this.r() - 0.5) * size * 0.3, z,
       vx: (this.r() - 0.5) * 0.4, vy: (this.r() - 0.5) * 0.4, vz: 1.4 + this.r() * 1.4, max: 0.35 + this.r() * 0.25,
-      size, size1: size * 0.2, color: this.r() < 0.5 ? 0xffb040 : 0xff6a20, alpha: 0.9, alpha1: 0, add: true, flat: false, drag: 0, gravity: 0, vr: 0,
+      size, size1: size * 0.2, color: this.r() < 0.5 ? 0xffb040 : 0xff6a20, alpha: 0.9, alpha1: 0, add: true, flat: false, upright: true, drag: 0, gravity: 0, vr: 0,
     });
     this.ps.emit(o);
   }
@@ -157,24 +240,147 @@ export class Fx3 {
     this.ps.emit(o);
   }
 
-  explosion(x: number, y: number, r: number, element: string): void {
-    const c = element && element !== "none" ? elementColor(element) : 0xffa040;
-    this.glow(x, y, r * 0.4, lighten(c, 0.5), r * 1.2, 0.3, 1);
-    this.ring(x, y, 0.05, lighten(c, 0.3), r * 0.3, r * 1.2, 0.38);
-    this.ring(x, y, 0.05, 0xffffff, r * 0.2, r * 0.85, 0.24);
-    this.sparks(x, y, 0.5, c, 18 + Math.round(r * 6), 8 + r * 2);
+  /** A fireball: a white-hot core, rolling orange puffs, a darker rim; or the bundle's flipbook. */
+  fireball(x: number, y: number, r: number, color = 0xff8a2a, scale = 1): void {
+    const R = r * BLAST.fireballSize * scale;
+    if (this.art?.has("explosion")) {
+      this.art.flipbook("explosion", x, y, R * 0.35, r * BLAST.flipSize * scale, BLAST.flipHold);
+      this.glow(x, y, R * 0.5, 0xfff0c0, R * 1.1, 0.18, 1);
+      return;
+    }
+    this.glow(x, y, R * 0.5, 0xfff6d8, R * 1.2, 0.16, 1);
     const o = this.ps.make();
-    for (let i = 0; i < this.n(10); i++) {
-      const a = this.r() * Math.PI * 2;
+    const n = this.n(BLAST.fireballPuffs);
+    for (let i = 0; i < n; i++) {
+      const a = this.r() * Math.PI * 2, e = this.r();
+      const sp = R * (0.8 + this.r() * 1.4);
+      const hot = i < n * 0.35;
       Object.assign(o, {
-        cell: PCELL.smoke, x: x + Math.cos(a) * r * 0.3, y: y + Math.sin(a) * r * 0.3, z: 0.3,
-        vx: Math.cos(a) * r * 1.4, vy: Math.sin(a) * r * 1.4, vz: 1.5 + this.r() * 1.5, max: 0.7 + this.r() * 0.4,
-        size: r * 0.6, size1: r * 1.3, color: mix(0x3a3036, hex(this.palette.shadow), 0.4), alpha: 0.6, alpha1: 0, drag: 3, gravity: 0, vr: 1, add: false, flat: false,
+        cell: PCELL.smoke, x: x + Math.cos(a) * R * 0.2, y: y + Math.sin(a) * R * 0.2, z: R * (0.25 + e * 0.4),
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 1.2 + e * 2.4, max: BLAST.fireballLife * (hot ? 0.55 : 0.8 + this.r() * 0.4),
+        size: R * (hot ? 0.7 : 0.9), size1: R * (hot ? 1.2 : 1.9), color: hot ? 0xffe2a0 : mix(color, 0xff5a10, this.r() * 0.5),
+        alpha: 1, alpha1: 0, drag: 3.2, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 2, add: true, flat: false,
       });
       this.ps.emit(o);
     }
+    // The dark rim the fire rolls into.
+    for (let i = 0; i < this.n(8); i++) {
+      const a = this.r() * Math.PI * 2;
+      Object.assign(o, {
+        cell: PCELL.smoke, x: x + Math.cos(a) * R * 0.5, y: y + Math.sin(a) * R * 0.5, z: R * 0.6,
+        vx: Math.cos(a) * R * 1.5, vy: Math.sin(a) * R * 1.5, vz: 2 + this.r() * 1.5, max: 0.9 + this.r() * 0.4,
+        size: R * 0.8, size1: R * 1.8, color: 0x2a2220, alpha: 0.55, alpha1: 0, drag: 3, gravity: 0, rot: this.r() * 6, vr: 0.8, add: false, flat: false,
+      });
+      this.ps.emit(o);
+    }
+  }
+
+  /** Dark smoke rising in a column for a while after a blast or over a fire. */
+  smokeColumn(x: number, y: number, r: number, puffs: number, over: number, color = 0x26211f): void {
+    const n = this.n(puffs);
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * over;
+      const k = 1 - i / n;
+      this.after(t, () => this.puff(x + (this.r() - 0.5) * r * 0.5, y + (this.r() - 0.5) * r * 0.5, r * 0.35, r * (0.45 + 0.25 * k), 2 + this.r() * 1.2, BLAST.smokeLife * (0.8 + this.r() * 0.4), color, 0.75 * (0.5 + 0.5 * k)));
+    }
+  }
+
+  /** One smoke puff that rises and grows: vehicles' damage smoke and the blast's column. */
+  puff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number, vx = 0, vy = 0): void {
+    const o = this.ps.make();
+    Object.assign(o, {
+      cell: PCELL.smoke, x, y, z, vx: vx + (this.r() - 0.5) * 0.5, vy: vy + (this.r() - 0.5) * 0.5, vz: rise * (0.7 + this.r() * 0.6),
+      max: life, size, size1: size * 2.4, color, alpha, alpha1: 0, drag: 0.6, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 1.2, add: false, flat: false, upright: true,
+    });
+    this.ps.emit(o);
+  }
+
+  /** Chunks thrown by a blast: painted debris when the bundle has it, dark shards otherwise. They fall and bounce. */
+  chunks(x: number, y: number, r: number, n: number, color = 0x2c2a2a): void {
+    const art = this.art?.has("debris") ? this.art : null;
+    const o = this.ps.make();
+    for (let i = 0; i < n; i++) {
+      const a = this.r() * Math.PI * 2;
+      const sp = r * (1.6 + this.r() * 2.2);
+      const vz = 5 + this.r() * 6;
+      const life = BLAST.debrisLife * (0.8 + this.r() * 0.4);
+      const size = 0.3 + this.r() * 0.3;
+      if (art) {
+        art.chunk(x, y, 0.6, Math.cos(a) * sp, Math.sin(a) * sp, vz, size * 1.4, life);
+        continue;
+      }
+      Object.assign(o, {
+        cell: i % 3 === 0 ? PCELL.square : PCELL.shard, x, y, z: 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz,
+        max: life, size, size1: size * 0.8, color: mix(color, i % 2 ? 0x000000 : 0x6a4a3a, 0.3),
+        alpha: 1, alpha1: 0.7, add: false, flat: false, bounces: 1, gravity: BLAST.debrisGravity, drag: 0.4, rot: this.r() * 6, vr: (this.r() - 0.5) * 14,
+      });
+      this.ps.emit(o);
+      // A spark trails some of them.
+      if (i % 2 === 0) this.sparks(x, y, 0.6, 0xffa040, 1, sp);
+    }
+  }
+
+  /** Whether a blast was already drawn at this point a moment ago (two events announcing one blast). */
+  private claimed(x: number, y: number): boolean {
+    return this.recent.some((b) => (b.x - x) ** 2 + (b.y - y) ** 2 < 2.25);
+  }
+
+  private remember(x: number, y: number): void {
+    this.recent.push({ x, y, t: 0.25 });
+  }
+
+  /** A generic explosion: element-coloured flash, fireball, ring, sparks, smoke and, for fire, a scorch mark. */
+  explosion(x: number, y: number, r: number, element: string): void {
+    const c = element && element !== "none" ? elementColor(element) : 0xffa040;
+    const fire = !element || element === "none" || element === "fire";
+    this.fireball(x, y, r, fire ? 0xff8a2a : c, 0.8);
+    this.ring(x, y, 0.05, lighten(c, 0.3), r * 0.3, r * 1.2, 0.38);
+    this.ring(x, y, 0.05, 0xffffff, r * 0.2, r * 0.85, 0.24);
+    this.sparks(x, y, 0.5, c, 18 + Math.round(r * 6), 8 + r * 2);
+    this.smokeColumn(x, y, r * 0.8, 6, 0.6, mix(0x3a3036, hex(this.palette.shadow), 0.4));
     this.lights.push({ x, y, h: 1.2, r: r * 3.2, color: c, life: 0, max: 0.4 });
+    this.flash(0xfff4e0, 0.25, 6);
+    if (fire) this.onScorch?.(x, y, r * 0.6);
     this.addTrauma(Math.min(0.7, 0.2 + r * 0.12));
+  }
+
+  /**
+   * A vehicle blowing up: a white flash frame, the fireball, a shock ring on the ground, sparks,
+   * 6 to 10 chunks of the body thrown out (more for a heavy), a smoke column that rises for a couple
+   * of seconds, a big light, a strong shake and a scorch mark. `kind` sizes it; `dir` throws the
+   * chunks a little along the body.
+   */
+  vehicleBlast(x: number, y: number, r: number, kind: string, dir: number): void {
+    const big = kind === "heavy" || kind === "boat" ? 1.25 : kind === "bike" ? 0.7 : 1;
+    this.flash(0xffffff, BLAST.flash, BLAST.flashDecay);
+    this.glow(x, y, 1, 0xffffff, r * 1.4 * big, 0.12, 1);
+    this.fireball(x, y, r, 0xff8a2a, big);
+    this.ring(x, y, 0.06, 0xffd8a0, r * 0.3, r * BLAST.ringTo * big, BLAST.ringLife, 0.9);
+    this.ring(x, y, 0.06, 0xffffff, r * 0.2, r * 0.9, 0.22, 0.8);
+    this.sparks(x, y, 0.7, 0xffb050, BLAST.sparks, 10 + r * 2, BLAST.sparkLife);
+    const span = BLAST.debrisMax - BLAST.debrisMin;
+    const n = Math.round((BLAST.debrisMin + this.r() * span) * big);
+    this.chunks(x + Math.cos(dir) * 0.3, y + Math.sin(dir) * 0.3, r * 0.6, this.quality === "low" ? Math.max(BLAST.debrisMin - 2, Math.round(n * 0.6)) : n);
+    this.dust(x, y, 10, r * 0.8, 0.8, 0.6);
+    this.after(BLAST.smokeDelay, () => this.smokeColumn(x, y, r * big, BLAST.smokePuffs, BLAST.smokeFor));
+    this.lights.push({ x, y, h: 1.6, r: r * BLAST.lightR * big, color: 0xffa040, life: 0, max: BLAST.lightLife });
+    this.onScorch?.(x, y, r * BLAST.scorch * big);
+    this.addTrauma(BLAST.shake[this.view]);
+  }
+
+  /** Run `fn` after `t` seconds of effect time. */
+  private after(t: number, fn: () => void): void {
+    if (t <= 0) fn();
+    else this.later.push({ t, run: fn });
+  }
+
+  /** An explosion event: a vehicle's blast when the renderer knows a vehicle blew up there, else the generic one. */
+  private onExplosion(x: number, y: number, r: number, element: string, source?: number): void {
+    if (this.claimed(x, y)) return;
+    const v = this.vehicleAt?.(x, y, source) ?? null;
+    this.remember(x, y);
+    if (v) this.vehicleBlast(x, y, r, v.kind, v.dir);
+    else this.explosion(x, y, r, element);
   }
 
   handle(ev: SimEvent): void {
@@ -260,7 +466,8 @@ export class Fx3 {
         this.stars(ev.x, ev.y, 1.6, accent, 3, 0.3, 0.5);
         break;
       case "explosion":
-        this.explosion(ev.x, ev.y, ev.r, ev.element);
+        // `source` (the vehicle that blew up) is stream C's optional addition; read loosely until it is in the union.
+        this.onExplosion(ev.x, ev.y, ev.r, ev.element, (ev as { source?: number }).source);
         break;
       case "pickup":
         this.stars(ev.x, ev.y, 0.5, accent, 8, 0.6, 2.5);
@@ -299,8 +506,23 @@ export class Fx3 {
           this.addTrauma(0.5);
         }
         break;
-      default:
+      default: {
+        // Stream C's destruction event (not in the union yet, so compared through strings): its
+        // "wreck" stage fires in the same tick as the explosion and names the vehicle. Either event
+        // may come first; the blast draws once.
+        const t: string = ev.t;
+        if (t === "destruct") {
+          const d = ev as unknown as { id: number; stage: string; x: number; y: number };
+          if (d.stage === "wreck" && !this.claimed(d.x, d.y)) {
+            const v = this.vehicleAt?.(d.x, d.y, d.id) ?? null;
+            if (v) {
+              this.remember(d.x, d.y);
+              this.vehicleBlast(d.x, d.y, BLAST_R, v.kind, v.dir);
+            }
+          }
+        }
         break;
+      }
     }
   }
 
@@ -313,6 +535,15 @@ export class Fx3 {
   }
 
   update(dt: number): void {
+    for (let i = this.later.length - 1; i >= 0; i--) {
+      const l = this.later[i]!;
+      l.t -= dt;
+      if (l.t <= 0) {
+        this.later.splice(i, 1);
+        l.run();
+      }
+    }
+    for (let i = this.recent.length - 1; i >= 0; i--) if ((this.recent[i]!.t -= dt) <= 0) this.recent.splice(i, 1);
     this.flashAmt = Math.max(0, this.flashAmt - dt * this.flashDecay * this.flashAmt - dt * 0.2);
     for (let i = this.lights.length - 1; i >= 0; i--) {
       const l = this.lights[i]!;
@@ -322,6 +553,8 @@ export class Fx3 {
   }
 
   clear(): void {
+    this.later.length = 0;
+    this.recent.length = 0;
     this.lights.length = 0;
     this.flashAmt = 0;
     this.trauma = 0;
