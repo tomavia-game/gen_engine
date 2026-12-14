@@ -32,6 +32,7 @@ import { TEMPER, humanFight, type HumanFight } from "./fight";
 import { Human } from "./human";
 import { bossAdds, hasAdds, withAdds } from "./adds";
 import { shareOf } from "./split";
+import { injectedStart, requiredBosses } from "./unmet";
 
 // (Not imported from ../../pipeline: a value import from there would make this file part of an import cycle.)
 const hasErrors = (issues: readonly Issue[]) => issues.some((i) => i.severity === "error" && !i.fixed);
@@ -150,9 +151,25 @@ export const humanStage: VerifyStage = {
       let changed = false;
       let unproven = false;
 
-      // 1. Fights.
+      // 1. Fights: each boss the main run met, then each boss the game requires that it never met (study issue #54),
+      // fought from an injected situation (unmet.ts) and balanced like the others.
       const starts = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds);
-      starts.forEach((s, k) => {
+      const fightList: { ref: string; at: Injection; seconds: number; injected?: boolean }[] = [...starts];
+      for (const { ref, need } of requiredBosses(spec)) {
+        if (starts.some((s) => s.ref === ref)) continue;
+        const bi = spec.bosses.findIndex((b) => b.id === ref);
+        const at = injectedStart(spec, world, main.bot.stageStarts, ref);
+        const why = need === "win" ? "the win condition names it" : need === "quest" ? "a main quest's stage asks for it" : "a boss gate waits on it";
+        const what = won ? "the game was won without fighting it" : "the playthrough never reached it";
+        issues.push(issue("human.boss_unmet", `bosses[${bi}]`,
+          `${ref} is required (${why}) but the main playthrough never met it: ${what}. ${at ? `It was fought from an injected situation instead (in its area, with what the run held at its latest stage start${won ? "" : " there"}).` : "It has no place in the built world, so it was not fought."}`,
+          need === "win" && won
+            ? `Make sure nothing finishes the main quest before ${ref} is beaten (a talk's advance_quest, an item, a rule), or end the game at that fight.`
+            : `Put ${ref} on the way the main quest leads, or drop the stage or gate that names it.`,
+          need === "win" ? "error" : "warn"));
+        if (at) fightList.push({ ref, ...at, injected: true });
+      }
+      fightList.forEach((s, k) => {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
         if (performance.now() > hardEnd) {
@@ -163,7 +180,7 @@ export const humanStage: VerifyStage = {
           return;
         }
         // Each boss gets its share of the simulated fighting time that is left.
-        const purse = { seconds: fightSeconds / (starts.length - k) };
+        const purse = { seconds: fightSeconds / (fightList.length - k) };
         fightSeconds -= purse.seconds;
         const out = balanceHumanBoss(spec, world, s.ref, s.at, balance, profile, pass, main.seed, d.hints, {
           seeds, rounds: 5, purse, deadline: hardEnd, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6,
@@ -175,11 +192,13 @@ export const humanStage: VerifyStage = {
           issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out while ${s.ref} was being fought as the ${profile.id} profile (the stage's outer limit of ${Math.round((hardEnd - t0) / 1000)} s).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
           return;
         }
+        if (s.injected) out.result.from = "injected";
         bosses.push(out.result);
         if (applyBoss(balance, spec, s.ref, out)) {
-          changed = true;
+          // A boss the run never met does not change how the run ends.
+          if (!s.injected) changed = true;
           issues.push(issue("human.balanced", `bosses[${bi}]`,
-            `For the ${profile.id} profile ${s.ref} was ${out.before.verdict === "ok" ? "outside its time window" : out.before.verdict} (won by ${Math.round(out.before.wonShare * 100)}% of seeds, usual try ${out.before.tries}, ${out.before.seconds}s); now health x${out.hp}, damage x${out.damage}${out.adds !== 1 ? `, its summons and arena enemies x${out.adds}` : ""}: won by ${Math.round(out.result.wonShare * 100)}%, usual try ${out.result.tries}, ${out.result.seconds}s.`));
+            `For the ${profile.id} profile ${s.ref}${s.injected ? " (fought from an injected situation)" : ""} was ${out.before.verdict === "ok" ? "outside its time window" : out.before.verdict} (won by ${Math.round(out.before.wonShare * 100)}% of seeds, usual try ${out.before.tries}, ${out.before.seconds}s); now health x${out.hp}, damage x${out.damage}${out.adds !== 1 ? `, its summons and arena enemies x${out.adds}` : ""}: won by ${Math.round(out.result.wonShare * 100)}%, usual try ${out.result.tries}, ${out.result.seconds}s.`));
         }
         const floor = bossFloorIssue(spec, s.ref, out, bi);
         if (floor) issues.push(floor);
