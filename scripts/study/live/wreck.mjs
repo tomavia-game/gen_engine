@@ -1,24 +1,35 @@
-// play-live.mjs --scenario wreck: destroy a car BY PLAY in an open city and record every damage stage in
-// each camera (stream J, acceptance row 2.2). The player steals a parked car, picks a second vehicle and
-// rams it (backing off and ramming again) until it burns; then reverses to a safe distance and watches it
-// explode and lie as a wreck. A screenshot at every change of the target's stage, a burst of frames
-// around the blast, then the same for the next camera. Writes <out>/wreck-<camera>-NN-<state>.png and
-// <out>/wreck.md. Each shot has a `-closeup.png`: 320x240 screen pixels around the target, scaled 2x.
-// Cars are preferred over bikes and scooters, as the target and as the vehicle rammed with.
+// play-live.mjs --scenario wreck: destroy a vehicle BY PLAY in an open city and record each damage state
+// in each camera, framed the way stream B's sheets are (docs/feedback/streams/b-visuals/heat-run/), for the
+// before/after record of acceptance row 2.2.
 //
-// Stages follow @gen/spec destruction.ts (`damageStage`): intact, dented (<= 60% hp), smoking (<= 30%),
-// burning (0 hp or Flag.Wrecking), wreck (Flag.Wrecked); "gone" when the entity leaves the state (what a
-// build without the destruction states does with a destroyed car).
+// Per camera (--wreck-cameras chase,overhead,first):
+//   1. Get into a car (cars before bikes and scooters), pick a second vehicle (a car first, parked first).
+//   2. "intact": drive to 4 to 8 tiles of it, facing it, before any hit.
+//   3. Ram it again and again; after each ram reverse straight back to 4 to 8 tiles (still facing it) and
+//      take a shot whenever its state changes: "dented", "smoking", "burning" (the fuse).
+//   4. The blast: when the fuse is nearly out, the player's own frame loop is held and the script steps the
+//      sim one tick at a time and renders each tick itself (renderer.frame with 1/60 s), so the frames show
+//      exact sim times: "blast+17ms" ... "blast+500ms" (each labelled with sim milliseconds since the
+//      explosion event). Under software rendering a frame of the normal loop spans up to 250 sim ms, so
+//      this is the only way to see the first 100 ms. The loop is released afterwards. wreck.md says so.
+//   5. "husk" a second and a half later; then the player gets out and walks round it to two other sides
+//      (about 120 degrees apart), faces it and takes "husk-side-1" and "husk-side-2", recording the
+//      wreck's heading from the sim each time.
+//   6. Whether other vehicles near the target were caught in the blast (their fuse started).
+// After the last camera, if --wreck-2d: the graphics setting switched to 2D for a frame of the husk.
 //
-// Options (play-live.mjs): --wreck-cameras overhead,chase,first (default all three, one cycle each)
-//   --wreck-start-hp 0.35  start each target at this share of its health (logged; the final hits are still
-//   rams by play) for when ramming from full health is too slow under software rendering.
+// States follow destruction.ts (damageStage): intact, dented (<= 60% hp), smoking (<= 30%), burning
+// (0 hp or Flag.Wrecking), wreck (Flag.Wrecked); "gone" when the entity leaves the state (builds without
+// the destruction states). Every shot also has a 2x close-up of 320x240 screen pixels around the target.
+// --wreck-start-hp F starts each target at F of its health AFTER its intact shot (stated in wreck.md); the
+// hits that take it from there are rams by play.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { roadRoute, project } from "./nav.mjs";
+import { project } from "./nav.mjs";
 
 const FLAG = { Driving: 1 << 13, Wrecking: 1 << 18, Wrecked: 1 << 23 };
 const STAGE = { dented: 0.6, smoking: 0.3 };
+const NEAR = [4, 8];
 
 /** The damage stage of a vehicle view (destruction.ts damageStage, with "gone" for a missing entity). */
 export function stageOf(e) {
@@ -32,7 +43,10 @@ export function stageOf(e) {
   return "intact";
 }
 
-/** Page side: the player, the car being driven, and vehicles near it (or one by id). */
+/** The shots stream B asks for, per camera, in order. */
+export const WANTED = ["intact", "dented", "smoking", "burning", "blast<100ms", "blast~300ms", "husk", "husk-side-1", "husk-side-2"];
+
+/** Page side: the player, the car being driven, vehicles near it, and one vehicle by id with its fuse. */
 function look([id]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.state;
@@ -40,17 +54,42 @@ function look([id]) {
   const pe = s.entities.find((e) => e.id === s.player.entity);
   const mine = s.open?.vehicle?.entity ?? -1;
   const ve = s.entities.find((e) => e.id === mine);
-  const v = (e) => e && { id: e.id, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), dir: +e.dir.toFixed(3), hp: e.hp, maxHp: e.maxHp, flags: e.flags, vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2), tel: e.telegraphs?.length ?? 0 };
   const kindOf = (ref) => c.spec.vehicles?.find((x) => x.id === ref)?.kind ?? "";
-  const near = s.entities.filter((e) => e.kind === "vehicle" && e.id !== mine && e.hp > 0 && !(e.flags & (1 << 23)) && Math.hypot(e.x - pe.x, e.y - pe.y) < 40)
-    .map((e) => ({ ...v(e), vk: kindOf(e.ref), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(1) }))
-    .filter((e) => e.vk !== "boat")
-    // A car first (bigger on screen, and what the acceptance row is about), nearest first within each.
-    .sort((a, b) => (/car/.test(b.vk) ? 1 : 0) - (/car/.test(a.vk) ? 1 : 0) || a.d - b.d);
-  return {
-    tick: s.tick, mode: s.mode, cam: c.view?.().mode ?? "", x: pe?.x, y: pe?.y, driving: !!s.open?.vehicle, speed: s.open?.vehicle?.speed ?? 0,
-    car: ve ? { ...v(ve), vk: kindOf(ve.ref) } : null, target: id >= 0 ? v(s.entities.find((e) => e.id === id)) ?? null : null, near: near.slice(0, 8), wanted: s.open?.wanted?.level ?? 0,
+  const v = (e) => e && {
+    id: e.id, ref: e.ref, vk: kindOf(e.ref), x: +e.x.toFixed(2), y: +e.y.toFixed(2), dir: +e.dir.toFixed(3), hp: e.hp, maxHp: e.maxHp, flags: e.flags,
+    // Seconds of fuse left while burning (the sim's own counter when reachable, else the blast telegraph's progress).
+    fuse: e.ai && typeof e.ai.wreckT === "number" ? +e.ai.wreckT.toFixed(3) : null, tel: e.telegraphs?.[0]?.t ?? null,
   };
+  const near = s.entities.filter((e) => e.kind === "vehicle" && e.id !== mine && e.hp > 0 && !(e.flags & (1 << 23)) && pe && Math.hypot(e.x - pe.x, e.y - pe.y) < 40)
+    .map((e) => ({ ...v(e), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(1) }))
+    .filter((e) => e.vk !== "boat")
+    .sort((a, b) => (/car/.test(b.vk) ? 1 : 0) - (/car/.test(a.vk) ? 1 : 0) || a.d - b.d);
+  const t = id >= 0 ? s.entities.find((e) => e.id === id) : null;
+  const around = t ? s.entities.filter((e) => e.kind === "vehicle" && e.id !== id && e.id !== mine && Math.hypot(e.x - t.x, e.y - t.y) < 4.5).map(v) : [];
+  return {
+    tick: s.tick, mode: s.mode, cam: c.view?.().mode ?? "", yaw: c.view?.().yaw ?? 0, x: pe?.x, y: pe?.y, driving: !!s.open?.vehicle, speed: s.open?.vehicle?.speed ?? 0,
+    car: v(ve), target: t ? v(t) : null, near: near.slice(0, 8), around, kind: c.kind,
+  };
+}
+
+/** Page side: hold the player's frame loop and step sim and renderer one tick at a time, from the script. */
+export function stepTicks([n, hold]) {
+  const c = document.querySelector("[data-gen-player]").__genPlayer;
+  c.switching = true;
+  const none = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };
+  const seen = [];
+  for (let i = 0; i < n; i++) {
+    c.sim.step(none);
+    const ev = c.sim.drainEvents();
+    for (const e of ev) if (e.t === "explosion" || e.t === "destruct" || (e.t === "vehicle" && e.state === "wreck")) seen.push({ tick: c.sim.state.tick, ...e });
+    c.renderer.frame(c.sim.state, ev, 1, 1 / 60);
+    c.store?.publish?.(c.sim.state, ev, false);
+  }
+  if (!hold) {
+    c.last = performance.now();
+    c.switching = false;
+  }
+  return { tick: c.sim.state.tick, seen };
 }
 
 const ang = (a) => {
@@ -59,27 +98,17 @@ const ang = (a) => {
   return a;
 };
 
-export async function wreckScenario(h, player, { cameras, startHp, out }) {
+export async function wreckScenario(h, player, { cameras, startHp, out, also2d }) {
   const { page, keys } = h;
   const L = (id = -1) => page.evaluate(look, [id]);
   const rows = [];
   const results = [];
   let n = 0;
-  const snap = async (cam, state, t, note = "") => {
-    const name = `wreck-${cam}-${String(++n).padStart(2, "0")}-${state}.png`;
-    await page.screenshot({ path: join(out, name), timeout: 180000 }).catch(() => {});
-    // A close-up: 320x240 screen pixels around the target, shown at twice the size.
-    if (t?.target) await closeup(t.target, join(out, name.replace(/\.png$/, "-closeup.png")));
-    const row = { shot: name, cam, state, sim: +(t?.tick / 60).toFixed(2), target: t?.target ?? null, note };
-    rows.push(row);
-    h.log({ kind: "wreck", ...row });
-    h.say(`${name} ${note}`);
-  };
 
   async function closeup(tg, file) {
     try {
       const p = await page.evaluate(project, [tg.x, tg.y]);
-      if (!p) return;
+      if (!p) return "";
       const vw = page.viewportSize();
       const x = Math.max(0, Math.min(vw.width - 320, Math.round(p.x - 160))), y = Math.max(0, Math.min(vw.height - 240, Math.round(p.y - 120)));
       const buf = await page.screenshot({ clip: { x, y, width: 320, height: 240 }, timeout: 120000 });
@@ -90,12 +119,26 @@ export async function wreckScenario(h, player, { cameras, startHp, out }) {
       await zoom.waitForTimeout(100);
       await zoom.screenshot({ path: file });
       await zoom.close();
+      return file.replace(/^.*\//, "");
     } catch (e) {
       h.log({ kind: "closeup-failed", why: e.message.slice(0, 200) });
+      return "";
     }
   }
 
-  // 1. A car of our own: walk to the nearest parked one and get in (E, as the how line says).
+  const snap = async (cam, state, t, note = "", extra = {}) => {
+    const name = `wreck-${cam}-${String(++n).padStart(2, "0")}-${state.replace(/[^a-z0-9+~<-]+/gi, "_")}.png`;
+    await page.screenshot({ path: join(out, name), timeout: 180000 }).catch(() => {});
+    const close = t?.target ? await closeup(t.target, join(out, name.replace(/\.png$/, "-closeup.png"))) : "";
+    const d = t?.target && t.x !== undefined ? +Math.hypot(t.target.x - t.x, t.target.y - t.y).toFixed(1) : null;
+    const row = { shot: name, close, cam, state, sim: +((t?.tick ?? 0) / 60).toFixed(3), dist: d, view: t?.cam, renderer: t?.kind, target: t?.target ?? null, note, ...extra };
+    rows.push(row);
+    h.log({ kind: "wreck", ...row });
+    h.say(`${name} ${note}`);
+    return row;
+  };
+
+  /** Walk to the nearest parked vehicle (cars first) and get in with the game's interact key. */
   async function getCar() {
     for (let tries = 0; tries < 40; tries++) {
       const s = await L();
@@ -115,8 +158,8 @@ export async function wreckScenario(h, player, { cameras, startHp, out }) {
     return (await L()).driving;
   }
 
-  // 2. Steer the car: toward a point (ram) or straight back (reverse).
-  async function steerAt(p, reverse = false, ticks = 10) {
+  /** One slice of driving: toward p (W, steering A/D), or straight back (S). */
+  async function steer(p, reverse = false, ticks = 8) {
     const s = await L();
     if (!s.car) return s;
     const want = Math.atan2(p.y - s.car.y, p.x - s.car.x);
@@ -131,128 +174,227 @@ export async function wreckScenario(h, player, { cameras, startHp, out }) {
     return s;
   }
 
+  /** Bring the player's view to 4 to 8 tiles of the target, facing it (in the car: reverse or creep). */
+  async function frameAt(id) {
+    for (let i = 0; i < 30; i++) {
+      const t = await L(id);
+      if (!t.target) return t;
+      const px = t.driving ? t.car.x : t.x, py = t.driving ? t.car.y : t.y;
+      const d = Math.hypot(t.target.x - px, t.target.y - py);
+      if (d >= NEAR[0] && d <= NEAR[1]) {
+        await keys.release();
+        // Stop rolling before the shot.
+        for (let k = 0; k < 6 && Math.abs((await L(id)).speed) > 1; k++) await h.waitTicks(6);
+        if (!t.driving) await player.face(await h.S(), t.target);
+        return L(id);
+      }
+      if (t.driving) await steer(t.target, d < NEAR[0], 6);
+      else await player.walk(await h.S(), { area: "open", x: t.target.x + (px - t.target.x) * (6 / d), y: t.target.y + (py - t.target.y) * (6 / d) });
+    }
+    await keys.release();
+    return L(id);
+  }
+
   for (const cam of cameras) {
-    const result = { cam, seen: {}, by: "", startHp: startHp || 1 };
+    const result = { cam, seen: {}, by: "", blast: "", chain: [] };
     results.push(result);
     // The camera the player picks in the pause menu or with its key (the controller's own camera choice).
     await page.evaluate((m) => document.querySelector("[data-gen-player]").__genPlayer.camera?.set?.(m), cam).catch(() => {});
     await h.waitTicks(10);
     if (!(await getCar())) {
-      result.by = "could not get into a car";
+      result.by = "could not get into a vehicle";
       continue;
     }
-    // 3. The target: the nearest other vehicle with health, preferring a parked one.
     let s = await L();
-    let tgt = s.near.find((v) => !(v.flags & FLAG.Driving)) ?? s.near[0];
+    const tgt = s.near.find((v) => !(v.flags & FLAG.Driving)) ?? s.near[0];
     if (!tgt) {
-      // Drive along the road a while to find one.
-      for (let i = 0; i < 20 && !tgt; i++) {
-        const r = await page.evaluate(roadRoute, [{ x: s.car.x, y: s.car.y }, { x: s.car.x + 40, y: s.car.y }]);
-        await steerAt(r[Math.min(2, r.length - 1)]);
-        s = await L();
-        tgt = s.near[0];
-      }
-    }
-    if (!tgt) {
-      result.by = "no second vehicle found";
+      result.by = "no second vehicle within 40 tiles";
       continue;
     }
     const id = tgt.id;
-    if (startHp) {
-      // Shortcut, logged: the target starts at a share of its health; the hits that finish it are rams.
-      await page.evaluate(([i, f]) => {
-        const e = document.querySelector("[data-gen-player]").__genPlayer.state.entities.find((x) => x.id === i);
-        if (e) e.hp = Math.max(1, Math.round(e.maxHp * f));
-      }, [id, startHp]);
-      h.run.injected.push({ tick: s.tick, sim: s.tick / 60, what: `wreck: target ${tgt.ref} #${id} set to ${startHp} of its health` });
-    }
+    result.target = `${tgt.ref} (${tgt.vk}) #${id}`;
+    result.rammer = s.car ? `${s.car.ref} (${s.car.vk})` : "";
+    const mark = (st, t) => {
+      if (result.seen[st] === undefined) result.seen[st] = { sim: +((t?.tick ?? 0) / 60).toFixed(2) };
+    };
+    // 1. Intact, before any hit.
+    let t = await frameAt(id);
     let last = "";
-    let t = await L(id);
-    const seen = async (note) => {
+    const shotState = async (note = "") => {
+      t = await frameAt(id);
       const st = stageOf(t.target);
       if (st !== last) {
-        result.seen[st] = +(t.tick / 60).toFixed(2);
-        await snap(cam, st, t, note);
+        const r = await snap(cam, st, t, note);
+        mark(st, t);
+        result.seen[st].shot = r.shot;
+        result.seen[st].close = r.close;
         last = st;
       }
       return st;
     };
-    await seen(`target ${tgt.ref} #${id} at ${tgt.d} tiles`);
-    // 4. Ram: back off to a run-up, then drive into it; repeat until it burns.
+    await shotState(`target ${result.target}, rammed with ${result.rammer}`);
+    if (startHp) {
+      // The stated shortcut: weaker from here on; the hits that take it on are rams by play.
+      await page.evaluate(([i, f]) => {
+        const e = document.querySelector("[data-gen-player]").__genPlayer.state.entities.find((x) => x.id === i);
+        if (e) e.hp = Math.max(1, Math.round(e.maxHp * f));
+      }, [id, startHp]);
+      h.run.injected.push({ tick: t.tick, sim: t.tick / 60, what: `wreck: target ${tgt.ref} #${id} set to ${startHp} of its health after its intact shot` });
+    }
+    // 2. Ram until it burns; after each ram back off to 4..8 tiles and shoot a new state.
     const t0 = t.tick;
     let rams = 0;
-    while ((t.tick - t0) / 60 < 240 && h.left() > 60000) {
+    while ((t.tick - t0) / 60 < 240 && h.left() > 90000) {
       t = await L(id);
-      const st = await seen(`ram ${rams}`);
+      const st = stageOf(t.target);
       if (st === "burning" || st === "wreck" || st === "gone") break;
-      if (!t.driving) {
-        if (!(await getCar())) break;
-        continue;
-      }
+      if (!t.driving && !(await getCar())) break;
+      t = await L(id);
       const d = Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y);
-      if (d < 7) {
-        // Too close for speed: reverse out to a run-up.
-        for (let i = 0; i < 8 && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) {
-          await steerAt(t.target, true, 12);
-          t = await L(id);
-        }
-        await keys.release();
-      }
-      // Run at it until contact (or it slips away).
+      if (d < 7) for (let i = 0; i < 10 && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) (await steer(t.target, true, 10)), (t = await L(id));
       rams++;
       for (let i = 0; i < 30; i++) {
         t = await L(id);
-        if (!t.target) break;
-        await steerAt(t.target, false, 8);
-        const dd = Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y);
-        if (dd < 2.6) break;
+        if (!t.target || Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 2.6) break;
+        await steer(t.target, false, 8);
       }
-      await h.waitTicks(10);
-      if (stageOf((await L(id)).target) !== last) result.by = `${rams} ram(s)`;
+      await h.waitTicks(8);
+      // Rolled into it: back off to frame it, and shoot if the state moved.
+      if (stageOf((await L(id)).target) !== last) await shotState(`after ram ${rams}`);
     }
-    result.by ||= `${rams} ram(s)`;
-    // 5. Burning: keep a safe distance (reverse away), frames around the blast, then the wreck.
-    let burst = 0;
-    for (let i = 0; i < 200 && h.left() > 30000; i++) {
+    result.by = `${rams} ram(s)${startHp ? ` from ${startHp} of its health` : ""}`;
+    // Neighbours a blast may catch.
+    t = await L(id);
+    const neighbours = (t.around ?? []).map((v) => ({ id: v.id, ref: v.ref, stage: stageOf(v) }));
+    // 3. Burning: framed at a safe distance (the blast radius is 2.5 tiles).
+    if (stageOf(t.target) === "burning") await shotState("burning, the fuse running");
+    // 4. The blast, stepped tick by tick from the script (see the header).
+    let blastTick = null;
+    for (let i = 0; i < 400 && blastTick === null && h.left() > 30000; i++) {
       t = await L(id);
       const st = stageOf(t.target);
-      if (st === "burning" && t.driving && t.target && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 7) await steerAt(t.target, true, 10);
+      if (st === "wreck" || st === "gone") {
+        // Missed the moment in the normal loop: say how late.
+        const ev = await page.evaluate(() => (window.__study?.events ?? []).filter((e) => e.t === "explosion").slice(-1)[0] ?? null);
+        blastTick = ev?.tick ?? t.tick;
+        result.blast = `noticed ${Math.round(((t.tick - blastTick) / 60) * 1000)} sim ms after the explosion in the normal loop`;
+        break;
+      }
+      const fuseLeft = t.target?.fuse ?? (t.target?.tel !== null && t.target?.tel !== undefined ? (1 - t.target.tel) * 3 : null);
+      if (st === "burning" && fuseLeft !== null && fuseLeft < 0.5) {
+        // Hold the loop and step until the explosion event; the loop is always released after.
+        try {
+        let r = { seen: [] };
+        for (let k = 0; k < 60 && !r.seen.some((e) => e.t === "explosion"); k++) r = await page.evaluate(stepTicks, [1, true]);
+        const ex = r.seen.find((e) => e.t === "explosion");
+        blastTick = ex ? ex.tick : r.tick;
+        result.blast = "frames rendered by the script: the player's loop held, the sim stepped and the renderer drawn one tick (1/60 s) at a time";
+        // Frames at these sim milliseconds after the blast (the tick of the explosion event is 0).
+        const at = [17, 50, 100, 167, 300, 400, 500];
+        let now = r.tick;
+        for (const ms of at) {
+          const want = blastTick + Math.round((ms / 1000) * 60);
+          if (want > now) {
+            const rr = await page.evaluate(stepTicks, [want - now, true]);
+            now = rr.tick;
+          }
+          const tt = await L(id);
+          const label = ms <= 100 ? `blast+${ms}ms` : `blast+${ms}ms`;
+          const row = await snap(cam, label, { ...tt, target: tt.target ?? t.target }, `${Math.round(((now - blastTick) / 60) * 1000)} sim ms after the explosion event`, { msAfter: Math.round(((now - blastTick) / 60) * 1000) });
+          if (ms <= 100 && !result.seen["blast<100ms"]) result.seen["blast<100ms"] = { sim: row.sim, shot: row.shot, close: row.close };
+          if (ms === 300) result.seen["blast~300ms"] = { sim: row.sim, shot: row.shot, close: row.close };
+        }
+        } finally {
+          await page.evaluate(stepTicks, [0, false]).catch(() => {});
+        }
+        break;
+      }
+      // Burning but not yet near the end: keep clear and wait a little (the normal loop runs).
+      if (t.driving && t.target && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < NEAR[0]) await steer(t.target, true, 6);
       else {
         await keys.release();
-        await h.waitTicks(st === "burning" ? 6 : 12);
+        await h.waitTicks(st === "burning" && fuseLeft !== null && fuseLeft < 1.2 ? 3 : 10);
       }
-      t = await L(id);
-      await seen("");
-      const now = stageOf(t.target);
-      // A short burst: every few ticks while it burns and just after it blows.
-      if ((now === "burning" || ((now === "wreck" || now === "gone") && burst < 6)) && burst < 14) {
-        burst++;
-        await snap(cam, `${now}-burst`, t, "");
-      }
-      if ((now === "wreck" || now === "gone") && burst >= 6) break;
     }
-    // The wreck a little later, and once more from the next camera's view of it.
-    await h.waitTicks(60);
-    t = await L(id);
-    await snap(cam, `${stageOf(t.target)}-after`, t, "two seconds after the blast");
+    // 5. The husk on its scorch mark, then two other sides on foot.
+    await h.waitTicks(90);
+    t = await frameAt(id);
+    const huskState = stageOf(t.target);
+    const hr = await snap(cam, huskState === "wreck" ? "husk" : `husk-${huskState}`, t, `wreck heading ${t.target?.dir ?? "-"} rad`);
+    result.seen.husk = huskState === "wreck" ? { sim: hr.sim, shot: hr.shot, close: hr.close, note: `heading ${t.target?.dir}` } : undefined;
+    result.husk = t.target ? { x: t.target.x, y: t.target.y, dir: t.target.dir } : null;
+    result.chain = neighbours.map((v) => {
+      const now = (t.around ?? []).find((a) => a.id === v.id);
+      return { ...v, after: now ? stageOf(now) : "out of 4.5 tiles or gone", fuse: now?.fuse ?? null };
+    });
+    if (t.target) {
+      if (t.driving) {
+        await keys.release();
+        await keys.tap("KeyE", 5);
+        await h.waitTicks(30);
+      }
+      const base = Math.atan2((t.y ?? t.car?.y) - t.target.y, (t.x ?? t.car?.x) - t.target.x);
+      for (const [k, turn] of [[1, (2 * Math.PI) / 3], [2, (-2 * Math.PI) / 3]]) {
+        const a = base + turn;
+        const spot = { area: "open", x: t.target.x + Math.cos(a) * 6, y: t.target.y + Math.sin(a) * 6 };
+        for (let i = 0; i < 40; i++) {
+          const s2 = await h.S();
+          if (Math.hypot(spot.x - s2.x, spot.y - s2.y) < 1.2) break;
+          await player.walk(s2, spot);
+        }
+        await keys.release();
+        const s3 = await h.S();
+        await player.face(s3, t.target);
+        const tt = await L(id);
+        const r = await snap(cam, `husk-side-${k}`, tt, `from ${Math.round((a * 180) / Math.PI)} deg round it; wreck heading ${tt.target?.dir ?? "-"} rad`);
+        result.seen[`husk-side-${k}`] = { sim: r.sim, shot: r.shot, close: r.close, note: `heading ${tt.target?.dir}` };
+      }
+    }
     await keys.release();
-    // Get out of a car that is itself burning.
-    if (t.car && stageOf(t.car) === "burning") await keys.tap("KeyE", 5);
+  }
+
+  // The 2D renderer's look of the husk (the graphics setting, as a player switches it).
+  if (also2d) {
+    const last = results[results.length - 1];
+    try {
+      await page.evaluate(() => document.querySelector("[data-gen-player]").__genPlayer.graphics?.set?.("2d"));
+      await page.waitForTimeout(4000);
+      await h.waitTicks(20);
+      const t = await L();
+      const r = await snap("2d", "husk", { ...t, target: last?.husk ? { ...last.husk } : null }, "graphics set to 2D");
+      last.seen2d = r.shot;
+      await page.evaluate(() => document.querySelector("[data-gen-player]").__genPlayer.graphics?.set?.("3d"));
+      await page.waitForTimeout(4000);
+    } catch (e) {
+      h.log({ kind: "wreck-2d-failed", why: e.message.slice(0, 200) });
+    }
   }
   writeMd(out, rows, results, startHp, h);
   return results;
 }
 
 function writeMd(out, rows, results, startHp, h) {
-  const want = ["intact", "dented", "smoking", "burning", "wreck"];
   const L = ["# Wreck scenario", "", `Page ${h.run.url}; ${new Date().toISOString()}.`, ""];
-  L.push(startHp ? `Each target started at ${startHp} of its health (set directly on the entity, logged as an injection); the hits that took it from there were rams by play.` : "Each target was rammed from full health by play.");
-  L.push("", "| Camera | How | " + want.map((w) => w).join(" | ") + " | gone |", "|---|---|" + want.map(() => "---|").join("") + "---|");
-  for (const r of results) L.push(`| ${r.cam} | ${r.by} | ${[...want, "gone"].map((w) => (r.seen[w] !== undefined ? `seen at ${r.seen[w]} s` : "not seen")).join(" | ")} |`);
-  L.push("", "## Shots", "", "| Shot | Camera | State | Sim s | Target hp / max | Flags | Position, heading | Note |", "|---|---|---|---|---|---|---|---|");
+  L.push(startHp ? `Each target's intact shot was taken first; then it was set to ${startHp} of its health (directly on the entity, logged as an injection), and the hits that took it from there were rams by play.` : "Each target was rammed from full health by play.");
+  L.push("", "Blast frames: the player's own frame loop was held and the script stepped the sim one tick and drew the renderer one tick (1/60 s) at a time, so each frame is at an exact sim time after the explosion event (under software rendering one frame of the normal loop spans up to 250 sim ms). The loop was released after the last blast frame.", "");
+  L.push("State shots are framed from 4 to 8 tiles, the view facing the target (in the car: reversed straight back from the ram; on foot: turned to face it).", "");
+  for (const r of results) {
+    L.push(`## ${r.cam}`, "", `Target ${r.target ?? "-"}, rammed with ${r.rammer ?? "-"}: ${r.by}. Blast: ${r.blast || "not reached"}.`, "");
+    L.push("| State | Seen | Sim s | Full frame | Close-up (2x) | Reads at default zoom (yes/no) | Note |", "|---|---|---|---|---|---|---|");
+    for (const w of [...WANTED, "gone"]) {
+      const v = r.seen[w];
+      if (w === "gone" && !v) continue;
+      L.push(`| ${w} | ${v ? "seen" : "not seen"} | ${v?.sim ?? ""} | ${v?.shot ? `[${v.shot}](${v.shot})` : ""} | ${v?.close ? `[${v.close}](${v.close})` : ""} |  | ${v?.note ?? ""} |`);
+    }
+    if (r.chain?.length) L.push("", `Vehicles within 4.5 tiles of the target before the blast: ${r.chain.map((c) => `${c.ref} #${c.id} ${c.stage} -> ${c.after}${c.fuse !== null && c.fuse !== undefined ? ` (fuse ${c.fuse} s)` : ""}`).join("; ")}.`);
+    else L.push("", "No other vehicle stood within 4.5 tiles of the target before the blast.");
+    if (r.seen2d) L.push("", `2D renderer, the husk: [${r.seen2d}](${r.seen2d}).`);
+    L.push("");
+  }
+  L.push("## Every shot", "", "| Shot | Close-up | Camera | State | Sim s | ms after blast | View distance | Target hp / max | Flags | Position, heading | Note |", "|---|---|---|---|---|---|---|---|---|---|---|");
   for (const r of rows) {
     const t = r.target;
-    L.push(`| [${r.shot}](${r.shot}) | ${r.cam} | ${r.state} | ${r.sim} | ${t ? `${t.hp} / ${t.maxHp}` : "(gone)"} | ${t ? t.flags : ""} | ${t ? `${t.x},${t.y} dir ${t.dir}` : ""} | ${r.note} |`);
+    L.push(`| [${r.shot}](${r.shot}) | ${r.close ? `[close](${r.close})` : ""} | ${r.cam} | ${r.state} | ${r.sim} | ${r.msAfter ?? ""} | ${r.dist ?? ""} | ${t ? `${t.hp} / ${t.maxHp}` : "(gone)"} | ${t ? t.flags : ""} | ${t ? `${t.x},${t.y} dir ${t.dir}` : ""} | ${r.note} |`);
   }
   writeFileSync(join(out, "wreck.md"), L.join("\n") + "\n");
 }
