@@ -1,0 +1,110 @@
+{
+  "slug": "hotel-heron",
+  "site": "https://gen-engine-ten.vercel.app",
+  "startedAt": 1797231936701,
+  "intakeMs": 2914,
+  "intakeStatus": 201,
+  "jobId": "6dgdwnx5jn7si66z",
+  "answersNotOffered": [
+    "no question \"combat\" (have: view, genre, structure, camera, size, progression, length, narrative, tone, notes, features)",
+    "no question \"difficulty\" (have: view, genre, structure, camera, size, progression, length, narrative, tone, notes, features)"
+  ],
+  "answers": {
+    "view": "top",
+    "genre": "story_adventure",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "story",
+    "length": "standard",
+    "narrative": "rich",
+    "tone": "mysterious",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "sheetDefaults": {
+    "view": "top",
+    "genre": "story_adventure",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "story",
+    "length": "standard",
+    "narrative": "rich",
+    "tone": "mysterious",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797231939838,
+  "changesSent": 1,
+  "finishedAt": 1797232073534,
+  "status": "done",
+  "gameId": "4gixj8nngmt8qhwy",
+  "cost": {
+    "usd": 1.0434,
+    "tokensIn": 291314,
+    "tokensOut": 24238,
+    "images": 2
+  },
+  "changes": [
+    "Cut to make the game playable: The Storm Lantern grants light to search the dark Cold Cellar.",
+    "A quest was cut to make the game playable: \"Catch Captain Holt's Lie\"."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 2470
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 7
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 18078
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 15583
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 40442
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 21344
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25115
+    }
+  ],
+  "buildMs": 133696
+}

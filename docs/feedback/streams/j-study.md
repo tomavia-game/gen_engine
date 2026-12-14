@@ -215,3 +215,7 @@ Four of seven games have a full playthrough. The three open worlds do not: at 0.
 | Woolwind | story 10 of 10, side 1 of 3; 6 such stages | story 10 of 10, side 3 of 3; 3 left; the code 2 times | #39 in part; both timed side activities now pass |
 
 Read with care: these are the old bundles on the new engine. A stored game can get harder or longer on a new engine (The Drowned Archive), which is what the republish check is for; the two published games were checked and republished by the lead, the study's seven are private drafts.
+
+### Woolwind, second continuous run with the travel rule (13:08 UTC)
+
+286 sim s, 0 quests, 0 deaths, gave up at "Tame a Cloud Sheep in the Blossom Terraces" (first run: 456 s, 1 quest). The travel rule worked: the script got on the Bramble and reached the terraces by 205 s (first run 238 s on foot). It then sat mounted 7 to 16 tiles from the sheep for 80 s: the script does not get off a mount for a step done on foot, and the HOW line ("walk up slowly and press E") does not say to get off either. Counted as a harness limit (open item: dismount when the step's target is an animal or a person and the mount is within reach), with the missing "get off first" in the HOW line noted on #90. The run walked into the stall's house again (#159) and showed the riderless mount again (#158). Not a full playthrough.

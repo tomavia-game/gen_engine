@@ -1,0 +1,100 @@
+{
+  "slug": "drowned-archive",
+  "site": "https://gen-engine-ten.vercel.app",
+  "startedAt": 1797231845102,
+  "intakeMs": 3867,
+  "intakeStatus": 201,
+  "jobId": "vg3mcmk7ejqzziek",
+  "answersNotOffered": [
+    "no question \"view\" (have: genre, combat, progression, length, difficulty, narrative, tone, notes)",
+    "no question \"structure\" (have: genre, combat, progression, length, difficulty, narrative, tone, notes)"
+  ],
+  "answers": {
+    "genre": "dungeon_crawler",
+    "combat": "close",
+    "progression": "gear",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "mysterious",
+    "notes": ""
+  },
+  "sheetDefaults": {
+    "genre": "dungeon_crawler",
+    "combat": "close",
+    "progression": "gear",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "mysterious",
+    "notes": ""
+  },
+  "buildStartedAt": 1797231849202,
+  "changesSent": 0,
+  "finishedAt": 1797232008540,
+  "status": "done",
+  "gameId": "qg6x3prybcq9cedu",
+  "cost": {
+    "usd": 0.5529999999999999,
+    "tokensIn": 235609,
+    "tokensOut": 20235,
+    "images": 2
+  },
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3473
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 41315
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 14284
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 14375
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 84459
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 67389
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 14923
+    }
+  ],
+  "buildMs": 159338
+}

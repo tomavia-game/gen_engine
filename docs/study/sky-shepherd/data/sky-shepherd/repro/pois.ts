@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+import { parseSpec } from "/home/user/gen_engine/packages/spec/src/index.ts";
+import { buildWorld } from "/home/user/gen_engine/packages/worldgen/src/index.ts";
+const b = JSON.parse(readFileSync(`${process.argv[2]}/bundle.json`, "utf8"));
+const spec = parseSpec(b.spec);
+const w: any = buildWorld(spec, spec.meta.seed);
+const o = w.open ?? w.areas.open.open;
+const pois = (o?.pois ?? w.areas.open.pois ?? []);
+console.log(Object.keys(w), Object.keys(w.areas.open).slice(0,40));
+for (const p of pois) console.log(JSON.stringify(p).slice(0, 220));
