@@ -6,7 +6,7 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
-import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, foeDirections, isFiller, isFoe, selfNamedSentences, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -134,9 +134,25 @@ export function shopLine(spec: Spec, npcId: string): string {
   return clip(`I sell ${list}.${eff ? ` ${upperFirst(sold[0]!.name)}: ${eff}.` : ""}${cur ? ` Pay in ${cur.name}.` : ""}`, PLAIN_LIMITS.dialogue);
 }
 
-/** A bystander's useful line: the way on from where they stand. */
+/**
+ * What a foe says instead of directions (#70), in the first person: a boss in person names
+ * where they wait ("I wait at the Governor's Spire. Come and try."); anyone else warns.
+ */
+export function foeLine(spec: Spec, npcId: string): string {
+  const npc = spec.npcs.find((n) => n.id === npcId);
+  if (!npc) return "";
+  const boss = spec.bosses.find((b) => bossIsPerson(b, [npc]));
+  const lair = boss && spec.regions.find((r) => r.boss === boss.id);
+  if (lair) return `I wait ${inPlace(lair.name)}. Come and try.`;
+  if (boss) return "Come and find me. I will be ready.";
+  const faction = (spec.factions ?? []).find((f) => f.id === npc.faction);
+  return faction ? `${upperFirst(placeInSentence(faction.name))} will stop you. Turn back while you can.` : "You are in my way. Turn back while you can.";
+}
+
+/** A bystander's useful line: the way on from where they stand. A foe never gives directions: it threatens (`foeLine`). */
 export function directionLine(spec: Spec, npcId: string): string {
   const npc = spec.npcs.find((n) => n.id === npcId);
+  if (npc && isFoe(spec, npc.id)) return foeLine(spec, npc.id);
   const i = spec.regions.findIndex((r) => r.id === npc?.region);
   const here = spec.regions[i];
   const next = spec.regions[i + 1];
@@ -196,9 +212,25 @@ function instructionNode(spec: Spec, di: number, st?: QuestStep): number {
   return spoken >= 0 ? spoken : from;
 }
 
-/** Put an instruction at the front of a line, keeping the rest when it still fits. */
+/** The verb and the words after it, lower-cased: "find the torn glove". */
+const gist = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+/** A sentence that gives the same instruction (same verb, same thing) as `instruction`, perhaps with another place. */
+function sameAsk(sentence: string, instruction: string): boolean {
+  const ask = gist(instruction).split(" ");
+  const verb = ask[0];
+  const thing = ask.slice(1).join(" ").split(/ (?:at|in|on|to|from) /)[0]!;
+  const said = gist(sentence);
+  return !!verb && !!thing && new RegExp(`\\b${verb} ${thing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(said);
+}
+
+/**
+ * Put an instruction at the front of a line, keeping the rest when it still fits. A sentence of
+ * the rest that already gives the same ask ("Inspector, find the Torn Glove in the Guest Wing")
+ * gives way, so the line does not say it twice (#70).
+ */
 function lead(instruction: string, rest: string, max: number): string {
-  const keep = rest && !isFiller(rest) ? cleanTics(rest) : "";
+  const kept = rest && !isFiller(rest) ? splitSentences(cleanTics(rest)).filter((x) => !sameAsk(x, instruction)).join(" ") : "";
+  const keep = kept;
   const both = keep ? `${instruction} ${keep}` : instruction;
   return both.length <= max ? both : trimToSentences(both, max).length >= instruction.length ? trimToSentences(both, max) : clip(instruction, max);
 }
@@ -366,6 +398,24 @@ export function enforcePlainText(spec: Spec): Enforced {
         if (setText(spec, `regions[${ri}].intro`, r.name)) rewrites.push(`regions[${ri}].intro: name only, the sign says the rest`);
       }
     }
+  }
+  // Who says what (#70): a line that sends the player to its own speaker, or a foe's directions, loses those sentences.
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.self_named" && i.code !== "text.foe_directions") continue;
+    const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(i.path);
+    if (!m) continue;
+    const d = spec.dialogues[Number(m[1])]!;
+    const node = d.nodes[Number(m[2])]!;
+    const speaker = spec.npcs.find((x) => x.id === node.who) ?? owner(Number(m[1]));
+    if (!speaker) continue;
+    const cur = node.text;
+    const bad = new Set([...selfNamedSentences(cur, speaker.name), ...(isFoe(spec, speaker.id) ? foeDirections(cur) : [])]);
+    // "<Name> waits here. Be ready." was the engine's own template: its "Be ready" goes with it.
+    const all = splitSentences(cur);
+    const rest = all.filter((x, k) => !bad.has(x) && !(k > 0 && bad.has(all[k - 1]!) && /^be ready\b/i.test(x))).join(" ");
+    const threat = isFoe(spec, speaker.id) ? foeLine(spec, speaker.id) : "";
+    const next = threat && !rest.includes(threat) ? `${threat}${rest ? ` ${rest}` : ""}` : rest;
+    if (next) set(i.path, next, "speaker no longer sends the player to themselves or gives a foe's directions");
   }
   // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
   const doubled = new Set(doubleToasts(spec).map((d) => d.path));
