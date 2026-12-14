@@ -147,5 +147,38 @@ export function tidyAfterCut(before: Spec, spec: Spec): { spec: Spec; changes: s
   const dead = deadLocks(out, before);
   // Enemies, items and dark places the cut left without a use or a source (#96).
   const left = tidyLeftovers(dead.spec, before);
-  return { spec: left.spec, changes: [...changes, ...dead.changes, ...left.changes] };
+  // No cut takes the last source of an item the game still asks for (round B's hotel: surplus chests).
+  const kept = keepLastSources(before, left.spec);
+  return { spec: kept.spec, changes: [...changes, ...dead.changes, ...left.changes, ...kept.changes] };
+}
+
+/** Items the game asks for: stage objectives, key and items gates, has_item conditions of rules and conversations. */
+function askedFor(spec: Spec): Set<string> {
+  const out = new Set<string>();
+  for (const q of spec.quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") out.add(st.objective.ref);
+  for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && (g.kind === "key" || g.kind === "items")) out.add(g.ref);
+  const conds = [...spec.rules.flatMap((r) => r.if), ...spec.dialogues.flatMap((d) => [...d.starts.flatMap((st) => st.if), ...d.nodes.flatMap((n) => n.choices.flatMap((c) => c.if))])];
+  for (const c of conds) if (c.test === "has_item" && c.ref) out.add(c.ref);
+  return out;
+}
+
+/**
+ * Guard after every cut: an item the game still asks for that had a source before the step and has
+ * none after it gets one back, a chest where it was (in a region that is still there) or in the start
+ * region. Nothing a cut leaves may wait on an item no longer anywhere.
+ */
+export function keepLastSources(before: Spec, spec: Spec): { spec: Spec; changes: string[] } {
+  if (spec.open) return { spec, changes: [] };
+  const lost = [...askedFor(spec)].filter((id) => spec.items.some((i) => i.id === id) && staticSupply(before, id).sources > 0 && staticSupply(spec, id).sources === 0);
+  if (!lost.length) return { spec, changes: [] };
+  const s: Spec = structuredClone(spec);
+  const changes: string[] = [];
+  for (const id of lost) {
+    const home = before.regions.find((r) => r.beats.some((b) => b.beat === "treasure" && b.ref === id) && s.regions.some((x) => x.id === r.id))?.id;
+    const r = s.regions.find((x) => x.id === home) ?? s.regions.find((x) => x.id === s.start) ?? s.regions[0]!;
+    const at = Math.max(0, r.beats.findIndex((b) => b.beat === "exit" || b.beat === "boss"));
+    r.beats.splice(at > 0 ? at : r.beats.length, 0, { beat: "treasure", ref: id });
+    changes.push(`${id}: the step took its last source while the game still asks for it; a chest with it is back in ${r.id}`);
+  }
+  return { spec: parseSpec(s), changes };
 }
