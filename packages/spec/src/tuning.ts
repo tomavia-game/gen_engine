@@ -75,9 +75,16 @@ export const TOP = {
   decelTime: 0.06,
   dashSpeed: 20,
   dashTime: 0.2,
-  dashCooldown: 0.7,
+  /** Seconds from the start of one dodge roll to the next (research 6.3 #4: 0.2-0.6 s; the side dash has the same). Was 0.7, hard-coded in the sim. */
+  dashCooldown: 0.55,
   sprintMul: 1.45,
   hurtInvuln: 0.8,
+  /**
+   * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
+   * contact hit carries the player about one to two body widths clear of what hit them (research
+   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control.
+   */
+  knockbackHold: 0.1,
 } as const;
 
 /* ----------------------------------------------------------------- combat */
