@@ -123,7 +123,8 @@ export interface VerAcc {
   batches: number;
   /**
    * People: sessions the route marked `newSender` (a sender's first session of this game on a
-   * UTC day), so distinct senders counted once per day. People's section only; automated
+   * UTC day): address-days, not people (one person on three days or on three networks counts
+   * three times). People's section only; automated
    * sessions never add. Absent (read as 0) in accumulators stored before it existed.
    */
   people?: number;
@@ -209,7 +210,7 @@ export function beganSessions(acc: GameAcc): number {
   return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
 }
 
-/** People (distinct senders, once per day) of a version; 0 for accumulators stored before the count existed. */
+/** A version's `people`: address-days (an address once per UTC day), not proven people; 0 for accumulators stored before the count existed. */
 export function peopleOf(v: VerAcc): number {
   return v.people ?? 0;
 }

@@ -19,8 +19,9 @@ export type Difficulty = "relaxed" | "standard" | "tough";
 
 /**
  * Confidence of one game's numbers: "ok" needs the session floor and the people floor
- * (TELEMETRY_LIMITS.minPeopleForConfidence: distinct senders, once per day), so one sender's
- * sessions alone never make a game "ok".
+ * (TELEMETRY_LIMITS.minPeopleForConfidence address-days: an address counted once per UTC day), so
+ * one address on one day never makes a game "ok". One person on enough days or networks does:
+ * nothing links a person across days.
  */
 export function confidenceOf(sessions: number, people: number): Confidence {
   if (sessions <= 0) return "none";

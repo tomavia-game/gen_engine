@@ -96,7 +96,7 @@ describe("lessons", () => {
     expect(lessonsMarkdown(one)).toMatch(/No lessons yet/);
     // The empty page says what it is waiting for, and how much scripted play was left out.
     const empty = lessonsMarkdown({ v: 1, generatedAt: "2026-12-14T00:00:00.000Z", sessions: 0, games: 0, lessons: [], automatedLeftOut: { sessions: 31, games: 6 } });
-    expect(empty).toContain("No lessons yet. A game's own numbers appear once 3 different people have played it, and a lesson needs at least");
+    expect(empty).toContain("No lessons yet. A game's own numbers appear once it has been played from 3 addresses or on 3 days (an address on a day stands in for a person), and a lesson needs at least");
     expect(empty).toContain("so far 0 people's sessions are counted.");
     expect(empty).toContain("Scripted play is not counted here: 31 automated sessions in 6 games");
   });

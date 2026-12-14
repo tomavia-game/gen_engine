@@ -166,8 +166,9 @@ export interface ExportReport {
   /** Games whose file was written (a release), sorted. */
   games: string[];
   /**
-   * Games with new batches that only went to the private store, sorted: under the floor, or
-   * fewer than the floor of new people (or automated sessions) since their file was written.
+   * Touched games that still hold play in the private store after the run, sorted: under the
+   * floor, or with a version short of the floor of new address-days (or automated sessions)
+   * since its last release. A game can be in `games` and here: one version released, another held.
    */
   pending: string[];
   /**
@@ -399,9 +400,11 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
       let held = p.acc;
       let heldSeen = p.seen;
       if (file && !file.bad && p.found && p.base !== file.releases) {
-        // The file moved on without the held play being cleared: a run released it and its private
-        // writes were lost. Counting it again would count it twice.
-        problems.push(`The held-back numbers of ${game} belong to an earlier version of its file; they are dropped.`);
+        // The file moved on without the held entry being rewritten: a run released some of it and
+        // its private writes were lost. What of the entry went into the file cannot be known, so
+        // all of the game's held play is dropped, the versions that were not released included:
+        // nothing is counted twice and nothing held is published, and that play is lost.
+        problems.push(`The held-back numbers of ${game} belong to an earlier release of its file; all of them are dropped, also of versions that were not released.`);
         held = newGameAcc(game);
         heldSeen = null;
       }
@@ -560,7 +563,6 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   const released = new Map<string, { acc: GameAcc; releases: number; rest: GameAcc | null }>();
   for (const game of [...touched].sort()) {
     const l = loaded.get(game)!;
-    const eps = await epochsOf(game);
     const humanReady = Object.keys(l.held.versions).filter((ver) => humanAtFloor(l.held.versions[ver]!));
     const autoReady = Object.keys(l.held.auto ?? {}).filter((ver) => l.held.auto![ver]!.began >= floor);
     if (autoTouched.has(game)) {
@@ -584,7 +586,8 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     released.set(game, { acc, releases: l.releases + 1, rest: left ? rest : null });
   }
   report.games = [...released.keys()];
-  report.pending = [...touched].filter((g) => !released.has(g)).sort();
+  // Every touched game that still holds play after the run, also one that released another version.
+  report.pending = [...touched].filter((g) => !released.has(g) || released.get(g)!.rest !== null).sort();
 
   /* every file in memory first */
   const out = new Map<string, string>();

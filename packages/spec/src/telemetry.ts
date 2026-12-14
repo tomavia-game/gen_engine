@@ -42,8 +42,9 @@ export const TELEMETRY_LIMITS = {
   /** Below this many sessions a summary or a lesson is marked low confidence. */
   minSessionsForConfidence: 10,
   /**
-   * People: distinct senders, each counted once per game per UTC day (the route's one-bit
-   * `newSender`; nothing that links sessions is stored). A game's human numbers appear in the
+   * "People" are address-days: a sender address counted once per game per UTC day (the route's
+   * one-bit `newSender`; nothing that links sessions is stored), so one person on three days or
+   * on three networks counts three times. A game's human numbers appear in the
    * committed files only from `minPeopleForGame`, and are "ok" (used in the index's ok rows,
    * lessons and calibration) only from `minPeopleForConfidence` as well as the session floor.
    *
