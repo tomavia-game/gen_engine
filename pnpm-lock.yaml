@@ -93,6 +93,9 @@ importers:
       '@gen/spec':
         specifier: workspace:*
         version: link:../spec
+      '@gen/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       '@gen/verify':
         specifier: workspace:*
         version: link:../verify
@@ -117,6 +120,9 @@ importers:
       '@gen/spec':
         specifier: workspace:*
         version: link:../spec
+      '@gen/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       '@gen/worldgen':
         specifier: workspace:*
         version: link:../worldgen
@@ -172,6 +178,9 @@ importers:
       '@gen/spec':
         specifier: workspace:*
         version: link:../spec
+      '@gen/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
       '@gen/verify':
         specifier: workspace:*
         version: link:../verify
@@ -197,6 +206,22 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/telemetry:
+    dependencies:
+      '@gen/spec':
+        specifier: workspace:*
+        version: link:../spec
+    devDependencies:
+      '@gen/sim':
+        specifier: workspace:*
+        version: link:../sim
+      '@gen/verify':
+        specifier: workspace:*
+        version: link:../verify
+      '@gen/worldgen':
+        specifier: workspace:*
+        version: link:../worldgen
 
   packages/verify:
     dependencies:

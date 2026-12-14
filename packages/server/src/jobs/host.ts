@@ -67,6 +67,16 @@ export class JobHost implements PipelineHost {
     return this.deps.storage.loadLibrary();
   }
 
+  /** The reference cards of published games; a storage failure gives a run without references. */
+  async loadReferences() {
+    try {
+      return await this.deps.storage.listReferences();
+    } catch (err) {
+      console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
+      return [];
+    }
+  }
+
   async putAsset(gameId: string, name: string, bytes: Uint8Array, contentType: string): Promise<string> {
     const key = assetKey(gameId, name, bytes, contentType);
     await this.deps.storage.putFile(key, bytes, { contentType, cacheControl: IMMUTABLE });

@@ -13,6 +13,7 @@
  * - Text is player-facing and short. No markup.
  */
 import { z } from "zod";
+import { ControlsSpec } from "./controls";
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS,
   ELEMENTS, EMOTES, ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS,
@@ -907,6 +908,13 @@ export const GameSpec = z.object({
   creatures: z.array(Creature).max(10).optional(),
   /** Present only on open-world games. */
   open: OpenWorld.optional(),
+  /**
+   * The creator's bindings where they differ from the defaults of the game's kind
+   * (controls.ts). Absent in every game made before controls could be edited. A value that
+   * does not parse is read as absent, so it can never stop a stored game from loading; the
+   * player fits what is here to the action table before using it.
+   */
+  controls: ControlsSpec.optional().catch(undefined),
   progression: z.object({
     /** Item id used as money, if any. */
     currency: z.string().default(""),
