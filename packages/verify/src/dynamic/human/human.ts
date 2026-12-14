@@ -29,6 +29,10 @@ const NEIGHBOUR: Record<number, number> = {
   [Button.Special]: Button.Attack, [Button.Interact]: Button.Attack, [Button.Item]: Button.Interact,
 };
 const HISTORY = 32;
+/** A start from rest takes this share of the latency of a reversal. */
+export const START_SHARE = 0.5;
+/** How much knowing a fight from earlier attempts (Human.edge) closes of the gap to perfect: openings used, reaction time, choice of a way out; and how much it takes off the time between hits and off the lateness of movement (a person who knows what comes moves before they must). */
+export const EDGE = { uptime: 0.6, reaction: 0.3, dodge: 0.5, pressGap: 0.3, moveLatency: 0.6 } as const;
 
 export interface HumanTally {
   /** Presses that were the wrong button or did not happen. */
@@ -66,6 +70,7 @@ export class Human {
   // hands
   private outMove = { x: 0, y: 0 };
   private wantSince = 0;
+  private lagMul = 1;
   private wantDir = { x: 0, y: 0 };
   private readonly history: number[] = new Array<number>(HISTORY).fill(0);
   private readonly delay = new Map<number, number>();
@@ -76,6 +81,8 @@ export class Human {
   private pauseUntil = -1;
   private wrongWayUntil = -1;
   private lookDebt = 0;
+  /** Ticks the wanted movement (or the person, paused) has stood still. */
+  private idle = 0;
   private lastOut: InputFrame = NO_INPUT;
 
   constructor(readonly profile: HumanProfile, seed: number, opts: { minutesPlayed?: number } = {}) {
@@ -98,6 +105,28 @@ export class Human {
     return f;
   }
 
+  /**
+   * A fight with this boss begins (each attempt counts once). What a person gets better at from one attempt
+   * to the next is mostly not reading single warnings, which they have seen a dozen times by the end of the
+   * first attempt, but the fight as a whole: when it is safe to hit, where to stand. `edge` is that knowledge,
+   * 0..1; it raises the share of openings used, shortens reactions and improves the choice of a way out.
+   */
+  fighting(ref: string, attempt: string): void {
+    // The harness and the bot may both announce the same attempt: it counts once.
+    if (attempt === this.attempt) return;
+    this.attempt = attempt;
+    this.foe = `fight:${ref}`;
+    this.see(this.foe);
+  }
+  private attempt = "";
+  private foe = "";
+  /** 0 on the first attempt at the current boss, rising with each further one. */
+  get edge(): number {
+    if (!this.foe) return 0;
+    const n = Math.max(0, (this.seen.get(this.foe) ?? 1) - 1);
+    return 1 - Math.exp(-n / Math.max(0.5, this.profile.learnExposures / 2));
+  }
+
   /** Chance a warning known this well is acted on, and the seconds until the person starts to. */
   noticeChance(f: number): number {
     const [a, b] = this.profile.notice;
@@ -107,12 +136,13 @@ export class Human {
     const p = this.profile;
     // Reaction times are skewed: mostly near the typical value, sometimes much slower.
     const spread = 0.85 + 0.3 * this.rng.next() + (this.rng.next() < 0.1 ? 0.4 : 0);
-    return (p.reaction + p.unfamiliarExtra * (1 - f)) * spread * this.stress;
+    return (p.reaction + p.unfamiliarExtra * (1 - f)) * spread * this.stress * (1 - EDGE.reaction * this.edge);
   }
   /** Chance the way out picked is the best on offer. */
   dodgeSkill(f: number): number {
     const [a, b] = this.profile.dodgeSkill;
-    return (a + (b - a) * f) / this.stress;
+    const base = a + (b - a) * f;
+    return (base + (1 - base) * EDGE.dodge * this.edge) / this.stress;
   }
 
   /** Seconds to notice and read a text of this many words. */
@@ -150,7 +180,8 @@ export class Human {
   private stress = 1;
 
   private warm(): number {
-    // Twice the error at the very start, settling over the warm-up minutes.
+    // 2 at the very start, settling to 1 over the warm-up minutes. `filter` halves the excess, so
+    // timing error, slips and lapses are 1.5 times the settled values at the very start.
     const m = this.played / 3600;
     return 1 + Math.exp(-m / Math.max(0.2, this.profile.warmupMinutes / 2));
   }
@@ -192,7 +223,6 @@ export class Human {
     }
 
     // Reading and looking around: stand still, once it is safe to.
-    if (this.exploring && !now.danger && (want.moveX || want.moveY)) this.lookDebt += (p.detour - 1) * TICK;
     if (this.lookDebt > 1.2) {
       this.pending += this.lookDebt;
       this.tally.lookSeconds += this.lookDebt;
@@ -207,6 +237,7 @@ export class Human {
       else {
         this.remember(want.buttons, 0);
         this.outMove = { x: 0, y: 0 };
+        this.idle++;
         return (this.lastOut = { ...NO_INPUT });
       }
     }
@@ -221,20 +252,36 @@ export class Human {
     const moving = mx !== 0 || my !== 0;
     const was = this.outMove.x !== 0 || this.outMove.y !== 0;
     const turned = moving && (!was || mx * this.outMove.x + my * this.outMove.y <= 0);
+    const wait = Math.round(p.moveLatency * (now.danger ? 1 - EDGE.moveLatency * this.edge : 1) * this.stress * 60);
+    if (!moving) this.idle++;
+    else {
+      // Standing still for longer than it takes to start was a real stop (the bot waited, or the
+      // person read): going on, even the same way, is a new start. A tick or two is the bot's jitter.
+      if (this.idle >= Math.max(3, wait)) this.wantDir = { x: 0, y: 0 };
+      this.idle = 0;
+    }
     if (turned) {
       const same = mx * this.wantDir.x + my * this.wantDir.y > 0;
       if (!same) {
         this.wantSince = t;
         this.wantDir = { x: mx, y: my };
+        // A reversal is two movements (let go, press the other way); a start from rest is one, and quicker.
+        this.lagMul = was ? 1 : START_SHARE;
       }
-      const wait = Math.round(p.moveLatency * this.stress * 60);
-      if (t - this.wantSince < wait) {
+      const lag = Math.round(wait * this.lagMul);
+      if (t - this.wantSince < lag) {
         // Not yet. Letting go is quicker than pressing the other way: a reversal stops first, a start stays put.
         mx = 0;
         my = 0;
       }
     } else if (moving) this.wantDir = { x: mx, y: my };
     this.outMove = { x: mx, y: my };
+    if (this.exploring && !now.danger && (want.moveX || want.moveY)) {
+      // Looking around and hesitating cost (detour - 1) of the time spent actually travelling. Not of
+      // the pauses themselves (travel would then cost 1 / (2 - detour)), and the hands' restart after
+      // a pause is part of that cost, not added to it.
+      this.lookDebt = mx || my ? this.lookDebt + (p.detour - 1) * TICK : Math.max(-1, this.lookDebt - TICK);
+    }
 
     // Buttons: each press may be held back (rate), dropped or swapped (slips), and lands a little late.
     let intended = want.buttons;
@@ -244,8 +291,8 @@ export class Human {
     for (const b of ACTIONS) {
       if (!(pressed & b)) continue;
       if (b & ATTACKS) {
-        const gap = Math.round(p.pressGap * (0.8 + 0.4 * this.rng.next()) * 60);
-        if (t - this.lastAttack < gap || this.rng.next() > p.attackUptime) {
+        const gap = Math.round(p.pressGap * (1 - EDGE.pressGap * this.edge) * (0.8 + 0.4 * this.rng.next()) * 60);
+        if (t - this.lastAttack < gap || this.rng.next() > p.attackUptime + (1 - p.attackUptime) * EDGE.uptime * this.edge) {
           this.masked |= b;
           this.tally.held++;
           continue;

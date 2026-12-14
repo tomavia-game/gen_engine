@@ -14,6 +14,13 @@ export function viewLabel(view: "side" | "top", open = false): string {
   return view === "side" ? "Side-scroller" : "Top-down";
 }
 
+const DIFFICULTY_LABEL: Record<string, string> = { relaxed: "Relaxed", standard: "Balanced", tough: "Tough" };
+
+/** The difficulty a game was made and playtested for, as the design sheet names it; nothing for older games. */
+export function difficultyLabel(difficulty: string | undefined): string | undefined {
+  return difficulty ? DIFFICULTY_LABEL[difficulty] : undefined;
+}
+
 /** "3 hours ago" without a date library. */
 export function timeAgo(ts: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - ts) / 1000));

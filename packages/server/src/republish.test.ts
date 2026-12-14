@@ -53,6 +53,13 @@ describe("republishGames", () => {
     expect((await republishGames(timed, ["live00000000000d"], { apply: true }))[0]).toMatchObject({ outcome: "unchanged" });
   });
 
+  it("a failing game carries the issue codes the pipeline gives, and nothing that is not a code", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "live00000000000e", bundle: bundle(), reason: "created", create });
+    const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async () => ({ ok: false, notes: ["the boss is too hard"], codes: ["human.boss_hard", "quest.action_spent", "Not A Code; rm -rf"] }) } };
+    expect((await republishGames(failing, ["live00000000000e"], { apply: false }))[0]).toMatchObject({ outcome: "not_proved", codes: ["human.boss_hard", "quest.action_spent"] });
+  });
+
   it("leaves a game that cannot be proved exactly as it is", async () => {
     const { deps } = makeTestServer();
     await publishVersion(deps, { gameId: "live000000000002", bundle: bundle("An Unprovable Game"), reason: "created", create });
