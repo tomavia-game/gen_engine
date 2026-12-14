@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { GameSummary, TELEMETRY_LIMITS, parseCalibration, parseTelemetryIndex, type TelemetryBatch } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { closedSetFromSpec, runExport, type GameAcc } from "@gen/telemetry";
-import { buildWorld } from "@gen/worldgen";
+import { bundleWorld } from "./telemetryExport";
 import { recordBotSession } from "@gen/telemetry/record/botSession";
 import { makeTestServer, putTestGame, req } from "./testing";
 
@@ -47,7 +47,7 @@ describe("play telemetry from the route to the files", () => {
         dir: out,
         now: Date.now(),
         settleMs: 0,
-        closed: async () => closedSetFromSpec(spec, Object.keys(buildWorld(spec, spec.meta.seed).areas)),
+        closed: async () => closedSetFromSpec(spec, bundleWorld(spec).ids, bundleWorld(spec).sizes),
         pending: {
           load: async (g) => (await storage.getTelemetryPending(g)) as GameAcc | null,
           save: (g, acc) => storage.putTelemetryPending(g, acc),
@@ -109,7 +109,7 @@ describe("play telemetry from the route to the files", () => {
     }
     const r = await runExport({
       source: (day, after, limit) => storage.listTelemetry(day, after, limit), dir: out, now: Date.now(), settleMs: 0,
-      closed: async () => closedSetFromSpec(spec, Object.keys(buildWorld(spec, spec.meta.seed).areas)), pending,
+      closed: async () => closedSetFromSpec(spec, bundleWorld(spec).ids, bundleWorld(spec).sizes), pending,
     });
     // The third session was not stored at all; the two stored are one person.
     expect(r.sessions).toBe(2);
