@@ -102,12 +102,29 @@ export class Planner {
     return this.k.placements(ref, kind).filter((p) => this.c.alive(p));
   }
 
-  /** "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village". */
+  /**
+   * "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village".
+   * Worded from where the NPC stands now: one an escort took across the map (issue #74) is named at the landmark
+   * beside them there, not at their home, which the guide once sent the player back to.
+   */
   npcWhere(p: Placement): string {
+    const near = (lm: { area: string; x: number; y: number } | undefined, x: number, y: number) => !!lm && lm.area === p.area && Math.abs(lm.x - x) < 8 && Math.abs(lm.y - y) < 8;
     const at = this.k.npcs.get(p.spawn.ref)?.at;
-    const lm = at ? this.k.landmarkAt.get(at) : undefined;
-    if (at && lm && lm.area === p.area && Math.abs(lm.x - p.spawn.x) < 8 && Math.abs(lm.y - p.spawn.y) < 8) {
-      const name = landmarkName(this.k, at);
+    const e = this.c.entity(p);
+    // Moved off their spawn (an escort, a walk): the landmark nearest where they stand, if one is close.
+    const moved = !!e && !near({ area: p.area, x: p.spawn.x, y: p.spawn.y }, e.x, e.y);
+    let id = "";
+    if (moved) {
+      let best = Infinity;
+      for (const [lid, lm] of this.k.landmarkAt) {
+        if (!near(lm, e.x, e.y)) continue;
+        const d = Math.hypot(lm.x - e.x, lm.y - e.y);
+        if (d < best || (d === best && lid === at)) (best = d), (id = lid);
+      }
+    } else if (at && near(this.k.landmarkAt.get(at), p.spawn.x, p.spawn.y)) id = at;
+    const lm = id ? this.k.landmarkAt.get(id) : undefined;
+    if (lm) {
+      const name = landmarkName(this.k, id);
       const where = this.c.where(p.area, lm);
       // Inside the landmark's own building the place already names it ("in Vance Garage in Lamp Row").
       return where.toLowerCase().includes(name.toLowerCase()) ? where : `at ${name} ${where}`;
