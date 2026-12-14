@@ -262,6 +262,8 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
   };
 }
 
+export const fakeBuildReference = async (bundle: GameBundle): Promise<ReferenceCard> => fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+
 /** The fake reference check: published fixture games of the same kind and view count as close; mature ones only for a mature game. */
 function fakeReuse(card: ReferenceCard, library: ReferenceCard[]): ReuseNote | undefined {
   const close = library.filter((c) => c.what.kind === card.what.kind && c.what.view === card.what.view && c.what.family === card.what.family && (card.mature || !c.mature));
