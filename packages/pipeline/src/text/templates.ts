@@ -6,7 +6,7 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
-import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -149,6 +149,11 @@ export function directionLine(spec: Spec, npcId: string): string {
   const g = c?.gate;
   const need = g?.kind === "key" || g?.kind === "items" ? spec.items.find((it) => it.id === g.ref)?.name : g?.kind === "boss" ? spec.bosses.find((b) => b.id === g.ref)?.name : "";
   return clip(`Head on to ${placeInSentence(next.name)} next.${need ? ` ${g?.kind === "boss" ? `Defeat ${need}` : `You need ${the(need)}`} to get through.` : ""}`, PLAIN_LIMITS.dialogue);
+}
+
+/** "Jump out of the way" -> "Dodge out of the way": a top-view game without a jump dodges with a roll. */
+export function noJump(text: string): string {
+  return text.replace(/\b([Jj])ump(s|ed|ing)?\b/g, (_m, j: string, end = "") => `${j === "J" ? "D" : "d"}odg${end === "s" ? "es" : end === "ed" ? "ed" : end === "ing" ? "ing" : "e"}`);
 }
 
 /** Remove ellipses and stammers, keeping the words. */
@@ -345,6 +350,38 @@ export function enforcePlainText(spec: Spec): Enforced {
       set(i.path, trimToSentences(cur, lim), "shortened");
     }
   }
+  // Moves the game has and signs that say something new (#122): deterministic word fixes, no model call.
+  for (const i of plainTextIssues(spec)) {
+    const cur = getText(spec, i.path) ?? "";
+    if (i.code === "text.no_such_move") set(i.path, noJump(cur), "jump said as dodge (top view has no jump)");
+    else if (i.code === "text.sign_repeats_banner") {
+      const o = spec.objects[Number(/^objects\[(\d+)\]/.exec(i.path)?.[1])];
+      const r = spec.regions.find((x) => x.id === o?.region);
+      const said = r ? bannerSentences(cur, r.intro, r.name) : [];
+      const rest = splitSentences(cur).filter((x) => !said.includes(x)).join(" ");
+      // What is left may lean on the dropped sentence ("The Warden's door needs it."): then the banner gives way to the name alone.
+      if (rest && !/\b(it|its|them|they|this|these|those|he|she|him|her)\b/i.test(rest)) set(i.path, rest, "sentence the banner already says dropped");
+      else if (r) {
+        const ri = spec.regions.indexOf(r);
+        if (setText(spec, `regions[${ri}].intro`, r.name)) rewrites.push(`regions[${ri}].intro: name only, the sign says the rest`);
+      }
+    }
+  }
+  // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
+  const doubled = new Set(doubleToasts(spec).map((d) => d.path));
+  spec.rules.forEach((r, ri) => {
+    const kept = r.do.filter((_, ai) => !doubled.has(`rules[${ri}].do[${ai}].text`));
+    if (kept.length === r.do.length) return;
+    if (kept.length) {
+      r.do = kept;
+      rewrites.push(`rules[${ri}]: toast dropped, the stage already says it`);
+    } else {
+      // A rule that only toasts keeps its toast; the stage's goes instead.
+      const st = spec.quests.find((q) => q.id === r.ref)?.stages[r.n - 1];
+      if (st) st.then = st.then.filter((a) => a.do !== "toast");
+      rewrites.push(`rules[${ri}]: the stage's toast dropped, the rule says it`);
+    }
+  });
   // Barks and bystander lines that still fail (an instruction, nothing said) are left out: small talk is optional.
   rewrites.push(...dropSmallTalk(spec));
   // A stage line that still does not start with a verb (e.g. after trimming) gets the template.

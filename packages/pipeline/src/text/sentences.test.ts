@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { endsCutOff, parseSpec, type GameSpec } from "@gen/spec";
 import { dropStale, refreshText } from "./stale";
-import { goalTemplate, questTitleTemplate, trimToSentences } from "./templates";
+import { enforcePlainText, goalTemplate, questTitleTemplate, trimToSentences } from "./templates";
 import { clip } from "../util/text";
 
 /** A stored game of the study of 2026-12-14. */
@@ -76,5 +76,28 @@ describe("briefing after a rebuilt main quest (#118)", () => {
     refreshText(s, structuredClone(s));
     expect(s.text.intro).not.toContain(s.text.goal);
     expect(s.text.intro.length).toBe(1);
+  });
+});
+
+describe("moves and signs in The Drowned Archive (#122)", () => {
+  it("the template step says dodge for jump and drops the sign's repeat of the banner", () => {
+    const s = study("drowned-archive");
+    enforcePlainText(s);
+    expect(s.bosses[0]!.phases[2]!.bark).toBe("No more games. Dodge out of the way when I slam, and dodge my bombs!");
+    const sign = s.objects.find((o) => o.type === "sign" && o.region === "ink_vault")!;
+    // The sign's second sentence leans on the first, so the banner gives way to the region's name.
+    expect(sign.text).toBe("Beat the Archive Golem for the Vault Key. The Warden's door needs it.");
+    expect(s.regions.find((r) => r.id === "ink_vault")!.intro).toBe("Ink Vault");
+  });
+});
+
+describe("one toast per event in Pearls in the Snow (#120)", () => {
+  it("drops the rule's toast that repeats the stage's", () => {
+    const s = hotel();
+    const rule = () => s.rules.find((r) => r.id === "vane_lie_broken")!;
+    expect(rule().do.some((a) => a.do === "toast")).toBe(true);
+    enforcePlainText(s);
+    expect(rule().do.map((a) => a.do)).toEqual(["open", "set_music"]);
+    expect(s.quests[0]!.stages[2]!.then.filter((a) => a.do === "toast").map((a) => a.text)).toEqual(["Lady Vane lied. Her door is open."]);
   });
 });
