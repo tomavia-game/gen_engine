@@ -28,6 +28,8 @@ import { viewFacing } from "../../facing";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
 import { drawAnimal, drawCrop, drawHeart, lookColor } from "./wildArt";
 import { fadeAt } from "./view3";
+import { cardFlash } from "../../../assets/hitFlash";
+import { uvLuma } from "../../../assets/spriteLuma";
 
 interface Animal {
   heart: THREE.Sprite | null;
@@ -145,12 +147,13 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
           // Library animals are side views facing right (an asset without a facing too).
           const right = v.facing === "right" || (!v.placeholder && v.facing === "none");
           const flip = right && (horizon ? viewFacing(e.dir, view.yaw, Math.cos(e.dir) < 0 ? -1 : 1).flip : Math.cos(e.dir) < -0.2);
-          const flash = e.hurtT >= 0 && e.hurtT < 9 ? 1 + (1 - e.hurtT / 9) * 1.2 : 1;
+          // Hurt flash (assets/hitFlash.ts, #142): capped by size, warm on pale art (a white goat).
+          const [fr, fg, fb] = cardFlash(e.hurtT, hh * ww, e.hurtT >= 0 ? uvLuma(f.tex.image, f.uv) : null);
           const dead = e.anim === "dead" ? Math.max(0.25, 1 - e.animT / 40) : 1;
           const tint = v.tint;
           animalCards.add(f.tex, {
             x: a.x, y: a.y, z: gz + bob, w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip,
-            r: (((tint >> 16) & 255) / 255) * flash * dead, g: (((tint >> 8) & 255) / 255) * flash * dead, b: ((tint & 255) / 255) * flash * dead,
+            r: (((tint >> 16) & 255) / 255) * fr * dead, g: (((tint >> 8) & 255) / 255) * fg * dead, b: ((tint & 255) / 255) * fb * dead,
           });
           const bw = Math.max(0.3, ww * 0.38);
           blobs.add(a.x, a.y, bw, bw * 0.5, 0.6 * fade);
