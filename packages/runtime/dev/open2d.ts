@@ -11,6 +11,7 @@
  *        stage=intact|dented|smoking|burning|wreck|all (three vehicles in a damage stage beside the start, or one of each)
  *        blast=<n> (the middle burning vehicle blows up n frames before the shot)  crash=1 (a crash and a skid near the end)
  *        wreckart=derived (drop the class wreck slots: the husk is the vehicle's own top frame charred)
+ *        fireart=none (drop the painted fire and smoke slots: the procedural stand-ins draw them)
  */
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Tile, type BuiltWorld, type ResolvedAssets } from "@gen/spec";
@@ -48,6 +49,7 @@ async function main(): Promise<void> {
     if (res.ok) assets = (await res.json()) as ResolvedAssets;
   }
   if (q.get("wreckart") === "derived") for (const k of Object.keys(assets.slots)) if (k.startsWith("vehicle:_wreck_")) delete assets.slots[k];
+  if (q.get("fireart") === "none") for (const k of ["fx:fire", "fx:smoke"]) delete assets.slots[k];
   const at = q.get("at")?.split(",").map(Number);
   if (at && at.length === 2) area.anchors.start = { x: at[0]!, y: at[1]! };
   const hour = Number(q.get("hour") ?? "12");
