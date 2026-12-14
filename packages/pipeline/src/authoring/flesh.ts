@@ -322,6 +322,10 @@ const fullWild = () => S.obj(wildFields(fullPlan("survival")) as {
   collectible: Sch<{ name: string; lookTags: string }>;
 });
 
+/** The widest schemas of the two sections (every system on), for a revision that edits a compiled game's sections. */
+export const fullStreetsSchema = () => fullStreets();
+export const fullWildSchema = () => fullWild();
+
 /** The streets section as written (every field optional: a game writes only its systems). */
 export type StreetsOut = Partial<Infer<ReturnType<typeof fullStreets>>>;
 /** The wild section as written. */
