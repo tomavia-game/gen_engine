@@ -1,0 +1,532 @@
+{
+ "schema": 1,
+ "id": "elements--claude-opus-5-5--20261214-c839852",
+ "suite": "elements",
+ "subject": {
+  "kind": "text",
+  "id": "claude-opus-5-5",
+  "label": "Claude Opus 5.5",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-opus-5-5"
+  }
+ },
+ "commit": "c839852dc2b8749445a1280b0f3d4002095a2d0a",
+ "date": "2026-12-14T09:00:54.197Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "side_emberwake",
+   "top_lanternfox",
+   "stored_fox_courier",
+   "stored_lighthouse_cat"
+  ],
+  "hash": "192a7fd594e9954618ec660203aabec6b0ed246ef1b6d9691805475a6add24a0",
+  "seeds": [
+   7
+  ],
+  "code": "d5aac036a1ac5d11d1474adf8a9da4314579ec76",
+  "library": "945a0c9bd4746578747ee745d818c3d9439e9681a9bd3a7f0ad3885da1a5618e"
+ },
+ "reps": 3,
+ "spendUsd": 0.5438,
+ "seconds": 231.4,
+ "complete": true,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 15.48,
+   "usd": 0.0728,
+   "metrics": {
+    "genSeconds": 8.45,
+    "dollars": 0.072801,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\npicked backpedal_barrage on icicle_imp (shooter)\npicked final_fuse on rime_boar (charger)\nverified: yes; control: yes"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 2,
+   "ok": true,
+   "seconds": 12.06,
+   "usd": 0.03098,
+   "metrics": {
+    "genSeconds": 8.68,
+    "dollars": 0.030978,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\npicked final_fuse on rime_boar (charger)\npicked backpedal_barrage on icicle_imp (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 3,
+   "ok": true,
+   "seconds": 12.53,
+   "usd": 0.03076,
+   "metrics": {
+    "genSeconds": 8.3,
+    "dollars": 0.030758,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, swing_feint, backpedal_barrage, final_fuse, final_barrage\npicked backpedal_barrage on icicle_imp (shooter)\npicked final_fuse on rime_boar (charger)\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 1,
+   "ok": true,
+   "seconds": 17.04,
+   "usd": 0.07504,
+   "metrics": {
+    "genSeconds": 7.83,
+    "dollars": 0.075037,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked swing_feint on paper_wraith (shooter)\npicked ward on seal_golem (brute)\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 2,
+   "ok": true,
+   "seconds": 17.6,
+   "usd": 0.03399,
+   "metrics": {
+    "genSeconds": 8.29,
+    "dollars": 0.033994,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked ward on seal_golem (brute)\npicked swing_feint on paper_wraith (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 3,
+   "ok": true,
+   "seconds": 15.76,
+   "usd": 0.03425,
+   "metrics": {
+    "genSeconds": 8.32,
+    "dollars": 0.034254,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked ward on seal_golem (brute)\npicked swing_feint on paper_wraith (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 1,
+   "ok": true,
+   "seconds": 17.89,
+   "usd": 0.03819,
+   "metrics": {
+    "genSeconds": 7.62,
+    "dollars": 0.038194,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 0.5,
+    "picksKept": 0.5,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 1
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "tallies": {
+    "dropped": {
+     "library behaviour … is not proven on a shooter (…); dropped": 1
+    }
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked lantern_stalker on grave_lantern (shooter)\npicked brood_husk on mud_nest (spawner)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 2,
+   "ok": true,
+   "seconds": 18.16,
+   "usd": 0.03881,
+   "metrics": {
+    "genSeconds": 8.17,
+    "dollars": 0.038814,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked lantern_stalker on reed_lurker (ambusher)\npicked backpedal_barrage on grave_lantern (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 3,
+   "ok": true,
+   "seconds": 19.54,
+   "usd": 0.03793,
+   "metrics": {
+    "genSeconds": 7.42,
+    "dollars": 0.037934,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 1,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 1
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked backpedal_barrage on grave_lantern (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 1,
+   "ok": true,
+   "seconds": 29.67,
+   "usd": 0.04941,
+   "metrics": {
+    "genSeconds": 10.95,
+    "dollars": 0.04941,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "lost,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked backpedal_barrage on fog_wisp (shooter)\npicked ward on barnacle_brute (brute)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 2,
+   "ok": true,
+   "seconds": 24.31,
+   "usd": 0.04951,
+   "metrics": {
+    "genSeconds": 11.38,
+    "dollars": 0.04951,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked backpedal_barrage on fog_wisp (shooter)\npicked ward on barnacle_brute (brute)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 3,
+   "ok": true,
+   "seconds": 31.31,
+   "usd": 0.05213,
+   "metrics": {
+    "genSeconds": 11.56,
+    "dollars": 0.05213,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "lost,won"
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked backpedal_barrage on fog_wisp (shooter)\npicked ward on barnacle_brute (brute)\nverified: yes; control: yes"
+  }
+ ],
+ "summary": {
+  "archetypeFit": {
+   "mean": 0.958333,
+   "min": 0.5,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1
+  },
+  "controlVerified": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "customBehaviors": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "dollars": {
+   "mean": 0.045318,
+   "min": 0.030758,
+   "max": 0.075037,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.038324,
+   "repMax": 0.058861
+  },
+  "genSeconds": {
+   "mean": 8.914167,
+   "min": 7.42,
+   "max": 11.56,
+   "n": 12,
+   "reps": 3,
+   "repMin": 8.7125,
+   "repMax": 9.13
+  },
+  "offered": {
+   "mean": 6,
+   "min": 6,
+   "max": 6,
+   "n": 12,
+   "reps": 3,
+   "repMin": 6,
+   "repMax": 6
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "picks": {
+   "mean": 1.916667,
+   "min": 1,
+   "max": 2,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1.75,
+   "repMax": 2
+  },
+  "picksKept": {
+   "mean": 0.958333,
+   "min": 0.5,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.875,
+   "repMax": 1
+  },
+  "picksProven": {
+   "mean": 1.833333,
+   "min": 1,
+   "max": 2,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1.75,
+   "repMax": 2
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "seconds": {
+   "mean": 19.279167,
+   "min": 12.06,
+   "max": 31.31,
+   "n": 12,
+   "reps": 3,
+   "repMin": 18.0325,
+   "repMax": 20.02
+  },
+  "unproven": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "usd": {
+   "mean": 0.045317,
+   "min": 0.03076,
+   "max": 0.07504,
+   "n": 12,
+   "reps": 3,
+   "repMin": 0.038322,
+   "repMax": 0.05886
+  },
+  "validPicks": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "verified": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Four games (two hand-written fixtures and two stored generated games) with three repetitions each by default.",
+  "Verification plays whole games with bots and has causes of failure other than the elements; the control game (the same answer without its picks) separates them, and only a failure the control does not share counts as unproven.",
+  "The stored games' axes are rebuilt from their specs (the stored results keep only the chosen options), so the element shortlist may differ slightly from the one the original run saw.",
+  "Both stored games are top view: of the stored regional games whose own encounters were tried, only two top-view ones verify without the pipeline's repair pass, which this suite does not run.",
+  "Picking no element is allowed by the prompt; those repetitions report no pick shares."
+ ]
+}
