@@ -126,3 +126,39 @@ export function defendFalls(g: Game, t: Entity): boolean {
   g.d.guideDirty = true;
   return true;
 }
+
+const siegeCache = new WeakMap<Game, { tick: number; targets: Entity[] }>();
+
+/** Live targets of the active defend stages in the loaded area, worked out once per tick. */
+function defendTargets(g: Game): Entity[] {
+  const hit = siegeCache.get(g);
+  if (hit && hit.tick === g.d.state.tick) return hit.targets;
+  const targets: Entity[] = [];
+  for (const q of g.d.quests) {
+    if (q.state !== "active") continue;
+    const o = g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage]?.objective;
+    if (o?.type !== "defend") continue;
+    const t = defendTarget(g, o);
+    if (t?.alive && !targets.includes(t)) targets.push(t);
+  }
+  siegeCache.set(g, { tick: g.d.state.tick, targets });
+  return targets;
+}
+
+/**
+ * The defend target a wave or defend attacker goes for (issue #69): the nearest live target of an active
+ * defend stage, when it is nearer to the attacker than the player is. Distances only, no randomness.
+ */
+export function siegeTarget(g: Game, e: Entity): Entity | undefined {
+  const targets = defendTargets(g);
+  if (!targets.length) return undefined;
+  const p = g.player;
+  const d2 = (x: number, y: number) => (x - e.x) * (x - e.x) + (y - e.y) * (y - e.y);
+  let best: Entity | undefined;
+  let bd = p.alive ? d2(p.x, p.y) : Infinity;
+  for (const t of targets) {
+    const d = d2(t.x, t.y);
+    if (d < bd) { bd = d; best = t; }
+  }
+  return best;
+}

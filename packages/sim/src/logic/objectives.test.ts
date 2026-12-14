@@ -348,4 +348,34 @@ describe("defend counts only while the target is under attack, and can be lost (
     ev.push(...(run(g, 2) as { t: string; text?: string }[]));
     expect(ev.some((e) => e.t === "toast" && e.text === "gone")).toBe(true);
   });
+
+  it("attackers go for the target when it is nearer than the player, and wear it down (#69)", () => {
+    const g = defendGame(30);
+    g.player.x = 5.5;
+    run(g, 60 * 3);
+    expect(enemies(g).length).toBeGreaterThan(0);
+    // The player steps a few tiles off (still in the room, so the attackers stay active): they are nearer the pylon and go for it.
+    g.player.x = 15.5;
+    let low = pylon(g).maxHp;
+    let fellOnce = false;
+    for (let i = 0; i < 60 * 10; i++) {
+      const ev = run(g, 1);
+      low = Math.min(low, pylon(g).hp);
+      if (ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon fell"))) fellOnce = true;
+    }
+    expect(low < pylon(g).maxHp || fellOnce).toBe(true);
+  });
+
+  it("with the player nearer than the target, attackers come for the player as before", () => {
+    const g = defendGame(30);
+    g.player.x = 5.5;
+    run(g, 60 * 3);
+    const foe = enemies(g)[0]!;
+    foe.x = g.player.x + 1;
+    foe.y = g.player.y;
+    run(g, 1);
+    expect(foe.ai.wave).toBe(true);
+    // Its own archetype drives it (the siege step only runs when the target is nearer).
+    expect(Math.hypot(foe.x - g.player.x, foe.y - g.player.y)).toBeLessThan(Math.hypot(foe.x - pylon(g).x, foe.y - pylon(g).y));
+  });
 });

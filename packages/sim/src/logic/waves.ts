@@ -84,6 +84,8 @@ export function updateWaves(g: Game): void {
  * region each carries a small light.
  */
 export function joinWave(g: Game, e: Entity): void {
+  // Marks a wave or defend attacker: it goes for a defend stage's target when that is nearer than the player (ai/kernel.ts besiege).
+  e.ai.wave = true;
   if (RANGED_ARCHETYPES.has(e.arch)) {
     if (e.arch !== "turret") e.ai.hunt = true;
   } else e.ai.aggro = Math.max(e.ai.aggro, 30);
