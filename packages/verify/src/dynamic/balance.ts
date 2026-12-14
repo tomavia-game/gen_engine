@@ -206,7 +206,8 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
     // Only boss numbers changed: replay from the first boss fight's situation to the end (cheaper, same check).
     const bossOnly = Object.keys(balance).every((k) => spec.bosses.some((b) => k.startsWith(`${b.id}.`)));
     const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
-    recheck = bossOnly && first ? playFrom(spec, world, seed, balance, hints, first.at, maxSeconds) : playthrough(spec, world, { seed, balance, hints, maxSeconds }).run;
+    // A main run that lost is confirmed by a whole playthrough, so a game that ships has one full winning run.
+    recheck = bossOnly && first && main.run.result.outcome === "won" ? playFrom(spec, world, seed, balance, hints, first.at, maxSeconds) : playthrough(spec, world, { seed, balance, hints, maxSeconds }).run;
     issues.push(...runIssues(spec, world, recheck, { balanceLater: false, label: "After auto-balance:" }).map((i) => ({ ...i, code: i.code === "playtest.lost" ? "balance.failed" : i.code })));
     if (recheck.result.outcome !== "won" && !issues.some((i) => i.code === "balance.failed")) {
       issues.push(issue("balance.failed", "", `Even with auto-balance (${JSON.stringify(balance)}) the mid-skill bot did not finish (outcome ${recheck.result.outcome}).`, "Fix the issues reported for the balanced playtest."));

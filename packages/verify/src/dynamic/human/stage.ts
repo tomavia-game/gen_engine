@@ -169,7 +169,8 @@ export const humanStage: VerifyStage = {
       let ended = !changed && !lostAtBoss;
       let midNote = "";
       if (!ended && starts[0] && !unmeasured && !issues.some((i) => i.code === "human.boss_hard")) {
-        const again = playFrom(spec, world, main.seed, balance, d.hints, starts[0].at, ctx.options.maxSeconds);
+        // After a main run that lost, the confirmation is a whole playthrough (one full winning run by the mid bot).
+        const again = lostAtBoss ? playthrough(spec, world, { seed: main.seed, balance, hints: d.hints, maxSeconds: ctx.options.maxSeconds }).run : playFrom(spec, world, main.seed, balance, d.hints, starts[0].at, ctx.options.maxSeconds);
         ctx.report.playtests.push(again.result);
         ended = again.result.outcome === "won";
         midNote = again.result.outcome;
