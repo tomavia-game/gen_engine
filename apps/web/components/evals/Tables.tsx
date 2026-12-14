@@ -1,0 +1,205 @@
+/** The suite page's tables: results, flags, tallies, and the per-item sample cards. */
+import Link from "next/link";
+import type { EvalItem, EvalRun, IndexEntry, MetricDef } from "@gen/evals/record";
+import { formatValue } from "../../lib/evals/format";
+import { isEstimated } from "../../lib/evals/rank";
+import { humanize, type FlagTable, type TallyTable } from "../../lib/evals/suite";
+import { EstTag, JudgedTag, MetricHeading, modelHref, providerLabel, Value } from "./parts";
+import styles from "./evals.module.css";
+
+/** Rows are subjects, columns every metric a latest run reports; the best value per column is marked. */
+export function ResultsTable({ entries, metrics, best, caption }: { entries: IndexEntry[]; metrics: MetricDef[]; best: Map<string, Set<string>>; caption: string }) {
+  return (
+    <div className={styles.scroller} tabIndex={0} role="region" aria-label={caption}>
+      <table className={styles.table}>
+        <caption className="visually-hidden">{caption}. The best value in each ranked column is marked “best”.</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={`${styles.rowHead} ${styles.left}`}>
+              Model
+            </th>
+            {metrics.map((m) => (
+              <th key={m.id} scope="col" className={m.kind === "judged" ? styles.judgedCol : undefined}>
+                <MetricHeading metric={m} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((e) => (
+            <tr key={e.id}>
+              <th scope="row" className={styles.rowHead}>
+                <Link href={modelHref(e.subject.id)}>{e.subject.label}</Link>
+                <span className={styles.provider}>{providerLabel(e.subject.provider)}</span>
+              </th>
+              {metrics.map((m) => {
+                const s = e.summary[m.id];
+                const isBest = !!best.get(m.id)?.has(e.subject.id);
+                const cls = [isBest ? styles.best : "", m.kind === "judged" ? styles.judgedCol : ""].filter(Boolean).join(" ") || undefined;
+                return (
+                  <td key={m.id} className={cls}>
+                    {s ? (
+                      <>
+                        <Value value={s.mean} n={s.n} metric={m} estimated={isEstimated(m, e)} />
+                        {isBest ? <span className="visually-hidden"> (best)</span> : null}
+                      </>
+                    ) : (
+                      <span className={styles.muted} title="Not reported by this run">
+                        –
+                      </span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function FlagTableView({ table, subjects, itemLabel }: { table: FlagTable; subjects: { id: string; label: string }[]; itemLabel: (id: string) => string }) {
+  const rows = subjects.filter((s) => table.cells.has(s.id));
+  return (
+    <div className={styles.scroller} tabIndex={0} role="region" aria-label={humanize(table.name)}>
+      <table className={styles.table}>
+        <caption className="visually-hidden">{humanize(table.name)} per item and model</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={`${styles.rowHead} ${styles.left}`}>
+              Model
+            </th>
+            {table.items.map((i) => (
+              <th key={i} scope="col" className={styles.left}>
+                {itemLabel(i)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((s) => (
+            <tr key={s.id}>
+              <th scope="row" className={styles.rowHead}>
+                <Link href={modelHref(s.id)}>{s.label}</Link>
+              </th>
+              {table.items.map((i) => (
+                <td key={i} className={`${styles.left} ${styles.mono}`}>
+                  {table.cells.get(s.id)?.get(i) ?? <span className={styles.muted}>–</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Counted lists: one row per name (an issue code, a cut), one column per model, summed over every item. */
+export function TallyTableView({ table, subjects }: { table: TallyTable; subjects: { id: string; label: string }[] }) {
+  const cols = subjects.filter((s) => table.cells.has(s.id));
+  return (
+    <div className={styles.scroller} tabIndex={0} role="region" aria-label={humanize(table.name)}>
+      <table className={styles.table}>
+        <caption className="visually-hidden">{humanize(table.name)}: how often each one occurred, summed over every item, per model</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={`${styles.rowHead} ${styles.left}`}>
+              {humanize(table.name)}
+            </th>
+            {cols.map((s) => (
+              <th key={s.id} scope="col">
+                {s.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.keys.map((k) => (
+            <tr key={k}>
+              <th scope="row" className={`${styles.rowHead} ${styles.mono}`}>
+                {k}
+              </th>
+              {cols.map((s) => {
+                const v = table.cells.get(s.id)?.get(k);
+                return <td key={s.id}>{v ? v : <span className={styles.muted}>0</span>}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** One model's output for one item: the sample, its own numbers and any judged scores. */
+export function SampleCard({ run, item, metrics, heading, headingHref }: { run: EvalRun; item: EvalItem; metrics: MetricDef[]; heading: string; headingHref?: string }) {
+  const defs = new Map(metrics.map((m) => [m.id, m]));
+  const sample = item.samples?.[0];
+  const reps = run.items.filter((i) => i.item === item.item).length;
+  const own = Object.entries(item.metrics).filter(([k]) => !["ok", "seconds", "usd"].includes(k));
+  return (
+    <article className={item.ok ? styles.sample : styles.sampleFailed}>
+      <div className={styles.sampleHead}>
+        {headingHref ? <Link href={headingHref}>{heading}</Link> : <strong>{heading}</strong>}
+        <span className={item.ok ? styles.ok : styles.error}>{item.ok ? "finished" : "failed"}</span>
+      </div>
+      {sample ? (
+        // Plain <img>: samples are small static WebP files; the image optimiser adds nothing for them.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className={styles.sampleImg} src={sample} width={256} height={256} loading="lazy" decoding="async" alt={`${heading}: output for ${item.item}, repetition ${item.rep}`} />
+      ) : null}
+      {item.excerpt ? <pre className={styles.excerpt}>{item.excerpt}</pre> : null}
+      {item.error ? <p className={styles.error}>{item.error}</p> : null}
+      <dl className={styles.facts}>
+        <dt>Repetition shown</dt>
+        <dd>
+          {item.rep} of {reps}
+        </dd>
+        <dt>Seconds</dt>
+        <dd>{formatValue(item.seconds, "seconds")}</dd>
+        <dt>Dollars</dt>
+        <dd>
+          {formatValue(item.usd, "usd")}
+          {run.usdEstimated ? <EstTag /> : null}
+        </dd>
+        {own.map(([k, v]) => {
+          const d = defs.get(k);
+          return (
+            <Fact key={k} label={d?.label ?? humanize(k)} value={d ? formatValue(v, d.unit) : formatValue(v, "count")} />
+          );
+        })}
+        {Object.entries(item.judged ?? {}).map(([k, j]) => {
+          const d = defs.get(`judged.${k}`);
+          return (
+            <Fact
+              key={`j-${k}`}
+              wide
+              label={
+                <>
+                  {d?.label ?? humanize(k)}
+                  <JudgedTag />
+                </>
+              }
+              value={
+                <>
+                  {j.mean.toFixed(2)} <span className={styles.muted}>({j.scores.join(", ")}; n = {j.n}, spread {j.spread})</span>
+                </>
+              }
+            />
+          );
+        })}
+      </dl>
+    </article>
+  );
+}
+
+function Fact({ label, value, wide }: { label: React.ReactNode; value: React.ReactNode; wide?: boolean }) {
+  return (
+    <>
+      <dt className={wide ? styles.factWide : undefined}>{label}</dt>
+      <dd className={wide ? styles.factWide : undefined}>{value}</dd>
+    </>
+  );
+}

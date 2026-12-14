@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { RangeBars, Scatter } from "../../../../components/evals/Charts";
+import { modelHref, RunTable, SubNav } from "../../../../components/evals/parts";
+import { FlagTableView, ResultsTable, SampleCard, TallyTableView } from "../../../../components/evals/Tables";
+import styles from "../../../../components/evals/evals.module.css";
+import { ALL_SUITE_IDS, loadEvals, loadRun, suiteInfo } from "../../../../lib/evals/data";
+import { bestPerColumn, latestRuns, reportedMetrics } from "../../../../lib/evals/rank";
+import { chartPicks, flagTables, humanize, itemOrder, shownRep, tallyTables } from "../../../../lib/evals/suite";
+
+type Props = { params: Promise<{ suite: string }> };
+
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return ALL_SUITE_IDS.map((suite) => ({ suite }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { suite } = await params;
+  const info = suiteInfo(suite);
+  return { title: `${info?.title ?? humanize(suite)} · Evals`, description: info?.about || undefined };
+}
+
+export default async function SuitePage({ params }: Props) {
+  const { suite: id } = await params;
+  const { index } = loadEvals();
+  const suite = suiteInfo(id);
+  const title = suite?.title ?? humanize(id);
+  const latest = latestRuns(index, id).sort((a, b) => a.subject.label.localeCompare(b.subject.label));
+  const allRuns = index.runs.filter((r) => r.suite === id);
+  const runs = latest.map(loadRun);
+  const metrics = suite ? reportedMetrics(suite, latest) : [];
+  const best = bestPerColumn(metrics, latest);
+  const picks = chartPicks(metrics);
+  const flags = flagTables(runs);
+  const tallies = tallyTables(runs);
+  const items = itemOrder(suite, runs);
+  const itemLabel = (i: string) => items.find((x) => x.id === i)?.label ?? i;
+  const subjects = latest.map((e) => ({ id: e.subject.id, label: e.subject.label }));
+  // The same note often applies to several runs ("no list price"): say it once, with who it is about.
+  const noteMap = new Map<string, string[]>();
+  for (const r of runs) for (const t of new Set([...r.limits.filter((l) => !suite?.limits.includes(l)), ...r.notes])) (noteMap.get(t) ?? noteMap.set(t, []).get(t)!).push(r.subject.label);
+  const notes = [...noteMap.entries()];
+  const scatterPoints = picks.scatter
+    ? latest.flatMap((e) => {
+        const sx = e.summary[picks.scatter!.x.id], sy = e.summary[picks.scatter!.y.id];
+        return sx && sy ? [{ id: e.subject.id, label: e.subject.label, x: sx.mean, y: sy.mean, nx: sx.n, ny: sy.n }] : [];
+      })
+    : [];
+  const secondRows = picks.seconds
+    ? latest.flatMap((e) => {
+        const s = e.summary[picks.seconds!.id];
+        return s ? [{ id: e.subject.id, label: e.subject.label, ...s }] : [];
+      })
+    : [];
+
+  return (
+    <div className="page">
+      <header className={styles.head}>
+        <p className={styles.crumbs}>
+          <Link href="/evals">Evals</Link>
+          <span aria-hidden="true">/</span>
+          <span>Suite</span>
+        </p>
+        <h1 className={styles.title}>{title}</h1>
+        {suite?.about ? <p className={styles.lede}>{suite.about}</p> : null}
+        {suite?.items.length ? (
+          <p className={styles.lede}>
+            <strong>{suite.items.length} items:</strong> {suite.items.map((i) => i.label).join("; ")}.
+          </p>
+        ) : null}
+      </header>
+
+      <SubNav suites={index.suites} current={id} />
+
+      {latest.length === 0 ? (
+        <div className={styles.emptyPanel}>
+          <p>No runs yet. This page fills in once a run of this suite is committed.</p>
+        </div>
+      ) : (
+        <>
+          <section className={styles.section} aria-labelledby="results">
+            <h2 id="results">Results</h2>
+            <p className={styles.sectionNote}>
+              The newest complete run of each model. Each number is the mean per item over every repetition; <em>n</em> is how many values stand behind it. The best value in each ranked column is
+              highlighted. Scroll the table sideways on a small screen.
+            </p>
+            <ResultsTable entries={latest} metrics={metrics} best={best} caption={`${title}: results per model`} />
+          </section>
+
+          {scatterPoints.length > 1 || secondRows.length > 1 ? (
+            <section className={styles.section} aria-labelledby="charts">
+              <h2 id="charts">Charts</h2>
+              <div className={styles.charts}>
+                {scatterPoints.length > 1 && picks.scatter ? (
+                  <Scatter points={scatterPoints} xMetric={picks.scatter.x} yMetric={picks.scatter.y} title={`${picks.scatter.y.label} against ${picks.scatter.x.label.toLowerCase()}`} />
+                ) : null}
+                {secondRows.length > 1 && picks.seconds ? <RangeBars rows={secondRows} metric={picks.seconds} title={`${picks.seconds.label} per item`} /> : null}
+              </div>
+            </section>
+          ) : null}
+
+          {flags.length || tallies.length ? (
+            <section className={styles.section} aria-labelledby="counts">
+              <h2 id="counts">Outcomes and counts</h2>
+              {flags.map((t) => (
+                <div key={`f-${t.name}`} className={styles.section} style={{ marginTop: 0 }}>
+                  <h3>{humanize(t.name)}, per item</h3>
+                  <FlagTableView table={t} subjects={subjects} itemLabel={itemLabel} />
+                </div>
+              ))}
+              {tallies.map((t) => (
+                <div key={`t-${t.name}`} className={styles.section} style={{ marginTop: 0 }}>
+                  <h3>{humanize(t.name)}, summed over every item</h3>
+                  <TallyTableView table={t} subjects={subjects} />
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          <section className={styles.section} aria-labelledby="samples">
+            <h2 id="samples">Sample outputs</h2>
+            <p className={styles.sectionNote}>One repetition of each item per model, with that repetition&apos;s own numbers. Judged scores list every judge&apos;s score, the mean, the number of judges and the spread.</p>
+            {items.map((it) => (
+              <div key={it.id} className={styles.itemBlock}>
+                <h3>
+                  {it.label}
+                  <span className={styles.itemId}>{it.id}</span>
+                </h3>
+                <div className={styles.samples}>
+                  {runs.map((r) => {
+                    const shown = shownRep(r, it.id);
+                    return shown ? (
+                      <SampleCard key={r.id} run={r} item={shown} metrics={suite?.metrics ?? []} heading={r.subject.label} headingHref={modelHref(r.subject.id)} />
+                    ) : null;
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
+
+      <section className={styles.section} aria-labelledby="limits">
+        <h2 id="limits">Limits and runs</h2>
+        {suite?.limits.length ? (
+          <>
+            <h3>What this suite cannot show</h3>
+            <ul className={styles.list}>
+              {suite.limits.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {notes.length ? (
+          <>
+            <h3>Notes on the runs</h3>
+            <ul className={styles.list}>
+              {notes.map(([text, who]) => (
+                <li key={text}>
+                  <strong>{who.length === runs.length && runs.length > 1 ? "Every run" : who.join(", ")}:</strong> {text}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {allRuns.length ? <RunTable runs={allRuns} /> : <p className={styles.empty}>No runs yet.</p>}
+      </section>
+    </div>
+  );
+}
