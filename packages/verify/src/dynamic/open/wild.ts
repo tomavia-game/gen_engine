@@ -77,7 +77,7 @@ const SHORE_REACH = 140;
  * lives in (the sim draws the catch from the fish named for the bobber's district, else from those named for
  * none). Spots in `bad` (given up as out of reach) are passed over.
  */
-function shore(bot: OpenBot, list: Creature[], bad: Set<number>): { x: number; y: number; wx: number; wy: number } | null {
+function shore(bot: OpenBot, list: Creature[], bad: Set<number>, reach = SHORE_REACH): { x: number; y: number; wx: number; wy: number } | null {
   const area = bot.area();
   const all = creatures(bot).filter((c) => c.kind === "fish");
   const want = new Set(list.map((c) => c.id));
@@ -98,7 +98,7 @@ function shore(bot: OpenBot, list: Creature[], bad: Set<number>): { x: number; y
   const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= area.w || y >= area.h ? Tile.Solid : area.tiles[y * area.w + x]!);
   let best: { x: number; y: number; wx: number; wy: number } | null = null;
   let bd = Infinity;
-  for (let r = 1; r <= SHORE_REACH && r - 2 <= bd; r++) {
+  for (let r = 1; r <= reach && r - 2 <= bd; r++) {
     for (let i = -r; i <= r; i++) {
       for (const [wx, wy] of [[mx + i, my - r], [mx + i, my + r], [mx - r, my + i], [mx + r, my + i]] as const) {
         if (tile(wx, wy) !== Tile.Water || !here(wx, wy)) continue;
@@ -132,7 +132,9 @@ export function fishSource(bot: OpenBot, item: string, why: string): Goal | null
   if (k && k.item === item && k.area === bot.state.areaId && !bot.fishBad.has(Math.floor(k.y) * bot.area().w + Math.floor(k.x))) {
     return { kind: "fish", area: k.area, x: k.x, y: k.y, wx: k.wx, wy: k.wy, why: `${why}: fish for ${item}` };
   }
-  const spot = shore(bot, list, bot.fishBad);
+  // The fish's water may lie past the near search (ice-shelf, study round A: the lake of the char's district was at
+  // the far edge of the map, 200 tiles from home): then the whole map is searched once.
+  const spot = shore(bot, list, bot.fishBad) ?? shore(bot, list, bot.fishBad, Math.max(bot.area().w, bot.area().h));
   if (!spot) return { kind: "stuck", why, note: `no water's edge in reach where ${list.map((c) => c.name).join(" or ")} can be caught` };
   bot.fishing = { item, area: bot.state.areaId, ...spot };
   return { kind: "fish", area: bot.state.areaId, ...spot, why: `${why}: fish for ${item}` };

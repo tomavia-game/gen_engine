@@ -16,6 +16,7 @@ import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
 import { finishGame } from "./finish";
 import { decompile } from "./compile/decompile";
+import { ladderNote } from "./compile/open/tiers";
 import { CostMeter } from "./providers/cost";
 import { createModels, timeProfile } from "./providers/router";
 import type { Models } from "./providers/types";
@@ -240,6 +241,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   // Canonicalise: compile once, then decompile, so every later stage sees final ids.
   const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton, open: rawOpen });
   const canonical = decompile(preview.spec);
+  // Survival: the tool ladder, proven on the skeleton and crafting before dialogue, text and art are paid for
+  // (issue #45). A note only, for now: compile has already lined the rungs up (compile/open/tiers.ts).
+  if (preview.spec.open && preview.spec.blocks?.length) run.notes.push(ladderNote(preview.spec));
   // The bible keeps what the spec does not (premise, relations, choices): later stages and repairs read it as written.
   if (canonical.open && rawOpen?.story) canonical.open.story = rawOpen.story;
   const skeleton: SkeletonOut = canonical.skeleton;
