@@ -144,4 +144,10 @@ One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per stu
 
 ## Spend
 
-$0. Nothing in this stream made a model call.
+$1.08: one real-model game through the smoke workflow (the Hotel Heron prompt, `packages/pipeline/smoke-results/feedback-d-peace/`). Nothing else in this stream made a model call. A run of stream A's evals fired by accident on this branch at 08:51 UTC ($3.79, booked to stream A; its trigger is narrowed and its result files were reverted here).
+
+## Study issues after hand-in 3
+
+- #49, the prompt half (`0185d05f`): a game whose sheet says no fighting gets one more line in its design axes (`NO_FIGHTING` in `packages/pipeline/src/prompts/stages.ts`) telling every stage what that rules out. Added only when combat is none, so every other game's prompts are byte-identical and `identity.test.ts` stands as recorded.
+- One real-model game after the change (`smoke-results/feedback-d-peace/`, the Hotel Heron prompt of round A with combat none; 126 s, $1.08): the game has no fighting (the only weapon is of kind none, no boss, no enemies placed, won by its quest), and the no-fighting line of the checklist is met. But the regional ladder went to its last resort and kept the spine only: two of five rooms, two of seven people, no accusation choice. The four broken promises are each told to the creator in a plain sentence ("You asked for ...; the game has two people to meet, because the playtest could not finish the game with it."). So the peace promise holds and nothing is hidden; that a detective story of rooms and talk cannot be proved by the bot beyond its spine is the regional ladder's problem (stream L, #38 and the like), not fixed here. Before: round A's game from the same prompt shipped banners about a Night Porter patrolling and a balanced enemy that was never placed.
+- #114 (`098fa631`): `flagUses` in `packages/verify/src/dialogue.ts` now counts reads in `npcs[].barks[].if` and `open.story.endings[].if`; test `packages/verify/src/flags.test.ts`.
