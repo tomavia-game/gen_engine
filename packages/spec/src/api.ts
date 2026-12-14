@@ -174,6 +174,23 @@ export interface StartJobRequest {
   notes?: string;
   /** Stop after the plan and wait for POST /approve instead of building straight away. */
   review?: boolean;
+  /**
+   * The controls the creator set on the design sheet, where they differ from the defaults
+   * (controls.ts). Checked against the action table for the kind of game the answers lead
+   * to; a set with issues is refused. No model sees it.
+   */
+  controls?: import("./controls").ControlsSpec;
+}
+
+/**
+ * Body of POST /api/games/:id/controls: the creator saves their bindings as the game's
+ * defaults. Only `spec.controls` changes; the result is the game's next version. No model
+ * call, and it is not one of the game's revisions.
+ */
+export interface SaveControlsRequest {
+  editToken: string;
+  /** Sparse, as `GameSpec.controls`; an empty object puts the game back on the engine's defaults. */
+  controls: import("./controls").ControlsSpec;
 }
 
 export interface Job {
@@ -232,6 +249,11 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /**
+   * What the game reused from published games that are close to it (art that worked, proven
+   * combinations), in plain words for the progress screen. Absent when nothing was close enough.
+   */
+  reuse?: import("./reference").ReuseNote;
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
   /** This job revises an existing game (revision.ts); `prompt` is the creator's change request. Absent for a job that makes a game. */
@@ -281,4 +303,6 @@ export interface GameBundle {
   assets: import("./assets").ResolvedAssets;
   /** Balance multipliers from verification. */
   balance: Record<string, number>;
+  /** What the chosen difficulty's human profile found when the game was verified (human.ts). Absent in games made before it existed. */
+  human?: import("./human").HumanReport;
 }

@@ -24,6 +24,8 @@ Everything is in `us-east-2`. The AWS account is under an organization policy th
 | `deploy-request.yml` | push to `v1` that changes `infra/deploy-request` | calls `deploy-aws.yml` for the current `v1` commit (history: `v1` is no longer deployed; on `main` a change to `infra/deploy-request` starts `deploy-aws.yml` directly, because the file is under `infra/`) |
 | `pipeline-smoke.yml` | push to one of the branches listed in the workflow (`openworld`, `reliability`, `fixing_text-pipeline`, `v1-pipeline`, and the feedback round's branches `claude/dazzling-turing-xmvez6*`) that changes `packages/pipeline/smoke-request`; manual dispatch | runs the real pipeline with Claude for each prompt and commits results back to the branch (see [PIPELINE.md](PIPELINE.md)). To run it from a new topic branch, add the branch to the workflow's list on that branch |
 | `ops-request.yml` | push to `v1` or `main` that changes `infra/ops-request.json` | deletes the games listed in that file from the table and the bucket |
+| `logs-request.yml` | push to `main` or a branch of the feedback round that changes `.github/ops/logs-request.json` | prints the requested lines of the live worker or API log into the run's log (read-only; account ids and anything shaped like a key are masked) |
+| `telemetry-export.yml` | every day at 05:17 UTC; manual dispatch; push to `main` (or the feedback round's integration and telemetry branches) that changes `telemetry/export-request` | reads the raw play events after the cursor in `telemetry/state.json` from the table, folds them into the aggregate files under `telemetry/` and commits them with `[skip ci]`; no commit when nothing is new (see "Play telemetry") |
 | `verify-secrets.yml` | push to `v1` or `main` that changes the workflow; manual dispatch | checks the four secrets exist and work, the optional SubQ key when it is set, and which regions allow the stack's services, without printing them |
 
 `main` is the deployed branch. `v1` is the branch the first version was built on and is kept as history.
@@ -51,6 +53,7 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
 | Spend per game before new images stop | `MaxUsdPerGame` | $4 | pipeline (images only; text stages still run) |
 | Prompt length | `MaxPromptChars` | 600 | API |
+| Revisions of one game | none (`REVISION_LIMITS` in `@gen/spec`) | 3 published, 8 requests per game per UTC day, 400 characters | API (`409 revision_limit`, `429`); a revision job counts toward the daily spend cap like a new game (503 when reached) but takes no per-IP slot and needs no access code (the edit token stands for the creator) |
 | Access code to create jobs | `CreateAccessCode` | set by the deploy workflow | API: `POST /api/jobs` answers 401 without it (body `accessCode` or header `x-access-code`; letter case and surrounding spaces are ignored). `GET /api/health` reports `accessCode: true`, and the create form then shows an "Access code" field and remembers the code in the browser |
 | CORS origin for the function URL | `AllowedOrigin` | `*` | the function URL's CORS configuration (the handler's own CORS is left off on AWS to avoid duplicate headers) |
 | Trust `X-Forwarded-For` for the client IP | `TrustForwardedFor` | `true` | API (needed behind the Vercel proxy; spoofable by direct callers) |
@@ -99,7 +102,7 @@ A job's own record is the best diagnostic of a generation: `GET /api/jobs/<id>` 
 
 ## Logs
 
-Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/gen-engine/worker`). The worker logs one line per finished job (`job <id> done in <ms> ms, $<cost>, report ok=<bool>`) and the full error for failed ones; the API logs unexpected errors with method and path. There is no access to them from a build session: the AWS credentials in the workspace are not valid for the account. Read them in the AWS console, with the AWS CLI and the deploy user's credentials (`aws logs tail /gen-engine/gen-engine/worker --since 1h --region us-east-2`), or by adding a manual workflow that runs that command with the repository secrets. The deploy user's policy allows `logs:*` on `/gen-engine/*`.
+Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/gen-engine/worker`). The worker logs one line per finished job (`job <id> done in <ms> ms, $<cost>, report ok=<bool>`) and the full error for failed ones; the API logs unexpected errors with method and path. There is no access to them from a build session: the AWS credentials in the workspace are not valid for the account. Read them in the AWS console, with the AWS CLI and the deploy user's credentials (`aws logs tail /gen-engine/gen-engine/worker --since 1h --region us-east-2`), or from a build session with the `logs-request` workflow: put the group (`worker` or `api`), a job id or a word as `pattern`, how many `minutes` back to look and `"context": true` (to also get the other lines of the same invocation) in `.github/ops/logs-request.json`, push it, and read the run's log with `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs` between the `LOGS BEGIN` and `LOGS END` lines. A push that changes only that file starts no CI run and no deploy. The deploy user's policy allows `logs:*` on `/gen-engine/*`.
 
 ## Rolling back
 
@@ -114,6 +117,30 @@ Creators of ideas with mature themes can confirm they are 18 or older (docs/OPEN
 ## Open worlds
 
 Open-world games are made by default when a prompt or the onboarding answer asks for one. They cost more than regional games (about $0.50 to $1.20 with Claude against $0.35 to $1.00) and their verification plays every story mission, so the daily spend cap covers fewer of them. To switch them off without a code change, set the repository variable `OPEN_WORLDS` to `0` (Settings, Variables) and redeploy (a dated line in `infra/deploy-request`): the stack parameter `OpenWorlds` sets `PIPELINE_OPEN_WORLD=0` on both functions, an open-world request is then made as a regional top-view adventure and the job notes say so. Set it back to `1` and redeploy to switch them on again. Open-world saves live in the player's browser only (`localStorage`, one slot per game and version); nothing about a player's progress reaches the server.
+
+## Revisions
+
+A revision (`POST /api/games/:id/revise`) runs as an ordinary job on the worker Lambda: same entry point (`{ jobId }`), same 600 s limit, no retries; the worker recognises it by `job.revision`. Its cost is the request check (charged in the API request) plus the revision pipeline's text calls (no generated images), all on the daily spend counter. A failed revision leaves the published version untouched.
+
+A stuck lock: the lock is the counter `revlock#<gameId>#<bucket>` (bucket = epoch milliseconds / 1,200,000, floored), DynamoDB item `pk = "ctr#revlock#<gameId>#<bucket>"`, locally `.data/db/counters/revlock%23<gameId>%23<bucket>.json`. A value of 1 in the current or previous bucket means a revision is running or its worker died; it clears itself within 40 minutes at most because the key moves with time. The job that holds it is the game record's `revisingJobId`. To free it at once, set that counter item's `n` to 0.
+
+## Play telemetry
+
+Every play of a game with an id is recorded anonymously so later games can learn from how people really play (design: [feedback/streams/h-telemetry.md](feedback/streams/h-telemetry.md); formats: `packages/spec/src/telemetry.ts`).
+
+**What is collected.** Per play, under a random id made for that play only: the game id and version, the class of device (desktop, tablet or phone), the kind of input (keyboard, gamepad, touch), the renderer and camera, the site's build id, and compact events: play began; a quest stage or mission started and finished, with times; a fall, with what caused it and the tile it happened on; a spell with no progress ("stuck": where the player was, where the guide pointed, and whether they stood still, went in circles or were far off); an area or mission entered again; a boss attempt and how it ended; the "What now?" help opened; the page hidden or closed; restart; win or loss. Per half minute also: how long the player stood in each coarse cell of the map, how often each action was pressed, which actions are rebound, and time per frame-rate bucket.
+
+**What is not.** No account, name, email or cookie; nothing the player typed; no free text of any kind (the schema is strict and accepts only ids from the game's own spec, fixed words and small numbers); no IP address, user agent, screen size or language is stored with an event. The session id is not kept in the browser, so two plays by one person cannot be joined. The rate limiter keeps a counter under a hash of the sender's IP and the day; it expires after two days and is not stored with, or linkable from, any event.
+
+**Where it lives.** Raw batches are items in the private DynamoDB table (`pk = tel#<UTC day>`), never in the bucket (everything in the bucket is public through the CDN). They expire after 90 days (`TELEMETRY_LIMITS.retentionDays`, the table's TTL). Locally they are files under `.data/telemetry/`, which `/api/files/` does not serve. The `telemetry-export` workflow turns them into aggregates under `telemetry/` in the repository: one file per game, `index.json`, `lessons.json` with `LESSONS.md`, and `calibration.json`. The files hold counts, medians and shares only; a game's position data (heat grid, stuck hotspots) is written from three plays on, and anything under ten plays is marked low confidence.
+
+**The player's choice.** The play page says in one line that anonymous play data is recorded. The pause menu has the switch "Share anonymous play data"; the choice is remembered in that browser (`localStorage` key `gx.telemetry`). A browser that sends Do Not Track or Global Privacy Control is never recorded. Verification and screenshot runs (`onShots`), and games without an id, are never recorded.
+
+**Switching it off for everyone.** Set `TELEMETRY=0` on the API function: `POST /api/telemetry` then answers 204 and stores nothing, and `GET /api/health` stops reporting `telemetry: true`. (The stack has no parameter for it yet; until one is added, set the variable in the Lambda console or add the parameter to `infra/stack.yaml`.) To stop the export, disable the `telemetry-export` workflow. To delete what was collected, delete the table's items whose `pk` begins with `tel#`; the aggregates are ordinary files in git.
+
+**Limits.** 24 kB per batch, a batch every 30 seconds per play, 400 batches per play, 3,000 batches per sender per day and 300,000 per day in all (`TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY`, `TELEMETRY_MAX_BATCHES_PER_DAY`); batches for a game that does not exist are refused. At those limits a day costs well under a dollar of DynamoDB writes.
+
+**Running the export.** It runs daily. To run it now, append a dated line to `telemetry/export-request` and push it to `main`. Its result is in the run's annotations ("Telemetry export"). Locally: `STORAGE=local pnpm --filter @gen/server telemetry:export` reads `.data/telemetry/` and writes `telemetry/`.
 
 ## Known operational gaps
 

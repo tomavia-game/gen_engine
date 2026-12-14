@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, rename, rm, writeFile, copyFile as fsCopyFile
 import { existsSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
-import type { AssetManifest, Shot } from "@gen/spec";
+import type { AssetManifest, ReferenceCard, Shot } from "@gen/spec";
 import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type StoredJob } from "./types";
 import type { Job } from "@gen/spec";
 
@@ -11,7 +11,8 @@ import type { Job } from "@gen/spec";
  * back by the API handler under /api/files/... so URLs work without a CDN.
  *
  * Layout:
- *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json, db/counters/<name>.json
+ *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json, db/counters/<name>.json,
+ *   db/refs/<gameId>.json (reference cards)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
  * The library is read in place from <libraryDir> and served as /api/files/lib/...
  */
@@ -102,7 +103,40 @@ export class LocalStorage implements Storage {
   }
 
   async putGame(game: StoredGame): Promise<void> {
-    await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+    await this.withLock(`game:${game.id}`, () => this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game)));
+  }
+
+  async putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean> {
+    return this.withLock(`game:${game.id}`, async () => {
+      const cur = await this.getGame(game.id);
+      if (expectedVersion === null ? cur !== null : !cur || cur.version !== expectedVersion) return false;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+      return true;
+    });
+  }
+
+  async putReference(card: ReferenceCard): Promise<void> {
+    await this.writeAtomic(this.db("refs", `${card.gameId}.json`), JSON.stringify(card));
+  }
+
+  async getReference(gameId: string): Promise<ReferenceCard | null> {
+    return this.readJson<ReferenceCard>(this.db("refs", `${gameId}.json`));
+  }
+
+  async listReferences(): Promise<ReferenceCard[]> {
+    let names: string[];
+    try {
+      names = await readdir(this.db("refs"));
+    } catch {
+      return [];
+    }
+    const cards: ReferenceCard[] = [];
+    for (const name of names.sort()) {
+      if (!name.endsWith(".json")) continue;
+      const c = await this.readJson<ReferenceCard>(this.db("refs", name));
+      if (c) cards.push(c);
+    }
+    return cards;
   }
 
   async listPublishedGames(limit: number): Promise<StoredGame[]> {

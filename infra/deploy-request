@@ -6,3 +6,4 @@
 2026-12-01 retry after fixing a dangling .bin link in the Lambda bundle
 2026-12-01 deploy pipeline with real worldgen/library adapters and playtest verification
 2026-12-01 deploy with real enemy behaviours so verification matches the browser runtime
+2026-12-14 redeploy so the stack picks up the SUBQ_API_KEY repository secret (feedback round, task 8: the SubQ switch on the site)

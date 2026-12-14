@@ -1,0 +1,105 @@
+{
+ "job": "fb_fx_water_blast",
+ "group": "fb_state_fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_water_blast",
+   "kind": "effect",
+   "name": "Water Blast",
+   "tags": [
+    "water",
+    "splash",
+    "blast",
+    "column",
+    "spray",
+    "white",
+    "blue",
+    "flipbook",
+    "sequence",
+    "vfx"
+   ],
+   "desc": "A column of white water going up and falling back over six frames, for something that blows up on water.",
+   "biomes": [],
+   "file": "effect/fx_water_blast.webp",
+   "w": 1152,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 960,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "none",
+   "hue": 203,
+   "hueShare": 0.207,
+   "colors": [
+    "#d7d9d7",
+    "#f7f2eb",
+    "#87a8ba",
+    "#766659",
+    "#678ba6"
+   ],
+   "roles": [
+    "effect",
+    "splash",
+    "flipbook",
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_water_blast#0",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:56:44.611Z"
+}

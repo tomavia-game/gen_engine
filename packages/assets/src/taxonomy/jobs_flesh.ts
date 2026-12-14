@@ -17,7 +17,7 @@ import { colorsIn, makeTags, slug, splitEntry, title, words } from "./tags";
 const roles = (r: string) => r.split(",").map((x) => x.trim()).filter(Boolean);
 const cap = (d: string) => `${d.charAt(0).toUpperCase()}${d.slice(1)}`;
 
-function itemEntry(uid: Uid, row: Row): Entry {
+export function itemEntry(uid: Uid, row: Row): Entry {
   const { name, desc } = splitEntry(row[0]);
   const rs = roles(row[1]);
   const kind = rs[0]!;
@@ -29,7 +29,7 @@ function itemEntry(uid: Uid, row: Row): Entry {
   };
 }
 
-function iconSheet(uid: Uid, id: string, rows: Row[], cols: number): Job {
+export function iconSheet(uid: Uid, id: string, rows: Row[], cols: number): Job {
   const nrows = Math.ceil(rows.length / cols);
   return {
     id, group: "flesh_items", slice: false, type: "sheet", model: FLARE, size: "1024x1024", quality: "medium", cols, rows: nrows,
@@ -61,7 +61,7 @@ function cropSheet(uid: Uid): Job {
   };
 }
 
-function animalEntry(uid: Uid, x: AnimalDef): Entry {
+export function animalEntry(uid: Uid, x: AnimalDef): Entry {
   return {
     id: uid(`crt_${slug(x.name)}`), kind: "creature", name: title(x.name),
     desc: `Animal (${x.kinds.join(", ")}): ${x.subject}, side view facing right.`,
@@ -71,7 +71,7 @@ function animalEntry(uid: Uid, x: AnimalDef): Entry {
   };
 }
 
-function animalSheet(uid: Uid, s: (typeof ANIMAL_SHEETS)[number]): Job {
+export function animalSheet(uid: Uid, s: (typeof ANIMAL_SHEETS)[number]): Job {
   const fish = s.animals.every((x) => x.kinds.includes("fish") || x.roles.includes("bird"));
   return {
     id: s.id, group: "flesh_animals", slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols: 3, rows: 2,

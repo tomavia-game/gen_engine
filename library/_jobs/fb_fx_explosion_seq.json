@@ -1,0 +1,125 @@
+{
+ "job": "fb_fx_explosion_seq",
+ "group": "fb_state_fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_explosion_seq",
+   "kind": "effect",
+   "name": "Explosion Sequence",
+   "tags": [
+    "explosion",
+    "fireball",
+    "blast",
+    "fire",
+    "smoke",
+    "orange",
+    "yellow",
+    "flipbook",
+    "sequence",
+    "vfx"
+   ],
+   "desc": "A fuel explosion as eight frames, from the flash to the last wisps of smoke.",
+   "biomes": [],
+   "file": "effect/fx_explosion_seq.webp",
+   "w": 1024,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.589,
+   "colors": [
+    "#776966",
+    "#968a87",
+    "#584a45",
+    "#b5aba6",
+    "#f97717"
+   ],
+   "light": {
+    "r": 4,
+    "color": "#ffb040"
+   },
+   "roles": [
+    "effect",
+    "explosion",
+    "flipbook",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_explosion_seq#0",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:55:11.846Z"
+}
