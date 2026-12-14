@@ -628,6 +628,23 @@ Not done:
 - **The hard floor is in** (`human.boss_floor_hard`, error; the ladder answers with the summon step first). Tick Tock Climb as written is refused at relaxed and standard and, repaired by the summon step, passes at all three. Known and accepted for now: after the repair relaxed wins at the first try on 67% of seeds and standard on 100% (three seeds; standard's range has no upper end on purpose), and as written the tough game still ships with a warning although it leans easy (the floor refuses on the hard side only).
 - **Sim floors for tall bosses** (agreed with stream C): the body's harmful width, the bomb marks; the fan's gap and the stalk distance are being built behind C's condition (a switch if any recorded run moves).
 
+### Milestone 2 candidate (2026-12-14, 12:55 UTC): what was run on it
+
+On 8069f0dc (the stream's work merged with the Milestone 1 tree 065061ef):
+
+| Check | Result |
+|---|---|
+| Whole suite (`pnpm test`, once) | 460 files passed, 2 skipped; 5,912 tests passed, 116 skipped, 14 todo, 0 failed |
+| Open-world acceptance (`GEN_OPEN_ACCEPTANCE=1`) | 2 of 2 (on 1e3d46e2; the commits after it touch three tests only) |
+| Replay gate against `main-before.tsv` (on 1e3d46e2) | 19 unchanged, 1 fixed, 12 broken. Eleven carry only other streams' codes (`open.finale_open`, `open.win_not_finale`, `open.key_opens_nothing`, `playtest.open_finale_no_win`, `choice.decides_nothing`). One is this stream's: the boss rush, below |
+| Replay gate against the Milestone 1 tip 244a3a26 | 11 unchanged, 8 fixed, 0 broken (fixed: The Drowned Archive, Pumpkin Watch, six open worlds whose `playtest.open_stage_unplayed` became a warning) |
+| Browser flow (`apps/web/scripts/difficulty-flow.mjs`, fixture pipeline) | 5 of 5 |
+| Proof on the round's base (`study-proof.test.ts` on f6758bc6) | 4 of 4 fail by assertion there, pass here (#51 partial) |
+
+**The one stored game this stream turns from PASS to FAIL: `a_boss_rush_against_the_four_seasons` (seed 1234).** The mid bot now loses its main run at the second boss (on the Milestone 1 tree too, there as `inject.quest_stage`), and the human stage reports `human.boss_hard` for Solarch and Harrow and `human.boss_unmet` for Hiemal. Measured at the three difficulties: two of four bosses are "hard" at every difficulty (average profile: Solarch won on 33% of seeds, usual try 5, at health x0.8 and damage x0.4). **This verdict is weaker than it reads**: with four bosses sharing the fighting budget (3,000 simulated seconds, at most 1,200 a boss, fights of 60 to 140 s), steering stopped after two measurements, not at the bottom of the multipliers. In a build the ladder answers `human.boss_hard` by softening those bosses; the gate has no ladder. Not done: a budget that grows with the number of bosses, or "unproven" instead of "hard" when the search was cut before the floor.
+
+Where the acceptance stands: the regression test and write-up (Bit Bounce) are there; the per-fixture table and verify time are in "Measured" and "The hard floor and the steering's cost"; the acceptance run passes. **Row 6.2 (a recorded real-player win on the fixed Bit Bounce) is not met**: 0 wins in 46 scripted tries on the build with the charge fix, measured before the body-width, fan-gap and stalk-distance floors; not run again since. The live republish and a person's session after the deploy are the next evidence.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
