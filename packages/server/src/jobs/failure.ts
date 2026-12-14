@@ -6,11 +6,19 @@
 import type { JobFailure, StageId } from "@gen/spec";
 import { PublishError } from "../publish";
 
+/** The error classes a failure may name. Anything else is recorded as "Error", so a library cannot put text on the job through a class name. */
+const KNOWN_ERRORS = new Set([
+  "Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError", "AbortError",
+  "PipelineError", "TimeoutError", "RefusalError", "SchemaRejectedError", "PublishError",
+  "APIError", "APIConnectionError", "APIConnectionTimeoutError", "RateLimitError", "ModelError", "ProviderError",
+  "NoSuchKey", "ConditionalCheckFailedException", "ProvisionedThroughputExceededException", "ThrottlingException", "AccessDenied", "ZodError",
+]);
+
 const CODE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+/;
 
 export function classifyFailure(err: unknown, stage: StageId, startedAt: number, now = Date.now()): JobFailure {
   const e = (err ?? {}) as { name?: unknown; message?: unknown; status?: unknown; statusCode?: unknown; detail?: { issues?: unknown }; cause?: unknown };
-  const name = typeof e.name === "string" && /^[A-Za-z]{1,40}$/.test(e.name) ? e.name : "Error";
+  const name = err instanceof PublishError ? "PublishError" : typeof e.name === "string" && KNOWN_ERRORS.has(e.name) ? e.name : "Error";
   const message = typeof e.message === "string" ? e.message : "";
   const status = [e.status, e.statusCode].find((x): x is number => typeof x === "number" && x >= 100 && x < 600);
   const base = { stage, error: name, seconds: Math.max(0, Math.round((now - startedAt) / 1000)) };

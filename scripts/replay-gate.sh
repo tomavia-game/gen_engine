@@ -3,8 +3,9 @@
 # bots break a game that passed before?
 #
 # Every generated game stored under packages/pipeline/smoke-results (and its
-# flesh-* folders) is verified again, with no model calls, by the code of this
-# checkout. The result is one line per game and seed:
+# flesh-* folders) and every game the study shipped (docs/study/<date>/bundles)
+# is verified again, with no model calls, by the code of this checkout. The
+# result is one line per game and seed:
 #
 #   <file> seed <seed> #<occurrence>   PASS|FAIL   <blocking issue ids>
 #
@@ -48,6 +49,8 @@ case "${1:-}" in
       cd "$root/packages/pipeline"
       dirs=(smoke-results)
       for d in smoke-results/flesh-*; do [ -d "$d" ] && dirs+=("$d"); done
+      # The study's shipped games (docs/study/<date>/bundles/<slug>.json), every round.
+      for d in "$root"/docs/study/*/bundles; do [ -d "$d" ] && dirs+=("$d"); done
       "$root/scripts/heavy.sh" pnpm exec tsx scripts/replay.ts "${dirs[@]}" "$@"
     ) > "$raw" 2>&1 || { echo "replay failed, see $raw" >&2; exit 2; }
     verdicts < "$raw" > "$out"
