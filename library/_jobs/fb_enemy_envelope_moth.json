@@ -1,0 +1,120 @@
+{
+ "job": "fb_enemy_envelope_moth",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_envelope_moth",
+   "kind": "enemy",
+   "name": "Envelope Moth",
+   "tags": [
+    "envelope",
+    "moth",
+    "paper",
+    "letter",
+    "mail",
+    "enemy",
+    "library",
+    "swarm",
+    "flyer",
+    "flying",
+    "construct",
+    "folded",
+    "cream",
+    "monster"
+   ],
+   "desc": "A library enemy, a little moth folded from a cream paper envelope with stamp-patterned wings; suits the swarm, flyer archetypes.",
+   "biomes": [
+    "library",
+    "village"
+   ],
+   "file": "enemy/enm_envelope_moth.webp",
+   "w": 1417,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 223,
+      "px": 124,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 199,
+      "y": 58,
+      "w": 273,
+      "h": 165,
+      "px": 151,
+      "py": 165
+     },
+     {
+      "x": 474,
+      "y": 27,
+      "w": 228,
+      "h": 196,
+      "px": 75,
+      "py": 196
+     }
+    ],
+    "tell": [
+     {
+      "x": 704,
+      "y": 2,
+      "w": 216,
+      "h": 221,
+      "px": 126,
+      "py": 221
+     }
+    ],
+    "attack": [
+     {
+      "x": 922,
+      "y": 35,
+      "w": 238,
+      "h": 188,
+      "px": 197,
+      "py": 188
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1162,
+      "y": 8,
+      "w": 255,
+      "h": 215,
+      "px": 158,
+      "py": 215
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.908,
+   "colors": [
+    "#eac499",
+    "#482617",
+    "#c89a75",
+    "#a87758",
+    "#774736"
+   ],
+   "roles": [
+    "flying",
+    "construct",
+    "swarm",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_envelope_moth#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:31.205Z"
+}

@@ -11,7 +11,7 @@ import type { Job } from "@gen/spec";
  * back by the API handler under /api/files/... so URLs work without a CDN.
  *
  * Layout:
- *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json, db/counters/<name>.json,
+ *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json (and <jobId>.started.json), db/counters/<name>.json,
  *   db/refs/<gameId>.json (reference cards)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
  * The library is read in place from <libraryDir> and served as /api/files/lib/...
@@ -103,14 +103,20 @@ export class LocalStorage implements Storage {
   }
 
   async putGame(game: StoredGame): Promise<void> {
-    await this.withLock(`game:${game.id}`, () => this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game)));
+    await this.withLock(`game:${game.id}`, async () => {
+      const cur = await this.getGame(game.id);
+      game.rev = Math.max(cur?.rev ?? 0, game.rev ?? 0) + 1;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+    });
   }
 
-  async putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean> {
+  async putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean> {
     return this.withLock(`game:${game.id}`, async () => {
       const cur = await this.getGame(game.id);
-      if (expectedVersion === null ? cur !== null : !cur || cur.version !== expectedVersion) return false;
-      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify(game));
+      if (expected === null ? cur !== null : !cur || (cur.rev ?? 0) !== (expected.rev ?? 0)) return false;
+      const rev = (expected?.rev ?? 0) + 1;
+      await this.writeAtomic(this.db("games", `${game.id}.json`), JSON.stringify({ ...game, rev }));
+      game.rev = rev;
       return true;
     });
   }
@@ -182,6 +188,15 @@ export class LocalStorage implements Storage {
 
   async deleteShots(jobId: string): Promise<void> {
     await rm(this.db("shots", `${jobId}.json`), { force: true });
+    await rm(this.db("shots", `${jobId}.started.json`), { force: true });
+  }
+
+  async putShotsStarted(jobId: string): Promise<void> {
+    await this.writeAtomic(this.db("shots", `${jobId}.started.json`), "true");
+  }
+
+  async getShotsStarted(jobId: string): Promise<boolean> {
+    return (await this.readJson<boolean>(this.db("shots", `${jobId}.started.json`))) === true;
   }
 
   async addToCounter(name: string, by: number, ttlSeconds: number): Promise<number> {

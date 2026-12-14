@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_farm_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_farm_roof",
+   "kind": "texture",
+   "name": "Farm Roof",
+   "tags": [
+    "farm",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "red",
+    "weathered",
+    "painted",
+    "barn",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for farm: weathered red-painted barn roof boards with darker battens in rows.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/tex_fb_farm_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 7,
+   "hueShare": 1,
+   "colors": [
+    "#b7443b",
+    "#88463a",
+    "#a76857",
+    "#672c24",
+    "#3b221b"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_farm_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:27.524Z"
+}

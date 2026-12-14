@@ -1,0 +1,78 @@
+{
+ "job": "fb_street_facade_fin_tower",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_fin_tower",
+   "kind": "texture",
+   "name": "Fin Tower Facade",
+   "tags": [
+    "fin",
+    "tower",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "wall",
+    "building",
+    "storey",
+    "glass",
+    "fins",
+    "depth",
+    "dark",
+    "skyscraper"
+   ],
+   "desc": "Seamless facade texture for downtown: a dark glass skyscraper wall: one storey of glass behind deep vertical steel fins that throw soft shadows, with a thin shadowed ledge along the bottom.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_fb_facade_fin_tower.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 211,
+   "hueShare": 0.869,
+   "colors": [
+    "#333d49",
+    "#535c67",
+    "#1c232b",
+    "#767c83",
+    "#919496"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "glass",
+    "fins",
+    "tower",
+    "depth"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_fin_tower#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:41:49.470Z"
+}

@@ -1,0 +1,120 @@
+{
+ "job": "fb_veh_scrap_bike",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_scrap_bike",
+   "kind": "vehicle",
+   "name": "Scrap Bike",
+   "tags": [
+    "scrap",
+    "bike",
+    "vehicle",
+    "wasteland",
+    "offroad",
+    "raider",
+    "rough",
+    "motorbike",
+    "welded",
+    "rusty",
+    "parts",
+    "directional"
+   ],
+   "desc": "Vehicle: rough scrap motorbike welded from rusty parts with a big round headlight, knobbly tyres and a tattered seat, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_scrap_bike.webp",
+   "w": 1592,
+   "h": 332,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 184,
+      "h": 318,
+      "px": 92,
+      "py": 318
+     },
+     {
+      "x": 186,
+      "y": 37,
+      "w": 239,
+      "h": 295,
+      "px": 120,
+      "py": 295
+     },
+     {
+      "x": 427,
+      "y": 99,
+      "w": 355,
+      "h": 233,
+      "px": 178,
+      "py": 233
+     },
+     {
+      "x": 784,
+      "y": 33,
+      "w": 252,
+      "h": 299,
+      "px": 126,
+      "py": 299
+     },
+     {
+      "x": 1038,
+      "y": 0,
+      "w": 169,
+      "h": 332,
+      "px": 85,
+      "py": 332
+     }
+    ],
+    "top": [
+     {
+      "x": 1209,
+      "y": 139,
+      "w": 383,
+      "h": 193,
+      "px": 192,
+      "py": 97
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 184,
+      "h": 318,
+      "px": 92,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.85,
+   "colors": [
+    "#584539",
+    "#281b14",
+    "#875939",
+    "#b98657",
+    "#d6a876"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "wasteland",
+    "raider"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_scrap_bike#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:47.413Z"
+}

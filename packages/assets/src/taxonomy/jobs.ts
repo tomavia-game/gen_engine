@@ -78,6 +78,11 @@ export interface Job {
   size: ImageSize;
   quality: ImageQuality;
   prompt: string;
+  /**
+   * Texture jobs: `match` makes the edges meet without blending a shifted copy in (facades, whose
+   * windows the usual seam repair would ghost into the storey joint).
+   */
+  seam?: "match";
   /** Flipbook jobs: how the cells become frames. */
   flip?: FlipSpec;
   cols: number;

@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_bodyguard",
+ "group": "fb_foes_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_bodyguard",
+   "kind": "enemy",
+   "name": "Bodyguard",
+   "tags": [
+    "bodyguard",
+    "enemy",
+    "modern",
+    "guard",
+    "brute",
+    "gang",
+    "criminal",
+    "security",
+    "suit",
+    "dark",
+    "tall",
+    "adult",
+    "charcoal"
+   ],
+   "desc": "A modern enemy, a tall adult bodyguard in a charcoal suit, dark glasses and an earpiece holding a steel baton; suits the guard, brute archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_fb_bodyguard.webp",
+   "w": 1198,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 102,
+      "y": 5,
+      "w": 181,
+      "h": 315,
+      "px": 97,
+      "py": 315
+     },
+     {
+      "x": 285,
+      "y": 5,
+      "w": 165,
+      "h": 315,
+      "px": 76,
+      "py": 315
+     }
+    ],
+    "tell": [
+     {
+      "x": 452,
+      "y": 0,
+      "w": 225,
+      "h": 320,
+      "px": 96,
+      "py": 320
+     }
+    ],
+    "attack": [
+     {
+      "x": 679,
+      "y": 20,
+      "w": 327,
+      "h": 300,
+      "px": 110,
+      "py": 300
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1008,
+      "y": 10,
+      "w": 190,
+      "h": 310,
+      "px": 94,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.973,
+   "colors": [
+    "#493a34",
+    "#67544a",
+    "#f4ba86",
+    "#c67849",
+    "#2c1d14"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "criminal",
+    "security",
+    "suit",
+    "modern",
+    "guard",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bodyguard#0",
+    "batch": "fb_foes_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:25.600Z"
+}

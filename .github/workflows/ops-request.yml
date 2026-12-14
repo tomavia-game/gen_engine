@@ -8,9 +8,13 @@ name: ops-request
 # Each deleted game loses its table record (so it leaves the gallery and its link stops
 # working) and every object under games/<id>/ in the bucket.
 #
+# Only what CHANGED in the pushed file compared with the commit before is acted on
+# (infra/ops-plan.mjs), so a line left over from an earlier request never runs again.
+# The AWS keys are given only to the steps that call AWS, never to the install or to an action.
+#
 # "publishDrafts" (optional; absent = nothing happens) handles the private drafts made before
 # every finished game was published automatically: "dry-run" lists them, "apply" publishes
-# them all into the gallery, and a list of game ids publishes only those
+# them all into the gallery and needs "publishDraftsCount": the number the dry run printed, and a list of game ids publishes only those
 # (packages/server/scripts/publish-drafts.ts; docs/OPERATIONS.md, "Old drafts").
 #
 # "republish" (optional): a list of game ids to verify again on the current build and, when
@@ -31,21 +35,36 @@ concurrency:
 jobs:
   ops:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
-      - name: Run the requested maintenance
+      # No secrets here: this step only compares two versions of the request file.
+      - name: What does this push ask for?
+        id: plan
+        run: |
+          set -euo pipefail
+          if ! git show HEAD^:infra/ops-request.json > "$RUNNER_TEMP/prev.json" 2>/dev/null; then
+            echo "::error title=Ops request::the request file of the commit before this push could not be read, so nothing was done"; exit 1
+          fi
+          echo "::notice title=Request::$(jq -r '.note // "no note"' infra/ops-request.json | head -c 200)"
+          node infra/ops-plan.mjs "$RUNNER_TEMP/prev.json" infra/ops-request.json | tee "$RUNNER_TEMP/plan.txt"
+          grep -E '^(delete|drafts|only|expect|republish|republishApply)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
+
+      - name: Delete the games newly listed
+        if: steps.plan.outputs.delete != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          IDS: ${{ steps.plan.outputs.delete }}
         run: |
           set -euo pipefail
           export AWS_REGION="$(jq -r .region infra/outputs.json)" AWS_DEFAULT_REGION="$(jq -r .region infra/outputs.json)"
           TABLE="$(jq -r .table infra/outputs.json)"
           BUCKET="$(jq -r .bucket infra/outputs.json)"
-          echo "::notice title=Request::$(jq -r '.note // "no note"' infra/ops-request.json | head -c 200)"
-          mapfile -t GAMES < <(jq -r '.deleteGames // [] | .[]' infra/ops-request.json)
+          IFS=',' read -ra GAMES <<< "$IDS"
           for id in "${GAMES[@]}"; do
             if ! [[ "$id" =~ ^[a-z0-9]{8,32}$ ]]; then
               echo "::error title=Bad game id::$id"; exit 1
@@ -60,50 +79,50 @@ jobs:
           left="$(aws dynamodb query --table-name "$TABLE" --index-name gsi1 --key-condition-expression 'gsi1pk = :p' --expression-attribute-values '{":p":{"S":"published"}}' --select COUNT --query Count --output text)"
           echo "::notice title=Gallery::$left published games remain"
 
-      - name: Old drafts requested?
-        id: drafts
-        run: |
-          set -euo pipefail
-          mode="$(jq -r 'if (.publishDrafts | type) == "array" then "only" else (.publishDrafts // "") end' infra/ops-request.json)"
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "only=$(jq -r 'if (.publishDrafts | type) == "array" then (.publishDrafts | join(",")) else "" end' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
-          echo "republish=$(jq -r '(.republish // []) | join(",")' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
-          echo "republishApply=$(jq -r '.republishApply == true' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
-
       - uses: pnpm/action-setup@v4
-        if: steps.drafts.outputs.mode != '' || steps.drafts.outputs.republish != ''
+        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != ''
 
       - uses: actions/setup-node@v4
-        if: steps.drafts.outputs.mode != '' || steps.drafts.outputs.republish != ''
+        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != ''
         with:
           node-version: 22
           cache: pnpm
 
+      # No secrets and no package scripts: nothing a dependency runs at install time can see a key.
+      - name: Install (scripts off)
+        if: steps.plan.outputs.drafts != '' || steps.plan.outputs.republish != ''
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
       - name: List or publish the old drafts
-        if: steps.drafts.outputs.mode != ''
+        if: steps.plan.outputs.drafts != ''
         env:
-          MODE: ${{ steps.drafts.outputs.mode }}
-          ONLY: ${{ steps.drafts.outputs.only }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          MODE: ${{ steps.plan.outputs.drafts }}
+          ONLY: ${{ steps.plan.outputs.only }}
+          EXPECT: ${{ steps.plan.outputs.expect }}
         run: |
           set -euo pipefail
-          if ! [[ "$MODE" =~ ^(dry-run|apply|only)$ ]]; then echo "::error title=Bad publishDrafts::use \"dry-run\", \"apply\" or a list of game ids"; exit 1; fi
-          if [[ "$MODE" == "only" ]] && ! [[ "$ONLY" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$ONLY"; exit 1; fi
-          pnpm install --frozen-lockfile
           export STORAGE=aws AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           ARGS=()
-          if [[ "$MODE" != "dry-run" ]]; then ARGS+=(--apply); fi
-          if [[ "$MODE" == "only" ]]; then ARGS+=(--only "$ONLY"); fi
+          case "$MODE" in
+            dry-run) ;;
+            apply) [[ "$EXPECT" =~ ^[0-9]+$ ]] || { echo "::error title=Old drafts::apply needs publishDraftsCount"; exit 1; }; ARGS+=(--apply --expect "$EXPECT") ;;
+            only) [[ "$ONLY" =~ ^[a-z0-9,]+$ ]] || { echo "::error title=Bad game ids::$ONLY"; exit 1; }; ARGS+=(--apply --only "$ONLY") ;;
+            *) echo "::error title=Bad publishDrafts::$MODE"; exit 1 ;;
+          esac
           pnpm --filter @gen/server exec tsx scripts/publish-drafts.ts "${ARGS[@]}"
 
       - name: Republish games on this build
-        if: steps.drafts.outputs.republish != ''
+        if: steps.plan.outputs.republish != ''
         env:
-          IDS: ${{ steps.drafts.outputs.republish }}
-          APPLY: ${{ steps.drafts.outputs.republishApply }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          IDS: ${{ steps.plan.outputs.republish }}
+          APPLY: ${{ steps.plan.outputs.republishApply }}
         run: |
           set -euo pipefail
           if ! [[ "$IDS" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$IDS"; exit 1; fi
-          pnpm install --frozen-lockfile
           export STORAGE=aws PIPELINE=real AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           ARGS=("$IDS")
           if [[ "$APPLY" == "true" ]]; then ARGS+=(--apply); fi

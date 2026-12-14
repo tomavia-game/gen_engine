@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_barnacle_crab",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_barnacle_crab",
+   "kind": "enemy",
+   "name": "Barnacle Crab",
+   "tags": [
+    "barnacle",
+    "crab",
+    "claws",
+    "shell",
+    "enemy",
+    "sea",
+    "shielded",
+    "guard",
+    "charger",
+    "hopper",
+    "lobber",
+    "animal",
+    "aquatic",
+    "grey",
+    "barnacled"
+   ],
+   "desc": "A sea enemy, a big grey crab with a barnacled shell, mossy raised claws and stalk eyes; suits the shielded, guard, charger, hopper, lobber archetypes.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_barnacle_crab.webp",
+   "w": 1732,
+   "h": 553,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 25,
+      "w": 313,
+      "h": 259,
+      "px": 154,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 315,
+      "y": 29,
+      "w": 329,
+      "h": 255,
+      "px": 128,
+      "py": 255
+     },
+     {
+      "x": 646,
+      "y": 33,
+      "w": 329,
+      "h": 251,
+      "px": 173,
+      "py": 251
+     }
+    ],
+    "tell": [
+     {
+      "x": 977,
+      "y": 0,
+      "w": 345,
+      "h": 284,
+      "px": 132,
+      "py": 284
+     }
+    ],
+    "attack": [
+     {
+      "x": 1324,
+      "y": 28,
+      "w": 408,
+      "h": 256,
+      "px": 205,
+      "py": 256
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 286,
+      "w": 332,
+      "h": 267,
+      "px": 119,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.692,
+   "colors": [
+    "#392717",
+    "#554c46",
+    "#877768",
+    "#a99479",
+    "#696626"
+   ],
+   "roles": [
+    "animal",
+    "aquatic",
+    "shielded",
+    "guard",
+    "charger",
+    "hopper",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_barnacle_crab#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:56.276Z"
+}

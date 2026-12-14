@@ -1,0 +1,148 @@
+{
+ "job": "fb_poi_haunted_2",
+ "group": "fb_poi_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_stone_chapel",
+   "kind": "prop",
+   "name": "Stone Chapel",
+   "tags": [
+    "stone",
+    "chapel",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "landmark",
+    "pointed",
+    "bell",
+    "tower"
+   ],
+   "desc": "A small stone chapel with a pointed bell tower and a broken fence.",
+   "biomes": [
+    "haunted",
+    "crypt"
+   ],
+   "file": "prop/prop_poi_stone_chapel.webp",
+   "w": 381,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 381,
+      "h": 512,
+      "px": 191,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.89,
+   "colors": [
+    "#573a26",
+    "#c69968",
+    "#785638",
+    "#997656",
+    "#d97647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "landmark",
+    "chapel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_2#0",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_mausoleum",
+   "kind": "prop",
+   "name": "Mausoleum",
+   "tags": [
+    "mausoleum",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "lair",
+    "gate",
+    "tomb",
+    "green",
+    "pale",
+    "stone",
+    "sealed",
+    "iron",
+    "door"
+   ],
+   "desc": "A big stone mausoleum with a sealed iron door and a pale green glow.",
+   "biomes": [
+    "haunted",
+    "crypt"
+   ],
+   "file": "prop/prop_poi_mausoleum.webp",
+   "w": 394,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 394,
+      "h": 512,
+      "px": 197,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.75,
+   "colors": [
+    "#494538",
+    "#786955",
+    "#2a2519",
+    "#a78966",
+    "#776727"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#b0ffb0"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "lair",
+    "gate",
+    "tomb"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_2#0",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:01.559Z"
+}

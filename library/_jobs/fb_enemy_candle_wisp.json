@@ -1,0 +1,133 @@
+{
+ "job": "fb_enemy_candle_wisp",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_candle_wisp",
+   "kind": "enemy",
+   "name": "Candle Wisp",
+   "tags": [
+    "candle",
+    "wisp",
+    "wax",
+    "flame",
+    "ghost",
+    "enemy",
+    "haunted",
+    "turret",
+    "shooter",
+    "healer",
+    "flyer",
+    "spawner",
+    "spirit",
+    "flying",
+    "pale"
+   ],
+   "desc": "A haunted enemy, a floating melted candle stub with a pale flame, dripping wax and small glowing eyes; suits the turret, shooter, healer, flyer, spawner archetypes.",
+   "biomes": [
+    "haunted",
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "crypt"
+   ],
+   "file": "enemy/enm_candle_wisp.webp",
+   "w": 2034,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 327,
+      "h": 295,
+      "px": 158,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 329,
+      "y": 34,
+      "w": 412,
+      "h": 268,
+      "px": 195,
+      "py": 268
+     },
+     {
+      "x": 743,
+      "y": 3,
+      "w": 316,
+      "h": 299,
+      "px": 124,
+      "py": 299
+     }
+    ],
+    "tell": [
+     {
+      "x": 1061,
+      "y": 17,
+      "w": 301,
+      "h": 285,
+      "px": 139,
+      "py": 285
+     }
+    ],
+    "attack": [
+     {
+      "x": 1364,
+      "y": 62,
+      "w": 328,
+      "h": 240,
+      "px": 231,
+      "py": 240
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1694,
+      "y": 0,
+      "w": 340,
+      "h": 302,
+      "px": 183,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.899,
+   "colors": [
+    "#e7b789",
+    "#472518",
+    "#874647",
+    "#b88577",
+    "#996966"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "spirit",
+    "flying",
+    "turret",
+    "shooter",
+    "healer",
+    "flyer",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_candle_wisp#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:59.464Z"
+}

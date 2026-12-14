@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_badger_shopkeeper",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_badger_shopkeeper",
+   "kind": "character",
+   "name": "Badger Shopkeeper",
+   "tags": [
+    "badger",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "village",
+    "meadow",
+    "cave",
+    "baker",
+    "tea",
+    "peddler",
+    "animal",
+    "merchant",
+    "green",
+    "grey",
+    "round"
+   ],
+   "desc": "NPC: a round grey badger shopkeeper with a striped snout, a patched green apron and a lantern on a pole.",
+   "biomes": [
+    "village",
+    "meadow",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_badger_shopkeeper.webp",
+   "w": 1652,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 250,
+      "h": 320,
+      "px": 143,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 252,
+      "y": 2,
+      "w": 264,
+      "h": 318,
+      "px": 147,
+      "py": 318
+     },
+     {
+      "x": 518,
+      "y": 5,
+      "w": 261,
+      "h": 315,
+      "px": 141,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 781,
+      "y": 10,
+      "w": 273,
+      "h": 310,
+      "px": 127,
+      "py": 310
+     }
+    ],
+    "cast": [
+     {
+      "x": 1056,
+      "y": 1,
+      "w": 287,
+      "h": 319,
+      "px": 147,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1345,
+      "y": 5,
+      "w": 307,
+      "h": 315,
+      "px": 201,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.866,
+   "colors": [
+    "#f2d6ba",
+    "#391808",
+    "#775b53",
+    "#59423c",
+    "#dab696"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_badger_shopkeeper#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:58.672Z"
+}

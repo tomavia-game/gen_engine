@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_mouse_clerk",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_mouse_clerk",
+   "kind": "character",
+   "name": "Mouse Clerk",
+   "tags": [
+    "mouse",
+    "clerk",
+    "npc",
+    "villager",
+    "library",
+    "village",
+    "ink",
+    "librarian",
+    "animal",
+    "elder",
+    "merchant",
+    "green",
+    "grey",
+    "brass",
+    "old"
+   ],
+   "desc": "NPC: an old grey mouse with round spectacles, ink-stained paws, a green cardigan, a small apron and a brass bell.",
+   "biomes": [
+    "library",
+    "village"
+   ],
+   "file": "character/npc_mouse_clerk.webp",
+   "w": 1708,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 271,
+      "h": 320,
+      "px": 153,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 273,
+      "y": 13,
+      "w": 287,
+      "h": 318,
+      "px": 160,
+      "py": 318
+     },
+     {
+      "x": 562,
+      "y": 12,
+      "w": 280,
+      "h": 319,
+      "px": 156,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 844,
+      "y": 23,
+      "w": 273,
+      "h": 308,
+      "px": 136,
+      "py": 308
+     }
+    ],
+    "cast": [
+     {
+      "x": 1119,
+      "y": 0,
+      "w": 287,
+      "h": 331,
+      "px": 151,
+      "py": 331
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1408,
+      "y": 5,
+      "w": 300,
+      "h": 326,
+      "px": 193,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.805,
+   "colors": [
+    "#b69579",
+    "#e7c9a7",
+    "#2a1707",
+    "#595626",
+    "#787437"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "elder",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_mouse_clerk#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:38.558Z"
+}

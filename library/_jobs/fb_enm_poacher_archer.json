@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_poacher_archer",
+ "group": "fb_foes_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_poacher_archer",
+   "kind": "enemy",
+   "name": "Poacher Archer",
+   "tags": [
+    "poacher",
+    "archer",
+    "enemy",
+    "medieval",
+    "sniper",
+    "shooter",
+    "bandit",
+    "bow",
+    "green",
+    "adult",
+    "mossy",
+    "hooded"
+   ],
+   "desc": "A medieval enemy, an adult poacher in a mossy green hooded cloak drawing a longbow; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "enemy/enm_fb_poacher_archer.webp",
+   "w": 1281,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 158,
+      "h": 304,
+      "px": 79,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 160,
+      "y": 32,
+      "w": 192,
+      "h": 291,
+      "px": 102,
+      "py": 291
+     },
+     {
+      "x": 354,
+      "y": 36,
+      "w": 182,
+      "h": 287,
+      "px": 95,
+      "py": 287
+     }
+    ],
+    "tell": [
+     {
+      "x": 538,
+      "y": 0,
+      "w": 256,
+      "h": 323,
+      "px": 125,
+      "py": 323
+     }
+    ],
+    "attack": [
+     {
+      "x": 796,
+      "y": 0,
+      "w": 259,
+      "h": 323,
+      "px": 126,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1057,
+      "y": 23,
+      "w": 224,
+      "h": 300,
+      "px": 144,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.965,
+   "colors": [
+    "#77563a",
+    "#483727",
+    "#977848",
+    "#291c14",
+    "#e7ab76"
+   ],
+   "roles": [
+    "humanoid",
+    "bandit",
+    "archer",
+    "bow",
+    "medieval",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_poacher_archer#0",
+    "batch": "fb_foes_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:47:01.946Z"
+}

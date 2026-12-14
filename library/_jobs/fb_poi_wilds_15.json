@@ -1,0 +1,150 @@
+{
+ "job": "fb_poi_wilds_15",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_crystal_gate",
+   "kind": "prop",
+   "name": "Crystal Gate",
+   "tags": [
+    "crystal",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "glowing",
+    "jagged",
+    "shards",
+    "sealing"
+   ],
+   "desc": "A gate of jagged crystal shards sealing a cavern, glowing from within.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_poi_crystal_gate.webp",
+   "w": 485,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 512,
+      "px": 243,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.274,
+   "colors": [
+    "#685658",
+    "#462a48",
+    "#b878c6",
+    "#a98677",
+    "#fcfaf9"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "gate",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_15#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_lava_gate",
+   "kind": "prop",
+   "name": "Lava Gate",
+   "tags": [
+    "lava",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "orange",
+    "glowing",
+    "iron",
+    "basalt",
+    "cliff"
+   ],
+   "desc": "An iron and basalt gate in a cliff with glowing orange seams.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_poi_lava_gate.webp",
+   "w": 496,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 496,
+      "h": 512,
+      "px": 248,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.832,
+   "colors": [
+    "#674947",
+    "#462b28",
+    "#876965",
+    "#2b130b",
+    "#fa8736"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "gate",
+    "lava"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_15#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:36.112Z"
+}

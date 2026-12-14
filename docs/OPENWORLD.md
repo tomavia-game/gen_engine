@@ -652,5 +652,5 @@ The six questions this design put to the owner, and what was built:
 2. **World scale**: M is 256 tiles a side, as designed. Generated games use five districts.
 3. **Pipeline time**: the 170-second deadline stays, but open worlds always play their missions, with up to 60 seconds of grace for the repair ladder. Measured with Claude: see [STATUS.md](STATUS.md).
 4. **Art**: the open-world set cost $9.25 (396 assets), inside the estimate.
-5. **Saves** are in the browser only (`localStorage`, one slot per game and version). Accounts and cloud saves are not built.
+5. **Saves** are in the browser only (`localStorage`, one slot per game; a save loads only into the same game content, so a version that differs only in its controls keeps it and a revised game starts fresh). Accounts and cloud saves are not built.
 6. **3D by default** (the owner's choice), with the automatic fall back to 2D on devices without WebGL2 or with slow frames, and a Graphics setting in the pause menu.

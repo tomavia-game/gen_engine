@@ -1,0 +1,94 @@
+{
+ "job": "fb_walk_wolf_pup",
+ "group": "fb_animals_walk",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_wolf_pup_w",
+   "kind": "creature",
+   "name": "Wolf Pup",
+   "tags": [
+    "wolf",
+    "pup",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "young",
+    "grey",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (pet, prey): a young grey wolf pup, side view facing right, with two walk frames.",
+   "biomes": [
+    "forest",
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_wolf_pup_w.webp",
+   "w": 920,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 300,
+      "px": 139,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 302,
+      "y": 6,
+      "w": 303,
+      "h": 294,
+      "px": 154,
+      "py": 294
+     },
+     {
+      "x": 607,
+      "y": 2,
+      "w": 313,
+      "h": 298,
+      "px": 143,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.876,
+   "colors": [
+    "#988577",
+    "#e7cba8",
+    "#c7a888",
+    "#7a6b63",
+    "#482b14"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "wolf",
+    "canine",
+    "young",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_wolf_pup#1",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:59:03.874Z"
+}

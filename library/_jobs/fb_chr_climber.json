@@ -1,0 +1,117 @@
+{
+ "job": "fb_chr_climber",
+ "group": "fb_folk_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_climber",
+   "kind": "character",
+   "name": "Climber",
+   "tags": [
+    "climber",
+    "npc",
+    "adult",
+    "woman",
+    "snow",
+    "pedestrian",
+    "mountain",
+    "climbing",
+    "winter",
+    "blue",
+    "young",
+    "parka",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a snow open world: a young adult woman climber in a blue parka with a fur hood, a rope coil over one shoulder and an ice axe at the belt.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/chr_fb_climber.webp",
+   "w": 963,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 94,
+      "h": 320,
+      "px": 52,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 96,
+      "y": 33,
+      "w": 194,
+      "h": 306,
+      "px": 99,
+      "py": 306
+     },
+     {
+      "x": 292,
+      "y": 28,
+      "w": 195,
+      "h": 311,
+      "px": 98,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 489,
+      "y": 7,
+      "w": 169,
+      "h": 332,
+      "px": 61,
+      "py": 332
+     },
+     {
+      "x": 660,
+      "y": 0,
+      "w": 142,
+      "h": 339,
+      "px": 52,
+      "py": 339
+     }
+    ],
+    "hurt": [
+     {
+      "x": 804,
+      "y": 21,
+      "w": 159,
+      "h": 318,
+      "px": 75,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.736,
+   "colors": [
+    "#583826",
+    "#875736",
+    "#474a57",
+    "#596576",
+    "#a77749"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_climber#0",
+    "batch": "fb_folk_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:54.356Z"
+}

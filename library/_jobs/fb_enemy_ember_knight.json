@@ -1,0 +1,129 @@
+{
+ "job": "fb_enemy_ember_knight",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ember_knight",
+   "kind": "enemy",
+   "name": "Ember Knight",
+   "tags": [
+    "ember",
+    "knight",
+    "ash",
+    "armour",
+    "enemy",
+    "fire",
+    "guard",
+    "shielded",
+    "chaser",
+    "humanoid",
+    "orange",
+    "black",
+    "glowing",
+    "stocky",
+    "charred"
+   ],
+   "desc": "A fire enemy, a stocky knight in charred black armour with a glowing orange visor, a flame plume and an ember sword; suits the guard, shielded, chaser archetypes.",
+   "biomes": [
+    "volcano",
+    "desert",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_ember_knight.webp",
+   "w": 1587,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 216,
+      "h": 259,
+      "px": 125,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 218,
+      "y": 35,
+      "w": 235,
+      "h": 252,
+      "px": 120,
+      "py": 252
+     },
+     {
+      "x": 455,
+      "y": 31,
+      "w": 230,
+      "h": 256,
+      "px": 140,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 687,
+      "y": 0,
+      "w": 245,
+      "h": 287,
+      "px": 147,
+      "py": 287
+     }
+    ],
+    "attack": [
+     {
+      "x": 934,
+      "y": 25,
+      "w": 365,
+      "h": 262,
+      "px": 115,
+      "py": 262
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1301,
+      "y": 16,
+      "w": 286,
+      "h": 271,
+      "px": 165,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.944,
+   "colors": [
+    "#472b26",
+    "#774639",
+    "#c74727",
+    "#973826",
+    "#e76724"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "humanoid",
+    "guard",
+    "shielded",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_ember_knight#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:47.535Z"
+}

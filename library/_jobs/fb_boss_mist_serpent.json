@@ -1,0 +1,116 @@
+{
+ "job": "fb_boss_mist_serpent",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_mist_serpent",
+   "kind": "boss",
+   "name": "Mist Serpent",
+   "tags": [
+    "mist",
+    "serpent",
+    "fog",
+    "boss",
+    "sea",
+    "spirit",
+    "flying",
+    "giant",
+    "white",
+    "grey",
+    "pale",
+    "glowing",
+    "huge",
+    "coiled",
+    "spiral"
+   ],
+   "desc": "A sea boss, a huge coiled serpent made of grey mist and pale scales, glowing white eyes, a long tail trailing fog; suits spiral, charge, wall attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "sky_islands",
+    "mountain",
+    "meadow",
+    "ruins",
+    "crystal_cave"
+   ],
+   "file": "boss/bos_mist_serpent.webp",
+   "w": 1474,
+   "h": 962,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 695,
+      "h": 479,
+      "px": 369,
+      "py": 479
+     }
+    ],
+    "tell": [
+     {
+      "x": 697,
+      "y": 0,
+      "w": 639,
+      "h": 491,
+      "px": 330,
+      "py": 491
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 535,
+      "w": 819,
+      "h": 427,
+      "px": 328,
+      "py": 427
+     }
+    ],
+    "hurt": [
+     {
+      "x": 821,
+      "y": 493,
+      "w": 653,
+      "h": 469,
+      "px": 337,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.122,
+   "colors": [
+    "#898588",
+    "#aaa4a9",
+    "#68656a",
+    "#494549",
+    "#cac4c6"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "serpent",
+    "spirit",
+    "flying",
+    "giant",
+    "spiral",
+    "charge",
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_mist_serpent#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:14.476Z"
+}

@@ -1,0 +1,145 @@
+{
+ "job": "fb_poi_scifi_4",
+ "group": "fb_poi_scifi",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_relay_tower",
+   "kind": "prop",
+   "name": "Relay Tower",
+   "tags": [
+    "relay",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "slender",
+    "antenna",
+    "blinking",
+    "lights"
+   ],
+   "desc": "A slender antenna tower with blinking lights and dishes.",
+   "biomes": [
+    "space_station",
+    "alien",
+    "lab"
+   ],
+   "file": "prop/prop_poi_relay_tower.webp",
+   "w": 213,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 512,
+      "px": 107,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.533,
+   "colors": [
+    "#fbead5",
+    "#e6cab6",
+    "#b8a39b",
+    "#482916",
+    "#d86525"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "tower",
+    "relay"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_4#1",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_alien_ruin",
+   "kind": "prop",
+   "name": "Alien Ruin",
+   "tags": [
+    "alien",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "teal",
+    "glowing",
+    "curved",
+    "spires",
+    "smooth",
+    "stone"
+   ],
+   "desc": "Curved spires of smooth teal stone carved with glowing patterns.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_poi_alien_ruin.webp",
+   "w": 440,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 512,
+      "px": 220,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 172,
+   "hueShare": 0.598,
+   "colors": [
+    "#49746a",
+    "#499589",
+    "#88a588",
+    "#2a565b",
+    "#c8c597"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "ruin",
+    "alien"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_4#1",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:38:27.741Z"
+}

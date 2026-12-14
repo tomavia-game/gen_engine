@@ -1,0 +1,123 @@
+{
+ "job": "fb_enm_war_hound",
+ "group": "fb_foes_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_war_hound",
+   "kind": "enemy",
+   "name": "War Hound",
+   "tags": [
+    "war",
+    "hound",
+    "enemy",
+    "medieval",
+    "chaser",
+    "charger",
+    "quadruped",
+    "animal",
+    "canine",
+    "dog",
+    "red",
+    "brindle",
+    "spiked",
+    "leather"
+   ],
+   "desc": "A medieval enemy, a big brindle war hound in a spiked leather collar and a padded red cloth coat; suits the chaser, charger archetypes.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "enemy/enm_fb_war_hound.webp",
+   "w": 1832,
+   "h": 574,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 268,
+      "px": 138,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 342,
+      "y": 8,
+      "w": 359,
+      "h": 260,
+      "px": 131,
+      "py": 260
+     },
+     {
+      "x": 703,
+      "y": 13,
+      "w": 365,
+      "h": 255,
+      "px": 183,
+      "py": 255
+     }
+    ],
+    "tell": [
+     {
+      "x": 1070,
+      "y": 26,
+      "w": 354,
+      "h": 242,
+      "px": 170,
+      "py": 242
+     }
+    ],
+    "attack": [
+     {
+      "x": 1426,
+      "y": 25,
+      "w": 406,
+      "h": 243,
+      "px": 39,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 270,
+      "w": 344,
+      "h": 304,
+      "px": 168,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.987,
+   "colors": [
+    "#774926",
+    "#482816",
+    "#b97636",
+    "#a9442b",
+    "#d9a668"
+   ],
+   "roles": [
+    "quadruped",
+    "animal",
+    "canine",
+    "dog",
+    "medieval",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_war_hound#0",
+    "batch": "fb_foes_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:27.989Z"
+}

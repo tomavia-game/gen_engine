@@ -119,6 +119,7 @@ Severity: **blocker** (cannot finish, or the game is not what was asked for at a
 Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### cannery-row-01: Stages finish themselves: talk and reach stages pass the tick they begin, and with them the game's only stealth stage
+- **GitHub:** [#39](https://github.com/tomavia-game/gen_engine/issues/39)
 - **Severity / area:** major / sim
 - **Evidence:** botplay "stages never seen active": Ike's Back Room 1, 2, 4 of 4; Guns on the Pier 1; Doyle Warehouse 1; Smoke at the Depot 2; Sal's Price 2 and 3 of 3; Hot Crates 4; Pier Row Bounty 2. Trace of Ike's Back Room at 79.2 s: offered, started, advanced to stage 2, advanced to stage 3, in the same tick. The lost stage in Smoke at the Depot is "Find Tommy Shea in the Depot without being seen" (`talk tommy_shea`, fail `spotted harbour_police`): Tommy is the mission's giver, so talking to him to take the mission already satisfies it. That was the stealth the sheet's "Sneaking" feature promised, and the rescue the act 3 intro describes ("Krall has Tommy at the Tar Yards Depot; get him out").
 - **Reproduce:** game `4i84b8mgvg9kd665`, seed 735423814, `states/ikes_back_room.json` or `states/smoke_at_the_depot.json`; take the mission from its giver and watch the tracker.
@@ -127,6 +128,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bots count a stage that passes on its first tick as passed; no verify code flags "a mission stage is already satisfied when it begins" (the plan in `packages/verify/src/open/plan.ts` could compute it: it knows who the giver is and what was seen before). botplay's note is the only signal.
 
 ### cannery-row-02: The finale's "Clear the Krall Gunmen" needs the boss dead; "Reach the Gutting Floor" and "Defeat Victor Krall" then pass in the same tick, and Krall's pre-fight taunt plays after he dies
+- **GitHub:** [#73](https://github.com/tomavia-game/gen_engine/issues/73)
 - **Severity / area:** minor / pipeline (with sim)
 - **Evidence:** spec `king_of_the_cannery` stages: `clear krall_cannery`, `reach gutting_floor` (begin: call from Victor Krall "Five years I kept you in a cage. Now you come to me. Good."), `defeat victor_krall`. Trace: 528.6 s stage 2 "Defeat every enemy in Krall Cannery (8 left)" (11 left a moment later as the stage's three bombers and the floors count in), 562.4 s guide "Defeat the Victor Krall in Krall Cannery" while the tracker still reads stage 2; 623.1 s boss death, then in one tick "Reach Gutting Floor ..." advanced, "Defeat the Victor Krall." advanced, mission done, the call from Victor Krall, the "Doyle's Docks" banner. While the boss summons gunmen the guide flips between "Defeat every enemy in Krall Cannery (2 left)" and "Defeat the Victor Krall". The gutting floor is in the west of the Cannery (the bombers spawn there at about 13,33); the boss stands at 46,25, so "Defeat Victor Krall on the Gutting Floor" also names the wrong room.
 - **Reproduce:** `states/king_of_the_cannery-2.json` (stage 2 active, inside the Cannery); fight on.
@@ -135,6 +137,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bot passes; no check for "a clear stage of the boss's region before the defeat stage of that boss", and none for a `begin` call on a stage that cannot be seen.
 
 ### cannery-row-03: "Burn the Krall Stash at the Tar Yards Depot" sends the player to the Doyle Warehouse in Pier Row, the player's own property; the Depot's stash barrels are never asked for
+- **GitHub:** [#46](https://github.com/tomavia-game/gen_engine/issues/46)
 - **Severity / area:** major / pipeline
 - **Evidence:** engine instruction "Smash 3 Krall Stashes in Doyle Warehouse in Pier Row (0 of 3)". World: `int_doyle_warehouse` holds `krall_stash_a/b/c` (no look tags, so the library's default breakable) next to Lou Gatto; `int_tar_yards_depot` holds the model's "Stash Barrel A/B" (ids `relay_box_a/b`, "stack of oak liquor barrels, stencilled K") that no stage names. Bot: stage 3 began at 44.8 s in the Tar Yards and passed at 94.4 s after driving back to Pier Row. Tommy's own line agrees with the engine, not the story: "Destroy 3 Krall Stashes at Doyle Warehouse in Pier Row. Stay unseen in the Depot."
 - **Reproduce:** `states/smoke_at_the_depot-3.json`.
@@ -143,6 +146,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** verify checks that destroy targets exist and can be reached, not that they are where the stage line and the mission say; the text pass (`packages/pipeline/src/text/final.ts`) rewrites a stage line only when the stage's objective changed, and this one did not.
 
 ### cannery-row-04: The story says the player kills Lou Gatto for the Cannery Key; Lou is never fought and stands in the player's warehouse for the whole game
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50)
 - **Severity / area:** minor / pipeline
 - **Evidence:** "Top of the Smokestack": "Climb the Smokestack Ladder in the Tar Yards and kill Lou Gatto to take the Cannery Key"; stage 4 "Collect the Cannery Key from Lou Gatto" is `collect cannery_key` with `spawn_item cannery_key at smokestack_ladder`. Lou Gatto is an NPC (`lou_gatto`, faction krall_outfit) placed in `int_doyle_warehouse`, which the player buys and makes a safehouse two missions earlier; his bark after the purchase is "Sell the warehouse back? Krall will hear of this." Krall's call afterwards: "Lou was a fool." There is also no ladder to climb (`reach smokestack_ladder`). Stage 3's line says "Defeat the Krall Bruiser in Pier Row"; the bruiser is at the Smokestack in the Tar Yards.
 - **Reproduce:** `states/top_of_the_smokestack.json`; then visit the Doyle Warehouse.
@@ -151,6 +155,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` and the comprehension tester read style and plainness, not whether a described act happens; no verify code compares mission descriptions with stages.
 
 ### cannery-row-05: The ledger choice is muddled: it sits in Maggie's finale offer under a stale warehouse line, its label is cut off, it promises Sal's crew in the Cannery (nothing comes), and "Sal's Price", which says "Your choice decides", has no choice
+- **GitHub:** [#40](https://github.com/tomavia-game/gen_engine/issues/40), [#93](https://github.com/tomavia-game/gen_engine/issues/93)
 - **Severity / area:** minor / pipeline (with verify)
 - **Evidence:** Maggie's `finale_offer` leads to `ledger_q`: "Reach the Doyle Warehouse in Pier Row and buy it with your Dollars. Then we go after Victor Krall." (the warehouse was bought two missions before) with choices "Give it to Sal (his crew fights beside you in the Cannery, he takes half the" and "Keep it (Maggie buys you a Steel Vest, the docks stay yours)". Keeping it gives a Steel Vest twice (the choice's `give_item` and rule `ledger_kept`). Giving it changes only the ending text ("Half the Harbour") and Sal's bark; no ally fights in the Cannery. The brief's checklist line "Choosing who gets the Krall Ledger changes help in the finale" is therefore not met, but `has_choice` passes. "Sal's Price" is drive, talk to Sal, talk to Sal; description: "Drive to Moreno Boathouse in Pier Row, talk to Sal Moreno at the Moreno Boathouse, then talk to Sal Moreno at the Moreno Boathouse. Your choice decides who stands with you at the Cannery."
 - **Reproduce:** `states/king_of_the_cannery.json`, talk to Maggie; `states/sals_price.json`.
@@ -159,6 +164,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the consistency fix is reported as a repair, not as a broken promise; the checklist check `has_choice` only asks that some choice exists.
 
 ### cannery-row-06: The cast is drawn as the wrong things: a kobold patrolman, an alien detective, a robot riot squad, a molten golem for Victor Krall, and the gang's gunman as a police officer
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#56](https://github.com/tomavia-game/gen_engine/issues/56), [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#62](https://github.com/tomavia-game/gen_engine/issues/62)
 - **Severity / area:** major / pipeline (asset choice; assets for the missing 1930s figures)
 - **Evidence:** ![cast](img/cannery-row-01-cast.webp) Patrolman ("blue-coat cop, domed helmet, nightstick") = `enm_kobold_miner`; Krall Gunman ("thug in pinstripe suit, fedora") = `enm_m_officer_pistol`, a uniformed police officer; Detective ("trench coat, grey fedora") = `enm_alien_grunt`, a green alien in a space helmet with a ray gun; Riot Squad = `enm_shield_bot`; Yard Watchman ("heavy black coat, oil lantern") = `enm_tribal_mask`; boss Victor Krall ("broad man in white suit, red tie") = `bos_m_hollow_king`, a molten rock golem; NPC Victor Krall = `npc_mechanic`, a chibi mechanic (two pictures for one man, both in the Cannery); Lou Gatto ("mean, collects debts with his fists") = `chr_m_businesswoman`. In a street fight the police look like monsters and the gangsters look like police. The library had closer pictures: `enm_m_riot_officer` (4.7), `enm_m_security_guard` (4.7), `enm_m_dock_bruiser` and `enm_m_gang_shooter` were in the shortlists (`assets.json` alts). The two sprites the build generated (Krall Bruiser, Krall Bomber) are exactly right.
 - **Reproduce:** `assets.json` slots `enemy:*`, `boss:victor_krall`, `npc:*`; pictures in `library/enemy/`, `library/boss/`, `library/character/`.
@@ -167,6 +173,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** inspect's flags (poor match) are not a build check; nothing fails a "monster" or "alien" asset on a slot whose tags say "man" or "cop"; the visual check was skipped (no screenshots through the API).
 
 ### cannery-row-07: Items, weapons and projectiles drawn as the wrong objects: the Revolver is a wooden sword, the Liquor Crate a loaf of rye bread, the Krall Ledger a magic tome
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#88](https://github.com/tomavia-game/gen_engine/issues/88)
 - **Severity / area:** minor / pipeline (asset choice)
 - **Evidence:** ![props](img/cannery-row-02-props.webp) `item:revolver_item` = Wooden Sword; `item:liquor_crate` = Rye Loaf (matched on the word "rye"); `item:krall_ledger` = Magic Tome; `weapon:fire_bottle` = Fire Staff; `weapon:brass_knuckles` = Dagger; `item:drum_ammo` = Sniper Rounds; `item:silver_flasks` = Silver Star; `item:sneak_boots` = Iron Boots; projectiles: revolver = Wooden Arrow, Krall gunman = Black Bomb, detective = Candy Shot, Krall's "machine gun" = Laser Bolt, fire bottle = Rocket; chests and pickups are the crypt set (Bone Chest, Bone Pickup) for a dock footlocker and a silver flask; the Krall Cannery lair is the Black Spire Gate.
 - **Reproduce:** `assets.json`; `library/item/itm_wooden_sword_2.webp`, `itm_rye_loaf.webp`, `itm_magic_tome.webp`.
@@ -175,6 +182,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** items and projectiles are not flagged at all unless their text score is below 2 (the loaf scored 6.4).
 
 ### cannery-row-08: The world is not 1930s: modern hatchback, box truck and police cruiser, a lit vending machine, a blossom tree in a harbour town; only the title card is in period
+- **GitHub:** [#89](https://github.com/tomavia-game/gen_engine/issues/89)
 - **Severity / area:** minor / assets (with pipeline)
 - **Evidence:** vehicles `rattler_coupe` = Compact Hatchback (hue turned), `beer_truck` = Box Truck, `police_sedan` = Police Cruiser (light bar), `harbour_launch` = pirate Sloop with sails, `delivery_motorcycle` = Street Motorbike; only `black_roadster` = Roadster reads as a period car. `prop:downtown:light` = Lit Vending Machine, `prop:meadow:tall` = Blossom Tree, the hero is `chr_m_driver` "Getaway Driver" (modern). The title card (`titlecard.jpg`) is a convincing 1930s foggy harbour: fog-horn tower, period car, police in peaked caps. Names, guns (revolver, drum machine gun, fire bottles) and text are period.
 - **Reproduce:** `assets.json` vehicle and prop slots.
@@ -183,6 +191,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** nothing in the pipeline reads "1930s" as a constraint on art.
 
 ### cannery-row-09: A game asked to be tough plays gentle: the boss's damage is cut to x0.32 and ordinary fights end in seconds
+- **GitHub:** [#51](https://github.com/tomavia-game/gen_engine/issues/51)
 - **Severity / area:** major / verify
 - **Evidence:** bundle balance `victor_krall.damage: 0.32, victor_krall.hp: 1.34`; with `DIFFICULTY_SETTING.tough.enemyDamage` 1.3 the boss hits at 0.42 of a standard-difficulty boss. Boss toughness tier 2 of 5. Traces: 3 Krall Bruisers (toughness 4) down in 4 s with brass knuckles; 3 Krall Gunmen in under 3 s; the whole Ike's Back Room fight 2.8 s. The bot lost no life in any mission.
 - **Reproduce:** `states/a2_pier_row_bounty.json`, `states/ikes_back_room.json`, `states/king_of_the_cannery-2.json` with the bundle balance.
@@ -191,6 +200,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the balancer is the build; no check compares the shipped balance with the chosen difficulty.
 
 ### cannery-row-10: Mission enemies appear on top of the player, and Sal's bark congratulates the player as the Bruisers arrive
+- **GitHub:** [#75](https://github.com/tomavia-game/gen_engine/issues/75)
 - **Severity / area:** minor / sim
 - **Evidence:** Pier Row Bounty trace: player at about 18.7,50.0; bruisers spawned at 17.5,50.5, 19.5,47.5, 19.5,47.5 on the tick the mission started (0.1 s), with Sal's bark "Those Bruisers are down. I like a tidy pier." in the same tick (the bark's condition is `guns_on_the_pier` done). Ike's Back Room: three gunmen 1 to 3 tiles from Ike's door the moment the player steps out. `OPEN_FAIR.minSpawnDistance` is 24 tiles and "never on screen".
 - **Reproduce:** `states/a2_pier_row_bounty.json`, accept Sal's offer.
@@ -199,6 +209,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no fairness check covers mission spawns; the bot wins anyway.
 
 ### cannery-row-11: "Defeat the Victor Krall": the engine puts "the" before the boss's personal name
+- **GitHub:** [#92](https://github.com/tomavia-game/gen_engine/issues/92)
 - **Severity / area:** polish / sim (the helper is in `packages/spec/src/words.ts`)
 - **Evidence:** engine instruction of the finale's last stage "Defeat the Victor Krall in Krall Cannery."; guide during the fight "Defeat the Victor Krall in Krall Cannery."
 - **Reproduce:** any finale state.
@@ -207,6 +218,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` reads the model's text, not the engine's instructions; guide tests have no boss with a personal name.
 
 ### cannery-row-12: Lines name the wrong place or promise what the stage does not do
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50), [#70](https://github.com/tomavia-game/gen_engine/issues/70), [#76](https://github.com/tomavia-game/gen_engine/issues/76)
 - **Severity / area:** minor / pipeline
 - **Evidence:**
   - Krall's Beer Truck: tracker "Steal the Beer Truck near the Blue Anchor Bar"; engine "Steal the Beer Truck at the Night Fares in Fishtown" (the truck lands between the bar and the taxi-job sign; the engine names the nearest landmark, a job sign a newcomer does not know). The stage's objective is `steal beer_truck -> doyle_flat`, so the player must first drive to Doyle Flat, which the tracker line and the description ("drive it back to Maggie Doyle") never say; only Maggie's offer does. Maggie's in-mission line `truck_active` is unreachable, so during the mission she repeats the offer.
@@ -221,6 +233,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` checks form, not truth against the world; the comprehension tester sees only the first two minutes.
 
 ### cannery-row-13: Companions and characters contradict the story; the Cannery Key can be had early
+- **GitHub:** [#80](https://github.com/tomavia-game/gen_engine/issues/80), [#81](https://github.com/tomavia-game/gen_engine/issues/81)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `open.life.companions`: Tommy Shea (fighter) and Sal Moreno (gunner) both join "after hot_crates" (act 1), but Tommy is Krall's prisoner at the Depot until act 3 (act 3 intro) and Sal is met in act 2. The Moreno Crew faction's members are `krall_gunman` and `krall_bruiser`. The `cannery_key_chest` ("Depot Strongbox", item `cannery_key`) stands in the Tar Yards Depot interior, reachable during "Smoke at the Depot", two missions before "Top of the Smokestack" hands out the key; the Cannery's gate takes that key (not played: to confirm in part 2).
 - **Reproduce:** spec `open.life`, `factions`, `objects`; world `int_tar_yards_depot`.
@@ -229,6 +242,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the mission plan proves a winning path exists, not that a key cannot be had early; no check of companion timing against the story.
 
 ### cannery-row-14: Bank Row Sprint is six checkpoints on one straight street, 6 seconds for 120 dollars, repeatable
+- **GitHub:** [#110](https://github.com/tomavia-game/gen_engine/issues/110)
 - **Severity / area:** polish / pipeline
 - **Evidence:** trace: checkpoints at x 102.8, 114.5, 126.3, 138.1 on y 96, then 139.6,85.8 and the Velvet Room; done in 5.8 s; "Pays cash every win".
 - **Reproduce:** `states/a3_bank_row_sprint.json`.
@@ -237,6 +251,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bot finishing fast is a pass.
 
 ### cannery-row-15: 18+ confirmed and "strong language" asked, but the game has no strong language
+- **GitHub:** [#95](https://github.com/tomavia-game/gen_engine/issues/95)
 - **Severity / area:** minor / pipeline
 - **Evidence:** every line of text in `inspect.md`: the strongest words are "kill", "End him", "jailbird", "convict", "I'll burn everything you love". Maggie's character bible says she "swears once, hard, when pushed"; no line does. Gore: a "blood-stained blanket" and the "Gutting Floor". The writing is plain and directive and stays inside all four `CONTENT_LIMITS`; the one borderline name is the pedestrian type "Night Lady" (reads as a euphemism for a sex worker; her lines make her a shoeshine), which should be renamed.
 - **Reproduce:** `inspect.md`, "Player-facing text".
@@ -245,6 +260,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** nothing checks that a confirmed theme appears; the checks only stop themes from appearing when not confirmed.
 
 ### cannery-row-16: Verify's shipped warnings are partly false and partly noise; the real defects above raised none
+- **GitHub:** [#114](https://github.com/tomavia-game/gen_engine/issues/114)
 - **Severity / area:** polish / verify
 - **Evidence:** `flag.unused` for `chose_give_ledger` is false: Sal's bark and the "Half the Harbour" ending read it. The other four (`rosa_buyer`, `act1_done`, `warehouse_bought`, `cannery_open`) are harmless leftovers. `dialogue.unreachable_node truck_active` is real (cannery-row-12). `item.unobtainable sneak_boots` is harmless (the player starts with sneak); `item.unobtainable warehouse_deed`: the purchase did arrive as a property buy (`buy doyle_warehouse`, safehouse, flag opens the Tar Yards), so the deed is dead data, not a missing purchase.
 - **Reproduce:** `inspect.md`, "Verify, static only".
@@ -253,6 +269,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** these are warnings, which never block; false ones teach everyone to ignore them.
 
 ### cannery-row-17: The progress list shows "Writing, casting and painting" running during playtesting and packaging
+- **GitHub:** [#112](https://github.com/tomavia-game/gen_engine/issues/112)
 - **Severity / area:** polish / server
 - **Evidence:** `timeline.jsonl`: `fill:running:27691:Checking the game's text` from 06:51:52 until the last entry, while `verify:running`, `repair:running` and `publish:running` follow; it turns done only with everything at 06:54:16. The stage carries its final `ms` while still marked running.
 - **Reproduce:** poll `GET` on job `v68c3j2nter745s9`'s record during a build (or read the stored timeline).
@@ -261,6 +278,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no test of the stage list's states over a run.
 
 ### cannery-row-18: The sheet promised ten to fifteen minutes; the spec says thirty; the tone line is cut off
+- **GitHub:** [#93](https://github.com/tomavia-game/gen_engine/issues/93), [#117](https://github.com/tomavia-game/gen_engine/issues/117)
 - **Severity / area:** polish / pipeline
 - **Evidence:** sheet option "Evening length: About ten to fifteen minutes with a proper ending at the cannery"; `meta.minutes: 30` (`OPEN_LENGTH_MINUTES.standard` is [30, 45] in `packages/pipeline/src/authoring/axes.ts`, while the sheet's text comes from the regional `length` axis in `packages/design/src/onboarding.ts`, [10, 15]). The bot plays the story in 10.4 simulated minutes, so a person may land near either. `meta.tone`: "Gritty 1930s harbour noir: foggy, violent, hard-boiled revenge with blunt" (cut mid-phrase).
 - **Reproduce:** `intake.json` question `length`; `bundle.json` `spec.meta`.

@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_snow_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_snow_sidewalk",
+   "kind": "texture",
+   "name": "Snow Sidewalk",
+   "tags": [
+    "snow",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "dark",
+    "narrow",
+    "path",
+    "wooden",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for snow: a narrow path of dark wooden planks dusted with snow and edged with packed snow.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "texture/snow/tex_fb_snow_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.011,
+   "colors": [
+    "#655c59",
+    "#7a7577",
+    "#979aa6",
+    "#b3b2b6",
+    "#3e3e42"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_snow_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:14.640Z"
+}

@@ -1,0 +1,132 @@
+{
+ "job": "fb_enemy_rotten_stump",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_rotten_stump",
+   "kind": "enemy",
+   "name": "Rotten Stump",
+   "tags": [
+    "rotten",
+    "stump",
+    "tree",
+    "root",
+    "bark",
+    "enemy",
+    "forest",
+    "charger",
+    "ambusher",
+    "lobber",
+    "plant",
+    "glowing",
+    "amber",
+    "hollow",
+    "monster"
+   ],
+   "desc": "A forest enemy, a rotten hollow tree stump on root legs with glowing knot eyes, splinter teeth and dripping amber sap; suits the charger, ambusher, lobber archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "haunted",
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_rotten_stump.webp",
+   "w": 1628,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 234,
+      "h": 259,
+      "px": 111,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 236,
+      "y": 19,
+      "w": 244,
+      "h": 256,
+      "px": 85,
+      "py": 256
+     },
+     {
+      "x": 482,
+      "y": 18,
+      "w": 273,
+      "h": 257,
+      "px": 170,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 757,
+      "y": 0,
+      "w": 252,
+      "h": 275,
+      "px": 122,
+      "py": 275
+     }
+    ],
+    "attack": [
+     {
+      "x": 1011,
+      "y": 23,
+      "w": 348,
+      "h": 252,
+      "px": 169,
+      "py": 252
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1361,
+      "y": 13,
+      "w": 267,
+      "h": 262,
+      "px": 137,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.939,
+   "colors": [
+    "#472917",
+    "#774828",
+    "#a76838",
+    "#c88748",
+    "#e8b568"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "plant",
+    "charger",
+    "ambusher",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_rotten_stump#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:25.259Z"
+}

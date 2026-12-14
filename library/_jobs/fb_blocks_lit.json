@@ -1,0 +1,258 @@
+{
+ "job": "fb_blocks_lit",
+ "group": "fb_blocks",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_campfire",
+   "kind": "prop",
+   "name": "Campfire",
+   "tags": [
+    "campfire",
+    "block",
+    "light",
+    "fire",
+    "station",
+    "cooking",
+    "camp",
+    "off",
+    "on",
+    "orange",
+    "grey"
+   ],
+   "desc": "Campfire, unlit (off) and lit (on): a campfire of stacked unlit logs inside a ring of grey stones.",
+   "biomes": [],
+   "file": "prop/prop_campfire.webp",
+   "w": 835,
+   "h": 382,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 77,
+      "w": 417,
+      "h": 305,
+      "px": 209,
+      "py": 305
+     }
+    ],
+    "on": [
+     {
+      "x": 419,
+      "y": 0,
+      "w": 416,
+      "h": 382,
+      "px": 208,
+      "py": 382
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 77,
+      "w": 417,
+      "h": 305,
+      "px": 209,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.932,
+   "colors": [
+    "#685647",
+    "#371b0a",
+    "#897665",
+    "#a86737",
+    "#67371b"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "block",
+    "station",
+    "cooking",
+    "campfire",
+    "light",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_lit#1",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_standing_brazier",
+   "kind": "prop",
+   "name": "Standing Brazier",
+   "tags": [
+    "standing",
+    "brazier",
+    "block",
+    "light",
+    "fire",
+    "off",
+    "on",
+    "glowing"
+   ],
+   "desc": "Standing Brazier, unlit (off) and lit (on): a black iron fire bowl on three tall legs, holding cold dark coals.",
+   "biomes": [],
+   "file": "prop/prop_standing_brazier.webp",
+   "w": 606,
+   "h": 425,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 105,
+      "w": 302,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 304,
+      "y": 0,
+      "w": 302,
+      "h": 425,
+      "px": 151,
+      "py": 425
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 105,
+      "w": 302,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.827,
+   "colors": [
+    "#483429",
+    "#351a0a",
+    "#695447",
+    "#f68604",
+    "#866a57"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "block",
+    "light",
+    "brazier",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_lit#1",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_torch_post",
+   "kind": "prop",
+   "name": "Torch Post",
+   "tags": [
+    "torch",
+    "post",
+    "block",
+    "light",
+    "fire",
+    "off",
+    "on",
+    "orange",
+    "yellow"
+   ],
+   "desc": "Torch Post, unlit (off) and lit (on): a tall wooden post with an unlit cloth-wrapped torch head.",
+   "biomes": [],
+   "file": "prop/prop_torch_post.webp",
+   "w": 174,
+   "h": 376,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 56,
+      "w": 80,
+      "h": 320,
+      "px": 40,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 82,
+      "y": 0,
+      "w": 92,
+      "h": 376,
+      "px": 46,
+      "py": 376
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 56,
+      "w": 80,
+      "h": 320,
+      "px": 40,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.953,
+   "colors": [
+    "#683619",
+    "#391907",
+    "#96562b",
+    "#b87745",
+    "#f68703"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "block",
+    "light",
+    "torch",
+    "post",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_lit#1",
+    "batch": "fb_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:59:52.640Z"
+}

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { GameRecord } from "@gen/spec";
 import { contentNotice } from "../lib/mature";
+import { modelTag, SAVANT_COPY } from "../lib/models";
 import { timeAgo, viewLabel } from "../lib/site";
 import styles from "./GameCard.module.css";
 
 export function GameCard({ game, now, priority = false }: { game: GameRecord; now?: number; priority?: boolean }) {
+  // Only a non-default writer is named, as on the progress screens.
+  const writer = modelTag(game.model);
   return (
     <article className={styles.card}>
       <div className={styles.frame}>
@@ -14,6 +17,12 @@ export function GameCard({ game, now, priority = false }: { game: GameRecord; no
         {game.mature ? (
           <span className={styles.mature} title={contentNotice(game)}>
             Mature
+          </span>
+        ) : null}
+        {writer ? (
+          <span className={styles.writer} title={writer} data-testid="card-model-tag">
+            <span className="visually-hidden">Written with </span>
+            {SAVANT_COPY.short}
           </span>
         ) : null}
       </div>

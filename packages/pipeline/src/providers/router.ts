@@ -101,6 +101,13 @@ export function timeProfile(env: Record<string, string | undefined>): { callScal
     callScale = Math.max(callScale, p.callScale);
     deadlineScale = Math.max(deadlineScale, p.deadlineScale);
   }
+  // A provider's speed moves (Savant answered at a third of its measured pace on 2026-12-14), so an operator
+  // can restate a profiled provider's pace without a code change. Runs with no profiled role never read these.
+  if (callScale > 1 || deadlineScale > 1) {
+    const over = (v: string | undefined) => (Number(v) >= 1 && Number(v) <= 8 ? Number(v) : undefined);
+    callScale = over(env.SUBQ_CALL_SCALE) ?? callScale;
+    deadlineScale = over(env.SUBQ_DEADLINE_SCALE) ?? deadlineScale;
+  }
   return { callScale, deadlineScale };
 }
 
@@ -111,6 +118,33 @@ export interface RouterOptions {
   /** Gate for the single retry: false when the deadline cannot afford it. */
   canRetry?: () => boolean;
   log?: (line: string) => void;
+  /** Where the one line per failed model call goes (see `failureLine`). Defaults to console.warn, which a Lambda keeps in its log. */
+  warn?: (line: string) => void;
+}
+
+/**
+ * What kind of failure a model call ended in, from the error alone: an HTTP status, a timeout
+ * (the call's own cap aborted it), a refusal, a reply that could not be used, or anything else.
+ */
+export function errorClass(err: unknown): string {
+  const e = err as { status?: number; name?: string; message?: string; stop?: string; raw?: string } | undefined;
+  if (err instanceof RefusalError) return "refusal";
+  if (typeof e?.status === "number") return `HTTP ${e.status}`;
+  const text = `${e?.name ?? ""} ${e?.message ?? ""}`;
+  if (/abort|timed? ?out/i.test(text)) return "timeout";
+  if (e?.stop?.startsWith("incomplete") || /not valid JSON|reply was empty|response incomplete/i.test(text)) return "unusable reply";
+  if (err instanceof SchemaRejectedError) return "schema rejected";
+  if (/ECONN|ENOTFOUND|EAI_AGAIN|socket|network|fetch failed|connection/i.test(text)) return "connection";
+  return "error";
+}
+
+/**
+ * The log line of a failed model call. A job's player-facing error says nothing about its cause,
+ * so this line is what tells a timeout from a 401 or a 429 afterwards. It never holds the prompt,
+ * the reply or a credential: only who was asked, for which stage, how long it took and the class.
+ */
+export function failureLine(f: { provider: string; model: string; role?: Role; stage: string; ms: number; err: unknown }): string {
+  return `[models] call failed: provider=${f.provider} model=${f.model} role=${f.role ?? "-"} stage=${f.stage} ms=${Math.round(f.ms)} error=${errorClass(f.err)}`;
 }
 
 export function createModels(opts: RouterOptions): Models {
@@ -128,6 +162,7 @@ export function createModels(opts: RouterOptions): Models {
   /** Per model and schema, the strictness level that last worked (index into LOOSEN_STEPS; past the end = instructed JSON). */
   const schemaLevel = new Map<string, number>();
   const log = opts.log ?? (() => {});
+  const warn = opts.warn ?? ((line: string) => console.warn(line));
 
   async function callOnce(ref: ModelRef, req: JsonRequest, instructed: boolean, images?: VisionRequest["images"]) {
     const t0 = clock.now();
@@ -147,6 +182,7 @@ export function createModels(opts: RouterOptions): Models {
         note: `${e.status ? `HTTP ${e.status}: ` : ""}${String(e.message ?? err).slice(0, 300)}`,
         ...(e.stop ? { stop: e.stop } : {}), ...(e.raw ? { raw: e.raw } : {}), ...(instructed ? { instructed } : {}),
       }, req.role);
+      warn(failureLine({ provider: ref.provider, model: ref.model, role: req.role, stage: req.label, ms: clock.now() - t0, err }));
       throw err;
     }
   }
@@ -245,6 +281,7 @@ export function createModels(opts: RouterOptions): Models {
         return r.result;
       } catch (err) {
         meter.record({ label: req.label, model, kind: "image", usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: clock.now() - t0, ok: false, note: String((err as Error).message).slice(0, 200) });
+        warn(failureLine({ provider: "openai", model, stage: req.label, ms: clock.now() - t0, err }));
         throw err;
       }
     },

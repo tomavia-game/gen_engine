@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_hydro_farmer",
+ "group": "fb_folk_scifi",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_hydro_farmer",
+   "kind": "character",
+   "name": "Hydroponics Farmer",
+   "tags": [
+    "hydroponics",
+    "farmer",
+    "npc",
+    "adult",
+    "man",
+    "scifi",
+    "pedestrian",
+    "colony",
+    "farm",
+    "greenhouse",
+    "future",
+    "green",
+    "glowing",
+    "jumpsuit",
+    "clear"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: an adult man farmer in a green jumpsuit and a clear visor cap holding a tray of glowing seedlings.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_hydro_farmer.webp",
+   "w": 929,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 135,
+      "h": 320,
+      "px": 46,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 137,
+      "y": 12,
+      "w": 169,
+      "h": 312,
+      "px": 85,
+      "py": 312
+     },
+     {
+      "x": 308,
+      "y": 13,
+      "w": 171,
+      "h": 311,
+      "px": 89,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 481,
+      "y": 5,
+      "w": 155,
+      "h": 319,
+      "px": 54,
+      "py": 319
+     },
+     {
+      "x": 638,
+      "y": 0,
+      "w": 137,
+      "h": 324,
+      "px": 46,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 777,
+      "y": 9,
+      "w": 152,
+      "h": 315,
+      "px": 71,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.468,
+   "colors": [
+    "#687649",
+    "#4b5739",
+    "#875937",
+    "#56361b",
+    "#899359"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_hydro_farmer#2",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:44:31.464Z"
+}

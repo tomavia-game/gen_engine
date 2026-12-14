@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_stink_bug",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_stink_bug",
+   "kind": "enemy",
+   "name": "Stink Bug",
+   "tags": [
+    "stink",
+    "bug",
+    "shield",
+    "enemy",
+    "forest",
+    "exploder",
+    "lobber",
+    "insect",
+    "yellow",
+    "green",
+    "puffy",
+    "olive",
+    "monster"
+   ],
+   "desc": "A forest enemy, a puffy olive-green shield bug with a bloated body and yellow stink clouds; suits the exploder, lobber archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_stink_bug.webp",
+   "w": 1790,
+   "h": 564,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 331,
+      "h": 259,
+      "px": 157,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 333,
+      "y": 17,
+      "w": 324,
+      "h": 258,
+      "px": 139,
+      "py": 258
+     },
+     {
+      "x": 659,
+      "y": 18,
+      "w": 328,
+      "h": 257,
+      "px": 154,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 989,
+      "y": 0,
+      "w": 363,
+      "h": 275,
+      "px": 173,
+      "py": 275
+     }
+    ],
+    "attack": [
+     {
+      "x": 1354,
+      "y": 42,
+      "w": 436,
+      "h": 233,
+      "px": 269,
+      "py": 233
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 277,
+      "w": 348,
+      "h": 287,
+      "px": 146,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 47,
+   "hueShare": 0.868,
+   "colors": [
+    "#baa647",
+    "#797627",
+    "#47260c",
+    "#e7c558",
+    "#a98537"
+   ],
+   "roles": [
+    "insect",
+    "exploder",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_stink_bug#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:48.675Z"
+}

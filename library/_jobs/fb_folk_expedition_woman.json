@@ -1,0 +1,120 @@
+{
+ "job": "fb_folk_expedition_woman",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_expedition_woman",
+   "kind": "character",
+   "name": "Expedition Woman",
+   "tags": [
+    "expedition",
+    "woman",
+    "npc",
+    "villager",
+    "snow",
+    "mountain",
+    "parka",
+    "goggles",
+    "explorer",
+    "humanoid",
+    "merchant",
+    "blue",
+    "grey",
+    "tired",
+    "braid"
+   ],
+   "desc": "NPC: a tired woman explorer with a grey braid, a blue expedition parka, round goggles on her forehead and a notebook.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/npc_expedition_woman.webp",
+   "w": 1220,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 191,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 193,
+      "y": 6,
+      "w": 201,
+      "h": 315,
+      "px": 110,
+      "py": 315
+     },
+     {
+      "x": 396,
+      "y": 6,
+      "w": 190,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 588,
+      "y": 23,
+      "w": 195,
+      "h": 298,
+      "px": 80,
+      "py": 298
+     }
+    ],
+    "cast": [
+     {
+      "x": 785,
+      "y": 0,
+      "w": 220,
+      "h": 321,
+      "px": 101,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1007,
+      "y": 0,
+      "w": 213,
+      "h": 321,
+      "px": 145,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.788,
+   "colors": [
+    "#573727",
+    "#28130c",
+    "#f8c899",
+    "#485669",
+    "#c8a58a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_expedition_woman#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:53.186Z"
+}

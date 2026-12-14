@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_general_trader",
+ "group": "fb_folk_frontier",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_general_trader",
+   "kind": "character",
+   "name": "General Store Trader",
+   "tags": [
+    "general",
+    "store",
+    "trader",
+    "npc",
+    "adult",
+    "man",
+    "frontier",
+    "pedestrian",
+    "shop",
+    "western",
+    "brown",
+    "cheerful",
+    "thick",
+    "moustache",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: a cheerful adult man trader with a thick moustache, a wide brown hat, a canvas apron and a wooden crate carried in both arms.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_general_trader.webp",
+   "w": 1102,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 162,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 164,
+      "y": 20,
+      "w": 192,
+      "h": 317,
+      "px": 90,
+      "py": 317
+     },
+     {
+      "x": 358,
+      "y": 20,
+      "w": 174,
+      "h": 317,
+      "px": 90,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 534,
+      "y": 6,
+      "w": 196,
+      "h": 331,
+      "px": 64,
+      "py": 331
+     },
+     {
+      "x": 732,
+      "y": 0,
+      "w": 178,
+      "h": 337,
+      "px": 70,
+      "py": 337
+     }
+    ],
+    "hurt": [
+     {
+      "x": 912,
+      "y": 9,
+      "w": 190,
+      "h": 328,
+      "px": 104,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.961,
+   "colors": [
+    "#76452b",
+    "#dbb686",
+    "#47291a",
+    "#b56c35",
+    "#c9976a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_general_trader#1",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:44:55.199Z"
+}
