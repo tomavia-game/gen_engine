@@ -1,5 +1,7 @@
 # Round A issues: what to check after the deploy
 
+> **13:00 UTC, from stream K:** `unplayedFix` (`6cb75b40`), cited in the rows for #39, K's stage rule and the revision rule, is removed in K's next push: with `playtest.open_stage_unplayed` a warning it could never act, and acting on a warning would rewrite a published game's missions on republish. Revisions still reach the same drop through the ladder's `dropUnplayed` when the code is an error.
+
 
 The checklist stream J works through once the fixes below are on `main` and deployed. One row per round A issue (90, #33 to #122) plus #124 and #125 to #145 (filed from round A's real-player passes), grouped by owner stream, blockers first. **An issue closes only when its fix is on `main` and the row's observation is seen in a new round B game or a replay of the stored round A bundle.** Causes, fixes and checks are in [../ROOT-CAUSES.md](../ROOT-CAUSES.md); the issues themselves in [ISSUES-A.md](ISSUES-A.md) and [issues-a.json](issues-a.json) (whose "Check to add" and "Done when" each row follows).
 
