@@ -238,6 +238,33 @@ What round 1's losses led to (each was a real fault, found only by looking): a m
 
 **Tests.** `packages/assets` and `packages/pipeline/src/assets`: 84 pass, among them `setting.test.ts`, `setting.stored.test.ts`, and the updated `open.test.ts` and `flesh.test.ts`. The whole suite on this branch after merging the integration branch (08:20 UTC): 286 files, 3,582 tests pass, 2 skipped; `pnpm typecheck` passes for every package. The open-world acceptance run was not run: this stream changed no sim, generator or bot code.
 
+### Study round A: the nine issues filed for this stream (after the Milestone 1 hand-in)
+
+Stream J's playthrough study of eight freshly generated games found wrong pictures in every one (`docs/study/2026-12-14/`, issues #55 to #60 and #87 to #89; finding 7 of the round). The games were made before this stream's library and resolver changes, so each case was first re-resolved with today's code, then fixed where still wrong, and every case is a test on the study's own bundles (`packages/pipeline/src/assets/study-a.test.ts`, 20 tests, 17 of which fail on the old picker; `study-a-world.test.ts`, 16 tests, 10 of which fail on the old resolver). Root causes are in `docs/study/ROOT-CAUSES.md`.
+
+| Issue | What was wrong | Root cause | Fix | Left |
+|---|---|---|---|---|
+| #55 | A 1930s patrolman drawn by a kobold, a detective by an alien, a crate by a loaf | Archetype roles and one shared colour word outscored what the thing is | `kind.ts`: every entity slot is held to the kind its look names (figure, head noun); archetype roles count half; names count | A liquor crate, a bike icon and a few items have no art: returned flagged |
+| #56 | The small matching model replaced a far better offline pick and its "ok" cleared the poor flag | No guard on the score gap; the model's fit overwrote the offline verdict | The model's choice is refused under 60% of the offline score, or of another kind, species or sex; the offline verdict is judged again from the look and never upgraded | |
+| #57 | A goat as a king, Mrs. Oduya bearded, chibi beside adult-proportioned people | Species and sex read from look tags only; no notion of one style per cast | Titles and pronouns are read; an animal is never a person; one proportion per cast where an alternative matches about as well | Lady Vane stays the chibi queen (no adult noblewoman in the library) |
+| #58 | No goat mount, scarecrow, crow, owlet, hotel or clock interior | Library gaps | 41 jobs, 65 assets (below) | Stateful named objects (a jewel-box chest, a bell switch) |
+| #59 | A castle for the inside of a clock and for a hotel; city roofs in a village | The tile set followed only the biome id | `THEME_RULES` in `slots.ts` (clock and machine words draw the `factory` set, hotel and manor words the `library` set); wild districts fall back to village street art | Generated landmarks reach the resolver without a biome (needs worldgen) |
+| #60 | A "Heavy Bookcase" was a stone block, "Lantern Pumpkins" obelisks | Object art came only from the mechanic's role | Pylons, breakables and push blocks are drawn by a prop that is the thing their name says, when the renderers can draw it; objects whose state is the mechanic keep their role art | Named chests, switches and checkpoints need art with state frames |
+| #87 | An unused picture beat the right kind; siren cars never got police art | The variety rule took any unused asset within 75% of the best; the pool was strict by vehicle kind | Variety only inside the same kind and body; law vehicles reach police art across car kinds; copies are told apart by a hue turn | |
+| #88 | Revolver bullets were arrows, a cog a shuriken | A projectile was searched by the shooter's look | `shots.ts`: what flies follows the weapon; guns fire bullets in every kind of game; thrown things fly as themselves | A grenade canister was not drawn |
+| #89 | A 1930s town with a hatchback and a vending machine | No era | `eraOf` in `setting.ts`; present-day art is ranked down in a period game, `period` art up, and `period` art stays out of other games | |
+
+**The flag for stream B** (agreed with B): `OfflinePick.kindMismatch?: string` in `offline.ts` (for example "a deer drawn by Hollow Tree Spirit (a plant)"), and in `resolve.ts` the pick fit `"wrong_kind"` with the helpers `offlineFit`, `needsSprite`, `judgePick`. The asset is still returned. No `@gen/spec` change.
+
+**New art for the study's gaps** (41 jobs, 65 assets, $1.87; every sheet reviewed, five pictures redone, one dropped):
+- a 1930s city (role `period`): six townsfolk, five hostile kinds (patrolman, detective, pinstripe gunman, bruiser, bootlegger), a hero and a heroine, a watchman, seven vehicles (sedan, coupe, police sedan, delivery truck, taxi, motorcycle, cabin launch), seven pieces of street furniture;
+- two riding goats, a sail skimmer and a racing hover bike;
+- a scarecrow hero, a librarian hero, an inspector, a hotel porter, a talking goat; a crow, a clockwork owlet, a golem of bookcases, a hostile scarecrow;
+- ten pieces of a hotel lobby, six parts of the inside of a clock, a bookcase on rollers, a stone circle; throwing darts, a sickle, a crook, a boat hook, a throwing spear.
+- Dropped at review: a police call box (a real object of the period, but it reads as the emblem of an existing television series). Redone: a hotel porter who looked like a well-known game mascot.
+
+**The audit with the stricter picker** (`i-art/audit-after-study-fixes.txt`; library 3,114): poor entity matches 316, of 16,909 slots. That is 14 more than at the Milestone 1 hand-in (302) although the art improved, because the verdict is now honest: a pick of the wrong kind counts as poor where a shared word used to make it a match (68 such flags over the stored games). Bosses 10 of 133, enemies 63 of 734, projectiles 1 of 485, vehicles 10 of 304. On the study's own games every case named in the nine issues is now either the right kind of picture or returned flagged.
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.
@@ -261,7 +288,9 @@ What round 1's losses led to (each was a real fault, found only by looking): a m
 | 07:12 to 07:24 | Casts, bosses and vehicles for the settings | 152 | 5.86 | 54.30 |
 | 07:25 to 07:35 | Regional gaps, survival, animals, the dark forest set | 151 | 5.58 | 59.88 |
 | 07:36 to 08:02 | Redos from review: all facades, about 80 other pictures, five more facades | 118 | 4.33 | 64.21 |
-| **Round total** | 655 assets kept | **605** | **22.94 of 60** | 64.21 |
+| **Milestone 1 total** | 655 assets kept | **605** | **22.94 of 60** | 64.21 |
+| 08:26 to 08:57 | Study round A's gaps: period city, goats, scarecrow, crows, hotel, clock interior (65 assets) | 50 | 1.87 | 66.08 |
+| **Round total so far** | 720 assets kept | **655** | **24.81 of 60** | 66.08 |
 
 Five requests returned no usable image. Two redo requests were declined by the provider (see "Weak, and not done"); nothing was reworded and sent again. Sub-agents (workers, reviewers, judges) ran on the session's own models and are not in this figure.
 
