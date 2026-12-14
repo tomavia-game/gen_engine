@@ -49,7 +49,7 @@ A measured comparison of text and image models on the jobs this engine gives the
 
 **Shape.** One new package, `packages/evals` (imports `@gen/spec`, `@gen/design`, `@gen/assets`, `@gen/pipeline`, `@gen/verify`; nothing imports it except its own scripts and, for types only, `apps/web`). It never changes another package's code: every suite calls the code path the product uses (the library's image runner and checks, the pipeline's asset job, encounters request and `runPipelineDetailed`) through exports that exist today. No `@gen/spec` change is needed for deliverables 1 to 6.
 
-**One command.** `pnpm --filter @gen/evals run <suite> --model <id> [--reps N] [--items a,b] [--dry]` writes one result file `evals/runs/<suite>/<subject>--<date>-<commit7>.json` and rebuilds `evals/index.json`. `--dry` uses a fake model and costs nothing (this is what the tests run). Suites: `image-gen`, `vector`, `match`, `elements`, `games`. For `games` the subject is a line-up (`--lineup claude|openai|openai-next|savant|<small>,<mid>,<top>`), because a whole game is written by three roles.
+**One command.** `pnpm --filter @gen/evals eval <suite> --model <id> [--reps N] [--items a,b] [--dry]` writes one result file `evals/runs/<suite>/<subject>--<date>-<commit7>.json` and rebuilds `evals/index.json`. `--dry` uses a fake model and costs nothing (this is what the tests run). Suites: `image-gen`, `vector`, `match`, `elements`, `games`. For `games` the subject is a line-up (`--lineup claude|openai|openai-next|savant|<small>,<mid>,<top>`), because a whole game is written by three roles.
 
 **The record** (`packages/evals/src/record.ts`, validated with zod on write and on read):
 

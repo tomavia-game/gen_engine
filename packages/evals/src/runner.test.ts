@@ -1,0 +1,105 @@
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { CostMeter } from "@gen/pipeline";
+import { EvalIndex, EvalRun } from "./record";
+import { missingCredentials, runSuite } from "./runner";
+import { buildIndex, listRuns, writeIndex, type Roots } from "./store";
+import { findSubject, priced, SUBJECTS } from "./subjects";
+import { summarise, judged } from "./summary";
+import type { Suite } from "./suite";
+
+const toy: Suite = {
+  id: "vector", title: "Toy", about: "A toy suite for the runner's tests.", subjectKind: "text", defaultReps: 2, seeds: [7],
+  items: [{ id: "a", label: "A", input: "brief a" }, { id: "b", label: "B", input: "brief b" }, { id: "boom", label: "Boom", input: "crashes" }],
+  metrics: [], limits: ["A toy."],
+  async run(ctx, item, rep) {
+    if (item.id === "boom") throw new Error("harness bug");
+    const meter = new CostMeter();
+    const reply = await ctx.models(meter, { json: (req) => ({ text: `${req.label}:${item.id}` }) }).json<{ text: string }>({ role: "mid", label: "toy", system: "", user: item.input, schema: { type: "object" } as never, schemaName: "toy", timeoutMs: 1000 });
+    return { ok: true, usd: meter.usd, metrics: { length: reply.text.length, rep }, excerpt: reply.text };
+  },
+};
+
+function scratch(): Roots {
+  const results = mkdtempSync(path.join(tmpdir(), "evals-"));
+  return { results, samples: path.join(results, "samples"), samplesUrl: "/eval-samples", raw: path.join(results, "raw") };
+}
+
+describe("runSuite", () => {
+  it("writes a valid run whose numbers say how many repetitions stand behind them", async () => {
+    const roots = scratch();
+    const { run, file } = await runSuite(toy, findSubject("gpt-6.2-sol"), { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234" });
+    expect(EvalRun.parse(JSON.parse(readFileSync(file, "utf8")))).toEqual(run);
+    expect(run.id).toBe("vector--gpt-6.2-sol--20261214-abcdef1");
+    expect(run.reps).toBe(2);
+    expect(run.items).toHaveLength(6);
+    expect(run.summary.ok).toEqual({ mean: 0.666667, min: 0, max: 1, n: 6 });
+    expect(run.summary.length!.n).toBe(4);
+    expect(run.items.filter((i) => !i.ok).every((i) => i.error?.startsWith("crashed:"))).toBe(true);
+    expect(run.complete).toBe(true);
+    expect(run.runner).toBe("dry");
+  });
+
+  it("gives the same file twice in a dry run, apart from the date", async () => {
+    const a = await runSuite(toy, findSubject("gpt-6.2-sol"), { dry: true, roots: scratch(), date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234" });
+    const b = await runSuite(toy, findSubject("gpt-6.2-sol"), { dry: true, roots: scratch(), date: "2026-12-15T09:00:00.000Z", commit: "abcdef1234" });
+    const strip = (s: string) => s.replace(/"(date|id)": "[^"]*"/g, "").replace(/crashed: [^"]*/g, "crashed");
+    expect(strip(readFileSync(a.file, "utf8"))).toBe(strip(readFileSync(b.file, "utf8")));
+  });
+
+  it("runs a subset and says so, and resumes without repeating finished items", async () => {
+    const roots = scratch();
+    const opts = { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234", items: ["a", "boom"] };
+    const first = await runSuite(toy, findSubject("gpt-6.2-sol"), opts);
+    expect(first.run.limits.some((l) => l.includes("partial"))).toBe(true);
+    let calls = 0;
+    const counting: Suite = { ...toy, run: (c, i, r) => (calls++, toy.run(c, i, r)) };
+    await runSuite(counting, findSubject("gpt-6.2-sol"), { ...opts, resume: true });
+    expect(calls).toBe(2); // only the two crashed repetitions run again
+  });
+
+  it("refuses a subject of the wrong kind and a Claude run without a key", async () => {
+    await expect(runSuite(toy, findSubject("gpt-image-2"), { dry: true, roots: scratch() })).rejects.toThrow(/measures text/);
+    expect(missingCredentials(findSubject("claude-opus-5-5"), {})).toMatch(/workflow/);
+    expect(missingCredentials(findSubject("lineup-claude"), { OPENAI_API_KEY: "x" })).toMatch(/workflow/);
+    expect(missingCredentials(findSubject("gpt-6.2-sol"), { OPENAI_API_KEY: "x" })).toBeUndefined();
+    await expect(runSuite(toy, findSubject("claude-opus-5-5"), { roots: scratch(), env: {} })).rejects.toThrow(/workflow/);
+  });
+});
+
+describe("index", () => {
+  it("marks the newest complete run per suite and subject and rebuilds identically", async () => {
+    const roots = scratch();
+    const sol = findSubject("gpt-6.2-sol");
+    await runSuite(toy, sol, { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa" });
+    await runSuite(toy, sol, { dry: true, roots, date: "2026-12-15T00:00:00.000Z", commit: "bbbbbbb" });
+    await runSuite(toy, findSubject("gpt-6-luna"), { dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "aaaaaaa" });
+    const index = await writeIndex(roots.results, [toy]);
+    expect(EvalIndex.parse(JSON.parse(readFileSync(path.join(roots.results, "index.json"), "utf8")))).toEqual(index);
+    expect(index.runs.filter((r) => r.latest).map((r) => r.id).sort()).toEqual(["vector--gpt-6-luna--20261214-aaaaaaa", "vector--gpt-6.2-sol--20261215-bbbbbbb"]);
+    expect(buildIndex(listRuns(roots.results), [toy])).toEqual(index);
+    expect(index.suites[0]!.metrics.map((m) => m.id)).toEqual(["ok", "seconds", "usd"]);
+  });
+});
+
+describe("subjects and summaries", () => {
+  it("has unique ids and knows which models lack a list price", () => {
+    expect(new Set(SUBJECTS.map((s) => s.id)).size).toBe(SUBJECTS.length);
+    expect(priced(findSubject("claude-opus-5-5"))).toBe(true);
+    expect(priced(findSubject("gpt-6.3-astra"))).toBe(false);
+    expect(findSubject("claude").id).toBe("lineup-claude");
+  });
+
+  it("summarises judged scores as the mean of item means and keeps every score", () => {
+    const j = judged([4, 2]);
+    expect(j).toEqual({ scores: [4, 2], mean: 3, n: 2, spread: 2 });
+    const s = summarise([
+      { item: "a", rep: 1, ok: true, seconds: 1, usd: 0.1, metrics: {}, judged: { style: j } },
+      { item: "b", rep: 1, ok: true, seconds: 3, usd: 0.3, metrics: {}, judged: { style: judged([5, 5]) } },
+    ]);
+    expect(s["judged.style"]).toEqual({ mean: 4, min: 3, max: 5, n: 2 });
+    expect(s.usd!.mean).toBe(0.2);
+  });
+});
