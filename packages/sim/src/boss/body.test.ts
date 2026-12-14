@@ -11,6 +11,9 @@ import type { Game } from "../game";
 import { FEEL } from "../feel";
 import { run } from "../testing";
 import { mainTell } from "../ai/kit";
+import { openGame, openSpec } from "../open/core/test-helpers";
+import { openTestWorld } from "../open/core/testworld";
+import { setMissionDeps } from "../open/missions/deps";
 import { spawnEnemy } from "../spawn";
 import { atk, bossFight, clearAdds } from "./dodge-kit";
 import { enterPhase } from "./machine";
@@ -398,4 +401,105 @@ describe("a body strike's warning covers every place it can hurt (rule on)", () 
       expect(under).toBeGreaterThanOrEqual(FAIR.minTell);
     });
   }
+
+  it("save and load in the middle of a body strike keep it armed, and the body returns to rest after it", () => {
+    setRule(true);
+    const make = () => bossFight("side", one([atk("charge")]));
+    const a = make();
+    a.g.d.pl.godMode = true;
+    for (let i = 0; i < 1200 && !(a.boss.boss!.st === "attack" && a.boss.boss!.pat.st === "dash" && a.boss.dmg > 0); i++) run(a.g, 1);
+    run(a.g, 2);
+    expect(a.boss.boss!.pat.st).toBe("dash");
+    expect(a.boss.dmg).toBeGreaterThan(0);
+    const b = make();
+    b.g.load(a.g.save());
+    const bb = (b.g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
+    // The boss comes back exactly as it was saved (the player's health is not compared: load recomputes the
+    // maximum the test raised).
+    expect(JSON.stringify(bb)).toBe(JSON.stringify(a.boss));
+    expect(bb.boss!.pat.st).toBe("dash");
+    expect(bb.dmg).toBe(a.boss.dmg);
+    // The loaded strike still hurts a player in its path ...
+    b.g.d.pl.godMode = false;
+    const c = Math.cos(bb.boss!.pat.dir);
+    b.g.player.x = bb.x + c * (bb.w / 2 + 0.5);
+    b.g.player.y = bb.y;
+    b.g.player.vx = b.g.player.vy = 0;
+    let hurts = 0;
+    for (let i = 0; i < 30 && bb.dmg > 0; i++) hurts += hurtsOf(b.g, 1);
+    expect(hurts).toBeGreaterThan(0);
+    // ... and the body is back at rest once it is over, exactly as in the game that was not saved.
+    a.g.d.pl.godMode = false;
+    for (let i = 0; i < 600 && bb.boss!.st === "attack"; i++) run(b.g, 1);
+    expect(bb.boss!.st).not.toBe("attack");
+    expect(bb.dmg).toBe(0);
+    const left = standInside(b.g, bb, 120, noAttacks(bb));
+    expect(left).toBe(0);
+  });
+
+  describe("an open-world boss (open_saltmarrow's finale boss, Madame Orrin, in the Nightjar Tower)", () => {
+    let restore: (() => void) | null = null;
+    afterEach(() => restore?.());
+
+    function tower() {
+      restore = setMissionDeps({ vehicle: () => null, wanted: () => 0, seenBy: () => false });
+      const spec = openSpec("open_saltmarrow", true);
+      const g = openGame(spec, {}, 1, openTestWorld(spec, 1));
+      g.inject({ area: "nightjar_tower" });
+      run(g, 2);
+      expect(g.area.id).toBe("nightjar_tower");
+      const boss = (g.state.entities as Entity[]).find((e) => e.kind === "boss" && e.ref === "glass_queen")!;
+      expect(boss).toBeTruthy();
+      g.d.pl.godMode = false;
+      g.player.hp = g.player.maxHp = g.d.state.player.hp = g.d.state.player.maxHp = 1e6;
+      return { g, boss };
+    }
+
+    it("is harmless at rest, hurts by body only in its dash_combo strike, and still hurts through its other strikes", () => {
+      setRule(true);
+      const { g, boss } = tower();
+      const def = g.spec.bosses.find((b) => b.id === "glass_queen")!;
+      const body = def.phases.flatMap((p) => p.attacks).filter((a) => patternFor(a.pattern).body);
+      expect(body.map((a) => a.pattern)).toEqual(["dash_combo"]);
+      // Wake the fight with the player beside the boss, then stand inside it at rest.
+      g.player.x = boss.x - 2;
+      g.player.y = boss.y;
+      runTo(g, boss, "idle");
+      expect(standInside(g, boss, 180, noAttacks(boss))).toBe(0);
+      // Phase one has no body attack: its strikes hurt, the body never does.
+      boss.boss!.rec = 0;
+      let hurts = 0;
+      for (let i = 0; i < 1200; i++) {
+        g.player.x = boss.x - 3;
+        g.player.y = boss.y;
+        g.player.vx = g.player.vy = 0;
+        hurts += hurtsOf(g, 1);
+        expect(boss.dmg).toBe(0);
+      }
+      expect(hurts).toBeGreaterThan(0);
+      // Phase two holds dash_combo: the body hurts while it strikes, and only then.
+      enterPhase(g, boss, 1);
+      let strikes = 0;
+      let struckHurts = 0;
+      for (let i = 0; i < 2400 && strikes < 2; i++) {
+        const striking = boss.dmg > 0;
+        if (striking) {
+          expect(boss.boss!.st).toBe("attack");
+          expect(boss.boss!.pat.st).toBe("dash");
+          const c = Math.cos(boss.boss!.pat.dir);
+          const s = Math.sin(boss.boss!.pat.dir);
+          g.player.x = boss.x + c * (boss.w / 2 + 0.3);
+          g.player.y = boss.y + s * (boss.h / 2 + 0.3);
+        } else {
+          g.player.x = boss.x - 3;
+          g.player.y = boss.y;
+        }
+        g.player.vx = g.player.vy = 0;
+        for (const e of run(g, 1)) if (striking && e.t === "player_hurt" && e.src === boss.id) struckHurts++;
+        if (striking && boss.dmg <= 0) strikes++;
+      }
+      expect(strikes).toBeGreaterThan(0);
+      expect(struckHurts).toBeGreaterThan(0);
+    });
+  });
 });
