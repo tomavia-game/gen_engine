@@ -19,6 +19,7 @@ import type { Fx } from "./fx";
 import type { LightLayer } from "./lighting";
 import type { Camera } from "./camera";
 import type { TelegraphLayer } from "./telegraphs";
+import { topLook, topLookInit } from "./open/flesh2d/look";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -147,6 +148,7 @@ export class EntityLayer {
   private time = 0;
   private markerTex: Texture;
   private playerId = -1;
+  private readonly tl = topLookInit();
   /** Visible area in tiles; entities well outside it skip drawing. */
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
 
@@ -346,9 +348,11 @@ export class EntityLayer {
     const top = env.view === "top";
     const x = g.px + (g.cx - g.px) * alpha;
     const y = g.py + (g.cy - g.py) * alpha;
-    const z = g.pz + (g.cz - g.pz) * alpha;
+    // Open worlds: roofs are flat in top view, so a raised body gets a small lift instead of its height; sneaking dims it.
+    const tl = topLook(top ? e.flags : 0, g.pz + (g.cz - g.pz) * alpha, this.tl);
+    const z = tl.z;
     g.root.position.set(x * T, y * T);
-    g.root.zIndex = top ? y * T + (e.kind === "projectile" ? 4 : e.kind === "zone" ? -T * 2 : 0) : SIDE_ORDER[e.kind]! * 1000;
+    g.root.zIndex = top ? (y + tl.sort) * T + (e.kind === "projectile" ? 4 : e.kind === "zone" ? -T * 2 : 0) : SIDE_ORDER[e.kind]! * 1000;
 
     if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z, dt);
     if (e.kind === "zone") return this.drawZone(g, e, x, y);
@@ -399,7 +403,7 @@ export class EntityLayer {
       g.sq += g.sqV * h;
     }
     g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
-    let stretch = g.sq;
+    let stretch = g.sq + tl.squash;
     let lean = 0, bob = 0, offX = 0;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
     if (creature) {
@@ -460,8 +464,8 @@ export class EntityLayer {
       pop = t < 0.7 ? easeOut(t / 0.7) * 1.15 : 1.15 - ((t - 0.7) / 0.3) * 0.15;
     }
 
-    const sxF = sx * (1 - stretch * 0.6) * pop;
-    const syF = sy * (1 + stretch) * pop;
+    const sxF = sx * (1 - stretch * 0.6) * pop * tl.scale;
+    const syF = sy * (1 + stretch) * pop * tl.scale;
     g.body.scale.set(flip * sxF / sx, syF / sy);
     g.sprite.scale.set(sx, sy);
     g.flash.scale.set(sx, sy);
@@ -475,8 +479,8 @@ export class EntityLayer {
       const lift = Math.min(1, z / 3);
       const w = Math.max(0.5, (f.tex.width * Math.abs(sx)) / T) * (top ? 0.7 : 0.6) * (1 - lift * 0.4);
       g.shadow.scale.set((w * T) / 128, (w * T * (top ? 0.45 : 0.3)) / 64);
-      g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5);
-      g.shadow.position.set(0, top ? 0 : 2);
+      g.shadow.alpha = (e.kind === "pickup" ? 0.5 : 0.75) * (1 - lift * 0.5) * tl.shadowAlpha;
+      g.shadow.position.set(tl.shadowDx * T, top ? tl.shadowDy * T : 2);
     } else g.shadow.visible = false;
 
     // Tints and flashes.
@@ -497,7 +501,7 @@ export class EntityLayer {
     else if (e.flags & Flag.Hidden) a = 0.45;
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
     if (objType === "door" && e.anim === "open" && !v.frames.open) a = 0.15;
-    g.body.alpha = a;
+    g.body.alpha = a * tl.alpha;
     // Rim: a slightly larger copy behind the sprite outlines creatures against busy painted scenery.
     // Hostiles get a dark red edge, the player a warm light one; one extra batched sprite each.
     if (creature) {

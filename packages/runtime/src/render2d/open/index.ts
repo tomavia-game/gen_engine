@@ -7,7 +7,7 @@
  * this instead of the regional top-view terrain when an area has `open`.
  */
 import { Container } from "pixi.js";
-import { Flag, type Area, type BuiltWorld, type GameSpec, type SimState } from "@gen/spec";
+import { Flag, type Area, type BuiltWorld, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import type { Camera } from "../camera";
 import type { DecorBuild } from "../decor";
 import type { SceneCtx, ViewRect } from "../context";
@@ -17,6 +17,8 @@ import { ChunkCache, type ChunkStats } from "./chunks";
 import { applyEdits, classifyArea, roadMarkings, type OpenGrid } from "./classify";
 import { clockPreset, nightness } from "./daynight";
 import { MarkLayer } from "./marks";
+import { FleshLayer } from "./flesh2d/layer";
+import type { FleshFx } from "./flesh2d/events";
 import { PropLayer } from "./props";
 import { VehicleLayer } from "./vehicles";
 
@@ -27,7 +29,7 @@ export interface OpenScene {
   lights: TerrainLight[];
   update(t: number, view: ViewRect): void;
   /** Per frame, after entities sync: edits, vehicles, clock lighting. */
-  frame(state: SimState, alpha: number, dt: number, cam: Camera, lights: LightLayer): void;
+  frame(state: SimState, alpha: number, dt: number, cam: Camera, lights: LightLayer, events?: readonly SimEvent[]): void;
   breakAt(x: number, y: number): void;
   destroy(): void;
   readonly stats: ChunkStats & { props: number; vehicles: number };
@@ -38,7 +40,9 @@ export const CHUNK_PPT = { high: 32, low: 20 } as const;
 /** Resident chunk textures (each 1024 px square on high quality). */
 export const CHUNK_CAP = { high: 16, low: 9 } as const;
 
-export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">, layer: Container): OpenScene {
+const NO_EVENTS: readonly SimEvent[] = [];
+
+export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">, layer: Container, flesh?: { fx: FleshFx; overlay: Container }): OpenScene {
   const area = ctx.area;
   const grid: OpenGrid = classifyArea(area, world, ctx.spec);
   const blockIds = world.blocks ?? [""];
@@ -47,6 +51,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
   const props = new PropLayer(ctx, area, grid, blockIds, layer);
   const vehicles = new VehicleLayer(ctx.spec, ctx.lib, ctx.tex, layer);
   const marks = new MarkLayer(area, layer);
+  const fl = new FleshLayer(ctx, layer, flesh?.overlay ?? layer);
   const applied = new Map<number, number>();
   let editRev = -1;
   let first = true;
@@ -61,7 +66,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
       first = false;
       props.update(t, view, player);
     },
-    frame(state, alpha, dt, cam, lights) {
+    frame(state, alpha, dt, cam, lights, events = NO_EVENTS) {
       const o = state.open;
       if (state.areaId && state.areaId !== area.id) return;
       if (o && o.edits.rev !== editRev) {
@@ -78,6 +83,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
       player = pe && !(pe.flags & Flag.Driving) ? { x: pe.x, y: pe.y } : null;
       vehicles.sync(state.entities, state.tick, alpha, dt, night, cam, lights);
       marks.sync(state, (state.tick + alpha) / 60);
+      fl.frame(state, events, dt, flesh?.fx ?? null);
       // Lamps and windows glow after dark; torches and glowing ore always do.
       for (const l of props.lights) lights.add(cam, l.x, l.y, l.r, l.color, 0.12 + 0.88 * night, 0, 0.9);
       if (night > 0.1) for (const l of props.windows) lights.add(cam, l.x, l.y, l.r, l.color, 0.75 * night, 0, 0.6);
@@ -93,6 +99,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
     destroy() {
       vehicles.clear();
       marks.destroy();
+      fl.destroy();
       props.destroy();
       chunks.destroy();
     },
