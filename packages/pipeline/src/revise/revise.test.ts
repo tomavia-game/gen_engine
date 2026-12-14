@@ -32,7 +32,7 @@ const staticVerify = async (run: Parameters<typeof build>[0], sections: Paramete
   const spec = build(run, sections).spec;
   return {
     spec, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [],
-    report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won" } as never], balance: {}, checklist: [], ms: 0 },
+    report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won", seconds: 60, kills: 0, damageTaken: 0, questsDone: spec.quests.map((q) => q.id), regionsVisited: spec.regions.map((r) => r.id), bossFights: {} } as never], balance: {}, checklist: [], ms: 0 },
     ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: [], runs: [], steps: [], cut: [], authoredRegions: spec.regions.length },
   };
 };

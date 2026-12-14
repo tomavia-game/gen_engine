@@ -35,6 +35,7 @@ import { reviseAssets } from "./assets";
 import { diffSpecs } from "./diff";
 import { applyBalanceOps, biasBalance, biasFor, carriedBias, combineBias, harderBias, softenBias, type BossBias } from "./balance";
 import { confirmBalance } from "./confirm";
+import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
 import { triage, type Triage } from "./triage";
 
@@ -194,9 +195,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return done({ outcome: "unproven", reason: "That change didn't fit together into a working game, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
   }
   await run.progress("verify", "running", 45, { note: "Playtesting the new version" });
+  // Every line of the published game the request did not reach keeps its published wording (pin.ts).
+  const pinned = pinText(before, sections, written);
   let rr: RepairResult;
   try {
-    rr = await (deps.verify ?? verifyAndRepair)(run, sections);
+    rr = await (deps.verify ?? verifyAndRepair)(run, pinned);
   } catch (err) {
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
@@ -205,6 +208,9 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   debug.ladder = rr.ladder.path;
 
   /* ------------------------------------- content limits (mature games, M1) */
+  // The mature notice of the published game first (a rebuild cannot know it), then the review and markMature,
+  // which add the themes this request brought when the creator confirmed 18+.
+  rr.spec = carryOver(before, rr.spec);
   const review = await contentReview(run, rr.spec, policy);
   rr.spec = markMature(review.spec, policy);
 

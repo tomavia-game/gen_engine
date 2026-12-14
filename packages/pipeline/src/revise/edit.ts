@@ -403,6 +403,12 @@ export function renamesOf(before: Sections, after: Sections): [string, string][]
     const now = (after.skeleton[k] ?? []) as unknown[];
     for (const x of old) pair(x, now.find((y) => keyOf(y) && keyOf(y) === keyOf(x)));
   }
+  // Quest and mission titles are names too: the story settings of an open world and dialogue quote them.
+  const titled = (s: Sections) => [...(s.skeleton.quests ?? []), ...(s.open?.missions?.missions ?? [])] as unknown as { id: string; title: string }[];
+  for (const q of titled(before)) {
+    const n = titled(after).find((x) => x.id === q.id);
+    if (n && q.title.trim().length >= 3 && n.title.trim() && n.title !== q.title) out.set(q.title, n.title);
+  }
   if (before.brief.title !== after.brief.title && before.brief.title.trim().length >= 3 && after.brief.title.trim()) out.set(before.brief.title, after.brief.title);
   return [...out];
 }
