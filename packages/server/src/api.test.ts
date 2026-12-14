@@ -30,7 +30,7 @@ describe("full flow", () => {
     expect(started.status).toBe(200);
     const { job: j1 } = await body<{ job: Job }>(started);
     expect(j1.status).toBe("running");
-    expect(j1.answers).toEqual({ view: "top", camera: "chase", length: "standard", features: "interiors,bystanders", notes: "" });
+    expect(j1.answers).toEqual({ view: "top", camera: "chase", difficulty: "standard", length: "standard", features: "interiors,bystanders", notes: "" });
     const token = j1.editToken!;
     expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 
@@ -70,7 +70,7 @@ describe("full flow", () => {
     expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
-      ["assetsUrl", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
+      ["assetsUrl", "createdAt", "difficulty", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
     );
     const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
     expect(thumb.headers.get("content-type")).toBe("image/png");
@@ -128,6 +128,28 @@ describe("full flow", () => {
     } finally {
       console.error = orig;
     }
+  });
+
+  it("the difficulty answer reaches the spec, the game card and the playtest line", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "50" });
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a knight climbs a frozen mountain" })));
+    const q = job.questions!.find((x) => x.id === "difficulty")!;
+    expect(q).toMatchObject({ group: "Play", default: "standard" });
+    expect(q.advanced).toBeUndefined();
+    expect(q.options.map((o) => o.label)).toEqual(["Relaxed", "Balanced", "Tough"]);
+    const hard = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a really hard climb up a frozen mountain" })));
+    expect(hard.job.questions!.find((x) => x.id === "difficulty")!.default).toBe("tough");
+
+    // While it runs there is no line; once done the job carries the human report's sentence as is.
+    await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { difficulty: "tough" } }));
+    const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    expect(done.status).toBe("done");
+    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on try \d\.$/) });
+    const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
+    expect(game.difficulty).toBe("tough");
+    const bundle = await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))));
+    expect(bundle.spec.meta.difficulty).toBe("tough");
+    expect(bundle.human?.line).toBe(done.playtest!.line);
   });
 
   it("finishes without shots when the client never sends them", async () => {

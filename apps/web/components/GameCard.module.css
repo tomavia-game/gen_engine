@@ -113,6 +113,22 @@
   font-size: 0.8rem;
   color: var(--text-faint);
 }
+.when {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The difficulty it was made for: a quiet outlined pill, like the play page's tags. */
+.level {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 208, 143, 0.4);
+  color: var(--brass-300);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 .play {
   font-weight: 650;
   color: var(--brass-400);

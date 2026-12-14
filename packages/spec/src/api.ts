@@ -258,6 +258,11 @@ export interface Job {
   mature?: MatureInfo;
   /** This job revises an existing game (revision.ts); `prompt` is the creator's change request. Absent for a job that makes a game. */
   revision?: import("./revision").JobRevision;
+  /**
+   * Once done: what the playtests found for the difficulty the creator chose (from VerifyReport.human;
+   * `line` is HumanReport.line, one plain sentence shown as is). Absent when the human stage did not run.
+   */
+  playtest?: { difficulty: import("./human").Difficulty; line: string };
   createdAt: number;
   updatedAt: number;
 }
@@ -295,6 +300,8 @@ export interface GameRecord {
   camera?: string;
   /** The game's revisions (revision.ts). Returned only to the holder of the edit token. */
   revisions?: import("./revision").RevisionInfo;
+  /** The difficulty the game was made and playtested for (spec.meta.difficulty), for the game card and play page. Absent in older records. */
+  difficulty?: import("./human").Difficulty;
 }
 
 /** What the play page fetches from specUrl: everything needed to run the game. */

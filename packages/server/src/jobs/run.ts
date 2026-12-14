@@ -1,4 +1,4 @@
-import type { PipelineInput } from "@gen/spec";
+import type { Job, PipelineInput, PipelineOutput } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
@@ -66,6 +66,16 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
 }
 
 /**
+ * What the playtests found for the chosen difficulty, for the progress screen: the human stage's own
+ * sentence (HumanReport.line), from the report or the bundle. Nothing when the stage did not run.
+ */
+export function playtestOf(out: Pick<PipelineOutput, "report" | "bundle">): Job["playtest"] | undefined {
+  const human = out.report.human ?? out.bundle.human;
+  const line = human?.line?.trim();
+  return human && line ? { difficulty: human.difficulty, line } : undefined;
+}
+
+/**
  * Runs the pipeline for a job that has been started. Never throws: failures
  * are recorded on the job (player-facing message) and logged (detail), so a
  * Lambda async invoke is not retried into a second, paid run.
@@ -104,16 +114,33 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       create: { jobId, editTokenHash: job.editTokenHash },
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
       // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
+<<<<<<< HEAD
       ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),
       ...(out.reference ? { reference: out.reference } : {}),
     });
+=======
+      ...(isConfirmedMature(job.mature) ? { mature: true, themes: meta.themes?.length ? meta.themes : job.mature!.themes } : {}),
+      ...(out.bundle.spec.open ? { open: true } : {}),
+      ...(meta.difficulty ? { difficulty: meta.difficulty } : {}),
+      editTokenHash: job.editTokenHash,
+      jobId,
+      draftKey: keys.bundle,
+      draftAssetsKey: keys.assets,
+    };
+    await storage.putGame(game);
+    const playtest = playtestOf(out);
+>>>>>>> g-sheet
     await host.update((j) => {
       j.status = "done";
       j.gameId = gameId;
       j.pct = 100;
       j.cost = host.totalCost;
       if (out.changes?.length) j.changes = out.changes;
+<<<<<<< HEAD
       if (out.reuse?.lines.length) j.reuse = out.reuse;
+=======
+      if (playtest) j.playtest = playtest;
+>>>>>>> g-sheet
       delete j.draftBundleUrl;
       for (const s of j.stages) {
         if (s.status === "pending") s.status = "skipped";

@@ -16,7 +16,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
-| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
+| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one, the playtests' sentence for the chosen difficulty as `job.playtest` (`playtestOf`, from `report.human`) and `spec.meta.difficulty` on the game record (`difficulty`, passed on by the public record); never throws |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
 | `pipeline/` | The only import of `@gen/pipeline`, plus the fixture pipeline |
 | `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3) |
@@ -24,6 +24,8 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 ## Mature content
 
 Intake's mature themes are stored as `job.mature = { themes, confirmed: false }`. `POST /api/jobs/:id/start` takes `mature: true` (the creator's 18+ checkbox): it is honoured only when the job has themes, and then the job records `confirmed: true` and `confirmedAt`, and the pipeline gets `PipelineInput.mature`. On a job without themes it is ignored; a value that is not a boolean is a 400. No birth date or other personal detail is collected. The game record carries `mature` and `themes` when the game was made with the confirmation, for the play page's content notice and the gallery's Mature tag; published mature games are listed like any other. The fake pipeline reports themes for a few obvious words (gun, police, crime, drugs, gore, swearing).
+
+The fake pipeline's sheet asks the difficulty like the real one (default "tough" for "hard" or "brutal", "relaxed" for "easy" or "for my kid", else "standard"), writes the answer to the fixture's `meta.difficulty`, and reports a stand-in `HumanReport` (`fakeHumanReport`) in the report and the bundle, so `job.playtest` and the progress line can be seen without the verify stage.
 
 ## Design sheet and plan review
 

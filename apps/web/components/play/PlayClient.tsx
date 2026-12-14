@@ -7,6 +7,7 @@ import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { SAVANT_COPY } from "../../lib/models";
+import { difficultyLabel } from "../../lib/site";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
 import { Player } from "../player/Player";
@@ -183,6 +184,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           <span className={styles.barName}>{game.title}</span>
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
+          {difficultyLabel(game.difficulty) ? (
+            <span className={styles.levelTag} title="The difficulty it was made and playtested for" data-testid="difficulty-tag">
+              {difficultyLabel(game.difficulty)}
+            </span>
+          ) : null}
           {savant ? (
             <span className={styles.modelTag} title={SAVANT_COPY.tag} data-testid="model-tag">
               <span className="visually-hidden">Written with </span>

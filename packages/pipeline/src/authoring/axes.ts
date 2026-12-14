@@ -164,6 +164,23 @@ function recipeView(genre: GenreId): View | undefined {
 /** Words that clearly ask for a game without fighting. Atmosphere words (haunted, quiet, night) do not. */
 export const PEACEFUL_WORDS = /\b(cosy|cozy|peaceful|relax(ing|ed)?|calm|chill|gentle|wholesome|soothing|meditative|non[- ]?violent|no (combat|fighting|violence|enemies|monsters)|without (combat|fighting|violence)|for (a|my) (child|kid|toddler|little one))\b/i;
 
+/** Plain words that set the challenge: an easy game for a beginner or a child, or a hard one. */
+const EASY_WORDS = /\b(easy|beginners?|first game|relax(ing|ed)?|cosy|cozy|gentle|chill|for (a |my )?(child|children|kids?|toddler|little one|son|daughter|niece|nephew|grand(son|daughter|kids?)))\b/i;
+const HARD_WORDS = /\b(hardcore|brutal(ly)?|punishing|unforgiving|challenging|difficult|(very |really |super |extremely )?hard (game|platformer|fights?|bosses|levels?|jumps?|mode|challenge))\b/i;
+
+/**
+ * Intake's reading of the challenge, backed by the prompt's plain words: when the model did not read the
+ * difficulty as settled by the prompt, words like "hard", "brutal", "relaxing" or "for my kid" set the
+ * sheet's default. Words for both (or neither) leave the model's guess.
+ */
+export function difficultyFromPrompt(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  if (read.known.difficulty) return read;
+  const easy = EASY_WORDS.test(prompt);
+  const hard = HARD_WORDS.test(prompt);
+  if (easy === hard) return read;
+  return { known: read.known, choice: { ...read.choice, difficulty: easy ? "relaxed" : "tough" } };
+}
+
 /**
  * Engaging defaults: unless the request asks for a peaceful game, a guessed
  * (not stated) "no fighting" becomes close combat and a guessed cosy-wander
@@ -241,7 +258,8 @@ export function sheetFromIntake(o: Partial<IntakeOut>, known: Partial<AxisChoice
   const questions: OnboardingQuestion[] = [];
   const questionAxis: Record<string, SheetId> = {};
   for (const s of sheet) {
-    const mine = !s.advanced ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
+    // Difficulty keeps the sheet's own wording: its options say which player the playtests stand for.
+    const mine = !s.advanced && s.id !== "difficulty" ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
     questions.push(toQuestion(s, mine));
     questionAxis[s.id] = s.id;
   }
@@ -308,6 +326,17 @@ export interface DesignChoices {
 }
 
 const SIZES = ["S", "M", "L"] as const;
+
+/**
+ * An answer in the axis's own wording (ONBOARDING_AXES), for the prompts. The difficulty question on
+ * the sheet speaks to the creator (DIFFICULTY_SHEET: who each level is for); the brief is told the
+ * same choice in the words it has always had, so the prompts of a default game do not change.
+ */
+function axisAnswer(axis: AxisId, opt: { id: string; label: string; hint?: string }): PickedAnswer {
+  const a = axisById(axis);
+  const o = a.options.find((x) => x.id === opt.id);
+  return { question: a.question, kind: "one", picked: [o ? { label: o.label, hint: o.desc } : { label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] };
+}
 const isAxis = (id: string): id is AxisId => (AXIS_IDS as string[]).includes(id);
 
 /** The ids of a "many" answer ("a,b"), kept only when they are options, de-duplicated, at most `max`. */
@@ -356,7 +385,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
     else continue;
     decided.add(target);
-    picked.push({ question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
+    picked.push(target === "difficulty" ? axisAnswer("difficulty", opt) : { question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
   }
   // An open world's sheet has no layout question: picking a regional genre there means a regional game.
   const asksStructure = Object.values(state.questionAxis).includes("structure");

@@ -187,3 +187,19 @@ export function buildChanges(job: Pick<Job, "status" | "changes">): string[] {
 export function opensGameItself(job: Pick<Job, "status" | "gameId" | "changes">): boolean {
   return job.status === "done" && !!job.gameId && buildChanges(job).length === 0;
 }
+
+/* ------------------------------------------------------------ what the playtests found */
+
+/**
+ * The one plain sentence the playtests wrote for the chosen difficulty (`Job.playtest.line`, from the human
+ * stage of verification), shown as is once the job has it; nothing when verification did not report one.
+ */
+export function playtestLine(job: Pick<Job, "playtest">): string | undefined {
+  const line = job.playtest?.line?.trim();
+  return line || undefined;
+}
+
+/** How long a finished job that opens its game by itself waits: long enough to read the playtest line when there is one. */
+export function redirectDelay(job: Pick<Job, "playtest">, base: number): number {
+  return playtestLine(job) ? base + 3_000 : base;
+}
