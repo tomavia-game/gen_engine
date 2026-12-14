@@ -77,7 +77,11 @@ export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string,
     Array.from({ length: probe ? 1 : o.seeds }, (_, i) => humanFight(spec, world, ref, start, { ...withAdds(base, ref, adds, steerAdds ? mul : 1), [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, profile, seed * 31 + i, hints, {
       tries: probe ? 1 : limit, minutesPlayed: o.minutesPlayed, cap: pass.seconds[1] * 2, hopeless: 40, deadline: o.deadline, purse: o.purse, gunner: o.gunner,
     }));
-  return steerHumanBoss(ref, base, measure, pass, limit, { ...o, adds: steerAdds, stopWhenSame: true });
+  // Where the boss's first summoning phase begins: attempts lost before it never met its summons.
+  const phases = spec.bosses.find((b) => b.id === ref)?.phases ?? [];
+  const k = phases.findIndex((p) => p.attacks.some((x) => !!x.minion));
+  const summonsFrom = k < 0 ? undefined : k === 0 ? 100 : phases[k - 1]!.untilHpPct;
+  return steerHumanBoss(ref, base, measure, pass, limit, { ...o, adds: steerAdds, stopWhenSame: true, ...(steerAdds && summonsFrom !== undefined ? { summonsFrom } : {}) });
 }
 
 /**

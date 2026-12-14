@@ -143,6 +143,13 @@ export interface SteerOptions {
    * HUMAN_FIGHT_CAP). The search also gets `rounds` more rounds. Absent: no extension (open worlds).
    */
   extend?: () => number;
+  /**
+   * The boss's health (percent) at which its first summoning phase begins (100 when it summons from the start); absent
+   * when it summons nothing. An attempt lost before the boss got that low never met the summons, so the adds' share of
+   * the damage is measured over the attempts that did; while none has, the summons count as deciding the fight (the
+   * capped health step holds), since their share was never measured (study issue #52; code review 5).
+   */
+  summonsFrom?: number;
 }
 
 /** The damage step of a fight judged too hard; also the health step when its damage is already at the floor. */
@@ -159,7 +166,7 @@ const HARD_STEP = 0.7;
  */
 export function steerHumanBoss(
   ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean, adds?: number) => HumanFight[], pass: HumanPass, limit: number,
-  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend">,
+  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend" | "summonsFrom">,
 ): HumanBossBalance {
   const [hpLo, hpHi] = HUMAN_STEER.hp;
   const [dLo, dHi] = HUMAN_STEER.damage;
@@ -186,7 +193,8 @@ export function steerHumanBoss(
     if (verdict === "ok" && hpMul === 1 && leaning !== 0) dmgMul = leaning > 0 ? LEAN_STEP : 1 / LEAN_STEP;
     if (!o.adds) return { hpMul, dmgMul, addsMul: 1 };
     const shield = all.reduce((a, x) => a + (x.shieldSeconds ?? 0), 0) / Math.max(1, all.reduce((a, x) => a + x.seconds, 0));
-    return splitStep(splitOf(fights), { hpMul, dmgMul }, adds, verdict, shield);
+    const met = o.summonsFrom === undefined ? all : all.filter((a) => a.won || a.bossLeftPct <= o.summonsFrom!);
+    return splitStep(met.length ? addSplits(met.map((a) => a.hurt)) : splitOf(fights), { hpMul, dmgMul }, adds, verdict, shield, !met.length);
   };
   /** Simulated seconds the last full measurement cost: a round is started only when the purse still holds as much. */
   let cost = 0;
@@ -339,7 +347,8 @@ export function steerHumanBoss(
     }
     // On a tie between two fights inside the window the later one stands: the search moved the way the lean asked
     // (a tough fight the profile heals through keeps winning at once however hard it hits; it should still hit harder).
-    if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok")) best = { hp, dmg, adds, m, fights, miss: ms };
+    // (Not when the fights came out exactly as before: then the step moved nothing, and the numbers measured first stand.)
+    if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok" && !same)) best = { hp, dmg, adds, m, fights, miss: ms };
     if (same) {
       // A harder step that changed nothing just ends the search. An easing that changed nothing is no proof: the floors
       // are tried once (one more measurement), which either shows the fight too hard there or opens the search again.
@@ -384,7 +393,7 @@ export function steerHumanBoss(
  * hold no shield, or whose adds are at their floor already, steps like a boss with none (code review 5, B1). Pure: the split, the step the totals suggest, the adds' current
  * multiplier.
  */
-export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }, adds: number, verdict: HumanVerdict, shield = 0): { hpMul: number; dmgMul: number; addsMul: number } {
+export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }, adds: number, verdict: HumanVerdict, shield = 0, unseen = false): { hpMul: number; dmgMul: number; addsMul: number } {
   const sN = shareOf(split, "summons", "arena");
   let { hpMul, dmgMul } = s;
   let addsMul = 1;
@@ -412,6 +421,7 @@ export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }
   }
   // The gentler cut in health only while the adds decide the fight (their share of the damage, or of its length behind
   // a shield they hold) and can still be softened.
-  if ((sN >= HUMAN_ADDS.share || shield >= HUMAN_ADDS.shieldShare) && adds > HUMAN_ADDS.floor + 1e-9) hpMul = Math.max(hpMul, HUMAN_ADDS.hpStep);
+  // Summons no attempt has met yet (`unseen`) count as deciding it: their share was never measured.
+  if ((sN >= HUMAN_ADDS.share || shield >= HUMAN_ADDS.shieldShare || unseen) && adds > HUMAN_ADDS.floor + 1e-9) hpMul = Math.max(hpMul, HUMAN_ADDS.hpStep);
   return { hpMul, dmgMul, addsMul };
 }
