@@ -206,16 +206,26 @@ async function waitTicks(n, wallCap = 180000) {
   if (left() <= 0) throw new Budget();
 }
 
-/** The open world's streaming has caught up around the camera (bounded wait). */
+/**
+ * The picture is ready: the renderer has built the area the sim is in and faded back in (Renderer2D and
+ * Renderer3D: `cur.area`, `fadeAmt`; after an area change the old area or a blank plane shows until then),
+ * and an open world's streaming has caught up around the camera. Bounded wait; fields a build does not
+ * have count as ready.
+ */
 async function settle(wall = 30000) {
   try {
     await page.waitForFunction(() => {
       const c = document.querySelector("[data-gen-player]")?.__genPlayer;
-      const o = c?.renderer?.open;
-      return !!c?.renderer && (!o || o.pending(o.cam.fx, o.cam.fy) === 0);
+      const r = c?.renderer;
+      if (!r || !c.state) return false;
+      if (r.cur !== undefined && r.cur?.area?.id !== c.state.areaId) return false;
+      if (typeof r.fadeAmt === "number" && r.fadeAmt > 0.05) return false;
+      if (r.loading) return false;
+      const o = r.open;
+      return !o || c.state.areaId !== "open" || o.pending(o.cam.fx, o.cam.fy) === 0;
     }, null, { timeout: wall, polling: 300 });
   } catch {
-    /* still streaming: the shot shows what a person would see on this machine */
+    log({ kind: "settle-timeout", wall });
   }
 }
 
@@ -230,7 +240,7 @@ async function shot(beat, note = "", opts = {}) {
     record(beat, note, "", s);
     return "";
   }
-  if (!opts.raw && s?.open) await settle(opts.settle ?? 20000);
+  if (!opts.raw) await settle(opts.settle ?? (s?.open ? 20000 : 8000));
   // On a phone the keys the script plays with switch the HUD to its keyboard layout; a touch on an empty
   // spot of the world brings back the touch layout a player would see (as open-shell.mjs does).
   if (touch && !opts.raw && s?.mode === "playing") {
