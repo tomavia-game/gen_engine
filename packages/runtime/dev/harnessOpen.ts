@@ -39,6 +39,9 @@ async function main(): Promise<void> {
   const file = q.get("flesh") === "1" ? `${name}_flesh` : name;
   const bundle = (await (await fetch(`./dist/open3d/${file}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
   const { spec, world, assets } = bundle;
+  // nosky=1: the negative control for open sky (scripts/sky-check.mjs): every `terrain:<biome>:sky`
+  // floor becomes a plain floor, which is exactly what the renderers drew before open sky existed.
+  if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;
@@ -156,6 +159,11 @@ async function main(): Promise<void> {
       layerArt: os?.layerArt ?? 0,
     };
   }
+  // Render n more frames without stepping the sim (water, clouds and the clock's effects move; the
+  // world does not): the noise floor of scripts/sky-check.mjs.
+  (window as unknown as { __frames: (n: number) => void }).__frames = (n) => {
+    for (let i = 0; i < n; i++) r.frame(state(), [], 1, 1 / 60);
+  };
   window.__ready = true;
   if (q.get("freeze") === "1") return;
   let last = performance.now();
