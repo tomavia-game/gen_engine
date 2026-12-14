@@ -1,21 +1,30 @@
 # Round B issues
 
-17 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (71). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+20 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (71). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
 | D | 0 | 0 | 1 | 0 | 1 |
+| E | 0 | 3 | 0 | 0 | 3 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
 | K | 1 | 0 | 3 | 0 | 4 |
 | L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 4 | 10 | 1 | 17 |
+| **All** | 2 | 7 | 10 | 1 | 20 |
 
 ## Stream D
 
 | Issue | Severity | Area | What | Per-game ids |
 |---|---|---|---|---|
 | [#187](https://github.com/tomavia-game/gen_engine/issues/187) | minor | runtime | Round B: raw ids reach the player: "Use gear works sign o9" at a generated sign, "Opens the face_door" in an item text | clockwork-mouse-b-01 |
+
+## Stream E
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#190](https://github.com/tomavia-game/gen_engine/issues/190) | major | pipeline | A game made today is refused an edit as "made with an older version of the engine": a hover-bike chase request | ringside-couriers-rev1 |
+| [#191](https://github.com/tomavia-game/gen_engine/issues/191) | major | pipeline | "Make the security patrols tougher" is refused as unsupported while the page suggests "Make the game or a boss easier or harder" | ringside-couriers-rev2 |
+| [#192](https://github.com/tomavia-game/gen_engine/issues/192) | major | pipeline | An edit that adds water and one puzzle is refused because the new version "changed parts you did not ask about", and it uses an edit | drowned-archive-rev1 |
 
 ## Stream F
 
