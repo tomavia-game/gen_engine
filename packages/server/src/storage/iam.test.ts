@@ -49,6 +49,10 @@ describe("the functions' roles cover what the storage adapter asks of the table"
  * are given, or be named here as one only an operator's script makes (with the deploy role). A new
  * command class in the adapter fails this test until it is mapped to its action, and then until the
  * template grants it or it is listed as operator-only with the one method that uses it.
+ *
+ * A limit of this test: it looks for each action's name in the text of the role, not in the
+ * statement the action sits in, and it does not check that the statement's resources cover every
+ * key the adapter writes. A role that names an action on the wrong resource passes here.
  */
 describe("the functions' roles cover every action the storage adapter uses", () => {
   /** Command class -> the IAM actions it needs. */

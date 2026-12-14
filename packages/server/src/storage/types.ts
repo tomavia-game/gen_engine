@@ -203,6 +203,12 @@ export interface Storage {
 
   /** The reference card of a published game (one per game: the newest version's). */
   putReference(card: ReferenceCard): Promise<void>;
+  /**
+   * Write `card` only if the stored card is still exactly `expected` (the card as it was read).
+   * False when it is not: a publish wrote a newer card meanwhile, and a publish never loses to
+   * upkeep. The one caller is the library's upkeep (references.ts).
+   */
+  putReferenceIf(card: ReferenceCard, expected: ReferenceCard): Promise<boolean>;
   getReference(gameId: string): Promise<ReferenceCard | null>;
   /** Every stored reference card, in no particular order. */
   listReferences(): Promise<ReferenceCard[]>;

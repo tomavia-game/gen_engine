@@ -16,7 +16,6 @@
 import type { GameBundle, MatureTheme, ModelChoice, ReferenceCard } from "@gen/spec";
 import { updateGame } from "./games";
 import { draftKeys, versionKeys } from "./keys";
-import { clearUnbuildable } from "./references";
 import { IMMUTABLE, type Storage, type StoredGame } from "./storage/types";
 
 /** Why a version was made. Kept in the record's history. */
@@ -194,8 +193,6 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
  * game is out, and a card can be rebuilt from the bundle (scripts/reference-cards.ts).
  */
 async function storeReference(storage: Storage, input: PublishInput, game: StoredGame): Promise<ReferenceCard | undefined> {
-  // A new version is a new bundle: a mark that the old one's card could not be built no longer holds.
-  await clearUnbuildable(storage, game.id).catch(() => undefined);
   try {
     const base = input.reference ?? (await storage.getReference(game.id));
     if (!base) return undefined;

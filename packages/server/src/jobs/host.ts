@@ -95,9 +95,23 @@ export class JobHost implements PipelineHost {
    * read (an error's class name, never its message). Unset while the pipeline has not asked.
    */
   library?: LibraryLoad | { unread: string };
+  /**
+   * The library's upkeep this job's load started (references.ts upgradeCards), going on beside the
+   * run. Never rejects. The job waits for it, with a limit, before it writes its build record:
+   * a worker may be frozen once its handler returns.
+   */
+  libraryUpkeep?: Promise<void>;
+
+  /** Waits for the upkeep, at most `ms`; whatever is not done by then is tried again by a later job. */
+  async upkeepDone(ms = 20_000): Promise<void> {
+    if (!this.libraryUpkeep) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([this.libraryUpkeep, new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)))]);
+    if (timer) clearTimeout(timer);
+  }
 
   loadReferences(): Promise<ReferenceCard[]> {
-    return (this.references ??= loadReferenceCards(this.deps, this.env, (s) => (this.library = s)).catch((err) => {
+    return (this.references ??= loadReferenceCards(this.deps, this.env, { stats: (s) => (this.library = s), upkeep: (work) => (this.libraryUpkeep = work) }).catch((err) => {
       this.library = { unread: /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(String((err as Error)?.name)) ? (err as Error).name : "error" };
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       // Thrown on, not turned into an empty list: the pipeline goes on without references either way,

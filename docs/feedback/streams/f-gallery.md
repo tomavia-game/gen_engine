@@ -233,3 +233,13 @@ The pairs that reach the cap of 0.60 are the three city open worlds against each
 Ruling 2 (old drafts). Known gap, left as it is for Milestone 2: the creator of a draft made before automatic publishing can list it from the play page (`POST /api/games/:id/publish`, reason `manual`), and no check runs first; the stored bundle is published as it was proved on the engine that made it. Reason for leaving it: the republish check takes up to 25 seconds for an open world and the API function has 30 seconds and a third of the worker's memory, so it would have to be a worker job with its own page state. No old draft exists on the live site today.
 
 Spend: about $0.05 more for probe runs (intake calls and embeddings). Running total: $8.90 of $10.
+
+### After the review of the tip `ced1d6de` (2026-12-14, late)
+
+- R1: a revised card keeps the old card's subject label with its keywords, and no label when the old card had none (`revisedCard`); tests in `revise.test.ts` through the real card builder, including the republish that follows.
+- R2 and R3: the upkeep of older cards (`upgradeCards`) starts after the cards are handed to the run and is not waited for by it; attempts count toward the budget, not successes; the draft is the fallback bundle; a card that cannot be upgraded is marked for a week. A flaw my own test found on the way: marked cards sat at the head of the list and used up the budget, so the rest were never reached; a marked card now costs one small read and no attempt. The job waits for the upkeep, at most twenty seconds, before it writes its build record. Decision: the back-fill of missing cards stays on the waited path as before (its new cards are for this job to use); only the upgrade moved.
+- R4: `Storage.putReferenceIf` (additive on the storage seam): a card is rewritten only over the card exactly as it was read. On DynamoDB the stored JSON string is the condition, which needs no new attribute on old items.
+- R6: the unbuildable mark is keyed by game and version, so a new version starts unmarked and nothing clears marks; `clearUnbuildable` is gone.
+- A card labelled `look` never passes the subject gate (`similarity.ts`), with a test.
+- The guess that tells a request-derived unlabelled card from a look-derived one (`lookDerived` in `card.ts`: at least 80% of its keywords are the bundle's look-tag keywords) runs only on cards without a label. The lead went through the eight live cards and it comes out right for each; after the first pass every card has a label and the guess runs on nothing new.
+- A limit of the roles test, written in the test: it finds each action's name in the role's text, not in its statement, and does not check resources against keys.

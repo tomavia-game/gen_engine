@@ -184,7 +184,9 @@ export function similarity(query: ReferenceQuery, card: ReferenceCard): number {
   const ce = card.what.embedding;
   const embedded = !!(qe && ce && qe.model === ce.model && qe.vector.length === ce.vector.length);
   // Same subject, not only the same kind of game: equal sheet answers alone must never be enough.
-  const subject = kw >= REFERENCE_TUNING.subject.keywords || (embedded && cosineRaw(qe!.vector, ce!.vector) >= REFERENCE_TUNING.subject.cosineRaw);
+  // A card that says its keywords are look tags (`what.subject` "look") knows nothing of its game's subject:
+  // it never passes, whatever overlaps.
+  const subject = card.what.subject !== "look" && (kw >= REFERENCE_TUNING.subject.keywords || (embedded && cosineRaw(qe!.vector, ce!.vector) >= REFERENCE_TUNING.subject.cosineRaw));
   const cap = (score: number) => round3(subject ? score : Math.min(score, REFERENCE_TUNING.useAt - REFERENCE_TUNING.subject.below));
   if (embedded) {
     const w = REFERENCE_TUNING.weights.embedded;

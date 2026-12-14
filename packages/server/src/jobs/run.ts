@@ -74,6 +74,9 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
       settle(j);
     });
     return true;
+  } finally {
+    // The plan's load of the library may have started its upkeep: let it end before this invocation does.
+    await host.upkeepDone();
   }
 }
 
@@ -162,6 +165,8 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
         if (s.status === "running") s.status = "done";
       }
     });
+    // The library's upkeep ran beside the build; it is over long before a build is, and the record counts what it did.
+    await host.upkeepDone();
     // How the game was made, for operators (jobs/record.ts): never public, never fails the job.
     await saveBuildRecord(storage, {
       v: 1, jobId, gameId, outcome: "done", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
@@ -191,6 +196,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     }
     // What the failed run carried (the ladder, the blocking issues, the game as written), for operators.
     const detail = failureDetail(err);
+    await host.upkeepDone();
     await saveBuildRecord(storage, {
       v: 1, jobId, gameId, outcome: "failed", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
       ...(host.job.failure ? { failure: host.job.failure } : {}),

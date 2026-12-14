@@ -14,7 +14,7 @@ import { CostMeter } from "../providers/cost";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { cardStrings, specNames } from "./card";
 
-async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null | Error, mode: string | null = "all") {
+async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null | Error | "never", mode: string | null = "all") {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, {});
@@ -24,6 +24,7 @@ async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | n
     h.host.loadReferences = async () => {
       loads++;
       if (library instanceof Error) throw library;
+      if (library === "never") return new Promise<ReferenceCard[]>(() => {});
       return library;
     };
     h.host.saveReference = async () => {};
@@ -198,6 +199,18 @@ describe("the reference library, end to end", () => {
     // It still leaves its own card: the next game can use this one once the library reads again.
     expect(r.output.reference).toBeTruthy();
   });
+
+  it("a library that is only slow: the game is made, the creator is told nothing, and the record says the library did not answer in time", async () => {
+    // Real time: the run waits three seconds for the names and six for the cards.
+    const r = await make(FIXTURES.side_emberwake!, "late", "never");
+    expect(r.output.reuse).toBeUndefined();
+    const record = buildRecordOf(r.output, r.debug);
+    expect(record.references).toMatchObject({ state: "late", cards: 0 });
+    const note = "references: mode all; the library did not answer in time; the game was made without references";
+    expect(record.notes).toContain(note);
+    expect(r.output.report.issues.some((i) => i.code === "pipeline.note" && i.message === note)).toBe(true);
+    expect(r.output.reference).toBeTruthy();
+  }, 60_000);
 
   it("a game of another kind reuses nothing", async () => {
     const other = await make(FIXTURES.top_lanternfox!, "other", [card]);

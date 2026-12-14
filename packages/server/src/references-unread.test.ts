@@ -80,6 +80,20 @@ describe("a reference library that cannot be read", () => {
     expect(failed.line[0]).toMatch(/references \(failed\): library published 2, stored 2, handed over 2, written 0, missing 0; check: mode art; 2 cards read, 0 compared; nothing was close enough$/);
   });
 
+  it("older cards brought up to date beside the build are counted in that job's record and log line", async () => {
+    const server = makeTestServer({ SHOTS_WAIT_MS: "0" });
+    const first = await run(false, "knight climbs a frozen mountain", server);
+    // The first game's card as one written before a card said where its subject came from.
+    const card = (await server.deps.storage.getReference(first.end.gameId!))!;
+    const { subject: _s, ...what } = card.what;
+    await server.deps.storage.putReference({ ...card, what });
+    const second = await run(false, "knight climbs a frozen mountain", server);
+    expect(second.end.status).toBe("done");
+    expect(second.record.library).toEqual({ published: 1, stored: 1, cards: 1, written: 0, missing: 0, upgraded: 1 });
+    expect(second.line[0]).toMatch(/handed over 1, written 0, missing 0, brought up to date 1; check: /);
+    expect((await server.deps.storage.getReference(first.end.gameId!))!.what.subject).toBe("request");
+  });
+
   it("a published game without a card gets one from the next job that reads the library, and the record counts it", async () => {
     const server = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const first = await run(false, "knight climbs a frozen mountain", server);
