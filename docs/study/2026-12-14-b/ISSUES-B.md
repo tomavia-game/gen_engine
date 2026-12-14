@@ -1,20 +1,21 @@
 # Round B issues
 
-11 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (30). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+13 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (42). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
-| F | 0 | 1 | 0 | 0 | 1 |
+| F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
-| K | 1 | 0 | 2 | 0 | 3 |
+| K | 1 | 0 | 3 | 0 | 4 |
 | L | 1 | 0 | 3 | 0 | 4 |
-| **All** | 2 | 4 | 5 | 0 | 11 |
+| **All** | 2 | 4 | 7 | 0 | 13 |
 
 ## Stream F
 
 | Issue | Severity | Area | What | Per-game ids |
 |---|---|---|---|---|
 | [#171](https://github.com/tomavia-game/gen_engine/issues/171) | major | server | Round B: an open world that cannot be proven still tells the creator only "Something went wrong" | sky-shepherd-b-02 |
+| [#185](https://github.com/tomavia-game/gen_engine/issues/185) | minor | server | Round B: the visual check is skipped without a word: the page's screenshots arrive 0.2 s after the job finishes and are refused with 409 | cannery-row-b-02 |
 
 ## Stream I
 
@@ -31,6 +32,7 @@
 | [#169](https://github.com/tomavia-game/gen_engine/issues/169) | blocker | pipeline | Round B: the sky-islands open world fails to build on the Milestone 1 site after 453 s and $2.13 | sky-shepherd-b-01 |
 | [#182](https://github.com/tomavia-game/gen_engine/issues/182) | minor | sim | Round B: off their own Rain Skimmer, the guide sends the player 25 m back to "the Rain Skimmer at Nix's Loft", and taking that one is a theft | ringside-couriers-b-01 |
 | [#183](https://github.com/tomavia-game/gen_engine/issues/183) | minor | sim | Round B: a giver with two activities only ever offers the first: Parcel Run can never be taken while Dex has the Koi Charm Hunt | ringside-couriers-b-02 |
+| [#184](https://github.com/tomavia-game/gen_engine/issues/184) | minor | sim | Round B: the first mission's Liquor Truck is parked on the tavern's doorway: walking to it takes the player inside, 56 s for 4 tiles | cannery-row-b-01 |
 
 ## Stream L
 
