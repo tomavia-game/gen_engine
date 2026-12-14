@@ -47,10 +47,21 @@ export function initScript(o) {
     const sim = c?.sim;
     if (!sim || sim.__studyTap) return;
     const orig = sim.drainEvents.bind(sim);
+    // The wreck scenario's blast hold (live/wreck.mjs): armed with a vehicle id (st.wreckArm), the tick its
+    // destruct event says "wreck" freezes the sim right there (st.hold): the player's frame loop is held
+    // (switching) and further steps of the loop's batch do nothing, so the script finds the sim at the blast
+    // tick however late it looks, and steps on from there itself with __realStep.
+    const realStep = sim.step.bind(sim);
+    sim.__realStep = realStep;
+    sim.step = (f) => (st.hold ? undefined : realStep(f));
     sim.drainEvents = () => {
       const ev = orig();
       for (const e of ev) {
         st.counts[e.t] = (st.counts[e.t] || 0) + 1;
+        if (e.t === "destruct" && e.stage === "wreck" && st.wreckArm && !st.hold && (st.wreckArm.id < 0 || e.id === st.wreckArm.id)) {
+          st.hold = { tick: sim.state.tick, id: e.id, ref: e.ref, x: e.x, y: e.y, dir: e.dir, cause: e.cause };
+          c.switching = true;
+        }
         // The game ended: from this moment no key or click of the script reaches the page, so nothing can
         // land on the end card's focused "Play again" (the run records the card and stops).
         if (e.t === "end" && !st.ended) {

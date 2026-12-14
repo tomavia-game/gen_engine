@@ -45,6 +45,8 @@
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
 //                      --wreck-cameras chase,overhead,first  --wreck-start-hp 0.35 (weakened after the intact shot)
 //                      --wreck-2d (a frame of the husk with the graphics set to 2D at the end)
+//                      --wreck-time day|night: first bring the game clock there as a player can (wait, up to
+//                      --wreck-wait-max sim seconds, default 900; for day also sleep at a safehouse or bed nearby)
 //   --title-only       load the page, take the content notice and the title at --size with the DOM pass
 //                      (anything drawn over the start or Continue button), and stop
 //   --with-save        first play a minute (--with-save-sec) so a browser save exists, reload, then go on
@@ -81,7 +83,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "play-size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec", "passive-spot"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "play-size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "wreck-time", "wreck-wait-max", "react", "with-save-sec", "passive-spot"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -238,8 +240,9 @@ async function waitTicks(n, wallCap = 180000) {
         const c = document.querySelector("[data-gen-player]")?.__genPlayer;
         const s = c?.state;
         if (!s) return false;
-        // Frozen worlds do not tick: menus, offers, the failed card, dialogue in open worlds, pause.
-        if (c.paused || !["playing", "transition", "sleep"].includes(s.mode)) return true;
+        // Frozen worlds do not tick: menus, offers, the failed card, dialogue in open worlds, pause, and the
+        // wreck scenario's blast hold (page.mjs) until the script releases it.
+        if (c.paused || window.__study?.hold || !["playing", "transition", "sleep"].includes(s.mode)) return true;
         return s.tick >= t;
       },
       target,
@@ -525,7 +528,7 @@ try {
   run.firstTick = 0;
   const scenario = arg("scenario", "");
   if (scenario === "wreck") {
-    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "chase,overhead,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out, also2d: flag("wreck-2d") });
+    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "chase,overhead,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out, also2d: flag("wreck-2d"), time: arg("wreck-time", ""), waitMax: Number(arg("wreck-wait-max", "900")) });
   } else if (scenario) throw new Error(`unknown --scenario ${scenario}`);
   const states = scenario ? [] : resolveStates(fromState, runDir);
   if (states.length) run.segments = [];
