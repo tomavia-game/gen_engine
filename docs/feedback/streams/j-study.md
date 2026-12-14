@@ -166,3 +166,4 @@ Every game the bots "won" has at least one way it is not the game that was asked
 | #47 | F | 9cb6512, 2d6edb11 | A failed job shows a sentence for its kind of failure; `GET /api/jobs/:id` carries `failure`; an operator can read the build record |
 | #35 | L | (in progress) | Found in 30 of 34 stored regional games, not three; the fix is an engine rule, so round A's regional games play their second stage for real after the deploy: replay them |
 | controls sheet | D | (in progress) | Summary names the nearest preset ("Arrow keys, 1 change"); the status says where a displaced key went; "R Shift" label |
+| #90, #91 | C | 4cbfe7e, 021dda8 | Woolwind: a ridden goat is "Ride to"; riding over a doorway does not enter. Driving also changed (acceleration, rolling, wall deflection, wrecks stay; chase and first-person cameras follow the car's heading): send handling findings from the real-player pass to C |

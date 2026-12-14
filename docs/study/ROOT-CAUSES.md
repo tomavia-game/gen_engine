@@ -40,6 +40,22 @@ Group entries under the area headings below, in issue order. An issue that stays
 
 ## sim
 
+### #90: "Drive to" for a goat you ride: mounts are worded as cars
+- **Seen in:** sky-shepherd, round A; severity minor; area sim (with pipeline)
+- **Symptom:** Woolwind tells the player to "Drive to the Long Rope Bridge" on a ridden sky-goat.
+- **Root cause:** every engine-written line about vehicles had car words written into it, with two unrelated special cases for mounts; in Woolwind the drive stages came from the ladder turning escorts into drives, and the pipeline's `openStepPhrase` then wrote "Drive to". Not caught because the tests used only the city fixture and no text check ties the verb to the vehicle kind.
+- **Fix:** one table `VEHICLE_WORDS` (`packages/spec/src/vehicle-words.ts`: drive, ride, sail; get in or on) used by the sim's guide and mission lines and the pipeline's text pass. Commit 4cbfe7e (stream C, branch `claude/dazzling-turing-xmvez6-mechanics`). Still open: compile's default stage text says "Drive to" when a model leaves a stage line empty, and model-written dialogue is not checked for the verb.
+- **Check:** `packages/sim/src/guide/ride.test.ts` (9 cases) and `packages/pipeline/src/text/open-text.test.ts`.
+- **Round C:** (to be replayed)
+
+### #91: Riding a mount over a building's doorway takes the rider inside on foot
+- **Seen in:** sky-shepherd, round A; severity minor; area sim
+- **Symptom:** the Wind Road Race starts on a mill's doorstep; riding over the doorway puts the player inside on foot and the mount is left behind.
+- **Root cause:** `checkExits` took any exit the player's centre touched, and a driver's centre is the vehicle's, so every vehicle kind entered buildings and left the vehicle behind (cars too). Not caught because no test drove over a door, and activities such as races are not part of the build's proof.
+- **Fix:** a riding or driving player does not take an exit; a hint and the guide line say to get off first. Commit 021dda8 (stream C).
+- **Check:** `packages/sim/src/open/vehicles/doorway.test.ts` (8 cases, including a race started mounted on a doorstep).
+- **Round C:** (to be replayed)
+
 ## worldgen
 
 ## runtime
