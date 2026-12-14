@@ -144,7 +144,6 @@ One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per stu
 ## What is left (after hand-in 2)
 
 - Accelerate, Brake and the steering still follow the move rows (the pad's triggers and stick are fixed); own rows for them would need a second driving input model in `drive.ts`.
-- Design review 31: a test that pins `[data-gen-player].__genPlayer`.
 - Code review 5: the controls route takes the token from the header only.
 - The 409 during a revision reads `game.revisingJobId`; switch to stream E's `activeRevision()` when it is on the integration branch.
 - Study issues #50, #114, #115.
