@@ -1747,6 +1747,127 @@
    }
   },
   {
+   "id": "elements--gpt-6.1-terra--20261214-d97e585",
+   "file": "runs/elements/gpt-6.1-terra--20261214-d97e585.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.1-terra",
+    "label": "GPT-6.1 Terra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.1-terra"
+    }
+   },
+   "date": "2026-12-14T07:45:38.139Z",
+   "commit": "d97e5850a805da3490e4b9d6cb74e2702a061ec4",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.1972,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.024648,
+     "min": 0.01869,
+     "max": 0.03128,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 13.25,
+     "min": 11.02,
+     "max": 18.31,
+     "n": 8
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picksProven": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 26.015,
+     "min": 16.8,
+     "max": 38.26,
+     "n": 8
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.024649,
+     "min": 0.01869,
+     "max": 0.03128,
+     "n": 8
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    }
+   }
+  },
+  {
    "id": "elements--gpt-6.2-sol--20261214-2b592aa",
    "file": "runs/elements/gpt-6.2-sol--20261214-2b592aa.json",
    "suite": "elements",
@@ -5838,5 +5959,5 @@
    }
   }
  ],
- "totalSpendUsd": 12.6817
+ "totalSpendUsd": 12.8789
 }
