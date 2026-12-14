@@ -5,6 +5,8 @@
  * - Phases end at their `untilHpPct`; a phase change is invulnerable, cancels
  *   the current attack and the boss's projectiles, and has its own hit-stop.
  *   During the intro and a phase change the boss's body does no contact damage.
+ * - With FEEL.bossBodyInAttackOnly the body hurts only while a `body` pattern strikes (registry.ts); in every
+ *   other state it is harmless and passable (updateBoss enforces it after each tick).
  * - After every attack the boss recovers for at least FAIR.minRecovery.
  * - Every attack telegraphs through the pattern helpers (FAIR.minTell).
  * - Minions are capped at FAIR.maxMinions (boss/helpers spawnMinion).
@@ -24,7 +26,7 @@ import { clearTells, sense } from "../ai/helpers";
 import { enemyPhysics } from "../ai/kernel";
 import { patternFor } from "./registry";
 import { BOSS_MOVES } from "./movement";
-import { atkDamage, bossDef } from "./helpers";
+import { atkDamage, bossDef, restContact } from "./helpers";
 import { kill } from "../combat/damage";
 import { memory } from "../area";
 import { pct } from "../stats";
@@ -138,7 +140,7 @@ function endAttack(g: Game, e: Entity): void {
   }
   b.atk = -1;
   clearTells(e);
-  e.dmg = b.contact;
+  e.dmg = restContact(e);
 }
 
 function chooseAttack(g: Game, e: Entity): boolean {
@@ -191,7 +193,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.6;
-        e.dmg = b.contact;
+        e.dmg = restContact(e);
       }
       break;
     case "transition":
@@ -204,7 +206,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.5;
-        if (FEEL.bossCalm) e.dmg = b.contact;
+        if (FEEL.bossCalm) e.dmg = restContact(e);
       }
       break;
     case "idle":
@@ -223,6 +225,9 @@ export function updateBoss(g: Game, e: Entity): void {
       break;
     }
   }
+  // A boss's body is not an attack: outside a body pattern's strike it shows no tell, so it does not hurt,
+  // whatever a pattern or movement left in e.dmg this tick. contactDamage runs after every entity has moved.
+  if (FEEL.bossBodyInAttackOnly && !bodyAttacking(g, e)) e.dmg = 0;
   setFlag(e, Flag.Invulnerable, b.invuln);
   setFlag(e, Flag.Enraged, b.enraged);
   enemyPhysics(g, e, false);
@@ -232,6 +237,14 @@ export function updateBoss(g: Game, e: Entity): void {
   }
   const s = g.d.state;
   if (s.boss && g.d.bossId === e.id) s.boss.hp = Math.max(0, Math.ceil(e.hp));
+}
+
+/** Is the boss inside an attack whose body is the damage (registry `body`)? The pattern itself times the strike. */
+function bodyAttacking(g: Game, e: Entity): boolean {
+  const b = e.boss!;
+  if (b.st !== "attack" || b.atk < 0) return false;
+  const atk = attacks(g, e)[b.atk];
+  return !!atk && !!patternFor(atk.pattern).body;
 }
 
 /** Called by the damage pipeline after hp changed. Returns true when the boss should die. */

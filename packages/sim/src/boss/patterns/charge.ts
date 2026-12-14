@@ -6,7 +6,7 @@
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, centerY, endTell, halt, sense, tellReady } from "../../ai/helpers";
-import { atkDamage, bossTellStart } from "../helpers";
+import { bodyStrike, bossTellStart, restContact } from "../helpers";
 import { HIT_L, HIT_R, HIT_D, HIT_U } from "../../world/collide";
 
 function lineDir(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2]): number {
@@ -19,6 +19,8 @@ function lineLen(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<Bos
 }
 
 export const charge: BossPatternModule = {
+  // The body is the attack: the dash along the line telegraph.
+  body: true,
   start(b, atk, g) {
     sense(b, g);
     const dir = lineDir(b, g);
@@ -46,7 +48,7 @@ export const charge: BossPatternModule = {
       if (!tellReady(tg)) return false;
       endTell(b, tg, 3);
       p.st = "dash";
-      b.dmg = atkDamage(g, b, atk);
+      bodyStrike(g, b, atk);
       setAnim(b, "dash");
       return false;
     }
@@ -61,7 +63,7 @@ export const charge: BossPatternModule = {
         g.emit({ t: "move_fx", fx: "land", id: b.id, x: b.x, y: b.y });
         p.st = "stun";
         p.t = 0.7;
-        b.dmg = b.boss!.contact;
+        b.dmg = restContact(b);
         halt(b, g);
         setAnim(b, "stun");
         return false;
@@ -69,7 +71,7 @@ export const charge: BossPatternModule = {
       if (p.dist >= p.len + 1) {
         p.st = "slow";
         p.t = 0.25;
-        b.dmg = b.boss!.contact;
+        b.dmg = restContact(b);
       }
       return false;
     }
@@ -79,6 +81,6 @@ export const charge: BossPatternModule = {
     return p.t <= 0;
   },
   end(b) {
-    b.dmg = b.boss!.contact;
+    b.dmg = restContact(b);
   },
 };

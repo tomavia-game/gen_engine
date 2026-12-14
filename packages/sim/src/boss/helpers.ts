@@ -6,6 +6,7 @@ import { bal, bossDamage, bossTell } from "../stats";
 import { regionDifficulty, spawnEnemy } from "../spawn";
 import { startTell } from "../ai/helpers";
 import type { Telegraph } from "@gen/spec";
+import { FEEL } from "../feel";
 
 export function bossDef(g: Game, b: Entity): Boss {
   return g.spec.bosses.find((x) => x.id === b.ref)!;
@@ -49,3 +50,18 @@ export function spawnMinion(g: Game, b: Entity, ref: string, x: number, y: numbe
 
 /** Bosses move a little faster when enraged. */
 export const bossSpeed = (b: Entity) => (b.ai.speed as number) * (b.boss!.enraged ? 1.3 : 1);
+
+/**
+ * What the boss's body deals when none of its body attacks is striking. The old rule: `contact`, in every state
+ * but dormant and intro. With FEEL.bossBodyInAttackOnly: nothing, since a body at rest shows no tell. Every write
+ * that puts a boss's body back at rest goes through this, so the switch off is the old behaviour exactly.
+ */
+export const restContact = (b: Entity): number => (FEEL.bossBodyInAttackOnly ? 0 : b.boss!.contact);
+
+/**
+ * The body itself strikes: called by a pattern marked `body` in boss/registry.ts once its tell has run
+ * (tellReady), for the active part of the attack only; the pattern returns the body to restContact after it.
+ */
+export function bodyStrike(g: Game, b: Entity, atk: BossAttack): void {
+  b.dmg = atkDamage(g, b, atk);
+}

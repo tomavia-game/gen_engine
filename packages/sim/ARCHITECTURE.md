@@ -681,6 +681,19 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
   via `spawnMinion`, phase transitions clear the boss's projectiles, and during
   the intro and a phase transition the boss's body does no contact damage.
+- A boss's body is not an attack (`FEEL.bossBodyInAttackOnly`, on): it deals
+  contact damage only while a pattern marked `body: true` in `boss/registry.ts`
+  strikes (today `charge` and `dash_combo`, through `bodyStrike` once the tell
+  has run). Idle, stalking, recovering, in a transition, intro or dormant it is
+  harmless and passable; `updateBoss` zeroes `e.dmg` after every tick outside a
+  body strike. Off: the old rule (contact damage in every state but dormant and
+  intro). Harmless also in a body attack's wind-up (until its tell has run)
+  and in its stun and slow-down; the strike's reach is the line its tell drew
+  (`dash_combo` exactly; `charge` draws to where the body's centre stops, so its
+  front half runs past the drawn end). Ordinary enemies and minions keep their
+  contact damage: a boss is fought at close range for a minute or more, an enemy
+  for seconds, so an untelegraphed body costs far more in a boss fight. The body
+  was never solid (contact damage does not block or push) and is not now.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype
@@ -782,8 +795,13 @@ swarm is tiny). Use `spawnEnemy(g, ref, x, y, true)` to create minions (cap them
 Rules the machine enforces around your pattern (`boss/machine.ts`):
 - `start` is only called in the `idle` state after recovery; `update` runs each
   tick until it returns true; then `end`, telegraphs cleared, contact damage
-  restored to `b.boss.contact`, recovery `max(FAIR.minRecovery, FEEL.bossBaseRecovery)`.
+  back at rest (`restContact(b)`: 0 with `FEEL.bossBodyInAttackOnly`, else
+  `b.boss.contact`), recovery `max(FAIR.minRecovery, FEEL.bossBaseRecovery)`.
 - Phase changes interrupt you (call `end`, clear telegraphs and boss shots).
+- If the body itself is your attack, mark the module `body: true`, raise the
+  body's damage with `bodyStrike(g, b, atk)` only after `tellReady`, make the
+  tell cover the body's path, and return it to `restContact(b)` when the strike
+  ends. Any other pattern hurts through `strike`, shots and zones only.
 - Optional `canStart(b, atk, g)` to veto (e.g. summon at the minion cap).
 - `passive: true` patterns (like `enrage`) implement `apply(b, atk, g)` and are
   applied when their phase begins (and on fight start); they never enter the
