@@ -8,7 +8,8 @@ finds close games during generation (design: `docs/feedback/streams/f-gallery.md
 |---|---|
 | `keywords.ts` | `keywordsOf(prompt)`: lowercase content words, names and protected names removed; `conceptLine(...)`: the line the embedding is made from, assembled from axis ids and keywords |
 | `axes.ts` | `axesRecord(run.axes)` (string axes; the mood becomes `tone`, the free-text tone never enters) and `inferAxes(spec)` for games made before cards |
-| `card.ts` | `buildReferenceCard({ bundle, report, axes, prompt, mature, repair })`, `cardStrings(card)` |
+| `card.ts` | `buildReferenceCard({ bundle, report, axes, prompt, mature, repair })`, `cardStrings(card)` (without `taken`; `{ withTaken: true }` for the tests), `takenOf(spec)` |
+| `names.ts` | Names already used (ruling 21): `takenNames(cards, query)`, `loadTakenNames(...)` (in `prepareRun`), `takenNamesBlock(names)`, `briefCollisions`, `collisionNotes` |
 | `embed.ts` | `embedText`, `withEmbedding`: `text-embedding-3-small`, 256 dimensions; undefined on any failure |
 | `similarity.ts` | `REFERENCE_TUNING` (every number), `similarity`, `closest`, `lookMatch` |
 | `query.ts`, `pack.ts` | `queryOf(...)`, `buildPack(query, cards)` (null below the threshold) |
@@ -17,7 +18,7 @@ finds close games during generation (design: `docs/feedback/streams/f-gallery.md
 
 Rules the tests hold:
 
-- **No story text.** A card never holds a title, name, line, quest text, story bible content or
+- **No story text** (except `taken`, the game's own names, kept only so later games avoid them and never copied into a pack). A card never holds a title, name, line, quest text, story bible content or
   entity id. Entities appear by role, vocabulary id and position; look tags lose any proper name
   of the game and every capitalised word; keywords lose every word of any name in the spec.
   Generated sprites get a positional id (`ref:<n>`, `ref:<gameId>:<n>` in a pack) and their look

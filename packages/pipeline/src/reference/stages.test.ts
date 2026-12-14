@@ -14,6 +14,8 @@ import { intake } from "../stages/intake";
 import { idPlan, stageBrief, stageSkeleton } from "../stages/design";
 import { startEarlyFill } from "../stages/fill";
 import { stageBriefOpen, stageOpenParts } from "../stages/open";
+import { stageStory } from "../stages/story";
+import { NAMES_HEADER, takenNamesBlock } from "./names";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
 import type { JsonRequest } from "../providers/types";
@@ -21,7 +23,7 @@ import { FakeModels, VirtualClock, fakeHost, fakeStory } from "../testing/fake";
 import { REFERENCE_HEADER, referenceBlock } from "./block";
 import { samplePack } from "./fixture";
 
-async function stageRequests(spec: GameSpec, references: ReferencePack | null | "absent", opts: { story?: boolean; notes?: string } = {}): Promise<JsonRequest[]> {
+async function stageRequests(spec: GameSpec, references: ReferencePack | null | "absent", opts: { story?: boolean; notes?: string; taken?: string[] } = {}): Promise<JsonRequest[]> {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter);
@@ -29,8 +31,10 @@ async function stageRequests(spec: GameSpec, references: ReferencePack | null | 
   const i = await intake("a test game", h.host, { models, meter, clock });
   const { run } = await prepareRun({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7, ...(opts.notes ? { notes: opts.notes } : {}) }, h.host, { models, meter, clock });
   if (references !== "absent") run.references = references;
+  if (opts.taken) run.takenNames = opts.taken;
   const brief = decompile(spec).brief;
   await stageBrief(run);
+  if (run.open) await stageStory(run, brief);
   await stageSkeleton(run, brief);
   await startEarlyFill(run, brief, idPlan(brief)).encounters;
   if (run.open) {
@@ -89,6 +93,30 @@ describe("writing stages and the reference pack", () => {
         touched++;
       });
       expect(touched).toBeGreaterThanOrEqual(open ? 6 : 5);
+    });
+  }
+
+  for (const c of CASES) {
+    const label = `${c.name}${c.story ? " (missions by act)" : ""}`;
+    it(`${label}: taken names reach the brief and the story bible only; an empty list sends the same bytes`, async () => {
+      const spec = FIXTURES[c.name]!;
+      const taken = ["Nib", "Weight Shaft"];
+      const absent = await stageRequests(spec, "absent", { story: c.story });
+      const empty = await stageRequests(spec, "absent", { story: c.story, taken: [] });
+      expect(bytes(empty)).toEqual(bytes(absent));
+      for (const q of absent) expect(q.context ?? "", q.label).not.toContain(NAMES_HEADER);
+      const named = await stageRequests(spec, "absent", { story: c.story, taken });
+      expect(named.map((q) => q.label)).toEqual(absent.map((q) => q.label));
+      let touched = 0;
+      named.forEach((q, i) => {
+        const before = absent[i]!;
+        expect({ system: q.system, user: q.user, schema: q.schema }, q.label).toEqual({ system: before.system, user: before.user, schema: before.schema });
+        if (q.label !== "brief" && q.label !== "story") return void expect(q.context, q.label).toEqual(before.context);
+        const block = takenNamesBlock(taken);
+        expect(q.context, q.label).toBe(before.context ? `${before.context}\n\n${block}` : block);
+        touched++;
+      });
+      expect(touched).toBe(spec.open ? 2 : 1);
     });
   }
 

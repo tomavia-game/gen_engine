@@ -43,6 +43,7 @@ import { offeredCombinations } from "./reference/block";
 import { buildReferenceCard } from "./reference/card";
 import { referenceCheck } from "./reference/check";
 import { withEmbedding } from "./reference/embed";
+import { collisionNotes, loadTakenNames } from "./reference/names";
 import { reuseNote } from "./reference/reuse";
 
 /**
@@ -165,6 +166,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
       }
     },
   };
+  // Names close published games already took (reference/names.ts, ruling 21): known before any brief is written.
+  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, mature: !!policy.mature, log });
+  if (taken.length) run.takenNames = taken;
   return { run, state, models, meter, deadline, policy };
 }
 
@@ -275,6 +279,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
   // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
   bundle.spec = applyControls(bundle.spec, input.controls);
+  // A name the finished game still shares with a close published game is reported, never renamed in code (it sits inside dialogue).
+  run.notes.push(...collisionNotes(bundle.spec, run.takenNames));
   if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
   for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   const cost = meter.total();
