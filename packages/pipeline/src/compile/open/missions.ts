@@ -215,6 +215,8 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
   const landmarks = w.spec.regions.flatMap((r) => r.landmarks.map((l) => l.id));
   const elsewhere = (not: string) => landmarks.find((l) => l !== not && l !== w.home) ?? landmarks[0] ?? "";
+  const chaseFrom = (q: Quest, to: string) => chaseStartPlace(w.spec, w.home, q, to);
+  const fairChaseStart = (q: Quest, at: string, to: string) => fairChasePlace(w.spec, w.home, q, at, to);
   for (const q of missions) {
     for (const st of q.stages) {
       const ob = st.objective;
@@ -228,8 +230,17 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         st.begin = [...cur.filter((x) => x.do !== "call"), a].slice(0, 2).concat(cur.filter((x) => x.do === "call"));
       };
       if ((ob.type === "steal" || ob.type === "chase") && w.spec.vehicles.some((v) => v.id === ob.ref) && !has("spawn_vehicle", ob.ref)) {
-        add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
+        add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: ob.type === "chase" ? chaseFrom(q, ob.to) || elsewhere(ob.to) : elsewhere(ob.to), text: "" });
         fix(`mission ${q.id}: ${ob.type} stage spawns its vehicle ${ob.ref}`);
+      } else if (ob.type === "chase") {
+        // A chase run from where the mission is taken, or from beside its finish line, is over before the player
+        // has a ride or a ram in (round A, ringside-couriers-04): the target starts in another district.
+        const sp = begins.find((a) => a.do === "spawn_vehicle" && a.ref === ob.ref);
+        const from = sp && !fairChaseStart(q, sp.at, ob.to) ? chaseFrom(q, ob.to) : "";
+        if (sp && from) {
+          fix(`mission ${q.id}: chase of ${ob.ref} starts at ${from}, not ${sp.at || "beside the player"}, a district away from where it ends`);
+          sp.at = from;
+        }
       }
       if (ob.type === "chase" && w.spec.enemies.some((e) => e.id === ob.ref) && !has("spawn_enemy", ob.ref)) {
         add({ do: "spawn_enemy", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
@@ -606,4 +617,38 @@ export function openStageText(ob: { type: string; ref: string; to: string; n: nu
     case "buy": return `Buy the ${name("property", ob.ref) || "place"}`;
     default: return "";
   }
+}
+
+/** What the chase helpers read of a spec. */
+type ChaseWorld = Pick<GameSpec, "regions" | "npcs">;
+
+/** The open district a route objective ends in: a region off the roads ends at the open district's door to it. */
+function endDistrict(spec: ChaseWorld, to: string): string | undefined {
+  const r = spec.regions.find((x) => x.id === to || x.landmarks.some((l) => l.id === to));
+  if (!r || r.layout === "top_open") return r?.id;
+  return spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id))?.id;
+}
+
+/**
+ * Is `at` a fair place for a chase target to start: a named place in an open district other than the one the
+ * chase ends in and the one the mission is taken in, and not the home? A chase run from where the mission is
+ * taken, or from beside its finish line, is over before the player has a ride or a ram in (round A,
+ * ringside-couriers-04). Judged from the spec's districts, before the world is built.
+ */
+export function fairChasePlace(spec: ChaseWorld, home: string, q: Quest, at: string, to: string): boolean {
+  const districtOf = (id: string) => spec.regions.find((r) => r.id === id || r.landmarks.some((l) => l.id === id));
+  const r = districtOf(at);
+  if (!at || !r || r.layout !== "top_open" || at === home) return false;
+  const start = spec.npcs.find((n) => n.id === q.mission?.giver)?.at || q.mission?.at || "";
+  return at !== start && r.id !== endDistrict(spec, to) && r.id !== districtOf(start)?.id;
+}
+
+/** The first fair place for a chase target to start (fairChasePlace), or "" when the world has none. */
+export function chaseStartPlace(spec: ChaseWorld, home: string, q: Quest, to: string): string {
+  for (const r of spec.regions) {
+    if (r.layout !== "top_open") continue;
+    const l = r.landmarks.find((x) => fairChasePlace(spec, home, q, x.id, to));
+    if (l) return l.id;
+  }
+  return "";
 }

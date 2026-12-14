@@ -131,6 +131,28 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(st.begin!.some((b) => b.do === "spawn_vehicle" && b.ref === "courier_van")).toBe(true);
   });
 
+  it("starts a chase target a district away from where the mission is taken and where the chase ends (round A, ringside-couriers-04)", () => {
+    const district = (spec: GameSpec, id: string) => spec.regions.find((r) => r.landmarks.some((l) => l.id === id))!.id;
+    const startOf = (c: Authoring, at: string) => {
+      const m = c.open!.missions!.missions.find((x) => x.id === "m3_runner")!;
+      m.stages[0]!.begin = { do: at === "-" ? "" : "spawn_vehicle", ref: at === "-" ? "" : "runner_car", n: 1, at: at === "-" ? "" : at, text: "" };
+      const { spec, repairs } = compile(c);
+      const st = spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!;
+      return { spec, at: st.begin!.find((b) => b.do === "spawn_vehicle" && b.ref === "runner_car")!.at, repairs };
+    };
+    // Written with no spawn, and written at the giver's own door: both start a district away from both ends.
+    for (const at of ["-", "rooks_garage"]) {
+      const r = startOf(city(), at);
+      const giver = r.spec.npcs.find((n) => n.id === "rook_tamsin")!.at;
+      expect(district(r.spec, r.at)).not.toBe(district(r.spec, giver));
+      expect(district(r.spec, r.at)).not.toBe(district(r.spec, "lighthouse_point"));
+      expect(r.at).not.toBe(r.spec.open!.home);
+      if (at !== "-") expect(r.repairs.join(" ")).toMatch(/chase of runner_car starts at .+, not rooks_garage/);
+    }
+    // A fair place as written stays.
+    expect(startOf(city(), "glass_plaza").at).toBe("glass_plaza");
+  });
+
   it("creates the home landmark, district settings and points of interest when the settings stage failed", () => {
     const a = city();
     a.open = { ...a.open!, briefOpen: null };

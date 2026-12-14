@@ -22,6 +22,7 @@ import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport }
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
+import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
 import { obtainable } from "../compile/open/flesh/settle";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
@@ -128,6 +129,38 @@ function soften(st: QuestStage): string | null {
   delete st.timer;
   st.fail = [];
   return "no timer and no fail conditions";
+}
+
+/**
+ * Step 1 for a chase that failed: the chase as written, made fair. The target starts a district away from where
+ * the chase ends and from where the mission is taken (compile's rule, for a stage the model placed), and a
+ * player whose own ride is slower than the target is handed the fastest vehicle anyone may drive (no siren) at
+ * the mission's place. Only then softened, and only then a drive: the creator asked for a chase.
+ */
+function fairChase(spec: GameSpec, q: Quest, k: number): string | null {
+  const st = q.stages[k]!;
+  const o = st.objective;
+  if (o.type !== "chase") return null;
+  const done: string[] = [];
+  const begin = st.begin ?? [];
+  const sp = begin.find((a) => (a.do === "spawn_vehicle" || a.do === "spawn_enemy") && a.ref === o.ref);
+  const home = spec.open?.home ?? "";
+  if (sp && !fairChasePlace(spec, home, q, sp.at, o.to)) {
+    const at = chaseStartPlace(spec, home, q, o.to);
+    if (at) {
+      sp.at = at;
+      done.push(`the target starts at ${at}`);
+    }
+  }
+  const target = spec.vehicles?.find((v) => v.id === o.ref);
+  const own = spec.vehicles?.find((v) => v.id === spec.open?.startVehicle);
+  const fastest = [...(spec.vehicles ?? [])].filter((v) => !v.siren && v.kind !== "boat" && v.id !== o.ref).sort((a, b) => b.speed - a.speed)[0];
+  const at = missionPlace(spec, q);
+  if (target && fastest && (!own || own.speed < target.speed) && fastest.speed > (own?.speed ?? 0) && !begin.some((a) => a.do === "give_vehicle") && at && inOpen(spec, at)) {
+    st.begin = [...(st.begin ?? []), { do: "give_vehicle", ref: fastest.id, n: 0, at, text: "" }];
+    done.push(`the stage gives ${fastest.id} at ${at}`);
+  }
+  return done.length ? `chase made fair: ${done.join("; ")}` : null;
 }
 
 /** Is the item only caught (a fish) or grown (a crop), so the bot may find no shore or garden for it? */
@@ -338,12 +371,18 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     const k = f.stage >= 0 && f.stage < q.stages.length ? f.stage : Math.max(0, q.stages.findIndex((x) => x.timer || (x.fail ?? []).length));
     const st = q.stages[k];
     let done = "";
-    // Escalate: soften, then simplify (twice at most), then cut what may be cut.
-    if (level <= 0 && st) {
+    // Escalate: soften, then simplify (twice at most), then cut what may be cut. A chase is first made fair as
+    // written (fairChase), one rung before the others.
+    const chase = st?.objective.type === "chase" ? 1 : 0;
+    if (chase && level <= 0 && st) {
+      const r = fairChase(s, q, k);
+      if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
+    }
+    if (!done && level <= chase && st) {
       const r = soften(st);
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
     }
-    if (!done && level <= 2 && st) {
+    if (!done && level <= 2 + chase && st) {
       const r = simplify(s, q, k, f.code === "playtest.open_mission_lost");
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set(st.objective.type === "defeat" ? "boss" : "simplify");
     }

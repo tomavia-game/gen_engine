@@ -28,10 +28,19 @@ describe("open-world verdict", () => {
 });
 
 describe("open-world ladder steps", () => {
-  it("escalates per mission: soften the stage, simplify its objective, then cut it from the chain and reconnect", () => {
+  it("escalates per mission: a chase made fair, soften the stage, simplify its objective, then cut it from the chain and reconnect", () => {
     let s = city();
     const tried = new Map<string, number>();
     const rep = () => report([], [stuck(s, "m3_runner", 0)]);
+    // A chase is first played as written with a ride that can keep up: the courier's own is slower than the runner.
+    const f = openStep(s, rep(), tried);
+    expect(f.kind).toBe("soften");
+    expect(f.changes.join(" ")).toMatch(/chase made fair: the stage gives street_racer at rooks_garage/);
+    s = f.spec;
+    const st0 = s.quests.find((q) => q.id === "m3_runner")!.stages[0]!;
+    expect(st0.objective.type).toBe("chase");
+    expect(st0.fail!.map((x) => x.kind)).toEqual(["target_escapes"]);
+    expect(st0.begin).toContainEqual(expect.objectContaining({ do: "give_vehicle", ref: "street_racer", at: "rooks_garage" }));
     const a = openStep(s, rep(), tried);
     expect(a.kind).toBe("soften");
     s = a.spec;
@@ -53,6 +62,25 @@ describe("open-world ladder steps", () => {
     expect(reqs(s, next)).toEqual(before);
     // Districts are never cut.
     expect(s.regions.length).toBe(city().regions.length);
+  });
+
+  it("a chase whose target starts where the mission is taken, or beside its finish, starts a district away first", () => {
+    const s0 = city();
+    const q0 = s0.quests.find((q) => q.id === "m3_runner")!;
+    const sp = q0.stages[0]!.begin!.find((a) => a.do === "spawn_vehicle")!;
+    // Beside the finish line: Lighthouse Point's own district.
+    const finish = s0.regions.find((r) => r.landmarks.some((l) => l.id === "lighthouse_point"))!;
+    sp.at = finish.landmarks.find((l) => l.id !== "lighthouse_point")!.id;
+    const s = parseSpec(s0);
+    const a = openStep(s, report([], [stuck(s, "m3_runner", 0)]), new Map());
+    const st = a.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!;
+    const at = st.begin!.find((x) => x.do === "spawn_vehicle")!.at;
+    const district = (id: string) => a.spec.regions.find((r) => r.landmarks.some((l) => l.id === id))!.id;
+    const giverAt = a.spec.npcs.find((n) => n.id === "rook_tamsin")!.at;
+    expect(district(at)).not.toBe(finish.id);
+    expect(district(at)).not.toBe(district(giverAt));
+    expect(at).not.toBe(a.spec.open!.home);
+    expect(a.changes.join(" ")).toMatch(new RegExp(`the target starts at ${at}`));
   });
 
   it("a hand-over the bot cannot make becomes a talk with the person it was for", () => {
