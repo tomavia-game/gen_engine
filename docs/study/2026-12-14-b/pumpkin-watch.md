@@ -213,3 +213,10 @@ Job `8m4stzfnmyvzfpy8`, 26.9 s, $0.13, published. The page's done card showed th
 | Boss touch | hurt, 64 to 48 (16) |
 | Console errors / failed requests / HUD findings | 0 / 0 / 0 |
 | New findings / comments | 1 new (b-10) / 12 comments (five of them record fixes) |
+
+## Version 3 in the real player, passive (20:42 UTC): the game cannot be lost and never ends
+
+A scripted player that never attacks and waits in the arena's far corner (`--mode passive`, 640x360) played 1461 game seconds in 25 wall minutes (`data/pumpkin-watch/live-passive/`). The intro says "If all the pumpkins are smashed, you lose." All nine waves started on their timers; "Protect the Pumpkins" finished on its own at 323 s; no pumpkin was smashed; no lose rule fired; the game neither won nor ended. Two separate faults (lead, 21:27 UTC):
+
+1. **The text promises a lose rule that does not exist** (#199). The edit wrote the goal, intro, sign and lose text for a loss when the pumpkins are smashed; the spec has no such rule and the engine has no trigger for a fallen object. Owner E; the text-promise repair is on the list after round C.
+2. **A defend stage ends on its timer with nothing attacking what is defended.** "Protect the Garden Pumpkin 1 for 300 seconds" passes because the timer runs out; no wave enemy is sent at the pumpkin (crows and rats wore it from 40 to 12 health in the Node check, beetles never). Owner L: its Milestone 2 tip sends wave enemies at a defended object for new games, behind a generator version, so this published game keeps playing as it does (#69 is the same fault in the original game).
