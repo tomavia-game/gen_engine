@@ -144,7 +144,11 @@ One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per stu
 
 ## Spend
 
-$1.08: one real-model game through the smoke workflow (the Hotel Heron prompt, `packages/pipeline/smoke-results/feedback-d-peace/`). Nothing else in this stream made a model call. A run of stream A's evals fired by accident on this branch at 08:51 UTC ($3.79, booked to stream A; its trigger is narrowed and its result files were reverted here).
+$5.14, over this stream's share of $2, and $4.06 of it was a mistake of mine:
+
+- $1.08: one real-model game through the smoke workflow, asked for on purpose (the Hotel Heron prompt, `packages/pipeline/smoke-results/feedback-d-peace/`).
+- $4.06: when I put `packages/pipeline/smoke-request` back to the integration branch's content (`1ea92f11`) so that merging this branch would not repeat my prompt, that edit was itself a push that touched the file, and the workflow ran the old request it now held: "make GTA" ($2.11, 243 s) and "make minecraft" ($1.94, 193 s). Both passed. Their results had overwritten `smoke-results/flesh-f/`; that commit is reverted and the two results are kept as `smoke-results/feedback-d-openworlds/` (two open worlds on this branch's code of 09:24 UTC). Lesson, also told to the lead: any push that changes a request file starts a paid run, restoring it included; restore a request file only together with a `[skip ci]` in the head commit's message, or leave the request file with comments only.
+- A run of stream A's evals fired by accident on this branch at 08:51 UTC ($3.79, booked to stream A; its trigger is narrowed and its result files were reverted here).
 
 ## Study issues after hand-in 3
 
