@@ -456,5 +456,47 @@
     "title": "[E] The edit's done card shows the first three change lines and drops the rest without saying so",
     "body": "**Severity:** polish · **Area:** web (revise panel) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3)\n\n## What is wrong\nJob `8m4stzfnmyvzfpy8` has four change lines. The done card over the page shows three; the fourth (\"Rewrote 8 other lines of text.\") is only in the edit history further down the drawer. Those eight lines are where the false lose promise is (see the pumpkin lose issue). `apps/web/components/play/creator/RevisionBanner` in `CreatorArea.tsx` renders `n.changes.slice(0, 3)` with no \"and 1 more\".\n\n## Expected\nAll lines, or the first three and \"and N more (see Your edits)\".\n\n## Check to add\n- Component test: a notice with four changes shows the count of the hidden ones.\n\n## Done when\n- [ ] Fix and check in.",
     "number": 203
+  },
+  {
+    "key": "b-17",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-rev"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[E] \"Add two rooms with pendulums and moving gears to jump across\" put the pendulums and gears into the old rooms as pathless floor saws and platforms; on seeds 1 and 2 the new Gear Blade stops every bot",
+    "body": "**Severity:** minor · **Area:** pipeline (the edit step) · **Owner:** stream E · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t`, edit 1, v2 (job `2dxy7pq95rhskmt3`), seed 651536832\n\n## What the creator sees\nThe page says only \"Added 2 places: Escapement Hall and the Mainspring Loft.\" The two places are on the main path (Pendulum Shaft, then Escapement Hall, then the Mainspring Loft, then the Clock Face) and hold crushers, vertical lifts, saws and spikes, but no pendulum and no moving gear to jump across.\n\n## Evidence\n- `bundle-v2.json` adds six objects to the **old** rooms: Gear Works `gear_saw_a` \"Gear Blade\" (saw) and `gear_platform_a` \"Swinging Gear Lift\" (moving_platform) at the Great Gear; Pendulum Shaft `shaft_pendulum_a` \"Low Pendulum\" and `shaft_pendulum_b` \"High Pendulum\" (both `saw`, Metal Saw sprite), `shaft_platform_a` \"Rising Gear Plate\" (moving_platform), `shaft_platform_b` \"Loose Gear Step\" (falling_platform). None has a path, so the sim's defaults apply: a saw sweeps four tiles along the floor, a platform slides four tiles along the floor (`packages/sim/src/objects/index.ts`).\n- The Gear Works' tiles changed (play-seed tile hash `d69fe4ad` to `cb07f0d2`).\n- `docs/study/2026-12-14-b/data/clockwork-mouse/botplay-v2.md`: on seeds 1 and 2 every skill dies 20 to 23 times to the Gear Blade at x 94 to 98 in the Gear Works and never reaches the Spring Boots (\"A Gear Blade knocked you down ... pass while it is off\"); in v1 five of those six runs got past the Gear Works. On the play seed the bots pass it.\n- New banners: \"Escapement Hall: jump across pendulums and turning gears.\" (no pendulum there), \"Mainspring Loft: climb the moving gears and dodge Brass Moths.\" (no enemy there).\n\n## Cause\nGuess: the edit's model expressed \"pendulums and moving gears\" as objects at existing landmarks (the Pendulum Hall, the Great Gear) instead of in the new regions' beats, with no path or period; the revise playtest runs only the play seed.\n\n## Expected\nThe asked-for features in the places that were added, as things to cross (a swinging or timed platform, a rotating gear platform over a gap), the old rooms left alone unless asked, and the change list naming what changed in them.\n\n## Check to add\n- Edit step: objects added outside the regions the request names are listed or refused; a model-placed `saw` or `moving_platform` without a path is given one by compile or rejected.\n- Revise verify plays the edited game on more than the play seed when it adds hazards on the route.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-18",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-rev"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[E] Adding two rooms silently re-balanced the owl (damage x0.2 to x0.1) and left text that says the Winding Key opens the Clock Face",
+    "body": "**Severity:** minor · **Area:** pipeline (the edit step) · **Owner:** stream E · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t`, edit 1, v2 (job `2dxy7pq95rhskmt3`), seed 651536832\n\n## What the creator sees\n\"Added 2 places: Escapement Hall and the Mainspring Loft.\" and nothing else.\n\n## Evidence\n- `balance` v1 to v2: `brass_owl.damage` 0.2 to 0.1, `tick_beetle.damage` 1.25 dropped. On v2 the mid and high bots beat the owl on the first try (v1: 6th and 3rd of eight).\n- Text not updated: Winding Key \"Opens the face_door to the Clock Face.\", Old Tinker \"find the Winding Key. It opens the Clock Face.\", object `face_door` \"Clock Face Door\": the key now opens the way to Escapement Hall. The Mainspring Loft banner mentions Brass Moths in a region with no enemies.\n\n## Cause\nThe edit re-runs auto-balance on the new game, and the change list is built from authored changes only (guess); the text pass does not re-read lines about a gate whose destination changed.\n\n## Expected\nA balance change the creator did not ask for is listed (\"The Brass Owl now hits half as hard\") or kept as it was; lines about a door or key name where it now leads.\n\n## Check to add\n- Revise: compare balance before and after and list any multiplier that moved by more than a set amount.\n- Text check: a line that names a region as a key's or door's destination matches the connection the gate holds.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-19",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "clockwork-mouse-rev"
+    ],
+    "games": [
+      "clockwork-mouse"
+    ],
+    "title": "[E] \"Make the owl a bit easier\" raised the owl's damage multiplier from x0.1 to x0.18 while lowering every attack tier; the moths that do the killing were not touched",
+    "body": "**Severity:** minor · **Area:** pipeline (the edit step) · **Owner:** stream E · **Seen in:** round B, `clockwork-mouse` (Tick Tock Climb), game `pkui4nxjqzkerj8t`, edit 2, v3 (job `g2vuryu35cae3u3c`), seed 651536832\n\n## What the creator sees\n\"The Brass Owl is easier to beat.\" and \"our practised player beat Brass Owl on the second try\".\n\n## Evidence\n- v2 to v3: every attack power -1 (charge, slam, spikes, laser, summon 2 to 1; wall, slam, enrage 3 to 2), `brass_owl.hp` 0.8, `brass_owl.damage` **0.1 to 0.18**, new `bias` hp 0.8, damage 0.75. Per hit (`BOSS_DAMAGE` 10/14/18): a power-2 attack did 1.4 in v2, its power-1 form does 1.8 in v3. Brass Moths keep x1.25 and the summon still brings two.\n- `docs/study/2026-12-14-b/data/clockwork-mouse/botplay-v3.md`: every boss-room death is a Brass Moth; the mid bot needs the 2nd try on v3 where it won the 1st on v2; with eight attempts all three skills win (low 4th, mid 2nd, high 1st).\n\n## Cause\nGuess: the edit lowered the written tiers, then auto-balance (with the new bias) steered the damage multiplier back up towards its window, undoing part of the edit; the balancer measures all damage in the fight but can only scale the owl (#52).\n\n## Expected\nEasier means easier than the version edited, measured: the owl's hits and the adds that do the damage, with the change list saying what moved.\n\n## Check to add\n- Revise: an \"easier\" edit may not raise any damage multiplier of the named boss or its fight, and the revise playtest compares deaths and tries with the version before.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
   }
 ]

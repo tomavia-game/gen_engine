@@ -174,6 +174,48 @@ Stream G's continuous run (`data/clockwork-mouse/live/`, 33 frames, guide mode, 
 - **Expected:** a prompt that names moving hazards gets them (a crusher for a falling weight, a saw or a rotating platform for a gear), or the text does not promise them.
 - **Why the build did not catch it:** the brief's checklist has no line for named hazards; nothing compares the intro's promises with the world.
 
+## Edits
+
+The lead made the config's two edits on the live site through the Revise panel, one after the other; the page now plays v3 ("1 of 3 edits left"). Record: `data/clockwork-mouse/revisions.json`, bundles `bundle.json` (v1), `bundle-v2.json`, `bundle-v3.json`, pictures `web/rev1-*.webp`, `web/rev2-*.webp`. No request was refused. The diffs compare the bundles' spec and balance entity by entity (regions, objects, enemies, bosses, quests, rules, text) and the worlds built from them on the play seed (tile hashes per area). Bots: `data/clockwork-mouse/botplay-v2.md`, `botplay-v3.md` (three skills on the play seed and seeds 1, 2, two boss attempts), plus the play seed with eight boss attempts (`--boss-attempts 8 --wall 600`, quoted below).
+
+Marks: **true** (in the data and seen in play), **false** (not what was made), **data only** (in the spec, but play does not show it or it has no effect).
+
+### Edit 1 (v2): "Add two more rooms to climb before the owl, with pendulums and moving gears to jump across."
+Job `2dxy7pq95rhskmt3`, 71.2 s, $0.25, published. The page showed one line.
+
+| Change line shown | Mark | Evidence |
+|---|---|---|
+| Added 2 places: Escapement Hall and the Mainspring Loft. | **true** for the places, **partly** for what is in them | Two regions on the main path, not a side branch: the Pendulum Shaft's key-gated exit now leads to Escapement Hall (`side_linear`, 161 x 40), then the Mainspring Loft (`side_vertical`, 34 x 116), then the Clock Face. Every bot on the play seed passes through both (Escapement Hall 53 to 89 s, the Loft 45 s). What they hold on the play seed: Escapement Hall two **crushers** slamming from the ceiling (x 24.5 and 29.5, period 2.6 s: the falling weights round A and #189 missed) and two vertical **lifts** up six-tile walls; the Loft two lifts, two saws and 18 spike tiles. Nothing swings: no pendulum in either room. The lifts carry the player up a wall; there is no gap to jump across on a moving gear. The new banners promise more than that: "Escapement Hall: jump across pendulums and turning gears."; "Mainspring Loft: climb the moving gears and dodge Brass Moths." (the Loft has no enemies at all). |
+| (not listed) six new objects in the **old** rooms | **data only / worse** | The pendulums and gears the request asked for went into the Gear Works and the Pendulum Shaft, not the new rooms: "Gear Blade" (`saw`) and "Swinging Gear Lift" (`moving_platform`) at the Great Gear; "Low Pendulum" and "High Pendulum" (both `saw`, drawn with the Metal Saw sprite), "Rising Gear Plate" (`moving_platform`) and "Loose Gear Step" (`falling_platform`) in the Pendulum Shaft. None has a path, so the sim gives each its default: a saw sweeps four tiles along the floor, a platform slides four tiles along the floor (`packages/sim/src/objects/index.ts`). The Gear Works' tiles changed with them (play-seed tile hash `d69fe4ad` to `cb07f0d2`); Clock Base, the Pendulum Shaft and the Clock Face are unchanged. |
+| (not listed) the Gear Blade on other seeds | **false** (a regression) | On seeds 1 and 2 the Gear Blade sits on the route at the Great Gear (seed 1: x 96.5 on the floor beside a dip, with the cog chest and the platform at the same spot, x 100) and every bot dies to it 20 to 23 times without ever reaching the Spring Boots ("A Gear Blade knocked you down in the Gear Works. Watch its rhythm and pass while it is off."). In v1 five of the six runs on those seeds got past the Gear Works. On the play seed the bots pass it (20 damage). |
+| (not listed) balance | **data only** | The edit's playtest re-balanced the game: the owl's damage x0.2 to **x0.1** and the Tick Beetle's x1.25 dropped. So the owl was made easier one edit before the creator asked for it, without a line saying so. |
+| (not listed) stale text | **false** | The Winding Key still "Opens the face_door to the Clock Face" and Old Tinker still says "find the Winding Key. It opens the Clock Face."; the door it opens is still named "Clock Face Door", but it now leads to Escapement Hall. Quest step 5 "Reach the Clock Face Perch" is unchanged and fine. The synopsis does not mention the new places. |
+
+Bots on v2: play seed low lost (3 deaths, 2 boss attempts; with 8 attempts it fought 4 times and then stood on a ledge in the boss room until the time cap), mid won on the first try with no death (7:10), high won on the first try (7:00, one death in Escapement Hall to a Gear Mite). Seeds 1 and 2: 0 of 6, all stopped by the Gear Blade in the Gear Works (20 to 23 deaths each).
+
+### Edit 2 (v3): "Make the owl boss a bit easier."
+Job `g2vuryu35cae3u3c`, 67.2 s, $0.001, published. The page showed two lines.
+
+| Change line shown | Mark | Evidence |
+|---|---|---|
+| The Brass Owl is easier to beat. | **true against v1, mixed against v2** | Every one of the owl's eleven attacks lost one power tier (charge 2 to 1, slam 2 to 1 and 3 to 2, spikes 2 to 1, laser 2 to 1, summon 2 to 1, wall 3 to 2, enrage 3 to 2); its health x0.8 (`balance.brass_owl.hp`, with a new `bias` of hp 0.8 and damage 0.75); but its damage multiplier went **up** from v2's x0.1 to x0.18. Per hit (`BOSS_DAMAGE` 10/14/18 by power, before the tough and region factors): a power-2 attack did 2.8 in v1 and 1.4 in v2, its power-1 form does 1.8 in v3. So against the version the creator edited, the owl now hits about 30% **harder** and has 20% less health. |
+| (what kills) | **not touched** | The Brass Moths keep damage x1.25, and the summon still brings two (`1 + ceil(power / 2)` is 2 at power 2 and at power 1). The spike attack, the other cause of boss-room deaths, now does 1.8 per hit against v2's 1.4. Every bot death in the boss room on v3 is again a Brass Moth. |
+| Playtested for a tough game: our practised player beat Brass Owl on the second try and finished in about 12 minutes. Brass Owl was made easier than written | **true** | The bots agree: mid wins on the 2nd try (7:28, one death to a moth), high on the 1st (7:03), low loses with 2 attempts and wins on the 4th of 8 (10:25, 4 deaths). 12 minutes for a practised person is plausible (the bots reach the owl in about 5 minutes with the new rooms). |
+
+Do the three bot levels win on v3 (play seed)? With two attempts: low no, mid yes (2nd), high yes (1st). With eight: all three (low 4th, mid 2nd, high 1st). Compared with v1 (eight attempts: low never, mid 6th, high 3rd) the edits together made the owl much easier, but most of that came from edit 1's silent re-balance: on v2 mid and high already won on the first try, and on v3 the mid bot needs one more try than on v2.
+
+Seeds 1 and 2 on v3: unchanged from v2, 0 of 6 (the Gear Blade).
+
+**Real player:** not played on v2 or v3. One browser run would show whether a person can pass the new rooms' crushers and lifts and how the easier owl feels. Exact command (live v3, starting from the bot's saved states at the two new rooms and the boss): `scripts/heavy.sh --browser node scripts/study/play-live.mjs --url https://gen-engine-ten.vercel.app/g/pkui4nxjqzkerj8t --from-state docs/study/2026-12-14-b/data/clockwork-mouse/states-v3 --mode tour --per-state 150 --budget 40 --play-size 640x360 --out docs/study/2026-12-14-b/data/clockwork-mouse/live-v3`. The states (`states-v3/area-escapement_hall.json`, `area-mainspring_loft.json`, `boss-brass_owl.json`) were saved by `botplay.ts` on `bundle-v3.json`, play seed.
+
+### Findings from the edits
+
+| Finding | Owner | Severity | Issue |
+|---|---|---|---|
+| Edit 1 put the asked-for pendulums and gears into the old rooms as pathless floor saws and sliding floor platforms, not into the new rooms and not as anything to jump across; on seeds 1 and 2 the new Gear Blade stops every bot in the Gear Works; none of this is in the change line | E | minor | new (b-17) |
+| Edit 1 re-balanced the owl (x0.2 to x0.1) and dropped the Tick Beetle's x1.25 without a line, and left text saying the Winding Key opens the Clock Face (it now opens Escapement Hall) and a Loft banner about Brass Moths in a room with none | E | minor | new (b-18) |
+| Edit 2 "a bit easier" lowered every attack tier and the owl's health but raised its damage multiplier from v2's x0.1 to x0.18, so per hit the owl is harder than in the version edited; the moths that do the killing were not touched | E | minor | new (b-19) |
+
 ## What worked well
 - The game round A could not make: four places, a real climb with a wall-jump chimney and a ladder, nothing cut, and the creator told nothing was cut.
 - The art now fits the prompt end to end: a clockwork mouse, a brass owl, wind-up beetles, a gear mite, clock faces and pendulums in a factory interior; the title card is right too.
