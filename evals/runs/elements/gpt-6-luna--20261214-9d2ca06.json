@@ -27,9 +27,9 @@
   ]
  },
  "reps": 2,
- "spendUsd": 0.0076,
- "seconds": 147.8,
- "complete": false,
+ "spendUsd": 0.009,
+ "seconds": 173.4,
+ "complete": true,
  "items": [
   {
    "item": "side_emberwake",
@@ -236,104 +236,137 @@
     "playtests": "won,won"
    },
    "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked reload_rush on fog_wisp (shooter)\npicked second_wind_run on brine_eel (chaser)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_lighthouse_cat",
+   "rep": 2,
+   "ok": true,
+   "seconds": 25.63,
+   "usd": 0.00137,
+   "metrics": {
+    "genSeconds": 7.05,
+    "dollars": 0.001367,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 0,
+    "controlVerified": 0,
+    "unproven": 0,
+    "picksProven": 0
+   },
+   "flags": {
+    "verify": "failed",
+    "control": "failed",
+    "playtests": "won,lost"
+   },
+   "tallies": {
+    "verifyErrors": {
+     "balance.failed": 1
+    }
+   },
+   "excerpt": "offered: reload_rush, second_wind_run, final_fuse, ward, brood_husk, backpedal_barrage\npicked second_wind_run on brine_eel (chaser)\npicked backpedal_barrage on fog_wisp (shooter)\nverified: no; control: no"
   }
  ],
  "summary": {
   "archetypeFit": {
-   "mean": 0.857143,
+   "mean": 0.875,
    "min": 0.5,
    "max": 1,
-   "n": 7
+   "n": 8
   },
   "controlVerified": {
-   "mean": 1,
-   "min": 1,
+   "mean": 0.875,
+   "min": 0,
    "max": 1,
-   "n": 7
+   "n": 8
   },
   "customBehaviors": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 7
+   "n": 8
   },
   "dollars": {
-   "mean": 0.001084,
+   "mean": 0.001119,
    "min": 0.000945,
    "max": 0.001411,
-   "n": 7
+   "n": 8
   },
   "genSeconds": {
-   "mean": 5.414286,
+   "mean": 5.61875,
    "min": 3.89,
    "max": 8.99,
-   "n": 7
+   "n": 8
   },
   "offered": {
    "mean": 6,
    "min": 6,
    "max": 6,
-   "n": 7
+   "n": 8
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 7
+   "n": 8
   },
   "picks": {
-   "mean": 1.714286,
+   "mean": 1.75,
    "min": 1,
    "max": 2,
-   "n": 7
+   "n": 8
   },
   "picksKept": {
-   "mean": 0.857143,
+   "mean": 0.875,
    "min": 0.5,
    "max": 1,
-   "n": 7
+   "n": 8
   },
   "picksProven": {
-   "mean": 1.428571,
-   "min": 1,
+   "mean": 1.25,
+   "min": 0,
    "max": 2,
-   "n": 7
+   "n": 8
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 7
+   "n": 8
   },
   "seconds": {
-   "mean": 21.108571,
+   "mean": 21.67375,
    "min": 14.71,
    "max": 36.99,
-   "n": 7
+   "n": 8
   },
   "unproven": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 7
+   "n": 8
   },
   "usd": {
-   "mean": 0.001083,
+   "mean": 0.001119,
    "min": 0.00094,
    "max": 0.00141,
-   "n": 7
+   "n": 8
   },
   "validPicks": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 7
+   "n": 8
   },
   "verified": {
-   "mean": 1,
-   "min": 1,
+   "mean": 0.875,
+   "min": 0,
    "max": 1,
-   "n": 7
+   "n": 8
   }
  },
  "notes": [],

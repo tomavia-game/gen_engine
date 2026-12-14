@@ -30,9 +30,9 @@
   ]
  },
  "reps": 1,
- "spendUsd": 2.5585,
- "seconds": 522.5,
- "complete": false,
+ "spendUsd": 4.901,
+ "seconds": 1003.6,
+ "complete": true,
  "items": [
   {
    "item": "side",
@@ -258,272 +258,416 @@
     }
    },
    "excerpt": "The Dry Run (top, open city): 6/6 regions, 12 quests, 6 enemies, 8 people, path sure path\nchanged to make every mission playable: the way from sheet_gardens to tin_reach is open (no flag gate freight_crossing_open); mission catch_the_loose_plate stage 1: no timer and no fail conditions; mi\nchanged: A mission was cut to make the game playable: \"Count It Out\".\nchanged: \"Catch the Loose Plate\" was made simpler to be playable: Drive to the Clock Station in the Glass Mile; Pick up the Route Book at Clock Station."
+  },
+  {
+   "item": "survival",
+   "rep": 1,
+   "ok": true,
+   "seconds": 306.3,
+   "usd": 1.85891,
+   "metrics": {
+    "shipped": 1,
+    "gameUsd": 1.85891,
+    "gameSeconds": 306.3,
+    "pipelineSeconds": 301.5,
+    "passedFirstTime": 0,
+    "fullRuns": 2,
+    "ladderSteps": 1,
+    "repairRounds": 2,
+    "compileRepairs": 22,
+    "errorsBefore": 2,
+    "warnsBefore": 24,
+    "firstRunErrors": 1,
+    "errorsShipped": 0,
+    "warnsShipped": 25,
+    "cuts": 2,
+    "staticRemovals": 1,
+    "regionsAuthored": 6,
+    "regionsKept": 6,
+    "regionsKeptShare": 1,
+    "storyMissionsKept": 11,
+    "storyMissionsAuthored": 11,
+    "textIssuesBefore": 1,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 31,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 51551,
+    "degradedStages": 0,
+    "slotsResolved": 198,
+    "slotsGenerated": 0,
+    "slotsMissing": 0,
+    "distinctAssets": 395,
+    "entityKinds": 21,
+    "decorCount": 1958,
+    "distinctDecorSlots": 40,
+    "decorPer1000Tiles": 28.676,
+    "worldComplexity": 485,
+    "checklistPassed": 1
+   },
+   "flags": {
+    "path": "simplified",
+    "beforeBasis": "after model repair",
+    "view": "top",
+    "family": "survival",
+    "genre": "survival_sandbox"
+   },
+   "tallies": {
+    "issues": {
+     "open.dialogue_promise": 3,
+     "quest.stage_unreachable": 1,
+     "item.unobtainable": 5,
+     "text.stray_item": 3,
+     "text.count_mismatch": 13,
+     "world.check": 1,
+     "world.shop_unaffordable": 1
+    },
+    "cuts": {
+     "mission <id> stage N (activate <id>) dropped: it could not be played as written": 1,
+     "N key gates no longer consume their key": 1
+    }
+   },
+   "excerpt": "Ember Skerries (top, open survival): 6/6 regions, 14 quests, 5 enemies, 8 people, path simplified\nchanged to make every mission playable: mission coals_for_cold_brazier stage 3 (activate cold_brazier_fire) dropped: it could not be played as written\nchanged: \"Clear the Seam\" was made simpler to be playable: Defeat Slate Tup at Split Cairn; Mine 7 Stone at Split Cairn; Mine 5 Coal at Split Cairn.\nchanged: \"Mine Bog Iron\" was made simpler to be playable: Enter Bog Kilns; Reach Rust Pool; Mine 10 Bog Iron at Rust Pool; Talk to Siv at Kiln Wall."
+  },
+  {
+   "item": "new-area",
+   "rep": 1,
+   "ok": true,
+   "seconds": 173.3,
+   "usd": 0.48357,
+   "metrics": {
+    "shipped": 1,
+    "gameUsd": 0.48357,
+    "gameSeconds": 173.3,
+    "pipelineSeconds": 167.6,
+    "passedFirstTime": 0,
+    "fullRuns": 9,
+    "ladderSteps": 2,
+    "repairRounds": 0,
+    "compileRepairs": 0,
+    "errorsBefore": 3,
+    "warnsBefore": 5,
+    "firstRunErrors": 3,
+    "errorsShipped": 0,
+    "warnsShipped": 4,
+    "cuts": 3,
+    "staticRemovals": 0,
+    "regionsAuthored": 3,
+    "regionsKept": 3,
+    "regionsKeptShare": 1,
+    "textIssuesBefore": 0,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 14,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 11819,
+    "degradedStages": 0,
+    "slotsResolved": 91,
+    "slotsGenerated": 0,
+    "slotsMissing": 0,
+    "distinctAssets": 171,
+    "entityKinds": 12,
+    "decorCount": 338,
+    "distinctDecorSlots": 35,
+    "decorPer1000Tiles": 26.058,
+    "worldComplexity": 244,
+    "checklistPassed": 1
+   },
+   "flags": {
+    "path": "simplified",
+    "beforeBasis": "authored",
+    "view": "top",
+    "genre": "top_down_adventure"
+   },
+   "tallies": {
+    "issues": {
+     "dialogue.unreachable_node": 2,
+     "flag.unused": 1,
+     "rule.never_fires": 2,
+     "inject.gate_leaks": 1,
+     "balance.boss_window": 1,
+     "inject.gate_open": 1,
+     "inject.quest_stage": 1
+    },
+    "cuts": {
+     "N hidden objects shown": 1,
+     "N gates opened": 1,
+     "N lock and puzzle beats cut": 1
+    }
+   },
+   "excerpt": "The Calf Bell (top): 3/3 regions, 1 quests, 4 enemies, 2 people, path simplified\nsimplified to make it playable: 6 hidden objects shown; 7 gates opened; 2 lock and puzzle beats cut"
   }
  ],
  "summary": {
   "calls": {
-   "mean": 19,
-   "min": 15,
-   "max": 26,
-   "n": 3
+   "mean": 20.4,
+   "min": 14,
+   "max": 31,
+   "n": 5
   },
   "checklistPassed": {
-   "mean": 0.926,
+   "mean": 0.9556,
    "min": 0.778,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "compileRepairs": {
-   "mean": 2.666667,
+   "mean": 6,
    "min": 0,
-   "max": 7,
-   "n": 3
+   "max": 22,
+   "n": 5
   },
   "comprehensionPassed": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "cuts": {
-   "mean": 5,
+   "mean": 4,
    "min": 0,
    "max": 10,
-   "n": 3
+   "n": 5
   },
   "decorCount": {
-   "mean": 512,
+   "mean": 766.4,
    "min": 46,
-   "max": 1082,
-   "n": 3
+   "max": 1958,
+   "n": 5
   },
   "decorPer1000Tiles": {
-   "mean": 19.050333,
+   "mean": 22.377,
    "min": 11.409,
    "max": 31.455,
-   "n": 3
+   "n": 5
   },
   "degradedStages": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "distinctAssets": {
-   "mean": 216,
+   "mean": 242.8,
    "min": 115,
-   "max": 318,
-   "n": 3
+   "max": 395,
+   "n": 5
   },
   "distinctDecorSlots": {
-   "mean": 32.333333,
+   "mean": 34.4,
    "min": 11,
    "max": 50,
-   "n": 3
+   "n": 5
   },
   "entityKinds": {
-   "mean": 14.666667,
+   "mean": 15.4,
    "min": 7,
    "max": 21,
-   "n": 3
+   "n": 5
   },
   "errorsBefore": {
-   "mean": 2,
+   "mean": 2.2,
    "min": 1,
    "max": 3,
-   "n": 3
+   "n": 5
   },
   "errorsShipped": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "failedCalls": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "firstRunErrors": {
    "mean": 2,
    "min": 1,
    "max": 3,
-   "n": 3
+   "n": 5
   },
   "fullRuns": {
-   "mean": 9,
-   "min": 3,
+   "mean": 7.6,
+   "min": 2,
    "max": 18,
-   "n": 3
+   "n": 5
   },
   "gameSeconds": {
-   "mean": 173.8,
+   "mean": 200.2,
    "min": 126.9,
-   "max": 251.2,
-   "n": 3
+   "max": 306.3,
+   "n": 5
   },
   "gameUsd": {
-   "mean": 0.852827,
-   "min": 0.55034,
-   "max": 1.39492,
-   "n": 3
+   "mean": 0.980192,
+   "min": 0.48357,
+   "max": 1.85891,
+   "n": 5
   },
   "ladderSteps": {
-   "mean": 3.666667,
+   "mean": 2.8,
    "min": 0,
    "max": 6,
-   "n": 3
+   "n": 5
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "passedFirstTime": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "pipelineSeconds": {
-   "mean": 169.433333,
+   "mean": 195.48,
    "min": 123.7,
-   "max": 245.7,
-   "n": 3
+   "max": 301.5,
+   "n": 5
   },
   "regionsAuthored": {
-   "mean": 4.333333,
+   "mean": 4.4,
    "min": 3,
    "max": 6,
-   "n": 3
+   "n": 5
   },
   "regionsKept": {
-   "mean": 3.333333,
+   "mean": 3.8,
    "min": 1,
    "max": 6,
-   "n": 3
+   "n": 5
   },
   "regionsKeptShare": {
-   "mean": 0.75,
+   "mean": 0.85,
    "min": 0.25,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "repairRounds": {
-   "mean": 0.666667,
+   "mean": 0.8,
    "min": 0,
-   "max": 1,
-   "n": 3
+   "max": 2,
+   "n": 5
   },
   "retries": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "schemaSlips": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "seconds": {
-   "mean": 173.8,
+   "mean": 200.2,
    "min": 126.9,
-   "max": 251.2,
-   "n": 3
+   "max": 306.3,
+   "n": 5
   },
   "shipped": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "slotsGenerated": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "slotsMissing": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "slotsResolved": {
-   "mean": 114.333333,
+   "mean": 126.4,
    "min": 44,
-   "max": 191,
-   "n": 3
+   "max": 198,
+   "n": 5
   },
   "staticRemovals": {
-   "mean": 0,
+   "mean": 0.2,
    "min": 0,
-   "max": 0,
-   "n": 3
+   "max": 1,
+   "n": 5
   },
   "storyMissionsAuthored": {
-   "mean": 10,
+   "mean": 10.5,
    "min": 10,
-   "max": 10,
-   "n": 1
+   "max": 11,
+   "n": 2
   },
   "storyMissionsKept": {
-   "mean": 9,
+   "mean": 10,
    "min": 9,
-   "max": 9,
-   "n": 1
+   "max": 11,
+   "n": 2
   },
   "textIssuesAfter": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "textIssuesBefore": {
-   "mean": 0.333333,
+   "mean": 0.4,
    "min": 0,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "tokensOut": {
-   "mean": 21032.666667,
-   "min": 14796,
-   "max": 31194,
-   "n": 3
+   "mean": 25293.6,
+   "min": 11819,
+   "max": 51551,
+   "n": 5
   },
   "truncatedCalls": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "usd": {
-   "mean": 0.852827,
-   "min": 0.55034,
-   "max": 1.39492,
-   "n": 3
+   "mean": 0.980192,
+   "min": 0.48357,
+   "max": 1.85891,
+   "n": 5
   },
   "warnsBefore": {
-   "mean": 6,
+   "mean": 9.4,
    "min": 2,
-   "max": 8,
-   "n": 3
+   "max": 24,
+   "n": 5
   },
   "warnsShipped": {
-   "mean": 8.666667,
+   "mean": 11,
    "min": 4,
-   "max": 13,
-   "n": 3
+   "max": 25,
+   "n": 5
   },
   "worldComplexity": {
-   "mean": 281.666667,
+   "mean": 314.8,
    "min": 144,
-   "max": 403,
-   "n": 3
+   "max": 485,
+   "n": 5
   }
  },
  "notes": [],
