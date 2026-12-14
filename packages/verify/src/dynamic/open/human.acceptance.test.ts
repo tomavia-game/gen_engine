@@ -49,4 +49,23 @@ describe.runIf(process.env.GEN_OPEN_HUMAN === "1")("open-world human pass at thr
       }
     }
   }, 900_000);
+
+  it("measures the study's tough city (cannery-row, round A finding 6) at its shipped multipliers and steers it per difficulty", async () => {
+    // About a minute and a half in plain Node: one mission chain and one pass per row.
+    const cannery = join(dirname(script), "cannery-row.ts");
+    const { stdout } = await run(process.execPath, ["--import", "tsx", cannery], { cwd: dirname(script), maxBuffer: 1 << 24 });
+    const out = stdout.trim().split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as { row: string; balance: Record<string, number>; boss: { verdict: string; tries: number; hpLostPct: number }[]; failed: string[] });
+    expect(out.map((r) => r.row)).toEqual(["shipped", "tough", "standard", "relaxed"]);
+    for (const r of out) {
+      console.log(`cannery-row ${r.row}: ${JSON.stringify(r.balance)} ${JSON.stringify(r.boss)}`);
+      expect(r.failed).toEqual([]);
+      expect(r.boss).toHaveLength(1);
+      expect(r.boss[0]!.verdict).not.toBe("unproven");
+    }
+    // Shipped as tough at damage x0.32: the practised player wins it at the first try losing most of their health,
+    // which tough's window (tries 1 to 5, trivial only under 35% lost) accepts.
+    expect(out[0]!.boss[0]!.verdict).toBe("ok");
+    // Every difficulty ends inside its window.
+    for (const r of out.slice(1)) expect(r.boss[0]!.verdict).toBe("ok");
+  }, 900_000);
 });

@@ -4,11 +4,12 @@
  * the pass with that difficulty's profile). Timed in plain Node (vitest's transform slows the bots several fold;
  * human.acceptance.test.ts runs this in a child process).
  *
- *   tsx scripts/open-human.ts <fixture> [difficulty,difficulty,...] [seed]
+ *   tsx scripts/open-human.ts <fixture | result.json | bundle.json> [difficulty,difficulty,...] [seed]
  *
  * Prints one JSON line per difficulty: { fixture, difficulty, verifyMs, human (the HumanReport), pass: { ms,
  * timing, bosses with every attempt, timers, replay, pace, steered }, issues (human.* codes and balance) }.
  */
+import { readFileSync } from "node:fs";
 import { parseSpec, type Difficulty } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import "../src/index";
@@ -16,7 +17,11 @@ import { createVerify, defaultStages, type StageContext } from "../src/pipeline"
 import { openHumanOf } from "../src/dynamic/open/stage";
 
 const [name = "open_saltmarrow", diffArg = "relaxed,standard,tough", seedArg] = process.argv.slice(2);
-const raw = OPEN_FIXTURES[name];
+// A fixture name, or a stored smoke result / bundle file (its spec).
+const raw = OPEN_FIXTURES[name] ?? (() => {
+  const j = JSON.parse(readFileSync(name, "utf8")) as { spec?: unknown; output?: { spec?: unknown } };
+  return (j.spec ?? j.output?.spec) as typeof OPEN_FIXTURES[string];
+})();
 if (!raw) throw new Error(`unknown open fixture ${name}`);
 for (const difficulty of diffArg.split(",") as Difficulty[]) {
   const spec = parseSpec({ ...structuredClone(raw), meta: { ...structuredClone(raw).meta, difficulty } });
