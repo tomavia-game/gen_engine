@@ -213,3 +213,15 @@ Checks on `fe916641`:
 - In-game controls check: see the log line below.
 
 Not run on `fe916641`: the whole suite (`pnpm test`) and the other six browser flows. The last whole-suite run is on `15028919` (three merges earlier: 552 files, 550 pass, 2 skipped; 6,628 tests, 6,498 pass, 116 skipped, 14 todo, 0 failed); the last run of all eight flows is on `1d1235bc` (seven pass; difficulty failed there for the reason above). A whole-suite run on `ec55f4c9` was stopped at 22:21 to make the merge the lead asked for.
+
+## After round C (this stream's list, most important first)
+
+1. **Promise findings shown to the creator** (with stream F, who owns the notes on the finished job). Today a `text.promise_unkept` finding reaches the stored report and the reference card's `openCodes` and nobody reads it. One line under "How it reads", per certain finding, in words a creator knows (the per-detector sentences are in `d-controls-promises.md`; "defend stage" and "rule" must go from them first).
+2. **Judge the hits** of every detector on the stored specs and on rounds A, B and C (`d-controls-mechanic-hits.md`, the verdict column), then switch on the repair for the detectors with no false hit, one at a time, each with its own replay-gate run.
+3. **A conversation node whose every choice is off** (shared with stream L, who has the general case): the sim lets the player leave, and the HUD has to say how. The HUD's part is this stream's.
+4. **The lost-game case, the rest**: the sign's "Keep one alive or you lose." (the sentence names nothing; needs the sentence before it) and a lose text that blames a thing no rule can lose.
+5. **HUD, from the review of hand-in 2** (sizes in `d-controls-hud.md`): A3 and A4 (the status column clips chips under a burst of toasts), A5 (the open-world centre cap in near-square windows: move the centre line, not a floor), A6 and A7 (bark, hint and banner at the top on touch and with a two-line bark).
+6. **Browser checks that do not exist**: an open-world boss bar on touch (A2 is held by a rule test only), the survival meters, a street-event card, a running mission panel with a timer, a top-view boss fight in the diorama renderer, the building rows of the Controls screen, the tall-window status column with a full-width toast.
+7. **`Camera.hudBottom`** (stream B's field): the HUD passes its bottom band through `contracts.ts` so a short side-view room's floor stays above the touch buttons. Additive contract change in runtime; tell B the field name first.
+8. **Controls, leftovers**: the open-world touch top row is not mirrored for a left-handed stick; no per-device reset; companion orders still sit in the centre prompt stack.
+9. **The plurals in `mentions`**: measure what "-es" and "-ies" change in `compile/open/consistency.ts` and `stages/leftovers.ts` on the stored specs, which this tip did not.
