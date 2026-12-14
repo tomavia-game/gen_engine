@@ -114,12 +114,23 @@ export class AssetJob {
     return this.titleHero;
   }
 
-  /** Match entity slots and generate the priority sprites from the preview spec, in the background. */
-  startEarly(preview: GameSpec): void {
+  /**
+   * Slots already decided (a revision keeps the art the game had, revise/assets.ts): matching and finish()
+   * leave them exactly as given, and other characters are matched around them.
+   */
+  keep(slots: ResolvedAssets["slots"]): void {
+    for (const [k, slot] of Object.entries(slots)) this.picks.set(k, { slot, fit: "good", candidates: [] });
+  }
+
+  /**
+   * Match entity slots and generate the priority sprites from the preview spec, in the background.
+   * `sprites: false` matches only (no images are generated: a revision costs text calls only).
+   */
+  startEarly(preview: GameSpec, opts: { sprites?: boolean } = {}): void {
     this.early = (async () => {
       await this.loadLibrary();
       await this.matchEntities(preview);
-      await this.generateSprites(preview);
+      if (opts.sprites !== false) await this.generateSprites(preview);
     })().catch((err) => this.run.log(`[assets] early pass failed: ${String((err as Error).message).slice(0, 200)}`));
   }
 
