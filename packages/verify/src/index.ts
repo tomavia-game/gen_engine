@@ -12,6 +12,8 @@ export {
   type VerifyStage, type StageContext, type CreateVerifyOptions,
 } from "./pipeline";
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
+export { outrankSolver, claimTarget, SOLVER_CLAIMS, type Replay } from "./outrank";
+export { replaySoftlock, softlockPath, type SoftlockReplay } from "./dynamic/solver-replay";
 export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
 export { unguarded } from "./waves";
