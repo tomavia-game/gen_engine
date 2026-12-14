@@ -199,3 +199,17 @@ The order of steps on this tree (asked by the lead, to compare the five streams 
 - The ladder: static phase (the peace repair `peaceFix` when no fighting was promised, re-applied after every model round; the code fixes of `staticCodeFix`; promised abilities kept), first full verification, fix rounds and the model repair, then the rungs, each refused or played against the core of the game after peace (`coreOf(peaceBase(authored))`) with a kept promise it would break logged; then `finishResult`: shop rows deduped, `refreshText` (stale names, final mission text, the mechanic repair which is off, unkept promises dropped, the plain-text pass again, leftovers as warnings), the creator's change list (`creatorChanges`, with the promise notes), the pace note, the leftovers added once (`notReported`), and last `coreFailures`, which fails the job when the no-fighting promise is broken.
 
 Leftovers, unchanged from before unless listed in the HUD doc: building rows unchecked in a browser; the open-world touch top row not mirrored; no per-device reset; companion orders still in the centre prompt stack; `Camera.hudBottom` (stream B's field) not yet set by the HUD; the hits of rounds A and B not yet marked true or false.
+
+### The hand-in (23:00 UTC)
+
+Code as tested: `fe916641`. It holds the integration branch at `03835a71` (with stream K's final tip and stream L's tip `256ff435`), stream G's hand-in candidate `49173a4b` (not G's final: its own suite and a reader were still on it), and this stream's commits up to `e1ef7c58` (the review of the tip: open-world verbs in open worlds only, the lost-game case narrowed, the revision test, the smaller points). In the merge with G every file that is not this stream's was taken from G whole (the bot, the solver, `rebalance.ts`, `verify/src/pipeline.ts`, `fixes.test.ts`, the server's `Reverify` type and `republish.ts`); this stream's one line there is the `notReported` import in `stages/repair.ts`. `docs/study/ROOT-CAUSES.md` keeps both sides' entries and has one heading twice; stream J orders it.
+
+Checks on `fe916641`:
+
+- Typecheck of every package: clean.
+- Suites of verify, pipeline, server, runtime, spec and the web app: 436 files (434 pass, 2 skipped), 4,716 tests, 4,709 pass, 6 skipped, 1 todo, 0 failed.
+- Controls site flow: 19 of 19 steps. Difficulty flow (stream G's, failing two heads earlier on the new test-player line): passes with G's fix.
+- Boss HUD check at five sizes (1280x800, phone 844x390, 960x1080, 800x600, 1024x768), two games: 32 of 32 steps. Column at 960x1080: 326 px, status [21,19,103,78], tracker [607,19,269,126].
+- In-game controls check: see the log line below.
+
+Not run on `fe916641`: the whole suite (`pnpm test`) and the other six browser flows. The last whole-suite run is on `15028919` (three merges earlier: 552 files, 550 pass, 2 skipped; 6,628 tests, 6,498 pass, 116 skipped, 14 todo, 0 failed); the last run of all eight flows is on `1d1235bc` (seven pass; difficulty failed there for the reason above). A whole-suite run on `ec55f4c9` was stopped at 22:21 to make the merge the lead asked for.
