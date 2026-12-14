@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Job, Reveal } from "@gen/spec";
 import { jobModel } from "../../lib/models";
-import { buildChanges, displayPct, headline, newReveals, timing } from "../../lib/progress";
+import { jobNotes } from "../../lib/notes";
+import { displayPct, headline, newReveals, timing } from "../../lib/progress";
+import { JobNotes } from "./JobNotes";
 import { ModelTag } from "../ModelTag";
 import { Dial } from "./Dial";
 import { StageLedger } from "./StageLedger";
@@ -66,7 +68,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
 
   const fillRunning = job.stages.some((s) => s.id === "fill" && s.status === "running");
   const notes = reveal.notes ?? [];
-  const changes = buildChanges(job);
+  const jobNoteGroups = jobNotes(job);
 
   return (
     <div className={styles.layout}>
@@ -79,19 +81,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
           {reveal.tagline ?? job.summary ?? job.prompt}
         </p>
         <ModelTag model={jobModel(job)} tone="ink" />
-        {changes.length ? (
-          <section className={`parchment ${styles.changes}`} aria-labelledby="changes-h" data-testid="build-changes">
-            <h2 id="changes-h" className={styles.changesTitle}>
-              What we changed to make it playable
-            </h2>
-            <p className={styles.changesLead}>The bots could not finish the game as planned, so the workshop changed it:</p>
-            <ul className={styles.changesList}>
-              {changes.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        <JobNotes groups={jobNoteGroups} />
       </header>
 
       <div className={styles.stage}>

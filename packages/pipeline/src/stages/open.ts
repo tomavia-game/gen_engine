@@ -29,6 +29,7 @@ import type { StoryOut } from "../authoring/story";
 import { budgetOf } from "../util/budget";
 import { runFleshPlan, stageFlesh } from "./flesh";
 import { fleshMissionsText } from "../prompts/flesh";
+import { referenceBlock } from "../reference/block";
 
 /**
  * Open worlds are generated when the engine can play them (the top_open layout
@@ -87,10 +88,12 @@ export function openIdPlan(bo: BriefOpenOut | null): string {
 }
 
 async function openPart<T>(run: Run, part: "sandbox" | "crafting" | "missions", schema: ReturnType<typeof sandboxSchema | typeof craftingSchema | typeof missionsSchema>, user: string): Promise<T | null> {
+  // Proven open-world set-ups from close published games (reference/block.ts); no context part when there are none.
+  const refs = referenceBlock(run.references, "open");
   try {
     return await timed(run, part, () =>
       run.models.json<T>({
-        role: "mid", label: part, system: openPartSystem(part), user, schema: schema.json, schemaName: part,
+        role: "mid", label: part, system: openPartSystem(part), ...(refs ? { context: refs } : {}), user, schema: schema.json, schemaName: part,
         effort: "low", maxTokens: 20000, timeoutMs: writeTimeout(run, budgetOf(run).openPartMs),
       }),
     );

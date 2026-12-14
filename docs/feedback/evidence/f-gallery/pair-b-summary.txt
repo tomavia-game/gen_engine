@@ -1,0 +1,23 @@
+The Spare Hand — Climb the clock tower, beat the Bell Ox, and restart the clock.
+side | 4 regions | 4 enemies | 1 bosses | 2 npcs | 2 quests | 14 dialogue nodes | 5 rules
+verify ok=true errors=0 warns=6 repairRounds=1 compileRepairs=1
+checklist 9/9
+time 129.8s (pipeline 125.3s) | cost $0.7163 | images 3
+timings brief=34.8s brief_extras=6.9s encounters=8.5s skeleton_people=12.3s skeleton_fighters=13.3s skeleton_regions=16.9s skeleton_logic=22.2s skeleton=22.2s asset_match=2.6s titlecard=26.7s tables=4.7s sprites=50.2s rules=9.3s narrative=18.8s comprehension=1.6s text_repair=1.1s verify_static=0.1s verify_full=27.3s repair_skeleton=27.0s
+routing gpt-6-luna / gpt-6.2-sol / gpt-6.2-astra
+warn dialogue.unreachable_node dialogues[0].nodes[3]: Node twin_job of ada_route is never reached from a start or another node.
+warn item.unobtainable items[6]: Nothing gives the player file_stone: no treasure beat, chest, drop, shop, start item or give_item names it.
+warn progress.teach_order regions[2].beats[1]: The teach beat for double_jump in window_ward can be reached before the player has double_jump.
+warn text.promise_unkept dialogues[1].nodes[1].choices[1].text: "Leave Pocket Finch to nest. Take the File Stone to hit harder." promises "File Stone", which the player can never get.
+warn text.promise_unkept rules[2].do[1].text: "With the File Stone, your attacks hit harder." promises "File Stone", which the player can never get.
+warn balance.boss_window bosses[0]: After auto-balance (hp x1.55, damage x0.93) the fight with bell_ox is won in 44s at 92% of the player's health; the target is 40-120s and 30-70%.
+reuse Looked at 1 published game like this one.
+reuse Used art that already worked there for 1 character or object.
+reuse Used the same ground and scenery art for 42 parts of the world.
+reuse Showed the designer set-ups that playtests had proven there. The story, names and dialogue are new.
+note references: a_side_scrolling_platfor 0.93
+note mission comprehension first: not run
+note comprehension: first pass (goal ok, first step ok, place ok)
+note text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates
+note text: 1 things the player cannot get any more (File Stone) are no longer promised
+note visual check skipped: no screenshots

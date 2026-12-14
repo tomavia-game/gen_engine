@@ -1,0 +1,756 @@
+{
+ "v": 1,
+ "gameId": "a_side_scrolling_platfor",
+ "version": 1,
+ "at": 1797232479496,
+ "mature": false,
+ "what": {
+  "kind": "regional",
+  "view": "side",
+  "render": "2d",
+  "family": "",
+  "axes": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "light",
+   "tone": "retro_scifi",
+   "length": "standard",
+   "difficulty": "standard"
+  },
+  "keywords": [
+   "side",
+   "scrolling",
+   "platformer",
+   "small",
+   "robot",
+   "climbs",
+   "clock",
+   "tower",
+   "fights",
+   "giant",
+   "boss"
+  ],
+  "concept": "regional game seen from the side; genre action platformer; combat close; structure stages; progression abilities; tone retro scifi: side scrolling platformer small robot climbs clock tower fights giant boss",
+  "embedding": {
+   "model": "text-embedding-3-small",
+   "vector": [
+    -0.0095,
+    0.0655,
+    0.0649,
+    -0.0245,
+    "... 252 more"
+   ]
+  }
+ },
+ "used": {
+  "art": [
+   {
+    "role": "player",
+    "look": "small square brass robot, mint work jacket, single cyan eye, orange spring heels, long offset wrench",
+    "asset": "chr_robot_scout"
+   },
+   {
+    "role": "enemy",
+    "vocab": "walker",
+    "look": "single squat brass boot with a hinged toe, thick black sole, and one amber eye on its ankle",
+    "asset": "enm_clockwork_soldier"
+   },
+   {
+    "role": "enemy",
+    "vocab": "flyer",
+    "look": "charcoal spindle body, triangular blue wire wings, and a hot pink eye",
+    "asset": "enm_thunder_bird"
+   },
+   {
+    "role": "enemy",
+    "vocab": "charger",
+    "look": "broad steel wheel with a folding brass ram tooth, red hub light, and black tread",
+    "asset": "enm_roller_bot"
+   },
+   {
+    "role": "enemy",
+    "vocab": "shooter",
+    "look": "boxy teal pin dispenser on short brass legs, horizontal pin barrel with a coral muzzle light",
+    "asset": "enm_clockwork_soldier"
+   },
+   {
+    "role": "enemy",
+    "vocab": "shielded",
+    "look": "tall brass sentry behind a white porcelain clock-face shield, bright cyan winding key on its back",
+    "asset": "enm_shield_bot"
+   },
+   {
+    "role": "enemy",
+    "vocab": "lobber",
+    "look": "low copper chassis with a bent steel spring arm, open hopper of orange-glowing hex nuts",
+    "asset": "enm_cannon_turret"
+   },
+   {
+    "role": "boss",
+    "vocab": "stalk",
+    "look": "giant upright brass gear with orange tooth tips, dark steel spokes, and an exposed cyan axle socket",
+    "asset": "bos_gear_spider"
+   },
+   {
+    "role": "npc",
+    "look": "round brass robot on one wheel, navy apron, amber eye, silver tuning fork tucked into a pocket",
+    "asset": "npc_robot_helper"
+   },
+   {
+    "role": "npc",
+    "look": "tall tin robot with folded elbows, violet work goggles, turquoise apron and a mesh moth lantern",
+    "asset": "chr_android"
+   },
+   {
+    "role": "item",
+    "vocab": "ability",
+    "look": "compact orange boot with a cyan heel jet and a ribbed brass sole",
+    "asset": "itm_iron_boots"
+   },
+   {
+    "role": "item",
+    "vocab": "ability",
+    "look": "two silver coils clipped into a mint bracket with violet end caps",
+    "asset": "itm_spring_shoes"
+   },
+   {
+    "role": "item",
+    "vocab": "key",
+    "look": "flat brass key with a twelve-notch clock face and a bright cyan center",
+    "asset": "itm_gear_key"
+   },
+   {
+    "role": "item",
+    "vocab": "collectible",
+    "look": "tiny gold minute hand mounted on a square magenta enamel pin",
+    "asset": "itm_medal"
+   },
+   {
+    "role": "item",
+    "vocab": "upgrade",
+    "look": "heart-shaped red glass battery in a brass frame with two bright contacts",
+    "asset": "itm_heart_container"
+   },
+   {
+    "role": "item",
+    "vocab": "weapon",
+    "look": "palm-sized copper moth with mint mesh wings and a glowing violet coil",
+    "asset": "itm_alien_relic"
+   },
+   {
+    "role": "item",
+    "vocab": "upgrade",
+    "look": "dark steel wrench jaw with a cyan locking clip and orange grip teeth",
+    "asset": "itm_wrench"
+   },
+   {
+    "role": "weapon",
+    "vocab": "melee_swing",
+    "look": "long steel wrench with an offset brass jaw, mint grip tape, and a short trail of gold sparks",
+    "asset": "wpn_wrench"
+   },
+   {
+    "role": "weapon",
+    "vocab": "ranged_shot",
+    "look": "wrist-mounted brass pin launcher, tiny white-hot pin with a thin cyan trail",
+    "asset": "wpn_blaster"
+   },
+   {
+    "role": "weapon",
+    "vocab": "orbit",
+    "look": "palm-sized copper moth with a mint coil belly, round glass wings, and a thin mint flight trail",
+    "asset": "wpn_crystal_staff"
+   },
+   {
+    "role": "object",
+    "vocab": "chest",
+    "look": "low brass locker with a cyan latch and an orange boot painted on the lid",
+    "asset": "obj_chest_tech"
+   },
+   {
+    "role": "object",
+    "vocab": "crusher",
+    "look": "single blunt brass gear tooth on a vertical rail with a bright magenta warning stripe",
+    "asset": "obj_crusher_tech"
+   },
+   {
+    "role": "object",
+    "vocab": "chest",
+    "look": "glass-topped brass case with two orange coils clipped under the lid",
+    "asset": "obj_chest_tech"
+   },
+   {
+    "role": "object",
+    "vocab": "door",
+    "look": "round steel hatch with a cyan clock face and a brass key slot at its center",
+    "asset": "prop_safehouse_door"
+   },
+   {
+    "role": "object",
+    "vocab": "switch",
+    "look": "huge brass bell with cyan rim lights and an orange pull lever at floor level",
+    "asset": "obj_switch_tech"
+   },
+   {
+    "role": "object",
+    "vocab": "pickup",
+    "look": "short brass clock pin with a cyan head",
+    "asset": "obj_pickup_tech"
+   },
+   {
+    "role": "object",
+    "vocab": "pickup",
+    "look": "brass key with a cyan clock face on its handle",
+    "asset": "obj_pickup_tech"
+   }
+  ],
+  "world": [
+   {
+    "slot": "backdrop:city:far",
+    "asset": "bg_city_far"
+   },
+   {
+    "slot": "backdrop:city:mid",
+    "asset": "bg_city_mid"
+   },
+   {
+    "slot": "backdrop:city:near",
+    "asset": "bg_city_near"
+   },
+   {
+    "slot": "backdrop:factory:far",
+    "asset": "bg_factory_far"
+   },
+   {
+    "slot": "backdrop:factory:mid",
+    "asset": "bg_factory_mid"
+   },
+   {
+    "slot": "backdrop:factory:near",
+    "asset": "bg_factory_near"
+   },
+   {
+    "slot": "cap:city",
+    "asset": "cap_city"
+   },
+   {
+    "slot": "cap:factory",
+    "asset": "cap_factory"
+   },
+   {
+    "slot": "objtype:checkpoint:city",
+    "asset": "obj_checkpoint_tech"
+   },
+   {
+    "slot": "objtype:checkpoint:factory",
+    "asset": "obj_checkpoint_tech"
+   },
+   {
+    "slot": "objtype:chest:city",
+    "asset": "obj_chest_tech"
+   },
+   {
+    "slot": "objtype:chest:factory",
+    "asset": "obj_chest_tech"
+   },
+   {
+    "slot": "objtype:crusher:city",
+    "asset": "obj_crusher_tech"
+   },
+   {
+    "slot": "objtype:door:city",
+    "asset": "obj_door_tech"
+   },
+   {
+    "slot": "objtype:door:factory",
+    "asset": "obj_door_tech"
+   },
+   {
+    "slot": "objtype:flame_jet:city",
+    "asset": "obj_flame_jet_tech"
+   },
+   {
+    "slot": "objtype:moving_platform:factory",
+    "asset": "obj_moving_platform_tech"
+   },
+   {
+    "slot": "objtype:pickup:city",
+    "asset": "obj_pickup_tech"
+   },
+   {
+    "slot": "objtype:pickup:factory",
+    "asset": "obj_pickup_tech"
+   },
+   {
+    "slot": "objtype:saw:city",
+    "asset": "obj_saw_tech"
+   },
+   {
+    "slot": "objtype:saw:factory",
+    "asset": "obj_saw_tech"
+   },
+   {
+    "slot": "objtype:sign:city",
+    "asset": "obj_sign_tech"
+   },
+   {
+    "slot": "objtype:sign:factory",
+    "asset": "obj_sign_tech"
+   },
+   {
+    "slot": "objtype:switch:factory",
+    "asset": "obj_switch_tech"
+   },
+   {
+    "slot": "prop:city:bush",
+    "asset": "prop_city_flower_cart"
+   },
+   {
+    "slot": "prop:city:container",
+    "asset": "prop_city_cardboard_boxes"
+   },
+   {
+    "slot": "prop:city:hanging",
+    "asset": "prop_city_hanging_shop_sign"
+   },
+   {
+    "slot": "prop:city:light",
+    "asset": "prop_city_gas_lamp"
+   },
+   {
+    "slot": "prop:city:rock",
+    "asset": "prop_city_fire_hydrant"
+   },
+   {
+    "slot": "prop:city:sign",
+    "asset": "prop_city_street_sign"
+   },
+   {
+    "slot": "prop:city:small",
+    "asset": "prop_city_glass_bottles"
+   },
+   {
+    "slot": "prop:city:structure",
+    "asset": "prop_city_clock_tower"
+   },
+   {
+    "slot": "prop:city:tall",
+    "asset": "prop_city_city_tree"
+   },
+   {
+    "slot": "prop:city:wall",
+    "asset": "prop_city_poster_wall"
+   },
+   {
+    "slot": "prop:factory:bush",
+    "asset": "prop_factory_gear_pile"
+   },
+   {
+    "slot": "prop:factory:container",
+    "asset": "prop_factory_coal_hopper"
+   },
+   {
+    "slot": "prop:factory:furniture",
+    "asset": "prop_factory_control_desk"
+   },
+   {
+    "slot": "prop:factory:hanging",
+    "asset": "prop_factory_crane_hook"
+   },
+   {
+    "slot": "prop:factory:light",
+    "asset": "prop_factory_furnace_window"
+   },
+   {
+    "slot": "prop:factory:rock",
+    "asset": "prop_factory_ingot_stack"
+   },
+   {
+    "slot": "prop:factory:sign",
+    "asset": "prop_factory_danger_sign"
+   },
+   {
+    "slot": "prop:factory:small",
+    "asset": "prop_factory_nuts_and_bolts"
+   },
+   {
+    "slot": "prop:factory:tall",
+    "asset": "prop_factory_crane_tower"
+   },
+   {
+    "slot": "prop:factory:wall",
+    "asset": "prop_factory_gauge_panel"
+   },
+   {
+    "slot": "terrain:city:ground",
+    "asset": "tex_city_ground"
+   },
+   {
+    "slot": "terrain:city:platform",
+    "asset": "plat_city"
+   },
+   {
+    "slot": "terrain:factory:ground",
+    "asset": "tex_factory_ground"
+   },
+   {
+    "slot": "terrain:factory:platform",
+    "asset": "plat_factory"
+   },
+   {
+    "slot": "terrain:factory:wall",
+    "asset": "tex_factory_wall"
+   }
+  ],
+  "sprites": [],
+  "look": {
+   "treatment": "pixel",
+   "uiTheme": "pixel",
+   "sfxKit": "chiptune",
+   "health": "hearts",
+   "musicTitle": "adventurous",
+   "musicExplore": "playful",
+   "musicCombat": "tense",
+   "musicBoss": "epic"
+  },
+  "palettes": [
+   "golden_hour",
+   "rust_works",
+   "neon_night",
+   "royal_hall"
+  ]
+ },
+ "made": {
+  "abilities": [
+   "wall_jump",
+   "dash",
+   "double_jump"
+  ],
+  "weapons": [
+   {
+    "kind": "melee_swing",
+    "element": "none",
+    "power": 3,
+    "speed": 4
+   },
+   {
+    "kind": "ranged_shot",
+    "element": "none",
+    "power": 1,
+    "speed": 2
+   },
+   {
+    "kind": "orbit",
+    "element": "none",
+    "power": 2,
+    "speed": 3
+   }
+  ],
+  "enemies": [
+   {
+    "archetype": "walker",
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false
+   },
+   {
+    "archetype": "flyer",
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true
+   },
+   {
+    "archetype": "charger",
+    "toughness": 3,
+    "speed": 4,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false
+   },
+   {
+    "archetype": "shooter",
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false
+   },
+   {
+    "archetype": "shielded",
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false
+   },
+   {
+    "archetype": "lobber",
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false
+   }
+  ],
+  "bosses": [
+   {
+    "movement": "stalk",
+    "toughness": 2,
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 1,
+        "element": "none"
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 2,
+        "element": "none"
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none"
+       }
+      ]
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 1,
+        "element": "none"
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 2,
+        "element": "none"
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none"
+       }
+      ]
+     }
+    ],
+    "balance": {
+     "hp": 1.74,
+     "damage": 0.84
+    },
+    "fight": {
+     "seconds": 25,
+     "hpLostPct": 37,
+     "attempts": 1
+    }
+   }
+  ],
+  "regions": [
+   {
+    "layout": "side_linear",
+    "biome": "city",
+    "size": "M",
+    "difficulty": 2,
+    "lighting": "night",
+    "weather": "none",
+    "beats": [
+     "intro",
+     "teach",
+     "npc",
+     "platforming",
+     "gauntlet",
+     "secret",
+     "rest",
+     "landmark",
+     "treasure",
+     "teach",
+     "hazards",
+     "exit"
+    ],
+    "mix": [
+     {
+      "enemy": 0,
+      "weight": 5
+     },
+     {
+      "enemy": 1,
+      "weight": 1.5
+     }
+    ],
+    "boss": -1
+   },
+   {
+    "layout": "side_vertical",
+    "biome": "factory",
+    "size": "M",
+    "difficulty": 4,
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     "intro",
+     "landmark",
+     "moving_platforms",
+     "vertical",
+     "hazards",
+     "secret",
+     "rest",
+     "miniboss",
+     "landmark",
+     "treasure",
+     "teach",
+     "exit"
+    ],
+    "mix": [
+     {
+      "enemy": 0,
+      "weight": 2
+     },
+     {
+      "enemy": 2,
+      "weight": 3
+     },
+     {
+      "enemy": 3,
+      "weight": 1.5
+     }
+    ],
+    "boss": -1
+   },
+   {
+    "layout": "side_linear",
+    "biome": "city",
+    "size": "M",
+    "difficulty": 6,
+    "lighting": "night",
+    "weather": "none",
+    "beats": [
+     "intro",
+     "platforming",
+     "secret",
+     "landmark",
+     "gauntlet",
+     "npc",
+     "rest",
+     "hazards",
+     "ambush",
+     "landmark",
+     "key_door",
+     "exit"
+    ],
+    "mix": [
+     {
+      "enemy": 1,
+      "weight": 2
+     },
+     {
+      "enemy": 4,
+      "weight": 3
+     },
+     {
+      "enemy": 5,
+      "weight": 2
+     }
+    ],
+    "boss": -1
+   },
+   {
+    "layout": "side_arena",
+    "biome": "factory",
+    "size": "S",
+    "difficulty": 7,
+    "lighting": "night",
+    "weather": "embers",
+    "beats": [
+     "intro",
+     "landmark",
+     "rest",
+     "landmark",
+     "teach",
+     "boss"
+    ],
+    "mix": [
+     {
+      "enemy": 2,
+      "weight": 3
+     },
+     {
+      "enemy": 4,
+      "weight": 1.5
+     },
+     {
+      "enemy": 3,
+      "weight": 1.5
+     }
+    ],
+    "boss": 0
+   }
+  ],
+  "objectives": [
+   "talk",
+   "collect",
+   "reach",
+   "defeat",
+   "activate"
+  ],
+  "systems": [
+   "upgrades",
+   "dialogue",
+   "choices",
+   "rules"
+  ],
+  "win": "quest",
+  "balance": {
+   "enemy:4.damage": 0.5,
+   "boss:0.damage": 0.84,
+   "boss:0.hp": 1.74,
+   "enemy:5.damage": 0.5,
+   "enemy:1.damage": 0.5
+  }
+ },
+ "outcome": {
+  "verified": true,
+  "repairRounds": 1,
+  "openCodes": [
+   "text.promise_unkept",
+   "balance.boss_window",
+   "item.unobtainable",
+   "playtest.opening_hard",
+   "playtest.region_hard"
+  ],
+  "playtest": {
+   "seconds": 247,
+   "deaths": 0,
+   "skill": "mid"
+  }
+ }
+}

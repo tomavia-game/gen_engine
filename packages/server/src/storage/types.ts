@@ -80,6 +80,9 @@ export interface Storage {
   /** Published games, most recently published first. */
   listPublishedGames(limit: number): Promise<StoredGame[]>;
 
+  /** Games that were never published (drafts made before automatic publishing), in no particular order. */
+  listDraftGames(limit: number): Promise<StoredGame[]>;
+
   putShots(jobId: string, shots: Shot[]): Promise<void>;
   getShots(jobId: string): Promise<Shot[] | null>;
   deleteShots(jobId: string): Promise<void>;

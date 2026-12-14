@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const STEPS = [
   { n: "I", title: "Describe it", text: "A sentence or two: who you are, where you are, what you do." },
   { n: "II", title: "Shape the design", text: "Pick the feel, the camera and the length, read the plan, change what you like. Or let us surprise you." },
-  { n: "III", title: "Play and share", text: "About six minutes later it's playable here. Publish it and send the link." },
+  { n: "III", title: "Play and share", text: "About six minutes later it's playable here and in the gallery. Send the link to anyone." },
 ];
 
 export default async function HomePage() {
