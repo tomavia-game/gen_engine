@@ -31,8 +31,9 @@ function arena(b: Entity, g: Game) {
 
 /**
  * Side view, a tall grounded boss (the `harmBand` floor applies) with a body-centred strike (sweep_melee,
- * shield_phase) in any phase: how far across the floor from the player it stops, so a standing player is out of
- * that strike's reach by FAIR.sideStalkClear. 0 for every other boss (it keeps its usual distance).
+ * shield_phase) in any phase: how far across the floor from the player it stops when the player is cornered
+ * (see `cornered`), so a standing player is out of that strike's reach by FAIR.sideStalkClear. 0 for every
+ * other boss (it keeps its usual distance).
  */
 export function stalkClear(b: Entity, g: Game): number {
   if (harmBand(g, b) === Infinity) return 0;
@@ -51,11 +52,24 @@ export function stalkClear(b: Entity, g: Game): number {
   return Math.sqrt(Math.max(0, reach * reach - dy * dy));
 }
 
+/**
+ * `clear` when the player has less room behind them (away from the boss, to the arena's wall) than that: a
+ * cornered player could not step out of the strike's reach in its warning. 0 otherwise, so a player in the
+ * open is walked up to as before and must step back, and the boss is never harmless to one who stands still.
+ */
+function cornered(b: Entity, g: Game, clear: number): number {
+  if (clear <= 0) return 0;
+  const a = arena(b, g);
+  const p = g.player;
+  const room = b.ai.pdx >= 0 ? a.x + a.w - p.x : p.x - a.x;
+  return room < clear ? clear : 0;
+}
+
 export const BOSS_MOVES: Record<string, BossMove> = {
   stalk(b, g) {
     const p = g.player;
     const d = Math.hypot(b.ai.pdx, b.ai.pdy);
-    const clear = stalkClear(b, g);
+    const clear = cornered(b, g, stalkClear(b, g));
     if (clear > 0 ? Math.abs(b.ai.pdx) < Math.max(clear, 2.5 + b.w * 0.5) : d < 2.5 + b.w * 0.5) {
       halt(b, g);
       b.facing = b.ai.pdx >= 0 ? 1 : -1;
