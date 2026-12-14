@@ -63,9 +63,12 @@ export const REFERENCE_TUNING = {
    * subjects had keyword overlap 0.00 to 0.19 and raw cosine 0.837 to 0.915. So a card counts as the same
    * subject only with keyword overlap of at least `keywords`, or (both embedded) raw cosine of at least
    * `cosineRaw`; otherwise its score is held `below` under `useAt`, so nothing of it is reused (its names are
-   * still avoided: that bar is lower). A card written for a game that had no stored request (keywords from
-   * look tags, raw cosine 0.855 to 0.906 against a close request) does not pass: old games are not references
-   * for set-ups or art until a game about the same thing is made after them.
+   * still avoided: that bar is lower). A card whose keywords are look tags (`what.subject` "look":
+   * raw cosine 0.855 to 0.906 against a close request) does not pass. A card built from a bundle alone now
+   * takes its keywords from the game's own fantasy line, tagline and synopsis (`what.subject` "text",
+   * card.ts): measured 2026-12-14 on the eight published games, two paraphrased requests reached keyword
+   * overlap 0.39 and 0.30 against such cards (scores 0.83 and 0.84), while no pair of the eight games passed
+   * the gate against each other (every pair 0.60 or under).
    */
   subject: { keywords: 0.25, cosineRaw: 0.94, below: 0.02 },
   /**

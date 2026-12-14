@@ -23,8 +23,13 @@ export interface CardInput {
   report?: VerifyReport;
   /** Onboarding axis id to option id (axesRecord(run.axes)); absent: what the spec shows (inferAxes). */
   axes?: Record<string, string>;
-  /** The creator's request, for keywords; absent: keywords from look tags, biomes and the tone axis. */
+  /** The creator's request, for keywords; absent: keywords from the game's own text (textKeywords), else from look tags. */
   prompt?: string;
+  /**
+   * The card this one replaces (a republish). Its `what` is kept when its keywords came from the
+   * creator's request, which a bundle no longer holds; otherwise the new card's own subject is used.
+   */
+  previous?: ReferenceCard;
   /** Default: spec.meta.mature. */
   mature?: boolean;
   repair?: { rounds: number; ladder?: { path: string; cut: number; simplified: number } };
@@ -405,6 +410,27 @@ function fallbackKeywords(spec: GameSpec, axes: Record<string, string>, names: s
   return keywordsOf(words.join(" , ").toLowerCase());
 }
 
+/** Fewer content words than this in a game's own text and the subject is taken from look tags instead. */
+export const MIN_TEXT_KEYWORDS = 4;
+
+/**
+ * Keywords for a game with no stored request, from what the game says it is about: the brief's
+ * fantasy line, the tagline, the synopsis and the brief's twist, in that order. The models wrote
+ * these from the request, so they carry its subject in other words. Names are removed by the caller.
+ */
+function textSource(spec: GameSpec): string {
+  const brief = (spec as { brief?: { fantasy?: unknown; twist?: unknown } }).brief;
+  const parts = [brief?.fantasy, spec.meta.tagline, spec.meta.synopsis, brief?.twist];
+  return parts.filter((p): p is string => typeof p === "string" && !!p.trim()).join(". ");
+}
+
+/** Whether a card written before `what.subject` existed took its keywords from look tags (the old bundle-only form). */
+function lookDerived(what: ReferenceCard["what"], spec: GameSpec, names: string[], allNames: string[]): boolean {
+  const legacy = new Set(withoutNames(fallbackKeywords(spec, what.axes, names), allNames).slice(0, MAX_KEYWORDS));
+  if (!what.keywords.length) return true;
+  return what.keywords.filter((k) => legacy.has(k)).length / what.keywords.length >= 0.8;
+}
+
 /** The game's reference card: gameId "", version 0, at 0 and no embedding (withEmbedding adds one). */
 export function buildReferenceCard(input: CardInput): ReferenceCard {
   const { bundle, report } = input;
@@ -414,8 +440,14 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   const axes = input.axes ? cleanAxes(input.axes) : inferAxes(spec);
   const kind = spec.open ? "open" : "regional";
   const family = spec.open?.family ?? "";
-  const raw = input.prompt ? keywordsOf(input.prompt) : fallbackKeywords(spec, axes, names);
-  const keywords = withoutNames(raw, allNames).slice(0, MAX_KEYWORDS);
+  // The subject: the request when the builder has it; else the game's own text; else (too few words) its look.
+  // More words are read from the text than are kept: names are removed after, and a place name takes its words with it.
+  const fromText = input.prompt ? [] : withoutNames(keywordsOf(textSource(spec), MAX_KEYWORDS * 4), allNames).slice(0, MAX_KEYWORDS);
+  const subject: NonNullable<ReferenceCard["what"]["subject"]> = input.prompt ? "request" : fromText.length >= MIN_TEXT_KEYWORDS ? "text" : "look";
+  const keywords = subject === "request" ? withoutNames(keywordsOf(input.prompt!), allNames).slice(0, MAX_KEYWORDS) : subject === "text" ? fromText : withoutNames(fallbackKeywords(spec, axes, names), allNames).slice(0, MAX_KEYWORDS);
+  // A republish: the card it replaces knew the request, this builder does not. Keep what that card says the game is.
+  const prev = input.previous?.what;
+  const keepPrevious = !!prev && !input.prompt && (prev.subject === "request" || (prev.subject === undefined && !lookDerived(prev, spec, names, allNames)));
   const outcome = outcomeOf(report, input.repair, bundle.human);
   const used = usedArt(spec, bundle.assets, names);
   const look = spec.look;
@@ -426,10 +458,12 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
     at: 0,
     mature: input.mature ?? !!spec.meta.mature,
     taken: takenOf(spec),
-    what: {
-      kind, view: spec.meta.view, render: spec.meta.render ?? "2d", family, axes, keywords,
-      concept: conceptLine({ kind, view: spec.meta.view, family, axes, keywords }),
-    },
+    what: keepPrevious
+      ? { ...prev!, subject: "request" }
+      : {
+          kind, view: spec.meta.view, render: spec.meta.render ?? "2d", family, axes, keywords, subject,
+          concept: conceptLine({ kind, view: spec.meta.view, family, axes, keywords }),
+        },
     used: {
       ...used,
       look: {

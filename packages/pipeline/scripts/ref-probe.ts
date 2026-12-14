@@ -45,7 +45,7 @@ async function main() {
     else if (a === "--open") open = true;
     else prompts.push(a);
   }
-  if (!dir || !existsSync(dir) || !prompts.length) {
+  if (!dir || !existsSync(dir)) {
     console.error('usage: ref-probe --bundles DIR [--requests FILE] "prompt" ["prompt" ...] [--mature] [--open]');
     process.exit(2);
   }
@@ -60,7 +60,18 @@ async function main() {
     const card = requests[id] ? await withEmbedding(buildReferenceCard({ bundle, prompt: requests[id] }), env) : await buildReference(bundle, env);
     cards.push({ ...card, gameId: id, version: 1, at: 0 });
   }
-  console.log(`${cards.length} cards: ${cards.map((c) => `${c.gameId} ${c.what.kind}/${c.what.view}${c.what.family ? `/${c.what.family}` : ""}${c.mature ? " mature" : ""}${requests[c.gameId] ? " +request" : ""}${c.what.embedding ? "" : " (no embedding)"}`).join("; ")}`);
+  console.log(`${cards.length} cards: ${cards.map((c) => `${c.gameId} ${c.what.kind}/${c.what.view}${c.what.family ? `/${c.what.family}` : ""}${c.mature ? " mature" : ""}${c.what.subject ? ` subject:${c.what.subject}` : ""}${c.what.embedding ? "" : " (no embedding)"}`).join("; ")}`);
+  // Every card against every other, as if each game's subject were asked for again: two different published
+  // games must not be close enough to lend each other anything (the mature rule aside, so every pair is scored).
+  console.log("\npairs (row asks, column is the card; * reaches the bar):");
+  for (const a of cards) {
+    const cells = cards.filter((b) => b !== a).map((b) => {
+      const sc = similarity({ what: a.what, mature: true }, b);
+      return `${b.gameId.slice(0, 6)} ${sc.toFixed(2)}${sc >= REFERENCE_TUNING.useAt ? "*" : ""}`;
+    });
+    console.log(`  ${a.gameId.slice(0, 6)}: ${cells.join("  ")}`);
+  }
+  for (const c of cards) console.log(`  ${c.gameId} keywords: ${c.what.keywords.join(" ")}`);
   const host: PipelineHost = {
     env,
     cdnBase: "",

@@ -201,7 +201,7 @@ describe("republishing rebuilds the card (code review 2, item 5)", () => {
     const first = await deps.pipeline.buildReference!(bundle(), {});
     const requested = { ...first, what: { ...first.what, keywords: ["lantern", "fox"], concept: "from the creator's request" } };
     await publishVersion(deps, { gameId: "live000000000009", bundle: bundle(), reason: "created", create, reference: requested });
-    const marked = { ...deps, pipeline: { ...deps.pipeline, buildReference: async (b: GameBundle, env: Record<string, string | undefined>) => ({ ...(await deps.pipeline.buildReference!(b, env)), outcome: { verified: true, repairRounds: 7, openCodes: [] } }) } };
+    const marked = { ...deps, pipeline: { ...deps.pipeline, buildReference: async (b: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard) => ({ ...(await deps.pipeline.buildReference!(b, env, previous)), outcome: { verified: true, repairRounds: 7, openCodes: [] } }) } };
     expect((await republishGames(marked, ["live000000000009"], { apply: true }))[0]).toMatchObject({ outcome: "republished" });
     const card = (await deps.storage.getReference("live000000000009"))!;
     expect(card).toMatchObject({ version: 2, what: { keywords: ["lantern", "fox"], concept: "from the creator's request" }, outcome: { repairRounds: 7 } });

@@ -405,7 +405,11 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
   };
 }
 
-export const fakeBuildReference = async (bundle: GameBundle): Promise<ReferenceCard> => fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+export const fakeBuildReference = async (bundle: GameBundle, _env?: Record<string, string | undefined>, previous?: ReferenceCard): Promise<ReferenceCard> => {
+  const card = fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+  // As the real builder: a replaced card's subject is kept.
+  return previous ? { ...card, what: previous.what } : card;
+};
 
 /**
  * The fake re-verification: a game whose title holds "unprovable" is not proved; any other

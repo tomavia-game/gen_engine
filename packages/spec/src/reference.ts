@@ -141,8 +141,20 @@ export interface ReferenceCard {
     family: string;
     /** Onboarding axis id to option id (genre, combat, structure, progression, narrative, tone, length, difficulty...). */
     axes: Record<string, string>;
-    /** Lowercase content words of the creator's request, proper nouns and protected names removed. */
+    /**
+     * Lowercase content words of the game's subject, proper nouns and protected names removed: of the
+     * creator's request when the card's builder had it, else of what the game says it is about (`subject`).
+     */
     keywords: string[];
+    /**
+     * Where `keywords` came from. "request": the creator's request (a card written by the job that made
+     * the game; also every card written before this field existed that is not look-derived). "text":
+     * the game's own fantasy line, tagline and synopsis, which the models wrote from the request (a card
+     * built from a bundle alone: the back-fill, a republish of a game with no request-derived card).
+     * "look": look tags, biomes and tone, for a game whose text gave too few words; such a card does not
+     * pass the subject gate.
+     */
+    subject?: "request" | "text" | "look";
     /** One line assembled by code from the axes and keywords; what the embedding is made from. */
     concept: string;
     /** Embedding of `concept`; absent when the call failed (similarity then uses keywords and axes). */

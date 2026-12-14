@@ -214,3 +214,22 @@ After the fix a live job's record still could not tell "read, nothing close" fro
 What the probe found on the eight published games (2026-12-14, cards built locally from the public bundles, ids only): two honest paraphrases of published games (one regional side-view, one city open world) each scored exactly 0.60 against their game, the cap of the subject gate, with keyword overlap 0.21 and 0.00 and raw cosine 0.904 and 0.905 (the gate needs 0.25 or 0.94). The cause is the card, not the prompt: a card built from a bundle alone has look-tag keywords. Given a request for the same game, the same paraphrase scored 0.69 (keyword overlap 0.32) and a pack was built (art 21, world 23, sprites 1). So: the six round B games, whose cards were written by their jobs with the request, can be references; the two republished older games (cards rebuilt from the bundle) cannot, as `similarity.ts` already says of games without a stored request. Not changed here: lowering the gate would bring back the fault it was added for (same sheet answers, different subject); what would make older games usable is keeping the request on the game record so a rebuilt card has it, which is a contract change for the lead to rule on.
 
 Spend for the probe runs: about $0.02 (five intake calls on the small model and embeddings). Running total: $8.85 of $10.
+
+### After the review of Milestone 2 and the lead's rulings (2026-12-14, evening)
+
+Review findings fixed, each with a test: a republish check records its verdict only while the game is still at the version checked (G1, `republish.test.ts`); an unread library has its own heading on the creator's page, with no lead (G2, `apps/web/lib/notes.test.ts`); a library that did not answer in time is the state `late`, kept in the record and the log and not told to the creator (G3, `reference/check.test.ts`); only a missing bundle or a build error marks a game's card as unbuildable, a failed storage call does not, and a publish clears the mark (G4, `references-removed.test.ts`).
+
+Ruling 1 (a republished game must be able to be a reference, no contract change first). Done as ruled: a rebuilt card keeps the subject of the card it replaces when that came from the request; otherwise the subject comes from the game's own fantasy line, tagline and synopsis, and the card says which (`what.subject`: `request`, `text`, `look`; an optional field of the card, additive). Decision on names: keywords still never hold a word of any name in the game (the no-story-text rule), so the builder reads up to four times as many words from the text as it keeps and removes names after. Measured with `ref-probe` on the eight published bundles, cards built from the bundles alone (ids only):
+
+| What was asked | Closest card | Score | Keyword overlap | Result |
+|---|---|---|---|---|
+| a paraphrase of `pkui4nxjqzkerj8t` | `pkui4nxjqzkerj8t` | 0.83 (was 0.60) | 0.39 (was 0.21) | close enough; pack: art 21, world 23, sprites 1 |
+| a paraphrase of `py2vam2ki6zbnduu` | `py2vam2ki6zbnduu` | 0.84 (was 0.60) | 0.30 (was 0.00) | close enough; pack: art 40, world 80, sprites 1 |
+| a prompt about another subject | `ecdsffnywgtx937j` | 0.09 | 0.00 | nothing close |
+| each of the eight cards against the other seven (56 pairs) | | 0.60 at most | under 0.25 | no pair reaches the bar |
+
+The pairs that reach the cap of 0.60 are the three city open worlds against each other and the two side-view games against each other: same sheet answers, different subject, held under the bar by the subject gate as intended. So the optional field on the game record is not needed.
+
+Ruling 2 (old drafts). Known gap, left as it is for Milestone 2: the creator of a draft made before automatic publishing can list it from the play page (`POST /api/games/:id/publish`, reason `manual`), and no check runs first; the stored bundle is published as it was proved on the engine that made it. Reason for leaving it: the republish check takes up to 25 seconds for an open world and the API function has 30 seconds and a third of the worker's memory, so it would have to be a worker job with its own page state. No old draft exists on the live site today.
+
+Spend: about $0.05 more for probe runs (intake calls and embeddings). Running total: $8.90 of $10.

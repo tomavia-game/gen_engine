@@ -53,8 +53,10 @@ function comparable(bundle: GameBundle): string {
 async function rebuiltCard(deps: Pick<ServerDeps, "storage" | "pipeline">, id: string, bundle: GameBundle, env: Record<string, string | undefined>): Promise<{ reference?: ReferenceCard }> {
   try {
     if (!deps.pipeline.buildReference) return {};
-    const [fresh, stored] = await Promise.all([deps.pipeline.buildReference(bundle, env), deps.storage.getReference(id)]);
-    return { reference: stored ? { ...fresh, what: stored.what } : fresh };
+    // The pipeline decides what the new card says the game is: the stored card's subject when that came from the
+    // creator's request, else the game's own text (reference/card.ts), so a republished game can be a reference.
+    const stored = await deps.storage.getReference(id);
+    return { reference: await deps.pipeline.buildReference(bundle, env, stored ?? undefined) };
   } catch (err) {
     console.error(`[gen/server] game ${id}: could not rebuild its reference card`, err);
     return {};

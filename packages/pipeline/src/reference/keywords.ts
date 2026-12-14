@@ -63,7 +63,7 @@ function protectedWords(text: string): Set<string> {
  * numbers, words capitalised in the middle of a sentence (and a sentence-initial word
  * that is also written capitalised mid-sentence elsewhere), and every word of a protected name.
  */
-export function keywordsOf(text: string): string[] {
+export function keywordsOf(text: string, max = MAX_KEYWORDS): string[] {
   if (!text) return [];
   const ws = words(text);
   const blocked = protectedWords(text);
@@ -73,7 +73,7 @@ export function keywordsOf(text: string): string[] {
     const w = x.w.toLowerCase();
     if (w.length < 3 || /^\d+$/.test(w) || STOPWORDS.has(w) || blocked.has(w) || named.has(w)) continue;
     if (!out.includes(w)) out.push(w);
-    if (out.length >= MAX_KEYWORDS) break;
+    if (out.length >= max) break;
   }
   return out;
 }
