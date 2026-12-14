@@ -1,0 +1,236 @@
+{
+  "slug": "cannery-row",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797252832944,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "uzptxxbh496mccvr",
+  "intakeMs": 5213,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "arrows"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout arrows",
+        "status": "Arrow keys: Move with the arrows; attacks on A, S and D."
+      }
+    ],
+    "kind": "open",
+    "summary": "Arrow keys",
+    "status": "Arrow keys: Move with the arrows; attacks on A, S and D.",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\""
+  ],
+  "answers": {
+    "camera": "overhead",
+    "length": "standard",
+    "difficulty": "tough",
+    "genre": "city_sandbox",
+    "size": "S",
+    "combat": "ranged",
+    "narrative": "some",
+    "tone": "intense",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "buildStartedAt": 1797252845315,
+  "startBody": {
+    "answers": {
+      "genre": "city_sandbox",
+      "camera": "overhead",
+      "size": "S",
+      "combat": "ranged",
+      "length": "standard",
+      "difficulty": "tough",
+      "narrative": "some",
+      "tone": "intense",
+      "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+    },
+    "mature": true,
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "ArrowUp"
+        ],
+        "move_down": [
+          "ArrowDown"
+        ],
+        "move_left": [
+          "ArrowLeft"
+        ],
+        "move_right": [
+          "ArrowRight"
+        ],
+        "attack": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyS",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyD",
+          "Mouse1"
+        ],
+        "place": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "mine": [
+          "KeyS",
+          "Mouse2"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "ArrowUp"
+      ],
+      "move_down": [
+        "ArrowDown"
+      ],
+      "move_left": [
+        "ArrowLeft"
+      ],
+      "move_right": [
+        "ArrowRight"
+      ],
+      "attack": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyS",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyD",
+        "Mouse1"
+      ],
+      "place": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "mine": [
+        "KeyS",
+        "Mouse2"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"The Foghorn Tower\" was made simpler to be playable: Reach the Foghorn Tower in Gull Wharf; Talk to Nell Vance at the Foghorn Tower; Defeat the Crane Bruisers at the Foghorn Tower.\n\"Bottle Cap Hunt\" was made simpler to be playable: Find 3 hidden stashes around town; Bring 3 Brass Bottle Caps to Iggy Sloane at Iggy's Pawn Shop.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": false,
+    "titleMs": 180006,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": false,
+      "contentNotice": true,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797253390541,
+  "shots": {
+    "asked": 1,
+    "uploaded": 0,
+    "status": [
+      409
+    ],
+    "askedAt": 1797253098321,
+    "started": {
+      "status": 200,
+      "afterAskMs": 455
+    }
+  },
+  "status": "done",
+  "gameId": "rpcrzhsdpczbrktn",
+  "cost": {
+    "usd": 2.5980000000000003,
+    "tokensIn": 767117,
+    "tokensOut": 71172,
+    "images": 2
+  },
+  "changes": [
+    "\"The Foghorn Tower\" was made simpler to be playable: Reach the Foghorn Tower in Gull Wharf; Talk to Nell Vance at the Foghorn Tower; Defeat the Crane Bruisers at the Foghorn Tower.",
+    "\"Bottle Cap Hunt\" was made simpler to be playable: Find 3 hidden stashes around town; Bring 3 Brass Bottle Caps to Iggy Sloane at Iggy's Pawn Shop."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4460
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 28
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 27066
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 41326
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 118736
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 70287
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 69957
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 90208
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 545226
+}

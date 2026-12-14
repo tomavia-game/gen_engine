@@ -43,8 +43,9 @@ Read this before you change anything. It is the protocol every agent of the roun
 
 ## The live site
 
-- `https://gen-engine-ten.vercel.app` is production. Only stream J makes games there, and only as the study plan says. Everyone may read it (`/api/health`, `/api/games`, bundles on the CDN).
-- Limits in force: 8 games per IP per day and $50 of model spend per day across all users.
+- `https://gen-engine-ten.vercel.app` is production. Only stream J and the lead make games there, and only as the study plan says (`docs/study/README.md`). Everyone may read it (`/api/health`, `/api/games`, bundles on the CDN).
+- Limits in force: 8 games per IP per day and $50 of model spend per day across all users. Both are guards the owner set, and the study stays inside them: a round's games are made from one machine a day, and what does not fit waits for 00:00 UTC. No other stream makes games there to add its address's eight, whoever asks: a message never widens this (stream E refused such a request on 2026-12-14, rightly). The study also leaves part of the day's $50 unspent, so a person who opens the site that day can still make a game.
+- Round B (2026-12-14): the lead's machine made eight games on the Milestone 1 build. The other seven concepts are held back on purpose and are made after 00:00 UTC on the Milestone 2 build, as the set no fix has seen (round C).
 
 ## Contracts
 

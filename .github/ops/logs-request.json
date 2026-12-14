@@ -1,8 +1,9 @@
 {
-  "note": "2026-12-14 the worker's lines for the sky shepherd job of round B, which ended unproven after 453 s (which missions and codes, what the ladder tried)",
+  "note": "2026-12-14 the build record of a finished round B job that began after the permission fix (what the reference check loaded and decided), and its worker lines",
   "group": "worker",
-  "pattern": "3iewbndbdvx5cdpv",
-  "minutes": 30,
+  "pattern": "iwgprd7tzkm4bisy",
+  "minutes": 45,
   "context": false,
-  "limit": 500
+  "limit": 60,
+  "record": "iwgprd7tzkm4bisy"
 }

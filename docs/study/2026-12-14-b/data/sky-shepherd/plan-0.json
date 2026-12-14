@@ -1,0 +1,114 @@
+{
+  "plan": {
+    "title": "Woolly Skies",
+    "pitch": "Tame sky-goats, find lost lambs and ring old shrines to calm the Storm Crown. You are Fennel, a young shepherd from Hearthfold whose family flock was scattered across the sky islands by the angry Thunder Spirit of Storm Crown. To bring the lambs home and calm the storm, you must tame a sky-goat, ring the old shrines and get past Briar, a proud herder who wants to gather the lost lambs for himself.",
+    "loop": "Ride bridges and wind roads, dodge gusts, find lost lambs and help villagers; each lamb found calms the storm.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Hearthfold",
+        "about": "Learn to move, talk and search cottages; ride your first sky-goat out of the village."
+      },
+      {
+        "name": "Clover Downs",
+        "about": "Tame a Wild Sky-Goat with Sky Clover and ride the first wind road."
+      },
+      {
+        "name": "Whistlewood",
+        "about": "Climb vines with Rope Gloves and sneak past Thistle Hoppers to a hidden shrine."
+      },
+      {
+        "name": "Gale Peaks",
+        "about": "Cross gusty cliffs and wind bridges; ring the last shrine at the summit."
+      },
+      {
+        "name": "Storm Crown",
+        "about": "Time lightning and wind gates, push blocks, and ring 4 bells to calm the spirit."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Fennel",
+        "role": "You",
+        "about": "Fennel wants to bring every Lost Lamb home to Hearthfold and calm the storm so the herds can graze in peace again."
+      },
+      {
+        "name": "Granny Wren",
+        "role": "mentor and main quest giver",
+        "about": "She wants Fennel to bring the scattered lambs home and learn the old lullaby she once sang to the Thunder Spirit."
+      },
+      {
+        "name": "Farmer Tobin",
+        "role": "second giver",
+        "about": "He wants his old ram Bramble back, though he will not say how much he misses him."
+      },
+      {
+        "name": "Keeper Mossa",
+        "role": "shrine guide and act two giver",
+        "about": "She wants the three old shrines rung again so the sky can heal."
+      },
+      {
+        "name": "Pip",
+        "role": "shopkeeper",
+        "about": "Pip wants customers for Honey Buns and Sky Clover, and wants the wild goats well fed."
+      },
+      {
+        "name": "Briar",
+        "role": "rival",
+        "about": "He wants the Lost Lambs for his own flock and the honour of calming the Thunder Spirit."
+      },
+      {
+        "name": "Bramble",
+        "role": "ally ram",
+        "about": "The old ram wants a warm barn and someone to follow."
+      },
+      {
+        "name": "Juniper",
+        "role": "informant",
+        "about": "She wants someone to fly kites with on the wind roads."
+      },
+      {
+        "name": "Lark",
+        "role": "rope maker",
+        "about": "He wants the Long Bridge fixed so traders can visit Whistlewood again."
+      },
+      {
+        "name": "Dot",
+        "role": "family, little sister",
+        "about": "She wants her pet lamb Puff found and brought home."
+      }
+    ],
+    "story": [
+      {
+        "title": "Home on the Hill",
+        "about": "The thunder scattered your family flock across the sky. Start at Wren's Cottage in Hearthfold and find the first Lost Lamb. Missions: The Windmill Lamb, A Letter for Tobin, Clover for a Goat, The First Wind Road."
+      },
+      {
+        "title": "Into Whistlewood",
+        "about": "The Long Bridge to Gale Peaks is broken and Briar is gathering lambs. Go to Mossa's Grove in Whistlewood to find the next shrine. Missions: Gloves from Mossa, The Vine Shrine, Bramble's Trail, The Mended Rope."
+      },
+      {
+        "title": "Up the Gale Peaks",
+        "about": "Briar has herded the peak lambs to the Lookout Tower. Ring the Peak Shrine on Gale Peaks and call the last lambs home. Missions: The Peak Shrine, The Shepherd's Whistle."
+      },
+      {
+        "title": "Lullaby for the Storm",
+        "about": "Ride to Storm Crown, open the Crown Gate with the Calm Bell, time your way past the lightning and wind gates, push blocks to clear the path, and ring the bells at the Thunder Altar to sing the Thunder Spirit to sleep."
+      }
+    ],
+    "systems": [
+      "Missions from people on the map",
+      "Ride or sail between districts",
+      "A shop that sells better gear",
+      "Buildings you can go into and search",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Allies who follow you and fight beside you",
+      "Animals to hunt and tame, including one you can ride",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 30
+  },
+  "planRound": 0
+}
