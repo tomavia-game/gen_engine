@@ -714,3 +714,19 @@ The minion multipliers of the re-verified bundle B (`bug_walker.damage`, `noise_
 - `byAttack` labels a projectile hit by the boss's attack under way when it lands, which can be a later attack than the one that fired it; "contact" includes the body of a charge that has ended.
 - Three or five seeds per row; the as-written rows sit near the edge (4 of 5 first-try wins), so a different seed set can move a row by one.
 - `docs/feedback/research/human-play.md` has no value for how long a person keeps running from a warning; 0.6 to 0.9 s is the browser script's.
+
+### Proof through the base's own seam (2026-12-14, worker g-proof)
+
+The named checks of #124, #53, #51 and #54 import code the round's base commit `f6758bc6` did not have (`human/check.ts`, `bossRound`, `human/unmet.ts`), so the proof run cannot copy them onto the base. `packages/verify/src/dynamic/study-proof.test.ts` goes only through what the base had: `verify(spec, options)` from `packages/verify/src/pipeline.ts`, run on the study's stored bundles (copied to `packages/verify/src/dynamic/fixtures/study/`, since the base has no `docs/study`), reading only fields the base's `VerifyReport` had (`balance`, `issues[].code/hint`, `playtests[].outcome/bossFights`) through loose casts. The human stage's wall-clock budget is raised through an option the base ignores, so the tip's result does not depend on machine load. Run on a throwaway worktree of `f6758bc6` (`@gen/verify` type-checks there with the file in) and on this tip:
+
+| Issue | Bundle | Assertion | Base `f6758bc6` | Tip |
+|---|---|---|---|---|
+| #124 | clockwork-mouse (Tick Tock Climb, tough) | `balance["brass_owl.damage"] >= 0.15` and `balance["brass_owl.hp"] >= 0.6` | fails by assertion (damage 0.13, hp 0.38: the shipped flattening) | passes (damage 0.2, hp 0.8) |
+| #53 | clockwork-mouse | `balance["brass_owl.minions"] < 1`; an issue `human.boss_floor` or `human.boss_floor_hard` whose hint names the summon | fails by assertion (no minions key; only `playtest.lost` and `balance.boss_window`) | passes (minions 0.25, `human.boss_floor` with the summon hint) |
+| #51 (partial) | cannery-row (Fog and Rye, open world, tough) | `balance["victor_krall.damage"] > 0.32` | fails by assertion (0.32, the mid-bot balance as shipped) | passes (0.53, hp 1.67) |
+| #54 | drowned-archive (The Drowned Archive, boss ink_warden) | `playtests[0].bossFights.ink_warden` exists; `ink_warden.hp` and `.damage` below 1; a later playtest wins with `bossFights.ink_warden.won` | fails by assertion (the main run wins with no boss fight, balance `{}`, verify ok) | passes (main run lost at the Warden; hp 0.8, damage 0.71; later runs win) |
+
+What this does not prove:
+- #51 is not closed by this seam. The tip steers Victor Krall's damage up with the practised player (the assertion above), but the same report's human pass has the practised player winning the finale at the first try on 2 seeds of 3, above tough's range (it heals through the fight). Only the hard floor can close it; the test is labelled partial.
+- #53's other half, the ladder answering a boss failure at the fight before any place cut, lives in the pipeline, which verify cannot import; the test proves the verify half (the summons are softened and named).
+- On the tip the drowned-archive verify is not ok: `inject.quest_stage` is an error on this stored spec. The test does not assert `report.ok` for it. No `human.boss_unmet` appears, because the tip's main run now meets the Warden.
