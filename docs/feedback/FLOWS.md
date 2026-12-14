@@ -28,7 +28,7 @@ The lead runs it after each merge into the integration branch and before every p
 | controls | D | `apps/web/scripts/controls-flow.mjs` (with its hand-in) | 2.5, 2.6: bindings on the sheet, in the pause menu, saved for everyone, conflicts refused, vehicle rows | asked 07:57 UTC |
 | difficulty | G | to come | 6.3, 6.4: the question on the sheet, the label on the card and play page, the playtest line | asked 07:57 UTC |
 | evals | A | `apps/web/scripts/evals-check.mjs` (with its next hand-in) | 1.3, 1.4: the `/evals` pages with every category and honest empty states | asked 07:57 UTC |
-| telemetry | H | `scripts/telemetry-e2e.mjs` (to move) | 7.1, 7.2, 7.5: a batch is sent, the switch stops it, nothing names the player | asked 07:57 UTC |
+| telemetry | H | `apps/web/scripts/telemetry-e2e.mjs` (`--data <the site's DATA_DIR>` adds the checks of what the server stored; `--full` without `--base` is the long form with the export) | 7.1, 7.2, 7.5: a fixture game is played and batches are sent; they hold only contract fields and nothing that names the player, the browser or the address; an automated browser is marked; the pause-menu switch, Do Not Track and Global Privacy Control stop sending; raw data is not served | listed |
 | state visuals | B | to come | 2.1, 2.2: damage stages, the blast, the wreck, in three cameras; state visuals in a regional game | asked 07:57 UTC |
 | motion | C | `packages/runtime/scripts/motion-check.mjs --flow` (own harness, with its hand-in) | 2.3, 2.4: measured movement, driving, camera and hit response inside their bands | asked 07:57 UTC |
 | make | J | `scripts/study/make-web.mjs` | the whole creation path through the pages, as the study uses it | asked 07:57 UTC |

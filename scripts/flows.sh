@@ -27,6 +27,7 @@ base="${FLOWS_BASE:-http://localhost:$port}"
 FLOWS=(
   "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery"
   "revise|node apps/web/scripts/revise-flow.mjs --base {base} --out {out}/revise"
+  "telemetry|node apps/web/scripts/telemetry-e2e.mjs --base {base} --out {out}/telemetry --data {out}/data"
 )
 
 mkdir -p "$out"

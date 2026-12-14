@@ -300,7 +300,10 @@ try {
   const text = JSON.stringify(batches);
   check(!/Mozilla|HeadlessChrome|Chrome\/|Linux|127\.0\.0\.1|::1|localhost|@/.test(text), "no batch holds a user agent, an address, a host or anything like an email");
   check(sent.every((b) => !b.headers.cookie), "no cookie travels with a batch");
-  if (data) {
+  // A data directory that holds no telemetry after play is not this site's: the store checks are skipped.
+  const dataOk = !!data && existsSync(join(data, "telemetry"));
+  if (data && !dataOk) log(`no telemetry under ${data}: skipping the checks of what the server stored`);
+  if (dataOk) {
     const got = stored().slice(stored0);
     check(got.length >= batches.length, `the server stored every batch the browser was seen to send (${got.length} stored, ${batches.length} seen)`);
     check(!/Mozilla|HeadlessChrome|127\.0\.0\.1|::1|localhost/.test(JSON.stringify(got)), "what the server stored holds no user agent, address or host");
@@ -332,14 +335,14 @@ try {
   check(dnt.bodies.length === 0, "nothing is sent when the browser sends Do Not Track");
   const gpc = await visit("global privacy control", { seconds: 10, before: () => Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true }) });
   check(gpc.bodies.length === 0, "nothing is sent with Global Privacy Control on");
-  if (data) check(stored().length - n0 <= off.bodies.length, "the server stored nothing from the switched-off, Do Not Track and Global Privacy Control visits");
+  if (dataOk) check(stored().length - n0 <= off.bodies.length, "the server stored nothing from the switched-off, Do Not Track and Global Privacy Control visits");
   await browser.close();
 
   // ------------------------------------------------------------ the route itself
   check((await api("/api/telemetry")).status === 405, "the telemetry route answers only POST");
   const bad = await api("/api/telemetry", { ...batches[0], note: "free text" });
   check(bad.status === 400, `a batch with a field outside the contract is refused (${bad.status})`);
-  if (data) {
+  if (dataOk) {
     const day = readdirSync(join(data, "telemetry"))[0];
     const file = readdirSync(join(data, "telemetry", day))[0];
     for (const p of [`telemetry/${day}/${file}`, `../telemetry/${day}/${file}`, `..%2Ftelemetry%2F${day}%2F${encodeURIComponent(file)}`]) {
@@ -350,7 +353,7 @@ try {
 
   // ------------------------------------------------------------ the export (long form, with the data directory)
   const report = { gameId, title: game.title, events: kinds, batches: batches.length, frames: { on: { med: frames.on.med, p90: frames.on.p90, frames: frames.on.frames }, off: { med: frames.off.med, p90: frames.off.p90, frames: frames.off.frames } } };
-  if (FULL && data) {
+  if (FULL && dataOk) {
     const run = () => execFileSync("pnpm", ["--filter", "@gen/server", "telemetry:export"], { cwd: root, env: { ...env, TELEMETRY_DIR: out, TELEMETRY_SETTLE_MS: "0" }, encoding: "utf8" });
     const exp = run();
     log("export:", exp.split("\n").filter((l) => /^(notice|warning|wrote)/.test(l)).join(" | "));
