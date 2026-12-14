@@ -864,6 +864,13 @@ describe("open-world compile drops stages met before they begin", () => {
     const b = city();
     mission(b, "m5_relays").stages.splice(1, 0, { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never, { ...base, text: "Go to the Gull Hall", type: "reach", ref: "gull_hall" } as never);
     expect(stages(compile(b).spec, "m5_relays")).toContain("reach gull_hall");
+    // Ines stands at her house until the mission that makes her a companion is done; after it she may follow the player.
+    const c = city();
+    mission(c, "m4_witness").stages.splice(1, 0, { ...base, text: "Go to Larkspur House", type: "reach", ref: "larkspur_house" } as never);
+    mission(c, "m5_relays").stages.splice(1, 0, { ...base, text: "Talk to Ines", type: "talk", ref: "ines_larkspur" } as never, { ...base, text: "Go to Larkspur House", type: "reach", ref: "larkspur_house" } as never);
+    const cs = compile(c).spec;
+    expect(stages(cs, "m4_witness")).toEqual(["talk ines_larkspur", "escort ines_larkspur"]);
+    expect(stages(cs, "m5_relays")).toContain("reach larkspur_house");
   });
 
   it("a talk with the person the stage before handed something to is dropped: the hand-over was that conversation", () => {
@@ -937,7 +944,9 @@ describe("open-world compile drops stages met before they begin", () => {
     const tail = spec.quests.find((x) => x.id === "m3b_bagman")!.stages[0]!;
     expect(tail.objective).toMatchObject({ type: "reach", ref: "dix_armory" });
     expect(tail.text).toMatch(/^Go to /);
-    expect(spec.quests.find((x) => x.id === "m4_witness")!.stages.at(-1)!.objective).toMatchObject({ type: "reach", ref: "larkspur_house" });
+    // The escort of Ines to her own house is a walk there, which the talk with her at her house has already made.
+    expect(repairs.some((r) => /escort ines_larkspur to larkspur_house, where ines_larkspur stands, passed at once; it is a walk/.test(r))).toBe(true);
+    expect(stages(spec, "m4_witness")).toEqual(["talk ines_larkspur"]);
     expect(repairs.some((r) => /tail dix_halloran to dix_armory, where dix_halloran stands, passed at once/.test(r))).toBe(true);
     // A person following the player (recruited earlier in the mission) is a real escort.
     const b = city();

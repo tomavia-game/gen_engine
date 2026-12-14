@@ -44,8 +44,6 @@ interface Facts {
   lmRegion: Map<string, string>;
   /** Missions each mission requires, transitively (all done before it is offered). */
   before: Map<string, Set<string>>;
-  /** People who may not stand at their own place: escorted, tailed, recruited or a companion. */
-  moving: Set<string>;
 }
 
 function facts(spec: GameSpec): Facts {
@@ -68,14 +66,7 @@ function facts(spec: GameSpec): Facts {
     return out;
   };
   for (const q of spec.quests) walk(q.id, new Set());
-  const moving = new Set<string>();
-  for (const q of spec.quests) for (const st of q.stages) {
-    if (st.objective.type === "escort" || st.objective.type === "tail") moving.add(st.objective.ref);
-    for (const a of actionsOf(st)) if (a.do === "recruit") moving.add(a.ref);
-  }
-  for (const q of spec.quests) for (const a of q.rewards) if (a.do === "recruit") moving.add(a.ref);
-  for (const c of spec.open?.life?.companions ?? []) moving.add(c.npc);
-  return { spec, lmRegion, before, moving };
+  return { spec, lmRegion, before };
 }
 
 const actionsOf = (st: QuestStage): Action[] => [...(st.begin ?? []), ...st.then];
@@ -88,10 +79,19 @@ function placeIds(f: Facts, id: string): string[] {
   return f.spec.regions.some((x) => x.id === id) ? [id] : [];
 }
 
-/** Where a person who stays at their place stands: their landmark and district. */
-function personPlace(f: Facts, npc: string): string[] {
-  if (f.moving.has(npc)) return [];
-  const n = f.spec.npcs.find((x) => x.id === npc);
+/**
+ * Where a person stands when stage `upTo` of `q` is done, if certain: their landmark and district, unless they may
+ * have been moved by then (escorted or tailed, recruited, or a companion who can be asked along), in this mission
+ * up to that stage or in a mission it requires. Later missions do not move them before this one.
+ */
+function personPlace(f: Facts, q: Quest, upTo: number, npc: string): string[] {
+  const s = f.spec;
+  const moves = (st: QuestStage) => ((st.objective.type === "escort" || st.objective.type === "tail") && st.objective.ref === npc) || actionsOf(st).some((a) => a.do === "recruit" && a.ref === npc);
+  const before = f.before.get(q.id) ?? new Set<string>();
+  if (q.stages.slice(0, upTo + 1).some(moves)) return [];
+  if (s.quests.some((x) => before.has(x.id) && (x.stages.some(moves) || x.rewards.some((a) => a.do === "recruit" && a.ref === npc)))) return [];
+  if ((s.open?.life?.companions ?? []).some((c) => c.npc === npc && !!c.after && before.has(c.after))) return [];
+  const n = s.npcs.find((x) => x.id === npc);
   return n ? [...(n.at ? [n.at] : []), n.region].filter(Boolean) : [];
 }
 
@@ -108,7 +108,7 @@ function endsAt(f: Facts, q: Quest, si: number): Set<string> {
   const s = f.spec;
   if (si < 0) {
     const m = q.mission!;
-    return new Set(m.giver ? personPlace(f, m.giver) : placeIds(f, m.at));
+    return new Set(m.giver ? personPlace(f, q, -1, m.giver) : placeIds(f, m.at));
   }
   const st = q.stages[si]!;
   const o = st.objective;
@@ -118,12 +118,12 @@ function endsAt(f: Facts, q: Quest, si: number): Set<string> {
       out.push(...placeIds(f, o.ref));
       break;
     case "talk":
-      out.push(...personPlace(f, o.ref));
+      out.push(...personPlace(f, q, si, o.ref));
       break;
     case "deliver": {
       const obj = s.objects.find((x) => x.id === o.to);
       if (obj) out.push(...placeIds(f, obj.at || obj.region));
-      else out.push(...personPlace(f, o.to));
+      else out.push(...personPlace(f, q, si, o.to));
       break;
     }
     case "drive":
