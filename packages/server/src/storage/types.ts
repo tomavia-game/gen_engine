@@ -1,4 +1,5 @@
-import type { AssetManifest, GameRecord, Job, Shot } from "@gen/spec";
+import type { AssetManifest, GameRecord, Job, ReferenceCard, Shot, TelemetryBatch } from "@gen/spec";
+import { newId } from "../util";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -28,6 +29,30 @@ export interface StoredGame extends GameRecord {
   draftKey: string;
   draftAssetsKey: string;
   publishedAt?: number;
+  /** When the newest version was published (publishedAt stays the first time, so the gallery order is stable). */
+  updatedAt?: number;
+  /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
+  history?: { version: number; at: number; reason: string }[];
+}
+
+/** One stored telemetry batch. `key` orders batches of a day by arrival. */
+export interface StoredTelemetry {
+  day: string;
+  key: string;
+  receivedAt: number;
+  batch: TelemetryBatch;
+}
+
+/** A UTC day as telemetry is partitioned, e.g. "2026-12-14". */
+export const TELEMETRY_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Sort key of a telemetry batch: arrival time in ms, zero-padded to 13 digits, then 8 random
+ * base32 characters so two batches in the same millisecond do not collide. Fixed length, so
+ * string order is arrival order; both adapters use it, so a cursor works on either.
+ */
+export function telemetryKey(receivedAt: number): string {
+  return `${String(Math.max(0, Math.floor(receivedAt))).padStart(13, "0")}#${newId(8)}`;
 }
 
 export interface PutOptions {
@@ -55,6 +80,12 @@ export interface Storage {
 
   getGame(id: string): Promise<StoredGame | null>;
   putGame(game: StoredGame): Promise<void>;
+  /**
+   * Writes the game only when the stored record's version is `expectedVersion` (null: only
+   * when no record exists). Returns false otherwise. This is what makes version numbers
+   * unique when two publishes of one game race (publish.ts).
+   */
+  putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean>;
   /** Published games, most recently published first. */
   listPublishedGames(limit: number): Promise<StoredGame[]>;
 
@@ -70,6 +101,33 @@ export interface Storage {
   getFile(key: string): Promise<Uint8Array | null>;
   copyFile(fromKey: string, toKey: string, opts: PutOptions): Promise<void>;
   publicUrl(key: string): string;
+
+  /** The reference card of a published game (one per game: the newest version's). */
+  putReference(card: ReferenceCard): Promise<void>;
+  getReference(gameId: string): Promise<ReferenceCard | null>;
+  /** Every stored reference card, in no particular order. */
+  listReferences(): Promise<ReferenceCard[]>;
+
+  /**
+   * Stores one validated telemetry batch exactly as given (nothing about the sender), under
+   * the UTC day of `receivedAt`. Raw telemetry is private: never in the public bucket or under
+   * the files served at /api/files/. It expires after TELEMETRY_LIMITS.retentionDays.
+   */
+  putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void>;
+  /**
+   * Batches received on one UTC day ("2026-12-14"), in arrival order, strictly after
+   * `afterKey` (null = from the start), at most `limit`. Expired or unreadable batches are skipped.
+   */
+  listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]>;
+
+  /**
+   * The export's private memory for games with too few plays to appear in the committed
+   * files (telemetry `pending`): one opaque JSON value per game id, replaced whole. Private
+   * like raw telemetry: never in the bucket, never under /api/files/.
+   */
+  getTelemetryPending(gameId: string): Promise<unknown | null>;
+  putTelemetryPending(gameId: string, value: unknown): Promise<void>;
+  deleteTelemetryPending(gameId: string): Promise<void>;
 
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;

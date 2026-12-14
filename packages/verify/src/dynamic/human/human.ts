@@ -1,0 +1,289 @@
+/**
+ * A person at the controls (stream G of the feedback round; docs/feedback/streams/g-difficulty.md).
+ *
+ * The bots decide what to do; a `Human` changes how well and how fast it gets done. It has three parts:
+ *
+ * - hands: `filter()` sits between the input the bot intends and the one the simulation gets. Starts and
+ *   reversals come late, attack presses come at a person's rate, presses land a little early or late,
+ *   some are the wrong button, attention lapses, and all of it is worse at low health.
+ * - head: `see()` counts sightings of each kind of warning and each kind of foe, so noticing, reacting and
+ *   the choice of a way out improve with exposure, across attempts at the same boss. `readFor()` is the
+ *   pause a new instruction or line of dialogue costs.
+ * - what it adds up: reading, hesitation, lapses and misses are counted for the report.
+ *
+ * One Human is one person: keep it across the attempts of a fight so learning carries over. Every random
+ * number comes from its own seeded generator; nothing reads a clock. Trials on a saved copy of the game
+ * (the bot's forward model) never pass through `filter()`, so thinking ahead costs the person nothing and
+ * changes nothing in them.
+ */
+import { Button, NO_INPUT, type HumanProfile, type InputFrame } from "@gen/spec";
+import { BotRng } from "../skill";
+
+const TICK = 1 / 60;
+/** Buttons whose presses are actions a person can fumble (movement is handled separately). */
+const ACTIONS = [Button.Jump, Button.Attack, Button.Secondary, Button.Special, Button.Dash, Button.Interact, Button.Item] as const;
+const ATTACKS = Button.Attack | Button.Secondary | Button.Special;
+/** The button a slip most often lands on instead. */
+const NEIGHBOUR: Record<number, number> = {
+  [Button.Jump]: Button.Dash, [Button.Dash]: Button.Jump, [Button.Attack]: Button.Secondary, [Button.Secondary]: Button.Attack,
+  [Button.Special]: Button.Attack, [Button.Interact]: Button.Attack, [Button.Item]: Button.Interact,
+};
+const HISTORY = 32;
+
+export interface HumanTally {
+  /** Presses that were the wrong button or did not happen. */
+  wrong: number;
+  /** Attack presses not made: the person's rate and hesitation against the bot's. */
+  held: number;
+  lapses: number;
+  /** Seconds spent reading and looking around. */
+  readSeconds: number;
+  lookSeconds: number;
+  wrongWays: number;
+  /** Jumps that missed where a perfect press would have landed. */
+  missedJumps: number;
+}
+
+/** What the filter needs to know about the moment. */
+export interface Moment {
+  hpFrac: number;
+  /** A fight is on (a boss, or a foe close by): no stopping to read or look around. */
+  danger: boolean;
+  /** On the ground (side view) or always true (top view): pauses only start here. */
+  steady: boolean;
+}
+
+export class Human {
+  readonly rng: BotRng;
+  readonly tally: HumanTally = { wrong: 0, held: 0, lapses: 0, readSeconds: 0, lookSeconds: 0, wrongWays: 0, missedJumps: 0 };
+  /** Sightings per kind of warning or foe. */
+  private readonly seen = new Map<string, number>();
+  /** Presses made per action button. */
+  private readonly uses = new Map<number, number>();
+  /** Ticks this person has played (all attempts together): the controls settle with it. */
+  private played = 0;
+
+  // hands
+  private outMove = { x: 0, y: 0 };
+  private wantSince = 0;
+  private wantDir = { x: 0, y: 0 };
+  private readonly history: number[] = new Array<number>(HISTORY).fill(0);
+  private readonly delay = new Map<number, number>();
+  private masked = 0;
+  private prevIn = 0;
+  private lastAttack = -1e9;
+  private lapseUntil = -1;
+  private pauseUntil = -1;
+  private wrongWayUntil = -1;
+  private lookDebt = 0;
+  private lastOut: InputFrame = NO_INPUT;
+
+  constructor(readonly profile: HumanProfile, seed: number, opts: { minutesPlayed?: number } = {}) {
+    this.rng = new BotRng(seed * 104729 + profile.id.length * 31);
+    this.played = Math.round((opts.minutesPlayed ?? 0) * 3600);
+  }
+
+  /* ------------------------------------------------------------------ head */
+
+  /** 0..1: how well a kind of warning or foe is known after the sightings so far. */
+  familiarity(key: string): number {
+    const n = this.seen.get(key) ?? 0;
+    return 1 - Math.exp(-n / Math.max(0.5, this.profile.learnExposures));
+  }
+
+  /** Count one sighting. Returns the familiarity before it (what the person knew when it appeared). */
+  see(key: string): number {
+    const f = this.familiarity(key);
+    this.seen.set(key, (this.seen.get(key) ?? 0) + 1);
+    return f;
+  }
+
+  /** Chance a warning known this well is acted on, and the seconds until the person starts to. */
+  noticeChance(f: number): number {
+    const [a, b] = this.profile.notice;
+    return a + (b - a) * f;
+  }
+  reactionFor(f: number): number {
+    const p = this.profile;
+    // Reaction times are skewed: mostly near the typical value, sometimes much slower.
+    const spread = 0.85 + 0.3 * this.rng.next() + (this.rng.next() < 0.1 ? 0.4 : 0);
+    return (p.reaction + p.unfamiliarExtra * (1 - f)) * spread * this.stress;
+  }
+  /** Chance the way out picked is the best on offer. */
+  dodgeSkill(f: number): number {
+    const [a, b] = this.profile.dodgeSkill;
+    return (a + (b - a) * f) / this.stress;
+  }
+
+  /** Seconds to notice and read a text of this many words. */
+  readFor(text: string): number {
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    if (!words) return 0;
+    return this.profile.readOrient + words / this.profile.readWordsPerSecond;
+  }
+
+  /** Stop and read (or look) for some seconds from the next safe moment. */
+  pause(seconds: number, kind: "read" | "look" = "read"): void {
+    if (seconds <= 0) return;
+    this.pending += seconds;
+    if (kind === "read") this.tally.readSeconds += seconds;
+    else this.tally.lookSeconds += seconds;
+  }
+  private pending = 0;
+
+  /** The person is in a place they have not seen: they may set off the wrong way, and they look around as they go. */
+  newPlace(): void {
+    this.exploring = true;
+    if (this.rng.next() < this.profile.wrongWay) {
+      this.wrongWayUntil = this.played + Math.round(this.profile.wrongWaySeconds * 60);
+      this.tally.wrongWays++;
+    }
+  }
+  knownPlace(): void {
+    this.exploring = false;
+  }
+  private exploring = false;
+
+  /* ----------------------------------------------------------------- hands */
+
+  /** >= 1: how much worse timing and slips are right now (new controls, panic). */
+  private stress = 1;
+
+  private warm(): number {
+    // Twice the error at the very start, settling over the warm-up minutes.
+    const m = this.played / 3600;
+    return 1 + Math.exp(-m / Math.max(0.2, this.profile.warmupMinutes / 2));
+  }
+
+  private wrongRate(button: number): number {
+    const [first, learned] = this.profile.wrongPress;
+    const n = this.uses.get(button) ?? 0;
+    return (learned + (first - learned) * Math.pow(0.5, n / Math.max(1, this.profile.practiceUses))) * this.stress;
+  }
+
+  /** Ticks a press lands late (never early: the bot's intent is the earliest a person could know). */
+  private jitter(): number {
+    // Sum of uniforms: close enough to a bell curve, and cheap.
+    const z = this.rng.next() + this.rng.next() + this.rng.next() - 1.5;
+    return Math.max(0, Math.min(HISTORY - 2, Math.round(Math.abs(z) * 2 * this.profile.timingSd * this.stress * 60)));
+  }
+
+  /** The input a person's hands produce this tick for the input the bot intends. */
+  filter(want: InputFrame, now: Moment): InputFrame {
+    const p = this.profile;
+    // The person's own clock: a new attempt restarts the game's clock, not theirs.
+    const t = ++this.played;
+    this.stress = this.warm() / 2 + 0.5;
+    if (now.hpFrac < p.panicAt) this.stress *= p.panicMul;
+    // Menu and dialogue commands are not motor skill.
+    if (want.ui) {
+      this.remember(want.buttons, 0);
+      return want;
+    }
+
+    // A lapse: the hands keep doing what they did and nothing new happens.
+    if (t >= this.lapseUntil && this.rng.next() < (p.lapsePerMinute * this.stress) / 3600) {
+      this.lapseUntil = t + Math.round(p.lapseSeconds * (0.6 + 0.8 * this.rng.next()) * 60);
+      this.tally.lapses++;
+    }
+    if (t < this.lapseUntil) {
+      this.remember(want.buttons, this.lastOut.buttons);
+      return this.lastOut;
+    }
+
+    // Reading and looking around: stand still, once it is safe to.
+    if (this.exploring && !now.danger && (want.moveX || want.moveY)) this.lookDebt += (p.detour - 1) * TICK;
+    if (this.lookDebt > 1.2) {
+      this.pending += this.lookDebt;
+      this.tally.lookSeconds += this.lookDebt;
+      this.lookDebt = 0;
+    }
+    if (this.pending > 0 && !now.danger && now.steady && t >= this.pauseUntil) {
+      this.pauseUntil = t + Math.round(this.pending * 60);
+      this.pending = 0;
+    }
+    if (t < this.pauseUntil) {
+      if (now.danger) this.pauseUntil = -1;
+      else {
+        this.remember(want.buttons, 0);
+        this.outMove = { x: 0, y: 0 };
+        return (this.lastOut = { ...NO_INPUT });
+      }
+    }
+
+    // Movement: stopping is anticipated; starting and reversing wait for the hands.
+    let mx = want.moveX;
+    let my = want.moveY;
+    if (t < this.wrongWayUntil && !now.danger) {
+      mx = -mx;
+      my = -my;
+    }
+    const moving = mx !== 0 || my !== 0;
+    const was = this.outMove.x !== 0 || this.outMove.y !== 0;
+    const turned = moving && (!was || mx * this.outMove.x + my * this.outMove.y <= 0);
+    if (turned) {
+      const same = mx * this.wantDir.x + my * this.wantDir.y > 0;
+      if (!same) {
+        this.wantSince = t;
+        this.wantDir = { x: mx, y: my };
+      }
+      const wait = Math.round(p.moveLatency * this.stress * 60);
+      if (t - this.wantSince < wait) {
+        // Not yet. Letting go is quicker than pressing the other way: a reversal stops first, a start stays put.
+        mx = 0;
+        my = 0;
+      }
+    } else if (moving) this.wantDir = { x: mx, y: my };
+    this.outMove = { x: mx, y: my };
+
+    // Buttons: each press may be held back (rate), dropped or swapped (slips), and lands a little late.
+    let intended = want.buttons;
+    const pressed = intended & ~this.prevIn;
+    this.masked &= intended; // a masked press ends when the bot lets go
+    let extra = 0;
+    for (const b of ACTIONS) {
+      if (!(pressed & b)) continue;
+      if (b & ATTACKS) {
+        const gap = Math.round(p.pressGap * (0.8 + 0.4 * this.rng.next()) * 60);
+        if (t - this.lastAttack < gap || this.rng.next() > p.attackUptime) {
+          this.masked |= b;
+          this.tally.held++;
+          continue;
+        }
+        this.lastAttack = t;
+      }
+      if (this.rng.next() < this.wrongRate(b)) {
+        this.masked |= b;
+        this.tally.wrong++;
+        if (this.rng.next() < 0.3) extra |= NEIGHBOUR[b] ?? 0;
+      }
+      this.uses.set(b, (this.uses.get(b) ?? 0) + 1);
+      this.delay.set(b, this.jitter());
+    }
+    this.prevIn = intended;
+    intended &= ~this.masked;
+    this.history.unshift(intended);
+    this.history.length = HISTORY;
+    let buttons = extra;
+    for (const b of ACTIONS) if (this.history[this.delay.get(b) ?? 0]! & b) buttons |= b;
+    // Everything that is not an action a person fumbles (weapon switching, sneaking) passes as it is.
+    buttons |= intended & ~ACTIONS.reduce((a, b) => a | b, 0);
+    return (this.lastOut = { ...want, moveX: mx, moveY: my, buttons });
+  }
+
+  private remember(intended: number, _out: number): void {
+    this.prevIn = intended;
+    this.history.unshift(0);
+    this.history.length = HISTORY;
+  }
+
+  /**
+   * A jump the bot has worked out is pressed by a person: seconds the press is off by (either way).
+   * The side-view navigator shifts its take-off by this much running distance.
+   */
+  jumpError(): number {
+    const z = this.rng.next() + this.rng.next() + this.rng.next() - 1.5;
+    this.uses.set(Button.Jump, (this.uses.get(Button.Jump) ?? 0) + 1);
+    return z * 2 * this.profile.timingSd * this.stress;
+  }
+}

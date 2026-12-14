@@ -10,16 +10,17 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 
 | File | Does |
 |---|---|
-| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, and `GET /api/files/<key>` with local storage |
+| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, `POST /api/telemetry`, and `GET /api/files/<key>` with local storage |
 | `config.ts` | Every setting, read from the environment once |
 | `models.ts` | The job's model choice: which choice a new job really gets, and the `PipelineHost.env` for it |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
+| `telemetry.ts` | `POST /api/telemetry`: validation, game check with a small cache, rate limits, storing (see Play telemetry) |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
 | `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
 | `pipeline/` | The only import of `@gen/pipeline`, plus the fixture pipeline |
-| `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3) |
+| `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3), including raw play telemetry |
 
 ## Mature content
 
@@ -41,6 +42,34 @@ With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` 
 
 `POST /api/jobs` validates `model`: absent or `null` is the default, anything that is not one of `MODEL_CHOICES` is a `400`. A known choice the server does not offer is ignored and the job runs on the default. `job.model` is stored, and returned on every read, only when the job really runs on Savant; `"default"` is never stored. The choice is fixed at creation: `jobEnv` in `models.ts` derives each phase's `PipelineHost.env` from the stored job, adding `MODEL_PRESET: "savant"` for a Savant job and passing the server's environment unchanged for any other. Intake, the note and change-request checks (`intakeHost`), and the plan and build (`JobHost`, also in the worker Lambda, which loads the job from storage) all use it. Savant jobs count against the per-IP limit and the daily spend cap like any other. The fixture pipeline shows the preset it was given (`(preset savant)` in the intake summary, the plan's stage note and the build's reveal note), so the web flow can be walked without model calls (`PIPELINE=fake SUBQ_API_KEY=x`).
 
+## Play telemetry
+
+`POST /api/telemetry` takes one `TelemetryBatch` (`packages/spec/src/telemetry.ts`; design in [docs/feedback/streams/h-telemetry.md](../../docs/feedback/streams/h-telemetry.md)) from the player. It is open to players: no access code, no edit token. The content type is not looked at, so `navigator.sendBeacon` (text/plain) and `fetch(..., { keepalive: true })` (application/json) both work.
+
+| Case | Answer | Stored |
+|---|---|---|
+| Valid batch for an existing game, `gv` at most the game's version (`gv` 0 is a draft) | `204`, no body | the parsed batch, exactly |
+| `TELEMETRY=0` | `204` | nothing |
+| Body over `TELEMETRY_LIMITS.batchBytes` (24 kB) | `413 payload_too_large` | nothing |
+| Not JSON / not the schema (a field not listed, free text where an id belongs, too many events, wrong `v`) | `400 invalid_json` / `400 invalid_telemetry`, generic message | nothing |
+| No such game, or `gv` above the game's version | `404 unknown_game` | nothing |
+| Over the sender's or everyone's daily limit | `429 rate_limited` | nothing |
+| Storage failed | `503 unavailable`, one log line without the body | nothing |
+
+- **Nothing about the sender is stored.** The stored document is the parsed batch: no IP, user agent or headers. The IP is used only for the per-sender counter `tel#<h>#<day>`, where `h` is the first 16 hex characters of sha256 of `ip|day|TABLE_NAME` (`local` locally); the counter expires after two days. The global counter is `telall#<day>`. A sender's batches for unknown games count against its limit too, so made-up ids cannot be used to spend storage reads.
+- **Game check.** Known ids are cached per API instance (at most 2,000; "exists at version n" for an hour, "missing" for a minute). A batch whose `gv` is above the cached version reads the game again before it is refused, so a publish is seen at once.
+- **Batch content is never logged.**
+- `GET /api/health` reports `telemetry: true` while collection is on; the web app shows the notice and records play only then.
+
+Storage, one record per batch, ordered by arrival:
+
+| | Where | Key | Expiry |
+|---|---|---|---|
+| AWS | DynamoDB, the app's table: `pk = tel#<UTC day>`, `sk = <received ms, 13 digits>#<8 random>`, `doc` = the batch as JSON | `sk` | `ttl` = received + `TELEMETRY_LIMITS.retentionDays` (90 days); reads skip items past it, since TTL deletion is lazy |
+| Local | `.data/telemetry/<day>/<same key>.json`, holding `{ receivedAt, batch }` | file name | reads skip records older than 90 days; nothing deletes them |
+
+Raw telemetry is never written to S3 (the whole bucket is public through CloudFront) and locally sits outside `.data/files/`, so `/api/files/` cannot serve it. `storage.listTelemetry(day, afterKey, limit)` returns a day's batches strictly after a key, in arrival order, for the export.
+
 ## Configuration
 
 | Variable | Default | Meaning |
@@ -57,6 +86,9 @@ With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` 
 | `DATA_DIR`, `LIBRARY_DIR`, `PUBLIC_BASE_URL`, `PORT` | `.data/`, `library/`, `http://localhost:<PORT>`, 3000 | Local storage |
 | `AWS_REGION`, `TABLE_NAME`, `BUCKET_NAME`, `CDN_BASE`, `WORKER_FUNCTION_NAME` | `us-east-2` | AWS storage and launcher (set by the stack) |
 | `FAKE_PIPELINE_STEP_MS` | | Step delay of the fixture pipeline |
+| `TELEMETRY` | on | `0` switches play telemetry off: the route answers `204` and stores nothing, health stops reporting it |
+| `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` | 3000 | Telemetry batches one sender (daily IP hash) may send per UTC day |
+| `TELEMETRY_MAX_BATCHES_PER_DAY` | 300000 | Telemetry batches stored per UTC day from everyone |
 | `SUBQ_API_KEY` | unset | When set and not blank, the server offers the `savant` model choice (see below). Under the build workspace's proxy the placeholder `proxy-injected` is enough; the same rule holds with `PIPELINE=fake` |
 
 The whole environment is also passed to the pipeline as `PipelineHost.env` (model ids, keys, caps; see [docs/PIPELINE.md](../../docs/PIPELINE.md)).

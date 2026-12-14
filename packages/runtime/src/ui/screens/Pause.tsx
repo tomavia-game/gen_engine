@@ -9,6 +9,8 @@ import { Icon, type IconName } from "../icons";
 import { actionName } from "../labels";
 import { ObjectivesSummary } from "./Summary";
 import { ACTION_BUTTON, type Action } from "../../input/bindings";
+import type { TelemetryChoice } from "../../contracts";
+import { TelemetryRow } from "./TelemetryRow";
 
 const VOLUME_KEY = "gx.volume";
 
@@ -131,7 +133,7 @@ export function ControlsReference(): ReactElement {
 /** F1: the camera modes as the pause menu names them. */
 export const CAMERA_NAMES: Record<CameraMode, string> = { overhead: "From above", chase: "Behind", first: "First person" };
 
-export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void }): ReactElement {
+export function PauseMenu({ onResume, onRestart, onVolume, telemetry }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void; telemetry?: TelemetryChoice }): ReactElement {
   const { sound, graphics, cameraChoice } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const [gfx, setGfx] = useState<"2d" | "3d">(() => graphics?.current() ?? "3d");
@@ -214,6 +216,7 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
                 <Icon name="route" /> Camera: {CAMERA_NAMES[cam]} <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch to {CAMERA_NAMES[camModes[(camModes.indexOf(cam) + 1) % camModes.length] ?? "overhead"]})</span>
               </button>
             )}
+            {telemetry && <TelemetryRow choice={telemetry} />}
           </div>
           <ControlsReference />
         </div>

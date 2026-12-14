@@ -187,6 +187,8 @@ export function Hud(props: HudProps): ReactElement {
   const soundRef = useRef(props.onSound);
   soundRef.current = props.onSound;
   const sound = useCallback((name: string) => soundRef.current?.(name), []);
+  const helpRef = useRef(props.onHelp);
+  helpRef.current = props.onHelp;
   useInsertionEffect(() => injectStyles(), []);
 
   const notices = useMemo(() => Object.assign(new Notices(() => performance.now()), { cardsHoldHints: !!spec.open }), []);
@@ -247,6 +249,7 @@ export function Hud(props: HudProps): ReactElement {
     if (brief) notices.dismiss(brief.id);
     sound("ui_select");
     setHelp(true);
+    helpRef.current?.();
     if (!l.paused) l.onPauseToggle();
   }, [notices, sound]);
   const closeHelp = useCallback(() => {
@@ -259,6 +262,7 @@ export function Hud(props: HudProps): ReactElement {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
     sound, store, project: props.project, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
+    controls: props.controls,
   };
 
   const active = !paused;
@@ -314,7 +318,7 @@ export function Hud(props: HudProps): ReactElement {
           <div className="gx-ui" data-kind={kind} data-mode={state.mode} data-view={spec.meta.view}>
             {screen}
             {paused && help ? <HelpPanel onClose={closeHelp} /> : null}
-            {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} /> : null}
+            {paused && !help ? <PauseMenu onResume={onPauseToggle} onRestart={onRestart} onVolume={onVolume} telemetry={props.telemetry} /> : null}
             <RotateHint />
           </div>
         </div>

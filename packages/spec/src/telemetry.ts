@@ -97,14 +97,18 @@ export const TelemetryEvent = z.discriminatedUnion("e", [
   }).strict(),
   /** The "What now?" help was opened: a sign the next step was not clear. */
   z.object({ e: z.literal("help"), t: T, a: Id.optional(), ...At }).strict(),
-  /** The page was hidden or closed. Followed by "resume" if the player came back. */
-  z.object({ e: z.literal("quit"), t: T, a: Id.optional(), played: Dur, ...At }).strict(),
+  /**
+   * The page was hidden or closed. Followed by "resume" if the player came back. `boss`: a boss
+   * fight was in progress (its attempt is only reported when it ends, which a closed page never does).
+   */
+  z.object({ e: z.literal("quit"), t: T, a: Id.optional(), played: Dur, boss: Id.optional(), ...At }).strict(),
   /**
    * The player came back after a "quit". It cancels the latest quit of the session, and repeats
-   * that quit's `played`, `a`, `q`, `i` and `k` so the export can take the quit back out of its
-   * counts without joining batches (optional only so that early batches without them still parse).
+   * that quit's `played`, `a`, `boss`, `q`, `i` and `k` so the export can take the quit back out
+   * of its counts without joining batches (optional only so that early batches without them
+   * still parse).
    */
-  z.object({ e: z.literal("resume"), t: T, a: Id.optional(), played: Dur.optional(), ...At }).strict(),
+  z.object({ e: z.literal("resume"), t: T, a: Id.optional(), played: Dur.optional(), boss: Id.optional(), ...At }).strict(),
   /** The player chose Restart. */
   z.object({ e: z.literal("restart"), t: T, ...At }).strict(),
   /** The game ended. `played` is simulated seconds of play in the session so far. */
@@ -452,7 +456,7 @@ export const GameSummary = z.object({
     camera: z.record(z.string(), Share),
     fps: z.record(z.string(), Share),
     actions: z.record(z.string(), z.number()),
-    /** Share of batches in which the action was bound away from its default. */
+    /** Rebinds of the action per session (the recorder reports each change once), at most 1. */
     rebound: z.record(z.string(), Share),
   }),
   /** How far the export had read when it wrote this file (the same as `state.json`), so a lost state file can be recovered. */

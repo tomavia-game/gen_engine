@@ -39,4 +39,112 @@ Nothing a mechanic can do to a thing on screen is left without a picture. A game
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+Written by the stream lead (session `session_01J6TbptrzfjVYwAuQ5v2PKz`). Newest decisions are added at the end of "Decisions"; the log at the bottom is dated.
+
+### What the code does today (checked 2026-12-14)
+
+- **The sim.** A vehicle at 0 hp gets `Flag.Wrecking`, a circle telegraph and a 3 second fuse (`VEHICLE.wreckDelay`), fires `{t:"vehicle", state:"wreck"}`, then `explode()` fires `{t:"explosion"}`, hurts what is near and **removes the vehicle** (`packages/sim/src/open/vehicles/collide.ts`). Nothing stays behind. Damage before 0 hp is visible to a renderer only as `hp / maxHp` and `hurtT`.
+- **Heat Run's bundle** (`arhg8c3druvcv2ef`, v1) has the three legacy wreck slots (`vehicle:_wreck_car|heavy|bike`), each one a **single three-quarter view** with no directions. The 3D renderer swaps the directional car for that one picture the moment the fuse starts, whatever the car's heading: the car seems to turn on the spot ("just rotated"), a few procedural flames play, a generic ring-and-sparks explosion fires, and the car is gone. That is the defect the owner saw. The 2D fallback draws the same three-quarter picture upright in a top-down world.
+- **Effects** are procedural particles in both renderers (`render2d/fx.ts`, `render3d/fx.ts`); the 30 painted effect sprites in `library/effect/` are single frames and are not used for explosions. There is no fireball, no debris, no scorch mark, no smoke before the fuse.
+- **Audio** already has compile-time coverage of every event kind (`EVENT_SOUNDS` in `audio/sfx/mapping.ts` is typed over the `SimEvent` union). The renderers have nothing like it: both `handle()` switches end in `default: break`.
+
+### Design
+
+**1. One table of visual states, in `@gen/spec`** (`packages/spec/src/visuals.ts`, new, pure data and two pure helpers). For every family that can be put in a state (vehicle, object, block, enemy, boss, player, ped, creature, pickup) it lists the states, how a renderer recognises each from an `EntityView`, which slot or frame holds its art, and how the runtime derives a stand-in when the bundle has none. The runtime's coverage test and the pipeline's visual plan both read this table, so they cannot disagree about what "covered" means.
+
+**2. Vehicle states** (agreed with C, see "Contract with stream C"):
+
+| State | Recognised by | Shown as |
+|---|---|---|
+| intact | `hp > 50%` | the vehicle |
+| damaged | `hp <= 50%` | grey smoke from the engine end, more as hp falls |
+| critical | `hp <= 25%` | dark smoke, small flames licking, sparks |
+| burning | `Flag.Wrecking` (the fuse; the sim's telegraph stays) | body charred in place **keeping its heading**, large flames, dark smoke column, flicker light |
+| exploding | `{t:"vehicle", state:"explode"}` then `{t:"explosion"}` | white flash, fireball (flipbook art when the bundle has it, layered procedural otherwise), shock ring, debris that arcs and lands, smoke that rises, shake, sound |
+| wreck | the entity stays with `anim: "dead"`, `hp 0`, no `Wrecking` | burnt, crumpled body in the vehicle's heading, a scorch mark under it, thin smoke that dies down |
+
+**3. Art, in this order of preference** (each renderer):
+1. the vehicle's own state art: slot `vehicle:<id>#wreck`;
+2. the size class's directional wreck: slot `vehicle:_wreck_<class>` when its asset has `frames.dir` (new art from I) and, for 2D, `frames.top`;
+3. a **derived stand-in** baked in the browser from the vehicle's own directional frames: desaturate, darken toward soot, burn the windows out, rust flecks from a position hash, a squash and a small skew so it sits crumpled. This is what every game published before this round gets, Heat Run included;
+4. the low-poly model, charred and squashed, when the vehicle has no art at all.
+The legacy single-view wrecks are no longer used for a vehicle that has directional art (they are why the car "rotates").
+
+**4. Effects.** One effects vocabulary shared by all four renderers (`render2d`, `render3d` diorama, `render3d/open`, `render2d/open`): `smokePlume`, `fire`, `fireball`, `debris(material)`, `scorch`, `flashBang`. Each has a procedural implementation (the stand-in) and uses a flipbook from slot `fx:<name>` when the bundle resolves one. Decals (scorch marks) are a small pooled layer per renderer, capped, faded with age.
+
+**5. The presentation coverage test** (`packages/runtime/src/presentation/`): a table over every `SimEvent` kind (and each `state` of the kinds that have one) and every state in the spec table, with one cell per presenter: `r2d`, `r3d`, `open3d`, `open2d`, `audio`, `hud`. A cell is a probe (the test fires a sample event or state into the real handler with a recording sink and asserts it drew, shook, flashed or played something) or an explicit waiver with a reason ("HUD only: toast"). The test reads the `SimEvent` union's kinds from `sim.ts` itself, so a kind added by any stream fails the test until it has a row. Report mode first (`PRESENTATION_STRICT=0` prints the gaps), strict by default once the gaps are filled and C's events have landed.
+
+**6. The visual plan** (`packages/pipeline/src/visuals/`): after compile and repair, before the asset stage. `reachableStates(spec)` walks the spec with the table: vehicles that can take damage (any game with vehicles), fire and explosions (weapons, enemies and bosses with the fire element or exploder archetype, bomb patterns), breakables, blocks that are mined, boss phases, status effects. Each need is then classed: **matched** (the library has it and the asset stage resolves the slot), **derived** (the runtime stand-in covers it), **generated** (worth an image within the game's image cap, most-seen first, default off until measured), **missing** (none of these; a verify issue `visual.state_uncovered`, which must not happen while the table and the runtime agree). The result is `VisualCoverage` (counts plus a short list), written on the job (`Job.visuals`, one optional field) and into the bundle's assets as resolved `fx:*` and `#state` slots. A game whose states are all covered gets byte-identical prompts and spec: the plan adds no model call on the default path.
+
+### Contract with stream C (proposed 2026-12-14; C owns the sim side)
+
+What B needs from the sim, all additive:
+
+1. **The hulk stays.** After `explode()`, the vehicle entity remains in `state.entities` with `anim: "dead"`, `hp: 0`, `Flag.Wrecking` cleared, heading and position kept, solid, not enterable, no telegraph. C decides how long (suggested: until it streams out of view or a cap of hulks is passed, oldest and out of sight first; never removed while the player can see it). A new `Flag.Wrecked` is welcome but B reads `kind === "vehicle" && anim === "dead"`.
+2. **`{t:"vehicle", state:"explode"}`** added to the state union, fired in the same tick just before `{t:"explosion"}`, so renderers and audio know the blast is a vehicle and which one (debris size, the body to char). The generic `explosion` event stays.
+3. **Damage stages need no new field**: B reads `hp / maxHp` with the thresholds in `VEHICLE_VISUAL` (`packages/spec/src/visuals.ts`: smoke at 50%, flames at 25%). If C gives those stages behaviour (a sputtering engine), the numbers move to `VEHICLE` in `tuning.ts` and B reads them from there.
+4. **Anything new C adds** (a knocked-over lamp post, a burst hydrant, a breakable's stages, a ped on fire) arrives as a `SimEvent` kind or state, a flag, or an `anim`; B's coverage test fails until it has a presentation, so C only needs to tell B the names.
+5. Until C's change is merged B develops against injected states; if it has not landed by B's milestone 2, B asks C for the smallest version of point 1 and 2 only.
+
+### The slot contract for state visuals (for stream I)
+
+Additive in `packages/spec/src/slots.ts`:
+
+| Helper | Key | Meaning |
+|---|---|---|
+| `slot.state(base, state)` | `<base>#<state>` | A state of something another slot draws: `vehicle:cargo_van#wreck`, `objtype:crate:forest#broken`. Optional everywhere; the runtime falls back to the class art, then to a derived stand-in. |
+| `slot.wreck(cls)` | `vehicle:_wreck_<cls>` | The wreck shared by a size class (the key exists since the open-world round; now `cls` is `car`, `heavy`, `bike`, `boat`, `cart` or `hover`, and the asset is directional). |
+| `slot.fx(name)` | `fx:<name>` | A game-wide effect: `explosion`, `fire`, `smoke`, `debris_metal`, `debris_wood`, `debris_stone`, `scorch`. |
+
+No new `AnimName`: effect flipbooks use `frames.idle` as an ordered sequence; directional wrecks use `frames.dir` (five views) and `frames.top` exactly like vehicles, and also keep `frames.wreck` (the south-east view) so older players of a new bundle still draw something.
+
+#### Art brief (one page). Style: the library's painted storybook family, transparent background, no text, no logos.
+
+| # | Asset ids | Kind, roles | What the picture shows | Layout |
+|---|---|---|---|---|
+| 1 | `veh_wreck_car_dirs`, `veh_wreck_truck_dirs`, `veh_wreck_bike_dirs`, `veh_wreck_boat_dirs`, `veh_wreck_cart_dirs`, `veh_wreck_hover_dirs` | `vehicle`; roles `wreck` + class (`car`, `heavy`, `bike`, `boat`, `cart`, `hover`); `dirs: 5` | A burnt-out hulk of that class: paint gone to soot black and rust brown, glass gone, tyres flat or burnt off, bonnet or panels buckled, roof sagging. **No flames, no smoke, no ground shadow, no debris on the ground** (the runtime adds those). The boat is a scorched hull low in the water line; the cart a charred frame with a broken wheel. Same proportions as the class's vehicles so it can replace them in place. | The vehicle `dirs` sheet: five views S, SE, E, NE, N as seen from above and behind, then a straight-down `top` view facing east. Same sizes as the vehicle sheets (about 1760 by 270 to 330 px), pivot bottom centre for `dir`, centre for `top`. `tiles` is the class length (car 1.9, heavy 2.8, bike 1.3, boat 2.6, cart 2.2, hover 1.6). |
+| 2 | `fx_explosion_seq` | `effect`; roles `effect`, `explosion`, `flipbook` | A fuel explosion over eight frames: (1) white-yellow flash core, (2) fireball bursting out, (3) full fireball, orange with yellow core, (4) fireball rolling up, dark edges, (5) half fire half black smoke, (6) smoke with embers, (7) thinning smoke, (8) last wisps. Centred, no ground, no ring. | 8 cells of 256 by 256 in a 4 by 2 grid (1024 by 512), read left to right, top row first. Pivot centre. `frames.idle` = the 8 cells in order. `tiles: 3` (the fireball's width at frame 3). |
+| 3 | `fx_fire_loop` | `effect`; roles `effect`, `fire`, `flipbook`, `loop` | A flame that loops: six frames of one fire licking upward, base stays put, tips change. Orange and yellow, a little red at the edge. | 6 cells of 192 by 256 in one row (1152 by 256). Pivot bottom centre. `tiles: 1.2` (height). |
+| 4 | `fx_smoke_seq` | `effect`; roles `effect`, `smoke`, `flipbook` | One puff of smoke growing and thinning over six frames. **Neutral mid grey** so the runtime can tint it from white steam to black oil smoke. Soft edges, painted, not photographic. | 6 cells of 192 by 192 in one row. Pivot centre. `tiles: 1.2`. |
+| 5 | `fx_debris_metal`, `fx_debris_wood`, `fx_debris_stone` | `effect`; roles `effect`, `debris`, material | Eight separate small pieces each: metal = a buckled panel, a door, a wheel, a bumper, a bent pipe, a hubcap, two shards; wood = planks, splinters, a barrel stave; stone = chunks and chips. Scorched edges on the metal set. | 8 cells of 128 by 128 in a 4 by 2 grid. Pivot centre. `frames.idle` = the 8 pieces. `tiles: 0.5`. |
+| 6 | `fx_scorch` | `effect`; roles `effect`, `scorch`, `decal`, `top` | A burn mark on the ground seen straight down: black centre, brown ragged edge fading to nothing, a few radiating streaks. Three different marks. | 3 cells of 256 by 256 in one row. Pivot centre. `tiles: 3` (diameter). |
+| 7 | `fx_water_blast` | `effect`; roles `effect`, `splash`, `flipbook` | For a boat: a column of white water going up and falling, six frames. | As #4. `tiles: 2`. |
+
+Priority for I: 1 (car, truck, bike first), 2, 6, 3, 4, 5, then the other wreck classes and 7. Everything above has a runtime stand-in, so nothing here blocks a game; the art replaces the stand-in when a bundle resolves it. More rows will follow from the coverage audit (broken containers and doors, stumps, boss phase looks); they will be added to this table and announced.
+
+How the pipeline finds them: wrecks by roles `wreck` + class + `dirs` (see `strictPool` in `packages/pipeline/src/assets/open.ts`); effects by roles `flipbook` or `decal` + the name. B writes that resolution; I only needs the roles above to be exact.
+
+### Work packages and order
+
+| # | Package | Who | Touches |
+|---|---|---|---|
+| P0 | The spec table, slot helpers, this doc | lead | `packages/spec/src/visuals.ts`, `slots.ts`, `index.ts` |
+| P1 | Research note | worker | `docs/feedback/research/visual-states.md` |
+| P2 | Presentation coverage table and test in report mode, with the audit of every gap | worker | `packages/runtime/src/presentation/` |
+| P3 | Vehicle destruction in the 3D open world: damage smoke, fire, the fireball, debris, scorch decals, the derived wreck (bake in `assets/`), all three cameras | worker | `render3d/open/`, `render3d/fx.ts`, `runtime/src/assets/derive.ts` |
+| P4 | The same in the 2D open fallback and the two regional renderers (explosion, fire, debris, scorch), reusing P3's bake | worker, after P3's bake lands | `render2d/`, `render2d/open/`, `render3d/` |
+| P5 | The visual plan, its resolution of `fx:*` and `#state` slots, `Job.visuals`, the verify code | worker | `packages/pipeline/src/visuals/`, `assets/`, `packages/verify`, one field in `api.ts` |
+| P6 | Fill the rest of the audit's gaps (events with no presentation, the cheap STATUS weak spots), audio for the new states | workers, from P2's list | renderers, `audio/sfx/` |
+| P7 | Proof: Heat Run's live bundle in the real player, a car destroyed in each camera and in 2D, screenshots as WebP in `docs/feedback/streams/b-visuals/`; renderer cost at low quality; the plan's time on both open fixtures; full suite; acceptance run if the sim changed | lead | scripts in `packages/runtime/scripts/` |
+
+Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, coverage strict. **M3** P6 + P7, hand-in.
+
+### Decisions
+
+1. **Stand-ins first, art second.** Every state has a runtime stand-in before any image is generated, because the published games cannot get new bundles and because the image cap of a game is small. Art is an upgrade, never a requirement.
+2. **A derived directional wreck beats the legacy single-view wreck art.** The single view is what makes the car appear to rotate. The legacy art is still used for a vehicle that has no directional art of its own.
+3. **Damage stages are read from `hp / maxHp`**, not from new sim state, so they work in every published game without a sim change.
+4. **Flipbooks use `frames.idle` as a sequence**, so the asset contract (`AnimName`) does not change.
+5. **The visual plan makes no model call on the default path** and image generation for states is off until measured, so `identity.test.ts` needs no re-record.
+6. **The coverage test reads the event kinds from `sim.ts`'s source**, because a type-only check does not fail under vitest and the acceptance asks for a failing test.
+
+### Spend
+
+| Date | What | Dollars |
+|---|---|---|
+| 2026-12-14 | (nothing yet) | 0.00 |
+| | **Total of $15** | **0.00** |
+
+### Log
+
+- 2026-12-14 06:50 UTC: read the protocol, the code and Heat Run's live bundle; design, contract for C and the slot contract with the art brief for I written here.

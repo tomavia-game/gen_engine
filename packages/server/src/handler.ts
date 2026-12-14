@@ -1,4 +1,4 @@
-import { PLAN_LIMITS, type ApiHealth, type GameRecord, type Job, type MatureTheme, type ModelChoice } from "@gen/spec";
+import { PLAN_LIMITS, type ApiHealth, type GameBundle, type GameRecord, type Job, type MatureTheme, type ModelChoice } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
 import { HttpError, badRequest, conflict, notFound, refused } from "./errors";
 import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
@@ -6,12 +6,14 @@ import { LIMITS, clientIp, corsHeaders, errorResponse, json, readJson } from "./
 import { addCost } from "./jobs/host";
 import { FAILED_MESSAGE } from "./jobs/run";
 import { initialStages } from "./jobs/stages";
-import { mimeForKey, versionKeys } from "./keys";
+import { mimeForKey } from "./keys";
+import { publishVersion } from "./publish";
 import { LocalStorage } from "./storage/local";
-import { IMMUTABLE, type StoredGame, type StoredJob } from "./storage/types";
+import type { StoredGame, StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
+import { createTelemetryRoute } from "./telemetry";
 import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseShots, parseText } from "./validate";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
@@ -56,6 +58,7 @@ function checkId(id: string): string {
 
 export function createApiHandler(deps: ServerDeps): ApiHandler {
   const { config, storage, pipeline, launcher } = deps;
+  const postTelemetry = createTelemetryRoute(deps);
 
   async function loadJob(id: string): Promise<StoredJob> {
     const job = await storage.getJob(checkId(id));
@@ -249,20 +252,11 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!token) throw new HttpError(401, "unauthorized", "Publishing needs the edit token.");
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
 
-    const version = game.version + 1;
-    const keys = versionKeys(game.id, version);
-    const opts = { contentType: "application/json", cacheControl: IMMUTABLE };
-    await storage.copyFile(game.draftKey, keys.bundle, opts);
-    await storage.copyFile(game.draftAssetsKey, keys.assets, opts);
-    const published: StoredGame = {
-      ...game,
-      version,
-      specUrl: storage.publicUrl(keys.bundle),
-      assetsUrl: storage.publicUrl(keys.assets),
-      published: true,
-      publishedAt: Date.now(),
-    };
-    await storage.putGame(published);
+    // Games finished since automatic publishing are already out; this route remains for drafts made before it.
+    const bytes = await storage.getFile(game.draftKey);
+    if (!bytes) throw notFound("That game's files are missing.");
+    const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
+    const { game: published } = await publishVersion(deps, { gameId: game.id, bundle, reason: "manual" });
     return json(200, { game: publicGame(published) });
   }
 
@@ -297,13 +291,15 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (resource === "health" && parts.length === 2) {
       allow("GET");
       // `accessCode: true` tells the web app to ask for the code before a game is made;
-      // `models` lists the choices beside the default that this server can run.
+      // `models` lists the choices beside the default that this server can run;
+      // `telemetry: true` tells the player to record play and show the notice.
       const health: ApiHealth = {
         ok: true,
         storage: storage.kind,
         pipeline: pipeline.name,
         ...(config.createAccessCode ? { accessCode: true } : {}),
         ...(config.models.length ? { models: [...config.models] } : {}),
+        ...(config.telemetry ? { telemetry: true } : {}),
       };
       return json(200, health);
     }
@@ -322,6 +318,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/": ["GET", () => listGames(url)],
       "games/:id": ["GET", () => getGame(id)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
+      "telemetry/": ["POST", () => postTelemetry(request, ctx)],
     };
     if (parts.length > 4) throw notFound();
     const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${action}` : ""}`;

@@ -1,0 +1,81 @@
+{
+ "job": "fb_fx_scorch",
+ "group": "fb_state_fx",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_scorch",
+   "kind": "effect",
+   "name": "Scorch Marks",
+   "tags": [
+    "scorch",
+    "burn",
+    "mark",
+    "decal",
+    "ground",
+    "black",
+    "brown",
+    "soot",
+    "explosion",
+    "top view"
+   ],
+   "desc": "Three burn marks on the ground seen straight down, left where something exploded or burned.",
+   "biomes": [],
+   "file": "effect/fx_scorch.webp",
+   "w": 768,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.766,
+   "colors": [
+    "#271b18",
+    "#573628",
+    "#8b6654",
+    "#a88573",
+    "#6e4e40"
+   ],
+   "roles": [
+    "effect",
+    "scorch",
+    "decal",
+    "top"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_scorch#1",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:57:50.335Z"
+}

@@ -76,7 +76,7 @@ consumers: G reads calibration.json, F reads index.json, the pipeline reads less
 3. *A new package `@gen/telemetry`* (imports `@gen/spec` only) holds the recorder and the aggregator, so the same recorder runs in the browser and under the headless bots, and the server, the export script and the tests share one aggregator. The browser collector (`packages/runtime/src/telemetry/`) is only the shell: session id, opt-out, do-not-track, transport, wiring. The committed files are imported as JSON through `@gen/telemetry/data` (not re-exported from the index, so the browser bundle never carries them); an import works in the Lambda bundle, where reading the repository at run time would not. "Absent" therefore means "the empty file committed with the code".
 4. *Bot baselines come from the same recorder.* The calibration compares people with the bot. The export plays the mid-skill bot through the recorder on a game's published bundle (once per game version, only for games with enough human sessions, cached in `telemetry/baselines/`), which gives per-stage bot seconds in exactly the units of the human data. The same harness makes the synthetic sessions the aggregator is tested on.
 5. *Rate limits without storing an IP.* Per batch: the game must exist (ids cached in the Lambda), `seq` is bounded, one counter per day keyed by a hash of (IP, day) caps a single sender, one global counter per day caps the table's cost. The hash is in a counter that expires in two days and is never written next to an event; events carry nothing that links to it.
-6. *Privacy rules in the files.* Session ids never leave the raw store. Position data (heat grid, stuck hotspots) appears in a game's file only from 3 sessions; under 10 sessions everything is marked low confidence. Lessons and calibration rows carry their sample sizes.
+6. *Privacy rules in the files.* Session ids never leave the raw store. A game appears in the committed files (its own file, the index, lessons, calibration) only from 3 plays on (acceptance row 7.5); until then its accumulator is kept privately by the export (`telacc#<game>` in the table, `.data/db/telpending/` locally). Under 10 sessions everything is marked low confidence. Lessons and calibration rows carry their sample sizes.
 7. *The off switch* is one row in the pause menu, remembered in `localStorage` (`gx.telemetry`), and the browser's do-not-track or Global Privacy Control signal counts as off. Nothing is recorded in verification (`onShots`) or without a game id.
 8. *Commits by the workflow* touch only `telemetry/**`, which no deploy workflow watches, and carry `[skip ci]`.
 
@@ -92,6 +92,11 @@ consumers: G reads calibration.json, F reads index.json, the pipeline reads less
 
 **Touches outside this stream's own files** (announced to the lead): one export line in `packages/spec/src/index.ts`; one dependency line in the `package.json` of runtime, server and pipeline; optional props on `GamePlayerProps` and `HudProps` (`packages/runtime/src/contracts.ts`); one row in the pause menu (stream D also edits that menu); two methods on the server's `Storage` interface; a new workflow file. Nothing in `infra/`.
 
+### Evidence (acceptance rows 7.1 to 7.5)
+
+(Filled at each milestone.)
+
 ### Log
 
 - 2026-12-14: contract, package skeleton, empty files and this design pushed.
+- 2026-12-14: W2 (route and raw storage) and W3 (browser collector, pause-menu switch, play-page wiring) merged; server 66 tests, runtime and web tests and typechecks pass. Known limit of the raw store: one table partition per day, so a burst above about 40 full batches a second could be throttled and lost; the daily cap is about 3.5 a second.

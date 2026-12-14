@@ -435,3 +435,13 @@
   gap: 10px;
   margin-top: 6px;
 }
+
+/* Play telemetry notice: quieter than the content notice, under the curtain's status line. */
+.telemetryNote {
+  margin-top: 10px;
+  max-width: 46ch;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  opacity: 0.85;
+}
