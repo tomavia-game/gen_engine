@@ -106,6 +106,33 @@ describe("open-world round trip", () => {
     expect("layout" in compile(missing).spec.open!).toBe(false);
   });
 
+  it("a boat crossing over open sky (islands, an airy district) asks for a hover vehicle, else becomes a bridge shut behind a mission", () => {
+    const sky = (hover: boolean) => {
+      const f = clone(OPEN_FIXTURES.open_saltmarrow!);
+      f.open!.layout = "islands";
+      f.regions.find((r) => r.id === "palm_heights")!.biome = "sky_islands";
+      f.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "vehicle", ref: "boat", n: 1 };
+      if (hover) f.vehicles!.push({ ...f.vehicles!.find((v) => v.kind === "boat")!, id: "sky_skimmer", name: "Sky Skimmer", kind: "hover" });
+      const out = compile(fromFixture(f));
+      const gate = out.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate;
+      return { gate, repairs: out.repairs, codes: staticCheck(out.spec).issues.map((i) => i.code) };
+    };
+    const withHover = sky(true);
+    expect(withHover.gate).toMatchObject({ kind: "vehicle", ref: "hover" });
+    expect(withHover.repairs.some((r) => /crossed open sky by boat; it needs a hover vehicle/.test(r))).toBe(true);
+    expect(withHover.codes).not.toContain("open.sky_boat");
+    const none = sky(false);
+    expect(none.gate?.kind).toBe("quest");
+    expect(none.repairs.some((r) => /crossed open sky by boat and the game has no hover vehicle; it is a bridge shut until mission/.test(r))).toBe(true);
+    expect(none.codes).not.toContain("open.sky_boat");
+    // Under a sea the same boat crossing stands.
+    const f = clone(OPEN_FIXTURES.open_saltmarrow!);
+    f.open!.layout = "islands";
+    f.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "vehicle", ref: "boat", n: 1 };
+    const sea = compile(fromFixture(f)).spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "palm_heights")!.gate;
+    expect(sea).toMatchObject({ kind: "vehicle", ref: "boat" });
+  });
+
   it("keeps every regional game exactly as before (no open block, 2D)", () => {
     for (const spec of Object.values(REGIONAL_FIXTURES)) {
       const d = decompile(spec);
@@ -729,11 +756,12 @@ describe("open-world compile fills what the design says code owns", () => {
     const a = city();
     const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
     relays.stages.splice(1, 0, { ...relays.stages[1]!, type: "collect", ref: "chits", to: "", n: 3, text: "Find 3 Chits", begin: [{ do: "spawn_item", ref: "chits", n: 3, at: "relay_yard" }] } as never);
+    // The city's gangs drop cash: the sim counts the cash gained after the stage began (sim open/missions/fresh.ts),
+    // so it is a real step whatever the player holds, and stays.
     let { spec, repairs } = compile(a);
     let q = spec.quests.find((x) => x.id === "m5_relays")!;
-    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
-    expect(q.stages.flatMap((s) => s.begin ?? []).some((b) => b.ref === "chits")).toBe(false);
-    expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(true);
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "collect", "escape"]);
+    expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(false);
     // "Earn a sum" the player does not start with is a real stage and stays (code review 5, e7): on the spec
     // itself, since compile first lowers a currency count to what the story pays.
     const earn = clone(OPEN_FIXTURES.open_saltmarrow!);
@@ -742,7 +770,13 @@ describe("open-world compile fills what the design says code owns", () => {
     eq.stages.splice(1, 0, { text: "Earn the money", objective: { type: "collect", ref: "chits", to: "", n: held + 400 }, then: [] } as never);
     settleHeldCollects(earn, () => {});
     expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(true);
+    // A sum the player starts with, in a city whose gangs drop cash: the sim counts cash gained after the stage
+    // began, so it is a real step too.
     eq.stages.find((st) => st.objective.type === "collect")!.objective.n = held;
+    settleHeldCollects(earn, () => {});
+    expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(true);
+    // Nothing gives cash again (no drops, no shop takes the place of a source): the held count meets it before it begins.
+    for (const e of earn.enemies) e.drops = e.drops.filter((d) => d.item !== "chits");
     settleHeldCollects(earn, () => {});
     expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(false);
     // A tool the player starts with and nothing uses up: met before it begins too.
@@ -845,6 +879,19 @@ describe("open-world compile drops stages met before they begin", () => {
     expect(stages(spec, "m3_runner")).toEqual(["chase runner_car", "deliver ledger"]);
     expect(repairs.some((r) => /m3_runner stage 2: collect ledger was met before it began \(the player already holds 1 ledger/.test(r))).toBe(true);
     expect(spec.rules.find((r) => r.id === "after_handover")).toMatchObject({ on: "quest_stage", ref: "m3_runner", n: 2 });
+  });
+
+  it("a talk after a hand-over to the same person stays when their dialogue offers a choice (an ending's choice is met there)", () => {
+    const a = city();
+    const m = mission(a, "m5b_ledger");
+    // The ledger is handed to Captain Marrow, then the talk with her is where the player chooses who gets it.
+    m.stages.splice(0, 0, { ...base, type: "deliver", ref: "ledger", to: "captain_marrow", text: "Bring the ledger to Captain Marrow", begin: { do: "give_item", ref: "ledger", n: 1, at: "", text: "" } } as never);
+    const { spec } = compile(a);
+    const got = stages(spec, "m5b_ledger");
+    const di = got.indexOf("deliver ledger");
+    expect(di).toBeGreaterThanOrEqual(0);
+    expect(got[di + 1]).toBe("talk captain_marrow");
+    expect(staticCheck(spec).issues.filter((i) => i.code === "open.ending_unreachable")).toEqual([]);
   });
 
   it("a collect of what a mission before it handed over is dropped; one the player may have used up stays", () => {

@@ -55,6 +55,7 @@ import { resolveTameRefs } from "./open/flesh/tameref";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
 import { settleKeySources } from "./open/keysource";
+import { settleSources } from "./open/sources";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -761,7 +762,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
     sealPromised(regions, start, quests, npcs, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
-    fixSeals(regions, start, items, quests, fix);
+    fixSeals(regions, start, items, quests, fix, { layout: open.layout, vehicles });
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
@@ -1095,6 +1096,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
+  if (ow) settleSources(spec as unknown as GameSpec, fix);
   // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
   // A story key's only source is the mission that gives it (issue #81).
