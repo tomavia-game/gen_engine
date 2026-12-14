@@ -1,0 +1,246 @@
+{
+ "scores": {
+  "backdrop-r2": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "boss-r2": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "character-r2": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "edit-hero-hurt-r2": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "edit-hero-tell-r2": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "edit-jar-hurt-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  },
+  "edit-jar-tell-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  },
+  "edit-wolf-hurt-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "edit-wolf-tell-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "effects-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "enemy-r2": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "items-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "props-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "texture-r2": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "vehicle-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  }
+ },
+ "notes": {
+  "backdrop-r2": "All are transparent terraced tea hills but full-colour rather than a limited tintable palette; A's trees are tall pines rather than windswept cypress.",
+  "boss-r2": "B is the warmest and most outlined like the references but adds a banner; A is muddier; C is more realistic and its wind-up and hurt poses are nearly the same rearing pose.",
+  "character-r2": "All show six clear poses; A keeps a black hat and a consistent pole, B's hat is brown with a hooked hanging lantern, C's pole shortens in the attack.",
+  "edit-hero-hurt-r2": "Both recoil with eyes shut in the same hand as the input, but B lost the sword.",
+  "edit-hero-tell-r2": "Both draw the sword back in a crouch; B is more coiled and side-on, A turns the body toward the viewer.",
+  "edit-jar-hurt-r2": "A keeps the armless pot and tips it back with eyes shut; B grows arms and long legs and adds emphasis marks.",
+  "edit-jar-tell-r2": "Neither is a real wind-up: A squats slightly wider, B is almost the input again.",
+  "edit-wolf-hurt-r2": "Both stand the wolf up like a biped; A reads as knocked back in the air, B reads as trotting on two legs.",
+  "edit-wolf-tell-r2": "B is a low coiled crouch that reads as a warning; A is already a leap, more attack than wind-up.",
+  "effects-r2": "All nine effects present in each (all on the same cream matte); B matches the list best, A's smoke has too many curls, C's embers are a half ring and the bubble crowds its cell.",
+  "enemy-r2": "C has the clearest wind-up, attack and recoil with a consistent teapot crab; B turns to the front in the wind-up; A is darker and grittier with a weaker attack.",
+  "items-r2": "All sixteen items in order in each; B's crystal does not glow and C adds a leaf to the tonic with an unclear cracked lid.",
+  "props-r2": "All nine props present; A is cleanest to the list, B's toadstools are greyish and barely glow, C is rendered more realistically than the references.",
+  "texture-r2": "B is calm and muted with grass in the joints; A is right in content but too saturated; C is tiny saturated tiles with no visible cracks or grass.",
+  "vehicle-r2": "All give six correct views; B adds a roof canopy and windscreen that the brief did not ask for."
+ }
+}

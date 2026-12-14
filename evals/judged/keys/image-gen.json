@@ -3,245 +3,677 @@
  "folders": {
   "backdrop-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "backdrop",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "backdrop",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "backdrop",
     "rep": 1
+   }
+  },
+  "backdrop-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "backdrop",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+   "B": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "backdrop",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "backdrop",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "backdrop-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "backdrop",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "backdrop",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "backdrop",
+    "rep": 3
    }
   },
   "boss-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "boss",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "boss",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "boss",
     "rep": 1
+   }
+  },
+  "boss-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "boss",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "boss",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+   "C": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "boss",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "boss-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "boss",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "boss",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "boss",
+    "rep": 3
    }
   },
   "character-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "character",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "character",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "character",
+    "rep": 1
+   }
+  },
+  "character-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "character",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "character",
+    "rep": 2
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "character",
+    "rep": 2
+   }
+  },
+  "character-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "character",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "character",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "character",
+    "rep": 3
+   }
+  },
+  "edit-hero-hurt-r1": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-hero-hurt",
     "rep": 1
    },
-   "D": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
-    "item": "character",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-hero-hurt",
+    "rep": 1
+   }
+  },
+  "edit-hero-hurt-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-hero-hurt",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-hero-hurt",
+    "rep": 2
+   }
+  },
+  "edit-hero-hurt-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-hero-hurt",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-hero-hurt",
+    "rep": 3
+   }
+  },
+  "edit-hero-tell-r1": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-hero-tell",
     "rep": 1
    },
-   "E": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
-    "item": "character",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-hero-tell",
     "rep": 1
+   }
+  },
+  "edit-hero-tell-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-hero-tell",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-hero-tell",
+    "rep": 2
+   }
+  },
+  "edit-hero-tell-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-hero-tell",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-hero-tell",
+    "rep": 3
+   }
+  },
+  "edit-jar-hurt-r1": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-jar-hurt",
+    "rep": 1
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-jar-hurt",
+    "rep": 1
+   }
+  },
+  "edit-jar-hurt-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-jar-hurt",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-jar-hurt",
+    "rep": 2
+   }
+  },
+  "edit-jar-hurt-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-jar-hurt",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-jar-hurt",
+    "rep": 3
+   }
+  },
+  "edit-jar-tell-r1": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-jar-tell",
+    "rep": 1
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-jar-tell",
+    "rep": 1
+   }
+  },
+  "edit-jar-tell-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-jar-tell",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-jar-tell",
+    "rep": 2
+   }
+  },
+  "edit-jar-tell-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-jar-tell",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-jar-tell",
+    "rep": 3
+   }
+  },
+  "edit-wolf-hurt-r1": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-wolf-hurt",
+    "rep": 1
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-wolf-hurt",
+    "rep": 1
+   }
+  },
+  "edit-wolf-hurt-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-wolf-hurt",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-wolf-hurt",
+    "rep": 2
+   }
+  },
+  "edit-wolf-hurt-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-wolf-hurt",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-wolf-hurt",
+    "rep": 3
+   }
+  },
+  "edit-wolf-tell-r1": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-wolf-tell",
+    "rep": 1
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-wolf-tell",
+    "rep": 1
+   }
+  },
+  "edit-wolf-tell-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-wolf-tell",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-wolf-tell",
+    "rep": 2
+   }
+  },
+  "edit-wolf-tell-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "edit-wolf-tell",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "edit-wolf-tell",
+    "rep": 3
    }
   },
   "effects-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "effects",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "effects",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "effects",
     "rep": 1
+   }
+  },
+  "effects-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "effects",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+   "B": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "effects",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "effects",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "effects-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "effects",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "effects",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "effects",
+    "rep": 3
    }
   },
   "enemy-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "enemy",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "enemy",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "enemy",
     "rep": 1
+   }
+  },
+  "enemy-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "enemy",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "enemy",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+   "C": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "enemy",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "enemy-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "enemy",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "enemy",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "enemy",
+    "rep": 3
    }
   },
   "items-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "items",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "items",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "items",
     "rep": 1
+   }
+  },
+  "items-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "items",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "items",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+   "C": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "items",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "items-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "items",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "items",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "items",
+    "rep": 3
    }
   },
   "props-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "props",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "props",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "props",
     "rep": 1
+   }
+  },
+  "props-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "props",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "props",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+   "C": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "props",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "props-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "props",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "props",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "props",
+    "rep": 3
    }
   },
   "texture-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "texture",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "texture",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
-    "item": "texture",
-    "rep": 1
-   },
-   "D": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
-    "item": "texture",
-    "rep": 1
-   },
-   "E": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "texture",
     "rep": 1
    }
   },
+  "texture-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "texture",
+    "rep": 2
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "texture",
+    "rep": 2
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "texture",
+    "rep": 2
+   }
+  },
+  "texture-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "texture",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "texture",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "texture",
+    "rep": 3
+   }
+  },
   "vehicle-r1": {
    "A": {
-    "run": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
     "item": "vehicle",
     "rep": 1
    },
    "B": {
-    "run": "image-gen--gpt-image-2.5-sunburst--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "vehicle",
     "rep": 1
    },
    "C": {
-    "run": "image-gen--gpt-image-2.5-flare--20261214-cc776ec",
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "vehicle",
     "rep": 1
+   }
+  },
+  "vehicle-r2": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "vehicle",
+    "rep": 2
    },
-   "D": {
-    "run": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
+   "B": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
     "item": "vehicle",
-    "rep": 1
+    "rep": 2
    },
-   "E": {
-    "run": "image-gen--gpt-image-2--20261214-cc776ec",
+   "C": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
     "item": "vehicle",
-    "rep": 1
+    "rep": 2
+   }
+  },
+  "vehicle-r3": {
+   "A": {
+    "run": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+    "item": "vehicle",
+    "rep": 3
+   },
+   "B": {
+    "run": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+    "item": "vehicle",
+    "rep": 3
+   },
+   "C": {
+    "run": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+    "item": "vehicle",
+    "rep": 3
    }
   }
  }

@@ -4,7 +4,7 @@
  * opaque tileable texture, a backdrop silhouette filled to the bottom). It goes through the same
  * processing and metrics as a real image, so a dry run exercises everything but the network.
  */
-import { type Job, type Raster, blank, encodePng } from "@gen/assets";
+import { type Job, type Raster, blank, blit, decode, encodePng, resize, trim } from "@gen/assets";
 
 /** Small integer hash (no floats, no clock): the same inputs give the same colours on any machine. */
 function hash(...xs: number[]): number {
@@ -99,4 +99,29 @@ export async function syntheticImage(job: Job, seedText: string): Promise<Uint8A
     case "sheet": sprites(img, job, job.entries.length, job.cols, job.rows, seed); break;
   }
   return encodePng(img);
+}
+
+/**
+ * The fake image model's answer to a state-picture edit: the input figure leaned back (each row shifted by
+ * 18% of its height above the feet), slightly warmer, scaled up and placed bottom-centre with padding on a
+ * transparent 1024 square. A pose change in miniature: it goes through the same measures as a real edit and
+ * passes them, and the same input always gives the same bytes.
+ */
+export async function syntheticEdit(input: Uint8Array): Promise<Uint8Array> {
+  const src = trim(await decode(input), 0, 16);
+  const lean = Math.round(src.h * 0.18);
+  const leaned = blank(src.w + lean, src.h);
+  for (let y = 0; y < src.h; y++) {
+    const dx = Math.round((lean * (src.h - 1 - y)) / Math.max(1, src.h - 1));
+    for (let x = 0; x < src.w; x++) {
+      const i = (y * src.w + x) * 4;
+      if (!src.data[i + 3]) continue;
+      put(leaned, x + dx, y, [Math.min(255, src.data[i]! + 16), src.data[i + 1]!, Math.max(0, src.data[i + 2]! - 8)], src.data[i + 3]!);
+    }
+  }
+  const k = 800 / Math.max(leaned.w, leaned.h);
+  const img = await resize(leaned, leaned.w * k, leaned.h * k);
+  const out = blank(1024, 1024);
+  blit(out, img, Math.round((1024 - img.w) / 2), 1024 - 64 - img.h);
+  return encodePng(out);
 }

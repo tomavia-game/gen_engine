@@ -6,6 +6,9 @@
  * goes to the run's raw folder, never to `library/`), then processes the picture with the library's
  * `processJobImage` and measures it (measure.ts). Nothing is written to `library/`. A dry run draws a
  * deterministic stand-in picture (synthetic.ts) and runs the same processing and measurements.
+ *
+ * Six more items are state-picture EDITS (edits.ts): a fixed base sprite in, the same character in its hurt or
+ * wind-up pose out, through the product's own `editImage` (edit-run.ts), measured by edit-measure.ts.
  */
 import { ImageClient, SpendLedger, type ImageRequest, type ImageUsage, type Job } from "@gen/assets";
 import { imageCost } from "@gen/pipeline/providers/cost";
@@ -15,6 +18,9 @@ import { BRIEFS, briefInput, type Brief } from "./briefs";
 import { measureImage, sampleWebp } from "./measure";
 import { METRICS } from "./metrics";
 import { syntheticImage } from "./synthetic";
+import { EDITS, editInput } from "./edits";
+import { productCheckPresent } from "./edit-measure";
+import { runEdit } from "./edit-run";
 
 /** No single image costs anything near this; it stops a runaway retry loop, not a normal request. */
 const PER_IMAGE_CAP_USD = 1;
@@ -119,11 +125,14 @@ async function runBrief(ctx: SuiteContext, brief: Brief, rep: number): Promise<I
 export const suite: Suite = {
   id: "image-gen",
   title: "Creating visuals with image models",
-  about: "Nine fixed art briefs, one per library category, made through the library's own prompts, image client and processing (slicing, trimming, background, seams). Measures dollars and seconds per usable sprite, the share that passes the library's checks, visual complexity at game scale, consistency across the frames of one subject, and distance to the library's palette.",
+  about: "Nine fixed art briefs, one per library category, made through the library's own prompts, image client and processing (slicing, trimming, background, seams), and six state-picture edits (three fixed sprites, each edited into its hurt and wind-up pose through the product's own edit call). Measures dollars and seconds per usable sprite, the share that passes the library's checks (and, for edits, the state-picture checks), visual complexity at game scale, consistency across the frames of one subject, and distance to the library's palette.",
   subjectKind: "image",
   defaultReps: 3,
   seeds: [],
-  items: BRIEFS.map((b): SuiteItem => ({ id: b.id, label: b.label, input: briefInput(b) })),
+  items: [
+    ...BRIEFS.map((b): SuiteItem => ({ id: b.id, label: b.label, input: briefInput(b) })),
+    ...EDITS.map((e): SuiteItem => ({ id: e.id, label: e.label, input: editInput(e) })),
+  ],
   metrics: METRICS,
   limits: [
     "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",
@@ -134,7 +143,16 @@ export const suite: Suite = {
     "Palette distance compares colour statistics with a sample of at most 60 library assets of the same kind; it cannot tell a fitting new colour scheme from a wrong one.",
     "Dollars use the pipeline's price table; models without an entry are priced as gpt-image-2.6-sunburst (see the priceSource flag).",
     "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present.",
+    "State-picture edits: three base sprites (a knight hero, an inkpot enemy with almost no legs, a wolf), each in the two poses the product makes (hurt and wind-up), one picture per repetition. Results may not hold for other bodies or poses.",
+    "The edit measures are proxies, not a likeness judgement: colour histograms for the same character, shape and foot line against the base, and the share of changed pixels. Whether the pose reads as hurt or winding up is judged, when judged columns are present. The limb proxies (solidityRatio, limbGain, flag limbSuspect at two or more thin parts gained) are reported and do not decide a pass: in the first check of four inkpot edits, one grew arms and legs and passed both the product's check and the independent ones; only limbGain told it apart.",
+    productCheckPresent()
+      ? "Edits in this run were scored by the product's own state-picture check (checkStateImage, flag stateCheck: product); an edit that hands the input back unchanged fails as well."
+      : "Edits in this run were scored by the suite's independent checks (flag stateCheck: independent): the product's checkStateImage was not in the tree when it ran.",
+    "Edits are sent exactly as the product sends them (transparent background asked for); a model that refuses a transparent background fails the edit items instead of being asked again without it.",
   ],
   concurrency: () => 3,
-  run: (ctx, item, rep) => runBrief(ctx, BRIEFS.find((b) => b.id === item.id)!, rep),
+  run: (ctx, item, rep) => {
+    const edit = EDITS.find((e) => e.id === item.id);
+    return edit ? runEdit(ctx, edit, rep) : runBrief(ctx, BRIEFS.find((b) => b.id === item.id)!, rep);
+  },
 };
