@@ -22,6 +22,8 @@
 //   heading <cam> h  intact and wreck use the same directional frame and flip at the same camera yaw,
 //                    the wreck is not the legacy single view, and the silhouette's long axis matches
 //   negative control the legacy single-view wreck forced in: the heading check must fail
+//   regional <step>  (state-regional-flow.mjs, skipped with --no-regional) in Lantern Fox's cellars on the
+//                    real 2D renderer: hurt enemy, opened chest, door open, door ajar (the stand-in)
 //   bake off the hot frame  the charred sheet was baked ahead and in slices: the longest slice one frame
 //                    paid is under the whole bake's time, and the burning body drew from the bake
 import { createRequire } from "node:module";
@@ -30,6 +32,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { build } from "esbuild";
 import { serve } from "./serve.mjs";
 import { axisDeltaDeg, calibrate, changedPct, changedPctIn, clipMask, meanAbsDiffIn, smokeRegion, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "./pixels.mjs";
@@ -298,6 +301,19 @@ try {
 } finally {
   await browser.close();
   server.close();
+}
+// The regional step (ACCEPTANCE 2.1): a regional fixture on the real 2D renderer, by pixels inside each
+// entity's silhouette (state-regional-flow.mjs, its own harness and its own browser, about 30 s).
+if (!process.argv.includes("--no-regional")) {
+  const tr = Date.now();
+  const rr = spawnSync(process.execPath, [join(root, "scripts/state-regional-flow.mjs"), "--out", join(out, "regional")], { encoding: "utf8", timeout: 600000 });
+  const lines = `${rr.stdout ?? ""}`.split("\n").filter((l) => /^(PASS|FAIL) /.test(l) && !/regional state visuals:/.test(l));
+  for (const l of lines) {
+    if (l.startsWith("FAIL")) failed++;
+    console.log(l.replace(/^(PASS|FAIL) /, "$1 regional "));
+  }
+  if (rr.status !== 0 && !lines.some((l) => l.startsWith("FAIL"))) result(false, "regional", `exit ${rr.status}: ${`${rr.stderr ?? ""}`.slice(-300)}`);
+  numbers.regionalSeconds = Math.round((Date.now() - tr) / 1000);
 }
 numbers.seconds = Math.round((Date.now() - t0) / 1000);
 await writeFile(join(out, "state-flow.json"), JSON.stringify(numbers, null, 1));
