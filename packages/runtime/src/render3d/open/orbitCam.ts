@@ -6,12 +6,14 @@
  *   reports it so input can be camera-relative.
  * - On foot the yaw follows manual turns (`turn`), and when the player walks
  *   mostly away from the camera it slowly recentres behind them.
- * - In a vehicle it trails the heading with lag, pitches lower, pulls back with
- *   speed and looks ahead along the road.
+ * - In a vehicle it trails the heading (critically damped, MOTION.follow.overhead:
+ *   a short steady lag in a turn, no swing past the heading after it), pitches lower,
+ *   pulls back with speed and looks ahead along the road.
  * - Height follows the ground under the focus, smoothed, so hills do not jolt.
  */
 import { Cam3, type Bounds } from "../camera";
 import { noise1 } from "../../assets/hash";
+import { MOTION, followAngle, wrapAngle, type Follow } from "./smooth";
 
 /** Pitch below horizontal in degrees (docs/OPENWORLD.md "Camera"). */
 export const PITCH_FOOT = 50;
@@ -55,6 +57,8 @@ export class OrbitCam extends Cam3 {
   /** Chooses the heading when the camera snaps on foot (start, area changes); null keeps the current yaw. */
   pickYaw: ((x: number, y: number) => number | null) | null = null;
   private fz = 0;
+  /** The camera's heading follow behind a vehicle (smooth.ts); its value is a yaw. */
+  protected follow: Follow = { v: 0, rate: 0 };
   private manualT = 0;
   private driveMix = 0;
   private aheadX = 0;
@@ -108,6 +112,8 @@ export class OrbitCam extends Cam3 {
       if (y0 !== null && y0 !== undefined) this.yaw = y0;
     }
     this.driveMix = this.drive ? 1 : 0;
+    this.follow.v = this.yaw;
+    this.follow.rate = 0;
     this.place();
   }
 
@@ -122,10 +128,17 @@ export class OrbitCam extends Cam3 {
     this.driveMix += ((d ? 1 : 0) - this.driveMix) * (1 - Math.exp(-dt * 2.5));
     let ax = 0, ay = 0;
     if (d) {
-      // Trail the heading; faster when moving, never while the player is turning the camera.
+      // Trail the heading, never while the player is turning the camera; a parked car being
+      // shoved barely turns it (the follow fades out under MOTION.followSpeed).
       const want = yawFor(d.speed < -0.5 ? d.heading + Math.PI : d.heading);
-      const k = this.manualT > 0 ? 0 : Math.min(1, Math.abs(d.speed) / 3) * 2.6;
-      this.yaw += angleTo(this.yaw, want) * (1 - Math.exp(-dt * k));
+      this.follow.v = this.yaw;
+      if (this.manualT > 0) this.follow.rate = 0;
+      else {
+        const gate = Math.min(1, Math.abs(d.speed) / MOTION.followSpeed);
+        const err = Math.abs(wrapAngle(want - this.yaw));
+        const t = err > Math.PI / 2 ? MOTION.reverse : MOTION.follow.overhead;
+        this.yaw = followAngle(this.follow, want, dt, t / Math.max(0.05, gate));
+      }
       const look = Math.min(6, Math.abs(d.speed) * 0.32);
       ax = Math.cos(d.heading) * look * Math.sign(d.speed || 1);
       ay = Math.sin(d.heading) * look * Math.sign(d.speed || 1);
