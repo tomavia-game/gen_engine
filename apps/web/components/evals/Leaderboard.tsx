@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { IndexEntry, MetricDef, Stat } from "@gen/evals/record";
 import { betterWords, rankText, spreadText } from "../../lib/evals/format";
 import { barFraction, isEstimated, type Leaderboard as Board, type LeaderboardBlock } from "../../lib/evals/rank";
-import { Bar, JudgedTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
+import { coverageText, resultsBehind, scopeName } from "../../lib/evals/suite";
+import { Bar, KindTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
 import styles from "./evals.module.css";
 
 /** One category: a block per suite metric that counts toward it, or a plain "No runs yet". */
@@ -30,17 +31,17 @@ export function Leaderboard({ board }: { board: Board }) {
 
 function Block({ block }: { block: LeaderboardBlock }) {
   const { suite, metric, ranked, unranked, max } = block;
-  const judged = metric.kind === "judged";
   const empty = ranked.length + unranked.length === 0;
   return (
-    <div className={styles.panel} data-board={`${suite.id}:${metric.id}`}>
+    <div className={styles.panel} data-board={`${suite.id}:${metric.id}`} data-scope={metric.scope ?? ""} data-kind={metric.kind}>
       <div className={styles.panelHead}>
         <h3>
           <Link href={suiteHref(suite.id)}>{suite.title}</Link>
         </h3>
         <p className={styles.panelMeta}>
+          {metric.scope ? <span className={styles.scopeLabel}>{scopeName(metric.scope)}: </span> : null}
           {metric.label}
-          {judged ? <JudgedTag /> : null}, {betterWords(metric.better)}
+          <KindTag metric={metric} />, {betterWords(metric.better)}
         </p>
       </div>
       {empty ? (
@@ -48,7 +49,7 @@ function Block({ block }: { block: LeaderboardBlock }) {
       ) : (
         <table className={styles.board}>
           <caption className="visually-hidden">
-            {suite.title}: {metric.label}, {betterWords(metric.better)}. Rows with “=” share a rank because their spreads across repetitions overlap; rows under “Not ranked” say why.
+            {suite.title}: {metric.scope ? `${scopeName(metric.scope)}, ` : ""}{metric.label}, {betterWords(metric.better)}. Rows with “=” share a rank because their spreads across repetitions overlap; rows under “Not ranked” say why.
           </caption>
           <thead>
             <tr>
@@ -73,7 +74,7 @@ function Block({ block }: { block: LeaderboardBlock }) {
               </tr>
             ) : null}
             {ranked.map((r) => (
-              <Row key={r.entry.id} entry={r.entry} stat={r.stat} metric={metric} max={max} rank={rankText(r.rank, r.tied)} />
+              <Row key={r.entry.id} entry={r.entry} stat={r.stat} metric={metric} max={max} rank={rankText(r.rank, r.tied)} cover={coverageText(r.stat, resultsBehind(r.entry, metric, suite.metrics))} />
             ))}
           </tbody>
           {unranked.length ? (
@@ -84,7 +85,7 @@ function Block({ block }: { block: LeaderboardBlock }) {
                 </th>
               </tr>
               {unranked.map((r) => (
-                <Row key={r.entry.id} entry={r.entry} stat={r.stat} metric={metric} max={max} reason={r.reason} />
+                <Row key={r.entry.id} entry={r.entry} stat={r.stat} metric={metric} max={max} reason={r.reason} cover={coverageText(r.stat, resultsBehind(r.entry, metric, suite.metrics))} />
               ))}
             </tbody>
           ) : null}
@@ -94,7 +95,7 @@ function Block({ block }: { block: LeaderboardBlock }) {
   );
 }
 
-function Row({ entry, stat, metric, max, rank, reason }: { entry: IndexEntry; stat: Stat; metric: MetricDef; max: number; rank?: string; reason?: string }) {
+function Row({ entry, stat, metric, max, rank, reason, cover }: { entry: IndexEntry; stat: Stat; metric: MetricDef; max: number; rank?: string; reason?: string; cover?: string | null }) {
   const spread = spreadText(stat, metric.unit);
   const range = stat.repMin !== undefined && stat.repMax !== undefined && (stat.reps ?? 0) > 1 ? ([barFraction(stat.repMin, max), barFraction(stat.repMax, max)] as const) : undefined;
   return (
@@ -107,7 +108,7 @@ function Row({ entry, stat, metric, max, rank, reason }: { entry: IndexEntry; st
         {reason ? <span className={styles.reason}>Not ranked: {reason}</span> : null}
       </th>
       <td className={styles.valueCell} data-value>
-        <Value value={stat.mean} n={stat.n} metric={metric} estimated={isEstimated(metric, entry)} />
+        <Value value={stat.mean} n={stat.n} metric={metric} estimated={isEstimated(metric, entry)} cover={cover} />
       </td>
       <td className={styles.barCell}>
         <Bar fraction={barFraction(stat.mean, max)} judged={metric.kind === "judged"} range={range} />

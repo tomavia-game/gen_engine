@@ -36,7 +36,8 @@ describe("runSuite", () => {
     expect(run.id).toBe("vector--gpt-6.2-sol--20261214-abcdef1");
     expect(run.reps).toBe(2);
     expect(run.items).toHaveLength(6);
-    expect(run.summary.ok).toEqual({ mean: 0.666667, min: 0, max: 1, n: 6, reps: 2, repMin: 0.666667, repMax: 0.666667 });
+    expect(run.summary.ok).toMatchObject({ mean: 0.666667, min: 0, max: 1, n: 6, reps: 2, repMin: 0.666667, repMax: 0.666667, items: 3 });
+    expect(run.summary.ok!.itemsKey).toMatch(/^[0-9a-f]{12}$/);
     expect(run.summary.length!.n).toBe(4);
     expect(run.items.filter((i) => !i.ok).every((i) => i.error?.startsWith("crashed:"))).toBe(true);
     expect(run.complete).toBe(true);

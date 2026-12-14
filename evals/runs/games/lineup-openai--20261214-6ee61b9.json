@@ -122,253 +122,463 @@
    "mean": 16,
    "min": 16,
    "max": 16,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 16,
+   "repMax": 16,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "checklistPassed": {
    "mean": 0.778,
    "min": 0.778,
    "max": 0.778,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.778,
+   "repMax": 0.778,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "compileRepairs": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "comprehensionPassed": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "cuts": {
    "mean": 12,
    "min": 12,
    "max": 12,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 12,
+   "repMax": 12,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "decorCount": {
    "mean": 77,
    "min": 77,
    "max": 77,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 77,
+   "repMax": 77,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "decorPer1000Tiles": {
    "mean": 16.481,
    "min": 16.481,
    "max": 16.481,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 16.481,
+   "repMax": 16.481,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "degradedStages": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "distinctAssets": {
    "mean": 109,
    "min": 109,
    "max": 109,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 109,
+   "repMax": 109,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "distinctDecorSlots": {
    "mean": 13,
    "min": 13,
    "max": 13,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 13,
+   "repMax": 13,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "entityKinds": {
    "mean": 7,
    "min": 7,
    "max": 7,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 7,
+   "repMax": 7,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "errorsBefore": {
    "mean": 2,
    "min": 2,
    "max": 2,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 2,
+   "repMax": 2,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "errorsShipped": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "failedCalls": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "firstRunErrors": {
    "mean": 2,
    "min": 2,
    "max": 2,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 2,
+   "repMax": 2,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "fullRuns": {
    "mean": 19,
    "min": 19,
    "max": 19,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 19,
+   "repMax": 19,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "gameSeconds": {
    "mean": 135.2,
    "min": 135.2,
    "max": 135.2,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 135.2,
+   "repMax": 135.2,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "gameUsd": {
    "mean": 0.59914,
    "min": 0.59914,
    "max": 0.59914,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.59914,
+   "repMax": 0.59914,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "ladderSteps": {
    "mean": 7,
    "min": 7,
    "max": 7,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 7,
+   "repMax": 7,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "passedFirstTime": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "pipelineSeconds": {
    "mean": 129,
    "min": 129,
    "max": 129,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 129,
+   "repMax": 129,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "regionsAuthored": {
    "mean": 4,
    "min": 4,
    "max": 4,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 4,
+   "repMax": 4,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "regionsKept": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "regionsKeptShare": {
    "mean": 0.25,
    "min": 0.25,
    "max": 0.25,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.25,
+   "repMax": 0.25,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "repairRounds": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "retries": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "schemaSlips": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "seconds": {
    "mean": 135.2,
    "min": 135.2,
    "max": 135.2,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 135.2,
+   "repMax": 135.2,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "shipped": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "slotsGenerated": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "slotsMissing": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "slotsResolved": {
    "mean": 43,
    "min": 43,
    "max": 43,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 43,
+   "repMax": 43,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "staticRemovals": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "textIssuesAfter": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "textIssuesBefore": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "tokensOut": {
    "mean": 15493,
    "min": 15493,
    "max": 15493,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 15493,
+   "repMax": 15493,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "truncatedCalls": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "usd": {
    "mean": 0.59914,
    "min": 0.59914,
    "max": 0.59914,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 0.59914,
+   "repMax": 0.59914,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "warnsBefore": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "warnsShipped": {
    "mean": 9,
    "min": 9,
    "max": 9,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 9,
+   "repMax": 9,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   },
   "worldComplexity": {
    "mean": 145,
    "min": 145,
    "max": 145,
-   "n": 1
+   "n": 1,
+   "reps": 1,
+   "repMin": 145,
+   "repMax": 145,
+   "items": 1,
+   "itemsKey": "ea7bf4bb7230"
   }
  },
  "notes": [],

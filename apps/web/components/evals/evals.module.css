@@ -142,6 +142,39 @@
   color: var(--ink-950);
   background: var(--moss-300);
 }
+/* Labelled: the arithmetic is code, the reference was written by models. Long text, so no capitals. */
+.labelledTag {
+  composes: tag;
+  color: var(--ink-950);
+  background: var(--parchment-300);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+.labelledCol {
+  background-image: linear-gradient(rgba(220, 199, 159, 0.06), rgba(220, 199, 159, 0.06));
+}
+.cover {
+  display: block;
+  color: var(--parchment-300, var(--text-faint));
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.notReported {
+  color: var(--text-faint);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.flagReps {
+  white-space: nowrap;
+}
+.scopeLabel {
+  font-weight: 650;
+}
+.scopeHead {
+  margin-top: 28px;
+}
 .estTag {
   composes: tag;
   color: var(--brass-200);
@@ -456,7 +489,8 @@
   padding-top: 18px;
   border-top: 1px solid rgba(216, 177, 105, 0.14);
 }
-.itemBlock h3 {
+.itemBlock h3,
+.itemBlock h4 {
   font-size: 1.15rem;
 }
 .itemId {

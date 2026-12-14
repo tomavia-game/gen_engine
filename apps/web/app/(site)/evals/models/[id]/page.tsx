@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { IndexEntry, SuiteInfo } from "@gen/evals/record";
-import { EstTag, JudgedTag, kindLabel, modelHref, providerLabel, RunTable, SubNav, suiteHref } from "../../../../../components/evals/parts";
+import { EstTag, KindTag, kindLabel, modelHref, providerLabel, RunTable, SubNav, suiteHref } from "../../../../../components/evals/parts";
 import { SampleCard } from "../../../../../components/evals/Tables";
 import styles from "../../../../../components/evals/evals.module.css";
 import { allSubjects, loadEvals, loadRun } from "../../../../../lib/evals/data";
 import { betterWords, formatValue, placeText, spreadText } from "../../../../../lib/evals/format";
 import { isEstimated, latestRuns, lineupsWith, rankOf, reportedMetrics } from "../../../../../lib/evals/rank";
-import { itemOrder, shownRep } from "../../../../../lib/evals/suite";
+import { coverageText, itemOrder, resultsBehind, scopeName, shownRep } from "../../../../../lib/evals/suite";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -139,9 +139,10 @@ function SuiteResults({ suite, entry, peers, showSamples, asLineup }: { suite: S
           const r = rankOf(peers, m, entry.subject.id);
           return (
             <div key={m.id} className={styles.stat}>
-              <span className={styles.statLabel}>
+              <span className={styles.statLabel} data-kind={m.kind}>
+                {m.scope ? `${scopeName(m.scope)}: ` : ""}
                 {m.label}
-                {m.kind === "judged" ? <JudgedTag /> : null}
+                <KindTag metric={m} />
               </span>
               <span className={styles.statValue}>
                 {formatValue(s.mean, m.unit)}
@@ -150,6 +151,7 @@ function SuiteResults({ suite, entry, peers, showSamples, asLineup }: { suite: S
               <span className={styles.n} style={{ display: "inline" }}>
                 n = {s.n} · {betterWords(m.better)}
               </span>
+              {coverageText(s, resultsBehind(entry, m, suite.metrics)) ? <span className={styles.cover}>{coverageText(s, resultsBehind(entry, m, suite.metrics))}</span> : null}
               {spreadText(s, m.unit) ? <span className={styles.spread}>{spreadText(s, m.unit)}</span> : null}
               {r && !("reason" in r && m.better === "none") ? <span className={"reason" in r ? styles.reason : styles.statRank}>{placeText(r)}</span> : null}
             </div>

@@ -11,8 +11,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { EvalRun, Judged, SuiteId } from "../record";
 import { judged } from "../summary";
-import { summariseWith } from "../summary";
-import { metricsOf } from "../catalogue";
+import { summariseSuite } from "../catalogue";
 import { RUBRIC, rubricText } from "./rubric";
 
 export interface PacketKey {
@@ -134,7 +133,7 @@ export function merge(runs: EvalRun[], key: PacketKey, answers: JudgeAnswer[]): 
     if (!touched) return run;
     const judges = Math.max(...items.flatMap((i) => Object.values(i.judged ?? {}).map((x) => x.n)), 0);
     const note = `Judged columns: ${judges} blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score.`;
-    return { ...run, items, summary: summariseWith(metricsOf(run.suite), items), notes: [...run.notes.filter((n) => !n.startsWith("Judged columns:")), note] };
+    return { ...run, items, summary: summariseSuite(run.suite, items), notes: [...run.notes.filter((n) => !n.startsWith("Judged columns:")), note] };
   });
   return { runs: out, ignored };
 }
