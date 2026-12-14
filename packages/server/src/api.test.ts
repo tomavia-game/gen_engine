@@ -201,7 +201,7 @@ describe("full flow", () => {
     await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { difficulty: "tough" } }));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
     expect(done.status).toBe("done");
-    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on try \d\.$/) });
+    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on the third try and finished in about \d+ minutes\.$/) });
     const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
     expect(game.difficulty).toBe("tough");
     const bundle = await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))));

@@ -64,7 +64,7 @@ describe("mock API", () => {
     vi.setSystemTime(t0 + 40_000);
     j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
     expect(j.status).toBe("done");
-    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our new player /) });
+    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our newcomer /) });
     const game = (await call("GET", `/games/${j.gameId}`)).body.game as { difficulty?: string };
     expect(game.difficulty).toBe("relaxed");
   });

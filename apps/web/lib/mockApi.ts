@@ -258,9 +258,9 @@ const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
 /** What the human stage of verification would say, as the server's fixture pipeline words it. */
 export function mockPlaytestLine(difficulty: Difficulty, boss: string | undefined): string {
   const level = { relaxed: "relaxed", standard: "balanced", tough: "tough" }[difficulty];
-  const who = { relaxed: "our new player", standard: "our average player", tough: "our practised player" }[difficulty];
-  const tries = { relaxed: 1, standard: 2, tough: 3 }[difficulty];
-  return boss ? `Playtested for a ${level} game: ${who} beat ${boss} on try ${tries}.` : `Playtested for a ${level} game: ${who} finished it.`;
+  const who = { relaxed: "our newcomer", standard: "our average player", tough: "our practised player" }[difficulty];
+  const tries = { relaxed: "first", standard: "second", tough: "third" }[difficulty];
+  return boss ? `Playtested for a ${level} game: ${who} beat ${boss} on the ${tries} try.` : `Playtested for a ${level} game: ${who} finished it.`;
 }
 
 function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
