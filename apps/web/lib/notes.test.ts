@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { VISUAL_STATE_WORDS, type Job, type VisualBaseItem, type VisualBaseOutcome, type VisualCoverage } from "@gen/spec";
+import { TEST_PLAYER, TEST_PLAYER_NOTE, VISUAL_STATE_WORDS, type Job, type VisualBaseItem, type VisualBaseOutcome, type VisualCoverage } from "@gen/spec";
 import { cleanLines, jobNotes, NOTE_GROUP_CAP, NOTE_SOURCES, NOTE_TOTAL_CAP, stateExamples, visualLines, type NoteSource } from "./notes";
 
 function job(extra: Partial<Job> & Record<string, unknown> = {}): Job {
@@ -13,7 +13,7 @@ const everything = {
   changes: ["A place was cut to make the game playable: Harbor Town."],
   revision: { gameId: "g1", n: 1, outcome: "published" as const, changes: ["The boss has a third phase now."] },
   reuse: { lines: ["Used art that worked in 2 similar games for 5 characters."], games: 2, art: 5, sprites: 0, combinations: 0 },
-  playtest: { difficulty: "standard" as const, line: "Playtested for a balanced game: our average player beat Metastable on the second try." },
+  playtest: { difficulty: "standard" as const, line: `Playtested for a balanced game: our ${TEST_PLAYER.average}, ${TEST_PLAYER_NOTE}, beat Metastable on the second try.` },
   visuals: { reachable: 87, matched: 61, derived: 26, generated: 0, missing: 0, items: [] },
   model: "savant" as const,
   cost: { usd: 0, tokensIn: 0, tokensOut: 0, images: 0, notes: ["No ANTHROPIC_API_KEY: plan role ran on x instead of y."] },

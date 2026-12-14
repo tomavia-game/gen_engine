@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { itemView } from "@gen/evals/catalogue";
 import type { EvalItem, EvalRun, MetricDef } from "@gen/evals/record";
 import { blockEntries, chartPicks, coverageText, flagCellText, flagCount, flagTables, hasScopes, humanize, itemOrder, itemScope, numberWords, resultsBehind, scopeBlocks, scopeHeading, scopeItemCount, shownRep, tallyTables } from "./suite";
 
@@ -73,12 +74,23 @@ describe("suite page assembly", () => {
     expect(numberWords(21)).toBe("21");
   });
 
-  it("puts an item under the scope whose columns it reports", () => {
-    const metrics = [md("a", { scope: "sheets" }), md("edit.b", { scope: "edits" })];
-    const r = run("x", [item("hero", 1, { metrics: { a: 1, ok: 1 } }), item("edit-hero", 1, { metrics: { "edit.b": 1, ok: 1 } }), item("lost", 1)]);
-    expect(itemScope([r], "hero", metrics)).toBe("sheets");
-    expect(itemScope([r], "edit-hero", metrics)).toBe("edits");
-    expect(itemScope([r], "lost", metrics)).toBeUndefined();
+  it("puts an item under the block it belongs to by what it is, and shows an edit by the edit columns only", () => {
+    // A real edit item of the ranked runs (2.6 Flare, the inkpot's hurt pose): it carries the sheet checks' raw values unprefixed.
+    const jar = item("edit-jar-hurt", 1, {
+      metrics: { backgroundClean: 1, sliceOk: 1, heightRatio: 1.0269, limbGain: 3, checksPassed: 1, editsPassed: 1, usablePerImage: 1, usdPerUsable: 0.04809, sizeRatio: 3.0458, keptBase: 1 },
+      judged: { faithfulness: { scores: [2, 2], mean: 2, n: 2, spread: 0 } },
+    });
+    const r = { ...run("x", [item("character", 1, { metrics: { checksPassed: 1, usablePerImage: 6 } }), jar]), suite: "image-gen" as const };
+    expect(itemScope([r], "character")).toBe("sheets");
+    expect(itemScope([r], "edit-jar-hurt")).toBe("edits");
+    expect(itemScope([run("x", [item("side", 1)])], "side")).toBeUndefined();
+    const view = itemView("image-gen", jar);
+    expect(view.metrics.checksPassed).toBeUndefined();
+    expect(view.metrics.usablePerImage).toBeUndefined();
+    expect(view.metrics["edit.keptBase"]).toBe(1);
+    expect(view.metrics["edit.judgedSameCharacter"]).toBe(0);
+    expect(view.metrics["edit.usable"]).toBe(0);
+    expect(itemView("image-gen", r.items[0]!).metrics.checksPassed).toBe(1);
   });
 
   it("says over how many results a mean stands when it leaves some out", () => {

@@ -1,5 +1,6 @@
 /** Pure assembly for a suite page: which charts to draw, flags and tallies as tables, items in order, scope blocks. */
 import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
+import { itemView } from "@gen/evals/catalogue";
 
 export interface ChartPicks {
   /** Dollars across, a validity, complexity or judged metric up. */
@@ -166,19 +167,13 @@ export function scopeHeading(scope: string, items?: number): string {
   return items === undefined ? scopeName(scope) : `${scopeName(scope)}: ${numberWords(items)} item${items === 1 ? "" : "s"}`;
 }
 
-/** Which scope an item belongs to: the scope of the scoped metrics its results report most; undefined when none. */
-export function itemScope(runs: EvalRun[], item: string, metrics: MetricDef[]): string | undefined {
-  const scopeOf = new Map(metrics.filter((m) => m.scope).map((m) => [m.id, m.scope!] as const));
-  const votes = new Map<string, number>();
-  for (const r of runs)
-    for (const it of r.items) {
-      if (it.item !== item) continue;
-      for (const k of Object.keys(it.metrics)) {
-        const sc = scopeOf.get(k);
-        if (sc) votes.set(sc, (votes.get(sc) ?? 0) + 1);
-      }
-    }
-  return [...votes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+/** Which block of a scoped suite an item belongs to, decided by what the item is (the suite's own plan); undefined in an unscoped suite. */
+export function itemScope(runs: EvalRun[], item: string): string | undefined {
+  for (const r of runs) {
+    const it = r.items.find((x) => x.item === item);
+    if (it) return itemView(r.suite, it).scope;
+  }
+  return undefined;
 }
 
 /**

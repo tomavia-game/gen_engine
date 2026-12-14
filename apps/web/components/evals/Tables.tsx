@@ -1,6 +1,7 @@
 /** The suite page's tables: results, flags, tallies, and the per-item sample cards. */
 import Link from "next/link";
 import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat } from "@gen/evals/record";
+import { itemView } from "@gen/evals/catalogue";
 import { formatValue, spreadText } from "../../lib/evals/format";
 import { isEstimated } from "../../lib/evals/rank";
 import { coverageText, flagCellText, flagCount, humanize, resultsBehind, type FlagTable, type TallyTable } from "../../lib/evals/suite";
@@ -171,7 +172,8 @@ export function SampleCard({ run, item, metrics, heading, headingHref }: { run: 
   const defs = new Map(metrics.map((m) => [m.id, m]));
   const sample = item.samples?.[0];
   const reps = run.items.filter((i) => i.item === item.item).length;
-  const own = Object.entries(item.metrics).filter(([k]) => !["ok", "seconds", "usd"].includes(k));
+  // The item as its own block reports it: an edit shows the edit columns (its usable verdict among them), never the sheet checks.
+  const own = Object.entries(itemView(run.suite, item).metrics).filter(([k]) => !["ok", "seconds", "usd"].includes(k));
   return (
     <article className={item.ok ? styles.sample : styles.sampleFailed}>
       <div className={styles.sampleHead}>

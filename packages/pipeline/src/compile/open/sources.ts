@@ -35,12 +35,17 @@ function placeOf(spec: GameSpec, q: Quest, st: QuestStage): string {
   return "";
 }
 
-/** Sources that give an item again and again (a shop, a block, an animal, a recipe, a drop, a rule). */
+/**
+ * Sources that give an item again and again (a shop, a block, an animal's drop when brought down, a recipe, an
+ * enemy's drop, a rule). A herd animal's daily produce (`Creature.gives`) is not counted, as the header says: no
+ * playtest can prove a stage that depends on it (the bot has no skill to tame an animal and collect from it), so
+ * a stage whose only source it is gets its items put down like any other stage without a source.
+ */
 function renewable(spec: GameSpec, item: string): boolean {
   if (spec.npcs.some((n) => n.shop.some((s) => s.item === item))) return true;
   if ([...spec.enemies, ...spec.bosses].some((e) => (e.drops ?? []).some((d) => d.item === item))) return true;
   if ((spec.blocks ?? []).some((b) => b.drops.some((d) => d.item === item))) return true;
-  if ((spec.creatures ?? []).some((c) => c.drops.some((d) => d.item === item) || c.gives === item)) return true;
+  if ((spec.creatures ?? []).some((c) => c.drops.some((d) => d.item === item))) return true;
   if ((spec.recipes ?? []).some((r) => r.item === item)) return true;
   return spec.rules.some((r) => r.do.some((a) => (a.do === "give_item" || a.do === "spawn_item") && a.ref === item));
 }
