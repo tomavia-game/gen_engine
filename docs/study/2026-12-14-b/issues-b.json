@@ -381,5 +381,75 @@
     "title": "[K] Round B: \"Survive the first night at Camp Clearing\" is a 40-second timer passed at noon, and the text promises nights that grow longer and colder",
     "body": "**Severity:** minor · **Area:** pipeline (with sim) · **Owner:** stream K · **Seen in:** round B, `ice-shelf` (Last Light Ice), game `aga5muf6ksydf9gb` (v1), seed 744819327, balance `{\"night_bear.hp\":1.5}`\n\n## What the player sees\nThe prompt asks for \"a shelter that keeps me warm at night\". Walls Before Dark ends with \"Survive the first night at Camp Clearing\"; the engine's line is \"Survive for 40 seconds.\", and it runs in full daylight (the bot started it at 11:47 on day 1), with two Frost Wisps, night enemies, spawned for it in the sun. The intro says \"Each night gets longer and colder, so keep torches and your bed at Camp Clearing\", and the designer's notebook \"Every night is longer and colder than the last\"; every night runs 20:00 to 05:00.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/ice-shelf/bundle.json` (also `bundles/ice-shelf.json`); bot states in `study-runs/b/ice-shelf/states/` (load with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, 744819327), seed: 744819327, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()`). Doc: `docs/study/2026-12-14-b/ice-shelf.md`.\n\n1. `states/walls_before_dark-4.json`: clock `hour 11.78, day 1, phase \"day\"`, stage 4 \"Survive for 40 seconds.\"\n2. New game: play the first two missions and watch the sky and the clock when the survive stage starts.\n\n## Evidence\n- Walls Before Dark stage 4: `survive n 40`, `begin: spawn_enemy frost_wisp x2 at camp_clearing`.\n- `open.clock`: `dayLength 2, startHour 8, nights 3, sleep true`; `CLOCK.night` 20 and `CLOCK.dawn` 5 (`packages/spec/src/tuning.ts`) for every day; only the night-enemy cap depends on `clock.nights`, the same each night.\n- `web/08-done-b.webp` (the notebook line); `inspect.md` \"Intro\".\n- The creator's planned revision for this game is \"Make the nights longer and colder, so a fire and a shelter matter more\": the text already claims it.\n\n## Cause\nFirst guess: without waves, the `survive` objective is seconds (`OBJECTIVE_IMPLS.survive`, `packages/sim/src/logic/quests.ts`); nothing ties a stage that names the night to the clock (no `set_time` in its `begin`, no wait-for-night objective), and the text pass does not compare \"night\" in a line, or a promise about nights, with what the clock does.\n\n## Why the build did not catch it\nThe bot survives 40 s anywhere; `plainTextIssues` checks wording, not truth.\n\n## Expected\nA stage that names the night runs at night (starts at dusk, sets the time, or waits for it: \"Survive until morning at Camp Clearing\"), or its line says what it is. Text promises nights that grow only if the clock does that.\n\n## Check to add\n- Compile or verify (open): a survive stage whose line names the night gets a night start or a warning.\n- Text check: \"longer/colder each night\" style claims against `open.clock`.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on this bundle today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
     "number": 198
+  },
+  {
+    "key": "b-pw-edit-lose",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "pumpkin-watch-rev2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"I lose if all the pumpkins are smashed\" is published as text only: no lose condition, pumpkins outside the fight, and the goal, intro, sign and lose text promise it",
+    "body": "**Severity:** major · **Area:** pipeline (revise), with sim and vocabulary · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3), published\n\n## The request, word for word\n\"Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.\"\n\n## What the page said (job `8m4stzfnmyvzfpy8`, 26.9 s, $0.13, published)\n> Your edit is done.\n> New goal: Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe.\n> Added a quest: \"Protect the Pumpkins\".\n> 2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.\n\n![rev2-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/pumpkin-watch/web/rev2-after.webp)\n\n## What is wrong\n- What v3 adds: three pylon objects (`garden_pumpkin_1..3`, hp 40) and a side quest (`main: false`) with one stage `defend garden_pumpkin_1` for 300 s (\"Protect the Garden Pumpkin 1 in Pumpkin Patch for 300 seconds.\").\n- What it does not change: `lose` stays `{death: respawn, timeLimit: 0}`, no rule loses the game, and the win is still `quest guard_the_field`.\n- What the text claims anyway: the intro says \"If all the pumpkins are smashed, you lose.\", the banner \"beetles smash pumpkins. Guard them all.\" and the sign \"Keep one alive or you lose.\" The lose text is now \"The pumpkins were smashed or the Stag beat you...\".\n- The pumpkins stand in the yard (40.5,64.5; 29.5,61.5; 30.5,63.5). Every wave is fought in the arena behind the door at 37.5,56.5.\n- The defend target never breaks: `defendFalls` restores it and restarts the timer.\n- Node check on v3 with a player who never presses attack:\n  - Standing at the start: no wave starts. Defend attackers (crows and rats, not beetles) wore pumpkin 1 from 40 to 12. Then one crow hovering within 10 tiles kept the timer running, and the side quest finished on its own at 318.9 s. After 600 s the game was still `playing`.\n  - Hiding in the arena: nine waves piled up (58 live enemies) and no pumpkin was touched. After 900 s the game was still `playing`, neither won nor lost.\n- Bots: 9 of 9 won on v3 with \"Protect the Pumpkins\" never done.\n\n## Cause\nGuess: the vocabulary has a `lose` action but no trigger that fires when an object breaks, so the request cannot be written; the revise step wrote the nearest thing it could (a defend side quest) and then rewrote the text to claim the whole request. Enemy AI has no \"attack objects\" target either. Accept checks that the edit changed what was asked in kind (a quest, text) but not that the text's new promises are backed by rules.\n\n## Expected\nEither the request is implemented (an `object_broken` trigger with a count, or a defend objective over a set of objects that loses the game; enemies of the named kind that path to the objects; the objects inside the fight), or the edit is refused in plain words (\"Losing when objects are destroyed is not something the engine can do yet\") without using an edit. Text never promises a lose condition the rules do not have.\n\n## Check to add\n- Revise accept test with this job's recorded answer: new text that says \"you lose if X\" requires a rule or lose setting that ends the game on X; otherwise the outcome is unsupported.\n- Sim test: a defend side quest finishes only while its target is actually being hit, not with a foe hovering in range.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-pw-edit-stag",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "pumpkin-watch-rev1"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"The Stag only in the last wave\" is not made, the change line reads as if it were, and the new banner says \"Wave 9\" on Stag Hill",
+    "body": "**Severity:** major · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 1 (v1 to v2), published\n\n## The request, word for word\n\"Make it nine waves, with the Harvest Moon Stag only in the last one.\"\n\n## What the page said (job `mc4vuj6mhsshu2yk`, 29.5 s, $0.245, published)\n> The quest \"Guard the Pumpkin Patch\" has new steps: Survive 9 waves in the Pumpkin Patch; Reach Stag Hill through the Stag Hill Gate; Defeat the Autumn Moon Stag at Stag Hill.\n> Rewrote what 2 characters say: Granny Thistle and Pip.\n> Rewrote 3 other lines of text.\n\n![rev1-after](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14-b/data/pumpkin-watch/web/rev1-after.webp)\n\n## What is wrong\n- Nine waves: done (`waves.count` 8 to 9; the bots fight nine and win 9 of 9).\n- The Stag is unchanged: it waits in its own region after the waves. Mid bot: wave 9 cleared at 153 s; \"Reach Stag Hill. Take the north exit\"; the Stag at 163.7 s on Stag Hill. Only the first of the three steps listed changed, but the line lists all three as \"new steps\".\n- Pip's new line says \"The Stag only comes after the last wave.\": the opposite of the request, presented as the change.\n- The Stag Hill banner now reads \"Stag Hill: Wave 9: the Autumn Moon Stag waits in the stone circle.\" Stag Hill has no wave.\n- The creator is not told that part of the request was not made.\n\n## Cause\nGuess: the revise step can change wave counts and text, but cannot move a boss into a wave in a `top_arena` region (the Stag is a region boss), so it wrote text around it. The change list is built from the diff (`packages/pipeline/src/revise/diff.ts`), so it reports what changed, never what was asked and not done.\n\n## Expected\nThe Stag comes as the last wave in the Pumpkin Patch, or the page says plainly that the Stag stays on Stag Hill after wave 9 and the rest was made. A stage line that did not change is not listed as new.\n\n## Check to add\n- Revise test with this job's recorded answer: a request part with no matching change is named in the outcome; text that names a wave in a region without waves is refused by the text check.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour (with this job's recorded model answer).\n- [ ] Seen right on the live site: the same request on a round C game.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-pw-edit-leftovers",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "pumpkin-watch-rev1"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"Nine waves\" left \"8 waves\" in the synopsis and intro and the portal rule on wave 8, and cut the Pumpkin Patch banner to its name",
+    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 1 (v1 to v2), published\n\n## What is wrong\n- After edit 1 (v2), the synopsis and intro line 2 still say \"Survive 8 waves\". Edit 2 happened to fix them.\n- Rule `wave_8_portal` still fires on `wave_cleared n=8`. In play the banner \"The portal to Stag Hill is open. Step in to face the Stag.\" comes after wave 8 (mid bot, 128.4 s), a wave before the quest lets the player go (wave 9 cleared at 153 s). The rule is unchanged in v3.\n- The Pumpkin Patch region intro went from \"Pumpkin Patch: Rats, crows and beetles attack in waves. Lantern light grows.\" to just \"Pumpkin Patch\", so the entry banner repeats the name (compare #145).\n\n## Cause\nGuess: the revise step changed `waves.count` and the stage's `n`. It did not follow the number into the rules keyed on the last wave, or into every text table that states it. The text pass shortened a region intro it was not asked to touch.\n\n## Expected\nA count change carries to every rule keyed on the old last wave and to every line that states the count. Text the request does not name stays as it was.\n\n## Check to add\n- Revise test: after a wave-count change, no rule is keyed on the old last wave unless it was before, and no text names the old count.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-pw-edit-aggression",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "pumpkin-watch-rev2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] \"Let the beetles attack the pumpkins\" made both beetles more aggressive and one faster: a change to the fight that was not asked for",
+    "body": "**Severity:** minor · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3), published\n\n## What is wrong\n- The page says \"2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.\"\n- What changed: `rot_beetle.aggression` 4 to 5, `iron_beetle.aggression` 3 to 5, and `iron_beetle.speed` 1 to 2.\n- Aggression sets aggro range, attack cooldown and tell time (`packages/sim/src/stats.ts`). It makes the beetles fight the player harder. It does nothing about what they target.\n- The request was about targets, and the panel promises \"We change only what you ask about.\"\n- The line is true, but it reads as part of the request when it is a side effect.\n\n## Cause\nGuess: with no way to give an enemy an object target, the model expressed \"attack\" as aggression. Accept does not compare a difficulty change against a request that asked for none.\n\n## Expected\nNo change to enemy stats unless difficulty is asked for. When the asked behaviour cannot be made, the page says so.\n\n## Check to add\n- Revise accept test with this job's recorded answer: a request with no difficulty words leaves enemy tiers unchanged, or the outcome names the change as not asked.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`."
+  },
+  {
+    "key": "b-pw-edit-card",
+    "owner": "E",
+    "area": "web",
+    "severity": "polish",
+    "seen": [
+      "pumpkin-watch-rev2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "title": "[E] The edit's done card shows the first three change lines and drops the rest without saying so",
+    "body": "**Severity:** polish · **Area:** web (revise panel) · **Owner:** stream E · **Seen in:** Straw Sentinel (`jxkh2ypzuwx9u2r3`), edit 2 (v2 to v3)\n\n## What is wrong\nJob `8m4stzfnmyvzfpy8` has four change lines. The done card over the page shows three; the fourth (\"Rewrote 8 other lines of text.\") is only in the edit history further down the drawer. Those eight lines are where the false lose promise is (see the pumpkin lose issue). `apps/web/components/play/creator/RevisionBanner` in `CreatorArea.tsx` renders `n.changes.slice(0, 3)` with no \"and 1 more\".\n\n## Expected\nAll lines, or the first three and \"and N more (see Your edits)\".\n\n## Check to add\n- Component test: a notice with four changes shows the count of the hidden ones.\n\n## Done when\n- [ ] Fix and check in."
   }
 ]
