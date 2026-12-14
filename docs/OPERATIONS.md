@@ -30,6 +30,8 @@ Everything is in `us-east-2`. The AWS account is under an organization policy th
 
 `main` is the deployed branch. `v1` is the branch the first version was built on and is kept as history.
 
+**A path filter looks at the first 300 changed files of a push only.** GitHub evaluates a workflow's `paths` filter against at most 300 files of the push's diff. The Milestone 1 push changed 3,128 files; `telemetry/export-request` was number 3,126 and the export did not start, while the deploy (whose `packages/**` files came early) did. A request file (`telemetry/export-request`, `infra/ops-request.json`, `infra/deploy-request`, `.github/ops/logs-request.json`, `packages/pipeline/smoke-request`) is therefore pushed in a small push of its own, or its run is checked afterwards and the line appended again.
+
 ## Secrets and variables
 
 Repository secrets (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (the deploy user, policy in `infra/deploy-policy.json`), `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and optionally `SUBQ_API_KEY` (see "SubQ Savant" below). The model keys are passed to the stack as `NoEcho` parameters and end up as Lambda environment variables, encrypted at rest but readable by anyone with `lambda:GetFunctionConfiguration`.
