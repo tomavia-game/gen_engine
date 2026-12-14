@@ -5,6 +5,7 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { collectRefs, refExists } from "./refs";
+import { mendEmptyChests } from "./chests";
 
 type Any = Record<string, unknown> & unknown[];
 
@@ -35,6 +36,14 @@ function deleteAt(spec: unknown, t: (string | number)[]) {
 }
 
 export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
+  // A chest whose item was cut holds nothing: refill or remove it, then prune what named it (#98 review).
+  for (let round = 0; round < 3; round++) {
+    pruneOnce(spec, log);
+    if (!mendEmptyChests(spec, log)) break;
+  }
+}
+
+function pruneOnce(spec: GameSpec, log: (m: string) => void): void {
   for (let iter = 0; iter < 8; iter++) {
     const bad = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
     if (!bad.length) break;
