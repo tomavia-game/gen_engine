@@ -125,6 +125,13 @@ function baseLines(v: Visuals): string[] {
     const shown = [...new Set(list)].slice(0, 3);
     out.push(`Made ${pictures(made)} for this game${shown.length ? `: ${withMore(shown, made)}` : ""}.`);
   }
+  // Pictures the judge could not look at (it failed, timed out or had no time or money left) are kept on the
+  // measured checks alone: the creator hears so, with the things named when the record marks them.
+  const unchecked = b.judged?.notJudged ?? 0;
+  if (unchecked > 0) {
+    const shown = names((b.made ?? []).filter((r) => r.checked === false));
+    out.push(`${pictures(unchecked)} could not be checked and ${unchecked === 1 ? "is" : "are"} used as drawn${shown.length ? `: ${withMore(shown, unchecked)}` : ""}.`);
+  }
   const poorRows = b.items.filter((r) => r.how === "poor" || r.how === "wrong_kind");
   const poor = b.poor + (b.wrong_kind ?? 0);
   if (poor > 0) {
@@ -165,6 +172,9 @@ export interface JobNoteGroup {
   tone?: "info" | "changed";
 }
 
+/** The line that says a new picture is used without having been checked (visualLines). */
+export const UNCHECKED_LINE = /could not be checked/;
+
 export interface NoteSource {
   id: string;
   heading: string;
@@ -176,6 +186,8 @@ export interface NoteSource {
   whileRunning?: boolean;
   /** When a source has more lines than fit, the last shown line sums up the rest. */
   more?: (hidden: number) => string;
+  /** Lines of `from` that are shown whatever the caps leave (what was not done); they come first in the group. */
+  must?(job: Job): readonly string[];
   from(job: Job): readonly (string | undefined | null)[] | undefined;
 }
 
@@ -257,6 +269,8 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     heading: "How it looks",
     reads: "job.visuals",
     from: (job) => visualLines(job.visuals),
+    // What was NOT done is never the line that is cut: a picture used unchecked is said whatever the caps leave.
+    must: (job) => visualLines(job.visuals).filter((l) => UNCHECKED_LINE.test(l)),
   },
   {
     id: "model",
@@ -291,9 +305,13 @@ export function jobNotes(job: Job, sources: readonly NoteSource[] = NOTE_SOURCES
   const out: JobNoteGroup[] = [];
   let left = NOTE_TOTAL_CAP;
   for (const src of sources) {
-    if (left <= 0) break;
     if (!done && !src.whileRunning) continue;
-    const lines = capped(src, cleanLines(src.from(job)), Math.min(NOTE_GROUP_CAP, left));
+    // Lines that must show are outside both caps; the rest of the group shares what the caps leave.
+    const must = cleanLines(src.must?.(job));
+    if (left <= 0 && !must.length) continue;
+    const room = Math.max(0, Math.min(NOTE_GROUP_CAP, left) - must.length);
+    const rest = cleanLines(src.from(job)).filter((l) => !must.includes(l));
+    const lines = [...must, ...(room > 0 ? capped(src, rest, room) : [])];
     if (!lines.length) continue;
     left -= lines.length;
     out.push({

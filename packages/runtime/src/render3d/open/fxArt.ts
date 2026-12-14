@@ -88,6 +88,12 @@ export class FxArt3 implements FxArtSink {
   private books: Book[] = [];
   private chunks: Chunk[] = [];
   private cache = new Map<string, Frame3[] | null>();
+  /**
+   * `TexBridge.epoch` when `cache` was filled. The bridge disposes its textures on an area change's sweep and
+   * on destroy; frames read before must not be drawn after (vehicles.ts drops its frames the same way).
+   * Today an area change also rebuilds this sink, so this guards a sink that outlives a sweep.
+   */
+  private epoch = -1;
   private n = 0;
   /** Mirror every other flame and puff (the art reads less repeated). The browser proof (dev/wreck.ts) turns it off to compare. */
   mirror = true;
@@ -103,6 +109,13 @@ export class FxArt3 implements FxArtSink {
   /** The loaded frames of an `fx:<name>` slot when it has at least MIN_FLIP of them. */
   private frames(name: string): Frame3[] | null {
     const key = `fx:${name}`;
+    if (this.epoch !== this.tex.epoch) {
+      // Read again after a dispose; what is in flight (explosion books, debris) held old frames too.
+      this.cache.clear();
+      this.books.length = 0;
+      this.chunks.length = 0;
+      this.epoch = this.tex.epoch;
+    }
     if (this.cache.has(key)) return this.cache.get(key)!;
     if (!this.lib.has(key)) return null;
     const v = this.lib.visual(key, `ph:${key}`, () => creatureArt("npc", key, { accent: 0xffffff, tint: 0xffffff }));

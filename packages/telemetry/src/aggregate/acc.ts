@@ -72,6 +72,12 @@ export interface StageAcc {
   retry: number;
   /** Finishes of a replay (stage_done n > 1), kept out of `dt`. Absent (read as 0) in accumulators stored before it existed. */
   replays?: number;
+  /**
+   * Reading time of each finish that carried one (stage_done `read`): seconds from the stage
+   * starting to the first movement or button press. Absent until the first such finish, and in
+   * accumulators stored before it existed.
+   */
+  read?: Hist;
 }
 
 export interface QuestAcc {
@@ -117,7 +123,8 @@ export interface VerAcc {
   batches: number;
   /**
    * People: sessions the route marked `newSender` (a sender's first session of this game on a
-   * UTC day), so distinct senders counted once per day. People's section only; automated
+   * UTC day): address-days, not people (one person on three days or on three networks counts
+   * three times). People's section only; automated
    * sessions never add. Absent (read as 0) in accumulators stored before it existed.
    */
   people?: number;
@@ -189,6 +196,13 @@ export interface GameAcc {
    * was saved at, so a repeated run does not fold a batch into it twice. Never in a file.
    */
   seen?: { day: string; key: string } | null;
+  /**
+   * Only on an accumulator held in the export's private pending store: the `releases` count of
+   * the game's file this play waits on top of (0 with no file). When the file has moved on, the
+   * held play was already released by a run whose private writes were lost, and it is dropped
+   * instead of being counted twice. Never in a file.
+   */
+  base?: number;
 }
 
 /** People's sessions that began play, over every version. */
@@ -196,7 +210,7 @@ export function beganSessions(acc: GameAcc): number {
   return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
 }
 
-/** People (distinct senders, once per day) of a version; 0 for accumulators stored before the count existed. */
+/** A version's `people`: address-days (an address once per UTC day), not proven people; 0 for accumulators stored before the count existed. */
 export function peopleOf(v: VerAcc): number {
   return v.people ?? 0;
 }
@@ -318,6 +332,8 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
       if (ev.n <= 1) histAdd(s.dt, ev.dt);
       else s.replays = (s.replays ?? 0) + 1;
       histAdd(s.tDone, ev.t);
+      // Like `dt`: reading time of a first finish only.
+      if (ev.read !== undefined && ev.n <= 1) histAdd((s.read ??= {}), ev.read);
       return;
     }
     case "quest_done": {
@@ -528,6 +544,7 @@ function mergeStage(a: StageAcc, b: StageAcc): void {
   a.abandon += b.abandon;
   a.retry += b.retry;
   if (b.replays) a.replays = (a.replays ?? 0) + b.replays;
+  if (b.read) histMerge((a.read ??= {}), b.read);
 }
 
 export function mergeVer(a: VerAcc, b: VerAcc): void {

@@ -187,6 +187,21 @@ describe("visualLines", () => {
     expect(made).toEqual([expect.stringMatching(/^Checked/), "Made 2 new pictures for this game: the hero and Ink Warden."]);
   });
 
+  it("says plainly when a new picture could not be checked, naming the things the record marks", () => {
+    const made: VisualBaseItem[] = [
+      { slot: "player", how: "generated", look: "x", checked: true },
+      { slot: "item:brass_key", how: "generated", look: "x", name: "Brass Key", checked: false },
+    ];
+    const one = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made, judged: { passed: 1, notJudged: 1, rejected: 0 } }) }));
+    expect(one[2]).toBe("1 new picture could not be checked and is used as drawn: Brass Key.");
+    // An older record with a count and no marks: the count alone.
+    const unmarked = made.map(({ checked: _c, ...r }) => r);
+    const two = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made: unmarked, judged: { passed: 0, notJudged: 2, rejected: 0 } }) }));
+    expect(two[2]).toBe("2 new pictures could not be checked and are used as drawn.");
+    // All judged: no line.
+    expect(visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made, judged: { passed: 2, notJudged: 0, rejected: 0 } }) }))).toHaveLength(2);
+  });
+
   it("keeps the old safe line for a record with no base art and no rows", () => {
     expect(visualLines(coverage())).toEqual(["Checked 10 things this game can show: 6 use painted art, 4 are drawn by the engine."]);
     expect(visualLines(coverage({ generated: 2 }))[1]).toBe("Made 2 new pictures for this game.");
@@ -209,3 +224,24 @@ describe("visualLines", () => {
     expect(visualLines(full).length).toBeLessThanOrEqual(NOTE_GROUP_CAP);
   });
 });
+
+describe("the line that says a picture was not checked is never cut", () => {
+  const unchecked = { reachable: 3, matched: 3, derived: 0, generated: 0, missing: 0, items: [], ms: 0, base: { matched: 1, poor: 0, generated: 1, reused: 0, none: 0, items: [], judged: { passed: 0, notJudged: 1, rejected: 0 }, made: [{ slot: "item:brass_key", how: "generated", look: "brass key", name: "Brass Key", checked: false }] } } as unknown as VisualCoverage;
+  const job = { status: "done", visuals: unchecked } as unknown as Job;
+  const filler = (id: string, n: number): NoteSource => ({ id, heading: id, reads: "", from: () => Array.from({ length: n }, (_, i) => `${id} line ${i}`) });
+  const visuals = NOTE_SOURCES.find((x) => x.id === "visuals")!;
+
+  it("when earlier groups have used the whole total cap (a revision's long change list)", () => {
+    const groups = jobNotes(job, [filler("a", 6), filler("b", 6), filler("c", 6), visuals]);
+    expect(groups.slice(0, 3).reduce((n, g) => n + g.lines.length, 0)).toBe(NOTE_TOTAL_CAP);
+    expect(groups.find((g) => g.id === "visuals")?.lines).toEqual([expect.stringMatching(/could not be checked.*Brass Key/)]);
+  });
+
+  it("when its own group has more lines than the group cap, it comes first", () => {
+    const many: NoteSource = { ...visuals, from: (j) => [...Array.from({ length: 9 }, (_, i) => `look line ${i}`), ...visualLines(j.visuals)] };
+    const g = jobNotes(job, [many])[0]!;
+    expect(g.lines[0]).toMatch(/could not be checked/);
+    expect(g.lines.length).toBeLessThanOrEqual(NOTE_GROUP_CAP);
+  });
+});
+

@@ -1,6 +1,7 @@
 /** Pure assembly for a suite page: which charts to draw, flags and tallies as tables, items in order, scope blocks. */
 import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
 import { itemView } from "@gen/evals/catalogue";
+import { FLAG_LABELS, TALLY_LABELS } from "./labels";
 
 export interface ChartPicks {
   /** Dollars across, a validity, complexity or judged metric up. */
@@ -74,7 +75,8 @@ export function flagTables(runs: EvalRun[]): FlagTable[] {
       }
     }
   }
-  return [...tables.values()].sort((a, b) => a.name.localeCompare(b.name));
+  // Only flags with a plain label reach a page (labels.ts; its test fails when a committed flag has none).
+  return [...tables.values()].filter((t) => FLAG_LABELS[t.name]).sort((a, b) => FLAG_LABELS[a.name]!.label.localeCompare(FLAG_LABELS[b.name]!.label));
 }
 
 /** A flag cell in words: "all 3 repetitions: yes" when they agree, else "r1 yes · r2 – · r3 –" ("–": not set). */
@@ -111,7 +113,8 @@ export function tallyTables(runs: EvalRun[]): TallyTable[] {
     }
   }
   return [...tables.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .filter(([name]) => TALLY_LABELS[name])
+    .sort(([a], [b]) => TALLY_LABELS[a]!.label.localeCompare(TALLY_LABELS[b]!.label))
     .map(([name, t]) => ({ name, cells: t.cells, keys: [...t.totals.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k) }));
 }
 
@@ -192,4 +195,31 @@ export function resultsBehind(entry: Pick<IndexEntry, "summary" | "items">, metr
 export function coverageText(stat: Stat, total: number): string | null {
   if (!(total > 0) || stat.n >= total) return null;
   return `over ${stat.n} of ${total} items`;
+}
+
+/**
+ * Which of a suite's listed items the newest ranked runs cover, from the runs themselves: a suite may
+ * list five prompts while every ranked number stands on two. `older` are items only an unranked run has.
+ */
+export function itemCoverage(listed: { id: string; label: string }[], ranked: EvalRun[], others: EvalRun[]): { covered: string[]; older: string[]; never: string[] } | null {
+  if (!ranked.length) return null;
+  const inRanked = new Set(ranked.flatMap((r) => r.items.map((i) => i.item)));
+  const inOthers = new Set(others.flatMap((r) => r.items.map((i) => i.item)));
+  const missing = listed.filter((i) => !inRanked.has(i.id));
+  if (!missing.length) return null;
+  return {
+    covered: listed.filter((i) => inRanked.has(i.id)).map((i) => i.label),
+    older: missing.filter((i) => inOthers.has(i.id)).map((i) => i.label),
+    never: missing.filter((i) => !inOthers.has(i.id)).map((i) => i.label),
+  };
+}
+
+/** The sentence under a suite's item list when the ranked runs cover fewer items than it lists; null otherwise. */
+export function coverageSentence(c: ReturnType<typeof itemCoverage>): string | null {
+  if (!c) return null;
+  const n = c.covered.length;
+  const parts = [`The newest ranked runs cover ${numberWords(n)} of them${n ? `: ${c.covered.join("; ")}` : ""}. Every ranked number on this page stands on ${n === 1 ? "that item" : "those items"} only.`];
+  if (c.older.length) parts.push(`Only in older runs, which are not ranked: ${c.older.join("; ")}.`);
+  if (c.never.length) parts.push(`No run yet: ${c.never.join("; ")}.`);
+  return parts.join(" ");
 }

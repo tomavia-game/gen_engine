@@ -233,6 +233,13 @@ Small: the "judged" badge's tooltip is the column's own description; "do not sim
 
 Checked: evals and web typecheck; 294 tests in 33 files; the web build on the real results; `evals-check.mjs` 25 of 25.
 
+### Two wording faults the lead found on the merged pages (2026-12-14, 21:41 UTC)
+
+- **Items the numbers stand on.** Where a suite's items are listed, the page now says which of them the newest ranked runs cover, which are only in older unranked runs and which have no run, read from the runs (`itemCoverage`, `coverageSentence` in `apps/web/lib/evals/suite.ts`). Whole games: two of five (the side-view and the top-view prompt); the other three are only in older runs.
+- **Flag and tally headings.** Every flag and tally has a plain label and one line saying what it is (`apps/web/lib/evals/labels.ts`); one without a label is not shown, and `labels.test.ts` fails when a committed run carries one that has no label. A sample card shows only values that have a column definition.
+- **Chart legend.** The numbers in the scatter legend follow the models' names (the page sorts by label), not a value, so "1" and "2" there are not a rank. Not changed.
+- Checked: web typecheck; 298 tests in 34 files (evals and web); web build; `evals-check.mjs` 25 of 25.
+
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 | Row | What was run | Result | Where |

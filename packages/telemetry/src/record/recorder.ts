@@ -80,6 +80,8 @@ export class SessionRecorder implements Recorder {
   private lastGuide = "";
   private lastProgress = 0;
   private lastCur = "";
+  /** The mode was "playing" at the last frame (an input step is the next step of that state). */
+  private playingNow = false;
 
   constructor(options: RecorderOptions) {
     this.header = { ...options.header };
@@ -92,7 +94,10 @@ export class SessionRecorder implements Recorder {
   /* ------------------------------------------------------------- input */
 
   input(frame: InputFrame): void {
-    this.acts.input(frame.buttons | 0);
+    const rise = this.acts.input(frame.buttons | 0);
+    // Reading time: the first step that moves or presses a button while the game is played (not
+    // a key that turns a dialogue page or a menu) ends it for every stage waiting.
+    this.quests.input(this.playingNow && !this.hidden && (rise !== 0 || frame.moveX !== 0 || frame.moveY !== 0));
   }
 
   /* ------------------------------------------------------------- frame */
@@ -110,6 +115,7 @@ export class SessionRecorder implements Recorder {
     }
     this.lastTick = state.tick;
     const playing = state.mode === "playing";
+    this.playingNow = playing;
     if (!this.begun) {
       if (!playing) return;
       this.begun = true;
@@ -186,6 +192,7 @@ export class SessionRecorder implements Recorder {
     // Knocked down without a death event of the player (a fall the recorder did not see happen, or a lost game).
     if ((state.mode === "dead" || (state.mode === "lost" && !this.ended)) && !this.down) this.fall(state, this.pos.x, this.pos.y, false, t);
 
+    this.quests.play = this.playTicks;
     if (questDirty || now >= this.nextScan) {
       this.nextScan = now + SECOND;
       this.quests.scan(state.quests, now, t, this.emitFn);
@@ -270,7 +277,12 @@ export class SessionRecorder implements Recorder {
 
   private mission(state: SimState, ev: Extract<SimEvent, { t: "mission" }>, now: number, t: number): void {
     const q = this.quests.view(state.quests, ev.quest);
-    this.emit({ e: "mission", t, q: safeId(ev.quest), ...(q?.state === "active" ? { i: stageIx(q.stage) } : {}), s: ev.state, ...(q?.kind ? { mk: q.kind } : {}) });
+    // The live stage while the quest is active; a fail, retry or abandon seen after the quest
+    // reset or went back to the map (abandoned: inactive at stage 0) names the last stage it had.
+    const ended = ev.state === "failed" || ev.state === "retry" || ev.state === "abandoned";
+    const i = q?.state === "active" ? q.stage : ended ? this.quests.lastStage(ev.quest) : undefined;
+    this.emit({ e: "mission", t, q: safeId(ev.quest), ...(i !== undefined ? { i: stageIx(i) } : {}), s: ev.state, ...(q?.kind ? { mk: q.kind } : {}) });
+    if (ev.state === "abandoned") this.quests.abandon(ev.quest);
     if (ev.state === "started" || ev.state === "retry") {
       const n = (this.missionTries.get(ev.quest) ?? 0) + 1;
       this.missionTries.set(ev.quest, n);

@@ -47,6 +47,7 @@ import { timed } from "../stages/context";
 import { slug } from "../util/text";
 import { reachableStates, type VisualNeed } from "./reach";
 import { checkStateImage } from "./imageCheck";
+import { sendImage } from "../assets/imagePrompt";
 
 /** The least share of the library's art of a kind that carries a frame for that frame to be expected. */
 export const EXPECTED_FRAME_SHARE = 0.9;
@@ -147,7 +148,7 @@ export async function editImage(run: Run, spec: GameSpec, e: EarnedImage, file: 
   try {
     const mediaType = imageType(file);
     if (!mediaType) throw new Error("the sprite file is not a PNG, WebP or JPEG image");
-    const img = await timed(run, "state_images", () => run.models.image({
+    const img = await timed(run, "state_images", () => sendImage(run, {
       label: `state:${e.slot}#${e.frame}`, prompt: statePrompt(e, spec.meta.view), size: IMAGE_CALLS.edit.size, quality: IMAGE_CALLS.edit.quality, transparent: true, format: "png",
       timeoutMs: run.deadline.callTimeout(90_000, 20_000), images: [{ mediaType, base64: Buffer.from(file).toString("base64") }],
     }));

@@ -324,7 +324,7 @@ A gap in time first: this session did not run between about 13:45 and 19:40 UTC 
 **The plan drives generation (the lead's item 2, a and b, behind the present allowance of 4 images).**
 - One rule (`assets/onscreen.ts`): the hero and bosses first, then every wrong-kind slot, then every poor one, then every unresolved one, each by an on-screen score read from the spec (a held weapon 85, the currency 80, enemies 60 to 30 by spawn weight, givers 55, shopkeepers 50, passers-by 30, animals by abundance, other items by how often the spec names them). The early pass, the plan's last pass and the report all read it; the base-sprite half of `act.ts` no longer hides behind `PIPELINE_STATE_IMAGES`.
 - Eligible now: items, weapons, named characters, passers-by, animals. Not eligible, with the reason in the record: vehicles (five views), projectiles, world pieces, portraits, items nothing in the spec uses.
-- Every generated sprite is judged before it is used (`visuals/judge.ts`): mechanical checks, then the small vision model describes the picture in the picker's own vocabulary (it is not told what was asked), and the picker's `fitsKind` rules on that description; an object shown with limbs its look does not name is rejected (the inkpot case, as a test). A failed image is dropped once, the library pick stays, the money stays booked and the record says `rejected` in the judge's words. When the judge cannot run, an image that passed the mechanical checks is kept and recorded "not judged".
+- Every generated sprite is judged before it is used when the judge can run; one that could not be judged is kept on the measured checks alone and marked so. The title card and state edits are never judged (`visuals/judge.ts`): mechanical checks, then the small vision model describes the picture in the picker's own vocabulary (it is not told what was asked), and the picker's `fitsKind` rules on that description; an object shown with limbs its look does not name is rejected (the inkpot case, as a test). A failed image is dropped once, the library pick stays, the money stays booked and the record says `rejected` in the judge's words. When the judge cannot run, an image that passed the mechanical checks is kept and recorded "not judged".
 - Additive in `@gen/spec` `visuals.ts`: `VisualBaseItem.outcome?` and `VisualBaseCoverage.judged?`.
 - `visuals/generate.test.ts` (23 tests): on a spec shaped like the live 1930s harbour game the revolver and the woman are made before a third enemy; the old rule, kept in the test, never queues either.
 - Weak: the judge has never seen a real generated image (every test uses a fake answer; the one-figure threshold is a guess); the on-screen scores are hand-set tiers; open-world passers-by and animals only get images in the last pass; `checkStateImage` can still be fooled by grown limbs (state pictures stay off).
@@ -354,3 +354,45 @@ No blocker. Two things must be in the tip and are with a worker: protected names
 - **Deliberate: the side-view camera shifts short rooms.** In side view a room up to 1.25 views tall is shown with its floor up to 12% of the view height above the bottom edge, so stored regional games frame boss arenas differently from before. It goes with stream D's HUD work: `Camera.hudBottom` is ready for the HUD's bottom band (touch buttons), which D wires after this tip.
 - **The dollar cap.** `MAX_USD_PER_GAME=0` reads as $1.50 (zero is treated as unset). The cap gates images and the judge's calls; it does not stop text calls.
 - State-image edits call the image model directly and skip the four-at-once gate. They are off by default; owed after round C.
+
+### Hand-in for Milestone 2 (21:35 UTC)
+
+**The tested commit is `4da254d0`.** It contains the integration branch at `82c7f027` (stream K's final tip, code at `60933249`; the art tip and its review items `249ddf28`; the gallery tip). On it, run by the lead of this stream: `pnpm typecheck` clean; the whole suite 505 files, 6324 passed, 0 failed, 7 skipped; the state flow with painted fire and smoke 0 failed, 339 s (the three mirror steps, the stages in three cameras, the blast, the scorch, the headings, the negative control, the four regional steps). Not run by this stream on this tree: the open-world acceptance run and the replay gate (this stream changed no sim, generator or bot code; stream K's changes are K's to prove). Commits after it on the branch are this doc.
+
+What is in it since the Milestone 1 tip `0646698c`, each with its proof in the sections above:
+- The lead's code review 5 items f5 to f8; the review of `fb72baa9` (mirrored painted flames culled, first person inside a burning car, far flames, cost holds, the #63 proof); the review of the Milestone 2 head (protected names scrubbed from every image prompt at one place, `assets/imagePrompt.ts`, with the standing line "The picture shows no existing character, franchise, brand, logo or real person."; the judge stated truly, "could not be checked" on the creator's page, one operator log line, the judge's cost held with the sprite's; a portrait follows a rematch; two characters never end with one picture).
+- Painted fire and smoke in both open-world renderers; open sky between islands; night windows; world labels kept whole, out of the HUD's corners, and a sign near the player drawn over the world (#193); a short side-view room's floor above the bottom edge; scenery cards fade at the lens in first person (#194: a tuft covered 0.383 of the view, now 0.001; overhead and chase byte-identical).
+- The plan drives generation: one on-screen order, items, weapons, named people and animals eligible, a judge of kind on generated sprites, eight images a game with four calls open at a time, a person of the wrong trade is poor, a rematch from the visual check is judged, the creator's page says what was drawn new and what kept a library picture.
+- The librarian keeps the librarian through both doors on this tree: stream I's test in `assets/study-a.test.ts` (the model step) and `visuals/rematch.test.ts` on the stored Drowned Archive bundle (the visual check's rematch). The second stored "chef" game (round A's sky-islands game) holds a farm girl as its hero in the stored bundle, not the cook seen live, so there is nothing to cut on it; the rule that would catch a cook there is the trade rule, tested on the Drowned Archive record.
+
+Additive in `@gen/spec` `visuals.ts` in this tip: `VisualBaseItem.outcome?`, `.name?`, `.checked?`; `VisualBaseCoverage.judged?`, `.made?`; `VISUAL_STATE_WORDS`; `name?` on state rows.
+
+**Weak, plainly.**
+- The judge of generated sprites has never seen a real generated picture: every test gives it a fake answer, and its one-figure threshold is a guess. The first real jobs after the deploy are its first trial; the operator line and the creator's "could not be checked" line are how a failure shows.
+- The wreck strip the lead asked for (a car in daylight and at night, the blast taken off the sim's event, contrast numbers for smoke and husk at night) is still being made and is not in `4da254d0`. In the live Milestone 1 frames the lead could not recognise the husk and smoke at night was close to invisible in the overhead camera; that stands until the strip and its fix land.
+- The fire layer's textures after an area change: not yet answered (with the same worker).
+- World slots (props, furniture, terrain, landmarks, blocks' plant form) are outside the plan's judge: #163, #165 and #195 would not have been flagged.
+- Scenery fading at the lens is dithered: a card partway through shows a speckled edge.
+- The HUD's real panel boxes do not reach the 3D layer; label reservations are fixed estimates until stream D adds the channel. `Camera.hudBottom` is unset until then too.
+- Not done from stream I's first-person list: bare hands and a headless pole whatever the hero wears, terrain blocks that read as crates, an interior with the outdoor backdrop; from stream K: interiors draw the ground to the screen edges instead of a dark surround.
+- `checkStateImage` can still be fooled by grown limbs; state pictures stay off (decision 8). State-image edits skip the four-at-once gate.
+- Two tests read every stored game in one test and take about two minutes each (limits 360 s); they grow with the stored games and should be split per game.
+
+**Spend:** $3.92 of $15. No paid call since the two image edits for decision 8.
+
+### After the merge of the Milestone 2 tip: the second reader's small items (22:00 UTC)
+
+The lead merged this stream's head as `ebd506c1`. Its second reader found no blocker and no major. Done on top of it:
+- `scrubText` replaced names in the order found, so two listed names that overlap or touch left a word of the second in an image prompt. It now finds every place any listed name stands in the text as given and replaces overlapping or touching stretches as one (`units.test.ts`, both orders).
+- The creator's line "could not be checked" can no longer be cut by the caps on the notes (16 lines in all, 6 a group): a note source may name lines that must show, and they come first in their group (`notes.test.ts`, with the total cap already used up by earlier groups).
+- Words: `docs/PIPELINE.md` now describes the name scrub and the sentence every image prompt ends with; "every generated picture is judged" reads "every generated sprite, when the judge can run" wherever it stood. The title card and state edits are never judged.
+
+Answers the lead asked for, one line each:
+- One judge call costs about $0.0005 by the price table (the small model at $0.10 a million tokens in and $0.50 out; about 3,000 in for the sprite and the schema, at most 400 out); $0.002 is held for it, four times that.
+- A rematch moves the slot and its direct followers only (`rematch.ts`, slots whose `sameAs` is the slot). A follower of a follower, such as the portrait of a named character who is also a boss, keeps the old picture, and nothing rescales the new one to the old one's size. Owed.
+- A dollar cap of 0 means $1.50: zero reads as unset.
+
+Owed after round C, from the same reader: a sign within 18 tiles is drawn over vehicles, people and the player in chase and first person; the HUD-corner boxes that move labels and speech bubbles are fixed fractions of the screen (too small on a short landscape window, too large on a portrait desktop window); state edits skip the four-at-once limit; the reader lists the fire and smoke texture cache ignoring the texture reset, which the strip commit answered with a guard on the store's dispose counter and a unit test, to be checked against the reader's case.
+
+Running: #132 with the interior ground drawn to the screen edges, #143, #142 and the runtime half of #146, two workers.
+

@@ -9,6 +9,9 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import { createSim } from "@gen/sim";
 import { recordBotSession, recordOpenBotSession, type BotSession } from "./botSession";
 import { createRecorder } from "./recorder";
+import { foldBatch, newGameAcc } from "../aggregate/acc";
+import { closedSetFromSpec, sanitizeBatch } from "../aggregate/closed";
+import { summarizeGame } from "../aggregate/summary";
 
 const of = <E extends TelemetryEvent["e"]>(ev: TelemetryEvent[], e: E) => ev.filter((x): x is Extract<TelemetryEvent, { e: E }> => x.e === e);
 
@@ -134,5 +137,22 @@ describe.runIf(process.env.GEN_TELEMETRY_OPEN === "1")("recorded open-world bot 
     const retries = missions.filter((m) => m.s === "retry").length;
     expect(of(ev, "again").filter((e) => e.what === "mission")).toHaveLength(retries);
     expect(of(ev, "stage").filter((e) => e.n >= 2).length).toBeGreaterThanOrEqual(retries);
+    // Every fail and retry names the stage it happened at, and the retry the stage that failed.
+    const ended = missions.filter((m) => m.s === "failed" || m.s === "retry" || m.s === "abandoned");
+    expect(ended.length).toBeGreaterThan(0);
+    expect(ended.every((m) => m.i !== undefined)).toBe(true);
+    for (const [k, m] of missions.entries()) if (m.s === "retry") expect(missions.slice(0, k).findLast((x) => x.q === m.q && x.s === "failed")?.i).toBe(m.i);
+    // Reading times: the bot feeds inputs, so every finish carries one, at most its dt.
+    expect(of(ev, "stage_done").every((d) => d.read !== undefined && d.read <= d.dt)).toBe(true);
+    // The game file's missions section, through the export's closed set.
+    const closed = closedSetFromSpec(s.spec, Object.keys(s.world.areas), Object.fromEntries(Object.entries(s.world.areas).map(([id, a]) => [id, { w: a.w, h: a.h }])));
+    const acc = newGameAcc("botsession");
+    for (const b of s.batches) foldBatch(acc, sanitizeBatch({ ...b, gv: 1 }, closed).batch, { newSender: b.seq === 0 });
+    const sum = summarizeGame(acc, 0, null, undefined, { closed });
+    const played = sum.missions!.filter((m) => m.started > 0);
+    console.log(JSON.stringify(played.map((m) => ({ ...m, stages: m.stages.filter((x) => x.reached > 0) }))));
+    expect(played.map((m) => m.quest)).toEqual(expect.arrayContaining(s.runs.map((r) => r.quest)));
+    expect(played.reduce((a, m) => a + m.failed, 0)).toBe(missions.filter((m) => m.s === "failed").length);
+    expect(played.flatMap((m) => m.stages).reduce((a, x) => a + x.failed, 0)).toBe(missions.filter((m) => m.s === "failed").length);
   }, 300_000);
 });
