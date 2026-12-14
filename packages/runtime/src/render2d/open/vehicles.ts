@@ -193,6 +193,12 @@ export class VehicleLayer {
     }
   }
 
+  /** Where a vehicle was drawn last frame (tiles, radians), or null. */
+  pose(id: number): { x: number; y: number; dir: number } | null {
+    const g = this.gfx.get(id);
+    return g ? { x: g.root.position.x / T, y: g.root.position.y / T, dir: g.body.rotation } : null;
+  }
+
   get count(): number {
     return this.gfx.size;
   }
