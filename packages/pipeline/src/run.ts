@@ -410,15 +410,6 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   };
 }
 
-/**
- * The bundle the game is played from: the spec, its art and the balance multipliers, plus what the chosen
- * difficulty's human profile found (`report.human`, when the human stage ran) so the creator can be told
- * and the telemetry export can compare it with real play.
- */
-export function gameBundle(spec: GameSpec, assets: GameBundle["assets"], report: Pick<VerifyReport, "balance" | "human">): GameBundle {
-  return { spec, assets, balance: report.balance ?? {}, ...(report.human ? { human: report.human } : {}) };
-}
-
 /** The stopAfter "static" ending: one build and static verification, the authored game as it stands. */
 async function staticOnly(run: Run, sections: Sections, text: TextPassResult, models: Models, meter: CostMeter, deadline: Deadline, assets: AssetJob, policy: ReturnType<typeof policyFor>, changes: string[] = []): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
   const built = build(run, sections);
