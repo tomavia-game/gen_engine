@@ -346,8 +346,13 @@ async function captureOnSheet(page, action, slot, code) {
   return sheetStatus(page);
 }
 
-/** The Driving rows of an open world and the key caps they must show (they follow Move up, Move down, Dash, Jump, Talk and use). */
-const DRIVING = { accelerate: ["W", "Up"], brake: ["S", "Down"], handbrake: ["Shift", "Space"], horn: ["G", "Space"], exit: ["E"] };
+/**
+ * The Driving rows of an open world and the key caps they must show. Accelerate and Brake follow
+ * Move up and Move down; the handbrake, the horn and Get out have rows of their own (design
+ * review 15) on the keys they had: Dash's Shift and Space, G, Talk's E. (The horn row showed
+ * Jump's G and Space while it followed Jump; Space is the handbrake in a vehicle.)
+ */
+const DRIVING = { accelerate: ["W", "Up"], brake: ["S", "Down"], handbrake: ["Shift", "Space"], horn: ["G"], exit: ["E"] };
 
 /* ------------------------------------------------------------------ flow */
 
