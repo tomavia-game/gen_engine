@@ -76,6 +76,7 @@ export const CODES = {
   "quest.unguarded": { severity: "warn", desc: "The game's goal says to guard or defend something and pylons exist, but no defend stage names one: nothing can be lost (issue #69)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "pace.short": { severity: "warn", desc: "The mid bot's play time, scaled for a person (PACE), is well under the length the game asks for (meta.minutes)." },
+  "text.shield_source": { severity: "warn", desc: "A line ties a boss's shield to an authored object or landmark; the shield falls only to the pylons the fight raises or the minions it calls." },
   "ability.unneeded": { severity: "warn", desc: "A top-view game grants swim or dash with no gate that asks for it, so the generator lays nothing to use it on." },
   "item.show_unbuilt": { severity: "warn", desc: "An item's text says to show it to someone whose conversation has no line for holding it." },
   "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },

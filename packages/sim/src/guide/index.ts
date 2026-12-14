@@ -342,6 +342,36 @@ function sameTarget(a: ObjectiveTarget | null, b: ObjectiveTarget | null): boole
   return a.area === b.area && a.entity === b.entity && a.label === b.label && Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6;
 }
 
+/**
+ * While the fight's boss is shielded (boss/patterns/shield_phase.ts), its hits do nothing until its
+ * pylons or the minions it named fall, and nothing in the game said so (#136): the step is what
+ * breaks the shield, with the nearest of them as the target. Regional games for now, like the
+ * sealed-room step (#135).
+ */
+export function bossShieldGuide(g: Game): GuideView | null {
+  if (g.spec.open || !g.d.bossId) return null;
+  const b = g.get(g.d.bossId) as Entity | undefined;
+  const shield = b?.alive ? b.boss?.shield : null;
+  if (!b || !shield) return null;
+  const p = g.player;
+  let best: Entity | undefined;
+  let bestD = Infinity;
+  for (const id of shield.ids as number[]) {
+    const e = g.get(id) as Entity | undefined;
+    if (!e || !e.alive) continue;
+    const d = (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y);
+    if (d < bestD || (d === bestD && best && e.id < best.id)) (best = e), (bestD = d);
+  }
+  if (!best) return null;
+  const boss = g.spec.bosses.find((x) => x.id === b.ref)?.name ?? "the boss";
+  const minion = best.kind === "enemy" ? (g.spec.enemies.find((x) => x.id === best!.ref)?.name ?? "") : "";
+  const instruction = minion
+    ? `Defeat every ${minion} to drop ${boss}'s shield, then strike.`
+    : `Break the glowing pylons to drop ${boss}'s shield, then strike.`;
+  const target: ObjectiveTarget = { area: g.area.id, x: best.x, y: g.side ? best.y - best.h / 2 : best.y, entity: best.id, label: minion || "a shield pylon" };
+  return { instruction, reason: "", target };
+}
+
 /** What the guide says while a room that shuts its doors holds the player (#135). */
 export const SEALED_ROOM_LINE = "Clear the room: the doors open when every enemy is down.";
 
@@ -391,7 +421,7 @@ export function recomputeGuide(g: Game): void {
   }
   const step = computeGuide(c);
   // Night falling away from shelter: getting back comes before the step (open worlds with dangerous nights).
-  const next = sealedRoomGuide(g) || (g.spec.open && nightGuide(g, step)) || step;
+  const next = bossShieldGuide(g) || sealedRoomGuide(g) || (g.spec.open && nightGuide(g, step)) || step;
   const cur = s.guide;
   if (!next) s.guide = null;
   else if (!cur || cur.instruction !== next.instruction || cur.reason !== next.reason || !sameTarget(cur.target, next.target) || !sameExtras(cur, next)) s.guide = next;

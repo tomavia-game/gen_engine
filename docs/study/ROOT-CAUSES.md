@@ -813,6 +813,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 
 ## sim
 
+### #136: Nothing explains the boss's shield; the item text points to a bell outside the locked room
+- **Seen in:** clockwork-mouse (real-player pass); severity major; area sim (with verify)
+- **Symptom:** the Cog Toss text says "Break the Chime Bells with it to drop the Owl's shield"; the only Chime Bell stands outside the boss room, whose door shuts; in the fight the shield is held by summoned owlets, and the guide's line says nothing about it.
+- **Root cause:** two generic causes. The engine's `shield_phase` (`packages/sim/src/boss/patterns/shield_phase.ts`) holds the shield with pylons it places in the arena or the minions the attack names, and the guide (`packages/sim/src/guide/index.ts`) had no step while a boss is shielded. And authored objects (here a `pylon` object named Chime Bell) are never part of a shield, but nothing checked text that ties the shield to one.
+- **Fix:** `bossShieldGuide`: while the fight's boss is shielded the guide says "Break the glowing pylons to drop <boss>'s shield, then strike." or "Defeat every <minion> to drop <boss>'s shield, then strike." with the nearest one as target; raising and dropping the shield mark the guide dirty. Regional games for now (like #135). Static warning `text.shield_source` (`packages/verify/src/shield.ts`) for a readable line that ties the shield to an authored object or landmark.
+- **Check:** `packages/sim/src/boss/patterns.test.ts` "<view>: while the shield is up the guide says what breaks it and points at a pylon (#136)"; `packages/verify/src/shield.test.ts` (the clockwork-mouse Cog Toss line is found; no reference game warns) and a mutation case.
+- **Round C:**
+
 ### #135: A room that shuts its doors: the guide keeps pointing at the far exit
 - **Seen in:** drowned-archive (real-player pass); severity major; area sim
 - **Symptom:** both doors of a room close as the player walks in; for two minutes the tracker, marker and hint say only "Talk to Ivo in the Drowned Stacks. Take the southeast exit…" with the marker beyond a shut door.

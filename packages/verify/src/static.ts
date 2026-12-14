@@ -20,6 +20,7 @@ import { checkChests } from "./chests";
 import { checkStoryDoors } from "./storydoors";
 import { checkUnshownClues } from "./clues";
 import { checkUnneededAbilities } from "./unneeded";
+import { checkShieldElsewhere } from "./shield";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
 import { checkPromises } from "./promises";
@@ -61,6 +62,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "story_doors", run: checkStoryDoors },
   { name: "clues", run: checkUnshownClues },
   { name: "unneeded", run: checkUnneededAbilities },
+  { name: "shield", run: checkShieldElsewhere },
   { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
   { name: "open", run: checkOpen },

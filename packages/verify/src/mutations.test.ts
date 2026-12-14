@@ -577,6 +577,16 @@ const cases: Case[] = [
     want: [{ code: "ability.unneeded", severity: "warn" }],
   },
   {
+    // #136: a line ties the boss's shield to an authored object; the shield falls only to its own pylons or minions.
+    name: "a line that ties the boss's shield to an object", fixture: E,
+    mutate: (s) => {
+      s.bosses[0]!.phases[0]!.attacks[0]!.pattern = "shield_phase";
+      const o = s.objects[0]!;
+      s.items[0]!.desc = `Break the ${o.name} to drop the boss's shield.`;
+    },
+    want: [{ code: "text.shield_source", severity: "warn", path: "items[0].desc" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
