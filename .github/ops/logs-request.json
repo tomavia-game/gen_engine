@@ -1,8 +1,8 @@
 {
-  "note": "2026-12-14 the worker's lines for the first round B job on the Milestone 1 build (the human playtest stage: that it ran, how long it took)",
+  "note": "2026-12-14 every ERROR line of the worker since the Milestone 1 deploy (looking for faults only the live stack shows)",
   "group": "worker",
-  "pattern": "uzptxxbh496mccvr",
-  "minutes": 30,
-  "context": true,
-  "limit": 500
+  "pattern": "ERROR",
+  "minutes": 25,
+  "context": false,
+  "limit": 300
 }
