@@ -1205,6 +1205,14 @@
      "kind": "measured"
     },
     {
+     "id": "changesTold",
+     "label": "Changes the creator is told",
+     "about": "Lines the build told the creator it changed from the game as written (the job's list of changes: places, missions or steps cut, missions made simpler, gates opened, a game shorter than asked, an open world made regional); 0 when there were none; shipped games only, since a failed game ships nothing.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
      "id": "staticRemovals",
      "label": "Removed before playtests",
      "about": "Broken pieces (a quest, a rule, a shop row) static degradation removed before any playtest because no repair fixed them.",
@@ -4842,6 +4850,15 @@
      "reps": 3,
      "repMin": 15,
      "repMax": 17.5
+    },
+    "changesTold": {
+     "mean": 4.333333,
+     "min": 0,
+     "max": 12,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 12
     },
     "checklistPassed": {
      "mean": 0.926,

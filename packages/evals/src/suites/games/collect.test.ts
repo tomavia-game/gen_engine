@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { REPO } from "../../store";
-import { callStats, collect, complexity, cutKind, degradedStages, firstRunErrors, pathName } from "./collect";
+import { SLOW_OPEN_CHANGE } from "@gen/pipeline/stages/pace-plan";
+import { callStats, changesOf, collect, complexity, cutKind, degradedStages, firstRunErrors, pathName } from "./collect";
 import { measure } from "./measure";
 import { rawFromSmoke, type GameRaw, type RawLadder } from "./raw";
 
@@ -106,9 +107,31 @@ describe("collect", () => {
     expect(out.error).toMatch(/^PipelineError/);
     expect(out.flags?.path).toBe("failed");
     expect(out.metrics).toMatchObject({ shipped: 0, gameUsd: 0.9, gameSeconds: 300, fullRuns: 6, ladderSteps: 3, errorsBefore: 1, firstRunErrors: 1, cuts: 1, failedCalls: 1, degradedStages: 1 });
-    for (const k of ["slotsResolved", "distinctAssets", "worldComplexity", "regionsKept", "errorsShipped", "issuesShipped", "pipelineSeconds"]) expect(out.metrics[k]).toBeUndefined();
+    for (const k of ["slotsResolved", "distinctAssets", "worldComplexity", "regionsKept", "errorsShipped", "issuesShipped", "pipelineSeconds", "changesTold"]) expect(out.metrics[k]).toBeUndefined();
     expect(out.tallies?.issues).toEqual({ "flag.unused": 1, "playtest.softlock": 1, "boss.unwinnable": 1 });
     expect(out.tallies?.degraded).toEqual({ tables: 1 });
+  });
+
+  it("counts the change lines the creator is told, from the output's list when the record keeps it", () => {
+    const told = ["A place was cut to make the game playable: Pearfold.", "The game is shorter than asked: about 5 minutes for a first play, against the 14 minutes you chose."];
+    const out = collect(okRaw({ changes: told, notes: ["changed: something the notes say"] }), {});
+    expect(out.metrics.changesTold).toBe(2);
+    // The excerpt is as before (from the notes); the run file carries the count, not the lines.
+    expect(out.tallies?.changes).toBeUndefined();
+    expect(collect(okRaw({ changes: [] }), {}).metrics.changesTold).toBe(0);
+  });
+
+  it("reads the change lines from the notes of a record that did not keep them", () => {
+    const notes = ["open world (city) requested but the text model ran at 20 output tokens a second, so ...; made a regional top-view adventure", "simplified to make it playable: side quests cut: q2", "changed: A quest was cut to make the game playable: \"Q2\".", "changed: The game is shorter than asked.", "text: 2 names of removed things"];
+    expect(changesOf({ notes })).toEqual([SLOW_OPEN_CHANGE, 'A quest was cut to make the game playable: "Q2".', "The game is shorter than asked."]);
+    expect(collect(okRaw({ notes }), {}).metrics.changesTold).toBe(3);
+    expect(collect(okRaw({ notes: [] }), {}).metrics.changesTold).toBe(0);
+    expect(changesOf({})).toEqual([]);
+  });
+
+  it("reports no change count for a game that did not ship", () => {
+    const raw: GameRaw = { prompt: "p", seed: 1, ok: false, error: "PipelineError: x", seconds: 3, usd: 0.1, notes: ["changed: A place was cut to make the game playable: X."], changes: ["A place was cut."], calls: [], meterNotes: [] };
+    expect(collect(raw, {}).metrics.changesTold).toBeUndefined();
   });
 
   it("reports a refused prompt without crashing", () => {

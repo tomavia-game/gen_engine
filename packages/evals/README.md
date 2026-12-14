@@ -53,6 +53,8 @@ Nine fixed briefs (`src/suites/image-gen/briefs.ts`) and six state-picture edits
 
 Whole games per line-up (`--lineup claude|openai|openai-next|savant`): five fixed prompts in `src/suites/games/prompts.ts` (side view, top view, open city, open survival, and a sky-islands setting the library is thin on), seed 1234, images off. Each item runs the intake and `runPipelineDetailed` with a host like the smoke script's and writes the whole record in smoke's shape to `out/raw/games/<line-up>/<item>--rep<N>.json` (replayable with `packages/pipeline/scripts/replay.ts`). `collect.ts` turns a record into the numbers (pure); `measure.ts` runs engine code on it without models (static checks of the game as written, `buildWorld`, the slot list). `metrics.ts` says what each number counts. A dry run stands the four fixture games in for generated ones, with real offline art resolution and world building. A full line-up takes about 20 minutes with Claude or OpenAI and about 40 with Savant.
 
+- `changesTold` counts the lines the build told the creator it changed (`output.changes`, the job's list of changes); shipped games only. The raw record keeps the list as `changes`; older records kept only the `changed: ` notes, from which `changesOf` (`collect.ts`) reads the same list. `scripts/backfill-changes.ts <run file> <raw dir>` adds the column to a finished run from its raw records, with no model call, and refuses to change any other number.
+
 ### References on and off (stream F)
 
 Reuse of earlier games (`docs/REFERENCES.md`) is measured with a fixed library of cards and two arms (`src/suites/games/refs.ts`):
