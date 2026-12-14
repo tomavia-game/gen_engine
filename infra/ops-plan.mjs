@@ -9,7 +9,8 @@
 //       acts when publishDrafts or publishDraftsCount changed. "apply" (every old draft) needs
 //       publishDraftsCount, the number a dry run printed, so it cannot happen by a leftover or by guesswork.
 //   republish=<ids>   republishApply=<true|false>
-//       acts when republish or republishApply changed.
+//       acts when republish or republishApply changed. republish may be "all": a check of every
+//       published game that never publishes.
 // Exits 1 with an ::error line on a malformed request; nothing is printed to act on then.
 import { readFileSync } from "node:fs";
 
@@ -45,9 +46,15 @@ export function plan(prev, next) {
   }
 
   if (!(same(next.republish, prev.republish) && same(next.republishApply, prev.republishApply))) {
-    const list = ids(next.republish, "republish");
     if (next.republishApply !== undefined && typeof next.republishApply !== "boolean") errors.push("republishApply must be true or false");
-    if (list.length) Object.assign(out, { republish: list.join(","), republishApply: String(next.republishApply === true) });
+    if (next.republish === "all") {
+      // Every published game can only be checked, never republished in one request.
+      if (next.republishApply === true) errors.push('republish "all" is a check only: list the games to republish them');
+      else Object.assign(out, { republish: "all", republishApply: "false" });
+    } else {
+      const list = ids(next.republish, "republish");
+      if (list.length) Object.assign(out, { republish: list.join(","), republishApply: String(next.republishApply === true) });
+    }
   }
   return { out, errors };
 }

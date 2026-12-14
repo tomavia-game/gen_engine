@@ -286,6 +286,38 @@ Harness query (`dev/harnessOpen.html`): `game=open_saltmarrow|open_sundered_vale
 
 `coverage.ts` is a table with one row per thing the sim can do that a player should see or hear: every `SimEvent` kind (one row per value of its `state`, `fx`, `phase`, `result` or `stage`), every `Flag` bit, every `Anim` value (per entity kind where it matters) and every row of `VISUAL_STATES`, with a cell for each presenter (`r2d`, `r3d`, `open3d`, `open2d`, `audio`, `hud`). A cell is a probe (`probes.ts` feeds the row's sample into the real effect handler, sound mapper or notice queue with a recording sink), a source check (a handling site in a named file), a waiver with its reason, or a known gap. `coverage.test.ts` reads the contract from the text of `packages/spec/src/sim.ts`, so a new event kind, value, flag or anim fails it until it has a row; rows marked `planned` wait for their contract change. Gaps are reported, and fail with `PRESENTATION_STRICT=1` (or the constant in `coverage.ts`). `pnpm --filter @gen/runtime exec tsx scripts/presentation-report.ts` prints the table; its output is kept in `docs/feedback/streams/b-visuals/coverage-report.md`.
 
+## Play telemetry (`src/telemetry/`)
+
+Anonymous play data for improving future games (docs/feedback/streams/h-telemetry.md). The
+recorder that turns sim state and events into batches is pure and lives in `@gen/telemetry`;
+this folder is only the browser shell around it.
+
+- **Props.** `GamePlayerProps.telemetry = { endpoint, build? }` switches it on (the web app passes
+  `{ endpoint: "/api/telemetry", build }` on the play page only). Absent or `false`: off.
+  Nothing is ever recorded with `onShots` (verification and screenshots) or without a `gameId`
+  the API would accept.
+- **Collector** (`collector.ts`). Created by the controller after the sim, world and input exist.
+  Per sim step it hands the recorder the `InputFrame` that was stepped, per drawn frame (playing,
+  not paused or hidden) the state, the frame's events and its length. It sends on a
+  `setInterval` of `TELEMETRY_LIMITS.flushSeconds`, never from the frame loop, and with
+  `sendBeacon` when the page is hidden or closed and when the player unmounts. It also passes on
+  Restart, "What now?" opened (`HudProps.onHelp`), and changes of input device, renderer and
+  camera. Any exception in the recorder or the transport switches it off for the session (one
+  `console.warn`); the game never sees it.
+- **Session** (`session.ts`). One random 22-character id per mount of a game, kept in memory only;
+  a Restart is an event inside it. The header carries device class (pointer and screen size, no
+  user agent), input, kind of game, difficulty, renderer, camera and the numeric version (draft = 0).
+- **Transport** (`transport.ts`). `fetch` with `keepalive` and no credentials, or the beacon;
+  fire and forget, no retries; it stops for the session after three failures in a row, or at
+  once on 404, 410 or 429.
+- **Off switch** (`consent.ts`, `ui/screens/TelemetryRow.tsx`). One row in the pause menu,
+  remembered as `localStorage["gx.telemetry"] = "off"`, the only thing stored on the device.
+  Switching off stops sending at once; switching on starts a new session. The browser's
+  do-not-track or Global Privacy Control signal always counts as off, and then the row says so
+  and cannot be switched on.
+- **Rebound actions.** The seam is `signal({ t: "rebound", actions })` in the controller's
+  `startTelemetry`; the controls rebinding feeds it.
+
 ## Gotchas
 
 - `shots`, `player-check` and `dev-audio/render.mjs` launch headless Chromium through Playwright, which is not a dependency of this repo; it resolves from the machine's global `NODE_PATH`. Run only one at a time (memory). WebGL runs on SwiftShader there, so frame times are not representative of real devices.

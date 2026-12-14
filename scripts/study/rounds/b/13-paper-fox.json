@@ -1,0 +1,25 @@
+{
+  "order": 13,
+  "round_a": false,
+  "slug": "paper-fox",
+  "kind": "top view runs through chains of rooms (roguelite), level-up choices, standard",
+  "prompt": "A game of short runs. I am an origami fox folding my way through a paper mansion, room after room. Every room has paper cranes, ink blots and scissors traps; after each room I choose one of three folds that change how I attack or move. If I fall I start a new run with a different chain of rooms. The Shredder waits in the last room.",
+  "answers": {
+    "structure": "runs",
+    "combat": "ranged",
+    "progression": "level_ups",
+    "length": "standard",
+    "difficulty": "standard",
+    "tone": "playful"
+  },
+  "controls": {
+    "preset": "left_handed",
+    "rebind": {
+      "special": "KeyA"
+    }
+  },
+  "revisions": [
+    "Give me one more life per run.",
+    "Add a friendly paper crane merchant between rooms who sells healing."
+  ]
+}
