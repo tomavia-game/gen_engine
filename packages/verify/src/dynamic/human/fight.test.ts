@@ -99,9 +99,10 @@ describe("a person against the Bit Bounce boss", () => {
     }
   });
 
-  it("is worse than the bot it rides on: the mid bot wins the fight as written, the newcomer mostly does not", () => {
+  it("is worse than the bot it rides on: the mid bot wins the fight as written on every seed, the newcomer does not", () => {
+    // (How often the newcomer wins moves with the sim's fairness floors; that it does worse than the bot must not.)
     expect(SEEDS.every((s) => measureFight(spec, world, BOSS, at, {}, s, hints, 240).won)).toBe(true);
     const wins = SEEDS.filter((s) => fight(HUMAN.newcomer, s, {}, { tries: 1 }).won).length;
-    expect(wins).toBeLessThanOrEqual(1);
+    expect(wins).toBeLessThan(SEEDS.length);
   });
 });

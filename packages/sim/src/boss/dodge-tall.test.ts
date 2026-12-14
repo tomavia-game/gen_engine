@@ -35,6 +35,11 @@ function minKit(scale: number, attacks = [atk("enrage")], movement = "stationary
 function play(f: Fight, rule: (f: Fight, i: number) => InputFrame, ticks: number) {
   let hurts = 0;
   let crossed = false;
+  // A boss is harmless until its intro is over: the rule starts once its body can hurt, or nothing here is tested.
+  for (let w = 0; w < 600 && f.boss.dmg <= 0; w++) {
+    f.g.step(NO_INPUT);
+    f.g.drainEvents();
+  }
   const side0 = Math.sign(f.g.player.x - f.boss.x);
   for (let i = 0; i < ticks; i++) {
     f.g.step(rule(f, i));

@@ -39,13 +39,15 @@ describe("a player who cannot plan", () => {
 
   it("is off by default, and then the fight is exactly as before the option existed", () => {
     // Recorded on 007a97e8, the tree just before human/plain.ts was merged (it has the body-width floor for tall
-    // bosses, which changed this fight): the average person on Bit Bounce, as written and as shipped.
+    // bosses, which changed this fight), and again on 1e3d46e2 after the merged change that keeps a boss harmless
+    // through its intro (human/plain.ts untouched in between): the average person on Bit Bounce, as written and shipped.
+    // A sim change that touches this fight moves these; re-record them only with plain.ts and combat.ts unchanged.
     const written = fight(false, {}, 0, 2);
     const shipped = fight(false, raw.balance, 0, 2);
     expect(written.human.plain).toBe(false);
-    expect(digest(written)).toBe("fb9a6608ac7b9d7e");
-    expect(digest(shipped)).toBe("52c38da6cc5a0471");
-    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[false, 78.7, 30], [true, 81.2, 0]]);
+    expect(digest(written)).toBe("26f3d8bc55b11189");
+    expect(digest(shipped)).toBe("1079713a681bd8fe");
+    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[false, 56.3, 44], [false, 78.8, 2]]);
   }, 60_000);
 
   it("never tries inputs on a copy of the game, and does worse against the shipped Bit Bounce boss than the planner", () => {
