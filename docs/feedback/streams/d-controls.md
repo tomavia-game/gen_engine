@@ -110,3 +110,38 @@ $0 so far. Nothing in this stream needs a model call.
   - Tests after the merge: runtime 751, server 63, web 74 plus the pipeline compile and identity tests; type checks of spec, runtime, server, pipeline and web pass.
 - Known and accepted for now: the server cannot read a genre's fixed view, so for a regional game it accepts a set that is clean for side or for top and compile fits it to the game that was built; a retry after a failed job does not carry the sheet's controls; "Reset to this game's controls" resets every device at once.
 - 2026-12-14: worker D started: headless checks in the real player (side and open fixtures).
+- 2026-12-14 07:40 to 09:05 UTC: design review 1 and code review 1 worked through; study issue #49 taken on at the lead's request; hand-ins 1 (`44cf6167`, merged) and 2 (`6a4e248c`).
+  - Saves: the browser save's spec hash leaves `spec.controls` out, so a controls-only version keeps every player's save (`player/saves.ts`, test in `saves.test.ts`).
+  - The controls route (`packages/server/src/controls/save.ts`): an unchanged save publishes nothing; it passes `expectedVersion` to `publishVersion` and answers 409 with a plain line when the game moved on; 409 while a revision runs; at most 20 saves per game per day, then 429 with a plain line; its own draft branch is gone (`publishVersion` keeps an old private draft private).
+  - A revision keeps the creator's saved controls: stream E's `finishGame` calls `applyControls(spec, input.controls ?? previous.spec.controls)`.
+  - Key names are plain in the one shared table (`inputLabel`: "Right Shift", "Up arrow", "Page Up").
+  - Worker D's headless check found and fixed four faults in the runtime: focus lost after a capture; a resting mouse stealing menu focus during keyboard navigation (`ui/nav.tsx`, every menu); the remove button on the merged Shift cap removing the wrong key; large touch buttons off screen on a 320 px phone.
+  - Study #49: see [d-controls-promises.md](d-controls-promises.md).
+
+## Evidence
+
+One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per study issue.
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 2.6 (pause menu, reload, hints) | `scripts/heavy.sh --browser node packages/runtime/scripts/controls-check.mjs --game all` on `6a4e248c` (09:02 UTC) | 31 of 31 steps passed in 632 s: side_emberwake (369 s) and open_saltmarrow (264 s, 2D renderer). Rebind in Pause, Controls; the new key works and the old does not; the pause list, "What now?" and a token hint ("Walk up to Rook and press O.") show the new key; it survives a reload (`gx.controls:<saveKey>`); a clash swaps with a plain line; a needed action's last key is refused; reset; a game that ships its own controls; touch stick right and large buttons on 390x844 and 320x568; a pad rebind by capture (side view, a faked pad) | the script; screenshots are not committed |
+| 2.6 (a save survives a controls version) | `saves.test.ts`: the spec hash is the same with and without `controls` | passes | `packages/runtime/src/player/saves.test.ts` |
+| 2.6 (creator saves for everyone) | `packages/server/src/controls/controls.test.ts` (12 tests): token checks, validation, version n+1 differing only in `spec.controls`, unchanged save makes no version, 409 on a stale save and during a revision, the daily cap, an old draft stays private | passes | the test file |
+| 2.5, 2.6 in a browser on the site | `apps/web/scripts/controls-flow.mjs` | not run to the end yet (in progress at 09:05 UTC) | |
+| 2.5 (sheet to spec) | server test "valid controls arrive in the built spec" (side and open), pipeline `compile/controls.test.ts` and `run.test.ts` | pass | `packages/server/src/controls/controls.test.ts`, `packages/pipeline/src/compile/controls.test.ts` |
+| A game without `spec.controls` behaves as before | `input/compiled.test.ts` holds the compiled defaults of side, top and open to the tables they replaced; no existing input test was edited; `identity.test.ts` not re-recorded | pass (runtime 760 tests) | `packages/runtime/src/input/compiled.test.ts` |
+| Study #49 | `promises.test.ts`, `peace.test.ts` on the shipped specs of three round A games; `scripts/replay-gate.sh` compare: 35 unchanged, 0 broken; ladder replays of 13 specs: 12 pass before and after, peaceful games with fights 4 to 0; open-world acceptance passed | pass | [d-controls-promises.md](d-controls-promises.md) |
+
+## What is left (after hand-in 2)
+
+- The site flow and two points from J's drive of the sheet (the preset's name in the summary; saying which action lost its key, with undo), in progress.
+- Design review 15: own rows for leaving a vehicle, handbrake, horn, place and remove. Today they follow the on-foot rows.
+- Design review 31: a test that pins `[data-gen-player].__genPlayer`.
+- Code review 5: the controls route takes the token from the header only.
+- The 409 during a revision reads `game.revisingJobId`; switch to stream E's `activeRevision()` when it is on the integration branch.
+- Study issues #50, #114, #115.
+- Known limits: a retry after a failed job does not carry the sheet's controls; "Reset to this game's controls" resets every device at once; the open world's touch top row is not mirrored; the side-view game's pause button is off screen on a 320 px phone held upright (older than this work).
+
+## Spend
+
+$0. Nothing in this stream made a model call.
