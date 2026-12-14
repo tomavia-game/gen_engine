@@ -14,7 +14,6 @@ import { spawnEnemy } from "../../../spawn";
 import { hostileSpawnOk, inSafeZone, onScreen, pin, reach, ringPoint, scaleToDistrict, spawnOk, unpin, walkable } from "../../core";
 import { currency, rewardMoney } from "../../crime/economy";
 import { lawFaction } from "../../crime/factions";
-import { reachableDistricts } from "../../city/places";
 import { spawnPed } from "../../vehicles/peds";
 import type { EventRec } from "../data";
 
@@ -45,17 +44,12 @@ export interface EventImpl {
   timeout?(g: Game, ev: EventRec): "done" | "missed";
 }
 
-/**
- * A point for an event: LIFE.eventMin to eventMin + 18 tiles away, out of sight, walkable, not in a safe place,
- * and in a district the player can reach now (issue #151: a trader "in the Tar Yards" while its bridge was shut).
- */
+/** A point for an event: LIFE.eventMin to eventMin + 18 tiles away, out of sight, walkable, not in a safe place. */
 export function eventPoint(g: Game, hostile: boolean): { x: number; y: number } | null {
   const min = reach(g, LIFE.eventMin);
-  const open = g.area.open ? reachableDistricts(g) : null;
   for (let i = 0; i < 14; i++) {
     const pt = ringPoint(g, min, min + 18);
     if (!walkable(g, pt.x, pt.y) || !spawnOk(g, pt.x, pt.y) || inSafeZone(g, pt.x, pt.y)) continue;
-    if (open && !open.has(districtAt(g.area, pt.x, pt.y))) continue;
     if (hostile && !hostileSpawnOk(g, pt.x, pt.y)) continue;
     return { x: Math.floor(pt.x) + 0.5, y: Math.floor(pt.y) + 0.5 };
   }

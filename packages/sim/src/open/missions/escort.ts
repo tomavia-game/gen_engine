@@ -58,14 +58,7 @@ export function tickEscort(g: Game, s: StageData, o: Objective): void {
   if (!e || !e.alive) return;
   if (!followOrRide(g, e, s.c, MISSION.escortFollow, MISSION.escortWait, g.moveSpeed || TOP.moveSpeed[2]!)) hurtEscort(g, e);
   const dest = destination(g, o);
-  if (!dest || dest.area !== g.area.id || Math.hypot(e.x - dest.x, e.y - dest.y) > MISSION.arriveRadius + 1) return;
-  // A mission stage asks for its act after it begins (acts.ts): taking someone somewhere means arriving with
-  // them. A person who already stands there (their home is the destination, and they were not asked along)
-  // is reached when the player gets there too, not the moment the stage begins (Milestone 2: "Escort Tam
-  // Ashby to Mags' Bar" passed at once, Tam's place being the bar). Someone following arrives with the player.
-  const p = g.player;
-  if (s.c.since && Math.hypot(p.x - dest.x, p.y - dest.y) > MISSION.arriveRadius * 2 + MISSION.escortFollow) return;
-  s.c.arrived = 1;
+  if (dest && dest.area === g.area.id && Math.hypot(e.x - dest.x, e.y - dest.y) <= MISSION.arriveRadius + 1) s.c.arrived = 1;
 }
 
 /**

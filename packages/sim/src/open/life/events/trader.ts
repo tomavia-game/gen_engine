@@ -70,7 +70,7 @@ export const TRADER: EventImpl = {
     say(g, e, pedCalled(g, e.ref), SAY.traderThanks);
   },
   text(g, ev) {
-    return sentence(`A trader has stopped ${whereFrom(g, ev.x, ev.y)}, selling ${indefinite(itemName(g, ev.s.item ?? ""))} that no shop sells. Go and buy one before they move on`);
+    return sentence(`A trader has stopped ${whereFrom(g, ev.x, ev.y)} selling ${itemName(g, ev.s.item ?? "")}, which no shop sells. Go and buy one before they move on`);
   },
   timeout: (_g, ev) => (ev.n.bought ? "done" : "missed"),
   doneText: () => "The trader moved on. You got what they had.",

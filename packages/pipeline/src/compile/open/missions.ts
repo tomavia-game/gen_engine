@@ -11,7 +11,6 @@ import { normActions, type Ctx } from "../logic";
 import { bool, int, slug, str } from "../../util/text";
 import { list, o, type OpenCtx, type Rec } from "./context";
 import { stageRemoved, talkAddsNothing } from "./stagedrop";
-import { openingDistricts } from "@gen/verify";
 
 /** Objectives that are a route from one place to another: the only ones that may carry a stage timer. */
 export const TIMED_OBJECTIVES = new Set(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"]);
@@ -235,8 +234,8 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
   const landmarks = w.spec.regions.flatMap((r) => r.landmarks.map((l) => l.id));
   const elsewhere = (not: string) => landmarks.find((l) => l !== not && l !== w.home) ?? landmarks[0] ?? "";
-  const chaseFrom = (q: Quest, to: string) => chaseStartPlace(w.spec, w.home, q, to, districtsOpenFor(w.spec, w.home, q, quests));
-  const fairChaseStart = (q: Quest, at: string, to: string) => fairChasePlace(w.spec, w.home, q, at, to, districtsOpenFor(w.spec, w.home, q, quests));
+  const chaseFrom = (q: Quest, to: string) => chaseStartPlace(w.spec, w.home, q, to);
+  const fairChaseStart = (q: Quest, at: string, to: string) => fairChasePlace(w.spec, w.home, q, at, to);
   for (const q of missions) {
     for (const st of q.stages) {
       const ob = st.objective;
@@ -857,94 +856,22 @@ function endDistrict(spec: ChaseWorld, to: string): string | undefined {
  * Is `at` a fair place for a chase target to start: a named place in an open district other than the one the
  * chase ends in and the one the mission is taken in, and not the home? A chase run from where the mission is
  * taken, or from beside its finish line, is over before the player has a ride or a ram in (round A,
- * ringside-couriers-04). Judged from the spec's districts, before the world is built. With `open` (the districts
- * the player can be in when the mission is offered, `districtsOpenFor`), a place in any other district is not fair:
- * a target waiting behind a seal never sets off, and the ladder then turned the chase into a drive (review M6).
+ * ringside-couriers-04). Judged from the spec's districts, before the world is built.
  */
-export function fairChasePlace(spec: ChaseWorld, home: string, q: Quest, at: string, to: string, open?: ReadonlySet<string>): boolean {
+export function fairChasePlace(spec: ChaseWorld, home: string, q: Quest, at: string, to: string): boolean {
   const districtOf = (id: string) => spec.regions.find((r) => r.id === id || r.landmarks.some((l) => l.id === id));
   const r = districtOf(at);
   if (!at || !r || r.layout !== "top_open" || at === home) return false;
-  if (open && !open.has(r.id)) return false;
   const start = spec.npcs.find((n) => n.id === q.mission?.giver)?.at || q.mission?.at || "";
   return at !== start && r.id !== endDistrict(spec, to) && r.id !== districtOf(start)?.id;
 }
 
-/**
- * The first fair place for a chase target to start (fairChasePlace), or "" when the world has none. With `open`,
- * a fair place in an open district first; else any other place in an open district but the finish and the home;
- * never a place behind a seal.
- */
-export function chaseStartPlace(spec: ChaseWorld, home: string, q: Quest, to: string, open?: ReadonlySet<string>): string {
+/** The first fair place for a chase target to start (fairChasePlace), or "" when the world has none. */
+export function chaseStartPlace(spec: ChaseWorld, home: string, q: Quest, to: string): string {
   for (const r of spec.regions) {
     if (r.layout !== "top_open") continue;
-    const l = r.landmarks.find((x) => fairChasePlace(spec, home, q, x.id, to, open));
-    if (l) return l.id;
-  }
-  if (!open) return "";
-  for (const r of spec.regions) {
-    if (r.layout !== "top_open" || !open.has(r.id)) continue;
-    const l = r.landmarks.find((x) => x.id !== to && x.id !== home);
+    const l = r.landmarks.find((x) => fairChasePlace(spec, home, q, x.id, to));
     if (l) return l.id;
   }
   return "";
-}
-
-/**
- * The districts the player can be in when mission `q` is offered: those reached from the home's district (and the
- * giver's) through ways with no gate, or with a gate the missions before `q` (its quest requirements, followed back)
- * open: a quest gate on one of them, a flag or a key one of them gives. A district a later story mission promises to
- * open in its description (the seal `sealPromised` adds after this) is left out. Other gates count as shut.
- */
-export function districtsOpenFor(spec: ChaseWorld, home: string, q: Quest, quests: readonly Quest[]): Set<string> {
-  const byId = new Map(quests.map((x) => [x.id, x]));
-  const before = new Set<string>();
-  const walk = (id: string) => {
-    for (const r of byId.get(id)?.mission?.requires ?? []) {
-      if (r.kind !== "quest" || before.has(r.ref)) continue;
-      before.add(r.ref);
-      walk(r.ref);
-    }
-  };
-  walk(q.id);
-  const flags = new Set<string>();
-  const items = new Set<string>();
-  for (const id of before) {
-    const b = byId.get(id);
-    if (!b) continue;
-    const acts = [...b.rewards, ...b.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])];
-    for (const a of acts) {
-      if (a.do === "set_flag") flags.add(a.ref);
-      if (a.do === "give_item") items.add(a.ref);
-    }
-  }
-  const promised = new Set<string>();
-  for (const m of quests) {
-    if (m.id === q.id || before.has(m.id) || m.mission?.kind !== "story") continue;
-    if (m.rewards.some((a) => a.do === "set_flag")) for (const d of openingDistricts({ regions: spec.regions }, m.desc)) promised.add(d);
-  }
-  const districtOf = (id: string) => spec.regions.find((r) => r.id === id || r.landmarks.some((l) => l.id === id))?.id ?? "";
-  const giver = spec.npcs.find((n) => n.id === q.mission?.giver);
-  const starts = [districtOf(home), giver?.region ?? "", districtOf(q.mission?.at ?? "")].filter(Boolean);
-  if (!starts.length) {
-    const first = spec.regions.find((r) => r.layout === "top_open");
-    if (first) starts.push(first.id);
-  }
-  const passes = (gate: { kind: string; ref?: string } | undefined) =>
-    !gate || (gate.kind === "quest" && before.has(gate.ref ?? "")) || (gate.kind === "flag" && flags.has(gate.ref ?? "")) || (gate.kind === "item" && items.has(gate.ref ?? ""));
-  const byRegion = new Map(spec.regions.map((r) => [r.id, r]));
-  const seen = new Set(starts);
-  const queue = [...starts];
-  while (queue.length) {
-    const r = queue.shift()!;
-    for (const c of byRegion.get(r)?.connections ?? []) {
-      if (seen.has(c.to) || !passes(c.gate) || promised.has(c.to)) continue;
-      // A crossing written on both sides holds shut while either side's gate does (the sim's rule).
-      const back = byRegion.get(c.to)?.connections.find((x) => x.to === r);
-      if (back && !passes(back.gate)) continue;
-      seen.add(c.to);
-      queue.push(c.to);
-    }
-  }
-  return seen;
 }
