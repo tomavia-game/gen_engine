@@ -57,6 +57,11 @@ export interface GameRaw {
   /** Every non-info issue of the shipped report (not in smoke results). */
   issues?: { code: string; severity: string; fixed?: boolean }[];
   notes?: string[];
+  /**
+   * What the build told the creator it changed (output.changes, shown as Job.changes), in full; [] when it
+   * returned none. Shipped games only. Absent from smoke results and records written before it was kept.
+   */
+  changes?: string[];
   text?: { issuesBefore?: string[]; issuesAfter?: string[]; comprehension?: { label: string; pass: boolean }[] };
   /** The shipped spec, or on failure the last spec tried. */
   spec?: GameSpec;
@@ -129,6 +134,7 @@ export function rawFromOutput(b: RawBase, output: PipelineOutput, debug: Pipelin
     },
     issues: r.issues.filter((i) => i.severity !== "info").map((i) => ({ code: i.code, severity: i.severity, ...(i.fixed ? { fixed: true } : {}) })),
     notes: debug.notes,
+    changes: output.changes ?? [],
     text: { issuesBefore: debug.text.issuesBefore, issuesAfter: debug.text.issuesAfter, comprehension: debug.text.comprehension.map((c) => ({ label: c.label, pass: c.pass })) },
     spec: output.bundle.spec,
     sections: debug.sections,
