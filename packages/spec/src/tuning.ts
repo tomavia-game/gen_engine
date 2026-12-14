@@ -156,6 +156,20 @@ export const FAIR = {
    * 3 tiles crossed at the lowest speed tier) and was pinned in any corner it walked them into.
    */
   sideBodyCross: 0.8,
+  /**
+   * Side view, a fan of shots against a player with neither a dash nor a double jump (no invulnerability, no
+   * second jump to get above it): the fan leaves one gap the player's height plus this much tall where its
+   * shots cross the player's spot, centred on where a full jump from there puts the body. The side-view wall
+   * leaves the same margin. Seven shots ten degrees apart left gaps shorter than the player inside about
+   * 11 tiles, so a single jump could not get through.
+   */
+  sideFanGap: 0.7,
+  /**
+   * Side view, a tall grounded boss (the `sideBodyTall` floor applies) that walks at the player: it stops this
+   * far (tiles) beyond the reach of its own body-centred strikes (sweep_melee, shield_phase), so a player it
+   * walks into a corner is out of reach when the warning starts and need not cross over it in the warning.
+   */
+  sideStalkClear: 0.4,
 } as const;
 
 /** Enemy stat multiplier for region difficulty 1..10. */

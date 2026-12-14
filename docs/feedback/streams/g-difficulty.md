@@ -263,13 +263,13 @@ The average profile, by contrast, wins at its first try with 30% health left. Th
 
 **The proof.** The sim's dodge proof (`dodge-suite.ts`: the telegraph-reading oracle survives each pattern for 1,500 ticks at attack speed 5) only ever ran a standing boss of normal size against a player with a dash and a double jump. `packages/sim/src/boss/dodge-tall.test.ts` adds the smallest kit a side-view player can have (walk and one jump, speed and jump tier 1, no dash, no double jump) against bosses at 1, 2 and 2.5 times the size (the compiler clamps `look.scale` to 0.8..2.5), standing and walking at the player (`stalk`). The oracle was taught what the player is told: the band and the width (it sees the warnings), and among plans hit at the same moment it now prefers the one that leaves the danger soonest. The normal suite runs the body-wide patterns at scale 2 standing, the crossing and corner tests, and scripted dodges where the oracle's look-ahead is too short; `GEN_DODGE_MATRIX=1` runs the whole table below (about 25 minutes) and fails on any gap not listed in `KNOWN_GAPS` with its reason.
 
-Hits the oracle took in 1,500 ticks, smallest kit; "a → b" is before (the charge fix only) → after this round; "ok" is no hit.
+Hits the oracle took in 1,500 ticks, smallest kit; "a → b → c" is before (the charge fix only) → after the first round → after the second (fan and stalk, where it changed anything); "ok" is no hit.
 
 | Pattern | stand x1 | stand x2 | stand x2.5 | stalk x1 | stalk x2 | stalk x2.5 |
 |---|---|---|---|---|---|---|
 | charge | ok | ok | ok | ok | ok | ok |
 | slam | ok | ok | ok | 1 | 0 → 1 | 0 → 1 |
-| fan | 2 → ok | 4 → 2 | 3 → 1 | 14 → 12 | 14 → 12 | 14 → 12 |
+| fan | 2 → ok | 4 → 2 → ok | 3 → 1 → ok | 14 → 12 → 3 | 14 → 12 → 11 | 14 → 12 → 10 |
 | ring | ok | ok | ok | 6 → 5 | 2 → 4 | 4 |
 | spiral | ok | ok | ok | 2 | 2 | 2 |
 | aimed_burst | ok | ok | ok | 1 | ok | ok |
@@ -280,9 +280,9 @@ Hits the oracle took in 1,500 ticks, smallest kit; "a → b" is before (the char
 | teleport_strike | ok | ok | ok | ok | ok | ok |
 | wall | ok | ok | ok | ok | ok | ok |
 | spikes | 1 → ok | 1 → ok | 1 → ok | 2 → ok | 1 → ok | 2 → ok |
-| shield_phase | ok | ok | ok | ok | 1 | 1 → 2 |
+| shield_phase | ok | ok | ok | ok | 1 → ok | 1 → 2 → ok |
 | bomb_lob | ok | 4 → ok | 4 → ok | 2 | 3 → 1 | 7 → 2 |
-| sweep_melee | ok | ok | ok | 1 | 1 | 1 |
+| sweep_melee | ok | ok | ok | 1 → ok | 1 → ok | 1 → ok |
 | dash_combo | ok | 1 → ok | 1 → ok | ok | 1 → ok | 1 → ok |
 | enrage | ok | ok | ok | 1 → ok | 0 → 1 | 1 → ok |
 
@@ -294,11 +294,14 @@ Hits the oracle took in 1,500 ticks, smallest kit; "a → b" is before (the char
 | dash_combo at 2 and 2.5 hit a player who jumped it | The dash is short and stopped under the airborne player, who landed on the body | The same width floor (the player carries on across) | Oracle survives dash_combo at scale 2 |
 | bomb_lob at 2 and 2.5: a bomb burst where nothing was marked, then two fire pools left no floor between them | A target beyond what an arc under the shot-speed cap reaches got a clamped launch speed and fell short. At every size for far targets; a tall boss throws from higher up and the scattered marks are farther | Targets move in to the farthest spot an arc under the cap reaches (`lobReachX` in `ai/archetypes/lobber.ts`), so each mark is where its bomb lands. Targets in reach are unchanged | `boss/bomb-marks.test.ts` (fails without the fix: bursts 1.3 to 4.3 tiles from the nearest mark) |
 | spikes (1 hit at every size) | Oracle: a plan hit in the same tick as every other was chosen on cost alone | The oracle's tie-break (test-only) | Matrix |
+| fan, side view, no dash and no double jump (every size; probably the "unlabelled hits" of the scripted Bit Bounce fight) | Seven shots 10 degrees apart (five at power 1 and 2, 15 degrees) leave gaps shorter than the player inside about 11 tiles, aimed at the player's middle: no single jump clears it | Second round, agreed with stream C: against a player with neither a dash nor a double jump the fan leaves out the shots that would cross the spot the player stood on when the aim locked within the player's height plus `FAIR.sideFanGap` (0.7, the side-view wall's margin) of where a full jump from there puts the body. Standing still is still hit; a jump timed to the volley goes through. With a dash or a double jump the fan is byte for byte as before (`fanGap` in `boss/patterns/fan.ts`) | `dodge-tall.test.ts`: the oracle survives the fan at 1, 2 and 2.5 with a standing boss, and a player standing still is hit |
+| Cornered by a walking boss: sweep_melee (every size), shield_phase (2 and 2.5) | Their reach is measured from the boss's middle and grows with its width (`sweepR` = half-width + 2, `burstR` = half-width + 2.2); `stalk` stopped at 2.5 tiles plus half its width, middle to middle, leaving the player inside it, and crossing over the boss takes about the 0.5 s warning of attack speed 5 | Second round, agreed with stream C: a tall grounded boss (the height floor applies) that has sweep_melee or shield_phase in any phase stops, measured across the floor, outside that reach plus the player's half-size plus `FAIR.sideStalkClear` (0.4) (`stalkClear` in `boss/movement.ts`). Every other boss keeps its distance | `dodge-tall.test.ts`: the oracle survives both with a walking boss at 2 and 2.5; the matrix at every size |
+
+No switch for the second round: with both changes on, nothing recorded moved (the whole sim package with its golden hashes, `packages/pipeline/src/elements`, `human/bitbounce.test.ts` and `human/legacy.test.ts` pass unchanged), so per stream C's condition both are on.
 
 **What is left, and why it is not fixed here.**
 
-- **fan, side view, no dash and no double jump (every size).** Seven pellets 10 degrees apart (five at power 1 and 2, 15 degrees) leave gaps shorter than the player inside about 11 tiles, and the fan is aimed at the player's middle: nothing a single jump can do clears it at the distance a walking boss keeps. A dash's invulnerability or a second jump is the dodge the pattern was built for. This is probably the "unlabelled hits during the boss's moves" of the scripted fight (Metastable fans at power 1, so five pellets). The floor it needs, for stream C: in side view, when the player has neither a dash nor a double jump, the fan leaves one gap at least `wallGap` (the player's height plus 0.7, the side-view wall's rule) at the locked distance, beside the player rather than on them, so a step or a hop puts them in it. It changes what the fan looks like and how it is dodged, so it is a design call, not a few lines.
-- **Cornered by a walking boss: sweep_melee (every size), shield_phase (2 and 2.5).** Their reach is measured from the boss's middle and grows with its width (`sweepR` = half-width + 2, `burstR` = half-width + 2.2), and `stalk` stops at 2.5 tiles plus half its width measured from middle to middle, which with the boss's middle high up leaves the player inside the reach. A player in a corner must cross over the boss during the tell; with the width floor that takes about half a second, the tell at attack speed 5 is 0.5 s. At Metastable's speed 1 (1.1 s) it is enough. The floor, if wanted: a tall grounded boss that stalks stops, measured across the floor, outside the reach of its own body-centred strikes plus the player's half-size (a few lines in `boss/movement.ts`), so a cornered player is out of reach standing still. Not done: it changes how close every tall stalking boss comes, which the replay gate and the human profiles would need to judge.
+- **fan with a walking boss (every size).** Fixed for a standing boss (below); with a walking boss the oracle still takes hits at every size, and it fails the fan with a walking boss with the full kit too, so these stay in `KNOWN_GAPS` as the oracle's.
 - **leap and laser_sweep: the oracle's limits, not the game's.** A leap lands 0.6 s after its tell ends, beyond the plans the oracle compares; a person who runs from the mark once it stops following them gets out with room to spare (0.85 s to cover 3.6 tiles at 6 tiles a second; at 2.5, 4.1 tiles). The laser's beam at knee height is cleared by a jump started in the last fifth of the tell; the head-height one by standing. Both are proven by scripted dodges in `dodge-tall.test.ts` at 2 and 2.5.
 - **slam, ring, spiral, bomb_lob, aimed_burst, summon, enrage while walking.** The oracle fails these at every size and with the full kit too (dash and double jump, tier 3: fan, ring, rain, laser, spikes, spiral and summon fail with a walking boss); the dodge suite never had a moving boss. Not a floor question; listed in `KNOWN_GAPS` so the matrix shows any new one.
 

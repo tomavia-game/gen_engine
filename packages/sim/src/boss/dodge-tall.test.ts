@@ -107,6 +107,32 @@ describe("boss dodge, tall boss, walk and one jump only", () => {
       expect(r.hurts, `${id}: oracle was hit (first at tick ${r.firstHurt})`).toBe(0);
     }, 120_000);
   }
+
+  // FAIR.sideFanGap: without a dash or a double jump the fan leaves a gap a full jump puts the body in.
+  for (const scale of [1, 2, 2.5]) {
+    it(`fan at scale ${scale}: the oracle survives several cycles`, () => {
+      const f = minKit(scale, attacksFor("fan"));
+      const r = runOracle(f.g, f.boss, 1500);
+      expect(r.attacks).toBeGreaterThanOrEqual(3);
+      expect(r.hurts, `fan: oracle was hit (first at tick ${r.firstHurt})`).toBe(0);
+      // Still a threat: standing still, well clear of the body, is hit by the shots.
+      const still = minKit(scale, attacksFor("fan"));
+      still.g.player.x = still.boss.x - 7;
+      expect(play(still, () => NO_INPUT, 1500).hurts).toBeGreaterThan(0);
+    }, 120_000);
+  }
+
+  // FAIR.sideStalkClear: a tall boss that walks at the player stops out of reach of its own sweep and burst.
+  for (const id of ["sweep_melee", "shield_phase"]) {
+    for (const scale of [2, 2.5]) {
+      it(`${id} at scale ${scale}, the boss walking at the player: the oracle survives several cycles`, () => {
+        const f = minKit(scale, attacksFor(id), "stalk");
+        const r = runOracle(f.g, f.boss, 1500);
+        expect(r.attacks).toBeGreaterThanOrEqual(3);
+        expect(r.hurts, `${id}: oracle was hit (first at tick ${r.firstHurt})`).toBe(0);
+      }, 120_000);
+    }
+  }
 });
 
 /**
@@ -170,10 +196,9 @@ describe("scripted dodges, tall boss, walk and one jump only", () => {
 const gaps = (why: string, keys: string[]) => Object.fromEntries(keys.map((k) => [k, why]));
 const stalkAll = (id: string) => [1, 2, 2.5].map((s) => `${id}:${s}:stalk`);
 export const KNOWN_GAPS: Record<string, string> = {
-  ...gaps("no dash or double jump: 7 pellets 10 degrees apart leave gaps shorter than the player inside about 11 tiles", [...stalkAll("fan"), "fan:2:stationary", "fan:2.5:stationary"]),
+  ...gaps("fan with a walking boss: the oracle fails it at every size and with the full kit too", stalkAll("fan")),
   ...gaps("oracle: a leap lands 0.6 s after its tell, past the plans it compares (scripted dodge above)", [...stalkAll("leap"), "leap:1:stationary", "leap:2:stationary", "leap:2.5:stationary"]),
   ...gaps("oracle: does not time the jump over the knee-height beam (scripted dodge above)", [...stalkAll("laser_sweep"), "laser_sweep:1:stationary", "laser_sweep:2:stationary"]),
-  ...gaps("cornered by a walking boss: a body-centred strike reaching past where it stops, tell too short to cross over it", [...stalkAll("sweep_melee"), "shield_phase:2:stalk", "shield_phase:2.5:stalk"]),
   ...gaps("oracle with a walking boss: fails at every size and with the full kit too (the dodge suite only has standing bosses)", [
     ...stalkAll("slam"), ...stalkAll("ring"), ...stalkAll("spiral"), ...stalkAll("bomb_lob"), "aimed_burst:1:stalk", "summon:1:stalk", "enrage:2:stalk",
   ]),

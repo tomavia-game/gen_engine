@@ -687,6 +687,10 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
   `contactDamage` applies both; the charge and dash_combo warnings show the band (`chargeBand`). Both are
   Infinity for any other boss. Proof: `boss/charge-clear.test.ts`, `boss/dodge-tall.test.ts` (the smallest
   kit, walk and one jump at the lowest tiers, against bosses at 2 and 2.5 times the size).
+- Side view, against a player with neither a dash nor a double jump, the boss `fan` leaves one gap of the
+  player's height plus `FAIR.sideFanGap` where its shots cross the player's locked spot, at a full jump's
+  height (`fanGap`, `boss/patterns/fan.ts`); a tall grounded boss with `sweep_melee` or `shield_phase` that
+  stalks stops out of their reach plus `FAIR.sideStalkClear` (`stalkClear`, `boss/movement.ts`).
 - Side-view `bomb_lob` marks only spots an arc under the shot-speed cap reaches (`lobReachX`), so every bomb
   lands on its mark (`boss/bomb-marks.test.ts`).
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
