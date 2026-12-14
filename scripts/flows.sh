@@ -44,6 +44,9 @@ if [ -z "${FLOWS_BASE:-}" ]; then
   data="$out/data"
   rm -rf "$data"
   mkdir -p "$data"
+  # A dev cache left by a killed `next dev` makes the home page reload in a loop, and every flow
+  # then times out on its first click. Start from a clean one.
+  rm -rf "$root/apps/web/.next/dev"
   (
     cd "$root/apps/web"
     # The API in process with the fixture pipeline; SUBQ_API_KEY set so the model switch is shown
@@ -60,6 +63,9 @@ if [ -z "${FLOWS_BASE:-}" ]; then
     sleep 2
   done
   curl -sf -m 10 "$base/api/health" > /dev/null || { echo "the site did not answer on $base; see $out/server.log" >&2; exit 2; }
+  # The dev server compiles a page on its first request; load the first pages once so a flow's
+  # first click does not race that compile.
+  for page in / /gallery /evals; do curl -s -m 120 -o /dev/null "$base$page" || true; done
 fi
 echo "site: $(curl -s -m 10 "$base/api/health")"
 
