@@ -15,6 +15,12 @@ name: logs-request
 #            from five minutes before its first match to one minute after its last
 #   limit    most lines to read (1 to 500)
 #
+#   record   optional: a job id. Also prints that job's build record (jobs/record.ts: the ladder,
+#            the blocking issues and the game as written when the build failed), as a short summary
+#            and as gzip + base64 lines that scripts/ops/read-build-record.sh turns back into JSON.
+#            A record holds a creator's game as written: ask only for a job of our own studies or
+#            one whose creator reported a problem, and never commit what comes back.
+#
 # Read the result with: gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs
 # Account ids, bearer tokens and anything shaped like a key are masked before printing.
 # The request file is outside infra/ on purpose: a push that touches infra/ on main deploys.
@@ -54,6 +60,7 @@ jobs:
           MINUTES="$(jq -r '.minutes // 60' "$REQ")"
           LIMIT="$(jq -r '.limit // 300' "$REQ")"
           CONTEXT="$(jq -r '.context // false' "$REQ")"
+          RECORD="$(jq -r '.record // ""' "$REQ")"
           bad() { echo "::error title=Bad request::$1"; exit 1; }
           [[ "$GROUP" == "worker" || "$GROUP" == "api" ]] || bad "group must be worker or api"
           [[ "$PATTERN" =~ ^[A-Za-z0-9._:-]{0,80}$ ]] || bad "pattern may hold letters, digits and . _ : - only"
@@ -61,6 +68,7 @@ jobs:
           (( MINUTES >= 1 && MINUTES <= 1440 )) || bad "minutes must be 1 to 1440"
           [[ "$LIMIT" =~ ^[0-9]{1,3}$ ]] || bad "limit must be a number"
           (( LIMIT >= 1 && LIMIT <= 500 )) || bad "limit must be 1 to 500"
+          [[ "$RECORD" =~ ^[a-z0-9]{0,32}$ ]] || bad "record must be a job id"
           LOG_GROUP="/gen-engine/$STACK/$GROUP"
           START_MS=$(( ( $(date +%s) - MINUTES * 60 ) * 1000 ))
           # Every printed line starts with a clock time, so nothing in a log line can be read
@@ -87,3 +95,33 @@ jobs:
             jq -r "$fmt" matches.json | mask
           fi
           echo "=== LOGS END ==="
+          if [[ -n "$RECORD" ]]; then
+            TABLE="$(jq -r .table infra/outputs.json)"
+            aws dynamodb get-item --table-name "$TABLE" --consistent-read \
+              --key "{\"pk\":{\"S\":\"build#$RECORD\"},\"sk\":{\"S\":\"build\"}}" --output json > item.json
+            if [[ "$(jq -r '.Item.json.S // ""' item.json | head -c 1)" != "{" ]]; then
+              echo "::notice title=Build record::no build record is stored for job $RECORD"
+            else
+              jq -r '.Item.json.S' item.json > record.json
+              BYTES="$(wc -c < record.json)"
+              echo "::notice title=Build record::job $RECORD: $(jq -r '"\(.outcome) after \(.seconds) s, \(.failure.kind // "no failure") at \(.failure.stage // "-"), codes \((.failure.codes // []) | join(" "))"' record.json | tr -d '\n\r' | cut -c1-300) ($BYTES bytes)"
+              # Every line gets a fixed prefix, so nothing in a record can be read by the runner as a command.
+              echo "=== RECORD SUMMARY job=$RECORD ==="
+              jq -r '
+                def cap: tostring | gsub("[\n\r\t]+"; " ") | .[0:300];
+                (.pipeline.repair.ladder // {}) as $l
+                | "outcome \(.outcome), \(.seconds) s, cost \(.cost.usd // 0), dropped \((.dropped // []) | join("; "))",
+                  "failure \(.failure // {} | tojson | cap)",
+                  "ladder path \($l.path // "-"), full runs \($l.fullRuns // "-"), authored regions \($l.authoredRegions // "-"), codes \(($l.codes // []) | tojson | cap)",
+                  (($l.cut // [])[:30][] | "cut \(tojson | cap)"),
+                  (($l.steps // [])[:60][] | "step \(tojson | cap)"),
+                  (($l.fixes // [])[:40][] | "fix \(tojson | cap)"),
+                  ((.pipeline.issues // [])[:60][] | "issue \(cap)"),
+                  ((.pipeline.notes // [])[:60][] | "note \(cap)"),
+                  ((.changes // [])[:20][] | "change \(cap)")
+              ' record.json | sed 's/^/S: /'
+              echo "=== RECORD BEGIN job=$RECORD bytes=$BYTES (gzip, then base64) ==="
+              gzip -9 -c record.json | base64 -w 100 | sed 's/^/R: /'
+              echo "=== RECORD END ==="
+            fi
+          fi

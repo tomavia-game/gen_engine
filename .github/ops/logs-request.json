@@ -1,8 +1,9 @@
 {
-  "note": "2026-12-14 how often the visual check ran or was skipped on live jobs in the last day (feedback round, screenshot wait)",
+  "note": "2026-12-14 the build record of round B's hotel room-chain game, which the regional ladder stopped (the game as it failed, for stream L)",
   "group": "worker",
-  "pattern": "visual",
-  "minutes": 1440,
+  "pattern": "8spgc25rcdqj69pp",
+  "minutes": 40,
   "context": false,
-  "limit": 300
+  "limit": 20,
+  "record": "8spgc25rcdqj69pp"
 }

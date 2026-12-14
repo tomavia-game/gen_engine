@@ -1,0 +1,17 @@
+{
+  "id": "py2vam2ki6zbnduu",
+  "title": "Rain Ring Courier",
+  "tagline": "Ride hover-bikes through a rainy ring station, smuggle Med Cases past security and reach the Governor's Spire.",
+  "synopsis": "You are Nix, the fastest courier on Halo Ring. Warden Kessler has cut off the medicine, so you steal rides, dodge Ring Security and deliver Med Cases to the Night Clinic in Lantern Row. Each delivery relights a district's neon, and lit streets make security give up the chase faster. Finish by beating Warden Kessler at the Governor's Spire and using the Medicine Switch.",
+  "view": "top",
+  "render": "3d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/py2vam2ki6zbnduu/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/py2vam2ki6zbnduu/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/py2vam2ki6zbnduu/a/e3eca57a51-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797253333536,
+  "open": true,
+  "difficulty": "standard",
+  "contentVersion": 1
+}
