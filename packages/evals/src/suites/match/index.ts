@@ -69,7 +69,7 @@ export const suite: Suite = {
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
     LABELLERS,
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
-    "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game.",
+    "Three repetitions per game by default; agreement is a share over 17 to 45 labelled slots per game.",
   ],
   notes: [LABELLERS],
   concurrency: () => 2,

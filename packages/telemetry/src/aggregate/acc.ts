@@ -101,6 +101,12 @@ export interface GridAcc {
 
 export interface VerAcc {
   batches: number;
+  /**
+   * People: sessions the route marked `newSender` (a sender's first session of this game on a
+   * UTC day), so distinct senders counted once per day. People's section only; automated
+   * sessions never add. Absent (read as 0) in accumulators stored before it existed.
+   */
+  people?: number;
   /** Sessions (seq 0 seen), sessions that began play, games won and lost (end events), restarts. */
   ses: number;
   began: number;
@@ -174,6 +180,11 @@ export function beganSessions(acc: GameAcc): number {
   return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
 }
 
+/** People (distinct senders, once per day) of a version; 0 for accumulators stored before the count existed. */
+export function peopleOf(v: VerAcc): number {
+  return v.people ?? 0;
+}
+
 /** Automated sessions that began play, over every version. */
 export function autoSessions(acc: GameAcc): number {
   return Object.values(acc.auto ?? {}).reduce((s, v) => s + v.began, 0);
@@ -185,7 +196,7 @@ export function newGameAcc(game: string): GameAcc {
 
 export function newVerAcc(): VerAcc {
   return {
-    batches: 0, ses: 0, began: 0, won: 0, lost: 0, restarts: 0, played10: 0, wall10: 0,
+    batches: 0, people: 0, ses: 0, began: 0, won: 0, lost: 0, restarts: 0, played10: 0, wall10: 0,
     quits: 0, resumes: 0, resumesBare: 0, quitHist: {}, endWon: {}, endLost: {},
     help: 0, helpEarly: 0, stuck: 0, stuckBy: {}, falls: 0, fallsBoss: 0, fallBy: {}, fallArea: {},
     kind: {}, diff: {}, dev: {}, inp: {}, r: {}, cam: {},
@@ -432,14 +443,22 @@ export function verOf(acc: GameAcc, version: number | string): VerAcc {
   return (acc.versions[String(version)] ??= newVerAcc());
 }
 
+/** What the raw store keeps beside a batch (the route's one anonymous bit). */
+export interface FoldMeta {
+  /** The first session of its sender for this game that day. */
+  newSender?: boolean;
+}
+
 /**
  * Folds one sanitised batch into the game's accumulator (people's section, or the automated
- * one when the header says so). The batch must be of this game.
+ * one when the header says so). The batch must be of this game. `meta.newSender` on a first
+ * batch adds one person (people's section only).
  */
-export function foldBatch(acc: GameAcc, batch: SanitizedBatch): void {
+export function foldBatch(acc: GameAcc, batch: SanitizedBatch, meta?: FoldMeta): void {
   if (batch.g !== acc.game) throw new Error(`batch of game ${batch.g} folded into ${acc.game}`);
   const v = batch.auto ? ((acc.auto ??= {})[String(batch.gv)] ??= newVerAcc()) : verOf(acc, batch.gv);
   v.batches++;
+  if (meta?.newSender && batch.seq === 0 && !batch.auto) v.people = peopleOf(v) + 1;
   v.played10 += tenths(batch.played);
   v.wall10 += tenths(batch.wall);
   if (batch.seq === 0) {
@@ -493,6 +512,7 @@ export function mergeVer(a: VerAcc, b: VerAcc): void {
     "resumesBare", "help", "helpEarly", "stuck", "falls", "fallsBoss", "gridDrop", "posHeld",
   ] as const;
   for (const k of sums) a[k] += b[k];
+  a.people = peopleOf(a) + peopleOf(b);
   for (const k of ["quitHist", "endWon", "endLost"] as const) histMerge(a[k], b[k]);
   for (const k of ["stuckBy", "fallBy", "fallArea", "kind", "diff", "dev", "inp", "r", "cam", "acts", "rebound"] as const) {
     addRec(a[k], b[k]);

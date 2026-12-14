@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Asset } from "@gen/spec";
 import { libraryManifest, matchGames } from "./games";
 import { loadGold } from "./index";
-import { agreementOf, bothGold, cleanReply, labelSlots, loadAgreement, loadSecond, pairsOf, secondRequest, type LabelSlot } from "./labelling";
+import { agreementOf, bothGold, cleanReply, diffGold, labelSlots, loadAgreement, loadSecond, pairsOf, secondRequest, type LabelSlot } from "./labelling";
 import { agreement } from "./score";
 
 describe("agreement between two labellers", () => {
@@ -42,6 +42,29 @@ describe("agreement between two labellers", () => {
     // s2 has no shared id, so only s1 counts: picking a (first labeller only) is a miss, b a hit.
     expect(agreement({ s1: { asset: "a" }, s2: { asset: "c" } } as never, both, asked)).toBe(0);
     expect(agreement({ s1: { asset: "b" }, s2: { asset: "zz" } } as never, both, asked)).toBe(1);
+  });
+});
+
+describe("diffing the gold set after a library change", () => {
+  const asset = (id: string) => ({ id }) as Asset;
+  const slot = (key: string, ids: string[]): LabelSlot => ({ key, kind: "enemy", text: "", prefer: [], candidates: ids.map(asset) });
+
+  it("compares recorded shortlists exactly, as sets", () => {
+    const gold = { slots: {
+      a: { ok: ["x"], why: "", shortlist: ["x", "y"] },
+      b: { ok: ["x"], why: "", shortlist: ["x", "y"] },
+      gone: { ok: [], why: "", shortlist: ["x"] },
+    } };
+    const d = diffGold(gold, [slot("a", ["y", "x"]), slot("b", ["x", "z"]), slot("new", ["x", "y"])], undefined);
+    expect(d).toMatchObject({ removed: ["gone"], added: ["new"], changed: ["b"], unchanged: ["a"] });
+    expect(d.why.b).toMatch(/new on the shortlist: z; left the shortlist: y/);
+  });
+
+  it("without a recorded shortlist, flags new library ids and acceptable ids that left", () => {
+    const gold = { slots: { a: { ok: ["x"], why: "" }, b: { ok: ["x"], why: "" }, c: { ok: ["w"], why: "" } } };
+    const d = diffGold(gold, [slot("a", ["x", "y"]), slot("b", ["x", "fresh"]), slot("c", ["x", "y"])], new Set(["w", "x", "y"]));
+    expect(d).toMatchObject({ changed: ["b", "c"], unchanged: ["a"] });
+    expect(() => diffGold(gold, [slot("a", ["x"])], undefined)).toThrow(/--since/);
   });
 });
 

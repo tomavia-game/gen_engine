@@ -18,6 +18,7 @@ import { cardGeometry, makeBillboardMaterial, type SharedUniforms } from "../bil
 import type { BlobLayer } from "../blobs";
 import type { Frame3, TexBridge } from "../textures";
 import { viewFacing } from "../facing";
+import { isJump, prevPose, ticksSince } from "./smooth";
 
 /** One card of a dynamic batch. `z` is the foot height in world units. */
 export interface DynCard {
@@ -197,9 +198,10 @@ export class Peds3 {
       }
       p.seen = true;
       if (tick !== p.tick) {
-        const jump = Math.hypot(e.x - p.cx, e.y - p.cy) > 3;
-        p.px = jump ? e.x : p.cx;
-        p.py = jump ? e.y : p.cy;
+        const n = ticksSince(p.tick, tick);
+        const jump = isJump(Math.hypot(e.x - p.cx, e.y - p.cy), n, 3);
+        p.px = jump ? e.x : prevPose(p.cx, e.x, n);
+        p.py = jump ? e.y : prevPose(p.cy, e.y, n);
         p.cx = e.x;
         p.cy = e.y;
         p.tick = tick;

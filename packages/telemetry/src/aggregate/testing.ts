@@ -252,15 +252,35 @@ export function closedFor(game: SynthGame): ClosedSet {
   };
 }
 
-/** Folds raw batches into an accumulator through a closed set, as the export does. */
-export function foldThrough(acc: GameAcc, batches: readonly TelemetryBatch[], closed: ClosedSet): GameAcc {
-  for (const b of batches) foldBatch(acc, sanitizeBatch(b, closed).batch);
+/**
+ * What the route would store beside a synthetic batch: `newSender` on every session's first
+ * batch (people's play only), as if each session were a different person.
+ */
+export function synthNewSender(batch: { seq: number; auto?: boolean }): boolean {
+  return batch.seq === 0 && !batch.auto;
+}
+
+/**
+ * Folds raw batches into an accumulator through a closed set, as the export does. Each
+ * session counts as a new person unless `people` says otherwise ("one": every session is one
+ * sender's, so only the first counts).
+ */
+export function foldThrough(acc: GameAcc, batches: readonly TelemetryBatch[], closed: ClosedSet, people: "each" | "one" | "none" = "each"): GameAcc {
+  let first = true;
+  for (const b of batches) {
+    let newSender = people !== "none" && synthNewSender(b);
+    if (newSender && people === "one") {
+      newSender = first;
+      first = false;
+    }
+    foldBatch(acc, sanitizeBatch(b, closed).batch, { newSender });
+  }
   return acc;
 }
 
-/** The accumulator of `sessions` synthetic sessions of a game. */
-export function accOf(game: SynthGame, sessions: number, seed: number): GameAcc {
-  return foldThrough(newGameAcc(game.id), synthSessions(game, sessions, seed), closedFor(game));
+/** The accumulator of `sessions` synthetic sessions of a game (each from a different person unless `people` says otherwise). */
+export function accOf(game: SynthGame, sessions: number, seed: number, people: "each" | "one" | "none" = "each"): GameAcc {
+  return foldThrough(newGameAcc(game.id), synthSessions(game, sessions, seed), closedFor(game), people);
 }
 
 /**

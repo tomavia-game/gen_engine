@@ -2,17 +2,21 @@
 import { TELEMETRY_LIMITS, TelemetryIndex, type GameFared } from "@gen/spec";
 import type { GameAcc } from "./acc";
 import type { EpochMap } from "./epoch";
-import { faredOf } from "./summary";
+import { humanView } from "./epoch";
+import { faredOf, humanAtFloor } from "./summary";
 import { isoTime } from "./util";
 
 /**
  * Each game's row from people's play in its latest content epoch; a game under
- * TELEMETRY_LIMITS.minSessionsForPositions people's sessions there (automated play does not
- * count) has no row.
+ * TELEMETRY_LIMITS.minSessionsForPositions people's sessions or minPeopleForGame people there
+ * (automated play does not count) has no row. A row's confidence is "ok" only over both
+ * confidence floors (sessions and people); consumers use only those rows across games.
  */
 export function buildIndex(accs: readonly GameAcc[], now: number, epochs: EpochMap = {}): TelemetryIndex {
   const games: GameFared[] = [];
   for (const acc of accs) {
+    const view = humanView(acc, epochs[acc.game]);
+    if (!view || !humanAtFloor(view.v)) continue;
     const f = faredOf(acc, epochs[acc.game]);
     if (f && f.sessions >= TELEMETRY_LIMITS.minSessionsForPositions) games.push(f);
   }

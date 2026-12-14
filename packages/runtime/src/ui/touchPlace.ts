@@ -50,6 +50,37 @@ export function touchButtonStyle(at: readonly [number, number], big: boolean, to
   };
 }
 
+/**
+ * How far the widest touch cluster reaches from its safe corner at medium, in em: across to
+ * a button's far edge and up to its top. Every slot table (TouchControls' and the open
+ * world's, input/touch.ts) lies within it; `touchPlace.test.ts` holds that.
+ */
+export const TOUCH_REACH_EM = { x: 22.35, y: 18.3 } as const;
+
+/** Room the move stick's resting spot takes from its edge, in em (its centre 8em in, radius 4.2em: TouchControls `Stick`). */
+export const STICK_REST_EM = 12.2;
+
+/**
+ * The font size for touch buttons at a size larger than medium, or undefined (small and
+ * medium are drawn as before). Large buttons scale up only as far as the screen has room:
+ * the widest cluster stays inside the safe area across and up, and, without a twin-stick
+ * aim stick under the buttons, clear of the move stick's resting spot on the other side,
+ * but never below medium for that. Every length of a button is in its own em, so the
+ * cluster shrinks as a whole and no two buttons come closer than at medium. A phone held
+ * upright is where this bites (a 320 px wide screen fits large buttons about medium-sized).
+ */
+export function touchFitSize(touch: TouchLayoutOptions, twin: boolean): string | undefined {
+  const s = TOUCH_SCALE[touch.size];
+  if (s <= 1) return undefined;
+  // The safe insets as styles.ts defines --gx-el and the rest, written out: a mirrored layout names only the side it is anchored to.
+  const inset = (side: "left" | "right" | "top" | "bottom", min: string) => `max(${min}, env(safe-area-inset-${side}))`;
+  const across = `(100cqw - ${inset("left", "1em")} - ${inset("right", "1em")})`;
+  const fitX = `calc(${across} / ${r3(TOUCH_REACH_EM.x * s)})`;
+  const fitY = `calc((100cqh - ${inset("top", ".9em")} - ${inset("bottom", ".9em")}) / ${r3(TOUCH_REACH_EM.y * s)})`;
+  const near = twin ? "1em" : `max(${r3(1 / s)}em, min(1em, calc((${across} - ${STICK_REST_EM}em) / ${r3(TOUCH_REACH_EM.x * s)})))`;
+  return `min(${near}, ${fitX}, ${fitY})`;
+}
+
 /** The circle a button covers, in em from its safe corner (x toward the middle, y up). For tests and checks. */
 export function touchButtonCircle(at: readonly [number, number], big: boolean, touch: TouchLayoutOptions): { x: number; y: number; r: number } {
   const s = TOUCH_SCALE[touch.size];

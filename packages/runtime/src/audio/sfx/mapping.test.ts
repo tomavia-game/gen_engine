@@ -41,6 +41,7 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   // Open-world events (R2, docs/OPENWORLD.md).
   vehicle: { t: "vehicle", id: 3, ref: "car", state: "enter", x: 1, y: 1 },
   crash: { t: "crash", id: 3, x: 1, y: 1, speed: 12 },
+  destruct: { t: "destruct", id: 3, kind: "vehicle", ref: "car", stage: "smoking", from: "dented", x: 1, y: 1, dir: 0, cause: "shot" },
   wanted: { t: "wanted", level: 2, from: 1 },
   crime: { t: "crime", crime: "theft", x: 1, y: 1 },
   weapon: { t: "weapon", weapon: "pistol", state: "reload" },

@@ -3,13 +3,15 @@
  * (`PipelineOutput.changes`, shown on the job as `Job.changes`). The repair ladders cut and
  * simplify to make a game playable; when what goes is something the prompt asked for (a
  * checklist entry of the brief) or a place, mission or step the plan showed, the creator is
- * told rather than left to find out in play.
+ * told rather than left to find out in play. Every checklist entry the shipped game does not
+ * meet gets a line, whether a repair broke it or the written game never had it.
  *
  * Deterministic: built from the two specs only.
  */
 import type { GameSpec } from "@gen/spec";
-import { evaluateChecklist } from "@gen/verify";
 import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
+import { beatNouns, CHALLENGE } from "./core";
+import { promiseNotes } from "./promises";
 
 const MAX = 12;
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -17,17 +19,19 @@ const key = (st: GameSpec["quests"][number]["stages"][number]) => JSON.stringify
 
 /** `renamed`: the names the protected-names pass changed when the game was built (Built.names, stages/repair.ts). */
 export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { renamed?: NameChange[] } = {}): string[] {
-  const out: string[] = [];
-  // What the prompt asked for: brief checklist entries the written game met and the shipped one does not.
-  const was = new Map(evaluateChecklist(authored).map((r) => [r.id, r.pass]));
-  for (const r of evaluateChecklist(spec)) {
-    if (r.pass || !was.get(r.id)) continue;
-    const c = spec.brief.checklist.find((x) => x.id === r.id);
-    if (c) out.push(`Cut to make the game playable: ${c.text.replace(/[.!]+$/, "")}.`);
-  }
+  // What the request asked for and the game does not keep comes first, one plain sentence each:
+  // "You asked for X; the game has Y, because Z." (stages/promises.ts).
+  const out: string[] = promiseNotes(authored, spec);
   out.push(...renameLines(extra.renamed ?? [], spec));
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
+  // The kinds of challenge a kept place lost (its jumps, hazards, climbs): the genre of a place, said as plainly as a cut place (#38).
+  for (const r of spec.open ? [] : spec.regions) {
+    const before = authored.regions.find((x) => x.id === r.id);
+    if (!before) continue;
+    const lost = CHALLENGE.filter((k) => before.beats.some((b) => b.beat === k) && !r.beats.some((b) => b.beat === k));
+    if (lost.length) out.push(`Parts of ${r.name} were cut to make the game playable: its ${beatNouns([...lost])}.`);
+  }
   const quests = authored.quests.filter((q) => !spec.quests.some((x) => x.id === q.id));
   const label = (q: GameSpec["quests"][number]) => `"${q.title}"`;
   if (quests.length) out.push(`${spec.open ? (quests.length === 1 ? "A mission was" : "Missions were") : quests.length === 1 ? "A quest was" : "Quests were"} cut to make the game playable: ${list(quests.map(label))}.`);
