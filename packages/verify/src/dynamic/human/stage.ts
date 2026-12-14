@@ -43,120 +43,8 @@ const median = (xs: number[]) => {
 };
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
-/** Attempts worth simulating: past the top of the window the fight is too hard whatever happens next. */
-export const triesToMeasure = (profile: HumanProfile, pass: HumanPass) => Math.min(profile.bossTries, pass.tries[1] + 1);
-
-/** One boss over several seeds against the difficulty's window. */
-export function judgeBoss(ref: string, fights: HumanFight[], pass: HumanPass, limit: number): HumanBossResult {
-  const n = Math.max(1, fights.length);
-  const won = fights.filter((f) => f.won);
-  const wins = won.map((f) => f.attempts[f.tries - 1]!);
-  const tries = median(fights.map((f) => (f.won ? f.tries : limit + 1)));
-  const wonShare = won.length / n;
-  const firstTryShare = fights.filter((f) => f.attempts[0]?.won).length / n;
-  const seconds = median(wins.map((a) => a.seconds));
-  const hpLostPct = median(wins.map((a) => a.hpLostPct));
-  let verdict: HumanVerdict = "ok";
-  if (wonShare < pass.winShare || tries > pass.tries[1] || (wins.length > 0 && seconds > pass.seconds[1] * 1.5)) verdict = "hard";
-  else if (tries < pass.tries[0] || (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost)) verdict = "trivial";
-  return { ref, tries: r1(tries), wonShare: r2(wonShare), firstTryShare: r2(firstTryShare), seconds: r1(seconds), hpLostPct: r1(hpLostPct), verdict };
-}
-
-/** How far a measurement is from right (0 when the verdict is ok and the winning attempt's length is in the window). */
-function miss(b: HumanBossResult, pass: HumanPass, fights: HumanFight[]): number {
-  const out = (v: number, [a, c]: readonly [number, number]) => (v < a ? (a - v) / a : v > c ? (v - c) / c : 0);
-  // Among measurements that all lose, the one that leaves the boss with less health is nearer.
-  const left = mean(fights.filter((f) => !f.won).map((f) => f.attempts[f.attempts.length - 1]?.bossLeftPct ?? 100)) / 100;
-  if (b.verdict !== "ok") return 10 + (1 - b.wonShare) * 10 + out(b.tries, pass.tries) + (b.wonShare > 0 ? out(b.seconds, pass.seconds) : 1) + left;
-  // Inside the window: still off while the winning attempt's length or the share of first-try wins leans out of range.
-  return out(b.seconds, pass.seconds) * 0.5 + lean(b, pass) * 0.5;
-}
-
-/** Inside the window, which way the fight leans: 1 too easy (too many seeds win at the first try), -1 too hard (too few, or the usual winning try is in the upper half of the window), 0 right. */
-const leanDir = (b: HumanBossResult, pass: HumanPass): number =>
-  b.firstTryShare > pass.firstTry[1] ? 1 : b.firstTryShare < pass.firstTry[0] || b.tries > (pass.tries[0] + pass.tries[1]) / 2 ? -1 : 0;
-const lean = (b: HumanBossResult, pass: HumanPass): number => Math.abs(leanDir(b, pass));
-
-export interface HumanBossBalance {
-  result: HumanBossResult;
-  hp: number;
-  damage: number;
-  /** The first measurement, before any steering. */
-  before: HumanBossResult;
-  rounds: number;
-}
-
-export interface SteerOptions {
-  seeds: number;
-  rounds: number;
-  /** Simulated seconds of fighting this boss may cost (the deterministic budget). */
-  purse: { seconds: number };
-  /** Wall-clock safety only: far beyond what the purse allows on a healthy machine. */
-  deadline: number;
-  minutesPlayed: number;
-  gunner?: boolean;
-}
-
-/**
- * Bring one boss into the difficulty's window for its profile. Fight length follows boss health over the
- * person's hitting rate; falls follow boss damage times fight length. Each round measures the first attempts,
- * models both as proportional and takes a damped step; the best measurement wins.
- */
-export function steerHumanBoss(
-  ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean) => HumanFight[], pass: HumanPass, limit: number, o: Pick<SteerOptions, "rounds" | "deadline" | "purse">,
-): HumanBossBalance {
-  let hp = base[`${ref}.hp`] ?? 1;
-  let dmg = base[`${ref}.damage`] ?? 1;
-  const targetT = pass.seconds[0] + (pass.seconds[1] - pass.seconds[0]) * 0.3;
-  // The step the measured attempts suggest: kill time against the window, then what the first attempt should cost.
-  const step = (fights: HumanFight[], verdict: HumanVerdict, leaning = 0): { hpMul: number; dmgMul: number } => {
-    const all = fights.flatMap((f) => f.attempts);
-    const T = mean(all.map((a) => a.seconds / Math.max(0.08, 1 - a.bossLeftPct / 100)));
-    const rate = Math.max(0.05, mean(all.map((a) => a.hpLostPct / Math.max(1, a.seconds))));
-    const hpMul = T < pass.seconds[0] || T > pass.seconds[1] ? clamp(targetT / T, 0.4, 2.5) : 1;
-    let dmgMul = verdict === "ok" && hpMul === 1 ? 1 : clamp((pass.firstLoss / (rate * T * hpMul)) ** 0.85, 0.4, 2.5);
-    // The model can disagree with the outcome (a fall caps the loss at all of the health): the verdict decides the direction.
-    if (verdict === "hard") dmgMul = Math.min(dmgMul, 0.7);
-    if (verdict === "trivial") dmgMul = Math.max(dmgMul, 1.3);
-    // Inside the window but leaning: a smaller step in damage alone.
-    if (verdict === "ok" && hpMul === 1 && leaning !== 0) dmgMul = leaning > 0 ? LEAN_STEP : 1 / LEAN_STEP;
-    return { hpMul, dmgMul };
-  };
-  // A probe first: one attempt on one seed. A fight lost with the boss far from beaten needs no three-seed
-  // measurement to be called too hard, and the full measurement of a hopeless fight is the costliest one.
-  let before: HumanBossResult | undefined;
-  const probe = measure(hp, dmg, true);
-  if (probe[0] && !probe[0].won && probe[0].attempts[0]!.bossLeftPct > 30) {
-    before = judgeBoss(ref, probe, pass, limit);
-    const s = step(probe, "hard");
-    hp = clamp(hp * s.hpMul, 0.15, 6);
-    dmg = clamp(dmg * s.dmgMul, 0.1, 4);
-  }
-  let fights = measure(hp, dmg);
-  let m = judgeBoss(ref, fights, pass, limit);
-  before ??= m;
-  let best = { hp, dmg, m, miss: miss(m, pass, fights) };
-  let rounds = 0;
-  // Damage levels known to be too much and too little: once both are known the next try lies between them.
-  let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
-  let easyAt = 0;
-  while (rounds < o.rounds && best.miss > 0 && o.purse.seconds > 0 && performance.now() < o.deadline) {
-    rounds++;
-    const s = step(fights, m.verdict, leanDir(m, pass));
-    if (s.hpMul === 1 && s.dmgMul === 1) break;
-    // A fight leaning hard or easy inside the window bounds the search the same way.
-    if (m.verdict === "hard" || (m.verdict === "ok" && leanDir(m, pass) < 0)) hardAt = Math.min(hardAt, dmg);
-    if (m.verdict === "trivial" || (m.verdict === "ok" && leanDir(m, pass) > 0)) easyAt = Math.max(easyAt, dmg);
-    hp = clamp(hp * s.hpMul, 0.15, 6);
-    dmg = clamp(dmg * s.dmgMul, 0.1, 4);
-    if (s.hpMul === 1 && hardAt < Infinity && easyAt > 0 && (dmg >= hardAt || dmg <= easyAt)) dmg = Math.sqrt(hardAt * easyAt);
-    fights = measure(hp, dmg);
-    m = judgeBoss(ref, fights, pass, limit);
-    const ms = miss(m, pass, fights);
-    if (ms < best.miss) best = { hp, dmg, m, miss: ms };
-  }
-  return { result: best.m, hp: r2(best.hp), damage: r2(best.dmg), before, rounds };
-}
+export { judgeBoss, steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
+import { steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
 
 export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, base: Record<string, number>, profile: HumanProfile, pass: HumanPass, seed: number, hints: PlanHints, o: SteerOptions): HumanBossBalance {
   const limit = triesToMeasure(profile, pass);
@@ -167,8 +55,6 @@ export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string,
   return steerHumanBoss(ref, base, measure, pass, limit, o);
 }
 
-/** The damage step for a fight that is inside its window but leans easy or hard. */
-const LEAN_STEP = 1.3;
 
 const LABEL: Record<Difficulty, string> = { relaxed: "a relaxed", standard: "a balanced", tough: "a tough" };
 const WHO: Record<HumanProfile["id"], string> = { newcomer: "newcomer", average: "average player", practised: "practised player" };

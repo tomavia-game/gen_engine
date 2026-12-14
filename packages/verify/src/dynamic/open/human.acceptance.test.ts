@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
-import { HUMAN_OPEN, type HumanReport } from "@gen/spec";
+import { HUMAN_OPEN, HUMAN_PASS, type HumanReport } from "@gen/spec";
 
 const run = promisify(execFile);
 const script = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "scripts", "open-human.ts");
@@ -54,7 +54,7 @@ describe.runIf(process.env.GEN_OPEN_HUMAN === "1")("open-world human pass at thr
     // About a minute and a half in plain Node: one mission chain and one pass per row.
     const cannery = join(dirname(script), "cannery-row.ts");
     const { stdout } = await run(process.execPath, ["--import", "tsx", cannery], { cwd: dirname(script), maxBuffer: 1 << 24 });
-    const out = stdout.trim().split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as { row: string; balance: Record<string, number>; boss: { verdict: string; tries: number; hpLostPct: number }[]; failed: string[] });
+    const out = stdout.trim().split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as { row: string; balance: Record<string, number>; boss: { verdict: string; tries: number; hpLostPct: number; firstTryShare: number }[]; failed: string[] });
     expect(out.map((r) => r.row)).toEqual(["shipped", "tough", "standard", "relaxed"]);
     for (const r of out) {
       console.log(`cannery-row ${r.row}: ${JSON.stringify(r.balance)} ${JSON.stringify(r.boss)}`);
@@ -62,10 +62,15 @@ describe.runIf(process.env.GEN_OPEN_HUMAN === "1")("open-world human pass at thr
       expect(r.boss).toHaveLength(1);
       expect(r.boss[0]!.verdict).not.toBe("unproven");
     }
-    // Shipped as tough at damage x0.32: the practised player wins it at the first try losing most of their health,
-    // which tough's window (tries 1 to 5, trivial only under 35% lost) accepts.
-    expect(out[0]!.boss[0]!.verdict).toBe("ok");
-    // Every difficulty ends inside its window.
+    // Shipped as tough at damage x0.32: the practised player wins at the first try on more seeds than a tough game
+    // allows (HUMAN_PASS.tough.firstTry), though the verdict is inside the window.
+    const first = out[0]!.boss[0]!;
+    expect(first.verdict).toBe("ok");
+    expect(first.firstTryShare).toBeGreaterThan(HUMAN_PASS.tough.firstTry[1]);
+    // Every difficulty ends inside its window, and the pass never leaves tough softer than shipped. (Measured: steering
+    // raised its damage to x0.91 and the practised player still won every first try, healing through 264% of their
+    // health, so the tie in steerHumanBoss keeps x0.32: multipliers alone cannot make this fight tough.)
     for (const r of out.slice(1)) expect(r.boss[0]!.verdict).toBe("ok");
+    expect(out[1]!.balance["victor_krall.damage"] ?? 1).toBeGreaterThanOrEqual(0.32);
   }, 900_000);
 });

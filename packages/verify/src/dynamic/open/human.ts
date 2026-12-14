@@ -25,10 +25,9 @@ import { createSim } from "@gen/sim";
 import type { FightSample } from "../balance";
 import { Human } from "../human/human";
 import type { FightOptions, HumanFight } from "../human/fight";
-import { judgeBoss, steerHumanBoss, triesToMeasure } from "../human/judge";
+import { judgeBoss, leanDir, steerHumanBoss, triesToMeasure } from "../human/judge";
 import { issue } from "../shared";
 import { OpenBot, type BossStart } from "./bot";
-import { measureOpenFight, OPEN_TARGETS } from "./balance";
 import { missionDirector } from "./director";
 import { missionCap, playMission, type MissionRun } from "./playtest";
 import type { MissionPlan } from "../../open/plan";
@@ -95,7 +94,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * Whatever the seeds still to come do (lose every try, win at the first try untouched, or win within the range),
- * the regional `judgeBoss` verdict stays the same: those seeds need not be fought. Deterministic, so it changes
+ * the regional `judgeBoss` verdict and the way the fight leans stay the same: those seeds need not be fought. Deterministic, so it changes
  * no answer, only the cost.
  */
 export function settled(ref: string, fights: HumanFight[], seeds: number, pass: HumanPass, limit: number): boolean {
@@ -107,7 +106,11 @@ export function settled(ref: string, fights: HumanFight[], seeds: number, pass: 
     return { ref, won: wonAt > 0, tries: attempts.length, attempts, human: fights[0]!.human };
   };
   const cases = [make(0, 0), make(1, 0), make(pass.tries[0], 60), make(Math.min(limit, pass.tries[1]), 60)];
-  const v = cases.map((c) => judgeBoss(ref, [...fights, ...Array.from({ length: left }, () => c)], pass, limit).verdict);
+  // The verdict and which way an in-window fight leans (what steering acts on) must both be settled.
+  const v = cases.map((c) => {
+    const b = judgeBoss(ref, [...fights, ...Array.from({ length: left }, () => c)], pass, limit);
+    return `${b.verdict}:${leanDir(b, pass)}`;
+  });
   return v.every((x) => x === v[0]);
 }
 
@@ -326,7 +329,9 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     fightSeconds -= purse.seconds;
     const spent0 = purse.seconds;
     const base = { hp: balance[`${start.ref}.hp`] ?? 1, dmg: balance[`${start.ref}.damage`] ?? 1 };
-    let last: HumanFight[] = [];
+    // Every full measurement by its multipliers, so the fights reported are those the verdict rests on.
+    const seen = new Map<string, HumanFight[]>();
+    const key = (h: number, d: number) => `${r2(h)}:${r2(d)}`;
     const measure = (hp: number, dmg: number, probe = false): HumanFight[] => {
       const out: HumanFight[] = [];
       const seeds = probe ? 1 : nSeeds;
@@ -339,7 +344,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
           tries: probe ? 1 : limit, minutesPlayed: minutes, cap: HUMAN_OPEN.fightCap, hopeless: 40, deadline, purse,
         }));
       }
-      last = out;
+      if (!probe) seen.set(key(hp, dmg), out);
       return out;
     };
     let res: HumanBossResult;
@@ -353,31 +358,28 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       ({ result: res, before } = out);
       hp = out.hp;
       dmg = out.damage;
-      // A boss made harder for the person must still fall to the mid bot, which proved the mission.
-      if ((hp > base.hp || dmg > base.dmg) && !measureOpenFight(spec, world, start, { ...balance, [`${start.ref}.hp`]: hp, [`${start.ref}.damage`]: dmg }, firstSeed * 31 + 7, OPEN_TARGETS.fightCap).won) {
-        hp = base.hp;
-        dmg = base.dmg;
-        res = before;
-      }
+      // A boss made harder than the mid bot's balance (a tough game leaning easy) need not fall to the mid bot: the
+      // profile's own wins at these numbers are the proof a person can finish it, as in the regional stage.
     }
     timing.fightSeconds += spent0 - purse.seconds;
     fightSeconds += Math.max(0, purse.seconds);
     if (performance.now() > deadline) return unmeasured();
     if (hp !== base.hp) steered[`${start.ref}.hp`] = balance[`${start.ref}.hp`] = hp;
     if (dmg !== base.dmg) steered[`${start.ref}.damage`] = balance[`${start.ref}.damage`] = dmg;
+    const last = seen.get(key(hp, dmg)) ?? [];
     fights.push(...last);
     bosses.push(res);
     const who = whoWords(profile.id);
     const n = Math.max(1, last.length);
     measured = Math.min(measured, last.length || nSeeds);
-    const seen = `${who} over ${n} seed${n === 1 ? "" : "s"}: usually won on try ${res.tries}, ${Math.round(res.wonShare * 100)}% of seeds won within ${limit} tries`;
+    const said = `${who} over ${n} seed${n === 1 ? "" : "s"}: usually won on try ${res.tries}, ${Math.round(res.wonShare * 100)}% of seeds won within ${limit} tries`;
     if (steered[`${start.ref}.hp`] !== undefined || steered[`${start.ref}.damage`] !== undefined) {
       issues.push(issue("human.balanced", path, `For ${who} (${d}) ${name} was ${before.verdict} (usual try ${before.tries}); now health x${hp}, damage x${dmg}: ${res.verdict}, usual try ${res.tries}.`));
     }
     if (res.verdict === "hard") {
-      issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${seen}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
+      issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${said}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
     } else if (res.verdict === "trivial") {
-      issues.push(issue("human.boss_trivial", path, `${name} is too easy for a ${d} game: ${seen}, losing ${res.hpLostPct}% health.`, `Raise ${name}'s toughness or attack power.`));
+      issues.push(issue("human.boss_trivial", path, `${name} is too easy for a ${d} game: ${said}, losing ${res.hpLostPct}% health.`, `Raise ${name}'s toughness or attack power.`));
     }
   });
   timing.bosses = Math.round(performance.now() - b0);
