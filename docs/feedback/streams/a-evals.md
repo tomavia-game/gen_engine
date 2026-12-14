@@ -102,7 +102,10 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | Date | What | Dollars |
 |---|---|---|
 | 2026-12-14 | model list calls (free) | 0.00 |
-| **Total** | | **0.00** |
+| 2026-12-14 | workers' sanity runs (W1 images 0.17, W2 text 0.01, W3 Savant 0.01) | 0.19 |
+| 2026-12-14 | `image-gen` on five image models (0.37, 0.37, 0.18, 0.18, 0.68; the last three at estimated prices) | 1.78 |
+| 2026-12-14 | Savant diagnosis: one live job (0.00 recorded, every call timed out), local runs and probes | 0.05 |
+| **Total so far** (text suites and Claude runs in progress, added when they end) | | **2.02** |
 
 ### Log
 
@@ -111,3 +114,27 @@ Whole games are measured per line-up, not per single model: that is the unit the
 - 2026-12-14: blind judging landed (`36b0f4e`): `judge pack` writes anonymised packets (letters shuffled per item with a seeded generator, the key kept outside the packet), `judge merge` folds every judge's score into the run files.
 - 2026-12-14: four workers started on their own worktrees: W1 `image-gen`, W2 `vector`, `match`, `elements`, W3 `games` and the workflow, W4 the site. Each may spend at most $1.50 to $2 on a sanity run; the full paid runs are the lead's.
 - 2026-12-14: the live `/api/health` already lists `savant` (the stack kept a key from the earlier round). That key predates today's rotation, so the live check still waits for the lead's word that the new secret is deployed.
+- 2026-12-14: all four workers reported and are merged. `image-gen` (W1), `vector`, `match`, `elements` (W2), `games` and `.github/workflows/evals.yml` (W3), the `/evals` pages (W4). Added to the core on their requests: a run-level ratio metric (`MetricDef.ratio`: dollars per usable sprite is all dollars over all usable sprites, so an image that yields nothing still costs). After the merges: evals and web typecheck, 157 tests pass in `packages/evals` and `apps/web`.
+- 2026-12-14: `image-gen` ran on five image models, nine briefs each, one repetition. Passing the library's own checks: 2.6 Flare 9/9, 2.6 Sunburst 9/9, 2.5 Flare 9/9, 2.5 Sunburst 8/9 (the boss sheet came back as three touching figures), GPT Image 2 1/9 (it refuses a transparent background and paints an opaque one, so nothing slices; only the texture passed). Seconds per image: 8.7, 27, 18, 20, 47. Dollars per usable sprite: $0.006 for both 2.6 models; the 2.5 models and GPT Image 2 have no list price in the pipeline's table and are marked estimated.
+- 2026-12-14: the site builds from the real results (`API_ORIGIN=local pnpm --filter @gen/web build`) and `apps/web/scripts/evals-check.mjs` passes all 18 page loads at 1280x800 and 390x844 (HTTP 200, no console errors, no sideways scroll, every image loaded); the lead looked at the overview and a suite page at both widths.
+- 2026-12-14: the text suites are running on five OpenAI models and Savant in the workspace and on the three Claude models in Actions (`evals/request`, run 49234464404). The workflow does not commit `evals/index.json`: the index is derived, and whoever merges results rebuilds it with `pnpm --filter @gen/evals index`.
+
+### The live SubQ switch (request 8): first attempt failed, cause found
+
+- Live job `9tzbaahgv9v6s92j` (model `savant`, "a small top-down game about a lighthouse keeper's cat who relights three lamps"), 2026-12-14 06:57 UTC: intake answered after 24.3 s with side-view defaults (its model call hit the 24 s cap, so the prompt's words chose), the brief failed after 230 s, the job ended `failed` at 268 s, cost $0.
+- It reproduces in the workspace with the same prompt (`gen --savant`): intake aborted at 24 s, the brief aborted at 130 s and its fallback at 100 s. So it is neither the Lambda nor the key.
+- Cause: Savant's speed. One call alone, nothing else on the account from this machine: 5,570 output tokens (3,392 thinking) in 102 s, 55 tokens a second. The profile in `providers/subq.ts` was tuned on 2026-12-03 at 120 to 170. Intake needs about 3,800 output tokens and a brief 6,000 to 14,000, so neither fits its cap. With four calls open each ran at 45 to 55 tokens a second.
+- The worker's log had no line about the provider (the lead read it). Fixed in `4bf57eb`: every failed model call writes one line, `[models] call failed: provider=... model=... role=... stage=... ms=... error=timeout|HTTP 429|...`, never the prompt, the reply or a key.
+- In progress: `SUBQ_CALL_SCALE` and `SUBQ_DEADLINE_SCALE` (an operator's restatement of Savant's pace, read only when a role is on SubQ) and a local run at four times the caps to see whether a regional game finishes.
+
+### Evidence (rows of docs/feedback/ACCEPTANCE.md)
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 1.1 | `pnpm --filter @gen/evals eval <suite> --model <id>`; dry runs of all five suites in the tests | five suites run from one command and write `evals/runs/<suite>/*.json` and `evals/index.json` | `packages/evals`, `evals/` |
+| 1.2 | `image-gen` on five OpenAI image models; text suites in progress | five image models done; text models and Claude pending | `evals/runs/` |
+| 1.3 | production build and headless check of `/evals` on the real results | passes locally at desktop and phone width; not on the live site yet | `apps/web/app/(site)/evals`, `apps/web/scripts/evals-check.mjs` |
+| 1.4 | the overview's leaderboards | cost, visual complexity, speed in generation, speed in combination, bugs, validity, judged quality, each a number per model with its n; three are still empty until the text and games runs land | `/evals` |
+| 1.5 | every metric has an `about` sentence shown on `/evals/method`; `judge pack` and `judge merge` tested | judging not yet run | `packages/evals/src/judge` |
+| 8.2 | one live Savant job | failed at the brief; cause above | this section |
+| 8.3 | | the switch and the tag exist from the earlier round; a wider choice is not built yet | |

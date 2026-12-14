@@ -340,6 +340,154 @@
      "unit": "usd",
      "better": "lower",
      "kind": "measured"
+    },
+    {
+     "id": "validRenders",
+     "label": "Valid and renders",
+     "about": "1 when the SVG parses, keeps every rule of the brief (allowed elements and attributes only, no text, links or scripts, the stated viewBox) and renders at 128 and 32 pixels.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "category": "validity"
+    },
+    {
+     "id": "parses",
+     "label": "Parses",
+     "about": "1 when the reply is well-formed XML with one root element.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "valid",
+     "label": "Keeps the rules",
+     "about": "1 when the SVG uses only the allowed elements and attributes, has no text, no external or dangling references and the stated viewBox.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "insideShare",
+     "label": "Inside its box",
+     "about": "Share of the drawing's opaque pixels that fall inside the 128 by 128 box, measured on a render with a margin as wide as the box all round.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "nonEmpty",
+     "label": "Not empty",
+     "about": "1 when between 3% and 98% of the 128 pixel render is opaque: neither blank nor a filled square.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "opaqueShare",
+     "label": "Coverage",
+     "about": "Share of the 128 pixel render that is opaque.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "complexity",
+     "label": "Complexity",
+     "about": "One 0 to 1 score: the mean of element count, path commands and colours (log-scaled) and edge density and entropy at game scale. It counts detail, not quality.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "measured",
+     "category": "complexity"
+    },
+    {
+     "id": "elements",
+     "label": "Elements",
+     "about": "Elements in the SVG, the root included.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "pathCommands",
+     "label": "Path commands",
+     "about": "Drawing commands in path data plus the points of polygons and polylines.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "colours",
+     "label": "Colours",
+     "about": "Distinct colours named in fill, stroke and stop-color.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "paletteDistance",
+     "label": "Palette distance",
+     "about": "Mean distance (CIE76 delta E in Lab) from each colour used to the nearest colour of the brief's palette; 0 means only palette colours.",
+     "unit": "ratio",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "bytes",
+     "label": "Bytes",
+     "about": "Size of the SVG text.",
+     "unit": "bytes",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "edgeDensity",
+     "label": "Edge density",
+     "about": "Share of opaque pixels of the 32 pixel render whose Sobel luminance gradient is strong.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "entropy",
+     "label": "Entropy",
+     "about": "Shannon entropy in bits of the luminance histogram of the 32 pixel render's opaque pixels.",
+     "unit": "ratio",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "renderColours",
+     "label": "Rendered colours",
+     "about": "Distinct colours in the 32 pixel render after quantising each channel to 5 bits.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "schemaValid",
+     "label": "Schema first time",
+     "about": "1 when the reply had the schema's shape at the first attempt, with no retry or correction.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "genSeconds",
+     "label": "Drawing seconds",
+     "about": "Seconds of the model call that wrote the SVG, retries included.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured",
+     "category": "speed_generation"
+    },
+    {
+     "id": "dollars",
+     "label": "Dollars",
+     "about": "Metered spend of the call at list prices (the run's usd column, repeated so the cost leaderboard can rank it).",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured",
+     "category": "cost"
     }
    ],
    "limits": [
@@ -403,6 +551,106 @@
      "unit": "usd",
      "better": "lower",
      "kind": "measured"
+    },
+    {
+     "id": "validIds",
+     "label": "Valid ids",
+     "about": "Share of the slots sent to the model that its reply answers with an asset id from that slot's shortlist and of the slot's kind.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "category": "validity"
+    },
+    {
+     "id": "goldAgreement",
+     "label": "Gold agreement",
+     "about": "Share of gold-labelled slots whose final asset is one of the ids the gold set accepts.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "baselineAgreement",
+     "label": "No-model agreement",
+     "about": "The same agreement for the asset job's own offline picks on the same game, so the model can be compared with using no model at all.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "tagOverlap",
+     "label": "Tag overlap",
+     "about": "Mean Jaccard overlap between the words of each slot's look and the words of its final asset's tags.",
+     "unit": "ratio",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "duplicateSprites",
+     "label": "Shared sprites",
+     "about": "Count of named characters (the hero and NPCs) whose final sprite another named character also uses.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "eraMismatch",
+     "label": "Wrong era or place",
+     "about": "Count of final assets whose era tags or biomes fit none of the game's accepted ones (a modern police officer in a fairy-tale village).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "mismatches",
+     "label": "Mismatches",
+     "about": "Shared sprites plus wrong era or place: picks a player would notice as a mistake.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "category": "bugs"
+    },
+    {
+     "id": "changed",
+     "label": "Changed",
+     "about": "Count of slots whose final asset differs from the offline pick the job would use without a model.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "schemaValid",
+     "label": "Schema first time",
+     "about": "1 when the matching reply had the schema's shape at the first attempt, with no retry or correction.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "modelSeconds",
+     "label": "Matching seconds",
+     "about": "Seconds of the matching call itself, retries included: the speed of combining existing art.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured",
+     "category": "speed_combination"
+    },
+    {
+     "id": "slots",
+     "label": "Slots asked",
+     "about": "How many slots the job sent to the model for this game.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "dollars",
+     "label": "Dollars",
+     "about": "Metered spend of the matching call at list prices (the same number as the run's usd column, repeated here so the cost leaderboard can rank it).",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured",
+     "category": "cost"
     }
    ],
    "limits": [
@@ -459,6 +707,113 @@
      "unit": "usd",
      "better": "lower",
      "kind": "measured"
+    },
+    {
+     "id": "validPicks",
+     "label": "Valid picks",
+     "about": "Share of the library elements the model chose whose id is exactly an element of the library.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "category": "validity"
+    },
+    {
+     "id": "picks",
+     "label": "Picks",
+     "about": "Library elements the model chose (behaviour entries with no states of their own).",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "archetypeFit",
+     "label": "On a fitting enemy",
+     "about": "Share of picks placed on an enemy of the game whose archetype the element lists, in a view it is proven in.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "picksKept",
+     "label": "Kept by compile",
+     "about": "Share of picks that compile turned into the element's proven states (the rest were dropped).",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "verified",
+     "label": "Game verified",
+     "about": "1 when the game with the model's answer passed verification, bot playtests included.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "controlVerified",
+     "label": "Control verified",
+     "about": "1 when the same game with the picks removed passed verification: the baseline the picks are judged against.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "unproven",
+     "label": "Picks broke the game",
+     "about": "1 when the game with the picks failed verification while the same game without them passed.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "category": "bugs"
+    },
+    {
+     "id": "picksProven",
+     "label": "Picks proven",
+     "about": "Library behaviours still in the game after a verification it passed: picks the bots played through.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "customBehaviors",
+     "label": "Own behaviours",
+     "about": "Behaviour entries the model wrote with states of its own instead of a library pick.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "offered",
+     "label": "Offered",
+     "about": "Library elements shown to the model for this game.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "schemaValid",
+     "label": "Schema first time",
+     "about": "1 when the encounters reply had the schema's shape at the first attempt, with no retry or correction.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "genSeconds",
+     "label": "Model seconds",
+     "about": "Seconds of the encounters call, retries included.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "dollars",
+     "label": "Dollars",
+     "about": "Metered spend of the call at list prices (the run's usd column, repeated so the cost leaderboard can rank it).",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured",
+     "category": "cost"
     }
    ],
    "limits": [
@@ -519,6 +874,339 @@
      "about": "Metered model spend per item at list prices.",
      "unit": "usd",
      "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "shipped",
+     "label": "Verified game shipped",
+     "about": "Share of prompts that ended in a game the pipeline's own playtest bots finished and shipped; refusals, deadlines and failed repair ladders count as 0.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "category": "validity"
+    },
+    {
+     "id": "gameUsd",
+     "label": "Dollars per game",
+     "about": "Metered model spend for the intake and the whole pipeline of one prompt at list prices, failed games included (the same number as the usd column, as this suite's cost entry).",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured",
+     "category": "cost"
+    },
+    {
+     "id": "gameSeconds",
+     "label": "Seconds per game",
+     "about": "Wall-clock seconds from the intake call to the finished bundle or the failure, failed games included (the same number as the seconds column, as this suite's speed entry).",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured",
+     "category": "speed_generation"
+    },
+    {
+     "id": "errorsBefore",
+     "label": "Errors before repair",
+     "about": "Blocking errors in the game as the models wrote it: static checks run again on the authored sections, plus the errors the first playtest run listed (at most three); a lower bound when a model repair round rewrote the sections before the playtests.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "category": "bugs"
+    },
+    {
+     "id": "worldComplexity",
+     "label": "Visual complexity",
+     "about": "Distinct library assets the bundle uses (alternates included) + distinct decor slots in the built world + entity kinds (enemy, person and boss types and distinct object types) + decor pieces per 1000 tiles, rounded; shipped games only.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "measured",
+     "category": "complexity"
+    },
+    {
+     "id": "pipelineSeconds",
+     "label": "Pipeline seconds",
+     "about": "Seconds on the pipeline's own deadline clock, from the brief to the bundle (no intake); shipped games only.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "passedFirstTime",
+     "label": "Passed first time",
+     "about": "1 when the first full verification (playtests included) passed with no ladder step; static code fixes and static model repairs before it do not count against it.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "fullRuns",
+     "label": "Full verification runs",
+     "about": "Full verifications (static checks, playtests, balance) the repair ladder ran, the first included.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "ladderSteps",
+     "label": "Ladder steps",
+     "about": "Simplification steps the repair ladder took (trim, open, layouts, softer, bare, spine, single, or the open-world mission steps).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "repairRounds",
+     "label": "Model repair rounds",
+     "about": "Rounds in which a model was asked to repair what verification found.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "compileRepairs",
+     "label": "Compile repairs",
+     "about": "Things the compiler fixed or filled in code while turning the models' sections into a game (dropped dead rules, added recipes, stage lines from templates).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "firstRunErrors",
+     "label": "Errors in the first playtest run",
+     "about": "Blocking errors the first full verification listed (it lists at most three); 0 when it passed.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "warnsBefore",
+     "label": "Warnings before repair",
+     "about": "Warnings when the game as written is checked statically again (text, unused flags, unreachable dialogue).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "errorsShipped",
+     "label": "Errors shipped",
+     "about": "Blocking errors left in the shipped game's report, not fixed by code; shipped games only (should be 0).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "warnsShipped",
+     "label": "Warnings shipped",
+     "about": "Warnings left in the shipped game's report and not fixed by code; shipped games only.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "cuts",
+     "label": "Things cut",
+     "about": "Lines in the repair ladder's list of what it cut or changed to make the game playable, plus things static degradation removed before the playtests.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "staticRemovals",
+     "label": "Removed before playtests",
+     "about": "Broken pieces (a quest, a rule, a shop row) static degradation removed before any playtest because no repair fixed them.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "regionsAuthored",
+     "label": "Regions written",
+     "about": "Regions (districts in an open world) of the game as the models wrote it.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "regionsKept",
+     "label": "Regions shipped",
+     "about": "Regions of the shipped game; shipped games only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "regionsKeptShare",
+     "label": "Regions kept",
+     "about": "Regions shipped divided by regions written; shipped games only.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "storyMissionsAuthored",
+     "label": "Story missions written",
+     "about": "Story missions and the finale of an open world as written (the authored sections compiled again); open worlds only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "storyMissionsKept",
+     "label": "Story missions shipped",
+     "about": "Story missions and the finale of the shipped open world; open worlds only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "textIssuesBefore",
+     "label": "Text problems before",
+     "about": "Plain-text check problems (no verb, too wordy, cryptic) in the models' game text before the text pass repaired it.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "textIssuesAfter",
+     "label": "Text problems after",
+     "about": "Plain-text check problems left after the text pass's rewrites and templates.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "comprehensionPassed",
+     "label": "Comprehension passed",
+     "about": "Share of the text pass's comprehension checks (a small model reading the opening cold: goal, first step, place) that passed; usually a first look and, after a repair, a second.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "calls",
+     "label": "Model calls",
+     "about": "Text, vision and moderation calls the intake and the pipeline made, retries included.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "tokensOut",
+     "label": "Output tokens",
+     "about": "Output tokens of every call (thinking included where the provider counts it).",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "failedCalls",
+     "label": "Failed calls",
+     "about": "Calls that ended in an error (timeout, HTTP error, unparsable reply, refusal).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "schemaSlips",
+     "label": "Schema slips",
+     "about": "Replies that did not match the requested JSON schema (router notes \"did not match\"), schemas a provider's strict mode rejected at every level, and failed calls whose error names JSON or the schema.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "retries",
+     "label": "Corrective retries",
+     "about": "Calls asked again: after a reply that did not match its schema (\"asked again\"), or after a failed call followed by another call with the same label.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "truncatedCalls",
+     "label": "Replies cut off",
+     "about": "Calls that stopped at their output allowance (stop reason max_tokens, length or incomplete).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "degradedStages",
+     "label": "Stages on defaults",
+     "about": "Pipeline stages that fell back to code defaults or a weaker path, by the pipeline's own notes (a fill stage failed, a skeleton part failed, a brief by the fallback model, asset matching by offline search).",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "slotsResolved",
+     "label": "Art slots filled",
+     "about": "Art slots in the shipped bundle that have an asset; shipped games only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "slotsGenerated",
+     "label": "Art slots generated",
+     "about": "Art slots filled by an image generated for this game (0 here: images are off); shipped games only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "slotsMissing",
+     "label": "Art slots missing",
+     "about": "Slots the shipped game needs art for (the pipeline's own slot list) with no asset in the bundle; shipped games only.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "distinctAssets",
+     "label": "Distinct assets",
+     "about": "Different library assets the bundle uses, alternates included; shipped games only.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "decorCount",
+     "label": "Decor pieces",
+     "about": "Decor placed in the shipped game's built world (every area, on the spec's own seed); shipped games only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "decorPer1000Tiles",
+     "label": "Decor density",
+     "about": "Decor pieces per 1000 tiles of the built world's areas; shipped games only.",
+     "unit": "ratio",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "distinctDecorSlots",
+     "label": "Decor kinds",
+     "about": "Distinct decor slot keys in the built world; shipped games only.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "entityKinds",
+     "label": "Entity kinds",
+     "about": "Enemy, person and boss types plus distinct object types in the shipped spec; shipped games only.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "checklistPassed",
+     "label": "Design checklist",
+     "about": "Share of the brief's design checklist items the shipped game meets; shipped games only.",
+     "unit": "share",
+     "better": "higher",
      "kind": "measured"
     }
    ],
@@ -1411,7 +2099,632 @@
      "n": 9
     }
    }
+  },
+  {
+   "id": "vector--gpt-6-luna--20261214-7a4c85f",
+   "file": "runs/vector/gpt-6-luna--20261214-7a4c85f.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6-luna"
+    }
+   },
+   "date": "2026-12-14T07:20:29.093Z",
+   "commit": "7a4c85f5a0bedb5498bd9c63d9def7e503375f69",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.0067,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 1293.9375,
+     "min": 499,
+     "max": 2379,
+     "n": 16
+    },
+    "colours": {
+     "mean": 5.1875,
+     "min": 4,
+     "max": 6,
+     "n": 16
+    },
+    "complexity": {
+     "mean": 0.723619,
+     "min": 0.6243,
+     "max": 0.8243,
+     "n": 16
+    },
+    "dollars": {
+     "mean": 0.000417,
+     "min": 0.000154,
+     "max": 0.000715,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.615781,
+     "min": 0.3407,
+     "max": 0.7884,
+     "n": 16
+    },
+    "elements": {
+     "mean": 15.375,
+     "min": 6,
+     "max": 41,
+     "n": 16
+    },
+    "entropy": {
+     "mean": 5.30495,
+     "min": 4.6025,
+     "max": 6.4064,
+     "n": 16
+    },
+    "genSeconds": {
+     "mean": 4.702438,
+     "min": 1.676,
+     "max": 8.318,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.997575,
+     "min": 0.9616,
+     "max": 1,
+     "n": 16
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.388162,
+     "min": 0.1876,
+     "max": 0.6995,
+     "n": 16
+    },
+    "paletteDistance": {
+     "mean": 0.529775,
+     "min": 0,
+     "max": 8.4764,
+     "n": 16
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 38.125,
+     "min": 11,
+     "max": 102,
+     "n": 16
+    },
+    "renderColours": {
+     "mean": 66.4375,
+     "min": 46,
+     "max": 105,
+     "n": 16
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 4.718125,
+     "min": 1.69,
+     "max": 8.34,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.000418,
+     "min": 0.00015,
+     "max": 0.00072,
+     "n": 16
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    }
+   }
+  },
+  {
+   "id": "vector--gpt-6.1-terra--20261214-5428a42",
+   "file": "runs/vector/gpt-6.1-terra--20261214-5428a42.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.1-terra",
+    "label": "GPT-6.1 Terra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.1-terra"
+    }
+   },
+   "date": "2026-12-14T07:21:48.189Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.1227,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 1137.5,
+     "min": 386,
+     "max": 2205,
+     "n": 16
+    },
+    "colours": {
+     "mean": 4.8125,
+     "min": 3,
+     "max": 6,
+     "n": 16
+    },
+    "complexity": {
+     "mean": 0.701106,
+     "min": 0.5972,
+     "max": 0.8336,
+     "n": 16
+    },
+    "dollars": {
+     "mean": 0.007668,
+     "min": 0.004072,
+     "max": 0.012586,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.591325,
+     "min": 0.3081,
+     "max": 0.8014,
+     "n": 16
+    },
+    "elements": {
+     "mean": 13.8125,
+     "min": 4,
+     "max": 39,
+     "n": 16
+    },
+    "entropy": {
+     "mean": 5.101225,
+     "min": 4.2886,
+     "max": 6.2576,
+     "n": 16
+    },
+    "genSeconds": {
+     "mean": 12.015875,
+     "min": 5.983,
+     "max": 20.92,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.996575,
+     "min": 0.9705,
+     "max": 1,
+     "n": 16
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.46705,
+     "min": 0.2444,
+     "max": 0.7462,
+     "n": 16
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 16
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 45.4375,
+     "min": 9,
+     "max": 112,
+     "n": 16
+    },
+    "renderColours": {
+     "mean": 66,
+     "min": 34,
+     "max": 107,
+     "n": 16
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 12.038125,
+     "min": 6,
+     "max": 20.96,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.00767,
+     "min": 0.00407,
+     "max": 0.01259,
+     "n": 16
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    }
+   }
+  },
+  {
+   "id": "vector--gpt-6.2-astra--20261214-5428a42",
+   "file": "runs/vector/gpt-6.2-astra--20261214-5428a42.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-astra",
+    "label": "GPT-6.2 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T07:22:59.978Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 10,
+   "okItems": 10,
+   "spendUsd": 0.295,
+   "latest": false,
+   "summary": {
+    "bytes": {
+     "mean": 1266.4,
+     "min": 615,
+     "max": 2020,
+     "n": 10
+    },
+    "colours": {
+     "mean": 5.7,
+     "min": 4,
+     "max": 6,
+     "n": 10
+    },
+    "complexity": {
+     "mean": 0.78926,
+     "min": 0.7006,
+     "max": 0.8384,
+     "n": 10
+    },
+    "dollars": {
+     "mean": 0.029506,
+     "min": 0.013624,
+     "max": 0.045424,
+     "n": 10
+    },
+    "edgeDensity": {
+     "mean": 0.70431,
+     "min": 0.4588,
+     "max": 0.8108,
+     "n": 10
+    },
+    "elements": {
+     "mean": 18.1,
+     "min": 10,
+     "max": 29,
+     "n": 10
+    },
+    "entropy": {
+     "mean": 5.68482,
+     "min": 5.2034,
+     "max": 6.4245,
+     "n": 10
+    },
+    "genSeconds": {
+     "mean": 15.1883,
+     "min": 5.958,
+     "max": 20.738,
+     "n": 10
+    },
+    "insideShare": {
+     "mean": 0.99491,
+     "min": 0.9732,
+     "max": 1,
+     "n": 10
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    },
+    "opaqueShare": {
+     "mean": 0.39429,
+     "min": 0.2261,
+     "max": 0.7461,
+     "n": 10
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 10
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    },
+    "pathCommands": {
+     "mean": 59.8,
+     "min": 15,
+     "max": 120,
+     "n": 10
+    },
+    "renderColours": {
+     "mean": 87,
+     "min": 44,
+     "max": 131,
+     "n": 10
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    },
+    "seconds": {
+     "mean": 15.205,
+     "min": 5.97,
+     "max": 20.76,
+     "n": 10
+    },
+    "usd": {
+     "mean": 0.029503,
+     "min": 0.01362,
+     "max": 0.04542,
+     "n": 10
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 10
+    }
+   }
+  },
+  {
+   "id": "vector--gpt-6.2-sol--20261214-7a4c85f",
+   "file": "runs/vector/gpt-6.2-sol--20261214-7a4c85f.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-sol"
+    }
+   },
+   "date": "2026-12-14T07:20:57.149Z",
+   "commit": "7a4c85f5a0bedb5498bd9c63d9def7e503375f69",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.0907,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 971.9375,
+     "min": 356,
+     "max": 1557,
+     "n": 16
+    },
+    "colours": {
+     "mean": 5.25,
+     "min": 4,
+     "max": 6,
+     "n": 16
+    },
+    "complexity": {
+     "mean": 0.709438,
+     "min": 0.5803,
+     "max": 0.8351,
+     "n": 16
+    },
+    "dollars": {
+     "mean": 0.005669,
+     "min": 0.002586,
+     "max": 0.009236,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.609606,
+     "min": 0.3,
+     "max": 0.864,
+     "n": 16
+    },
+    "elements": {
+     "mean": 12.5,
+     "min": 5,
+     "max": 22,
+     "n": 16
+    },
+    "entropy": {
+     "mean": 5.217938,
+     "min": 4.0417,
+     "max": 6.2923,
+     "n": 16
+    },
+    "genSeconds": {
+     "mean": 8.473563,
+     "min": 3.226,
+     "max": 13,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.999375,
+     "min": 0.99,
+     "max": 1,
+     "n": 16
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.478688,
+     "min": 0.2528,
+     "max": 0.7217,
+     "n": 16
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 16
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 37.875,
+     "min": 11,
+     "max": 96,
+     "n": 16
+    },
+    "renderColours": {
+     "mean": 70.125,
+     "min": 30,
+     "max": 125,
+     "n": 16
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 8.49125,
+     "min": 3.24,
+     "max": 13.02,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.005671,
+     "min": 0.00259,
+     "max": 0.00924,
+     "n": 16
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    }
+   }
   }
  ],
- "totalSpendUsd": 1.7684
+ "totalSpendUsd": 2.2835
 }
