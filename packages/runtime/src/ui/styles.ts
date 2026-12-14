@@ -153,8 +153,9 @@ const play = css`
 .gx-interact small{color:var(--gx-ink-dim);font-weight:600}
 .gx-boss{width:100%;display:flex;flex-direction:column;gap:.25em;animation:gx-rise .35s ease both}
 .gx-boss-head{display:flex;align-items:baseline;justify-content:space-between;gap:1em;color:var(--gx-float-ink);text-shadow:var(--gx-float-shadow)}
-.gx-boss-name{font-size:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gx-boss-title{font-size:.8em;font-style:italic;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The name is never cut: it keeps its width (and wraps if the bar is narrower than it); the title gives way. */
+.gx-boss-name{font-size:1.2em;flex:none;max-width:100%;overflow-wrap:anywhere}
+.gx-boss-title{font-size:.8em;font-style:italic;opacity:.85;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gx-boss .gx-bar{height:1em;box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 1.5px rgba(0,0,0,.55),0 0 0 2.5px rgba(255,255,255,.22)}
 .gx-boss .gx-bar-fill{background:var(--gx-boss)}
 .gx-boss-pips{display:flex;gap:.3em;align-items:center}
@@ -441,6 +442,8 @@ const guidance = css`
 .gx-sum-goal p{font-weight:600;margin-top:.15em}
 .gx-sum-next{padding:.45em .65em .5em;border-radius:calc(var(--gx-radius) * .8);background:var(--gx-accent-soft);border-left:3px solid var(--gx-accent)}
 .gx-sum-next-text{font-weight:700;font-size:1.05em;margin-top:.1em}
+.gx-sum-then{font-size:.9em;margin-top:.3em;color:var(--gx-ink-dim)}
+.gx-sum-then b{font-size:.84em;letter-spacing:.12em;text-transform:uppercase;color:var(--gx-accent)}
 .gx-sum-quests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45em}
 .gx-sum-quests li{display:flex;flex-direction:column;gap:.05em;font-size:.92em}
 .gx-sum-qt{display:flex;align-items:center;gap:.4em;font-size:.76em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gx-ink-dim)}
@@ -457,6 +460,16 @@ const guidance = css`
 .gx-ui[data-kind="touch"] .gx-center:has(.gx-brief){top:12cqh}
 /* The column's right edge stays left of the widest tracker (21em of quests, the buttons, the edge). */
 .gx-tc{width:min(30em,44cqw,112cqw - 51em)}
+/* A window that is tall or narrow for its text size (a portrait monitor, half a screen, 4:3): the term above
+   fell to a few pixels there and the boss bar could not be seen. Such a window gets fixed shares instead: the
+   status column to 22cqw, the centre column from 23cqw to 57cqw, the tracker 28cqw and its buttons after it. */
+@container (max-aspect-ratio:3/2){
+  .gx-tl{max-width:22cqw}
+  .gx-tc{left:40cqw;width:min(30em,34cqw)}
+  .gx-quests{max-width:min(21em,28cqw);min-width:min(13em,28cqw)}
+  /* The narrower column wraps its hint to more lines: the banners start lower. */
+  .gx-ui .gx-tc.has-boss~.gx-center{top:calc(var(--gx-et) + 17em)}
+}
 /* #126: the boss bar and its caption head the top-centre column (play/layout.ts, bossSlot); the
    banners start below the tallest column (bar, caption, wave counter, a two-line hint). */
 .gx-tc.has-boss .gx-boss{width:100%}

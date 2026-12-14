@@ -42,6 +42,10 @@ const port = Number(arg("port", "5191"));
 const SIZES = {
   desktop: { width: 1280, height: 800, touch: false },
   phone: { width: 844, height: 390, touch: true },
+  // Windows tall or narrow for their text size (review A1: the top-centre column fell to a few pixels there).
+  tall: { width: 960, height: 1080, touch: false },
+  small: { width: 800, height: 600, touch: false },
+  xga: { width: 1024, height: 768, touch: false },
 };
 
 await mkdir(out, { recursive: true });
@@ -126,6 +130,11 @@ async function run(game, sizeName) {
   if (sz.touch) await page.touchscreen.tap(sz.width * 0.5, sz.height * 0.3);
   await waitTicks(90);
   const kind = await ctl(() => document.querySelector(".gx-ui")?.getAttribute("data-kind"));
+  // The phone run must be reading the touch layout, or its boxes say nothing about a phone.
+  if (sz.touch) {
+    const touchUp = await ctl(() => !!document.querySelector(".gx-touch"));
+    say(kind === "touch" && touchUp, `${tag} touch-layout`, kind === "touch" && touchUp ? "the HUD is in its touch layout and the touch controls are present" : `data-kind is ${kind}, touch controls ${touchUp ? "present" : "absent"}`);
+  }
 
   const bossName = await ctl((ref) => document.querySelector("[data-gen-player]").__genPlayer.spec.bosses.find((b) => b.id === ref)?.name ?? ref, g.boss);
   const publish = (events) => ctl((ev) => {
@@ -165,6 +174,15 @@ async function run(game, sizeName) {
       const ys = side ? [pe.y - 0.6] : [b.y + b.h * 0.8, b.y + b.h * 0.65, b.y + b.h * 0.5];
       const y = ys.find((yy) => !p.sim.solidAt(x, yy) && !p.sim.solidAt(x, yy - 0.5));
       if (y !== undefined) out.push({ x, y });
+      // Top view (review A8): also the lowest row the player can stand on, where the bottom stack is nearest.
+      if (!side) {
+        for (let yy = b.y + b.h - 0.5; yy > b.y + b.h * 0.8; yy -= 0.5) {
+          if (!p.sim.solidAt(x, yy) && !p.sim.solidAt(x, yy - 0.5)) {
+            out.push({ x, y: yy, lowest: true });
+            break;
+          }
+        }
+      }
     }
     return out;
   }, SAMPLES);
@@ -173,6 +191,8 @@ async function run(game, sizeName) {
     await ctl((pos) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject({ pos }), spots[i]);
     await waitTicks(45);
     await publish([bark]);
+    // The caption is drawn on the HUD's next frame, which software rendering can delay: wait for it, then assert it below.
+    await page.waitForSelector(".gx-bark", { timeout: 20000 }).catch(() => null);
     await page.waitForTimeout(150);
     const r = await ctl((sel) => {
       const p = document.querySelector("[data-gen-player]").__genPlayer;
@@ -201,8 +221,11 @@ async function run(game, sizeName) {
         const h = Math.min(rr.bottom, pr.bottom) - Math.max(rr.top, pr.top);
         if (w > 1 && h > 1) hits.push(`${e.className || e.tagName} (${Math.round(w)}x${Math.round(h)})`);
       }
-      return { tick: s.tick, player: [Math.round(pr.left), Math.round(pr.top), Math.round(pr.right), Math.round(pr.bottom)], onScreen: a.visible || b.visible, hits };
+      const cap = document.querySelector(".gx-bark");
+      const capUp = !!cap && !faded(cap) && cap.getBoundingClientRect().height > 2;
+      return { capUp, tick: s.tick, player: [Math.round(pr.left), Math.round(pr.top), Math.round(pr.right), Math.round(pr.bottom)], onScreen: a.visible || b.visible, hits };
     }, COVER);
+    if (!r.capUp) covered.push(`at x ${spots[i].x.toFixed(1)} the bark caption was not up when the boxes were read`);
     if (r.hits.length) covered.push(`at x ${spots[i].x.toFixed(1)} player ${r.player.join(",")} under ${r.hits.join(", ")}`);
     else if (!r.onScreen) covered.push(`at x ${spots[i].x.toFixed(1)} player off screen`);
     await page.screenshot({ path: join(out, `${tag}_fight${i}.png`) });
@@ -210,7 +233,7 @@ async function run(game, sizeName) {
   const ok = !covered.length && spots.length >= Math.min(3, SAMPLES);
   say(ok, `${tag} player-clear (${kind})`, covered.length
     ? `${covered.length} of ${spots.length} places: ${covered.slice(0, 3).join("; ")}`
-    : `the player is clear of every HUD box at ${spots.length} places across the ${bossName} room`);
+    : `the player is clear of every HUD box at ${spots.length} places across the ${bossName} room${spots.some((p) => p.lowest) ? ` (${spots.filter((p) => p.lowest).length} on the lowest walkable row)` : ""}`);
 
   // ---- no-collisions: everything the fight can show at once, the sim held still.
   await ctl(() => {
@@ -262,6 +285,16 @@ async function run(game, sizeName) {
     const shown = ["gx-boss", "gx-bark", "gx-wave", "gx-hint", "gx-banner"].filter((c) => !els.some((x) => x.e.classList.contains(c)));
     return { out, missing: shown, n: els.length };
   }, MEET);
+  // ---- column: the top-centre column and the boss bar in it keep a readable width at every size.
+  const col = await ctl(() => {
+    const em = parseFloat(getComputedStyle(document.querySelector(".gx-ui")).fontSize);
+    const root = document.querySelector(".gx-root").getBoundingClientRect();
+    const box = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r ? [Math.round(r.left - root.left), Math.round(r.top - root.top), Math.round(r.width), Math.round(r.height)] : null; };
+    const name = document.querySelector(".gx-boss-name");
+    return { em, root: [Math.round(root.width), Math.round(root.height)], tc: box(".gx-tc"), boss: box(".gx-boss"), tl: box(".gx-tl"), quests: box(".gx-quests"), nameCut: !!name && name.scrollWidth > name.clientWidth + 1 };
+  });
+  const colOk = !!col.tc && !!col.boss && col.tc[2] >= 12 * col.em && col.boss[2] >= 12 * col.em && col.boss[0] >= 0 && col.boss[0] + col.boss[2] <= col.root[0] && !col.nameCut;
+  say(colOk, `${tag} column (${kind})`, `em ${col.em.toFixed(1)} px; column [x,y,w,h] ${JSON.stringify(col.tc)}, boss bar ${JSON.stringify(col.boss)}, status ${JSON.stringify(col.tl)}, tracker ${JSON.stringify(col.quests)}${col.nameCut ? "; the boss's name is cut" : ""}`);
   await page.screenshot({ path: join(out, `${tag}_all.png`) });
   say(!hits.out.length && !hits.missing.length, `${tag} no-collisions (${kind})`,
     hits.out.length ? hits.out.join("; ") : hits.missing.length ? `not shown: ${hits.missing.join(", ")}` : `${hits.n} boxes up at once, none intersect`);

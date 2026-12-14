@@ -8,6 +8,7 @@ export function ObjectivesSummary({ compact }: { compact?: boolean }): ReactElem
   const { spec, state, notices } = useHud();
   const goal = goalText(spec);
   const step = nextStep(state);
+  const after = state.guide?.after?.find((x) => x.trim());
   // When the next step is the main quest's own stage, "Next" already says it.
   const quests = activeQuests(state.quests, notices.questFlash).filter((q) => !(q.main && step && !step.detour));
   return (
@@ -23,6 +24,8 @@ export function ObjectivesSummary({ compact }: { compact?: boolean }): ReactElem
           <span className="gx-card-k"><Icon name="crit" />Next</span>
           <p className="gx-sum-next-text">{step.instruction}</p>
           {step.reason ? <p className="gx-next-why">{step.reason}</p> : null}
+          {/* The step after this one, whole: the play HUD's "Then" line shows two lines of it at most. */}
+          {after ? <p className="gx-sum-then" data-testid="summary-then"><b>Then</b> {after}</p> : null}
         </div>
       ) : null}
       {quests.length ? (

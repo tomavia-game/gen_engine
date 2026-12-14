@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { LANES, Notices, cardsWait } from "./notices";
+import { LANES, Notices, cardRank, cardsWait } from "./notices";
 import type { OpenView } from "@gen/spec";
 import { cropCss, portraitCrop, resolveSlot } from "./assets";
 
@@ -20,6 +20,44 @@ describe("notices", () => {
     c.advance(LANES.major.min + 1);
     n.tick();
     expect(n.visible("major").map((x) => x.title)).toEqual(["Two"]);
+  });
+
+  it("a full card queue drops its least important card, not the mission-passed card that came first", () => {
+    const c = clock();
+    const n = new Notices(c.now);
+    n.push("major", { title: "Showing" });
+    n.push("major", { key: "mission:m1", title: "Dock Run", sub: "Mission passed", tone: "good", body: "+$400" });
+    for (const t of ["Harbor Row", "Old Quarter", "Wave 2", "The Heights"]) n.push("major", { title: t });
+    expect(n.queuedCount("major")).toBe(LANES.major.queue);
+    const order: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      c.advance(LANES.major.max + 1);
+      n.tick();
+      const v = n.visible("major")[0];
+      if (v && order[order.length - 1] !== v.title) order.push(v.title);
+    }
+    // The oldest plain banner went; the reward card is shown in its turn.
+    expect(order).toEqual(["Dock Run", "Old Quarter", "Wave 2", "The Heights"]);
+  });
+
+  it("with only cards of one rank the oldest goes, as before", () => {
+    const n = new Notices(clock().now);
+    for (const t of ["A", "B", "C", "D", "E", "F"]) n.push("major", { title: t });
+    expect(n.queuedCount("major")).toBe(LANES.major.queue);
+    expect(cardRank({ key: "x", tone: "good" })).toBeGreaterThan(cardRank({ key: "x", kind: "objective" }));
+    expect(cardRank({ key: "x", kind: "objective" })).toBeGreaterThan(cardRank({ key: "x" }));
+  });
+
+  it("a briefing hidden behind a panel does not take the key; on screen it does", () => {
+    const n = new Notices(clock().now);
+    n.brief();
+    n.setHeld(true);
+    expect(n.dismissSeenBriefing()).toBe(false);
+    expect(n.visible("major").some((x) => x.kind === "briefing")).toBe(true);
+    n.setHeld(false);
+    expect(n.dismissSeenBriefing()).toBe(true);
+    expect(n.visible("major").some((x) => x.kind === "briefing")).toBe(false);
+    expect(n.dismissSeenBriefing()).toBe(false);
   });
 
   it("merges repeated toasts instead of stacking them", () => {

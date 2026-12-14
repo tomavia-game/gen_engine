@@ -10,6 +10,7 @@ import { HUD_CSS } from "./styles";
 import { OPEN_CSS } from "./open/styles";
 import { CLARITY_CSS } from "./open/flesh/ClarityHud";
 import { placeLabel } from "./open/status";
+import { FLESH_CSS } from "./open/flesh/fleshStyle";
 
 /** Every declaration block whose selector list names `selector` exactly. */
 function rules(css: string, selector: string): string[] {
@@ -30,10 +31,15 @@ describe("lines that wrap rather than cut (#141, #140)", () => {
     for (const body of r) expect(body).not.toMatch(CUTS);
   });
 
-  it("the open world's Then line has no line clamp, on any screen", () => {
+  it("the open world's Then line wraps to two lines at most, never one, and the pause summary shows it whole", () => {
     const r = rules(CLARITY_CSS, ".gx-cl-after");
     expect(r.length).toBeGreaterThan(1);
-    for (const body of r) expect(body).not.toMatch(CUTS);
+    for (const body of r) expect(body).not.toMatch(/white-space:\s*nowrap|text-overflow:\s*ellipsis/);
+    const clamps = r.flatMap((body) => [...body.matchAll(/line-clamp:\s*(\d+)/g)].map((m) => Number(m[1])));
+    expect(clamps.length).toBeGreaterThan(0);
+    for (const n of clamps) expect(n).toBe(2);
+    for (const body of rules(HUD_CSS, ".gx-sum-then")) expect(body).not.toMatch(CUTS);
+    expect(rules(HUD_CSS, ".gx-sum-then").length).toBeGreaterThan(0);
   });
 
   it("the place label under the minimap wraps", () => {
@@ -52,5 +58,13 @@ describe("lines that wrap rather than cut (#141, #140)", () => {
     expect(placeLabel("Velvet Room", "Pier Row")).toEqual({ text: "Inside Velvet Room", long: true });
     expect(placeLabel("", "Pier Row")).toEqual({ text: "Pier Row", long: false });
     expect(placeLabel("Gull Hall", "Old Quarter")).toEqual({ text: "Inside Gull Hall", long: false });
+  });
+
+  it("on touch the open world's top cards start below a boss bar that is up (review A2)", () => {
+    const r = rules(FLESH_CSS, '.gx-ui[data-kind="touch"]:has(.gx-bc .gx-boss) .gx-ow .gx-fl-top');
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatch(/top:calc\(var\(--gx-et\) \+ 9\.6em\)/);
+    // It must come after the plain touch rule to win at the same weight of selector or more.
+    expect(FLESH_CSS.indexOf(":has(.gx-bc .gx-boss)")).toBeGreaterThan(FLESH_CSS.indexOf('.gx-ow[data-kind="touch"] .gx-fl-top{top:calc(var(--gx-et) + .4em)'));
   });
 });

@@ -97,6 +97,18 @@ const BRIEFING_COVERS_MS = 2000;
 
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
+/**
+ * How much a waiting card matters when the queue is full (review of the HUD hand-in: the oldest card was
+ * dropped, which could be "Mission passed" with its reward). 3: a result the player earned (a passed or
+ * failed mission, a boss defeated). 2: what to do or what changed (an objective, the briefing, an act, a new
+ * ability, a boss's entrance). 1: where you are and what is coming (a region banner, a wave).
+ */
+export function cardRank(n: Pick<Notice, "key" | "kind" | "tone">): number {
+  if (n.key.startsWith("mission:") || n.tone === "good") return 3;
+  if (n.kind || n.tone === "ability" || n.tone === "boss") return 2;
+  return 1;
+}
+
 export class Notices {
   private shown: Record<Lane, Notice[]> = { major: [], quest: [], minor: [], hint: [], bark: [] };
   private queued: Record<Lane, Notice[]> = { major: [], quest: [], minor: [], hint: [], bark: [] };
@@ -221,7 +233,12 @@ export class Notices {
       this.show(lane, notice);
     } else {
       this.queued[lane].push(notice);
-      if (this.queued[lane].length > rule.queue) this.queued[lane].shift();
+      if (this.queued[lane].length > rule.queue) {
+        // A full card queue loses its least important card, the oldest of those; the other lanes lose their oldest.
+        const q = this.queued[lane];
+        const low = lane === "major" ? Math.min(...q.map(cardRank)) : 0;
+        q.splice(lane === "major" ? q.findIndex((n) => cardRank(n) === low) : 0, 1);
+      }
       if (!this.isHeld(lane)) for (const s of this.shown[lane]) s.until = Math.min(s.until, Math.max(t, s.shownAt + (s.minMs ?? rule.min)));
     }
     this.changed();
@@ -239,6 +256,19 @@ export class Notices {
         return;
       }
     }
+  }
+
+  /**
+   * Put the opening briefing away on the player's key. Only a briefing on screen takes the key: while the
+   * card lane is held behind a panel the card is not drawn, and a card the player cannot see must not be
+   * dismissed by a press meant for the panel.
+   */
+  dismissSeenBriefing(): boolean {
+    if (this.held) return false;
+    const brief = this.shown.major.find((n) => n.kind === "briefing");
+    if (!brief) return false;
+    this.dismiss(brief.id);
+    return true;
   }
 
   private promote(lane: Lane): boolean {

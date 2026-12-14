@@ -53,3 +53,26 @@ Player-facing changes outside the three issues' words, each needed by their chec
 - A 44-character title takes three lines in the parchment theme on a phone held sideways (two elsewhere).
 - The touch layout reads three more measured positions (`--gx-fl-clusterright`, `--gx-fl-panelleft`, and the cluster's bottom for `--gx-fl-coltop`), polled every 400 ms as before, so a box can sit wrong for up to 0.4 s after the cluster or the panel changes size.
 - A call holds every card, the act banner and the briefing included, for as long as it is on screen (calls last seconds, `STORY.callBase` plus `callPerChar`).
+
+## After the review of hand-in 2 (docs/feedback/reviews/m2-controls-hud.md)
+
+What was changed for each finding, and what was not. "Checked in a browser" means a step of `packages/runtime/scripts/boss-hud-check.mjs` or the site flow read real boxes; "rule test" means only a unit test on the style rule or the logic.
+
+| Finding | What was done | How it is held |
+|---|---|---|
+| A1 (MAJOR): the top-centre column fell to a few pixels in tall or narrow desktop windows | A window with an aspect of 3:2 or less gets fixed shares (`styles.ts`, `@container (max-aspect-ratio:3/2)`): status column at most 22cqw, the centre column 23cqw to 57cqw (`min(30em,34cqw)` wide), the tracker `min(21em,28cqw)` and its buttons after it; banners start 17em down in a boss fight because the narrower column wraps its hint. Nothing overlaps: the status column and the tracker shrink (their text wraps), they are not covered. Wider windows (1280x800, the phone) are untouched, so no existing flow box moved. The boss's name is no longer cut at any size: it keeps its width and wraps, and the title beside it gives way. | Checked in a browser: `boss-hud-check.mjs --sizes tall,small,xga` (960x1080, 800x600, 1024x768), new step `column` reads the column's and the boss bar's boxes, with `player-clear` and `no-collisions` at the same sizes. Figures in the log below. |
+| A2: on touch an open-world boss bar and the toasts share a band | The top cards (call, street event, toasts) start below the boss stack while a boss bar is up on touch (`fleshStyle.ts`). | Rule test only (`wrap.test.ts`). **Not checked in a browser**: no check puts an open world in a boss fight. |
+| Card queue drops the oldest card | A full queue drops its least important card, the oldest of those (`cardRank` in `notices.ts`: earned results last to go, then what to do, then where you are). | `notices.test.ts`: five waiting cards, the first "Mission passed", which is shown in its turn. |
+| A hidden briefing can be dismissed by Enter | Enter dismisses the briefing only while it is drawn (`dismissSeenBriefing`: not while the card lane is held behind a panel). | `notices.test.ts`. |
+| The "Then" line has no length limit | Two lines, then cut; the whole line is in the pause menu's and the help panel's summary under "Next" (`screens/Summary.tsx`). This replaces hand-in 2's "no clamp". | `wrap.test.ts` (clamp is 2, never one line; the summary line is not cut). Not checked in a browser. |
+| A8: top view never sampled on the lowest row | `boss-hud-check.mjs` adds the lowest walkable row at every sampled x in top view. | Checked in a browser, 2D renderer only. **The diorama renderer is unchecked.** |
+| Missing assertions | The phone run asserts the touch layout and the touch controls before reading boxes (step `touch-layout`); `player-clear` asserts the bark caption is up at every read (it waits for the caption first: under software rendering it was not always drawn 150 ms after the event, which the old check never noticed). | In the script. |
+
+Not fixed, with the size at which it shows (from the review; none re-measured by me):
+
+- A3: on touch, a call plus three toasts plus a street-event card leaves the status column about 60 px at 844x390, so the lower chips (hunger, collectible, sneak badge) are clipped.
+- A4: on desktop the toasts sit in the clipped left column: about 217 px usable at 960x540 and about 92 px at 844x390 with keys, so two or three long toasts clip the chips under them.
+- A5: the open-world centre cap is about 94 px at 900x900, 254 px at 1024x768 and 62 px at 600x900; cards become tall and narrow and a banner title can overflow sideways. A floor alone would put cards over the mission panel, so this needs the centre line moved in such windows, not one rule. The A1 rule above is for regional games' column and does not change this cap.
+- A6: side view without a boss on touch: a two-line defeat bark, a wave chip and a two-line hint end at about 130 px against a banner top of 117 px at 844x390 (needs a hint up at the moment of a defeat).
+- A7: the 12em banner offset in a boss fight on wide windows assumes a one-line bark and a two-line hint; a two-line bark (more than about 45 characters at 1280x720) can reach a banner. Narrow windows now use 17em.
+- Unchecked in a browser: an open-world boss bar, the survival meters, a street-event card, a running mission panel with a timer; the diorama renderer in a top-view boss fight; building rows.

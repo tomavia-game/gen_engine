@@ -30,6 +30,8 @@ export const FLESH_CSS = `
 .gx-fl-bottom>.gx-cl-lesson{width:max-content}
 /* Touch, landscape: the cards between the minimap and the mission panel; the prompt stack low between the two sticks. */
 .gx-ow[data-kind="touch"] .gx-fl-top{top:calc(var(--gx-et) + .4em);left:23cqw;right:31cqw;font-size:.9em}
+/* Review A2: on touch an open-world boss bar and its bark sit in this band (styles.ts lifts .gx-bc to the top). The call and event cards and the toasts start below them. */
+.gx-ui[data-kind="touch"]:has(.gx-bc .gx-boss) .gx-ow .gx-fl-top{top:calc(var(--gx-et) + 9.6em)}
 .gx-ow[data-kind="touch"] .gx-fl-bottom{bottom:calc(var(--gx-eb) + .6em);width:min(24em,44cqw);font-size:.92em}
 .gx-ow[data-kind="touch"] .gx-fl-bottom:has(.gx-stack) .gx-cl-lesson{display:none}
 /* Touch, portrait: the cards under the mission panel, right of the status column; the stack above the left stick, left of the buttons. */
