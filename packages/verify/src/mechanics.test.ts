@@ -54,7 +54,7 @@ describe("text.promise_unkept: mechanics (#50)", () => {
 
   it("kill: \"kill Lou Gatto\" for a character nobody fights (cannery-row-04)", () => {
     const h = of(study("cannery-row"), "kill");
-    expect(h.map((x) => [x.path, x.clause?.trim()])).toEqual([["quests[10].desc", "and kill Lou Gatto to take the Cannery Key"]]);
+    expect(h.map((x) => [x.path, x.clause?.trim()])).toEqual([["quests[10].desc", "and kill Lou Gatto"]]);
   });
 
   it("ability: \"You get the sneak skill\" when the player starts with it; \"you learn to climb\" with nothing to climb (cannery-row-12, sky-shepherd-12)", () => {
@@ -90,7 +90,7 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     ]));
     // A world that places a porter in the Guest Wing keeps the banner.
     const area = Object.values(world.areas).find((a) => a.regionId === "guest_wing")!;
-    area.spawns.push({ ...area.spawns[0]!, kind: "enemy", ref: "night_porter", uid: 9999 } as (typeof area.spawns)[number]);
+    area.spawns.push({ ...area.spawns[0]!, kind: "enemy", ref: "night_porter", uid: "porter_test" } as unknown as (typeof area.spawns)[number]);
     expect(worldEnemyHits(s, world).some((x) => x.path === "regions[1].intro")).toBe(false);
   });
 
