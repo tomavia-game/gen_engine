@@ -19,3 +19,4 @@ export { entitySlots, worldSlotNeeds } from "./assets/slots";
 export { CostMeter } from "./providers/cost";
 export { createModels, resolveRouting } from "./providers/router";
 export type { Models } from "./providers/types";
+export { rebalanceBundle, RebalanceError, BIAS_PREFIX, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";

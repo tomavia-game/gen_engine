@@ -1,0 +1,39 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { GameBundle, GameSpec } from "@gen/spec";
+import { rebalanceBundle, RebalanceError, sameHuman } from "./rebalance";
+
+// The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
+const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
+const ASSETS = { base: "https://cdn.example/lib", slots: { "player.idle": "x" }, assets: [] } as unknown as GameBundle["assets"];
+const shipped = (): GameBundle => ({ spec: raw.spec, assets: ASSETS, balance: raw.balance });
+
+describe("rebalanceBundle", () => {
+  it("re-balances Bit Bounce for the standard profile: same spec and assets, no boss multipliers, a passing human record", async () => {
+    const before = shipped();
+    const specBytes = JSON.stringify(before.spec);
+    const out = await rebalanceBundle(before);
+    expect(out.changed).toBe(true);
+    expect(JSON.stringify(out.bundle.spec)).toBe(specBytes);
+    expect(out.bundle.assets).toBe(ASSETS);
+    expect(out.bundle.balance["metastable.hp"]).toBeUndefined();
+    expect(out.bundle.balance["metastable.damage"]).toBeUndefined();
+    expect(out.bundle.human?.difficulty).toBe("standard");
+    expect(out.bundle.human?.bosses.every((b) => b.verdict !== "hard")).toBe(true);
+    // The input is not touched.
+    expect(before.balance["metastable.hp"]).toBe(3.76);
+
+    // Verified again, nothing changes: the second call reports no change.
+    const again = await rebalanceBundle(out.bundle);
+    expect(again.changed).toBe(false);
+    expect(sameHuman(again.bundle.human, out.bundle.human)).toBe(true);
+  }, 120_000);
+
+  it("a difficulty override sets spec.meta.difficulty and measures with that profile", async () => {
+    const out = await rebalanceBundle(shipped(), { difficulty: "relaxed" });
+    expect(out.bundle.spec.meta.difficulty).toBe("relaxed");
+    expect(out.bundle.human?.profile).toBe("newcomer");
+    expect(out.changed).toBe(true);
+    expect(raw.spec.meta.difficulty).toBe("standard");
+  }, 120_000);
+});
