@@ -34,3 +34,14 @@ describe("survive stage lines name their own n (#108)", () => {
     expect(issue?.fixed).toBe(true);
   });
 });
+
+describe("item.wave_and_chest (#109)", () => {
+  it("warns for each wave reward that is also a treasure beat", () => {
+    expect(codes(pumpkinWatch(), "item.wave_and_chest")).toEqual(["regions[0].beats[4]", "regions[0].beats[5]", "regions[0].beats[8]"]);
+  });
+  it("is quiet once the treasure beats are gone", () => {
+    const s = pumpkinWatch();
+    s.regions[0]!.beats = s.regions[0]!.beats.filter((b) => b.beat !== "treasure");
+    expect(codes(s, "item.wave_and_chest")).toEqual([]);
+  });
+});

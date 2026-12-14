@@ -165,6 +165,7 @@ export function checkWaves(ctx: Ctx): void {
     }
   }
   if (!spec.open) checkBossAfterWaves(ctx);
+  if (!spec.open) checkWaveRewards(ctx);
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (s.objective.type !== "defend" || spec.open) return;
     const path = `quests[${qi}].stages[${si}].objective`;
@@ -204,4 +205,23 @@ function checkBossAfterWaves(ctx: Ctx): void {
       `Quest ${q.id} asks to survive waves before defeating ${st.objective.ref}, but in ${region.id} the boss is in the fight from the start, so the player meets it during the first waves.`,
       `In ${region.id}'s beats put the boss beat after the waves beat (top_arena holds the boss back until the last wave is cleared).`);
   }));
+}
+
+/** A wave's reward (an item a wave_cleared rule gives) that also lies in a chest can be had before the wave (issue #109). */
+function checkWaveRewards(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const gifts = new Map<string, number>();
+  for (const r of spec.rules) if (r.on === "wave_cleared") for (const a of r.do) if (a.do === "give_item" && a.ref && !gifts.has(a.ref)) gifts.set(a.ref, r.n);
+  if (!gifts.size) return;
+  const said = (item: string) => `${item} (given when wave ${gifts.get(item) || "any"} is cleared)`;
+  spec.regions.forEach((r, ri) => r.beats.forEach((b, bi) => {
+    if (b.beat !== "treasure" || !gifts.has(b.ref)) return;
+    ctx.add("item.wave_and_chest", `regions[${ri}].beats[${bi}]`, `${said(b.ref)} is also a treasure in ${r.id}, so it can be picked up before the wave.`,
+      `Remove the treasure beat; the wave rule is its source.`);
+  }));
+  spec.objects.forEach((o, oi) => {
+    if (!o.item || !gifts.has(o.item) || !["chest", "pickup", "breakable"].includes(o.type)) return;
+    ctx.add("item.wave_and_chest", `objects[${oi}].item`, `${said(o.item)} is also in ${o.id}, so it can be had before the wave.`,
+      `Take the item out of ${o.id}; the wave rule is its source.`);
+  });
 }

@@ -581,6 +581,17 @@ const cases: Case[] = [
     want: [{ code: "quest.boss_before_waves", path: "quests[0].stages[6].objective" }],
   },
   {
+    // #109: a wave's reward that also lies in a chest.
+    name: "a wave reward also in a treasure beat", fixture: L,
+    mutate: (s) => {
+      const r = s.regions.find((x) => x.id === "marsh_road")!;
+      r.waves = { count: 2, seconds: 30 };
+      r.beats.splice(1, 0, { beat: "waves", ref: "" }, { beat: "treasure", ref: s.items[0]!.id });
+      s.rules.push({ id: "wave_gift", on: "wave_cleared", ref: "", n: 1, if: [], once: true, do: [{ do: "give_item", ref: s.items[0]!.id, n: 1, at: "", text: "" }] });
+    },
+    want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
+  },
+  {
     // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
     name: "a final choice that decides nothing; a label that spoils it", fixture: L,
     mutate: (s) => {
