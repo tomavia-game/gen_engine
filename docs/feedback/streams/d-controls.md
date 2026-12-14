@@ -100,3 +100,5 @@ $0 so far. Nothing in this stream needs a model call.
 ## Notes and log
 
 - 2026-12-14: design written and pushed.
+- 2026-12-14: step 0 done and pushed (`6952d0a`): `packages/spec/src/controls.ts` with 24 tests (the table, resolution, issues, fitting, presets, editing, labels, the spec field), the optional fields on `GameSpec`, `StartJobRequest`, `PipelineInput`, `SaveControlsRequest`, and the `ControlsChoice` seam in `packages/runtime/src/contracts.ts`. `GameSpec.controls` is read as absent when it does not parse, so a stored game can never fail to load because of it. Lead, F, E and H were told (publish function shape, the creator area, the summary).
+- 2026-12-14: workers A (input), B (pause screen, touch) and C (sheet, server, pipeline, play page) started, each in its own worktree.
