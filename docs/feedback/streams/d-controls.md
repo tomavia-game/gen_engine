@@ -75,7 +75,7 @@ Bindings are static tables in `packages/runtime/src/input/bindings.ts` (classic)
 ### Decisions and their reasons
 
 1. **Sparse overrides, not full maps.** A stored game keeps following engine defaults for everything its creator did not touch, and a player's override survives the creator saving new defaults.
-2. **Vehicle and build rows follow foot rows in this round.** Driving reads the move keys through `drive.ts`; splitting them is a second input model for little gain. The table has the rows and the context, so splitting later is a data change.
+2. **Vehicle and build rows follow foot rows in this round.** Driving reads the move keys through `drive.ts`; splitting them is a second input model for little gain. The table has the rows and the context, so splitting later is a data change. *Superseded in part by design review 15 (see "Own rows for the vehicle and build actions" below): Get out, Handbrake, Horn, Place and Mine have rows of their own; Accelerate, Brake and the steering still follow Move.*
 3. **Fixed: Escape (pause and back), Tab, Enter, mouse wheel, the number keys' weapon slots, the pad's Start, Back and analog triggers while driving.** They are either browser-sensitive or carry tap-and-hold meanings.
 4. **Labels are a module-level view of the bindings in force** (as `setLookLabels` already is), set by the player shell. Two live players on one page would share it; the site never does that (the screenshot taker is hidden and takes no input).
 5. **The server validates against the kind the answers lead to; compile fits again to the kind that was built.** A game that falls back from open world to top view must not ship bindings for actions it lacks.
@@ -118,6 +118,15 @@ $0 so far. Nothing in this stream needs a model call.
   - Worker D's headless check found and fixed four faults in the runtime: focus lost after a capture; a resting mouse stealing menu focus during keyboard navigation (`ui/nav.tsx`, every menu); the remove button on the merged Shift cap removing the wrong key; large touch buttons off screen on a 320 px phone.
   - Study #49: see [d-controls-promises.md](d-controls-promises.md).
 
+### Own rows for the vehicle and build actions (design review 15, worker V)
+
+- **Which rows are their own now:** `exit` (Get out), `handbrake`, `horn`, `place` (Place a block), `mine`, rebindable on keyboard and pad, required in open worlds, with defaults equal to the keys they had: exit E / A, handbrake Shift, Space / B, horn G / RS, place J, LMB / X, RT, mine K, RMB / LT. **Which still follow:** `accelerate`, `brake`, `steer_left`, `steer_right` follow the move rows (the pad's triggers and left stick, fixed), shown read-only as "Same as Move up".
+- **Contexts.** Each action has `contexts` (`foot`, `vehicle`, `build`), checked against the input layer and the sim: Talk and use, Dash, Jump and Sneak are live on foot and in build mode; Attack and Second weapon on foot and in a vehicle (build mode places and mines with their buttons); Get out, Handbrake, Horn and the driving rows only in a vehicle; Place and Mine only in build mode; movement, Special, Use item, Reload, the weapon keys, the prompt's choices, the menus, pause, "What now?" and the camera everywhere (listing more contexts than the sim uses only reports more conflicts). In a side or top view game everything is on foot.
+- **Conflicts by context.** `controlIssues` reports two actions on one input only when they share a context and are not a `CONTROL_SHARED` pair (`mayHoldTogether`); `assignInput` swaps by the same rule. E is Talk and Get out, J Attack and Place, without a conflict. Two pairs were added to `CONTROL_SHARED` for the pad (additive): `option` / `place` (as `option` / `attack`, in build mode) and `horn` / `view` (the right stick click changes the camera on foot and honks in a vehicle; on a keyboard the camera key works in a vehicle too, so it conflicts there).
+- **Stored sets from before.** They could not name the five rows and stay valid. `fitControls` reads one as it was meant: when one of the five, at its default, clashes with such a set, it gets what it followed then (Talk moved to O and Use item put on E: Get out goes to O) instead of the set losing an entry.
+- **Input layer.** Three button maps per device (`CompiledBindings.situations`), the core picks the one of the situation (`setDriving`, new `setBuilding`, both set by `readFrame`); a held input whose button changes with the situation waits for a new press; the pad's horn is the vehicle map's binding, no longer a hard-coded check. At the defaults every input gives the button of before in every situation (`compiled.test.ts`). One deliberate difference: holding the right stick click while getting in no longer honks once (a held input must not fire the new situation's action).
+- **Presets** move the rows with the rows they came from: Arrow keys and Left-handed put Place and Mine on Attack's and Second weapon's keys, Left-handed Get out on Talk's U and the horn on Jump's N; Swapped face buttons swaps Get out and the handbrake (A and B) and Place (Y).
+
 ## Evidence
 
 One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per study issue.
@@ -135,7 +144,7 @@ One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per stu
 ## What is left (after hand-in 2)
 
 - Undo in the in-game Controls screen (the sheet has it).
-- Design review 15: own rows for leaving a vehicle, handbrake, horn, place and remove. Today they follow the on-foot rows.
+- Accelerate, Brake and the steering still follow the move rows (the pad's triggers and stick are fixed); own rows for them would need a second driving input model in `drive.ts`.
 - Design review 31: a test that pins `[data-gen-player].__genPlayer`.
 - Code review 5: the controls route takes the token from the header only.
 - The 409 during a revision reads `game.revisingJobId`; switch to stream E's `activeRevision()` when it is on the integration branch.

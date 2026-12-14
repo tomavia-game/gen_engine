@@ -82,6 +82,84 @@ describe("compiled defaults equal the legacy tables", () => {
   });
 });
 
+describe("the situation maps at the defaults give the buttons of before (design review 15)", () => {
+  // Before the split one table served every situation; in a vehicle the pad's triggers were
+  // left out (`driveButtons`), the right stick click was the horn, and no key or pad button
+  // jumped (Space and B stayed Dash, the handbrake).
+  const legacyVehiclePad = [...OPEN_PAD_BUTTONS.filter(([i]) => i !== Pad.LT && i !== Pad.RT), [Pad.RS, Button.Jump] as const];
+
+  it("on foot is the one table", () => {
+    const c = defaultBindings("open");
+    expect(c.situations.foot.keyButtons).toEqual(c.keyButtons);
+    expect(c.situations.foot.padButtons).toEqual(c.padButtons);
+    expect(c.situations.foot.mouseButtons).toEqual(OPEN_MOUSE_BUTTONS);
+  });
+
+  it("in a vehicle: the same keys and mouse buttons, Space the handbrake, G the horn, RS the horn, X fires, no triggers", () => {
+    const v = defaultBindings("open").situations.vehicle;
+    expect(v.keyButtons).toEqual(nonZero(OPEN_KEY_BUTTONS));
+    expect(v.keyButtons.Space).toBe(Button.Dash);
+    expect(v.keyButtons.ShiftLeft).toBe(Button.Dash);
+    expect(v.keyButtons.KeyG).toBe(Button.Jump);
+    expect(v.keyButtons.KeyE).toBe(Button.Interact);
+    expect(v.keyButtons.KeyJ).toBe(Button.Attack);
+    expect([...v.keyJump]).toEqual([]);
+    expect(v.mouseButtons).toEqual(OPEN_MOUSE_BUTTONS);
+    expect(sortPairs(v.padButtons)).toEqual(sortPairs(legacyVehiclePad));
+    expect(v.padButtons).toContainEqual([Pad.X, Button.Attack]);
+    expect(v.padButtons).toContainEqual([Pad.RS, Button.Jump]);
+    expect(v.padButtons).toContainEqual([Pad.B, Button.Dash]);
+    expect(v.padButtons).toContainEqual([Pad.A, Button.Interact]);
+    expect(v.padButtons.some(([i]) => i === Pad.LT || i === Pad.RT)).toBe(false);
+    expect([...v.padJump]).toEqual([]);
+  });
+
+  it("in build mode: exactly the foot map (Place and Mine sit on Attack's and Second weapon's inputs)", () => {
+    const c = defaultBindings("open");
+    const b = c.situations.build;
+    expect(b.keyButtons).toEqual(c.keyButtons);
+    expect([...b.keyJump]).toEqual(["Space"]);
+    expect(b.mouseButtons).toEqual(OPEN_MOUSE_BUTTONS);
+    expect(sortPairs(b.padButtons)).toEqual(sortPairs(OPEN_PAD_BUTTONS));
+    expect([...b.padJump]).toEqual([Pad.B]);
+    expect(b.padOptions).toEqual(c.padOptions);
+  });
+
+  it("side and top view games have one map", () => {
+    for (const kind of ["side", "top"] as const) {
+      const c = defaultBindings(kind);
+      expect(c.situations.vehicle).toBe(c.situations.foot);
+      expect(c.situations.build).toBe(c.situations.foot);
+    }
+  });
+
+  it("rebinding a vehicle or build row moves only that situation's button", () => {
+    const c = compileBindings(resolveControls("open", {
+      keyboard: { exit: ["KeyO"], handbrake: ["KeyN"], horn: ["KeyH"], help: [], place: ["KeyU"], mine: ["KeyP"], pause: [], option2: [] },
+      gamepad: { horn: ["LB"], prev: [], exit: ["Up"], craft: [] },
+    }));
+    const { foot, vehicle, build } = c.situations;
+    expect(foot.keyButtons.KeyE).toBe(Button.Interact);
+    expect(vehicle.keyButtons.KeyE).toBeUndefined();
+    expect(vehicle.keyButtons.KeyO).toBe(Button.Interact);
+    expect(vehicle.keyButtons.KeyN).toBe(Button.Dash);
+    expect(vehicle.keyButtons.Space).toBeUndefined();
+    expect(vehicle.keyButtons.KeyH).toBe(Button.Jump);
+    expect(vehicle.keyButtons.KeyG).toBeUndefined();
+    expect(build.keyButtons.KeyU).toBe(Button.Attack);
+    expect(build.keyButtons.KeyJ).toBeUndefined();
+    expect(build.keyButtons.KeyP).toBe(Button.Secondary);
+    expect(foot.keyButtons.KeyJ).toBe(Button.Attack);
+    expect(build.mouseButtons).toEqual({ 1: Button.Special });
+    expect(foot.mouseButtons).toEqual(OPEN_MOUSE_BUTTONS);
+    expect(vehicle.padButtons).toContainEqual([Pad.LB, Button.Jump]);
+    expect(vehicle.padButtons.some(([i]) => i === Pad.RS)).toBe(false);
+    expect(vehicle.padButtons).toContainEqual([Pad.Up, Button.Interact]);
+    expect(vehicle.padButtons.some(([i]) => i === Pad.A)).toBe(false);
+    for (const k of ["KeyO", "KeyN", "KeyH", "KeyU", "KeyP"]) expect(c.ownedKeys.has(k), k).toBe(true);
+  });
+});
+
 describe("compiling changed bindings", () => {
   it("moves a key, keeps the fixed keys, and confirm follows interact and attack", () => {
     const c = compileBindings(resolveControls("side", { keyboard: { jump: ["KeyZ"], interact: ["KeyO"], attack: ["Mouse0", "KeyN"] } }));

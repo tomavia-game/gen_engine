@@ -4,7 +4,7 @@
  * edit, removing a key, presets, touch options, reset).
  */
 import { describe, expect, it } from "vitest";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Button, CONTROL_DEFAULTS, controlIssues, mergeControls, resolveControls, type ControlsSpec } from "@gen/spec";
 import { capGroups, controlRows, focusAfterEdit, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, unbindAll, usedActions } from "./controlsEdit";
 import { memoryControls } from "../../dev-ui/controlsMock";
@@ -82,6 +82,28 @@ describe("rows per kind and device", () => {
     expect(row(pad, "craft")).toMatchObject({ editable: true, labels: ["D-Up"] });
     // City has no blocks: no building rows.
     if (!(city.blocks?.length)) expect(kb.map((x) => x.id)).not.toContain("building");
+  });
+
+  it("open world: Get out, Handbrake, Horn, Place and Mine are editable rows on both devices (design review 15)", () => {
+    const vale = OPEN_FIXTURES.open_sundered_vale!;
+    const used = usedActions(vale, -1);
+    for (const device of ["keyboard", "gamepad"] as const) {
+      const g = controlRows("open", device, resolveControls("open"), used);
+      for (const id of ["exit", "handbrake", "horn", "place", "mine"]) expect(row(g, id), `${device} ${id}`).toMatchObject({ editable: true });
+      for (const id of ["accelerate", "brake"]) expect(row(g, id), `${device} ${id}`).toMatchObject({ editable: false });
+      expect(row(g, "exit")!.follows).toBeUndefined();
+    }
+    const kb = controlRows("open", "keyboard", resolveControls("open"), used);
+    expect(row(kb, "exit")!.labels).toEqual(["E"]);
+    expect(row(kb, "handbrake")!.labels).toEqual(["Shift", "Space"]);
+    expect(row(kb, "horn")!.labels).toEqual(["G"]);
+    expect(row(kb, "place")!.labels).toEqual(["J", "LMB"]);
+    expect(row(kb, "mine")!.labels).toEqual(["K", "RMB"]);
+    // Moving Get out leaves Talk and use on E; the line says only what moved.
+    const e = rebind("open", null, null, "keyboard", "exit", 0, "KeyO");
+    expect(e.issues).toEqual([]);
+    expect(e.player).toEqual({ keyboard: { exit: ["KeyO"] } });
+    expect(e.message).toBe("Get out is now O.");
   });
 
   it("every editable row of a kind is an action with its own binding on that device", () => {

@@ -61,7 +61,7 @@ The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/
 
 When the shell passes `HudProps.controls` (a `ControlsChoice`), the pause menu gains a **Controls** button (`data-gx-controls-open`); without it the pause menu is unchanged. The button opens `ui/screens/Controls.tsx`:
 
-- Tabs for Keyboard and mouse, Controller and Touch (`data-gx-ctl-tab`), opening on the device in use. The rows are the action table's actions of the game's kind (`controlRows` in `ui/controlsEdit.ts`), grouped Move, Actions, Menus, Camera, Driving, Building, with their inputs as key caps or pad buttons. Rows a game cannot use are left out where that is cheap to know (`usedActions`: classic buttons by the HUD's button mask and the spec; open worlds without vehicles, blocks or an arsenal). Derived rows (Accelerate, Get out, Place...) are read-only and say which action they follow; a pad's stick, Start and Back rows are read-only.
+- Tabs for Keyboard and mouse, Controller and Touch (`data-gx-ctl-tab`), opening on the device in use. The rows are the action table's actions of the game's kind (`controlRows` in `ui/controlsEdit.ts`), grouped Move, Actions, Menus, Camera, Driving, Building, with their inputs as key caps or pad buttons. Rows a game cannot use are left out where that is cheap to know (`usedActions`: classic buttons by the HUD's button mask and the spec; open worlds without vehicles, blocks or an arsenal). Derived rows (Accelerate, Brake, Steer) are read-only and say which action they follow; Get out, Handbrake, Horn, Place a block and Mine are editable rows of their own; a pad's stick, Start and Back rows are read-only.
 - **Change** (`data-gx-ctl-change`) and **+** (`data-gx-ctl-add`, a second or third key) start `controls.capture(device)`: the row shows "Press a key" (`data-gx-ctl-capture` on the panel), the press is placed with `assignInput`, and the status line (`data-gx-ctl-status`, `ok` or `bad`) says what moved ("Jump is now E. Talk and use moved to Space."). Escape (Start on a pad) stops. **x** (`data-gx-ctl-remove="action:input"`) takes a key off. An edit with issues changes nothing and shows the first issue's message.
 - Presets of the device (`data-gx-ctl-preset`, the matching one pressed), **Reset to this game's controls** (`data-gx-ctl-reset`, `set({})`), the Touch tab's stick side (`data-gx-ctl-stick`) and button size (`data-gx-ctl-size`), and for the game's creator (`controls.saveAsGame`) **Save as this game's controls** (`data-gx-ctl-save`, `busy` while saving; the answer in `data-gx-ctl-saved`). **Back** is `data-gx-ctl-back`.
 - The screen edits the merged set (game, then player) with the `@gen/spec` helpers and hands `set` the player's layer that reproduces it on top of the game's (`playerLayer`).
@@ -151,15 +151,29 @@ static tables exactly (`compiled.test.ts`), so a game without `spec.controls` pl
 The shared inputs come from the data too: a key or pad button bound to Jump and Dash is Dash,
 and Jump while the prompt offers a jump; a pad button bound to a prompt choice and Attack or
 Special is the choice while the prompt shows it. Escape, Tab, Enter, the number keys, the
-wheel, Start, Back, the pedals and the horn on the right stick click are fixed.
+wheel, Start, Back and the pedals are fixed.
+
+Situations (design review 15): an open world compiles one button map per situation, on foot,
+in a vehicle and in build mode (`CompiledBindings.situations`), from the actions live there
+(`ControlAction.contexts` in `@gen/spec`). Get out, Handbrake, Horn, Place a block and Mine
+are rows of their own on both devices, on the keys they had (E and A; Shift, Space and B; G
+and the right stick click; J, the left mouse button, X and RT; K, the right mouse button and
+LT), and give the sim the buttons it reads there (Interact, Dash, Jump, Attack, Secondary).
+Accelerate, Brake and the steering still follow the move keys (the pad's triggers and stick).
+`readFrame` sets `setDriving` and `setBuilding` from the state each tick; on a change every
+held key, mouse button and pad button gives the new map's button, and one whose button
+changed does nothing until it is pressed again (a key that means the same, such as Shift from
+a sprint into the handbrake, keeps its hold). In a vehicle the triggers are never buttons. At
+the defaults the three maps give exactly the buttons of before (`compiled.test.ts`); the
+situation tests are `situations.test.ts`.
 
 - `GameInput.bindings` / `setBindings(resolved | null)` / `capture(device, fn)`: the
   rebinding screen gets the next key, mouse button (only on the game surface, never on HUD
   UI) or fresh pad button as an input string; Escape or Start cancels with null.
 - `input/inForce.ts`: the bindings in force for the labels (module state, set by the player
   shell). `controlLabel` returns the old labels for actions at their default and derives the
-  rest from what is bound (Accelerate from Move up, Handbrake from Dash, Get out from
-  Interact...). The weapon-wheel hold and the "What now?" keys follow `next` and `help`.
+  rest from what is bound (Accelerate from Move up; Handbrake, Horn, Get out, Place and Mine
+  from their own bindings). The weapon-wheel hold and the "What now?" keys follow `next` and `help`.
 - `player/controls.ts` `PlayerControls`: the game's layer (`spec.controls`, fitted) and the
   player's (localStorage `gx.controls:<saveKey>`, fitted on load against the game's; the
   player's clashing entries are dropped, never the game's). It implements `ControlsChoice`
