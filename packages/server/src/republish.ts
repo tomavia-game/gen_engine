@@ -21,10 +21,30 @@ export interface RepublishOutcome {
   note: string;
   /** What verification said, for the log. */
   notes: string[];
+  /** Seconds the verification of this game took. */
+  seconds?: number;
 }
 
-export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[], opts: { apply: boolean; env?: Record<string, string | undefined> }): Promise<RepublishOutcome[]> {
+/** The bundle as compared between builds: the human report's wall-clock time is not part of what the game is. */
+function comparable(bundle: GameBundle): string {
+  const human = bundle.human ? { ...(bundle.human as unknown as Record<string, unknown>) } : undefined;
+  if (human) delete human.ms;
+  return JSON.stringify({ ...bundle, ...(human ? { human } : {}) });
+}
+
+/** How many published games `"all"` checks at most in one run. */
+export const REPUBLISH_ALL_LIMIT = 200;
+
+/**
+ * `ids` is a list of game ids, or "all" for every published game (newest first, at most
+ * REPUBLISH_ALL_LIMIT). Without `apply` this is the check mode: nothing is written, and each
+ * game comes back as `unchanged` (it passes on this build as it is), `would_republish` (it
+ * passes with different balance or human numbers), `not_proved` (it fails; `notes` say why)
+ * or `skipped`.
+ */
+export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined> }): Promise<RepublishOutcome[]> {
   const { storage, pipeline } = deps;
+  if (ids === "all") ids = (await storage.listPublishedGames(REPUBLISH_ALL_LIMIT)).map((g) => g.id);
   const out: RepublishOutcome[] = [];
   for (const id of ids) {
     const row = { id, title: "", notes: [] as string[] };
@@ -45,13 +65,15 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
         continue;
       }
       const before = new TextDecoder().decode(bytes);
+      const t0 = Date.now();
       const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {});
       row.notes = res.notes.slice(0, 12);
+      (row as { seconds?: number }).seconds = Math.round((Date.now() - t0) / 1000);
       if (!res.ok || !res.bundle) {
         out.push({ ...row, outcome: "not_proved", note: "verification did not prove the game on this build; nothing was changed" });
         continue;
       }
-      if (JSON.stringify(res.bundle) === JSON.stringify(JSON.parse(before))) {
+      if (comparable(res.bundle) === comparable(JSON.parse(before) as GameBundle)) {
         out.push({ ...row, outcome: "unchanged", note: "the game is already what this build would publish" });
         continue;
       }

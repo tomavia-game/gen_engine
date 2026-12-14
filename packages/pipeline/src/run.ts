@@ -34,6 +34,7 @@ import { Deadline, realClock, type Clock } from "./util/clock";
 import { RefusalError } from "./util/retry";
 import { clip } from "./util/text";
 import { PipelineError } from "./errors";
+import { loadRunLessons } from "./lessons";
 import { markMature, policyFor, withContentPolicy } from "./prompts/mature";
 import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
@@ -145,6 +146,8 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   if (policy.mature) axes = { ...axes, mature: true };
   const models = withContentPolicy(baseModels, policy);
   const notes = (planned?.notes ?? input.notes ?? "").trim();
+  // Play data is read once, before the first model call, so designContext can stay synchronous.
+  const lessons = await loadRunLessons(host);
 
   let lastPct = 0;
   const run: Run = {
@@ -154,6 +157,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     timings: {}, notes: [...unsupportedNotes, ...openNotes],
     ...(family ? { open: family } : {}),
     ...(notes ? { creatorNotes: notes } : {}),
+    ...(lessons.length ? { lessons } : {}),
     async progress(stage, status, pct, extra = {}) {
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));

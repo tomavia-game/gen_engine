@@ -9,7 +9,7 @@
  * areas on `area` events and cleans everything up on destroy.
  */
 import type { BuiltWorld, CameraMode, ControlsSummary, GameSpec, ResolvedAssets, ResolvedControls, Sim, SimEvent, SimState } from "@gen/spec";
-import type { AudioEngine, CameraChoice, ControlsChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer } from "../contracts";
+import type { AudioEngine, CameraChoice, ControlsChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer, TelemetryChoice } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
 import { createInput, readFrame } from "../input";
@@ -26,6 +26,7 @@ import { SlowFrameWatch, initialRenderer, loadRendererPref, resolveBuildWorld, r
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 import { createSaves, type GameSaves } from "./saves";
+import { browserSaysNo, createCollector, resolveCreateRecorder, setTelemetryPref, telemetryAllowed, type Collector } from "../telemetry";
 
 export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
 
@@ -75,6 +76,10 @@ export class PlayerController {
   private ready = false;
   /** The area the renderer was last told to show. */
   private areaShown = "";
+  /** Play telemetry (telemetry/collector.ts): null when off, which is all the frame loop checks. */
+  private tel: Collector | null = null;
+  /** The pause menu's telemetry row; null when the host sends no telemetry (or in verification). */
+  telemetry: TelemetryChoice | null = null;
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
@@ -93,6 +98,7 @@ export class PlayerController {
       this.cameraMode = mode;
       saveCameraPref(mode, this.spec, this.props.gameId);
       this.applyCamera();
+      this.tel?.signal({ t: "device", cam: mode });
     },
   };
 
@@ -204,6 +210,7 @@ export class PlayerController {
     this.applySize();
     this.clock.reset();
     this.last = performance.now();
+    this.tel?.signal({ t: "device", r: got, cam: got === "3d" && this.spec.open ? this.cameraMode : undefined });
     this.cb.onRenderer?.(got, reason);
   }
 
@@ -285,6 +292,7 @@ export class PlayerController {
     this.audio = createAudio(spec);
     this.store = new HudStoreImpl(this.sim.state);
     this.watchPage();
+    this.startTelemetry();
     this.cb.onHud({ store: this.store, input: this.input });
     this.cb.onStatus("ready");
     this.last = performance.now();
@@ -360,14 +368,18 @@ export class PlayerController {
     let alpha = 1;
     if (!this.paused && !this.hidden) {
       const step = this.clock.advance(dt);
+      const tel = this.tel;
       for (let i = 0; i < step.steps; i++) {
-        sim.step(readFrame(input, {
+        const f = readFrame(input, {
           renderer, state: sim.state, spec: this.spec, aimFrom: this.aimFrom(sim.state),
           onCycleCamera: this.cycleCamera, viewSize: { w: this.box.w, h: this.box.h },
-        }));
+        });
+        sim.step(f);
+        if (tel) tel.input(f);
         for (const e of sim.drainEvents()) events.push(e);
       }
       alpha = step.alpha;
+      if (tel) tel.frame(sim.state, events, gap);
     }
     for (const e of events) {
       if (e.t === "hit" && e.source === sim.state.player.entity) this.lastHit = { at: now, kill: e.killed };
@@ -426,6 +438,8 @@ export class PlayerController {
   restart = (): void => {
     const createSim = resolveCreateSim();
     if (!createSim || !this.world || !this.renderer) return;
+    // Before the new sim: the recorder closes the run it was watching.
+    this.tel?.signal({ t: "restart" });
     this.sim = createSim({ spec: this.spec, world: this.world, seed: this.seed, balance: this.props.balance });
     this.ended = false;
     this.clock.reset();
@@ -509,6 +523,63 @@ export class PlayerController {
   /** UI sounds from the HUD. */
   sound = (name: string): void => this.audio?.ui(name);
 
+  /** The HUD opened "What now?" (`HudProps.onHelp`). */
+  help = (): void => this.tel?.signal({ t: "help" });
+
+  /**
+   * Play telemetry: only on the normal path (never with `onShots`) and only when the host gave
+   * an endpoint. The pause menu's row gets a choice whenever the host asked for telemetry, so
+   * a player who switched it off can switch it back on; the collector exists only while it is on.
+   * Rebound actions come from the controls summary (action ids only, never key names): the
+   * whole list of actions this player bound away from the game's own, at start and on each change.
+   */
+  private startTelemetry(): void {
+    const t = this.props.telemetry;
+    if (!t || this.props.onShots || !this.props.gameId) return;
+    /** A switch-off this page remembers even when storage is blocked. */
+    let offHere = false;
+    this.telemetry = {
+      enabled: () => !offHere && telemetryAllowed(),
+      blocked: () => browserSaysNo(),
+      set: (on) => {
+        setTelemetryPref(on);
+        offHere = !on;
+        if (!on) {
+          this.tel?.stop();
+          this.tel = null;
+        } else if (!this.tel || !this.tel.active) {
+          this.tel = this.newCollector();
+        }
+      },
+    };
+    this.tel = this.newCollector();
+    const input = this.input;
+    if (input) this.cleanups.push(input.onKindChange((inp) => this.tel?.signal({ t: "device", inp })));
+    const unsub = this.playerControls?.choice.subscribe(() => this.tellRebound());
+    if (unsub) this.cleanups.push(unsub);
+  }
+
+  /** Tell the collector which actions this player has rebound (nothing when none ever were). */
+  private tellRebound(): void {
+    const sum = this.controlsSummary();
+    if (!sum || !this.tel) return;
+    this.tel.signal({ t: "rebound", actions: [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() });
+  }
+
+  /** A collector with a fresh session id, or null when telemetry is not allowed. */
+  private newCollector(): Collector | null {
+    if (!this.world || !this.input || this.destroyed) return null;
+    const tel = createCollector({
+      spec: this.spec, world: this.world, props: this.props, createRecorder: resolveCreateRecorder(),
+      inp: this.input.kind, r: this.kind, cam: this.hasCamera ? this.cameraMode : undefined,
+    });
+    // Bindings changed in an earlier visit are in force from the start.
+    const sum = this.controlsSummary();
+    const rebound = sum ? [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() : [];
+    if (tel && rebound.length) tel.signal({ t: "rebound", actions: rebound });
+    return tel;
+  }
+
   private watchPage(): void {
     const vis = () => {
       this.hidden = document.visibilityState === "hidden";
@@ -534,6 +605,8 @@ export class PlayerController {
   destroy(): void {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
+    this.tel?.destroy();
+    this.tel = null;
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.unwatchContext?.();

@@ -50,8 +50,13 @@ describe("the ops request plan", () => {
     expect(plan({ republish: ["bbbbbbbb1"], republishApply: true }, { republish: ["bbbbbbbb1"], republishApply: true, note: "later" }).out.republish).toBe("");
   });
 
+  it("checks every published game on request, and never republishes them all", () => {
+    expect(plan({}, { republish: "all" }).out).toMatchObject({ republish: "all", republishApply: "false" });
+    expect(plan({}, { republish: "all", republishApply: true }).ok).toBe(false);
+  });
+
   it("refuses a malformed request without printing anything to act on", () => {
-    for (const bad of [{ deleteGames: ["../etc"] }, { republish: "all" }, { publishDrafts: "yes" }, { publishDrafts: ["x; rm -rf"] }, { republish: ["bbbbbbbb1"], republishApply: "true" }]) {
+    for (const bad of [{ deleteGames: ["../etc"] }, { republish: "everything" }, { publishDrafts: "yes" }, { publishDrafts: ["x; rm -rf"] }, { republish: ["bbbbbbbb1"], republishApply: "true" }]) {
       const r = plan({}, bad);
       expect(r.ok).toBe(false);
       expect(r.text).not.toMatch(/^(delete|drafts|republish)=/m);

@@ -58,10 +58,12 @@ export interface PipelineHost {
    */
   saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
   /**
-   * Play data from real players (stream H's telemetry export): the lessons, the calibration and
-   * the per-game index. Optional, and it may return null: each reader parses its own part and
-   * treats a missing or unreadable part as empty, so a host without it (the identity test's)
-   * gives runs exactly as before. `PIPELINE_TELEMETRY=0` makes the pipeline ignore it.
+   * Aggregates of real play (stream H's telemetry export; docs/feedback/streams/h-telemetry.md): the
+   * parsed contents of telemetry/lessons.json, calibration.json and index.json as the export last
+   * wrote them, or null when there are none. Optional: a host without it (tests, the identity test,
+   * the CLI) gives the pipeline no play data and every request stays byte-identical. Each reader
+   * parses its own part (parseLessons, parseCalibration, parseTelemetryIndex, which never throw) and
+   * treats a missing or unreadable part as empty. `PIPELINE_TELEMETRY=0` makes the pipeline ignore it.
    */
   playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null>;
 }

@@ -89,6 +89,8 @@ export function GamePlayer(props: GamePlayerProps) {
           saves={ctrl.saves ?? undefined}
           graphics={props.spec.open && props.renderer !== "2d" && props.renderer !== "3d" ? ctrl.graphics : undefined}
           camera={ctrl.hasCamera ? ctrl.camera : undefined}
+          onHelp={ctrl.help}
+          telemetry={ctrl.telemetry ?? undefined}
           controls={ctrl.controls}
         />
       )}
