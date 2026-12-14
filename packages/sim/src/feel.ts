@@ -30,6 +30,18 @@ export const FEEL = {
    * games play on foot exactly as before until the bots are re-proven with each on-foot change (Milestone 2).
    */
   bossCalm: false as boolean,
+  /**
+   * A boss's body is not an attack (feedback round, stream C): every boss attack shows a tell of at least
+   * FAIR.minTell, and walking into a boss that stands, stalks or recovers shows none. On: the body deals contact
+   * damage only while a pattern marked `body` in boss/registry.ts strikes (after its tell has run); in every other
+   * state it is passable and harmless (boss/helpers.ts restContact, boss/machine.ts updateBoss). Off: the old rule,
+   * full contact damage in every state but dormant and intro. Bosses differ from ordinary enemies (whose bodies keep
+   * hurting on touch) because a boss is fought at close range for a minute or more and an enemy for seconds: an
+   * untelegraphed body that steps onto a melee player in its idle, wind-up, stun or recovery turned the fight into
+   * a test of standing 0.2 s further away. Harmless also in a body attack's wind-up (until its tell has run) and
+   * in its stun and slow-down. Solidity is unchanged: a boss's body never blocked or pushed the player, and does not now.
+   */
+  bossBodyInAttackOnly: true as boolean,
   /** Full arc of melee swings in degrees (top view must be at least 100). */
   sideArcDeg: 160,
   topArcDeg: 130,

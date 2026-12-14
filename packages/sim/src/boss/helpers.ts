@@ -6,6 +6,7 @@ import { bal, bossDamage, bossTell } from "../stats";
 import { regionDifficulty, spawnEnemy } from "../spawn";
 import { startTell } from "../ai/helpers";
 import type { Telegraph } from "@gen/spec";
+import { FEEL } from "../feel";
 
 export function bossDef(g: Game, b: Entity): Boss {
   return g.spec.bosses.find((x) => x.id === b.ref)!;
@@ -106,4 +107,19 @@ export function chargeBand(g: Game, b: Entity, centre: number): { w: number; y: 
   if (!g.side) return { w: b.w, y: centre };
   const band = harmBand(g, b);
   return band < b.h * 0.9 ? { w: band, y: b.y - band / 2 } : { w: b.h * 0.9, y: centre };
+}
+
+/**
+ * What the boss's body deals when none of its body attacks is striking. The old rule: `contact`, in every state
+ * but dormant and intro. With FEEL.bossBodyInAttackOnly: nothing, since a body at rest shows no tell. Every write
+ * that puts a boss's body back at rest goes through this, so the switch off is the old behaviour exactly.
+ */
+export const restContact = (b: Entity): number => (FEEL.bossBodyInAttackOnly ? 0 : b.boss!.contact);
+
+/**
+ * The body itself strikes: called by a pattern marked `body` in boss/registry.ts once its tell has run
+ * (tellReady), for the active part of the attack only; the pattern returns the body to restContact after it.
+ */
+export function bodyStrike(g: Game, b: Entity, atk: BossAttack): void {
+  b.dmg = atkDamage(g, b, atk);
 }
