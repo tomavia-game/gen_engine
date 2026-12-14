@@ -145,10 +145,82 @@ export function bossFix(ids?: string[]): Fix {
         if (b.phases.length > 3) b.phases = [b.phases[0]!, ...b.phases.slice(-2)];
         b.phases.forEach((p, i) => (p.untilHpPct = i === b.phases.length - 1 ? 0 : Math.round(100 - (100 / b.phases.length) * (i + 1))));
         changes.push(`boss ${b.id}: toughness ${b.toughness}, attacks one tier softer, ${b.phases.length} phases`);
+        // What it summons is part of the fight (study issue #53): one tier softer too, when nothing outside this boss's region meets it.
+        for (const id of ownMinions(s, b.id)) {
+          const e = s.enemies.find((x) => x.id === id)!;
+          if (e.toughness <= 1 && e.power <= 1) continue;
+          e.toughness = Math.max(1, e.toughness - 1);
+          e.power = Math.max(1, e.power - 1);
+          changes.push(`minion ${id}: toughness ${e.toughness}, power ${e.power}`);
+        }
       }
       return { spec: finish(s), changes };
     },
   };
+}
+
+/** Enemies boss `ref` summons that no other region's mix and no other boss uses (softening them changes nothing else). */
+export function ownMinions(spec: GameSpec, ref: string): string[] {
+  const summoned = (b?: GameSpec["bosses"][number]) => (b?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter((m) => !!m);
+  const mine = new Set(summoned(spec.bosses.find((b) => b.id === ref)));
+  const other = new Set([...spec.regions.filter((r) => r.boss !== ref).flatMap((r) => r.enemies.map((e) => e.enemy)), ...spec.bosses.filter((b) => b.id !== ref).flatMap(summoned)]);
+  return [...mine].filter((id) => !other.has(id) && spec.enemies.some((e) => e.id === id));
+}
+
+/**
+ * A later boss step (study issue #53): a phase with a `summon` attack and at least two other attacks loses the summon,
+ * so the fight's extra bodies go before the boss is shrunk further. A phase whose only threat is the summon keeps it.
+ */
+export function summonFix(ids?: string[]): Fix {
+  return {
+    name: `summons${ids?.length ? `:${ids.join(",")}` : ""}`,
+    apply(spec) {
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const b of s.bosses) {
+        if (ids?.length && !ids.includes(b.id)) continue;
+        b.phases.forEach((p, i) => {
+          const k = p.attacks.findIndex((a) => a.pattern === "summon");
+          if (k < 0 || p.attacks.length < 3) return;
+          p.attacks.splice(k, 1);
+          changes.push(`boss ${b.id}: phase ${i + 1} no longer summons`);
+        });
+      }
+      return { spec: changes.length ? finish(s) : spec, changes };
+    },
+  };
+}
+
+/** Boss ids the boss-class issues point at. */
+export function bossIds(spec: GameSpec, issues: readonly Issue[]): string[] {
+  return [...new Set(issues.filter((i) => classify(i) === "boss").map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x))];
+}
+
+/**
+ * The code fixes for a boss-class failure in the ladder's first rung: the boss and its summons one tier softer (at
+ * most twice), from the second round on the summon attack out of crowded phases, and a weapon that hurts when the
+ * player holds none. Nothing here cuts a place.
+ */
+export function bossRound(spec: GameSpec, issues: readonly Issue[], applied: readonly Fix[]): Fix[] {
+  const fixes: Fix[] = [];
+  const ids = bossIds(spec, issues);
+  const rounds = applied.filter((f) => f.name.startsWith("bosses")).length;
+  if (rounds < 2) fixes.push(bossFix(ids.length ? ids : undefined));
+  if (rounds >= 1 && !applied.some((f) => f.name.startsWith("summons"))) {
+    const f = summonFix(ids.length ? ids : undefined);
+    if (f.apply(spec).changes.length) fixes.push(f);
+  }
+  return fixes;
+}
+
+/**
+ * The simplification ladder's order for a failure that is only a lost or too-hard boss (study issue #53): the steps
+ * that soften the fight come first, before anything that trims, opens or cuts places. Any other failure keeps the order.
+ */
+export function bossFirst<T extends { fix: Fix }>(steps: T[], issues: readonly Issue[]): T[] {
+  if (!issues.length || !issues.every((i) => classify(i) === "boss")) return steps;
+  const fight = (t: T) => t.fix.name === "softer" || t.fix.name.startsWith("summons");
+  return [...steps.filter(fight), ...steps.filter((t) => !fight(t))];
 }
 
 const OPTIONAL_BEATS = new Set(["secret", "maze", "moving_platforms", "choice", "ambush"]);

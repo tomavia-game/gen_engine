@@ -14,7 +14,7 @@ import { runVerify } from "../adapters/verify";
 import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
-import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { creatorChanges } from "./changes";
 import { dedupeShops, tidyAfterCut } from "./tidy";
@@ -303,8 +303,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     }
     if (classes.has("count") && !applied.some((f) => f.name === "counts")) fixes.push(countFix);
     if (classes.has("boss")) {
-      const ids = [...new Set(issues.filter((i) => classify(i) === "boss").map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x))];
-      if (applied.filter((f) => f.name.startsWith("bosses")).length < 2) fixes.push(bossFix(ids.length ? ids : undefined));
+      // The boss and what it summons, never a place (study issue #53).
+      fixes.push(...bossRound(spec, issues, applied));
       // A fight lost even when invulnerable: a player armed only with a stomp cannot reach a hovering boss.
       if (!applied.includes(weaponFix) && weaponFix.apply(spec).changes.length) fixes.push(weaponFix);
     }
@@ -364,13 +364,15 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
       { fix: softerFix, seeds: 2, note: "Softening the fights" },
+      ...(blocking(v.report).some((i) => classify(i) === "boss") ? [{ fix: summonFix(), seeds: 1, note: "Fewer summons in the fights" }] : []),
       { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id)), seeds: 2, note: "Clearing the stuck spots" },
       { fix: spineFix(false), seeds: 3, note: "Keeping the main path only" },
       { fix: spineFix(true), seeds: 4, note: "Making a sure path" },
     ];
     let cur = spec;
     let done = false;
-    for (const step of steps) {
+    // A failure that is only a boss fight is answered at the fight before anything else (study issue #53).
+    for (const step of bossFirst(steps, blocking(v.report))) {
       if (done) break;
       const final = step.fix.name === "spine" || step.fix.name === "single";
       // Past the deadline, the cheaper steps are skipped: the spine is the quickest sure way to a playable game.
