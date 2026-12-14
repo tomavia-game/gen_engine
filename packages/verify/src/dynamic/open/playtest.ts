@@ -15,7 +15,7 @@
  * Every run is independent (its own sim from an injection), so runs can be spread
  * over workers; here they run in order within a wall-clock budget.
  */
-import { Flag, type BuiltWorld, type GameSpec, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
+import { Flag, WANTED, type BuiltWorld, type GameSpec, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { MissionPlan, MissionStart } from "../../open/plan";
 import { missionPlan } from "../../open/plan";
@@ -101,7 +101,25 @@ export function missionCap(spec: GameSpec, start: MissionStart): number {
   const base: number = OPEN_CAPS[start.kind];
   const q = spec.quests.find((x) => x.id === start.quest);
   const work = q ? q.stages.filter((st) => st.objective.type === "gather" || st.objective.type === "craft" || st.objective.type === "build").length : 0;
-  return Math.min(Math.max(base, OPEN_CAPS.finale), base + 60 * Math.max(0, work - 2) + (work >= 2 ? 60 : 0));
+  return Math.min(Math.max(base, OPEN_CAPS.finale), base + 60 * Math.max(0, work - 2) + (work >= 2 ? 60 : 0)) + escapeTime(spec, q);
+}
+
+/**
+ * Time a mission's escape stages may take by the game's own rules, on top of the cap: losing the wanted level
+ * from the game's highest star takes the sum of WANTED.escape up to it once the player is out of sight and out
+ * of the search circle (62 s from four stars, 90 s from five), and that is waiting, not play the cap was sized
+ * for. Counted for every stage that asks to escape the law; the stage may begin with fewer stars, the cap is a
+ * budget. (A published courier city's "Break the Valve Locks": hiding from four stars left the bot 14 s short
+ * of a 300 s cap with the keycard in reach.)
+ */
+export function escapeTime(spec: GameSpec, q: GameSpec["quests"][number] | undefined): number {
+  const law = spec.open?.wanted?.faction;
+  if (!q || !law) return 0;
+  const max = Math.max(1, Math.min(5, spec.open?.wanted?.max ?? 5));
+  let decay = 0;
+  for (let s = 1; s <= max; s++) decay += WANTED.escape[s] ?? 0;
+  const n = q.stages.filter((st) => st.objective.type === "escape" && (!st.objective.ref || st.objective.ref === law)).length;
+  return n * decay;
 }
 
 export { besidePoint, startInjection, startPlacement } from "./start";
