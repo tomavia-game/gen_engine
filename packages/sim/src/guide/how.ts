@@ -13,7 +13,7 @@
 import type { Game } from "../game";
 import { HOW_GUIDES, type HowCtx, type HowGuide } from "./registry";
 import { rideWords } from "./ride";
-import { indefinite } from "./words";
+import { capitalize, indefinite } from "./words";
 
 /** Does the player fight with guns (the arsenal) rather than a swing? */
 const guns = (g: Game) => !!g.spec.open?.arsenal;
@@ -52,7 +52,9 @@ const STEPS: Record<string, HowGuide> = {
   "step:enter_vehicle": enterVehicle,
   "step:reach": reach,
   // G2: a step inside a building from the street, or out of one.
-  "step:enter": () => "Walk through its door to go in. The marker shows the door.",
+  // Doors take walkers only (logic/index.ts checkExits): a rider gets off first.
+  "step:enter": ({ g, driving }) =>
+    `${driving ? `${capitalize(rideWords(g).getOut)}, then walk` : "Walk"} through its door to go in. The marker shows the door.`,
   "step:leave": () => "Walk out through the door to go back outside.",
 };
 

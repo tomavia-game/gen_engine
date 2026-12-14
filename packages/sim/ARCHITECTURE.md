@@ -234,6 +234,12 @@ Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
 unless it burns (then the rider lands on the nearest shore). Death, an area change,
 an explosion or a position injection gets the player out at once.
+Doors are for walkers: `checkExits` (logic/index.ts) does not take an exit while the
+player has the `Driving` flag, of any vehicle kind; it says to get out (or off) and
+holds the exit guard until the player leaves the doorway, so a rider who stops on a
+doorstep and gets off goes in only by stepping off and back on. The guide's
+`step:enter` line tells a rider to get off first.
+
 **Words** (`guide/ride.ts`, over `VEHICLE_WORDS` in `@gen/spec`): every line the sim
 writes about vehicles (mission instructions and fails, how lines, side jobs, the
 driving lesson, vehicle hints and toasts) takes its verbs from the vehicle it is about,
