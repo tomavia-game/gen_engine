@@ -29,9 +29,9 @@
   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811"
  },
  "reps": 3,
- "spendUsd": 0.0323,
- "seconds": 300.7,
- "complete": false,
+ "spendUsd": 0.0416,
+ "seconds": 395.3,
+ "complete": true,
  "items": [
   {
    "item": "side_emberwake",
@@ -466,192 +466,275 @@
     "fallback": "offline picks"
    },
    "error": "model failed, offline picks used: asset_match: timed out at the run's ceiling after 60 s while writing"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 1,
+   "ok": true,
+   "seconds": 53.11,
+   "usd": 0.00413,
+   "metrics": {
+    "slots": 43,
+    "goldSlots": 43,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 51.782,
+    "dollars": 0.004127,
+    "baselineAgreement": 0.7895,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.1943,
+    "duplicateSprites": 0,
+    "eraMismatch": 2,
+    "mismatches": 2,
+    "changed": 15,
+    "goldAgreement": 0.9474,
+    "goldAgreementSecond": 0.8947,
+    "goldAgreementBoth": 0.8947
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 43 slots, kappa 0.88"
+   },
+   "excerpt": "player -> chr_fb_frontier_drifter (not gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_fb_street_thug (gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_bullet_tracer (gold)\nenemy:crane_bruiser -> enm_fb_heavy_thug (gold)\nenemy:rooftop_spotter -> enm_fb_bandit_sharpshooter"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 2,
+   "ok": true,
+   "seconds": 59.57,
+   "usd": 0.00518,
+   "metrics": {
+    "slots": 43,
+    "goldSlots": 43,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 58.241,
+    "dollars": 0.005183,
+    "baselineAgreement": 0.7895,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.1968,
+    "duplicateSprites": 0,
+    "eraMismatch": 2,
+    "mismatches": 2,
+    "changed": 13,
+    "goldAgreement": 0.9737,
+    "goldAgreementSecond": 0.9211,
+    "goldAgreementBoth": 0.9211
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 43 slots, kappa 0.88"
+   },
+   "excerpt": "player -> chr_fb_frontier_drifter (not gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_fb_street_thug (gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_bullet_tracer (gold)\nenemy:crane_bruiser -> enm_fb_heavy_thug (gold)\nenemy:rooftop_spotter -> enm_fb_bandit_sharpshooter"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 3,
+   "ok": false,
+   "seconds": 61.96,
+   "usd": 0,
+   "metrics": {
+    "slots": 43,
+    "goldSlots": 43,
+    "staleSlots": 0,
+    "goldCoverage": 1,
+    "modelSeconds": 60.646,
+    "dollars": 0,
+    "baselineAgreement": 0.7895,
+    "validIds": 0,
+    "schemaValid": 0
+   },
+   "flags": {
+    "fallback": "offline picks"
+   },
+   "error": "model failed, offline picks used: asset_match: timed out after 60 s with no reply text (still thinking)"
   }
  ],
  "summary": {
   "baselineAgreement": {
-   "mean": 0.91774,
-   "min": 0.8824,
+   "mean": 0.896367,
+   "min": 0.7895,
    "max": 0.9556,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 0.91774,
-   "repMax": 0.91774
+   "repMin": 0.896367,
+   "repMax": 0.896367
   },
   "changed": {
-   "mean": 4.769231,
+   "mean": 6,
    "min": 2,
-   "max": 7,
-   "n": 13,
-   "reps": 3,
-   "repMin": 4.4,
-   "repMax": 5.5
-  },
-  "dollars": {
-   "mean": 0.002151,
-   "min": 0,
-   "max": 0.004915,
+   "max": 15,
    "n": 15,
    "reps": 3,
-   "repMin": 0.001492,
-   "repMax": 0.002835
+   "repMin": 4.5,
+   "repMax": 7
+  },
+  "dollars": {
+   "mean": 0.00231,
+   "min": 0,
+   "max": 0.005183,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.001773,
+   "repMax": 0.00305
   },
   "duplicateSprites": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 13,
+   "n": 15,
    "reps": 3,
    "repMin": 0,
    "repMax": 0
   },
   "eraMismatch": {
-   "mean": 0.230769,
+   "mean": 0.466667,
    "min": 0,
-   "max": 1,
-   "n": 13,
+   "max": 2,
+   "n": 15,
    "reps": 3,
-   "repMin": 0.2,
-   "repMax": 0.25
+   "repMin": 0.25,
+   "repMax": 0.6
   },
   "goldAgreement": {
-   "mean": 0.937362,
+   "mean": 0.940453,
    "min": 0.8077,
    "max": 1,
-   "n": 13,
+   "n": 15,
    "reps": 3,
-   "repMin": 0.931675,
+   "repMin": 0.94008,
    "repMax": 0.9413
   },
   "goldAgreementBoth": {
-   "mean": 0.941569,
+   "mean": 0.93708,
    "min": 0.8182,
    "max": 1,
-   "n": 13,
+   "n": 15,
    "reps": 3,
-   "repMin": 0.92904,
-   "repMax": 0.95675
+   "repMin": 0.923317,
+   "repMax": 0.94962
   },
   "goldAgreementSecond": {
-   "mean": 0.952046,
+   "mean": 0.94616,
    "min": 0.8182,
    "max": 1,
-   "n": 13,
+   "n": 15,
    "reps": 3,
-   "repMin": 0.93812,
-   "repMax": 0.9681
+   "repMin": 0.930883,
+   "repMax": 0.9587
   },
   "goldCoverage": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 15,
+   "n": 18,
    "reps": 3,
    "repMin": 1,
    "repMax": 1
   },
   "goldSlots": {
-   "mean": 32.6,
+   "mean": 34.333333,
    "min": 16,
    "max": 52,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 32.6,
-   "repMax": 32.6
+   "repMin": 34.333333,
+   "repMax": 34.333333
   },
   "mismatches": {
-   "mean": 0.230769,
+   "mean": 0.466667,
    "min": 0,
-   "max": 1,
-   "n": 13,
+   "max": 2,
+   "n": 15,
    "reps": 3,
-   "repMin": 0.2,
-   "repMax": 0.25
+   "repMin": 0.25,
+   "repMax": 0.6
   },
   "modelSeconds": {
-   "mean": 37.492533,
+   "mean": 40.725389,
    "min": 18.752,
    "max": 60.895,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 35.3192,
-   "repMax": 41.3578
+   "repMin": 38.464167,
+   "repMax": 44.5725
   },
   "ok": {
-   "mean": 0.866667,
+   "mean": 0.833333,
    "min": 0,
    "max": 1,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 0.8,
+   "repMin": 0.666667,
    "repMax": 1
   },
   "schemaValid": {
-   "mean": 0.866667,
+   "mean": 0.833333,
    "min": 0,
    "max": 1,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 0.8,
+   "repMin": 0.666667,
    "repMax": 1
   },
   "seconds": {
-   "mean": 38.526,
+   "mean": 41.807222,
    "min": 20.27,
-   "max": 61.85,
-   "n": 15,
+   "max": 61.96,
+   "n": 18,
    "reps": 3,
-   "repMin": 36.48,
-   "repMax": 42.266
+   "repMin": 39.545,
+   "repMax": 45.548333
   },
   "slots": {
-   "mean": 32.6,
+   "mean": 34.333333,
    "min": 16,
    "max": 52,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 32.6,
-   "repMax": 32.6
+   "repMin": 34.333333,
+   "repMax": 34.333333
   },
   "staleSlots": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 15,
+   "n": 18,
    "reps": 3,
    "repMin": 0,
    "repMax": 0
   },
   "tagOverlap": {
-   "mean": 0.220446,
+   "mean": 0.217127,
    "min": 0.1037,
    "max": 0.2684,
-   "n": 13,
+   "n": 15,
    "reps": 3,
-   "repMin": 0.2056,
-   "repMax": 0.230825
+   "repMin": 0.203717,
+   "repMax": 0.228625
   },
   "usd": {
-   "mean": 0.002151,
+   "mean": 0.00231,
    "min": 0,
-   "max": 0.00492,
-   "n": 15,
+   "max": 0.00518,
+   "n": 18,
    "reps": 3,
-   "repMin": 0.001492,
-   "repMax": 0.002836
+   "repMin": 0.001772,
+   "repMax": 0.003052
   },
   "validIds": {
-   "mean": 0.859027,
+   "mean": 0.826967,
    "min": 0,
    "max": 1,
-   "n": 15,
+   "n": 18,
    "reps": 3,
-   "repMin": 0.78868,
-   "repMax": 0.99224
+   "repMin": 0.657233,
+   "repMax": 0.993533
   }
  },
  "notes": [
-  "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 206 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1516 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset."
+  "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 206 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1516 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
+  "3 of 18 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
  ],
  "limits": [
   "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",

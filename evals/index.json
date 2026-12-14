@@ -4,7 +4,7 @@
   {
    "id": "image-gen",
    "title": "Creating visuals with image models",
-   "about": "Nine fixed art briefs, one per library category, made through the library's own prompts, image client and processing (slicing, trimming, background, seams). Measures dollars and seconds per usable sprite, the share that passes the library's checks, visual complexity at game scale, consistency across the frames of one subject, and distance to the library's palette.",
+   "about": "Nine fixed art briefs, one per library category, made through the library's own prompts, image client and processing (slicing, trimming, background, seams), and six state-picture edits (three fixed sprites, each edited into its hurt and wind-up pose through the product's own edit call). Measures dollars and seconds per usable sprite, the share that passes the library's checks (and, for edits, the state-picture checks), visual complexity at game scale, consistency across the frames of one subject, and distance to the library's palette.",
    "subjectKind": "image",
    "items": [
     {
@@ -42,6 +42,30 @@
     {
      "id": "backdrop",
      "label": "Parallax backdrop"
+    },
+    {
+     "id": "edit-hero-hurt",
+     "label": "Edit: hero hurt"
+    },
+    {
+     "id": "edit-hero-tell",
+     "label": "Edit: hero wind-up"
+    },
+    {
+     "id": "edit-jar-hurt",
+     "label": "Edit: jar hurt"
+    },
+    {
+     "id": "edit-jar-tell",
+     "label": "Edit: jar wind-up"
+    },
+    {
+     "id": "edit-wolf-hurt",
+     "label": "Edit: wolf hurt"
+    },
+    {
+     "id": "edit-wolf-tell",
+     "label": "Edit: wolf wind-up"
     }
    ],
    "metrics": [
@@ -114,7 +138,7 @@
     {
      "id": "checksPassed",
      "label": "Passes library checks",
-     "about": "1 when the library's own processing (processJobImage) accepts the image with no problem that would make it regenerate: sprite count, cut-offs, touching sprites, transparent background, frame heights, seams.",
+     "about": "1 when the library's own processing (processJobImage) accepts the image with no problem that would make it regenerate: sprite count, cut-offs, touching sprites, transparent background, frame heights, seams. For a state-picture edit, 1 when the edit passes (see editsPassed).",
      "unit": "share",
      "better": "higher",
      "kind": "measured",
@@ -266,6 +290,78 @@
      "kind": "measured"
     },
     {
+     "id": "editsPassed",
+     "label": "State pictures that pass",
+     "about": "Share of the state-picture edits (a base sprite edited into its hurt or wind-up pose through the product's own call) that pass: the product's checkStateImage when it is in the tree, otherwise every independent check (transparent background, one figure, shape and foot line near the base's, colours near the base's, and changed from the input).",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "stateCheckPassed",
+     "label": "Product's state check",
+     "about": "1 when the product's own state-picture check (checkStateImage in @gen/pipeline/visuals/imageCheck) accepts the edit; absent when that check is not in the tree (flag stateCheck: independent).",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "heightRatio",
+     "label": "Shape change",
+     "about": "The edited figure's height over its width, divided by the base sprite's; 1 is the same proportions, an edit passes between 1/1.5 and 1.5.",
+     "unit": "ratio",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "footOffset",
+     "label": "Foot shift",
+     "about": "With the edit scaled to the base's height and bottom-aligned (as the game's atlas draws it), how far the feet's centre moves relative to the figure's centre, in base widths; an edit passes up to 0.25.",
+     "unit": "ratio",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "basePaletteDistance",
+     "label": "Palette distance to the base",
+     "about": "The suite's palette distance (hue/saturation/value histograms and representative colours) between the edit and its base sprite; 0 is identical.",
+     "unit": "score",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "baseHistogramDistance",
+     "label": "Colour distance to the base",
+     "about": "Total-variation distance between the 3-bit colour histograms of the edit and its base sprite: a proxy for the same character (lower is closer; an edit passes up to 0.6). It is not a likeness judgement.",
+     "unit": "share",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "changedShare",
+     "label": "Changed from the input",
+     "about": "Share of the figure's pixels that differ from the base sprite (opacity, or a colour channel by more than 48 of 255) after scaling to the base's height and aligning on the foot centre; under 0.1 the model handed the input back and the edit fails as unchanged.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "solidityRatio",
+     "label": "Solidity against the base",
+     "about": "The edit's opaque area over its convex hull's area, divided by the base's: below 1 the outline gained parts sticking out (a limb-growing edit of a legless body lowers it). Reported, not part of the pass.",
+     "unit": "ratio",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "limbGain",
+     "label": "Thin parts gained",
+     "about": "Thin parts (pieces an opening of 4% of the height removes, at least 0.3% of the height squared) in the edit minus those in the base: a proxy for limbs the base does not have. Reported, not part of the pass.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
      "id": "judged.style",
      "label": "Fit with the painted storybook family",
      "about": "Scored 1 to 5 by blind judges who see the brief and unnamed outputs. Compare with the reference pictures from the game's library (the files named ref-*). 1: a different medium (flat vector, pixel art, photo, 3D render) or a clashing palette. 3: painterly but visibly a different hand: other outlines, shading or saturation. 5: it could sit in the same game beside the references without standing out.",
@@ -301,7 +397,11 @@
     "Visual complexity counts detail at game scale; it is not quality, and more detail is not better art.",
     "Palette distance compares colour statistics with a sample of at most 60 library assets of the same kind; it cannot tell a fitting new colour scheme from a wrong one.",
     "Dollars use the pipeline's price table; models without an entry are priced as gpt-image-2.6-sunburst (see the priceSource flag).",
-    "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present."
+    "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present.",
+    "State-picture edits: three base sprites (a knight hero, an inkpot enemy with almost no legs, a wolf), each in the two poses the product makes (hurt and wind-up), one picture per repetition. Results may not hold for other bodies or poses.",
+    "The edit measures are proxies, not a likeness judgement: colour histograms for the same character, shape and foot line against the base, and the share of changed pixels. Whether the pose reads as hurt or winding up is judged, when judged columns are present. The limb proxies (solidityRatio, limbGain, flag limbSuspect at two or more thin parts gained) are reported and do not decide a pass: in the first check of four inkpot edits, one grew arms and legs and passed both the product's check and the independent ones; only limbGain told it apart.",
+    "Edits in this run were scored by the suite's independent checks (flag stateCheck: independent): the product's checkStateImage was not in the tree when it ran.",
+    "Edits are sent exactly as the product sends them (transparent background asked for); a model that refuses a transparent background fails the edit items instead of being asked again without it."
    ]
   },
   {
@@ -697,6 +797,30 @@
      "category": "speed_combination"
     },
     {
+     "id": "goldSlots",
+     "label": "Gold slots",
+     "about": "How many of the slots asked still have a valid gold label: the job asks about them and offers the same shortlist they were labelled against. Every gold agreement column is scored over these only.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "staleSlots",
+     "label": "Stale slots",
+     "about": "How many of the slots asked have no valid gold label because the art library changed since labelling: new slots, and slots whose shortlist is not the one they were labelled against. They are left out of gold agreement.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "goldCoverage",
+     "label": "Gold coverage",
+     "about": "Share of the slots asked that still have a valid gold label; under 1 means the gold set needs relabelling before its agreement columns are compared with older runs.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
      "id": "slots",
      "label": "Slots asked",
      "about": "How many slots the job sent to the model for this game.",
@@ -717,9 +841,9 @@
    "limits": [
     "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
-    "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 212 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 93% of slots, the mean Jaccard overlap of their acceptable sets is 0.78, and Cohen's kappa over 1649 accept-or-reject decisions is 0.76. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
+    "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 206 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 95% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1516 accept-or-reject decisions is 0.80. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
-    "Three repetitions per game by default; agreement is a share over 17 to 45 labelled slots per game."
+    "Three repetitions per game by default; agreement is a share over the labelled slots of each game whose shortlist is still the one they were labelled against (17 to 45 per game when labelled)."
    ]
   },
   {
@@ -1377,7 +1501,7 @@
    "items": 8,
    "okItems": 8,
    "spendUsd": 0.0165,
-   "latest": true,
+   "latest": false,
    "summary": {
     "archetypeFit": {
      "mean": 1,
@@ -1478,6 +1602,176 @@
    }
   },
   {
+   "id": "elements--claude-haiku-5-5--20261214-d51d2dc",
+   "file": "runs/elements/claude-haiku-5-5--20261214-d51d2dc.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-haiku-5-5"
+    }
+   },
+   "date": "2026-12-14T13:11:32.398Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.0214,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "controlVerified": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "dollars": {
+     "mean": 0.001781,
+     "min": 0.000892,
+     "max": 0.002417,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.001583,
+     "repMax": 0.002015
+    },
+    "genSeconds": {
+     "mean": 9.9275,
+     "min": 4.28,
+     "max": 14.46,
+     "n": 12,
+     "reps": 3,
+     "repMin": 9.1625,
+     "repMax": 11.1225
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 12,
+     "reps": 3,
+     "repMin": 6,
+     "repMax": 6
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "picks": {
+     "mean": 1.833333,
+     "min": 1,
+     "max": 2,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1.75,
+     "repMax": 2
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "picksProven": {
+     "mean": 1.666667,
+     "min": 0,
+     "max": 2,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1.5,
+     "repMax": 1.75
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 24.835,
+     "min": 10.8,
+     "max": 56.91,
+     "n": 12,
+     "reps": 3,
+     "repMin": 21.6675,
+     "repMax": 29.025
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "usd": {
+     "mean": 0.001783,
+     "min": 0.00089,
+     "max": 0.00242,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.001583,
+     "repMax": 0.002017
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "verified": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    }
+   }
+  },
+  {
    "id": "elements--claude-opus-5-5--20261214-5428a42",
    "file": "runs/elements/claude-opus-5-5--20261214-5428a42.json",
    "suite": "elements",
@@ -1497,7 +1791,7 @@
    "items": 8,
    "okItems": 8,
    "spendUsd": 0.3897,
-   "latest": true,
+   "latest": false,
    "summary": {
     "archetypeFit": {
      "mean": 1,
@@ -1598,6 +1892,176 @@
    }
   },
   {
+   "id": "elements--claude-opus-5-5--20261214-d51d2dc",
+   "file": "runs/elements/claude-opus-5-5--20261214-d51d2dc.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T13:20:57.122Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.5384,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 0.958333,
+     "min": 0.5,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.875,
+     "repMax": 1
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "dollars": {
+     "mean": 0.044865,
+     "min": 0.027158,
+     "max": 0.075677,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.037694,
+     "repMax": 0.059011
+    },
+    "genSeconds": {
+     "mean": 9.695833,
+     "min": 7.35,
+     "max": 12.23,
+     "n": 12,
+     "reps": 3,
+     "repMin": 9.2275,
+     "repMax": 10.545
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 12,
+     "reps": 3,
+     "repMin": 6,
+     "repMax": 6
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "picks": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 12,
+     "reps": 3,
+     "repMin": 2,
+     "repMax": 2
+    },
+    "picksKept": {
+     "mean": 0.958333,
+     "min": 0.5,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.875,
+     "repMax": 1
+    },
+    "picksProven": {
+     "mean": 1.916667,
+     "min": 1,
+     "max": 2,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1.75,
+     "repMax": 2
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 30.103333,
+     "min": 14.35,
+     "max": 78.08,
+     "n": 12,
+     "reps": 3,
+     "repMin": 23.815,
+     "repMax": 34.695
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "usd": {
+     "mean": 0.044863,
+     "min": 0.02716,
+     "max": 0.07568,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.037693,
+     "repMax": 0.05901
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    }
+   }
+  },
+  {
    "id": "elements--claude-sonnet-5-5--20261214-5428a42",
    "file": "runs/elements/claude-sonnet-5-5--20261214-5428a42.json",
    "suite": "elements",
@@ -1617,7 +2081,7 @@
    "items": 8,
    "okItems": 8,
    "spendUsd": 0.1999,
-   "latest": true,
+   "latest": false,
    "summary": {
     "archetypeFit": {
      "mean": 1,
@@ -1714,6 +2178,176 @@
      "min": 1,
      "max": 1,
      "n": 8
+    }
+   }
+  },
+  {
+   "id": "elements--claude-sonnet-5-5--20261214-d51d2dc",
+   "file": "runs/elements/claude-sonnet-5-5--20261214-d51d2dc.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-sonnet-5-5"
+    }
+   },
+   "date": "2026-12-14T13:16:31.979Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.2315,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "dollars": {
+     "mean": 0.019293,
+     "min": 0.014329,
+     "max": 0.027605,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.018957,
+     "repMax": 0.019717
+    },
+    "genSeconds": {
+     "mean": 6.755,
+     "min": 4.79,
+     "max": 9.66,
+     "n": 12,
+     "reps": 3,
+     "repMin": 6.54,
+     "repMax": 7.1825
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 12,
+     "reps": 3,
+     "repMin": 6,
+     "repMax": 6
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "picks": {
+     "mean": 1.833333,
+     "min": 1,
+     "max": 2,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1.75,
+     "repMax": 2
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "picksProven": {
+     "mean": 1.833333,
+     "min": 1,
+     "max": 2,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1.75,
+     "repMax": 2
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 21.965833,
+     "min": 11,
+     "max": 49.16,
+     "n": 12,
+     "reps": 3,
+     "repMin": 20.6425,
+     "repMax": 24.43
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "usd": {
+     "mean": 0.019293,
+     "min": 0.01433,
+     "max": 0.0276,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.018958,
+     "repMax": 0.019718
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
     }
    }
   },
@@ -3203,7 +3837,7 @@
    "okItems": 9,
    "spendUsd": 0.1775,
    "usdEstimated": true,
-   "latest": true,
+   "latest": false,
    "summary": {
     "backgroundClean": {
      "mean": 0.999413,
@@ -3378,6 +4012,267 @@
      "min": 0.000928,
      "max": 0.01387,
      "n": 9
+    }
+   }
+  },
+  {
+   "id": "image-gen--gpt-image-2.5-flare--20261214-2a07a8d",
+   "file": "runs/image-gen/gpt-image-2.5-flare--20261214-2a07a8d.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.5-flare",
+    "label": "GPT Image 2.5 Flare",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.5-flare"
+    }
+   },
+   "date": "2026-12-14T13:12:41.212Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 27,
+   "okItems": 25,
+   "spendUsd": 0.5343,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.996325,
+     "min": 0.9598,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.994325,
+     "repMax": 0.999925
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "boundsOk": {
+     "mean": 0.925926,
+     "min": 0,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.888889,
+     "repMax": 1
+    },
+    "checksPassed": {
+     "mean": 0.925926,
+     "min": 0,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.888889,
+     "repMax": 1
+    },
+    "colors": {
+     "mean": 1551.396668,
+     "min": 885,
+     "max": 2307.1667,
+     "n": 25,
+     "reps": 3,
+     "repMin": 1508.990438,
+     "repMax": 1572.7665
+    },
+    "complexity": {
+     "mean": 0.599944,
+     "min": 0.4844,
+     "max": 0.6883,
+     "n": 25,
+     "reps": 3,
+     "repMin": 0.598125,
+     "repMax": 0.601513
+    },
+    "edgeDensity": {
+     "mean": 0.221556,
+     "min": 0.0264,
+     "max": 0.3922,
+     "n": 25,
+     "reps": 3,
+     "repMin": 0.218033,
+     "repMax": 0.227237
+    },
+    "entropy": {
+     "mean": 7.024632,
+     "min": 5.7907,
+     "max": 7.6375,
+     "n": 25,
+     "reps": 3,
+     "repMin": 6.984238,
+     "repMax": 7.049344
+    },
+    "footSpread": {
+     "mean": 0.04935,
+     "min": 0.0044,
+     "max": 0.139,
+     "n": 10,
+     "reps": 3,
+     "repMin": 0.041425,
+     "repMax": 0.057167
+    },
+    "frameConsistency": {
+     "mean": 0.9039,
+     "min": 0.8135,
+     "max": 0.9661,
+     "n": 10,
+     "reps": 3,
+     "repMin": 0.892967,
+     "repMax": 0.9104
+    },
+    "framePaletteDistance": {
+     "mean": 0.09474,
+     "min": 0.0557,
+     "max": 0.1878,
+     "n": 10,
+     "reps": 3,
+     "repMin": 0.089575,
+     "repMax": 0.106733
+    },
+    "frames": {
+     "mean": 6.074074,
+     "min": 0,
+     "max": 16,
+     "n": 27,
+     "reps": 3,
+     "repMin": 5.777778,
+     "repMax": 6.444444
+    },
+    "framesOk": {
+     "mean": 0.925926,
+     "min": 0,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.888889,
+     "repMax": 1
+    },
+    "generationSeconds": {
+     "mean": 17.756667,
+     "min": 12.07,
+     "max": 27.63,
+     "n": 27,
+     "reps": 3,
+     "repMin": 17.363333,
+     "repMax": 18.086667
+    },
+    "heightSpread": {
+     "mean": 0.14424,
+     "min": 0.0304,
+     "max": 0.2328,
+     "n": 10,
+     "reps": 3,
+     "repMin": 0.122667,
+     "repMax": 0.174433
+    },
+    "ok": {
+     "mean": 0.925926,
+     "min": 0,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.888889,
+     "repMax": 1
+    },
+    "paletteDistance": {
+     "mean": 0.298364,
+     "min": 0.1424,
+     "max": 0.4521,
+     "n": 25,
+     "reps": 3,
+     "repMin": 0.2866,
+     "repMax": 0.305275
+    },
+    "seam": {
+     "mean": 0.577067,
+     "min": 0.3666,
+     "max": 0.8235,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.5082,
+     "repMax": 0.62105
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 18.942963,
+     "min": 12.79,
+     "max": 28.58,
+     "n": 27,
+     "reps": 3,
+     "repMin": 18.55,
+     "repMax": 19.318889
+    },
+    "secondsPerUsable": {
+     "mean": 2.923354,
+     "min": 0.9975,
+     "max": 14.23,
+     "n": 27,
+     "reps": 3,
+     "repMin": 2.765172,
+     "repMax": 3.130385
+    },
+    "sliceOk": {
+     "mean": 0.925926,
+     "min": 0,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.888889,
+     "repMax": 1
+    },
+    "spritesFound": {
+     "mean": 6.222222,
+     "min": 1,
+     "max": 16,
+     "n": 27,
+     "reps": 3,
+     "repMin": 5.888889,
+     "repMax": 6.444444
+    },
+    "usablePerImage": {
+     "mean": 6.074074,
+     "min": 0,
+     "max": 16,
+     "n": 27,
+     "reps": 3,
+     "repMin": 5.777778,
+     "repMax": 6.444444
+    },
+    "usd": {
+     "mean": 0.019788,
+     "min": 0.01119,
+     "max": 0.04324,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.019788,
+     "repMax": 0.019788
+    },
+    "usdPerUsable": {
+     "mean": 0.003258,
+     "min": 0.000928,
+     "max": 0.01387,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.003071,
+     "repMax": 0.003425
     }
    }
   },
@@ -3600,7 +4495,7 @@
    "items": 9,
    "okItems": 9,
    "spendUsd": 0.3686,
-   "latest": true,
+   "latest": false,
    "summary": {
     "backgroundClean": {
      "mean": 0.997063,
@@ -3779,6 +4674,338 @@
    }
   },
   {
+   "id": "image-gen--gpt-image-2.6-flare--20261214-3299c88",
+   "file": "runs/image-gen/gpt-image-2.6-flare--20261214-3299c88.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.6-flare",
+    "label": "GPT Image 2.6 Flare",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.6-flare"
+    }
+   },
+   "date": "2026-12-14T13:04:14.644Z",
+   "commit": "3299c8831c85e5ca6ae71d0151daea948bfcc29e",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 45,
+   "okItems": 44,
+   "spendUsd": 1.9691,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.99711,
+     "min": 0.9883,
+     "max": 1,
+     "n": 42,
+     "reps": 3,
+     "repMin": 0.996664,
+     "repMax": 0.997436
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "baseHistogramDistance": {
+     "mean": 0.231478,
+     "min": 0.1628,
+     "max": 0.3565,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.197817,
+     "repMax": 0.26465
+    },
+    "basePaletteDistance": {
+     "mean": 0.125494,
+     "min": 0.0686,
+     "max": 0.2419,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.111483,
+     "repMax": 0.142017
+    },
+    "boundsOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "changedShare": {
+     "mean": 0.771956,
+     "min": 0.5609,
+     "max": 0.9361,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.724933,
+     "repMax": 0.812983
+    },
+    "checksPassed": {
+     "mean": 0.977778,
+     "min": 0,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.933333,
+     "repMax": 1
+    },
+    "colors": {
+     "mean": 1649.742544,
+     "min": 1038.5,
+     "max": 2502.8889,
+     "n": 27,
+     "reps": 3,
+     "repMin": 1561.096456,
+     "repMax": 1826.506178
+    },
+    "complexity": {
+     "mean": 0.618656,
+     "min": 0.5077,
+     "max": 0.6805,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.613233,
+     "repMax": 0.628278
+    },
+    "edgeDensity": {
+     "mean": 0.249607,
+     "min": 0.0834,
+     "max": 0.3955,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.241244,
+     "repMax": 0.263144
+    },
+    "editsPassed": {
+     "mean": 0.944444,
+     "min": 0,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.833333,
+     "repMax": 1
+    },
+    "entropy": {
+     "mean": 7.187741,
+     "min": 5.9535,
+     "max": 7.7355,
+     "n": 27,
+     "reps": 3,
+     "repMin": 7.157633,
+     "repMax": 7.230656
+    },
+    "footOffset": {
+     "mean": 0.114522,
+     "min": 0.0124,
+     "max": 0.2749,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.058767,
+     "repMax": 0.149483
+    },
+    "footSpread": {
+     "mean": 0.06455,
+     "min": 0.0151,
+     "max": 0.172,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.056725,
+     "repMax": 0.0743
+    },
+    "frameConsistency": {
+     "mean": 0.90365,
+     "min": 0.7842,
+     "max": 0.9486,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.89615,
+     "repMax": 0.9123
+    },
+    "framePaletteDistance": {
+     "mean": 0.082375,
+     "min": 0.0375,
+     "max": 0.1585,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.08075,
+     "repMax": 0.084975
+    },
+    "frames": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 27,
+     "reps": 3,
+     "repMin": 6.444444,
+     "repMax": 6.444444
+    },
+    "framesOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "generationSeconds": {
+     "mean": 8.426889,
+     "min": 5.89,
+     "max": 12.11,
+     "n": 45,
+     "reps": 3,
+     "repMin": 8.352667,
+     "repMax": 8.523333
+    },
+    "heightRatio": {
+     "mean": 1.004772,
+     "min": 0.848,
+     "max": 1.3906,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.9922,
+     "repMax": 1.024717
+    },
+    "heightSpread": {
+     "mean": 0.142117,
+     "min": 0.0629,
+     "max": 0.3429,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.12495,
+     "repMax": 0.1565
+    },
+    "limbGain": {
+     "mean": 1.833333,
+     "min": 0,
+     "max": 5,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1.5,
+     "repMax": 2
+    },
+    "ok": {
+     "mean": 0.977778,
+     "min": 0,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.933333,
+     "repMax": 1
+    },
+    "paletteDistance": {
+     "mean": 0.303437,
+     "min": 0.1475,
+     "max": 0.4826,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.294467,
+     "repMax": 0.315167
+    },
+    "seam": {
+     "mean": 0.904683,
+     "min": 0.5947,
+     "max": 1.2161,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.88795,
+     "repMax": 0.9207
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 9.332444,
+     "min": 6.43,
+     "max": 12.93,
+     "n": 45,
+     "reps": 3,
+     "repMin": 9.244667,
+     "repMax": 9.482
+    },
+    "secondsPerUsable": {
+     "mean": 1.985393,
+     "min": 0.48125,
+     "max": 10.75,
+     "n": 45,
+     "reps": 3,
+     "repMin": 1.957656,
+     "repMax": 2.029365
+    },
+    "sliceOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "solidityRatio": {
+     "mean": 0.958467,
+     "min": 0.8428,
+     "max": 1.0786,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.953917,
+     "repMax": 0.963167
+    },
+    "spritesFound": {
+     "mean": 4.266667,
+     "min": 1,
+     "max": 16,
+     "n": 45,
+     "reps": 3,
+     "repMin": 4.266667,
+     "repMax": 4.266667
+    },
+    "usablePerImage": {
+     "mean": 4.244444,
+     "min": 0,
+     "max": 16,
+     "n": 45,
+     "reps": 3,
+     "repMin": 4.2,
+     "repMax": 4.266667
+    },
+    "usd": {
+     "mean": 0.043757,
+     "min": 0.03485,
+     "max": 0.0481,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.043757,
+     "repMax": 0.043757
+    },
+    "usdPerUsable": {
+     "mean": 0.010309,
+     "min": 0.002822,
+     "max": 0.0481,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.010255,
+     "repMax": 0.010418
+    }
+   }
+  },
+  {
    "id": "image-gen--gpt-image-2.6-sunburst--20261214-fc67741",
    "file": "runs/image-gen/gpt-image-2.6-sunburst--20261214-fc67741.json",
    "suite": "image-gen",
@@ -3798,7 +5025,7 @@
    "items": 9,
    "okItems": 9,
    "spendUsd": 0.3697,
-   "latest": true,
+   "latest": false,
    "summary": {
     "backgroundClean": {
      "mean": 0.995875,
@@ -3977,6 +5204,338 @@
    }
   },
   {
+   "id": "image-gen--gpt-image-2.6-sunburst--20261214-2a07a8d",
+   "file": "runs/image-gen/gpt-image-2.6-sunburst--20261214-2a07a8d.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.6-sunburst",
+    "label": "GPT Image 2.6 Sunburst",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.6-sunburst"
+    }
+   },
+   "date": "2026-12-14T13:06:39.902Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 45,
+   "okItems": 41,
+   "spendUsd": 1.9725,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.984367,
+     "min": 0.5127,
+     "max": 1,
+     "n": 42,
+     "reps": 3,
+     "repMin": 0.961764,
+     "repMax": 0.9969
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "baseHistogramDistance": {
+     "mean": 0.179056,
+     "min": 0.1111,
+     "max": 0.2819,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.164683,
+     "repMax": 0.187
+    },
+    "basePaletteDistance": {
+     "mean": 0.114333,
+     "min": 0.0657,
+     "max": 0.1842,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.107483,
+     "repMax": 0.11965
+    },
+    "boundsOk": {
+     "mean": 0.977778,
+     "min": 0,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.933333,
+     "repMax": 1
+    },
+    "changedShare": {
+     "mean": 0.756722,
+     "min": 0.553,
+     "max": 0.8791,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.736183,
+     "repMax": 0.785
+    },
+    "checksPassed": {
+     "mean": 0.911111,
+     "min": 0,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.866667,
+     "repMax": 1
+    },
+    "colors": {
+     "mean": 1644.601223,
+     "min": 765,
+     "max": 2564.3333,
+     "n": 26,
+     "reps": 3,
+     "repMin": 1586.422056,
+     "repMax": 1761.635413
+    },
+    "complexity": {
+     "mean": 0.596162,
+     "min": 0.4631,
+     "max": 0.6797,
+     "n": 26,
+     "reps": 3,
+     "repMin": 0.5947,
+     "repMax": 0.597222
+    },
+    "edgeDensity": {
+     "mean": 0.201131,
+     "min": 0.0441,
+     "max": 0.3853,
+     "n": 26,
+     "reps": 3,
+     "repMin": 0.191963,
+     "repMax": 0.207133
+    },
+    "editsPassed": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.666667,
+     "repMax": 1
+    },
+    "entropy": {
+     "mean": 7.051119,
+     "min": 5.5812,
+     "max": 7.6353,
+     "n": 26,
+     "reps": 3,
+     "repMin": 7.0383,
+     "repMax": 7.0595
+    },
+    "footOffset": {
+     "mean": 0.120072,
+     "min": 0.0147,
+     "max": 0.3544,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.109017,
+     "repMax": 0.132417
+    },
+    "footSpread": {
+     "mean": 0.039808,
+     "min": 0.0042,
+     "max": 0.1422,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.029275,
+     "repMax": 0.045975
+    },
+    "frameConsistency": {
+     "mean": 0.913683,
+     "min": 0.8017,
+     "max": 0.9711,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.904975,
+     "repMax": 0.92605
+    },
+    "framePaletteDistance": {
+     "mean": 0.091742,
+     "min": 0.0432,
+     "max": 0.2145,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.088225,
+     "repMax": 0.098225
+    },
+    "frames": {
+     "mean": 5.851852,
+     "min": 0,
+     "max": 16,
+     "n": 27,
+     "reps": 3,
+     "repMin": 4.666667,
+     "repMax": 6.444444
+    },
+    "framesOk": {
+     "mean": 0.962963,
+     "min": 0,
+     "max": 1,
+     "n": 27,
+     "reps": 3,
+     "repMin": 0.888889,
+     "repMax": 1
+    },
+    "generationSeconds": {
+     "mean": 22.755778,
+     "min": 15.44,
+     "max": 35.72,
+     "n": 45,
+     "reps": 3,
+     "repMin": 22.548,
+     "repMax": 23.110667
+    },
+    "heightRatio": {
+     "mean": 0.982061,
+     "min": 0.7993,
+     "max": 1.5396,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.943717,
+     "repMax": 1.012817
+    },
+    "heightSpread": {
+     "mean": 0.1274,
+     "min": 0.0167,
+     "max": 0.2926,
+     "n": 12,
+     "reps": 3,
+     "repMin": 0.094375,
+     "repMax": 0.15085
+    },
+    "limbGain": {
+     "mean": 1.166667,
+     "min": -1,
+     "max": 6,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1.166667,
+     "repMax": 1.166667
+    },
+    "ok": {
+     "mean": 0.911111,
+     "min": 0,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.866667,
+     "repMax": 1
+    },
+    "paletteDistance": {
+     "mean": 0.280192,
+     "min": 0.141,
+     "max": 0.487,
+     "n": 26,
+     "reps": 3,
+     "repMin": 0.273278,
+     "repMax": 0.284689
+    },
+    "seam": {
+     "mean": 1.155933,
+     "min": 0.7877,
+     "max": 1.6259,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1.11265,
+     "repMax": 1.2068
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 23.588,
+     "min": 16.45,
+     "max": 37.78,
+     "n": 45,
+     "reps": 3,
+     "repMin": 23.372,
+     "repMax": 23.999333
+    },
+    "secondsPerUsable": {
+     "mean": 5.919133,
+     "min": 1.405625,
+     "max": 23.54,
+     "n": 45,
+     "reps": 3,
+     "repMin": 5.298906,
+     "repMax": 7.375745
+    },
+    "sliceOk": {
+     "mean": 0.977778,
+     "min": 0,
+     "max": 1,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.933333,
+     "repMax": 1
+    },
+    "solidityRatio": {
+     "mean": 0.984844,
+     "min": 0.9139,
+     "max": 1.0737,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.96815,
+     "repMax": 0.99945
+    },
+    "spritesFound": {
+     "mean": 3.933333,
+     "min": 1,
+     "max": 16,
+     "n": 45,
+     "reps": 3,
+     "repMin": 3.266667,
+     "repMax": 4.266667
+    },
+    "usablePerImage": {
+     "mean": 3.844444,
+     "min": 0,
+     "max": 16,
+     "n": 45,
+     "reps": 3,
+     "repMin": 3.133333,
+     "repMax": 4.266667
+    },
+    "usd": {
+     "mean": 0.043833,
+     "min": 0.03485,
+     "max": 0.0481,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.043833,
+     "repMax": 0.043833
+    },
+    "usdPerUsable": {
+     "mean": 0.011402,
+     "min": 0.002822,
+     "max": 0.0481,
+     "n": 45,
+     "reps": 3,
+     "repMin": 0.010273,
+     "repMax": 0.013989
+    }
+   }
+  },
+  {
    "id": "match--claude-haiku-5-5--20261214-5428a42",
    "file": "runs/match/claude-haiku-5-5--20261214-5428a42.json",
    "suite": "match",
@@ -3996,7 +5555,7 @@
    "items": 12,
    "okItems": 12,
    "spendUsd": 0.0322,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -4091,6 +5650,212 @@
    }
   },
   {
+   "id": "match--claude-haiku-5-5--20261214-d51d2dc",
+   "file": "runs/match/claude-haiku-5-5--20261214-d51d2dc.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-haiku-5-5"
+    }
+   },
+   "date": "2026-12-14T13:07:02.255Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 18,
+   "okItems": 18,
+   "spendUsd": 0.0434,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 5.166667,
+     "min": 1,
+     "max": 14,
+     "n": 18,
+     "reps": 3,
+     "repMin": 4.333333,
+     "repMax": 5.666667
+    },
+    "dollars": {
+     "mean": 0.002411,
+     "min": 0.001019,
+     "max": 0.004489,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.002303,
+     "repMax": 0.002612
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.388889,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.333333,
+     "repMax": 0.5
+    },
+    "goldAgreement": {
+     "mean": 0.937822,
+     "min": 0.8684,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.933433,
+     "repMax": 0.942217
+    },
+    "goldAgreementBoth": {
+     "mean": 0.925744,
+     "min": 0.8684,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.924283,
+     "repMax": 0.928667
+    },
+    "goldAgreementSecond": {
+     "mean": 0.925744,
+     "min": 0.8684,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.924283,
+     "repMax": 0.928667
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.388889,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.333333,
+     "repMax": 0.5
+    },
+    "modelSeconds": {
+     "mean": 6.5565,
+     "min": 2.933,
+     "max": 17.138,
+     "n": 18,
+     "reps": 3,
+     "repMin": 5.431333,
+     "repMax": 8.216
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 7.501111,
+     "min": 3.46,
+     "max": 18.58,
+     "n": 18,
+     "reps": 3,
+     "repMin": 6.253333,
+     "repMax": 9.18
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.204722,
+     "min": 0.1025,
+     "max": 0.2668,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.204,
+     "repMax": 0.20545
+    },
+    "usd": {
+     "mean": 0.002412,
+     "min": 0.00102,
+     "max": 0.00449,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.002305,
+     "repMax": 0.002612
+    },
+    "validIds": {
+     "mean": 0.938656,
+     "min": 0.8077,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.921133,
+     "repMax": 0.96695
+    }
+   }
+  },
+  {
    "id": "match--claude-opus-5-5--20261214-5428a42",
    "file": "runs/match/claude-opus-5-5--20261214-5428a42.json",
    "suite": "match",
@@ -4110,7 +5875,7 @@
    "items": 12,
    "okItems": 12,
    "spendUsd": 1.0691,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -4205,6 +5970,212 @@
    }
   },
   {
+   "id": "match--claude-opus-5-5--20261214-d51d2dc",
+   "file": "runs/match/claude-opus-5-5--20261214-d51d2dc.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T13:09:40.682Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 18,
+   "okItems": 18,
+   "spendUsd": 1.6026,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 5.277778,
+     "min": 1,
+     "max": 15,
+     "n": 18,
+     "reps": 3,
+     "repMin": 5,
+     "repMax": 5.5
+    },
+    "dollars": {
+     "mean": 0.089035,
+     "min": 0.040721,
+     "max": 0.137313,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.088675,
+     "repMax": 0.089227
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "goldAgreement": {
+     "mean": 0.944583,
+     "min": 0.8462,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.944583,
+     "repMax": 0.944583
+    },
+    "goldAgreementBoth": {
+     "mean": 0.942861,
+     "min": 0.8182,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.935283,
+     "repMax": 0.950433
+    },
+    "goldAgreementSecond": {
+     "mean": 0.942861,
+     "min": 0.8182,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.935283,
+     "repMax": 0.950433
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "modelSeconds": {
+     "mean": 10.5865,
+     "min": 5.103,
+     "max": 16.951,
+     "n": 18,
+     "reps": 3,
+     "repMin": 10.049167,
+     "repMax": 11.086667
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 11.656667,
+     "min": 5.8,
+     "max": 18.45,
+     "n": 18,
+     "reps": 3,
+     "repMin": 10.923333,
+     "repMax": 12.266667
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.205217,
+     "min": 0.1025,
+     "max": 0.2686,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.204733,
+     "repMax": 0.205883
+    },
+    "usd": {
+     "mean": 0.089034,
+     "min": 0.04072,
+     "max": 0.13731,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.088675,
+     "repMax": 0.089225
+    },
+    "validIds": {
+     "mean": 0.970656,
+     "min": 0.902,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.9663,
+     "repMax": 0.972833
+    }
+   }
+  },
+  {
    "id": "match--claude-sonnet-5-5--20261214-5428a42",
    "file": "runs/match/claude-sonnet-5-5--20261214-5428a42.json",
    "suite": "match",
@@ -4224,7 +6195,7 @@
    "items": 12,
    "okItems": 12,
    "spendUsd": 0.5344,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -4319,6 +6290,212 @@
    }
   },
   {
+   "id": "match--claude-sonnet-5-5--20261214-d51d2dc",
+   "file": "runs/match/claude-sonnet-5-5--20261214-d51d2dc.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-sonnet-5-5"
+    }
+   },
+   "date": "2026-12-14T13:08:15.647Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 18,
+   "okItems": 18,
+   "spendUsd": 0.8023,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 5.833333,
+     "min": 2,
+     "max": 15,
+     "n": 18,
+     "reps": 3,
+     "repMin": 5.5,
+     "repMax": 6.166667
+    },
+    "dollars": {
+     "mean": 0.044568,
+     "min": 0.020321,
+     "max": 0.068667,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.044403,
+     "repMax": 0.044665
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "goldAgreement": {
+     "mean": 0.938267,
+     "min": 0.8462,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.9365,
+     "repMax": 0.940883
+    },
+    "goldAgreementBoth": {
+     "mean": 0.92995,
+     "min": 0.8182,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.927017,
+     "repMax": 0.931417
+    },
+    "goldAgreementSecond": {
+     "mean": 0.933817,
+     "min": 0.8182,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.930883,
+     "repMax": 0.935283
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "modelSeconds": {
+     "mean": 7.780889,
+     "min": 3.666,
+     "max": 13.905,
+     "n": 18,
+     "reps": 3,
+     "repMin": 7.525167,
+     "repMax": 8.1725
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 8.705,
+     "min": 4.37,
+     "max": 15.38,
+     "n": 18,
+     "reps": 3,
+     "repMin": 8.321667,
+     "repMax": 9.14
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.205506,
+     "min": 0.1082,
+     "max": 0.2669,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.20525,
+     "repMax": 0.20585
+    },
+    "usd": {
+     "mean": 0.044569,
+     "min": 0.02032,
+     "max": 0.06867,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.044403,
+     "repMax": 0.044667
+    },
+    "validIds": {
+     "mean": 0.972344,
+     "min": 0.902,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.970167,
+     "repMax": 0.9767
+    }
+   }
+  },
+  {
    "id": "match--gpt-6-luna--20261214-07a5f16",
    "file": "runs/match/gpt-6-luna--20261214-07a5f16.json",
    "suite": "match",
@@ -4338,7 +6515,7 @@
    "items": 12,
    "okItems": 12,
    "spendUsd": 0.0183,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -4429,6 +6606,212 @@
      "min": 0.8269,
      "max": 1,
      "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--gpt-6-luna--20261214-2a07a8d",
+   "file": "runs/match/gpt-6-luna--20261214-2a07a8d.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6-luna"
+    }
+   },
+   "date": "2026-12-14T13:26:02.983Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 18,
+   "okItems": 18,
+   "spendUsd": 0.0271,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 5.5,
+     "min": 2,
+     "max": 13,
+     "n": 18,
+     "reps": 3,
+     "repMin": 5,
+     "repMax": 5.833333
+    },
+    "dollars": {
+     "mean": 0.001508,
+     "min": 0.000785,
+     "max": 0.002222,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.001501,
+     "repMax": 0.001514
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "goldAgreement": {
+     "mean": 0.941378,
+     "min": 0.8462,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.937417,
+     "repMax": 0.947283
+    },
+    "goldAgreementBoth": {
+     "mean": 0.929322,
+     "min": 0.8636,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.925317,
+     "repMax": 0.935117
+    },
+    "goldAgreementSecond": {
+     "mean": 0.93185,
+     "min": 0.8824,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.925317,
+     "repMax": 0.935117
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "modelSeconds": {
+     "mean": 6.496056,
+     "min": 3.838,
+     "max": 8.25,
+     "n": 18,
+     "reps": 3,
+     "repMin": 6.39,
+     "repMax": 6.558333
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 7.482778,
+     "min": 5.31,
+     "max": 9.9,
+     "n": 18,
+     "reps": 3,
+     "repMin": 7.383333,
+     "repMax": 7.611667
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.203822,
+     "min": 0.1018,
+     "max": 0.2694,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.203283,
+     "repMax": 0.204783
+    },
+    "usd": {
+     "mean": 0.001508,
+     "min": 0.00078,
+     "max": 0.00222,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.001502,
+     "repMax": 0.001512
+    },
+    "validIds": {
+     "mean": 0.932167,
+     "min": 0.875,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.926033,
+     "repMax": 0.94195
     }
    }
   },
@@ -4567,7 +6950,7 @@
    "items": 12,
    "okItems": 12,
    "spendUsd": 1.3751,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -4662,6 +7045,212 @@
    }
   },
   {
+   "id": "match--gpt-6.2-astra--20261214-2a07a8d",
+   "file": "runs/match/gpt-6.2-astra--20261214-2a07a8d.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-astra",
+    "label": "GPT-6.2 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T13:29:13.297Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 18,
+   "okItems": 18,
+   "spendUsd": 2.0736,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 5.333333,
+     "min": 2,
+     "max": 14,
+     "n": 18,
+     "reps": 3,
+     "repMin": 5.166667,
+     "repMax": 5.5
+    },
+    "dollars": {
+     "mean": 0.115199,
+     "min": 0.054472,
+     "max": 0.176288,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.114981,
+     "repMax": 0.115315
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "goldAgreement": {
+     "mean": 0.941317,
+     "min": 0.8462,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.934783,
+     "repMax": 0.944583
+    },
+    "goldAgreementBoth": {
+     "mean": 0.947167,
+     "min": 0.8824,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.940633,
+     "repMax": 0.950433
+    },
+    "goldAgreementSecond": {
+     "mean": 0.950433,
+     "min": 0.9091,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.950433,
+     "repMax": 0.950433
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "modelSeconds": {
+     "mean": 11.967222,
+     "min": 6.298,
+     "max": 17.811,
+     "n": 18,
+     "reps": 3,
+     "repMin": 11.7315,
+     "repMax": 12.188167
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 12.96,
+     "min": 6.84,
+     "max": 18.85,
+     "n": 18,
+     "reps": 3,
+     "repMin": 12.883333,
+     "repMax": 13.075
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.201928,
+     "min": 0.0981,
+     "max": 0.2703,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.201183,
+     "repMax": 0.2026
+    },
+    "usd": {
+     "mean": 0.115199,
+     "min": 0.05447,
+     "max": 0.17629,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.114982,
+     "repMax": 0.115315
+    },
+    "validIds": {
+     "mean": 0.926033,
+     "min": 0.8627,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.926033,
+     "repMax": 0.926033
+    }
+   }
+  },
+  {
    "id": "match--gpt-6.2-sol--20261214-07a5f16",
    "file": "runs/match/gpt-6.2-sol--20261214-07a5f16.json",
    "suite": "match",
@@ -4681,7 +7270,7 @@
    "items": 12,
    "okItems": 12,
    "spendUsd": 0.3446,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -4772,6 +7361,212 @@
      "min": 0.8077,
      "max": 0.9444,
      "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--gpt-6.2-sol--20261214-2a07a8d",
+   "file": "runs/match/gpt-6.2-sol--20261214-2a07a8d.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-sol"
+    }
+   },
+   "date": "2026-12-14T13:27:15.186Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 18,
+   "okItems": 18,
+   "spendUsd": 0.5193,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 5.611111,
+     "min": 1,
+     "max": 15,
+     "n": 18,
+     "reps": 3,
+     "repMin": 5.5,
+     "repMax": 5.666667
+    },
+    "dollars": {
+     "mean": 0.028851,
+     "min": 0.013538,
+     "max": 0.044092,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.028844,
+     "repMax": 0.028862
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "goldAgreement": {
+     "mean": 0.944583,
+     "min": 0.8462,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.944583,
+     "repMax": 0.944583
+    },
+    "goldAgreementBoth": {
+     "mean": 0.933067,
+     "min": 0.8824,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.933067,
+     "repMax": 0.933067
+    },
+    "goldAgreementSecond": {
+     "mean": 0.940633,
+     "min": 0.8824,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.940633,
+     "repMax": 0.940633
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 2,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 0.5
+    },
+    "modelSeconds": {
+     "mean": 11.329222,
+     "min": 5.763,
+     "max": 17.116,
+     "n": 18,
+     "reps": 3,
+     "repMin": 11.1345,
+     "repMax": 11.4455
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 12.321667,
+     "min": 6.58,
+     "max": 18.18,
+     "n": 18,
+     "reps": 3,
+     "repMin": 12.105,
+     "repMax": 12.475
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.201972,
+     "min": 0.0981,
+     "max": 0.268,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.20145,
+     "repMax": 0.202483
+    },
+    "usd": {
+     "mean": 0.028851,
+     "min": 0.01354,
+     "max": 0.04409,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.028843,
+     "repMax": 0.028862
+    },
+    "validIds": {
+     "mean": 0.919089,
+     "min": 0.8627,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.915617,
+     "repMax": 0.926033
     }
    }
   },
@@ -4910,7 +7705,7 @@
    "items": 12,
    "okItems": 11,
    "spendUsd": 0.0278,
-   "latest": true,
+   "latest": false,
    "summary": {
     "baselineAgreement": {
      "mean": 0.77535,
@@ -5005,6 +7800,212 @@
    }
   },
   {
+   "id": "match--subq-savant-1.4--20261214-2a07a8d",
+   "file": "runs/match/subq-savant-1.4--20261214-2a07a8d.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "subq-savant-1.4",
+    "label": "SubQ Savant 1.4",
+    "provider": "subq",
+    "models": {
+     "model": "subq-savant-1.4"
+    }
+   },
+   "date": "2026-12-14T13:31:17.045Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 18,
+   "okItems": 15,
+   "spendUsd": 0.0416,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.896367,
+     "min": 0.7895,
+     "max": 0.9556,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.896367,
+     "repMax": 0.896367
+    },
+    "changed": {
+     "mean": 6,
+     "min": 2,
+     "max": 15,
+     "n": 15,
+     "reps": 3,
+     "repMin": 4.5,
+     "repMax": 7
+    },
+    "dollars": {
+     "mean": 0.00231,
+     "min": 0,
+     "max": 0.005183,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.001773,
+     "repMax": 0.00305
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "eraMismatch": {
+     "mean": 0.466667,
+     "min": 0,
+     "max": 2,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0.25,
+     "repMax": 0.6
+    },
+    "goldAgreement": {
+     "mean": 0.940453,
+     "min": 0.8077,
+     "max": 1,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0.94008,
+     "repMax": 0.9413
+    },
+    "goldAgreementBoth": {
+     "mean": 0.93708,
+     "min": 0.8182,
+     "max": 1,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0.923317,
+     "repMax": 0.94962
+    },
+    "goldAgreementSecond": {
+     "mean": 0.94616,
+     "min": 0.8182,
+     "max": 1,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0.930883,
+     "repMax": 0.9587
+    },
+    "goldCoverage": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "goldSlots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "mismatches": {
+     "mean": 0.466667,
+     "min": 0,
+     "max": 2,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0.25,
+     "repMax": 0.6
+    },
+    "modelSeconds": {
+     "mean": 40.725389,
+     "min": 18.752,
+     "max": 60.895,
+     "n": 18,
+     "reps": 3,
+     "repMin": 38.464167,
+     "repMax": 44.5725
+    },
+    "ok": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.666667,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.666667,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 41.807222,
+     "min": 20.27,
+     "max": 61.96,
+     "n": 18,
+     "reps": 3,
+     "repMin": 39.545,
+     "repMax": 45.548333
+    },
+    "slots": {
+     "mean": 34.333333,
+     "min": 16,
+     "max": 52,
+     "n": 18,
+     "reps": 3,
+     "repMin": 34.333333,
+     "repMax": 34.333333
+    },
+    "staleSlots": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "tagOverlap": {
+     "mean": 0.217127,
+     "min": 0.1037,
+     "max": 0.2684,
+     "n": 15,
+     "reps": 3,
+     "repMin": 0.203717,
+     "repMax": 0.228625
+    },
+    "usd": {
+     "mean": 0.00231,
+     "min": 0,
+     "max": 0.00518,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.001772,
+     "repMax": 0.003052
+    },
+    "validIds": {
+     "mean": 0.826967,
+     "min": 0,
+     "max": 1,
+     "n": 18,
+     "reps": 3,
+     "repMin": 0.657233,
+     "repMax": 0.993533
+    }
+   }
+  },
+  {
    "id": "vector--claude-haiku-5-5--20261214-5428a42",
    "file": "runs/vector/claude-haiku-5-5--20261214-5428a42.json",
    "suite": "vector",
@@ -5024,7 +8025,7 @@
    "items": 16,
    "okItems": 13,
    "spendUsd": 0.0055,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 835.5625,
@@ -5161,6 +8162,230 @@
    }
   },
   {
+   "id": "vector--claude-haiku-5-5--20261214-d51d2dc",
+   "file": "runs/vector/claude-haiku-5-5--20261214-d51d2dc.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-haiku-5-5"
+    }
+   },
+   "date": "2026-12-14T13:04:48.955Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 24,
+   "okItems": 20,
+   "spendUsd": 0.0138,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 838.208333,
+     "min": 405,
+     "max": 1338,
+     "n": 24,
+     "reps": 3,
+     "repMin": 805.875,
+     "repMax": 873
+    },
+    "colours": {
+     "mean": 5.5,
+     "min": 4,
+     "max": 7,
+     "n": 20,
+     "reps": 3,
+     "repMin": 5.333333,
+     "repMax": 5.666667
+    },
+    "complexity": {
+     "mean": 0.643845,
+     "min": 0.4845,
+     "max": 0.7744,
+     "n": 20,
+     "reps": 3,
+     "repMin": 0.632362,
+     "repMax": 0.653917
+    },
+    "dollars": {
+     "mean": 0.000575,
+     "min": 0.000167,
+     "max": 0.006081,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.000337,
+     "repMax": 0.001033
+    },
+    "edgeDensity": {
+     "mean": 0.521445,
+     "min": 0.1857,
+     "max": 0.8882,
+     "n": 20,
+     "reps": 3,
+     "repMin": 0.473088,
+     "repMax": 0.588183
+    },
+    "elements": {
+     "mean": 12,
+     "min": 5,
+     "max": 20,
+     "n": 20,
+     "reps": 3,
+     "repMin": 11.5,
+     "repMax": 12.375
+    },
+    "entropy": {
+     "mean": 4.638785,
+     "min": 3.5702,
+     "max": 6.0834,
+     "n": 20,
+     "reps": 3,
+     "repMin": 4.541937,
+     "repMax": 4.78675
+    },
+    "genSeconds": {
+     "mean": 4.426292,
+     "min": 1.648,
+     "max": 35.289,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.11725,
+     "repMax": 6.97025
+    },
+    "insideShare": {
+     "mean": 0.99576,
+     "min": 0.9662,
+     "max": 1,
+     "n": 20,
+     "reps": 3,
+     "repMin": 0.993633,
+     "repMax": 0.996713
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 20,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.419385,
+     "min": 0.192,
+     "max": 0.7944,
+     "n": 20,
+     "reps": 3,
+     "repMin": 0.40625,
+     "repMax": 0.428567
+    },
+    "paletteDistance": {
+     "mean": 0.290095,
+     "min": 0,
+     "max": 5.8019,
+     "n": 20,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0.966983
+    },
+    "parses": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 20.55,
+     "min": 0,
+     "max": 38,
+     "n": 20,
+     "reps": 3,
+     "repMin": 19.5,
+     "repMax": 21.25
+    },
+    "renderColours": {
+     "mean": 48.15,
+     "min": 23,
+     "max": 84,
+     "n": 20,
+     "reps": 3,
+     "repMin": 44.625,
+     "repMax": 51.833333
+    },
+    "renders": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 4.436667,
+     "min": 1.66,
+     "max": 35.29,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.12375,
+     "repMax": 6.9775
+    },
+    "usd": {
+     "mean": 0.000575,
+     "min": 0.00017,
+     "max": 0.00608,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.000338,
+     "repMax": 0.001034
+    },
+    "valid": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    }
+   }
+  },
+  {
    "id": "vector--claude-opus-5-5--20261214-5428a42",
    "file": "runs/vector/claude-opus-5-5--20261214-5428a42.json",
    "suite": "vector",
@@ -5180,7 +8405,7 @@
    "items": 16,
    "okItems": 16,
    "spendUsd": 0.2413,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 933.4375,
@@ -5317,6 +8542,230 @@
    }
   },
   {
+   "id": "vector--claude-opus-5-5--20261214-d51d2dc",
+   "file": "runs/vector/claude-opus-5-5--20261214-d51d2dc.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T13:06:09.524Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 24,
+   "okItems": 24,
+   "spendUsd": 0.354,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 925.416667,
+     "min": 509,
+     "max": 1277,
+     "n": 24,
+     "reps": 3,
+     "repMin": 921.875,
+     "repMax": 930.375
+    },
+    "colours": {
+     "mean": 5.208333,
+     "min": 4,
+     "max": 6,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.125,
+     "repMax": 5.25
+    },
+    "complexity": {
+     "mean": 0.676504,
+     "min": 0.5334,
+     "max": 0.7992,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.674425,
+     "repMax": 0.678925
+    },
+    "dollars": {
+     "mean": 0.014751,
+     "min": 0.00831,
+     "max": 0.022241,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.014723,
+     "repMax": 0.014788
+    },
+    "edgeDensity": {
+     "mean": 0.616892,
+     "min": 0.2667,
+     "max": 0.7864,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.603488,
+     "repMax": 0.626187
+    },
+    "elements": {
+     "mean": 12.833333,
+     "min": 7,
+     "max": 25,
+     "n": 24,
+     "reps": 3,
+     "repMin": 12.375,
+     "repMax": 13.5
+    },
+    "entropy": {
+     "mean": 5.184187,
+     "min": 4.3595,
+     "max": 6.0954,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.1295,
+     "repMax": 5.230563
+    },
+    "genSeconds": {
+     "mean": 6.065292,
+     "min": 3.44,
+     "max": 10.195,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.905625,
+     "repMax": 6.36025
+    },
+    "insideShare": {
+     "mean": 0.995821,
+     "min": 0.9502,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.993775,
+     "repMax": 0.99755
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.4669,
+     "min": 0.2335,
+     "max": 0.7211,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.458825,
+     "repMax": 0.477212
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 18.291667,
+     "min": 0,
+     "max": 38,
+     "n": 24,
+     "reps": 3,
+     "repMin": 17.875,
+     "repMax": 19
+    },
+    "renderColours": {
+     "mean": 60.708333,
+     "min": 29,
+     "max": 102,
+     "n": 24,
+     "reps": 3,
+     "repMin": 58.125,
+     "repMax": 62.75
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 6.075417,
+     "min": 3.45,
+     "max": 10.2,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.91625,
+     "repMax": 6.37
+    },
+    "usd": {
+     "mean": 0.014751,
+     "min": 0.00831,
+     "max": 0.02224,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.014724,
+     "repMax": 0.014789
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    }
+   }
+  },
+  {
    "id": "vector--claude-sonnet-5-5--20261214-5428a42",
    "file": "runs/vector/claude-sonnet-5-5--20261214-5428a42.json",
    "suite": "vector",
@@ -5336,7 +8785,7 @@
    "items": 16,
    "okItems": 15,
    "spendUsd": 0.1225,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 957,
@@ -5473,6 +8922,230 @@
    }
   },
   {
+   "id": "vector--claude-sonnet-5-5--20261214-d51d2dc",
+   "file": "runs/vector/claude-sonnet-5-5--20261214-d51d2dc.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-sonnet-5-5"
+    }
+   },
+   "date": "2026-12-14T13:05:27.333Z",
+   "commit": "d51d2dc04022ba7e88f595082a1beaa8d389cc25",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 24,
+   "okItems": 24,
+   "spendUsd": 0.1865,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 998.5,
+     "min": 593,
+     "max": 1514,
+     "n": 24,
+     "reps": 3,
+     "repMin": 965.625,
+     "repMax": 1024.375
+    },
+    "colours": {
+     "mean": 5.791667,
+     "min": 5,
+     "max": 6,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.75,
+     "repMax": 5.875
+    },
+    "complexity": {
+     "mean": 0.69885,
+     "min": 0.5403,
+     "max": 0.8176,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.691825,
+     "repMax": 0.705063
+    },
+    "dollars": {
+     "mean": 0.007773,
+     "min": 0.005025,
+     "max": 0.012731,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.007528,
+     "repMax": 0.007948
+    },
+    "edgeDensity": {
+     "mean": 0.603133,
+     "min": 0.1683,
+     "max": 0.8616,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.588275,
+     "repMax": 0.611625
+    },
+    "elements": {
+     "mean": 14.666667,
+     "min": 9,
+     "max": 27,
+     "n": 24,
+     "reps": 3,
+     "repMin": 14.125,
+     "repMax": 15
+    },
+    "entropy": {
+     "mean": 5.198829,
+     "min": 3.5688,
+     "max": 6.1902,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.048838,
+     "repMax": 5.3223
+    },
+    "genSeconds": {
+     "mean": 4.920708,
+     "min": 2.935,
+     "max": 9.212,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.837125,
+     "repMax": 4.975375
+    },
+    "insideShare": {
+     "mean": 0.998204,
+     "min": 0.9733,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.996663,
+     "repMax": 1
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.476738,
+     "min": 0.245,
+     "max": 0.7705,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.467825,
+     "repMax": 0.486575
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 22.333333,
+     "min": 0,
+     "max": 51,
+     "n": 24,
+     "reps": 3,
+     "repMin": 21.625,
+     "repMax": 23.5
+    },
+    "renderColours": {
+     "mean": 70.416667,
+     "min": 26,
+     "max": 111,
+     "n": 24,
+     "reps": 3,
+     "repMin": 64.125,
+     "repMax": 73.625
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 4.9325,
+     "min": 2.94,
+     "max": 9.22,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.8475,
+     "repMax": 4.9875
+    },
+    "usd": {
+     "mean": 0.007771,
+     "min": 0.00502,
+     "max": 0.01273,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.007526,
+     "repMax": 0.007946
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    }
+   }
+  },
+  {
    "id": "vector--gpt-6-luna--20261214-7a4c85f",
    "file": "runs/vector/gpt-6-luna--20261214-7a4c85f.json",
    "suite": "vector",
@@ -5492,7 +9165,7 @@
    "items": 16,
    "okItems": 16,
    "spendUsd": 0.0067,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 1293.9375,
@@ -5625,6 +9298,230 @@
      "min": 1,
      "max": 1,
      "n": 16
+    }
+   }
+  },
+  {
+   "id": "vector--gpt-6-luna--20261214-2a07a8d",
+   "file": "runs/vector/gpt-6-luna--20261214-2a07a8d.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6-luna"
+    }
+   },
+   "date": "2026-12-14T13:15:35.233Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 24,
+   "okItems": 24,
+   "spendUsd": 0.0098,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 1205.541667,
+     "min": 408,
+     "max": 2724,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1166.5,
+     "repMax": 1261.875
+    },
+    "colours": {
+     "mean": 5.291667,
+     "min": 4,
+     "max": 6,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5,
+     "repMax": 5.5
+    },
+    "complexity": {
+     "mean": 0.715412,
+     "min": 0.6029,
+     "max": 0.8108,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.703938,
+     "repMax": 0.724412
+    },
+    "dollars": {
+     "mean": 0.000411,
+     "min": 0.000175,
+     "max": 0.000669,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.000405,
+     "repMax": 0.000422
+    },
+    "edgeDensity": {
+     "mean": 0.601896,
+     "min": 0.2445,
+     "max": 0.8496,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.577613,
+     "repMax": 0.614188
+    },
+    "elements": {
+     "mean": 14.375,
+     "min": 5,
+     "max": 36,
+     "n": 24,
+     "reps": 3,
+     "repMin": 12.625,
+     "repMax": 16.375
+    },
+    "entropy": {
+     "mean": 5.30285,
+     "min": 4.2671,
+     "max": 6.4861,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.164,
+     "repMax": 5.376562
+    },
+    "genSeconds": {
+     "mean": 5.36875,
+     "min": 2.291,
+     "max": 7.705,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.073125,
+     "repMax": 5.751875
+    },
+    "insideShare": {
+     "mean": 0.99855,
+     "min": 0.9796,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.99745,
+     "repMax": 1
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.386708,
+     "min": 0.2072,
+     "max": 0.6995,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.36415,
+     "repMax": 0.41115
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 34.208333,
+     "min": 9,
+     "max": 91,
+     "n": 24,
+     "reps": 3,
+     "repMin": 29.125,
+     "repMax": 38.875
+    },
+    "renderColours": {
+     "mean": 67.625,
+     "min": 38,
+     "max": 113,
+     "n": 24,
+     "reps": 3,
+     "repMin": 66.75,
+     "repMax": 68.75
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 5.382083,
+     "min": 2.3,
+     "max": 7.72,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.085,
+     "repMax": 5.76625
+    },
+    "usd": {
+     "mean": 0.00041,
+     "min": 0.00018,
+     "max": 0.00067,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.000404,
+     "repMax": 0.000421
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
     }
    }
   },
@@ -5805,7 +9702,7 @@
    "items": 16,
    "okItems": 16,
    "spendUsd": 0.421,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 1124.375,
@@ -5942,6 +9839,230 @@
    }
   },
   {
+   "id": "vector--gpt-6.2-astra--20261214-2a07a8d",
+   "file": "runs/vector/gpt-6.2-astra--20261214-2a07a8d.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-astra",
+    "label": "GPT-6.2 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T13:17:25.454Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 24,
+   "okItems": 24,
+   "spendUsd": 0.6419,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 1168.166667,
+     "min": 523,
+     "max": 2067,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1098.25,
+     "repMax": 1209.875
+    },
+    "colours": {
+     "mean": 5.291667,
+     "min": 4,
+     "max": 6,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.25,
+     "repMax": 5.375
+    },
+    "complexity": {
+     "mean": 0.739063,
+     "min": 0.5427,
+     "max": 0.847,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.729438,
+     "repMax": 0.745375
+    },
+    "dollars": {
+     "mean": 0.02675,
+     "min": 0.012184,
+     "max": 0.046424,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.025528,
+     "repMax": 0.027778
+    },
+    "edgeDensity": {
+     "mean": 0.612029,
+     "min": 0.2853,
+     "max": 0.8735,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.610575,
+     "repMax": 0.614825
+    },
+    "elements": {
+     "mean": 15.5,
+     "min": 6,
+     "max": 27,
+     "n": 24,
+     "reps": 3,
+     "repMin": 14.875,
+     "repMax": 16.25
+    },
+    "entropy": {
+     "mean": 5.495079,
+     "min": 3.4239,
+     "max": 6.4802,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.408563,
+     "repMax": 5.597388
+    },
+    "genSeconds": {
+     "mean": 12.070208,
+     "min": 4.708,
+     "max": 18.693,
+     "n": 24,
+     "reps": 3,
+     "repMin": 11.43725,
+     "repMax": 12.53425
+    },
+    "insideShare": {
+     "mean": 0.997842,
+     "min": 0.9791,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.997388,
+     "repMax": 0.998163
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.459983,
+     "min": 0.2593,
+     "max": 0.7461,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.456088,
+     "repMax": 0.462663
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 56.166667,
+     "min": 11,
+     "max": 120,
+     "n": 24,
+     "reps": 3,
+     "repMin": 54.625,
+     "repMax": 57.125
+    },
+    "renderColours": {
+     "mean": 79.666667,
+     "min": 29,
+     "max": 131,
+     "n": 24,
+     "reps": 3,
+     "repMin": 76,
+     "repMax": 83
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 12.085,
+     "min": 4.72,
+     "max": 18.71,
+     "n": 24,
+     "reps": 3,
+     "repMin": 11.45125,
+     "repMax": 12.54875
+    },
+    "usd": {
+     "mean": 0.026748,
+     "min": 0.01218,
+     "max": 0.04642,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.025526,
+     "repMax": 0.027776
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    }
+   }
+  },
+  {
    "id": "vector--gpt-6.2-sol--20261214-7a4c85f",
    "file": "runs/vector/gpt-6.2-sol--20261214-7a4c85f.json",
    "suite": "vector",
@@ -5961,7 +10082,7 @@
    "items": 16,
    "okItems": 16,
    "spendUsd": 0.0907,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 971.9375,
@@ -6094,6 +10215,230 @@
      "min": 1,
      "max": 1,
      "n": 16
+    }
+   }
+  },
+  {
+   "id": "vector--gpt-6.2-sol--20261214-2a07a8d",
+   "file": "runs/vector/gpt-6.2-sol--20261214-2a07a8d.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-sol"
+    }
+   },
+   "date": "2026-12-14T13:16:22.218Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 24,
+   "okItems": 24,
+   "spendUsd": 0.1358,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 957.375,
+     "min": 368,
+     "max": 1515,
+     "n": 24,
+     "reps": 3,
+     "repMin": 941.625,
+     "repMax": 965.875
+    },
+    "colours": {
+     "mean": 5.25,
+     "min": 4,
+     "max": 6,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.25,
+     "repMax": 5.25
+    },
+    "complexity": {
+     "mean": 0.718279,
+     "min": 0.5761,
+     "max": 0.8256,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.715925,
+     "repMax": 0.720463
+    },
+    "dollars": {
+     "mean": 0.005657,
+     "min": 0.002536,
+     "max": 0.007576,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.005628,
+     "repMax": 0.005702
+    },
+    "edgeDensity": {
+     "mean": 0.636021,
+     "min": 0.3725,
+     "max": 0.8979,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.623813,
+     "repMax": 0.6535
+    },
+    "elements": {
+     "mean": 12.291667,
+     "min": 5,
+     "max": 23,
+     "n": 24,
+     "reps": 3,
+     "repMin": 12,
+     "repMax": 12.625
+    },
+    "entropy": {
+     "mean": 5.30835,
+     "min": 4.084,
+     "max": 6.4925,
+     "n": 24,
+     "reps": 3,
+     "repMin": 5.283325,
+     "repMax": 5.3533
+    },
+    "genSeconds": {
+     "mean": 7.559167,
+     "min": 2.88,
+     "max": 11.014,
+     "n": 24,
+     "reps": 3,
+     "repMin": 7.2965,
+     "repMax": 7.74275
+    },
+    "insideShare": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.4571,
+     "min": 0.2701,
+     "max": 0.7461,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.449863,
+     "repMax": 0.469925
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 40,
+     "min": 11,
+     "max": 99,
+     "n": 24,
+     "reps": 3,
+     "repMin": 37.25,
+     "repMax": 43.375
+    },
+    "renderColours": {
+     "mean": 76,
+     "min": 31,
+     "max": 121,
+     "n": 24,
+     "reps": 3,
+     "repMin": 74,
+     "repMax": 78.625
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 7.57375,
+     "min": 2.89,
+     "max": 11.03,
+     "n": 24,
+     "reps": 3,
+     "repMin": 7.31,
+     "repMax": 7.75875
+    },
+    "usd": {
+     "mean": 0.005658,
+     "min": 0.00254,
+     "max": 0.00758,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.00563,
+     "repMax": 0.005704
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
     }
    }
   },
@@ -6274,7 +10619,7 @@
    "items": 16,
    "okItems": 16,
    "spendUsd": 0.0315,
-   "latest": true,
+   "latest": false,
    "summary": {
     "bytes": {
      "mean": 1032.5,
@@ -6409,7 +10754,231 @@
      "n": 16
     }
    }
+  },
+  {
+   "id": "vector--subq-savant-1.4--20261214-2a07a8d",
+   "file": "runs/vector/subq-savant-1.4--20261214-2a07a8d.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "subq-savant-1.4",
+    "label": "SubQ Savant 1.4",
+    "provider": "subq",
+    "models": {
+     "model": "subq-savant-1.4"
+    }
+   },
+   "date": "2026-12-14T13:19:05.439Z",
+   "commit": "2a07a8da74581ee7ee8645703f810c2165bdd555",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "workspace",
+   "reps": 3,
+   "items": 24,
+   "okItems": 24,
+   "spendUsd": 0.0385,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 1034.875,
+     "min": 327,
+     "max": 2011,
+     "n": 24,
+     "reps": 3,
+     "repMin": 912.75,
+     "repMax": 1219.625
+    },
+    "colours": {
+     "mean": 4.833333,
+     "min": 3,
+     "max": 6,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.625,
+     "repMax": 5
+    },
+    "complexity": {
+     "mean": 0.652633,
+     "min": 0.5023,
+     "max": 0.8099,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.614113,
+     "repMax": 0.6775
+    },
+    "dollars": {
+     "mean": 0.001603,
+     "min": 0.000178,
+     "max": 0.006604,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.00132,
+     "repMax": 0.001773
+    },
+    "edgeDensity": {
+     "mean": 0.588425,
+     "min": 0.2648,
+     "max": 0.8112,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.52305,
+     "repMax": 0.64305
+    },
+    "elements": {
+     "mean": 15,
+     "min": 4,
+     "max": 44,
+     "n": 24,
+     "reps": 3,
+     "repMin": 12.375,
+     "repMax": 18.375
+    },
+    "entropy": {
+     "mean": 4.696075,
+     "min": 3.1667,
+     "max": 5.7559,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.54635,
+     "repMax": 4.781638
+    },
+    "genSeconds": {
+     "mean": 50.976958,
+     "min": 5.067,
+     "max": 218.298,
+     "n": 24,
+     "reps": 3,
+     "repMin": 41.77225,
+     "repMax": 56.465375
+    },
+    "insideShare": {
+     "mean": 0.996733,
+     "min": 0.9518,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.993975,
+     "repMax": 0.9999
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "opaqueShare": {
+     "mean": 0.403946,
+     "min": 0.1882,
+     "max": 0.7344,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.395088,
+     "repMax": 0.410962
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "pathCommands": {
+     "mean": 19.125,
+     "min": 0,
+     "max": 58,
+     "n": 24,
+     "reps": 3,
+     "repMin": 14.75,
+     "repMax": 24.875
+    },
+    "renderColours": {
+     "mean": 48.458333,
+     "min": 30,
+     "max": 94,
+     "n": 24,
+     "reps": 3,
+     "repMin": 43.5,
+     "repMax": 52.375
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "seconds": {
+     "mean": 50.99125,
+     "min": 5.08,
+     "max": 218.31,
+     "n": 24,
+     "reps": 3,
+     "repMin": 41.7875,
+     "repMax": 56.4775
+    },
+    "usd": {
+     "mean": 0.001603,
+     "min": 0.00018,
+     "max": 0.0066,
+     "n": 24,
+     "reps": 3,
+     "repMin": 0.00132,
+     "repMax": 0.001775
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 24,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    }
+   }
   }
  ],
- "totalSpendUsd": 14.2597
+ "totalSpendUsd": 26.0171
 }
