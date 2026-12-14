@@ -66,9 +66,9 @@ describe("the difficulty question is always on the sheet", () => {
   });
 
   it("plain words back the model only when it did not read the difficulty as settled", () => {
-    const read = choiceFromIntake(fakeIntake("side", { known: { ...fakeIntake("side").known, difficulty: "relaxed" } }));
+    const read = choiceFromIntake(fakeIntake("side", { known: { ...fakeIntake("side").known, difficulty: "relaxed" } }) as Parameters<typeof choiceFromIntake>[0]);
     expect(difficultyFromPrompt("a brutal game", read)).toBe(read);
-    const guess = choiceFromIntake(fakeIntake("side"));
+    const guess = choiceFromIntake(fakeIntake("side") as Parameters<typeof choiceFromIntake>[0]);
     expect(difficultyFromPrompt("a brutal game", guess).choice.difficulty).toBe("tough");
     expect(difficultyFromPrompt("a hard-boiled detective story", guess)).toBe(guess);
     expect(difficultyFromPrompt("an easy game with brutal bosses", guess)).toBe(guess);
