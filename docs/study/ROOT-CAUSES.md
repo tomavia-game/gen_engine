@@ -260,6 +260,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** (part) a game whose text promises a defence of objects and has no defend stage on them is reported; the rule that such a game can be lost is not built yet.
 - **Round C:** (to be replayed)
 
+### #76: Mission lines name a different place than the target: "Find 3 Wool Tufts at Storm Crown"
+- **Seen in:** sky-shepherd, cannery-row, ringside-couriers, round A; severity minor; area pipeline
+- **Symptom:** model stage lines sent the player to one place while the guide and the target were elsewhere ("Find 3 Wool Tufts at Storm Crown", tufts at the Great Windmill; "Talk to Rook at the Long Rope Bridge", Rook at the Petal Shrine; "Talk to Old Moss at the Moss Shrine", he is in the Hermit's Hut); the engine said "Earn 400 more dollars with Night Fares at Night Fares in Fishtown".
+- **Root cause:** `reconcileQuests` (`packages/pipeline/src/text/final.ts`) rebuilds a stage line only when its stage changed, sets an unkept condition or names a stray item; a line whose place was wrong from the start, or became wrong when compile or the ladder placed the target elsewhere, kept the model's place. `plainTextIssues` checks form, not truth against the world. The city guide (`packages/sim/src/open/city/guide.ts`, `todo.ts`) wrote "<job> at <place>" even when the job is named for its place.
+- **Fix:** `strayPlaces` (`packages/verify/src/open/stageplace.ts`): a landmark or district a mission's stage line names must be one the stage is about (its refs, the people and things it names and where they stand, where its actions spawn, a job's or property's place, the districts its foes, bosses and items come from; for a person or a place exactly that landmark, for things spread over a district that district). `reconcileQuests` rebuilds such a line from the stage (the engine's own phrasing). The guide and the to-do list name a job named for its place once.
+- **Check:** verify `text.stray_place` (warning, like `text.stray_item`, because the text pass repairs it; mutation case in `open/mutations.test.ts`; fires on Woolwind's tufts, Rook and Old Moss lines, one Fog and Rye line and one Rain Courier line, none on the reference games). `packages/pipeline/src/text/final.test.ts`, "a stage line naming a place the stage does not send the player to ...". `packages/sim/src/open/city/city.test.ts`, "the way to earn a price names a job named for its place once".
+- **Rule:** a stage line names the place the engine points at, or none.
+- **Not done:** dialogue lines and mission descriptions are not checked for places; the offer card's district (worded before the stage's spawns exist) is unchanged; discover stages are not checked (their finds are anywhere).
+- **Round C:** (to be replayed)
+
 ### #77: "Yard Courier" promises Patch Kit deliveries and sends the player to drive taxi fares
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** "Finish 2 deliveries from Gutter Crew Camp"; the engine sent the player to Cab Rank for two Night Fares taxi rides.

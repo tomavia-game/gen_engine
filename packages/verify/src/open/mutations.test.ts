@@ -46,6 +46,12 @@ const cases: Case[] = [
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
   {
+    // Issue #76: "Talk to Rook at the Long Rope Bridge" while he stands at the Petal Shrine.
+    name: "text: a stage line names a place the stage does not send the player to", fixture: S,
+    mutate: (s) => { quest(s, "m4_witness").stages[0]!.text = "Meet Ines at Gull Hall"; },
+    want: [{ code: "text.stray_place", path: "quests[6].stages[0].text", severity: "warn", message: /Gull Hall/ }],
+  },
+  {
     // Issue #81: the Cannery Key in a strongbox open two missions before the mission that hands it out.
     name: "keys: a chest holds the key a story mission hands out", fixture: V,
     mutate: (s) => {
