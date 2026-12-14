@@ -729,6 +729,14 @@ export const MISSION = {
   arriveRadius: 3,
   /** Race checkpoints are spaced along the road route between these distances. */
   raceSpacing: [18, 40],
+  /**
+   * Shortest road route of a race, in tiles, by the mission's reward tier 1..5 (issue #110: a race between two
+   * places of one district was over in six seconds). A shorter route from start to finish is lengthened through
+   * places of the same districts, then by laps back to the start (sim open/missions/race.ts).
+   */
+  raceMinRoute: [240, 320, 400, 480, 560],
+  /** At most this many places a race is routed through on its way to the finish. */
+  raceWaypoints: 4,
   /** A chased target escapes beyond this distance. */
   chaseEscape: 70,
   /** A chased target waits where it was spawned until the player comes this close, then runs (below chaseEscape, so the chase starts in reach). */

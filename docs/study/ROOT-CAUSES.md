@@ -404,6 +404,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a wave reward has one source, the wave.
 - **Round C:** (to be replayed)
 
+### #110: Races are six checkpoints on one street and last six seconds
+- **Seen in:** ringside-couriers, cannery-row, round A; severity polish; area pipeline (fixed in sim)
+- **Symptom:** Ring Race and Bank Row Sprint were over in about 6 s: six checkpoints in a near-straight line between two places of one district.
+- **Root cause:** `raceGates` (`packages/sim/src/open/missions/race.ts`) spaced the n checkpoints evenly along the shortest road path from start to finish, so a race was exactly as long as the way between its two places; `MISSION.raceSpacing` was never read. With start and finish 45 to 50 tiles apart no point-to-point race could exceed about 16 s. The bot finishing fast counts as a pass, and nothing compared a race's length with anything.
+- **Fix:** `raceRoute` / `raceRouteOf` (`race.ts`): a race's route is at least `MISSION.raceMinRoute` tiles for its mission's reward tier (new additive tuning, `[240, 320, 400, 480, 560]`, with `MISSION.raceWaypoints`); a shorter way is routed through places (their nearest road point) of the start's and finish's districts, the one bringing the route nearest the minimum first, then by laps back to the start and out again; deterministic. Checkpoints are spaced along that route, the last still at the finish, so the guide's lines and markers are unchanged in form. The stage clock follows the roads from gate to gate (`stageTimer`, `stages.ts`), not straight lines. The reference city's Harbor Sprint now takes the bot 21.9 s (4.4 s before).
+- **Check:** `packages/sim/src/open/missions/missions.test.ts`, "race: the route is at least the tier's minimum along the roads ..." (the direct way is shorter than every tier's minimum; the route is not, ends at the finish and is the same every time; the clock allows for it).
+- **Rule:** a race is as long as its reward says, whatever the distance between the two places the model named.
+- **Not done:** a race whose text promises a rival ("Race the Black Roadster") still has none; the minimum is short of the issue's "a minute or more" (a minute at car speed is about 900 tiles, mostly laps in these worlds): the table is there to raise.
+- **Round C:** (to be replayed)
+
 ### #111: The shop sells "Static Grenade" and "Static Grenades" as two different things
 - **Seen in:** ringside-couriers, round A; severity polish; area pipeline
 - **Symptom:** Rain Courier's shop sold "Static Grenade" (the weapon) and "Static Grenades" (its ammo); two shipped games also carried one collectible twice ("Rain Charm" and "Rain Charms").
