@@ -1,0 +1,113 @@
+{
+  "slug": "clockwork-mouse",
+  "site": "https://gen-engine-ten.vercel.app",
+  "startedAt": 1797231664335,
+  "intakeMs": 4556,
+  "intakeStatus": 201,
+  "jobId": "dwx7p8qmrs8j6449",
+  "answersNotOffered": [
+    "no question \"view\" (have: genre, structure, camera, size, combat, progression, length, difficulty, narrative, tone, notes, features)"
+  ],
+  "answers": {
+    "genre": "precision_platformer",
+    "structure": "stages",
+    "camera": "chase",
+    "size": "M",
+    "combat": "mixed",
+    "progression": "abilities",
+    "length": "quick",
+    "difficulty": "tough",
+    "narrative": "light",
+    "tone": "mysterious",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "sheetDefaults": {
+    "genre": "precision_platformer",
+    "structure": "stages",
+    "camera": "chase",
+    "size": "M",
+    "combat": "mixed",
+    "progression": "abilities",
+    "length": "standard",
+    "difficulty": "tough",
+    "narrative": "light",
+    "tone": "mysterious",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797231669104,
+  "changesSent": 0,
+  "finishedAt": 1797231844383,
+  "status": "done",
+  "gameId": "55vhr4mabxmnegie",
+  "cost": {
+    "usd": 0.8644999999999999,
+    "tokensIn": 243222,
+    "tokensOut": 17597,
+    "images": 2
+  },
+  "changes": [
+    "Cut to make the game playable: The climb has 4 stages, ending at the Clock Face.",
+    "Cut to make the game playable: Weight Shaft is a vertical climb past crushing weights.",
+    "Places were cut to make the game playable: Pendulum Hall, Gear Works and Weight Shaft.",
+    "A quest was cut to make the game playable: \"Find 4 Gear Teeth\"."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3893
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 32042
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 14606
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 9737
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 126370
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 105186
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 5
+    }
+  ],
+  "buildMs": 175279
+}

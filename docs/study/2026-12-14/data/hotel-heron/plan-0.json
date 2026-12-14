@@ -1,0 +1,103 @@
+{
+  "plan": {
+    "title": "Pearls in the Snow",
+    "pitch": "Question six hotel guests, search their rooms, and accuse the pearl thief in the Dining Room. You are the sharp-eyed inspector who notices everything and catches every liar with proof.",
+    "loop": "Search rooms for clues, then show a clue to the guest it contradicts. Each caught lie unlocks a new room.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Grand Lobby",
+        "about": "Meet Mrs. Hale and the guests and learn to show clues; see the empty safe."
+      },
+      {
+        "name": "Guest Wing",
+        "about": "Search rooms while the Night Porter patrols; each caught lie unlocks the next door."
+      },
+      {
+        "name": "Frozen Garden",
+        "about": "Cross the storm past gulls and the Bell Hound to find the Wet Ticket and Storm Lantern."
+      },
+      {
+        "name": "Cold Cellar",
+        "about": "Sneak in the dark with your lantern past steam valves and find the frozen pearls."
+      },
+      {
+        "name": "Dining Room",
+        "about": "Gather all six guests and accuse one; your proof decides the ending."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Inspector Wren",
+        "role": "You",
+        "about": "A calm, patient inspector stranded by the blizzard who trusts proof over gossip."
+      },
+      {
+        "name": "Mrs. Hale",
+        "role": "quest giver",
+        "about": "The anxious hotel owner asks you to find her Pearl Necklace; she secretly fears it was never real."
+      },
+      {
+        "name": "Lady Vane",
+        "role": "suspect",
+        "about": "A proud actress who lies about touching the safe to hide that she borrowed the pearls for a photo."
+      },
+      {
+        "name": "Captain Holt",
+        "role": "suspect",
+        "about": "A gruff sea captain who lies about staying in, because he was checking his boat."
+      },
+      {
+        "name": "Dr. Pell",
+        "role": "suspect and helper",
+        "about": "A tired doctor who warns you about the Night Porter's rounds and hides a gambling debt."
+      },
+      {
+        "name": "Mr. Finch",
+        "role": "culprit",
+        "about": "A polite jeweller who swapped the pearls for glass and froze the real ones in the Cold Cellar."
+      },
+      {
+        "name": "Mrs. Oduya",
+        "role": "suspect",
+        "about": "A birdwatcher who saw a lantern in the cellar window but lies to protect a friend."
+      },
+      {
+        "name": "Mr. Bram",
+        "role": "suspect",
+        "about": "A cheerful cook who lies about the cellar key because he sneaks extra cake there."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Mrs. Hale finds her safe empty and begs you to find the Pearl Necklace."
+      },
+      {
+        "title": "Part 2",
+        "about": "Caught lies reveal small secrets: Lady Vane borrowed the pearls, Holt visited his boat."
+      },
+      {
+        "title": "Part 3",
+        "about": "The Fake Pearl shows the necklace in the safe was glass all along."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Ledger Page points to Mr. Finch; the Cellar Key leads below."
+      },
+      {
+        "title": "Part 5",
+        "about": "You find the real pearls frozen in the Ice Room."
+      },
+      {
+        "title": "Part 6",
+        "about": "In the Dining Room you accuse one guest; the truth or a mistake ends the night."
+      }
+    ],
+    "systems": [
+      "Search rooms for clues, then show a clue to the guest it contradicts. Each caught lie unlocks a new room."
+    ],
+    "minutes": 14
+  },
+  "planRound": 0
+}

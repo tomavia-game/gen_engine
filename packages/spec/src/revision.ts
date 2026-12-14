@@ -160,6 +160,11 @@ export interface RevisionOutput {
   reason?: string;
   /** What the creator could ask for instead, in plain words. */
   suggestions?: string[];
+  /**
+   * The revised game's reference card (reference.ts), `version` left at 0. The host passes it to
+   * the publish function so the stored card describes the revised game, not the one before.
+   */
+  reference?: import("./reference").ReferenceCard;
   /** Mature themes the request added (as intake reports them). */
   mature?: MatureTheme[];
   cost: JobCost;

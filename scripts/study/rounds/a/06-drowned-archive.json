@@ -1,0 +1,14 @@
+{
+  "order": 6,
+  "slug": "drowned-archive",
+  "kind": "top view dungeon adventure with a town, puzzles, shop, standard",
+  "prompt": "A top-down dungeon adventure. I am a young librarian with a lantern who goes down into the flooded archive under my town: push bookcases onto floor plates, find brass keys, buy lantern oil and a better quill-sword from the shop in town, rescue three lost scribes, and defeat the Ink Warden in the deepest vault.",
+  "answers": {
+    "view": "top",
+    "structure": "town_and_dungeons",
+    "length": "standard",
+    "difficulty": "standard",
+    "progression": "gear",
+    "tone": "mysterious"
+  }
+}

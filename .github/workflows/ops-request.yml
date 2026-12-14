@@ -12,6 +12,10 @@ name: ops-request
 # every finished game was published automatically: "dry-run" lists them, "apply" publishes
 # them all into the gallery, and a list of game ids publishes only those
 # (packages/server/scripts/publish-drafts.ts; docs/OPERATIONS.md, "Old drafts").
+#
+# "republish" (optional): a list of game ids to verify again on the current build and, when
+# proved, publish as their next version; "republishApply": true does it, otherwise it is a
+# dry run (packages/server/scripts/republish.ts; docs/OPERATIONS.md, "Republishing a game").
 on:
   push:
     branches: [v1, main]
@@ -63,12 +67,14 @@ jobs:
           mode="$(jq -r 'if (.publishDrafts | type) == "array" then "only" else (.publishDrafts // "") end' infra/ops-request.json)"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "only=$(jq -r 'if (.publishDrafts | type) == "array" then (.publishDrafts | join(",")) else "" end' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
+          echo "republish=$(jq -r '(.republish // []) | join(",")' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
+          echo "republishApply=$(jq -r '.republishApply == true' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v4
-        if: steps.drafts.outputs.mode != ''
+        if: steps.drafts.outputs.mode != '' || steps.drafts.outputs.republish != ''
 
       - uses: actions/setup-node@v4
-        if: steps.drafts.outputs.mode != ''
+        if: steps.drafts.outputs.mode != '' || steps.drafts.outputs.republish != ''
         with:
           node-version: 22
           cache: pnpm
@@ -88,3 +94,17 @@ jobs:
           if [[ "$MODE" != "dry-run" ]]; then ARGS+=(--apply); fi
           if [[ "$MODE" == "only" ]]; then ARGS+=(--only "$ONLY"); fi
           pnpm --filter @gen/server exec tsx scripts/publish-drafts.ts "${ARGS[@]}"
+
+      - name: Republish games on this build
+        if: steps.drafts.outputs.republish != ''
+        env:
+          IDS: ${{ steps.drafts.outputs.republish }}
+          APPLY: ${{ steps.drafts.outputs.republishApply }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$IDS" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$IDS"; exit 1; fi
+          pnpm install --frozen-lockfile
+          export STORAGE=aws PIPELINE=real AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
+          ARGS=("$IDS")
+          if [[ "$APPLY" == "true" ]]; then ARGS+=(--apply); fi
+          pnpm --filter @gen/server exec tsx scripts/republish.ts "${ARGS[@]}"

@@ -4,6 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
+import { classifyFailure } from "./failure";
 import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
@@ -133,6 +134,9 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     console.error(`[gen/server] job ${jobId} failed after ${Date.now() - started} ms`, err);
     try {
       await host.update((j) => {
+        // Where and why, for a study or an operator; the creator sees only the sentence below.
+        const running = j.stages.find((s) => s.status === "running") ?? [...j.stages].reverse().find((s) => s.status === "failed" || s.status === "done");
+        j.failure = classifyFailure(err, running?.id ?? "intake", started);
         j.status = "failed";
         j.error = FAILED_MESSAGE;
         j.cost = host.totalCost;

@@ -231,6 +231,9 @@ describe("full flow", () => {
       const failed = await pollJob(handler, job.id, (j) => j.status === "failed" || j.status === "done");
       expect(failed.status).toBe("failed");
       expect(failed.error).toBe(FAILED_MESSAGE);
+      // Where and why is kept on the job, without the error's message.
+      expect(failed.failure).toMatchObject({ stage: "brief", kind: "internal", error: "Error", seconds: expect.any(Number) });
+      expect(JSON.stringify(failed.failure)).not.toContain("exploded");
       expect(failed.stages.find((s) => s.id === "brief")?.status).toBe("failed");
       expect(errors.flat().map(String).join(" ")).toContain("exploded on purpose");
     } finally {
