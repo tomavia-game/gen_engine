@@ -3,7 +3,7 @@
  * stage, and wave rosters ramp from easy to hard (issues #9, #11, #12, #13).
  */
 import { describe, expect, it } from "vitest";
-import type { GameSpec, Quest, Spawn } from "@gen/spec";
+import { GEN_SIEGE, type GameSpec, type Quest, type Spawn } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { kill } from "../combat/damage";
@@ -245,6 +245,7 @@ describe("wave rosters ramp from the region's easiest enemies (#11)", () => {
 describe("defend counts only while the target is under attack, and can be lost (#9)", () => {
   const defendGame = (n = 8, mut?: (s: GameSpec) => void) => {
     const spec = bareSpec("top", (s) => {
+      s.meta.gen = GEN_SIEGE;
       mut?.(s);
       s.objects.push({ id: "core_pylon", type: "pylon", name: "Core Pylon", region: "marsh_road", at: "", item: "", flag: "", text: "", hidden: false });
       s.regions.find((r) => r.id === "marsh_road")!.enemies = [{ enemy: "mill_rat", weight: 1 }];
