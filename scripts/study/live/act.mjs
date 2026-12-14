@@ -78,9 +78,28 @@ export class Player {
     await this.h.page.keyboard.press(k);
   }
 
+  /** Forget the step being worked on (a new state was loaded). */
+  reset() {
+    this.ended = false;
+    this.route = null;
+    this.droute = null;
+    this.prev = null;
+    this.progress = { sig: "", tick: 0, best: Infinity, episodes: 0, tried: [] };
+  }
+
   // ------------------------------------------------------------ the main loop
-  async play() {
+  /**
+   * Play until the game ends (or the budget does). With `limitSec`, stop after that many sim seconds or
+   * when the mission active at the start passes. Returns why it stopped.
+   */
+  async play({ limitSec = 0 } = {}) {
     const { h } = this;
+    const s0 = await h.S();
+    const startTick = s0?.tick ?? 0;
+    const mission = s0?.quests.find((q) => q.state === "active" && q.kind)?.id ?? "";
+    if (this.prev === null) this.prev = s0;
+    this.lastPeriodic = startTick;
+    this.progress.tick = startTick;
     for (;;) {
       if (h.left() <= 0) throw new h.Budget();
       const s = await h.S();
@@ -93,10 +112,16 @@ export class Player {
         return st ? st.events.splice(0) : [];
       });
       await this.observe(s, tap);
-      if (this.ended) return;
+      if (this.ended) return s.mode === "won" || s.mode === "lost" ? s.mode : "gave up";
+      if (limitSec && (s.tick - startTick) / 60 >= limitSec) return "time";
+      if (limitSec && mission && s.quests.find((q) => q.id === mission)?.state === "done") {
+        await h.waitTicks(60);
+        await h.shot("segment_done", `${mission} passed`);
+        return "passed";
+      }
       if (h.opts.simLimit && h.simSec(s) >= h.opts.simLimit) {
         await h.shot("sim_limit", `stopped after ${h.simSec(s)} sim seconds`);
-        return;
+        return "sim limit";
       }
       if (s.paused) {
         await this.press("Escape");
@@ -149,7 +174,7 @@ export class Player {
           break;
         case "won":
         case "lost":
-          return;
+          return s.mode;
         default:
           await h.page.waitForTimeout(500);
       }
@@ -476,7 +501,11 @@ export class Player {
     const key = `${s.area}:${Math.round(tgt.x)}:${Math.round(tgt.y)}`;
     if (!this.route || this.routeFor !== key || this.routeAge++ > 12) {
       const d = Math.hypot(tgt.x - s.x, tgt.y - s.y);
-      this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, d > 60 ? 24 : 14, 220000]);
+      // A small window first (cheap in a big open world), then wider: a way round can loop far out.
+      for (const m of [d > 60 ? 24 : 14, 48, 140]) {
+        this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, m, 260000]);
+        if (this.route) break;
+      }
       this.routeFor = key;
       this.routeAge = 0;
       if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];

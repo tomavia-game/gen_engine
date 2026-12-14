@@ -11,7 +11,7 @@ export function writeReport(run, out) {
   const wall = (run.wallMs ?? 0) / 1000;
   const dom = [...run.dom.values()];
   const questsDone = s?.quests?.filter((q) => q.state === "done").length ?? 0;
-  const firstInjection = run.injected.find((i) => !/^start from/.test(i.what));
+  const firstInjection = run.injected.find((i) => !i.state);
   const ending = run.beats.find((b) => /^ending_/.test(b.beat));
   const L = [];
   L.push(`# Live playthrough: ${run.gameTitle || run.title || run.gameId}`);
@@ -26,6 +26,14 @@ export function writeReport(run, out) {
   L.push(`- Deaths: ${run.deaths.length}; stuck points: ${run.stuck.length}; injected jumps: ${run.injected.length}; screenshots: ${run.shots}`);
   L.push(`- Errors: ${run.errors.length} console/page errors; ${run.failedRequests.length} failed requests; ${dom.length} distinct HUD findings`);
   L.push("");
+  if (run.segments?.length) {
+    L.push("## Saved states played");
+    L.push("");
+    L.push("| State | Loaded | Sim s played | Result |");
+    L.push("|---|---|---|---|");
+    for (const g of run.segments) L.push(`| ${cell(g.file)} | ${cell(g.what).slice(0, 160)} | ${g.sim ?? ""} | ${cell(g.result ?? "(budget)")} |`);
+    L.push("");
+  }
   L.push("## Run");
   L.push("");
   L.push("| Shot | Sim s | Beat | Area | Guide / note |");

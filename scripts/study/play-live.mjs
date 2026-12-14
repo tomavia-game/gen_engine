@@ -17,7 +17,11 @@
 //   --camera overhead|chase|first   the open-world camera, as the player's remembered choice
 //   --renderer 3d|2d|auto           open worlds: the renderer choice (default 3d: what a person with a GPU
 //                      sees; auto lets the slow-frame watch fall back to 2D as it would on a slow device)
-//   --from-state FILE  start from a saved state (see live/state.mjs: an Injection, a MissionStart, ...)
+//   --from-state X     start from saved states (live/state.mjs: botplay's state files, an Injection, a
+//                      MissionStart, a Sim.save string). X is a file, a directory (every state in it, in the
+//                      order botplay wrote them), a comma list, or names under <run-dir>/states/ ("hot_crates",
+//                      "missions" for every mission start, "all"). With several, each is played for
+//                      --per-state SEC sim seconds (default 90) or until its mission passes, then the next.
 //   --mode guide|tour  guide: play like a person and stop where stuck; tour: when stuck, jump ahead by
 //                      injection (logged as an injected jump) so every part of the game gets seen
 //   --touch            a phone: touch emulated (the HUD's touch layout); input is still keys
@@ -29,7 +33,7 @@
 //
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
 import { createRequire } from "node:module";
-import { existsSync, readFileSync, appendFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, appendFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { initScript, snapshot, drainTap, domCheck, specIds, hudText } from "./live/page.mjs";
 import { Player } from "./live/act.mjs";
@@ -45,7 +49,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -75,6 +79,7 @@ const shotEvery = Number(arg("shot-every", "30"));
 const maxShots = Number(arg("max-shots", "300"));
 const stuckSec = Number(arg("stuck", "40"));
 const choice = arg("choice", "first");
+const perState = Number(arg("per-state", "90"));
 const simLimit = Number(arg("sim-limit", "0"));
 
 mkdirSync(out, { recursive: true });
@@ -134,6 +139,24 @@ page.on("response", (r) => {
   run.failedRequests.push(rec);
   log(rec);
 });
+
+/** The state files --from-state names, in play order. */
+function resolveStates(x, dir) {
+  if (!x) return [];
+  const sdir = dir ? join(dir, "states") : "";
+  const files = [];
+  const inDir = (d, filter) => readdirSync(d).filter((f) => f.endsWith(".json") && filter(f)).map((f) => join(d, f))
+    .sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs || a.localeCompare(b));
+  for (const part of x.split(",")) {
+    if (existsSync(part) && statSync(part).isDirectory()) files.push(...inDir(part, () => true));
+    else if (existsSync(part)) files.push(resolve(part));
+    else if (sdir && part === "all") files.push(...inDir(sdir, () => true));
+    else if (sdir && part === "missions") files.push(...inDir(sdir, (f) => !/-\d+\.json$|~/.test(f)));
+    else if (sdir && existsSync(join(sdir, `${part}.json`))) files.push(join(sdir, `${part}.json`));
+    else throw new Error(`--from-state: no state "${part}"${sdir ? ` (looked in ${sdir})` : ""}`);
+  }
+  return files;
+}
 
 // ---------------------------------------------------------------- helpers handed to the player
 const S = async () => {
@@ -341,14 +364,26 @@ try {
   s = await S();
   // Sim time is the game's own clock (the tick starts at 0 when play begins).
   run.firstTick = 0;
-  if (fromState) {
-    const what = await loadState(page, fromState, h);
-    run.injected.push({ tick: s.tick, sim: 0, what: `start from ${fromState}: ${what}` });
-    log({ kind: "injected", what: `start from state ${fromState}: ${what}`, tick: s.tick });
+  const states = resolveStates(fromState, runDir);
+  if (states.length) run.segments = [];
+  if (!states.length) await player.play();
+  for (const [i, file] of states.entries()) {
+    // Each saved state is played for --per-state sim seconds (or until its mission passes), then the next.
+    s = await S();
+    const what = await loadState(page, file, h);
+    run.injected.push({ tick: s.tick, sim: simSec(s), what: `start from ${file.replace(/^.*\//, "")}: ${what}`, state: true });
+    log({ kind: "injected", what: `start from state ${file}: ${what}`, tick: s.tick });
+    await page.keyboard.press("Escape").catch(() => {});
     await waitTicks(10);
-    await shot("from_state", what);
+    const seg = { file: file.replace(/^.*\//, ""), what, startTick: (await S())?.tick };
+    run.segments.push(seg);
+    await shot(`state_${seg.file.replace(/\.json$/, "")}`, what);
+    player.reset();
+    const r = await player.play({ limitSec: states.length > 1 ? perState : 0, segment: seg.file });
+    const e = await S();
+    Object.assign(seg, { endTick: e?.tick, result: r, sim: e ? +((e.tick - seg.startTick) / 60).toFixed(1) : 0 });
+    if (i < states.length - 1) say(`state ${i + 1}/${states.length} done (${r}); next`);
   }
-  await player.play();
 } catch (e) {
   if (e instanceof Budget) {
     run.budgetHit = true;
