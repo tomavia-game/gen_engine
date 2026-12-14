@@ -66,6 +66,8 @@ export class Driver {
   private sideSign = 0;
   /** The vehicle last left wedged: not taken again for a while. */
   private wedged = { id: -1, t: -1e9 };
+  /** How often each vehicle was left wedged, and when last: one that wedges again and again is the wrong ride for this place. */
+  private wedges = new Map<number, { n: number; t: number }>();
   /** Ticks spent rolling backwards along a route, and the end of a forced U-turn. */
   private backT = 0;
   private turnUntil = -1;
@@ -102,11 +104,24 @@ export class Driver {
     return v ? this.bot.state.entities.find((e) => e.id === v.entity) : undefined;
   }
 
+  /**
+   * Another ride for one that keeps wedging (twice or more, the last time within two minutes): a truck too wide for
+   * the lane to a quay is boarded again and again when the guide points at it. Null while the vehicle still deserves
+   * a try or nothing else is near.
+   */
+  insteadOf(id: number): EntityView | null {
+    const w = this.wedges.get(id);
+    if (!w || w.n < 2 || this.bot.tick - w.t > 120 * 60) return null;
+    return this.candidate({ not: id, mustDrive: true, fetch: FETCH * 3 });
+  }
+
   /** A vehicle the bot may take, near enough to fetch, best first. */
   candidate(o: DriveOpts = {}): EntityView | null {
     const st = this.bot.state;
     const p = this.bot.me();
-    const hot = st.player.abilities.includes("hotwire");
+    // On the way to a stage that fails on being seen a person does not steal a ride: a witnessed theft is a
+    // star, and the law then sees the player wherever the mission goes.
+    const hot = st.player.abilities.includes("hotwire") && !this.lawShy();
     let best: EntityView | null = null;
     let bs = Infinity;
     for (const e of st.entities) {
@@ -130,6 +145,19 @@ export class Driver {
       }
     }
     return best;
+  }
+
+  /**
+   * Is the bot on its way to a stage that fails when the law sees the player? From the stage it is on to that one
+   * it takes no one's vehicle, unless the stage it is on is itself done from a vehicle (a tail by car, a drive).
+   */
+  private lawShy(): boolean {
+    const bot = this.bot;
+    const qv = bot.quest ? bot.state.quests.find((q) => q.id === bot.quest && q.state === "active") : undefined;
+    const stages = qv ? bot.spec.quests.find((x) => x.id === bot.quest)?.stages : undefined;
+    if (!qv || !stages) return false;
+    if (["tail", "chase", "drive", "race", "steal", "escape"].includes(stages[qv.stage]?.objective.type ?? "")) return false;
+    return stages.slice(qv.stage).some((s) => (s.fail ?? []).some((f) => f.kind === "spotted"));
   }
 
   /** Does the vehicle stand on or beside one of the area's doorways? */
@@ -232,6 +260,7 @@ export class Driver {
       if (this.reverses > 3 && !stay) {
         bot.say("vehicle stuck: getting out to walk");
         this.wedged = { id: v.id, t };
+        this.wedges.set(v.id, { n: (this.wedges.get(v.id)?.n ?? 0) + 1, t });
         this.noDriveUntil = t + 20 * 60;
         this.reverses = 0;
         this.getOut();
