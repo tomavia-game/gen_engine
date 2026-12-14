@@ -22,12 +22,17 @@
 //   heading <cam> h  intact and wreck use the same directional frame and flip at the same camera yaw,
 //                    the wreck is not the legacy single view, and the silhouette's long axis matches
 //   negative control the legacy single-view wreck forced in: the heading check must fail
+//   regional <step>  (state-regional-flow.mjs, skipped with --no-regional) in Lantern Fox's cellars on the
+//                    real 2D renderer: hurt enemy, opened chest, door open, door ajar (the stand-in)
+//   bake off the hot frame  the charred sheet was baked ahead and in slices: the longest slice one frame
+//                    paid is under the whole bake's time, and the burning body drew from the bake
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { build } from "esbuild";
 import { serve } from "./serve.mjs";
 import { axisDeltaDeg, calibrate, changedPct, changedPctIn, clipMask, meanAbsDiffIn, smokeRegion, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "./pixels.mjs";
@@ -249,6 +254,16 @@ try {
       `body mask ${bodyPx} px, fire region ${firePx} px; noise body ${names.map((k) => `${k} ${f2(nA[k])}`).join(", ")}; noise fire % ${names.map((k) => `${k} ${f2(nB[k])}`).join(", ")}`);
     for (const c of checked)
       console.log(`   ${c.ok ? "ok " : "LOW"} ${cam} ${c.k}: body ${f2(c.A)} (${f2(c.ra)} x noise${c.okA ? ", clears" : ""}), fire ${f2(c.B)}% (${f2(c.rb)} x${c.okB ? ", clears" : ""})${c.both ? " [needs both]" : ""}; information: fire mean ${f2(c.C)} (${f2(c.rc)} x), box ${f2(c.box)}%`);
+    // The charred bake off the hot frame (review 5 f8): queued when the vehicle started smoking and
+    // spread over frames, so no frame pays the whole sheet; the burning body drew from the bake.
+    if (full) {
+      const b = await W8(() => window.__wreck.bake());
+      numbers.bake = b;
+      const st = b.stats ?? {};
+      const drew = r.dbg.burning?.source === "derived" && r.dbg.burning.frames >= 5;
+      result(!!b.sheet && st.bakes >= 1 && drew && st.maxPumpMs < b.syncMs, "bake off the hot frame",
+        `sheet ${b.sheet}: whole bake at once ${b.syncMs} ms (what the frame a vehicle first burnt paid before); now the longest slice on one frame ${st.maxPumpMs} ms (budget ${b.budgetMs}), the bake ${st.lastBakeMs} ms over ${st.lastBakeFrames} frames, ${st.bakes} bake(s); burning drew ${r.dbg.burning?.source} with ${r.dbg.burning?.frames} frames`);
+    }
     // Step 2 in chase: the blast.
     if (full) {
       const burn = luminance(r.crops.burning);
@@ -286,6 +301,19 @@ try {
 } finally {
   await browser.close();
   server.close();
+}
+// The regional step (ACCEPTANCE 2.1): a regional fixture on the real 2D renderer, by pixels inside each
+// entity's silhouette (state-regional-flow.mjs, its own harness and its own browser, about 30 s).
+if (!process.argv.includes("--no-regional")) {
+  const tr = Date.now();
+  const rr = spawnSync(process.execPath, [join(root, "scripts/state-regional-flow.mjs"), "--out", join(out, "regional")], { encoding: "utf8", timeout: 600000 });
+  const lines = `${rr.stdout ?? ""}`.split("\n").filter((l) => /^(PASS|FAIL) /.test(l) && !/regional state visuals:/.test(l));
+  for (const l of lines) {
+    if (l.startsWith("FAIL")) failed++;
+    console.log(l.replace(/^(PASS|FAIL) /, "$1 regional "));
+  }
+  if (rr.status !== 0 && !lines.some((l) => l.startsWith("FAIL"))) result(false, "regional", `exit ${rr.status}: ${`${rr.stderr ?? ""}`.slice(-300)}`);
+  numbers.regionalSeconds = Math.round((Date.now() - tr) / 1000);
 }
 numbers.seconds = Math.round((Date.now() - t0) / 1000);
 await writeFile(join(out, "state-flow.json"), JSON.stringify(numbers, null, 1));
