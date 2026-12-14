@@ -34,6 +34,10 @@
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
 //                      --wreck-cameras chase,overhead,first  --wreck-start-hp 0.35 (weakened after the intact shot)
 //                      --wreck-2d (a frame of the husk with the graphics set to 2D at the end)
+//   --title-only       load the page, take the content notice and the title at --size with the DOM pass
+//                      (anything drawn over the start or Continue button), and stop
+//   --with-save        first play a minute (--with-save-sec) so a browser save exists, reload, then go on
+//                      (with --title-only: the title with Continue)
 //   --no-boss-touch    skip the boss-touch probe (on by default: at each boss's intro the player walks into
 //                      its body for 1.5 s before fighting and the report says whether touching it hurt)
 //   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
@@ -59,7 +63,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -185,6 +189,7 @@ const S = async () => {
 const simSec = (s) => +(((s?.tick ?? 0) - (run.firstTick ?? 0)) / 60).toFixed(1);
 const left = () => deadline - Date.now();
 class Budget extends Error {}
+class TitleDone extends Error {}
 
 /** Wait until the sim has run n more ticks (or the world is frozen by a menu, or the budget ends). */
 async function waitTicks(n, wallCap = 180000) {
@@ -377,9 +382,10 @@ async function finish() {
   await browser.close().catch(() => {});
 }
 
-try {
-  say(`opening ${url.replace(/\?.*$/, "")}${token ? " (with the creator's token)" : ""}`);
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+/** Load the page (or reload it), pass the content notice as a person does, and wait for the player. */
+async function enterPage(reload = false, tag = "") {
+  if (reload) await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
+  else await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
   await page.waitForTimeout(2500);
   // The page before the game: a private-game card, a load error, or a content notice with a Play button.
   const pre = await page.evaluate(() => ({
@@ -393,14 +399,18 @@ try {
     throw new Error("the game is private to its creator and no valid token was given");
   }
   if (pre.notice) {
-    await shot("content_notice", await page.evaluate(() => document.querySelector("[data-testid='content-notice']").innerText.replace(/\s+/g, " ")), { raw: true });
+    await shot(`content_notice${tag}`, await page.evaluate(() => document.querySelector("[data-testid='content-notice']").innerText.replace(/\s+/g, " ")), { raw: true });
     await page.click("[data-testid='content-notice'] button, [data-testid='content-notice'] a").catch(async () => {
       await page.getByRole("button", { name: /play/i }).first().click();
     });
-  } else await shot("page", pre.title, { raw: true });
-
+  } else await shot(`page${tag}`, pre.title, { raw: true });
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000, polling: 500 });
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.renderer, null, { timeout: 300000, polling: 500 });
+}
+
+try {
+  say(`opening ${url.replace(/\?.*$/, "")}${token ? " (with the creator's token)" : ""}`);
+  await enterPage();
   ids = await page.evaluate(specIds);
   // The game's bindings: from the player when it exposes them, else the kind's defaults with spec.controls on top.
   const b = await page.evaluate(pageBindings);
@@ -421,6 +431,34 @@ try {
   if (touch) await page.touchscreen.tap(W / 2, H / 2);
   else await page.focus("[data-gen-player]").catch(() => {});
 
+  if (flag("with-save")) {
+    // A browser save from a minute of play in this same context, then a reload: the title offers Continue.
+    const p0 = new Player(h);
+    await p0.opening();
+    await p0.play({ limitSec: Number(arg("with-save-sec", "60")) });
+    const saved = await page.evaluate(() => {
+      const keysNow = () => Object.keys(localStorage).filter((k) => k.startsWith("gen:save:"));
+      if (keysNow().length) return "a save point was reached in play";
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      if (!c.saves) return "this game keeps no browser saves (only open worlds do)";
+      // No save point in that minute: the game's own save handler, as a save point would call it.
+      c.saves.handle([{ t: "save", label: "" }]);
+      return keysNow().length ? "no save point in the minute: written through the game's own save handler" : "the save handler wrote nothing";
+    });
+    run.save = saved;
+    log({ kind: "save", what: saved });
+    say(`save: ${saved}`);
+    await enterPage(true, "_after_save");
+    await page.waitForTimeout(1500);
+  }
+  if (flag("title-only")) {
+    // The title as a person first sees it, with the DOM pass (a card or notice over the start or Continue button).
+    await page.waitForTimeout(1500);
+    const st = await S();
+    await shot(st?.mode === "title" ? "title" : `title_${st?.mode}`, await page.evaluate(hudText), { raw: true });
+    run.titleOnly = true;
+    throw new TitleDone();
+  }
   const player = new Player(h);
   await player.opening();
   s = await S();
@@ -452,7 +490,9 @@ try {
     if (i < states.length - 1) say(`state ${i + 1}/${states.length} done (${r}); next`);
   }
 } catch (e) {
-  if (e instanceof Budget) {
+  if (e instanceof TitleDone) {
+    say("title taken (--title-only)");
+  } else if (e instanceof Budget) {
     run.budgetHit = true;
     say("budget reached: writing the report");
   } else if (run.stopped) {

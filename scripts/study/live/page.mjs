@@ -320,6 +320,38 @@ export function domCheck(ids) {
       }
     }
   }
+  // The title's start, Continue and New game buttons: anything on the page drawn over them (a play-data
+  // notice, a card, a banner) at any of five sample points, with every element taking pointer events for
+  // the moment so elementsFromPoint sees it.
+  const starts = [...document.querySelectorAll(".gx-prompt, .gx-ow-tbtn, .gx-title-start, [data-gx-start]")].filter((b) => {
+    const r = b.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 && isVis(b);
+  });
+  if (starts.length) {
+    const style = document.createElement("style");
+    style.textContent = "*{pointer-events:auto !important}";
+    document.head.appendChild(style);
+    try {
+      for (const b of starts) {
+        const r = b.getBoundingClientRect();
+        const covers = new Map();
+        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
+          const top = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+          if (!top || b.contains(top) || top.contains(b)) continue;
+          // Name the covering widget: its outermost positioned ancestor below the page root.
+          let w = top;
+          for (let n = top; n && n !== document.body; n = n.parentElement) {
+            const cs = getComputedStyle(n);
+            if ((cs.position === "fixed" || cs.position === "absolute") && !n.contains(b)) w = n;
+          }
+          covers.set(w, (covers.get(w) ?? 0) + 1);
+        }
+        for (const [w, k] of covers) out.push({ kind: "covers-start", key: `covers|${desc(b).slice(0, 40)}|${desc(w).slice(0, 50)}`, what: `${desc(w)} is drawn over the button ${desc(b)} at ${k} of 5 sample points`, rect: rect(r), rect2: rect(w.getBoundingClientRect()) });
+      }
+    } finally {
+      style.remove();
+    }
+  }
   for (const img of document.querySelectorAll("img")) {
     const r = img.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || !img.complete || img.naturalWidth > 0 || faded(img)) continue;
