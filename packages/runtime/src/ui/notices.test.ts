@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { LANES, Notices } from "./notices";
+import { LANES, Notices, cardsWait } from "./notices";
+import type { OpenView } from "@gen/spec";
 import { cropCss, portraitCrop, resolveSlot } from "./assets";
 
 function clock() {
@@ -119,5 +120,35 @@ describe("asset slots", () => {
     const css = cropCss(img, { x: 200, y: 0, w: 100, h: 200 });
     expect(css.backgroundSize).toBe("400% 100%");
     expect(css.backgroundPosition).toBe("66.667% 0%");
+  });
+});
+
+describe("cards queue behind an open world's call (#140)", () => {
+  const call = { from: "rook", name: "Rook", text: "Come by the garage.", t: 6 };
+  const open = (c: typeof call | null) => ({ call: c }) as unknown as OpenView;
+
+  it("cardsWait: panels and a call on screen hold the card lane; play without one does not", () => {
+    expect(cardsWait({ mode: "playing" })).toBe(false);
+    expect(cardsWait({ mode: "playing", open: open(null) })).toBe(false);
+    expect(cardsWait({ mode: "playing", open: open(call) })).toBe(true);
+    for (const mode of ["dialogue", "shop", "levelup"] as const) expect(cardsWait({ mode })).toBe(true);
+  });
+
+  it("an Objective complete card that comes during a call shows when the call ends, for its full time", () => {
+    const c = clock();
+    const n = new Notices(c.now);
+    n.observe({ mode: "playing", open: open(call) });
+    n.push("major", { title: "Hot Crates", sub: "Objective complete", kind: "objective" });
+    // Held: the card is queued or hidden, and its clock does not run.
+    expect(n.held).toBe(true);
+    c.advance(LANES.major.max * 2);
+    n.tick();
+    n.observe({ mode: "playing", open: open(null) });
+    expect(n.held).toBe(false);
+    n.tick();
+    expect(n.visible("major").map((x) => x.title)).toEqual(["Hot Crates"]);
+    c.advance(LANES.major.min);
+    n.tick();
+    expect(n.visible("major")).toHaveLength(1);
   });
 });

@@ -138,7 +138,7 @@ function MenuButtons(): ReactElement {
 }
 
 function Cluster(): ReactElement {
-  const { state, spec, world } = useHud();
+  const { state, spec, world, kind } = useHud();
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const o = state.open!;
   const inside = mapView(world, state)?.inside ?? "";
@@ -165,6 +165,8 @@ function Cluster(): ReactElement {
         <MoneyChip />
       </div>
       <MenuButtons />
+      {/* #140: on touch the way-out line sits here, under the minimap it points at. */}
+      {kind === "touch" ? <WayOut /> : null}
     </div>
   );
 }
@@ -239,7 +241,9 @@ function WayOut(): ReactElement | null {
 function MissionPanel(): ReactElement | null {
   const { state, kind, view } = useHud();
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
-  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} /><WayOut /></div>;
+  // On touch the way-out line is under the minimap (Cluster).
+  const wayOut = kind === "touch" ? null : <WayOut />;
+  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} />{wayOut}</div>;
   const step = nextStep(state);
   const hasMarkers = state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
   return (
@@ -253,7 +257,7 @@ function MissionPanel(): ReactElement | null {
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}
       </div>
-      <WayOut />
+      {wayOut}
     </div>
   );
 }

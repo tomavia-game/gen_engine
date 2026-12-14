@@ -18,6 +18,16 @@ const OPEN_CSS = css`
 .gx-ow [data-gx-ui],.gx-ow button{pointer-events:auto}
 /* One mission panel replaces the tracker in open worlds. */
 .gx-ui:has(.gx-ow) .gx-tr .gx-quests{display:none}
+/* #140: the centre cards and banners never reach under the mission panel: centred as before, no wider
+   than twice the room between the centre line (44cqw) and the panel. On touch they sit between the
+   minimap cluster and the panel (flesh/index.tsx measures both). */
+.gx-ui:has(.gx-ow){--gx-ow-centrecap:calc(2 * (56cqw - var(--gx-er) - 3.8em - min(21em,40cqw)))}
+.gx-ui:has(.gx-ow) .gx-center>*{max-width:min(94cqw,var(--gx-ow-centrecap))}
+.gx-ui:has(.gx-ow) .gx-center>.gx-objcard{max-width:min(30em,60cqw,var(--gx-ow-centrecap))}
+.gx-ui:has(.gx-ow) .gx-center>.gx-brief{width:min(30em,60cqw,var(--gx-ow-centrecap))}
+.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center{left:var(--gx-fl-clusterright,0px);right:var(--gx-fl-panelleft,12cqw)}
+.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center>*{max-width:100%}
+.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-center>.gx-brief{width:min(30em,60cqw,100%)}
 
 /* mission panel */
 .gx-ow-panel{position:absolute;right:calc(var(--gx-er) + 3.2em);top:var(--gx-et);width:min(21em,40cqw);display:flex;flex-direction:column;gap:.35em}
@@ -283,8 +293,10 @@ const OPEN_CSS = css`
 .gx-ow[data-kind="touch"] .gx-ow-mini{width:8em;height:8em}
 /* Right edge, above the touch buttons and below the mission panel. */
 .gx-ow[data-kind="touch"] .gx-ow-right{bottom:auto;top:30cqh}
+/* #140: on touch the way-out line sits under the minimap it points at, not under the mission panel,
+   where the weapon chip and the buttons leave it no room; no wider than the menu row. */
+.gx-ow-cluster>.gx-ow-wayout{max-width:16em;margin-top:.2em}
 .gx-ow[data-kind="touch"] .gx-ow-speed{display:none}
-.gx-ui:has(.gx-ow[data-kind="touch"]) .gx-tl .gx-toasts{position:absolute;left:100%;top:0;margin:0 0 0 .6em;width:max-content}
 .gx-ow[data-kind="touch"] .gx-ow-build{bottom:auto;top:30cqh}
 
 @container (max-height:520px){

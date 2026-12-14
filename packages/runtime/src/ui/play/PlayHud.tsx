@@ -49,7 +49,8 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
         <Health />
         <XpBar />
         <Counters />
-        {!quiet ? <Toasts /> : null}
+        {/* #140: an open world's toasts head its status column (ui/open/flesh), above the chips. */}
+        {!quiet && !state.open ? <Toasts /> : null}
       </div>
       <div className="gx-tr">
         <QuestTracker />

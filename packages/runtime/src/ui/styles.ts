@@ -199,8 +199,8 @@ const screens = css`
   color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.8)}
 .gx-title-name{font-size:clamp(2.4em,10cqmin,5.2em);line-height:.98;margin:0;animation:gx-rise .8s ease .15s both;text-wrap:balance}
 .gx-title-tag{font-size:1.2em;font-style:italic;opacity:.95;animation:gx-rise .8s ease .3s both;text-wrap:balance}
-.gx-title-syn{font-size:.98em;line-height:1.45;opacity:.86;max-width:38em;animation:gx-rise .8s ease .45s both;
-  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+/* #140: the synopsis is shown whole (up to the spec's 400 characters), never cut with an ellipsis; short screens leave it out. */
+.gx-title-syn{font-size:.98em;line-height:1.45;opacity:.86;max-width:38em;animation:gx-rise .8s ease .45s both;text-wrap:pretty}
 .gx-prompt{margin-top:.8em;display:inline-flex;align-items:center;gap:.6em;font-size:1.05em;font-weight:700;padding:.55em 1.3em;border-radius:99px;
   background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.35);animation:gx-rise .8s ease .7s both}
 .gx-prompt>span{animation:gx-blink 2.2s ease-in-out infinite}
@@ -506,7 +506,6 @@ const responsive = css`
 .gx-ui[data-kind="touch"] .gx-hint{margin-top:3.6em}
 @container (max-height:520px){
   .gx-ui{font-size:clamp(11px,2.9cqmin,18px)}
-  .gx-title-syn{-webkit-line-clamp:2;font-size:.9em}
   .gx-title-tag{font-size:1.05em}
   .gx-title-body{gap:.4em;padding-bottom:1cqh}
   .gx-prompt{margin-top:.3em}
