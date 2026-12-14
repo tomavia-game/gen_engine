@@ -14,6 +14,13 @@ import { versionKeys } from "./keys";
 export const BACKFILL_SCAN = 60;
 export const BACKFILL_PER_LOAD = 4;
 
+/**
+ * A game whose card could not be built (a bundle from an older engine, a missing file) is not tried
+ * again by every job: it is marked for this long, then tried once more.
+ */
+export const UNBUILDABLE_TTL_S = 7 * 86_400;
+const unbuildable = (gameId: string) => `refskip:${gameId}`;
+
 /** Published games read to decide which cards still have a game. */
 export const REFERENCE_GAMES_SCAN = 1000;
 /** Cards outside that listing are checked one by one, at most this many per load; the rest are left out. */
@@ -46,8 +53,12 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
     if (made >= BACKFILL_PER_LOAD) break;
     if (have.has(game.id)) continue;
     try {
+      if ((await storage.getCounter(unbuildable(game.id))) > 0) continue;
       const bytes = (await storage.getFile(versionKeys(game.id, game.version).bundle)) ?? (await storage.getFile(game.draftKey));
-      if (!bytes) continue;
+      if (!bytes) {
+        await storage.addToCounter(unbuildable(game.id), 1, UNBUILDABLE_TTL_S);
+        continue;
+      }
       const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
       const built = await pipeline.buildReference(bundle, env);
       // Building takes a moment (an embedding call): the game may have been removed meanwhile.
@@ -59,6 +70,7 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
       made++;
     } catch (err) {
       console.error(`[gen/server] could not write a reference card for game ${game.id}`, err);
+      await storage.addToCounter(unbuildable(game.id), 1, UNBUILDABLE_TTL_S).catch(() => undefined);
     }
   }
   return cards;
