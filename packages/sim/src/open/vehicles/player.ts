@@ -20,6 +20,7 @@ import type { Entity } from "../../entity";
 import { setAnim, setFlag } from "../../entity";
 import type { Game } from "../../game";
 import { hurtPlayer } from "../../combat/damage";
+import { goalEntity } from "../../objects/index";
 import { rideWords } from "../../guide/ride";
 import { vdata } from "./data";
 import { steer, integrate } from "./drive";
@@ -74,16 +75,21 @@ export function enterable(g: Game): Entity | null {
 }
 
 /**
- * Is an NPC or object closer than the vehicle and offered for interaction already? Then Interact is theirs.
+ * Is an NPC or object offered for interaction already, and closer than the vehicle or the one the guide
+ * sends the player to? Then Interact is theirs.
  * The prompt follows the same rule (system.ts): it moves to the vehicle when the vehicle would take the press.
  */
 export function otherInteractCloser(g: Game, v: Entity): boolean {
   const p = g.player;
   const dv = edgeDist(g, v);
+  const goal = goalEntity(g);
   for (const e of g.d.state.entities as Entity[]) {
     if (e === v || !(e.flags & Flag.Interactable) || e.kind === "vehicle") continue;
     const d = Math.sqrt((e.x - p.x) ** 2 + (e.y - p.y) ** 2) - Math.max(e.w, e.h) / 2;
-    if (d <= dv) return true;
+    // The nearer takes the press, but who or what the player is being sent to takes it whatever is parked
+    // beside them (objects/index.ts openPull has the same order): a giver boxed in by parked cars and a wall
+    // could otherwise never be spoken to.
+    if (d <= dv || e.id === goal) return true;
   }
   return false;
 }

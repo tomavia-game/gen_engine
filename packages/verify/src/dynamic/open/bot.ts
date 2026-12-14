@@ -874,7 +874,8 @@ export class OpenBot {
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
         if (d < reach && e && !this.driving()) {
-          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+          // The sim marks what the press goes to (Flag.Interactable): when that is the target itself, press.
+          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : e.flags & Flag.Interactable ? null : this.closerVehicle(e, d) ?? this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null;
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };

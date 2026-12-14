@@ -1066,7 +1066,7 @@ function openPull(e: Entity, goal: number): number {
 }
 
 /** The entity the guide or an active quest's target points at in this area, -1 for none. */
-function goalEntity(g: Game): number {
+export function goalEntity(g: Game): number {
   const s = g.d.state;
   const t = s.guide?.target;
   if (t?.entity !== undefined && t.area === g.area.id) return t.entity;
