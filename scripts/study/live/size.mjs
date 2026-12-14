@@ -139,7 +139,13 @@ export class Sizer {
    * play size. Without a play size this is just `fn()`. Nested calls stay at the shot size.
    */
   async atShot(fn) {
-    if (!this.play || this.inShot) return fn();
+    if (this.inShot) return fn();
+    if (!this.play) {
+      // One size only: still mark at every shot, so the run's sim time is counted (the first mark comes
+      // before the game has a clock, and without this the next would be the last).
+      await this.mark();
+      return fn();
+    }
     this.inShot++;
     try {
       await this.mark();
