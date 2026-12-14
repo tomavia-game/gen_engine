@@ -216,7 +216,7 @@ describe("caps and the inputs under them", () => {
     expect(capGroups("keyboard", ["ShiftLeft", "ShiftRight", "Space"])).toEqual([
       { label: "Shift", inputs: ["ShiftLeft", "ShiftRight"] }, { label: "Space", inputs: ["Space"] },
     ]);
-    expect(capGroups("keyboard", ["ShiftRight", "KeyQ"])).toEqual([{ label: "R Shift", inputs: ["ShiftRight"] }, { label: "Q", inputs: ["KeyQ"] }]);
+    expect(capGroups("keyboard", ["ShiftRight", "KeyQ"])).toEqual([{ label: "Right Shift", inputs: ["ShiftRight"] }, { label: "Q", inputs: ["KeyQ"] }]);
     // Every row's caps are its labels, and between them they hold every input once.
     for (const kind of ["side", "top", "open"] as const) {
       for (const device of ["keyboard", "gamepad"] as const) {
