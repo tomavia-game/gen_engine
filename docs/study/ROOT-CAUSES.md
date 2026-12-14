@@ -4,7 +4,7 @@ One entry per root cause behind the GitHub issues of the playthrough study that 
 
 An entry is complete only when all seven lines are filled. "Check" must be something a machine runs that **fails on the old behaviour**: a test (file and name), a verify code, or a compile repair with its test. A fix without one is not done; such entries say "Check: none named yet". "Rule" is the rule that keeps the same class of defect out of new games, as the stream stated it or as its fix enforces it.
 
-Branch names below are short: "integration" is `claude/dazzling-turing-xmvez6`, and `-regional`, `-openworld`, `-art` and the like are `claude/dazzling-turing-xmvez6-regional` and so on. As collected on 2026-12-14 at about 09:35 UTC, **no fix below is on `main` yet**; each Fix line says which branches hold it.
+Branch names below are short: "integration" is `claude/dazzling-turing-xmvez6`, and `-regional`, `-openworld`, `-art` and the like are `claude/dazzling-turing-xmvez6-regional` and so on. As collected on 2026-12-14 at about 09:35 UTC and brought up to date at about 10:20 UTC, **no fix below is on `main` yet**; each Fix line says which branches hold it. The Milestone 1 merge is the integration branch at `d0c4776b`: it holds the fixes of streams A, B, C, D, E, F, K and G's Milestone 1 tip, and stream L's four blockers, but not L's later work on `-regional`, stream I's work on `-art` or G's later work on `-difficulty` (see [2026-12-14/CHECK-AFTER-DEPLOY.md](2026-12-14/CHECK-AFTER-DEPLOY.md), column "In Milestone 1").
 
 ## Shape of an entry
 
@@ -27,10 +27,10 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** Bit Bounce (live game `z3kzksdssb3vbgi4`, bundle `games/z3kzksdssb3vbgi4/v1/bundle.json`, spec seed 1633945616, `meta.difficulty: standard`), before round A; severity not graded by the stream (stream G's brief: "people can hardly beat"); area sim (with verify)
 - **Symptom:** the side-view game's last boss, Metastable, is fought by people and lost. Stream G's scripted fight in the real player (`packages/runtime/scripts/boss-fight.mjs`) lost 9 tries of 9 on the shipped v1 (boss health x3.76, damage x0.5) and 9 of 9 on a re-balanced v2, most of its damage taken from the boss's body and the swing after a charge.
 - **Root cause:** two things, found in this order. (1) Balance (stream G, Finding 1): the fight as written lasted 15 s for the mid bot against a 40 to 120 s window, so balance multiplied the boss's health by 3.76 to reach 40 s *at the bot's rate of hitting* (a press every 0.22 s, about 42 damage a second); health lost grows with time in the fight, the confirming run measured 74% lost, outside the window, but `balance.boss_window` was a warning; the bot's skill settings (reaction, dodge, slip) barely move a fight that is a trading race; and the proof was two bot seeds, one attempt, "won once by the mid bot". (2) The fight itself (commit `168e666e`): Metastable is drawn at twice the size (`look.scale: 2`), so its charge harmed across 4.7 tiles against the player's 3.6-tile jump, and the player has no dash or double jump; the sim's dodge proof covered only a normal-size boss and a player with both. The human profile still passed it because the bot's dodge (`planDodge` in `packages/verify/src/dynamic/dodge.ts`) runs the real simulation forward and takes the best way out, including escapes "no newcomer would see" (commit `e1fdd766`).
-- **Fix:** the human stage of verification, fights judged and balanced for the chosen difficulty's player (`02f19117`), balance aimed at each difficulty's share of first-try wins (`41233739`) (both on `-difficulty` and integration); a fairness floor: a tall boss's body in side view harms only near the ground, so a floor jump clears its charge (`FAIR.sideBodyTall` / `FAIR.sideBodyClear` in `packages/spec/src/tuning.ts`, used by `charge`, `dash_combo` and contact damage; bosses a floor jump already clears are untouched) (`168e666e`, `-difficulty` only); the human dodge takes the ways out instinct offers (away, jump, stand) and others only once seen to work against that foe (`e1fdd766`, `-difficulty` only). The live game is to be re-verified and republished as version 2 through stream F's republish request (`rebalanceBundle` / `reverify` in `packages/pipeline/src/rebalance.ts`) after the deploy.
+- **Fix:** the human stage of verification, fights judged and balanced for the chosen difficulty's player (`02f19117`), balance aimed at each difficulty's share of first-try wins (`41233739`) (both on `-difficulty` and integration); a fairness floor: a tall boss's body in side view harms only near the ground, so a floor jump clears its charge (`FAIR.sideBodyTall` / `FAIR.sideBodyClear` in `packages/spec/src/tuning.ts`, used by `charge`, `dash_combo` and contact damage; bosses a floor jump already clears are untouched) (`168e666e`, `-difficulty` only, not in Milestone 1); the human dodge takes the ways out instinct offers (away, jump, stand) and others only once seen to work against that foe (`e1fdd766`, `-difficulty` only, not in Milestone 1). The live game is to be re-verified and republished as version 2 through stream F's republish request (`rebalanceBundle` / `reverify` in `packages/pipeline/src/rebalance.ts`) after the deploy.
 - **Check:** `packages/sim/src/boss/charge-clear.test.ts`, describe "a body charge in side view can be jumped from the floor" ("standing still on the floor is hit; a jump held while the boss dashes is not"; per `bitbounce.test.ts` it is "the check that fails on the old engine: no floor jump cleared the charge"); `packages/verify/src/dynamic/human/bitbounce.test.ts` ("the cause: a boss drawn at twice the size, charging a player who can only jump", "as shipped, is a far longer and costlier fight for the standard profile than as written", "judges the same fight with each difficulty's own player and window: harder the tougher the game").
 - **Rule:** a fight is proven by a player of the game's difficulty who hits, moves and learns at a person's rate, on several seeds, and uses only the escapes a person would try; a boss outside that player's window is an error after balance, not a warning; and a body attack in side view harms only in a band a floor jump clears.
-- **Round C:** (to be replayed: the republished Bit Bounce, fought by script in the real player; stream G recorded no win yet)
+- **Round C:** (to be replayed: the republished Bit Bounce, fought by script in the real player. Stream G at 10:15 UTC: the unjumpable charge is fixed, but there is still no scripted real-player win, 0 of 26 tries)
 
 ## pipeline
 
@@ -65,7 +65,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** hotel-heron, round A; severity blocker; area pipeline
 - **Symptom:** In Pearls in the Snow every accusation in Mr. Bram's conversation (Finch, Vane, Bram) wins with "Mr. Finch is caught"; the wrong-answer line plays in the same tick as the win, and the labels say which answer is right ("(the pearls go back to Mrs. Hale)").
 - **Root cause:** The model tied the win to "a choice was made": every option sets `accused`, the main quest's last stage is `choice accused`, and the outcome flags `chose_finch` / `chose_wrong_guest` are read by nothing. Regional games have no ending system, so a deciding choice can only be built with `lose` on the wrong options, which nothing in compile (`packages/pipeline/src/compile/compile.ts`) produced or required. Nothing stopped it: verify had only `flag.unused` (a warning), the checklist's `has_choice` passes on any choice, the solver branches on every option but every branch won, and the bot picks the first option. The labels follow the "choice with visible consequence" pattern card literally.
-- **Fix:** `5c044752`, `2213f1a9`, `0f605b9a` (`-regional` and integration): `packages/verify/src/choices.ts` (verify error `choice.decides_nothing`, warning `choice.label_spoils`); `packages/pipeline/src/compile/deciding.ts` (compile repair, also the `deciding` static code rung `decidingFix` in `stages/repair.ts`): when code can tell which option is right (an option already losing, an outcome flag or the line an option leads to naming a bad outcome, or the win text naming whom only one option picks) the wrong options get a `lose` with the game's own wrong-outcome line and stop setting the stage's flag, and bracketed consequences leave the labels; otherwise the spec is left alone and the error's hint asks the model repair for the `lose`. `packages/verify/src/dynamic/choices.ts` adds a `choices` dynamic stage that plays every option from the main run's situation. The prompt half (`fe3a4937`, `-regional` only): the dialogue prompt says choice labels name the action and a deciding choice loses on wrong options. Not addressed (stream L's issue comment): only three of the six guests can be accused.
+- **Fix:** `5c044752`, `2213f1a9`, `0f605b9a` (`-regional` and integration): `packages/verify/src/choices.ts` (verify error `choice.decides_nothing`, warning `choice.label_spoils`); `packages/pipeline/src/compile/deciding.ts` (compile repair, also the `deciding` static code rung `decidingFix` in `stages/repair.ts`): when code can tell which option is right (an option already losing, an outcome flag or the line an option leads to naming a bad outcome, or the win text naming whom only one option picks) the wrong options get a `lose` with the game's own wrong-outcome line and stop setting the stage's flag, and bracketed consequences leave the labels; otherwise the spec is left alone and the error's hint asks the model repair for the `lose`. `packages/verify/src/dynamic/choices.ts` adds a `choices` dynamic stage that plays every option from the main run's situation. The prompt half (`fe3a4937`, `-regional` only: the dialogue prompt says choice labels name the action and a deciding choice loses on wrong options) was reverted by stream L (`30accc67`) until real-model evidence: a smoke run of the detective prompt with the default models (`265dd734`) did not show the sentence producing losing options; it moves to Milestone 2. Not addressed (stream L's issue comment): only three of the six guests can be accused.
 - **Check:** `packages/verify/src/choices.test.ts` ("fires on the stored hotel-heron game"), the mutation case "a final choice that decides nothing" in `packages/verify/src/mutations.test.ts`, `packages/verify/src/dynamic/choices.test.ts` (all three accusations win in the sim before; the probe stage catches a flag read only by a toast), `packages/pipeline/src/compile/deciding.test.ts` (after the repair the sim wins on Finch and loses on Vane and Bram). `scripts/replay.ts docs/study/2026-12-14/bundles/hotel-heron.json` now FAILs with `choice.decides_nothing`; `--ladder` repairs it and passes.
 - **Rule:** a choice the story says decides the ending must lead to at least two different outcomes (wrong options lose), and its labels name the action, not the result.
 - **Round C:** (to be replayed)
@@ -87,6 +87,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/verify/src/open/mutations.test.ts` ("the finale's region with its gate gone", city and survival; "a key no gate names"); `packages/pipeline/src/stages/open-ladder.test.ts` ("gates that gate", three cases). On the shipped bundle: `open.finale_open` is reported and `gateFix` shuts the way from Neon Mile into the Governor's Spire behind `spire_keycard`; the solver still finds the win.
 - **Rule:** a key or gate that guards nothing is an error the build repairs (the gate is restored or the key becomes a plain item), and the place the story ends in cannot be entered before the story opens it unless another mission needs it.
 - **Round C:** (to be replayed)
+
+### #42: The ladder cuts chases to plain drives, including the hover-bike chase asked for in plan review
+- **Seen in:** ringside-couriers, round A; severity major; area pipeline
+- **Symptom:** Rain Courier's chases, one asked for in plan review, were cut to "Drive to X" and the creator was not told.
+- **Root cause (stream K's log, worker C's finding):** the chase target had no driver (compile's `spawn_vehicle` with no crew is never driven), ramming at matched speed did no damage, and the target ran before the player had a ride; the study's guess (the target outruns the player) was wrong. `simplify` then turned every failing chase into a drive, and `creatorChanges` named only the new stage lines.
+- **Fix:** in progress: finished on K worker C's local branch for Milestone 2 (with #72 and the change notices); not pushed, not in Milestone 1.
+- **Check:** none named yet.
+- **Rule:** (stream K's design) an asked-for mission kind survives the ladder, and when it must still be cut the creator is told in plain words what it became.
+- **Round C:** (to be replayed: round B config 01)
 
 ### #45: A build that cannot be proven spends ten minutes and the whole model budget before it fails
 - **Seen in:** ice-shelf, round A; severity major; area pipeline
@@ -123,6 +132,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** fail on the old code: `packages/verify/src/peace.test.ts` "a weapon of kind none does not keep it while the game still has fights"; `packages/pipeline/src/stages/promises.test.ts` "weaponFix never arms a game that promised no fighting", "regional ladder: the game ships without a fight, and the creator is told plainly", "open-world ladder: Woolwind as written ships peaceful, won by its finale" (the shipped Woolwind spec with the crook back to kind none, as the study's trace has the written game), "a rung that breaks a promise the game kept is recorded, and the creator is told what the game has instead" (the study's reconstruction of the four-room climb), "names what the game has instead, never a double negative" (clockwork-mouse reconstruction against the shipped spec); `packages/pipeline/src/stages/tidy.test.ts` updated to the new wording; the prompt half: `the axes of a game with no fighting (study #49)` ("tell every stage what the promise rules out"). Not reproduced end to end: the lantern's loss through static degradation ("the Storm Lantern comes back when a cut took its only source" is a unit test).
 - **Rule:** a promise of the request is never dropped silently: a broken core promise (no fighting) fails the job, every other unmet line is told to the creator as what the game has instead, and no repair may break a promise the game kept (`PROMISE_RULES` says what breaks each).
 - **Round C:** (to be replayed; round B re-makes all three prompts: configs 04, 05, 08)
+
+### #53: A lost boss fight was answered by cutting every place; the minions were never touched
+- **Seen in:** clockwork-mouse, round A; severity major; area pipeline
+- **Symptom:** with only a boss fault left, the ladder cut Pendulum Hall, Gear Works and Weight Shaft; the owl went to the floor of every tier and the owlets stayed as they were.
+- **Root cause:** `bossFix` (`packages/pipeline/src/stages/fixes.ts`) lowered the boss's own tiers only; rung 3 of `verifyAndRepair` (`packages/pipeline/src/stages/repair.ts`) ran one fixed list whatever the failing class, with trim, open and layouts before the one fight step and the spine after it.
+- **Fix:** `44e86bbf` (`-difficulty` at `fa5be1e4`, Milestone 2, not in Milestone 1): `bossFix` softens the boss's own summons by a tier; `summonFix` drops a summon from crowded phases from the second boss round (`bossRound`); for a boss-only failure rung 3 runs softer and summons first (`bossFirst`). Not done: keeping the region's flyers out of the boss room, and the place cuts that still follow the fight steps when those do not pass (stream L's part).
+- **Check:** `packages/pipeline/src/stages/fixes.test.ts`, "a lost or too-hard boss is answered at the fight" (the minion was untouched and trim came first before).
+- **Rule:** a boss-class failure is answered at the fight (the boss, then its summons) before any place is cut.
+- **Round C:** (to be replayed: round B config 05)
 
 ### #55: The picker lets role and one shared word beat the look tags: kobold police, a loaf for a crate
 - **Seen in:** ringside-couriers, cannery-row, sky-shepherd, clockwork-mouse, hotel-heron, drowned-archive, pumpkin-watch, round A; severity major; area pipeline
@@ -236,7 +254,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** Word from the Tower, offered by Tock at the Signal Tower, opened with a timed "Drive to the Signal Tower" the player met by accepting.
 - **Root cause (commit message):** the model wrote a first drive to the giver's own place, and nothing in open-world compile dropped a first stage the player meets by accepting the mission.
-- **Fix:** `4a4f4ac` (`dropRouteToGiver` in `compile/open/sense.ts`) and `10cfcfa`, `ee68769` (the same for a first reach; a call the dropped stage made rides along with the new first stage).
+- **Fix:** `4a4f4ac` (stream K's worker hash; on the integration branch the commit is `04024933`) (`dropRouteToGiver` in `compile/open/sense.ts`) and `10cfcfa`, `ee68769` (the same for a first reach; a call the dropped stage made rides along with the new first stage).
 - **Check:** `packages/pipeline/src/compile/open.test.ts`, "a first stage that goes where the mission is offered is dropped (#78)" and "a first stage that reaches the place the mission is taken at is dropped (the player is there)". Both fail on base code.
 - **Rule:** a mission does not open by going where it is offered.
 - **Round C:** (to be replayed)
@@ -245,7 +263,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** Rain Courier's story bought the Drip Loft (the home) at a second landmark of the same name 33 tiles away.
 - **Root cause (commit message):** `placeFor` in `compile/open/flesh/build.ts` refused the home as a place to buy and made a new landmark, and the id dedupe added `_2`.
-- **Fix:** `2e2eae3`. A place to buy that is the home is the home; a same-named landmark in the district is reused; `settlePlaceNames` renames what is left.
+- **Fix:** `2e2eae3` (stream K's worker hash; on the integration branch `cb74679b`). A place to buy that is the home is the home; a same-named landmark in the district is reused; `settlePlaceNames` renames what is left.
 - **Check:** `packages/pipeline/src/compile/open.test.ts`, "a place to buy that is the home is bought at the home's door; two places never share a name (#79)". Fails on base code.
 - **Rule:** one place, one name.
 - **Round C:** (to be replayed)
@@ -322,6 +340,33 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a chest gives an item; one written without is filled from the item its name names, or reported.
 - **Round C:** (to be replayed)
 
+### #101: No notice that a mystery with interrogation and deduction is at the edge of what the engine makes
+- **Seen in:** hotel-heron, round A; severity minor; area pipeline
+- **Symptom:** The creator of a detective mystery got no notice, and the plan promised an accusation that decides the ending and lies that unlock rooms.
+- **Root cause:** `unsupportedRequest` (`packages/pipeline/src/stages/unsupported.ts`) knew eight kinds the engine cannot make and was all-or-nothing (it moves the genre); a kind made only in part had no way to say so.
+- **Fix:** `ae3aab6e` (`-regional` only, not in Milestone 1): `partialNotice` adds a notice for mystery, detective, deduction and interrogation prompts (made as a story adventure; questioning is talking and choosing; clues are items shown or handed over; no evidence board; the ending is a win or a loss). It goes through the same `IntakeOutput.notice` as the unsupported kinds, before anything is spent; nothing else moves.
+- **Check:** `packages/pipeline/src/stages/unsupported.test.ts` ("a mystery is made in part: a plain notice before anything is spent, the genre and the state unchanged").
+- **Rule:** a request the engine makes only in part is told so, plainly, before anything is spent.
+- **Round C:** (to be replayed: round B config 08)
+
+### #102: "I am alone" became a cast of nine with a rival, a shopkeeper and a monster boss
+- **Seen in:** ice-shelf, round A; severity minor; area pipeline
+- **Symptom:** "My research ship has sunk and I am alone" gave a plan with a rival, an ally, a shopkeeper, an informant and a monster boss.
+- **Root cause:** Nothing carried the request's solitude: intake read only the design axes, and the open-world story stage and the `mission-chains` skill ask for a rival and a finale for every open world.
+- **Fix:** intake half only, `71dd200c` (`-regional` only, not in Milestone 1): `stages/solitary.ts` detects a solitary request; intake marks the state; the run adds a line to the creator's choices that the brief reads, and compile adds a manual checklist line. Not done (stream K): the story bible stage and the `mission-chains` / `mission-design` skills must honour that line (no rival, ally, shopkeeper or informant met in person; voices and traces instead; a finale against the place, the weather or creatures).
+- **Check:** `packages/pipeline/src/stages/solitary.test.ts` (detection; the brief request carries the line; the compiled checklist carries the manual line).
+- **Rule:** what the request says about the cast (alone, no one else) is carried to every stage that writes people, and checked.
+- **Round C:** (to be replayed: round B config 03)
+
+### #104: The plan card repeats the loop sentence among the systems and does not show the chosen camera
+- **Seen in:** ice-shelf, round A; severity minor; area pipeline
+- **Symptom:** The loop sentence appeared both as the loop and as a system, and the first-person camera that was chosen was not shown.
+- **Root cause:** `gamePlanOf` (`packages/pipeline/src/plan.ts`) appended the loop to `systems` and never set `GamePlan.camera` (an optional field that already existed in `packages/spec/src/api.ts`).
+- **Fix:** `b08c0088` (`-regional` only, not in Milestone 1): the loop is no longer among the systems, and an open world's plan sets `camera` to the camera the spec starts in (`decidedCamera`, overhead when none was chosen). No spec change.
+- **Check:** `packages/pipeline/src/plan.test.ts` ("plans an open world": no system repeats the loop, a camera is shown; "builds the reviewed plan": the plan's camera is the spec's).
+- **Rule:** the plan card shows what the creator chose, each thing once.
+- **Round C:** (to be replayed: round B config 03)
+
 ### #107: renameProtected turned "Harvest Moon Stag" into "Thiadoth Vetreir Stag" everywhere the player reads it
 - **Seen in:** pumpkin-watch, round A; severity minor; area pipeline
 - **Symptom:** Straw Sentinel's boss, the prompt's "Harvest Moon Stag", was called "Thiadoth Vetreir Stag" in the goal, intro, banners and tracker.
@@ -367,6 +412,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a run closes every stage it set running, in order, before publish.
 - **Round C:** (to be replayed)
 
+### #117: The sheet promises ten to fifteen minutes for an open world while the spec says thirty
+- **Seen in:** ringside-couriers, cannery-row, round A; severity polish; area pipeline
+- **Symptom:** Both city open worlds' sheets offered "about ten to fifteen minutes"; the specs shipped 30 minutes.
+- **Root cause:** The sheet (`designSheet`, `packages/design/src/onboarding.ts`) showed the regional length texts for every game, while compile (`decidedMinutes`) clamps an open world to `OPEN_LENGTH_MINUTES`; the plan card computed its own figure.
+- **Fix:** `ab67a19d` (`-regional` only, not in Milestone 1): `OPEN_LENGTH_MINUTES` moved to `@gen/design` beside the sheet (re-exported from `authoring/axes.ts`), an open world's length options state that range in words, and the plan's minutes come from `specMinutes`, the function compile now uses for `meta.minutes`.
+- **Check:** `packages/design/src/onboarding.test.ts` ("an open world's length options state the open-world minutes"), `packages/pipeline/src/plan.test.ts` (the plan's minutes equal `meta.minutes`).
+- **Rule:** the sheet, the plan and the spec take a length from one function.
+- **Round C:** (to be replayed: round B configs 01, 02)
+
 ### #118: After a big cut the briefing repeats the goal three times: "Defeat the Brass Owl in Clock Face."
 - **Seen in:** clockwork-mouse, round A; severity polish; area pipeline
 - **Symptom:** Tick Tock Climb's goal and both intro lines were the same sentence, "Defeat the Brass Owl in Clock Face."
@@ -376,6 +430,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** the briefing never repeats the goal or an earlier line.
 - **Round C:** (to be replayed)
 
+### #119: The sheet asks open-world questions for a side-view platformer
+- **Seen in:** clockwork-mouse, round A; severity polish; area pipeline
+- **Symptom:** Tick Tock Climb's sheet offered camera, world size and open-world features for a side-view precision platformer.
+- **Root cause:** `designSheet` added the open-world questions whenever the structure question offered `open_world`, and it offered it for every regional genre; those unanswered questions also reached the brief as creator answers.
+- **Fix:** `72808294` (`-regional` only, not in Milestone 1): a genre whose recipe is side view is not offered the open-world layout, so the open-world questions are not asked. Deliberate prompt-input change: the side-view fixture's brief and later requests lose three lines of open-world answers; the `side_emberwake` requests hash in `identity.test.ts` was re-recorded (explained in `e53394d7`).
+- **Check:** `packages/design/src/onboarding.test.ts` ("a side-view genre is never offered an open world, so no open-world questions").
+- **Rule:** the sheet asks only questions the chosen kind of game can use.
+- **Round C:** (to be replayed: round B config 05)
+
 ### #120: Pearls in the Snow text: two toasts for one lie, an Accuse Altar that is not there
 - **Seen in:** hotel-heron, round A; severity polish; area pipeline
 - **Symptom:** "Lady Vane lied. Her door is open." and "Lady Vane's lie is broken. Her room is open." in the same tick; also an "Accuse Altar" that is not there, a "Gather all six guests" banner with one guest present, "Talk to Mrs. Hale at the Front Desk" 17 tiles from her, "Accuse Mr. Bram" said to Mr. Bram.
@@ -384,6 +447,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/verify/src/text.test.ts` "one toast per event (#120)" and `packages/pipeline/src/text/sentences.test.ts` "one toast per event in Pearls in the Snow (#120)" (hotel-heron bundle); both fail on the old code.
 - **Rule:** one toast per event.
 - **Round C:** (to be replayed)
+
+### #121: Intake flags "police" as an 18+ theme for a cosy detective story with an inspector
+- **Seen in:** hotel-heron, round A; severity polish; area pipeline
+- **Symptom:** The sheet asked an age question for a cosy detective mystery with an inspector and no fighting.
+- **Root cause:** The keyword backup of theme detection (`themesFromKeywords`, `packages/pipeline/src/prompts/mature.ts`) listed "detectives?" under police, and `detectThemes` adds keyword themes to the model's list.
+- **Fix:** `e3bb5d9c` (`-regional` only, not in Milestone 1): "detective" removed from the police keywords; the other police words are unchanged.
+- **Check:** `packages/pipeline/src/prompts/mature-keywords.test.ts` ("a cosy detective mystery with an inspector raises no theme").
+- **Rule:** a keyword raises a mature theme only when the word itself is the theme, not a profession that can appear in any story.
+- **Round C:** (to be replayed: round B config 08)
 
 ### #122: The Drowned Archive text: the hero called "Girl", a boss saying jump in a top view
 - **Seen in:** drowned-archive, round A; severity polish; area pipeline
@@ -405,14 +477,41 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** when the bot cannot reach its targets it clears what blocks it and returns from where it strayed, and the guide says why a door is shut.
 - **Round C:** (to be replayed)
 
-### #51: A game asked to be tough plays gentle: auto-balance has one target window for every difficulty
-- **Seen in:** cannery-row, clockwork-mouse, round A; severity major; area verify
+### #51, #124: A game asked to be tough plays gentle: auto-balance has one target window for every difficulty
+- **Seen in:** cannery-row, clockwork-mouse (#51), clockwork-mouse in the real player (#124, filed after round A), round A; severity major (both); area verify
 - **Symptom:** Tick Tock Climb (regional) shipped "tough" with boss health x0.38 and damage x0.13; Fog and Rye (open-world city) with boss damage x0.32.
 - **Root cause:** the same mechanism as the Bit Bounce cause seen from the other side: the old balance steered every boss to one window (won by the mid-skill bot in 40 to 120 s losing 30 to 70% of its health) whatever the difficulty, so the engine's tough multipliers (boss damage x1.3, player health x0.9) were simply steered away again.
-- **Fix:** `02f19117` and `41233739` (`-difficulty` and integration): the window is per difficulty and judged with that difficulty's player (practised for tough), and inside the window steering goes on until the share of first-try wins is in the difficulty's range (`HUMAN_PASS.firstTry`: relaxed 60 to 100%, standard 30 to 70%, tough 0 to 40%). Re-verified, Tick Tock Climb's boss gets damage x0.37 (2.8 times what it shipped with) and the practised profile usually wins at the second try; its health stays x0.4 because much of the damage comes from summons multipliers do not scale (#52). Not fixed for Fog and Rye: steering raised Victor Krall's damage to x0.91 and the practised player still won every first try (it heals through the fight), so `steerHumanBoss` kept the first step; stream G names fewer or dearer heals before the finale as what would work.
+- **Fix:** `02f19117` and `41233739` (`-difficulty` and integration, in Milestone 1): the window is per difficulty and judged with that difficulty's player (practised for tough), and inside the window steering goes on until the share of first-try wins is in the difficulty's range (`HUMAN_PASS.firstTry`: relaxed 60 to 100%, standard 30 to 70%, tough 0 to 40%). Re-verified, Tick Tock Climb's boss gets damage x0.37 (2.8 times what it shipped with) and the practised profile usually wins at the second try; its health stays x0.4 because much of the damage comes from summons multipliers do not scale (#52). Not fixed for Fog and Rye: steering raised Victor Krall's damage to x0.91 and the practised player still won every first try (it heals through the fight), so `steerHumanBoss` kept the first step; stream G names fewer or dearer heals before the finale as what would work. Stream G's status at 10:15 UTC: on its tip `fa5be1e4` (Milestone 2, not in Milestone 1) balance aims at a window per difficulty with that difficulty's player, checked both ways (`human.boss_hard`, `human.boss_trivial`), and the creator's line says when a fight had to be made easier than written (`d4549768`); Fog and Rye is NOT closable by this fix (the player heals through the fight; it needs the hard floor planned for Milestone 2), so #51 stays open. The same mechanism is #124 ("tough is not tough": Tick Tock Climb won in 37 s with no death by the real-player script).
 - **Check:** `packages/verify/src/dynamic/human/tough.test.ts`, "a game made as tough (Tick Tock Climb, study round A)" ("was shipped with its boss's damage cut to an eighth", "as shipped, is measured with the practised profile, the tough game's own player", "verified again, is a fight the practised profile wins, but usually not at the first try, at well over the old damage"); as shipped it leans easy for a tough game.
 - **Rule:** balance aims inside the chosen difficulty's window, judged with that difficulty's player; a tougher game is plainly harder than a balanced one.
 - **Round C:** (to be replayed; round B config 02 re-makes Fog and Rye as tough, config 05 Tick Tock Climb)
+
+### #52: Auto-balance shrinks the boss when minions do the damage, and ships when it misses the window
+- **Seen in:** clockwork-mouse, pumpkin-watch, round A; severity major; area verify
+- **Symptom:** Tick Tock Climb's owl shipped at health x0.38 and damage x0.13 while every death in its fight came from owlets or the turret.
+- **Root cause:** the boss's balance measured all damage taken while the boss lived (`measureFight`, then the human stage's `humanAttempt`) and steered only `<boss>.hp` and `<boss>.damage` (`steerHumanBoss` in `packages/verify/src/dynamic/human/judge.ts`); it never knew who dealt the damage. The summons' share of `<boss>.damage` was lost at their first stagger (`spawnMinion` in `packages/sim/src/boss/helpers.ts` scaled `dmg` after flyer and charger archetypes kept their contact damage aside), and the minion-held shield made fights long, so health was cut too, on the mean of extrapolated kill times. No check said a fight's damage came mostly from adds.
+- **Fix:** `728cef79` (`-difficulty` at `fa5be1e4`, Milestone 2, not in Milestone 1): split damage by source (`player_hurt.src`, `human/split.ts`); `<boss>.minions` (sim: health and damage of that boss's summons, kept contact damage included); steering softens the adds first and moves boss health at most x0.8 a round in fights with adds (`splitStep`, `HUMAN_ADDS`); `human.boss_floor` warns when a boss fits only shrunk. Left for the lead (G): the existing `<boss>.damage` key still leaks at a summon's first stagger (not changed, it would change shipped games); a ceiling twin of `human.boss_floor` is missing (Straw Sentinel's stag at tough).
+- **Check:** `packages/verify/src/dynamic/human/tough.test.ts` ("is balanced at each difficulty without shrinking the boss to health x0.4": health was x0.4 at all three before); `human/split.test.ts`; `packages/sim/src/boss/boss.test.ts` ("<boss>.minions softens that boss's summons alone").
+- **Rule:** balance knows who dealt the damage and softens the summons before it shrinks the boss.
+- **Round C:** (to be replayed: round B configs 05, 07)
+
+### #54: A boss the build's playthrough never fought ships unbalanced and unproven
+- **Seen in:** drowned-archive (and sky-shepherd), round A; severity major; area verify
+- **Symptom:** the Ink Warden was never met by any build playthrough; fought as the quest describes it beats the low and mid bots; the shipped balance was `{}`.
+- **Root cause:** the human stage (`packages/verify/src/dynamic/human/stage.ts`) fought only `main.bot.bossStarts`, the bosses the main run met; nothing compared them with the bosses the game requires, so a talk that advanced the main quest past its boss stage left the boss unmeasured and unreported.
+- **Fix:** `413aa960` (`-difficulty` at `fa5be1e4`, Milestone 2, not in Milestone 1): `requiredBosses` and `injectedStart` (`human/unmet.ts`); `human.boss_unmet` (error when the win names the boss); the boss is fought from an injected situation and balanced, `from: "injected"`. Not counted as fixed (stream G at 10:15 UTC): one test of this work fails on the merged tree.
+- **Check:** `packages/verify/src/dynamic/human/unmet.test.ts` ("is reported, fought from an injected situation and balanced like the others"); on the study bundle, verify reports `human.boss_unmet` for ink_warden. Failing on the merged tree, so the fix is not done.
+- **Rule:** every boss the game requires (the win, a main quest's defeat stage, a boss gate) is measured, fought from an injected situation when the run never met it.
+- **Round C:** (to be replayed: round B config 06)
+
+### #97: A wall-jump shaft right after a landing builds a world the bot cannot route while checkWorld passes it
+- **Seen in:** clockwork-mouse (reconstruction), round A; severity minor; area verify
+- **Symptom:** In the reconstructed Weight Shaft the bot softlocked on every skill while `checkWorld` passed the same world.
+- **Root cause:** Not reproduced on the stream L branch (2026-12-14): with `recon-shaft_forced.json` on seed 1257617179, `checkWorld` passes and the high and mid bots cross the shaft in about 25 s and win with the stored balance. The study ran on an earlier commit; which change closed the disagreement was not identified.
+- **Fix:** none needed on that branch (stream L); `b06ce38b` (`-regional` only, not in Milestone 1) adds the agreement test so a regression shows.
+- **Check:** `packages/verify/src/dynamic/shaft.test.ts` ("clockwork-mouse recon: checkWorld and the high bot agree on the shaft"); it does not fail on that branch's code, so by this file's rule nothing here proves a fix.
+- **Rule:** `checkWorld` and the bot must agree on every generated world; a world one passes and the other cannot route is a defect in one of them.
+- **Round C:** (to be replayed: round B config 05)
 
 ### #99: The top-view bot dies five times on spikes with a free lane beside it
 - **Seen in:** hotel-heron (world seed 2), round A; severity minor; area verify
