@@ -411,7 +411,9 @@ export class Combat {
           // Facing us: jump over it.
           this.jumpUntil = t + 24;
           want = { x: dx, y: 0 };
-        } else if (dist > keep || (!side && reach > 2 && !this.lineClear(px, py, tx, ty))) want = { x: dx, y: side ? 0 : dy };
+        // Regional games only (the wave field this was written for): in an open world's boss rooms the same step
+        // walks the bot into the boss (open_saltmarrow seed 5, the Nightjar Tower), so open worlds keep their distance as before.
+        } else if (dist > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) want = { x: dx, y: side ? 0 : dy };
         else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };

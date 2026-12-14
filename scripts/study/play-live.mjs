@@ -32,7 +32,14 @@
 //   --sim-limit SEC    stop after this many sim seconds of play (default none)
 //   --scenario wreck   instead of following the guide: steal a car and destroy a second one by ramming,
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
-//                      --wreck-cameras overhead,chase,first  --wreck-start-hp 0.35 (start targets weakened)
+//                      --wreck-cameras chase,overhead,first  --wreck-start-hp 0.35 (weakened after the intact shot)
+//                      --wreck-2d (a frame of the husk with the graphics set to 2D at the end)
+//   --title-only       load the page, take the content notice and the title at --size with the DOM pass
+//                      (anything drawn over the start or Continue button), and stop
+//   --with-save        first play a minute (--with-save-sec) so a browser save exists, reload, then go on
+//                      (with --title-only: the title with Continue)
+//   --no-boss-touch    skip the boss-touch probe (on by default: at each boss's intro the player walks into
+//                      its body for 1.5 s before fighting and the report says whether touching it hurt)
 //   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
@@ -56,7 +63,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -182,6 +189,7 @@ const S = async () => {
 const simSec = (s) => +(((s?.tick ?? 0) - (run.firstTick ?? 0)) / 60).toFixed(1);
 const left = () => deadline - Date.now();
 class Budget extends Error {}
+class TitleDone extends Error {}
 
 /** Wait until the sim has run n more ticks (or the world is frozen by a menu, or the budget ends). */
 async function waitTicks(n, wallCap = 180000) {
@@ -341,14 +349,15 @@ const keys = {
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
   inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")) },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") },
 };
 
 // ---------------------------------------------------------------- the run
 let exitCode = 0;
-const onSignal = () => {
-  run.budgetHit = true;
-  say("interrupted: writing the report");
+const onSignal = (sig) => {
+  // Stopped from outside (a queue's timeout, Ctrl-C): not a crash of the script, whatever fails after.
+  run.stopped = typeof sig === "string" ? sig : "a signal";
+  say(`stopped from outside (${run.stopped}): writing the report`);
   finish().finally(() => process.exit(130));
 };
 process.on("SIGINT", onSignal);
@@ -373,9 +382,10 @@ async function finish() {
   await browser.close().catch(() => {});
 }
 
-try {
-  say(`opening ${url.replace(/\?.*$/, "")}${token ? " (with the creator's token)" : ""}`);
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+/** Load the page (or reload it), pass the content notice as a person does, and wait for the player. */
+async function enterPage(reload = false, tag = "") {
+  if (reload) await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
+  else await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
   await page.waitForTimeout(2500);
   // The page before the game: a private-game card, a load error, or a content notice with a Play button.
   const pre = await page.evaluate(() => ({
@@ -389,14 +399,18 @@ try {
     throw new Error("the game is private to its creator and no valid token was given");
   }
   if (pre.notice) {
-    await shot("content_notice", await page.evaluate(() => document.querySelector("[data-testid='content-notice']").innerText.replace(/\s+/g, " ")), { raw: true });
+    await shot(`content_notice${tag}`, await page.evaluate(() => document.querySelector("[data-testid='content-notice']").innerText.replace(/\s+/g, " ")), { raw: true });
     await page.click("[data-testid='content-notice'] button, [data-testid='content-notice'] a").catch(async () => {
       await page.getByRole("button", { name: /play/i }).first().click();
     });
-  } else await shot("page", pre.title, { raw: true });
-
+  } else await shot(`page${tag}`, pre.title, { raw: true });
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000, polling: 500 });
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.renderer, null, { timeout: 300000, polling: 500 });
+}
+
+try {
+  say(`opening ${url.replace(/\?.*$/, "")}${token ? " (with the creator's token)" : ""}`);
+  await enterPage();
   ids = await page.evaluate(specIds);
   // The game's bindings: from the player when it exposes them, else the kind's defaults with spec.controls on top.
   const b = await page.evaluate(pageBindings);
@@ -417,6 +431,34 @@ try {
   if (touch) await page.touchscreen.tap(W / 2, H / 2);
   else await page.focus("[data-gen-player]").catch(() => {});
 
+  if (flag("with-save")) {
+    // A browser save from a minute of play in this same context, then a reload: the title offers Continue.
+    const p0 = new Player(h);
+    await p0.opening();
+    await p0.play({ limitSec: Number(arg("with-save-sec", "60")) });
+    const saved = await page.evaluate(() => {
+      const keysNow = () => Object.keys(localStorage).filter((k) => k.startsWith("gen:save:"));
+      if (keysNow().length) return "a save point was reached in play";
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      if (!c.saves) return "this game keeps no browser saves (only open worlds do)";
+      // No save point in that minute: the game's own save handler, as a save point would call it.
+      c.saves.handle([{ t: "save", label: "" }]);
+      return keysNow().length ? "no save point in the minute: written through the game's own save handler" : "the save handler wrote nothing";
+    });
+    run.save = saved;
+    log({ kind: "save", what: saved });
+    say(`save: ${saved}`);
+    await enterPage(true, "_after_save");
+    await page.waitForTimeout(1500);
+  }
+  if (flag("title-only")) {
+    // The title as a person first sees it, with the DOM pass (a card or notice over the start or Continue button).
+    await page.waitForTimeout(1500);
+    const st = await S();
+    await shot(st?.mode === "title" ? "title" : `title_${st?.mode}`, await page.evaluate(hudText), { raw: true });
+    run.titleOnly = true;
+    throw new TitleDone();
+  }
   const player = new Player(h);
   await player.opening();
   s = await S();
@@ -424,7 +466,7 @@ try {
   run.firstTick = 0;
   const scenario = arg("scenario", "");
   if (scenario === "wreck") {
-    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "overhead,chase,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out });
+    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "chase,overhead,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out, also2d: flag("wreck-2d") });
   } else if (scenario) throw new Error(`unknown --scenario ${scenario}`);
   const states = scenario ? [] : resolveStates(fromState, runDir);
   if (states.length) run.segments = [];
@@ -436,19 +478,27 @@ try {
     run.injected.push({ tick: s.tick, sim: simSec(s), what: `start from ${file.replace(/^.*\//, "")}: ${what}`, state: true });
     log({ kind: "injected", what: `start from state ${file}: ${what}`, tick: s.tick });
     await waitTicks(10);
-    const seg = { file: file.replace(/^.*\//, ""), what, startTick: (await S())?.tick };
+    const mission0 = (await S())?.quests?.find((q) => q.state === "active" && q.kind)?.id ?? "";
+    const seg = { mission: mission0, file: file.replace(/^.*\//, ""), what, startTick: (await S())?.tick, injectedBefore: run.injected.length };
     run.segments.push(seg);
     await shot(`state_${seg.file.replace(/\.json$/, "")}`, what);
     player.reset();
     const r = await player.play({ limitSec: states.length > 1 ? perState : 0, segment: seg.file });
     const e = await S();
-    Object.assign(seg, { endTick: e?.tick, result: r, sim: e ? +((e.tick - seg.startTick) / 60).toFixed(1) : 0 });
+    const passed = !!e?.quests?.some((q) => q.state === "done" && seg.mission && q.id === seg.mission);
+    Object.assign(seg, { endTick: e?.tick, result: r, sim: e ? +((e.tick - seg.startTick) / 60).toFixed(1) : 0, passed: r === "passed" || passed, jumps: run.injected.length - seg.injectedBefore });
+    // The game's ending ends the run (keys are blocked from the end event on; no "Play again").
+    if (run.ending) break;
     if (i < states.length - 1) say(`state ${i + 1}/${states.length} done (${r}); next`);
   }
 } catch (e) {
-  if (e instanceof Budget) {
+  if (e instanceof TitleDone) {
+    say("title taken (--title-only)");
+  } else if (e instanceof Budget) {
     run.budgetHit = true;
     say("budget reached: writing the report");
+  } else if (run.stopped) {
+    say(`after the stop: ${(e.message || String(e)).slice(0, 120)}`);
   } else {
     exitCode = 1;
     run.crash = (e.stack || e.message || String(e)).slice(0, 1500);
