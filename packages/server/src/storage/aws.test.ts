@@ -59,8 +59,14 @@ function fakeDynamo() {
         case "QueryCommand": {
           const v = input.ExpressionAttributeValues[":p"];
           if (input.IndexName === "gsi1") {
-            const all = [...items.values()].filter((i) => i.gsi1pk === v).sort((a, b) => Number(b.gsi1sk) - Number(a.gsi1sk));
-            return { Items: clone(all.slice(0, input.Limit)) };
+            const b = input.ExpressionAttributeValues[":b"];
+            expect(input.KeyConditionExpression).toBe(b === undefined ? "gsi1pk = :p" : "gsi1pk = :p AND gsi1sk < :b");
+            const all = [...items.values()].filter((i) => i.gsi1pk === v && (b === undefined || Number(i.gsi1sk) < b)).sort((x, y) => Number(y.gsi1sk) - Number(x.gsi1sk));
+            // Small pages here too, so a long listing is read across several.
+            const from = input.ExclusiveStartKey ? all.findIndex((i) => key(i) === key(input.ExclusiveStartKey)) + 1 : 0;
+            const page = all.slice(from, from + Math.min(input.Limit, 3));
+            const more = from + page.length < all.length;
+            return { Items: clone(page), LastEvaluatedKey: more && page.length ? { pk: page.at(-1)!.pk, sk: page.at(-1)!.sk } : undefined };
           }
           const after = input.ExpressionAttributeValues[":after"];
           if (input.KeyConditionExpression !== (after === undefined ? "pk = :p" : "pk = :p AND sk > :after")) {
@@ -181,6 +187,16 @@ describe("AwsStorage", () => {
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.id)).toEqual([done.gameId]);
+  });
+
+  it("lists published games newest first across query pages, and the games before a time", async () => {
+    const { storage } = setup();
+    for (let n = 1; n <= 8; n++) {
+      await storage.putGame({ id: `g${n}`, title: "", tagline: "", synopsis: "", view: "side", render: "2d", version: 1, specUrl: "", assetsUrl: "", thumbUrl: "", published: true, createdAt: n, publishedAt: n * 10, editTokenHash: "", jobId: "", draftKey: "", draftAssetsKey: "" });
+    }
+    expect((await storage.listPublishedGames(100)).map((g) => g.id)).toEqual(["g8", "g7", "g6", "g5", "g4", "g3", "g2", "g1"]);
+    expect((await storage.listPublishedGames(5)).map((g) => g.id)).toEqual(["g8", "g7", "g6", "g5", "g4"]);
+    expect((await storage.listPublishedGames(5, 40)).map((g) => g.id)).toEqual(["g3", "g2", "g1"]);
   });
 
   it("ignores a shots upload until its marker is written", async () => {

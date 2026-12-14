@@ -21,17 +21,34 @@ const counter = (g: Game, q: QuestData, key: string): number => stageOf(g, q.id)
 
 const near = (ax: number, ay: number, bx: number, by: number, r: number) => (ax - bx) ** 2 + (ay - by) ** 2 <= r * r;
 
-/** Has the player shaken off the pursuit an escape objective names? */
-export function escaped(g: Game, o: Objective): boolean {
+/** Is faction `ref` the law, the faction the wanted level belongs to? */
+export function isLawFaction(g: Game, ref: string): boolean {
+  if (!ref) return false;
+  if (g.spec.open?.wanted?.faction === ref) return true;
+  return g.spec.factions?.find((f) => f.id === ref)?.kind === "law";
+}
+
+/**
+ * Has the player shaken off the pursuit an escape objective names? Without a faction: the wanted
+ * level is under the bound. With one: none of its members sees the player, and in a mission
+ * (`stars`) with the law named the wanted level is under the bound as well: the law's pursuit is
+ * its stars, and a stage that passed while they were still on was never played (round A).
+ */
+export function escaped(g: Game, o: Objective, stars = false): boolean {
   const deps = missionDeps();
-  if (o.ref) return !deps.seenBy(g, o.ref);
-  return deps.wanted(g) < Math.max(1, o.n);
+  const under = () => deps.wanted(g) < Math.max(1, o.n);
+  if (!o.ref) return under();
+  if (deps.seenBy(g, o.ref)) return false;
+  return !stars || !isLawFaction(g, o.ref) || under();
 }
 
 export const MISSION_OBJECTIVES: Record<string, ObjectiveImpl> = {
   escape: {
     // One tick has to pass: the stage's begin actions may just have raised the wanted level.
-    progress: (g, o, q) => ((stageOf(g, q.id)?.t ?? 0) > 0 && escaped(g, o) ? 1 : 0),
+    progress: (g, o, q) => {
+      const s = stageOf(g, q.id);
+      return (s?.t ?? 0) > 0 && escaped(g, o, !!s?.c.since) ? 1 : 0;
+    },
     goal: () => 1,
   },
   chase: { progress: (g, _o, q) => counter(g, q, "caught"), goal: () => 1 },

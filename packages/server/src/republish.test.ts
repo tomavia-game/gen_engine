@@ -60,6 +60,18 @@ describe("republishGames", () => {
     expect((await republishGames(failing, ["live00000000000e"], { apply: false }))[0]).toMatchObject({ outcome: "not_proved", codes: ["human.boss_hard", "quest.action_spent"] });
   });
 
+  it("a game that passes only after the engine's code repair is its own outcome: reported in a check, published only when named with apply", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "live00000000000f", bundle: bundle(), reason: "created", create });
+    const repairing = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ok: true, bundle: { ...b, spec: { ...b.spec, start: b.spec.start }, balance: { ...b.balance, repaired: 1 } }, notes: [], repaired: ["The finale is now the game's win."] }) } };
+    const check = (await republishGames(repairing, "all", { apply: false }))[0]!;
+    expect(check).toMatchObject({ outcome: "would_repair", repairs: ["The finale is now the game's win."] });
+    expect((await deps.storage.getGame("live00000000000f"))!.version).toBe(1);
+    const run = (await republishGames(repairing, ["live00000000000f"], { apply: true }))[0]!;
+    expect(run).toMatchObject({ outcome: "republished", note: "version 2, after a code repair", repairs: ["The finale is now the game's win."] });
+    expect((await deps.storage.getGame("live00000000000f"))!.history!.map((h) => h.reason)).toEqual(["created", "rebalanced"]);
+  });
+
   it("leaves a game that cannot be proved exactly as it is", async () => {
     const { deps } = makeTestServer();
     await publishVersion(deps, { gameId: "live000000000002", bundle: bundle("An Unprovable Game"), reason: "created", create });

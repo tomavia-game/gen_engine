@@ -49,3 +49,20 @@ None yet.
 | 2026-12-14 07:35 | `main` `b9869a3` | 20 pass, 8 fail (the baseline) |
 | 2026-12-14 07:55 | integration `bc424e18` (controls and revise merged) | 28 unchanged, 0 broken |
 | 2026-12-14 07:57 | `main` `b9869a3`, the seven study games | 7 pass (added to the baseline) |
+| 2026-12-14 09:39 | integration `a79490b2` (every stream's first freeze hand-in) | 18 unchanged, 1 fixed, 13 broken, 4 failing games with changed reasons; each line has an owner in "The run on `a79490b2`" below |
+
+## The run on `a79490b2`
+
+The first run with every stream's freeze hand-in merged (seven minutes). Each line that is not "unchanged" has an owner. Where two merges could have caused a line, the file was verified again at each merge commit (`scripts/replay.ts <file>` in a checkout of that commit), so the owner below is measured, not guessed.
+
+| Line | Result | Cause, and how it was found | Owner |
+|---|---|---|---|
+| fox courier, seed 1234 | FIXED (was a timeout and a failed balance) | The boss can now be beaten after the regional fixes | L |
+| eight stored open worlds (`open.finale_open`, `open.key_opens_nothing`), `ringside-couriers` (`open.win_not_finale`, `open.finale_open`), `sky-shepherd` (`open.win_not_finale`, `playtest.open_finale_no_win`); two already failing games gain the same codes | BROKEN or CHANGED | The finale rules: on these stored specs the last fight can be had before the story reaches it, a key opens nothing, or finishing the finale does not win. The old code could not see it. The ladder's answer for each is in K's table (all end proved with every district kept) | K |
+| `hotel-heron`, seed 110167165 | BROKEN, `choice.decides_nothing` | The new error for a deciding choice that decides nothing (issue #36): the fault the study found by playing | L |
+| boss rush of the four seasons, seed 1234 | BROKEN, `inject.quest_stage` on "Defeat Verdance, Spring" | Passes at `dba94bf9`, at C's merge and at K's; fails from `6703e79c`, the merge of the regional stream. Either the quest-skip fix now sees a stage that was never really proved, or the stage check regressed: L answers which, with the ladder's result | L |
+| `clockwork-mouse` (Tick Tock Climb), seed 1257617179 | BROKEN, `inject.boss_phase` on both phases, `inject.quest_stage` | Passes at `dba94bf9`; fails from `3bef31e5`, the merge of the mechanics stream: the boss cannot be beaten within 120 s even with the player invulnerable. A regression of the on-foot changes; it must pass again before the push to `main` | C |
+| `flesh-f/make_gta`, seed 1234 | CHANGED: gains `playtest.open_mission_stuck` on the story mission "Burn Notice" | Every mission is won at `dba94bf9`; from `3bef31e5`, the merge of the mechanics stream, the bot cannot take the mission from its giver (no progress for 60 s at the giver's place). A regression; it must pass again before the push to `main` | C |
+
+The rule the bisect followed is worth keeping: a line that breaks on the merged tree is first given to the stream whose merge commit it starts at, never to the stream whose area it "looks like".
+
