@@ -73,10 +73,10 @@ describe("#55: what the look names outweighs archetype roles and one shared word
   it("Fog and Rye's items are the things they name (cannery-row-07)", () => {
     // Finding: the Revolver was a wooden sword.
     expect(asset("cannery-row", "item:revolver_item").roles).toContain("gun");
-    // Finding: the Liquor Crate was a rye loaf (text 6.4 on "rye"). The library has no crate icon: the pick says so.
+    // Finding: the Liquor Crate was a rye loaf (text 6.4 on "rye"). The library has a crate icon now and it is picked.
     const crate = pick("cannery-row", "item:liquor_crate");
-    expect(crate.kindMismatch).toMatch(/crate/);
-    expect(crate.poor).toBe(true);
+    expect(crate.slot.asset).toBe("itm_liquor_crate");
+    expect(crate.kindMismatch).toBeUndefined();
   });
 
   it("Pearls in the Snow: the inspector is a detective and the torn glove a glove (hotel-heron-11, -12)", () => {

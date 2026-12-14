@@ -355,6 +355,25 @@ From `docs/study/2026-12-14-b/data/<slug>/job.json` (`visuals`), games made on t
 
 Spend after this: ledger $69.23; round total **$27.96 of $50**. Library: 3,201 assets, 3,210 locked files.
 
+### Round B in the real player: Last Light Ice (ice-shelf), art notes
+
+Run: `docs/study/2026-12-14-b/data/ice-shelf/live/` (33 screenshots, 216 sim seconds, first-person camera throughout, stalled at "Make 4 Planks" on Wreck Shore; one district, one interior and one character seen; the chase and overhead cameras, animals, crafting panels and vehicles were never on screen). Read by a Fable sub-agent with every screenshot; I checked its findings against the game's stored picks.
+
+**Wrong kind or wrong world on screen**
+- `032-periodic.webp`, `033-stuck_3.webp`: a ten-storey concrete apartment block on the ice shelf; `006`, `020`, `022`, `032`: the sled shop and two more buildings are two-storey suburban houses. The picks for the places themselves were right (`prop_poi_snowy_radio_mast`, `prop_poi_fur_trading_post`, `prop_poi_snowed_in_cabin`), but districts of style shore, wilds, highlands and wasteland asked for no facade or roof, so the renderer drew its procedural city block around them. **Fixed in the picker:** a district with named places now resolves a facade and a roof from its own biome (`open.ts`; test "a wild district with named places has walls and roofs of its own biome"). Not seen again in a player yet.
+- `023` to `027`, `031`: the Driftwood Pile resource is a grove of gnarled bare trees (`prop_bare_dead_tree`); `027`, `032`: Wreck Scrap has no visible art (`tex_blk_coal_ore`, flagged poor); frost moss is tall yellow-green grass (`prop_tall_pale_grass`), the most common thing on screen. The library has no driftwood pile, scrap heap or frost-moss block prop. Not drawn today.
+- `020`, `031`, `032`: holly bushes with red berries (`prop_snow_holly_bush`), and `033`: blue flowers (`prop_mountain_mountain_flowers`): the snow and mountain sets are a festive winter village and an alpine meadow, not sea ice. `012`, `013`, `015`: snowmen and a garden lantern inside the shop.
+- `009` to `019`: the sled shop's inside is a painted pine forest under a red sky with no walls, roof or counter (the snow set's backdrop as an interior; the room piece for a shop is a fur stool).
+- `010` to `013`: Tomas Hale is a storybook gnome of a fisherman (`npc_old_fisher`, the first library's squat style) beside a realistic title painting. With today's fix of the job he resolves to `chr_fb_ice_fisher`, an adult.
+- Every play shot: the first-person hands are bare with brown cuffs (no orange gloves or red sleeve) and the held tool is a headless brown pole; the ranged button shows a modern pistol for a flare gun. The hands and the tool are the renderer's, the icon is a gun the library does not have and I may not request.
+- `002-title.webp`: the title painting has a brown bear, a deer and alpine pines for a game about sea ice and a wreck (the hero in it is right). `018-map.webp`: the map paints the land sandy tan.
+
+**Reads badly in first person** (renderer, for stream B): plants and trees are flat cards that fill the screen as blur at arm's length (`027` to `030`); terrain blocks are single-texture cubes that read as crates (`006`, `025`); quest markers cut off by the frame (`012` to `017`); the interior's heavy orange tint.
+
+**Cannot be told apart:** teal ice cubes and the deadly water use what looks like one texture (`006`, `032`); three grey blocks with no cue for stone, coal or ore (`006`, `025`, `031`).
+
+**What the library lacks for this game:** polar structures other than cabins (tent, container, wreck cabin), shipwreck pieces (hull, bow, scrap heaps), a driftwood pile, arctic ground cover (drifts, hummocks, lichen) in place of grass, holly and flowers, a plain cabin or shop interior set for snow, a flare gun icon. **Fits:** the hero painting on the title, the snow ground, dusk sky and falling snow, Tomas's portrait matching his sprite, the loaded sled and fur piles.
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.

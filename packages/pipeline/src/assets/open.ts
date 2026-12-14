@@ -209,7 +209,11 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       }));
     }
     const style = r.district?.style ?? "wilds";
-    const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(SETTLED.has(style) ? ["facade", "roof"] : [])];
+    // A wild district still has buildings wherever it has named places (a sled shop, a cabin, a radio mast's hut):
+    // without a facade and a roof of its own biome the renderer falls back to its procedural city block, and an ice
+    // shelf got suburban houses and a concrete tower (round B, Last Light Ice).
+    const built = SETTLED.has(style) || r.landmarks.some((l) => !!l.poi);
+    const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(built ? ["facade", "roof"] : [])];
     for (const part of parts) {
       const alt = STREET_FALLBACK[part];
       const steps: PoolStep[] = [

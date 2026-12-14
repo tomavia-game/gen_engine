@@ -89,3 +89,18 @@ describe("round B: the recurring kinds its games asked for are in the library an
     });
   }
 });
+
+describe("round B: a wild district with named places has walls and roofs of its own biome", () => {
+  // Last Light Ice in the real player: the sled shop and the cabins were suburban houses and the radio mast's
+  // building a concrete tower, because districts of style shore, wilds, highlands and wasteland asked for no facade
+  // and the renderer drew its procedural city block.
+  it("Last Light Ice: the snow and mountain districts resolve a facade and a roof from their own sets", () => {
+    const needs = allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ice-shelf.json"), "utf8")).spec)).needs;
+    const now = resolveNeeds(manifest, needs);
+    for (const biome of ["snow", "mountain"]) for (const part of ["facade", "roof"]) {
+      const pick = now.get(`terrain:${biome}:${part}`);
+      expect(pick, `terrain:${biome}:${part}`).toBeDefined();
+      expect(byId.get(pick!.slot.asset)!.biomes, pick!.slot.asset).toContain(biome);
+    }
+  });
+});
