@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_woodcutter",
+ "group": "fb_folk_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_woodcutter",
+   "kind": "character",
+   "name": "Woodcutter",
+   "tags": [
+    "woodcutter",
+    "npc",
+    "adult",
+    "woman",
+    "snow",
+    "pedestrian",
+    "woods",
+    "logging",
+    "winter",
+    "red",
+    "dark",
+    "broad",
+    "skin",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a snow open world: a broad adult woman woodcutter with dark skin, a red plaid wool coat, a fur hat and an axe resting on one shoulder.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/chr_fb_woodcutter.webp",
+   "w": 1217,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 177,
+      "h": 320,
+      "px": 86,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 179,
+      "y": 11,
+      "w": 208,
+      "h": 315,
+      "px": 106,
+      "py": 315
+     },
+     {
+      "x": 389,
+      "y": 11,
+      "w": 207,
+      "h": 315,
+      "px": 108,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 598,
+      "y": 3,
+      "w": 215,
+      "h": 323,
+      "px": 96,
+      "py": 323
+     },
+     {
+      "x": 815,
+      "y": 0,
+      "w": 195,
+      "h": 326,
+      "px": 94,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1012,
+      "y": 5,
+      "w": 205,
+      "h": 321,
+      "px": 118,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.951,
+   "colors": [
+    "#47271a",
+    "#773626",
+    "#a85b32",
+    "#dca875",
+    "#b98556"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_woodcutter#0",
+    "batch": "fb_folk_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:58.192Z"
+}

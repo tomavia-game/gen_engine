@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_general_trader",
+ "group": "fb_folk_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_general_trader",
+   "kind": "character",
+   "name": "General Store Trader",
+   "tags": [
+    "general",
+    "store",
+    "trader",
+    "npc",
+    "adult",
+    "man",
+    "frontier",
+    "pedestrian",
+    "shop",
+    "western",
+    "brown",
+    "cheerful",
+    "thick",
+    "moustache",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: a cheerful adult man trader with a thick moustache, a wide brown hat, a canvas apron and a wooden crate carried in both arms.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_general_trader.webp",
+   "w": 1092,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 155,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 157,
+      "y": 12,
+      "w": 180,
+      "h": 316,
+      "px": 88,
+      "py": 316
+     },
+     {
+      "x": 339,
+      "y": 13,
+      "w": 178,
+      "h": 315,
+      "px": 89,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 519,
+      "y": 1,
+      "w": 188,
+      "h": 327,
+      "px": 65,
+      "py": 327
+     },
+     {
+      "x": 709,
+      "y": 0,
+      "w": 180,
+      "h": 328,
+      "px": 72,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 891,
+      "y": 7,
+      "w": 201,
+      "h": 321,
+      "px": 109,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.936,
+   "colors": [
+    "#774727",
+    "#482815",
+    "#d7ab76",
+    "#a76a36",
+    "#b98756"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_general_trader#0",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:36.333Z"
+}

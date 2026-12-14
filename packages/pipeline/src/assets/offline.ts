@@ -34,6 +34,11 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     const withRole = pool.filter((a) => a.roles.includes(need.role!));
     if (withRole.length) pool = withRole;
   }
+  // Block art that carries biomes so tree blocks find it (driftwood, a cactus) is not a sight to name a place after.
+  if (need.key.startsWith("landmark:")) {
+    const sights = pool.filter((a) => !a.roles.includes("block"));
+    if (sights.length) pool = sights;
+  }
   if (need.world && need.biome) {
     // The theme's art set first (a neon game's city is the modern downtown), then the biome's own.
     const inArt = need.artBiome ? pool.filter((a) => a.biomes.includes(need.artBiome!)) : [];
@@ -161,7 +166,8 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     picks.set(need.key, {
       slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
       candidates: cands,
-      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"),
+      // A hero drawn for the look serves a named character as well as an NPC sheet does.
+      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item" && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))),
     });
   }
   for (const need of needs) {

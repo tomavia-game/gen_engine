@@ -146,7 +146,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // so a deer named as a pet still gets the deer and a tame pony a riding animal over a wild one.
   for (const c of fleshTables(spec).creatures) {
     const biome = regionBiome.get(c.regions[0] ?? "") ?? startBiome;
-    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal"] }));
+    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal", "animated"] }));
   }
 
   for (const r of spec.regions) {
@@ -223,7 +223,7 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
       // The weapon art has nothing thrown: a firebomb or grenade in the wheel shows its item icon, not whichever weapon ranks first.
-      if (head === "weapon" && w.kind === "thrown_bomb") return { ...n, steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
+      if (head === "weapon" && w.kind === "thrown_bomb") return { ...n, prefer: ["thrown_bomb"], steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
       if (!gun) return n;
       const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
       return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
@@ -244,7 +244,8 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (kind === "weapon") {
         const w = weapons.get(i.ref);
         // A gun to pick up or buy shows the gun: the item icons hold ammunition for guns, not the guns themselves.
-        if (w && GUN_KINDS.has(w.kind)) {
+        // Only for weapons whose words name a gun: a bow, a sling or a harpoon keeps its own icon.
+        if (w && GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""} ${i.name}`.toLowerCase())) {
           const sub = gunRole(`${w.name} ${w.look?.tags ?? ""} ${i.name}`);
           return { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind], steps: [...(sub ? [{ kind: "weapon" as const, roles: ["gun", sub] }] : []), { kind: "weapon", roles: ["gun"] }, { roles: [] }] } as OpenNeed;
         }

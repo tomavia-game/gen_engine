@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_cantina_regular",
+ "group": "fb_folk_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_cantina_regular",
+   "kind": "character",
+   "name": "Cantina Regular",
+   "tags": [
+    "cantina",
+    "regular",
+    "npc",
+    "adult",
+    "woman",
+    "frontier",
+    "pedestrian",
+    "desert",
+    "western",
+    "red",
+    "grey",
+    "turquoise",
+    "older",
+    "long",
+    "braids"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: an older woman with long grey braids, a faded red and turquoise striped poncho and a wide straw hat.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_cantina_regular.webp",
+   "w": 1044,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 131,
+      "h": 320,
+      "px": 63,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 133,
+      "y": 7,
+      "w": 178,
+      "h": 318,
+      "px": 91,
+      "py": 318
+     },
+     {
+      "x": 313,
+      "y": 11,
+      "w": 181,
+      "h": 314,
+      "px": 91,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 496,
+      "y": 1,
+      "w": 181,
+      "h": 324,
+      "px": 65,
+      "py": 324
+     },
+     {
+      "x": 679,
+      "y": 0,
+      "w": 182,
+      "h": 325,
+      "px": 74,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 863,
+      "y": 9,
+      "w": 181,
+      "h": 316,
+      "px": 98,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.97,
+   "colors": [
+    "#875739",
+    "#593925",
+    "#c5563b",
+    "#e9a569",
+    "#f4c887"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_cantina_regular#0",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:34.412Z"
+}

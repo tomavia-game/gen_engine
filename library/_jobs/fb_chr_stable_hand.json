@@ -1,0 +1,117 @@
+{
+ "job": "fb_chr_stable_hand",
+ "group": "fb_folk_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_stable_hand",
+   "kind": "character",
+   "name": "Stable Hand",
+   "tags": [
+    "stable",
+    "hand",
+    "npc",
+    "adult",
+    "woman",
+    "medieval",
+    "pedestrian",
+    "horse",
+    "kingdom",
+    "brown",
+    "young",
+    "light",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a medieval open world: a young adult woman stable hand with light brown skin, freckles, a short brown jerkin, tall boots and a bucket of oats.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "character/chr_fb_stable_hand.webp",
+   "w": 965,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 103,
+      "h": 320,
+      "px": 55,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 105,
+      "y": 21,
+      "w": 188,
+      "h": 314,
+      "px": 95,
+      "py": 314
+     },
+     {
+      "x": 295,
+      "y": 19,
+      "w": 181,
+      "h": 316,
+      "px": 91,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 478,
+      "y": 14,
+      "w": 167,
+      "h": 321,
+      "px": 64,
+      "py": 321
+     },
+     {
+      "x": 647,
+      "y": 0,
+      "w": 148,
+      "h": 335,
+      "px": 61,
+      "py": 335
+     }
+    ],
+    "hurt": [
+     {
+      "x": 797,
+      "y": 21,
+      "w": 168,
+      "h": 314,
+      "px": 93,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.96,
+   "colors": [
+    "#774826",
+    "#482916",
+    "#e5c799",
+    "#d79558",
+    "#7a6c41"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_stable_hand#0",
+    "batch": "fb_folk_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:17.784Z"
+}

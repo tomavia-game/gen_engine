@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_water_seller",
+ "group": "fb_folk_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_water_seller",
+   "kind": "character",
+   "name": "Water Seller",
+   "tags": [
+    "water",
+    "seller",
+    "npc",
+    "adult",
+    "woman",
+    "wasteland",
+    "pedestrian",
+    "trader",
+    "post apocalyptic",
+    "brown",
+    "deep",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a wasteland open world: an adult woman water seller with deep brown skin, a sand-coloured hooded scarf, a cloth mask around the neck and two water cans on a shoulder yoke.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "character/chr_fb_water_seller.webp",
+   "w": 1255,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 204,
+      "h": 320,
+      "px": 100,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 206,
+      "y": 8,
+      "w": 205,
+      "h": 317,
+      "px": 100,
+      "py": 317
+     },
+     {
+      "x": 413,
+      "y": 8,
+      "w": 205,
+      "h": 317,
+      "px": 105,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 620,
+      "y": 4,
+      "w": 219,
+      "h": 321,
+      "px": 100,
+      "py": 321
+     },
+     {
+      "x": 841,
+      "y": 0,
+      "w": 207,
+      "h": 325,
+      "px": 101,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1050,
+      "y": 4,
+      "w": 205,
+      "h": 321,
+      "px": 108,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.922,
+   "colors": [
+    "#c89968",
+    "#482815",
+    "#a7764a",
+    "#875a38",
+    "#e3b57a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "wasteland"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_water_seller#0",
+    "batch": "fb_folk_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:15.955Z"
+}

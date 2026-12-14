@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_saloon_keeper",
+ "group": "fb_folk_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_saloon_keeper",
+   "kind": "character",
+   "name": "Saloon Keeper",
+   "tags": [
+    "saloon",
+    "keeper",
+    "npc",
+    "adult",
+    "woman",
+    "frontier",
+    "pedestrian",
+    "shop",
+    "western",
+    "green",
+    "white",
+    "stout",
+    "rosy",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: a stout adult woman saloon keeper with rosy cheeks, a long green dress with a white apron and her hair pinned in a bun.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_saloon_keeper.webp",
+   "w": 1141,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 148,
+      "h": 320,
+      "px": 75,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 150,
+      "y": 19,
+      "w": 205,
+      "h": 312,
+      "px": 103,
+      "py": 312
+     },
+     {
+      "x": 357,
+      "y": 18,
+      "w": 206,
+      "h": 313,
+      "px": 98,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 565,
+      "y": 8,
+      "w": 190,
+      "h": 323,
+      "px": 82,
+      "py": 323
+     },
+     {
+      "x": 757,
+      "y": 0,
+      "w": 175,
+      "h": 331,
+      "px": 77,
+      "py": 331
+     }
+    ],
+    "hurt": [
+     {
+      "x": 934,
+      "y": 10,
+      "w": 207,
+      "h": 321,
+      "px": 93,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.673,
+   "colors": [
+    "#585728",
+    "#e6c69a",
+    "#777537",
+    "#482913",
+    "#c9a579"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_saloon_keeper#0",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:35.609Z"
+}
