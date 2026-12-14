@@ -101,6 +101,13 @@ export function timeProfile(env: Record<string, string | undefined>): { callScal
     callScale = Math.max(callScale, p.callScale);
     deadlineScale = Math.max(deadlineScale, p.deadlineScale);
   }
+  // A provider's speed moves (Savant answered at a third of its measured pace on 2026-12-14), so an operator
+  // can restate a profiled provider's pace without a code change. Runs with no profiled role never read these.
+  if (callScale > 1 || deadlineScale > 1) {
+    const over = (v: string | undefined) => (Number(v) >= 1 && Number(v) <= 8 ? Number(v) : undefined);
+    callScale = over(env.SUBQ_CALL_SCALE) ?? callScale;
+    deadlineScale = over(env.SUBQ_DEADLINE_SCALE) ?? deadlineScale;
+  }
   return { callScale, deadlineScale };
 }
 

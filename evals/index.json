@@ -2430,142 +2430,142 @@
    "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
    "runner": "workspace",
    "reps": 2,
-   "items": 10,
-   "okItems": 10,
-   "spendUsd": 0.295,
-   "latest": false,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.421,
+   "latest": true,
    "summary": {
     "bytes": {
-     "mean": 1266.4,
-     "min": 615,
+     "mean": 1124.375,
+     "min": 571,
      "max": 2020,
-     "n": 10
+     "n": 16
     },
     "colours": {
-     "mean": 5.7,
+     "mean": 5.5,
      "min": 4,
      "max": 6,
-     "n": 10
+     "n": 16
     },
     "complexity": {
-     "mean": 0.78926,
-     "min": 0.7006,
+     "mean": 0.7398,
+     "min": 0.5503,
      "max": 0.8384,
-     "n": 10
+     "n": 16
     },
     "dollars": {
-     "mean": 0.029506,
+     "mean": 0.026316,
      "min": 0.013624,
      "max": 0.045424,
-     "n": 10
+     "n": 16
     },
     "edgeDensity": {
-     "mean": 0.70431,
-     "min": 0.4588,
+     "mean": 0.615575,
+     "min": 0.406,
      "max": 0.8108,
-     "n": 10
+     "n": 16
     },
     "elements": {
-     "mean": 18.1,
-     "min": 10,
+     "mean": 15.375,
+     "min": 5,
      "max": 29,
-     "n": 10
+     "n": 16
     },
     "entropy": {
-     "mean": 5.68482,
-     "min": 5.2034,
+     "mean": 5.470613,
+     "min": 3.9728,
      "max": 6.4245,
-     "n": 10
+     "n": 16
     },
     "genSeconds": {
-     "mean": 15.1883,
-     "min": 5.958,
+     "mean": 13.95925,
+     "min": 5.787,
      "max": 20.738,
-     "n": 10
+     "n": 16
     },
     "insideShare": {
-     "mean": 0.99491,
+     "mean": 0.996819,
      "min": 0.9732,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "nonEmpty": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "ok": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "opaqueShare": {
-     "mean": 0.39429,
+     "mean": 0.45385,
      "min": 0.2261,
      "max": 0.7461,
-     "n": 10
+     "n": 16
     },
     "paletteDistance": {
      "mean": 0,
      "min": 0,
      "max": 0,
-     "n": 10
+     "n": 16
     },
     "parses": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "pathCommands": {
-     "mean": 59.8,
-     "min": 15,
+     "mean": 47.1875,
+     "min": 14,
      "max": 120,
-     "n": 10
+     "n": 16
     },
     "renderColours": {
-     "mean": 87,
-     "min": 44,
+     "mean": 79.1875,
+     "min": 31,
      "max": 131,
-     "n": 10
+     "n": 16
     },
     "renders": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "schemaValid": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "seconds": {
-     "mean": 15.205,
-     "min": 5.97,
+     "mean": 13.974375,
+     "min": 5.8,
      "max": 20.76,
-     "n": 10
+     "n": 16
     },
     "usd": {
-     "mean": 0.029503,
+     "mean": 0.026314,
      "min": 0.01362,
      "max": 0.04542,
-     "n": 10
+     "n": 16
     },
     "valid": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     },
     "validRenders": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 10
+     "n": 16
     }
    }
   },
@@ -2726,5 +2726,5 @@
    }
   }
  ],
- "totalSpendUsd": 2.2835
+ "totalSpendUsd": 2.4095
 }

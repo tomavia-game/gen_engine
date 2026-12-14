@@ -4,7 +4,7 @@ import { VirtualClock } from "../testing/fake";
 import { RefusalError, SchemaRejectedError } from "../util/retry";
 import { CostMeter } from "./cost";
 import { OpenAIProvider } from "./openai";
-import { createModels, errorClass, failureLine } from "./router";
+import { createModels, errorClass, failureLine, timeProfile } from "./router";
 import type { JsonRequest } from "./types";
 
 const schema = S.obj({ title: S.str() }).json;
@@ -54,5 +54,15 @@ describe("failed model calls", () => {
     expect(failureLine({ provider: "openai", model: "gpt-image-2.6-sunburst", stage: "title_card", ms: 1234.6, err: new Error("x") })).toBe(
       "[models] call failed: provider=openai model=gpt-image-2.6-sunburst role=- stage=title_card ms=1235 error=error",
     );
+  });
+});
+
+describe("an operator's restatement of a profiled provider's pace", () => {
+  it("applies to Savant runs only and ignores values outside 1 to 8", () => {
+    const over = { SUBQ_CALL_SCALE: "4", SUBQ_DEADLINE_SCALE: "3.5" };
+    expect(timeProfile({ MODEL_PRESET: "savant", ...over })).toEqual({ callScale: 4, deadlineScale: 3.5 });
+    expect(timeProfile({ ...over })).toEqual({ callScale: 1, deadlineScale: 1 });
+    expect(timeProfile({ ANTHROPIC_API_KEY: "k", ...over })).toEqual({ callScale: 1, deadlineScale: 1 });
+    expect(timeProfile({ MODEL_PRESET: "savant", SUBQ_CALL_SCALE: "40", SUBQ_DEADLINE_SCALE: "x" })).toEqual({ callScale: 2, deadlineScale: 1.8 });
   });
 });

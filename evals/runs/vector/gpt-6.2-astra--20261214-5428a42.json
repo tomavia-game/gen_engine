@@ -29,9 +29,9 @@
   "seeds": []
  },
  "reps": 2,
- "spendUsd": 0.295,
- "seconds": 54.3,
- "complete": false,
+ "spendUsd": 0.421,
+ "seconds": 78,
+ "complete": true,
  "items": [
   {
    "item": "crop_stage",
@@ -322,6 +322,38 @@
    "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g transform=\"rotate(-14 64 70)\" stroke-linejoin=\"round\"><g fill=\"#150f0b\"><rect x=\"36\" y=\"40\" width=\"11\" height=\"21\" rx=\"4\"/><rect x=\"81\" y=\"40\" width=\"11\" height=\"21\" rx=\"4\"/><rect x=\"36\" y=\"89\" width=\"11\" height=\"21\" rx=\"4\"/><rect x=\"81\" y=\"89\" width=\"11\" height=\"21\" rx=\"4\"/></g><path d=\"M40 43L37 31L48 33L52 24L62 32L69 25L76 32L87 28L84 42L88 50V103Q88 116 79 118Q64 121 49 118Q40 116 40 106Z\" fill=\"#433124\" stroke=\"#150f0b\" stroke-width=\"4\"/><path d=\"M40 33L51 41L54 34L62 42L71 34L78 39L85 31L79 47L69 44L61 49L49 43L43 48Z\" fil…"
   },
   {
+   "item": "wreck_marker",
+   "rep": 2,
+   "ok": true,
+   "seconds": 17.33,
+   "usd": 0.03033,
+   "metrics": {
+    "genSeconds": 17.314,
+    "dollars": 0.030328,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1312,
+    "elements": 19,
+    "pathCommands": 47,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2671,
+    "nonEmpty": 1,
+    "edgeDensity": 0.406,
+    "entropy": 5.3393,
+    "renderColours": 31,
+    "complexity": 0.7126,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/gpt-6.2-astra/wreck_marker-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g transform=\"rotate(-16 64 72)\" stroke-linejoin=\"round\"><g fill=\"#150f0b\"><rect x=\"39\" y=\"43\" width=\"10\" height=\"18\" rx=\"3\"/><rect x=\"79\" y=\"40\" width=\"10\" height=\"18\" rx=\"3\"/><rect x=\"38\" y=\"87\" width=\"10\" height=\"19\" rx=\"3\"/><rect x=\"80\" y=\"87\" width=\"10\" height=\"19\" rx=\"3\"/></g><path d=\"M43 107L43 59 40 48 45 43 41 34 51 37 56 31 63 39 72 33 77 36 84 30 82 43 86 48 84 61 84 107Q84 114 77 116Q63 119 49 116Q43 115 43 107Z\" fill=\"#5f4632\" stroke=\"#150f0b\" stroke-width=\"4\"/><path d=\"M44 40L54 44 57 36 64 42 73 37 80 39 75 47 81 51 6…"
+  },
+  {
    "item": "minimap_icon",
    "rep": 1,
    "ok": true,
@@ -352,140 +384,300 @@
     "/eval-samples/vector/gpt-6.2-astra/minimap_icon-1.webp"
    ],
    "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"face\" x2=\"0\" y2=\"1\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"62\" fill=\"#030208\"/><circle cx=\"64\" cy=\"64\" r=\"55\" fill=\"url(#face)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><path d=\"M50 55V45a14 14 0 0 1 28 0v10\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"9\"/><path d=\"M39 52h50l5 38q1 6-5 6H39q-6 0-5-6z\" fill=\"#22f0ff\"/><path d=\"M49 60v5m30-5v5\" fill=\"none\" stroke=\"#150c30\" stroke-width=\"6\" stroke-linecap=…"
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 2,
+   "ok": true,
+   "seconds": 5.8,
+   "usd": 0.0137,
+   "metrics": {
+    "genSeconds": 5.787,
+    "dollars": 0.013704,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 571,
+    "elements": 9,
+    "pathCommands": 14,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7461,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6517,
+    "entropy": 5.5343,
+    "renderColours": 96,
+    "complexity": 0.694,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/gpt-6.2-astra/minimap_icon-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"face\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\" gradientUnits=\"objectBoundingBox\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"62\" fill=\"#030208\"/><circle cx=\"64\" cy=\"64\" r=\"56\" fill=\"url(#face)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><path d=\"M50 55V43a14 14 0 0 1 28 0v12\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"9\"/><path d=\"M42 51h44q3 0 3.5 4l5 35q1 6-5 6h-51q-6 0-5-6l5-35q.5-4 3.5-4Z\" fill=\"#22f0ff\"/></svg>"
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 1,
+   "ok": true,
+   "seconds": 8.55,
+   "usd": 0.02141,
+   "metrics": {
+    "genSeconds": 8.54,
+    "dollars": 0.021408,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1076,
+    "elements": 15,
+    "pathCommands": 29,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.5477,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4426,
+    "entropy": 5.9218,
+    "renderColours": 97,
+    "complexity": 0.7138,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/gpt-6.2-astra/hud_emblem-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"rim\" x2=\"0.35\" y2=\"1\"><stop stop-color=\"#ffc978\"/><stop offset=\"0.48\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#ffc978\"/></linearGradient><linearGradient id=\"steel\" x2=\"0.6\" y2=\"1\"><stop stop-color=\"#4f454e\"/><stop offset=\"0.58\" stop-color=\"#3a323b\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 7 Q84 20 113 24 L111 59 Q109 95 64 121 Q19 95 17 59 L15 24 Q44 20 64 7Z\" fill=\"url(#rim)\" stroke=\"#120f16\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M64 14 Q85 26 106…"
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 2,
+   "ok": true,
+   "seconds": 10.14,
+   "usd": 0.01969,
+   "metrics": {
+    "genSeconds": 10.129,
+    "dollars": 0.019688,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 954,
+    "elements": 11,
+    "pathCommands": 29,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.5676,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4886,
+    "entropy": 5.8687,
+    "renderColours": 91,
+    "complexity": 0.7096,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/gpt-6.2-astra/hud_emblem-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"plate\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\" gradientUnits=\"objectBoundingBox\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"0.52\" stop-color=\"#3a323b\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 5 Q83 16 112 20 L112 54 Q112 96 64 123 Q16 96 16 54 L16 20 Q45 16 64 5Z\" fill=\"#ffc978\" stroke=\"#120f16\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M64 11 Q84 22 107 24 L107 54 Q107 92 64 117 Q21 92 21 54 L21 24 Q44 22 64 11Z\" fill=\"url(#plate)\" stroke=\"#241f27\" stroke-width=\"2…"
+  },
+  {
+   "item": "simple_tree",
+   "rep": 1,
+   "ok": true,
+   "seconds": 14.73,
+   "usd": 0.02157,
+   "metrics": {
+    "genSeconds": 14.719,
+    "dollars": 0.021568,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 747,
+    "elements": 6,
+    "pathCommands": 20,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6024,
+    "nonEmpty": 1,
+    "edgeDensity": 0.409,
+    "entropy": 4.0447,
+    "renderColours": 39,
+    "complexity": 0.5639,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/gpt-6.2-astra/simple_tree-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M56 87h17l-2 20q0 5 4 9-10 5-23 0 5-6 5-12z\"/><path fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M42 15Q53 4 68 10q15-4 26 9 16 3 17 20 12 11 6 27 2 16-12 24-7 16-24 15-13 9-27 2-18 3-28-11Q9 90 12 73 3 60 12 46q-1-16 15-22 5-10 15-9Z\"/><path fill=\"#2f8a4f\" d=\"M42 18q12-11 26-5 15-4 25 9 14 3 15 18 8 9 4 19-4 11-15 13-4 13-20 12-11 13-27 6-14 4-23-10-12-2-13-15-5-9 2-19-1-14 14-20 4-9 12-8Z\"/><path fill=\"#5fae6a\" d=\"M23 4…"
+  },
+  {
+   "item": "simple_tree",
+   "rep": 2,
+   "ok": true,
+   "seconds": 14.99,
+   "usd": 0.01929,
+   "metrics": {
+    "genSeconds": 14.976,
+    "dollars": 0.019288,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 666,
+    "elements": 5,
+    "pathCommands": 18,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.5878,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4082,
+    "entropy": 3.9728,
+    "renderColours": 43,
+    "complexity": 0.5503,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/gpt-6.2-astra/simple_tree-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M54 90h20l-2 17q0 6 4 10-10 5-25 1 5-8 4-15z\"/><path fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M44 15Q56 4 72 12q18-2 26 14 15 6 14 23 10 14 1 29-2 17-19 21-12 14-29 9-17 6-30-6-18-2-21-19Q3 69 12 53q-2-17 13-26 5-13 19-12Z\"/><path fill=\"#2f8a4f\" d=\"M45 17Q57 7 71 14q17-2 25 14 13 5 14 19 1 12-9 18-1 15-16 17-9 14-25 8-14 7-24-5-15 1-18-13-9-7-4-18-2-16 13-26 5-12 18-11Z\"/><path fill=\"#5fae6a\" d=\"M25 53q-2-13 10-20 2-1…"
   }
  ],
  "summary": {
   "bytes": {
-   "mean": 1266.4,
-   "min": 615,
+   "mean": 1124.375,
+   "min": 571,
    "max": 2020,
-   "n": 10
+   "n": 16
   },
   "colours": {
-   "mean": 5.7,
+   "mean": 5.5,
    "min": 4,
    "max": 6,
-   "n": 10
+   "n": 16
   },
   "complexity": {
-   "mean": 0.78926,
-   "min": 0.7006,
+   "mean": 0.7398,
+   "min": 0.5503,
    "max": 0.8384,
-   "n": 10
+   "n": 16
   },
   "dollars": {
-   "mean": 0.029506,
+   "mean": 0.026316,
    "min": 0.013624,
    "max": 0.045424,
-   "n": 10
+   "n": 16
   },
   "edgeDensity": {
-   "mean": 0.70431,
-   "min": 0.4588,
+   "mean": 0.615575,
+   "min": 0.406,
    "max": 0.8108,
-   "n": 10
+   "n": 16
   },
   "elements": {
-   "mean": 18.1,
-   "min": 10,
+   "mean": 15.375,
+   "min": 5,
    "max": 29,
-   "n": 10
+   "n": 16
   },
   "entropy": {
-   "mean": 5.68482,
-   "min": 5.2034,
+   "mean": 5.470613,
+   "min": 3.9728,
    "max": 6.4245,
-   "n": 10
+   "n": 16
   },
   "genSeconds": {
-   "mean": 15.1883,
-   "min": 5.958,
+   "mean": 13.95925,
+   "min": 5.787,
    "max": 20.738,
-   "n": 10
+   "n": 16
   },
   "insideShare": {
-   "mean": 0.99491,
+   "mean": 0.996819,
    "min": 0.9732,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "nonEmpty": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "opaqueShare": {
-   "mean": 0.39429,
+   "mean": 0.45385,
    "min": 0.2261,
    "max": 0.7461,
-   "n": 10
+   "n": 16
   },
   "paletteDistance": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 10
+   "n": 16
   },
   "parses": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "pathCommands": {
-   "mean": 59.8,
-   "min": 15,
+   "mean": 47.1875,
+   "min": 14,
    "max": 120,
-   "n": 10
+   "n": 16
   },
   "renderColours": {
-   "mean": 87,
-   "min": 44,
+   "mean": 79.1875,
+   "min": 31,
    "max": 131,
-   "n": 10
+   "n": 16
   },
   "renders": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "seconds": {
-   "mean": 15.205,
-   "min": 5.97,
+   "mean": 13.974375,
+   "min": 5.8,
    "max": 20.76,
-   "n": 10
+   "n": 16
   },
   "usd": {
-   "mean": 0.029503,
+   "mean": 0.026314,
    "min": 0.01362,
    "max": 0.04542,
-   "n": 10
+   "n": 16
   },
   "valid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   },
   "validRenders": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 10
+   "n": 16
   }
  },
  "notes": [],
