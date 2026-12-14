@@ -12,6 +12,8 @@
 //   --out DIR      crops and frames (default $TMPDIR/gen-flows/state)
 //   --handin       also write the "after" frames of Heat Run to docs/feedback/streams/b-visuals/heat-run/
 //   --cameras chase,overhead,first   --port N
+//   --fire-art     also give the bundle the library's painted fire and smoke (fx:fire, fx:smoke), which
+//                  Heat Run's published bundle lacks, so the stages are measured with the flipbooks
 //
 // Steps (one PASS or FAIL line each; exit code 1 when any fails):
 //   stages <cam>     intact, dented, smoking, burning and wreck differ pairwise by more than a threshold
@@ -74,6 +76,15 @@ await mkdir(join(root, "dev/dist/wreck"), { recursive: true });
 await mkdir(out, { recursive: true });
 const bundle = JSON.parse(readFileSync(join(root, "scripts/fixtures/heat-run.bundle.json"), "utf8"));
 bundle.assets.base = "/library/";
+if (process.argv.includes("--fire-art")) {
+  const lib = JSON.parse(readFileSync(join(repo, "library/manifest.json"), "utf8"));
+  for (const [slot, id] of [["fx:fire", "fx_fire_loop"], ["fx:smoke", "fx_smoke_seq"]]) {
+    const a = lib.assets.find((x) => x.id === id);
+    if (!a) throw new Error(`--fire-art: ${id} is not in the library`);
+    bundle.assets.assets[id] = a;
+    bundle.assets.slots[slot] = { asset: id };
+  }
+}
 await writeFile(join(root, "dev/dist/wreck/heat_run_flow.json"), JSON.stringify(bundle));
 await build({
   entryPoints: { wreck: join(root, "dev/wreck.ts") },
