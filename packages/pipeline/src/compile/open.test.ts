@@ -543,6 +543,51 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(res.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
   });
 
+  // Issue #46 (cannery-row-03, ringside-couriers-09): targets nobody wrote went to the first district after the
+  // start, and "destroy relay_box_a x3" beside relay_box_b and _c made two more Relay Mast As.
+  it("destroy targets nobody wrote stand where the mission is, not in a fallback district (#46)", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    // The stage before reaches Palm Heights; the destroy stage names no place.
+    relays.stages.unshift({ ...relays.stages[1]!, type: "reach", ref: "palm_heights", to: "", n: 1, text: "Reach Palm Heights", begin: [] } as never);
+    relays.stages[1] = { ...relays.stages[1]!, ref: "krall_stash", text: "Burn the three stashes", timer: 0 } as never;
+    let spec = compile(a).spec;
+    const made = spec.objects.filter((o) => o.id.startsWith("krall_stash"));
+    expect(made).toHaveLength(3);
+    expect(new Set(made.map((o) => o.region))).toEqual(new Set(["palm_heights"]));
+    // A place the stage line names wins over the other stages.
+    relays.stages[1] = { ...relays.stages[1]!, text: "Burn the three stashes at the Parcel Lockers" } as never;
+    spec = compile(a).spec;
+    expect(spec.objects.filter((o) => o.id.startsWith("krall_stash")).map((o) => o.at)).toEqual(["parcel_lockers", "parcel_lockers", "parcel_lockers"]);
+  });
+
+  it("breakables standing at the mission's place that the stage names are its targets; only the shortfall is added (#46)", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
+    const barrel = { type: "breakable", lookTags: "stack of oak liquor barrels, stencilled K", region: "palm_heights", at: "parcel_lockers", item: "", flag: "", text: "", hidden: false };
+    a.skeleton!.objects!.push({ ...barrel, id: "liquor_cask_a", name: "Stash Barrel A" } as never, { ...barrel, id: "liquor_cask_b", name: "Stash Barrel B" } as never);
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages[0] = { ...relays.stages[0]!, ref: "krall_stash", text: "Burn the Krall Stash at the Parcel Lockers" } as never;
+    const { spec } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.objective;
+    expect(st.ref).toBe("liquor_cask");
+    expect(spec.objects.filter((o) => o.id.startsWith("krall_stash"))).toEqual([]);
+    const casks = spec.objects.filter((o) => o.id.startsWith("liquor_cask_"));
+    expect(casks.map((o) => [o.id, o.name, o.at])).toEqual([
+      ["liquor_cask_a", "Stash Barrel A", "parcel_lockers"], ["liquor_cask_b", "Stash Barrel B", "parcel_lockers"], ["liquor_cask_c", "Stash Barrel C", "parcel_lockers"],
+    ]);
+  });
+
+  it("a destroy stage naming one of a lettered family counts the family and copies none (#46)", () => {
+    const a = city();
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages[0]!.ref = "relay_box_a";
+    const { spec } = compile(a);
+    expect(spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.objective).toMatchObject({ type: "destroy", ref: "relay_box", n: 3 });
+    expect(spec.objects.filter((o) => o.id.startsWith("relay_box")).map((o) => o.id)).toEqual(["relay_box_a", "relay_box_b", "relay_box_c"]);
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();
