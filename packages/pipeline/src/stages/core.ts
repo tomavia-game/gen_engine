@@ -20,6 +20,7 @@
 import type { GameSpec } from "@gen/spec";
 import { recipeFor } from "@gen/design";
 import { lockPromised } from "./promises";
+import { promisesPeace } from "@gen/verify";
 
 type Beat = GameSpec["regions"][number]["beats"][number];
 
@@ -29,6 +30,9 @@ type Beat = GameSpec["regions"][number]["beats"][number];
  * they come and go with gates (openFix), which is a separate promise.
  */
 export const CHALLENGE = ["platforming", "hazards", "gauntlet", "combat_room", "waves", "moving_platforms", "vertical"] as const;
+
+/** Challenge beats that are fights: never core in a game that promised no fighting. */
+const FIGHT_KINDS = new Set(["combat_room", "waves", "gauntlet"]);
 
 export interface Core {
   /** The genre recipe the core was read from ("" when none). */
@@ -96,7 +100,12 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const recipe = recipeFor(axes.genre);
   if (!recipe) return NO_CORE;
   const asked = new Set(recipe.regions.plan.flatMap((p) => p.beats as string[]));
-  const genreBeats = CHALLENGE.filter((b) => asked.has(b)) as string[];
+  // A story game's core is its people, its deciding choice and its shape, not the hazards or fights a
+  // recipe may add (round B's detective hotel failed on "no hazards are left", a beat the request never
+  // named); a game that promised no fighting has no fights in its core either (its jumps and hazards stay).
+  const story = storyCoreOf(authored);
+  const peace = promisesPeace(authored);
+  const genreBeats = story ? [] : (CHALLENGE.filter((b) => asked.has(b) && !(peace && FIGHT_KINDS.has(b))) as string[]);
   const regions: Record<string, string[]> = {};
   for (const r of authored.regions) {
     const have = genreBeats.filter((b) => r.beats.some((x) => x.beat === b));
@@ -107,7 +116,6 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const minRegions = authored.regions.length >= 2 && !singleArena ? 2 : 1;
   // Locks are the core when the request promised them (stages/promises.ts, `lockPromised`) and the game has them.
   const locks = lockPromised(authored) && keyGates(authored) > 0;
-  const story = storyCoreOf(authored);
   return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(story ? { story } : {}) };
 }
 

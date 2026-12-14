@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { runStatic } from "@gen/verify";
 import { compile, type Authoring } from "./compile";
+import { coreLost, coreOf } from "../stages/core";
 
 function authored(): Authoring {
   const j = JSON.parse(readFileSync(path.join(__dirname, "fixtures/hotel-b.sections.json"), "utf8"));
@@ -35,5 +36,19 @@ describe("round B's detective hotel: the accusation", () => {
     expect(right.map((c) => c.text)).toEqual(["Name Vera Lind"]);
     expect(node.choices.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(node.choices.length - 1);
     expect(errors(r.spec).map((i) => i.code)).toEqual([]);
+  });
+});
+
+describe("round B's detective hotel: the core is the story, not hazards", () => {
+  it("with a recipe that lists hazards, the core holds the people, the accusation and the shape, and no challenge beat", () => {
+    const r = compile(authored());
+    const core = coreOf(r.spec, { genre: "stealth_puzzle" });
+    expect(core.beats).toEqual([]);
+    expect(core.story?.choice).toBe(true);
+    expect(core.story?.minPeople).toBeGreaterThanOrEqual(3);
+    // A result that only lost its hazards has not lost the core (the live build refused the spine for "no hazards are left").
+    const s = structuredClone(r.spec);
+    for (const reg of s.regions) reg.beats = reg.beats.filter((b) => b.beat !== "hazards");
+    expect(coreLost(core, s)).toEqual([]);
   });
 });
