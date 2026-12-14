@@ -14,4 +14,5 @@ export * from "./catalog";
 export * from "./calibration";
 export * from "./lessons";
 export * from "./export";
+export * from "./session";
 export { sig3, stableJson } from "./util";

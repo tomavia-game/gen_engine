@@ -473,6 +473,13 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* A narrow bar (a phone, more so with the creator's buttons) has no room for it: there the notice is the card
+   before play, and the pause menu's own row says the same and holds the switch. */
+@media (max-width: 760px) {
+  .dataTag {
+    display: none;
+  }
+}
 /* The whole notice, wrapped, over the stage: above the game's bottom prompt and touch controls, inside any screen width. */
 .dataCard {
   position: absolute;
