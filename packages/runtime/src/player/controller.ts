@@ -8,14 +8,16 @@
  * contracts.ts describes, pauses when asked or when the tab is hidden, swaps
  * areas on `area` events and cleans everything up on destroy.
  */
-import type { BuiltWorld, CameraMode, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
-import type { AudioEngine, CameraChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer } from "../contracts";
+import type { BuiltWorld, CameraMode, ControlsSummary, GameSpec, ResolvedAssets, ResolvedControls, Sim, SimEvent, SimState } from "@gen/spec";
+import type { AudioEngine, CameraChoice, ControlsChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
 import { createInput, readFrame } from "../input";
 import { isGameInput } from "../input/dom";
 import type { CrosshairStatus } from "../ui/camera/Crosshair";
 import { setLookLabels } from "../input/openBindings";
+import { bindingsInForce, setBindingsInForce } from "../input/inForce";
+import { PlayerControls } from "./controls";
 import { cameraModes, initialCamera, loadCameraPref, nextCamera, saveCameraPref } from "./camera";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
@@ -279,6 +281,7 @@ export class PlayerController {
     } catch {
       this.input = createFallbackInput(this.host);
     }
+    this.setupControls();
     this.audio = createAudio(spec);
     this.store = new HudStoreImpl(this.sim.state);
     this.watchPage();
@@ -286,6 +289,48 @@ export class PlayerController {
     this.cb.onStatus("ready");
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /** The game's and the player's controls (player/controls.ts); null before the input exists. */
+  private playerControls: PlayerControls | null = null;
+  /** The bindings this player last put in force for the labels, to take them back on destroy. */
+  private bindingsShown: ResolvedControls | null = null;
+
+  /**
+   * The controls of this game on this device, and the bindings in force applied to the
+   * input and the labels before the first frame. The input is created once per run;
+   * a renderer switch or a restart keeps it and its bindings.
+   */
+  private setupControls(): void {
+    const input = this.input;
+    const save = this.props.onSaveControls;
+    this.playerControls = new PlayerControls({
+      spec: this.spec,
+      gameId: this.props.gameId,
+      apply: (resolved) => this.applyBindings(resolved),
+      capture: (device, fn) => (isGameInput(this.input) ? this.input.capture(device, fn) : () => {}),
+      onSaveControls: save ? (c) => save(c) : undefined,
+    });
+    if (isGameInput(input)) this.playerControls.apply();
+  }
+
+  private applyBindings(resolved: ResolvedControls): void {
+    const input = this.input;
+    // The keyboard-only fallback input keeps its fixed keys, so its labels stay the defaults.
+    if (!isGameInput(input)) return;
+    input.setBindings(resolved);
+    setBindingsInForce(resolved);
+    this.bindingsShown = resolved;
+  }
+
+  /** The controls choice for the HUD (`HudProps.controls`), once the input exists. */
+  get controls(): ControlsChoice | undefined {
+    return isGameInput(this.input) ? this.playerControls?.choice : undefined;
+  }
+
+  /** Which actions the game and this player rebound, without key names (play tracking). Null before the input exists. */
+  controlsSummary(): ControlsSummary | null {
+    return this.playerControls?.summary() ?? null;
   }
 
   /** Live sim state, for tests and debugging tools. */
@@ -494,6 +539,9 @@ export class PlayerController {
     this.unwatchContext?.();
     this.unwatchContext = null;
     this.cb.onHud(null);
+    if (this.bindingsShown && bindingsInForce() === this.bindingsShown) setBindingsInForce(null);
+    this.bindingsShown = null;
+    this.playerControls = null;
     this.input?.destroy();
     this.audio?.destroy();
     this.renderer?.destroy();

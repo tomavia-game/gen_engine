@@ -126,6 +126,30 @@ The horn rides on the `Jump` bit. On foot `readFrame` keeps Jump only in games w
 
 **One prompt stack (G2).** Every system's "what you can do here" (the core's interact target, the explore prompt, the wild prompt, the nearby acts, the city's buy, start and stop) is one ordered list, `promptStack` (`src/input/prompts.ts`), which the input layer and the HUD (`ui/open/flesh/PromptStack.tsx`) both read, so each control has at most one owner and the screen shows which: Interact goes to the first claim in the order the sim serves a press, Jump to the explore prompt, and the next two lines to the second and third choices (T and U; X and Y on a pad, which keep Attack and Special when no choice is shown and while driving). Further lines are buttons only. `readFrame` hands the stack's context (`jump`, `padOptions`) to the input core with `setPromptContext` every tick. Touch layouts are data (`src/input/touch.ts`: foot, drive and build, with slot positions, bits, drive controls and intents); the HUD draws them through `GameInput.touch` (`tap`, `drive`, `intent` are new). The controls list for "What now?" is `openControlGroups` (`src/input/reference.ts`), grouped On foot, Driving, Building, Menus, current situation first; glyphs and hint tokens for the new actions come from `controlLabel(action, kind, view, input.profile)`.
 
+### Controls a player can change (docs/feedback/streams/d-controls.md)
+
+Bindings are data. `@gen/spec` controls.ts holds the action table and the defaults of each
+kind (side, top, open); `input/compiled.ts` `compileBindings(resolved)` turns the bindings in
+force into the tables `InputCore` and `readPads` act on. Compiling the defaults gives the old
+static tables exactly (`compiled.test.ts`), so a game without `spec.controls` plays as before.
+The shared inputs come from the data too: a key or pad button bound to Jump and Dash is Dash,
+and Jump while the prompt offers a jump; a pad button bound to a prompt choice and Attack or
+Special is the choice while the prompt shows it. Escape, Tab, Enter, the number keys, the
+wheel, Start, Back, the pedals and the horn on the right stick click are fixed.
+
+- `GameInput.bindings` / `setBindings(resolved | null)` / `capture(device, fn)`: the
+  rebinding screen gets the next key, mouse button (only on the game surface, never on HUD
+  UI) or fresh pad button as an input string; Escape or Start cancels with null.
+- `input/inForce.ts`: the bindings in force for the labels (module state, set by the player
+  shell). `controlLabel` returns the old labels for actions at their default and derives the
+  rest from what is bound (Accelerate from Move up, Handbrake from Dash, Get out from
+  Interact...). The weapon-wheel hold and the "What now?" keys follow `next` and `help`.
+- `player/controls.ts` `PlayerControls`: the game's layer (`spec.controls`, fitted) and the
+  player's (localStorage `gx.controls:<saveKey>`, fitted on load against the game's; the
+  player's clashing entries are dropped, never the game's). It implements `ControlsChoice`
+  (`HudProps.controls`); `saveAsGame` exists only with `GamePlayerProps.onSaveControls`.
+  `PlayerController.controlsSummary()` says which actions were rebound, without keys.
+
 ### Audio
 
 Every open-world event has a sound (`src/audio/sfx/openSounds.ts`, mapping in `sfx/mapping.ts`): vehicle enter, exit, wreck, horn, siren on and off, skid; crashes by speed; wanted up and down; crimes; gunshots for guns with ammo (enemy guns too in arsenal games), automatic and spray guns, weapon switch, reload, reloaded, empty; cash in and out; reputation; mission offer, start, pass, fail, retry; race gates and finish; dawn, day, dusk and night; discoveries; saves; mining hits, breaks and placing by block material (`sfx/materials.ts`); crafting; pickups of tools, blocks, materials, ammo, keys and blueprints. Continuous sounds follow state (`src/audio/open/loops.ts`): the engine of the vehicle driven (through the gears, voiced per vehicle kind), the nearest siren panned and faded by distance, crickets outdoors at night.
