@@ -43,6 +43,17 @@ export interface PipelineHost {
    * then skips the check rather than failing.
    */
   requestShots(bundle: GameBundle): Promise<Shot[] | null>;
+  /**
+   * The reference cards of published games (reference.ts), for the reference check during
+   * generation. Optional: a host without it, or one that returns [], gives a run with no
+   * references, which is byte-identical to a run before references existed.
+   */
+  loadReferences?(): Promise<import("./reference").ReferenceCard[]>;
+  /**
+   * Store a card outside a publish (the CLI host, the script that writes cards for games
+   * that already exist). The server stores the card of a new version itself when it publishes.
+   */
+  saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
 }
 
 export interface IntakeOutput {
@@ -112,6 +123,13 @@ export interface PipelineOutput {
    * simpler). Absent or empty when nothing was.
    */
   changes?: string[];
+  /**
+   * The game's reference card (reference.ts), `version` left at 0: the host sets the version
+   * and stores the card when it publishes. Absent from hosts and pipelines that write none.
+   */
+  reference?: import("./reference").ReferenceCard;
+  /** What this game reused from published games, for the creator (Job.reuse). Absent when nothing was. */
+  reuse?: import("./reference").ReuseNote;
 }
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;

@@ -1,4 +1,4 @@
-import { PLAN_LIMITS, type ApiHealth, type GameRecord, type Job, type MatureTheme, type ModelChoice } from "@gen/spec";
+import { PLAN_LIMITS, type ApiHealth, type GameBundle, type GameRecord, type Job, type MatureTheme, type ModelChoice } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
 import { HttpError, badRequest, conflict, notFound, refused } from "./errors";
 import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
@@ -6,9 +6,10 @@ import { LIMITS, clientIp, corsHeaders, errorResponse, json, readJson } from "./
 import { addCost } from "./jobs/host";
 import { FAILED_MESSAGE } from "./jobs/run";
 import { initialStages } from "./jobs/stages";
-import { mimeForKey, versionKeys } from "./keys";
+import { mimeForKey } from "./keys";
+import { publishVersion } from "./publish";
 import { LocalStorage } from "./storage/local";
-import { IMMUTABLE, type StoredGame, type StoredJob } from "./storage/types";
+import type { StoredGame, StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
@@ -249,20 +250,11 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!token) throw new HttpError(401, "unauthorized", "Publishing needs the edit token.");
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
 
-    const version = game.version + 1;
-    const keys = versionKeys(game.id, version);
-    const opts = { contentType: "application/json", cacheControl: IMMUTABLE };
-    await storage.copyFile(game.draftKey, keys.bundle, opts);
-    await storage.copyFile(game.draftAssetsKey, keys.assets, opts);
-    const published: StoredGame = {
-      ...game,
-      version,
-      specUrl: storage.publicUrl(keys.bundle),
-      assetsUrl: storage.publicUrl(keys.assets),
-      published: true,
-      publishedAt: Date.now(),
-    };
-    await storage.putGame(published);
+    // Games finished since automatic publishing are already out; this route remains for drafts made before it.
+    const bytes = await storage.getFile(game.draftKey);
+    if (!bytes) throw notFound("That game's files are missing.");
+    const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
+    const { game: published } = await publishVersion(deps, { gameId: game.id, bundle, reason: "manual" });
     return json(200, { game: publicGame(published) });
   }
 
