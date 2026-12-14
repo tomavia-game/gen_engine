@@ -879,6 +879,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a period game ranks present-day art down and period art up, and period art stays out of other games.
 - **Round C:** (to be replayed)
 
+### #129: A building landmark is drawn as a fire hydrant two storeys tall
+- **Seen in:** cannery-row (Fog and Rye), round A real-player pass; severity minor; area pipeline
+- **Symptom:** Doyle Flat, a two-storey brick flat at the start, was `prop_city_fire_hydrant`, stood up at landmark height beside the car.
+- **Root cause:** a named place's landmark was picked from every prop of the district's set by shared words, street furniture included, and the library had almost no building-scale art for named places; the open world draws whatever the slot holds at landmark size.
+- **Fix:** already in the Milestone 1 art and picker (before this issue was filed): 184 point-of-interest buildings by setting, and `landmark:<id>` slots of a point of interest pick only from them (`pool` in `packages/pipeline/src/assets/open.ts`; block and object art left out in `offline.ts`). Doyle Flat now resolves to `prop_poi_brick_row_house`. The renderer's size rule was not changed.
+- **Check:** `packages/pipeline/src/assets/study-a-coverage.test.ts`, describe "#129": in Fog and Rye every landmark whose words name a building (flat, bar, shop, station, warehouse, tower, depot, boathouse) gets art three tiles or taller, and Doyle Flat a house, never the hydrant. The stored game's `assets.json` is the failing case.
+- **Not covered:** two indoor landmarks of the same game still get small props (`gutting_floor` a steam vent, `krall_office` a pendant lamp; both flagged poor).
+- **Round B:**
+- **Round C:**
+
 ## web
 
 ## server

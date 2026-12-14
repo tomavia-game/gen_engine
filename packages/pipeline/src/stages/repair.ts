@@ -23,7 +23,7 @@ import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { openRegionsFix } from "./locks";
-import { CODES, type IssueCode } from "@gen/verify";
+import { CODES, winDisagrees, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
@@ -44,7 +44,7 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
 import { textRepair } from "../text/pass";
-import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceFix, promisedNoFighting, restructured } from "./promises";
+import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured } from "./promises";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -398,7 +398,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     // Off, the steps are exactly what they were.
     const elements = elementsOn(run.host.env);
     // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
-    const core = coreOf(authored, run.axes);
+    // Measured from the game without the fights a no-fighting promise removes: those are not its core.
+    const coreBase = peaceBase(authored);
+    const core = coreOf(coreBase, run.axes);
     const coreRefused: string[] = [];
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
@@ -468,7 +470,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const left = blocking(v.report);
       const fb = finalBoss(v.spec);
       const bossOnly = left.length > 0 && left.every((i) => classify(i) === "boss");
-      const reason = coreFailureReason(core, authored, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
+      const reason = coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
       const e = new PipelineError(reason);
       e.detail = {
         spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],
@@ -806,7 +808,9 @@ export const winFix: Fix = {
   name: "win",
   apply(spec) {
     const finale = spec.open ? spec.quests.find((q) => q.mission?.kind === "finale") : undefined;
-    if (!finale || (spec.win.kind === "quest" && spec.win.ref === finale.id)) return { spec, changes: [] };
+    // The check's own rule decides (a boss win the finale's last stage defeats is legal, as compile keeps it): a
+    // stored game with such a win is not rewritten for nothing.
+    if (!finale || !winDisagrees(spec, finale)) return { spec, changes: [] };
     const s: GameSpec = JSON.parse(JSON.stringify(spec));
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
     s.win = { ...s.win, kind: "quest", ref: finale.id, n: 0 };

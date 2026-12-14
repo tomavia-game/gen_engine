@@ -57,7 +57,8 @@ describe("clipped model strings (#93)", () => {
     for (const [tone, want] of tones) expect(clip(tone, 80)).toBe(want);
     expect(endsCutOff(clip("Soft ticking, sudden mechanical shocks and a brave little mouse", 30))).toBe(false);
     const pitch = "Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster, works to be the only one who leaves alive.";
-    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm.");
+    // One short sentence is under MIN_SENTENCE_SHARE of 120, so the clip keeps words up to the last clause.
+    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster");
     expect(clip("Give it to Sal (his crew fights beside you in the Cannery, he takes half the money)", 80, { clause: true })).toBe("Give it to Sal (his crew fights beside you in the Cannery)");
   });
 });
@@ -134,5 +135,14 @@ describe("review fixes (d10)", () => {
     expect(gone).not.toContain("Talk to Ode");
     expect(gone).toContain("The Moth Errand");
     expect(dropStale("Talk to Ode at the Post Office. He has three letters.", gone)).toBe("Talk to Ode at the Post Office. He has three letters.");
+  });
+});
+
+describe("text.cut_off never buys a model call by itself (code review B5)", () => {
+  it("paidIssues drops cut_off and keeps the rest", async () => {
+    const { paidIssues } = await import("./pass");
+    const issue = (code: string) => ({ code, path: "text.goal", message: "", hint: "" }) as Parameters<typeof paidIssues>[0][number];
+    expect(paidIssues([issue("text.cut_off")])).toEqual([]);
+    expect(paidIssues([issue("text.cut_off"), issue("text.goal_vague")]).map((i) => i.code)).toEqual(["text.goal_vague"]);
   });
 });
