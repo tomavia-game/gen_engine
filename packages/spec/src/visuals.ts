@@ -29,6 +29,13 @@ export const WRECK_CLASS_OF: Record<string, { cls: WreckClass; legacy: "car" | "
   hover: { cls: "hover", legacy: "car" },
 };
 
+/**
+ * District styles whose roads carry lane paint and zebra crossings: the modern, engineered ones.
+ * A village's dirt road, an old town's lane, a park path and every wild style are bare
+ * (a medieval village drawn with white lane dashes was a study finding).
+ */
+export const PAINTED_ROAD_STYLES: ReadonlySet<string> = new Set(["downtown", "residential", "industrial", "harbor"]);
+
 /** Game-wide effects a bundle may carry art for (`slot.fx`). Every one has a procedural stand-in in each renderer. */
 export const FX_NAMES = ["explosion", "fire", "smoke", "debris_metal", "debris_wood", "debris_stone", "scorch", "water_blast"] as const;
 export type FxName = (typeof FX_NAMES)[number];

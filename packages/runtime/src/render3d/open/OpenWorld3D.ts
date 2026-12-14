@@ -23,7 +23,7 @@
  * `SimState` and the built world.
  */
 import * as THREE from "three";
-import { CAMERA, Flag, OPEN_FAIR, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { CAMERA, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
 import type { AssetLibrary } from "../../assets/library";
 import { hashStr } from "../../assets/hash";
@@ -195,7 +195,13 @@ export class OpenWorld3D {
     // Lane paint and buildings by chunk.
     const C = area.open!.chunk, cols = Math.ceil(area.w / C);
     const ci = (x: number, y: number) => Math.min(this.streamer.rows - 1, Math.max(0, Math.floor(y / C))) * cols + Math.min(cols - 1, Math.max(0, Math.floor(x / C)));
-    for (const d of roadDecals(area.open!.roads)) {
+    // Lane paint only where the district is a modern one: a village's dirt road stays bare.
+    const paintedRoad = (e: { a: number; b: number }) => {
+      const na = area.open!.roads.nodes[e.a]!, nb = area.open!.roads.nodes[e.b]!;
+      const d = this.districtOf((na.x + nb.x) / 2, (na.y + nb.y) / 2);
+      return !d || PAINTED_ROAD_STYLES.has(d.style);
+    };
+    for (const d of roadDecals(area.open!.roads, paintedRoad)) {
       const mx = (d.p[0]![0] + d.p[2]![0]) / 2, my = (d.p[0]![1] + d.p[2]![1]) / 2;
       const k = ci(mx, my);
       (this.decals.get(k) ?? this.decals.set(k, []).get(k)!).push(d);
