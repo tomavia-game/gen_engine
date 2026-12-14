@@ -214,6 +214,8 @@ export const CODES = {
   "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
   "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
   "open.ending_unreachable": { severity: "error", desc: "An ending waits on a flag only a dialogue choice sets, and no story mission makes the player meet that choice before the finale's last stage (issue #40)." },
+  "open.companion_early": { severity: "error", desc: "A companion can join before the first story mission that meets them (one they give, or that talks to or escorts them) (issue #80)." },
+  "open.faction_shared_member": { severity: "error", desc: "Two factions list the same enemy kind as a member (issue #80)." },
   "open.story_ref": { severity: "error", desc: "A call or the rival names someone who is not an NPC of the game." },
   "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
   "open.story_no_sneak": { severity: "warn", desc: "A stage fails when the player is seen, but the player can never sneak." },

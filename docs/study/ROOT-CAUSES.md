@@ -288,6 +288,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** one place, one name.
 - **Round C:** (to be replayed)
 
+### #80: Companions join before the story frees or meets them: Tommy, Krall's prisoner until act 3, joins in act 1
+- **Seen in:** cannery-row, round A; severity minor; area pipeline
+- **Symptom:** Tommy Shea and Sal Moreno both joined as companions after the first story mission, although Tommy is freed in act 3 and Sal first met in act 2; the Moreno Crew's members were Krall gunmen and bruisers.
+- **Root cause:** the streets/wild fill stage writes companions and factions beside the story, and compile (`buildFlesh`, `compile/open/flesh/build.ts`) only checks that a companion's `after` names a mission; nothing compared it with the missions that meet that person, or a faction's members with another faction's.
+- **Fix:** `settleCompanionTiming` and `settleFactionMembers` (`compile/open/flesh/cast.ts`, after `settleFlesh`): a companion's `after` moves to the first story mission they give or that talks to or escorts them when it comes later in the chain; an enemy kind two factions list stays with the hostile one (gang, then law) and leaves the other.
+- **Check:** verify `open.companion_early` and `open.faction_shared_member` (errors, `packages/verify/src/open/cast.ts`; mutation cases in `open/mutations.test.ts`; both fire on the Fog and Rye bundle). Compile test `packages/pipeline/src/compile/open/flesh/cast.test.ts`.
+- **Rule:** a companion joins once the story has met or freed them; one kind of enemy belongs to one faction.
+- **Not done:** a crew left with no members is not given new ones (its people stay NPCs).
+- **Round C:** (to be replayed)
+
 ### #82: "Tame your first sky-goat" tames a Cloud Sheep, and the player already owns the goat
 - **Seen in:** sky-shepherd, round A; severity minor; area pipeline
 - **Symptom:** "A Goat Named Barley" asked to "Tame an animal"; the engine picked a Cloud Sheep; the reward was the mount Bramble, which the player had from the start, while the Wild Sky-Goat that tames into Bramble was never asked for.

@@ -109,6 +109,8 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.seal_leak": "region connections: the skeleton's regions part (regular mapping)",
   "open.seal_multiple": "region connections: the skeleton's regions part (regular mapping)",
   "city.job_unnamed": "compile/open/flesh/jobref.ts (resolveJobRefs names the job the mission's words point at)",
+  "open.companion_early": "compile/open/flesh/cast.ts (settleCompanionTiming moves the join to the first mission that meets them)",
+  "open.faction_shared_member": "compile/open/flesh/cast.ts (settleFactionMembers keeps a shared kind with the hostile faction)",
   "open.ending_unreachable": "compile/open/endings.ts (settleEndingChoices puts the choice an ending reads into a story mission before the end)",
   "open.story_ending": "compile/open/story.ts (endings, the last unconditional, set_ending)",
   "open.story_no_sneak": "compile/open/flesh/settle.ts (the player starts able to sneak)",

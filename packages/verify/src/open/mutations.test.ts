@@ -46,6 +46,18 @@ const cases: Case[] = [
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
   {
+    // Issue #80: a companion the story meets in act 2 joins after the first mission.
+    name: "cast: a companion who joins before the story meets them", fixture: S,
+    mutate: (s) => { s.open!.life!.companions[1]!.after = "m1_wheels"; },
+    want: [{ code: "open.companion_early", path: "open.life.companions[1].after", message: /m4_witness/ }],
+  },
+  {
+    // Issue #80: the Moreno Crew's members were Krall gunmen.
+    name: "cast: two factions share an enemy kind", fixture: S,
+    mutate: (s) => { s.factions!.find((f) => f.id === "nightjar")!.members.push("gull_hook"); },
+    want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
+  },
+  {
     // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
     name: "city: a job stage that names no job", fixture: S,
     mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
