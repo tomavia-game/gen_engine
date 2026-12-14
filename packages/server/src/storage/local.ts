@@ -22,7 +22,7 @@ import type { Job } from "@gen/spec";
  * back by the API handler under /api/files/... so URLs work without a CDN.
  *
  * Layout:
- *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json, db/counters/<name>.json,
+ *   <dataDir>/db/jobs/<id>.json, db/games/<id>.json, db/shots/<jobId>.json (and <jobId>.started.json), db/counters/<name>.json,
  *   db/refs/<gameId>.json (reference cards)
  *   db/telsalt/<day>.json       the telemetry sender-hash secret of one UTC day (private)
  *   db/teldata.json             the live copy of the play-data aggregates (private)
@@ -171,6 +171,22 @@ export class LocalStorage implements Storage {
     return games.slice(0, limit);
   }
 
+  async listDraftGames(limit: number): Promise<StoredGame[]> {
+    let names: string[];
+    try {
+      names = await readdir(this.db("games"));
+    } catch {
+      return [];
+    }
+    const games: StoredGame[] = [];
+    for (const name of names.sort()) {
+      if (!name.endsWith(".json") || games.length >= limit) continue;
+      const g = await this.readJson<StoredGame>(this.db("games", name));
+      if (g && !g.published) games.push(g);
+    }
+    return games;
+  }
+
   async putShots(jobId: string, shots: Shot[]): Promise<void> {
     await this.writeAtomic(this.db("shots", `${jobId}.json`), JSON.stringify(shots));
   }
@@ -181,6 +197,15 @@ export class LocalStorage implements Storage {
 
   async deleteShots(jobId: string): Promise<void> {
     await rm(this.db("shots", `${jobId}.json`), { force: true });
+    await rm(this.db("shots", `${jobId}.started.json`), { force: true });
+  }
+
+  async putShotsStarted(jobId: string): Promise<void> {
+    await this.writeAtomic(this.db("shots", `${jobId}.started.json`), "true");
+  }
+
+  async getShotsStarted(jobId: string): Promise<boolean> {
+    return (await this.readJson<boolean>(this.db("shots", `${jobId}.started.json`))) === true;
   }
 
   async addToCounter(name: string, by: number, ttlSeconds: number): Promise<number> {

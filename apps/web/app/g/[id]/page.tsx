@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGameRecord(id);
   if (!game) return { title: "Game not found", robots: { index: false } };
   if (!game.published) {
-    // Private until published: say nothing about it to crawlers or link unfurlers.
+    // An old draft (made before automatic publishing) stays private: say nothing about it to crawlers or link unfurlers.
     return { title: "A game in the workshop", robots: { index: false, follow: false } };
   }
   const image = { url: `/g/${encodeURIComponent(id)}/opengraph-image`, width: 1200, height: 630, alt: `${game.title}: ${game.tagline}` };

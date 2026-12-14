@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { DynamoDBClient, ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import {
+  ScanCommand,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
@@ -47,6 +48,7 @@ import {
  *                              doc (JSON string of a validated TelemetryBatch, nothing about
  *                              the sender), ttl TELEMETRY_LIMITS.retentionDays; one item per
  *                              batch, sort key in arrival order (the export reads by cursor)
+ *                 / ~started   ttl: the client has begun rendering (cleared with the shots)
  *
  * S3 holds bundles, per-game assets and the library (lib/...); public URLs go
  * through CloudFront. The whole bucket is public that way, so raw telemetry never goes
@@ -80,6 +82,8 @@ export function asciiJson(value: unknown): string {
 }
 
 const chunkSk = (part: string, i: number) => `${part}#${String(i).padStart(3, "0")}`;
+/** The started mark sits under the same key as the shots, so deleteShots clears it with them. */
+const SHOTS_STARTED = "~started";
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
@@ -205,6 +209,28 @@ export class AwsStorage implements Storage {
     return (res.Items ?? []).map((it) => JSON.parse(it.doc as string) as StoredGame);
   }
 
+  /** A table scan: only maintenance scripts call this (scripts/publish-drafts.ts), never a request. */
+  async listDraftGames(limit: number): Promise<StoredGame[]> {
+    const games: StoredGame[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new ScanCommand({
+          TableName: this.table,
+          FilterExpression: "sk = :g AND attribute_not_exists(gsi1pk)",
+          ExpressionAttributeValues: { ":g": "game" },
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const it of res.Items ?? []) {
+        const g = JSON.parse(it.doc as string) as StoredGame;
+        if (!g.published && games.length < limit) games.push(g);
+      }
+      start = res.LastEvaluatedKey;
+    } while (start && games.length < limit);
+    return games;
+  }
+
   async putShots(jobId: string, shots: Shot[]): Promise<void> {
     const ttl = this.nowSec() + SHOTS_TTL;
     // Clear first so a shorter second upload does not leave stale shots behind.
@@ -246,7 +272,7 @@ export class AwsStorage implements Storage {
   async getShots(jobId: string): Promise<Shot[] | null> {
     const items = await this.shotItems(jobId);
     const done = items.find((it) => it.sk === SHOTS_DONE);
-    const shots = items.filter((it) => it.sk !== SHOTS_DONE);
+    const shots = items.filter((it) => it.sk !== SHOTS_DONE && it.sk !== SHOTS_STARTED);
     if (!done || shots.length !== Number(done.n)) return null;
     return shots
       .sort((a, b) => String(a.sk).localeCompare(String(b.sk)))
@@ -257,6 +283,15 @@ export class AwsStorage implements Storage {
     for (const k of await this.shotItems(jobId, true)) {
       await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: k.pk, sk: k.sk } }));
     }
+  }
+
+  async putShotsStarted(jobId: string): Promise<void> {
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `shots#${jobId}`, sk: SHOTS_STARTED, ttl: this.nowSec() + SHOTS_TTL } }));
+  }
+
+  async getShotsStarted(jobId: string): Promise<boolean> {
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `shots#${jobId}`, sk: SHOTS_STARTED }, ConsistentRead: true }));
+    return !!res.Item;
   }
 
   async addToCounter(name: string, by: number, ttlSeconds: number): Promise<number> {

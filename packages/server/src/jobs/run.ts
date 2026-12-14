@@ -4,6 +4,8 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
+import { classifyFailure } from "./failure";
+import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
@@ -70,11 +72,26 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
  * are recorded on the job (player-facing message) and logged (detail), so a
  * Lambda async invoke is not retried into a second, paid run.
  */
+/**
+ * `[visual] ran` or `[visual] skipped: <reason>`, one per finished build, from the pipeline's
+ * "visual check skipped: ..." note (pipeline run.ts). The reason is the fixed part, before any detail
+ * ("vision model failed: <error>" logs as "vision model failed"), so live logs can be counted.
+ */
+export function visualLogLine(issues: { code: string; message: string }[]): string {
+  const note = issues.find((i) => i.code === "pipeline.note" && i.message.startsWith("visual check skipped: "));
+  return note ? `[visual] skipped: ${note.message.slice("visual check skipped: ".length).split(":")[0]!.trim()}` : "[visual] ran";
+}
+
 export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
   const { storage, pipeline } = deps;
   const job = await storage.getJob(jobId);
   if (!job) {
     console.error(`[gen/server] runJob: job ${jobId} not found`);
+    return;
+  }
+  // A revision of a finished game (jobs/revise.ts); every other job goes on exactly as before.
+  if (job.status === "running" && job.revision) {
+    await runRevisionJob(job, deps);
     return;
   }
   if (job.status !== "running" || !job.gameId || !job.editTokenHash) {
@@ -103,7 +120,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       gameId,
       bundle: out.bundle,
       reason: "created",
-      create: { jobId, editTokenHash: job.editTokenHash },
+      create: { jobId, editTokenHash: job.editTokenHash, ...(job.model ? { model: job.model } : {}) },
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
       // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
       ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),
@@ -122,11 +139,15 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
         if (s.status === "running") s.status = "done";
       }
     });
+    console.log(`${visualLogLine(out.report.issues)} (job ${jobId})`);
     console.log(`[gen/server] job ${jobId} done in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}, report ok=${out.report.ok}`);
   } catch (err) {
     console.error(`[gen/server] job ${jobId} failed after ${Date.now() - started} ms`, err);
     try {
       await host.update((j) => {
+        // Where and why, for a study or an operator; the creator sees only the sentence below.
+        const running = j.stages.find((s) => s.status === "running") ?? [...j.stages].reverse().find((s) => s.status === "failed" || s.status === "done");
+        j.failure = classifyFailure(err, running?.id ?? "intake", started);
         j.status = "failed";
         j.error = FAILED_MESSAGE;
         j.cost = host.totalCost;

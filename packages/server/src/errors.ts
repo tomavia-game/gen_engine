@@ -21,6 +21,10 @@ export type ErrorCode =
   | "unknown_game"
   /** Storage could not take the request right now; try again later. */
   | "unavailable"
+  /** The game has used all REVISION_LIMITS.perGame revisions (POST /api/games/:id/revise). */
+  | "revision_limit"
+  /** Another revision of this game is running; wait for it to finish. */
+  | "revision_running"
   | "internal";
 
 export interface ApiErrorBody {

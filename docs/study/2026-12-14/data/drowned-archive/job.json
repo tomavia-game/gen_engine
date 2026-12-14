@@ -1,0 +1,332 @@
+{
+  "id": "vg3mcmk7ejqzziek",
+  "status": "done",
+  "prompt": "A top-down dungeon adventure. I am a young librarian with a lantern who goes down into the flooded archive under my town: push bookcases onto floor plates, find brass keys, buy lantern oil and a better quill-sword from the shop in town, rescue three lost scribes, and defeat the Ink Warden in the deepest vault.",
+  "summary": "A young librarian with a lantern explores a flooded town archive, pushing bookcases onto plates, collecting brass keys, shopping for oil and a quill-sword, rescuing scribes and defeating a boss in",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "dungeon_crawler",
+          "label": "Dungeon delve",
+          "hint": "Locked doors, keys, traps and treasure, deeper and deeper."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        },
+        {
+          "id": "roguelite_chambers",
+          "label": "One more run",
+          "hint": "Fight room to room, pick a power-up after each; dying starts a fresh run."
+        },
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "twin_stick_shooter",
+          "label": "Aim and shoot",
+          "hint": "Move one way, shoot another, and dodge through bullet patterns."
+        },
+        {
+          "id": "boss_rush",
+          "label": "Boss after boss",
+          "hint": "Nothing but big, handcrafted boss fights, one after another."
+        }
+      ],
+      "default": "dungeon_crawler",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "close",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "gear",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests."
+    },
+    {
+      "id": "difficulty",
+      "text": "How tough should the Ink Warden and the flooded vaults be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Gentle and forgiving",
+          "hint": "Slow enemies and plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Fair challenge",
+          "hint": "Puzzles and fights most players can finish."
+        },
+        {
+          "id": "tough",
+          "label": "Hard and tricky",
+          "hint": "Tough fights and tight puzzles for practised hands."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how tough enemies are and how forgiving a defeat is."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should the flooded archive feel like?",
+      "options": [
+        {
+          "id": "mysterious",
+          "label": "Quiet and mysterious",
+          "hint": "Fog, ruins and hidden corners in soft blue light."
+        },
+        {
+          "id": "spooky",
+          "label": "Creepy and spooky",
+          "hint": "Lanterns in the dark and creaking shelves that make you jump."
+        },
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny town and a brave, bold feel in the archive."
+        }
+      ],
+      "default": "mysterious",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3473
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 41315
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 14284
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 14375
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 84459
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 67389
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 14923
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "The Drowned Archive",
+    "tagline": "Light your lantern, push bookcases onto plates, and beat the Ink Warden below Quillby.",
+    "cast": [
+      "Ada",
+      "Maren",
+      "Tobb",
+      "Pell",
+      "Ivo",
+      "Wren"
+    ],
+    "regions": [
+      "Quillby Town",
+      "Upper Stacks",
+      "Drowned Stacks",
+      "Ink Vault"
+    ],
+    "notes": [
+      "Push bookcases onto plates to drain the flooded halls",
+      "Shelf Lurkers hide in the dark; your lantern shows their eyes",
+      "Break the Ink Pylons to stop the Ink Warden's shield"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/qg6x3prybcq9cedu/a/aefc5538cf-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 0.5529999999999999,
+    "tokensIn": 235609,
+    "tokensOut": 20235,
+    "images": 2
+  },
+  "createdAt": 1797231848935,
+  "updatedAt": 1797232004333,
+  "answers": {
+    "genre": "dungeon_crawler",
+    "combat": "close",
+    "progression": "gear",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "mysterious",
+    "notes": ""
+  },
+  "gameId": "qg6x3prybcq9cedu"
+}

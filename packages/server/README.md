@@ -10,7 +10,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 
 | File | Does |
 |---|---|
-| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, `POST /api/games/:id/controls`, `POST /api/telemetry`, and `GET /api/files/<key>` with local storage |
+| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `POST /api/jobs/:id/shots/started`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/revise`, `POST /api/games/:id/publish` (only for drafts made before automatic publishing), `POST /api/games/:id/controls`, `POST /api/telemetry`, and `GET /api/files/<key>` with local storage |
 | `config.ts` | Every setting, read from the environment once |
 | `models.ts` | The job's model choice: which choice a new job really gets, and the `PipelineHost.env` for it |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
@@ -19,7 +19,10 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `telemetryExport.ts` | What the export script needs from storage: a game version's closed set (`bundleAreas`), its content epochs (`epochStarts`), storing the live copy |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
-| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
+| `publish.ts` | `publishVersion`: the one function that turns a finished bundle into the next published version of a game (versioned copy, record, gallery listing, reference card) |
+| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, publishes the finished game with `publishVersion`, stores what it reused from similar games as `job.reuse`, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
+| `jobs/revise.ts` | `runRevisionJob`: runs `pipeline.runRevision` for a revision job, publishes a proved result through `publishVersion` (or replaces an old private draft in place) and records the history; any other outcome leaves the game untouched; never throws |
+| `revise/lock.ts` | The per-game revision lock, a time-bucketed atomic counter |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
 | `pipeline/` | The only import of `@gen/pipeline`, plus the fixture pipeline |
 | `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3), including raw play telemetry |
@@ -41,6 +44,16 @@ The design sheet (docs/FLESHOUT.md, O1) is the job's `questions`, written by int
 `POST /api/games/:id/controls` (`SaveControlsRequest`: `editToken`, `controls`) makes the creator's bindings the game's own: the same token checks and errors as publishing, then `controls/save.ts` loads the newest bundle (the published version's, else the draft), checks the controls against the game's kind with `parseControls` (an empty object removes `spec.controls`), and writes a bundle whose only difference is `spec.controls`. A published game gets it as its next version through `publishVersion` (`publish.ts`, the one publish function; a contended publish is a `409`); an unpublished draft is rewritten and stays unpublished. It returns `{ game }`, makes no model call, spends nothing and is not one of the game's revisions.
 
 With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` and the opaque plan state, and the job waits in status `review`. `POST /api/jobs/:id/approve` needs the edit token returned by start. Without `changes` it builds the plan (`PipelineInput.plan = { state }`). With `changes` (at most `PLAN_LIMITS.changesChars`, checked with `checkNotes` like the note, at most `PLAN_LIMITS.rounds` revisions, then `409`) the worker revises the plan and the job comes back to `review` with `planRound` one higher. A change the plan phase refuses, or a revision that fails, keeps the plan shown and sets `planNote`; it does not use up a round. If the very first plan cannot be written, the game is built without one. A job in `review` is never reported stale. The spend cap applies to start and approve; the fake pipeline has stand-ins for both (`fakeRunPlan`, `fakeCheckNotes`: "refuse" in a note or change is refused by the check, "veto" in a change by the plan phase).
+
+## Revising a game
+
+`POST /api/games/:id/revise { editToken, prompt }` (docs/feedback/streams/e-revise.md; types in `@gen/spec` `revision.ts`) changes a finished game. Checks, in order: `404` no game; `401` no token (body `editToken`, header `x-edit-token` or `?editToken=`); `403` wrong token; `400` an empty or too long request (`REVISION_LIMITS.promptChars`); `409 revision_limit` when the game has used `REVISION_LIMITS.perGame` published revisions; `429 rate_limited` after `REVISION_LIMITS.attemptsPerDay` requests for this game today (counter `revtry#<gameId>#<day>`, every request that reaches the content check counts, whatever its outcome); `503 budget_exhausted` over the daily spend cap; `409 revision_running` when another revision of this game holds the lock; `422 refused` when `checkNotes` refuses the request (its cost is charged, the attempt counts, no edit is used). Then a job is written (`status: "running"`, `revision: { gameId, n }`, the game's edit-token hash and its creating job's model choice, the revision stage list) and the worker launched. The answer is `{ job, game }`, the game with `revisions`.
+
+The lock (`revise/lock.ts`) is `revlock#<gameId>#<floor(now / 20 min)>`: a request adds 1 and holds it when the result is 1 and the previous bucket is 0, otherwise takes its 1 back. The job stores the bucket (`revisionLock`, server-only) and the worker gives it back when the job ends; a lock left by a dead worker stops mattering after at most two buckets. The hard limit is in the worker: it publishes only when the game's `revisions.used` is still `n - 1`, so even a leaked lock cannot make a fourth revision.
+
+`runJob` hands a job with `revision` to `runRevisionJob` (ordinary jobs run exactly as before). It loads the game's current bundle (`draftKey`), calls `runRevision` with a `JobHost` that takes no screenshots, and on `published` calls `publishVersion` (reason `revised`, the game's mature tag kept; a `contended` publish is retried once) and then writes `revisions` (`used`, `history` of `{ n, at, prompt, version, changes, areas }`, changes capped to `REVISION_LIMITS.changeLines` lines of `changeChars`). A game still unpublished (a draft from before automatic publishing) gets its draft replaced in place and stays private. Every other outcome (`unsupported`, `unchanged`, `unproven`, `refused`, or a throw as `failed`) ends the job `failed` with a plain `error`, `revision.outcome` and `revision.suggestions`, and touches neither the game record nor its files; only `published` uses one of the three edits. The game's `revisingJobId` (server-only) is reported as `revisions.activeJobId` while that job runs, and cleared when it ends or is found dead. `publishVersion` carries `revisions` and `revisingJobId` across every publish, so a controls save does not reset the count.
+
+`GET /api/games/:id` adds `revisions: { used, limit, history, activeJobId? }` only when the request presents the game's edit token; otherwise the record is exactly as before. The fixture pipeline's `fakeRunRevision` reads hooks in the request: "impossible" (unsupported, with suggestions), "unproven", "nothing" (unchanged), "explode" (throws); anything else publishes the game with " (edit <n>)" on its tagline.
 
 ## Model choice
 
@@ -97,6 +110,7 @@ The export (`scripts/telemetry-export.ts`) writes the aggregate files to `teleme
 | `ALLOWED_ORIGIN` | empty | Comma-separated origins for the handler's CORS; empty disables it |
 | `TRUST_FORWARDED_FOR` | true locally, false otherwise (the stack sets true) | Use `X-Forwarded-For` for the client IP |
 | `SHOTS_WAIT_MS`, `SHOTS_POLL_MS` | 25000, 1000 | How long the visual check waits for client screenshots |
+| `SHOTS_SLOW_WAIT_MS` | 90000 | Once the browser has posted `/shots/started`: how long, from the request, the check keeps waiting (defaults from `SHOTS_LIMITS` in `@gen/spec`) |
 | `DATA_DIR`, `LIBRARY_DIR`, `PUBLIC_BASE_URL`, `PORT` | `.data/`, `library/`, `http://localhost:<PORT>`, 3000 | Local storage |
 | `AWS_REGION`, `TABLE_NAME`, `BUCKET_NAME`, `CDN_BASE`, `WORKER_FUNCTION_NAME` | `us-east-2` | AWS storage and launcher (set by the stack) |
 | `FAKE_PIPELINE_STEP_MS` | | Step delay of the fixture pipeline |
