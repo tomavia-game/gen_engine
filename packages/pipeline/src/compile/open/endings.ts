@@ -111,3 +111,23 @@ export function settleEndingChoices(s: Shape, fix: (m: string) => void = () => {
   }
   return changes;
 }
+
+/**
+ * The ladder's last resort cuts story missions; one of them may have held the choice an ending reads.
+ * Such an ending is dropped (with any set_ending naming it) rather than shipped unreachable: the
+ * ending that always applies stays. Mutates `s`; returns what changed.
+ */
+export function dropUnreachableEndings(s: GameSpec): string[] {
+  const story = s.open?.story;
+  if (!story?.endings.length) return [];
+  const gone = new Set(unreachableEndings(s).map((r) => r.ending).filter((id) => story.endings.find((e) => e.id === id)?.if.length));
+  if (!gone.size) return [];
+  story.endings = story.endings.filter((e) => !gone.has(e.id));
+  const strip = (acts: { do: string; ref: string }[]) => {
+    for (let i = acts.length - 1; i >= 0; i--) if (acts[i]!.do === "set_ending" && gone.has(acts[i]!.ref)) acts.splice(i, 1);
+  };
+  for (const q of s.quests) (strip(q.rewards), q.stages.forEach((st) => (strip(st.then), strip(st.begin ?? []))));
+  for (const d of s.dialogues) for (const n of d.nodes) (strip(n.do), n.choices.forEach((c) => strip(c.do)));
+  for (const r of s.rules) strip(r.do);
+  return [...gone].map((id) => `ending ${id}: its choice was in a mission that was cut; dropped`);
+}
