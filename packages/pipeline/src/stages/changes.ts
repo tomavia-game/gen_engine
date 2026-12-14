@@ -10,6 +10,7 @@
 import type { GameSpec } from "@gen/spec";
 import { evaluateChecklist } from "@gen/verify";
 import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
+import { beatNouns, CHALLENGE } from "./core";
 
 const MAX = 12;
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -28,6 +29,13 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
   out.push(...renameLines(extra.renamed ?? [], spec));
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
+  // The kinds of challenge a kept place lost (its jumps, hazards, climbs): the genre of a place, said as plainly as a cut place (#38).
+  for (const r of spec.open ? [] : spec.regions) {
+    const before = authored.regions.find((x) => x.id === r.id);
+    if (!before) continue;
+    const lost = CHALLENGE.filter((k) => before.beats.some((b) => b.beat === k) && !r.beats.some((b) => b.beat === k));
+    if (lost.length) out.push(`Parts of ${r.name} were cut to make the game playable: its ${beatNouns([...lost])}.`);
+  }
   const quests = authored.quests.filter((q) => !spec.quests.some((x) => x.id === q.id));
   const label = (q: GameSpec["quests"][number]) => `"${q.title}"`;
   if (quests.length) out.push(`${spec.open ? (quests.length === 1 ? "A mission was" : "Missions were") : quests.length === 1 ? "A quest was" : "Quests were"} cut to make the game playable: ${list(quests.map(label))}.`);

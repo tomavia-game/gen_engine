@@ -14,6 +14,7 @@ export {
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
 export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
+export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
   checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, isFiller,

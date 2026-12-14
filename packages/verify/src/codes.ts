@@ -71,6 +71,7 @@ export const CODES = {
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
   "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
+  "quest.action_spent": { severity: "warn", desc: "A conversation's advance_quest on a quest whose talk stage names that person: talking passes the stage, so the engine ignores the action." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
   /* dialogue */
@@ -83,6 +84,8 @@ export const CODES = {
   "dialogue.unused": { severity: "warn", desc: "A dialogue no NPC or action opens." },
   "flag.never_set": { severity: "warn", desc: "A flag is read but nothing sets it." },
   "flag.unused": { severity: "warn", desc: "A flag is set but nothing reads it." },
+  "choice.decides_nothing": { severity: "error", desc: "A choice stage of the winning quest whose options set different outcome flags that nothing reads and all lead to the same result: every option wins (issue #36)." },
+  "choice.label_spoils": { severity: "warn", desc: "An option of a choice that matters states its consequence in brackets, giving the answer away." },
 
   /* rules */
   "rule.trigger_impossible": { severity: "error", desc: "A rule's trigger can never fire." },

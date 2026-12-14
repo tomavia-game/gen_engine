@@ -7,6 +7,7 @@ import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/sp
 import { buildWorld } from "@gen/worldgen";
 import { smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
+import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
 export type IssueClass = "nav" | "count" | "boss" | "other";
 
@@ -175,8 +176,9 @@ export function regionFix(ids: string[]): Fix {
   };
 }
 
-/** Last resort: the main path only, every gate open, linear layouts, softer bosses, counts that exist. */
-export const lastResortFix: Fix = {
+/** Last resort: the main path only, every gate open, linear layouts, softer bosses, counts that exist. With a core (stages/core.ts) each region keeps one core beat. */
+export function lastResortFixKeeping(core: Core = NO_CORE): Fix {
+ return {
   name: "last_resort",
   apply(spec) {
     let s = clone(spec);
@@ -186,7 +188,7 @@ export const lastResortFix: Fix = {
     let gates = 0;
     for (const r of s.regions) {
       if (r.layout === "side_hub") (r.layout = "side_linear"), changes.push(`region ${r.id}: side_linear`);
-      r.beats = r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref);
+      r.beats = keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref));
       for (const c of r.connections) if (c.gate && c.gate.kind !== "boss") (delete c.gate, gates++);
     }
     for (const o of s.objects) {
@@ -203,7 +205,9 @@ export const lastResortFix: Fix = {
     }
     return { spec: s, changes };
   },
-};
+ };
+}
+export const lastResortFix: Fix = lastResortFixKeeping();
 
 /* ------------------------------------------------ the simplification ladder */
 
@@ -242,7 +246,7 @@ export const weaponFix: Fix = {
  * it here would strip the elements from every game that needs any simplifying. `plainFix` cuts
  * what is kept if the game still fails.
  */
-export function trimFixKeeping(keep?: (b: GameSpec["behaviors"][number]) => boolean): Fix {
+export function trimFixKeeping(keep?: (b: GameSpec["behaviors"][number]) => boolean, core: Core = NO_CORE): Fix {
  return {
   name: "trim",
   apply(spec) {
@@ -253,7 +257,7 @@ export function trimFixKeeping(keep?: (b: GameSpec["behaviors"][number]) => bool
     let beats = 0;
     for (const r of s.regions) {
       const n = r.beats.length;
-      r.beats = r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref);
+      r.beats = keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref));
       beats += n - r.beats.length;
     }
     if (beats) changes.push(`${beats} optional beats cut`);
@@ -322,8 +326,12 @@ export const layoutFix: Fix = {
 /** Beats a region keeps when its optional content is dropped: what the main path, its people and its boss need. */
 const ESSENTIAL = new Set(["intro", "npc", "shop", "landmark", "treasure", "boss", "exit", "rest", "waves"]);
 
-/** Step 5: the regions where the bot got stuck keep only their essential beats. */
-export function bareRegionsFix(ids: string[]): Fix {
+/**
+ * Step 5: the regions where the bot got stuck keep only their essential beats. With a core
+ * (stages/core.ts, #38) a region written with core beats keeps the simplest one of them and
+ * loses the rest: those beats are what the bot fails on, but without any the genre is gone.
+ */
+export function bareRegionsFix(ids: string[], core: Core = NO_CORE): Fix {
   return {
     name: `bare:${ids.join(",")}`,
     apply(spec) {
@@ -332,9 +340,11 @@ export function bareRegionsFix(ids: string[]): Fix {
       for (const r of s.regions) {
         if (!ids.includes(r.id)) continue;
         const n = r.beats.length;
-        const kept = r.beats.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref));
+        const before = r.beats;
+        const kept = keepCoreBeat(core, r.id, before, before.filter((b) => ESSENTIAL.has(b.beat) || (b.beat === "teach" && !!b.ref)));
         r.beats = kept.length ? kept : [{ beat: "intro", ref: "" }];
-        if (n !== r.beats.length) changes.push(`region ${r.id}: ${n - r.beats.length} beats cut`);
+        const gone = [...new Set(before.filter((b) => !r.beats.includes(b)).map((b) => b.beat))];
+        if (n !== r.beats.length) changes.push(`region ${r.id}: ${n - r.beats.length} beats cut${core === NO_CORE ? "" : ` (${gone.join(", ")})`}`);
       }
       return { spec: changes.length ? finish(s) : spec, changes };
     },
@@ -354,14 +364,19 @@ export function finalBoss(spec: GameSpec): string {
  * (talk to the first person met, then beat the final boss or reach the final
  * region); no gates, rules, side content or middle regions. With `single`,
  * only the final region remains. These are the last steps of the ladder.
+ *
+ * With a core (stages/core.ts, #38) each kept region written with core beats keeps the
+ * simplest one, and `single` is refused (no change) for a game whose core needs more than
+ * one region or whose final region holds none of its core beats.
  */
-export function spineFix(single: boolean): Fix {
+export function spineFix(single: boolean, core: Core = NO_CORE): Fix {
   return {
     name: single ? "single" : "spine",
     apply(spec) {
       const s = clone(spec);
       const winBoss = finalBoss(s);
       const final = s.regions.find((r) => winBoss && r.boss === winBoss) ?? s.regions[s.regions.length - 1]!;
+      if (single && !singleAllowed(core, final.id)) return { spec, changes: [] };
       const start = single ? final : s.regions.find((r) => r.id === s.start) ?? s.regions[0]!;
       const keep = new Set([start.id, final.id]);
       const cut = s.regions.filter((r) => !keep.has(r.id)).map((r) => r.id);
@@ -369,7 +384,7 @@ export function spineFix(single: boolean): Fix {
       s.start = start.id;
       for (const r of s.regions) {
         r.connections = start === final ? [] : r.id === start.id ? [{ to: final.id }] : [{ to: start.id }];
-        r.beats = r.beats.filter((b) => ESSENTIAL.has(b.beat));
+        r.beats = keepCoreBeat(core, r.id, r.beats, r.beats.filter((b) => ESSENTIAL.has(b.beat)));
         if (r.id === final.id && r.boss && !r.beats.some((b) => b.beat === "boss")) r.beats.push({ beat: "boss", ref: r.boss });
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
       }

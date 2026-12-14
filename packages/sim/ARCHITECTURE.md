@@ -793,8 +793,16 @@ phase 1 when the fight starts.
   is already satisfied completes as soon as it becomes active. `collect`
   counts what is held when evaluated, plus what was gained and used up on the
   spot (armour that is worn, a heart, a blueprint: `GameData.gained`, written by
-  `giveItem` for items that never enter the inventory); once a stage completes
-  it never reverts. `activate` counts uses by object id and by type
+  `giveItem` for items that never enter the inventory), plus copies already
+  handed in for a later `deliver` stage of the same quest and item (a player
+  may hand over early what a later stage asks for: `tryDeliver`); once a stage
+  completes it never reverts. A conversation's `advance_quest` (a node's or a
+  choice's `do`) completes only the stage that was current when the
+  conversation opened (noted in `GameData.dialogue.at` before talking and
+  hand-ins run; a quest started in the conversation counts from stage 0), so a
+  greeting from the person a talk stage names passes that stage once, and it
+  never completes a `defeat`, `survive`, `defend` or `clear` stage. Rules,
+  stage `then` lists and rewards run `advance_quest` unchanged. `activate` counts uses by object id and by type
   (`g.d.used`). Every object the player can use counts: a switch, plate or
   torch as before, and also a chest opened, a sign read, a door unlocked with
   its key, a portal taken, a campfire rested at, a checkpoint touched (it has
