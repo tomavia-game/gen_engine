@@ -233,6 +233,11 @@ export interface Job {
   changes?: string[];
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
+  /**
+   * Once done: what the playtests found for the difficulty the creator chose (from VerifyReport.human;
+   * `line` is HumanReport.line, one plain sentence shown as is). Absent when the human stage did not run.
+   */
+  playtest?: { difficulty: import("./human").Difficulty; line: string };
   createdAt: number;
   updatedAt: number;
 }
@@ -268,6 +273,8 @@ export interface GameRecord {
   open?: boolean;
   /** The camera the game starts in (spec.meta.camera), for the game card. */
   camera?: string;
+  /** The difficulty the game was made and playtested for (spec.meta.difficulty), for the game card and play page. Absent in older records. */
+  difficulty?: import("./human").Difficulty;
 }
 
 /** What the play page fetches from specUrl: everything needed to run the game. */

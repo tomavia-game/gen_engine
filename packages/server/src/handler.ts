@@ -41,6 +41,7 @@ function publicGame(g: StoredGame): GameRecord {
     createdAt: g.createdAt,
     ...(g.mature ? { mature: true, themes: g.themes ?? [] } : {}),
     ...(g.open ? { open: true } : {}),
+    ...(g.difficulty ? { difficulty: g.difficulty } : {}),
   };
 }
 
