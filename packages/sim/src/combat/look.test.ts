@@ -29,6 +29,11 @@ import { aimDir } from "./aim";
  * and again for the city when the person the guide sends the player to began to take every Interact press in
  * reach and a given vehicle to park clear of doorways (stream C, study round B).
  * and again for the city when a gun began to arrive loaded (#130: the stream's starting gun has rounds now).
+ * and for the city when the to-do list stopped saying a job named for its place twice ("Start Gull Cabs at Gull Cabs",
+ * issue #76: only that line's text changed, checked by recording with the old todo.ts; alone it gives 694517520).
+ * The city value below is that one plus the three stream C causes above and nothing else: with the Interact rule,
+ * the doorway parking and the loaded gun taken out, this tree records 694517520 again. The boss body rule
+ * (FEEL.bossBodyInAttackOnly) does not move either hash.
  * A change here means the open-world simulation changed: record it again on purpose.
  */
 const GOLDEN: Record<string, number> = { open_saltmarrow: 2875241135, open_sundered_vale: 2864712925 };
