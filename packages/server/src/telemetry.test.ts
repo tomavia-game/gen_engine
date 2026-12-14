@@ -268,3 +268,22 @@ describe("LocalStorage telemetry", () => {
     expect(await storage.listTelemetry(day, all.at(-1)!.key, 10)).toEqual([]);
   });
 });
+
+describe("telemetry pending store (local)", () => {
+  it("keeps one private value per game and forgets it on delete", async () => {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { LocalStorage } = await import("./storage/local");
+    const dir = await mkdtemp(join(tmpdir(), "gen-telpending-"));
+    const storage = new LocalStorage(dir, join(dir, "lib"), "http://localhost");
+    expect(await storage.getTelemetryPending("abcdefgh")).toBeNull();
+    await storage.putTelemetryPending("abcdefgh", { v: 1, n: 2 });
+    await storage.putTelemetryPending("abcdefgh", { v: 1, n: 3 });
+    expect(await storage.getTelemetryPending("abcdefgh")).toEqual({ v: 1, n: 3 });
+    // Not under files/, so /api/files/ cannot serve it.
+    expect(await storage.readPublic("../db/telpending/abcdefgh.json")).toBeNull();
+    await storage.deleteTelemetryPending("abcdefgh");
+    expect(await storage.getTelemetryPending("abcdefgh")).toBeNull();
+  });
+});

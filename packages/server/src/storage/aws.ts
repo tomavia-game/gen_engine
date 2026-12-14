@@ -31,6 +31,8 @@ import {
  *                              and ver (the version number) for conditional publishes
  *   refs          / <gameId>   doc (JSON string): the game's reference card; one Query reads them all
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
+ *   telacc#<game> / acc       doc (JSON string), ttl 1 year: the telemetry export's accumulator for a game
+ *                              with too few plays to appear in the committed files
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
  *                 / ~done      n, written last so readers never see a partial upload
  *   tel#<UTC day> / <ms, 13 digits>#<8 random>
@@ -258,6 +260,27 @@ export class AwsStorage implements Storage {
     // DynamoDB TTL deletion is lazy; treat expired counters as zero.
     if (!res.Item || (typeof res.Item.ttl === "number" && res.Item.ttl < this.nowSec())) return 0;
     return Number(res.Item.n ?? 0);
+  }
+
+  async getTelemetryPending(gameId: string): Promise<unknown | null> {
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `telacc#${gameId}`, sk: "acc" }, ConsistentRead: true }));
+    if (!res.Item) return null;
+    try {
+      return JSON.parse(res.Item.doc as string) as unknown;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Kept for a year: a game nobody plays a third time leaves nothing behind. */
+  async putTelemetryPending(gameId: string, value: unknown): Promise<void> {
+    await this.ddb.send(
+      new PutCommand({ TableName: this.table, Item: { pk: `telacc#${gameId}`, sk: "acc", doc: JSON.stringify(value), ttl: this.nowSec() + 365 * DAY } }),
+    );
+  }
+
+  async deleteTelemetryPending(gameId: string): Promise<void> {
+    await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: `telacc#${gameId}`, sk: "acc" } }));
   }
 
   async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {

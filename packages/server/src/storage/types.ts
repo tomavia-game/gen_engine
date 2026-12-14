@@ -120,6 +120,15 @@ export interface Storage {
    */
   listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]>;
 
+  /**
+   * The export's private memory for games with too few plays to appear in the committed
+   * files (telemetry `pending`): one opaque JSON value per game id, replaced whole. Private
+   * like raw telemetry: never in the bucket, never under /api/files/.
+   */
+  getTelemetryPending(gameId: string): Promise<unknown | null>;
+  putTelemetryPending(gameId: string, value: unknown): Promise<void>;
+  deleteTelemetryPending(gameId: string): Promise<void>;
+
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;
   loadLibrary(): Promise<AssetManifest>;

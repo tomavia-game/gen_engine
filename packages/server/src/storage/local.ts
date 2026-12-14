@@ -217,6 +217,18 @@ export class LocalStorage implements Storage {
     await fsCopyFile(this.filePath(fromKey), to);
   }
 
+  async getTelemetryPending(gameId: string): Promise<unknown | null> {
+    return this.readJson<unknown>(this.db("telpending", `${encodeURIComponent(gameId)}.json`));
+  }
+
+  async putTelemetryPending(gameId: string, value: unknown): Promise<void> {
+    await this.writeAtomic(this.db("telpending", `${encodeURIComponent(gameId)}.json`), JSON.stringify(value));
+  }
+
+  async deleteTelemetryPending(gameId: string): Promise<void> {
+    await rm(this.db("telpending", `${encodeURIComponent(gameId)}.json`), { force: true });
+  }
+
   async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
     const path = join(this.dataDir, "telemetry", dayKey(receivedAt), `${telemetryKey(receivedAt)}.json`);
     await this.writeAtomic(path, JSON.stringify({ receivedAt, batch }));
