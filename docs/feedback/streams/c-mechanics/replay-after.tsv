@@ -9,7 +9,7 @@ make_gta.json seed 24991 #1	FAIL	open.ammo_split
 make_minecraft.json seed 48748 #1	PASS	
 a_neon_city_where_you_are_a_courier_who_climbs_r.json seed 24991 #1	FAIL	playtest.open_mission_stuck,playtest.open_mission_timeout
 a_side_scrolling_platformer_about_a_fox_who_coll.json seed 48748 #1	PASS	
-a_survival_game_on_a_frozen_island_where_you_hun.json seed 24991 #1	FAIL	playtest.open_mission_stuck,playtest.open_mission_timeout
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 24991 #1	PASS	
 make_gta.json seed 9153 #1	PASS	
 make_minecraft.json seed 9153 #1	PASS	
 a_frontier_valley_where_you_are_a_bounty_hunter.json seed 9153 #1	FAIL	open.ammo_split,playtest.open_mission_timeout
