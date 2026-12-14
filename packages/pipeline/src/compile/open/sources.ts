@@ -115,9 +115,8 @@ export function settleSources(spec: GameSpec, fix: Fix): void {
         continue;
       }
       if (puts > 0 || otherSource(spec, o.ref)) continue;
-      if (spec.quests.some((x) => [...x.rewards, ...x.stages.flatMap((y) => [...y.then, ...(y.begin ?? [])])].some((a) => a.do === "give_item" && a.ref === o.ref))) continue;
-      // Nothing anywhere gives it: other spawns of it (another mission's pickups) are not this stage's.
-      if (spec.quests.some((x) => x.stages.some((y) => (y.begin ?? []).some((a) => a.do === "spawn_item" && a.ref === o.ref)))) continue;
+      // A mission hands it out or puts it down somewhere (a reward, a stage's start or its end: the chased car's ledger).
+      if (spec.quests.some((x) => [...x.rewards, ...x.stages.flatMap((y) => [...y.then, ...(y.begin ?? [])])].some((a) => (a.do === "give_item" || a.do === "spawn_item") && a.ref === o.ref))) continue;
       const at = placeOf(spec, q, st);
       if (at) {
         st.begin = [...begin, { do: "spawn_item", ref: o.ref, n: Math.min(MAX_PUT_DOWN, n), at, text: "" }];
