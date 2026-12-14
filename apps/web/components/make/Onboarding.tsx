@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import type { ControlsSpec, Job, OnboardingQuestion } from "@gen/spec";
-import { controlsBlocked, sheetControls } from "../../lib/controls";
+import { controlsBlockedLine, sheetControls } from "../../lib/controls";
 import { CONFIRM_LABEL, asksForAge, creatorNotice } from "../../lib/mature";
 import { jobModel } from "../../lib/models";
 import { counter, defaultAnswers, isCardQuestion, kindOf, layoutSheet, manyFull, manyIds, noteLimit, toggleMany, type SheetSection } from "../../lib/sheet";
@@ -52,6 +52,9 @@ export function Onboarding({
   const max = noteLimit(layout.note);
   const count = counter(notes, max);
   const set = (id: string, v: string) => setAnswers((a) => ({ ...a, [id]: v }));
+  // While the controls have an issue the sheet cannot be sent, and the line by the button says why.
+  const blocked = controlsBlockedLine(job, answers, controls);
+  const blockedId = useId();
   let n = 0;
 
   const renderSection = (s: SheetSection) => (
@@ -68,7 +71,7 @@ export function Onboarding({
       className={`parchment ruled ${styles.sheet}`}
       onSubmit={(e) => {
         e.preventDefault();
-        if (controlsBlocked(job, answers, controls)) return;
+        if (blocked) return;
         onStart({ answers, mode: "generate", mature: asks && adult, notes, review, controls: sheetControls(job, answers, controls) });
       }}
       aria-busy={disabled}
@@ -158,8 +161,14 @@ export function Onboarding({
         </p>
       ) : null}
 
+      {blocked ? (
+        <p id={blockedId} className={styles.error} data-testid="controls-blocked">
+          {blocked}
+        </p>
+      ) : null}
+
       <div className={styles.actions}>
-        <button type="submit" className="btn btn-seal btn-lg" disabled={disabled || controlsBlocked(job, answers, controls)}>
+        <button type="submit" className="btn btn-seal btn-lg" disabled={disabled || !!blocked} aria-describedby={blocked ? blockedId : undefined}>
           {busy === "generate" ? <span className="spinner" aria-hidden="true" /> : null}
           {review ? "Show me the plan" : "Generate"} <span className="arrow" aria-hidden="true">→</span>
         </button>

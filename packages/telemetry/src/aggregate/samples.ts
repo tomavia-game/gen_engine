@@ -58,7 +58,7 @@ const side = (n: number): SampleGame => ({
       { id: "q_keep", stages: [{ k: "defeat", medianS: 90, falls: 1 }] },
     ],
     boss: { ref: "boss_tyrant", winP: 0.22, medianWinS: 110, patience: 8 },
-    area: { id: "cliffs", w: 200, h: 40, cs: 8 },
+    area: { id: "cliffs", w: 200, h: 40 },
     foes: ["crawler"],
   },
 });
@@ -73,7 +73,7 @@ const city = (n: number): SampleGame => ({
       { id: "m_ride", stages: [{ k: "drive", medianS: 60, drop: 0.02 }, { k: "escort", medianS: 150, drop: 0.45, stuck: 0.5 }, { k: "reach", medianS: 30 }] },
     ],
     boss: { ref: "boss_kingpin", winP: 0.4, medianWinS: 60, patience: 5 },
-    area: { id: "harbour", w: 160, h: 160, cs: 8 },
+    area: { id: "harbour", w: 160, h: 160 },
     foes: ["thug"],
   },
 });
