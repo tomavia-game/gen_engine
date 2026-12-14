@@ -53,7 +53,16 @@ export function unspentCurrency(spec: GameSpec): string | null {
   return itemRead(spec, id) ? null : id;
 }
 
-/** Plain items (currency, quest) that nothing reads. */
+/** A quest item's text that asks the player to do something with it ("Bring it to…", "Show it to…"). */
+const ASKS_USE = /\b(bring|show|give|deliver|hand|use|trade|spend|return|take)\b/i;
+
+/**
+ * Plain items that nothing reads: a currency always (picking it up should buy something), a quest
+ * item only when its text asks the player to do something with it. A keepsake the story hands over
+ * ("The Last Letter: It is addressed to you.") is not a fault.
+ */
 export function unusedItems(spec: GameSpec): string[] {
-  return (spec.items ?? []).filter((i) => PLAIN_KINDS.has(i.kind) && !itemRead(spec, i.id)).map((i) => i.id);
+  return (spec.items ?? [])
+    .filter((i) => PLAIN_KINDS.has(i.kind) && (i.kind === "currency" || ASKS_USE.test(i.desc ?? "")) && !itemRead(spec, i.id))
+    .map((i) => i.id);
 }

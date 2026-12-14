@@ -2,6 +2,7 @@
  * Lock-and-key and win reachability, reported from the abstract state search.
  */
 import type { Ctx } from "./context";
+import { unusedItems } from "./uses";
 import { buildModel, INF, type Model } from "./solver/model";
 import { Engine, search, trace, type SearchResult, type Union } from "./solver/search";
 import { Explainer, formatWhy, type Why } from "./solver/explain";
@@ -127,6 +128,14 @@ export function checkProgress(ctx: Ctx): void {
     if ((model.itemSources.get(it.id) ?? []).length) return;
     ctx.add("item.unobtainable", `items[${ii}]`, `Nothing gives the player ${it.id}: no treasure beat, chest, drop, shop, start item or give_item names it.`,
       `Name it in a treasure or secret beat ref, a drop, a shop or a give_item action, or delete it.`);
+  });
+
+  // Plain items (currency, quest items) that nothing reads (round B, Straw Sentinel): picking them up does nothing.
+  const unused = new Set(unusedItems(spec));
+  spec.items.forEach((it, ii) => {
+    if (!unused.has(it.id)) return;
+    ctx.add("item.no_use", `items[${ii}]`, `Nothing reads ${it.id} (${it.kind}): no shop, gate, objective, condition, rule or recipe uses it, so picking it up does nothing.`,
+      it.kind === "currency" ? "Sell something for it in a shop, or make it a collectible the HUD counts." : "Use it in a quest objective, gate or delivery, or delete it.");
   });
 
   // Keys that open nothing.

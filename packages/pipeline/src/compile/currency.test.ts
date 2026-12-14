@@ -55,3 +55,27 @@ describe("a currency nothing spends (Straw Sentinel)", () => {
     expect(out.progression.currency).toBe("glim");
   });
 });
+
+describe("item text that promises experience (Straw Sentinel, fix 3)", () => {
+  it("verify warns; the template step says what the item does and drops the synopsis clause", async () => {
+    const { plainTextIssues } = await import("@gen/verify");
+    const { enforcePlainText } = await import("../text/templates");
+    const spec = strawSentinel();
+    spec.meta.synopsis = "You are Hollow Jack, a straw scarecrow. Survive 8 waves of crows in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. Then climb Stag Hill and defeat the Autumn Moon Stag.";
+    const codes = plainTextIssues(spec).filter((i) => i.code === "text.xp_promise").map((i) => i.path).sort();
+    expect(codes).toEqual(["items[" + spec.items.findIndex((i) => i.id === "glim") + "].desc", "meta.synopsis"].sort());
+    settleUnspentCurrency(spec, () => {});
+    enforcePlainText(spec);
+    expect(spec.items.find((i) => i.id === "glim")!.desc).toBe("The Harvest Seed counts toward your collection. Enemies drop it.");
+    expect(spec.meta.synopsis).toBe("You are Hollow Jack, a straw scarecrow. Survive 8 waves of crows in the Pumpkin Patch. Then climb Stag Hill and defeat the Autumn Moon Stag.");
+    expect(plainTextIssues(spec).filter((i) => i.code === "text.xp_promise")).toEqual([]);
+  });
+
+  it("no fixture promises experience from an item, and none has an unread plain item", async () => {
+    const { plainTextIssues, unusedItems } = await import("@gen/verify");
+    for (const [name, s] of Object.entries({ ...REGIONAL_FIXTURES, ...OPEN_FIXTURES })) {
+      expect(plainTextIssues(s).filter((i) => i.code === "text.xp_promise"), name).toEqual([]);
+      expect(unusedItems(s), name).toEqual([]);
+    }
+  });
+});
