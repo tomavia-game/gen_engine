@@ -22,6 +22,7 @@ import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport }
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
+import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
 import { obtainable } from "../compile/open/flesh/settle";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
@@ -505,18 +506,30 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
     const r = /^recipes\[(\d+)\]\.inputs\[(\d+)\]/.exec(i.path);
     if (r) inputs.push([Number(r[1]), Number(r[2])]);
   }
-  // A requirement loop or an unreachable win that survived compile: a tool chain that needs what only it can
-  // mine. Break it as compile does; else hand-mine the blocks the message names, else every natural block.
+  // A requirement loop or an unreachable win that survived compile may be a tool chain that needs what only it can
+  // mine. The tool ladder is kept whenever it can be (issue #34: an ice-shelf game lost every tier here to a win
+  // that a stray win action made unreachable, which flattening did not even cure):
+  // 1. break the first rung's cycle as compile does, then mend the ladder rung by rung (a block one tier lower, or
+  //    growing in front of the seal it sits behind);
+  // 2. a needed tool still out of reach: the blocks its chain lacks are mined by hand;
+  // 3. the ladder is whole: only a block the message names goes one tier lower; nothing names one, tiers stay.
   const loops = blocking(report).filter((i) => i.code === "progress.circular" || i.code === "win.unreachable");
   if (loops.length && s.blocks?.length) {
-    const c = breakToolCycles(s);
+    const code = loops[0]!.code;
+    const c = [...breakToolCycles(s), ...alignToolLadder(s, code)];
     changes.push(...c);
-    if (!c.length) {
-      const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
-      const named = natural.filter((b) => loops.some((i) => new RegExp(`\\b${b.id}\\b`).test(i.message)));
-      for (const b of named.length ? named : natural) {
-        changes.push(`block ${b.id} is mined by hand (tier ${b.tier} -> 0): ${loops[0]!.code}`);
+    const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
+    const need = neededTools(s);
+    const stuck = toolLadder(s).gaps.filter((g) => need.has(g.tool.id)).flatMap((g) => g.lacks);
+    if (stuck.length) {
+      for (const b of natural.filter((x) => x.drops.some((d) => stuck.includes(d.item)))) {
+        changes.push(`${minedLine(b.id, b.tier, 0)}: ${code}`);
         b.tier = 0;
+      }
+    } else if (!c.length) {
+      for (const b of natural.filter((x) => loops.some((i) => new RegExp(`\\b${x.id}\\b`).test(i.message)))) {
+        changes.push(`${minedLine(b.id, b.tier, b.tier - 1)}: ${code}`);
+        b.tier--;
       }
     }
   }
