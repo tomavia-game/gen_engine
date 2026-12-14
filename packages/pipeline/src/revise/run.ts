@@ -186,7 +186,7 @@ function bossFeel(bias: BossBias, before: BossBias): NonNullable<DiffOptions["bo
  * game would come back changed by today's engine in ways the creator never asked for (design review 1,
  * ruling 16).
  */
-export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections): Promise<{ ok: boolean; paths: string[] }> {
+export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections): Promise<{ ok: boolean; paths: string[]; had?: string[] }> {
   try {
     const first = build(run, original).spec;
     const baseline = carryOver(before, build(run, pinText(before, original, first)).spec);
@@ -195,7 +195,7 @@ export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: 
     const [was, now] = await Promise.all([runVerify(before, { staticOnly: true }), runVerify(baseline, { staticOnly: true })]);
     const had = new Set(blocking(was.report).map((i) => `${i.code}|${i.path}`));
     const broken = blocking(now.report).filter((i) => !had.has(`${i.code}|${i.path}`)).map((i) => `static ${i.code} ${i.path}`);
-    return { ok: !paths.length && !broken.length, paths: [...paths, ...broken] };
+    return { ok: !paths.length && !broken.length, paths: [...paths, ...broken], had: [...new Set(blocking(was.report).map((i) => i.code))] };
   } catch (err) {
     return { ok: false, paths: [`build: ${String((err as Error).message).slice(0, 120)}`] };
   }
@@ -394,9 +394,13 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const feel = { bossFeel: bossFeel(bias, carried) };
   const changes = capLines(diffSpecs(before, after, feel));
   if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
-  const outside = confineCheck(before, after, areas);
-  if (!outside.ok) {
-    debug.outside = outside.outside.slice(0, 20);
+  // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
+  // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
+  // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.
+  const engineFix = (path: string) => (same.had ?? []).includes("open.finale_open") && /^regions\{[^}]+\}\.connections\b/.test(path);
+  const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path));
+  if (outside.length) {
+    debug.outside = outside.slice(0, 20);
     return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   }
   // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
