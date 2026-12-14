@@ -14,6 +14,7 @@ import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes"
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
+import { applyControls } from "./compile/controls";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels, timeProfile } from "./providers/router";
@@ -254,6 +255,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
   const visual = await visualCheck(run, bundle);
   if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
+  // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
+  bundle.spec = applyControls(bundle.spec, input.controls);
   if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
   for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   const cost = meter.total();

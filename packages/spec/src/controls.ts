@@ -64,6 +64,33 @@ export function controlKind(spec: { open?: unknown; meta: { view: "side" | "top"
   return spec.open ? "open" : spec.meta.view;
 }
 
+/**
+ * Genre option ids of the design sheet that make an open world (`OPEN_GENRES` in
+ * @gen/design; the web app's controls test holds the two lists together). Listed here so
+ * the server, which does not depend on @gen/design, reads the answers the same way.
+ */
+export const OPEN_WORLD_GENRES: readonly string[] = ["city_sandbox", "survival_sandbox", "open_adventure"];
+
+/**
+ * The kind of game a design sheet's answers lead to, for controls; the sheet and the
+ * server share it. An open world when the answers say so (the view answer "open" of the
+ * fixture sheet, the open-world layout, an open-world genre); else the fixed view of the
+ * chosen genre when the caller knows it (`genreView`, from @gen/design's recipes: a
+ * recipe's view wins over the view answer, as in the pipeline); else the view answer.
+ * Null when the answers cannot tell a side view from a top view.
+ */
+export function controlKindOfAnswers(
+  answers: Readonly<Record<string, string | undefined>>,
+  genreView?: (genre: string) => "side" | "top" | undefined,
+): ControlKind | null {
+  const genre = answers.genre ?? "";
+  if (answers.view === "open" || answers.structure === "open_world" || OPEN_WORLD_GENRES.includes(genre)) return "open";
+  const fixed = genre && genreView ? genreView(genre) : undefined;
+  if (fixed) return fixed;
+  if (answers.view === "side" || answers.view === "top") return answers.view;
+  return null;
+}
+
 /* ------------------------------------------------------------- the actions */
 
 /**

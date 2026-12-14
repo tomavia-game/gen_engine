@@ -309,6 +309,32 @@ const screens = css`
 .gx-ctrl-row>span:first-child{font-weight:600}
 .gx-ctrl-keys{display:flex;gap:.25em;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-size:.95em}
 .gx-ctrl-keys em{font-style:normal;opacity:.5;font-size:.8em}
+/* Pause, Controls (screens/Controls.tsx) */
+.gx-ctl{width:min(46em,96cqw)}
+.gx-ctl-tabs,.gx-ctl-presets,.gx-ctl-opt{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
+.gx-ctl-chip{min-height:2.2em!important;padding:.3em .85em!important;font-size:.9em}
+.gx-ctl-chip .gx-icon{width:1em;height:1em}
+.gx-ctl-now{font-size:.72em;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.gx-ctl-opt>span{min-width:7em;font-weight:700}
+.gx-ctl-status{margin:0;min-height:1.4em;font-weight:600}
+.gx-ctl-status.is-bad,.gx-ctl-line.is-bad{color:#ff8a7a}
+.gx-ctl-line{margin:0;color:var(--gx-ink-dim);font-size:.85em}
+.gx-ctl-list{display:flex;flex-direction:column;gap:.6em;max-height:46cqh;overflow:auto;padding-right:.3em}
+.gx-ctl-group{display:flex;flex-direction:column}
+.gx-ctl-group .gx-ow-ctitle{font-size:.78em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gx-ink-dim);margin:.2em 0}
+.gx-ctl-name{display:flex;flex-direction:column}
+.gx-ctl-name small{font-weight:400;font-size:.78em;color:var(--gx-ink-dim)}
+.gx-ctl-row.is-capture{background:var(--gx-accent-soft);border-radius:var(--gx-btn-radius)}
+.gx-ctl-wait{opacity:1!important;font-size:.9em!important;font-weight:700;animation:gx-pulse 1s ease-in-out infinite alternate}
+.gx-ctl-cap{display:inline-flex;align-items:center;gap:.2em}
+.gx-ctl-x{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.6;cursor:pointer}
+.gx-ctl-x:focus,.gx-ctl-x:hover{opacity:1;background:var(--gx-accent-soft);outline:none}
+.gx-ctl-x .gx-icon{width:.8em;height:.8em}
+.gx-ctl-btn{min-height:1.9em!important;padding:.15em .7em!important;font-size:.82em}
+.gx-ctl-btn .gx-icon{width:.95em;height:.95em}
+.gx-ctl-foot{display:flex;flex-wrap:wrap;gap:.6em;align-items:flex-start}
+.gx-ctl-save{display:flex;flex-direction:column;gap:.3em;max-width:22em}
+.gx-ctl-touch{display:flex;flex-direction:column;gap:.7em}
 .gx-confirm{color:var(--gx-bad)}
 
 /* rotate hint */

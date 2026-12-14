@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTROL_ACTIONS, CONTROL_DEFAULTS, CONTROL_PRESETS, ControlsSpec, applyPreset, assignInput, boundActions, changedActions, clearInput,
-  controlActions, controlIssues, controlKind, controlsEmpty, controlsSummary, fitControls, inputLabel, inputLabels, matchingPreset,
+  controlActions, controlIssues, controlKind, controlKindOfAnswers, controlsEmpty, controlsSummary, fitControls, inputLabel, inputLabels, matchingPreset,
   mergeControls, presetControls, reservedInput, resolveControls, setBinding, sparseControls, validInput,
   type ControlDevice, type ControlKind,
 } from "./controls";
@@ -256,5 +256,18 @@ describe("the spec field", () => {
     const s = controlsSummary("side", { keyboard: { jump: ["KeyZ"] } }, { gamepad: { dash: ["A"], jump: ["B"] }, touch: { stick: "right" } });
     expect(s).toEqual({ kind: "side", game: { keyboard: ["jump"], gamepad: [], touch: false }, player: { keyboard: [], gamepad: ["jump", "dash"], touch: true } });
     expect(JSON.stringify(s)).not.toContain("KeyZ");
+  });
+});
+
+describe("the kind a design sheet's answers lead to", () => {
+  it("reads open worlds, a genre's fixed view, then the view answer", () => {
+    expect(controlKindOfAnswers({ view: "open" })).toBe("open");
+    expect(controlKindOfAnswers({ genre: "city_sandbox", view: "side" })).toBe("open");
+    expect(controlKindOfAnswers({ genre: "action_platformer", structure: "open_world" })).toBe("open");
+    expect(controlKindOfAnswers({ view: "top" })).toBe("top");
+    expect(controlKindOfAnswers({ genre: "dungeon_crawler", view: "side" }, (g) => (g === "dungeon_crawler" ? "top" : undefined))).toBe("top");
+    expect(controlKindOfAnswers({ genre: "story_adventure", view: "side" }, () => undefined)).toBe("side");
+    expect(controlKindOfAnswers({ genre: "story_adventure" })).toBeNull();
+    expect(controlKindOfAnswers({})).toBeNull();
   });
 });
