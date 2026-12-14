@@ -43,7 +43,7 @@ When the player talks to someone again, restate the current step in one line: "T
 
 ## Choices
 
-Each choice text says what it does: "Give her the Pearl (she opens the gate)", "Keep the Pearl (sell it later)", "Fight the Warden now". Never two choices that read the same or hide their result.
+Each choice text names only the action: "Give her the Pearl", "Keep the Pearl", "Fight the Warden now". No brackets and no result in the label: the consequence is shown after the player chooses, in the next line or the engine's toast ("She opens the gate."). Never two choices that read the same.
 
 ## Bosses
 
@@ -65,7 +65,7 @@ Barks are what a named character calls out as the player walks past; bystander l
 - [ ] Are the target and the place named with the game's names?
 - [ ] Does a shopkeeper name at least one item and what it does?
 - [ ] Does a repeat visit restate the current step?
-- [ ] Does each choice say its consequence?
+- [ ] Does each choice name only the action, with its consequence shown after it is chosen?
 - [ ] Does the boss say one thing about how to beat its attacks?
 - [ ] No line that is only an interjection, a tic, an ellipsis or a riddle?
 - [ ] Barks and bystander lines are small talk, never an instruction?

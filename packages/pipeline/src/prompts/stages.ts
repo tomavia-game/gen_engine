@@ -314,7 +314,7 @@ const OPEN_NARRATIVE = `# This game is an open world with a story in acts
 These rules replace the node counts above.
 - Missions are offered by their givers on the map, not by dialogue: never start_quest a mission. The engine writes every mission's steps. A giver briefs their mission in character: what, where and what the player gets, with the step's exact names, then why it matters to them. Never contradict the step, never name a different target or place.
 - Conversations follow the story: conditional starts (quest active or done on the giver's missions, the story's choice flags) so a giver says something new before, during and after each of their missions, ending with one plain start. 4-8 nodes per character, up to 12 for a giver of several missions, at most six conditional starts.
-- The story bible's choices: offer each in the named character's conversation as two or three choices whose do sets the flag (set_flag with the bible's flag) and whose text says the consequence. Later lines, starts and barks react to that flag, so the choice is seen.
+- The story bible's choices: offer each in the named character's conversation as two or three choices whose do sets the flag (set_flag with the bible's flag) and whose text names only the action; the next line says the consequence. Later lines, starts and barks react to that flag, so the choice is seen.
 - Barks: 2-4 per named character, under 100 characters, in their voice: one everyday greeting (when always) and lines that react to a choice flag or to a mission done or active. A bark is never an instruction or the next step; the engine shows those.
 - The rival taunts and threatens in their own voice, and at least one of their lines reacts to what the player has done.`;
 
