@@ -110,33 +110,53 @@ export interface StateImageHost {
   files: ReadonlyMap<string, Uint8Array>;
 }
 
+/** Images already asked for (started right after the early sprites, `act.ts startStateImages`), by `<slot>|<frame>`. */
+export type ReadyImages = Map<string, Promise<Uint8Array | undefined>>;
+export const readyKey = (e: Pick<EarnedImage, "slot" | "frame">) => `${e.slot}|${e.frame}`;
+
+/** Why an earned image cannot be asked for now, or undefined when it was taken from the allowance. */
+export function takeFor(run: Run, e: EarnedImage, host: StateImageHost): VisualStateImage["how"] | undefined {
+  if (!host.files.has(e.slot)) return "failed";
+  if (!run.deadline.has(60_000)) return "deadline";
+  if (!host.takeImage()) return "budget";
+  return undefined;
+}
+
+/** One state image: an edit of the sprite. Undefined when the call failed or was refused (never asked again in other words). */
+export async function editImage(run: Run, spec: GameSpec, e: EarnedImage, file: Uint8Array): Promise<Uint8Array | undefined> {
+  try {
+    const img = await timed(run, "state_images", () => run.models.image({
+      label: `state:${e.slot}#${e.frame}`, prompt: statePrompt(e, spec.meta.view), size: "1024x1024", quality: "medium", transparent: true, format: "png",
+      timeoutMs: run.deadline.callTimeout(90_000, 20_000), images: [{ mediaType: "image/webp", base64: Buffer.from(file).toString("base64") }],
+    }));
+    return img.bytes;
+  } catch (err) {
+    run.log(`[state image ${e.slot} ${e.frame}] failed: ${String((err as Error).message).slice(0, 200)}`);
+    return undefined;
+  }
+}
+
 /**
  * Make the earned images (when `on`), write them into the bundle's assets as frames of their base asset, and
- * report each. With `on` false nothing is called and every earned state is reported `off`.
+ * report each. Images already asked for (`ready`) are used, not asked again. With `on` false nothing is called
+ * and every earned state is reported `off`.
  */
-export async function makeStateImages(run: Run, spec: GameSpec, resolved: ResolvedAssets, earned: EarnedImage[], host: StateImageHost, on: boolean): Promise<VisualStateImage[]> {
+export async function makeStateImages(run: Run, spec: GameSpec, resolved: ResolvedAssets, earned: EarnedImage[], host: StateImageHost, on: boolean, ready: ReadyImages = new Map()): Promise<VisualStateImage[]> {
   const report = (e: EarnedImage, how: VisualStateImage["how"], frame?: string): VisualStateImage => ({ state: e.need.state, subject: e.need.subject, slot: e.slot, how, ...(frame ? { frame } : {}) });
   if (!on) return earned.map((e) => report(e, "off"));
   const out: VisualStateImage[] = [];
-  const go: EarnedImage[] = [];
+  const go: { e: EarnedImage; bytes: Promise<Uint8Array | undefined> }[] = [];
   for (const e of earned) {
-    if (!host.files.has(e.slot)) out.push(report(e, "failed"));
-    else if (!run.deadline.has(60_000)) out.push(report(e, "deadline"));
-    else if (!host.takeImage()) out.push(report(e, "budget"));
-    else go.push(e);
-  }
-  const made = await Promise.all(go.map(async (e) => {
-    try {
-      const img = await timed(run, "state_images", () => run.models.image({
-        label: `state:${e.slot}#${e.frame}`, prompt: statePrompt(e, spec.meta.view), size: "1024x1024", quality: "medium", transparent: true, format: "png",
-        timeoutMs: run.deadline.callTimeout(90_000, 20_000), images: [{ mediaType: "image/webp", base64: Buffer.from(host.files.get(e.slot)!).toString("base64") }],
-      }));
-      return { e, bytes: img.bytes };
-    } catch (err) {
-      run.log(`[state image ${e.slot} ${e.frame}] failed: ${String((err as Error).message).slice(0, 200)}`);
-      return { e, bytes: undefined };
+    const early = ready.get(readyKey(e));
+    if (early) {
+      go.push({ e, bytes: early });
+      continue;
     }
-  }));
+    const why = takeFor(run, e, host);
+    if (why) out.push(report(e, why));
+    else go.push({ e, bytes: editImage(run, spec, e, host.files.get(e.slot)!) });
+  }
+  const made = await Promise.all(go.map(async (g) => ({ e: g.e, bytes: await g.bytes })));
   // One atlas per base asset: the base frame, then each new pose to its right.
   const bySlot = new Map<string, { e: EarnedImage; bytes: Uint8Array }[]>();
   for (const m of made) {

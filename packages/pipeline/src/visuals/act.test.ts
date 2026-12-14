@@ -13,7 +13,7 @@ import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { libraryManifest } from "../testing/stateArt";
 import { AssetJob } from "../assets/resolve";
-import { actOnPlan, planReport } from "./act";
+import { actOnPlan, planReport, startStateImages } from "./act";
 import { earnedStateImages, frameShare } from "./stateImages";
 import { planVisuals } from "./plan";
 
@@ -39,11 +39,12 @@ async function stage(env: Record<string, string>) {
   } as unknown as Run;
   const job = new AssetJob(run);
   job.startEarly(odd);
+  const ready = startStateImages(run, job, odd);
   const fin = await job.finish(odd);
   const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: {} };
-  const acts = await actOnPlan(run, job, bundle);
+  const acts = await actOnPlan(run, job, bundle, ready);
   const report = planReport(run, job, bundle, acts, []);
-  return { bundle, acts, report, requests, stored, run };
+  return { bundle, acts, report, requests, stored, run, ready };
 }
 
 describe("the rule's inputs", () => {
@@ -72,10 +73,13 @@ describe("acting on the visual plan", () => {
   });
 
   it("switched on with room: edits the sprite into its earned poses and writes them as frames of the base asset", async () => {
-    const { acts, report, requests, bundle, stored } = await stage({ PIPELINE_STATE_IMAGES: "1", MAX_IMAGES_PER_GAME: "10", MAX_USD_PER_GAME: "5" });
+    const { acts, report, requests, bundle, stored, ready } = await stage({ PIPELINE_STATE_IMAGES: "1", MAX_IMAGES_PER_GAME: "10", MAX_USD_PER_GAME: "5" });
     const made = acts.stateImages.filter((s) => s.how === "made");
     expect(made.map((s) => `${s.state} ${s.subject}`)).toContain("player.hurt player");
     // An edit of the sprite: the request carries the base image.
+    // Asked once, right after the early sprites, and used at the end.
+    expect(requests.filter((r) => r.label === "state:player#hurt")).toHaveLength(1);
+    expect(ready.has("player|hurt")).toBe(true);
     const edit = requests.find((r) => r.label === "state:player#hurt")!;
     expect(edit.images?.[0]?.mediaType).toBe("image/webp");
     expect(edit.prompt).toMatch(/same character/i);

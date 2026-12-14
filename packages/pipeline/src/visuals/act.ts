@@ -10,17 +10,21 @@
  *      hero, bosses and three signature enemies the picker judged poor; this catches the slots it judged a fit
  *      that are the wrong kind of thing, and the named characters it never considers.
  *   2. the state images the rule in stateImages.ts earns.
+ * The state images of sprites the early pass made start as soon as those sprites exist (`startStateImages`,
+ * right after `AssetJob.startEarly` in run.ts), so they run alongside the fill stages instead of after the
+ * whole job: at the end a regional job has less than the 60 s an image needs (the first real job reported
+ * every earned state `deadline`). They take from the allowance before step 1, which runs on the final spec.
  * Without the switch nothing here calls a model: the plan only reports what it would make (`how: "off"`), so
  * the default path's images, prompts and spec are unchanged.
  */
-import type { AssetManifest, GameBundle, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
+import type { AssetManifest, GameBundle, GameSpec, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
 import type { AssetJob } from "../assets/resolve";
 import { applyToSpec } from "../assets/resolve";
 import { entitySlots } from "../assets/slots";
 import type { Run } from "../stages/context";
 import { baseCoverage, generatable, type BaseInput, type BaseResult } from "./base";
 import { planVisuals, reconcileVisualIssues } from "./plan";
-import { earnedStateImages, makeStateImages } from "./stateImages";
+import { earnedStateImages, editImage, makeStateImages, readyKey, takeFor, type ReadyImages } from "./stateImages";
 import type { Issue } from "@gen/spec";
 
 /** The least prominence (base.ts) a slot needs for the plan to spend an image on it: people, animals and everything above. */
@@ -48,8 +52,38 @@ export interface PlanActs {
   spent: string[];
 }
 
+const prominence = (s: string) => (s === "player" ? 100 : s.startsWith("boss:") ? 80 : s.startsWith("enemy:") ? 50 : 0);
+
+/**
+ * Start the state images of the sprites the early pass makes, from the preview spec, in the background. Empty
+ * without the switch. `actOnPlan` uses what is still earned on the final spec and makes the rest if time allows.
+ */
+export function startStateImages(run: Run, job: AssetJob, preview: GameSpec): ReadyImages {
+  const ready: ReadyImages = new Map();
+  if (!stateImagesOn(run.host.env)) return ready;
+  const started = job.earlyPass().then(() => {
+    const v = job.planView();
+    // The sprites made so far, as a bundle would carry them: enough to see which poses they lack.
+    const made: ResolvedAssets = { base: "", slots: {}, assets: {} } as unknown as ResolvedAssets;
+    for (const [k, g] of v.generated) {
+      if (k === "titlecard") continue;
+      made.slots[k] = g.slot;
+      made.assets[g.asset.id] = g.asset;
+    }
+    const plan = planVisuals(preview, made, v.manifest);
+    for (const e of earnedStateImages(preview, plan, made, v.manifest, prominence)) {
+      if (takeFor(run, e, { takeImage: () => job.takeImage(), files: v.files })) continue;
+      ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!));
+    }
+  });
+  // Keys are filled once the early pass is done; actOnPlan waits for that through this entry.
+  ready.set("", started.then(() => undefined, () => undefined));
+  return ready;
+}
+
 /** Spend the allowance on wrong-kind and poor base slots, then on earned state images (only with the switch on). */
-export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle): Promise<PlanActs> {
+export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle, ready: ReadyImages = new Map()): Promise<PlanActs> {
+  await ready.get("");
   const on = stateImagesOn(run.host.env);
   const view = job.planView();
   const lib = view.manifest;
@@ -78,9 +112,11 @@ export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle): Pr
   }
   const prelim = planVisuals(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets));
   const files = job.planView().files;
-  const prominence = (s: string) => (s === "player" ? 100 : s.startsWith("boss:") ? 80 : s.startsWith("enemy:") ? 50 : 0);
   const earned = earnedStateImages(bundle.spec, prelim, bundle.assets, lib, prominence);
-  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), files }, on);
+  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), files }, on, ready);
+  const used = new Set(earned.map(readyKey));
+  const unused = [...ready.keys()].filter((k) => k && !used.has(k));
+  if (unused.length) run.log(`[visuals] state images started early but no longer earned on the final spec: ${unused.join(", ")}`);
   if (earned.length) run.log(`[visuals] state images ${on ? "" : "(off) "}${stateImages.map((s) => `${s.state} ${s.subject}: ${s.how}`).join(", ")}`);
   return { stateImages, spent };
 }

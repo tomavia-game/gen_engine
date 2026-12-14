@@ -321,6 +321,11 @@ export class AssetJob {
     return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate() };
   }
 
+  /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */
+  earlyPass(): Promise<void> {
+    return this.early ?? Promise.resolve();
+  }
+
   /** Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left. */
   takeImage(): boolean {
     if (!this.canGenerate()) return false;
