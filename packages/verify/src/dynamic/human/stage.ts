@@ -151,6 +151,12 @@ const OUTER_LIMIT = 20;
 
 const LABEL: Record<Difficulty, string> = { relaxed: "a relaxed", standard: "a balanced", tough: "a tough" };
 const WHO: Record<HumanProfile["id"], string> = { newcomer: "newcomer", average: "average player", practised: "practised player" };
+/** What kind of test player each profile is, in the creator's line (said once, in brackets). */
+const KIND: Record<HumanProfile["id"], string> = {
+  newcomer: "new to games: reacts slowly, makes many mistakes, a few tries",
+  average: "average skill: reacts later than a bot, makes mistakes, a limited number of tries",
+  practised: "practised: reacts quickly, makes few mistakes, many tries",
+};
 const ordinal = (n: number) => (n <= 1 ? "first" : n === 2 ? "second" : n === 3 ? "third" : `${n}th`);
 
 /** One plain sentence for the creator. */
@@ -170,7 +176,13 @@ export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: Human
 function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished: string, untested: readonly string[], skip: readonly string[]): string {
   bosses = bosses.filter((b) => !skip.includes(b.ref));
   const head = `Playtested for ${LABEL[difficulty]} game`;
-  const who = `our ${WHO[profile.id]}`;
+  // Says what kind of test player it was, once; never a claim about people (integration review, wording).
+  let introduced = false;
+  const who = () => {
+    if (introduced) return "our test player";
+    introduced = true;
+    return `our test player (${KIND[profile.id]})`;
+  };
   const judged = bosses.filter((b) => b.verdict !== "unproven");
   const last = judged[judged.length - 1];
   const name = (ref: string) => spec.bosses.find((b) => b.id === ref)?.name ?? ref;
@@ -178,27 +190,33 @@ function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanPro
   if (last) {
     const hard = judged.find((b) => b.verdict === "hard");
     // A fight usually won, but later than the difficulty allows (human.boss_floor_hard), says so rather than "could not beat".
-    if (hard && hard.wonShare >= HUMAN_PASS[difficulty].winShare && hard.tries <= HUMAN_PASS[difficulty].tries[1]) parts.push(`${who} usually beat ${name(hard.ref)} only on the ${ordinal(Math.round(hard.tries))} try (too late for ${LABEL[difficulty]} game)`);
-    else if (hard) parts.push(`${who} could not beat ${name(hard.ref)} in ${tries(Math.max(1, Math.round(hard.tries) - 1))}`);
-    else parts.push(`${who} beat ${name(last.ref)} on the ${ordinal(Math.round(last.tries))} try in a test fight`);
+    if (hard && hard.wonShare >= HUMAN_PASS[difficulty].winShare && hard.tries <= HUMAN_PASS[difficulty].tries[1]) parts.push(`${who()} usually beat ${name(hard.ref)} only on the ${ordinal(Math.round(hard.tries))} try (too late for ${LABEL[difficulty]} game)`);
+    else if (hard) parts.push(`${who()} could not beat ${name(hard.ref)} in ${tries(Math.max(1, Math.round(hard.tries) - 1))}`);
+    else parts.push(`${who()} beat ${name(last.ref)} on the ${ordinal(Math.round(last.tries))} try in a test fight`);
   }
+  const played = !!unfinished && unfinished !== "skipped";
   if (minutes > 0) {
     // The fight was then met again inside a whole, won playthrough: say the simpler thing.
     if (parts.length && !judged.some((b) => b.verdict === "hard")) parts[0] = parts[0]!.replace(" in a test fight", "");
-    parts.push(`${last ? "" : `${who} `}finished in about ${Math.max(1, Math.round(minutes))} minutes`);
-  } else if (unfinished && unfinished !== "skipped") parts.push(`${last ? "" : `${who} `}${last ? "but " : ""}${unfinished}`);
-  else if (unfinished === "skipped" && last) parts.push("the whole game was not played through as that player for lack of time");
+    parts.push(`${last ? "" : `${who()} `}finished in about ${Math.max(1, Math.round(minutes))} minutes`);
+  } else if (played) parts.push(`${last ? "" : `${who()} `}${last ? "but " : ""}${unfinished}`);
+  else if (unfinished === "skipped" && last) parts.push("the whole game was not played through for lack of time");
   // A boss whose test fights were cut (the clock, or the fighting budget on some seeds) is named: the line must not
-  // read as a whole game played when a fight in it was never tested, or only partly.
-  const cutNames = [...untested, ...bosses.filter((b) => b.verdict === "unproven" && !untested.includes(b.ref)).map((b) => b.ref)].map(name);
-  if (cutNames.length) {
-    const rest = `${cutNames.join(" and ")} ${cutNames.length > 1 ? "were" : "was"} not fully tested for lack of time${minutes > 0 ? "" : `, and the whole game was not played through as ${parts.length ? "that player" : who}`}`;
-    return `${head}: ${parts.length ? `${parts.join(" and ")}, but ` : ""}${rest}.`;
+  // read as a whole game played when a fight in it was never tested, or only partly. A game that was played and lost
+  // says what happened (above), never "not played through" (integration review, A6).
+  const never = untested.map(name);
+  const partly = bosses.filter((b) => b.verdict === "unproven" && !untested.includes(b.ref)).map((b) => name(b.ref));
+  if (never.length || partly.length) {
+    const said: string[] = [];
+    if (never.length) said.push(`${never.join(" and ")} ${never.length > 1 ? "were" : "was"} not tested with ${who()}`);
+    if (partly.length) said.push(`${partly.join(" and ")} ${partly.length > 1 ? "were" : "was"} not fully tested for lack of time`);
+    const tail = minutes > 0 || played ? "" : `, and the whole game was not played through`;
+    return `${head}: ${parts.length ? `${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}, but ` : ""}${said.join(", and ")}${tail}.`;
   }
-  if (!parts.length) return verdict === "unproven" ? `${head}: there was no time to play it through as ${who}.` : `${head}.`;
+  if (!parts.length) return verdict === "unproven" ? `${head}: there was no time to play it through with ${who()}.` : `${head}.`;
   // An honest label: a fight that had to be made easier than written is said to be so.
   const eased = judged.filter((b) => b.eased && b.verdict !== "hard").map((b) => name(b.ref));
-  const tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because that player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
+  const tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because our test player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
   return `${head}: ${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}.${tail}`;
 }
 

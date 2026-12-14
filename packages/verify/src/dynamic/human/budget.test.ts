@@ -85,9 +85,9 @@ describe("what the creator is told", () => {
     const two = structuredClone(spec);
     two.bosses.push({ ...structuredClone(two.bosses[0]!), id: "second", name: "The Second" });
     expect(humanLine(two, "tough", HUMAN.practised, [ok], 0, "unproven", "", ["second"]))
-      .toBe(`Playtested for a tough game: our practised player beat ${name} on the second try in a test fight, but The Second was not fully tested for lack of time, and the whole game was not played through as that player.`);
+      .toBe(`Playtested for a tough game: our test player (practised: reacts quickly, makes few mistakes, many tries) beat ${name} on the second try in a test fight, but The Second was not tested with our test player, and the whole game was not played through.`);
     const part: HumanBossResult = { ...ok, verdict: "unproven", judged: 1 };
-    expect(humanLine(spec, "standard", HUMAN.average, [part], 0, "unproven")).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through as our average player.`);
+    expect(humanLine(spec, "standard", HUMAN.average, [part], 0, "unproven")).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through.`);
   });
 
   it("says one try, not one tries", () => {
@@ -95,12 +95,16 @@ describe("what the creator is told", () => {
   });
 
   it("says finished only after a won playthrough", () => {
-    expect(humanLine(spec, "standard", HUMAN.average, [ok], 7.3, "ok")).toBe(`Playtested for a balanced game: our average player beat ${name} on the second try and finished in about 7 minutes.`);
+    expect(humanLine(spec, "standard", HUMAN.average, [ok], 7.3, "ok")).toBe(`Playtested for a balanced game: our test player (average skill: reacts later than a bot, makes mistakes, a limited number of tries) beat ${name} on the second try and finished in about 7 minutes.`);
   });
 
   it("says what happened when the person gave up or got stuck, and never the word finished", () => {
     const gaveUp = humanLine(spec, "standard", HUMAN.average, [ok], 0, "unproven", `gave up on ${name} after 6 tries when playing the whole game`);
-    expect(gaveUp).toBe(`Playtested for a balanced game: our average player beat ${name} on the second try in a test fight, but gave up on ${name} after 6 tries when playing the whole game.`);
+    expect(gaveUp).toBe(`Playtested for a balanced game: our test player (average skill: reacts later than a bot, makes mistakes, a limited number of tries) beat ${name} on the second try in a test fight, but gave up on ${name} after 6 tries when playing the whole game.`);
+    // Played and lost, with a boss partly tested: says what happened, never "not played through" (A6).
+    const both = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven", judged: 1 }], 0, "unproven", `gave up on ${name} after 6 tries when playing the whole game`);
+    expect(both).toMatch(/gave up on .* when playing the whole game/);
+    expect(both).not.toMatch(/not played through/);
     const stuck = humanLine(spec, "standard", HUMAN.average, [ok], 0, "unproven", "did not get to the end when playing it through");
     expect(stuck).not.toMatch(/finished/);
     expect(stuck).toMatch(/did not get to the end/);
@@ -109,18 +113,30 @@ describe("what the creator is told", () => {
   it("says so when the whole game was not played for lack of time", () => {
     const line = humanLine(spec, "standard", HUMAN.average, [ok], 0, "unproven", "skipped");
     expect(line).not.toMatch(/finished in/);
-    expect(line).toMatch(/was not played through as that player for lack of time/);
+    expect(line).toMatch(/the whole game was not played through for lack of time/);
   });
 
   it("says so when a fight had to be made easier than written", () => {
     const line = humanLine(spec, "tough", HUMAN.practised, [{ ...ok, eased: true }], 4, "ok");
-    expect(line).toBe(`Playtested for a tough game: our practised player beat ${name} on the second try and finished in about 4 minutes. ${name} was made easier than written, because that player could not beat it as written.`);
+    expect(line).toBe(`Playtested for a tough game: our test player (practised: reacts quickly, makes few mistakes, many tries) beat ${name} on the second try and finished in about 4 minutes. ${name} was made easier than written, because our test player could not beat it as written.`);
     expect(humanLine(spec, "tough", HUMAN.practised, [ok], 4, "ok")).not.toMatch(/easier than written/);
   });
 
   it("an unproven boss is not called beaten", () => {
     const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven", judged: 0 }], 0, "unproven");
-    expect(line).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through as our average player.`);
+    expect(line).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through.`);
     expect(line).not.toMatch(/beat/);
+  });
+
+  it("names the test player and what kind once, never a claim about people", () => {
+    const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", wonShare: 0 }], 0, "hard", "", ["x"]);
+    expect(line.match(/\(/g)?.length).toBe(1);
+    expect(line).toMatch(/our test player \(average skill/);
+    expect(line).not.toMatch(/our average player|people/);
+  });
+
+  it("says a boss shipped eased after a cut search is untested (integration ruling 1)", () => {
+    const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven" }], 0, "unproven", "", [], [ref]);
+    expect(line).toContain(`${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version.`);
   });
 });
