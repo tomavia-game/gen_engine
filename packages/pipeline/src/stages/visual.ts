@@ -25,11 +25,17 @@ export function parseDataUrl(dataUrl: string): ImageInput | null {
   return m ? { mediaType: m[1]!.toLowerCase(), base64: m[2]! } : null;
 }
 
+/** How long the stage waits for the host's screenshots, given the time left in the run. */
+export function visualWaitMs(remainingMs: number): number {
+  return Math.max(5_000, Math.min(100_000, remainingMs - 15_000));
+}
+
 export async function visualCheck(run: Run, bundle: GameBundle): Promise<VisualResult> {
   if (!run.deadline.has(25_000)) return { applied: [], skipped: "behind schedule" };
   let shots;
   try {
-    shots = await withTimeout(run.host.requestShots(bundle), Math.max(5_000, Math.min(45_000, run.deadline.remaining() - 15_000)), "requestShots");
+    // Up to 100 s: the server waits 25 s, or up to 90 s once the client said it started (SHOTS_LIMITS).
+    shots = await withTimeout(run.host.requestShots(bundle), visualWaitMs(run.deadline.remaining()), "requestShots");
   } catch {
     return { applied: [], skipped: "client did not answer in time" };
   }
