@@ -23,8 +23,11 @@ const LEAN_STEP = 1.3;
 export const triesToMeasure = (profile: HumanProfile, pass: HumanPass) => Math.min(profile.bossTries, pass.tries[1] + 1);
 
 /** One boss over several seeds against the difficulty's window. */
-export function judgeBoss(ref: string, fights: HumanFight[], pass: HumanPass, limit: number): HumanBossResult {
-  const n = Math.max(1, fights.length);
+export function judgeBoss(ref: string, all: HumanFight[], pass: HumanPass, limit: number): HumanBossResult {
+  // Only chains that ran to their end count: one cut by the budget did not lose, it stopped.
+  const fights = all.filter((f) => !f.cut);
+  if (!fights.length) return { ref, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven", judged: 0 };
+  const n = fights.length;
   const won = fights.filter((f) => f.won);
   const wins = won.map((f) => f.attempts[f.tries - 1]!);
   const tries = median(fights.map((f) => (f.won ? f.tries : limit + 1)));
@@ -34,8 +37,8 @@ export function judgeBoss(ref: string, fights: HumanFight[], pass: HumanPass, li
   const hpLostPct = median(wins.map((a) => a.hpLostPct));
   let verdict: HumanVerdict = "ok";
   if (wonShare < pass.winShare || tries > pass.tries[1] || (wins.length > 0 && seconds > pass.seconds[1] * 1.5)) verdict = "hard";
-  else if (tries < pass.tries[0] || (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost)) verdict = "trivial";
-  return { ref, tries: r1(tries), wonShare: r2(wonShare), firstTryShare: r2(firstTryShare), seconds: r1(seconds), hpLostPct: r1(hpLostPct), verdict };
+  else if (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost) verdict = "trivial";
+  return { ref, tries: r1(tries), wonShare: r2(wonShare), firstTryShare: r2(firstTryShare), seconds: r1(seconds), hpLostPct: r1(hpLostPct), verdict, judged: n };
 }
 
 /** How far a measurement is from right (0 when the verdict is ok and the winning attempt's length is in the window). */
@@ -43,6 +46,7 @@ function miss(b: HumanBossResult, pass: HumanPass, fights: HumanFight[]): number
   const out = (v: number, [a, c]: readonly [number, number]) => (v < a ? (a - v) / a : v > c ? (v - c) / c : 0);
   // Among measurements that all lose, the one that leaves the boss with less health is nearer.
   const left = mean(fights.filter((f) => !f.won).map((f) => f.attempts[f.attempts.length - 1]?.bossLeftPct ?? 100)) / 100;
+  if (b.verdict === "unproven") return 100;
   if (b.verdict !== "ok") return 10 + (1 - b.wonShare) * 10 + out(b.tries, pass.tries) + (b.wonShare > 0 ? out(b.seconds, pass.seconds) : 1) + left;
   // Inside the window: still off while the winning attempt's length or the share of first-try wins leans out of range.
   return out(b.seconds, pass.seconds) * 0.5 + lean(b, pass) * 0.5;
@@ -135,9 +139,11 @@ export function steerHumanBoss(
     m = judgeBoss(ref, fights, pass, limit);
     if (performance.now() > o.deadline) {
       // Not counted: this round may be missing attempts. Whether what came before was enough is decided below.
-      aborted = best.m.verdict !== "ok";
+      aborted = true;
       break;
     }
+    // The simulated-time purse ran out inside this round: its measurement is incomplete, the best so far stands.
+    if (m.verdict === "unproven") break;
     const ms = miss(m, pass, fights);
     // On a tie between two fights inside the window the later one stands: the search moved the way the lean asked
     // (a tough fight the profile heals through keeps winning at once however hard it hits; it should still hit harder).

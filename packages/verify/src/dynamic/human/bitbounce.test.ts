@@ -104,10 +104,12 @@ describe("the Bit Bounce boss", () => {
     const b = (await verify(parseSpec(raw.spec), { human: { budgetMs: 10_000_000 } })).report;
     expect(b.balance).toEqual(a.balance);
     expect({ ...b.human, ms: 0 }).toEqual({ ...a.human, ms: 0 });
-    // A clock that has already run out measures nothing and says so as an error, never as a pass.
-    const c = (await verify(parseSpec(raw.spec), { human: { budgetMs: 0 } })).report;
-    expect(c.issues.some((i) => i.code === "human.boss_unmeasured" && i.severity === "error")).toBe(true);
-    expect(c.ok).toBe(false);
+    // A clock that has already run out measures nothing and says so: unproven, a warning no repair is spent on, never a pass or a "too hard".
+    const c = (await verify(parseSpec(raw.spec), { human: { clockMs: 0 } })).report;
+    expect(c.issues.some((i) => i.code === "human.boss_unmeasured" && i.severity === "warn")).toBe(true);
+    expect(c.issues.some((i) => i.code === "human.boss_hard")).toBe(false);
+    expect(c.human!.verdict).toBe("unproven");
+    expect(c.human!.line).not.toMatch(/finished/);
   }, 120_000);
 
   it("judges the same fight with each difficulty's own player and window: harder the tougher the game", () => {

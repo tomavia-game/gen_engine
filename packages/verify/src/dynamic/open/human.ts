@@ -77,16 +77,24 @@ export function humanOpenFight(spec: GameSpec, world: BuiltWorld, start: BossSta
   const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed });
   const attempts: FightSample[] = [];
   const tries = o.tries ?? profile.bossTries;
+  let cut: HumanFight["cut"];
   for (let i = 0; i < tries; i++) {
-    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) break;
-    if (i > 0 && o.purse && o.purse.seconds <= 0) break;
+    // Cut by the clock or the simulated-time purse: incomplete, and not to be judged as lost (human/fight.ts).
+    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) {
+      cut = "clock";
+      break;
+    }
+    if (i > 0 && o.purse && o.purse.seconds <= 0) {
+      cut = "purse";
+      break;
+    }
     const a = humanOpenAttempt(spec, world, start, balance, human, seed * 131 + i, o.cap ?? HUMAN_OPEN.fightCap);
     if (o.purse) o.purse.seconds -= a.seconds;
     attempts.push(a);
     if (a.won) break;
     if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
   }
-  return { ref: start.ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human };
+  return { ref: start.ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human, ...(cut ? { cut } : {}) };
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10;

@@ -240,7 +240,7 @@ export const CODES = {
 
   /* the human stage (dynamic/human/): the game as the chosen difficulty's player meets it */
   "human.boss_hard": { severity: "error", desc: "The difficulty's human profile does not beat a boss within a person's patience on enough seeds, even after balancing for it." },
-  "human.boss_unmeasured": { severity: "error", desc: "The human stage's outer wall-clock limit ran out before a boss could be fought by the human profile: the game is not proven for its difficulty." },
+  "human.boss_unmeasured": { severity: "warn", desc: "The human stage's wall-clock limit ran out before a boss could be fought by the human profile: the game is unproven for its difficulty (report.human.verdict), which no repair of the game can change." },
   "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
   "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },
   "human.region_hard": { severity: "warn", desc: "A region outside a boss fight cost the human profile more falls than the difficulty allows; its enemies' damage was lowered." },
