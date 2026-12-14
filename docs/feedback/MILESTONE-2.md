@@ -57,3 +57,6 @@ Added for this milestone:
 | Experience pickups in survivor games | the engine has none; the text no longer promises them | after round C |
 | The repair of text that promises what the mechanics do not keep | off; its checks report | after its hits on rounds A and B are judged |
 | Round B's hotel mystery and sky-islands prompts on the live site | both failed on Milestone 1; proved on their stored records | remade on a day with a free slot |
+| An edit that adds to an open world (a mission, a chase, tougher patrols) | refused on the Milestone 1 build with a sentence that is false for a new game (20:00 UTC, two of two requests on Rain Ring Courier) | stream E's tip if its cause and fix are proven by 23:00 UTC; else listed here as not met and first after round C |
+| An edit that adds a puzzle or changes terrain in a regional game | one of one refused as "changed parts you did not ask about" (The Drowned Archive) | the same |
+| What a published edit really changed | two edits of Straw Sentinel were published; their change lists are not yet checked against play | the study stream, before round C |

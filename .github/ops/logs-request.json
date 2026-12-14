@@ -1,9 +1,4 @@
 {
-  "note": "2026-12-14 the build record of the study job rev-ringside-2",
-  "group": "worker",
-  "pattern": "37zpcekakjcratzt",
-  "minutes": 90,
-  "context": false,
-  "limit": 20,
-  "record": "37zpcekakjcratzt"
+  "note": "2026-12-14 nothing asked for: the first revision jobs have been read",
+  "skip": true
 }
