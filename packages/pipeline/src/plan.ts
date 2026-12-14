@@ -25,6 +25,8 @@ import { pick } from "./schema/builder";
 import { prepareRun, planStateOf, PipelineError, type RunDeps } from "./run";
 import type { Run } from "./stages/context";
 import { designContext, stageBrief, withNotes } from "./stages/design";
+import { storedContext } from "./context/stored";
+import { withReferenceBlock } from "./reference/block";
 import { intake } from "./stages/intake";
 import { isPlanState, type PlanState } from "./stages/plan-state";
 import { stageStory } from "./stages/story";
@@ -78,7 +80,7 @@ async function reviseBrief(run: Run, before: PlanState, changes: string[]): Prom
   const call = (role: "top" | "mid") =>
     timed(run, "plan_revise", () =>
       run.models.json<BriefOut>({
-        role, label: role === "top" ? "plan_revise" : "plan_revise_mid", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
+        role, label: role === "top" ? "plan_revise" : "plan_revise_mid", system: briefSystem(run.axes.view, !!run.open), context: withReferenceBlock(designContext(run), storedContext(run, "brief")),
         user: withNotes(reviseUser(JSON.stringify(before.brief), before.story ? JSON.stringify(before.story) : "", changes), before.notes),
         schema: pick(full, coreKeys), schemaName: "brief", effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(budgetOf(run).storyMs),
       }),
