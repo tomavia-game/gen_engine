@@ -18,6 +18,7 @@ import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
 import { SideNav } from "./nav-side";
 import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
+import type { Human } from "./human/human";
 import type { Drive, RegionStats, Task, TracePoint } from "./types";
 
 export interface BotOptions {
@@ -47,6 +48,11 @@ export interface BotOptions {
    * off after every hit. Off for regional games, whose bot is unchanged.
    */
   gunner?: boolean;
+  /**
+   * A person at the controls (human/human.ts): the bot's inputs pass through their hands and its
+   * fighting uses what they have learned so far. Absent: the bot plays exactly as before.
+   */
+  human?: Human;
 }
 
 export interface PlaytestRun {
@@ -90,7 +96,16 @@ export class Bot {
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
-  readonly opts: Required<Omit<BotOptions, "hints">> & { hints?: PlanHints };
+  readonly opts: Required<Omit<BotOptions, "hints" | "human">> & { hints?: PlanHints };
+  readonly human: Human | null;
+  private dangerT = -99;
+  private danger = false;
+  private guideText = "";
+  private dialogueKey = "";
+  private dialogueUntil = -1;
+  private readonly placesSeen = new Set<string>();
+  /** With a person at the controls: jumps they missed HUMAN_MISSES times in a row (nav-side.ts). */
+  readonly tightJumps: { area: string; x: number; y: number }[] = [];
 
   /* live bookkeeping (only ever advanced by committed ticks) */
   readonly bossesDown = new Set<string>();
@@ -150,7 +165,10 @@ export class Bot {
     };
     this.know = new WorldKnowledge(spec, sim.world);
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
-    this.skill = SKILLS[this.opts.skill];
+    this.human = opts.human ?? null;
+    // With a person at the controls their hands set the press rate and the slips (human.filter), and
+    // what they have learned sets the dodging (combat.ts, dodge.ts): the skill row keeps only its temperament.
+    this.skill = this.human ? { ...SKILLS[this.opts.skill], attackGap: 0, fumble: 0, slip: 0 } : SKILLS[this.opts.skill];
     this.rng = new BotRng(opts.seed * 7919 + this.opts.skill.length);
     this.side = spec.meta.view === "side";
     this.brain = new Brain(spec, this, opts.hints ?? { flags: new Set(), steps: [] });
@@ -267,6 +285,15 @@ export class Bot {
 
   /** Advance the sim one tick with this input. Presses are edges: a held button presses once. */
   step(input: InputFrame): void {
+    const h = this.human;
+    if (h && this.trialDepth === 0 && this.sim.state.mode === "playing") {
+      const sent = h.filter(input, this.moment());
+      this.sim.step(sent);
+      this.prevButtons = input.buttons;
+      this.process(this.sim.drainEvents());
+      this.account();
+      return;
+    }
     this.sim.step(input);
     this.prevButtons = input.buttons;
     const ev = this.sim.drainEvents();
@@ -276,6 +303,17 @@ export class Bot {
       this.process(ev);
       this.account();
     }
+  }
+
+  /** What the person's hands need to know about this tick. */
+  private moment(): { hpFrac: number; danger: boolean; steady: boolean } {
+    const st = this.sim.state;
+    const me = this.me();
+    if (st.tick - this.dangerT >= 6) {
+      this.dangerT = st.tick;
+      this.danger = !!st.boss || st.entities.some((e) => (e.kind === "enemy" || e.kind === "boss" || e.kind === "projectile") && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 7 && Math.abs(e.y - me.y) < 5);
+    }
+    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger, steady: !this.side || (me.flags & Flag.Grounded) !== 0 };
   }
 
   /** Buttons to hold for a press this tick: a button held last tick is released first. */
@@ -580,6 +618,20 @@ export class Bot {
         return null;
       case "dialogue": {
         const d = st.dialogue;
+        if (this.human && d) {
+          // A person reads the line before they answer or go on.
+          const key = `${d.id}:${d.text}`;
+          if (key !== this.dialogueKey) {
+            this.dialogueKey = key;
+            const secs = this.human.readFor(d.text) + (d.choices.length ? this.human.readFor(d.choices.map((c) => c.text).join(" ")) : 0);
+            this.human.tally.readSeconds += secs;
+            this.dialogueUntil = st.tick + Math.round(secs * 60);
+          }
+          if (st.tick < this.dialogueUntil) {
+            this.step(NO_INPUT);
+            return null;
+          }
+        }
         if (d && d.choices.length) {
           const i = this.brain.choose(d.id, d.choices);
           this.step({ ...NO_INPUT, ui: { type: "dialogue_choice", index: i } });
@@ -621,6 +673,13 @@ export class Bot {
     this.nav = this.side ? new SideNav(this) : new TopNav(this);
     this.hostileShots.clear();
     this.dirty = true;
+    if (this.human) {
+      if (this.placesSeen.has(this.area.id)) this.human.knownPlace();
+      else {
+        this.placesSeen.add(this.area.id);
+        this.human.newPlace();
+      }
+    }
   }
 
   /** Mark spawns of the current area the bot can see are used up. */
@@ -645,6 +704,15 @@ export class Bot {
     const st = this.sim.state;
     if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
     if ((st.tick & 7) === 0) this.observe();
+    if (this.human && (st.tick & 15) === 0) {
+      // A new instruction on the HUD is read before it is followed.
+      const g = st.guide;
+      const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
+      if (text && text !== this.guideText) {
+        this.guideText = text;
+        this.human.pause(this.human.readFor(text));
+      }
+    }
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
       const n = this.forced ? { task: this.forced, label: "forced" } : this.brain.next();

@@ -11,8 +11,8 @@ import type { AnimName, Asset, AssetManifest } from "@gen/spec";
 import { packAtlas } from "./atlas";
 import { BudgetExceeded, type ImageClient } from "./client";
 import { buildManifest, validateManifest } from "./manifest";
-import { MAX_SIZE, assetFrom, pivotOf, processRaster } from "./process";
-import { type Raster, alphaBox, crop, decode, encodeWebp, fit, resize, trim } from "./raster";
+import { MAX_SIZE, assetFrom, footCenter, pivotOf, processRaster } from "./process";
+import { type Box, type Raster, alphaBox, blank, blit, crop, decode, encodeWebp, fit, resize, trim } from "./raster";
 import { calm, checkSeams, repairAxis } from "./seams";
 import { describeProblems, sliceSheet } from "./slice";
 import type { Entry, Job } from "./taxonomy/jobs";
@@ -119,8 +119,78 @@ export async function processDirs(img: Raster, job: Job, attempt: number): Promi
   const top = frames.top![0];
   frames.top = [{ ...top, px: Math.round(top.w / 2), py: Math.round(top.h / 2) }];
   frames.idle = [frames.dir![0]];
+  // A directional wreck is also `wreck` (its south-east view), which players older than the art draw.
+  for (const a of e.alias ?? []) frames[a] = [frames.dir![1]];
   const asset = assetFrom(meta(e, job, attempt), atlas, frames, { dirs: 5 });
   return { outputs: [{ asset, file: await encodeWebp(atlas, 72) }], hard, soft };
+}
+
+/** Share of a cell's border pixels that may be painted before the drawing counts as crossing into its neighbour. */
+const FLIP_BORDER = 0.04;
+
+/**
+ * A flipbook (`flipPrompt`): one drawing per grid cell, cut by the grid rather than by alpha
+ * components (smoke and sparks come apart into many pieces), registered on each other as the
+ * job's `flip.anchor` says and written as equal cells; `frames.idle` lists them in order.
+ */
+export async function processFlipbook(img: Raster, job: Job, attempt: number): Promise<Processed> {
+  const flip = job.flip!;
+  const e = job.entries[0];
+  const hard: string[] = [], soft: string[] = [];
+  const cw = Math.floor(img.w / job.cols), ch = Math.floor(img.h / job.rows);
+  const n = job.cols * job.rows;
+  const cells: { img: Raster; box: Box }[] = [];
+  for (let i = 0; i < n; i++) {
+    const cell = crop(img, { x: (i % job.cols) * cw, y: Math.floor(i / job.cols) * ch, w: cw, h: ch });
+    const box = alphaBox(cell, 24);
+    if (!box) { hard.push(`cell ${i + 1} is empty`); continue; }
+    let edge = 0;
+    for (let x = 0; x < cw; x++) for (const y of [0, ch - 1]) if (cell.data[(y * cw + x) * 4 + 3] > 96) edge++;
+    for (let y = 0; y < ch; y++) for (const x of [0, cw - 1]) if (cell.data[(y * cw + x) * 4 + 3] > 96) edge++;
+    if (edge > (cw + ch) * 2 * FLIP_BORDER) hard.push(`cell ${i + 1} runs over its edge`);
+    cells.push({ img: cell, box });
+  }
+  if (cells.length !== n) return { outputs: [], hard, soft };
+  // The anchor of each drawing inside its cell, then one window around the anchor that holds every drawing.
+  const anchors = cells.map(({ img: c, box }) => {
+    if (flip.anchor === "center") return { x: cw / 2, y: ch / 2 };
+    if (flip.anchor === "each") return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+    const base = crop(c, box);
+    return { x: box.x + footCenter(base, 0.2), y: box.y + box.h };
+  });
+  let left = 1, right = 1, up = 1, down = flip.anchor === "bottom" ? 0 : 1;
+  cells.forEach(({ box }, i) => {
+    const a = anchors[i];
+    left = Math.max(left, a.x - box.x);
+    right = Math.max(right, box.x + box.w - a.x);
+    up = Math.max(up, a.y - box.y);
+    down = Math.max(down, box.y + box.h - a.y);
+  });
+  // Symmetric about the anchor so the pivot is the same point in every frame.
+  const halfW = Math.ceil(Math.max(left, right)) + 2;
+  const top = Math.ceil(up) + 2, bottom = flip.anchor === "bottom" ? 0 : Math.ceil(Math.max(up, down)) + 2;
+  const winW = halfW * 2, winH = flip.anchor === "bottom" ? top : bottom * 2;
+  const [fw, fh] = flip.cell;
+  const scale = Math.min(fw / winW, fh / winH);
+  const rows = Math.ceil(n / flip.cols);
+  const atlas = blank(flip.cols * fw, rows * fh);
+  const frames: Asset["frames"] = { idle: [] };
+  for (let i = 0; i < n; i++) {
+    const a = anchors[i];
+    const win = crop(cells[i].img, { x: Math.round(a.x - halfW), y: Math.round(a.y - (flip.anchor === "bottom" ? top : bottom)), w: winW, h: winH });
+    const scaled = await resize(win, Math.max(1, Math.round(winW * scale)), Math.max(1, Math.round(winH * scale)));
+    if (flip.gray) for (let k = 0; k < scaled.data.length; k += 4) {
+      const l = Math.round(scaled.data[k] * 0.3 + scaled.data[k + 1] * 0.59 + scaled.data[k + 2] * 0.11);
+      scaled.data[k] = scaled.data[k + 1] = scaled.data[k + 2] = l;
+    }
+    const x = (i % flip.cols) * fw, y = Math.floor(i / flip.cols) * fh;
+    // Centred across the cell; on the cell's floor for a bottom anchor, else centred down it.
+    const ox = x + Math.round((fw - scaled.w) / 2), oy = y + (flip.anchor === "bottom" ? fh - scaled.h : Math.round((fh - scaled.h) / 2));
+    blit(atlas, scaled, ox, oy);
+    frames.idle!.push({ x, y, w: fw, h: fh, px: Math.round(fw / 2), py: flip.anchor === "bottom" ? fh : Math.round(fh / 2) });
+  }
+  const asset = assetFrom(meta(e, job, attempt), atlas, frames);
+  return { outputs: [{ asset, file: await encodeWebp(atlas, 76) }], hard, soft };
 }
 
 async function processPoses(img: Raster, job: Job, attempt: number): Promise<Processed> {
@@ -229,6 +299,7 @@ export async function processJobImage(png: Uint8Array, job: Job, attempt: number
     case "strip": return processStrip(img, job, attempt);
     case "backdrop": return processBackdrop(img, job, attempt);
     case "dirs": return processDirs(img, job, attempt);
+    case "flipbook": return processFlipbook(img, job, attempt);
   }
 }
 

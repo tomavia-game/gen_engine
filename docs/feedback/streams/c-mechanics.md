@@ -36,4 +36,66 @@ The owner calls the mechanics of the live open-world game "Heat Run" janky and a
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+### Design (2026-12-14, first hour)
+
+**What was found reading the code** (`packages/sim/src/open/vehicles/`, `VEHICLE` in `tuning.ts`):
+
+- Acceleration is linear to top speed; letting go of the throttle brakes almost as hard as accelerating (`coast` 0.9), so a car feels sticky rather than rolling.
+- A wall hit removes the velocity into the wall but never turns the car: a glancing touch leaves the nose pointing into the wall while the car grinds along it. Vehicle pairs exchange momentum along an axis only; an off-centre hit never spins anyone.
+- Damage has two states only: fine, then at 0 hp burning for `wreckDelay` 3 s (`Flag.Wrecking`) and gone. The explosion removes the entity (`g.remove`), so there is no wreck: that is why Heat Run has nothing to draw. Damage never changes how the vehicle drives until it burns. The blast damage is flat inside the radius and pushes nothing but enemies.
+- The collider is one axis-aligned square per vehicle. That stays (an oriented box would change every lane-fitting rule and the bot); it is listed as a known weakness.
+
+**The destruction contract** (additive; new file `packages/spec/src/destruction.ts`, one flag and optional event fields in `sim.ts`). Proposed to stream B; B draws each stage and event.
+
+- Stages of a vehicle, derived, never stored: `DamageStage = "intact" | "dented" | "smoking" | "burning" | "wreck"`. `damageStage(view)` is a pure function of `hp / maxHp` and flags that every renderer can call on any `EntityView`, including in games published before this round: `Flag.Wrecked` gives `wreck`, `Flag.Wrecking` gives `burning`, at or under `VEHICLE.stage.smoking` of max hp `smoking`, at or under `VEHICLE.stage.dented` `dented`, else `intact`.
+- `Flag.Wrecked = 1 << 23`: the burnt husk left after the explosion. It is still an entity of kind `vehicle` (same id, ref, position and heading, `anim: "dead"`, hp 0): solid, pushable by other vehicles, never enterable, never damaged again, never driven. It stays `VEHICLE.wreckLinger` seconds and is then removed once the player cannot see it (or at `wreckLingerMax` whatever they see); at most `VEHICLE.wreckCap` husks exist. A husk is not saved: after a load it is gone.
+- New event `{ t: "destruct"; id; kind: EntityKind; ref; stage: DamageStage | "gone"; from: DamageStage; x; y; dir; cause: "crash" | "shot" | "blast" | "fire" | "world" }` at every change of stage (`gone` when a husk is removed, so the renderer can fade it). The existing `vehicle` event with `state: "wreck"` still fires when burning starts, and `explosion` still fires at the blast; both keep their meaning so current audio and effects keep working.
+- Optional fields on existing events: `explosion.source?` (entity id of what blew up) and `explosion.chain?` (true when another blast set it off); `crash.other?` (entity hit, 0 for a wall), `crash.nx?`, `crash.ny?` (contact normal, for sparks at the contact side), `crash.dmg?`.
+- The sequence: damage lowers hp through the stages (smoking also takes `VEHICLE.smokingTop` off the top speed and misfires acceleration); at 0 hp the vehicle burns for `wreckDelay` with the blast circle telegraphed (unchanged fairness: the player can always get out); the blast hurts with a falloff from the centre, pushes vehicles and walkers outward, and sets a vehicle it kills burning with the shorter `chainDelay` (still at least `FAIR.minTell`); occupants: AI crews get out when burning starts (as today), the player still inside at the blast is thrown out and hurt (as today); the husk remains.
+- Breakable objects keep their `object` event with `state: "break"` this round; `destruct` carries `kind` so they can join later without a contract change.
+
+**Driving** (numbers in `VEHICLE`, measured before and after on Heat Run's own spec and world):
+
+1. Front-loaded acceleration: thrust falls as speed nears the top, so half the top speed comes early and the last tenth takes a while; time to top speed stays per kind.
+2. Coasting rolls: engine braking is a fraction of what it is now; the footbrake and handbrake keep their strength.
+3. Glancing wall hits deflect: under a contact angle the heading swings along the wall and most of the speed is kept, no damage under the crash speed; a square hit still stops and damages.
+4. Off-centre vehicle hits spin the lighter vehicle (a tap on the rear quarter turns a car round), with AI drivers recovering through their normal steering.
+5. Damage that drives: the smoking stage lowers the top speed and acceleration.
+6. Explosion: falloff, push, chain reaction, husk.
+
+**Other families**: side-view and top-view movement, on-foot combat, the wanted level, bosses and the survival loop get parity tests from the research note; fixes where a test fails and the fix is safe for the bots.
+
+**Parity tests** live in `packages/sim/src/parity/` (one file per family), run in `pnpm vitest run packages/sim`, and read their thresholds from one table (`parity/reference.ts`) that cites the research note.
+
+**Measurement**: `packages/verify/scripts/handling.ts <bundle.json>` builds the game's world from its seed and drives its vehicles with scripted input; it prints the table in "Measurements" below.
+
+**Work packages**
+
+| Package | Who | Files |
+|---|---|---|
+| R: research note | worker | `docs/feedback/research/mechanics-reference.md` |
+| M: measurement script and the before table | stream lead | `packages/verify/scripts/handling.ts` |
+| X: destruction contract, stages, blast, husk | stream lead | `packages/spec/src/destruction.ts`, `sim.ts`, `tuning.ts`, `vehicles/collide.ts` |
+| D: driving handling and collisions feel, the bot's driving kept working | worker | `vehicles/drive.ts`, `vehicles/collide.ts` (pair and wall contact), `tuning.ts`, `verify/src/dynamic/open/drive.ts` only if needed |
+| F: side-view and top-view movement parity | worker | `packages/sim/src/parity/`, movement code |
+| K: combat, wanted, boss, survival parity | worker | `packages/sim/src/parity/`, the systems the tests point at |
+
+**Decisions**
+
+- A husk is not saved and world-spawned vehicles that blew up stay gone (as today). Reason: saves stay the same shape and old saves load unchanged.
+- The square collider stays. Reason: lane fitting, traffic and the bot's driving are all built on it; the gain does not pay for the risk in this round.
+- The player inside a vehicle at the blast is thrown out and hurt, not killed. Reason: the open-world fairness floors; the burning warning already tells them to get out.
+- Verify edits are kept to what the bot needs to drive under the new handling; stream G is told of each.
+
+### Spend
+
+$0.00 of $5 (research uses the session's own web search; no paid model calls planned).
+
+### Measurements
+
+(Filled in from `handling.ts`: before on the round's opening commit, after on this branch.)
+
+### Log
+
+- 2026-12-14: design written; research worker started.
+

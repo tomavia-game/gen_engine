@@ -8,18 +8,33 @@ Presenters: `r2d` render2d (regional), `r3d` render3d diorama (regional), `open3
 with a recording sink; a source check only finds a handling site in the named file.
 
 Every SimEvent kind and value, Flag key and Anim value has a row.
-Planned rows waiting for their contract change: `event:destruct:intact`, `event:destruct:dented`, `event:destruct:smoking`, `event:destruct:burning`, `event:destruct:wreck`, `event:destruct:gone`, `flag:Wrecked`.
+
 Every probe and source check passes.
 
-Rows: 177. Cells: 261 probes, 280 source checks, 457 waivers, 64 gaps.
+Rows: 184. Cells: 261 probes, 280 source checks, 469 waivers, 94 gaps.
 
 ## Gaps by presenter
 
-### r3d (1)
+### r2d (6)
+
+- `event:destruct:intact` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:dented` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:smoking` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:burning` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:wreck` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:gone` (planned): planned destruct stage: no presenter reads it yet
+
+### r3d (7)
 
 - `event:move_fx:wall_jump`: render3d/fx.ts has no wall_jump case (falls to default) and Renderer3D does not call onJump for it: add dust at the wall and the jump squash
+- `event:destruct:intact` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:dented` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:smoking` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:burning` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:wreck` (planned): planned destruct stage: no presenter reads it yet
+- `event:destruct:gone` (planned): planned destruct stage: no presenter reads it yet
 
-### open3d (18)
+### open3d (25)
 
 - `event:vehicle:wreck`: the fuse swaps the directional car for the legacy single-view wreck card (the car seems to turn on the spot) with a few procedural flames; needs the body charred in place keeping its heading, large flames, a dark smoke column and a flicker light (P3)
 - `event:vehicle:skid`: no tyre smoke or skid marks on a skid
@@ -30,17 +45,24 @@ Rows: 177. Cells: 261 probes, 280 source checks, 457 waivers, 64 gaps.
 - `event:secret`: the secret's glint just goes out (explore.ts foundIds): add a burst and a light where it was found
 - `event:building:enter`: going in or out of an ordinary building shows nothing at the door (no door swing, no fade)
 - `event:building:leave`: going in or out of an ordinary building shows nothing at the door (no door swing, no fade)
+- `event:destruct:intact` (planned): planned: show the intact stage change (P3)
+- `event:destruct:dented` (planned): planned: show the dented stage change (P3)
+- `event:destruct:smoking` (planned): planned: show the smoking stage change (P3)
+- `event:destruct:burning` (planned): planned: show the burning stage change (P3)
+- `event:destruct:wreck` (planned): planned: show the wreck stage change (P3)
+- `event:destruct:gone` (planned): planned: show the gone stage change (P3)
+- `flag:Wrecked` (planned): planned: the husk that stays, charred in its heading on a scorch mark (P3)
 - `flag:Owned`: the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night)
 - `flag:Wrecking`: the fuse: legacy single-view wreck card and a few flames (the 'rotated car'); needs charring in place, large flames, a smoke column (P3)
 - `flag:Sneaking`: the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body
 - `anim:dead@vehicle`: the hulk that stays reads as the legacy single-view wreck card (the 'rotated' car), not charred in its own heading, with no scorch mark or dying smoke (P3)
-- `visual:vehicle.damaged`: no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3)
-- `visual:vehicle.critical`: no dark smoke, small flames or sparks below a quarter health (P3)
+- `visual:vehicle.dented`: no dents or scuffs below full health (P3)
+- `visual:vehicle.smoking`: no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3)
 - `visual:vehicle.burning`: the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3)
 - `visual:vehicle.explode`: only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3)
 - `visual:vehicle.wreck`: the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3)
 
-### open2d (39)
+### open2d (46)
 
 - `event:vehicle:wreck`: draws the legacy three-quarter wreck art upright in a top-down world, darkened, with a flicker light; needs the derived top-down char, flames and a smoke column (P4)
 - `event:vehicle:skid`: no tyre smoke or skid marks on a skid
@@ -70,23 +92,34 @@ Rows: 177. Cells: 261 probes, 280 source checks, 457 waivers, 64 gaps.
 - `event:fish:bite`: no fishing line or bobber in the 2D fallback
 - `event:fish:miss`: no fishing line or bobber in the 2D fallback
 - `event:fish:catch`: a catch shows nothing in the 2D fallback
+- `event:destruct:intact` (planned): planned: show the intact stage change (P4)
+- `event:destruct:dented` (planned): planned: show the dented stage change (P4)
+- `event:destruct:smoking` (planned): planned: show the smoking stage change (P4)
+- `event:destruct:burning` (planned): planned: show the burning stage change (P4)
+- `event:destruct:wreck` (planned): planned: show the wreck stage change (P4)
+- `event:destruct:gone` (planned): planned: show the gone stage change (P4)
+- `flag:Wrecked` (planned): planned: as open3d in the 2D fallback (P4)
 - `flag:Wrecking`: the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)
 - `flag:Ally`: allies are not marked in the 2D fallback
 - `flag:Tame`: a tamed animal looks wild in the 2D fallback
 - `flag:Sneaking`: as open3d
 - `flag:Raised`: render2d ignores Flag.Raised: a player or foe on a roof is drawn at street level; add a lift and a drop shadow
 - `anim:dead@vehicle`: the hulk draws the legacy three-quarter wreck art upright; needs the derived top-down char and a scorch decal (P4)
-- `visual:vehicle.damaged`: no smoke below half health in the 2D fallback (P4)
-- `visual:vehicle.critical`: no dark smoke or flames below a quarter health (P4)
+- `visual:vehicle.dented`: no dents or scuffs in the 2D fallback (P4)
+- `visual:vehicle.smoking`: no smoke below half health in the 2D fallback (P4)
 - `visual:vehicle.burning`: legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)
 - `visual:vehicle.explode`: only the generic explosion: no fireball, debris or scorch (P4)
 - `visual:vehicle.wreck`: as open3d in the 2D fallback (P4)
 
-### audio (4)
+### audio (8)
 
+- `event:destruct:dented` (planned): planned: a sound for the dented stage (P6)
+- `event:destruct:smoking` (planned): planned: a sound for the smoking stage (P6)
+- `event:destruct:burning` (planned): planned: a sound for the burning stage (P6)
+- `event:destruct:wreck` (planned): planned: a sound for the wreck stage (P6)
+- `event:destruct:gone` (planned): planned: a sound for the gone stage (P6)
 - `flag:Burning`: no crackle on a burning entity: add a quiet fire loop near the camera
 - `flag:Wrecking`: no fire crackle or hiss while the fuse burns: add a loop that rises to the blast
-- `visual:vehicle.critical`: no sputtering engine or crackle when critical
 - `visual:vehicle.burning`: no fire loop while the fuse burns
 
 ### hud (2)
@@ -223,6 +256,13 @@ Rows: 177. Cells: 261 probes, 280 source checks, 457 waivers, 64 gaps.
 | `event:sell` | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | probe audio: cash_in | source CitySell.tsx: the sell list updates |
 | `event:lesson:show` | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | probe audio: lesson | source ClarityHud.tsx: the lesson card |
 | `event:lesson:done` | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | probe audio: lesson_done | source ClarityHud.tsx: the lesson card |
+| `event:destruct:intact` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the intact stage change (P3) | **GAP**: planned: show the intact stage change (P4) | waived: returning to intact needs no cue | waived: a change in the world, not HUD news |
+| `event:destruct:dented` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the dented stage change (P3) | **GAP**: planned: show the dented stage change (P4) | **GAP**: planned: a sound for the dented stage (P6) | waived: a change in the world, not HUD news |
+| `event:destruct:smoking` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the smoking stage change (P3) | **GAP**: planned: show the smoking stage change (P4) | **GAP**: planned: a sound for the smoking stage (P6) | waived: a change in the world, not HUD news |
+| `event:destruct:burning` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the burning stage change (P3) | **GAP**: planned: show the burning stage change (P4) | **GAP**: planned: a sound for the burning stage (P6) | waived: a change in the world, not HUD news |
+| `event:destruct:wreck` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the wreck stage change (P3) | **GAP**: planned: show the wreck stage change (P4) | **GAP**: planned: a sound for the wreck stage (P6) | waived: a change in the world, not HUD news |
+| `event:destruct:gone` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the gone stage change (P3) | **GAP**: planned: show the gone stage change (P4) | **GAP**: planned: a sound for the gone stage (P6) | waived: a change in the world, not HUD news |
+| `flag:Wrecked` (planned) | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: planned: the husk that stays, charred in its heading on a scorch mark (P3) | **GAP**: planned: as open3d in the 2D fallback (P4) | waived: a silent hulk | waived: a thing in the world |
 | `flag:Invulnerable` | source entities.ts: the player blinks | source entities.ts: the player blinks | source entities.ts: the player blinks | source entities.ts: the player blinks | waived: a look, not a sound | waived: a look on the entity |
 | `flag:Grounded` | source entities.ts: landing squash and shadow | waived: physics state: the shadow follows the height | waived: physics state | source entities.ts: as r2d | waived: landing sounds come from move_fx | waived: physics state |
 | `flag:Burning` | source entities.ts: tint and flame particles | source entities.ts: tint and flame particles | source entities.ts: tint and flame particles | source entities.ts: tint and flame particles | **GAP**: no crackle on a burning entity: add a quiet fire loop near the camera | waived: a look on the entity |
@@ -270,8 +310,8 @@ Rows: 177. Cells: 261 probes, 280 source checks, 457 waivers, 64 gaps.
 | `anim:tell@boss` | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | waived: the tell event sounds | waived: a look on the entity |
 | `anim:open@object` | source entities.ts: a door without an open frame fades to a ghost | source entities.ts: a door without an open frame fades to a ghost | source entities.ts: a door without an open frame fades to a ghost | source entities.ts: a door without an open frame fades to a ghost | waived: the object event sounds | waived: a look on the entity |
 | `anim:on@object` | source entities.ts: torches and fires light up | source entities.ts: torches and fires light up | source entities.ts: torches and fires light up | source entities.ts: torches and fires light up | waived: the object event sounds | waived: a look on the entity |
-| `visual:vehicle.damaged` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3) | **GAP**: no smoke below half health in the 2D fallback (P4) | waived: a look; crashes and hits sound | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
-| `visual:vehicle.critical` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: no dark smoke, small flames or sparks below a quarter health (P3) | **GAP**: no dark smoke or flames below a quarter health (P4) | **GAP**: no sputtering engine or crackle when critical | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
+| `visual:vehicle.dented` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: no dents or scuffs below full health (P3) | **GAP**: no dents or scuffs in the 2D fallback (P4) | waived: a look; crashes sound | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
+| `visual:vehicle.smoking` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3) | **GAP**: no smoke below half health in the 2D fallback (P4) | waived: a look; crashes and hits sound | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
 | `visual:vehicle.burning` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3) | **GAP**: legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4) | **GAP**: no fire loop while the fuse burns | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
 | `visual:vehicle.explode` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3) | **GAP**: only the generic explosion: no fireball, debris or scorch (P4) | source mapping.ts: the explosion event's sound | waived: a blast in the world |
 | `visual:vehicle.wreck` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3) | **GAP**: as open3d in the 2D fallback (P4) | waived: a silent hulk | waived: a thing in the world |

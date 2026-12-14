@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { coverageTable, PRESENTERS, type Presenter, type Row } from "./coverage";
 import { ENTITY_PROBES, EVENT_PROBES } from "./probes";
-import { checkContract, parseSimContract, type ContractCheck, type SimContract } from "./source";
+import { checkContract, inlineImported, parseSimContract, type ContractCheck, type SimContract } from "./source";
 
 export const RUNTIME_SRC = fileURLToPath(new URL("../", import.meta.url));
 export const SIM_TS = fileURLToPath(new URL("../../../spec/src/sim.ts", import.meta.url));
@@ -68,7 +68,12 @@ export interface Evaluation {
   results: CellResult[];
 }
 
-export function evaluate(simText = readFileSync(SIM_TS, "utf8")): Evaluation {
+/** The text of sim.ts with union members that live in other spec files written out in place. */
+export function readSimText(): string {
+  return inlineImported(readFileSync(SIM_TS, "utf8"), (mod) => readFileSync(fileURLToPath(new URL(`${mod}.ts`, new URL("../../../spec/src/", import.meta.url))), "utf8"));
+}
+
+export function evaluate(simText = readSimText()): Evaluation {
   const contract = parseSimContract(simText);
   const all = coverageTable();
   const check = checkContract(contract, all);

@@ -35,9 +35,41 @@ function block(text: string, start: RegExp, end: RegExp): string {
 
 const literals = (s: string): string[] => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]!);
 
+const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+
+/**
+ * A union member may be written as `({ t: "destruct" } & import("./destruction").DestructEvent)`:
+ * the payload lives in another file of the spec. This writes such members out in place
+ * (`{ t: "destruct"; ...the interface's fields }`), with the named literal unions and
+ * `(typeof LIST)[number]` types of that file replaced by their literals, so the parser below
+ * sees the discriminator values. `read` returns the text of a spec source file by its
+ * relative module name ("./destruction"). A member it cannot resolve throws: a silent miss
+ * would let a new event through without rows.
+ */
+export function inlineImported(text: string, read: (module: string) => string): string {
+  return text.replace(/\(\s*\{\s*t:\s*"([^"]+)"\s*;?\s*\}\s*&\s*import\("([^"]+)"\)\.(\w+)\s*\)/g, (_all, kind: string, mod: string, name: string) => {
+    const src = strip(read(mod));
+    const body = new RegExp(`export interface ${name}\\s*\\{([^{}]*)\\}`).exec(src)?.[1];
+    if (body === undefined) throw new Error(`sim.ts: cannot read interface ${name} from ${mod} for event "${kind}"`);
+    const lists = new Map<string, string>();
+    for (const m of src.matchAll(/export const (\w+)\s*=\s*\[([^\]]*)\]\s*as const/g)) lists.set(m[1]!, literals(m[2]!).map((v) => `"${v}"`).join(" | "));
+    const aliases = new Map<string, string>();
+    for (const m of src.matchAll(/export type (\w+)\s*=\s*([^;]+);/g)) {
+      const rhs = m[2]!.trim();
+      const viaList = /^\(typeof (\w+)\)\[number\]$/.exec(rhs);
+      if (viaList && lists.has(viaList[1]!)) aliases.set(m[1]!, lists.get(viaList[1]!)!);
+      else if (/^(?:"[^"]+"\s*\|?\s*)+$/.test(rhs)) aliases.set(m[1]!, rhs);
+    }
+    let out = body;
+    for (const [alias, lits] of aliases) out = out.replace(new RegExp(`\\b${alias}\\b`, "g"), lits);
+    return `{ t: "${kind}"; ${out.trim()} }`;
+  });
+}
+
 /** Parse the contract. Comments are stripped so documented examples do not count as kinds. */
 export function parseSimContract(text: string): SimContract {
-  const plain = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+  const plain = strip(text);
+  if (/&\s*import\(/.test(block(plain, /export type SimEvent\s*=/, /\}\s*;/))) throw new Error("sim.ts: a SimEvent member is an imported type; run inlineImported() on the text first");
   // The union runs from its declaration to the member that closes it with "};".
   const union = block(plain, /export type SimEvent\s*=/, /\}\s*;/);
   const events: EventShape[] = [];

@@ -220,6 +220,9 @@ export const EVENT_SOUNDS: EventSounds = {
     vol: e.state === "siren_on" || e.state === "siren_off" ? 0.6 : 1,
   })],
   crash: (e, c) => [placed(c, e.x, e.y, "crash", 7, { params: { strength: Math.min(1, e.speed / 20) } })],
+  // Damage stages (destruction.ts). A crash, the fire starting ("vehicle" wreck) and the blast already sound;
+  // a stage reached by gunfire gets a quiet crunch of metal. Stream B gives the stages their own sounds.
+  destruct: (e, c) => ((e.stage === "dented" || e.stage === "smoking") && e.cause === "shot" ? [placed(c, e.x, e.y, "crash", 5, { params: { strength: 0.25 } })] : []),
   wanted: (e) => {
     if (e.level === e.from) return [];
     return [call(e.level > e.from ? "wanted_up" : "wanted_down", 9)];
