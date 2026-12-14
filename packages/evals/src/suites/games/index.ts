@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { IntakeOutput, PipelineInput } from "@gen/spec";
+import type { IntakeOutput, PipelineInput, PipelineOutput, ReferenceCard } from "@gen/spec";
 import { CostMeter, runPipelineDetailed } from "@gen/pipeline";
 import { intake as runIntakeWith } from "@gen/pipeline/stages/intake";
 import type { Suite, SuiteContext, SuiteItem } from "../../suite";
@@ -19,13 +19,22 @@ import { rawFromFailure, rawFromOutput, type FailureDetail, type GameRaw } from 
 import { measure } from "./measure";
 import { collect } from "./collect";
 import { dryRaw } from "./dry";
+import { itemInput, libraryIds, referencesFlag, refsDir, refsSaveDir, saveCard } from "./refs";
 
-/** Runs one prompt for real. Never throws for a game that fails: the failure is the record. */
-export async function runGame(ctx: SuiteContext, item: SuiteItem): Promise<GameRaw> {
+/**
+ * Runs one prompt for real. Never throws for a game that fails: the failure is the record. The game's own
+ * reference card, when it left one, is returned beside the record (the caller saves it: saveCard in refs.ts).
+ */
+export async function runGame(ctx: SuiteContext, item: SuiteItem): Promise<{ raw: GameRaw; reference?: ReferenceCard }> {
   const p = promptOf(item.id);
   const env = { ...ctx.env, PIPELINE_NO_IMAGES: "1" };
   const assetsDir = mkdtempSync(path.join(tmpdir(), "evals-games-"));
-  const host = makeHost(env, ctx.repo, assetsDir);
+  const refStats = { offered: 0 };
+  const host = makeHost(env, ctx.repo, assetsDir, refStats);
+  const refs = (reuse?: PipelineOutput["reuse"]): Pick<GameRaw, "references"> => {
+    const dir = refsDir(env);
+    return { references: { mode: referencesFlag(env), library: dir ? libraryIds(dir).length : 0, offered: refStats.offered, ...(reuse ? { reuse: { games: reuse.games, art: reuse.art, sprites: reuse.sprites, combinations: reuse.combinations, lines: reuse.lines } } : {}) } };
+  };
   const meter = new CostMeter();
   const intakeMeter = new CostMeter();
   const t0 = ctx.now();
@@ -36,13 +45,13 @@ export async function runGame(ctx: SuiteContext, item: SuiteItem): Promise<GameR
   });
   try {
     intake = await runIntakeWith(p.prompt, host, { meter: intakeMeter });
-    if (!intake.ok) return rawFromFailure(base(), `refused: ${intake.refusal ?? "no reason given"}`);
+    if (!intake.ok) return { raw: { ...rawFromFailure(base(), `refused: ${intake.refusal ?? "no reason given"}`), ...refs() } };
     const input: PipelineInput = { jobId: `evals-${item.id}`, gameId: `evals-${item.id}`, prompt: p.prompt, answers: answersById(intake.state, p.answers), intake: intake.state, seed: SEED };
     const { output, debug } = await runPipelineDetailed(input, host, { meter, log: (l) => ctx.log(`[${item.id}] ${l}`) });
-    return rawFromOutput(base(), output, debug);
+    return { raw: { ...rawFromOutput(base(), output, debug), ...refs(output.reuse) }, ...(output.reference ? { reference: output.reference } : {}) };
   } catch (err) {
     const e = err as Error & { detail?: FailureDetail };
-    return rawFromFailure(base(), `${e?.name ?? "Error"}: ${String(e?.message ?? err)}`, e?.detail);
+    return { raw: { ...rawFromFailure(base(), `${e?.name ?? "Error"}: ${String(e?.message ?? err)}`, e?.detail), ...refs() } };
   } finally {
     await rm(assetsDir, { recursive: true, force: true }).catch(() => {});
   }
@@ -68,8 +77,12 @@ export const suite: Suite = {
   ],
   // One game at a time: open worlds hold the process in playtests for minutes and use a lot of memory.
   concurrency: () => 1,
+  // The reference switch and library are part of what decides a game (refs.ts); unset, the hash is as before.
+  inputOf: (item, env) => itemInput(item, env),
   async run(ctx, item, rep) {
-    const raw = ctx.dry ? await dryRaw(promptOf(item.id), ctx.repo) : await runGame(ctx, item);
+    refsSaveDir(ctx.env); // refuses a run that would write into its own library
+    const { raw, reference } = ctx.dry ? { raw: await dryRaw(promptOf(item.id), ctx.repo), reference: undefined } : await runGame(ctx, item);
+    if (reference) raw.referenceCard = (await saveCard(ctx, item, rep, reference)).gameId;
     await ctx.saveRaw(`${item.id}--rep${rep}.json`, JSON.stringify(raw, null, 1) + "\n");
     const env = { ...ctx.env, PIPELINE_NO_IMAGES: "1" };
     return collect(raw, await measure(raw, env));

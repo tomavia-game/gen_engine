@@ -3,6 +3,7 @@
  * hand-made manifest and, for "no pack changes nothing", the real library and the asset stage.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +15,7 @@ import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { samplePack, spriteAsset } from "../reference/fixture";
 import type { SlotNeed } from "./slots";
-import { ART_LOOK_MIN, ReferenceUse, SPRITE_COPY_MAX_BYTES, fetchSprite, lookOverlap, type PickLike } from "./reference";
+import { ART_LOOK_MIN, ReferenceUse, SPRITE_COPY_MAX_BYTES, SPRITE_LOOK_MIN, SPRITE_SHARED_MIN, fetchSprite, lookOverlap, refId, type PickLike } from "./reference";
 import { AssetJob } from "./resolve";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -120,6 +121,35 @@ describe("proven art choices", () => {
     expect(free.get(portrait.key)!.slot.asset).toBe("lib_old_woman");
   });
 
+  describe("never overrides a colour, element, size or material the creator asked for", () => {
+    const golem = (look: string, hue = 30) => samplePack({ art: [{ ...samplePack().art[0]!, look, hue }] });
+    const pickFor = (text: string, look: string) => {
+      const need = { ...enemyNeed, text };
+      const picks = picksWith(need.key, "lib_rat", "poor");
+      prefer(golem(look), [need], picks);
+      return picks.get(need.key)!;
+    };
+
+    it("a proven pick whose look names another colour, or none, is not used for a red need", () => {
+      for (const look of ["Zorblat blue hulking moss golem", "Zorblat hulking moss golem"]) {
+        const p = pickFor("red hulking moss golem", look);
+        expect(p.slot, look).toEqual({ asset: "lib_rat" });
+        expect(p.candidates.map((c) => c.asset.id), look).toEqual(["lib_rat"]);
+      }
+    });
+
+    it("hue: carried when both looks name the same colour or neither does", () => {
+      expect(pickFor("red hulking moss golem", "Zorblat crimson hulking moss golem").slot).toEqual({ asset: "lib_golem", alts: ["lib_rat"], hue: 30 });
+      expect(pickFor("hulking moss golem with glowing eyes", "Zorblat hulking moss golem").slot).toEqual({ asset: "lib_golem", alts: ["lib_rat"], hue: 30 });
+    });
+
+    it("hue: dropped when only the source look names a colour, while the asset is still used", () => {
+      const p = pickFor("hulking moss golem with glowing eyes", "Zorblat green hulking moss golem");
+      expect(p.slot).toEqual({ asset: "lib_golem", alts: ["lib_rat"] });
+      expect(p.candidates[0]!.asset.id).toBe("lib_golem");
+    });
+  });
+
   it("changes nothing without a pack", () => {
     const picks = picksWith(enemyNeed.key, "lib_rat", "poor");
     const before = structuredClone([...picks]);
@@ -191,10 +221,14 @@ describe("sprite reuse", () => {
     expect(reused.images).toHaveLength(1);
     const slot = reused.resolved.slots.player!;
     // The bytes were stored under THIS game ("g"), never pointed at the source game's URL.
-    expect(slot).toEqual({ asset: "ref:g1:0", url: "https://cdn.example/games/g/player.png" });
+    // Its id comes from the copied bytes and never names the source game (the bundle is public).
+    const id = `ref:${createHash("sha256").update(PNG).digest("hex").slice(0, 12)}`;
+    expect(refId(PNG)).toBe(id);
+    expect(slot).toEqual({ asset: id, url: "https://cdn.example/games/g/player.png" });
+    expect(JSON.stringify(reused.resolved)).not.toContain("g1");
     expect(reused.resolved.slots["portrait:player"]).toEqual(slot);
-    expect(reused.resolved.assets["ref:g1:0"]).toMatchObject({ id: "ref:g1:0", file: slot.url });
-    expect(reused.spec.player.look.asset).toBe("ref:g1:0");
+    expect(reused.resolved.assets[id]).toMatchObject({ id, file: slot.url });
+    expect(reused.spec.player.look.asset).toBe(id);
     expect(reused.counts).toMatchObject({ sprites: 1, games: ["g1"] });
   });
 
@@ -207,6 +241,51 @@ describe("sprite reuse", () => {
       expect(r.resolved.slots.player!.asset).toBe("gen:player");
       expect(r.counts.sprites).toBe(0);
     }
+  });
+
+  describe("never overrides what the creator asked for", () => {
+    const NEED = "red dragon, huge wings, fire breath, scaly";
+    const BLUE = "blue dragon, huge wings, ice breath, scaly";
+    const dragon = (look: string) => ({ ...side, player: { ...side.player, look: { tags: look } } });
+    const dragonPack = (look: string) => samplePack({
+      sprites: [{ ...samplePack().sprites[0]!, look, asset: spriteAsset("ref:g1:0", "character", ["dragon", "wings", "scaly"]) }],
+    });
+
+    it("a blue ice dragon is not reused for a red fire dragon although its words overlap past the threshold: an image is drawn", async () => {
+      const m = lookOverlap(NEED, BLUE);
+      expect(m.score).toBeGreaterThanOrEqual(SPRITE_LOOK_MIN);
+      expect(m.shared).toBeGreaterThanOrEqual(SPRITE_SHARED_MIN);
+      const fetch = served();
+      vi.stubGlobal("fetch", fetch);
+      const r = await resolve(dragon(NEED), dragonPack(BLUE), { manifest: empty, maxImages: 1 });
+      expect(fetch).not.toHaveBeenCalled();
+      expect(r.images).toEqual(["sprite:player"]);
+      expect(r.resolved.slots.player!.asset).toBe("gen:player");
+      expect(r.counts.sprites).toBe(0);
+    });
+
+    it("the same colour named on both sides is reused", async () => {
+      vi.stubGlobal("fetch", served());
+      const r = await resolve(dragon(NEED), dragonPack("crimson dragon, huge wings, fire breath, scaly"), { manifest: empty, maxImages: 1 });
+      expect(r.images).not.toContain("sprite:player");
+      expect(r.counts.sprites).toBe(1);
+    });
+
+    it("a need that names no colour takes a sprite that names one, as before", async () => {
+      vi.stubGlobal("fetch", served());
+      const r = await resolve(dragon("dragon, huge wings, fire breath, scaly"), dragonPack(NEED), { manifest: empty, maxImages: 1 });
+      expect(r.images).not.toContain("sprite:player");
+      expect(r.counts.sprites).toBe(1);
+    });
+
+    it("a red need does not take a sprite whose look names no colour", async () => {
+      const fetch = served();
+      vi.stubGlobal("fetch", fetch);
+      const r = await resolve(dragon(NEED), dragonPack("dragon, huge wings, fire breath, scaly"), { manifest: empty, maxImages: 1 });
+      expect(fetch).not.toHaveBeenCalled();
+      expect(r.images).toEqual(["sprite:player"]);
+      expect(r.counts.sprites).toBe(0);
+    });
   });
 
   it("is not used when the look only half matches (sprites need a closer match than library art)", async () => {

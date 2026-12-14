@@ -48,6 +48,7 @@ export function JobFlow({ id }: { id: string }) {
   const status = job?.status;
   const gameId = job?.gameId;
   const opens = !!job && opensGameItself(job);
+  const delay = REDIRECT_MS;
   useEffect(() => {
     if (status === "running" || status === "needs_shots" || status === "questions" || status === "review") setActiveJob(id);
     if (status === "failed") setActiveJob(null);
@@ -58,10 +59,10 @@ export function JobFlow({ id }: { id: string }) {
       setActiveJob(null);
       // A build that cut or simplified something keeps the creator here to read what changed (Progress lists it).
       if (!opens) return;
-      const t = setTimeout(() => router.replace(`/g/${encodeURIComponent(gameId)}`), REDIRECT_MS);
+      const t = setTimeout(() => router.replace(`/g/${encodeURIComponent(gameId)}`), delay);
       return () => clearTimeout(t);
     }
-  }, [status, gameId, id, router, job?.editToken, opens]);
+  }, [status, gameId, id, router, job?.editToken, opens, delay]);
 
   async function start({ answers, mode, mature, notes, review, controls }: StartChoice) {
     if (!job) return;

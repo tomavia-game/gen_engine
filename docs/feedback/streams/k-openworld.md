@@ -119,9 +119,32 @@ $0.00 of $10 so far.
 - Stream J filed round A as issues #33 to #122; 27 carry `[K]`. The first wave (this design) covers #33, #34, #39, #41, #42, #44, #45, #71, #72 and part of #40 and #43. A second wave of workers takes the minors once the first is merged: #46 (ensureTargets places), #73 (clear before the boss), #74, #75 (spawns on top of the player), #76 to #84 (mission text and stage shapes), #85 (side activities unproven), #110, #111.
 - Note for whoever runs `scripts/study-k/repro.ts`: chained story runs of an L world take many CPU minutes per mission on a loaded machine; write its output to a file, not through `tail`.
 
+- 2026-12-14: bot and guide fixes for two softlocks stream C's replay gate found in stored games (a room that opens on clear; a hunt that strays into a special region), pushed at `22dc3a3` and `3e8d6a2`; the guide's line for the shut door follows.
+- 2026-12-14: worker D done and merged (#34, #45 part): the ice-shelf failure was a `win` action before the boss stage compile appended, not the tool ladder; see ROOT-CAUSES. New change lines from `stripStatic` for the change notices: `block X is mined one tier lower (tier a -> b): code` and `block X also grows in R: ...`.
+- 2026-12-14: worker B done, not merged (islands, Milestone 2): branch `openworld-k-islands`, both golden hashes unchanged, land acceptance passes, `checkWorld` passes on seeds 1 to 20 for both fixtures and the sky-shepherd spec as islands. Open: renderers draw a sky channel as water (six points for stream B in the worker's report, kept in this doc's next revision), the city mission `m5b_ledger` (a tail) fails on islands seed 2, the pipeline does not set the field yet.
+- 2026-12-14: workers E (compile minors #46, #78, #79, #83, #84, #110, #111) and F (sim minors #73, #74, #75, #103) started.
+- Stream D built `peaceFix` for #43 on its side (fights removed from a game that promised none); mine in compile (no boss stage added to a combat-none finale) agrees with it. Left for K under #43: hostile hazards and hunted animals in a peaceful game.
+
+### Replay gate, first milestone (`22dc3a3`) against `docs/feedback/replay/main-before.tsv`
+
+`23 unchanged, 0 fixed, 10 broken, 0 missing`. Every broken line is one of the three new static codes on the stored spec; no playtest that passed before fails for another reason.
+
+| Stored game, seed | New codes | Finding |
+|---|---|---|
+| ringside-couriers 1321390350 | `open.win_not_finale`, `open.finale_open` | 2 and 5: the flag win and the open Spire |
+| sky-shepherd 1719460051 | `open.win_not_finale`, `playtest.open_finale_no_win` | 2: the finale does not win |
+| frozen island 24991 #1 and #2, 9153 #1 | `open.finale_open` (#2 also `open.key_opens_nothing`) | 5 |
+| neon city courier 9153 | `open.finale_open` | 5 |
+| make_gta 9153 #2 | `open.finale_open` | 5 |
+| make_minecraft 9153 #2 and #3 | `open.finale_open` (#3 also `open.key_opens_nothing`) | 5: the idle Sunstone Key and the open Gloom Den |
+| rainy harbour 9153 | `open.finale_open`, `open.key_opens_nothing` | 5 |
+
+Changed (failed before, one more code now): make_gta 24991, neon city courier 24991. The ladder's answer for each (`replay.ts --ladder`) is being run and goes here.
+
 ## Evidence
 
 | Row | What was run | Result |
 |---|---|---|
 | 4.6 / 4.7, #33 | the tests named in `docs/study/ROOT-CAUSES.md` #33; `staticCheck` and `winFix` on the sky-shepherd bundle | tests fail on the old code and pass now; the bundle's win becomes its finale |
+| 4.6 / 4.7, #34 | the tests named in ROOT-CAUSES #34; `replay.ts --ladder` on the stored ice-shelf stand-in run | passes on the first full run in 44.5 s, four tool tiers, five regions and eleven missions kept (before: six runs, no tiers, a mission and the mast repair lost) |
 | 4.6 / 4.7, #41 | the tests named in ROOT-CAUSES #41; `staticCheck` and `gateFix` on the ringside-couriers bundle | tests pass; the Spire is shut behind the Spire Keycard |

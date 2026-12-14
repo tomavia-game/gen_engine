@@ -74,7 +74,8 @@ export function shelters(g: Game): Shelter[] {
   }
   for (const r of core(g).rests) if (r.area === a.id) out.push({ x: r.x, y: r.y, label: "your bed", home: false });
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind === "object" && e.variant === "bed" && e.alive && !e.gone) out.push({ x: e.x, y: e.y, label: "your bed", home: false, bed: e.id });
+    // A hidden bed (a secret not yet revealed) cannot be slept in: it is no shelter yet.
+    if (e.kind === "object" && e.variant === "bed" && e.alive && !e.gone && !e.obj?.hidden) out.push({ x: e.x, y: e.y, label: "your bed", home: false, bed: e.id });
   }
   for (const s of SOURCES) out.push(...s.list(g));
   return out;

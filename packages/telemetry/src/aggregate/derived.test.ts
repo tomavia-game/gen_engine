@@ -89,7 +89,8 @@ describe("lessons", () => {
   it("says nothing under the floors", () => {
     const small = buildLessons([accOf(city(9), 8, 1)], {}, NOW);
     expect(small.lessons).toEqual([]);
-    expect(small.sessions).toBe(8);
+    // Under the confidence floors (10 sessions, 5 people) a game is not used across games at all.
+    expect(small.sessions).toBe(0);
     const one = buildLessons([accOf(city(8), 60, 2)], {}, NOW);
     expect(one.lessons).toEqual([]);
     expect(lessonsMarkdown(one)).toMatch(/No lessons yet/);

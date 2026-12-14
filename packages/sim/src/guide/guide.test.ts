@@ -223,6 +223,20 @@ describe("instructions", () => {
     expect(quest(g).target!.x).toBeCloseTo(rat.x);
   });
 
+  it("a door held shut by enemies that are not the ones asked for: the step is to clear them, and the reason says the door opens then", () => {
+    // From a stored generated game: the last two guards stood behind a door that opens when the room is clear,
+    // one gunner who was no objective target kept it shut, and the guide pointed through the wall at a guard.
+    const other = (s: GameSpec) => { s.enemies.push({ ...s.enemies.find((e) => e.id === "mill_rat")!, id: "bog_rat", name: "Bog Rat" }); };
+    const door = ob("d1", "door", 2, 3, { gate: { kind: "clear", ref: "", n: 1 } });
+    const g = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 18, 3)], mut: other });
+    expect(guide(g).instruction).toBe("Defeat the enemies here.");
+    expect(guide(g).reason).toBe("The door opens when the enemies nearby are defeated.");
+    // With one of the wanted enemies among those holding the door, hunting them is clearing it: no detour.
+    const own = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 6, 3)], mut: other });
+    expect(guide(own).instruction).toMatch(/Mill Rat/);
+    expect(guide(own).reason).toBe("");
+  });
+
   it("clearing a region names its boss once the boss is all that is left", () => {
     // A clear is done only when the region's boss is down too. A generated finale wrote "clear the tower"
     // and then "defeat the boss"; with the guards gone the first stage showed no target at all.

@@ -35,7 +35,7 @@
  * (409 `revision_running`), REVISION_LIMITS.attemptsPerDay requests a day (429). GET /games/:id
  * returns `revisions` only with the edit token in `x-edit-token`.
  */
-import { PLAN_LIMITS, REVISION_LIMITS, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec } from "@gen/spec";
+import { PLAN_LIMITS, REVISION_LIMITS, type ApiHealth, type Difficulty, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -190,10 +190,11 @@ function seed(): MockDb {
   return { jobs: new Map(), games, revisions: new Map() };
 }
 
-function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number, mature?: MatureInfo): GameRecord {
+function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number, mature?: MatureInfo, difficulty: Difficulty = spec.meta.difficulty): GameRecord {
   // As the server: a published game has version 1 or more; an old draft has version 0.
   return {
     ...(mature?.confirmed ? { mature: true, themes: mature.themes } : {}),
+    difficulty,
     id,
     title,
     tagline,
@@ -228,7 +229,7 @@ function intake(prompt: string): MockJob {
     editToken: rid(24),
     createdAt: Date.now(),
     summary: `${kind}: ${lower.length > 150 ? lower.slice(0, 147) + "…" : lower}.`,
-    questions: questionsFor(spec.meta.view),
+    questions: questionsFor(spec.meta.view, prompt),
     failAtVerify: /\[fail\]/i.test(prompt),
     repair: /\[repair\]/i.test(prompt),
     reuse: /\[reuse\]/i.test(prompt),
@@ -260,7 +261,19 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-function questionsFor(view: "side" | "top"): OnboardingQuestion[] {
+const MOCK_HARD = /\b(hard|brutal|punishing|challenging)\b/i;
+const MOCK_EASY = /\b(easy|relaxing|cosy|cozy|for (a |my )?(kid|child))\b/i;
+const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
+
+/** What the human stage of verification would say, as the server's fixture pipeline words it. */
+export function mockPlaytestLine(difficulty: Difficulty, boss: string | undefined): string {
+  const level = { relaxed: "relaxed", standard: "balanced", tough: "tough" }[difficulty];
+  const who = { relaxed: "our newcomer", standard: "our average player", tough: "our practised player" }[difficulty];
+  const tries = { relaxed: "first", standard: "second", tough: "third" }[difficulty];
+  return boss ? `Playtested for a ${level} game: ${who} beat ${boss} on the ${tries} try.` : `Playtested for a ${level} game: ${who} finished it.`;
+}
+
+function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
   const feel: OnboardingQuestion =
     view === "side"
       ? {
@@ -299,6 +312,20 @@ function questionsFor(view: "side" | "top"): OnboardingQuestion[] {
       default: "adventurous",
     },
     { ...feel, kind: "one", group: "Play", help: "Decides how it feels in your hands." },
+    {
+      // Always asked, up front, as on the real sheet.
+      id: "difficulty",
+      kind: "one",
+      group: "Play",
+      help: "We playtest the game with a player of this level before you get it.",
+      text: "How challenging should it be?",
+      options: [
+        { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
+        { id: "standard", label: "Balanced", hint: "For someone who plays now and then. A fair challenge most players finish." },
+        { id: "tough", label: "Tough", hint: "For practised players. Hard fights and tricky jumps." },
+      ],
+      default: MOCK_HARD.test(prompt) ? "tough" : MOCK_EASY.test(prompt) ? "relaxed" : "standard",
+    },
     {
       id: "camera",
       kind: "one",
@@ -432,7 +459,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
   };
   if (!m.startedAt && m.review && m.planReadyAt !== undefined) {
     if (now < m.planReadyAt) {
-      const writing = [stage("brief", "running", undefined, m.planChanges?.length ? "Changing the plan" : "Writing the plan"), ...pendingRest.slice(1)];
+      const writing = [stage("brief", "running", undefined, m.planChanges?.length ? "Revising the plan with your change" : "Writing the plan"), ...pendingRest.slice(1)];
       return { ...base, status: "running", answers: m.answers, ...extras, stages: [intakeDone, ...writing], pct: WEIGHTS.intake + 3, reveal: {} };
     }
     const planned = [stage("brief", "done", PLAN_SECONDS * 1000, "Plan ready"), ...pendingRest.slice(1)];
@@ -511,7 +538,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
       // As the pipeline: the sheet's controls fitted to the kind of game made.
       const controls = m.controls ? fitControls(controlKind(spec), m.controls) : {};
       // Every finished game is published when its job finishes, unless the "[draft]" hook asks for an old-style draft.
-      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, !m.draft, now, m.mature);
+      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, !m.draft, now, m.mature, chosenDifficulty(m));
       games.set(m.gameId, {
         fixture: m.fixture,
         editToken: m.editToken,
@@ -533,6 +560,8 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     pct: Math.min(status === "done" ? 100 : 99, pct),
     reveal,
     gameId: status === "done" ? m.gameId : undefined,
+    // Once done: what the playtests found for the chosen difficulty, as the server's job.playtest.
+    ...(status === "done" ? { playtest: { difficulty: chosenDifficulty(m), line: mockPlaytestLine(chosenDifficulty(m), FIXTURES[m.fixture].bosses.at(-1)?.name) } } : {}),
     // "[repair]" builds show what the repair cut, as a real job's `changes` does (#3).
     ...(status === "done" && m.repair ? { changes: ["A place was cut to make the game playable: the second region.", "Cut to make the game playable: a side quest the bots could not finish."] } : {}),
     // "[reuse]" builds say what they reused from similar published games, as a real job's `reuse` does.
@@ -540,6 +569,11 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     draftBundleUrl: needsShots ? `/api/mock-cdn/bundles/${m.fixture}.json` : undefined,
     cost: { usd: Number((0.02 * Math.min(t, 20)).toFixed(3)), tokensIn: Math.round(t * 4200), tokensOut: Math.round(t * 900), images: t >= T.reveals.card ? 1 : 0 },
   };
+}
+
+function chosenDifficulty(m: MockJob): Difficulty {
+  const a = m.answers?.difficulty;
+  return DIFFICULTIES.find((d) => d === a) ?? FIXTURES[m.fixture].meta.difficulty;
 }
 
 const MOCK_REUSE = [

@@ -46,6 +46,12 @@ export interface SecondGold {
   /** sha256 of the system prompt, the schema and the request text: the same hash means the same question. */
   promptHash: string;
   slots: Record<string, { ok: string[]; why: string }>;
+  /**
+   * Later calls that relabelled only some slots after a library change (`gold-second.ts --slots`):
+   * when, the hash of that request and the slots it answered. `date` and `promptHash` above are the
+   * first call's.
+   */
+  updates?: { date: string; promptHash: string; slots: string[] }[];
 }
 
 export function loadSecond(game: string): SecondGold | undefined {
@@ -106,6 +112,54 @@ export function cleanReply(reply: { slots?: { slot?: string; ok?: string[]; why?
   }
   for (const s of slots) if (!out[s.key]) dropped.push(`${s.key}: not answered`);
   return { slots: out, dropped };
+}
+
+// ------------------------------------------------------------------ library changes
+
+/** What a library change did to one game's gold slots (`scripts/gold-diff.ts`). */
+export interface GoldDiff {
+  removed: string[];
+  added: string[];
+  changed: string[];
+  unchanged: string[];
+}
+
+/**
+ * The diff of one game's gold file against the slots the job asks now. A slot that records its
+ * shortlist changed when the set of ids differs; one that does not changed when its shortlist now
+ * holds an id `previousIds` (the library it was labelled on) lacks, or lost one of its acceptable ids.
+ */
+export function diffGold(gold: Pick<Gold, "slots">, now: LabelSlot[], previousIds: Set<string> | undefined): GoldDiff & { why: Record<string, string> } {
+  const out = { removed: [] as string[], added: [] as string[], changed: [] as string[], unchanged: [] as string[], why: {} as Record<string, string> };
+  const asked = new Set(now.map((s) => s.key));
+  for (const k of Object.keys(gold.slots)) if (!asked.has(k)) out.removed.push(k);
+  for (const s of now) {
+    const g = gold.slots[s.key];
+    if (!g) {
+      out.added.push(s.key);
+      continue;
+    }
+    const ids = s.candidates.map((a) => a.id);
+    const reasons: string[] = [];
+    if (g.shortlist) {
+      const was = new Set(g.shortlist);
+      const plus = ids.filter((id) => !was.has(id));
+      const minus = g.shortlist.filter((id) => !ids.includes(id));
+      if (plus.length) reasons.push(`new on the shortlist: ${plus.join(", ")}`);
+      if (minus.length) reasons.push(`left the shortlist: ${minus.join(", ")}`);
+    } else {
+      if (!previousIds) throw new Error(`${s.key} records no shortlist; pass --since <rev> to compare against that library`);
+      const fresh = ids.filter((id) => !previousIds.has(id));
+      if (fresh.length) reasons.push(`new library assets on the shortlist: ${fresh.join(", ")}`);
+    }
+    const gone = g.ok.filter((id) => !ids.includes(id));
+    if (gone.length && !g.shortlist) reasons.push(`acceptable ids no longer on the shortlist: ${gone.join(", ")}`);
+    if (reasons.length) {
+      out.changed.push(s.key);
+      out.why[s.key] = reasons.join("; ");
+    } else out.unchanged.push(s.key);
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ agreement

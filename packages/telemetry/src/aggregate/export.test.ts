@@ -6,7 +6,7 @@ import type { TelemetryBatch } from "@gen/spec";
 import { parseCalibration, parseGameSummary, parseLessons, parseTelemetryIndex } from "@gen/spec";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { memoryFs, runExport as runWith, utcDay, type ExportFs, type ExportOptions, type PendingStore, type RawSource } from "./export";
-import { SAMPLE_GAME, closedFor, foldThrough, synthSessions, type SynthGame } from "./testing";
+import { SAMPLE_GAME, closedFor, foldThrough, synthNewSender, synthSessions, type SynthGame } from "./testing";
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 11, 10, 6);
@@ -19,7 +19,7 @@ const CLOSED = { [SAMPLE_GAME.id]: closedFor(SAMPLE_GAME), [CITY.id]: closedFor(
 const runExport = (o: Omit<ExportOptions, "closed">) => runWith({ closed: async (g) => CLOSED[g] ?? null, ...o });
 const foldBatch = (acc: GameAcc, b: TelemetryBatch) => foldThrough(acc, [b], CLOSED[acc.game]!);
 
-interface Row { day: string; key: string; receivedAt: number; batch: TelemetryBatch }
+interface Row { day: string; key: string; receivedAt: number; batch: TelemetryBatch; newSender?: boolean }
 
 /** Batches of both games interleaved, one every 20 minutes from T0 (so they span several days). */
 function rows(): Row[] {
@@ -32,7 +32,7 @@ function rows(): Row[] {
   ].sort((p, q) => p.at - q.at).map((p) => p.x);
   return all.map((batch, i) => {
     const receivedAt = T0 + i * 20 * 60_000;
-    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#r${i}`, receivedAt, batch };
+    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#r${i}`, receivedAt, batch, newSender: synthNewSender(batch) };
   });
 }
 
@@ -206,7 +206,7 @@ function memoryPending(): PendingStore & { map: Map<string, GameAcc> } {
 function rowsOf(batches: TelemetryBatch[], start: number): Row[] {
   return batches.map((batch, i) => {
     const receivedAt = start + i * 60_000;
-    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#p${i}`, receivedAt, batch };
+    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#p${i}`, receivedAt, batch, newSender: synthNewSender(batch) };
   });
 }
 
@@ -251,7 +251,9 @@ describe("games under the floor", () => {
     expect(fs.files.has("/t/games/citygame7.json")).toBe(true);
     expect(fs.files.get("/t/index.json")).not.toContain("gamealpha1");
     expect(fs.files.get("/t/calibration.json")!).not.toContain("gamealpha1");
-    expect(JSON.parse(fs.files.get("/t/calibration.json")!).games).toBe(1);
+    // citygame7 is listed (5 sessions, 5 people) at low confidence and, under the confidence floors, not used across games.
+    expect(JSON.parse(fs.files.get("/t/index.json")!).games.map((g: { game: string; confidence: string }) => [g.game, g.confidence])).toEqual([["citygame7", "low"]]);
+    expect(JSON.parse(fs.files.get("/t/calibration.json")!).games).toBe(0);
   });
 });
 

@@ -23,6 +23,7 @@ import {
   type StoredGame,
   type StoredJob,
   type StoredTelemetry,
+  type TelemetryMeta,
 } from "./types";
 
 /**
@@ -34,7 +35,8 @@ import {
  *                              gsi1pk="published", gsi1sk=publishedAt for the library listing,
  *                              with ver (the version number, for reading) and rev (the write counter every write is conditional on)
  *   refs          / <gameId>   doc (JSON string): the game's reference card; one Query reads them all
- *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
+ *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend, telemetry caps
+ *                              (ctr#telok#<session id>: that session's first batch was accepted)
  *   telacc#<game> / acc       doc (JSON string), ttl 1 year: the telemetry export's accumulator for a game
  *                              with too few plays to appear in the committed files
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
@@ -47,7 +49,8 @@ import {
  *   tel#<UTC day> / <ms, 13 digits>#<8 random>
  *                              doc (JSON string of a validated TelemetryBatch, nothing about
  *                              the sender), ttl TELEMETRY_LIMITS.retentionDays; one item per
- *                              batch, sort key in arrival order (the export reads by cursor)
+ *                              batch, sort key in arrival order (the export reads by cursor);
+ *                              ns: true on a sender's first session of a game that day (absent otherwise)
  *                 / ~started   ttl: the client has begun rendering (cleared with the shots)
  *
  * S3 holds bundles, per-game assets and the library (lib/...); public URLs go
@@ -286,6 +289,16 @@ export class AwsStorage implements Storage {
     }
   }
 
+  /** A DynamoDB item, not an S3 object: the CDN serves every key of the bucket, and a record holds the game as written. */
+  async putBuildRecord(jobId: string, json: string): Promise<void> {
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `build#${jobId}`, sk: "build", json, ttl: this.nowSec() + JOB_TTL } }));
+  }
+
+  async getBuildRecord(jobId: string): Promise<string | null> {
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `build#${jobId}`, sk: "build" } }));
+    return typeof res.Item?.json === "string" ? res.Item.json : null;
+  }
+
   async putShotsStarted(jobId: string): Promise<void> {
     await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `shots#${jobId}`, sk: SHOTS_STARTED, ttl: this.nowSec() + SHOTS_TTL } }));
   }
@@ -445,7 +458,7 @@ export class AwsStorage implements Storage {
     return { lessons: out.lessons, calibration: out.calibration, index: out.index, at: Number(head.at) || 0 };
   }
 
-  async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
+  async putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void> {
     await this.ddb.send(
       new PutCommand({
         TableName: this.table,
@@ -454,6 +467,7 @@ export class AwsStorage implements Storage {
           sk: telemetryKey(receivedAt),
           doc: JSON.stringify(batch),
           ttl: Math.floor(receivedAt / 1000) + TELEMETRY_TTL,
+          ...(meta?.newSender ? { ns: true } : {}),
         },
       }),
     );
@@ -482,7 +496,7 @@ export class AwsStorage implements Storage {
         const batch = parseDoc(it.doc);
         if (!batch) continue;
         const key = String(it.sk);
-        out.push({ day, key, receivedAt: Number(key.slice(0, 13)), batch });
+        out.push({ day, key, receivedAt: Number(key.slice(0, 13)), batch, ...(it.ns === true ? { newSender: true } : {}) });
         if (out.length >= limit) return out;
       }
       start = res.LastEvaluatedKey;
