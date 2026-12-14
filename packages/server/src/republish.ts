@@ -10,6 +10,7 @@
  */
 import type { GameBundle, ReferenceCard } from "@gen/spec";
 import type { ServerDeps } from "./deps";
+import { updateGame } from "./games";
 import { versionKeys } from "./keys";
 import { PublishError, publishVersion } from "./publish";
 
@@ -68,7 +69,7 @@ export const REPUBLISH_ALL_LIMIT = 200;
  * passes with different balance or human numbers), `not_proved` (it fails; `notes` say why)
  * or `skipped`.
  */
-export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined> }): Promise<RepublishOutcome[]> {
+export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined>; mark?: boolean }): Promise<RepublishOutcome[]> {
   const { storage, pipeline } = deps;
   if (ids === "all") ids = (await storage.listPublishedGames(REPUBLISH_ALL_LIMIT)).map((g) => g.id);
   const out: RepublishOutcome[] = [];
@@ -117,6 +118,20 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
     } catch (err) {
       const stale = err instanceof PublishError && err.code === "stale";
       out.push({ ...row, outcome: "skipped", note: stale ? "the game changed while it was being verified; run the request again" : String((err as Error).message).slice(0, 160) });
+    }
+  }
+  // With `mark`, the verdict of a check is recorded on each game (never its bundle): the creator's page can then
+  // say that a game no longer verifies. A republished game needs no mark: its new version starts unchecked.
+  if (opts.mark && !opts.apply) {
+    const VERDICT = { unchanged: "passes", would_republish: "new_numbers", would_repair: "repair", not_proved: "fails" } as const;
+    for (const row of out) {
+      const verdict = VERDICT[row.outcome as keyof typeof VERDICT];
+      if (!verdict) continue;
+      try {
+        await updateGame(deps, row.id, (g) => ({ ...g, check: { version: g.version, at: Date.now(), verdict, ...(verdict === "fails" && row.codes?.length ? { codes: row.codes } : {}) } }));
+      } catch (err) {
+        console.error(`[gen/server] game ${row.id}: could not record its check`, err);
+      }
     }
   }
   return out;

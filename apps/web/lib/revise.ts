@@ -241,3 +241,14 @@ export function whenText(at: number, now: number): string {
   if (d < 7) return `${d} days ago`;
   return new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
+
+/**
+ * What the creator is told when the last check of their game on a newer version of the engine
+ * could not prove it (GameCheck.verdict "fails"); nothing for any other verdict. Plain, and
+ * says what they can do. The codes are for operators and are not shown.
+ */
+export function checkLine(check: { verdict: string } | undefined): string | undefined {
+  return check?.verdict === "fails"
+    ? "This game was made on an older version of the engine, and our playtests can no longer finish it. It still opens, but players may get stuck. Describe a change below and we will rebuild and test it again."
+    : undefined;
+}
