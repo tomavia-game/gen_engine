@@ -95,6 +95,8 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
     const version = (cur?.version ?? 0) + 1;
     const mature = input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : cur?.mature ? { mature: true as const, themes: cur.themes ?? [] } : {};
     const next: StoredGame = {
+      // Server-only fields other features keep on the record (a revision count, for one) survive every publish.
+      ...(cur ?? {}),
       id: gameId,
       title: meta.title,
       tagline: meta.tagline,
@@ -116,9 +118,6 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       publishedAt: cur?.publishedAt ?? now,
       updatedAt: now,
       history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),
-      // Revision state (jobs/revise.ts) survives every publish, so a controls save cannot reset the edit count.
-      ...(cur?.revisions ? { revisions: cur.revisions } : {}),
-      ...(cur?.revisingJobId ? { revisingJobId: cur.revisingJobId } : {}),
     };
     if (await storage.putGameIf(next, cur ? cur.version : null)) claimed = next;
   }
