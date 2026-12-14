@@ -105,7 +105,11 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | 2026-12-14 | workers' sanity runs (W1 images 0.17, W2 text 0.01, W3 Savant 0.01) | 0.19 |
 | 2026-12-14 | `image-gen` on five image models (0.37, 0.37, 0.18, 0.18, 0.68; the last three at estimated prices) | 1.78 |
 | 2026-12-14 | Savant diagnosis: one live job (0.00 recorded, every call timed out), local runs and probes | 0.05 |
-| **Total so far** (text suites and Claude runs in progress, added when they end) | | **2.02** |
+| 2026-12-14 | preliminary text suites, two repetitions: `vector`, `match`, `elements` on five OpenAI models and Savant (workspace) | 4.21 |
+| 2026-12-14 | the same three suites on Haiku, Sonnet and Opus 5.5 (Actions run 49234464404) | 2.84 |
+| 2026-12-14 | whole games on the OpenAI line-up: one side-view proof (0.60) and all five prompts once (4.90) | 5.50 |
+| 2026-12-14 | second gold labeller, `gpt-6.2-astra`, six calls | 0.90 |
+| **Total so far** (the result files record $14.26 of it; W5's Savant runs are added when it reports) | | **15.47** |
 
 ### Log
 
@@ -127,14 +131,33 @@ Whole games are measured per line-up, not per single model: that is the unit the
 - The worker's log had no line about the provider (the lead read it). Fixed in `4bf57eb`: every failed model call writes one line, `[models] call failed: provider=... model=... role=... stage=... ms=... error=timeout|HTTP 429|...`, never the prompt, the reply or a key.
 - In progress: `SUBQ_CALL_SCALE` and `SUBQ_DEADLINE_SCALE` (an operator's restatement of Savant's pace, read only when a role is on SubQ) and a local run at four times the caps to see whether a regional game finishes.
 
+### After the design review (docs/feedback/reviews/design-review-1.md, items 12, 20, 23, 24, 33)
+
+- **24, how the evals rank and count** (agreed, done in `packages/evals/src/rank.ts`, `provenance.ts`, `summary.ts`): a run records `inputs.code` (the git tree hash of `packages/`, so a docs or results commit does not split runs), `inputs.library` (sha256 of the library manifest) and `inputs.dirty`. Every summary number gains the spread across repetitions (`reps`, `repMin`, `repMax`: the lowest and highest per-repetition mean). A model is ranked on a metric only with three or more repetitions, on the same code and library as the suite's newest clean run; neighbours whose spreads overlap tie. Everything else is listed "not ranked" with the reason. Suites default to three repetitions. `games` reports both bug counts: `errorsBefore` (in what the models wrote) and `issuesShipped` (errors and warnings left in what ships; a failed game ships nothing and reports none, `shipped` carries the failure).
+- **24, second labeller**: `scripts/gold-second.ts` had `gpt-6.2-astra` label the same shortlists without seeing the first labeller's answers. Agreement over 213 slots: the two acceptable sets overlap on 90.1%, mean Jaccard 0.795, Cohen's kappa 0.765 over 1,689 accept-or-reject decisions; per game 74% (top_lanternfox) to 100% (side_emberwake). The second labeller is stricter. `match` now reports agreement with the first labeller, the second, and both.
+- **23**: F added `GameRecord.model`; the play page shows the Savant tag to every visitor from it (before: only in the creator's browser) and the gallery card carries the same tag.
+- **12**: the Savant notices go into `Job.changes`, which F's notes list shows first (agreed with F).
+- **20**: F's references switch is measured with the games suite on two regional prompts, three repetitions per arm, charged to F's share up to $5; waits for F's switch and `loadReferences` contract on the integration branch.
+- **33**: I was given the judge module's entry points (`pack`, `merge`, `RUBRIC` in `packages/evals/src/judge/`).
+- **Consequence for the results**: everything measured so far ran with one or two repetitions on code that kept changing, so the site lists it and ranks none of it, and says so. The ranked runs (three repetitions, one code version) start after Milestone 1 is live, on that code. Planned matrix inside the share: `image-gen` five models; `vector`, `match`, `elements` on five OpenAI models, three Claude models and Savant; `games` on side view, top view and the open city for the Claude and OpenAI line-ups, Savant if its fix holds.
+
+### Preliminary results (not ranked: one or two repetitions, several code versions)
+
+- `vector` (8 briefs, 2 repetitions): valid SVGs that render: 16/16 for Luna, Terra, Sol, both Astras, Savant and Opus; Sonnet 15/16; Haiku 13/16. Each Claude failure is an SVG string that ends mid-attribute (`... height=`), as if a quote inside the JSON string was not escaped; that is what the product would have received. Seconds per drawing: Haiku 3.3, Luna 4.7, Sonnet 4.9, Opus 5.9, Sol 8.5, Terra 12, Astras 14, Savant 48.
+- `match` (6 games, 2 repetitions): agreement with the first gold set 0.92 to 0.96 for all nine models against 0.78 for the offline picks with no model. So the model call is worth having and the models barely differ on it; the cheapest (Luna, $0.0015 a game) does as well as the dearest. Savant timed out once in 12 (60 s cap).
+- `elements` (4 games, 2 repetitions): all five OpenAI models 8/8.
+- `games`, OpenAI line-up, five prompts once: 5 of 5 shipped a verified game, 127 to 306 s, $0.48 to $1.86 ($4.90 together). Side view passed only through the sure path with 1 of 4 regions kept; the open city kept 9 of 10 story missions, the survival game 11 of 11. One to three errors in what the models wrote per game, none left in what shipped, 4 to 25 warnings left.
+- `image-gen`, judged by two blind Fable judges (45 outputs, they never differed by more than one point): style fit 4.17 (2.6 Sunburst), 3.89 (2.6 Flare), 3.78 (both 2.5), 2.89 (GPT Image 2); readability 4.28 to 4.50 for the four newer models, 3.44 for GPT Image 2; faithfulness 4.06 (2.5 Flare) down to 2.50 (GPT Image 2).
+- Found on the way: models without a list price were billed by the role of the call (GPT-6.3 Astra asked in the small role cost a hundredth of GPT-6.2 Astra). They are now priced at a same-tier stand-in (`PRICE_STAND_INS` in `subjects.ts`) and stay marked estimated; the preliminary files keep their old dollars.
+
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 | Row | What was run | Result | Where |
 |---|---|---|---|
 | 1.1 | `pnpm --filter @gen/evals eval <suite> --model <id>`; dry runs of all five suites in the tests | five suites run from one command and write `evals/runs/<suite>/*.json` and `evals/index.json` | `packages/evals`, `evals/` |
-| 1.2 | `image-gen` on five OpenAI image models; text suites in progress | five image models done; text models and Claude pending | `evals/runs/` |
-| 1.3 | production build and headless check of `/evals` on the real results | passes locally at desktop and phone width; not on the live site yet | `apps/web/app/(site)/evals`, `apps/web/scripts/evals-check.mjs` |
-| 1.4 | the overview's leaderboards | cost, visual complexity, speed in generation, speed in combination, bugs, validity, judged quality, each a number per model with its n; three are still empty until the text and games runs land | `/evals` |
-| 1.5 | every metric has an `about` sentence shown on `/evals/method`; `judge pack` and `judge merge` tested | judging not yet run | `packages/evals/src/judge` |
+| 1.2 | all suites; Claude through `.github/workflows/evals.yml` (run 49234464404) | results for five OpenAI image models, five OpenAI text models, Haiku, Sonnet and Opus 5.5, and Savant in `vector`, `match`, `elements`; whole games for the OpenAI line-up only. All preliminary (one or two repetitions) | `evals/runs/`, `evals/index.json` |
+| 1.3 | production build on the real results, then `scripts/heavy.sh --browser node apps/web/scripts/evals-check.mjs --base <url> --out <dir>` | 21 of 21 steps pass at 1280x800 and 390x844; not on the live site yet | `apps/web/app/(site)/evals`, `apps/web/scripts/evals-check.mjs` |
+| 1.4 | the overview's leaderboards | cost, visual complexity, speed in generation, speed in combination, bugs, validity, judged quality, each a number per model with its n and its spread; every category has data; nothing is ranked until the three-repetition runs (the page says why) | `/evals` |
+| 1.5 | every metric has an `about` sentence shown on `/evals/method`; two blind Fable judges scored the 45 image outputs | judged columns marked on the site; packets, key and answers in `evals/judged/`; `vector` not judged yet | `packages/evals/src/judge` |
 | 8.2 | one live Savant job | failed at the brief; cause above | this section |
-| 8.3 | | the switch and the tag exist from the earlier round; a wider choice is not built yet | |
+| 8.3 | web typecheck and tests | the create form's switch chooses the writer; the play page and the gallery card name a Savant game's writer from `GameRecord.model`; no browser flow for the tag yet; a third (OpenAI) choice is not built | `apps/web/components/GameCard.tsx`, `play/PlayClient.tsx` |
