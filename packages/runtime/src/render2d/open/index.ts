@@ -15,6 +15,7 @@ import type { DecorBuild } from "../decor";
 import type { SceneCtx, ViewRect } from "../context";
 import type { LightLayer } from "../lighting";
 import type { TerrainLight } from "../terrain/side";
+import { skyAt, skyMask } from "../../assets/skyFloor";
 import { ChunkCache, type ChunkStats } from "./chunks";
 import { applyEdits, classifyArea, roadMarkings, type OpenGrid } from "./classify";
 import { clockPreset, nightness } from "./daynight";
@@ -26,7 +27,11 @@ import { VehicleLayer } from "./vehicles";
 import { VehFxLayer, vehEvent, type VehEmitters } from "./vehfx";
 
 /** The effect sink the scene gets from Renderer2D (render2d/fx.ts's Fx): the flesh layer's emitters and the vehicles'. */
-export type OpenFx = FleshFx & VehEmitters & { claimExplosion: ((ev: Extract<SimEvent, { t: "explosion" }>) => boolean) | null };
+export type OpenFx = FleshFx & VehEmitters & {
+  claimExplosion: ((ev: Extract<SimEvent, { t: "explosion" }>) => boolean) | null;
+  /** Splashes skip open sky (assets/skyFloor.ts); optional so test sinks need not carry it. */
+  noWater?: ((x: number, y: number) => boolean) | null;
+};
 
 export interface OpenScene {
   /** Chunk sprites, under everything else, and the ground decals over them (scorch and skid marks, debris). */
@@ -69,6 +74,9 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
   const vinfo = (id: number | undefined, x?: number, y?: number) => vehicles.info(id, x, y);
   // An explosion from a vehicle is its blast, drawn here once (with the destruct "wreck" of the same tick); Fx skips its generic burst.
   if (flesh && vfx) flesh.fx.claimExplosion = (ev) => vehEvent(vfx, ev, vinfo, vfx.claims, q) !== 0;
+  // Open sky between islands is water for the sim only: no splash over it.
+  const sky = skyMask(area);
+  if (flesh && sky) flesh.fx.noWater = (x, y) => skyAt(sky, area, x, y);
   const marks = new MarkLayer(area, layer);
   const fl = new FleshLayer(ctx, layer, flesh?.overlay ?? layer);
   const applied = new Map<number, number>();
@@ -120,6 +128,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
     },
     destroy() {
       if (flesh && flesh.fx.claimExplosion) flesh.fx.claimExplosion = null;
+      if (flesh && sky) flesh.fx.noWater = null;
       vehicles.clear();
       vfx?.destroy();
       marks.destroy();
