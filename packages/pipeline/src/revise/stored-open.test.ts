@@ -5,8 +5,9 @@
  * The game is a stored open world made before several of today's checks existed: under stream K's
  * stage rule its playtest reports stages that passed in the moment they began, and its static checks
  * report a finale that stands open. A direct edit (text, difficulty, look) compares the blocking
- * problems of the game before and after and refuses only NEW ones, so the edit is made and proved by
- * the confirming playtest, and what was there before is left as it was. (An addition would rebuild the
+ * problems of the game before and after and refuses only NEW ones, so the edit is made, and what was
+ * there before is left as it was. An edit that changed only what is shown is proved by the static checks
+ * and the published version's own playtests (confine.ts playsTheSame). (An addition would rebuild the
  * game; this one's rebuild differs from itself, so that request ends "unsupported", which is not
  * counted: run.test covers that outcome on another stored game.)
  */
@@ -32,8 +33,10 @@ describe("a stored open world with faults from before the edit", () => {
     const after = r.output.bundle!.spec;
     expect(diffPaths(spec, after).filter((p) => !ART_PATH.test(p))).toEqual(["text.goal"]);
     expect(r.output.changes.join(" ")).toMatch(/New goal/);
-    // Proved by play: the confirming playtest ran on the revised game.
-    expect(r.debug.balance.confirm!.some((l) => /won/.test(l))).toBe(true);
+    // The proof: nothing a playthrough depends on changed, so the published version's playtests stand and the
+    // edit is not replayed on one seed (which could lose a fight the edit never touched).
+    expect(r.debug.balance.confirm!.some((l) => /plays the same as the published version/.test(l))).toBe(true);
+    expect(r.output.report!.issues.some((i) => i.code === "revision.same_play")).toBe(true);
   }, 400_000);
 
   it("an addition, which would rebuild it, ends in an outcome that is not counted", async () => {

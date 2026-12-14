@@ -84,6 +84,23 @@ export function areasOfPath(path: string): RevisionArea[] | "any" {
   return out.size ? [...out] : ["places"];
 }
 
+/**
+ * Whether two games play the same: every differing path is a string the simulation only shows (a name, a line
+ * of text, a title) or one only the renderer and the art resolver read (look tags, palettes, the treatment,
+ * music). Nothing a bot's playthrough depends on differs, so the playtests of the game before stand for the
+ * game after. Art fields that follow from the look (`ANY`) are ignored as everywhere in this file.
+ */
+export function playsTheSame(before: GameSpec, after: GameSpec): boolean {
+  return diffById(before, after).every((d) => {
+    // The seed builds the world and a sprite's scale sizes its body: both are read by the simulation.
+    if (/^meta\.seed$|\.look\.scale$/.test(d.path)) return false;
+    if (ANY.test(d.path)) return true;
+    if (BALANCE_LEAF.test(d.path)) return false;
+    const shown = TEXT_LEAF.test(d.path) || LOOK_LEAF.test(d.path) || /^meta\.(title|tagline|synopsis)$/.test(d.path);
+    return shown && (typeof d.before === "string" || d.before === undefined) && (typeof d.after === "string" || d.after === undefined);
+  });
+}
+
 /** Ids the revision added or removed, and names of what it added, removed or renamed (top-level tables, quests by title). */
 function touched(before: GameSpec, after: GameSpec): { ids: Set<string>; names: string[] } {
   const ids = new Set<string>();

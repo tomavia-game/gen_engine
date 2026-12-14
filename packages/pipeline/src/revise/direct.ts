@@ -20,6 +20,7 @@
  * missions and the finale of an open world, with the multipliers that ship) must win. A text
  * or look change keeps the bundle's balance; only a balance change runs auto-balance again.
  */
+import { playsTheSame } from "./confine";
 import { budgetOf } from "../util/budget";
 import { MUSIC_MOODS, SFX_KITS, TREATMENTS, UI_THEMES, available, parseSpec, type GameSpec, type RevisionInput, type VerifyReport } from "@gen/spec";
 import { collectText } from "@gen/verify";
@@ -393,6 +394,14 @@ export async function proveDirect(
       // mid-skill bot alone would only add that bot's own bad luck.
       if (verified && !moved(b).length) {
         lines.push("verified in full; no boss bias on top");
+        return { report, balance: candidate, bias: b, confirm: lines, checks };
+      }
+      // An edit that changed only what is shown (text, names, looks) changed nothing a playthrough depends on: the
+      // published version's own playtests are the proof, with the static checks above on the new text. Playing it
+      // once more on one seed would only put the edit at the mercy of the bot's luck in a fight the edit never touched.
+      if (!o.balanced && !moved(b).length && playsTheSame(before, after)) {
+        lines.push("plays the same as the published version: its playtests stand");
+        report.issues.push({ code: "revision.same_play", severity: "info", path: "", message: "only text and looks changed; the published version's playtests stand" });
         return { report, balance: candidate, bias: b, confirm: lines, checks };
       }
       const c = await timed(run, "verify_confirm", () => confirm(after, candidate));

@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
-import { confineCheck } from "./confine";
+import { confineCheck, playsTheSame } from "./confine";
 import { diffSpecs } from "./diff";
 import { limitHits, restoreStrayText } from "./run";
 import { normalise } from "./triage";
@@ -94,5 +94,34 @@ describe("the judge of a boss bias", () => {
     expect(mine).toEqual(theirs);
     // No second judge is left in the module.
     expect(Object.keys(confirm)).not.toContain("localCheck");
+  });
+});
+
+describe("an edit that plays the same", () => {
+  const before = FIXTURES.side_emberwake!;
+  it("is one that changed only what is shown: text, names, looks", () => {
+    const after = clone(before);
+    after.text.goal = "Climb to the summit and light the beacon.";
+    after.npcs[0]!.name = "Granny Wren";
+    after.player.look = { ...after.player.look, tags: "a small blue flame" };
+    after.regions[0]!.palette = after.regions[1]?.palette ?? after.regions[0]!.palette;
+    expect(playsTheSame(before, after)).toBe(true);
+  });
+  it("is not one that changed a tier, a count, a stage, the seed or a body's size", () => {
+    const harder = clone(before);
+    harder.enemies[0]!.toughness = before.enemies[0]!.toughness === 5 ? 4 : 5;
+    expect(playsTheSame(before, harder)).toBe(false);
+    const stage = clone(before);
+    stage.quests[0]!.stages[0]!.objective = { ...stage.quests[0]!.stages[0]!.objective, n: stage.quests[0]!.stages[0]!.objective.n + 1 };
+    expect(playsTheSame(before, stage)).toBe(false);
+    const seed = clone(before);
+    seed.meta.seed = before.meta.seed + 1;
+    expect(playsTheSame(before, seed)).toBe(false);
+    const big = clone(before);
+    big.bosses[0]!.look = { ...big.bosses[0]!.look, scale: (before.bosses[0]!.look.scale ?? 1.2) + 0.5 };
+    expect(playsTheSame(before, big)).toBe(false);
+    const more = clone(before);
+    more.enemies.push({ ...before.enemies[0]!, id: "another_one" });
+    expect(playsTheSame(before, more)).toBe(false);
   });
 });
