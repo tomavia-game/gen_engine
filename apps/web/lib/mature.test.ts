@@ -42,7 +42,7 @@ describe("mature notice helpers", () => {
 });
 
 describe("web flow against the server (fake pipeline)", () => {
-  it("ticked: the job records the confirmation and the game is mature in the gallery", async () => {
+  it("ticked: the job records the confirmation and the game is in the gallery, marked mature, with no publish step", async () => {
     const { handler } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { api, seen } = clientFor((r) => handler(r));
     const job = await api.createJob("a heist crew with guns races the police");
@@ -58,7 +58,8 @@ describe("web flow against the server (fake pipeline)", () => {
     const game = await api.getGame(done.gameId!);
     expect(needsContentNotice(game)).toBe(true);
     expect(contentNotice(game)).toBe("Contains: guns, crime, police");
-    await api.publishGame(game.id, started.editToken!);
+    // Published when the job finished: no publish step.
+    expect(game).toMatchObject({ published: true, version: 1, mature: true });
     const listed = await api.listGames();
     expect(listed.find((g) => g.id === game.id)?.mature).toBe(true);
   });
