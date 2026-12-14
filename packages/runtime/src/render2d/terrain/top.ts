@@ -15,7 +15,7 @@ import { surfaceFill } from "./surfaces";
 import { naturalWallMask } from "./walls";
 import type { TerrainLight } from "./side";
 import type { PlaceholderArt } from "../../assets/placeholders";
-import { spriteBox, type CoverBox, type CoverItem } from "../cover";
+import { stripCover, spriteBox, type CoverBox, type CoverItem } from "../cover";
 
 /** Visual height of a full wall and a low obstacle, in tiles. */
 export const WALL_H = 0.85;
@@ -288,23 +288,10 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
     lights,
     cover,
     wallCover(b) {
-      // A strip of row r sorts at r + 1 and is drawn from r - H (its top) to r + 1; only rows south of the foot line are in front.
-      const h = b.y1 - b.y0, w = b.x1 - b.x0;
-      if (h <= 0 || w <= 0) return 0;
-      let best = 0;
-      for (let r = Math.floor(b.foot); r <= Math.floor(b.foot) + 1; r++) {
-        if (r + 1 <= b.foot) continue;
-        let cols = 0, H = 0;
-        for (let x = Math.floor(b.x0); x < b.x1; x++) {
-          const v = at(x, r);
-          if (!isStrip(x, r, v)) continue;
-          cols += Math.min(x + 1, b.x1) - Math.max(x, b.x0);
-          H = Math.max(H, v === Tile.Low ? LOW_H : WALL_H);
-        }
-        const vh = Math.min(r + 1, b.y1) - Math.max(r - H, b.y0);
-        if (cols > 0 && vh > 0) best = Math.max(best, (cols / w) * (vh / h));
-      }
-      return best;
+      return stripCover(b, area.w, area.h, (x, r) => {
+        const v = at(x, r);
+        return isStrip(x, r, v) ? (v === Tile.Low ? LOW_H : WALL_H) : 0;
+      });
     },
     update(t, view) {
       for (const a of animated) a.update(t);

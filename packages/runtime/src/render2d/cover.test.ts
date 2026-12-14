@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COVER_MIN, CoverFader, CoverIndex, SEE_THROUGH, coverFraction, coveringSprites, ghostAlpha, ghostTone, spriteBox, type CoverBox } from "./cover";
+import { COVER_MIN, CoverFader, CoverIndex, SEE_THROUGH, coverFraction, coveringSprites, GHOST_PLAIN, ghostStyle, ghostAlpha, ghostTone, spriteBox, stripCover, type CoverBox } from "./cover";
 
 /** A player-sized drawn box (about 0.7 by 1.5 tiles) standing with its feet at (x, foot). */
 const hero = (x: number, foot: number): CoverBox => ({ x0: x - 0.35, x1: x + 0.35, y0: foot - 1.5, y1: foot, foot });
@@ -137,3 +137,44 @@ describe("ghost", () => {
     expect(ghostAlpha(0, 1)).toBe(0.3);
   });
 });
+
+describe("the ghost's look in the regional top view (ghostStyle)", () => {
+  it("uncovered: the old pale ghost, always drawn (a hero behind a boss or a tall object shows through it)", () => {
+    expect(ghostStyle(0, 0, 0.6)).toEqual({ tint: GHOST_PLAIN.tint, alpha: GHOST_PLAIN.alpha });
+    expect(ghostStyle(0.04, 0.04, 0.1)).toEqual({ tint: 0xe8f0ff, alpha: 0.3 });
+  });
+  it("behind faded scenery: ink against the cover, at 0.3", () => {
+    expect(ghostStyle(0, 0.5, 0.6)).toEqual({ tint: ghostTone(0.6).tint, alpha: 0.3 });
+    expect(ghostStyle(0, 0.5, 0.1)).toEqual({ tint: ghostTone(0.1).tint, alpha: 0.3 });
+    expect(ghostTone(0.6).tint).not.toBe(ghostTone(0.1).tint);
+  });
+  it("behind a wall strip: the old pale look for now, whatever else covers", () => {
+    expect(ghostStyle(0.5, 0, 0.6)).toEqual({ tint: 0xe8f0ff, alpha: 0.3 });
+    expect(ghostStyle(0.9, 0.9, 0.6)).toEqual({ tint: 0xe8f0ff, alpha: 0.3 });
+  });
+});
+
+describe("the fader keeps its snap until the player is a subject", () => {
+  it("an update with no subjects does not spend it", () => {
+    const sprite = { alpha: 1 };
+    const f = new CoverFader([{ sprite, box: { x0: 0, y0: 0, x1: 2, y1: 3, foot: 3 }, base: 1 }]);
+    f.update(1 / 60, []);
+    f.update(1 / 60, [{ x0: 0.5, y0: 1, x1: 1.5, y1: 2.5, foot: 2.5 }]);
+    expect(sprite.alpha).toBeCloseTo(SEE_THROUGH, 5);
+  });
+});
+
+describe("stripCover: wall strips in front of a subject", () => {
+  // A 10 x 10 area whose reading is solid everywhere outside it, as tileAt answers.
+  const solidOutside = (x: number, r: number) => (x < 0 || r < 0 || x >= 10 || r >= 10 ? 1.5 : 0);
+  it("a hero on the last row is not covered by the map's outside", () => {
+    expect(stripCover({ x0: 4, y0: 8, x1: 5, y1: 9.6, foot: 9.6 }, 10, 10, solidOutside)).toBe(0);
+    expect(stripCover({ x0: 9.5, y0: 8, x1: 10.5, y1: 9.6, foot: 9.6 }, 10, 10, solidOutside)).toBe(0);
+  });
+  it("a strip on the row south of the foot line, inside the area, covers", () => {
+    const strip = (x: number, r: number) => (r === 6 ? 1.5 : 0);
+    expect(stripCover({ x0: 4, y0: 4, x1: 5, y1: 5.6, foot: 5.6 }, 10, 10, strip)).toBeGreaterThan(0.5);
+    expect(stripCover({ x0: 4, y0: 6.2, x1: 5, y1: 7.8, foot: 7.8 }, 10, 10, strip)).toBe(0);
+  });
+});
+

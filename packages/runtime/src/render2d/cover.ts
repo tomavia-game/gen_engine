@@ -143,6 +143,50 @@ export function ghostAlpha(wall: number, faded = 0): number {
   return Math.max(w, f);
 }
 
+/** The ghost's look before #209 and wherever no faded scenery is the cover: a pale figure, always drawn. */
+export const GHOST_PLAIN = { tint: 0xe8f0ff, alpha: 0.3 } as const;
+
+/**
+ * The ghost's tint and alpha (before the body's own alpha) in the regional top view, from how much of the
+ * player is hidden by wall strips (`wall`), by scenery the fader has made see-through (`faded`), and the lit
+ * brightness of that scenery (`under`).
+ *  - Not covered by either: the old pale ghost. It is drawn above everything, so a hero standing just north of
+ *    a boss, a big enemy, a person or a tall object still shows through it; taking it away there made that hero
+ *    invisible (the reader's finding on ffd9417a).
+ *  - Behind faded scenery: ink that contrasts with the leaves, at the same 0.3.
+ *  - Behind a faced wall strip: the old pale ghost, for now. A dark ghost rising to `ghostAlpha(wall)` exists
+ *    below and is not used: nobody has looked at it in a picture yet.
+ */
+export function ghostStyle(wall: number, faded: number, under: number): { tint: number; alpha: number } {
+  if (faded >= 0.05 && wall < 0.05) return { tint: ghostTone(under).tint, alpha: 0.3 };
+  return { tint: GHOST_PLAIN.tint, alpha: GHOST_PLAIN.alpha };
+}
+
+/**
+ * How much of a subject's box the faced wall strips in front of it hide, 0..1. A strip of row r sorts at r + 1 and
+ * is drawn from r - H (its top) to r + 1, so only the row at the foot line and the next one can be in front.
+ * `stripH(x, r)` is the strip's height in tiles, 0 where there is none. Cells outside the area never count: the
+ * map reads as solid out there, and no strip is drawn there (a hero on the last row got the covered look).
+ */
+export function stripCover(b: CoverBox, w: number, h: number, stripH: (x: number, r: number) => number): number {
+  const bh = b.y1 - b.y0, bw = b.x1 - b.x0;
+  if (bh <= 0 || bw <= 0) return 0;
+  let best = 0;
+  for (let r = Math.floor(b.foot); r <= Math.floor(b.foot) + 1; r++) {
+    if (r + 1 <= b.foot || r < 0 || r >= h) continue;
+    let cols = 0, H = 0;
+    for (let x = Math.max(0, Math.floor(b.x0)); x < Math.min(b.x1, w); x++) {
+      const sh = stripH(x, r);
+      if (sh <= 0) continue;
+      cols += Math.min(x + 1, b.x1) - Math.max(x, b.x0);
+      H = Math.max(H, sh);
+    }
+    const vh = Math.min(r + 1, b.y1) - Math.max(r - H, b.y0);
+    if (cols > 0 && vh > 0) best = Math.max(best, (cols / bw) * (vh / bh));
+  }
+  return best;
+}
+
 /** Something with an alpha to ease (a Pixi sprite, or a plain object in tests). */
 export interface Fadable {
   alpha: number;
@@ -190,7 +234,8 @@ export class CoverFader {
       }
     });
     const k = this.snapNext ? 1 : 1 - Math.exp(-COVER_RATE * Math.max(0, dt));
-    this.snapNext = false;
+    // The snap is kept until an update has the player: the first update after an area change can come before them.
+    if (subjects.length) this.snapNext = false;
     for (const i of this.active) {
       const it = this.items[i]!;
       const want = this.now.has(i) ? Math.min(it.base, SEE_THROUGH) : it.base;

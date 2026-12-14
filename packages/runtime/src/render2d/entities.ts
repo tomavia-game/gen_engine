@@ -24,7 +24,7 @@ import type { TelegraphLayer } from "./telegraphs";
 import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
-import { ghostAlpha, ghostTone, type CoverBox } from "./cover";
+import { GHOST_PLAIN, ghostStyle, type CoverBox } from "./cover";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -804,16 +804,18 @@ export class EntityLayer {
     }
     const gc = this.ghostCover;
     if (!gc) {
-      s.tint = 0xe8f0ff;
+      s.tint = GHOST_PLAIN.tint;
       // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure.
-      s.alpha = 0.3 * g.body.alpha;
+      s.alpha = GHOST_PLAIN.alpha * g.body.alpha;
       return;
     }
-    // Regional top view: the scenery over the player is already faded (cover.ts); the ghost is the second
-    // line, shown only while something hides the player, in ink that contrasts with what covers them.
-    s.tint = ghostTone(gc.under).tint;
-    s.alpha = ghostAlpha(gc.wall, gc.faded) * g.body.alpha;
-    s.visible = g.root.visible && s.alpha > 0.01;
+    // Regional top view: the scenery over the player is already faded (cover.ts). The ghost is always drawn, as
+    // before (it is what shows a hero standing behind a boss or a tall object); behind faded scenery it takes an
+    // ink that contrasts with what covers them (cover.ts `ghostStyle`).
+    const look = ghostStyle(gc.wall, gc.faded, gc.under);
+    s.tint = look.tint;
+    s.alpha = look.alpha * g.body.alpha;
+    s.visible = g.root.visible;
   }
 
   /** Set this frame's cover of the player (after the cover pass, which runs after `sync`) and restyle the ghost. */
@@ -849,6 +851,8 @@ export class EntityLayer {
     for (const g of this.gfx.values()) {
       const e = g.e;
       if (!e || g === pg || !g.seen || g.dieT >= 0 || !g.root.visible) continue;
+      // A foe that is not drawn (a hidden ambusher: `apply` gives it alpha 0) is no subject: fading the bush in front of it would give it away.
+      if (e.anim === "hidden" || (e.flags & Flag.Hidden) !== 0) continue;
       const threat = e.kind === "boss" || (e.kind === "enemy" && (e.flags & Flag.Hostile) !== 0);
       const markedOne = e.id === marked || (!!g.marker?.visible && (e.kind === "npc" || e.kind === "ped"));
       if (!threat && !markedOne) continue;

@@ -278,6 +278,8 @@ export class Renderer2D implements Renderer {
       for (const s of decor.sorted) this.entities.layer.addChild(s);
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
       cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
+      // From the first frame: decor's own point fade must not touch a sprite the fader manages (it left one at 0.91 for the whole area).
+      decor.coverManaged = !this.debugOff.has("cover");
     }
     for (const c of containers) this.worldRoot.addChild(c);
     this.cur = { area, ctx, sky, terrain, decor, containers, open, cover };
