@@ -787,6 +787,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 
 ## sim
 
+### #135: A room that shuts its doors: the guide keeps pointing at the far exit
+- **Seen in:** drowned-archive (real-player pass); severity major; area sim
+- **Symptom:** both doors of a room close as the player walks in; for two minutes the tracker, marker and hint say only "Talk to Ivo in the Drowned Stacks. Take the southeast exit…" with the marker beyond a shut door.
+- **Root cause:** the guide (`packages/sim/src/guide/index.ts`, `recomputeGuide`) plans the route to the objective and had no step for a sealed room; `rooms.ts` seals the room while its foes live and already lists them (`sealFoes`, #30), but nothing told the guide, and sealing did not mark the guide dirty.
+- **Fix:** `sealedRoomGuide`: while the player's room is sealed (not a boss arena), the guide's step is "Clear the room: the doors open when every enemy is down." with the nearest foe inside as its target; `seal()` marks the guide dirty both ways. Deterministic (nearest by distance, then id). Shared with open worlds only where rooms seal.
+- **Check:** `packages/sim/src/kernel.test.ts` "while a room holds the player shut in, the guide says to clear it and points at the foe (#135)".
+- **Round C:**
+
 ### #37: Searching rooms before being asked softlocks: an early clue makes a find stage impossible
 - **Seen in:** hotel-heron, round A; severity blocker; area sim
 - **Symptom:** A player who picked up the Fake Pearl before its stage and then talked to Mrs. Hale heard "Delivered Fake Pearl."; later "Find the Fake Pearl" could never complete and the guide had no target.

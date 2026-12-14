@@ -89,6 +89,8 @@ function hasRoomDoor(g: Game, roomId: string): boolean {
 }
 
 function seal(g: Game, room: Room, on: boolean): void {
+  // The guide says "clear the room" while it holds the player, and goes back to the route after (#135).
+  g.d.guideDirty = true;
   if (on) g.d.sealed.push(room.id);
   else g.d.sealed = g.d.sealed.filter((r) => r !== room.id);
   const r = room.rect;

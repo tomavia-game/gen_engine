@@ -342,6 +342,31 @@ function sameTarget(a: ObjectiveTarget | null, b: ObjectiveTarget | null): boole
   return a.area === b.area && a.entity === b.entity && a.label === b.label && Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6;
 }
 
+/** What the guide says while a room that shuts its doors holds the player (#135). */
+export const SEALED_ROOM_LINE = "Clear the room: the doors open when every enemy is down.";
+
+/**
+ * A room that shuts its doors holds the player until its enemies are down (rooms.ts). The quest's
+ * route points beyond a shut door, so while the room is sealed the step is the room itself, with
+ * the nearest foe still inside as the target. A boss arena has its own guide.
+ */
+function sealedRoomGuide(g: Game): GuideView | null {
+  const s = g.d.state;
+  if (!s.roomId || !g.d.sealed.includes(s.roomId) || g.d.bossId) return null;
+  const p = g.player;
+  let best: Entity | undefined;
+  let bestD = Infinity;
+  for (const id of s.sealFoes ?? []) {
+    const e = g.get(id) as Entity | undefined;
+    if (!e || !e.alive) continue;
+    const d = (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y);
+    if (d < bestD || (d === bestD && best && e.id < best.id)) (best = e), (bestD = d);
+  }
+  const name = best ? (g.spec.enemies.find((x) => x.id === best!.ref)?.name ?? "") : "";
+  const target: ObjectiveTarget | null = best ? { area: g.area.id, x: best.x, y: g.side ? best.y - best.h / 2 : best.y, entity: best.id, label: name || "an enemy" } : null;
+  return { instruction: SEALED_ROOM_LINE, reason: "", target };
+}
+
 /** Recompute instructions, targets and the guide now. */
 export function recomputeGuide(g: Game): void {
   const s = g.d.state;
@@ -364,7 +389,7 @@ export function recomputeGuide(g: Game): void {
   }
   const step = computeGuide(c);
   // Night falling away from shelter: getting back comes before the step (open worlds with dangerous nights).
-  const next = (g.spec.open && nightGuide(g, step)) || step;
+  const next = sealedRoomGuide(g) || (g.spec.open && nightGuide(g, step)) || step;
   const cur = s.guide;
   if (!next) s.guide = null;
   else if (!cur || cur.instruction !== next.instruction || cur.reason !== next.reason || !sameTarget(cur.target, next.target) || !sameExtras(cur, next)) s.guide = next;
