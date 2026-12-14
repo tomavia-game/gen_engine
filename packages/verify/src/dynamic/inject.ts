@@ -238,7 +238,7 @@ export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hin
       const v = sim.state.quests.find((x) => x.id === st.quest);
       return !!v && (v.state === "done" || v.stage > st.stage);
     };
-    const r = bot.runUntil(done, lim.stageSeconds);
+    const r = bot.runUntil(done, stageCap(spec, q.stages[st.stage]?.objective, lim));
     const pass = r.ok;
     const p = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
     const where = placePath(spec, world, sim.state.areaId, p.x, p.y);
@@ -250,6 +250,28 @@ export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hin
     }
   }
   return out;
+}
+
+/**
+ * Simulated seconds a replayed stage may take: the fixed cap to get there and start, plus what the
+ * stage itself asks for, so a longer stage never outruns it (the scarecrow arena's "Survive 12 waves",
+ * twelve 45 s waves, against a flat 150 s). A survive stage in a game with waves gets each wave's
+ * time limit plus the break after it (logic/waves.ts: a wave ends when its enemies are down or its
+ * time runs out, the next comes after a short break); without waves, its n seconds. A defend stage
+ * counts only seconds held while under attack: twice its n.
+ */
+export const WAVE_BREAK_ALLOWANCE = 5;
+export function stageCap(spec: GameSpec, o: { type: string; ref: string; n: number } | undefined, lim = INJECT_LIMITS): number {
+  if (!o) return lim.stageSeconds;
+  if (o.type === "survive") {
+    const waved = spec.regions.filter((r) => r.waves && r.enemies.length > 0);
+    if (!waved.length) return lim.stageSeconds + o.n;
+    const own = waved.find((r) => r.id === o.ref);
+    const wave = Math.max(...(own ? [own] : waved).map((r) => r.waves!.seconds));
+    return lim.stageSeconds + o.n * (wave + WAVE_BREAK_ALLOWANCE);
+  }
+  if (o.type === "defend") return lim.stageSeconds + 2 * o.n;
+  return lim.stageSeconds;
 }
 
 export const injectStage: VerifyStage = {
