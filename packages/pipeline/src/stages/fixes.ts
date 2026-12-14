@@ -17,7 +17,8 @@ const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.time
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 /** A fight the mid-skill bot cannot win in time. */
 // human.boss_hard: the chosen difficulty's human profile cannot win the fight even after balancing for it (verify's human stage).
-const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard"]);
+// human.boss_floor_hard: still short of the difficulty's range with the multipliers at their floor; answered summons first (bossRound).
+const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard", "human.boss_floor_hard"]);
 
 export function classify(i: Issue): IssueClass {
   if (BOSS.has(i.code)) return "boss";
@@ -169,8 +170,9 @@ export function ownMinions(spec: GameSpec, ref: string): string[] {
 }
 
 /**
- * A later boss step (study issue #53): a phase with a `summon` attack and at least two other attacks loses the summon,
- * so the fight's extra bodies go before the boss is shrunk further. A phase whose only threat is the summon keeps it.
+ * The summon step (study issues #53 and #52): a phase with a `summon` attack and at least two other attacks loses the
+ * summon, and then a shield its minions hold, so the fight's extra bodies go before the boss is shrunk further. A phase
+ * that would be left with fewer than two attacks keeps them.
  */
 export function summonFix(ids?: string[]): Fix {
   return {
@@ -181,10 +183,14 @@ export function summonFix(ids?: string[]): Fix {
       for (const b of s.bosses) {
         if (ids?.length && !ids.includes(b.id)) continue;
         b.phases.forEach((p, i) => {
-          const k = p.attacks.findIndex((a) => a.pattern === "summon");
-          if (k < 0 || p.attacks.length < 3) return;
-          p.attacks.splice(k, 1);
-          changes.push(`boss ${b.id}: phase ${i + 1} no longer summons`);
+          // The summon first, then a shield its minions hold (it lasts until the player hunts them down), each only
+          // while the phase keeps two other attacks.
+          for (const kind of ["summon", "shield_phase"]) {
+            const k = p.attacks.findIndex((a) => a.pattern === kind && (kind === "summon" || !!a.minion));
+            if (k < 0 || p.attacks.length < 3) continue;
+            p.attacks.splice(k, 1);
+            changes.push(`boss ${b.id}: phase ${i + 1} ${kind === "summon" ? "no longer summons" : "no longer hides behind a shield of minions"}`);
+          }
         });
       }
       return { spec: changes.length ? finish(s) : spec, changes };
@@ -206,11 +212,17 @@ export function bossRound(spec: GameSpec, issues: readonly Issue[], applied: rea
   const fixes: Fix[] = [];
   const ids = bossIds(spec, issues);
   const rounds = applied.filter((f) => f.name.startsWith("bosses")).length;
-  if (rounds < 2) fixes.push(bossFix(ids.length ? ids : undefined));
-  if (rounds >= 1 && !applied.some((f) => f.name.startsWith("summons"))) {
+  // A fight multipliers could not ease (human.boss_floor_hard) is decided by what the boss brings along: the summon
+  // step comes first, alone, and the boss's own tiers only if the game still fails after it.
+  const floor = issues.some((i) => i.code === "human.boss_floor_hard");
+  if ((floor || rounds >= 1) && !applied.some((f) => f.name.startsWith("summons"))) {
     const f = summonFix(ids.length ? ids : undefined);
-    if (f.apply(spec).changes.length) fixes.push(f);
+    if (f.apply(spec).changes.length) {
+      if (floor) return [f];
+      fixes.push(f);
+    }
   }
+  if (rounds < 2) fixes.unshift(bossFix(ids.length ? ids : undefined));
   return fixes;
 }
 
@@ -221,7 +233,10 @@ export function bossRound(spec: GameSpec, issues: readonly Issue[], applied: rea
 export function bossFirst<T extends { fix: Fix }>(steps: T[], issues: readonly Issue[]): T[] {
   if (!issues.length || !issues.every((i) => classify(i) === "boss")) return steps;
   const fight = (t: T) => t.fix.name === "softer" || t.fix.name.startsWith("summons");
-  return [...steps.filter(fight), ...steps.filter((t) => !fight(t))];
+  // After a floor finding the summons go before the boss's tiers.
+  const floor = issues.some((i) => i.code === "human.boss_floor_hard");
+  const first = steps.filter(fight).sort((a, b) => (floor ? Number(!a.fix.name.startsWith("summons")) - Number(!b.fix.name.startsWith("summons")) : 0));
+  return [...first, ...steps.filter((t) => !fight(t))];
 }
 
 const OPTIONAL_BEATS = new Set(["secret", "maze", "moving_platforms", "choice", "ambush"]);
