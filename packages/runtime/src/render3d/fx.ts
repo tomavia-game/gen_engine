@@ -602,7 +602,11 @@ export class Fx3 {
    * fires in the same tick as the explosion: whichever comes first draws it, once.
    */
   private onDestruct(ev: Extract<SimEvent, { t: "destruct" }>): void {
-    if (this.vehicleKind?.(ev.id) === "mount") return;
+    if (this.vehicleKind?.(ev.id) === "mount") {
+      // The sim's one event for a mount: it is hurt and runs off. A scuff of dust where it stood, nothing else.
+      if (ev.stage === "gone") this.dust(ev.x, ev.y, 8, 1.2, 0.8, 0.4);
+      return;
+    }
     if (ev.stage === "dented") {
       this.puff(ev.x, ev.y, 0.6, 0.5, 1.2, 0.9, 0xb4b2ae, 0.55);
       this.sparks(ev.x, ev.y, 0.5, 0xffd080, 4, 4);

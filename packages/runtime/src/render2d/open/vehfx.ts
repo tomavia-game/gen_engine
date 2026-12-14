@@ -113,7 +113,11 @@ export function vehEvent(s: VehSink, ev: SimEvent, info: (id: number | undefined
   switch (ev.t) {
     case "destruct":
       // An animal is hurt, then gone: none of a machine's stage effects.
-      if (info(ev.id)?.animal) break;
+      if (info(ev.id)?.animal) {
+        // The sim's one event for a mount: it is hurt and runs off. A scuff of dust where it stood, nothing else.
+        if (ev.stage === "gone") call(() => s.dust(ev.x, ev.y, 6, 1.2, 0.3, 0, 0.5));
+        break;
+      }
       if (ev.stage === "dented") {
         call(() => s.puff(ev.x, ev.y, SMOKE_LIGHT, 0.5, 1.1, 0.9, 0.6, 0, -0.6));
         call(() => s.sparks(ev.x, ev.y, 0xffd080, 4, 4));

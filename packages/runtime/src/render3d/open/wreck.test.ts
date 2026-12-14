@@ -243,5 +243,7 @@ describe("a mount is an animal: hurt, then gone (code review 5, f1)", () => {
       vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage, from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high");
     expect(vehEvent(sink, { t: "explosion", x: 5, y: 5, r: 2.5, element: "fire", source: 9 }, animal, claims, "high")).toBe(-1);
     expect(calls).toBe(0);
+    // The sim's one event for a mount (stream C): gone from intact. Dust where it stood, no blast.
+    expect(vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage: "gone", from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high")).toBe(1);
   });
 });
