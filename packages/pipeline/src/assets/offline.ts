@@ -150,6 +150,8 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     if (home && asset.biomes.includes(home)) bonus += 1;
     // A period game (#89): plainly present-day art loses to anything that fits about as well, and period art wins.
     if (need.era === "period") bonus += presentDay(asset) ? -ERA_PENALTY : asset.roles.includes("period") ? 2 : 0;
+    // And the other way round: a 1930s taxi is not a far-future cab because both are "cabs".
+    else if (asset.roles.includes("period")) bonus -= ERA_PENALTY;
     return { asset, text, score: text + bonus };
   });
   return out.sort((a, b) => b.score - a.score || a.asset.id.localeCompare(b.asset.id)).slice(0, k);

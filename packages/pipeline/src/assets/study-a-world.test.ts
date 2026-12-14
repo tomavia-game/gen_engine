@@ -184,12 +184,12 @@ describe("#89: a period city avoids plainly present-day art", () => {
     expect(presentDay(asset("vehicle:rattler_coupe"))).toBe(false);
   });
 
-  it("art the lead tags `period` wins in a period game and nowhere else", () => {
-    const base = manifest.assets.find((a) => a.id === "veh_box_truck")!;
-    const period: Asset = { ...base, id: "veh_test_period_truck", name: "Period Flatbed Truck", roles: ["heavy", "vehicle", "period"], tags: ["flatbed", "truck", "vehicle", "heavy", "period"] };
-    const m: AssetManifest = { ...manifest, assets: [...manifest.assets, period] };
-    expect(resolved(study("cannery-row"), m).asset("vehicle:beer_truck").id).toBe("veh_test_period_truck");
-    const rain = resolved(study("ringside-couriers"), m);
-    for (const k of rain.keys.filter((x) => x.startsWith("vehicle:"))) expect(rain.asset(k).id).not.toBe("veh_test_period_truck");
+  it("period art wins in a period game and nowhere else", () => {
+    // The library's 1930s vehicles (role `period`, made after the study) now draw Fog and Rye's.
+    const fog = resolved(study("cannery-row"), manifest);
+    for (const k of ["vehicle:beer_truck", "vehicle:police_sedan", "vehicle:rattler_coupe"]) expect(fog.asset(k).roles, k).toContain("period");
+    const rain = resolved(study("ringside-couriers"), manifest);
+    for (const k of rain.keys.filter((x) => x.startsWith("vehicle:"))) expect(rain.asset(k).roles, k).not.toContain("period");
   });
+
 });
