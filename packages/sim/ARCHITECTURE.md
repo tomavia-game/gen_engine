@@ -704,7 +704,7 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
   the charge and dash_combo warnings show the harm band; nothing shows the harmful width yet.
 - Side-view `bomb_lob` marks only spots an arc under the shot-speed cap reaches (`lobReachX`), so every bomb
   lands on its mark (`boss/bomb-marks.test.ts`).
-- A boss's body is not an attack (`FEEL.bossBodyInAttackOnly`, on): it deals
+- A boss's body is not an attack (`FEEL.bossBodyInAttackOnly`, built and tested, off by default until the recorded human-model runs and auto-balance are moved with it): when on it deals
   contact damage only while a pattern marked `body: true` in `boss/registry.ts`
   strikes (today `charge` and `dash_combo`, through `bodyStrike` once the tell
   has run). Idle, stalking, recovering, in a transition, intro or dormant it is

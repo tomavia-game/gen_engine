@@ -57,8 +57,7 @@ const noAttacks = (boss: Entity) => () => {
 };
 
 describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
-  it("is on, and the body attacks are listed in one place: charge and dash_combo", () => {
-    expect(FEEL.bossBodyInAttackOnly).toBe(true);
+  it("the body attacks are listed in one place: charge and dash_combo", () => {
     expect([...BODY_PATTERNS].sort()).toEqual(["charge", "dash_combo"]);
   });
 
