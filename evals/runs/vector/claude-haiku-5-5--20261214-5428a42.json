@@ -512,133 +512,243 @@
    "mean": 835.5625,
    "min": 352,
    "max": 1339,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 818.625,
+   "repMax": 852.5,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "colours": {
    "mean": 5.538462,
    "min": 4,
    "max": 7,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 5.333333,
+   "repMax": 5.714286,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "complexity": {
    "mean": 0.665162,
    "min": 0.4851,
    "max": 0.7668,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 0.65455,
+   "repMax": 0.674257,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "dollars": {
    "mean": 0.000343,
    "min": 0.000142,
    "max": 0.000604,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.000332,
+   "repMax": 0.000354,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "edgeDensity": {
    "mean": 0.563869,
    "min": 0.1673,
    "max": 0.801,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 0.538,
+   "repMax": 0.586043,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "elements": {
    "mean": 12.076923,
    "min": 5,
    "max": 20,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 11.714286,
+   "repMax": 12.5,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "entropy": {
    "mean": 4.652977,
    "min": 3.9354,
    "max": 5.8957,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 4.5723,
+   "repMax": 4.7471,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "genSeconds": {
    "mean": 3.300063,
    "min": 2.074,
    "max": 5.105,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 3.2065,
+   "repMax": 3.393625,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "insideShare": {
    "mean": 0.990946,
    "min": 0.9443,
    "max": 1,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 0.987871,
+   "repMax": 0.994533,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "nonEmpty": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "ok": {
    "mean": 0.8125,
    "min": 0,
    "max": 1,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 0.875,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "opaqueShare": {
    "mean": 0.3595,
    "min": 0.1664,
    "max": 0.5851,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 0.347667,
+   "repMax": 0.369643,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "paletteDistance": {
    "mean": 0.924654,
    "min": 0,
    "max": 12.0205,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 1.717214,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "parses": {
    "mean": 0.8125,
    "min": 0,
    "max": 1,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 0.875,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "pathCommands": {
    "mean": 22.846154,
    "min": 0,
    "max": 58,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 22,
+   "repMax": 23.833333,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "renderColours": {
    "mean": 49,
    "min": 25,
    "max": 72,
-   "n": 13
+   "n": 13,
+   "reps": 2,
+   "repMin": 48.571429,
+   "repMax": 49.5,
+   "items": 7,
+   "itemsKey": "76ee4e9f6d01"
   },
   "renders": {
    "mean": 0.8125,
    "min": 0,
    "max": 1,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 0.875,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "seconds": {
    "mean": 3.315,
    "min": 2.08,
    "max": 5.12,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 3.225,
+   "repMax": 3.405,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "usd": {
    "mean": 0.000344,
    "min": 0.00014,
    "max": 0.0006,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.000334,
+   "repMax": 0.000354,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "valid": {
    "mean": 0.8125,
    "min": 0,
    "max": 1,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 0.875,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   },
   "validRenders": {
    "mean": 0.8125,
    "min": 0,
    "max": 1,
-   "n": 16
+   "n": 16,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 0.875,
+   "items": 8,
+   "itemsKey": "b1d7d6a6a988"
   }
  },
  "notes": [
