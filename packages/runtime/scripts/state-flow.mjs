@@ -230,16 +230,18 @@ try {
       const [a, b] = k.split("/");
       const A = meanAbsDiffIn(r.crops[a], r.crops[b], body), B = changedPctIn(r.crops[a], r.crops[b], fire, CHANGE_THR);
       const fa = Math.max(0.05, nA[a], nA[b]), fb = Math.max(0.05, nB[a], nB[b]);
-      const okA = A > NOISE_MARGIN * fa, okB = B > NOISE_MARGIN * fb;
-      const both = k === "smoking/burning";
-      // Information: the fire region's mean colour difference, which does not saturate at 100% as the share does.
+      // The fire region is measured two ways. The share of changed pixels cannot exceed 100%, so once a stage's own
+      // flicker moves 38% of the region between two captures (burning does), twice that floor is nearly out of reach
+      // whatever is drawn. The mean colour difference has no ceiling, so the fire region clears when either does.
       const C = meanAbsDiffIn(r.crops[a], r.crops[b], fire), rc = C / Math.max(0.05, nC[a], nC[b]);
+      const okA = A > NOISE_MARGIN * fa, okB = B > NOISE_MARGIN * fb || rc > NOISE_MARGIN;
+      const both = k === "smoking/burning";
       return { k, A, B, C, rc, ra: A / fa, rb: B / fb, okA, okB, ok: both ? okA && okB : okA || okB, both, box: v, mad };
     });
     const cal = calibrate(Math.max(...Object.values(r.noise)), Math.min(...pairs.map((p) => p[1])), NOISE_MARGIN);
     const bodyPx = body.reduce((t, v) => t + v, 0), firePx = fire.reduce((t, v) => t + v, 0);
     numbers[cam] = {
-      box, bodyPx, firePx, rule: `pass when body (a, mean colour difference in the body mask) or fire (b, % changed by more than ${CHANGE_THR} in the region above) is over ${NOISE_MARGIN} x its noise floor; smoking/burning needs both`,
+      box, bodyPx, firePx, rule: `pass when body (a, mean colour difference in the body mask) or fire (b, in the region above: % changed by more than ${CHANGE_THR}, or the mean colour difference, which does not saturate) is over ${NOISE_MARGIN} x its noise floor; smoking/burning needs both`,
       noiseBody: Object.fromEntries(names.map((k) => [k, +f2(nA[k])])), noiseFire: Object.fromEntries(names.map((k) => [k, +f2(nB[k])])), noiseBox: Object.fromEntries(names.map((k) => [k, +f2(r.noise[k])])),
       pairs: Object.fromEntries(checked.map((c) => [c.k, { body: +f2(c.A), bodyX: +f2(c.ra), fire: +f2(c.B), fireX: +f2(c.rb), pass: c.ok, fireMeanAbs: +f2(c.C), fireMeanAbsX: +f2(c.rc), boxPct: +f2(c.box), boxMeanAbs: +f2(c.mad) }])),
     };

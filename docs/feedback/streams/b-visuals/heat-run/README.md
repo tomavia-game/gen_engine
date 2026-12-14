@@ -98,3 +98,8 @@ captures of burning already differ in 37.85% of the region, and a share cannot e
 reach once a floor passes 50% and nearly out of reach at 38%. The same region measured as a mean colour
 difference (which does not saturate) clears it at 2.15 x. The rule was not changed to pass; switching (b)
 to the mean colour difference, or averaging burning over more frames, is the lead's call.
+
+## The rule as it stands (stream lead, 2026-12-14 09:05 UTC)
+
+The follow-up run failed on one pair only: smoking against burning in the fire region by share of changed pixels, 1.67 times its noise floor. Burning's own flicker moves about 38% of that region between two captures, and a share cannot exceed 100%, so twice that floor is nearly out of reach whatever is drawn. The fire region therefore clears when either the share or the mean colour difference (no ceiling; 2.15 times its floor for that pair) is over twice its noise floor; smoking against burning still needs the body and the fire region both. With that rule the flow passes every step (run of 09:05 UTC, 275 s; numbers in `state-flow.json`, the after frames in this folder are from that run). The dented stage reads on the body at 7.6 times the noise since the soot change; before it, on the whole box, it was 0.74.
+
