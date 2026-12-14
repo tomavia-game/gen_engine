@@ -339,8 +339,12 @@ export class Renderer2D implements Renderer {
       await load;
       if (this.destroyed) return;
       this.build(area);
-      // Only this area's textures (and the player's) stay resident.
-      this.lib.retainOnly(areaSlotKeys(this.spec, area));
+      // Only this area's textures (and the player's) stay resident; inside a building, the open
+      // world's too, so walking out does not wait for the street's art to load again (#132).
+      const keep = areaSlotKeys(this.spec, area);
+      const parent = area.parent ? this.world.areas[area.parent] : undefined;
+      if (parent?.open) for (const k of areaSlotKeys(this.spec, parent)) keep.add(k);
+      this.lib.retainOnly(keep);
       this.fadeTarget = 0;
     })();
     this.loading = job;

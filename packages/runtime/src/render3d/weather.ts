@@ -11,12 +11,17 @@ import type { BiomeLook } from "../assets/biomes";
 import { PCELL } from "./textures";
 import type { Particles } from "./particles";
 
+/** #143: fog banks lie this far from the camera's focus, tiles (nearest, furthest): the player's surroundings stay clear. */
+export const FOG_BANK_RING: readonly [number, number] = [8, 18];
+
 export class Weather3 {
   private id = "none";
   private acc = 0;
   private r = rng(7);
   private lightningT = 4;
   onLightning: (() => void) | null = null;
+  /** The haze colour the fog banks take (the open world's scene fog); null: a grey from the palette. */
+  tint: number | null = null;
 
   constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high") {}
 
@@ -38,7 +43,7 @@ export class Weather3 {
       case "leaves": return 14;
       case "petals": return 18;
       case "dust": return 30;
-      case "fog": return 9;
+      case "fog": return 5;
       case "spores": return 20;
       case "bubbles": return 16;
       default: return 0;
@@ -90,10 +95,14 @@ export class Weather3 {
           Object.assign(o, { cell: PCELL.dot, x, y, z: r() * 3, vx: (r() - 0.5) * 0.4, vy: (r() - 0.5) * 0.4, vz: (r() - 0.5) * 0.2, max: 4, size: 0.06 + r() * 0.06, size1: 0.06, color: lighten(hex(this.palette.haze), 0.4), alpha: 0.55, alpha1: 0, rot: 0, vr: 0, add: true, flat: false, drag: 0, gravity: 0 });
           this.ps.emit(o);
           break;
-        case "fog":
-          Object.assign(o, { cell: PCELL.smoke, x, y, z: 0.3 + r() * 0.6, vx: 0.4 + r() * 0.3, vy: (r() - 0.5) * 0.2, vz: 0, max: 8, size: 3 + r() * 3, size1: 5, color: hex(this.palette.haze), alpha: 0.13, alpha1: 0, rot: r() * 6, vr: (r() - 0.5) * 0.1, add: false, flat: false, drag: 0, gravity: 0, smoke: true });
+        case "fog": {
+          // #143: the haze itself is the scene fog (open/fogHaze.ts). These are thin banks lying on the
+          // ground, faint and slow, in a ring away from the player: never a sprite over the lens.
+          const ang = r() * Math.PI * 2, rad = FOG_BANK_RING[0] + r() * (FOG_BANK_RING[1] - FOG_BANK_RING[0]);
+          Object.assign(o, { cell: PCELL.smoke, x: fx + Math.cos(ang) * rad, y: fy + Math.sin(ang) * rad, z: 0.04, vx: 0.25 + r() * 0.15, vy: (r() - 0.5) * 0.1, vz: 0, max: 10, size: 4 + r() * 3, size1: 7, color: this.tint ?? mix(lighten(hex(this.palette.haze), 0.3), 0xd0d4da, 0.7), alpha: 0.07, alpha1: 0, rot: r() * 6, vr: (r() - 0.5) * 0.05, add: false, flat: true, drag: 0, gravity: 0, smoke: true });
           this.ps.emit(o);
           break;
+        }
         case "spores":
           Object.assign(o, { cell: PCELL.glow, x, y, z: r() * 2, vx: (r() - 0.5) * 0.3, vy: (r() - 0.5) * 0.3, vz: 0.25 + r() * 0.3, max: 6, size: 0.16, size1: 0.1, color: lighten(hex(this.palette.accent), 0.2), alpha: 0.85, alpha1: 0, rot: 0, vr: 0, add: true, flat: false, drag: 0, gravity: 0 });
           this.ps.emit(o);
