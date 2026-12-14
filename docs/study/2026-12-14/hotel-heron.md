@@ -152,6 +152,7 @@ Severity: **blocker** (cannot finish, or the game is not what was asked for at a
 Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### hotel-heron-01: The accusation decides nothing: all three choices win with "Mr. Finch is caught", and the choice labels give the culprit away
+- **GitHub:** [#36](https://github.com/tomavia-game/gen_engine/issues/36)
 - **Severity / area:** blocker / pipeline (with verify)
 - **Evidence:** `dialogues[6]` (`mr_bram_talk`), node `pick`: "Accuse Mr. Finch (the pearls go back to Mrs. Hale)" sets `chose_finch`, `accused`; "Accuse Lady Vane (the thief may escape)" and "Accuse Mr. Bram (the thief may escape)" set `chose_wrong_guest`, `accused`. Quest stage 8 is `choice accused`, so any answer completes the quest; `win` is `quest find_the_pearls`, and rule `finch_caught` (`quest_done`) shows the banner "Mr. Finch is caught. The pearls are home." and wins with "You named Mr. Case closed." Nothing reads `chose_wrong_guest` or `chose_finch` (verify's own warnings `flag.unused` at `dialogues[6].nodes[2].choices[0..1].do[0]`). The `wrong` node ("The guest is innocent. Mr. Finch slips out into the snow with a smile. The case is lost.") plays in the same tick as the win. Probe: choices 0, 1 and 2 from `states/area-dining_room.json` all end `mode: won`, same banner, same end text. Only three of the six guests can be accused, and the host of the accusation (Bram) is one of them. The plan's reveal note promised "Accuse the wrong guest and the thief walks free"; the prompt says "The ending depends on whether I accuse the right guest."
 - **Reproduce:** game `4gixj8nngmt8qhwy`, seed 110167165, `states/area-dining_room.json`; walk to Mr. Bram, interact, advance, pick "Accuse Lady Vane".
@@ -160,6 +161,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the brief's checklist line "The final accusation in the Dining Room is a choice that changes the ending" is checked by `has_choice`, which passes when any choice exists (as in cannery-row-05). `flag.unused` is a warning. The bot picks the first choice and wins; no bot tries the others.
 
 ### hotel-heron-02: Nobody is questioned and almost no lie is caught: guests are signposts, one lie is broken by a toast, two clues lead nowhere
+- **GitHub:** [#64](https://github.com/tomavia-game/gen_engine/issues/64), [#70](https://github.com/tomavia-game/gen_engine/issues/70)
 - **Severity / area:** major / pipeline
 - **Evidence:** every suspect's first line is a direction: Lady Vane "Head on to the Guest Wing next, darling inspector."; Captain Holt "Grunt. Head on to the Cold Cellar next, Wren. I stayed in all night."; Dr. Pell "Head on to the Frozen Garden next, my friend. ..."; Mr. Finch "Head on to the Frozen Garden next, dear Inspector. ... I am happy to help."; Mrs. Oduya "Head on to the Cold Cellar next, dear. ..."; Mr. Bram "You have come a long way, chief. The Dining Room is the last stop." (the template `directionLine` in `packages/pipeline/src/text/templates.ts` word for word). None of them has a choice, a line that changes with a clue held (`has_item`), or a reaction to being caught. Of the plan's six secrets only Finch's is acted on; Vane's (borrowed for a photo), Pell's, Oduya's and Bram's never appear. The one lie caught: delivering the Torn Glove to Lady Vane gives the toasts "Delivered Torn Glove.", "Lady Vane lied. Her door is open." and "Lady Vane's lie is broken. Her room is open." in one tick (rule `vane_lie_broken` and the stage's `then` both say it), while Lady Vane's next line is still "... I never touched that safe." The Fake Pearl is shown to the owner. The Ledger Page item says "Show it to Mr. Finch in the Guest Wing" and no stage or line uses it; the Wet Ticket says "Show it to Captain Holt", Holt says "Show me the Wet Ticket if you think I lied.", and his quest was cut. The culprit is never confronted.
 - **Reproduce:** `inspect.md`, "Conversations"; in play, talk to each guest before and after picking up a clue.
@@ -168,6 +170,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` rewards the signposts; `min_npcs 6` counts NPCs, not conversations; `has_objective deliver` passes on one deliver; nothing compares the plan's cast secrets or the items' "Show it to ..." with what the game does.
 
 ### hotel-heron-03: Searching the rooms before being asked softlocks the game: the Fake Pearl is handed to Mrs. Hale early and "Find the Fake Pearl" can never complete
+- **GitHub:** [#37](https://github.com/tomavia-game/gen_engine/issues/37)
 - **Severity / area:** blocker / sim
 - **Evidence:** probe from a fresh start: into the Guest Wing, open Lady Vane's Door and Vane's Jewel Box (Fake Pearl at 1.5 s), back to the lobby, talk to Mrs. Hale: "Delivered Fake Pearl." and the quest advances to "Bring the Torn Glove to Lady Vane". Take the glove to Lady Vane: stage 4, "Find the Fake Pearl in Lady Vane's room", begins with an empty inventory, the chest already open, guide `target: null`; two minutes of sim later it has not moved. The same happens when every clue is taken first (the prompt's own order: "search their rooms for clues"). The Torn Glove has the same shape (collect stage 2, deliver stage 3) but stage 2 is skipped by Mrs. Hale's `advance_quest` (hotel-heron-10), so it does not lock.
 - **Reproduce:** game `4gixj8nngmt8qhwy`, seed 110167165, from the title: walk north into the Guest Wing, open Lady Vane's Door (interact) and the Jewel Box, walk back, talk to Mrs. Hale, then fetch the Torn Glove from the Linen Closet and give it to Lady Vane.
@@ -176,6 +179,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bot follows the guide, which never sends it to a chest before its stage; no verify check plays quest items out of order or looks for "collect X" before "deliver X" in one quest with X reachable earlier.
 
 ### hotel-heron-04: The text pass cut the game's key lines into fragments: goal "Decide what to do.", quest title "... at the Room of Mr.", win "You accused Mr. Mrs. Hale ...", "You named Mr. Case closed."
+- **GitHub:** [#65](https://github.com/tomavia-game/gen_engine/issues/65)
 - **Severity / area:** major / pipeline
 - **Evidence:** `text.goal` "Decide what to do."; `quests[0].title` "Find the Ledger Page at the Room of Mr." (shown in the tracker the whole game); `win.text` "You accused Mr. Mrs. Hale can finally sleep, and the hotel is safe."; rule `finch_caught` win text "You named Mr. Case closed." (the end card text the probe sees); `text.intro[0]` "Recover it before the guests leave." (an "it" with nothing before it); the synopsis is intact. `inspect.md` reports 0 plain-text issues.
 - **Reproduce:** `bundle.json` `spec.text`, `spec.win`, `spec.quests[0].title`, `spec.rules[3]`.
@@ -184,6 +188,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` checks length, filler and verbs, not sentences that end in an honorific, a dangling pronoun or a goal with no object; the comprehension tester saw "Goal shown on the title screen: Decide what to do." and passed it.
 
 ### hotel-heron-05: The pearls are never found: the "Frozen Pearls" chest gives nothing, the Pearl Necklace cannot be had, and Mr. Bram says "you have the pearls"
+- **GitHub:** [#98](https://github.com/tomavia-game/gen_engine/issues/98)
 - **Severity / area:** minor / pipeline
 - **Evidence:** object `frozen_pearls` (chest, Ice Room) has `item: ""` and `flag: "pearls_found"`; a chest's `flag` does nothing in the sim (`OBJECT_IMPLS.chest.use` gives `o.item` only), so opening it gives nothing. `pearls_found` is set by stage 7 (reach the Ice Room) instead. Item `pearl_necklace` ("The stolen necklace. Find the real pearls frozen in the Ice Room of the Cold Cellar.") has no source (`item.unobtainable` warning). Mr. Bram: "Chief, you have the pearls. Stand at the Accuse Altar by the Long Table and pick the thief." There is no Accuse Altar.
 - **Reproduce:** `states/area-cold_cellar.json`, open the Frozen Pearls chest; then talk to Bram.
@@ -192,6 +197,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `item.unobtainable` is a warning; no check says "a chest with a flag and no item".
 
 ### hotel-heron-06: "Each caught lie unlocks a new room" is not built: the rooms' doors open with one key press from the first minute, and stand inside the rooms
+- **GitHub:** [#66](https://github.com/tomavia-game/gen_engine/issues/66)
 - **Severity / area:** major / pipeline (with worldgen)
 - **Evidence:** objects `vane_room_door` and `finch_room_door` are doors with no `gate`; rules `vane_lie_broken` and `fake_pearl_proof` `open` them at stages 3 and 5. A gateless door is the player's to open (`OBJECT_IMPLS.door.canUse` in `packages/sim/src/objects/index.ts`), and the game's own hint says so on first approach: "Press {interact} to open Lady Vane's Door." Probe: both doors open, and the Fake Pearl and Ledger Page are taken, 2.7 s into a new game. On the play seed's map the doors stand at their landmark points (59.5, 33.5) and (59.5, 20.5), inside rooms `r3` and `r6`, whose rows y 34 and y 20 are open corridor from wall to wall, so a player can walk past the door to the chest without opening it (to confirm in the real player). The "Cellar Door" (also gateless) stands in the Linen Closet's wall in the Guest Wing and leads nowhere; the Cold Cellar is reached through the Frozen Garden.
 - **Reproduce:** seed 110167165, from the title, walk into the Guest Wing and press interact at Lady Vane's Door.
@@ -200,6 +206,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** verify's progression solver sees no gate, so nothing is out of order; the bot follows the guide.
 
 ### hotel-heron-07: What the cut left behind: two Cellar Keys that open nothing, "the Cold Cellar needs the Cellar Key", a dark cellar with no lantern, a Wet Ticket for a lie that no longer exists
+- **GitHub:** [#49](https://github.com/tomavia-game/gen_engine/issues/49), [#96](https://github.com/tomavia-game/gen_engine/issues/96)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `cellar_key` is placed twice in the Frozen Garden (a pickup by the frozen fountain and the treasure chest `frozen_garden_chest_o4`) and no gate names it (`item.key_unused`); Mrs. Oduya: "The Cold Cellar needs the Cellar Key, dear."; item text "Opens the door to the Cold Cellar from the Frozen Garden". The way into the cellar is ungated. Region `cold_cellar` has `lighting: dark`, two `teach light` beats and the rule hint "It is dark."; the Storm Lantern has no source (`item.unobtainable`) and the player has no `light` ability (`checklist.fail`, error, still in the shipped spec). Holt: "Show me the Wet Ticket if you think I lied."; the Wet Ticket lies at the boathouse. The Snow Globe text says "Find all 5 Snow Globes for a bonus line at the end"; three are placed and no rule gives a bonus line.
 - **Reproduce:** `inspect.md`; play the Frozen Garden and the Cold Cellar.
@@ -208,6 +215,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `checklist.fail` never blocks (`blocking()` in `stages/fixes.ts` excludes it by design) and the creator was told one line; `item.key_unused` and `progress.teach_order` are warnings.
 
 ### hotel-heron-08: The threats the text names are not there and the ones that are there are not named: no Night Porter, no Steam Valves, no Cellar Mice; spikes and a green-fire skull jet in a hotel cellar
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50)
 - **Severity / area:** minor / pipeline (with worldgen)
 - **Evidence:** the Guest Wing banner "Search the rooms. The Night Porter patrols the hall.", Lady Vane "Slip past the Night Porter when his back is turned.", Dr. Pell "wait for his lamp to turn"; the Cold Cellar banner "Steam Valves and Cellar Mice guard the Ice Room." The built world (seed 110167165 and seed 2) has no enemy spawn in the Guest Wing or the Cold Cellar: worldgen places enemies at combat beats, and neither region has one (verify's `region.layout_beats` warning). Auto-balance still tuned `night_porter.damage x1.25`. The brief's checklist line "The Night Porter guards hallways you must sneak past" passes because `uses_archetype` counts an enemy listed in a region (`packages/verify/src/checklist.ts`), not one placed. What is there: two Bell Hounds and a Storm Gull in the Frozen Garden, and in the cellar a hazards room of spikes and a flame jet drawn as a skull breathing green fire (`obj_flame_jet_crypt`). With no weapon, these can only be avoided; "no fighting at all" holds for the player but the cellar is a dungeon.
 - **Reproduce:** `buildWorld(spec, 110167165)`, `areas.guest_wing.spawns` and `areas.cold_cellar.spawns`.
@@ -216,6 +224,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the checklist and `plainTextIssues` read the spec, not the built world; the bot took no damage.
 
 ### hotel-heron-09: On seed 2 all three bots die five times in the Cold Cellar's spike room and softlock; the build needed three rerolls of the world
+- **GitHub:** [#99](https://github.com/tomavia-game/gen_engine/issues/99)
 - **Severity / area:** minor / verify (with worldgen)
 - **Evidence:** `botplay.md`, seed 2, low, mid and high: softlock at (31.3, 38.3), 5 deaths, 550 damage, "no progress for 90s". The replayed trace (`playtest.ts --seed 2 --trace`) shows the bot moving between (29.8, 39.0) and (32.5, 37.5) every half second, losing 10 hp a step, through the spike cells at x 29 to 32, y 36 to 37, while row 35 and column 33 of the room are free. The job's repair note "Adjusting the game (seed+3)" means the first world and two rerolls failed verification before the shipped seed passed. Players only meet seed 110167165 (the browser rebuilds the world from the spec's seed), where the room is crossed untouched.
 - **Reproduce:** `pnpm --filter @gen/verify exec tsx scripts/playtest.ts <bundle.json> --seed 2 --log --balance '{"night_porter.damage":1.25}'`.
@@ -224,6 +233,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** it did, on other seeds, and rerolled; the rerolls hide a bot that cannot cross a passable room. No check reports "bot died repeatedly on a hazard with a free lane".
 
 ### hotel-heron-10: Mrs. Hale's first line advances the quest twice: "Find the Torn Glove" never shows, and the tracker asks to bring a glove the player does not have
+- **GitHub:** [#35](https://github.com/tomavia-game/gen_engine/issues/35), [#70](https://github.com/tomavia-game/gen_engine/issues/70)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `mrs_hale_talk` node `first` has `advance_quest find_the_pearls`; stage 1 is `talk mrs_hale`. Bot log at 2.0 s: "advanced: Pick up the Torn Glove in Guest Wing." then "advanced: Bring the Torn Glove to Lady Vane at the Lobby Fireplace" in the same tick. Her line itself repeats its instruction: "Find the Torn Glove at the Linen Closet. Inspector, find the Torn Glove in the Guest Wing. It will help you catch a lie."
 - **Reproduce:** seed 110167165, talk to Mrs. Hale.
@@ -232,6 +242,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the guide still routes the bot to the glove; no check for "talk stage target's dialogue also advances the same quest".
 
 ### hotel-heron-11: The inspector is drawn as a goggled aviator with a wrench (the library's two detectives were in the shortlist), the owner and the actress are a princess and a queen, the birdwatcher a bearded fisherman; the title card copies the goggles and wrench
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#63](https://github.com/tomavia-game/gen_engine/issues/63)
 - **Severity / area:** major / pipeline (asset choice)
 - **Evidence:** ![cast](img/hotel-heron-01-cast.webp) `player` (look "slim human inspector, long grey wool coat, red scarf, flat cap, notebook in hand") = `chr_sky_pilot`, an aviator girl with goggles and a wrench, text score 2.2; the slot's alternatives were `chr_m_detective` (trench coat) and `chr_detective` (deerstalker and magnifying glass). Mrs. Hale = `npc_princess` (pink dress, tiara); Lady Vane = `npc_queen` (crown, gown, hue -60): two blonde royals for an anxious hotel owner and an actress. Mrs. Oduya = `npc_fisherman`, a bearded man in a sou'wester. Dr. Pell = `npc_librarian` (`chr_m_doctor` was an alternative). The cast mixes chibi pictures (princess, queen, librarian, fisherman, baker) with adult-proportioned ones (captain, office worker). The title card ([img/hotel-heron-00-titlecard.webp](img/hotel-heron-00-titlecard.webp)) is a fine period hotel parlour with six guests, but its inspector wears flying goggles and holds a wrench beside the notebook: the player's sprite was its reference. The one generated sprite, the Bell Hound, is exactly what its tags say.
 - **Reproduce:** `assets.json` slots `player`, `npc:*`; pictures in `library/character/`.
@@ -240,6 +251,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the player slot scored 2.2, just over the "poor" line of 2; NPC slots are not flagged; the visual check was skipped.
 
 ### hotel-heron-12: The hotel is a medieval castle and a crypt: battlement walls for the front desk, safe and fireplace, cannons and helmets in the lobby, bone chest, bone portal and bone pressure plate in the cellar; the Torn Glove is a pair of claws and the Hot Cocoa a stew
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#58](https://github.com/tomavia-game/gen_engine/issues/58), [#59](https://github.com/tomavia-game/gen_engine/issues/59)
 - **Severity / area:** minor / pipeline (asset choice; assets for hotel interiors)
 - **Evidence:** ![places](img/hotel-heron-02-places.webp) Regions use biomes `castle` (lobby, dining room), `library` (guest wing), `dungeon` (cellar). `landmark:front_desk`, `landmark:empty_safe`, `landmark:lobby_fireplace` = `prop_castle_battlement_wall` (stone wall with suits of armour); `prop:castle:rock` = Cannon, `prop:castle:small` = Dropped Helmet, `prop:castle:structure` = Castle Gate; `landmark:grandfather_clock` = Wood Checkpoint (a stone shrine); `landmark:ice_room` = Dungeon Crate; `landmark:cake_shelf` = Bone Pressure Plate; `object:frozen_pearls` = Bone Chest (opens full of gold); `object:dining_portal` "warm lit stairway up, red carpet" = Bone Portal (green swirl); `landmark:boathouse` = Watchtower; `item:torn_glove` "torn white satin evening glove" = Climbing Gloves with steel claws; `item:hot_cocoa` = Stew; `item:snow_globe` = Spirit Orb. `landmark:long_table` = Banquet Table fits.
 - **Reproduce:** `assets.json`; `library/prop/castle/`, `library/prop/objects/`.
@@ -248,6 +260,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** landmarks and objects are not flagged unless their text score is below 2.
 
 ### hotel-heron-13: The sheet never asks about fighting or difficulty for a story adventure, and "no fighting" shipped as standard difficulty
+- **GitHub:** [#100](https://github.com/tomavia-game/gen_engine/issues/100)
 - **Severity / area:** minor / pipeline (design's question guidance)
 - **Evidence:** `state.json` `answersNotOffered`: no question "combat", no question "difficulty". `spec.meta.difficulty: standard`, Cold Cellar difficulty 6, although the combat option "No fighting" implies `difficulty: relaxed` and the story_adventure recipe's difficulty is `relaxed`.
 - **Reproduce:** intake of the prompt; `intake.json` questions.
@@ -256,6 +269,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the sheet's tests check that skipped questions are skipped.
 
 ### hotel-heron-14: No notice that this is at the edge of what the engine makes
+- **GitHub:** [#101](https://github.com/tomavia-game/gen_engine/issues/101)
 - **Severity / area:** minor / pipeline (intake)
 - **Evidence:** `Job.notice` absent; the plan review promised "Accuse the wrong guest and the thief walks free" and "Each caught lie unlocks a new room", neither of which the engine builds here.
 - **Reproduce:** intake of the prompt.
@@ -264,6 +278,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** nothing compares the prompt's verbs ("question", "catch in lies", "accuse") with what the brief could build.
 
 ### hotel-heron-15: The game is a minute and a half long; the sheet promised ten to fifteen
+- **GitHub:** [#94](https://github.com/tomavia-game/gen_engine/issues/94)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `meta.minutes: 14`, sheet "About ten to fifteen minutes"; all bots finish in 1:22 on the play seed, of which 0.9 s in the Dining Room. A person reading every line and walking without the guide's shortcuts will take longer, to be measured in the real player.
 - **Reproduce:** `botplay.md`.
@@ -272,6 +287,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `playtest.region_trivial` is an info note; no check compares the bot's time with the length asked.
 
 ### hotel-heron-16: Small text faults: two toasts for one lie, an Accuse Altar that does not exist, "Gather all six guests" with one guest in the room, Mrs. Hale "at the Front Desk" standing elsewhere, Mr. Bram hosting his own accusation
+- **GitHub:** [#120](https://github.com/tomavia-game/gen_engine/issues/120)
 - **Severity / area:** polish / pipeline
 - **Evidence:** "Lady Vane lied. Her door is open." (stage `then`) and "Lady Vane's lie is broken. Her room is open." (rule) in the same tick; Bram "Stand at the Accuse Altar by the Long Table" (the conversation happens wherever Bram stands; no altar object); Dining Room banner "Gather all six guests, then accuse the thief." (only Bram is in the room); intro "Talk to Mrs. Hale at the Front Desk." (Hale at 28.5, 34.5, the Front Desk at 12.5, 21.5); "Accuse Mr. Bram" is said to Mr. Bram.
 - **Reproduce:** `inspect.md`; `buildWorld` anchors for `grand_lobby`.
@@ -280,6 +296,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check matches "at the X" in a line against where the person stands.
 
 ### hotel-heron-17: An 18+ theme ("police") was found in a cosy detective story
+- **GitHub:** [#121](https://github.com/tomavia-game/gen_engine/issues/121)
 - **Severity / area:** polish / pipeline (intake)
 - **Evidence:** `job.mature: { themes: ["police"], confirmed: false }` for a prompt with no police, only "an inspector"; the sheet will have asked the creator to confirm their age for it.
 - **Reproduce:** intake of the prompt.

@@ -54,6 +54,7 @@ What shipped locally: the mission that repairs the mast ("Fit the Mast Coil and 
 ## Issues
 
 ### ice-shelf-01: an arctic survival world cannot be built: the job fails after ten minutes and $2.12
+- **GitHub:** [#34](https://github.com/tomavia-game/gen_engine/issues/34)
 - **Severity / area:** blocker / pipeline
 - **Evidence:** job `6y2huutjigmdip6w`, the timeline above. The ladder reached its last rungs (two seeds, the sure path) and did not pass. On the stand-in models the same prompt passes only after the tool tiers are flattened to zero and the mast mission is cut.
 - **Reproduce:** `NODE_USE_ENV_PROXY=1 node scripts/study/make.mjs scripts/study/rounds/a/03-ice-shelf.json` on the live site (one daily slot), or locally `pnpm --filter @gen/pipeline gen "<prompt>" --no-images --answer camera=first --answer features=hunger,animals,fishing,secrets` and read `debug.json` `.repair.ladder`.
@@ -62,6 +63,7 @@ What shipped locally: the mission that repairs the mast ("Fit the Mast Coil and 
 - **Why the build did not catch it earlier:** nothing checks the tool ladder's reachability before the story and the missions are written around it; the first proof is the bot, at the end, when the only tools left are cuts.
 
 ### ice-shelf-02: a failed build tells the creator nothing and keeps nothing
+- **GitHub:** [#47](https://github.com/tomavia-game/gen_engine/issues/47)
 - **Severity / area:** major / server (with pipeline)
 - **Evidence:** `job.error` is the generic sentence; `job.changes` is absent; the stages all read `failed` with the last progress note. The job record holds no reason, no ladder record and no last verify report, so neither the creator nor a developer can tell a ladder verdict from a crash or a timeout. The cause above had to be inferred from the clock.
 - **Expected:** the creator is told in one plain sentence what could not be made playable (for example "the bots could not finish the first night's mission or the final mission in this world") and is offered the nearest thing that can be made; the job record keeps the ladder's steps and the last failing codes (the pipeline already builds them: `ladder.fixes`, `ladder.runs`, `ladder.codes`) where a developer can read them.
@@ -69,18 +71,21 @@ What shipped locally: the mission that repairs the mast ("Fit the Mast Coil and 
 - **Why it matters for the study:** every failed build in rounds B and C will need this to be diagnosed.
 
 ### ice-shelf-03: ten minutes and the whole model spend go before the failure is known
+- **GitHub:** [#45](https://github.com/tomavia-game/gen_engine/issues/45)
 - **Severity / area:** major / pipeline
 - **Evidence:** the last model call ended at 06:58:43; the failure came at 07:04:06 with the bar at 90% for four and a half minutes. $2.12 is the second most expensive job of the round, for no game.
 - **Expected:** the cheap proof first. The static solver and one ladder run of the survival chain on the skeleton (districts, blocks, tools, recipes, seals: all there after the skeleton stage, 27 s in) would show an unreachable finale district before the missions, dialogue, text pass and art are paid for, while a model can still be asked to fix the ladder.
 - **First guess at the cause:** verification runs only on the complete spec (`runPipelineDetailed`, `packages/pipeline/src/run.ts`).
 
 ### ice-shelf-04: the plan card cuts its pitch off in the middle of a sentence and repeats a line
+- **GitHub:** [#93](https://github.com/tomavia-game/gen_engine/issues/93), [#104](https://github.com/tomavia-game/gen_engine/issues/104)
 - **Severity / area:** minor / pipeline
 - **Evidence:** `plan-0.json`: the pitch ends "...while Dag Rusk, the ship's quartermaster, works to be the only one who"; the systems list carries the loop sentence a second time ("Gather driftwood, scrap and stone by day, craft the next tool tier, then race home before night creatures swarm."); `camera` is null although first person was chosen on the sheet, so the plan does not show the camera.
 - **Expected:** a pitch of whole sentences, each system once, the chosen camera shown.
 - **First guess at the cause:** the plan builder clips the pitch to a character limit without ending on a sentence, and merges the loop into `systems` (look in `packages/pipeline/src/plan.ts`).
 
 ### ice-shelf-05: "I am alone" became a cast of nine with a rival, a shopkeeper and a boss
+- **GitHub:** [#102](https://github.com/tomavia-game/gen_engine/issues/102)
 - **Severity / area:** minor / pipeline
 - **Evidence:** the prompt says "I am alone"; the plan has two radio voices (a fair reading), and also a rival quartermaster on the ice, an ally, a shopkeeper ("ice hunter"), an informant and a monster boss ("the White Maw"). The creator approved the plan in this run only because the study approves by default; a person might have asked for a change.
 - **Expected:** the open-world story frame (givers, a rival, a finale boss) bends to a solitary survival prompt: voices on a radio, notes, and a finale that is the repair itself.
