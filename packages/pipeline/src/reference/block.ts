@@ -83,16 +83,18 @@ function enemyLine(e: ReferencePack["enemies"][number]): string | undefined {
   if (!isArchetype(e.archetype)) return undefined;
   const t = tiers(e.toughness, e.speed, e.power, e.aggression);
   if (!t) return undefined;
-  return [e.archetype, t, isElement(e.element) ? e.element : "", e.flying ? "flying" : ""].filter(Boolean).join(" ");
+  return [e.archetype, t, isElement(e.element) && e.element !== "none" ? e.element : "", e.flying ? "flying" : ""].filter(Boolean).join(" ");
 }
 
 function skeletonSections(pack: ReferencePack): Section[] {
   const bosses = uniq(pack.bosses.map((b) => (isMovement(b.movement) && tier(b.toughness) ? [b.movement, tier(b.toughness), b.flying ? "flying" : ""].filter(Boolean).join(" ") : undefined)));
   const regions = uniq(pack.regions.map((r) => {
     if (!isLayout(r.layout) || !isBiome(r.biome)) return undefined;
+    // Pacing is the beats in order: a region without any (an open-world district) has none to offer.
     const beats = r.beats.filter(isBeat);
+    if (!beats.length) return undefined;
     const head = [r.layout, r.biome, SIZES.has(r.size) ? r.size : "", int(r.difficulty, 1, 10) ?? ""].filter((x) => x !== "").join(" ");
-    return beats.length ? `${head}: ${beats.join(", ")}` : head;
+    return `${head}: ${beats.join(", ")}`;
   }));
   return [
     { title: SECTION_TITLES.enemies, lines: uniq(pack.enemies.map(enemyLine)) },
