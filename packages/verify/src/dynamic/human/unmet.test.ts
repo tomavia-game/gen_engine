@@ -1,7 +1,7 @@
 /**
  * Study issue #54 (The Drowned Archive): a talk advanced the main quest past its boss stage, the build's playthrough
  * won without meeting the Ink Warden, and the boss shipped unbalanced and unproven. Here the Lanternfox fixture is
- * given the same fault: the miller's talk finishes the stage that asks for The Unread.
+ * given the same fault: a rule fired when the miller's talk ends finishes the stage that asks for The Unread.
  */
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -13,10 +13,10 @@ const REF = "the_unread";
 
 function skipping(): GameSpec {
   const spec = parseSpec(structuredClone(FIXTURES.top_lanternfox));
-  const talk = spec.dialogues.find((d) => d.id === "miller_talk")!;
-  const node = talk.nodes.find((n) => n.do.some((a) => a.do === "toast"))!;
-  // Twice: the talk's own deliver stage and the defeat stage after it.
-  for (let i = 0; i < 2; i++) node.do.push({ do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" });
+  // A rule, not the talk itself: the sim lets a conversation pass only the stage that was current when it opened
+  // (study issue #35), so the fault is given the form that still gets through: the talk closes, the hand-in has
+  // moved the quest to the defeat stage, and a rule on the talk's end finishes that stage.
+  spec.rules.push({ id: "skip_boss", on: "dialogue_ended", ref: "miller_talk", n: 0, if: [], do: [{ do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" }] } as GameSpec["rules"][number]);
   return spec;
 }
 
