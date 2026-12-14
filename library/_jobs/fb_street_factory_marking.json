@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_factory_marking",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_factory_marking",
+   "kind": "texture",
+   "name": "Factory Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "factory",
+    "yellow",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for factory roads, tiles along the road: a single row of evenly spaced short faded yellow painted road dashes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_fb_factory_marking.webp",
+   "w": 1024,
+   "h": 22,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 22,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 41,
+   "hueShare": 0.999,
+   "colors": [
+    "#f9d666",
+    "#5a350b",
+    "#e2bc48",
+    "#8b6323",
+    "#b38c38"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_street_factory_marking#0",
+    "batch": "fb_street"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:27.312Z"
+}

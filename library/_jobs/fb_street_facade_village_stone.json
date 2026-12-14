@@ -1,0 +1,74 @@
+{
+ "job": "fb_street_facade_village_stone",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_village_stone",
+   "kind": "texture",
+   "name": "Village Stone Facade",
+   "tags": [
+    "village",
+    "stone",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "cottage",
+    "rustic",
+    "rough",
+    "fieldstone",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for village: a rough fieldstone cottage wall: one storey with one small deep-set window with wooden shutters and a stone sill along the bottom.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_fb_facade_village_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.936,
+   "colors": [
+    "#998567",
+    "#c5ab86",
+    "#786749",
+    "#584936",
+    "#d9c4a6"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "stone",
+    "cottage",
+    "rustic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_village_stone#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:40.254Z"
+}

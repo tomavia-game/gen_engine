@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_village_wattle",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [
+  "busy texture (std 0.21)"
+ ],
+ "assets": [
+  {
+   "id": "tex_fb_facade_village_wattle",
+   "kind": "texture",
+   "name": "Village Wattle Facade",
+   "tags": [
+    "village",
+    "wattle",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "cottage",
+    "medieval",
+    "dark",
+    "whitewashed",
+    "daub",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for village: a whitewashed wattle and daub wall with dark timber posts: one storey with one small window with a flower box.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_fb_facade_village_wattle.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.411,
+   "colors": [
+    "#c9b9a7",
+    "#887666",
+    "#a89887",
+    "#675c54",
+    "#dad1c5"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "wattle",
+    "cottage",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_village_wattle#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:38.631Z"
+}

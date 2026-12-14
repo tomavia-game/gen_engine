@@ -1,0 +1,74 @@
+{
+ "job": "fb_street_facade_plant_concrete",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_plant_concrete",
+   "kind": "texture",
+   "name": "Plant Concrete Facade",
+   "tags": [
+    "plant",
+    "concrete",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "factory",
+    "wall",
+    "building",
+    "pipes",
+    "industrial",
+    "stained",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for factory: a stained concrete plant wall: one storey with a band of small square vents, a run of pipes and a concrete ledge along the bottom.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_fb_facade_plant_concrete.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.675,
+   "colors": [
+    "#a89a85",
+    "#867b67",
+    "#c3b39b",
+    "#696649",
+    "#4a463a"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "concrete",
+    "pipes",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_plant_concrete#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:36.683Z"
+}

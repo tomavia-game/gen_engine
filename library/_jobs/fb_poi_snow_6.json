@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_snow_6",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_frozen_pier",
+   "kind": "prop",
+   "name": "Frozen Pier",
+   "tags": [
+    "frozen",
+    "pier",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "dock",
+    "icy",
+    "wooden",
+    "boat"
+   ],
+   "desc": "An icy wooden pier with a small boat frozen in place.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_poi_frozen_pier.webp",
+   "w": 453,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 453,
+      "h": 512,
+      "px": 227,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.415,
+   "colors": [
+    "#e6dad8",
+    "#b99787",
+    "#775948",
+    "#987866",
+    "#b7b8c9"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "dock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_6#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_ice_gate",
+   "kind": "prop",
+   "name": "Ice Gate",
+   "tags": [
+    "ice",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "lair",
+    "blue",
+    "pale",
+    "towering",
+    "frost"
+   ],
+   "desc": "A towering gate of blue ice with frost spikes and a pale glow.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_ice_gate.webp",
+   "w": 444,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 444,
+      "h": 512,
+      "px": 222,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 204,
+   "hueShare": 0.741,
+   "colors": [
+    "#78a7c9",
+    "#97c8d8",
+    "#4888b6",
+    "#f9f5e8",
+    "#c7d8da"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0d0ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "lair",
+    "gate",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_6#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:02.946Z"
+}

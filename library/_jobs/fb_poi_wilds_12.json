@@ -1,0 +1,147 @@
+{
+ "job": "fb_poi_wilds_12",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_old_shrine",
+   "kind": "prop",
+   "name": "Old Shrine",
+   "tags": [
+    "old",
+    "shrine",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "landmark",
+    "stone",
+    "carved",
+    "figure",
+    "candles"
+   ],
+   "desc": "A small stone shrine with a carved figure and candles under a moss roof.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "mountain",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_old_shrine.webp",
+   "w": 411,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 411,
+      "h": 512,
+      "px": 206,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.928,
+   "colors": [
+    "#977957",
+    "#392713",
+    "#674827",
+    "#877818",
+    "#c6874a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "landmark",
+    "shrine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_12#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_lake_fishing_pier",
+   "kind": "prop",
+   "name": "Lake Fishing Pier",
+   "tags": [
+    "lake",
+    "fishing",
+    "pier",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "dock",
+    "rough",
+    "wooden",
+    "stilts"
+   ],
+   "desc": "A rough wooden pier on stilts over a lake with a rod rest and a moored canoe.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "mountain",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_lake_fishing_pier.webp",
+   "w": 481,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 481,
+      "h": 512,
+      "px": 241,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.594,
+   "colors": [
+    "#59949a",
+    "#976736",
+    "#684727",
+    "#d4985b",
+    "#291708"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "fishing",
+    "dock",
+    "pier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_12#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:29.741Z"
+}

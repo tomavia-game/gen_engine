@@ -1,0 +1,151 @@
+{
+ "job": "fb_poi_scifi_5",
+ "group": "fb_poi_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_reactor_door",
+   "kind": "prop",
+   "name": "Reactor Door",
+   "tags": [
+    "reactor",
+    "door",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "lair",
+    "gate",
+    "massive",
+    "round",
+    "hazard"
+   ],
+   "desc": "A massive round reactor door with hazard stripes and a pulsing glow.",
+   "biomes": [
+    "lab",
+    "space_station"
+   ],
+   "file": "prop/prop_poi_reactor_door.webp",
+   "w": 449,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 449,
+      "h": 512,
+      "px": 225,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.906,
+   "colors": [
+    "#876758",
+    "#583727",
+    "#28130b",
+    "#caa587",
+    "#974738"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "lair",
+    "gate",
+    "reactor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_5#0",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_canteen_module",
+   "kind": "prop",
+   "name": "Canteen Module",
+   "tags": [
+    "canteen",
+    "module",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "hangout",
+    "food",
+    "modular",
+    "lit",
+    "serving",
+    "hatch"
+   ],
+   "desc": "A modular canteen with a lit serving hatch and stools.",
+   "biomes": [
+    "space_station",
+    "lab"
+   ],
+   "file": "prop/prop_poi_canteen_module.webp",
+   "w": 512,
+   "h": 470,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 470,
+      "px": 256,
+      "py": 470
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.772,
+   "colors": [
+    "#caa388",
+    "#67675b",
+    "#281408",
+    "#48433b",
+    "#a65726"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "hangout",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_5#0",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:58.496Z"
+}

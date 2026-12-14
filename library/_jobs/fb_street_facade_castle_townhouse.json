@@ -1,0 +1,73 @@
+{
+ "job": "fb_street_facade_castle_townhouse",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_castle_townhouse",
+   "kind": "texture",
+   "name": "Castle Townhouse Facade",
+   "tags": [
+    "castle",
+    "townhouse",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "stone",
+    "medieval",
+    "tall",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for castle: a tall stone townhouse wall: one storey with two leaded windows under small pointed arches and a carved stone ledge along the bottom.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/tex_fb_facade_castle_townhouse.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.524,
+   "colors": [
+    "#a89a86",
+    "#867a68",
+    "#69664a",
+    "#c4b49a",
+    "#494846"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "stone",
+    "townhouse",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_castle_townhouse#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:46.055Z"
+}

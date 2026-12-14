@@ -1,0 +1,138 @@
+{
+ "job": "fb_poi_wasteland_5",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_patched_clinic_tent",
+   "kind": "prop",
+   "name": "Patched Clinic Tent",
+   "tags": [
+    "patched",
+    "clinic",
+    "tent",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "green",
+    "canvas",
+    "cross"
+   ],
+   "desc": "A patched canvas tent with a green cross painted on a sheet of metal.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_patched_clinic_tent.webp",
+   "w": 512,
+   "h": 435,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 435,
+      "px": 256,
+      "py": 435
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.974,
+   "colors": [
+    "#e4b57a",
+    "#c99867",
+    "#f8d9a6",
+    "#785735",
+    "#593319"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "clinic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_5#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_container_cache",
+   "kind": "prop",
+   "name": "Container Cache",
+   "tags": [
+    "container",
+    "cache",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "armory",
+    "sandbagged",
+    "shipping",
+    "stacked",
+    "wooden"
+   ],
+   "desc": "A sandbagged shipping container with stacked wooden crates.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_container_cache.webp",
+   "w": 512,
+   "h": 471,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 471,
+      "px": 256,
+      "py": 471
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.621,
+   "colors": [
+    "#576b77",
+    "#a76839",
+    "#482914",
+    "#d7a768",
+    "#785637"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "armory"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_5#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:39.246Z"
+}

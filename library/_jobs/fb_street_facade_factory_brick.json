@@ -1,0 +1,74 @@
+{
+ "job": "fb_street_facade_factory_brick",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_factory_brick",
+   "kind": "texture",
+   "name": "Factory Brick Facade",
+   "tags": [
+    "factory",
+    "brick",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "industrial",
+    "red",
+    "blue",
+    "sooty",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for factory: a sooty red brick factory wall: one storey with one tall arched multi-pane steel window and a blue engineering brick plinth along the bottom.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_fb_facade_factory_brick.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.688,
+   "colors": [
+    "#676867",
+    "#875747",
+    "#a77a65",
+    "#b55b45",
+    "#584b45"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "factory",
+    "brick",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_factory_brick#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:31.154Z"
+}

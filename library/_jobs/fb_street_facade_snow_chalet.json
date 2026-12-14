@@ -1,0 +1,75 @@
+{
+ "job": "fb_street_facade_snow_chalet",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_snow_chalet",
+   "kind": "texture",
+   "name": "Snow Chalet Facade",
+   "tags": [
+    "snow",
+    "chalet",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "wood",
+    "red",
+    "white",
+    "painted",
+    "wooden",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for snow: a painted red wooden chalet wall with white window frames: one storey with one window with carved shutters and a stone plinth along the bottom.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "texture/snow/tex_fb_facade_snow_chalet.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.738,
+   "colors": [
+    "#b85646",
+    "#cbbba6",
+    "#b97865",
+    "#894537",
+    "#576b75"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "wood",
+    "chalet",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_snow_chalet#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:31.008Z"
+}

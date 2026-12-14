@@ -1,0 +1,67 @@
+{
+ "job": "fb_street_lab_marking",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_lab_marking",
+   "kind": "texture",
+   "name": "Lab Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "lab",
+    "blue",
+    "white",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for lab roads, tiles along the road: a single row of evenly spaced short white painted dashes with thin blue edges.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/tex_fb_lab_marking.webp",
+   "w": 1024,
+   "h": 17,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 17,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 208,
+   "hueShare": 0.466,
+   "colors": [
+    "#275986",
+    "#fbfaf4",
+    "#a6bbc8",
+    "#cad3d7",
+    "#497297"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_street_lab_marking#0",
+    "batch": "fb_street"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:50.216Z"
+}

@@ -1,0 +1,76 @@
+{
+ "job": "fb_street_facade_station_hull",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_station_hull",
+   "kind": "texture",
+   "name": "Station Hull Facade",
+   "tags": [
+    "station",
+    "hull",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "space station",
+    "wall",
+    "building",
+    "scifi",
+    "metal",
+    "blue",
+    "white",
+    "grey",
+    "glowing"
+   ],
+   "desc": "Seamless facade texture for space_station: a white and grey spaceship hull wall: one storey of curved panels with one round porthole window and a thin glowing blue trim line along the bottom.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_fb_facade_station_hull.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.079,
+   "colors": [
+    "#d8d6d6",
+    "#b7b7b9",
+    "#96969a",
+    "#6b8ba3",
+    "#77777b"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "hull",
+    "scifi",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_station_hull#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:45.901Z"
+}

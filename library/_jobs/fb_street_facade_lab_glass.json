@@ -1,0 +1,74 @@
+{
+ "job": "fb_street_facade_lab_glass",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_lab_glass",
+   "kind": "texture",
+   "name": "Lab Glass Facade",
+   "tags": [
+    "lab",
+    "glass",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "modern",
+    "blue",
+    "white",
+    "tall",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for lab: a lab wall of tall blue-tinted glass between white fins: one storey with a steel ledge along the bottom.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/tex_fb_facade_lab_glass.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 194,
+   "hueShare": 0.81,
+   "colors": [
+    "#69a5b7",
+    "#dad7d3",
+    "#4b8ca5",
+    "#b6babb",
+    "#f4f2ed"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "glass",
+    "lab",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_lab_glass#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:54.174Z"
+}

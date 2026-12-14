@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_village_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_village_roof",
+   "kind": "texture",
+   "name": "Village Roof",
+   "tags": [
+    "village",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "gold",
+    "golden",
+    "straw",
+    "thatch",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for village: golden straw thatch roof with even combed bundles.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_fb_village_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 1,
+   "colors": [
+    "#d79839",
+    "#eab955",
+    "#b6792b",
+    "#895924",
+    "#f5d774"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_village_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:34.782Z"
+}

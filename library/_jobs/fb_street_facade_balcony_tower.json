@@ -1,0 +1,76 @@
+{
+ "job": "fb_street_facade_balcony_tower",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_balcony_tower",
+   "kind": "texture",
+   "name": "Balcony Tower Facade",
+   "tags": [
+    "balcony",
+    "tower",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "wall",
+    "building",
+    "apartments",
+    "depth",
+    "modern",
+    "apartment",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for downtown: a modern apartment tower wall: one storey with two glass doors behind projecting concrete balconies with glass railings, each balcony casting a soft shadow below.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_fb_facade_balcony_tower.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 57,
+   "hueShare": 0.005,
+   "colors": [
+    "#d3c7b9",
+    "#979997",
+    "#787876",
+    "#aab3ba",
+    "#5d5e62"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "apartments",
+    "balcony",
+    "tower",
+    "depth"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_balcony_tower#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:11:15.621Z"
+}

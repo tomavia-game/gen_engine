@@ -1,0 +1,64 @@
+{
+ "job": "fb_street_lab_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_lab_roof",
+   "kind": "texture",
+   "name": "Lab Roof",
+   "tags": [
+    "lab",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "white",
+    "grey",
+    "flat",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for lab: a flat white roof with small grey vent boxes and thin solar panel strips in rows.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/tex_fb_lab_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 215,
+   "hueShare": 0.034,
+   "colors": [
+    "#e3ddd8",
+    "#b8b7b8",
+    "#8795a8",
+    "#78797b"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_lab_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:48.477Z"
+}

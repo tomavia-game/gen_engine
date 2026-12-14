@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_haunted_5",
+ "group": "fb_poi_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_creaky_inn",
+   "kind": "prop",
+   "name": "Creaky Inn",
+   "tags": [
+    "creaky",
+    "inn",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "hangout",
+    "tavern",
+    "sagging",
+    "roof",
+    "lanterns"
+   ],
+   "desc": "A creaky tavern with a sagging roof and lanterns by the door.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_poi_creaky_inn.webp",
+   "w": 465,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 465,
+      "h": 512,
+      "px": 233,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.946,
+   "colors": [
+    "#583727",
+    "#975937",
+    "#987559",
+    "#2b1c12",
+    "#6a5446"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "hangout",
+    "inn"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_5#0",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_crypt_stairs",
+   "kind": "prop",
+   "name": "Crypt Stairs",
+   "tags": [
+    "crypt",
+    "stairs",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "cave",
+    "stone",
+    "going",
+    "down"
+   ],
+   "desc": "Stone stairs going down into a crypt under a carved arch.",
+   "biomes": [
+    "crypt",
+    "haunted"
+   ],
+   "file": "prop/prop_poi_crypt_stairs.webp",
+   "w": 379,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 379,
+      "h": 512,
+      "px": 190,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.818,
+   "colors": [
+    "#282627",
+    "#a88569",
+    "#584538",
+    "#876a56",
+    "#d5a879"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "cave",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_5#0",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:21.400Z"
+}

@@ -1,0 +1,74 @@
+{
+ "job": "fb_street_facade_castle_ashlar",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_castle_ashlar",
+   "kind": "texture",
+   "name": "Castle Ashlar Facade",
+   "tags": [
+    "castle",
+    "ashlar",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "stone",
+    "medieval",
+    "pale",
+    "dressed",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for castle: a pale dressed stone castle wall: one storey with one narrow arched window and a stone string course along the bottom.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/tex_fb_facade_castle_ashlar.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.27,
+   "colors": [
+    "#d9c8b5",
+    "#b8a998",
+    "#978978",
+    "#f5e7d5",
+    "#676a75"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "stone",
+    "castle",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_castle_ashlar#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:43.372Z"
+}

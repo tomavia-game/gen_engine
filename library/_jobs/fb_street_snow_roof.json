@@ -1,0 +1,65 @@
+{
+ "job": "fb_street_snow_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_snow_roof",
+   "kind": "texture",
+   "name": "Snow Roof",
+   "tags": [
+    "snow",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "thick",
+    "even",
+    "blanket",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for snow: a thick even blanket of snow on a roof with faint ridges of shingles showing through.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "texture/snow/tex_fb_snow_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 218,
+   "hueShare": 0.051,
+   "colors": [
+    "#e7e7ea",
+    "#bac5d8",
+    "#98a4ba",
+    "#7a8499",
+    "#676a7a"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_snow_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:28.006Z"
+}

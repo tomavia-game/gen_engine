@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_harbor_timber_shed",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_harbor_timber_shed",
+   "kind": "texture",
+   "name": "Harbor Timber Shed Facade",
+   "tags": [
+    "harbor",
+    "timber",
+    "shed",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "beach",
+    "wall",
+    "building",
+    "depth",
+    "black",
+    "tarred",
+    "fish",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a tarred black timber fish shed wall: one storey of overlapping boards with one shuttered window under a projecting little canopy with a shadow below.",
+   "biomes": [
+    "harbor",
+    "beach"
+   ],
+   "file": "texture/tex_fb_facade_harbor_timber_shed.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.026,
+   "colors": [
+    "#474646",
+    "#282828",
+    "#69635a",
+    "#968777",
+    "#0d0d0e"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "timber",
+    "shed",
+    "depth"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_harbor_timber_shed#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:11:30.918Z"
+}

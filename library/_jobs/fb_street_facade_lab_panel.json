@@ -1,0 +1,75 @@
+{
+ "job": "fb_street_facade_lab_panel",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_lab_panel",
+   "kind": "texture",
+   "name": "Lab Panel Facade",
+   "tags": [
+    "lab",
+    "panel",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "panels",
+    "scifi",
+    "teal",
+    "white",
+    "clean",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for lab: a clean white lab building wall of square composite panels: one storey with one wide frosted window and a thin teal trim line along the bottom.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/tex_fb_facade_lab_panel.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 181,
+   "hueShare": 0.06,
+   "colors": [
+    "#eae9e7",
+    "#b6cbcb",
+    "#84b9b9",
+    "#a7a9ab",
+    "#869698"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "panels",
+    "lab",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_lab_panel#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:49.314Z"
+}

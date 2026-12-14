@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_factory_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_factory_sidewalk",
+   "kind": "texture",
+   "name": "Factory Sidewalk",
+   "tags": [
+    "factory",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "rough",
+    "concrete",
+    "kerb",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for factory: rough grey concrete kerb slabs with rusty steel edging and drain grates.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_fb_factory_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.103,
+   "colors": [
+    "#89847b",
+    "#6a6965",
+    "#4a4946",
+    "#a39d93",
+    "#79854a"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_factory_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:29.097Z"
+}
