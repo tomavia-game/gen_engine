@@ -119,7 +119,7 @@ export interface HumanBossBalance {
    */
   measuredHard?: boolean;
   /**
-   * Set when the search was cut (rounds, purse or clock) with every complete measurement too hard: hp, damage and adds
+   * Set when the search was cut (rounds, purse, clock, an idle round or a stall) with every complete measurement too hard: hp, damage and adds
    * are then NOT the measured numbers but the next easier step the search would have tried from its last complete
    * measurement (the same step a round takes), or the floors when that step moves nothing. Never shipped as tested:
    * the verdict is unproven (integration ruling, code review 5).
@@ -382,13 +382,15 @@ export function steerHumanBoss(
   const floor = floorHard || (best.hp <= hpLo + eps && best.dmg <= dLo + eps);
   const clamped = best.hp <= hpLo + eps || best.dmg <= dLo + eps || (!!o.adds && best.adds <= HUMAN_ADDS.floor + eps);
   const cut = !aborted && (best.miss > 0 || why === "idle") && !floor ? why : undefined;
-  const idle = best.fights.filter((f) => f.cut === "idle").length;
+  // Idle seeds are counted over the round that was cut (the last one measured), not over the best measurement: the
+  // creator reads how many seeds of the cut round never reached the fight.
+  const idle = (why === "idle" ? fights : best.fights).filter((f) => f.cut === "idle").length;
   let result = best.m;
   if (result.verdict === "hard" && cut) result = { ...result, verdict: "unproven" };
-  // Cut by the rounds, the purse or the clock with nothing but too-hard measurements: never ship numbers a complete
-  // measurement found too hard. Ship the step the search would have taken next from its last complete measurement
-  // (or the floors if that step moves nothing), and say it is untested. A stall keeps its numbers (nothing moved them).
-  const nextUp = best.m.verdict === "hard" && !floor && (aborted || cut === "purse" || cut === "rounds") && last.m.verdict === "hard";
+  // Cut by anything (the rounds, the purse, the clock, an idle round, a stall) with nothing but too-hard measurements:
+  // never ship numbers a complete measurement found too hard. Ship the step the search would have taken next from its
+  // last complete measurement (or the floors if that step moves nothing), and say it is untested.
+  const nextUp = best.m.verdict === "hard" && !floor && (aborted || !!cut) && last.m.verdict === "hard";
   if (nextUp) {
     adds = last.adds;
     const s = step(last.fights, "hard", leanDir(last.m, pass));
