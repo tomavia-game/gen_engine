@@ -218,7 +218,8 @@
     "how": "generated",
     "look": "small armored knight with a red plume, chibi, side view",
     "asset": "gen:player",
-    "name": "Sir Pim"
+    "name": "Sir Pim",
+    "checked": true
    }
   ]
  },

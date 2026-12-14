@@ -181,7 +181,7 @@ export function planReport(run: Run, job: AssetJob, bundle: GameBundle, acts: Pl
  * job's notes, so an outage of the vision model is seen within the hour. Returns the line.
  */
 export function warnUnjudged(run: Run, job: Pick<AssetJob, "planView">, warn: (line: string) => void = console.warn): string | undefined {
-  const causes = [...job.planView().outcomes.values()].filter((o) => o.outcome === "generated" && o.judged === "not_judged").map((o) => o.cause ?? "error");
+  const causes = [...(job.planView().outcomes?.values() ?? [])].filter((o) => o.outcome === "generated" && o.judged === "not_judged").map((o) => o.cause ?? "error");
   const line = unjudgedLine(causes);
   if (!line) return undefined;
   warn(line);
