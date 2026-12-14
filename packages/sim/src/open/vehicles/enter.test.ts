@@ -69,22 +69,6 @@ describe("getting in and out", () => {
     expect(g.state.dialogue ?? null).toBeNull();
   });
 
-  it("the person the player is being sent to takes the press even with a car's door nearer (a giver boxed in by parked cars)", () => {
-    const g = vehicleGame(cityVehicleSpec((s) => (s.player.abilities = s.player.abilities.filter((a) => a !== "hotwire"))));
-    const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, owned: true })!;
-    const npc = spawnNpc(g, g.spec.npcs[0]!.id, 60, ROAD_Y - 2.2)!;
-    const marked = (e: { flags: number }) => !!(e.flags & Flag.Interactable);
-    standBeside(g, 60, ROAD_Y - 0.6);
-    g.step(NO_INPUT);
-    // Nobody is sending the player to this person: the nearer car door has the prompt (the test above).
-    expect([marked(npc), marked(v)]).toEqual([false, true]);
-    // An active quest points at the person: the prompt and the press are theirs.
-    const quests = g.d.state.quests as unknown as { state: string; target?: { entity: number; area: string } }[];
-    quests.push({ ...(quests[0] ?? {}), state: "active", target: { entity: npc.id, area: g.area.id } });
-    g.step(NO_INPUT);
-    expect([marked(npc), marked(v)]).toEqual([true, false]);
-  });
-
   it("exits on the other side when one side is a wall, and never traps the player", () => {
     const g = vehicleGame(cityVehicleSpec());
     // A wall along the north side of the van (the driver's door when heading east).

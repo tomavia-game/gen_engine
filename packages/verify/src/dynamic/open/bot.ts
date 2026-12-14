@@ -882,7 +882,9 @@ export class OpenBot {
             // First a place beside the target from which the press reaches it (nearer than every vehicle's
             // edge and every other person): a giver against a wall with a scooter parked in front of her.
             const clear = g.kind === "board" ? null : this.clearSpot(e, key);
-            if (clear) {
+            // (Not for ever: a spot that looked clear and still leaves the press with a parked vehicle is given
+            // four seconds, then the vehicle is moved, below.)
+            if (clear && !(other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60)) {
               const nr = this.nav().drive(clear.x, clear.y, 0.15);
               if (nr.kind === "move") this.step(nr.input);
               else this.walkTo(clear.x, clear.y);
