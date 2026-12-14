@@ -180,5 +180,65 @@
     "seen_add": "ringside-couriers-b",
     "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. In the Night Clinic the chase camera shows brick walls and the back of Nix's head for 45 s at a time (`live/052`, `057`–`059`).",
     "posted": true
+  },
+  {
+    "number": 130,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still, in part. The story's Revolver now comes with a magazine (\"REVOLVER 10/10 | 0\" after Borrowed Truck, `live/037-mission_passed.webp`), but the starting gun is empty (\"0/10 | 0\", `live/005-briefing.webp`). In a ranged game the 10 rounds are gone in the first fight mission (Rye to Pier Six), and the rest is fought with fists: three of the four knockouts in stream C's run (198, 262, 320 s), all by Crane Torpedoes."
+  },
+  {
+    "number": 134,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still. Being shot reads \"You fell\" (`live/045-death.webp`: \"You fell / A Crane Torpedo shot you down...\"). The fourth knockout (490.6 s, five hits of 19 at Pier Six) has no cause: only the toast \"You went down. You woke up at Lamp Tavern. You lost 25 Dollars.\""
+  },
+  {
+    "number": 162,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): the same class in a city game. At Pier Six, Knox Varga (the gang's lieutenant) stands beside Nell Vance; the prompts read \"E Talk to Knox Varga / T Talk to Nell Vance\" while the guide's HOW says \"Walk up to Nell Vance and press E\". E opened Knox's dialogue 68 times in 97 s, and the player was knocked out meanwhile (`live/066-periodic.webp`; stream C reports a fix on its branch, e6e3bcfd)."
+  },
+  {
+    "number": 51,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still. Tough game; auto-balance shipped `silas_crane.hp x0.68, damage x0.5`; the bots finish all 13 missions with 0 deaths. The real player's 4 knockouts in the first fight come from an empty gun (#130), not from the balance. The three edit prompts (one asks for harder gunmen and boss) were not applied: the game is version 1."
+  },
+  {
+    "number": 73,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still. The finale is \"Clear the Cannery Guards on the Gutting Floor\" then \"Defeat Silas Crane in Crane's Office\"; the bot never sees stage 2 active. Verify now warns `playtest.open_stage_unplayed` for it, and the game ships anyway (#49 class)."
+  },
+  {
+    "number": 55,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): the cast is fixed for this game (Patrol Officer, Gang Shooter, Riot Officer, Police Marksman, White Suit Boss). Items and weapons still miss: `item:revolver_item` and `item:submachine_gun_item` = Ray Gun; `weapon:submachine_gun` = the Revolver picture; `weapon:molotov` = Seed Bomb; `item:hunting_rifle_item` = Sniper Rounds (`inspect.md` asset table)."
+  },
+  {
+    "number": 140,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still, and a new kind: the \"Act 1 of 3\" chip is drawn over the open dialogue box (`live/011-dialogue.webp`, seen 7 times). Also cut: \"Rusty C...\" in the vehicle card, \"INSIDE LAMP TAVE...\", the tracker's THEN line."
+  },
+  {
+    "number": 143,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still: brown discs over the street at night and in the fog (`live/005-briefing.webp` to `008`, `043` to `055`)."
+  },
+  {
+    "number": 163,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): the same in a city: a whole brick row house stands inside the Lamp Tavern's room (`object:safehouse_tallow` = `prop_poi_brick_row_house`, `live/009-building.webp`), and a whole warehouse building inside the Harlan Warehouse, on a lawn floor (`live/058-building.webp`)."
+  },
+  {
+    "number": 128,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still in Bottle Cap Hunt: the HUD chip counts \"Brass Bottle Caps 0 / 6\" while the item text says \"Find all 10\"."
+  },
+  {
+    "number": 50,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): \"Rye to Pier Six\" says \"Haul 3 Liquor Crates to Pier Six in Gull Wharf\", but it has no delivery stage: the crates are picked up at the tavern door and never delivered (collect, defeat 2 Torpedoes, escape). Nell's tower line says \"Defeat 2 Crane Bruisers in Crane Cannery\" for a fight on the Gull Wharf."
+  },
+  {
+    "number": 95,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): mostly still: one \"Damn Crane.\" in the whole game; nothing stronger, although 18+ was confirmed and the prompt asks for strong language."
   }
 ]
