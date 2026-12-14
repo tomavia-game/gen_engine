@@ -14,6 +14,7 @@ import {
   type StoredGame,
   type StoredJob,
   type StoredTelemetry,
+  type TelemetryMeta,
 } from "./types";
 import type { Job } from "@gen/spec";
 
@@ -28,7 +29,7 @@ import type { Job } from "@gen/spec";
  *   db/teldata.json             the live copy of the play-data aggregates (private)
  *   db/builds/<jobId>.json     build records (operator-only, never served)
  *   <dataDir>/files/<key>        public files (bundles, per-game assets)
- *   <dataDir>/telemetry/<day>/<ms>#<random>.json   raw play telemetry, { receivedAt, batch };
+ *   <dataDir>/telemetry/<day>/<ms>#<random>.json   raw play telemetry, { receivedAt, batch, newSender? };
  *                                outside files/, so /api/files/ can never serve it
  * The library is read in place from <libraryDir> and served as /api/files/lib/...
  */
@@ -313,9 +314,9 @@ export class LocalStorage implements Storage {
     return { lessons: d.lessons ?? null, calibration: d.calibration ?? null, index: d.index ?? null, at: d.at };
   }
 
-  async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
+  async putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void> {
     const path = join(this.dataDir, "telemetry", dayKey(receivedAt), `${telemetryKey(receivedAt)}.json`);
-    await this.writeAtomic(path, JSON.stringify({ receivedAt, batch }));
+    await this.writeAtomic(path, JSON.stringify({ receivedAt, batch, ...(meta?.newSender ? { newSender: true } : {}) }));
   }
 
   async listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]> {
@@ -336,10 +337,10 @@ export class LocalStorage implements Storage {
     const oldest = Date.now() - TELEMETRY_LIMITS.retentionDays * 86_400_000;
     const out: StoredTelemetry[] = [];
     for (const key of keys) {
-      const rec = await this.readJson<{ receivedAt?: unknown; batch?: unknown }>(join(dir, `${key}.json`)).catch(() => null);
+      const rec = await this.readJson<{ receivedAt?: unknown; batch?: unknown; newSender?: unknown }>(join(dir, `${key}.json`)).catch(() => null);
       const batch = rec ? parseTelemetryBatch(rec.batch) : null;
       if (!rec || !batch || typeof rec.receivedAt !== "number" || rec.receivedAt < oldest) continue;
-      out.push({ day, key, receivedAt: rec.receivedAt, batch });
+      out.push({ day, key, receivedAt: rec.receivedAt, batch, ...(rec.newSender === true ? { newSender: true } : {}) });
       if (out.length >= limit) break;
     }
     return out;

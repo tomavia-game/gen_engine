@@ -12,7 +12,7 @@ import { baselineFromAcc } from "./baseline";
 import { closedSetFromSpec } from "./closed";
 import { memoryFs, runExport, utcDay } from "./export";
 import { summarizeGame } from "./summary";
-import { foldThrough } from "./testing";
+import { foldThrough, synthNewSender } from "./testing";
 
 const NOW = Date.UTC(2026, 11, 14, 12);
 const spec = FIXTURES.top_lanternfox!;
@@ -53,7 +53,7 @@ describe("bot sessions through the recorder", () => {
     const batches = sessions.flatMap((s) => s.batches);
     const rows = batches.map((batch, i) => {
       const at = NOW - 3_600_000 + i * 1000;
-      return { day: utcDay(at), key: `${at}#${i}`, receivedAt: at, batch };
+      return { day: utcDay(at), key: `${at}#${i}`, receivedAt: at, batch, newSender: synthNewSender(batch) };
     });
     const fs = memoryFs();
     const r = await runExport({ source: async (day, after, limit) => rows.filter((x) => x.day === day && (after === null || x.key > after)).slice(0, limit), dir: "/t", now: NOW, fs, closed: async () => CLOSED });

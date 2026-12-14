@@ -16,11 +16,20 @@
  * committed file or a prompt unless it is in a closed set the code knows (design review
  * ruling 7; ids only a game's bundle can check are checked at export); drafts (gv 0) are
  * accepted and dropped; the sender's daily batch limit; that the game exists, is published and
- * has that version; the sender's sessions per game per day (batches with seq 0); the daily
- * total.
+ * has that version; for a first batch (seq 0), that its session was not accepted before and the
+ * sender's sessions per game per day (two for people, a separate higher cap for `auto`; beyond
+ * it the play is answered 204 and not stored); for a later batch, that its session's first
+ * batch was accepted (the `telok#` mark); the daily total.
+ *
+ * What reaches storage about the sender is one bit, `newSender`: set on the first batch of a
+ * sender's first non-automated session of a game on a day, so the export can count distinct
+ * people (at most one per sender per game per day) without storing anything that links two
+ * sessions. Two sessions per sender and five people before the pipeline uses a game mean one
+ * sender cannot move a game's summary alone (TELEMETRY_LIMITS.minPeopleForConfidence).
  *
  * Answers: 204 stored, or accepted and dropped (collection switched off with TELEMETRY=0, a
- * draft or an unpublished game); 400 invalid_telemetry; 404 unknown_game (no such game, or a
+ * draft or an unpublished game, a session over the sender's cap, a later batch of a session
+ * that was not accepted, a repeated first batch); 400 invalid_telemetry; 404 unknown_game (no such game, or a
  * version newer than the game's); 413 over TELEMETRY_LIMITS.batchBytes; 429 rate_limited;
  * 503 unavailable when storage fails. A batch's content is never logged.
  */
@@ -41,7 +50,15 @@ export const GAME_CACHE = {
 
 type Known = { version: number | null; published: boolean; until: number };
 
-/** The per-day sender hash: an IP cannot be recovered from it, and it changes every day. */
+/**
+ * The per-day sender hash, the only thing the route keeps to count a sender per game per day.
+ * Its key is made of the address, the UTC day, and a salt that is the hash of the day's random
+ * secret from storage (`getOrCreateDailySecret`, 32 random bytes, private, forgotten after two
+ * days) plus TELEMETRY_SALT when the deploy sets one. No constant in the repository lets anyone
+ * recompute a sender from an address. The hash lives only in counter keys in the store, which
+ * expire with COUNTER_TTL_SECONDS; it never reaches a stored batch, the export, a log line or a
+ * committed file (telemetry.test.ts checks this).
+ */
 export function senderHash(ip: string, day: string, salt: string): string {
   return createHash("sha256").update(`${ip}|${day}|${salt}`).digest("hex").slice(0, 16);
 }
@@ -127,10 +144,34 @@ export function createTelemetryRoute(deps: Pick<ServerDeps, "config" | "storage"
       if (game.version === null || batch.gv > game.version) throw new HttpError(404, "unknown_game", "That game does not exist.");
       if (!game.published) return noContent();
 
-      // Sessions, not batches: a later batch of a session already counted is bounded by the daily limit above.
-      if (batch.seq === 0) await countOrRefuse(`telses#${sender}#${batch.g}#${day}`, config.telemetryMaxSessionsPerSenderPerGamePerDay);
-      await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
-      await storage.putTelemetry(batch, now);
+      const auto = batch.auto === true;
+      // The session mark is per game and per kind of play, so a session accepted for one game,
+      // or as scripted play, cannot carry batches for another game or as people's play.
+      const mark = `telok#${batch.g}#${auto ? "a" : "h"}#${batch.s}`;
+      let newSender = false;
+      if (batch.seq === 0) {
+        // A repeated first batch of a session already accepted adds nothing and is not counted again.
+        if ((await storage.getCounter(mark)) > 0) return noContent();
+        // Sessions per sender per game per day: beyond the cap a play is simply not recorded
+        // (204, not 429: someone who plays a game five times in a day must not see errors).
+        const n = await storage.addToCounter(
+          `${auto ? "telsesauto" : "telses"}#${sender}#${batch.g}#${day}`,
+          1,
+          COUNTER_TTL_SECONDS,
+        );
+        if (n > (auto ? config.telemetryMaxAutoSessionsPerSenderPerGamePerDay : config.telemetryMaxSessionsPerSenderPerGamePerDay)) return noContent();
+        await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
+        // Marked before storing, atomically: of two first batches racing for one session id, one is kept.
+        if ((await storage.addToCounter(mark, 1, COUNTER_TTL_SECONDS)) > 1) return noContent();
+        // The one anonymous bit the export counts people by: this sender's first play of this game today.
+        newSender = !auto && n === 1;
+      } else {
+        // A session exists only if its first batch was accepted: batches of a session over the
+        // cap, or of a session id that never sent a first batch, add nothing.
+        if ((await storage.getCounter(mark)) <= 0) return noContent();
+        await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
+      }
+      await storage.putTelemetry(batch, now, newSender ? { newSender: true } : undefined);
     } catch (err) {
       if (err instanceof HttpError) throw err;
       // One line, no body: a batch's content is never logged.

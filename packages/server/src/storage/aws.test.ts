@@ -232,6 +232,20 @@ describe("AwsStorage", () => {
     expect(s3.objects.size).toBe(0);
   });
 
+  it("stores the new-sender bit as ns: true only when set, and lists it back", async () => {
+    const { ddb, storage } = setup();
+    const t0 = Date.now();
+    const day = new Date(t0).toISOString().slice(0, 10);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), t0, { newSender: true });
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 1 }), t0 + 1, { newSender: false });
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 2 }), t0 + 2);
+    const items = [...ddb.items.values()].sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
+    expect(items.map((i) => i.ns)).toEqual([true, undefined, undefined]);
+    expect(Object.keys(items[1]).sort()).toEqual(["doc", "pk", "sk", "ttl"]);
+    const listed = await storage.listTelemetry(day, null, 10);
+    expect(listed.map((t) => t.newSender)).toEqual([true, undefined, undefined]);
+  });
+
   it("lists a day's telemetry in arrival order across pages, after a key, skipping expired and unreadable items", async () => {
     const { ddb, storage } = setup();
     const t0 = Date.now();
