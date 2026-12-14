@@ -112,9 +112,16 @@ function needs(g: Gate, spec: Spec): string {
   }
 }
 
+/** What opens a lock a last resort put in place of the written one, as the end of a sentence; "" for any other change. */
+function opensNow(g: Gate, spec: Spec): string {
+  if (g.kind !== "quest") return "";
+  const t = spec.quests.find((x) => x.id === g.ref)?.title;
+  return t ? `it opens when you finish ${q(t)}` : "";
+}
+
 /**
- * Ways between places and objects that were locked as written and are open in the game that ships,
- * and the places whose locks these lines name (so placeLines does not report the same door again).
+ * Ways between places and objects that were locked as written and are open in the game that ships, or
+ * open on finishing a mission instead (the last resorts of the open ladder), and the places whose locks these lines name (so placeLines does not report the same door again).
  */
 export function lockLines(authored: Spec, spec: Spec): { lines: string[]; regions: Set<string> } {
   const name = (id: string) => authored.regions.find((r) => r.id === id)?.name ?? words(id);
@@ -122,6 +129,7 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
   const places: string[] = [];
   const seen = new Set<string>();
   const regions = new Set<string>();
+  const replaced: string[] = [];
   for (const r of authored.regions) {
     const now = spec.regions.find((x) => x.id === r.id);
     if (!now) continue;
@@ -130,6 +138,17 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
       if (!spec.regions.some((x) => x.id === c.to)) continue;
       const still = now.connections.find((x) => x.to === c.to);
       if (still?.gate && still.gate.kind === c.gate.kind && still.gate.ref === c.gate.ref) continue;
+      const k0 = [r.id, c.to].sort().join("|") + `|${c.gate.kind}|${c.gate.ref}`;
+      // A last resort (openWayStep, surePath) replaced the lock with the finishing of a mission: say what opens it now.
+      const instead = still?.gate ? opensNow(still.gate, spec) : "";
+      if (instead) {
+        if (seen.has(k0)) continue;
+        seen.add(k0);
+        seen.add(`${r.id}|${c.gate.kind}|${c.gate.ref}`);
+        regions.add(r.id);
+        replaced.push(`The way to ${q(name(c.to))} no longer ${needs(c.gate, authored)}: ${instead}.`);
+        continue;
+      }
       // Both directions of one way are one lock to the creator.
       const k = [r.id, c.to].sort().join("|") + `|${c.gate.kind}|${c.gate.ref}`;
       if (seen.has(k)) continue;
@@ -149,12 +168,17 @@ export function lockLines(authored: Spec, spec: Spec): { lines: string[]; region
     seen.add(`${o.region}|${o.gate.kind}|${o.gate.ref}`);
     regions.add(o.region);
     const what = o.name ? q(o.name) : `The ${words(o.type)}`;
+    const instead = now.gate ? opensNow(now.gate, spec) : "";
+    if (instead) {
+      replaced.push(`${what} in ${q(name(o.region))} no longer ${needs(o.gate, authored)}: ${instead}.`);
+      continue;
+    }
     places.push(o.name ? q(o.name) : `the ${words(o.type)} in ${q(name(o.region))}`);
     lines.push(`${what} in ${q(name(o.region))} no longer ${needs(o.gate, authored)}: it was opened ${WHY}.`);
   }
-  // Many locks read as one line, so the list keeps room for the rest.
-  if (lines.length > 3) return { lines: [`${lines.length} locked ways were opened ${WHY}: ${list(places)} no longer need a key, a skill or a task first.`], regions };
-  return { lines, regions };
+  // Many locks read as one line, so the list keeps room for the rest. A lock that now opens another way is said on its own.
+  if (lines.length > 3) return { lines: [...replaced, `${lines.length} locked ways were opened ${WHY}: ${list(places)} no longer need a key, a skill or a task first.`], regions };
+  return { lines: [...replaced, ...lines], regions };
 }
 
 /* ------------------------------------------------------------------- places */

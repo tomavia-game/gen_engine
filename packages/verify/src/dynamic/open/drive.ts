@@ -16,7 +16,7 @@
  * The sim's driving model is direction steering: the stick is a world direction and
  * its magnitude the throttle; pointing far behind reverses (packages/sim, vehicles).
  */
-import { Button, ECONOMY, Flag, NO_INPUT, Tile, WANTED, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, ECONOMY, Flag, NO_INPUT, t5, Tile, VEHICLE, WANTED, type EntityView, type InputFrame } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import { along, project, RoadMap, type Route } from "./roads";
 
@@ -25,6 +25,10 @@ const SHARP = (50 * Math.PI) / 180;
 const SIDESTEP = 1.0;
 /** Walking distance a bot will go to fetch a vehicle. */
 const FETCH = 14;
+/** Tiles of walk a tile per second of top speed is worth when the ride must be fast (DriveOpts.fast). */
+const FAST_WALK = 0.5;
+/** Top speed in tiles per second from the vehicle's tiers (what the sim drives it at). */
+const topSpeed = (v: { kind: string; speed: number }) => t5(VEHICLE.topSpeed, v.speed) * ((VEHICLE.kind as Record<string, { speed: number }>)[v.kind]?.speed ?? 1);
 /** Tiles to a building's door the bot will go to hide from the law. */
 const HIDE = 45;
 /** Get out and walk the last stretch inside this distance (targets are often off the road). */
@@ -41,6 +45,12 @@ export interface DriveOpts {
   noBike?: boolean;
   /** How far to walk to a ride (tiles); default FETCH. A long way to go is worth a longer walk to a car. */
   fetch?: number;
+  /** Prefer a faster ride to a slower one a few steps nearer (a chase: catching up needs top speed). */
+  fast?: boolean;
+  /** Never this entity (the vehicle being chased is no ride). */
+  not?: number;
+  /** Only a vehicle standing clear of the area's doorways: walking up to one on a doorway takes the player indoors. */
+  clear?: boolean;
 }
 
 export class Driver {
@@ -56,6 +66,8 @@ export class Driver {
   private sideSign = 0;
   /** The vehicle last left wedged: not taken again for a while. */
   private wedged = { id: -1, t: -1e9 };
+  /** How often each vehicle was left wedged, and when last: one that wedges again and again is the wrong ride for this place. */
+  private wedges = new Map<number, { n: number; t: number }>();
   /** Ticks spent rolling backwards along a route, and the end of a forced U-turn. */
   private backT = 0;
   private turnUntil = -1;
@@ -92,15 +104,28 @@ export class Driver {
     return v ? this.bot.state.entities.find((e) => e.id === v.entity) : undefined;
   }
 
+  /**
+   * Another ride for one that keeps wedging (twice or more, the last time within two minutes): a truck too wide for
+   * the lane to a quay is boarded again and again when the guide points at it. Null while the vehicle still deserves
+   * a try or nothing else is near.
+   */
+  insteadOf(id: number): EntityView | null {
+    const w = this.wedges.get(id);
+    if (!w || w.n < 2 || this.bot.tick - w.t > 120 * 60) return null;
+    return this.candidate({ not: id, mustDrive: true, fetch: FETCH * 3 });
+  }
+
   /** A vehicle the bot may take, near enough to fetch, best first. */
   candidate(o: DriveOpts = {}): EntityView | null {
     const st = this.bot.state;
     const p = this.bot.me();
-    const hot = st.player.abilities.includes("hotwire");
+    // On the way to a stage that fails on being seen a person does not steal a ride: a witnessed theft is a
+    // star, and the law then sees the player wherever the mission goes.
+    const hot = st.player.abilities.includes("hotwire") && !this.lawShy();
     let best: EntityView | null = null;
     let bs = Infinity;
     for (const e of st.entities) {
-      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking)) continue;
+      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking) || e.id === o.not) continue;
       const def = this.bot.spec.vehicles?.find((v) => v.id === e.ref);
       if (!def || def.kind === "boat") continue;
       const owned = !!(e.flags & Flag.Owned);
@@ -110,14 +135,35 @@ export class Driver {
       if (e.id === this.wedged.id && st.tick - this.wedged.t < (o.mustDrive ? 4 : 30) * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d > (o.fetch ?? FETCH)) continue;
+      if (o.clear && this.onDoorway(e)) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
-      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0) + (o.noBike && (def.kind === "heavy" || def.kind === "cart") ? 30 : 0);
+      // Each tile per second of top speed is worth half a tile of walking: a sports car across the street before a van beside you.
+      const score = d - (o.fast ? topSpeed(def) * FAST_WALK : 0) + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0) + (o.noBike && (def.kind === "heavy" || def.kind === "cart") ? 30 : 0);
       if (score < bs || (score === bs && best && e.id < best.id)) {
         bs = score;
         best = e;
       }
     }
     return best;
+  }
+
+  /**
+   * Is the bot on its way to a stage that fails when the law sees the player? From the stage it is on to that one
+   * it takes no one's vehicle, unless the stage it is on is itself done from a vehicle (a tail by car, a drive).
+   */
+  private lawShy(): boolean {
+    const bot = this.bot;
+    const qv = bot.quest ? bot.state.quests.find((q) => q.id === bot.quest && q.state === "active") : undefined;
+    const stages = qv ? bot.spec.quests.find((x) => x.id === bot.quest)?.stages : undefined;
+    if (!qv || !stages) return false;
+    if (["tail", "chase", "drive", "race", "steal", "escape"].includes(stages[qv.stage]?.objective.type ?? "")) return false;
+    return stages.slice(qv.stage).some((s) => (s.fail ?? []).some((f) => f.kind === "spotted"));
+  }
+
+  /** Does the vehicle stand on or beside one of the area's doorways? */
+  private onDoorway(e: EntityView): boolean {
+    const r = Math.max(e.w, e.h) / 2 + 1;
+    return this.bot.area().exits.some((x) => e.x > x.rect.x - r && e.x < x.rect.x + x.rect.w + r && e.y > x.rect.y - r && e.y < x.rect.y + x.rect.h + r);
   }
 
   /** Is it worth driving to (x, y)? */
@@ -214,6 +260,7 @@ export class Driver {
       if (this.reverses > 3 && !stay) {
         bot.say("vehicle stuck: getting out to walk");
         this.wedged = { id: v.id, t };
+        this.wedges.set(v.id, { n: (this.wedges.get(v.id)?.n ?? 0) + 1, t });
         this.noDriveUntil = t + 20 * 60;
         this.reverses = 0;
         this.getOut();

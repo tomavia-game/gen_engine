@@ -6,6 +6,9 @@
  * - open.seal_kind: a district gate the generator cannot build becomes a quest
  *   gate on a story mission (or a key gate for one key item); a tool gate on
  *   "hand" becomes a pick; a vehicle gate for a land vehicle is dropped.
+ * - open.sky_boat: on islands whose channel is open sky (an airy district), a boat
+ *   crossing is wrong: the gate asks for a hover vehicle when the game has one, else
+ *   the crossing becomes a bridge shut behind the mission that gave the boat.
  * - rep gates touching the start district are dropped (home is nobody's turf).
  * - open.seal_multiple: a district sealed from several neighbours keeps one
  *   crossing; the other gated connections are removed (or their gate, when
@@ -19,8 +22,9 @@
  *   flag the story hands out, else behind the mission before the finale (sealFinale); a key that still opens
  *   nothing becomes a plain story item.
  */
-import { finaleSeal, idleKeys, openingDistricts, sealedDistricts, supplyEstimate, winDisagrees } from "@gen/verify";
-import type { GameSpec, Gate, Item, Npc, Quest, Region } from "@gen/spec";
+import { buildModel, finaleSeal, idleKeys, openingDistricts, search, sealedDistricts, supplyEstimate, winDisagrees, type FinaleSeal } from "@gen/verify";
+import type { GameSpec, Gate, Item, Npc, Quest, Region, Vehicle } from "@gen/spec";
+import { skyChannels } from "@gen/worldgen";
 import { regionOrder } from "../solver";
 
 const SEAL_KINDS = new Set<Gate["kind"]>(["key", "flag", "quest", "boss", "rep", "tool", "vehicle"]);
@@ -28,7 +32,13 @@ const CHANNEL_VEHICLES = new Set(["boat", "hover"]);
 
 interface Edge { from: Region; to: string; c: Region["connections"][number] }
 
-export function fixSeals(regions: Region[], start: string, items: Item[], quests: Quest[], fix: (m: string) => void): void {
+export interface SealWorld {
+  /** `spec.open.layout`. */
+  layout?: string;
+  vehicles?: readonly Pick<Vehicle, "id" | "kind">[];
+}
+
+export function fixSeals(regions: Region[], start: string, items: Item[], quests: Quest[], fix: (m: string) => void, world: SealWorld = {}): void {
   const district = new Set(regions.filter((r) => r.layout === "top_open").map((r) => r.id));
   const byId = new Map(regions.map((r) => [r.id, r]));
   const edges = (): Edge[] => regions.flatMap((r) => (district.has(r.id) ? r.connections.filter((c) => district.has(c.to) && c.to !== r.id).map((c) => ({ from: r, to: c.to, c })) : []));
@@ -77,6 +87,8 @@ export function fixSeals(regions: Region[], start: string, items: Item[], quests
     } else if (g.kind === "vehicle" && !CHANNEL_VEHICLES.has(g.ref)) {
       delete e.c.gate;
       fix(`open world: vehicle gate into ${e.to} needs a ${g.ref}, which no water channel suits; removed`);
+    } else if (g.kind === "vehicle" && g.ref === "boat" && skyChannels({ open: world.layout ? { layout: world.layout } : undefined, regions })) {
+      skyCrossing(e, story, world.vehicles ?? [], fix);
     }
   }
 
@@ -97,6 +109,27 @@ export function fixSeals(regions: Region[], start: string, items: Item[], quests
       if (removeBoth(a, b)) fix(`open world: the way between ${a.id} and ${b} bypassed the seal on ${d}; removed`);
     }
   }
+}
+
+/**
+ * A boat crossing over open sky (islands with an airy district; verify `open.sky_boat`): the gate asks for a
+ * hover vehicle when the game has one; else the crossing is built as a bridge shut behind the mission that
+ * gave the boat (a give_vehicle of a boat in its rewards or begin actions), else behind the story mission that
+ * leads into the district, else the last one before the finale, else it is open.
+ */
+function skyCrossing(e: Edge, story: Quest[], vehicles: readonly Pick<Vehicle, "id" | "kind">[], fix: (m: string) => void): void {
+  const g = e.c.gate!;
+  if (vehicles.some((v) => v.kind === "hover")) {
+    g.ref = "hover";
+    fix(`open world: the way into ${e.to} crossed open sky by boat; it needs a hover vehicle now`);
+    return;
+  }
+  const boats = new Set(vehicles.filter((v) => v.kind === "boat").map((v) => v.id));
+  const gives = (q: Quest) => [...q.rewards, ...q.stages.flatMap((st) => st.begin ?? [])].some((a) => a.do === "give_vehicle" && boats.has(a.ref));
+  const q = story.find(gives) ?? story.find((x) => x.stages.some((st) => st.objective.ref === e.to || st.objective.to === e.to)) ?? story[Math.max(0, story.length - 2)];
+  if (q) e.c.gate = { kind: "quest", ref: q.id, n: 1 };
+  else delete e.c.gate;
+  fix(`open world: the way into ${e.to} crossed open sky by boat and the game has no hover vehicle; it is a bridge ${q ? `shut until mission ${q.id} is done` : "open from the start"}`);
 }
 
 /** Raise abundance on the blocks that supply an item V1's estimate finds short (up to tier 5). */
@@ -196,17 +229,64 @@ export function sealPromised(regions: Region[], start: string, quests: Quest[], 
  * key opened nothing. The rule is `finaleSeal` in @gen/verify (which gate, and when the place is open on
  * purpose); here it is applied. Works on compile's parts and on a whole spec (the static repair).
  */
-export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void, o: { plain?: boolean } = {}): void {
-  const seal = finaleSeal(s, o);
+export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void, o: { plain?: boolean; prove?: boolean } = {}): void {
+  let seal = finaleSeal(s, o);
+  let why = "";
+  // A seal is proved the way the static progress check reads it (sky-shepherd, 2026-12-14): a key or flag the story
+  // can never hand out before the way in (its only source behind the gate, or set by a stage that never finishes)
+  // would shut the place for good, the clean-up would remove that gate, and the next step would put it back. Then
+  // the plain seal, the mission the finale requires, which is open whenever the finale is offered.
+  if (seal && o.prove && !o.plain && seal.by !== "quest" && !provedSeal(s as GameSpec, seal)) {
+    const plain = finaleSeal(s, { plain: true });
+    if (plain) {
+      why = ` (${seal.gate.kind} ${seal.gate.ref} could never be had before the way in)`;
+      seal = plain;
+    }
+  }
   if (seal) {
-    for (const w of seal.ways) s.regions[w.from]!.connections[w.conn]!.gate = { ...seal.gate };
-    const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets` : `the mission before the finale (${seal.gate.ref})`;
-    fix(`open world: ${seal.region}, where the story ends, was open from the start; the way in is shut behind ${what}`);
+    applySeal(s, seal);
+    const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets`
+      : seal.by === "written" ? `${seal.gate.kind} ${seal.gate.ref}, the gate written on another way in` : `the mission before the finale (${seal.gate.ref})`;
+    fix(`open world: ${seal.region}, where the story ends, was open from the start; the way in is shut behind ${what}${why}`);
   }
   for (const id of idleKeys(s)) {
     const it = s.items.find((i) => i.id === id)!;
     it.kind = "quest";
     fix(`open world: key ${id} opened nothing; it is a plain story item now`);
+  }
+}
+
+/** The connection the world generator reads for the door (created on the district's side when only the region named the district), and portals in. */
+function applySeal(s: Pick<GameSpec, "regions" | "objects">, seal: FinaleSeal): void {
+  for (const w of seal.ways) {
+    const cs = s.regions[w.from]!.connections;
+    if (w.conn >= 0) cs[w.conn]!.gate = { ...seal.gate };
+    else cs.push({ to: seal.region, gate: { ...seal.gate } });
+  }
+  for (const oi of seal.portals) s.objects[oi]!.gate = { ...seal.gate };
+}
+
+/** Regions some order of play enters (the static progress search, paced as checkProgress does when the plain one runs out). */
+function entered(spec: GameSpec): Set<string> {
+  const model = buildModel(spec);
+  const r = search(model, 20_000);
+  const out = new Set(r.union.regions);
+  if (!r.complete && model.open) for (const id of search(model, 20_000, { paced: true }).union.regions) out.add(id);
+  return out;
+}
+
+/**
+ * Does some order of play enter the place the story ends in with this seal on its ways? A seal is meant to hold
+ * until the story opens it, so one the story never opens is wrong whether or not the place was entered without it.
+ */
+export function provedSeal(spec: GameSpec, seal: FinaleSeal): boolean {
+  if (!spec.meta || !spec.win) return true;
+  try {
+    const sealed: GameSpec = JSON.parse(JSON.stringify(spec));
+    applySeal(sealed, seal);
+    return entered(sealed).has(seal.region);
+  } catch {
+    return true;
   }
 }
 
@@ -220,7 +300,7 @@ export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, 
 export function settleFinale(s: GameSpec, o: { plain?: boolean } = {}): string[] {
   if (!s.open) return [];
   const changes: string[] = [];
-  sealFinale(s, (m) => changes.push(m), o);
+  sealFinale(s, (m) => changes.push(m), { ...o, prove: true });
   const finale = s.quests.find((q) => q.mission?.kind === "finale");
   if (finale && winDisagrees(s, finale)) {
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;

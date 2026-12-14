@@ -4,7 +4,7 @@
  * and item source, engine-written hints, and determinism.
  */
 import { describe, expect, it } from "vitest";
-import { Button, OBJECTIVES, Quest, available, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
+import { Button, OBJECTIVES, Quest, available, type GameSpec, type Objective, type Room, type SimEvent, type Spawn } from "@gen/spec";
 import { openSpec } from "../open/core/test-helpers";
 import { openTestWorld } from "../open/core/testworld";
 import { cityAdditions } from "../open/city/test-helpers";
@@ -45,6 +45,9 @@ interface Setup {
   anchorsHere?: Record<string, { x: number; y: number }>;
   anchorsThere?: Record<string, { x: number; y: number }>;
   mut?: (s: GameSpec) => void;
+  /** Lowmarsh's map and rooms (default ROOM, no rooms). */
+  map?: string;
+  rooms?: Room[];
 }
 
 const stage = (objective: Partial<Objective> & { type: Objective["type"] }) => ({ text: "Model text", objective: { ref: "", to: "", n: 1, ...objective }, then: [] });
@@ -63,7 +66,7 @@ function setup(o: Setup): Game {
     start: "lowmarsh",
     areas: {
       lowmarsh: {
-        view: "top", map: ROOM, spawns: o.here ?? [], anchors: o.anchorsHere,
+        view: "top", map: o.map ?? ROOM, rooms: o.rooms, spawns: o.here ?? [], anchors: o.anchorsHere,
         exits: [{ id: "east", rect: { x: 20, y: 1, w: 1, h: 5 }, toArea: "marsh_road", toAnchor: "from:lowmarsh", gate: o.gate }],
       },
       marsh_road: {
@@ -234,22 +237,53 @@ describe("instructions", () => {
     expect(quest(g).target!.x).toBeCloseTo(rat.x);
   });
 
+  /**
+   * Three rooms in one area, side by side: the player's (x 1 to 6), a middle one (x 7 to 13) and an east one (x 14 to 20).
+   * The doorways at (7, 3) and (14, 3) are gaps in the walls; a door object put there shuts them.
+   */
+  const ROOMS3 = `
+  ######################
+  #......#......#......#
+  #......#......#......#
+  #..P..................
+  #......#......#......#
+  #......#......#......#
+  ######################`;
+  const rooms3: Room[] = [
+    { id: "west", rect: { x: 0, y: 0, w: 7, h: 7 } },
+    { id: "middle", rect: { x: 7, y: 0, w: 7, h: 7 } },
+    { id: "east", rect: { x: 14, y: 0, w: 8, h: 7 } },
+  ] as Room[];
+  const other = (s: GameSpec) => { s.enemies.push({ ...s.enemies.find((e) => e.id === "mill_rat")!, id: "bog_rat", name: "Bog Rat" }); };
+  const clearDoor = (uid: string, x: number) => ob(uid, "door", x, 3, { gate: { kind: "clear", ref: "", n: 1 } });
+  const walled = (here: Spawn[]) => setup({ objective: { type: "defeat", ref: "mill_rat" }, here, mut: other, map: ROOMS3, rooms: rooms3 });
+
   it("a door held shut by enemies that are not the ones asked for: the step is to clear them, and the reason says the door opens then", () => {
     // From a stored generated game: the last two guards stood behind a door that opens when the room is clear,
     // one gunner who was no objective target kept it shut, and the guide pointed through the wall at a guard.
-    const other = (s: GameSpec) => { s.enemies.push({ ...s.enemies.find((e) => e.id === "mill_rat")!, id: "bog_rat", name: "Bog Rat" }); };
-    const door = ob("d1", "door", 2, 3, { gate: { kind: "clear", ref: "", n: 1 } });
-    const g = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 18, 3)], mut: other });
+    // Here the Mill Rat asked for is in the east room, past the middle room's door, which a Bog Rat holds shut.
+    const g = walled([clearDoor("d1", 7), sp("h", "enemy", "bog_rat", 10, 3), sp("w", "enemy", "mill_rat", 18, 3)]);
     expect(guide(g).instruction).toBe("Defeat the enemies here.");
     expect(guide(g).reason).toBe("The door opens when the enemies nearby are defeated.");
-    // With one of those asked for at hand (the player's own room, here: close by) the step stays that foe: the
-    // shut door of some other sealed room, held by other foes, is not the player's business yet.
-    const g2 = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 8, 3)], mut: other });
-    expect(guide(g2).instruction).toBe("Defeat a Mill Rat in Lowmarsh Village.");
     // With one of the wanted enemies among those holding the door, hunting them is clearing it: no detour.
-    const own = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 6, 3)], mut: other });
+    const own = walled([clearDoor("d1", 7), sp("h", "enemy", "bog_rat", 10, 3), sp("w", "enemy", "mill_rat", 11, 3)]);
     expect(guide(own).instruction).toMatch(/Mill Rat/);
     expect(guide(own).reason).toBe("");
+  });
+
+  it("an asked-for foe the player can walk to now keeps the step, whatever other door is held shut", () => {
+    // (1) The Mill Rat is in the player's own room; the middle room's door is held by a Bog Rat.
+    const g1 = walled([clearDoor("d1", 7), sp("h", "enemy", "bog_rat", 10, 3), sp("w", "enemy", "mill_rat", 5, 3)]);
+    expect(guide(g1).instruction).toBe("Defeat a Mill Rat in Lowmarsh Village.");
+    const t1 = quest(g1).target!;
+    expect((g1.state.entities as Entity[]).find((e) => e.id === t1.entity)?.ref).toBe("mill_rat");
+    // (2) The Mill Rat is in the middle room, through an open doorway; the east room's door is held by a Bog Rat.
+    // Before the walking reach, "at hand" meant the player's own room, so this step became that other door.
+    const g2 = walled([clearDoor("d2", 14), sp("h", "enemy", "bog_rat", 17, 3), sp("w", "enemy", "mill_rat", 10, 3)]);
+    expect(guide(g2).instruction).toBe("Defeat a Mill Rat in Lowmarsh Village.");
+    expect(guide(g2).reason).toBe("");
+    const t2 = quest(g2).target!;
+    expect((g2.state.entities as Entity[]).find((e) => e.id === t2.entity)?.ref).toBe("mill_rat");
   });
 
   it("clearing a region names its boss once the boss is all that is left", () => {

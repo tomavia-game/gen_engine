@@ -8,12 +8,13 @@
  * `interior: true` and special regions get an entrance cell in their building:
  * an exit into the other area. Places in the home district cluster around home.
  */
-import { OPEN_FAIR, Tile, slot, type Landmark, type Region } from "@gen/spec";
+import { NEEDS, OPEN_FAIR, Tile, slot, type Landmark, type Region } from "@gen/spec";
 import { gateSpec } from "../layout";
 import { S, dist, type District, type OpenGen, type Site } from "./gen";
 import type { Lot } from "./lots";
 import { isCrossingLandmark, landmarkWords, siteNeed } from "./need";
 import { corridorTile } from "./seals";
+import { specialDoorWays } from "./ways";
 
 export interface SpecialDoor {
   region: Region;
@@ -23,34 +24,28 @@ export interface SpecialDoor {
   site?: Site;
 }
 
-/** Special regions joined to districts, and which landmark (if any) hosts each one's door. */
+/** Special regions joined to districts, and which landmark (if any) hosts each one's door. Which district and gate: `specialDoorWays` (ways.ts), shared with verify. */
 export function specialDoors(g: OpenGen): SpecialDoor[] {
   const out: SpecialDoor[] = [];
   const used = new Set<string>();
-  for (const r of g.spec.regions) {
-    if (g.byId.has(r.id)) continue;
-    for (const d of g.districts) {
-      const into = d.region.connections.find((c) => c.to === r.id);
-      const back = r.connections.find((c) => c.to === d.id);
-      if (!into && !back) continue;
-      const words = new Set(`${r.id.replace(/_/g, " ")} ${r.name}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "the"));
-      let host: Landmark | undefined, bs = 1.5;
-      for (const l of d.region.landmarks) {
-        // A landmark with its own interior keeps its door for that interior: one door cannot lead to two places
-        // (a warehouse hosting the way into the office tower had every visit end inside the warehouse).
-        if (used.has(l.id) || l.id === g.spec.open?.home || l.interior) continue;
-        const lw = landmarkWords(l).split(/[^a-z]+/);
-        let s = lw.filter((w) => words.has(w)).length * 3;
-        if (l.poi === "lair" && r.boss) s += 2;
-        if (l.poi === "cave") s += 1;
-        if (l.poi === "tower" && r.layout === "top_dungeon") s += 1;
-        if (s > bs) { bs = s; host = l; }
-      }
-      if (host) used.add(host.id);
-      const gate = gateSpec(into?.gate);
-      out.push({ region: r, d, gate, host });
-      break;
+  for (const way of specialDoorWays(g.spec)) {
+    const r = g.spec.regions.find((x) => x.id === way.region)!;
+    const d = g.byId.get(g.spec.regions[way.district]!.id)!;
+    const words = new Set(`${r.id.replace(/_/g, " ")} ${r.name}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "the"));
+    let host: Landmark | undefined, bs = 1.5;
+    for (const l of d.region.landmarks) {
+      // A landmark with its own interior keeps its door for that interior: one door cannot lead to two places
+      // (a warehouse hosting the way into the office tower had every visit end inside the warehouse).
+      if (used.has(l.id) || l.id === g.spec.open?.home || l.interior) continue;
+      const lw = landmarkWords(l).split(/[^a-z]+/);
+      let s = lw.filter((w) => words.has(w)).length * 3;
+      if (l.poi === "lair" && r.boss) s += 2;
+      if (l.poi === "cave") s += 1;
+      if (l.poi === "tower" && r.layout === "top_dungeon") s += 1;
+      if (s > bs) { bs = s; host = l; }
     }
+    if (host) used.add(host.id);
+    out.push({ region: r, d, gate: gateSpec(way.gate), host });
   }
   return out;
 }
@@ -104,6 +99,7 @@ function placeOne(
     let best: Lot | undefined, bs = -Infinity;
     for (const l of lots) {
       if (l.used || l.d !== d.idx) continue;
+      if (kind === "fishing" && skyNear(g, l.front.x, l.front.y)) continue;
       const b = g.buildings[l.b]!;
       const fx = l.front.x + 0.5, fy = l.front.y + 0.5;
       let s = 0;
@@ -214,6 +210,7 @@ function placeOne(
       if (!g.inner(x, y) || g.owner[i] !== d.idx || g.tile[i] !== Tile.Empty || bdist[i]! < r + 5) continue;
       if (g.surf[i] !== S.Ground && g.surf[i] !== S.Forest && g.surf[i] !== S.Field && g.surf[i] !== S.Park) continue;
       if (waterDist(g)[i]! <= r + 1) continue;
+      if (kind === "fishing" && skyNear(g, x, y)) continue;
       if (g.crossings.some((c) => dist(x, y, c.mx, c.my) < 16)) continue;
       const sp = spread(x, y);
       if (sp < 18) continue;
@@ -248,6 +245,24 @@ function placeOne(
   }
   g.deco(slot.landmark(id), best.x + 0.5, best.y - 0.2, 9, { scale: 1.8 });
   return site;
+}
+
+/**
+ * A fishing place casts within NEEDS.spotRadius + castReach of its point; under an airy
+ * biome the islands channel is open sky, which holds no fish (the sim refuses to cast
+ * into it), so no fishing place stands where its reach takes in the channel. Land worlds
+ * and sea channels never ask (`skyGap` is false).
+ */
+function skyNear(g: OpenGen, x: number, y: number): boolean {
+  if (!g.skyGap || !g.island) return false;
+  const { N } = g;
+  const r = NEEDS.spotRadius + NEEDS.castReach;
+  for (let yy = Math.max(0, y - r); yy <= Math.min(N - 1, y + r); yy++)
+    for (let xx = Math.max(0, x - r); xx <= Math.min(N - 1, x + r); xx++) {
+      const i = yy * N + xx;
+      if (g.island[i] && g.tile[i] === Tile.Water && (xx - x) * (xx - x) + (yy - y) * (yy - y) <= r * r) return true;
+    }
+  return false;
 }
 
 /** The door cell inside a building footprint becomes walkable: stepping in is the way inside. */
