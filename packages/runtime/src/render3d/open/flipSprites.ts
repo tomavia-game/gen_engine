@@ -20,7 +20,9 @@ const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
  * up, and the u, v (0..1 within the frame's rect) the corner samples.
  */
 export const QUAD_GLSL = {
-  qx: "position.x * aPos.w",
+  // Always the positive width: a negative one would reverse the quad's winding and the material
+  // (front faces only) would cull it. The mirror is in u alone, as the billboard cards do (billboard.ts).
+  qx: "position.x * abs(aPos.w)",
   qy: "(position.y + 0.5 - (1.0 - aSize.y)) * aSize.x",
   ux: "(aPos.w < 0.0 ? 1.0 - uv.x : uv.x)",
   vy: "(1.0 - uv.y)",
@@ -28,7 +30,7 @@ export const QUAD_GLSL = {
 
 /** The vertex shader (exported for flipSprites.test.ts). */
 export const FLIP_VERT = /* glsl */ `
-attribute vec4 aPos;   // x, height, y, width
+attribute vec4 aPos;   // x, height, y, width (negative: mirrored, by u only)
 attribute vec2 aSize;  // height, pivot from the top (0..1)
 attribute vec4 aUv;    // u0, v0 (top), du, dv
 attribute vec4 aCol;   // rgb tint, alpha
@@ -70,7 +72,7 @@ void main() {
   if (uFire > 0.5) gl_FragColor = vec4(gl_FragColor.rgb * a * 1.15, a * 0.45);
 }`;
 
-/** One sprite to draw this frame. `w` negative mirrors it. */
+/** One sprite to draw this frame. `w` negative mirrors its picture (the quad keeps its size, pivot and winding). */
 export interface FlipSprite {
   x: number;
   y: number;

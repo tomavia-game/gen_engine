@@ -97,7 +97,9 @@ describe("painted flame and smoke sprites (flipSprites.ts)", () => {
   it("mirrors a mirrored sprite's picture: its left edge samples the frame's right edge, at the same size and place", () => {
     const { fire, smoke } = drawn();
     for (const layer of [fire, smoke]) {
-      const [plain, mirrored] = quads(layer);
+      // Flames are written in the order asked; puffs newest first.
+      const qs = quads(layer);
+      const [plain, mirrored] = layer === fire ? qs : [qs[1], qs[0]];
       expect(leftU(plain!.tris)).toBeCloseTo(0, 6);
       expect(leftU(mirrored!.tris)).toBeCloseTo(1, 6);
       // The quad stays round its pivot (the middle of the frame) with a positive extent: the mirror changes the picture only.

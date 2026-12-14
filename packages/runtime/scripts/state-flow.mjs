@@ -69,9 +69,10 @@ const SCORCH_MIN = 4;
 const MASK_THR = 40; // a pixel is the vehicle's when it differs from the empty ground by this (sum of RGB)
 const AVG = 10; // frames averaged per stage crop (6 apart in chase, where all five stages are compared; 3 elsewhere): smoke and flames move, their mean is the stage
 const CHANGE_THR = 45; // a pixel has changed when its RGB difference (sum of channels) exceeds this
-// Painted fire mirror: the mirrored coverage over the unmirrored, within this of 1 (measured spread of
-// one instant's ratio after the fix: see the step's printed numbers), and at least this many flame pixels.
-const FIRE_MIRROR_TOL = 0.1;
+// Painted fire mirror: the light with the normal mirroring over the light unmirrored, within this of 1, and
+// at least this many flame pixels. Measured on the fixed renderer: one instant's ratio 0.986 to 1.019, the
+// eight summed 0.996 to 1.001 in the three cameras; with the mirrored flame culled (fb72baa9) 0.885 to 0.907.
+const FIRE_MIRROR_TOL = 0.04;
 const FIRE_MIN_PX = 200;
 const fireArt = process.argv.includes("--fire-art");
 const fireOnly = fireArt && process.argv.includes("--fire-only");
