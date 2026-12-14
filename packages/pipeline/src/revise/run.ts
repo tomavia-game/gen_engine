@@ -269,7 +269,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     await run.progress("assets", "done", 95);
     const after = parseSpec(art.spec);
     if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
-    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...reviewLine()]);
+    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...reviewLine()]);
     if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path));
     if (outside.length) {
@@ -506,6 +506,11 @@ async function finishRevision(run: Run, input: RevisionInput, assets: { spec: Ga
 }
 
 /** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
+/** One line for each boss the playtest had to re-balance though the edit did not ask for it. */
+function retunedLines(spec: GameSpec, ids: readonly string[] | undefined): string[] {
+  return (ids ?? []).map((id) => `Our playtest also re-balanced ${spec.bosses.find((b) => b.id === id)?.name ?? id}, so the game can still be finished.`);
+}
+
 function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined): string[] {
   if (report?.human?.line) return [report.human.line];
   return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {

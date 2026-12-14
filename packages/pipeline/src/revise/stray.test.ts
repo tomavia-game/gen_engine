@@ -8,7 +8,9 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { confineCheck, playsTheSame } from "./confine";
 import { diffSpecs } from "./diff";
-import { limitHits, restoreStrayText } from "./run";
+import { limitHits, restoreStrayText, runRevisionDetailed } from "./run";
+import { reviseSetup, settle, triageOut } from "./testkit";
+import type { CheckBossFight } from "./confirm";
 import { keywordTriage, normalise } from "./triage";
 import { applyBalanceOps } from "./balance";
 
@@ -151,4 +153,43 @@ describe("\"slower\" means slower (study finding on a live revision)", () => {
     expect(lines[0]).toMatch(/ is slower now\.$/);
     expect(confineCheck(spec, after, ["balance"]).ok).toBe(true);
   });
+});
+
+describe("a boss nobody asked about keeps its stored numbers (study finding on a live revision)", () => {
+  const spec = settle(FIXTURES.side_emberwake!);
+  const enemy = spec.enemies.find((e) => e.speed > 1)!;
+  // Numbers no verification of this game writes today, as an older engine might have left them.
+  const stored = Object.fromEntries(spec.bosses.map((b) => [`${b.id}.hp`, 0.777]));
+  const slower = triageOut({ areas: ["balance"], balance: [{ target: "enemy", ref: enemy.id, direction: "easier", amount: "a_little", aspect: "speed" }] });
+  const judge = (pass: boolean): CheckBossFight => (s, id) => ({ measured: true, pass, difficulty: s.meta.difficulty, profile: "average", result: { ref: id, tries: pass ? 2 : 9, wonShare: pass ? 1 : 0, firstTryShare: 0, seconds: 40, hpLostPct: 50, verdict: pass ? "ok" : "hard" } }) as never;
+
+  it("an enemy made slower: every boss ships with the stored numbers when its fight still passes with them", async () => {
+    const s = reviseSetup(spec, `Make ${enemy.name} slower`, slower, {}, { balance: stored });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge(true) });
+    expect(r.output.outcome).toBe("published");
+    for (const b of spec.bosses) expect(r.output.bundle!.balance[`${b.id}.hp`]).toBe(0.777);
+    expect(r.output.changes.join(" ")).toMatch(/ is slower now\./);
+    expect(r.output.changes.join(" ")).not.toMatch(/re-balanced/);
+    expect(r.output.bundle!.spec.enemies.find((e) => e.id === enemy.id)!.speed).toBe(enemy.speed - 1);
+  }, 240_000);
+
+  it("a boss whose stored numbers no longer pass is re-tuned, and the creator is told which", async () => {
+    const s = reviseSetup(spec, `Make ${enemy.name} slower`, slower, {}, { balance: stored });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge(false) });
+    expect(r.output.outcome).toBe("published");
+    for (const b of spec.bosses) {
+      expect(r.output.bundle!.balance[`${b.id}.hp`]).not.toBe(0.777);
+      expect(r.output.changes).toContain(`Our playtest also re-balanced ${b.name}, so the game can still be finished.`);
+    }
+  }, 240_000);
+
+  it("the whole game made easier is every boss's business: fresh numbers, and no re-tune to report", async () => {
+    const s = reviseSetup(spec, "Make the game easier", triageOut({ areas: ["balance"], balance: [{ target: "game", ref: "", direction: "easier", amount: "a_little" }] }), {}, { balance: stored });
+    let asked = 0;
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: ((...a: Parameters<CheckBossFight>) => (asked++, judge(true)(...a))) as CheckBossFight });
+    expect(r.output.outcome).toBe("published");
+    expect(asked).toBe(0);
+    for (const b of spec.bosses) expect(r.output.bundle!.balance[`${b.id}.hp`]).not.toBe(0.777);
+    expect(r.output.changes.join(" ")).not.toMatch(/re-balanced/);
+  }, 240_000);
 });

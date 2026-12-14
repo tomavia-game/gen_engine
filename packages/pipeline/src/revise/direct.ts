@@ -310,8 +310,62 @@ export interface DirectProof {
   confirm: string[];
   /** The accepted judgement of each boss whose bias moved, for the game's own players. */
   checks?: Record<string, BossCheck>;
+  /** Bosses the edit did not ask about whose numbers changed all the same, because the stored ones no longer pass. */
+  retuned?: string[];
   /** Why it is not proved, in plain words, when it is not. */
   failed?: string;
+}
+
+/** A boss's two multipliers in a balance record (absent means 1). */
+const pairOf = (bal: Record<string, number>, id: string) => ({ hp: bal[`${id}.hp`] ?? 1, damage: bal[`${id}.damage`] ?? 1 });
+
+/**
+ * The numbers of every boss the edit did not touch stay the stored ones (J's live finding: an
+ * edit of the enemies' speed re-balanced a boss nobody asked about, because verification ran
+ * again and auto-balance wrote fresh numbers for all of them). `fresh` is what verification
+ * just found for the revised game; a boss whose stored numbers differ gets them back when the
+ * fight still passes with them for the game's players (the judged fight), or, where that fight
+ * cannot be measured (an open world), when one confirming playtest of the whole game is won
+ * with them. A boss that does not pass keeps the fresh numbers and is named in `retuned`, so
+ * the creator reads about every re-tune.
+ */
+async function keepStoredBosses(
+  run: Run, after: GameSpec, stored: Record<string, number>, fresh: Record<string, number>,
+  o: { check: CheckBossFight; confirm: typeof confirmBalance; lines: string[]; played: (bal: Record<string, number>) => Record<string, number>; judgedLater: readonly string[] },
+): Promise<{ balance: Record<string, number>; retuned: string[] }> {
+  const differ = after.bosses.map((b) => b.id).filter((id) => JSON.stringify(pairOf(stored, id)) !== JSON.stringify(pairOf(fresh, id)));
+  if (!differ.length) return { balance: fresh, retuned: [] };
+  const put = (bal: Record<string, number>, id: string, from: Record<string, number>) => {
+    for (const k of [`${id}.hp`, `${id}.damage`]) {
+      if (from[k] === undefined) delete bal[k];
+      else bal[k] = from[k]!;
+    }
+  };
+  const mixed = { ...fresh };
+  for (const id of differ) put(mixed, id, stored);
+  const retuned: string[] = [];
+  const unmeasured: string[] = [];
+  for (const id of differ) {
+    // A boss the edit biases is judged with its stored numbers and the new bias by the caller: not twice.
+    if (o.judgedLater.includes(id)) continue;
+    const c = await timed(run, "verify_human", async () => o.check(after, id, o.played(mixed)));
+    if (!c.measured || !c.result) unmeasured.push(id);
+    else if (!c.pass) {
+      put(mixed, id, fresh);
+      retuned.push(id);
+    }
+    o.lines.push(`${id} stored ${JSON.stringify(pairOf(stored, id))} against fresh ${JSON.stringify(pairOf(fresh, id))}: ${c.measured && c.result ? `${c.result.verdict}, ${c.pass ? "kept" : "re-tuned"}` : "not measured"}`);
+  }
+  if (unmeasured.length) {
+    const room = run.deadline.has(budgetOf(run).fullVerifyMs);
+    const c = room ? await timed(run, "verify_confirm", () => o.confirm(after, o.played(mixed))) : { won: false, note: "no time left for the playtest" };
+    o.lines.push(`stored numbers of ${unmeasured.join(", ")}: ${c.won ? "won, kept" : `not won (${c.note}), re-tuned`}`);
+    if (!c.won) for (const id of unmeasured) {
+      put(mixed, id, fresh);
+      retuned.push(id);
+    }
+  }
+  return { balance: mixed, retuned };
 }
 
 /**
@@ -324,7 +378,7 @@ export interface DirectProof {
  */
 export async function proveDirect(
   run: Run, before: GameSpec, after: GameSpec,
-  o: { balance: Record<string, number>; bias: BossBias; carried: BossBias; balanced: boolean; confirm?: typeof confirmBalance; check?: CheckBossFight },
+  o: { balance: Record<string, number>; bias: BossBias; carried: BossBias; balanced: boolean; allBosses?: boolean; confirm?: typeof confirmBalance; check?: CheckBossFight },
 ): Promise<DirectProof> {
   const confirm = o.confirm ?? confirmBalance;
   const check = o.check ?? checkBossFight;
@@ -365,6 +419,26 @@ export async function proveDirect(
     verified = true;
   }
   const lines: string[] = [];
+  let retuned: string[] = [];
+  // The whole game made easier or harder is every boss's business; any other edit leaves the bosses' stored numbers be.
+  if (verified && !o.allBosses) {
+    // The stored record carries each earlier boss bias multiplied in: take it out to compare like with like, and
+    // judge the stored numbers the way they are played, with that bias on.
+    const stored = Object.fromEntries(Object.entries(o.balance).filter(([k]) => !k.startsWith("bias.")));
+    for (const [id, f] of Object.entries(o.carried)) {
+      for (const part of ["hp", "damage"] as const) {
+        if (f[part] === 1) continue;
+        const v = Math.round(((stored[`${id}.${part}`] ?? 1) / f[part]) * 1000) / 1000;
+        if (Math.abs(v - 1) < 0.002) delete stored[`${id}.${part}`];
+        else stored[`${id}.${part}`] = v;
+      }
+    }
+    const k = await keepStoredBosses(run, after, stored, base, { check, confirm, lines, played: (bal) => (Object.keys(o.carried).length ? biasBalance(bal, o.carried) : bal),
+      judgedLater: Object.keys({ ...o.bias, ...o.carried }).filter((id) => JSON.stringify(o.bias[id]) !== JSON.stringify(o.carried[id])),
+    });
+    base = k.balance;
+    retuned = k.retuned;
+  }
   let b = o.bias;
   const moved = (x: BossBias) => Object.keys({ ...x, ...o.carried }).filter((id) => JSON.stringify(x[id]) !== JSON.stringify(o.carried[id]));
   const asked = moved(b);
@@ -389,12 +463,13 @@ export async function proveDirect(
       else checks[id] = c;
     }
     if (!unfit.length) {
-      // With no boss bias on top, the numbers that ship are exactly the ones verification just played the whole
-      // game with (auto-balance, the human stage): that run is the proof, and playing it once more with the
-      // mid-skill bot alone would only add that bot's own bad luck.
+      // With no boss bias on top, the numbers that ship are the ones verification just played the whole game with
+      // (auto-balance, the human stage), except a boss that kept its stored numbers, whose fight was judged with
+      // them above: that is the proof, and playing it once more with the mid-skill bot alone would only add that
+      // bot's own bad luck.
       if (verified && !moved(b).length) {
         lines.push("verified in full; no boss bias on top");
-        return { report, balance: candidate, bias: b, confirm: lines, checks };
+        return { report, balance: candidate, bias: b, confirm: lines, checks, ...(retuned.length ? { retuned } : {}) };
       }
       // An edit that changed only what is shown (text, names, looks) changed nothing a playthrough depends on: the
       // published version's own playtests are the proof, with the static checks above on the new text. Playing it
@@ -402,13 +477,13 @@ export async function proveDirect(
       if (!o.balanced && !moved(b).length && playsTheSame(before, after)) {
         lines.push("plays the same as the published version: its playtests stand");
         report.issues.push({ code: "revision.same_play", severity: "info", path: "", message: "only text and looks changed; the published version's playtests stand" });
-        return { report, balance: candidate, bias: b, confirm: lines, checks };
+        return { report, balance: candidate, bias: b, confirm: lines, checks, ...(retuned.length ? { retuned } : {}) };
       }
       const c = await timed(run, "verify_confirm", () => confirm(after, candidate));
       lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
       if (c.won) {
         report.issues.push({ code: "revision.confirm", severity: "info", path: "", message: `confirming playtest: ${c.note}` });
-        return { report, balance: candidate, bias: b, confirm: lines, checks };
+        return { report, balance: candidate, bias: b, confirm: lines, checks, ...(retuned.length ? { retuned } : {}) };
       }
       // The whole game could not be finished: every moved boss backs off.
       unfit.push(...moved(b));
@@ -453,6 +528,8 @@ export interface DirectResult {
   look: string[];
   confirm: string[];
   checks?: Record<string, BossCheck>;
+  /** Bosses nobody asked about that verification re-tuned because their stored numbers no longer pass. */
+  retuned?: string[];
 }
 
 /**
@@ -538,12 +615,12 @@ export async function reviseDirect(
   if (o.limits?.(spec)) return res({ outcome: "refused", limits: true, rewritten, renamed, look });
   if (o.prove === false) return res({ outcome: "edited", rewritten, renamed, look });
 
-  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
+  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, allBosses: tri.balance.some((op) => op.target === "game" && op.aspect !== "speed"), ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
   if (proof.failed) {
     const reason = proof.failed === OUT_OF_TIME_REASON ? OUT_OF_TIME : proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
     return res({ outcome: "unproven", report: proof.report, reason, rewritten, renamed, look, confirm: proof.confirm });
   }
-  return res({ outcome: "edited", report: proof.report, balance: proof.balance, bias: proof.bias, rewritten, renamed, look, confirm: proof.confirm, ...(proof.checks ? { checks: proof.checks } : {}) });
+  return res({ outcome: "edited", report: proof.report, balance: proof.balance, bias: proof.bias, rewritten, renamed, look, confirm: proof.confirm, ...(proof.checks ? { checks: proof.checks } : {}), ...(proof.retuned ? { retuned: proof.retuned } : {}) });
 }
 
 /** The plain reason of a revision whose rewriting did not finish (a model call failed after its retry). */

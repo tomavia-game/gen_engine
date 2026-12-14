@@ -158,6 +158,9 @@ describe("revise panel: title and notification", () => {
 describe("revise panel: history", () => {
   it("says how each counted edit ended; an entry without an outcome was published", () => {
     expect(historyOutcomeText({ version: 3 })).toBe("Made version 3.");
+    // An old private draft: the edit changed it, nothing went to the gallery.
+    expect(historyOutcomeText({ version: 0, outcome: "published" })).toBe("Changed your private draft. It is not in the gallery.");
+    expect(revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 0, changes: [] } } as never)!.title).toMatch(/^Your edit is done\. Your draft was changed\. It is still private/);
     expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
     expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\.$/);
     expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);

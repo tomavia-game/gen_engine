@@ -164,7 +164,8 @@ export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">):
   if (outcome === "published") {
     return {
       published: true,
-      title: "Your edit is done.",
+      // An old private draft keeps version 0 and stays out of the gallery: say so, so "done" is not read as "published".
+      title: job.revision?.version === 0 ? "Your edit is done. Your draft was changed. It is still private and not in the gallery." : "Your edit is done.",
       changes: clean(job.revision?.changes).slice(0, REVISION_LIMITS.changeLines),
       suggestions: [],
       unchanged: false,
@@ -223,7 +224,7 @@ export function postErrorMessage(err: unknown): string {
 export function historyOutcomeText(e: Pick<RevisionEntry, "outcome" | "version">): string {
   switch (e.outcome ?? "published") {
     case "published":
-      return `Made version ${e.version}.`;
+      return e.version === 0 ? "Changed your private draft. It is not in the gallery." : `Made version ${e.version}.`;
     case "unproven":
       return "Not made: our playtest bots could not finish the changed game. Your game is unchanged.";
     case "unchanged":
