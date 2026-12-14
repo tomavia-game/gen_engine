@@ -337,6 +337,14 @@ export class Brain {
           const sub = this.forGate(need, depth + 1, t.why);
           // A requirement that leads back here is a navigation misreading: try the task itself.
           if (sub.kind !== "stuck" || !/Circular/.test(sub.note)) return sub;
+          // Or a door that needs the very thing being fetched: another way shut by something
+          // else (a dark passage the lantern opens) is the way, as the guide says (guide/plan.ts go).
+          const alt = this.host.know.route(this.st.areaId, t.area);
+          const other = alt?.find((e) => e.gate && !this.gateOpen(e.gate) && !(e.gate.kind === need.kind && e.gate.ref === need.ref));
+          if (other?.gate) {
+            const via = this.forGate({ kind: other.gate.kind, ref: other.gate.ref, n: other.gate.n }, depth + 1, `${t.why}: open the way to ${t.area}`);
+            if (via.kind !== "stuck") return via;
+          }
         } finally {
           this.visiting.delete(key);
         }
