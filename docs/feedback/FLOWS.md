@@ -1,0 +1,39 @@
+# Combined browser flows
+
+Each stream proves its own screens with its own tests. `scripts/flows.sh` runs every stream's browser flow one after another against **one** local site (the real API in process, the fixture pipeline, a fresh data folder, no model calls). It is what catches one stream's merge breaking another stream's screen.
+
+```bash
+scripts/flows.sh                  # all flows, one headless browser at a time
+scripts/flows.sh revise gallery   # only these
+FLOWS_BASE=http://localhost:3000 scripts/flows.sh   # against a site that is already running
+```
+
+The lead runs it after each merge into the integration branch and before every push to `main`. A stream runs it before handing in a milestone that touches `apps/web`, `packages/runtime` or `packages/server`.
+
+## Rules for a flow script
+
+1. It lives in `apps/web/scripts/` (site flows) or `packages/runtime/scripts/` (player-only checks).
+2. It takes `--base URL` (a site that is already running with `PIPELINE=fake`; it does not start its own server when `--base` is given) and `--out DIR` for screenshots.
+3. It prints one `PASS` or `FAIL` line per step and exits non-zero when a step fails.
+4. It makes no model call and touches nothing but the local site. It finishes in about five minutes under software WebGL.
+5. It checks what a person sees on the screen, not what is in the store, and it includes the awkward cases of its acceptance rows.
+6. It is one line in the `FLOWS` list of `scripts/flows.sh`.
+
+## The flows
+
+| Name | Stream | Script | Covers (rows of `ACCEPTANCE.md`) | State |
+|---|---|---|---|---|
+| gallery | F | `apps/web/scripts/auto-gallery-check.mjs` | 5.1: a finished game is in the gallery with no publish step | listed |
+| revise | E | `apps/web/scripts/revise-flow.mjs` | 3.1 to 3.4: three edits, each announced, the fourth refused, history, no creator area in a fresh browser | listed |
+| controls | D | to come | 2.5, 2.6: bindings on the sheet, in the pause menu, saved for everyone, conflicts refused, vehicle rows | asked 07:57 UTC |
+| difficulty | G | to come | 6.3, 6.4: the question on the sheet, the label on the card and play page, the playtest line | asked 07:57 UTC |
+| evals | A | to come | 1.3, 1.4: the `/evals` pages with every category and honest empty states | asked 07:57 UTC |
+| telemetry | H | `scripts/telemetry-e2e.mjs` (to move) | 7.1, 7.2, 7.5: a batch is sent, the switch stops it, nothing names the player | asked 07:57 UTC |
+| state visuals | B | to come | 2.1, 2.2: damage stages, the blast, the wreck, in three cameras; state visuals in a regional game | asked 07:57 UTC |
+| motion | C | to come | 2.3, 2.4: measured movement, driving, camera and hit response inside their bands | asked 07:57 UTC |
+| make | J | `scripts/study/make-web.mjs` | the whole creation path through the pages, as the study uses it | asked 07:57 UTC |
+
+## Runs
+
+| When (UTC) | Code | Result |
+|---|---|---|

@@ -66,21 +66,37 @@ These are decided here so streams do not diverge. A change to one of them is ann
 4. **Wave 3, fixes.** Each issue gets a root cause, a fix and a check that would have caught it. Milestone 2 deploy. Round C replays the affected games and regenerates where the pipeline was at fault.
 5. **Close.** Final deploy, STATUS.md and the other docs brought up to date, this document completed with what each stream delivered and measured.
 
+## Gates before every push to main
+
+The integration branch goes to `main` only when all of these hold on the commit being pushed. The lead runs them; the results are written into the integration log.
+
+1. **CI green on that commit** (typecheck of every package, the whole test suite, the Lambda bundles).
+2. **Open-world acceptance run** (`GEN_OPEN_ACCEPTANCE=1`, both reference games, seeds 1 to 5, with the drill pass).
+3. **Identity hashes unchanged** (`packages/pipeline/src/elements/identity.test.ts`), or re-recorded in a commit that says which prompt changed and why.
+4. **Replay gate** (`scripts/replay-gate.sh`, `feedback/replay/README.md`): no stored game that passed now fails, except lines listed there as accepted with a reason.
+5. **Combined browser flows** (`scripts/flows.sh`, `feedback/FLOWS.md`): every listed flow passes against one local site.
+6. **A second reader** has gone through the merged diff for the areas where a mistake costs most: who may change a game (edit tokens, the edit count, stale writers), what leaves a player's browser and what of it can reach a file or a prompt, and the additive rule for `@gen/spec`. Findings are ruled on in `feedback/reviews/`.
+7. **`infra/` and the workflows read line by line** by the lead: a push to `main` runs them with the repository's secrets.
+
+After the push: the deploy run's annotations, `/api/health` on the live site, the site deploy, then the live checks of the acceptance rows that can only be seen there.
+
 ## Status
+
+As of 2026-12-14 08:00 UTC. "Merged" means on the integration branch with the checks named in the integration log; nothing of this round is on `main` yet except the redeploy for the SubQ key.
 
 | Stream | State | Delivered and measured |
 |---|---|---|
-| A evals | design pushed, building | New package `packages/evals` with five suites (image generation, vector conversion, asset matching, element combination, whole games), results as files in `evals/`, a workflow started by a request file, pages under `/evals`. |
-| B visuals | design pushed, building | Found the cause in Heat Run: the sim removes a vehicle when it explodes and the bundle's wreck art has one view, so the car snaps to another heading for the fuse and vanishes. New `packages/spec/src/visuals.ts` (state slots, wreck classes, effect names, stand-ins, the coverage report). |
-| C mechanics | design pushed, building | Destruction contract in `packages/spec/src/destruction.ts`: damage stages, a husk that stays (`Flag.Wrecked`), a `destruct` event at each stage change, blast falloff and chain. One derivation of the stage is shared with B (ruling in the integration log). |
-| D controls | design pushed, building | New `packages/spec/src/controls.ts`; optional `controls` on the spec, the start request and the pipeline input; `POST /api/games/:id/controls`. No sim or prompt change. |
-| E revise | design and contract pushed, building | `packages/spec/src/revision.ts` (three published revisions a game, 400 characters a prompt); a balance-only path with typed operations and no rewrite call; a creator drawer on the play page. |
-| F gallery | built and tested locally, not deployed | One publish function (`publishVersion` in `packages/server/src/publish.ts`; E, D and G call it), every finished game published automatically, a reference card per published game, the reference check with asset reuse, a "Proven in similar games" block for three writing stages and a reuse note for the creator; old drafts publishable on request. Real pair on the OpenAI stand-ins: the similar game scored 0.93 and reused art for 1 entity and 42 world slots with 14 set-ups offered; the dissimilar game reused nothing. Spend $2.46 of $10. Details and limits: `docs/REFERENCES.md`, `feedback/streams/f-gallery.md`. |
-| G difficulty | design pushed, building | Found the cause in Bit Bounce: balance multiplied the boss's health by 3.76 to stretch the fight to 40 s at the bot's pace (a press every 0.22 s, never pausing); a bot pressing every 0.5 s wins 9 of 20, a newcomer-like one 4 of 20. New `packages/spec/src/human.ts` (profiles, the human report). |
-| H telemetry | building | |
-| I art | audit pushed, generating | Baseline over 119 stored results and the 4 fixtures: 903 poor entity matches, 626 open-world world-slot fallbacks, points of interest fall back in 533 of 625 slots, bosses poor in 95 of 133. New areas come as art for existing biomes (frontier, medieval, wasteland, snow, tropical, far future, haunted), no new vocabulary. |
-| J study | round A made, playthroughs running | Eight jobs on the live site gave seven games and one failed build for $11.28 ($0.55 to $2.28 a game). Nine major findings confirmed in code so far (see the integration log, 07:36 UTC); per-game docs in `docs/study/2026-12-14/`. |
-| K open worlds | starting | |
+| A evals | building; text suites and image evals run, Claude models running in Actions | Package `packages/evals`, five suites (image generation, vector conversion, asset matching, element combination, whole games), results as files in `evals/`, a workflow started by a request file, pages under `/evals` (18 page loads checked at two screen sizes on real results). Results so far are one or two repetitions and stay unranked until the three-repetition runs on frozen code. Found why the first live Savant game failed (SubQ at 55 tokens a second) and is building the adaptive fix. Spend $12.65 of $70. |
+| B visuals | building on top of C's sim changes | Cause in Heat Run: the sim removes a vehicle when it explodes and the wreck art has one view. `packages/spec/src/visuals.ts` (state slots, wreck classes, effect names, stand-ins, the coverage report); presentation gaps over the stored games 229 to 46. Contract merged; the plan that can decide to generate art is in work. |
+| C mechanics | building (destruction and driving done on its branch, motion check in the browser in work) | Destruction contract `packages/spec/src/destruction.ts`: stages intact, dented, smoking, burning, wreck; a husk that stays; a `destruct` event per stage; blast falloff and chain. Parity README with measured thresholds from reference games. |
+| D controls | milestone 1 merged; follow-ups in work | Input compiled from one action table; bindings editable on the design sheet and in the pause menu; labels and hints follow them; `POST /api/games/:id/controls` through the publish function; a controls-only version keeps players' saves. In work: vehicle and build rows with their own bindings, the browser flow, study finding 4 (a "no fighting" promise that the game breaks). |
+| E revise | milestone 2 merged; review follow-ups in work | Revise route and job on the publish function, the creator drawer and Revise panel, a 13-step browser flow (passes on the merged branch). Real-model round: 7 of 7 supported requests published, $1.11. In work: one finishing function shared with new jobs, the edit count as ruled, direct edits. |
+| F gallery | two hand-ins merged; reuse rulings in work | Every finished game published automatically; `publishVersion` refuses a stale writer and holds the old-draft rule; `Job.failure` says where and why a job failed; `GameRecord.model` and `contentVersion`; republishing a live game on the current build; reference cards and reuse behind `PIPELINE_REFERENCES` (art only by default until the on/off measurement). Real pair: the similar game scored 0.93 and reused art, the dissimilar one reused nothing. Spend $2.46 of $10. |
+| G difficulty | milestone 1 handed in for regional games, resolving conflicts with F | Cause in Bit Bounce: balance multiplied the boss's health by 3.76 at the bot's pace; as shipped 0 of 10 average players win within 6 tries. Human model and a human stage in verify, difficulty on the design sheet, label on card and play page, the playtest line, `PIPELINE_HUMAN=0`. Open worlds follow. Spend $0.63 of $8. |
+| H telemetry | building; contract and package merged | Recorder, collector with a pause-menu switch that honours Do Not Track and Global Privacy Control, the route with a daily random salt, caps per sender, aggregator, export script and workflow (ran against the live table: 0 batches yet). In work: the closed-set rule at export, automated sessions kept apart, content epochs. Spend $0. |
+| I art | generating and redoing; first 14 assets merged | Library at 3,047 assets (+653): poor entity matches over the stored games 903 to 287, open-world fallbacks 626 to 7. About 80 pictures being redone after review. Spend $18.90 of $60. |
+| J study | round A written up for all eight jobs; issues being deduplicated and filed | Eight jobs on the live site gave seven games and one failed build for $11.28. 115 issues before deduplication; nine major findings confirmed in code (integration log, 07:36 UTC). Per-game docs, data and the seven bundles are merged under `docs/study/2026-12-14/`. Building the "started" signal for the visual check. |
+| K open worlds | design pushed, building | Causes per finding and the stage rule: in an open world the win is always the finale, and talk, reach and escape stages need the act after the stage begins. Additive: `open.layout` (land or islands), five new verify codes. |
 
 ## Integration log
 
