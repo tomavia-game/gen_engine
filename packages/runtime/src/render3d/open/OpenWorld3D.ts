@@ -52,7 +52,9 @@ import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
 import { ChunkStreamer } from "./streamer";
 import { Vehicles3 } from "./vehicles";
-import { Decals3 } from "./decals";
+import { Decals3, skidCanvas } from "./decals";
+import { SKID, TREE_FALL_S, TREE_LAND_AT, ownMarkColor, treeFall } from "./feedback";
+import type { DynCard } from "./crowd";
 import { FxArt3 } from "./fxArt";
 import { MAX_CUT, cutUniforms, makeWaterMaterial, makeWorldMaterial, type WaterUniforms, type WorldUniforms } from "./worldMaterial";
 
@@ -109,6 +111,12 @@ export class OpenWorld3D {
   readonly glows: GlowBatch;
   /** Scorch marks (decals.ts): one draw, cleared with the area. */
   readonly scorch: Decals3;
+  /** Skid marks (the decal layer with a tyre streak): one draw while any show, fading after a few seconds. */
+  readonly skids: Decals3;
+  /** The vehicle the player drives this frame (-1 on foot), for the crash shake. */
+  private pvId = -1;
+  /** Felled trees tipping over (feedback.treeFall): their card, drawn with the pedestrians' dynamic cards until gone. */
+  private falling: { tex: THREE.Texture; card: DynCard; t: number; side: number; dusted: boolean }[] = [];
   /** Painted explosion flipbooks and debris when the bundle has them (fxArt.ts). */
   private fxArt: FxArt3;
   private fxArtSet = false;
@@ -190,7 +198,9 @@ export class OpenWorld3D {
       blockAt: (i) => this.blockOv.get(i) ?? area.open!.block[i] ?? 0,
       blockDef: (b) => this.blockDefs[b],
       biomeAt: (x, y) => this.districtOf(x, y)?.biome ?? area.biome,
-      asCube: (def) => CUBE_KINDS.has(def.kind) || (def.kind === "station" && !(this.cardArtFor(def) && this.o.lib.texture(`block:${def.id}`))) || (def.kind === "built" && !def.object),
+      // A station, or a built block that places an object (a bed, a chest), stands as its upright
+      // prop art once that has loaded; until then, and without such art, it is a cube with its art painted on.
+      asCube: (def) => (propBlock(def) ? !this.propArtLoaded(def) : CUBE_KINDS.has(def.kind)),
     };
     // Lane paint and buildings by chunk.
     const C = area.open!.chunk, cols = Math.ceil(area.w / C);
@@ -213,10 +223,15 @@ export class OpenWorld3D {
     // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
     o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
     o.fx.onScorch = (x, y, r) => this.scorch.blast(x, y, r);
+    this.skids = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality, { key: "skid:procedural", make: () => skidCanvas(), cap: SKID.cap, timing: { hold: SKID.holdS, ageFade: SKID.fadeS } });
+    o.fx.onSkid = (m) => void this.skids.pool.streak(m.x, m.y, m.wid / 2, m.dir, m.len / m.wid, SKID.alpha);
+    o.fx.vehicleShape = (id) => this.vehicles.shape(id);
+    o.fx.ownVehicle = () => this.pvId;
     this.vehicles = new Vehicles3({
       spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx, decals: this.scorch,
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
     });
+    this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
     this.peds = new Peds3({ spec, lib: o.lib, tex: o.tex, blobs: o.blobs, ground: (x, y) => this.heights.at(x, y) }, this.pedCards);
@@ -231,7 +246,7 @@ export class OpenWorld3D {
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
-    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.fxArt.cards.group);
+    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.skids.mesh, this.fxArt.cards.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`),
@@ -354,6 +369,11 @@ export class OpenWorld3D {
       pool.find((a) => /\blamp\b/.test(words(a)) && !/clock|vending|sign|neon/.test(words(a)));
     this.lamps.set(key, pick?.id);
     return pick?.id;
+  }
+
+  /** A station or object-placing built block whose card art has loaded (drawn upright, not as a cube). */
+  private propArtLoaded(def: Block): boolean {
+    return this.cardArtFor(def) && !!this.o.lib.texture(`block:${def.id}`);
   }
 
   /** Whether a station or plant has card art of its own. */
@@ -711,8 +731,52 @@ export class OpenWorld3D {
       }
       else {
         this.build.clearAt(ev.x, ev.y);
-        this.o.fx.dust(ev.x + 0.5, ev.y + 0.5, ev.state === "mined" ? 12 : 6, 0.6, 1.2);
+        // A felled tree tips over first; its dust comes where it lands (updateFalling).
+        if (!(ev.state === "mined" && this.fell(ev.x, ev.y, ev.block))) this.o.fx.dust(ev.x + 0.5, ev.y + 0.5, ev.state === "mined" ? 12 : 6, 0.6, 1.2);
       }
+    }
+  }
+
+  /**
+   * A mined tree: its card (still in its chunk's batch this frame) is copied to a falling card,
+   * and the batch is rebuilt at once so the standing one goes. False when it is not a tree or
+   * its card is not built (the dust then shows as for any block).
+   */
+  private fell(x: number, y: number, block: string): boolean {
+    const def = this.o.spec.blocks?.find((b) => b.id === block);
+    if (def?.kind !== "tree" || this.falling.length >= 6) return false;
+    const C = this.o.area.open!.chunk;
+    const e = this.chunks.get(Math.floor(y / C) * this.streamer.cols + Math.floor(x / C));
+    if (!e) return false;
+    for (const [tex, list] of e.cards)
+      for (const c of list)
+        if (Math.abs(c.x - (x + 0.5)) < 0.01 && Math.abs(c.y - (y + 0.5)) < 0.01) {
+          this.falling.push({ tex, card: { x: c.x, y: c.y, z: c.z, w: c.w, h: c.h, uv: c.uv, ax: c.ax, ay: c.ay, flip: c.flip, r: c.color.r, g: c.color.g, b: c.color.b, lean: 0 }, t: 0, side: (x + y) % 2 ? 1 : -1, dusted: false });
+          this.cardAge = 1;
+          return true;
+        }
+    return false;
+  }
+
+  /** Felled trees: tip over, burst into dust where the crown lands, sink away (feedback.treeFall). Between the dynamic cards' begin and end. */
+  private updateFalling(dt: number): void {
+    for (let i = this.falling.length - 1; i >= 0; i--) {
+      const f = this.falling[i]!;
+      f.t += dt;
+      const p = treeFall(f.t);
+      if (!f.dusted && f.t >= TREE_LAND_AT) {
+        f.dusted = true;
+        const reach = f.card.h * 0.6;
+        this.o.fx.dust(f.card.x + f.side * reach, f.card.y, 14, 1, 1.2, 0.45);
+        this.o.fx.dust(f.card.x, f.card.y, 6, 0.6, 1);
+        this.o.fx.addTrauma(0.08);
+      }
+      if (p.done || f.t > TREE_FALL_S) {
+        this.falling.splice(i, 1);
+        continue;
+      }
+      const c = f.card;
+      this.pedCards.add(f.tex, { ...c, h: c.h * p.hk, z: c.z - c.h * p.hk * p.sink, lean: p.lean * f.side, r: c.r * p.shade, g: c.g * p.shade, b: c.b * p.shade });
     }
   }
 
@@ -745,7 +809,7 @@ export class OpenWorld3D {
     this.applyDay(state, this.cam.fx, this.cam.fy);
     if (this.layers.refresh(dt)) this.stats.layerArt = this.layers.artCount;
     // Stations draw as cubes until their art loads, then as props: rebuild once when that flips.
-    const sig = (this.o.spec.blocks ?? []).filter((b) => b.kind === "station" && this.cardArtFor(b) && this.o.lib.texture(`block:${b.id}`)).map((b) => b.id).join();
+    const sig = (this.o.spec.blocks ?? []).filter((b) => propBlock(b) && this.propArtLoaded(b)).map((b) => b.id).join();
     if (sig !== this.stationSig) {
       this.stationSig = sig;
       for (const i of this.chunks.keys()) this.streamer.markDirty(i);
@@ -768,12 +832,26 @@ export class OpenWorld3D {
     this.peds.horizonYaw = this.cam.mode === "overhead" ? null : this.cam.yaw;
     this.pedCards.begin();
     this.peds.sync(state.entities, state.tick, alpha, dt);
+    this.updateFalling(dt);
     this.pedCards.end();
     this.stats.crowdDraws = this.pedCards.draws + this.vehicles.cards.draws;
+    this.pvId = this.playerVehicle(state);
+    // A reload in the overhead and chase cameras: a brief glint at the player's hands (first person shows the hands dip).
+    if (this.cam.mode !== "first") for (const ev of events) if (ev.t === "weapon" && (ev.state === "reload" || ev.state === "reloaded")) this.reloadCue(state, ev.state === "reloaded");
     const pv = this.vehicles.pose(this.playerVehicle(state));
     this.cam.drive = pv ? { heading: pv.dir, speed: pv.speed } : null;
     this.updateFade(state, pv);
     for (const x of this.extras) x.prepare?.(state, events, alpha, dt);
+  }
+
+  /** A reload's small cue at the player: a dull glint as the weapon lowers, a bright one with a few sparks when it is ready. */
+  private reloadCue(state: SimState, done: boolean): void {
+    const pe = state.entities.find((e) => e.id === state.player.entity);
+    if (!pe || pe.flags & Flag.Driving) return;
+    const hx = pe.x + Math.cos(pe.dir) * 0.3, hy = pe.y + Math.sin(pe.dir) * 0.3;
+    const z = pe.z + 0.7 + (pe.flags & Flag.Raised ? Math.max(0, (this.deckAt(pe.x, pe.y) ?? 0) - this.heights.at(pe.x, pe.y)) : 0);
+    this.o.fx.glow(hx, hy, z, done ? 0xfff2c0 : 0xc8d0dc, done ? 0.55 : 0.35, done ? 0.18 : 0.25, done ? 1 : 0.7);
+    if (done) this.o.fx.stars(hx, hy, z, 0xfff2c0, 3, 0.3, 1);
   }
 
   /**
@@ -833,6 +911,7 @@ export class OpenWorld3D {
       }
     this.glows.end();
     this.scorch.update(dt);
+    this.skids.update(dt);
     this.fxArt.update(dt);
     this.build.update(dt, state.open?.build ?? null);
     this.fronts.update(dt, fx, fy, this.radius, l.night, this.cam.cam.position);
@@ -965,6 +1044,10 @@ export class OpenWorld3D {
     if (this.o.fx.art === this.fxArt) this.o.fx.art = null;
     this.o.fx.vehicleAt = null;
     this.o.fx.onScorch = null;
+    this.o.fx.onSkid = null;
+    this.o.fx.vehicleShape = null;
+    this.o.fx.ownVehicle = () => -1;
+    this.skids.dispose();
     this.fxArt.dispose();
     this.scorch.dispose();
     this.pedCards.dispose();
@@ -984,6 +1067,11 @@ export class OpenWorld3D {
 /** D2: the far plane of a horizon camera for a fog that is fully opaque at `fogFar` tiles: just beyond it, in whole tiles. */
 export function horizonFar(fogFar: number): number {
   return Math.ceil(fogFar + 6);
+}
+
+/** Blocks that stand as upright prop art when it has loaded: stations, and built blocks that place an object (a bed, a chest). */
+export function propBlock(def: Pick<Block, "kind" | "object">): boolean {
+  return def.kind === "station" || (def.kind === "built" && !!def.object);
 }
 
 const col = (c: number, white: THREE.Color): THREE.Color => (c === 0xffffff ? white : new THREE.Color(c));

@@ -11,6 +11,7 @@ import { rng } from "../assets/hash";
 import type { BiomeLook } from "../assets/biomes";
 import { PCELL } from "./textures";
 import type { Particles } from "./particles";
+import { crashLook, rearWheels, skidMarks, type SkidMark } from "./open/feedback";
 
 /**
  * The vehicle blast and the generic explosion (docs/feedback/streams/b-visuals.md, Design 2 and 4).
@@ -109,6 +110,12 @@ export class Fx3 {
    * burning there; `id` when the event names it), or null for any other explosion.
    */
   vehicleAt: ((x: number, y: number, id?: number) => BlastVehicle | null) | null = null;
+  /** The open world's record of a vehicle (where it is drawn, its heading and size), for skids. */
+  vehicleShape: ((id: number) => { x: number; y: number; dir: number; kind: string; len: number; wid: number; speed: number } | null) | null = null;
+  /** Skid mark sink: the open world's skid decal layer. */
+  onSkid: ((m: SkidMark) => void) | null = null;
+  /** The id of the vehicle the player drives (-1 on foot), so only the player's own crash shakes the camera. */
+  ownVehicle: () => number = () => -1;
   /** The camera the open world draws with, for the blast's shake. */
   view: "overhead" | "chase" | "first" = "overhead";
   /** Painted effect art, when the bundle has it. */
@@ -513,16 +520,73 @@ export class Fx3 {
       case "destruct":
         this.onDestruct(ev);
         break;
-      case "crash": {
-        // Sparks and dust at the impact, more for a harder hit.
-        const k = Math.min(1, ev.speed / 20);
-        this.sparks(ev.x, ev.y, 0.5, 0xffd890, 4 + Math.round(k * 10), 4 + k * 6);
-        this.dust(ev.x, ev.y, 3 + Math.round(k * 6), 0.6 + k, 0.6);
+      case "crash":
+        this.crash(ev);
+        break;
+      case "vehicle":
+        if (ev.state === "skid") this.skid(ev.id, ev.x, ev.y);
+        break;
+      case "race": {
+        // A race gate passed: a gold ring bursts out from it, stars and a light; the last gate bigger.
+        const last = ev.i >= ev.of;
+        this.ring(ev.x, ev.y, 0.08, 0xffd24a, 0.4, last ? 4 : 2.6, 0.5, 0.95);
+        this.ring(ev.x, ev.y, 1.2, 0xfff2b0, 0.3, last ? 2.4 : 1.6, 0.35, 0.8, false);
+        this.stars(ev.x, ev.y, 1.2, 0xffd24a, last ? 18 : 10, 1.4, 2.5);
+        this.lights.push({ x: ev.x, y: ev.y, h: 1.6, r: last ? 9 : 6, color: 0xffd24a, life: 0, max: 0.6 });
         break;
       }
+      case "secret": {
+        // A stash or collectible found: a burst of glints and a light where it was (its glint goes out).
+        const c = lighten(accent, 0.25);
+        this.glow(ev.x, ev.y, 0.6, c, 0.9, 0.45, 1);
+        this.stars(ev.x, ev.y, 0.6, c, 14, 0.8, 2.6);
+        this.ring(ev.x, ev.y, 0.06, c, 0.2, 1.4, 0.4, 0.85);
+        this.lights.push({ x: ev.x, y: ev.y, h: 1, r: 5, color: c, life: 0, max: 0.7 });
+        break;
+      }
+      case "building":
+        // In or out of an ordinary building: a short warm flash of the room's light at the door.
+        this.glow(ev.x, ev.y, 1.0, 0xffd08a, 0.9, 0.3, 0.9);
+        this.ring(ev.x, ev.y, 0.06, 0xffd08a, 0.2, 1.1, 0.3, 0.6);
+        this.lights.push({ x: ev.x, y: ev.y, h: 1.4, r: 4.5, color: 0xffc070, life: 0, max: ev.state === "enter" ? 0.35 : 0.5 });
+        break;
       default:
         break;
     }
+  }
+
+  /**
+   * A skid: tyre smoke puffs at the rear wheels and short dark marks on the road (the open
+   * world's skid layer). Without the renderer's record of the vehicle, smoke at its centre.
+   */
+  private skid(id: number, x: number, y: number): void {
+    const v = this.vehicleShape?.(id) ?? null;
+    const at = v ? rearWheels(v.x, v.y, v.dir, v.len, v.wid, v.kind) : [{ x, y }];
+    for (const w of at)
+      for (let i = 0; i < this.n(3); i++) this.puff(w.x, w.y, 0.15, 0.35, 0.7, 0.9 + this.r() * 0.4, 0xd8d6d2, 0.5, v ? -Math.cos(v.dir) * 0.8 : 0, v ? -Math.sin(v.dir) * 0.8 : 0);
+    if (v && this.onSkid) for (const m of skidMarks(v.x, v.y, v.dir, v.len, v.wid, v.kind, v.speed)) this.onSkid(m);
+  }
+
+  /** A crash: sparks thrown toward what was hit and dust, both by impact speed; the camera kicks for the player's own vehicle only. */
+  private crash(ev: Extract<SimEvent, { t: "crash" }>): void {
+    const c = crashLook(ev.x, ev.y, ev.speed, ev.id === this.ownVehicle(), ev.nx, ev.ny);
+    if (c.aim) {
+      const o = this.ps.make();
+      for (let i = 0; i < this.n(c.sparks); i++) {
+        // A cone of about 70 degrees round the contact normal, bouncing up off the impact.
+        const a = Math.atan2(c.aim.y, c.aim.x) + (this.r() - 0.5) * 1.2;
+        const sp = c.speed * (0.5 + this.r() * 0.8);
+        Object.assign(o, {
+          cell: PCELL.spark, x: c.at.x, y: c.at.y, z: 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 1.5 + this.r() * 3,
+          max: 0.25 + this.r() * 0.3, size: 0.18 + this.r() * 0.1, size1: 0.04, color: i % 3 === 0 ? 0xffffff : 0xffd890,
+          alpha: 1, alpha1: 0, drag: 3, gravity: 14, rot: this.r() * 6, vr: 0, add: true, flat: false,
+        });
+        this.ps.emit(o);
+      }
+    } else this.sparks(c.at.x, c.at.y, 0.5, 0xffd890, c.sparks, c.speed);
+    this.dust(c.at.x, c.at.y, c.dust, 0.6 + c.k, 0.6, 0.3 + c.k * 0.2);
+    if (c.k > 0.5) this.glow(c.at.x, c.at.y, 0.5, 0xffe0a0, 0.5 + c.k * 0.5, 0.1, 0.9);
+    if (c.trauma > 0) this.addTrauma(c.trauma);
   }
 
   /**

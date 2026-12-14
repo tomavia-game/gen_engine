@@ -36,6 +36,7 @@ import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
 import { emitOnTime, fullFxSet, stageDepth, stageFx, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
+import { OWN_PULSE_S, ownMarked } from "./feedback";
 
 export interface VehicleEnv {
   spec: GameSpec;
@@ -134,6 +135,34 @@ export class Vehicles3 {
     for (const v of env.spec.vehicles ?? []) this.defs.set(v.id, v);
     this.cards = new DynCards(env.shared, { lean: 0.15, castShadow: env.quality === "high", fade: true });
     this.group.add(this.cards.group);
+  }
+
+  /** Colour of the ring under the player's own parked vehicle (feedback.ownMarkColor of the palette accent). */
+  ownColor = 0x7dd3fc;
+  /** Last pulse of each own vehicle's ring (renderer seconds). */
+  private ownPulse = new Map<number, number>();
+
+  /** Where a vehicle is drawn, its heading, kind and size (fx.ts skids), or null. */
+  shape(id: number): { x: number; y: number; dir: number; kind: string; len: number; wid: number; speed: number } | null {
+    const c = this.cars.get(id);
+    if (!c) return null;
+    const [L, W] = vehicleSize(c.kind);
+    return { x: c.x, y: c.y, dir: c.dir, kind: c.kind, len: L, wid: W, speed: c.speed };
+  }
+
+  /**
+   * The player's own vehicle, parked: a soft glow on the ground under it and a ring that pulses
+   * out from it now and then, in the friendly accent colour. Never on the one being driven.
+   */
+  private ownMark(c: Car, base: number, L: number, W: number): void {
+    const env = this.env;
+    const r = Math.max(L, W) * 0.62;
+    env.glows.pool(c.x, base + 0.05, c.y, r * 1.5, r * 1.5, c.dir, this.ownColor, 0.2);
+    const last = this.ownPulse.get(c.id) ?? -Infinity;
+    if (this.time - last >= OWN_PULSE_S) {
+      this.ownPulse.set(c.id, this.time);
+      env.fx.ring(c.x, c.y, 0.07, this.ownColor, r * 0.85, r * 1.35, 1.1, 0.75);
+    }
   }
 
   /** Where a vehicle is drawn this frame (for the camera), or null. */
@@ -464,6 +493,7 @@ export class Vehicles3 {
       env.glows.add(c.x + rx * 0.3, top, c.y + ry * 0.3, 2.2, 0x2a5aff, red ? 0.1 : 0.9);
       if (lamps > 0.3) env.glows.pool(c.x - fx * 3, base + 0.05, c.y - fy * 3, 7, 7, c.dir, red ? 0xff3020 : 0x3050ff, 0.18);
     }
+    if (ownMarked(e.flags, isPlayer)) this.ownMark(c, base, L, W);
     if (sfx.scorch > 0) env.decals?.hold(c.id, c.x, c.y, Math.max(L, W) * 0.6, sfx.scorch, dt);
     if (sfx.smoke > 0 || sfx.flames > 0 || sfx.sparks > 0 || sfx.light > 0) this.fxq.push({ c, fx: sfx, d: Math.hypot(c.x - this.focus.x, c.y - this.focus.y) });
     // Queue for a real light: within the pool's reach of the focus is decided by Lighting.
