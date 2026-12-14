@@ -10,6 +10,7 @@ import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
 import { FEEL } from "../feel";
 import { run } from "../testing";
+import { mainTell } from "../ai/kit";
 import { spawnEnemy } from "../spawn";
 import { atk, bossFight, clearAdds } from "./dodge-kit";
 import { enterPhase } from "./machine";
@@ -226,13 +227,11 @@ describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
           // The body stays on the drawn line, and a player behind the line's start is never hit by it.
           expect(side).toBeLessThan(0.05);
           expect(hurtsBehind).toBe(0);
-          // How far the body's front runs past the end of the drawn line (tiles). dash_combo draws the body's
-          // reach (to one tick of travel). charge draws the line to where the body's CENTRE stops, so its front
-          // half (and at most one tile more, when the line is capped at 16 tiles) runs past the drawn end:
-          // reported to the round, not redesigned here.
+          // How far the body's front runs past the end of the drawn line (tiles): never more than one tick of
+          // travel. (charge used to draw the line to where the body's centre stops, so its front half and the
+          // dash's extra tile ran past the drawn end.)
           const tick = (13 + 2.2 * 5) / 60 + 0.05;
-          if (id === "dash_combo") expect(over).toBeLessThanOrEqual(tick);
-          else expect(over).toBeLessThanOrEqual(boss.w / 2 + 1 + tick);
+          expect(over).toBeLessThanOrEqual(tick);
         });
       }
 
@@ -313,6 +312,90 @@ describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
           else expect(hurts).toBeGreaterThan(0);
         });
       }
+    });
+  }
+});
+
+/** A drawn line telegraph, as the renderer shows it for one tick. */
+type Line = { x: number; y: number; r: number; w: number; dir: number };
+
+/** Whether the line covers the point: along it from its start to its end, and across within its width (+ `half`). */
+function covers(l: Line, x: number, y: number, half: number): boolean {
+  const c = Math.cos(l.dir);
+  const s = Math.sin(l.dir);
+  const along = (x - l.x) * c + (y - l.y) * s;
+  const across = Math.abs(-(x - l.x) * s + (y - l.y) * c);
+  return along >= -1e-6 && along <= l.r + 1e-6 && across <= l.w / 2 + half;
+}
+
+/**
+ * The first strike of a body attack against a player who, once the tell has stopped tracking, stands at `where`
+ * (rear: a quarter of the body behind its centre, inside the body at rest; far: a quarter of the body past where
+ * the old charge line ended, inside where the front reaches). Returns whether that player was hit and for how many
+ * seconds the drawn warning covered that place before the hit (or before the strike ended).
+ */
+function strikeAt(view: "side" | "top", id: string, where: "rear" | "far"): { hit: boolean; under: number } {
+  setRule(true);
+  const { g, boss } = bossFight(view, one([atk(id)]));
+  const start = { x: boss.x - 3, y: boss.y };
+  const pin = (x: number, y: number) => {
+    g.player.x = x;
+    g.player.y = y;
+    g.player.vx = g.player.vy = 0;
+  };
+  g.d.pl.godMode = true;
+  for (let i = 0; i < 1200 && !(boss.boss!.st === "attack" && boss.boss!.pat.st === "tell"); i++) {
+    pin(start.x, start.y);
+    run(g, 1);
+  }
+  expect(boss.boss!.pat.st).toBe("tell");
+  const lines: Line[] = [];
+  let target: { x: number; y: number } | null = null;
+  let struck = false;
+  let hit = false;
+  const half = view === "side" ? g.player.h / 2 : Math.max(g.player.w, g.player.h) / 2;
+  for (let i = 0; i < 900; i++) {
+    const p = boss.boss!.pat;
+    const tg = p.st === "tell" ? mainTell(boss) : undefined;
+    if (tg) {
+      lines.push({ x: tg.x, y: tg.y, r: tg.r, w: tg.w, dir: tg.dir });
+      if (!target && tg.t >= 0.6) {
+        const c = Math.cos(p.dir);
+        const s = Math.sin(p.dir);
+        const d = where === "rear" ? -boss.w / 4 : p.len + boss.w / 4;
+        target = { x: boss.x + c * d, y: boss.y + (view === "top" ? s * d : 0) };
+        g.d.pl.godMode = false;
+      }
+    }
+    if (target) pin(target.x, target.y);
+    else pin(start.x, start.y);
+    if (hurtsOf(g, 1) > 0) {
+      hit = true;
+      break;
+    }
+    if (boss.dmg > 0) struck = true;
+    else if (struck) break;
+  }
+  expect(target).not.toBeNull();
+  expect(struck || hit).toBe(true);
+  const cy = view === "side" ? target!.y - g.player.h / 2 : target!.y;
+  const under = lines.filter((l) => covers(l, target!.x, cy, half)).length * g.dt;
+  return { hit, under };
+}
+
+describe("a body strike's warning covers every place it can hurt (rule on)", () => {
+  for (const view of VIEWS) {
+    for (const id of BODY_PATTERNS) {
+      it(`${view} view, ${id}: a player inside the body's rear half when the tell ends is not hit, or was under the warning for FAIR.minTell`, () => {
+        const { hit, under } = strikeAt(view, id, "rear");
+        if (hit) expect(under).toBeGreaterThanOrEqual(FAIR.minTell);
+      });
+    }
+
+    it(`${view} view, charge: a player at the far end of the run (past where the old line ended) is under the warning for FAIR.minTell before the hit`, () => {
+      const { hit, under } = strikeAt(view, "charge", "far");
+      expect(hit).toBe(true);
+      expect(under).toBeGreaterThanOrEqual(FAIR.minTell);
     });
   }
 });

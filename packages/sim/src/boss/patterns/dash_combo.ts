@@ -10,7 +10,7 @@ import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, halt, holdArmed, sense, tellReady } from "../../ai/helpers";
 import { mainTell } from "../../ai/kit";
 import { HIT_D, HIT_L, HIT_R, HIT_U } from "../../world/collide";
-import { bodyStrike, chargeBand, restContact } from "../helpers";
+import { bodyStrike, chargeBand, dashLine, restContact } from "../helpers";
 import { bcy, endAll, tellMany } from "../kit";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -32,8 +32,9 @@ function tell(b: Entity, g: Game, atk: BossAttack): void {
   const p = b.boss!.pat;
   p.dir = dir(b, g);
   p.len = len(b, g, atk, p.dir);
-  const band = chargeBand(g, b, bcy(g, b));
-  tellMany(g, b, atk, [["line", b.x, band.y, p.len + b.w * 0.5, band.w, p.dir]], 0.75);
+  // The centre travels p.len; the old line ran from the centre to the front's reach (dashLine adds the rear).
+  const ln = dashLine(g, b, p.dir, bcy(g, b), p.len, p.len + b.w * 0.5, chargeBand(g, b, bcy(g, b)).w);
+  tellMany(g, b, atk, [["line", ln.x, ln.y, ln.r, ln.w, p.dir]], 0.75);
   setAnim(b, "tell");
 }
 
@@ -55,10 +56,12 @@ export const dash_combo: BossPatternModule = {
         p.dir = dir(b, g);
         p.len = len(b, g, atk, p.dir);
       }
-      tg.x = b.x;
-      tg.y = chargeBand(g, b, bcy(g, b)).y;
+      const ln = dashLine(g, b, p.dir, bcy(g, b), p.len, p.len + b.w * 0.5, tg.w);
+      tg.x = ln.x;
+      tg.y = ln.y;
       tg.dir = p.dir;
-      tg.r = p.len + b.w * 0.5;
+      tg.r = ln.r;
+      tg.w = ln.w;
       b.facing = Math.cos(p.dir) >= 0 ? 1 : -1;
       if (!tellReady(tg)) return false;
       endAll(b, 0.2);
