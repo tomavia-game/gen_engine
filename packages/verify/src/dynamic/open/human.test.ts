@@ -12,7 +12,7 @@ import type { FightSample } from "../balance";
 import { Human } from "../human/human";
 import type { HumanFight } from "../human/fight";
 import { judgeBoss, triesToMeasure } from "../human/stage";
-import { estimateStage, openHumanPass, openHumanReport, paceFactors, settled } from "./human";
+import { estimateStage, openHumanForStage, openHumanPass, openHumanReport, paceFactors, settled } from "./human";
 import type { StageTime } from "./pace";
 import { playMission, type MissionRun } from "./playtest";
 
@@ -130,4 +130,20 @@ describe("the pass gives the same answer on a slow machine", () => {
     expect(none.issues.filter((i) => i.code === "human.boss_unmeasured").map((i) => i.severity)).toEqual(["error"]);
     expect(none.bosses[0]!.verdict).toBe("unproven");
   }, 300_000);
+});
+
+describe("the pass runs once, on a proven game", () => {
+  it("does not fight anything when a story mission or the finale was not finished by the mid bot, or was not played", () => {
+    const spec = parseSpec(OPEN_FIXTURES.open_saltmarrow);
+    const plan = missionPlan(spec);
+    const main = plan.missions.filter((m) => m.kind === "story" || m.kind === "finale");
+    const run = (quest: string, outcome: MissionRun["outcome"]): MissionRun =>
+      ({ quest, kind: "story", order: 0, seed: 1, outcome, seconds: 10, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [], stages: [stage({})] });
+    const worldFor = () => { throw new Error("no world should be built for a failed candidate"); };
+    const failed = openHumanForStage(spec, { runs: main.map((m, i) => run(m.quest, i === main.length - 1 ? "lost" : "done")), skipped: [], balance: {} }, worldFor, plan);
+    expect(failed.result).toBeUndefined();
+    expect(failed.issues.map((i) => [i.code, i.severity])).toEqual([["human.unproven", "info"]]);
+    const skipped = openHumanForStage(spec, { runs: main.slice(1).map((m) => run(m.quest, "done")), skipped: [main[0]!.quest], balance: {} }, worldFor, plan);
+    expect(skipped.result).toBeUndefined();
+  });
 });
