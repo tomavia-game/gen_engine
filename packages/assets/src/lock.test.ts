@@ -43,6 +43,13 @@ describe("the library's lock (a shipped file never changes its bytes and never d
     expect(lock.get("texture/haunted/tex_road_haunted_trail.webp")!.sha256.slice(0, 12)).toBe("3df3cc28e79b");
   });
 
+  it("no manifest entry points at a file that has a redraw (a retired name is never used again)", () => {
+    const lock = readLock(library);
+    const manifest = JSON.parse(readFileSync(path.join(library, "manifest.json"), "utf8")) as { assets: { id: string; file: string }[] };
+    const retired = manifest.assets.filter((a) => lock.has(a.file.replace(/(_r\d+)?\.webp$/, "_r1.webp")) && !/_r\d+\.webp$/.test(a.file));
+    expect(retired.map((a) => `${a.id}: ${a.file}`)).toEqual([]);
+  });
+
   it("locks new files by appending, and leaves bookkeeping files out", () => {
     const dir = temp({ "character/a.webp": "one", "manifest.json": "{}", "ledger.jsonl": "", "_jobs/a.json": "{}" });
     expect(libraryFiles(dir)).toEqual(["character/a.webp"]);
@@ -83,5 +90,27 @@ describe("the library's lock (a shipped file never changes its bytes and never d
     expect(freeFile(dir, "character/a.webp", bytes("again"))).toBe("character/a_r2.webp");
     expect(freeFile(dir, "character/a_r1.webp", bytes("again"))).toBe("character/a_r2.webp");
     expect(freeFile(dir, "character/a_r1.webp", bytes("redrawn"))).toBe("character/a_r1.webp");
+  });
+
+  it("a reprocess that makes the same bytes as the newest redraw keeps it, and an entry never moves back to the retired name", () => {
+    // The reviewer's case: the runner always asks with the base name.
+    const dir = temp({ "vehicle/horse.webp": "released", "vehicle/horse_r1.webp": "redrawn", "character/chef.webp": "new sheet", "character/chef_r1.webp": "new sheet" });
+    appendLock(dir);
+    const bytes = (s: string) => new TextEncoder().encode(s);
+    // Same bytes as the redraw: nothing new is written.
+    expect(freeFile(dir, "vehicle/horse.webp", bytes("redrawn"))).toBe("vehicle/horse_r1.webp");
+    // Another picture again: the next name.
+    expect(freeFile(dir, "vehicle/horse.webp", bytes("third"))).toBe("vehicle/horse_r2.webp");
+    // Even the released bytes do not bring the entry back to the base name once a redraw exists.
+    expect(freeFile(dir, "vehicle/horse.webp", bytes("released"))).toBe("vehicle/horse_r2.webp");
+    // The chef: the old name holds the new sheet's bytes, and the entry still stays on the new name.
+    expect(freeFile(dir, "character/chef.webp", bytes("new sheet"))).toBe("character/chef_r1.webp");
+  });
+
+  it("on the real library, the three redrawn pictures resolve to their _r1 files for today's bytes", () => {
+    for (const f of ["vehicle/veh_fb_war_horse", "texture/haunted/tex_road_haunted_trail", "character/chr_chef"]) {
+      const now = readFileSync(path.join(library, `${f}_r1.webp`));
+      expect(freeFile(library, `${f}.webp`, now), f).toBe(`${f}_r1.webp`);
+    }
   });
 });

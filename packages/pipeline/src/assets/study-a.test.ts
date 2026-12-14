@@ -17,9 +17,10 @@ import { CostMeter } from "../providers/cost";
 import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { figureOf, fitsFigure, pronounSex, titleWords } from "./figure";
+import { GENERIC, lookHead } from "./cardhero";
 import { allNeeds, entityNeeds, resolveNeeds, type OfflinePick } from "./offline";
 import { openNeeds } from "./open";
-import { AssetJob } from "./resolve";
+import { AssetJob, namesIt } from "./resolve";
 import { entitySlots } from "./slots";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -332,5 +333,35 @@ describe("round B: the matching model does not trade a named match for a near on
     assets.startEarly(spec, { sprites: false });
     const { resolved } = await assets.finish(spec);
     expect(resolved.slots.player!.asset).toBe("chr_archive_librarian");
+  });
+
+  // The rule's edges (review of the tip): a head that only says "a person" names nothing, and a name whose head is
+  // another thing does not hold the slot ("Guard Dog" is a dog).
+  it("a look that starts \"old woman\" does not hold the offline pick against the model's better choice", async () => {
+    const base = studySpec("cannery-row");
+    const npc = base.npcs[0]!;
+    const spec: GameSpec = { ...base, npcs: [{ ...npc, look: { ...npc.look, tags: "old woman, black shawl, grey bun, apron over a dark dress, ring of keys" } }, ...base.npcs.slice(1)] };
+    const key = `npc:${npc.id}`;
+    const offline = resolveNeeds(manifest, entityNeeds(spec)).get(key)!;
+    const other = offline.candidates.find((c) => c.asset.id !== offline.slot.asset && c.score >= offline.candidates[0]!.score * 0.7);
+    expect(other, offline.candidates.map((c) => `${c.asset.id}:${c.score}`).join(" ")).toBeDefined();
+    const { assets } = job(spec, () => ({ picks: [{ slot: key, asset: other!.asset.id, fit: "good", hue: 0 }] }));
+    assets.startEarly(spec, { sprites: false });
+    const { resolved } = await assets.finish(spec);
+    // Nothing but the generic head would have stood in the way: the model's choice is taken (unless another guard refuses it).
+    const taken = resolved.slots[key]!.asset;
+    expect([other!.asset.id, offline.slot.asset]).toContain(taken);
+    expect(lookHead("old woman, black shawl")).toBe("woman");
+    expect(GENERIC.has("woman")).toBe(true);
+  });
+
+  it("\"Guard Dog\" is not named for a night guard; an Archive Librarian is named for a librarian", () => {
+    const head = lookHead("night guard, blue coat, lantern")!;
+    expect(head).toBe("guard");
+    expect(namesIt({ name: "Guard Dog" }, head)).toBe(false);
+    expect(namesIt({ name: "Night Guard" }, head)).toBe(true);
+    expect(namesIt({ name: "Castle Guards" }, head)).toBe(true);
+    expect(namesIt({ name: "Archive Librarian" }, lookHead("young human librarian, green cardigan")!)).toBe(true);
+    expect(namesIt({ name: "Chef Hero" }, "librarian")).toBe(false);
   });
 });
