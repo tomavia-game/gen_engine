@@ -104,11 +104,6 @@ export const FAIR = {
   maxProjectileSpeedRatio: 1.6,
   /** Every boss attack is followed by at least this long with no new attack. */
   minRecovery: 0.5,
-  /**
-   * A boss attack that marks an area of ground (a circle or rect telegraph) shows it at least this
-   * long, whatever its speed tier (docs/feedback/research/mechanics-reference.md 7.3 #2).
-   */
-  minAreaTell: 0.8,
   /** Projectile walls must leave a gap at least this many player-widths wide. */
   minGapBodies: 2.2,
   /** Max live minions a boss may have. */

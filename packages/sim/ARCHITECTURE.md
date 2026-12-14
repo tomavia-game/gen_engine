@@ -607,10 +607,7 @@ instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum cam
 - Enemy projectile speed is capped by `fairShotSpeed` (`FAIR.maxProjectileSpeedRatio`).
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
   via `spawnMinion`, phase transitions clear the boss's projectiles, and during
-  the intro and a phase transition the boss's body does no contact damage. A
-  telegraph that marks an area (a `circle` or `rect`, `AREA_SHAPES` in
-  `boss/helpers.ts`) lasts at least `FAIR.minAreaTell`, and every telegraph of a
-  volley that marks one shares that floor (`tellMany`).
+  the intro and a phase transition the boss's body does no contact damage.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype
@@ -723,7 +720,7 @@ Rules the machine enforces around your pattern (`boss/machine.ts`):
 Helpers (`boss/helpers.ts`): `atkDamage(g, b, atk)` (BOSS_DAMAGE by power,
 region difficulty, difficulty setting, balance), `atkTell(b, atk, mul)` and
 `bossTellStart(...)` (BOSS_TELL_TIME by speed, shortened when enraged, never
-below `FAIR.minTell`; area markers never below `FAIR.minAreaTell`), `spawnMinion(g, b, ref, x, y)` (capped at
+below `FAIR.minTell`), `spawnMinion(g, b, ref, x, y)` (capped at
 `FAIR.maxMinions`), `minionCount`, `bossSpeed`, `bossDef`. Boss state bag
 `b.boss`: `st`, `t`, `phase` (0-based), `atk`, `pat`, `minions`, `invuln`,
 `arena` (rect), `enraged`, `contact`, `homeX/homeY`. For "shield until pylons
