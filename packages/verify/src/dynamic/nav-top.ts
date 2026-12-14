@@ -18,6 +18,14 @@ export interface DoorCell {
 
 const BODY_HW = 0.35;
 const BODY_HH = 0.3;
+/**
+ * Hazard routing (#99). A hazard cell costs as much as a long detour, and a cell beside one costs
+ * a little more than open floor, so the path takes a free lane with room on both sides when one
+ * exists instead of hugging spikes (where a corner, a knockback or a hazard return puts the body
+ * back on them). Crossing a hazard stays possible when it is the only way.
+ */
+const HAZARD_COST = 40;
+const NEAR_HAZARD_COST = 2;
 
 export class TopNav {
   grid!: LiveGrid;
@@ -32,6 +40,8 @@ export class TopNav {
   private avoid = new Map<number, number>();
   private sig = "";
   private doorCells = new Map<number, DoorCell>();
+  /** Cells next to a hazard (8-neighbourhood), rebuilt with the grid. */
+  private nearHazard = new Uint8Array(0);
   lastNote = "";
   private failAt: { x: number; y: number; t: number } | null = null;
 
@@ -49,6 +59,18 @@ export class TopNav {
     this.sig = sig;
     this.grid = new LiveGrid(a, this.bot.sim);
     this.doorCells = this.bot.doorCells();
+    this.nearHazard = new Uint8Array(a.w * a.h);
+    for (let i = 0; i < a.w * a.h; i++) {
+      if (this.grid.t[i] !== Tile.Hazard) continue;
+      const x = i % a.w;
+      const y = (i - x) / a.w;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < a.w && ny < a.h) this.nearHazard[ny * a.w + nx] = 1;
+        }
+    }
     this.planT = -999;
   }
 
@@ -62,8 +84,8 @@ export class TopNav {
       return Infinity;
     }
     switch (t) {
-      case Tile.Empty: case Tile.OneWay: case Tile.Ladder: return 1;
-      case Tile.Hazard: return 12;
+      case Tile.Empty: case Tile.OneWay: case Tile.Ladder: return this.nearHazard[i] ? NEAR_HAZARD_COST : 1;
+      case Tile.Hazard: return HAZARD_COST;
       case Tile.Breakable: return this.bot.canFight() ? 6 : Infinity;
       case Tile.Water: return this.bot.hasAbility("swim") ? 2 : Infinity;
       default: return Infinity;

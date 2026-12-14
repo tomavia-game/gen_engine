@@ -36,6 +36,12 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
     const lost = CHALLENGE.filter((k) => before.beats.some((b) => b.beat === k) && !r.beats.some((b) => b.beat === k));
     if (lost.length) out.push(`Parts of ${r.name} were cut to make the game playable: its ${beatNouns([...lost])}.`);
   }
+  // Keys that went with opened locks (#67). The opened locks themselves are said once, by the lines below
+  // ("The way to ... no longer needs ...", stream F's #48).
+  if (!spec.open) {
+    const keys = authored.items.filter((i) => i.kind === "key" && !spec.items.some((x) => x.id === i.id)).map((i) => i.name);
+    if (keys.length) out.push(`${keys.length === 1 ? "A key was" : "Keys were"} cut because no lock needs ${keys.length === 1 ? "it" : "them"} any more: ${list(keys)}.`);
+  }
   const quests = authored.quests.filter((q) => !spec.quests.some((x) => x.id === q.id));
   const label = (q: GameSpec["quests"][number]) => `"${q.title}"`;
   if (quests.length) out.push(`${spec.open ? (quests.length === 1 ? "A mission was" : "Missions were") : quests.length === 1 ? "A quest was" : "Quests were"} cut to make the game playable: ${list(quests.map(label))}.`);

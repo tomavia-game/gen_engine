@@ -1,0 +1,74 @@
+{
+ "at": "2026-12-14T09:39:50.439Z",
+ "runs": [
+  {
+   "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+   "ok": true,
+   "seconds": 120.2,
+   "usd": 1.1031,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "town_and_dungeons",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 47.7,
+    "encounters": 5.1,
+    "brief_extras": 5.4,
+    "skeleton_fighters": 7.1,
+    "skeleton_regions": 13.6,
+    "skeleton_people": 14.1,
+    "skeleton_logic": 15.6,
+    "skeleton": 15.6,
+    "asset_match": 4,
+    "rules": 5.1,
+    "tables": 5.3,
+    "narrative": 14.4,
+    "comprehension": 4,
+    "text_repair": 2.2,
+    "verify_static": 1.4,
+    "repair_skeleton": 34.9,
+    "repair_narrative": 21.6,
+    "verify_full": 9.9
+   },
+   "headline": {
+    "title": "Pearls in the Snow",
+    "view": "top",
+    "regions": 2,
+    "enemies": 0,
+    "bosses": 0,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 10,
+    "rules": 0,
+    "checklist": "4/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Sable in the Bell Attic, then accuse the pearl thief at the Long Table in the Dining Room.",
+      "firstStep": "Look at the Empty Safe and find the Black Feather.",
+      "where": "Grand Lobby",
+      "confusing": "Sable is never introduced, so it is unclear who Sable is or why they must be defeated before the accusation."
+     }
+    }
+   ]
+  }
+ ]
+}

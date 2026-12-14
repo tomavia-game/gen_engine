@@ -1,7 +1,9 @@
 /** Survive stages fitted to the waves (#12) and permadeath only by the creator's choice (#10). */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
-import type { GameSpec, Quest, Region } from "@gen/spec";
+import { parseSpec, type GameSpec, type Quest, type Region } from "@gen/spec";
 import { compile, type Authoring } from "./compile";
 import { decompile } from "./decompile";
 import { fitSurviveStages } from "./waves";
@@ -80,5 +82,52 @@ describe("compile: permadeath only when the creator chose it", () => {
     const s = structuredClone(FIXTURES.top_lanternfox!);
     s.lose.death = "permadeath";
     expect(compile(fromFixture(s)).spec.lose.death).toBe("permadeath");
+  });
+});
+
+describe("survive stages add up to the waves (#108)", () => {
+  it("gives the main quest's last survive stage the waves left over (pumpkin-watch: 9 waves, stages 5 and 1)", () => {
+    const q = quest([5, 1]);
+    const fixes: string[] = [];
+    fitSurviveStages([region(9)], [q], (m) => fixes.push(m));
+    expect(q.stages.map((s) => s.objective.n)).toEqual([5, 4]);
+    expect(fixes.at(-1)).toContain("the last now asks for 4");
+  });
+  it("with waves in two regions, fills the last stage only up to its own region's waves (review d8)", () => {
+    const bench = { ...region(4), id: "seedling_bench", name: "Seedling Bench" };
+    const cellar = { ...region(3), id: "root_cellar", name: "Root Cellar" };
+    const q = quest([2, 1]);
+    q.stages[0]!.text = "Survive 2 waves at the Seedling Bench";
+    q.stages[1]!.text = "Survive 1 wave at the Seedling Bench";
+    fitSurviveStages([bench, cellar], [q], () => {});
+    // 4 waves at the bench: 2 then 2, never 5 that the bench cannot run.
+    expect(q.stages.map((s) => s.objective.n)).toEqual([2, 2]);
+  });
+  it("a last stage with no region named counts in the first wave region no earlier stage used", () => {
+    const bench = { ...region(4), id: "seedling_bench", name: "Seedling Bench" };
+    const cellar = { ...region(3), id: "root_cellar", name: "Root Cellar" };
+    const q = quest([4, 1]);
+    q.stages[0]!.text = "Survive 4 waves at the Seedling Bench";
+    fitSurviveStages([bench, cellar], [q], () => {});
+    expect(q.stages.map((s) => s.objective.n)).toEqual([4, 3]);
+  });
+  it("leaves a side quest's survive stages short of the total", () => {
+    const q = { ...quest([2]), main: false };
+    fitSurviveStages([region(9)], [q], () => {});
+    expect(q.stages[0]!.objective.n).toBe(2);
+  });
+});
+
+describe("wave rewards (#109) and the wave package on Straw Sentinel", () => {
+  const pumpkin = (): GameSpec => {
+    const file = path.join(__dirname, "../../../../docs/study/2026-12-14/bundles/pumpkin-watch.json");
+    return parseSpec((JSON.parse(readFileSync(file, "utf8")) as { spec: unknown }).spec);
+  };
+  it("drops treasure beats of items a wave_cleared rule gives, and fills the survive stages to the 9 waves", () => {
+    const before = pumpkin();
+    expect(before.regions[0]!.beats.filter((b) => b.beat === "treasure").map((b) => b.ref)).toEqual(["sickle_whirl", "crow_charm", "ember_husk"]);
+    const { spec } = compile(fromFixture(before));
+    expect(spec.regions[0]!.beats.filter((b) => b.beat === "treasure").map((b) => b.ref)).toEqual([]);
+    expect(spec.quests[0]!.stages.filter((s) => s.objective.type === "survive").map((s) => s.objective.n)).toEqual([5, 4]);
   });
 });

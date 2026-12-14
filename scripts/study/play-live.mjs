@@ -30,6 +30,10 @@
 //   --stuck SEC        sim seconds without progress before a stuck beat (default 40, 25 in tour mode)
 //   --choice first|vary  dialogue answers (default first)
 //   --sim-limit SEC    stop after this many sim seconds of play (default none)
+//   --scenario wreck   instead of following the guide: steal a car and destroy a second one by ramming,
+//                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
+//                      --wreck-cameras overhead,chase,first  --wreck-start-hp 0.35 (start targets weakened)
+//   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
@@ -40,6 +44,8 @@ import { initScript, snapshot, drainTap, domCheck, specIds, hudText } from "./li
 import { Player } from "./live/act.mjs";
 import { loadState } from "./live/state.mjs";
 import { writeReport } from "./live/report.mjs";
+import { wreckScenario } from "./live/wreck.mjs";
+import { pageBindings, makeTranslator, resolveKeyboard } from "./live/keys.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -50,7 +56,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -205,16 +211,26 @@ async function waitTicks(n, wallCap = 180000) {
   if (left() <= 0) throw new Budget();
 }
 
-/** The open world's streaming has caught up around the camera (bounded wait). */
+/**
+ * The picture is ready: the renderer has built the area the sim is in and faded back in (Renderer2D and
+ * Renderer3D: `cur.area`, `fadeAmt`; after an area change the old area or a blank plane shows until then),
+ * and an open world's streaming has caught up around the camera. Bounded wait; fields a build does not
+ * have count as ready.
+ */
 async function settle(wall = 30000) {
   try {
     await page.waitForFunction(() => {
       const c = document.querySelector("[data-gen-player]")?.__genPlayer;
-      const o = c?.renderer?.open;
-      return !!c?.renderer && (!o || o.pending(o.cam.fx, o.cam.fy) === 0);
+      const r = c?.renderer;
+      if (!r || !c.state) return false;
+      if (r.cur !== undefined && r.cur?.area?.id !== c.state.areaId) return false;
+      if (typeof r.fadeAmt === "number" && r.fadeAmt > 0.05) return false;
+      if (r.loading) return false;
+      const o = r.open;
+      return !o || c.state.areaId !== "open" || o.pending(o.cam.fx, o.cam.fy) === 0;
     }, null, { timeout: wall, polling: 300 });
   } catch {
-    /* still streaming: the shot shows what a person would see on this machine */
+    log({ kind: "settle-timeout", wall });
   }
 }
 
@@ -229,7 +245,7 @@ async function shot(beat, note = "", opts = {}) {
     record(beat, note, "", s);
     return "";
   }
-  if (!opts.raw && s?.open) await settle(opts.settle ?? 20000);
+  if (!opts.raw) await settle(opts.settle ?? (s?.open ? 20000 : 8000));
   // On a phone the keys the script plays with switch the HUD to its keyboard layout; a touch on an empty
   // spot of the world brings back the touch layout a player would see (as open-shell.mjs does).
   if (touch && !opts.raw && s?.mode === "playing") {
@@ -277,15 +293,31 @@ function record(beat, note, file, s) {
   say(`${file || "(no shot)"} ${beat}${note ? `: ${note.slice(0, 120)}` : ""}`);
 }
 
+// Every key the player presses goes through the game's own bindings (live/keys.mjs): the player is
+// written with the default keys and `tr` maps each to what this game binds to the same action.
+const MOUSE = { Mouse0: "left", Mouse1: "middle", Mouse2: "right" };
 const keys = {
   held: new Set(),
+  tr: (k) => k,
+  async down(k) {
+    const t = this.tr(k);
+    if (!t) return;
+    if (MOUSE[t]) await page.mouse.down({ button: MOUSE[t] });
+    else await page.keyboard.down(t);
+  },
+  async up(k) {
+    const t = this.tr(k);
+    if (!t) return;
+    if (MOUSE[t]) await page.mouse.up({ button: MOUSE[t] });
+    else await page.keyboard.up(t);
+  },
   async hold(list) {
     for (const k of [...this.held]) if (!list.includes(k)) {
-      await page.keyboard.up(k);
+      await this.up(k);
       this.held.delete(k);
     }
     for (const k of list) if (!this.held.has(k)) {
-      await page.keyboard.down(k);
+      await this.down(k);
       this.held.add(k);
     }
   },
@@ -293,17 +325,23 @@ const keys = {
     await this.hold([]);
   },
   async tap(k, ticks = 0) {
-    await page.keyboard.down(k);
+    await this.down(k);
     if (ticks) await waitTicks(ticks);
     else await page.waitForTimeout(60);
-    await page.keyboard.up(k);
+    await this.up(k);
+  },
+  async press(k) {
+    const t = this.tr(k);
+    if (!t) return;
+    if (MOUSE[t]) await page.mouse.click(W / 2, H / 2, { button: MOUSE[t] });
+    else await page.keyboard.press(t);
   },
 };
 
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
   inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace") },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")) },
 };
 
 // ---------------------------------------------------------------- the run
@@ -360,6 +398,14 @@ try {
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 300000, polling: 500 });
   await page.waitForFunction(() => !!document.querySelector("[data-gen-player]")?.__genPlayer?.renderer, null, { timeout: 300000, polling: 500 });
   ids = await page.evaluate(specIds);
+  // The game's bindings: from the player when it exposes them, else the kind's defaults with spec.controls on top.
+  const b = await page.evaluate(pageBindings);
+  if (b) {
+    keys.tr = makeTranslator(b.kind, b.keyboard ?? resolveKeyboard(b.kind, b.game));
+    run.bindings = { source: b.source, kind: b.kind, game: b.game?.keyboard ?? null, changed: keys.tr.map };
+    log({ kind: "bindings", ...run.bindings });
+    if (Object.keys(keys.tr.map).length) say(`bindings (${b.source}): ${Object.entries(keys.tr.map).map(([a, c]) => `${a}->${c || "(none)"}`).join(" ")}`);
+  }
   let s = await S();
   run.view = s.view;
   run.open = s.open;
@@ -376,9 +422,13 @@ try {
   s = await S();
   // Sim time is the game's own clock (the tick starts at 0 when play begins).
   run.firstTick = 0;
-  const states = resolveStates(fromState, runDir);
+  const scenario = arg("scenario", "");
+  if (scenario === "wreck") {
+    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "overhead,chase,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out });
+  } else if (scenario) throw new Error(`unknown --scenario ${scenario}`);
+  const states = scenario ? [] : resolveStates(fromState, runDir);
   if (states.length) run.segments = [];
-  if (!states.length) await player.play();
+  if (!states.length && !scenario) await player.play();
   for (const [i, file] of states.entries()) {
     // Each saved state is played for --per-state sim seconds (or until its mission passes), then the next.
     s = await S();

@@ -18,14 +18,14 @@
  * Deterministic and idempotent: the same specs give the same rewrites, and a second run on its
  * own output changes nothing.
  */
-import type { GameSpec, Quest, QuestStage } from "@gen/spec";
+import { splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
 import { CONDITIONS, itemsNamed, setsCondition, strayItems, unkeptConditions, namesPhrase } from "@gen/verify";
 import { clip } from "../util/text";
 import { stepPhrase } from "./templates";
 
 type Spec = GameSpec;
 
-const sentences = (t: string) => t.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
+const sentences = splitSentences;
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const DESC_MAX = 200;
 const STAGE_MAX = 80;

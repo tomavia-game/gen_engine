@@ -20,7 +20,7 @@ import {
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
-import { decidedCamera, decidedDifficulty, decidedMinutes, type Axes } from "../authoring/axes";
+import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
 import type { OpenSections } from "../authoring/open";
@@ -41,6 +41,9 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { fillEmptyChests } from "./chests";
+import { SOLITARY_CHECK } from "../stages/solitary";
+import { gateStoryDoors } from "./storydoors";
 import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
@@ -895,6 +898,18 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     }
   }
 
+  /* ------------------------------------------------ wave rewards (#109) */
+
+  // An item a wave_cleared rule gives is that wave's reward: a treasure beat of it as well puts it in a chest by the start.
+  {
+    const waveGifts = new Set(rules.filter((r) => r.on === "wave_cleared").flatMap((r) => r.do).filter((x) => x.do === "give_item" && x.ref).map((x) => x.ref));
+    if (!oc && waveGifts.size) for (const r of regions) {
+      const before = r.beats.length;
+      r.beats = r.beats.filter((b) => !(b.beat === "treasure" && waveGifts.has(b.ref)));
+      if (r.beats.length < before) fix(`region ${r.id}: ${before - r.beats.length} treasure of wave rewards removed; a wave_cleared rule gives them`);
+    }
+  }
+
   /* -------------------------------------------------- item count supply */
 
   // Every "collect n" / "deliver n" objective and "items" gate needs n copies to exist. Shops and enemy
@@ -996,6 +1011,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     checklist.push({ ...item, id });
   }
 
+  // The prompt says the player is alone (#102): a manual line the review reads.
+  if (a.axes.solitary && checklist.length < 16) checklist.push({ id: uniqueSlug("c_solitary", usedCheck), text: SOLITARY_CHECK, check: "manual", ref: "", n: 0 });
   // Engagement floor for games with fighting: enemies to face, and a boss where the genre's climax is one.
   if (combatOn) {
     const has = (check: string) => checklist.some((c) => c.check === check);
@@ -1025,7 +1042,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
       // The design sheet's answers decide length, difficulty and camera in code (authoring/axes.ts).
-      minutes: decidedMinutes(a.axes, clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60), !!oc),
+      minutes: specMinutes(a.axes, brief.minutes, !!oc),
       difficulty: decidedDifficulty(a.axes, brief.difficulty),
       ...decidedCamera(a.axes, !!oc),
     },
@@ -1074,6 +1091,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   pruneDangling(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
+  fillEmptyChests(spec as unknown as GameSpec, fix);
+  // Regional games: a door the story opens is shut until it does (#66).
+  if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
@@ -1335,7 +1356,7 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     const whoRaw = str(nd.who).toLowerCase();
     const who = whoRaw === "player" || whoRaw === "narrator" ? whoRaw : ctx.t.npc.resolve(nd.who) || owner || "narrator";
     const choices = list(nd.choices)
-      .map((c) => ({ text: clip(c.text, 80), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
+      .map((c) => ({ text: clip(c.text, 80, { clause: true }), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
       .filter((c) => c.text)
       .slice(0, 4);
     // Choices hidden by conditions must leave at least one always-available option.

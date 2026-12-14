@@ -15,9 +15,10 @@ describe("the creator's change list names what the ladder took (issue #48)", () 
     const authored = top();
     const lines = creatorChanges(authored, openFix.apply(authored).spec);
     expect(lines).toContain('The way to "The Mill Cellars" no longer needs the Cellar Key: it was opened to make the game playable.');
-    // The door object on the same way is the same lock; the cellars' own locked door (a beat, no gate) is named with its puzzle.
+    // The door object on the same way is the same lock; the cellars' own locked door (a beat, no gate) is named with its puzzle,
+    // and the chest that held the key nothing needs any more goes with it (#67).
     expect(lines.filter((l) => /Cellar/.test(l) && /no longer needs/.test(l))).toHaveLength(1);
-    expect(lines).toContain('"The Mill Cellars" was made simpler to make the game playable: it lost its puzzle and its locked door.');
+    expect(lines).toContain('"The Mill Cellars" was made simpler to make the game playable: it lost its puzzle, its treasure and its locked door.');
     // Emberwake's key door holds the way to the summit: one line for the way, none for its door or beat.
     const e = side();
     const el = creatorChanges(e, openFix.apply(e).spec);
