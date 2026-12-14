@@ -568,6 +568,15 @@ export const MISSION = {
    * (on foot: of the fastest common car in traffic), so it can be caught.
    */
   chaseShare: 0.85,
+  /**
+   * In a chase every ram of the target by the player's vehicle (closing at `chaseRamSpeed` tiles per second or
+   * more, at most one every `chaseRamGap` seconds) takes 1/`chaseRams` of its health, whatever its toughness and
+   * whatever the player drives: at chaseShare the closing speed from behind stays under VEHICLE.crashSpeed, so
+   * crash damage alone would never wreck it (sim open/missions/ram.ts).
+   */
+  chaseRams: 5,
+  chaseRamSpeed: 1.5,
+  chaseRamGap: 0.6,
   /** Seconds out of the mission vehicle before left_vehicle fails. */
   leaveGrace: 8,
   /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
