@@ -190,7 +190,10 @@ export class AwsStorage implements Storage {
         new PutCommand({
           TableName: this.table,
           Item: { pk: "refs", sk: card.gameId, doc: JSON.stringify(card) },
-          ConditionExpression: "doc = :was",
+          // The attribute name goes through an alias, as every other condition here does: a bare name that
+          // happened to be a reserved word would fail every write, and only the live table could show it.
+          ConditionExpression: "#d = :was",
+          ExpressionAttributeNames: { "#d": "doc" },
           ExpressionAttributeValues: { ":was": JSON.stringify(expected) },
         }),
       );

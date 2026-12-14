@@ -102,16 +102,30 @@ export class JobHost implements PipelineHost {
    */
   libraryUpkeep?: Promise<void>;
 
-  /** Waits for the upkeep, at most `ms`; whatever is not done by then is tried again by a later job. */
+  /**
+   * One line when the upkeep ends, with the job's id so one log request for the job finds it. A plan's
+   * invocation reads the library and writes no build record: this line is the only trace of its upkeep.
+   */
+  private logUpkeep(): void {
+    const n = this.library && !("unread" in this.library) ? (this.library.upgraded ?? 0) : 0;
+    console.log(`[gen/server] job ${this.job.id} references upkeep: ${n} older ${n === 1 ? "card" : "cards"} brought up to date`);
+  }
+
+  /** Waits for the load and the upkeep, at most `ms` together; whatever is not done by then is tried again by a later job. */
   async upkeepDone(ms = 20_000): Promise<void> {
-    if (!this.libraryUpkeep) return;
+    if (!this.references) return;
+    // The load itself first (it writes cards for games that have none, and only when it returns is the
+    // upkeep known), then the upkeep it started: a build that fails within seconds must not end its
+    // invocation under either. One limit for both.
     let timer: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([this.libraryUpkeep, new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)))]);
+    const limit = new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)));
+    const work = this.references.then(() => this.libraryUpkeep, () => undefined);
+    await Promise.race([work, limit]);
     if (timer) clearTimeout(timer);
   }
 
   loadReferences(): Promise<ReferenceCard[]> {
-    return (this.references ??= loadReferenceCards(this.deps, this.env, { stats: (s) => (this.library = s), upkeep: (work) => (this.libraryUpkeep = work) }).catch((err) => {
+    return (this.references ??= loadReferenceCards(this.deps, this.env, { stats: (s) => (this.library = s), upkeep: (work) => (this.libraryUpkeep = work.then(() => this.logUpkeep())) }).catch((err) => {
       this.library = { unread: /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(String((err as Error)?.name)) ? (err as Error).name : "error" };
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       // Thrown on, not turned into an empty list: the pipeline goes on without references either way,
