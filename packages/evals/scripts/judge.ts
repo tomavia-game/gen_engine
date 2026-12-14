@@ -24,7 +24,13 @@ const out = path.join(r.results, "judged");
 const keyFile = path.join(out, "keys", `${suite}.json`);
 const newest = () => {
   const latest = new Map<string, ReturnType<typeof listRuns>[number]>();
-  for (const run of listRuns(r.results)) if (run.suite === suite && run.complete) latest.set(run.subject.id, run);
+  // Newest by the run's own date, then id: file names sort by commit hash, which says nothing about time.
+  const stamp = (x: { date: string; id: string }) => `${x.date}|${x.id}`;
+  for (const run of listRuns(r.results)) {
+    if (run.suite !== suite || !run.complete) continue;
+    const cur = latest.get(run.subject.id);
+    if (!cur || stamp(run) > stamp(cur)) latest.set(run.subject.id, run);
+  }
   return [...latest.values()];
 };
 
