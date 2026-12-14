@@ -25,6 +25,12 @@ export interface RepublishOutcome {
   outcome: "would_republish" | "would_repair" | "republished" | "unchanged" | "not_proved" | "skipped";
   /** would_repair, or republished after a repair: what the code repair changed. */
   repairs?: string[];
+  /**
+   * A pass with conditions: the game verifies only with findings of newer checks carried as conditions it already
+   * had, or only as stored because the code repairs of those checks made its playtest fail. The lines say which.
+   * Absent for a plain pass and for a game that fails.
+   */
+  conditions?: string[];
   /** The version that was checked (absent when the game could not be read). A verdict is recorded only while the game is still at it. */
   version?: number;
   /** The new version, or why nothing was published. */
@@ -63,6 +69,12 @@ async function rebuiltCard(deps: Pick<ServerDeps, "storage" | "pipeline">, id: s
   }
 }
 
+/** The notes by which the pipeline's re-verification says a pass came with conditions (rebalance.ts reverifyOne and reverify). */
+export const CONDITION_NOTE = /^Known conditions of this game\b|^The code repairs of the newer checks were not kept\b/;
+
+/** What the list says of a pass whose code repairs were tried and dropped. */
+export const REPAIRS_NOT_KEPT = "the code repairs of the newer checks were not kept (the playtest failed with them)";
+
 /** How many published games `"all"` checks at most in one run. */
 export const REPUBLISH_ALL_LIMIT = 200;
 
@@ -100,7 +112,22 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       const before = new TextDecoder().decode(bytes);
       const t0 = Date.now();
       const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {});
-      row.notes = res.notes.slice(0, 12);
+      // A game that passes only with conditions it already had (pipeline rebalance.ts: the newer checks' findings
+      // carried as known, or their code repairs not kept) passes, but the list must say so in its headline, not
+      // only in a note: those notes come first, are never cut, and are kept apart as `conditions`.
+      // By structure when the pipeline says so: `conditions` (the codes of the conditions the game already had,
+      // listed and not repaired) and `repairsNotKept` (the newer checks' code repairs were tried and dropped because
+      // the playtest failed with them). By the notes' opening words for a pipeline that gives neither.
+      const r = res as { conditions?: unknown; repairsNotKept?: unknown };
+      const structured = Array.isArray(r.conditions) || typeof r.repairsNotKept === "boolean";
+      const codesGiven = Array.isArray(r.conditions) ? r.conditions.filter((c): c is string => typeof c === "string" && !!c.trim()).map((c) => c.trim().slice(0, 80)) : [];
+      const sentences = res.notes.filter((n) => CONDITION_NOTE.test(n));
+      const conditional = structured
+        ? [...(codesGiven.length ? [`known conditions: ${codesGiven.join(", ")}`] : []), ...(r.repairsNotKept === true ? [REPAIRS_NOT_KEPT] : [])]
+        : sentences.map((n) => n.replace(/\s+/g, " ").trim().slice(0, 300));
+      // The pipeline's own sentences about it come first among the notes and are never cut.
+      row.notes = [...sentences, ...res.notes.filter((n) => !CONDITION_NOTE.test(n))].slice(0, Math.max(12, sentences.length));
+      if (res.ok && conditional.length) (row as { conditions?: string[] }).conditions = conditional;
       const codes = Array.isArray(res.codes) ? res.codes.filter((c): c is string => typeof c === "string" && /^[a-z][a-z0-9_.]{0,60}$/.test(c)).slice(0, 8) : [];
       if (!res.ok && codes.length) (row as { codes?: string[] }).codes = codes;
       (row as { seconds?: number }).seconds = Math.round((Date.now() - t0) / 1000);

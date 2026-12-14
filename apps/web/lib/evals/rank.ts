@@ -7,9 +7,69 @@
  * is `@gen/evals/rank`, the one implementation the site and the package share.
  */
 import { CATEGORIES, CATEGORY_LABELS, type Category, type EvalIndex, type IndexEntry, type MetricDef, type Stat, type SuiteInfo } from "@gen/evals/record";
-import { placeOf, rankMetric, type Ranked, type Unranked, type UnrankedReason } from "@gen/evals/rank";
+import { rankMetric, type Ranked, type Ranking } from "@gen/evals/rank";
 
-export { MIN_REPS, UNRANKED, type Ranked, type Unranked, type UnrankedReason } from "@gen/evals/rank";
+export { MIN_REPS, UNRANKED, type Ranked } from "@gen/evals/rank";
+
+/**
+ * Why a run is not ranked, as the site prints it. Wider than the package's `UnrankedReason`: a
+ * metric's own `notRankedWhy` is free text, and the site renders whatever reason the rule returns.
+ */
+export type UnrankedReason = string;
+export interface Unranked<T> {
+  entry: T;
+  stat: Stat;
+  reason: UnrankedReason;
+}
+
+/** The reasons the results contract adds to the rule (see `rankMetric`); the words the site shows. */
+export const CONTRACT_REASONS = {
+  items: "measured on a different set of items",
+  estimate: "its price is an estimate",
+  fallback: "not ranked on this measure",
+} as const;
+
+/** Why the contract keeps a run off a metric's ranking, given the reference run's item set; undefined when it may be ranked. */
+export function contractReason(entry: Pick<IndexEntry, "subject" | "usdEstimated" | "summary">, metric: Pick<MetricDef, "id" | "unit" | "notRankedFor" | "notRankedWhy">, referenceKey?: string): string | undefined {
+  if (metric.notRankedFor?.includes(entry.subject.id)) return metric.notRankedWhy ?? CONTRACT_REASONS.fallback;
+  if (metric.unit === "usd" && entry.usdEstimated) return CONTRACT_REASONS.estimate;
+  const key = entry.summary[metric.id]?.itemsKey;
+  if (referenceKey && key && key !== referenceKey) return CONTRACT_REASONS.items;
+  return undefined;
+}
+
+/**
+ * Every ranking on the site goes through here. It is `rankMetric` from `@gen/evals/rank`, plus a
+ * guard for the three contract rules (another item set, an estimated price on a dollar column, a
+ * subject in `notRankedFor`): when the package's rule already applies them, nothing it ranks breaks
+ * them and its result is returned unchanged. When it does not (an older package), the offending runs
+ * lose the metric for this ranking only, so the code and library reference stays the same, and are
+ * listed as not ranked with the contract's reason.
+ */
+export function rankOn<T extends IndexEntry>(entries: T[], metric: MetricDef): { ranked: Ranked<T>[]; unranked: Unranked<T>[]; reference?: Ranking<T>["reference"] } {
+  const base = rankMetric(entries, metric);
+  const ref = [...base.ranked].filter((r) => r.stat.itemsKey).sort((a, b) => b.entry.date.localeCompare(a.entry.date) || b.entry.id.localeCompare(a.entry.id))[0]?.stat.itemsKey;
+  const off = new Map<string, string>();
+  for (const r of base.ranked) {
+    const why = contractReason(r.entry, metric, ref);
+    if (why) off.set(r.entry.id, why);
+  }
+  if (!off.size) return base;
+  const stripped = entries.map((e) => {
+    if (!off.has(e.id)) return e;
+    const { [metric.id]: _drop, ...summary } = e.summary;
+    return { ...e, summary };
+  });
+  const again = rankMetric(stripped, metric);
+  const original = new Map(entries.map((e) => [e.id, e]));
+  const back = (e: T) => original.get(e.id) ?? e;
+  const dir = metric.better === "lower" ? 1 : -1;
+  const unranked: Unranked<T>[] = [
+    ...again.unranked.map((u) => ({ ...u, entry: back(u.entry) })),
+    ...entries.filter((e) => off.has(e.id)).map((e) => ({ entry: e, stat: e.summary[metric.id]!, reason: off.get(e.id)! })),
+  ].sort((a, b) => dir * (a.stat.mean - b.stat.mean) || a.entry.id.localeCompare(b.entry.id));
+  return { ranked: again.ranked.map((r) => ({ ...r, entry: back(r.entry) })), unranked, ...(again.reference ? { reference: again.reference } : {}) };
+}
 
 /** The runs leaderboards and tables use: the newest complete run per suite and subject. */
 export function latestRuns(index: EvalIndex, suite?: string): IndexEntry[] {
@@ -56,7 +116,7 @@ export function leaderboards(index: EvalIndex): Leaderboard[] {
     for (const suite of index.suites) {
       const latest = latestRuns(index, suite.id);
       for (const metric of suite.metrics.filter((x) => x.category === category)) {
-        const { ranked, unranked } = rankMetric(latest, metric);
+        const { ranked, unranked } = rankOn(latest, metric);
         blocks.push({ suite, metric, ranked, unranked, max: barMax(metric, [...ranked, ...unranked].flatMap((r) => statExtent(r.stat))) });
       }
     }
@@ -74,7 +134,7 @@ export function bestPerColumn(metrics: MetricDef[], entries: IndexEntry[]): Map<
   const out = new Map<string, Set<string>>();
   for (const m of metrics) {
     if (m.better === "none") continue;
-    const { ranked } = rankMetric(entries, m);
+    const { ranked } = rankOn(entries, m);
     // A column where every ranked row ties, or only one is ranked, has no "best" worth highlighting.
     if (ranked.length < 2 || ranked.every((r) => r.rank === 1)) continue;
     out.set(m.id, new Set(ranked.filter((r) => r.rank === 1).map((r) => r.entry.subject.id)));
@@ -87,7 +147,12 @@ export type Place = { rank: number; tied: boolean; of: number } | { reason: Unra
 /** A subject's place among the latest runs of a suite on one metric: "=2nd of 7", or why it is not ranked. */
 export function rankOf(entries: IndexEntry[], metric: MetricDef, subjectId: string): Place | null {
   const mine = entries.find((e) => e.subject.id === subjectId && e.latest);
-  return mine ? placeOf(entries, metric, mine.id) : null;
+  if (!mine) return null;
+  const r = rankOn(entries, metric);
+  const hit = r.ranked.find((x) => x.entry.id === mine.id);
+  if (hit) return { rank: hit.rank, tied: hit.tied, of: r.ranked.length };
+  const out = r.unranked.find((x) => x.entry.id === mine.id);
+  return out ? { reason: out.reason } : null;
 }
 
 /** For the method page: every latest run of a suite that is not ranked on any of its ranked metrics, with the reasons. */
@@ -95,7 +160,7 @@ export function unrankedRuns(index: EvalIndex, suite: SuiteInfo): { entry: Index
   const latest = latestRuns(index, suite.id);
   const out = new Map<string, { entry: IndexEntry; reasons: Set<UnrankedReason>; ranked: boolean }>();
   for (const m of suite.metrics.filter((x) => x.better !== "none")) {
-    const r = rankMetric(latest, m);
+    const r = rankOn(latest, m);
     for (const row of r.ranked) (out.get(row.entry.id) ?? out.set(row.entry.id, { entry: row.entry, reasons: new Set(), ranked: false }).get(row.entry.id)!).ranked = true;
     for (const row of r.unranked) (out.get(row.entry.id) ?? out.set(row.entry.id, { entry: row.entry, reasons: new Set(), ranked: false }).get(row.entry.id)!).reasons.add(row.reason);
   }

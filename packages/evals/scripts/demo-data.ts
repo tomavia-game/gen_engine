@@ -14,7 +14,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { EvalIndex, EvalRun, SCHEMA_VERSION, type EvalItem, type MetricDef, type SuiteId, type SuiteInfo } from "../src/record";
+import { EvalIndex, EvalRun, SCHEMA_VERSION, type EvalItem, type Judged, type MetricDef, type Stat, type SuiteId, type SuiteInfo } from "../src/record";
 import { COMMON_METRICS } from "../src/catalogue";
 import { buildIndex, runFile } from "../src/store";
 import { judged as judgedOf, summariseWith } from "../src/summary";
@@ -52,7 +52,7 @@ interface DemoSuite {
 }
 
 const ITEMS = {
-  "image-gen": [["character", "Character sheet"], ["enemy", "Enemy sheet"], ["boss", "Boss sheet"], ["vehicle", "Vehicle, four directions"], ["prop", "Prop sheet"], ["texture", "Ground texture"], ["effect", "Effect sheet"], ["icons", "Item icons"], ["backdrop", "Backdrop"]],
+  "image-gen": [["character", "Character sheet"], ["enemy", "Enemy sheet"], ["boss", "Boss sheet"], ["vehicle", "Vehicle, four directions"], ["prop", "Prop sheet"], ["texture", "Ground texture"], ["effect", "Effect sheet"], ["icons", "Item icons"], ["backdrop", "Backdrop"], ["edit-hero-hurt", "Edit: hero, hurt"], ["edit-jar-hurt", "Edit: inkpot, hurt"], ["edit-wolf-tell", "Edit: wolf, wind-up"]],
   vector: [["crop", "Crop growth stage"], ["tool", "Held tool"], ["bed", "Placed bed"], ["padlock", "Padlock beacon"], ["wreck", "Wreck marker"], ["minimap", "Minimap icon"], ["emblem", "HUD emblem"], ["tree", "Simple tree"]],
   match: [["fixture-meadow", "Meadow fixture"], ["fixture-caves", "Caves fixture"], ["open-saltmarrow", "Saltmarrow (open city)"], ["open-sundered", "Sundered Vale (open survival)"], ["stored-pirates", "Stored game: harbour raid"], ["stored-orbit", "Stored game: orbital station"]],
   elements: [["fixture-meadow", "Meadow fixture"], ["fixture-caves", "Caves fixture"], ["stored-pirates", "Stored game: harbour raid"], ["stored-orbit", "Stored game: orbital station"]],
@@ -70,20 +70,39 @@ const SUITES: DemoSuite[] = [
       items: items("image-gen"),
       metrics: [
         ...COMMON_METRICS,
-        m("usd_per_usable", "Dollars per usable asset", "usd", "lower", "Spend divided by the number of results that pass the library's checks.", { category: "cost" }),
-        m("seconds_per_image", "Seconds per image", "seconds", "lower", "Seconds from the request to a processed image.", { category: "speed_generation" }),
-        m("passes_checks", "Passes library checks", "share", "higher", "Share of results that pass slicing, bounds, clean background and frame count.", { category: "validity" }),
-        m("edge_density", "Edge density at game size", "ratio", "higher", "Share of pixels on an edge after scaling to game size.", { category: "complexity" }),
-        m("colours", "Colours at game size", "count", "none", "Distinct colours after scaling to game size and quantising."),
-        m("frame_consistency", "Frame consistency", "share", "higher", "Agreement of size, palette and foot line between the frames of one sheet."),
-        m("palette_distance", "Distance to library palette", "ratio", "lower", "Mean colour distance to the library's palette for the category."),
-        j("style_fit", "Style fit (judged)", "Fit with the painted storybook family, scored 1 to 5 by blind judges.", "judged"),
-        j("readability", "Readability at game size (judged)", "Whether the asset reads at the size it is shown in play, 1 to 5."),
+        ...[
+          m("usd_per_usable", "Dollars per usable asset", "usd", "lower", "Spend divided by the number of results that pass the library's checks.", { category: "cost" }),
+          m("seconds_per_image", "Seconds per image", "seconds", "lower", "Seconds from the request to a processed image.", { category: "speed_generation" }),
+          m("passes_checks", "Passes library checks", "share", "higher", "Share of results that pass slicing, bounds, clean background and frame count.", { category: "validity" }),
+          m("edge_density", "Edge density at game size", "ratio", "higher", "Share of pixels on an edge after scaling to game size.", { category: "complexity" }),
+          m("colours", "Colours at game size", "count", "none", "Distinct colours after scaling to game size and quantising."),
+          m("frame_consistency", "Frame consistency", "share", "higher", "Agreement of size, palette and foot line between the frames of one sheet."),
+          m("palette_distance", "Distance to library palette", "ratio", "lower", "Mean colour distance to the library's palette for the category."),
+          j("style_fit", "Style fit (judged)", "Fit with the painted storybook family, scored 1 to 5 by blind judges.", "judged"),
+          j("readability", "Readability at game size (judged)", "Whether the asset reads at the size it is shown in play, 1 to 5."),
+        ].map((x) => ({ ...x, scope: "sheets" })),
+        // Edits of an existing sprite: only some models can edit, so these columns are their own block.
+        m("edit.keptBase", "Kept the outline and palette of the base", "share", "higher", "Share of edits whose shape, foot line and colours stay near the input's.", { scope: "edits", category: "validity" }),
+        m("edit.usable", "Usable edits", "share", "higher", "Share of edits that pass the measured checks and both judges accept as the same character.", { scope: "edits" }),
+        m("edit.seconds", "Seconds per edit", "seconds", "lower", "Seconds from the request to a processed edit.", { scope: "edits", category: "speed_generation" }),
+        { ...j("style_fit", "Style fit of the edit (judged)", "Fit with the painted storybook family, 1 to 5.", "judged"), id: "edit.judged.style_fit", scope: "edits" },
       ],
       limits: ["One repetition per brief (two on the three sheet briefs in real runs); small differences are noise.", "Judged columns come from two blind judges per item."],
     },
     item(s, k, item, rep) {
       const key = `${s.id}|${item}|${rep}`;
+      if (item.startsWith("edit-")) {
+        const kept = between(key + "k", 0, 1) < 0.6 + 0.35 * k ? 1 : 0;
+        const accept = item === "edit-jar-hurt" && s.id.includes("flare") ? 0 : 1;
+        const sec = r3(between(key + "s", 8, 30));
+        return {
+          usd: r6(between(key + "u", 0.03, 0.05)),
+          seconds: sec,
+          metrics: { "edit.keptBase": kept, "edit.usable": kept && accept ? 1 : 0, "edit.seconds": sec } as Record<string, number>,
+          flags: (between(key + "l", 0, 1) < 0.4 ? { kind: "edit", limbSuspect: "2 thin parts more than the base" } : { kind: "edit" }) as Record<string, string>,
+          judged: { style_fit: judgedOf([accept ? 5 : 2, accept ? 4 : 2]) } as Record<string, Judged>,
+        };
+      }
       const pass = between(key + "p", 0, 1) < 0.55 + 0.4 * k ? 1 : 0;
       const usd = r6(between(key + "u", 0.03, 0.06) * (s.id.includes("flare") ? 0.5 : 1) * (s.id === "gpt-image-2" ? 0.7 : 1));
       return {
@@ -147,7 +166,7 @@ const SUITES: DemoSuite[] = [
         m("usd_per_game", "Dollars per game", "usd", "lower", "Spend on the asset job for one game.", { category: "cost" }),
         m("seconds_match", "Seconds per game", "seconds", "lower", "Seconds the asset job took for one game.", { category: "speed_combination" }),
         m("valid_ids", "Valid ids and roles", "share", "higher", "Share of picks that name an asset that exists and fits the slot's role.", { category: "validity" }),
-        m("gold", "Agrees with gold set", "share", "higher", "Share of slots whose top pick is in the gold set."),
+        m("gold", "Agrees with gold set", "share", "higher", "Share of slots whose top pick is in the gold set; the gold set was written by an agent and GPT-6.2 Astra.", { kind: "labelled", notRankedFor: ["gpt-6.2-astra"], notRankedWhy: "it wrote these labels" }),
         m("tag_overlap", "Tag overlap", "ratio", "higher", "Overlap between the picked asset's tags and the entity's look."),
         m("dup_sprites", "One sprite, two characters", "count", "lower", "Slots where one sprite was given to two different characters.", { category: "bugs" }),
         m("era_mismatch", "Wrong era or place", "count", "lower", "Picks whose biome or era tags contradict the game's."),
@@ -199,7 +218,7 @@ const SUITES: DemoSuite[] = [
     reps: 3,
     info: {
       id: "games", title: "Whole games", subjectKind: "lineup",
-      about: "Each line-up of three text models writes five whole games from fixed prompts, through the same pipeline the site uses, with images off. The numbers come from what the pipeline reports.",
+      about: "Each line-up of three text models writes whole games from five fixed prompts, through the same pipeline the site uses, with images off. The numbers come from what the pipeline reports.",
       items: items("games"),
       metrics: [
         ...COMMON_METRICS,
@@ -283,11 +302,45 @@ async function sample(suite: SuiteId, subject: string, item: string, k: number):
 const CODE = "demo0000000000000000000000000000000tree2";
 const LIBRARY = "demo-library-manifest-sha256-1";
 
-interface MakeOpts { complete?: boolean; strengthShift?: number; onlyItems?: number; reps?: number; code?: string | null; library?: string; dirty?: boolean }
+interface MakeOpts { skipItems?: string[]; complete?: boolean; strengthShift?: number; onlyItems?: number; reps?: number; code?: string | null; library?: string; dirty?: boolean }
+
+/** A short, stable hash of item ids, as `Stat.itemsKey`. */
+const itemsKey = (ids: string[]) => Math.floor(hash([...new Set(ids)].sort().join("|")) * 0xffffffff).toString(16).padStart(8, "0");
+
+/**
+ * The summary as the results contract has it: ok, seconds and dollars over every item; sheet columns
+ * over sheet items only; edit columns (`edit.` ids, judged ones as `edit.judged.*`) over edit items
+ * only; every stat with how many distinct items stand behind it and a key of their ids.
+ */
+function scopedSummary(items: EvalItem[]): Record<string, Stat> {
+  const isEdit = (i: EvalItem) => i.item.startsWith("edit-");
+  const withItems = (sum: Record<string, Stat>, subset: EvalItem[], rename: (k: string) => string = (k) => k) => {
+    const out: Record<string, Stat> = {};
+    for (const [k, v] of Object.entries(sum)) {
+      const crit = k.startsWith("judged.") ? k.slice(7) : undefined;
+      const ids = subset.filter((i) => (crit ? i.judged?.[crit] : k in i.metrics || ["ok", "seconds", "usd"].includes(k))).map((i) => i.item);
+      out[rename(k)] = { ...v, items: new Set(ids).size, itemsKey: itemsKey(ids) };
+    }
+    return out;
+  };
+  const all = withItems(summariseWith([], items), items);
+  const edits = items.filter(isEdit);
+  if (!edits.length) return all;
+  const common = ["ok", "seconds", "usd"];
+  const sheets = withItems(summariseWith([], items.filter((i) => !isEdit(i))), items.filter((i) => !isEdit(i)));
+  const edit = withItems(summariseWith([], edits), edits, (k) => (k.startsWith("judged.") ? `edit.${k}` : k));
+  const out: Record<string, Stat> = {};
+  for (const k of common) if (all[k]) out[k] = all[k]!;
+  for (const [k, v] of Object.entries(sheets)) if (!common.includes(k)) out[k] = v;
+  for (const [k, v] of Object.entries(edit)) if (!common.includes(k)) out[k] = v;
+  return out;
+}
 
 async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, commit: string, opts: MakeOpts = {}): Promise<EvalRun> {
   const k = Math.max(0, Math.min(1, (STRENGTH[subject.id] ?? 0.5) + (opts.strengthShift ?? 0)));
-  const list = suite.info.items.slice(0, opts.onlyItems ?? suite.info.items.length);
+  // Only the newer image models can edit a sprite: the edit items are their own scope.
+  const canEdit = subject.id.startsWith("gpt-image-2.6");
+  const list = suite.info.items.slice(0, opts.onlyItems ?? suite.info.items.length).filter((i) => !opts.skipItems?.includes(i.id) && (!i.id.startsWith("edit-") || canEdit));
   const out: EvalItem[] = [];
   for (const it of list) {
     for (let rep = 1; rep <= (opts.reps ?? suite.reps); rep++) {
@@ -320,7 +373,7 @@ async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, comm
       ...(opts.code === null ? {} : { code: opts.code ?? CODE, library: opts.library ?? LIBRARY }), ...(opts.dirty ? { dirty: true } : {}),
     },
     reps: opts.reps ?? suite.reps, spendUsd: spend, ...(UNPRICED.has(subject.id) ? { usdEstimated: true } : {}), seconds: r3(out.reduce((s, i) => s + i.seconds, 0)),
-    complete, items: out, summary: summariseWith([], out), notes, limits,
+    complete, items: out, summary: scopedSummary(out), notes, limits,
   });
 }
 
@@ -335,6 +388,8 @@ const ODD: Record<string, { date?: string; opts: MakeOpts }> = {
   "match|gpt-6-luna": { opts: { library: "demo-library-manifest-sha256-0" } },
   "match|claude-haiku-5-5": { date: "2026-12-12T10:00:00.000Z", opts: { code: null } },
   "image-gen|gpt-image-2.5-flare": { opts: { reps: 1 } },
+  // Eight of the nine sheets: measured on a different set of items, so never ranked with the others.
+  "image-gen|gpt-image-2.5-sunburst": { opts: { skipItems: ["backdrop"] } },
   "games|lineup-savant": { opts: { reps: 2 } },
 };
 for (const suite of SUITES) {

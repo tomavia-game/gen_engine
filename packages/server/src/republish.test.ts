@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameBundle } from "@gen/spec";
 import { publishVersion } from "./publish";
-import { republishGames } from "./republish";
+import { REPAIRS_NOT_KEPT, republishGames } from "./republish";
 import { makeTestServer } from "./testing";
 
 const spec = Object.values(FIXTURES)[0]!;
@@ -70,6 +70,34 @@ describe("republishGames", () => {
     const run = (await republishGames(repairing, ["live00000000000f"], { apply: true }))[0]!;
     expect(run).toMatchObject({ outcome: "republished", note: "version 2, after a code repair", repairs: ["The finale is now the game's win."] });
     expect((await deps.storage.getGame("live00000000000f"))!.history!.map((h) => h.reason)).toEqual(["created", "rebalanced"]);
+  });
+
+  it("a game that passes only with conditions it already had is listed as a pass with its conditions, first and never cut", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "cond00000000000a", bundle: bundle(), reason: "created", create: { jobId: "j", editTokenHash: "h" } });
+    const known = "Known conditions of this game as published, listed and not repaired: open.key_early, open.companion_early.";
+    const notKept = "The code repairs of the newer checks were not kept: with them the playtest failed (playtest.open_mission_stuck).";
+    const many = Array.from({ length: 14 }, (_, i) => `boss_${i}: before x, after y`);
+    const conditional = { ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes: [...many, known, notKept] }) } };
+    const row = (await republishGames(conditional, ["cond00000000000a"], { apply: false }))[0]!;
+    expect(row.outcome).toBe("would_republish");
+    expect(row.conditions).toEqual([known, notKept]);
+    expect(row.notes.slice(0, 2)).toEqual([known, notKept]);
+    // A pipeline that says it by structure (codes, and whether its repairs were dropped) is read by that, whatever its notes say.
+    const structured = (extra: Record<string, unknown>, notes = ["a note", known, notKept]) => ({ ...deps, pipeline: { ...deps.pipeline, reverify: async (b: GameBundle) => ({ ...(await deps.pipeline.reverify!(b, {})), notes, ...extra }) } });
+    const check = async (d: Parameters<typeof republishGames>[0]) => (await republishGames(d, ["cond00000000000a"], { apply: false }))[0]!;
+    const both = await check(structured({ conditions: ["open.key_early", "open.companion_early"], repairsNotKept: true }));
+    expect(both.conditions).toEqual(["known conditions: open.key_early, open.companion_early", REPAIRS_NOT_KEPT]);
+    expect(both.notes).toEqual([known, notKept, "a note"]);
+    expect((await check(structured({ repairsNotKept: true }, ["reworded"]))).conditions).toEqual([REPAIRS_NOT_KEPT]);
+    expect((await check(structured({ conditions: ["open.key_early"] }, ["reworded"]))).conditions).toEqual(["known conditions: open.key_early"]);
+    // Structure that says "none" wins over a note that looks like a condition.
+    expect((await check(structured({ conditions: [], repairsNotKept: false }))).conditions).toBeUndefined();
+    // A plain pass has none; a failure has none either (its notes say why it failed).
+    const plain = (await republishGames(deps, ["cond00000000000a"], { apply: false }))[0]!;
+    expect(plain.conditions).toBeUndefined();
+    const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async () => ({ ok: false, notes: [known], codes: ["playtest.softlock"] }) } };
+    expect((await republishGames(failing, ["cond00000000000a"], { apply: false }))[0]!.conditions).toBeUndefined();
   });
 
   it("with mark, a verdict is never recorded on a version other than the one that was checked (review of Milestone 2, G1)", async () => {

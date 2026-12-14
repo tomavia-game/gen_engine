@@ -16,6 +16,20 @@ export type HumanProfileId = "newcomer" | "average" | "practised";
 /** Which profile proves which difficulty. */
 export const PROFILE_FOR: Record<Difficulty, HumanProfileId> = { relaxed: "newcomer", standard: "average", tough: "practised" };
 
+/**
+ * How the creator's playtest line names the test player of each profile, and the one explanation of what it is.
+ * The line is about a simulated test player, never a claim about people: every sentence that names one (the engine's
+ * own line in @gen/verify, and any stand-in that imitates it) takes the words from here, so they cannot drift.
+ * Used as `our ${TEST_PLAYER[id]}`; TEST_PLAYER_NOTE once per line, after the first mention.
+ */
+export const TEST_PLAYER: Record<HumanProfileId, string> = {
+  newcomer: "test player (beginner skill)",
+  average: "test player (average skill)",
+  practised: "test player (practised skill)",
+};
+/** What a test player is, said once in a line: a person may do better or worse. */
+export const TEST_PLAYER_NOTE = "a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries";
+
 /** A pair that goes from the value at first sight (or first use) to the value once learned. */
 export type Learned = readonly [first: number, learned: number];
 

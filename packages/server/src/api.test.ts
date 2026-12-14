@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GameBundle, GameRecord, Job } from "@gen/spec";
+import { TEST_PLAYER, TEST_PLAYER_NOTE, type GameBundle, type GameRecord, type Job } from "@gen/spec";
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 import { makeTestServer, pollJob, req } from "./testing";
 import { FAILED_MESSAGE } from "./jobs/run";
 import { spentTodayUsd } from "./guards";
@@ -258,7 +259,7 @@ describe("full flow", () => {
     await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { difficulty: "tough" } }));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
     expect(done.status).toBe("done");
-    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on the third try and finished in about \d+ minutes\.$/) });
+    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(new RegExp(`^Playtested for a tough game: our ${escapeRe(TEST_PLAYER.practised)}, ${escapeRe(TEST_PLAYER_NOTE)}, beat .+ on the third try and finished in about \\d+ minutes\\.$`)) });
     const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
     expect(game.difficulty).toBe("tough");
     const bundle = await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))));
