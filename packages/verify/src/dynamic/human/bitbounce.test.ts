@@ -59,6 +59,12 @@ describe("the Bit Bounce boss", () => {
     expect(s.spec.player.abilities).not.toContain("double_jump");
   });
 
+  // This test used to assert that the boss as shipped FAILS the standard profile (verdict hard, too few seeds won), the
+  // stream's own "must fail before the fix" item. It no longer does: the sim's fairness floors (FAIR.sideBodyClear and
+  // the rest, the previous test) now keep a body drawn at twice the size from harming a player who can only jump, so
+  // the shipped multipliers make a long fight rather than an unwinnable one. What still holds is below: longer, fewer
+  // first-try wins. docs/feedback/streams/g-difficulty.md, "The fairness floor's proof (tall bosses)" and "Review of the
+  // Milestone 2 candidate: the second reader".
   it("as shipped, is a far longer and costlier fight for the standard profile than as written", () => {
     const shipped = judgeBoss(REF, fights(raw.balance), pass, limit);
     const written = judgeBoss(REF, fights({}), pass, limit);
