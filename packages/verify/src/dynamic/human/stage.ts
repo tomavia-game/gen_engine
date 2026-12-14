@@ -67,8 +67,15 @@ function miss(b: HumanBossResult, pass: HumanPass, fights: HumanFight[]): number
   const out = (v: number, [a, c]: readonly [number, number]) => (v < a ? (a - v) / a : v > c ? (v - c) / c : 0);
   // Among measurements that all lose, the one that leaves the boss with less health is nearer.
   const left = mean(fights.filter((f) => !f.won).map((f) => f.attempts[f.attempts.length - 1]?.bossLeftPct ?? 100)) / 100;
-  return (b.verdict === "ok" ? 0 : 10) + (1 - b.wonShare) * 10 + out(b.tries, pass.tries) + (b.wonShare > 0 ? out(b.seconds, pass.seconds) : 1) + left;
+  if (b.verdict !== "ok") return 10 + (1 - b.wonShare) * 10 + out(b.tries, pass.tries) + (b.wonShare > 0 ? out(b.seconds, pass.seconds) : 1) + left;
+  // Inside the window: still off while the winning attempt's length or the share of first-try wins leans out of range.
+  return out(b.seconds, pass.seconds) * 0.5 + lean(b, pass) * 0.5;
 }
+
+/** Inside the window, which way the fight leans: 1 too easy (too many seeds win at the first try), -1 too hard (too few, or the usual winning try is in the upper half of the window), 0 right. */
+const leanDir = (b: HumanBossResult, pass: HumanPass): number =>
+  b.firstTryShare > pass.firstTry[1] ? 1 : b.firstTryShare < pass.firstTry[0] || b.tries > (pass.tries[0] + pass.tries[1]) / 2 ? -1 : 0;
+const lean = (b: HumanBossResult, pass: HumanPass): number => Math.abs(leanDir(b, pass));
 
 export interface HumanBossBalance {
   result: HumanBossResult;
@@ -102,7 +109,7 @@ export function steerHumanBoss(
   let dmg = base[`${ref}.damage`] ?? 1;
   const targetT = pass.seconds[0] + (pass.seconds[1] - pass.seconds[0]) * 0.3;
   // The step the measured attempts suggest: kill time against the window, then what the first attempt should cost.
-  const step = (fights: HumanFight[], verdict: HumanVerdict): { hpMul: number; dmgMul: number } => {
+  const step = (fights: HumanFight[], verdict: HumanVerdict, leaning = 0): { hpMul: number; dmgMul: number } => {
     const all = fights.flatMap((f) => f.attempts);
     const T = mean(all.map((a) => a.seconds / Math.max(0.08, 1 - a.bossLeftPct / 100)));
     const rate = Math.max(0.05, mean(all.map((a) => a.hpLostPct / Math.max(1, a.seconds))));
@@ -111,6 +118,8 @@ export function steerHumanBoss(
     // The model can disagree with the outcome (a fall caps the loss at all of the health): the verdict decides the direction.
     if (verdict === "hard") dmgMul = Math.min(dmgMul, 0.7);
     if (verdict === "trivial") dmgMul = Math.max(dmgMul, 1.3);
+    // Inside the window but leaning: a smaller step in damage alone.
+    if (verdict === "ok" && hpMul === 1 && leaning !== 0) dmgMul = leaning > 0 ? LEAN_STEP : 1 / LEAN_STEP;
     return { hpMul, dmgMul };
   };
   // A probe first: one attempt on one seed. A fight lost with the boss far from beaten needs no three-seed
@@ -131,12 +140,13 @@ export function steerHumanBoss(
   // Damage levels known to be too much and too little: once both are known the next try lies between them.
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
   let easyAt = 0;
-  while (rounds < o.rounds && best.miss > 0.999 && o.purse.seconds > 0 && performance.now() < o.deadline) {
+  while (rounds < o.rounds && best.miss > 0 && o.purse.seconds > 0 && performance.now() < o.deadline) {
     rounds++;
-    const s = step(fights, m.verdict);
+    const s = step(fights, m.verdict, leanDir(m, pass));
     if (s.hpMul === 1 && s.dmgMul === 1) break;
-    if (m.verdict === "hard") hardAt = Math.min(hardAt, dmg);
-    if (m.verdict === "trivial") easyAt = Math.max(easyAt, dmg);
+    // A fight leaning hard or easy inside the window bounds the search the same way.
+    if (m.verdict === "hard" || (m.verdict === "ok" && leanDir(m, pass) < 0)) hardAt = Math.min(hardAt, dmg);
+    if (m.verdict === "trivial" || (m.verdict === "ok" && leanDir(m, pass) > 0)) easyAt = Math.max(easyAt, dmg);
     hp = clamp(hp * s.hpMul, 0.15, 6);
     dmg = clamp(dmg * s.dmgMul, 0.1, 4);
     if (s.hpMul === 1 && hardAt < Infinity && easyAt > 0 && (dmg >= hardAt || dmg <= easyAt)) dmg = Math.sqrt(hardAt * easyAt);
@@ -156,6 +166,9 @@ export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string,
     }));
   return steerHumanBoss(ref, base, measure, pass, limit, o);
 }
+
+/** The damage step for a fight that is inside its window but leans easy or hard. */
+const LEAN_STEP = 1.3;
 
 const LABEL: Record<Difficulty, string> = { relaxed: "a relaxed", standard: "a balanced", tough: "a tough" };
 const WHO: Record<HumanProfile["id"], string> = { newcomer: "newcomer", average: "average player", practised: "practised player" };

@@ -82,6 +82,12 @@ export interface HumanPass {
   winShare: number;
   /** Trivial: every seed wins at the first try losing less than this share of health (percent). */
   trivialHpLost: number;
+  /**
+   * Share of seeds that should win at the very first try. Inside the window above a fight can still lean easy
+   * or hard; balance keeps steering toward this range so that a tough game is plainly harder than a balanced
+   * one and a relaxed one is usually won at once. Missing it is not a failure, only a direction.
+   */
+  firstTry: readonly [number, number];
   /** Share of health (percent) the first attempt should cost, which balance steers the boss's damage toward. */
   firstLoss: number;
   /** A region outside a boss fight may cost the profile at most this many falls on average. */
