@@ -26,6 +26,12 @@
 //   5. Low health changes nothing (there are no heals in this fight).
 //   If the boss comes into the player's space anyway, step back at once.
 //
+// --policy steady (fourth round; a separate row, never mixed with the two above): naive's movement and
+//   dodging exactly (the same person: reaction, reach and lateness drawn as for naive), with a steady
+//   attack rate of about one press a second (0.9 to 1.1 s apart) whenever the boss is in reach. It is
+//   the pace of the stream's human profile (about one hit a second) and of the study stream's reacting
+//   script, which steps out of a warned shape and keeps attacking from its weapon's reach.
+//
 // Learning across tries (one run is one person; each try is a fresh page at full health, a person
 // retrying from the arena door): from try 2 on, the reaction time shrinks by 20% a try, down to
 // 0.2 s; and when the previous try ended with a hit taken while touching the boss with no warning
@@ -38,7 +44,7 @@
 // Usage (one browser at a time on the build machine):
 //   NODE_USE_ENV_PROXY=1 scripts/heavy.sh --browser node packages/runtime/scripts/boss-fight.mjs \
 //     --bundle v1=/path/v1.bundle.json --bundle v2=/path/v2.bundle.json \
-//     [--policy spaced|naive] [--boss metastable] [--runs 3] [--tries 5] [--shots DIR] [--out results.json] [--trace]
+//     [--policy spaced|naive|steady] [--boss metastable] [--runs 3] [--tries 5] [--shots DIR] [--out results.json] [--trace]
 // Library art is served from the repo's library/; other CDN files (a game's own sprites) are
 // fetched through Node, so run it with NODE_USE_ENV_PROXY=1 behind a proxy.
 import { createRequire } from "node:module";
@@ -64,7 +70,9 @@ const outFile = arg("out", "");
 const CAP_S = Number(arg("cap", 180));
 const TRACE = args.includes("--trace");
 const POLICY = arg("policy", "spaced");
-if (POLICY !== "spaced" && POLICY !== "naive") throw new Error("--policy is spaced or naive");
+if (POLICY !== "spaced" && POLICY !== "naive" && POLICY !== "steady") throw new Error("--policy is spaced, naive or steady");
+/** steady moves and dodges exactly as naive; only its attack pace differs. */
+const NAIVE_MOVES = POLICY === "naive" || POLICY === "steady";
 if (!bundles.length) throw new Error("give at least one --bundle label=path");
 
 // The boss and where the bot met it, from the first bundle (the way there does not depend on boss balance).
@@ -162,8 +170,10 @@ const tapHurts = (page) =>
 /** One person: their pace, fixed for a run; what they learn carries from try to try. */
 function person(label, runIx) {
   const r = rng(1000 * runIx + (label.charCodeAt(1) || 0) * 7 + (POLICY === "spaced" ? 3 : 0));
+  const g = r();
   return {
-    gap: 0.35 + 0.15 * r(), // seconds between attack presses
+    // seconds between attack presses; steady draws the same person as naive and presses about once a second
+    gap: POLICY === "steady" ? 0.9 + 0.2 * g : 0.35 + 0.15 * g,
     moveDelay: 0.18 + 0.06 * r(), // seconds before a change of direction takes effect
     react0: 0.25 + 0.15 * r(), // seconds to act on a warning, at the first try
     reach: 0.9 + 0.4 * r(), // how far from the boss's edge the person stands to hit (the probe reaches about 2 tiles)
@@ -289,7 +299,7 @@ async function attempt(label, runIx, tryIx, who, shoot) {
         await hold(page, "Space", true), (spaceUpAt = t + 0.45);
       }
       if (fleeSide) want = fleeSide;
-    } else if (POLICY === "naive") {
+    } else if (NAIVE_MOVES) {
       if (charge && gapX < 6 && gapX > reach) want = 0; // wait for the charge where you stand
       else if (gapX > reach + (dir === Math.sign(dx) ? 2.2 : 0)) want = Math.sign(dx);
       else if (gapX < 0.4) want = -Math.sign(dx) || 1; // too close: step back out of its body
@@ -314,7 +324,7 @@ async function attempt(label, runIx, tryIx, who, shoot) {
     // Jump height depends on how long Space is held, so the hold is measured in game time: a slow
     // software renderer runs the game slower than the wall clock, and a wall-clock hold cut jumps short.
     if (spaceUpAt && t >= spaceUpAt) (spaceUpAt = 0, await hold(page, "Space", false));
-    const mayHit = POLICY === "naive" ? t >= fleeUntil && gapX <= reach + 1.4 : t >= fleeUntil && t >= backUntil && t >= waitUntil && !warned && gapX <= reach + 1.4 && gapX >= 0.3;
+    const mayHit = NAIVE_MOVES ? t >= fleeUntil && gapX <= reach + 1.4 : t >= fleeUntil && t >= backUntil && t >= waitUntil && !warned && gapX <= reach + 1.4 && gapX >= 0.3;
     if (mayHit && t >= nextHit) {
       // Face the boss with a tap when standing still, then swing.
       if (dir === 0) await page.keyboard.press(dx < 0 ? "ArrowLeft" : "ArrowRight", { delay: 30 });
