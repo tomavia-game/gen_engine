@@ -10,6 +10,7 @@ finds close games during generation (design: `docs/feedback/streams/f-gallery.md
 | `axes.ts` | `axesRecord(run.axes)` (string axes; the mood becomes `tone`, the free-text tone never enters) and `inferAxes(spec)` for games made before cards |
 | `card.ts` | `buildReferenceCard({ bundle, report, axes, prompt, mature, repair })`, `cardStrings(card)` (without `taken`; `{ withTaken: true }` for the tests), `takenOf(spec)` |
 | `names.ts` | Names already used (ruling 21): `takenNames(cards, query)`, `loadTakenNames(...)` (in `prepareRun`), `takenNamesBlock(names)`, `briefCollisions`, `collisionNotes` |
+| `attributes.ts` | `attributesOf(look)`, `attributesAgree(need, candidate)`, `coloursAgree(a, b)`: colour, element, size and material named in a look; reused art (assets/reference.ts) must name every value the slot's look names, and a proven pick's hue is kept only when the colours agree |
 | `embed.ts` | `embedText`, `withEmbedding`: `text-embedding-3-small`, 256 dimensions; undefined on any failure |
 | `similarity.ts` | `REFERENCE_TUNING` (every number), `similarity`, `closest`, `lookMatch` |
 | `query.ts`, `pack.ts` | `queryOf(...)`, `buildPack(query, cards)` (null below the threshold) |
@@ -24,7 +25,11 @@ Rules the tests hold:
   entity id. Entities appear by role, vocabulary id and position; look tags lose any proper name
   of the game and every capitalised word; keywords lose every word of any name in the spec.
   Generated sprites get a positional id (`ref:<n>`, `ref:<gameId>:<n>` in a pack) and their look
-  as name and description. Sprite URLs are storage keys and are kept as they are.
+  as name and description. Sprite URLs are storage keys and are kept as they are. A sprite reused
+  in a new game is copied and named by its bytes (`ref:<12 hex of sha256>`), so the new game's
+  public bundle never names the game it came from.
+- **Reused art keeps what was asked for.** A slot whose look names a colour, element, size or
+  material only takes proven art or a sprite whose look names the same (`attributes.ts`).
 - **Close enough or nothing.** Different kind or view scores 0; below `useAt` nothing is used.
 - **The mature rule.** A card made with the 18+ confirmation scores 0 for a request without it.
 - **Set-ups only from games that passed the human check.** A card records the human profile's
