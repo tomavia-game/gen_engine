@@ -26,19 +26,35 @@
 //   5. Low health changes nothing (there are no heals in this fight).
 //   If the boss comes into the player's space anyway, step back at once.
 //
+// --policy steady (fourth round; a separate row, never mixed with the two above): naive's movement and
+//   dodging exactly (the same person: reaction, reach and lateness drawn as for naive), with a steady
+//   attack rate of about one press a second (0.9 to 1.1 s apart) whenever the boss is in reach. It is
+//   the pace of the stream's human profile (about one hit a second) and of the study stream's reacting
+//   script, which steps out of a warned shape and keeps attacking from its weapon's reach.
+//
 // Learning across tries (one run is one person; each try is a fresh page at full health, a person
 // retrying from the arena door): from try 2 on, the reaction time shrinks by 20% a try, down to
 // 0.2 s; and when the previous try ended with a hit taken while touching the boss with no warning
 // showing (contact), the retreat starts one hit earlier (at least one hit a visit).
 //
-// For the report only (never for decisions): each hit the player takes is labelled from the
-// simulation's own events and state (boss body contact, the boss attack pattern under way, a
-// projectile, a minion), so the losses can be explained.
+// For the report only (never for decisions): each hit the player takes is labelled, so the losses can
+// be explained. Who dealt it is measured: the sim's `player_hurt` event carries `src`, the entity that
+// dealt the hit (a projectile's shooter, 0 for the world), resolved here to the boss, a minion (by its
+// enemy id), an object or the world (a hazard, a fall, a status tick). How the boss dealt it is partly
+// measured: the sim's body contact needs the two collider boxes to overlap with 20% shrink (combat/damage.ts
+// `overlap`, before the tall-boss band and width floors narrow it further), so a boss hit with no such
+// overlap is measured as not the body; it is a shot or area (a projectile or zone of the boss's within 1.5
+// tiles) or the attack pattern under way. A boss hit with the boxes overlapping is the body when the damage
+// equals the body's contact damage at that moment (the boss entity's dmg; Bit Bounce's attacks deal a
+// different amount), else the pattern under way. Measured, with one caveat: a pattern whose damage equals
+// the body's would be counted as the body.
+// Labels start "boss:", "minion:", "object:" or "world"; a label starting "guess:" is the old guess from
+// what was nearby, used only when the event carries no `src` (an older sim).
 //
 // Usage (one browser at a time on the build machine):
 //   NODE_USE_ENV_PROXY=1 scripts/heavy.sh --browser node packages/runtime/scripts/boss-fight.mjs \
 //     --bundle v1=/path/v1.bundle.json --bundle v2=/path/v2.bundle.json \
-//     [--policy spaced|naive] [--boss metastable] [--runs 3] [--tries 5] [--shots DIR] [--out results.json] [--trace]
+//     [--policy spaced|naive|steady] [--boss metastable] [--runs 3] [--tries 5] [--shots DIR] [--out results.json] [--trace]
 // Library art is served from the repo's library/; other CDN files (a game's own sprites) are
 // fetched through Node, so run it with NODE_USE_ENV_PROXY=1 behind a proxy.
 import { createRequire } from "node:module";
@@ -64,7 +80,9 @@ const outFile = arg("out", "");
 const CAP_S = Number(arg("cap", 180));
 const TRACE = args.includes("--trace");
 const POLICY = arg("policy", "spaced");
-if (POLICY !== "spaced" && POLICY !== "naive") throw new Error("--policy is spaced or naive");
+if (POLICY !== "spaced" && POLICY !== "naive" && POLICY !== "steady") throw new Error("--policy is spaced, naive or steady");
+/** steady moves and dodges exactly as naive; only its attack pace differs. */
+const NAIVE_MOVES = POLICY === "naive" || POLICY === "steady";
 if (!bundles.length) throw new Error("give at least one --bundle label=path");
 
 // The boss and where the bot met it, from the first bundle (the way there does not depend on boss balance).
@@ -142,7 +160,7 @@ const tapHurts = (page) =>
       const evs = drain();
       for (const e of evs) {
         if (e.t !== "player_hurt") continue;
-        // The hurt event carries no source: label it from what was happening at that moment.
+        // What was happening at that moment: the fallback guess, and the boss's pattern for a measured boss hit.
         const ents = sim.d?.state?.entities ?? [];
         const me = ents.find((x) => x.id === sim.state.player.entity);
         const bossE = ents.find((x) => x.kind === "boss");
@@ -152,7 +170,25 @@ const tapHurts = (page) =>
         const pattern = b && b.st === "attack" && b.atk >= 0 ? def?.phases[b.phase]?.attacks[b.atk]?.pattern : "";
         const shotNear = ents.some((x) => (x.kind === "projectile" || x.kind === "zone") && me && Math.abs(x.x - me.x) < 1.5 && Math.abs(x.y - me.y) < 1.5);
         const minionNear = ents.some((x) => x.kind === "enemy" && me && Math.abs(x.x - me.x) < 1.5 && Math.abs(x.y - me.y) < 1.5);
-        const label = shotNear ? `projectile${pattern ? ` (${pattern})` : ""}` : minionNear ? "minion" : pattern ? (touching ? `${pattern} (touching)` : pattern) : touching ? "contact" : "other";
+        const box = (a, b, k) => Math.abs(a.x - b.x) <= (a.w + b.w) * (1 - k) * 0.5 && Math.abs(a.y - a.h / 2 - (b.y - b.h / 2)) <= (a.h + b.h) * (1 - k) * 0.5;
+        if (typeof e.src === "number") {
+          const who = e.src === 0 ? null : ents.find((x) => x.id === e.src);
+          let label;
+          if (e.src === 0) label = "world (hazard, fall or status)";
+          else if (!who) label = "gone (dealer no longer in the game)";
+          else if (who.kind === "enemy") label = `minion: ${who.ref}`;
+          else if (who.kind === "object") label = `object: ${who.ref}`;
+          else if (who.kind === "boss") {
+            const own = ents.some((x) => (x.kind === "projectile" || x.kind === "zone") && x.owner === who.id && Math.abs(x.x - e.x) < 1.5 && Math.abs(x.y - e.y) < 1.5);
+            // The body deals the boss's contact damage (its entity's dmg); patterns and shots deal the attack's.
+            const body = me && box(me, who, 0.2);
+            const bodyDmg = who.dmg > 0 && e.dmg === who.dmg;
+            label = body ? (bodyDmg ? (pattern ? `boss: body (during ${pattern})` : "boss: body") : `boss: ${pattern || "attack"} (touching)`) : own ? `boss: shot or area${pattern ? ` (${pattern})` : ""}` : pattern ? `boss: ${pattern}` : "boss: not the body, no attack under way";
+          } else label = `${who.kind}: ${who.ref}`;
+          window.__hurts.push({ label, dmg: e.dmg });
+          continue;
+        }
+        const label = "guess: " + (shotNear ? `projectile${pattern ? ` (${pattern})` : ""}` : minionNear ? "minion" : pattern ? (touching ? `${pattern} (touching)` : pattern) : touching ? "contact" : "other");
         window.__hurts.push({ label, dmg: e.dmg });
       }
       return evs;
@@ -162,8 +198,10 @@ const tapHurts = (page) =>
 /** One person: their pace, fixed for a run; what they learn carries from try to try. */
 function person(label, runIx) {
   const r = rng(1000 * runIx + (label.charCodeAt(1) || 0) * 7 + (POLICY === "spaced" ? 3 : 0));
+  const g = r();
   return {
-    gap: 0.35 + 0.15 * r(), // seconds between attack presses
+    // seconds between attack presses; steady draws the same person as naive and presses about once a second
+    gap: POLICY === "steady" ? 0.9 + 0.2 * g : 0.35 + 0.15 * g,
     moveDelay: 0.18 + 0.06 * r(), // seconds before a change of direction takes effect
     react0: 0.25 + 0.15 * r(), // seconds to act on a warning, at the first try
     reach: 0.9 + 0.4 * r(), // how far from the boss's edge the person stands to hit (the probe reaches about 2 tiles)
@@ -199,10 +237,11 @@ async function attempt(label, runIx, tryIx, who, shoot) {
   let s = await read(page);
   const t0 = s.tick;
   const deaths0 = s.deaths;
+  let arenaFloor = -Infinity;
   let sawBoss = false, dir = 0, wantDir = 0, dirAt = 0, nextHit = 0, fleeUntil = 0, tellSeen = -1, jumped = false, shot = false;
   let bossLeft = 1, lastHp = 1e9, lastX = 0, fleeFrom = 0, fleeSide = 0;
   // spaced: hits landed this visit, the end of the current step back, the end of the wait after a charge.
-  let spaceUpAt = 0, jumpAt = 3, jumpT = -1, floorY = 23, presses = 0, visitHits = 0, backUntil = 0, chargeSeen = false, waitUntil = 0, lastHurtSeen = "";
+  let spaceUpAt = 0, jumpAt = 3, jumpT = -1, floorY = -Infinity, presses = 0, visitHits = 0, backUntil = 0, chargeSeen = false, waitUntil = 0, lastHurtSeen = "";
   const done = async (res) => {
     const hurts = await page.evaluate(() => window.__hurts ?? []).catch(() => []);
     await page.close();
@@ -263,10 +302,12 @@ async function attempt(label, runIx, tryIx, who, shoot) {
     // The harness itself takes a moment from a decision to the key reaching the game (a state read, then
     // the key events, through a renderer slower than real time); that lag is measured on every jump and
     // allowed for, so the take-off happens 2 to 4 tiles away as the person means it to.
+    // The arena's floor is the lowest point the player's or the boss's feet are seen at (y grows downward).
+    const floor = (arenaFloor = Math.max(arenaFloor, s.y, s.by ?? -Infinity));
     if (jumpT >= 0 && s.y < floorY - 0.15) (harnessLag = 0.5 * harnessLag + 0.5 * (t - jumpT), (jumpT = -1));
     if (charge && reacted && !jumped && coming && gapX < jumpAt + harnessLag * Math.abs(s.bvx)) {
       jumped = true;
-      if (s.y > 22) (floorY = s.y), (jumpT = t);
+      if (s.y > floor - 1) (floorY = s.y), (jumpT = t); // a take-off from the floor (not a platform) is timed
       if (TRACE) console.log(`  JUMP t ${t.toFixed(2)} gap ${gapX.toFixed(1)} boss vx ${s.bvx.toFixed(1)} lag ${harnessLag.toFixed(2)}`);
       await hold(page, "Space", true), (spaceUpAt = t + 0.45); // a full jump: the key is held in game time
       await hold(page, dx < 0 ? "ArrowLeft" : "ArrowRight", true);
@@ -289,7 +330,7 @@ async function attempt(label, runIx, tryIx, who, shoot) {
         await hold(page, "Space", true), (spaceUpAt = t + 0.45);
       }
       if (fleeSide) want = fleeSide;
-    } else if (POLICY === "naive") {
+    } else if (NAIVE_MOVES) {
       if (charge && gapX < 6 && gapX > reach) want = 0; // wait for the charge where you stand
       else if (gapX > reach + (dir === Math.sign(dx) ? 2.2 : 0)) want = Math.sign(dx);
       else if (gapX < 0.4) want = -Math.sign(dx) || 1; // too close: step back out of its body
@@ -314,7 +355,7 @@ async function attempt(label, runIx, tryIx, who, shoot) {
     // Jump height depends on how long Space is held, so the hold is measured in game time: a slow
     // software renderer runs the game slower than the wall clock, and a wall-clock hold cut jumps short.
     if (spaceUpAt && t >= spaceUpAt) (spaceUpAt = 0, await hold(page, "Space", false));
-    const mayHit = POLICY === "naive" ? t >= fleeUntil && gapX <= reach + 1.4 : t >= fleeUntil && t >= backUntil && t >= waitUntil && !warned && gapX <= reach + 1.4 && gapX >= 0.3;
+    const mayHit = NAIVE_MOVES ? t >= fleeUntil && gapX <= reach + 1.4 : t >= fleeUntil && t >= backUntil && t >= waitUntil && !warned && gapX <= reach + 1.4 && gapX >= 0.3;
     if (mayHit && t >= nextHit) {
       // Face the boss with a tap when standing still, then swing.
       if (dir === 0) await page.keyboard.press(dx < 0 ? "ArrowLeft" : "ArrowRight", { delay: 30 });

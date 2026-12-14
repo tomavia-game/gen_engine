@@ -248,6 +248,58 @@ What kills it now:
 
 The average profile, by contrast, wins at its first try with 30% health left. The gap is spacing against a boss that stalks, the sweep after a charge, and the fan: the profile's dodge still chooses among simulated futures, which neither policy can. No win screenshot.
 
+**Fourth round: on the build with the tall-boss floors and the harmless intro** (branch g-fight4 off eddf3e4c: the body harms only across the width a running jump crosses, bomb marks, the fan's gap for a player with no dash or double jump, tall stalking bosses stop outside their melee reach, the boss is harmless through its intro). Bundles: A is the live v1 bundle (with its assets) and its shipped multipliers (hp x3.76, damage x0.5). B is that bundle through `rebalanceBundle` on this build (no model calls, 1.8 s): balance `bug_walker.damage 1.25, noise_flyer.damage 1.25` (no boss multiplier), the average profile wins Metastable at try 1 in 30.9 s with 77% of its health lost, verdict ok, and the creator's line is "Playtested for a balanced game: our average player beat Metastable on the first try and finished in about 2 minutes." The policies are those of round 3, unchanged, same runs x tries.
+
+Script changes this round, none of them read by a policy's decisions:
+- `--policy steady` (new, its own row): naive's movement and dodging exactly, the same drawn person (reaction, reach, lateness), with one attack press 0.9 to 1.1 s apart whenever the boss is in reach. Rules in the script header.
+- Hit labels are measured (the lead's review finding m4), from the `src` of the sim's `player_hurt` event: who dealt the hit (boss, minion, object, world) is measured; a boss hit without the sim's own body overlap (20% shrink) is measured as not the body; with the overlap, a hit whose damage equals the boss entity's contact damage at that moment is the body, any other is the attack under way (on Bit Bounce the body deals 16 on B and 8 on A, the attacks 11 and 6, so the split is clean). The old guess is kept only for events without `src`, marked "guess:".
+- The jump-lag measurement took Bit Bounce's floor (y 23) as a constant; it now takes the lowest feet seen in the arena. On this arena that is the same 23, so no decision changes.
+
+B spaced, B naive and B steady were run first, before the label fix (guessed labels, the round-3 labeller); A naive, A spaced and a second sample of all three B rows were run after it (measured labels). The fight results of both B samples stand; only the after-fix samples have measured damage sources.
+
+| Bundle | Policy | Runs x tries | Tries won | First win per run | Seconds per try | Boss health left on losses | Attack presses per try |
+|---|---|---|---|---|---|---|---|
+| B (re-verified, no boss multipliers), before the label fix | spaced | 3 x 5 | 0 / 15 | none, none, none | 24 to 63 (mean 42) | 69 to 94% (mean 83%) | 6.0 |
+| B, before the label fix | naive | 2 x 4 | 0 / 8 | none, none | 22 to 29 (mean 26) | 41 to 62% (mean 53%) | 18.0 |
+| B, after | spaced | 3 x 5 | 0 / 15 | none, none, none | 21 to 47 (mean 40) | 75 to 91% (mean 84%) | 6.0 |
+| B, after | naive | 2 x 4 | 0 / 8 | none, none | 22 to 31 (mean 27) | 44 to 67% (mean 54%) | 19.1 |
+| A (shipped multipliers), after | spaced | 3 x 5 | 0 / 15 | none, none, none | 47 to 102 (mean 74) | 90 to 95% (mean 93%) | 11.5 |
+| A, after | naive | 2 x 4 | 0 / 8 | none, none | 47 to 68 (mean 54) | 61 to 82% (mean 69%) | 41.9 |
+
+The additional policy, never mixed with the two:
+
+| Bundle | Policy | Runs x tries | Tries won | First win per run | Seconds per try | Boss health left on losses | Attack presses per try |
+|---|---|---|---|---|---|---|---|
+| B, before the label fix | steady | 3 x 5 | 0 / 15 | none, none, none | 23 to 70 (mean 40) | 25 to 75% (mean 52%) | 17.8 |
+| B, after | steady | 3 x 5 | 0 / 15 | none, none, none | 20 to 64 (mean 36) | 34 to 78% (mean 59%) | 16.2 |
+
+Damage taken on losses, by source. Measured rows (after the fix): "body" is measured (the sim's overlap and the body's damage amount); "attack, not identified" is a boss hit measured as not the body, dealt when no attack was under way by the time the events were read (a shot gone on impact, or a strike on the tick its pattern ended); the named attacks are strikes measured as not the body during that pattern. Every hit in every row was dealt by the boss: no minion, object or world damage at all.
+
+| Bundle, policy | Damage taken on losses, by source |
+|---|---|
+| B spaced (measured) | body 65% (during a sweep's warning 24%, a charge 18%, no attack 13%, a fan 11%), attack not identified 31%, sweep 3%, other attack 1% |
+| B naive (measured) | body 83% (sweep 28%, charge 24%, fan 20%, no attack 7%, slam and dash combo 4%), attack not identified 10%, sweep 5%, dash combo 1% |
+| B steady (measured) | body 70% (fan 24%, sweep 18%, charge 14%, no attack 11%, dash combo 4%), attack not identified 21%, sweep 8%, charge 1% |
+| A spaced (measured) | body 62% (no attack 23%, sweep 16%, charge 15%, fan 8%), attack not identified 36%, other strikes 3% |
+| A naive (measured) | body 78% (sweep 25%, fan 22%, charge 18%, no attack 13%), attack not identified 17%, sweep 4%, charge 1% |
+| B spaced (guessed, before) | contact 31%, unlabelled 24%, sweep 19%, fan 13%, charge 11%, projectiles 1% |
+| B naive (guessed, before) | sweep 31%, fan 24%, charge 18%, unlabelled 12%, contact 11%, rain 3%, dash combo 2% |
+| B steady (guessed, before) | sweep 25%, fan 18%, unlabelled 16%, contact 16%, charge 16%, dash combo 4%, other 3% |
+
+What it says: still no win: 0 of 99 tries on this build (38 before the label fix, 61 after), and 0 of 209 across the four rounds. The best try is steady on B, which left the boss at 25% after 51 s. The measured labels change the picture of round 3: what the guess called "sweep", "fan" and "charge (touching)" is, for most of it, the boss's body, hit while that attack's warning was showing. The body is 62 to 83% of all damage taken, on both bundles and under every policy. The real attacks (sweep strikes, shots) are 17 to 38%.
+
+What kills the player now:
+- *naive*: the body, 83%. A trace of one try on B (`--trace`) shows how: the person walks up to weapon reach while the boss, after a charge, walks back toward them; the two close at once, and the person's 0.2 s lateness in stopping carries them inside the body. The width floor works as designed (for Metastable at scale 2 and Sparky at speed tier 3 the body harms within about 1.6 tiles of its middle, about 0.4 inside its 2-tile half-width), but that still leaves a harmful core that a person running up meets. Then charges that start right next to the player (no run-up to jump over), 24%. It loses about 4 health a second and lasts 27 s; to win it needs about 58 s at its rate of hits.
+- *steady*: the body, 70%, the same way, but it loses health more slowly (2.7 to 3.1 a second against naive's 4.0 to 4.2) with the same movement; why fewer swings cost less health is not measured here (likely each swing holds the player in place a moment). It deals less damage a second, so it ends at about the same boss health, but its best tries (25%, 30%, 34% left) are the closest any scripted player has come.
+- *spaced*: the body, 65%, and unidentified attacks, 31%. It attacks six times a try and leaves the boss at 75 to 91%; spacing alone does not keep it out of the body.
+- *A* (shipped multipliers) is the same at half the damage: the fights last twice as long and the boss's four times the health is never close.
+
+The next smallest change (not made):
+- *In the policy's realism*: count the boss's own approach when walking up. A person who sees the boss coming stops earlier: stop where the gap closes to reach at both speeds within the stop lateness, instead of only one's own. This is the one mechanism behind most of the body damage in naive and steady, and a person does it without planning. It is a change to the policy, so it is a new round, not a fix.
+- *In the game's fairness*: a tall boss's body that is not charging or dashing could harm only when the boss moves into the player, not when the player walks into a standing or warning boss (as the side wall's margin does for walls), or the stalking stop distance could hold while the player approaches as well as while the boss does. Either removes the "walked into it at reach" hits; the first is the smaller change and leaves charges as they are.
+
+No win screenshot exists; the mid-fight screenshots of this round were not kept.
+
 ### What was found on the way (and changed)
 
 - **Each imperfection alone must not decide a fight.** First version: a reversal kept moving the old way for the latency, and a dodge not chosen well was any of four other plans; either alone turned fights the mid bot won comfortably into losses. Now a reversal stops first, a start from rest takes half the latency, and a poorer dodge is the second or third best plan. Ablation on both fixture bosses: each component alone costs one win in six; together they give practised 4/6, average 2/6, newcomer 0/6 at the first try on a boss the mid bot beats 6/6.
