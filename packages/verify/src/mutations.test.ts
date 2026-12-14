@@ -528,6 +528,14 @@ const cases: Case[] = [
     want: [{ code: "quest.action_spent", severity: "warn", path: "dialogues[0].nodes[0].do[0]" }],
   },
   {
+    // #98: a chest with neither an item nor a flag gives and does nothing.
+    name: "a chest with no item and no flag", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "bare_box", type: "chest", name: "Bare Box", region: "lowmarsh" }));
+    },
+    want: [{ code: "object.chest_empty", severity: "error", path: /^objects\[\d+\]\.item$/ }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
