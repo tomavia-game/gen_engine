@@ -91,7 +91,7 @@ export function spentAdvances(spec: GameSpec): SpentAdvance[] {
 export function checkSpentAdvances(ctx: Ctx): void {
   for (const s of spentAdvances(ctx.spec)) {
     ctx.add("quest.action_spent", `${s.list}[${s.index}]`,
-      `advance_quest ${s.quest} in the greeting of ${s.npc}, whom a talk stage of that quest names: talking passes that stage, and every other stage of the quest passes by its own objective, so the action only skips play.`,
+      `advance_quest ${s.quest} in the greeting of ${s.npc}: talking to ${s.npc} already passes this stage; the engine ignores the action there, and on any other stage it would only skip one that passes by its own objective.`,
       "Remove the action; the talk stage completes when the conversation opens.");
   }
 }

@@ -78,6 +78,7 @@ describe("spent conversation actions (#35)", () => {
     const spec = shaped([stage({ type: "collect", ref: "letter_fen", n: 1 }, "Find Fen's letter"), stage({ type: "talk", ref: "postmaster_ode" }, "Talk to Ode")]);
     spec.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(advance);
     expect(spent(spec).length).toBe(1);
+    expect(spent(spec)[0]!.message).toMatch(/talking to postmaster_ode already passes this stage; the engine ignores the action there/);
     expect(adv(compiled(spec), "ode_talk")).toEqual([]);
   });
 });
