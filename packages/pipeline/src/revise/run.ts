@@ -642,7 +642,7 @@ function proofLines(spec: GameSpec, report: { human?: { line?: string } } | unde
   return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
     const name = spec.bosses.find((b) => b.id === id)?.name ?? id;
     const t = Math.max(1, Math.round(c.result!.tries));
-    return `Checked for this game's players: ${name} is beaten in about ${t} ${t === 1 ? "try" : "tries"}.`;
+    return `Our test player beat ${name} in about ${t} ${t === 1 ? "try" : "tries"}.`;
   });
 }
 
