@@ -27,8 +27,10 @@ import { worldStage } from "./dynamic/world";
 import { playtestStage } from "./dynamic/playtest";
 import { injectStage } from "./dynamic/inject";
 import { balanceStage } from "./dynamic/balance";
+import { choicesStage } from "./dynamic/choices";
 
-export const DYNAMIC_STAGES: VerifyStage[] = [worldStage, playtestStage, injectStage, balanceStage];
+// "choices" (#36): every option of a final choice played from the main run's own situation.
+export const DYNAMIC_STAGES: VerifyStage[] = [worldStage, playtestStage, injectStage, choicesStage, balanceStage];
 
 export function registerDynamicStage(stage: VerifyStage): void {
   if (stage.kind !== "dynamic") throw new Error(`registerDynamicStage: ${stage.name} must have kind "dynamic"`);
