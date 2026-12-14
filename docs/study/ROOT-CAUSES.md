@@ -816,6 +816,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not covered:** a reach stage across a large world and a boss phase (`bossSeconds`) still have fixed caps. In `top_arena` every calm beat (rest included) is placed in the yard and every fight in the arena, so moving the rest beat between the last waves and the boss in compile would change nothing; a quiet moment before a held boss would be a sim or worldgen change (a heal or grace when the held boss wakes).
 - **Round C:**
 
+### none: a seed fails on the walk back through a hazard room (detective evidence record)
+- **Seen in:** the detective evidence record of stream L's Milestone 2 (`packages/pipeline/smoke-results/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am.json`), recompiled with the questioning stages; seed 1234 (the recorded one); severity minor; area verify (bot)
+- **Symptom:** the mid bot finds the Pearl Clasp in the Wine Cellar, then stalls for 90 s at (75, 34.5) while working on stage 12 ("Talk to Mr. Penrose at the Penrose Suite", back in the Guest Wing): `playtest.softlock` "no progress for 90s", in region wine_cellar at the hazards beat. The ladder answers with another world seed (`code`, seed+1 wins), so the game ships on a different world than the one the creator's run made.
+- **Root cause:** not found in the time. What is known: (75, 34.5) is the west doorway of room r3 (the `hazards` room, rect 74,30 14x9) on the row-34 corridor that joins r3 to the maze room r4; the cellar's only exits are north (42,2, to the Snowy Grounds, the way the bot came in) and south (62,56, to the Hotel Lobby), and the south route from r3 runs east across r3 past its hazard cells (rows 32, 35, 36; a flame jet at 82.5,35.5) to the opening at x 79-80, row 39. The questioning stages are what send the bot back out of the cellar (before them the quest ended in the Dining Room, reached without returning), so the walk back is new. Likely kin to #99 (`HAZARD_COST` 40 and `NEAR_HAZARD_COST` 2 in `packages/verify/src/dynamic/nav-top.ts`): a doorway beside hazard cells may cost more than the way round, and r3 is a `lock` room; the next step is a nav trace from (75, 34.5) to each exit on that seed.
+- **Fix:** none yet. A change to the shared bot code (nav-top.ts) needs the open-world acceptance run as well as the verify suite.
+- **Check:** to add with the fix: a playtest of the recompiled evidence record on seed 1234 that reaches stage 13.
+- **Round C:**
+
 ## sim
 
 ### #136: Nothing explains the boss's shield; the item text points to a bell outside the locked room
