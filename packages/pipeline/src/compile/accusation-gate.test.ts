@@ -37,8 +37,24 @@ describe("the accusation waits for its stages however it is reached", () => {
     expect(d.starts.find((st) => st.node === "accuse")!.if).toContainEqual(expect.objectContaining({ test: "flag", ref: readyFlag(s) }));
   });
 
+  it("a node whose only choice leads to the accusation gets one open 'Not yet.' choice to the plain line", () => {
+    const s = gateVariant("only-choice");
+    const d = s.dialogues.find((x) => x.id === "mrs_crane_talk")!;
+    const greet = d.nodes.find((n) => n.choices.some((c) => c.next === "accuse"))!;
+    const open = greet.choices.filter((c) => !c.if.some((x) => x.test === "flag" && x.ref === readyFlag(s)));
+    expect(open.map((c) => c.text)).toEqual(["Not yet."]);
+    expect(d.nodes.find((n) => n.id === open[0]!.next)!.text).toBe(NOT_YET_LINE);
+  });
+
+  it("a node that already had an open choice gets none", () => {
+    const s = gateVariant("choice");
+    const d = s.dialogues.find((x) => x.id === "mrs_crane_talk")!;
+    const greet = d.nodes.find((n) => n.choices.some((c) => c.next === "accuse"))!;
+    expect(greet.choices.map((c) => c.text)).toEqual(["I am ready to name the thief", "Not yet"]);
+  });
+
   it("(c) the logic rung keeps the gate: a flag a stage sets is not 'a condition nothing can satisfy'", () => {
-    for (const shape of ["last", "choice", "next"] as const) {
+    for (const shape of ["last", "choice", "next", "only-choice"] as const) {
       const s = gateVariant(shape);
       const out = logicFix.apply(s).spec;
       const d = out.dialogues.find((x) => x.id === "mrs_crane_talk")!;

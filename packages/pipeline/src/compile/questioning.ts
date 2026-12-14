@@ -118,6 +118,9 @@ type Node = Dialogue["nodes"][number];
 type Cond = Dialogue["starts"][number]["if"][number];
 
 /** The line a conversation falls back to while the accusation still waits (the engine's guide says where to go). */
+/** Most choices one conversation node may hold (@gen/spec). */
+const MAX_CHOICES = 4;
+
 export const NOT_YET_LINE = "Question everyone and find every clue first. Then come back to me.";
 
 /**
@@ -136,10 +139,23 @@ export function gateAccusation(spec: GameSpec, asks: { d: Dialogue; n: Node }[],
   const waits = (c: Cond[]) => c.some((x) => x.test === "flag" && x.ref === ready && x.op === "is");
   for (const d of new Set(asks.map((a) => a.d))) {
     const targets = new Set(asks.filter((a) => a.d === d).map((a) => a.n.id));
+    // The plain "not yet" line, made once per conversation when something needs it.
+    const notYet = (): string => {
+      const who = spec.npcs.find((p) => p.dialogue === d.id)?.id ?? d.nodes[0]?.who ?? "narrator";
+      if (!d.nodes.some((x) => x.id === "not_yet")) d.nodes.push({ id: "not_yet", who, text: NOT_YET_LINE, emote: "neutral", next: "end", choices: [], do: [] } as unknown as Node);
+      return "not_yet";
+    };
     for (const st of d.starts) if (targets.has(st.node) && !waits(st.if)) st.if = [...st.if, flag()];
     for (const node of d.nodes) {
       if (targets.has(node.id)) continue;
       for (const c of node.choices) if (targets.has(c.next) && !waits(c.if)) c.if = [...c.if, flag()];
+      // A node whose every choice now waits would hold the player: nothing leaves a node with choices but a
+      // choice (logic/dialogue.ts). One open choice leads to the plain "not yet" line. A node already at the
+      // four-choice limit gives up its last waiting choice for it (the accusation stays reachable by the rest).
+      if (node.choices.length && node.choices.every((c) => waits(c.if))) {
+        if (node.choices.length >= MAX_CHOICES) node.choices.pop();
+        node.choices.push({ text: "Not yet.", next: notYet(), if: [], do: [] } as Node["choices"][number]);
+      }
       if (targets.has(node.next) && !node.choices.length) {
         const to = node.next;
         node.next = "end";
@@ -148,10 +164,7 @@ export function gateAccusation(spec: GameSpec, asks: { d: Dialogue; n: Node }[],
     }
     const last = d.starts[d.starts.length - 1];
     if (last && targets.has(last.node)) {
-      const who = spec.npcs.find((p) => p.dialogue === d.id)?.id ?? d.nodes[0]?.who ?? "narrator";
-      const id = "not_yet";
-      if (!d.nodes.some((x) => x.id === id)) d.nodes.push({ id, who, text: NOT_YET_LINE, emote: "neutral", next: "end", choices: [], do: [] } as unknown as Node);
-      d.starts.push({ node: id, if: [] } as unknown as Dialogue["starts"][number]);
+      d.starts.push({ node: notYet(), if: [] } as unknown as Dialogue["starts"][number]);
     }
   }
 }
