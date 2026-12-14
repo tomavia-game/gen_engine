@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_scarecrow_guardian",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_scarecrow_guardian",
+   "kind": "character",
+   "name": "Scarecrow Guardian",
+   "tags": [
+    "scarecrow",
+    "guardian",
+    "hero",
+    "player",
+    "farm",
+    "autumn woods",
+    "haunted",
+    "meadow",
+    "straw",
+    "harvest",
+    "pumpkin",
+    "construct",
+    "melee",
+    "blue",
+    "brown"
+   ],
+   "desc": "Playable hero: a friendly scarecrow with a stitched burlap sack face, a floppy brown hat, a patched blue coat stuffed with straw and a wooden pitchfork.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted",
+    "meadow"
+   ],
+   "file": "character/chr_scarecrow_guardian.webp",
+   "w": 1591,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 320,
+      "px": 128,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 239,
+      "y": 5,
+      "w": 236,
+      "h": 315,
+      "px": 127,
+      "py": 315
+     },
+     {
+      "x": 477,
+      "y": 5,
+      "w": 238,
+      "h": 315,
+      "px": 114,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 717,
+      "y": 30,
+      "w": 238,
+      "h": 290,
+      "px": 117,
+      "py": 290
+     }
+    ],
+    "attack": [
+     {
+      "x": 957,
+      "y": 26,
+      "w": 342,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1301,
+      "y": 26,
+      "w": 290,
+      "h": 294,
+      "px": 165,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.83,
+   "colors": [
+    "#774628",
+    "#371909",
+    "#a6673a",
+    "#e8ba76",
+    "#676a69"
+   ],
+   "roles": [
+    "hero",
+    "construct",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scarecrow_guardian#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:20.336Z"
+}

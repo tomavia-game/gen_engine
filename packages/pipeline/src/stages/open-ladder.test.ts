@@ -3,7 +3,8 @@ import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, 
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
+import { choiceFix, gateFix, pylonFix, settleCounts, unplayedFix, winFix } from "./repair";
+import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -322,6 +323,28 @@ describe("gates that gate", () => {
   });
 });
 
+describe("an unplayed stage of a stored game, as a model-free repair", () => {
+  it("is dropped with its actions kept, the mission stays, and the change is one plain line", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
+    const q = s.quests[qi]!;
+    const k = 1;
+    q.stages[k]!.then = [...q.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
+    const before = parseSpec(s);
+    const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
+    const r = unplayedFix(report([], [i])).apply(before);
+    const after = r.spec.quests[qi]!;
+    expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
+    expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);
+    expect(r.changes).toHaveLength(1);
+    const lines = diffSpecs(before, r.spec);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join(" ")).toContain(before.quests[qi]!.title);
+    // Nothing reported: the same spec comes back.
+    expect(unplayedFix(report([], [])).apply(before).spec).toBe(before);
+  });
+});
+
 describe("a stage that asks the player to use a pylon", () => {
   // A stored generated game ("light the four braziers" after the boss, the braziers written as pylons): a written
   // pylon cannot be hit or used, so the stage could never be done. It went unseen while the boss's death won the
@@ -367,6 +390,9 @@ describe("the last resorts agree with the finale rules (code review 4, finding 1
       const region = r.spec.regions.find((x) => x.layout !== "top_open" && x.id !== r.spec.start && fin.stages.some((st) => st.objective.ref === x.id || x.boss === st.objective.ref || x.landmarks.some((l) => l.id === st.objective.ref)));
       const ways = r.spec.regions.flatMap((x) => x.connections.filter((c) => c.to === region?.id && x.id !== region?.id));
       for (const c of ways) expect(c.gate?.kind, `${step.name}: ${JSON.stringify(c)}`).toBe("quest");
+      // Taken again on its own result, the step finds nothing to open: the plain seal bars nothing, so the ladder
+      // moves on instead of opening the same way over and over (a stored game spent its whole budget that way).
+      if (step === openWayStep) expect(step(r.spec, rep).kind, "second openWayStep").toBe("none");
       // And nothing else blocking is left: an act emptied by the cuts is gone, no companion waits for a cut mission
       // (a checklist miss is a design goal the ladder reports, never a blocker).
       expect(errors.filter((i) => i.code !== "checklist.fail").map((i) => `${i.code} ${i.path}`), `${step.name} leaves`).toEqual([]);

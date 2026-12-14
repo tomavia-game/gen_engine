@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_racing_hover_bike",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 417/351/203/346/402 differ too much"
+ ],
+ "assets": [
+  {
+   "id": "veh_fb_racing_hover_bike",
+   "kind": "vehicle",
+   "name": "Racing Hover Bike",
+   "tags": [
+    "racing",
+    "hover",
+    "bike",
+    "vehicle",
+    "scifi",
+    "future",
+    "fast",
+    "red",
+    "orange",
+    "white",
+    "glowing",
+    "long",
+    "low",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: long low racing hover bike with no wheels, a red and white fairing, a small windscreen and one glowing orange thruster at the back, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_racing_hover_bike.webp",
+   "w": 1538,
+   "h": 270,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 270,
+      "px": 78,
+      "py": 270
+     },
+     {
+      "x": 158,
+      "y": 43,
+      "w": 235,
+      "h": 227,
+      "px": 118,
+      "py": 227
+     },
+     {
+      "x": 395,
+      "y": 140,
+      "w": 359,
+      "h": 130,
+      "px": 180,
+      "py": 130
+     },
+     {
+      "x": 756,
+      "y": 46,
+      "w": 244,
+      "h": 224,
+      "px": 122,
+      "py": 224
+     },
+     {
+      "x": 1002,
+      "y": 10,
+      "w": 150,
+      "h": 260,
+      "px": 75,
+      "py": 260
+     }
+    ],
+    "top": [
+     {
+      "x": 1154,
+      "y": 128,
+      "w": 384,
+      "h": 142,
+      "px": 192,
+      "py": 71
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 270,
+      "px": 78,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.905,
+   "colors": [
+    "#c84935",
+    "#482519",
+    "#965a38",
+    "#e7c6a9",
+    "#89342a"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_racing_hover_bike#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:17.574Z"
+}

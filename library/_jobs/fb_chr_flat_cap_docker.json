@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_flat_cap_docker",
+ "group": "fb_folk_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_flat_cap_docker",
+   "kind": "character",
+   "name": "Dockside Worker",
+   "tags": [
+    "dockside",
+    "worker",
+    "npc",
+    "adult",
+    "man",
+    "period",
+    "pedestrian",
+    "dock",
+    "harbor",
+    "noir",
+    "1930s",
+    "grey",
+    "broad",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: a broad adult man dock worker of the 1930s in a grey flat cap, a collarless shirt with rolled sleeves, braces and heavy boots, a coil of rope over one shoulder.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_flat_cap_docker.webp",
+   "w": 1125,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 144,
+      "h": 320,
+      "px": 80,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 146,
+      "y": 14,
+      "w": 193,
+      "h": 315,
+      "px": 100,
+      "py": 315
+     },
+     {
+      "x": 341,
+      "y": 14,
+      "w": 201,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 544,
+      "y": 8,
+      "w": 201,
+      "h": 321,
+      "px": 81,
+      "py": 321
+     },
+     {
+      "x": 747,
+      "y": 0,
+      "w": 193,
+      "h": 329,
+      "px": 83,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 942,
+      "y": 16,
+      "w": 183,
+      "h": 313,
+      "px": 99,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.678,
+   "colors": [
+    "#655a58",
+    "#e3a878",
+    "#472916",
+    "#684429",
+    "#e3c9a8"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_flat_cap_docker#0",
+    "batch": "fb_folk_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:17.509Z"
+}

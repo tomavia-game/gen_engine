@@ -36,9 +36,10 @@ import { applyTextFixes } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
+import { reconcileQuests } from "../text/final";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { dropUnplayed, finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
@@ -793,6 +794,25 @@ export const winFix: Fix = {
     return { spec: s, changes: [`win: ${was} became finishing the finale ${finale.id}`] };
   },
 };
+
+/**
+ * Story stages a playtest saw pass in the moment they began (`playtest.open_stage_unplayed` in `report`) are
+ * dropped and what they did moves to the stage they passed with (open-ladder.ts, dropUnplayed); the mission
+ * stays. Model-free, for the places that verify a stored game again (a revision, reverify): the defect was in
+ * the game as published. The report must be of the spec passed to `apply`.
+ */
+export function unplayedFix(report: VerifyReport): Fix {
+  return {
+    name: "unplayed",
+    apply(spec) {
+      const s: GameSpec = JSON.parse(JSON.stringify(spec));
+      const changes = dropUnplayed(s, report);
+      if (!changes.length) return { spec, changes: [] };
+      reconcileQuests(s, spec);
+      return { spec: parseSpec(s), changes };
+    },
+  };
+}
 
 /** An activate stage pointed at a pylon: the pylon becomes a torch (compile/prune.ts, lightPylons). */
 export const pylonFix: Fix = {

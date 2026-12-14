@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_line_cook",
+ "group": "fb_folk_regional",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_line_cook",
+   "kind": "character",
+   "name": "Tiny Line Cook",
+   "tags": [
+    "tiny",
+    "line",
+    "cook",
+    "hero",
+    "player",
+    "village",
+    "castle",
+    "candyland",
+    "kitchen",
+    "chef",
+    "ladle",
+    "food",
+    "humanoid",
+    "melee",
+    "red"
+   ],
+   "desc": "Playable hero: a short cheerful adult woman cook with a lined face in a white jacket and a tall white hat with a red neckerchief, holding a big steel ladle and a pot lid as a shield.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "character/chr_line_cook.webp",
+   "w": 1426,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 187,
+      "h": 320,
+      "px": 90,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 189,
+      "y": 4,
+      "w": 197,
+      "h": 316,
+      "px": 92,
+      "py": 316
+     },
+     {
+      "x": 388,
+      "y": 4,
+      "w": 198,
+      "h": 316,
+      "px": 90,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 588,
+      "y": 25,
+      "w": 220,
+      "h": 295,
+      "px": 103,
+      "py": 295
+     }
+    ],
+    "attack": [
+     {
+      "x": 810,
+      "y": 19,
+      "w": 334,
+      "h": 301,
+      "px": 101,
+      "py": 301
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1146,
+      "y": 13,
+      "w": 280,
+      "h": 307,
+      "px": 181,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.84,
+   "colors": [
+    "#f2ddc3",
+    "#493426",
+    "#26160c",
+    "#d8b897",
+    "#b89779"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_line_cook#2",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:59:25.990Z"
+}

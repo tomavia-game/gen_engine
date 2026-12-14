@@ -1,8 +1,8 @@
 # Code review 5: the Milestone 1 tree before it goes to `main`
 
-2026-12-14, from 09:50 UTC. Independent readers (no part in writing the code, read-only, each given one slice and the project's rules) read the tree with the final tips of the mechanics, gallery, revise and controls streams merged (`5f7e558c`) against what is live (`f6758bc6`). The slices were chosen as the code that no reader had seen in its final form: revising and controls (reviewed once, early, in code review 1), play telemetry after the fixes of code review 3, and the simulation changes, which no reader had seen at all. Further slices (the visual plan, the regional ladder, the fixes of code review 4) are appended as their tips arrive.
+2026-12-14, from 09:50 UTC. Independent readers (no part in writing the code, read-only, each given one slice and the project's rules) read the tree with the final tips of the mechanics, gallery, revise and controls streams merged (`5f7e558c`) against what is live (`f6758bc6`). The slices were chosen as the code that no reader had seen in its final form: revising and controls (reviewed once, early, in code review 1), play telemetry after the fixes of code review 3, and the simulation changes, which no reader had seen at all. Further slices were appended as their tips arrived: the visual plan (part f), the regional ladder (part d) and the fixes of code review 4 in the open-world and difficulty streams (part e).
 
-The rulings are the lead session's. "Before the push" means the push of Milestone 1 to `main` waits for it. "Milestone 1 if small" means a tested follow-up tip by the time named to the stream, otherwise Milestone 2. Each reader's report follows the rulings word for word.
+The rulings are the lead session's. "Before the push" means the push of Milestone 1 to `main` waits for it. "Milestone 1 if small" means a tested follow-up tip by the time named to the stream, otherwise Milestone 2. Each reader's report follows the rulings word for word. One exception: in part d, finding 1, the list of the fifteen titles and the example names built from them are left out (they are the keys of `COMMON_PHRASE_NAMES` in `packages/design/src/names.ts`); nothing else in any report is changed.
 
 ## Rulings
 
@@ -64,6 +64,48 @@ Read on the visuals stream's tip `de861152` (its diff from the merged tree). No 
 | f6 | Images in flight can overshoot the dollar cap; a failed call is booked at nothing | Milestone 2. Bounded by the count cap (four images a game by default), and state images ship switched off | B |
 | f7 | A state image is used without checking its background, that it is not empty, or that its outline is near the base sprite's | Before `PIPELINE_STATE_IMAGES` is switched on anywhere (it ships off): reject and fall back to the stand-in | B |
 | f8 | A frame hitch when a wreck is first baked; textures held after a cache clear; a temporary script left in the tree | The script is removed now; the other two are Milestone 2 | B |
+
+### Part d: the regional stream's tip (waves, the ladder, text, intake)
+
+Read on `30accc67` (its difference from `a79490b2`) before it was merged. Found sound: determinism, the wave and boss bookkeeping across saves, the claim behind the one re-recorded request hash (exactly three unanswered open-world lines leave a side-view game's requests), every spec change additive, the narrow lock opening strictly narrower than the old one, a bot that reads nothing a player cannot see.
+
+| # | Finding | Ruling | Owner |
+|---|---|---|---|
+| d1 | Fifteen real titles that are also ordinary phrases are protected only when they stand alone, so a real sequel's name (the title plus one more word) passes the check and the renamer | **Before the push.** No exemption by position: the title-cased phrase is protected wherever it stands. What the issue behind it was about is the replacement: a plain stand-in ("Autumn Moon Stag"), never invented syllables | L |
+| d2 | Words such as "on my own" or "the only person" in a prompt put a line into the brief as a binding choice of the creator: no companions, allies, rivals, shopkeepers or crowds. The creator never saw or chose it | **Before the push: out of Milestone 1.** It returns as an answer the creator sees on the sheet | L |
+| d3 | The repair that removes a conversation's spent quest advance removes one that does work when the talk stage is not the current stage, and its warning says the engine ignores the action, which is false there | **Before the push.** Only when the stage current at that moment is that person's own talk stage; a test for the other order | L |
+| d4 | An arena's boss is now held until the last wave is cleared, in every game whose existing fields meet the condition; one wave enemy that cannot be killed keeps the boss away for good | Milestone 2 (the same risk a survive stage always had). The stored games that meet the condition are named in the stream's doc; the two live published games do not | L |
+| d5 | A held boss can deal contact damage on the frame it appears, to a player standing on its spawn point, with no tell | **Before the push** (a fairness floor): no contact damage until the intro has shown for at least `FAIR.minTell`; a test | L |
+| d6 | A door that is opened by its own use is now gated by the flag its own use sets, so it can never be used | In the tip if small, with a test | L |
+| d7 | An empty chest is now a blocking error, and a ladder cut can create one with no rung that mends it | **Before the push**: the chest fill runs after every cut, or the code is a warning again | L |
+| d8 | The last survive stage is given the waves of every wave region | In the tip if small: its own region's | L |
+| d9 | The repair of a choice that decides nothing can turn a mercy or flavour option into a loss on a word list alone, and the creator is not told | In the tip if small: an option loses only when the win text or the solution names another as right; every repair is a line the creator reads | L |
+| d10 | Text repairs rewrite or cut inside names ("Jumping Jack", "the Letter in a Bottle"); a cut quest's ordinary title makes the text pass drop sentences | In the tip if small: the spec's own names are never rewritten or cut | L |
+| d11 | The sim writes some instructions differently for every published game (a boss who is a person, place nouns, honorifics, plurals) | Accepted: text only | |
+
+### Part e: the open-world and difficulty fixes of code review 4
+
+Read at `4711df2b`: the open-world stream's merge (`66c69553..324de208`: the stage rule, the unplayed-stage check, the finale settling, compile's stage drops, the pylon repair) and the difficulty stream's merge (`324de208..e43e5bbe`: the review 4 fixes in the human stage). Found sound: determinism and old saves under the stage rule (a record without the new field is played to the old rule), the guide's wording for each stage kind, the Interact rule and the bot's fallback (a person pressing Interact gets the same result), no clock or random reads in the simulation or the generator, a job cannot pass the worker's 900 s, balance does not compound across runs, and a game that no bot won does not ship. The lead verified e6 and e7 in the code before ruling.
+
+| # | Finding | Ruling | Owner |
+|---|---|---|---|
+| e1 | When compile or the ladder drops a mission's first stage, that stage's completion actions run only when the new first stage is done, not when the mission is taken: a package the first stage handed over arrives after the delivery it was for | **Before the push.** A first stage that has completion actions is not dropped, or its actions move to the new first stage's begin; a test | K |
+| e2 | An unplayed stage in a one-stage mission has no repair, so the job fails | Not live: in the tip that was merged (`683d0802`) the code is a warning. It goes with the return of the error in Milestone 2 | K |
+| e3 | The plain-finale rungs, the cut of optional content and the clean-up block do not settle the finale's seal, so a job can end on `open.finale_open` after the ladder's own step; what settling changes is not told to the creator | Milestone 1 if small, with the ladder's results over the stored open worlds as evidence either way; otherwise Milestone 2 and a line in the Milestone 1 plan | K |
+| e4 | A fight chain the time purse cut is left out of the judgement, and a chain can only be cut after a loss, so the seeds that remain are mostly winners: the verdict leans to "ok" and the boss is not eased | **Before the push.** A boss judged on fewer seeds than asked, where a cut chain had not won, is never "ok": the cut chain's losses count, or the result is unproven and the creator's line says the fight was only partly tested | G |
+| e5 | With the whole-verify budget at 30 s, a regional job with 20 to 30 s left skips its playtests and ships on static checks alone, where it was played before | **Before the push.** The decision to skip the playtests keeps the old threshold; the larger number only plans the rungs that include the human stage | G |
+| e6 | The pylon repair turns a pylon into a torch, but a torch with no flag starts lit and can never be used, so the stage stays impossible while the static check passes | **Before the push.** The converted torch starts unlit; a test on a pylon that has no flag, played by the simulation | K |
+| e7 | Compile drops every stage that asks for a count of the game's currency, whatever the player holds ("Earn 500 coins" in a game that starts with none) | **Before the push.** Only a count the player is sure to hold when the stage begins | K |
+| e8 | The stage rule changes published open worlds at play time: a talk needs a fresh conversation, a reach needs the player there, so a person who has died or stands behind a closed gate no longer passes from memory. Unconfirmed | The replay gate's lines for the stored open worlds and the check of every published game after the deploy are the evidence; a game that was won before and is not now is named in `docs/feedback/replay/README.md` with its cause | K, lead |
+| e9 | Rules that name a stage number are not renumbered when a stage is dropped; a rule for the last stage never fires | Milestone 2 | K |
+| e10 | A drop carries two world begin actions at most and loses the rest without a line; the ladder's drop moves begin actions to a place where spawns are no longer the mission's own | Milestone 2 | K |
+| e11 | Two talks in a row with one person are still merged, although each is now a real conversation | Milestone 2 | K |
+| e12 | When the clock cuts a later boss, the creator's line names only the boss that was measured and reads as if the game was played through | **Before the push** if it is a clause in the line | G |
+| e13 | The clock is not bounded on a revision or a reverify, and several loops inside the stage are not gated by it | Milestone 2 | G |
+| e14 | The sheet's help says the game is playtested at the chosen level; in an open world a steady bot plays the story missions | **Before the push**: one sentence that is true for both kinds of game | G |
+| e15 | A region message can show a stale multiplier; the stream's doc calls the floor relative and the code's is absolute | Milestone 2; the doc is corrected now | G |
+
+Also from this stretch, not from the reader: a faction escape stage under the new rule needs the player to really get away, and the bot is given no movement for it, so it softlocks after 60 s (the stored city game `flesh-f/make_gta.json`, seed 1234, mission "Ride Out"; found by the mechanics stream). Owner K: a bot skill if small, otherwise first in Milestone 2.
 
 ## The reports, as written
 
@@ -363,3 +405,292 @@ I found no blockers: nothing throws, nothing draws an invisible vehicle, and old
 - **G:** a missing state ships with a `visual.state_uncovered` issue (`plan.ts reconcileVisualIssues`), and a directional class wreck is counted only when it really is directional (`isDirectionalWreck`).
 - **Explosions:** the explosion and `destruct` events of the same tick are de-duplicated in 3D (`fx.ts` `claimed`/`remember`) and in 2D (`vehfx.ts` `BlastClaims`).
 - **Stand-in counted as matched:** I found no case of a stand-in being counted as matched, apart from finding 2.
+
+### Part d
+
+Review of a79490b2..30accc67, read from git only, at 30accc67.
+
+FINDINGS, MOST SEVERE FIRST
+
+1. MAJOR: the protected-names list is weaker for 15 real titles. CONFIRMED.
+packages/design/src/names.ts:134-150 (COMMON_PHRASE_NAMES), 185 (these names are taken out of the case-sensitive matchers), 201-210 (standsAlone).
+- The 15 titles are the keys of `COMMON_PHRASE_NAMES` in that file.
+- They now count only when they stand alone. A capitalised word straight after them, or before them (other than The/A/An/Play/Like/In/From/Of), exempts them. None of them is also in PROTECTED_NAMES (the one at line 15 is a comment).
+- Scenario: a real sequel's title (one of the fifteen followed by one more capitalised word), or one of them inside a longer place name, passes `findProtectedNames` and `renameProtected` (packages/pipeline/src/protected.ts:60-63) and can ship.
+- This breaks the CLAUDE.md rule "No existing intellectual property in game text". Only one name of round A (#107) needed the exemption. Most of the 15 are distinctive titles, not ordinary phrases.
+
+2. MAJOR: "I am alone" detection fires on common prompts, and its line is sent to the brief as a binding choice. CONFIRMED by reading the code; not run.
+packages/pipeline/src/stages/solitary.ts:10 (ALONE regex), stages/intake.ts:113, run.ts:143-147, compile/compile.ts:1005.
+- The regex matches "on my own" and "by myself" ("a game I can play on my own"), and "the only person"/"the last human" ("I'm the only person who can save the kingdom").
+- When it fires:
+  - SOLITARY_PREFERENCE is added to `preferences`. preferencesBlock (prompts/preferences.ts:40) renders it under "The creator chose these on the design sheet; they are binding". It tells the brief model: no companions, allies, rivals, shopkeepers or crowds.
+  - Compile adds a manual checklist line.
+- The creator never sees or confirms any of this on the sheet. An ordinary RPG prompt loses its cast.
+- This is a prompt change on the default models' path, triggered only by prompt words. The identity test ("a test game") does not cover it.
+
+3. MAJOR (still present; the code is unchanged in this range): `dropSpentAdvances` removes advances that do work. CONFIRMED.
+- packages/verify/src/spent.ts:30-46 flags any advance_quest Q in the conversation of an NPC named by ANY talk stage of Q, whatever the stage index. packages/pipeline/src/compile/spent.ts:11-19 deletes it.
+- The sim does run such an advance when it fires on the stage that was current when the conversation opened, if that stage is not a played one (packages/sim/src/logic/dialogue.ts:118-130; PLAYED = defeat/survive/defend/clear).
+- With stages [collect letter, talk Ode], Ode's advance passes stage 0. Compile deletes it, and the warning text ("the engine ignores this action") is false.
+- The only test (packages/pipeline/src/compile/spent.test.ts) covers just the case where the talk stage is stage 0.
+- Outcome:
+  - If the letter has no other source: the solver reports quest.stage_unreachable (an error) and the ladder cuts or fails the job honestly.
+  - If it has a source: the game ships with Ode's line ("here it is") no longer doing anything, and the player must find the letter.
+- The creator is not told: compile repairs are not in `creatorChanges`, which diffs against `built.spec` (repair.ts:216, 834).
+
+4. MAJOR (published games, not behind a new field): already-published arena games change how they play. CONFIRMED for the code path; I could not check the stored games.
+- packages/worldgen/src/top/arena.ts:108-116 marks the boss spawn dormant when all of these hold:
+  - layout is top_arena;
+  - region.boss and region.waves are set, and region.enemies is not empty;
+  - the waves beat comes before the boss beat.
+- Every one of those fields already exists, so any published game that meets this changes on its next load. The boss is absent during the waves and spawns when the last wave is cleared (packages/sim/src/logic/waves.ts:63-64; area.ts:73 on later visits).
+- No RNG draws were added, so geometry is unchanged. What changes is when the boss enters and whether it fights alongside the waves.
+- New risk for such a game: the last wave only ends when every spawned enemy is dead (waves.ts:56-68). Before, a game won by "defeat the boss" could be won with a stray wave enemy still alive (stuck, or a turret, which never hunts: waves.ts:86). Now the boss never appears and the game soft-locks. UNCONFIRMED whether any stored game has such an enemy.
+- The claim that only one stored game is affected (pumpkin-watch) cannot be checked from the repo, because stored games live outside it. Only the docs/study bundles are present: pumpkin-watch matches the condition; sky-shepherd is also top_arena but I did not check its beat order.
+
+5. MINOR: a held boss can hit the player on the frame it appears, with no tell. CONFIRMED by reading.
+- spawnBoss sets e.dmg = contact and no spawnT (boss/machine.ts:52-56). The boss spawns in logicTick, after contactDamage, at waves.ts:64.
+- On the next tick, updateBoss moves it from dormant to intro, but dmg is only zeroed inside the "intro" case on the tick after that (machine.ts:168-183). contactDamage (combat/damage.ts:215-245) runs between the two.
+- If the player stands on the boss's spawn point when the last wave dies (likely, since the waves are fought in the same arena), they take contact damage and knockback without a telegraph. That breaks the "nothing hostile appears on top of the player" floor.
+- Fix: give the woken boss spawnT, or zero dmg in startFight.
+
+6. MINOR: the story-door gate (#66) can lock a door behind itself. CONFIRMED in compile and solver; whether the ladder recovers is UNCONFIRMED.
+- packages/pipeline/src/compile/storydoors.ts:12-23 gates every door that any rule, stage `then` or conversation `open`s.
+- When the `open` is fired by interacting with that same door (a rule on interact, or a stage whose objective is to use the door), the door can no longer be used: canUse needs no gate (sim/objects/index.ts:207), and the solver also needs the gate open (solver/search.ts:216-221). So the flag is never set.
+- The job then depends on the ladder's open_here removing the gate again. Its creator line would describe a flag gate the creator never wrote.
+
+7. MINOR: chests with no item are now a blocking error, with no code fix in the ladder. Whether any rung removes such chests is UNCONFIRMED.
+- packages/verify/src/codes.ts:52 makes object.chest_empty severity "error" for a chest with neither item nor flag; fixes.ts:31 counts it as blocking.
+- `pruneDangling` blanks objects[i].item when an item is cut (compile/prune.ts, else-branch near line 85). A ladder step that removes an item can therefore create this error itself.
+- A decorative empty chest that used to ship harmlessly now fails the job unless the model rounds fix it.
+
+8. MINOR: the #108 rule can make the last survive stage demand waves from every wave region. CONFIRMED in code.
+- packages/pipeline/src/compile/waves.ts:52-56 gives the main quest's last survive stage all waves left across EVERY wave region (the pool sums all regions).
+- In a game with waves in two regions, "Survive N waves" in one region then needs the other region's waves too. The sim only ends the stage early once no waves remain anywhere (sim/logic/quests.ts:96-100).
+- If the second region is reached only after this quest step, the stage stalls. The bots would catch it, so the job ladders or fails rather than shipping, but it is a regression for multi-region wave games.
+
+9. MINOR: the deciding-choice repair (pre-existing, unchanged here) can turn a flavour or mercy choice into a loss, and the creator is not told. CONFIRMED.
+- packages/pipeline/src/compile/deciding.ts:19: the BAD regex includes "escape", "slips", "innocent", "false" and "lost".
+- On the winning quest's choice stage whose outcome flags nothing reads, "Let the fox escape" or "Declare him innocent" become lose options, with only a partial guard when the win text names someone.
+- It never leaves every option losing: decide() returns null when all options are bad.
+- Its change is a compile repair or a ladder fix note, not a `creatorChanges` line.
+
+10. MINOR, text:
+- noJump (pipeline/src/text/templates.ts:155) rewrites every "jump" in dialogue, signs, hints and barks of a top-view game without vault. Names get corrupted ("Jumping Jack" becomes "Dodging Jack", "Jump Boots" becomes "Dodge Boots"), and "Jump over the pit" becomes "Dodge over the pit", which is wrong if a roll cannot cross pits.
+- questTitleTemplate (templates.ts:98-100) cuts at the first " in/at/on ", so "Bring the Letter in a Bottle to Ode" becomes "Bring the Letter", which misnames the item.
+- Cut quests' titles are now counted as stale names (verify/src/text.ts:633). An ordinary imperative title ("Talk to Ode") makes the text pass drop any sentence containing it.
+
+11. INFO, published-game text:
+- packages/sim/src/guide/names.ts:19-20 (bossIsPerson) and packages/spec/src/words.ts (ROLES/roleOwned, new PLACE_NOUNS and HONORIFICS, the plural-label rule) change the instructions the sim writes for every published game, open worlds included.
+- These are text only; no mechanics change. Examples: "Defeat Victor Krall", "the Clock Face", "Relay Masts".
+
+CHECKED AND FOUND SOUND
+
+- Determinism (Q2): no Math.random, Date.now, performance.now or new RNG use in sim or worldgen.
+  - The new loops go over arrays (area.spawns, b.spawns) in fixed order.
+  - The worldgen change only sets `dormant` after placement, with no rng draws, so geometry is identical.
+  - The wave code's existing g.rand is untouched.
+- Waves and boss consistency: the worldgen condition (arena.ts:113) and the sim condition (waves.ts:40, waveRegions) both need waves and enemies, so a held boss is always woken.
+  - Save and load: mem.objs.waves.done is persisted, and area.ts:73 respawns the boss.
+  - inject.ts:82-88 only changes verify replays.
+  - Guide targets handle dormant bosses (guide/places.ts:89-91).
+  - verify's bossHeldForWaves (verify/src/waves.ts:184-190) matches the worldgen rule.
+  - FAIR: projectile speed and boss recovery code are untouched; waves end before a held boss arrives, so there are no minion interactions.
+- Default models' path (Q4), confirmed by reading 72808294 and the prompt code:
+  - onboarding.ts:606-609 removes open_world from the structure options only when there is no family and recipe.view === "side". layoutAsked then becomes false, and camera, size and features are no longer asked (onboarding.ts:619-645).
+  - designChoices (pipeline/src/authoring/axes.ts:420-445) turns each asked question into one answer line; regional games get no extra Camera/World size lines (axes.ts:461-467). So exactly three lines leave the side-view requests. top_lanternfox's hash is unchanged, which rules out other shared prompt changes, and the fe3a4937 prompt sentence is fully reverted (no diff under prompts/ except mature.ts).
+  - Other changes that alter prompts outside the fixtures:
+    - the open-world length answer now carries a new hint ("About thirty to forty-five minutes…", onboarding.ts:613; #117). It is deliberate, but no identity test covers open worlds.
+    - the solitary line (finding 2).
+    - mature keywords no longer treat "detective" as policing (prompts/mature.ts:68).
+    - Top-view and "any"-view genres are unaffected, and open worlds still get their camera, size and features lines.
+  - No raw balance numbers were added to prompts or schemas. The minutes in the length hint are length, not balance.
+  - The new compile passes (wave treasure removal, last survive stage, fillEmptyChests, gateStoryDoors, clause clip, solitary checklist) can change a default game's compiled spec when triggered. The fixtures do not trigger them, and their spec hashes are unchanged.
+- Contract (Q9): all spec changes are additive.
+  - New: sentences.ts (splitSentences, firstSentence, endsCutOff, clipText), bossIsPerson, an optional second parameter on bossInSentence, PACE in tuning.ts, and an export in index.ts.
+  - No existing field was renamed or removed, and no existing tuning number changed.
+  - OPEN_LENGTH_MINUTES moved to @gen/design with the same values and is re-exported from axes.ts.
+- Ladder (Q6):
+  - open_here (pipeline/src/stages/locks.ts:25-52) is strictly narrower than the existing openFix and comes before it, so it adds no new way to skip quests. Like openFix it opens flag and quest gates too, including compile's story-door gates.
+  - Creator lines are written for opened ways and doors (changes-lost.ts:119-150) and for cut keys (changes.ts:35-39). Plate and push-block removals and leftover tidies only go to run notes and ladder fixes.
+  - deadLocks never removes a key that a gate, quest, rule or condition still names.
+  - pace (stages/pace.ts) only warns and adds one plain creator line, appended after the 12-line cap.
+  - leftovers re-homes or removes only what this step left behind.
+- Bot (Q7): the hold step reads st.wave.ids, which the HUD view also exposes, and hunts the nearest enemy. lineClear uses tile solidity. Hazard routing only changes path costs. None of it reads hidden timers or dodges perfectly, so it does not make the bot superhuman.
+- Not checked: stored games outside the repo, the open-world acceptance run, and anything that needed running code.
+
+### Part e
+
+Review of merges K (66c69553..324de208) and G (324de208..e43e5bbe). All code was read at 4711df2b with git show. Nothing was run.
+
+FINDINGS, most severe first
+
+1. MAJOR: when the ladder drops a first stage, that stage's completion actions now run late. CONFIRMED by reading.
+   - Where: packages/pipeline/src/stages/open-ladder.ts:345-351 (dropUnplayed, k == 0). It does `next.then = [...st.then, ...next.then]`.
+   - The same timing is in compile's dropStage (packages/pipeline/src/compile/open/sense.ts:41-44). For si = 0, `prev` falls back to `next`, so the first stage's `then` is prepended to the new first stage's `then`. Two callers hit this:
+     - dropRouteToGiver (sense.ts:133). It has no "then must be empty" guard, unlike closeMissions' talk and reach drops.
+     - settleHeldCollects (sense.ts:183) when si == 0.
+   - Why it is wrong: the dropped stage passed the moment the mission was taken, so its `then` ran at accept time. After the drop it runs only when the new first stage is finished.
+   - Scenario: "Go to Rook's Garage" (where the mission is taken) has then: give_item package. Stage 2 is "deliver the package to Pier Four". After the drop the package is handed over only once the delivery is done, so stage 2 cannot be done.
+   - The bot then fails a mission it had won. The ladder softens, simplifies or cuts it (possibly a story mission), or the job fails.
+   - Test gap: open-ladder.test.ts only checks `begin` for the k == 0 case. The fix is to move a dropped first stage's `then` into the new first stage's `begin`.
+
+2. MAJOR: `playtest.open_stage_unplayed` on a one-stage mission has no repair, so the job fails. CONFIRMED by reading.
+   - dropUnplayed skips missions with fewer than 2 stages (open-ladder.ts:342). openStep then finds no fault, because the mission was won, and returns "none", so the loop breaks (repair.ts:536-538).
+   - surePath cuts only unproven story missions, and this one is proven. stripStatic ignores `playtest.*` codes.
+   - The code is an error (codes.ts:240), so openVerdict keeps failing and the job throws (repair.ts:617-624).
+   - Ways to get there: a one-stage story mission or finale whose stage is a reach of where the player stands, a collect of items the bot already holds, a buy of something already owned, or a defeat of a boss already down.
+   - Before this merge such a game shipped; the player just got the reward on accepting.
+   - The error is also seed-dependent. For a collect, it fires because the bot happened to pick the items up earlier.
+
+3. MAJOR: the plain-finale rungs and the clean-up block skip settleFinale. Part of finding 1 of review 4 is still open. CONFIRMED path; whether the error fires depends on the game.
+   - `finish()` (open-ladder.ts:116-121) is the only place settleFinale runs. These steps do not go through it:
+     - plainFinale (open-optional.ts:323; its own pruneDangling and parseSpec only), called at repair.ts:520 and in the end rung at repair.ts:582;
+     - cutOptional (:511), settleCounts (:501), codeConsistency, cleanStatic and degrade;
+     - verifyFull applies no static code fix.
+   - Scenario: the finale's last place is a sealed tower, and its boss stands in a separate, ungated arena region. The end rung makes the finale "reach the arena, defeat the boss".
+     - finaleRegion becomes the arena, and checkFinaleSeal reports `open.finale_open`.
+     - The rung is kept, because it is judged "no worse" on unproven count.
+     - finaleHome runs only when the finale is stuck on its way, and here it is proven. So the job fails on `open.finale_open`.
+   - The same happens when cutOptional or degrade cuts a side mission that used the finale's region, because finaleSeal then stops treating the region as open on purpose. In the loop that is only cured by surePath, which also removes every gate on the way to the finale.
+   - Narrow residual case: in `plain` mode, when the finale has no quest prerequisite, finaleSeal(plain) returns null, but the non-plain check still asks for the key seal (verify/src/open/finale.ts:115, 128, 132-134).
+   - settleFinale's change lines are thrown away in finish(). A seal added, a key turned into a plain item or a win rewritten by a ladder step is never named in ladder.cut or to the creator.
+   - The ruling's "one ladder run whose finale is stuck on its way ends in a shipped game" test does not exist. The tests are step-level static checks only, and the survival case is skipped when the step changes nothing.
+
+4. MAJOR: the human stage's fight verdict is biased toward "ok" when the purse cuts chains. CONFIRMED by reading.
+   - A chain can only be marked `cut` at i > 0, after a lost attempt (fight.ts:91-101; it breaks on a win). So every cut chain is a seed that had not won yet.
+   - judgeBoss drops them (stage.ts:52) and judges the seeds that remain, which are mostly the winners.
+   - Example with 3 seeds: seed 0 wins on try 5 and uses up the purse; seeds 1 and 2 lose their first attempt and are cut. The result is judged=1, wonShare 1 and verdict "ok", so the boss is not eased.
+   - A partial judgement only adds an info-level `human.unproven` (stage.ts:298-300). It does not set `unproven`, so the report verdict stays "ok".
+   - The same holds in steerHumanBoss: when the clock passes during the first measurement, the result is still kept as "the last complete measurement (inside the window)" (stage.ts:284-286), although that measurement may be missing attempts.
+   - The creator reads "our <profile> beat X on the Nth try in a test fight". If the playthrough then loses at X, the verdict becomes unproven and ships with a `human.stuck` warning. Under the old judgement the boss would have been `human.boss_hard` and eased.
+   - Fix options: a cut chain that already lost `pass.tries[1]` attempts counts as lost; or any judged < seeds sets `unproven`.
+
+5. MAJOR: raising `fullVerifyMs` to 30 s makes regional games ship unplayed more often. CONFIRMED by reading.
+   - What reads it: FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs (repair.ts:150), plus `budgetOf(run).fullVerifyMs` at repair.ts:263.
+   - Effects:
+     - repair.ts:299: a regional job with 20 to 30 s left now skips playtests and ships "verified with static checks only". Before, it was played.
+     - Writing calls stop 35 s before the deadline but may take at least 30 s (design.ts:106-108), so arriving with under 30 s left is plausible.
+     - Rung 1 now needs 35 s left instead of 25 (:319), so there are fewer code-fix attempts. The model rung needs 70 s instead of 60 (:359), and static model rounds need 65/80 s instead of 55/70 (:263).
+   - This hits games without bosses, whose verify is about 4 s (the doc's measured median is 4.4 s).
+   - The doc's measured worst whole verify, 37.2 s, is above the new 30 s, so the number fits neither case.
+
+6. MAJOR: the pylon repair can leave the stage just as impossible. CONFIRMED by reading; how often, unknown.
+   - lightPylons (compile/prune.ts, new) changes the type to "torch" but does not give the object a flag.
+   - A torch with no flag starts lit (sim objects/index.ts:418), and `canUse` needs it unlit (:422). Fire hits also return early when it is lit (:428). So it can never be used or counted.
+   - Written pylons (defend targets) usually have no flag. The test fixture gives them `${id}_lit`, which hides this.
+   - The static check now passes (quests.ts:121 treats torches as usable), so pylonFix looks done. The bot then fails the finale stage as before (the make_minecraft regression in k-openworld.md).
+   - Also, an activate ref written as a type or prefix ("pylon", "brazier") counts `used[ref]`. A converted torch counts `used["torch"]` and its own id, never the prefix. UNCONFIRMED whether compile rewrites such refs.
+   - lightPylons and the quests.ts change also apply to regional games. This is a fix, but regional compile output and static results change. Stored regional games with such a stage now fail `quest.activate_invalid` on re-verify.
+
+7. MAJOR: compile drops every "collect N of the currency" stage, whatever the player holds. CONFIRMED by reading.
+   - Where: sense.ts:178-185. `money` is true for any collect of `progression.currency`, with no check of starting money or earnings.
+   - "Earn 500 coins to pay the debt" is removed even when the player starts with 0. A one-stage mission of that kind becomes "Talk to <giver>" (sense.ts:186-193).
+   - It is reported only as a compile fix line.
+
+8. MAJOR, UNCONFIRMED: the stage rule changes published open worlds at play time, and nothing re-proves them.
+   - The browser runs the current sim, so every published open world now needs these, though bots proved them under the old rule:
+     - a fresh conversation for each talk stage;
+     - presence at the place for each reach stage;
+     - for escape stages naming the law, stars under the bound (objectives.ts escaped). With a time_out fail, the timer now has to cover losing the stars too.
+   - The guide points the player correctly: describe.ts escape now says "Lose the police until you are under N stars". talk and reach still point at the person or place. interactNpc always signals "interact" before the mode check (logic/dialogue.ts:22), including used-up dialogue, shops, givers with offers, interiors and companions (nearby.ts interactPress defers live NPCs to the core pass).
+   - Risk remains where the person cannot be reached again: an NPC who died (npc_dies) or one behind a gate that has since closed. Under the old rule those stages passed from memory.
+   - k-openworld.md itself notes the shipped cannery-row bundle softlocks in `sals_price` under the new rule when chained (blamed on the bot). Cannot be confirmed without the stored bundles.
+
+9. MINOR: stage drops do not renumber references to stage numbers. CONFIRMED by reading.
+   - Rules `on: quest_stage, n` (vocab.ts:349; sim logic/index.ts:52) are not renumbered by dropUnplayed, mergeRepeats, dropRouteToGiver, settleHeldCollects or splitSiblingActivates.
+   - After a drop, such a rule fires one stage late, and a rule for the last stage never fires.
+
+10. MINOR: drops can silently lose or misplace begin actions. CONFIRMED by reading.
+    - dropStage (sense.ts:32-37) carries at most 2 world begin actions. The rest are lost, and all are lost when the last stage is dropped. The fix line does not say so.
+    - The sameAsk merge (sense.ts:47-50) drops the next stage's calls and text.
+    - dropUnplayed with k > 0 (open-ladder.ts:345-347) moves begin actions into the previous stage's `then`, so:
+      - spawns are no longer tagged to the mission: not removed on retry or abandon, and give_vehicle is no longer the mission's vehicle;
+      - claimFoes no longer finds them;
+      - a begin action that was waiting for another area (runBegin pending) now runs at once, wherever the player is.
+
+11. MINOR: mergeRepeats now merges talks that are no longer instant. CONFIRMED by reading.
+    - missions.ts REPEATABLE_STATE includes "talk".
+    - Under the new rule a second consecutive talk with the same person is a real second conversation, not an instant pass. Merging removes it and runs the later stage's begin actions before the first talk.
+
+12. MINOR: the creator's line hides an unmeasured boss. CONFIRMED by reading.
+    - When the clock cuts a later boss (`unmeasured`, stage.ts:270-276 and 287-292), the playthrough is not attempted, but neither `skipped` nor `unfinished` is set.
+    - The line reads only "Playtested for a tough game: our expert beat X on the second try in a test fight." It says nothing about the boss that was not measured or the game not played through.
+    - "after 1 tries" is possible (stage.ts:367).
+
+13. MINOR: the clock end is not bounded everywhere. CONFIRMED by reading.
+    - revise/direct.ts:343 and rebalance.ts:63 call runVerify without `clockMs` and with PIPELINE_HUMAN from process.env only, so finding 6(a) and finding 12 are fixed only for generation.
+    - hardEnd counts from the human stage's own start (stage.ts:252), not from the verify start, so it overshoots by however long the playtest and balance stages took.
+    - The mid-bot `playFrom` replay (stage.ts:328) is not clock-gated.
+    - The playthrough is gated by an estimate (stage.ts:347) and is then bounded only by simulated seconds.
+    - Each seed's first attempt always runs.
+
+14. MINOR: the sheet's help is the same for open worlds (finding 10, partly done).
+    - "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." is used for every game. In an open world the mid-skill bot plays, not a player of that level.
+    - The ruling asked for open-world wording ("the bot plays every story mission").
+
+15. MINOR: the region_hard message can show a stale number. Each region's message prints the enemy's multiplier at that moment; a later region can lower it further. The 0.35 floor is absolute (stage.ts, REGION_FLOOR), while the stream doc says "0.35 of what it was".
+
+ANSWERS TO THE QUESTIONS
+
+Q1, determinism and old saves: sound.
+- acts.ts and the changed sim files use no randomness, no clock and no iteration-order dependence.
+- A record without `c.since` is played to the old rule, and so is escape without stars.
+- "wait" lasts until the next playing tick, when tickStages creates the record (stages.ts, `if (!s) s = beginRecord(g, q)`). stageOf matches on stage index, so a stale record never counts.
+- "wait" cannot last forever: it ends unless the game stays out of "playing" mode.
+
+Q2: see finding 8. The guide's wording is right for each case.
+
+Q3:
+- Legitimate stages that are now errors:
+  - a collect already held: seed-dependent, and the deliver guide still finds the items;
+  - buy or own already done;
+  - a boss already down;
+  - a stage met by the previous stage's actions;
+  - a deliver followed by a talk with the same NPC: one press delivers, then signals the talk (dialogue.ts:21-22).
+- Escape is never reported, because it needs t > 0.
+- Dropping is mostly harmless, except for findings 1, 2, 9 and 10. The finale's last defeat stage can also be dropped. A quest is never left with zero stages.
+
+Q4: findings 1-3 above. The steps covered (openStep, stripStep, openWayStep, surePath, finaleHome) do settle; healCuts handles companion `after` and empty acts.
+
+Q5: findings 1, 7, 9, 10 and 11. Every compile change writes a fix line, but lost begin actions and late `then` actions are not mentioned.
+
+Q6: sound.
+- The press goes to the target when `otherInteractCloser` holds (vehicles/player.ts:80-89: target distance minus half its size is no more than the vehicle's edge distance).
+- The bot's fallback requires the Interactable prompt to be on the target (bot.ts:893), so a person pressing Interact gets the same result. It does not hide a softlock.
+
+Q7: no Math.random or clock reads in sim or worldgen, and no numbers in prompts. Regional behaviour changed only through lightPylons and the activate check (finding 6).
+
+Q8, the G findings:
+- Finding 2: done (fight.ts cut, stage.ts:52-53), but see finding 4.
+- Finding 3: done. `minutes` is set only when the playthrough was won (stage.ts:359-368); a loss sets unproven.
+- Finding 6: (a) done in verifyFull only; (b) done (boss_unmeasured is a warning); (c) done, but see finding 5; (d) done.
+- Finding 7: partial-steering cuts are now reported, though see finding 4 for the first-measurement case. A skipped playthrough is stated.
+- Finding 8: done.
+- Finding 10: partly done (finding 14).
+- Finding 12: generation path only (finding 13).
+
+Q9: a person-unbeatable boss can ship as "unproven", through finding 4 and through the documented `human.stuck` path.
+- The line is honest and plain: "... beat X on the second try in a test fight, but gave up on X after N tries when playing the whole game."
+- A game that no bot won does not ship: the pipeline's verdict requires a won playtest (fixes.ts verdict), even when boss_unmeasured is only a warning.
+
+Q10: cannot pass 900 s.
+- Worst case for a regional job: deadline 170 s + 60 s ladder grace + one verify. The human clock floor is 8 s when the time left is at or below zero.
+- Not every loop is clock-bound (finding 13).
+
+Q11: no compounding across runs. Balance is recomputed from the spec on each verify (balance.ts autoBalance), and the human stage starts from that.
+- A tough game can be steered down to boss health x0.15 and damage x0.1, and regions to x0.35.
+- The creator's line does not mention it; it is reported only as `human.balanced` (info) and `human.region_hard` / `human.boss_trivial` (warnings).
+
+Q12: finding 5.
+
+CHECKED AND FOUND SOUND
+- Stage-rule wrappers: registered after the district wrapper; regional games and quests without `mission` return "ever" (acts.ts:31-36); talk/reach are not overridden after missions/register.
+- StageWatch: the constructor ignores injected starting stages; abandoning resets it; failQuest/retry keeps the stage.
+- finaleHome, surePath and openWayStep: re-seal with a plain quest gate; the tests show none of the three finale codes on the city game.
+- healCuts: act renumbering is monotonic, so act order holds.
+- humanFight: cut chains are no longer counted as losses.
+- humanLine: "finished" appears only after a won playthrough.
+- Region easing within one run: takes the smallest multiplier from `entering`, with the absolute floor.
+- boss_unmeasured: never leads to a repair, since it is a warning.
+- The verdict's need for a won playtest blocks shipping when both the mid bot and the person profile failed.

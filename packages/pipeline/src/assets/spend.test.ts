@@ -52,7 +52,11 @@ describe("custom sprites by how central and how wrong (#61)", () => {
     const golem = cands.find((c) => c.asset.roles.includes("construct") || c.asset.roles.includes("beast") || /golem|beast|dragon|monster/.test(c.asset.tags.join(" ")));
     expect(golem, cands.map((c) => c.asset.id).join(",")).toBeDefined();
     const { images, fin } = await sprites(spec, 6, [{ slot: `boss:${boss.id}`, asset: golem!.asset.id, fit: "ok", hue: 0 }]);
-    expect(images).toContain(`sprite:boss:${boss.id}`);
-    expect(fin.resolved.slots[`boss:${boss.id}`]!.asset).toBe(`gen:boss:${boss.id}`);
+    // Two guards meet here. The matcher refuses a wrong-kind choice while the offline pick is the right kind (#56),
+    // so the boss is then a person from the library and needs no image; when the golem does stand, it is replaced (#61).
+    const got = fin.resolved.slots[`boss:${boss.id}`]!.asset;
+    expect(got).not.toBe(golem!.asset.id);
+    if (images.includes(`sprite:boss:${boss.id}`)) expect(got).toBe(`gen:boss:${boss.id}`);
+    else expect(libraryManifest.assets.find((x) => x.id === got)!.roles).toContain("humanoid");
   });
 });

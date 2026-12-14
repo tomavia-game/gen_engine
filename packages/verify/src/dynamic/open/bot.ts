@@ -883,7 +883,8 @@ export class OpenBot {
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
         if (d < reach && e && !this.driving()) {
-          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+          // The sim marks what the press goes to (Flag.Interactable): when that is the target itself, press.
+          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : e.flags & Flag.Interactable ? null : this.closerVehicle(e, d) ?? this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null;
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
@@ -898,7 +899,9 @@ export class OpenBot {
             // First a place beside the target from which the press reaches it (nearer than every vehicle's
             // edge and every other person): a giver against a wall with a scooter parked in front of her.
             const clear = g.kind === "board" ? null : this.clearSpot(e, key);
-            if (clear) {
+            // (Not for ever: a spot that looked clear and still leaves the press with a parked vehicle is given
+            // four seconds, then the vehicle is moved, below.)
+            if (clear && !(other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60)) {
               const nr = this.nav().drive(clear.x, clear.y, 0.15);
               if (nr.kind === "move") this.step(nr.input);
               else this.walkTo(clear.x, clear.y);

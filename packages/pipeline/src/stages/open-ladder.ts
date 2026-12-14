@@ -20,6 +20,7 @@
  */
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { settleFinale } from "../compile/open/seals";
+import { finaleRegion } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
@@ -511,6 +512,15 @@ function wayTo(spec: GameSpec, target: string): { from: string; to: string }[] {
   return out.reverse();
 }
 
+/** Is this gate the finale's plain seal: a quest gate, on a way into the region the finale ends in, on a mission the finale requires? */
+function plainSeal(s: GameSpec, from: string, to: string, g: { kind: string; ref: string }): boolean {
+  if (g.kind !== "quest") return false;
+  const finale = s.quests.find((q) => q.mission?.kind === "finale");
+  const region = finaleRegion(s);
+  if (!finale || !region || (to !== region && from !== region)) return false;
+  return finale.mission!.requires.some((r) => r.kind === "quest" && r.ref === g.ref);
+}
+
 /** Drop the gates on these connections (both directions) and the door objects carrying the same gate; the changes made. */
 function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
   const changes: string[] = [];
@@ -519,6 +529,10 @@ function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
       const c = s.regions.find((r) => r.id === a)?.connections.find((x) => x.to === b);
       if (!c?.gate) continue;
       const g = c.gate;
+      // The finale's seal in its plain form (a quest gate on a mission the finale requires) is open whenever the
+      // finale is offered: it bars nothing, so it is not a gate to open. Counting it made this step "open" the
+      // same way again and again after settleFinale put the seal back (a stored game: eleven steps, no change).
+      if (plainSeal(s, a, b, g)) continue;
       delete c.gate;
       // Door objects in either region holding the same gate would still bar the way.
       for (const o of s.objects) if (o.gate && o.gate.kind === g.kind && o.gate.ref === g.ref && (o.region === a || o.region === b)) delete o.gate;

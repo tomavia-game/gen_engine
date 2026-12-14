@@ -5,7 +5,7 @@
 # one of the site's eight games per IP per UTC day), and a recorded revision is never sent again.
 #
 #   scripts/study/make-round-web.sh <round> [--site URL] [--only slug,slug] [--date YYYY-MM-DD]
-#                                   [--no-revise | --revise-only] [--via web|api] [--budget MIN]
+#                                   [--no-revise | --revise-only] [--via web|api] [--api URL] [--budget MIN]
 #
 # For each scripts/study/rounds/<round>/*.json (file order):
 #   1. make: scripts/heavy.sh --browser node scripts/study/make-web.mjs (skipped when
@@ -19,14 +19,17 @@
 # screenshots uploaded for the visual check, published and version, revisions.
 #
 # The round stops, leaving the rest for another machine or day, when the site answers 429 (this
-# IP's games for today are spent) or 503 (the day's budget is spent).
+# IP's games for today are spent) or 503 (the day's budget is spent), or when the site's security
+# checkpoint answers a page load instead of the app (never retried). Games are paced: at least
+# STUDY_GAP seconds (default 20) between two games that touched the site. The scripts' own API
+# calls go to the API's own address (--api, STUDY_API, or infra/outputs.json for the live site).
 # Env: STUDY_ACCESS_CODE (the site's access code), STUDY_SITE (default site), STUDY_ROUNDS_DIR
 # (default scripts/study/rounds), STUDY_RUNS_DIR (default study-runs), STUDY_DOCS_DIR (default
 # docs/study); the last three let a test run use scratch folders. STUDY_NO_GATE=1 runs the browser
 # steps without scripts/heavy.sh (a machine without flock, or with no other agents).
 set -u
 round="${1:?usage: make-round-web.sh <round> [--site URL] [--only a,b] [--date YYYY-MM-DD] [--no-revise|--revise-only]}"; shift
-site="${STUDY_SITE:-https://gen-engine-ten.vercel.app}"; only=""; date=$(date -u +%F); revise=1; make=1; budget=30; via=web
+site="${STUDY_SITE:-https://gen-engine-ten.vercel.app}"; only=""; date=$(date -u +%F); revise=1; make=1; budget=30; via=web; api=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --site) site="$2"; shift 2 ;;
@@ -34,6 +37,7 @@ while [ $# -gt 0 ]; do
     --date) date="$2"; shift 2 ;;
     --budget) budget="$2"; shift 2 ;;
     --via) via="$2"; shift 2 ;;
+    --api) api="$2"; shift 2 ;;
     --no-revise) revise=0; shift ;;
     --revise-only) make=0; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
@@ -62,31 +66,38 @@ phase() { node -e '
 
 stop=""
 lines=()
+busy=0   # whether the game before touched the site: then wait before the next, as a person would
 for cfg in "${cfgs[@]}"; do
   slug=$(node -e 'const c=require(require("path").resolve(process.argv[1]));console.log(c.slug||"")' "$cfg")
   [ -n "$slug" ] || slug=$(basename "$cfg" .json | sed 's/^[0-9]*-//')
   [ -n "$only" ] && [[ "$only" != *",$slug,"* ]] && continue
   out="$runs/$round/$slug"; mkdir -p "$out"
+  if [ "$busy" = 1 ]; then echo "(pausing ${STUDY_GAP:-20} s between games)"; sleep "${STUDY_GAP:-20}"; fi
+  busy=0
   echo "== $slug ($(basename "$cfg"))"
   if [ "$make" = 1 ]; then
     case $(phase "$out/state.json") in
       none)
-        $gate node scripts/study/make-web.mjs "$cfg" --out "$out" --site "$site" --budget "$budget" 2>&1 | tee -a "$out/make.log"
+        busy=1
+        $gate node scripts/study/make-web.mjs "$cfg" --out "$out" --site "$site" ${api:+--api "$api"} --budget "$budget" 2>&1 | tee -a "$out/make.log"
         code=${PIPESTATUS[0]} ;;
       started)
+        busy=1
         echo "$slug: a job exists that did not end; resuming it through the API"
         cp "$cfg" "$out/config.json"
-        env $proxy_env node scripts/study/make.mjs "$cfg" --out "$out" --site "$site" --resume 2>&1 | tee -a "$out/make.log"
+        env $proxy_env node scripts/study/make.mjs "$cfg" --out "$out" --site "$site" ${api:+--api "$api"} --resume 2>&1 | tee -a "$out/make.log"
         code=${PIPESTATUS[0]} ;;
       *) echo "$slug: already $(phase "$out/state.json"), not made again"; code=0 ;;
     esac
     [ "$code" = 4 ] && stop="the site answered 429: this IP's games for today are spent"
     [ "$code" = 5 ] && stop="the site answered 503: the day's budget is spent"
+    [ "$code" = 6 ] && stop="the site's security checkpoint answered instead of the app (see the log): do not retry from this machine now"
   fi
   if [ -z "$stop" ] && [ "$revise" = 1 ] && [ "$(phase "$out/state.json")" = done ] \
      && node -e 'process.exit((require(require("path").resolve(process.argv[1])).revisions||[]).length?0:1)' "$cfg"; then
-    env $proxy_env $gate node scripts/study/revise.mjs "$out" --site "$site" --config "$cfg" --via "$via" 2>&1 | tee -a "$out/revise.log"
-    rcode=${PIPESTATUS[0]}
+    env $proxy_env $gate node scripts/study/revise.mjs "$out" --site "$site" ${api:+--api "$api"} --config "$cfg" --via "$via" 2>&1 | tee -a "$out/revise.log"
+    rcode=${PIPESTATUS[0]}; busy=1
+    [ "$rcode" = 6 ] && stop="the site's security checkpoint answered instead of the app during a revision: do not retry from this machine now"
     [ "$rcode" = 4 ] && echo "$slug: this game's revision attempts for today are spent; the rest wait for a rerun"
     [ "$rcode" = 5 ] && stop="the site answered 503 to a revision: the day's budget is spent"
   fi

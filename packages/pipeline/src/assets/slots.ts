@@ -5,7 +5,9 @@
  * looks) from `listSlots(buildWorld(spec))` in @gen/worldgen.
  */
 import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec";
+import { pronounSex, titleWords } from "./figure";
 import { buildWorld, listSlots } from "@gen/worldgen";
+import { creatureShot, headNouns, weaponShot } from "./shots";
 
 export interface SlotNeed {
   key: string;
@@ -29,34 +31,98 @@ export interface SlotNeed {
   artBiome?: string;
   /** Room pieces (`prop:<biome>:furniture:<place>`, #27): the kind of room the piece belongs to. */
   place?: string;
+  /**
+   * A named object (`object:<id>`, #60): the nouns of the thing its name says it is ("Heavy Bookcase": bookcase,
+   * bookshelf). A prop that is that thing and that the renderers can draw in the object's place wins over the
+   * mechanic's own picture; without one, the object keeps its role art.
+   */
+  thing?: string[];
+  /** The name that `thing` came from; its words count for a candidate beside the look ("Lantern Pumpkin": the pumpkin lantern before a pumpkin vine). */
+  named?: string;
+  /** The object is drawn stretched to its collider (push blocks): only a prop of about that shape can stand in. */
+  fit?: boolean;
+  /** The game's period (#89, `eraOf`): plainly present-day art is ranked down, art with the role `period` up. */
+  era?: "period";
+  /**
+   * Entity slots: the thing's own name, read by the kind check (kind.ts) and never searched. Named characters
+   * give only the titles in their name ("Mrs.", "Dr."): "Wren Pike" is not a bird.
+   */
+  name?: string;
+  /** Entity slots: what the game's other text says the thing is (pronouns: "he", "her"), for the kind check only. */
+  about?: string;
 }
 
 /** Words of a modern, neon or science-fiction game: its streets are the modern city's, not the old town's. */
 const MODERN = /\b(neon|cyber\w*|sci-?fi|science fiction|futur\w*|hologram\w*|holo|synthwave|megacity|mega-city|corporate|corporation|android|androids|modern|skyscraper\w*|high-tech|hi-tech)\b/;
-
-const WOODS = new Set(["forest", "autumn_woods"]);
+/** Haunted woods (#feedback round). */
 const SPOOKY = /\b(haunted|spooky|cursed|ghostly|eerie)\b/;
+/** The inside of a clock or a machine (#59: a grandfather clock drawn as an outdoor castle). */
+const MACHINE = /\b(clocks?|clockwork|clocktower|cogs?|cogwheels?|gears?|gearworks|machine room|engine room|boiler room|machinery|automatons?|music box)\b/;
+/** A grand house or a hotel indoors (#59: a hotel lobby drawn as battlements and cannons). */
+const MANOR = /\b(hotels?|motels?|inns?|manors?|manor house|mansions?|guest ?house|boarding house|town ?house|country house|chateau|villa|museums?)\b/;
+
+const WOODS = ["forest", "autumn_woods"];
+/** Biomes the model picks for a grand interior because it has stone halls; the words say what the place really is. */
+const HALLS = ["castle", "dungeon", "temple", "ruins", "crypt", "library"];
 
 /**
- * The art set a biome should draw from for this game's theme. The old-town `city` art (cobbles, gas lamps)
- * is the only street a regional game can name (the modern biomes are open-world vocabulary), so a neon hub was drawn as a Victorian lane (issue #27);
- * a modern or neon game's city draws the modern downtown set, which covers every world slot of it.
+ * One line per rule: a region of one of `from`'s biomes draws the `to` art set when `words` are found in the
+ * game's title, its tagline or the names of the regions of that biome (never the tone line: "a mild spooky edge
+ * at night" is a mood, not a place). `all` widens the words to the synopsis, tone, hero look and every region
+ * name, for rules about the whole game's era (a neon game's streets). `regional` rules leave open worlds alone:
+ * their castle districts are towns, and they name the modern biomes themselves.
+ */
+interface ThemeRule { from: string[]; words: RegExp; to: string; all?: boolean; regional?: boolean }
+export const THEME_RULES: ThemeRule[] = [
+  // A wood the game itself calls haunted draws the dark forest set, not the sunny one.
+  { from: WOODS, words: SPOOKY, to: "haunted" },
+  // The inside of a clock or a machine is gears, brass and pipes, not battlements under a sky.
+  { from: HALLS, words: MACHINE, to: "factory", regional: true },
+  // A hotel or a manor is a panelled interior: the library set (desks, armchairs, lamps, portraits) is the
+  // nearest the library has; the castle's halls bring cannons and battlements. Cellars stay cellars.
+  { from: ["castle", "temple", "ruins"], words: MANOR, to: "library", regional: true },
+  // The old-town `city` art (cobbles, gas lamps) is the only street a regional game can name, so a neon hub was
+  // drawn as a Victorian lane (issue #27): a modern or neon game's city draws the modern downtown set.
+  { from: ["city"], words: MODERN, to: "downtown", all: true, regional: true },
+];
+
+/**
+ * The art set a biome should draw from for this game's theme (THEME_RULES, first match wins), or undefined for the
+ * biome's own. Rule-based and conservative: only words that leave no doubt about the place.
  */
 export function themeArtBiome(spec: GameSpec, biome: string): string | undefined {
-  // A wood the game itself calls haunted (in its title, its tagline or the region's name) draws the dark
-  // forest set, not the sunny one: "a haunted forest" used to come out as a meadow by day.
-  if (WOODS.has(biome)) {
-    const named = [spec.meta.title, spec.meta.tagline, ...spec.regions.filter((r) => r.biome === biome).map((r) => r.name)].join(" ").toLowerCase();
-    return SPOOKY.test(named) ? "haunted" : undefined;
+  for (const r of THEME_RULES) {
+    if (!r.from.includes(biome) || (r.regional && spec.open)) continue;
+    const words = (r.all
+      ? [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.meta.tone, spec.player.look.tags, ...spec.regions.map((x) => x.name)]
+      : [spec.meta.title, spec.meta.tagline, ...spec.regions.filter((x) => x.biome === biome).map((x) => x.name)]).join(" ").toLowerCase();
+    if (r.words.test(words)) return r.to;
   }
-  // Open worlds name the modern biomes themselves; their `city` districts are old towns on purpose.
-  if (biome !== "city" || spec.open) return undefined;
-  const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.meta.tone, spec.player.look.tags, ...spec.regions.map((r) => r.name)].join(" ").toLowerCase();
-  return MODERN.test(words) ? "downtown" : undefined;
+  return undefined;
+}
+
+/**
+ * The object family of a biome that suits the game where the biome's own does not: a hotel's cellar is a
+ * dungeon by biome, but its chest and stairs are wood, not bone (#59). Undefined keeps the biome's own.
+ */
+export function themeObjectFamily(spec: GameSpec, biome: string): string | undefined {
+  if (spec.open || !["dungeon", "crypt"].includes(biome)) return undefined;
+  return MANOR.test([spec.meta.title, spec.meta.tagline, ...spec.regions.map((x) => x.name)].join(" ").toLowerCase()) ? "wood" : undefined;
 }
 
 const SHOOTERS = new Set(["shooter", "turret", "lobber", "sniper", "orbiter"]);
-const PROJECTILE_WEAPONS = new Set(["ranged_shot", "ranged_charge", "thrown_bomb", "boomerang", "auto_shot", "orbit"]);
+const PROJECTILE_WEAPONS = new Set(["ranged_shot", "ranged_charge", "thrown_bomb", "boomerang", "auto_shot", "orbit", "ranged_auto"]);
+
+/**
+ * Object types whose look never changes in play, or whose one look is all a player sees (a pylon is lit until it
+ * breaks and is gone), so a prop with only an `idle` frame can draw them (#60), and whose mechanic picture is
+ * another thing than the name (an obelisk for a lantern pumpkin, a stone block for a bookcase). Signs and altars
+ * are left out: their role art already is a sign or an altar, and the props that share the noun are worse ones (a
+ * broken altar, another setting's notice board). Types whose state is the mechanic
+ * (a chest open or shut, a switch, a plate, a door, a checkpoint or torch lit or not) need `on`/`off` or
+ * `open`/`closed` frames, which no plain prop has; hazards, platforms and ladders must read as what they do.
+ */
+const NAMEABLE = new Set(["pylon", "breakable", "push_block"]);
 const PROJECTILE_PATTERNS = new Set<BossAttack["pattern"]>(["fan", "ring", "spiral", "aimed_burst", "rain", "wall", "bomb_lob"]);
 
 /** Archetypes to the creature roles the library uses for them. */
@@ -74,8 +140,11 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   const firstBiome = (pred: (r: GameSpec["regions"][number]) => boolean) => spec.regions.find(pred)?.biome;
   const finalBoss = spec.win.kind === "boss" ? spec.win.ref : spec.regions.map((r) => r.boss).filter(Boolean).pop();
   const startBiome = spec.regions.find((r) => r.id === spec.start)?.biome;
+  // In a city open world the people who shoot carry guns (shots.ts).
+  const firearms = spec.open?.family === "city" || spec.open?.family === "both";
 
-  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: 100 });
+  const sexOf = castSex(spec);
+  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: 100, ...cast(spec.player.name, sexOf(spec.player.name, [])) });
   out.push({ key: slot.portrait("player"), kind: "character", text: spec.player.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.player() });
 
   // Signature enemies: the ones that appear most across regions, then the toughest.
@@ -85,43 +154,72 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   for (const e of spec.enemies) {
     const rank = ranked.indexOf(e);
     out.push({
-      key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, group: "enemy",
+      key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, group: "enemy", name: e.name,
       biome: firstBiome((r) => r.enemies.some((m) => m.enemy === e.id)),
       prefer: [...(ARCHETYPE_ROLES[e.archetype] ?? [e.archetype]), ...(e.flying ? ["flying"] : [])],
       world: false, genPriority: rank < 3 ? 60 - rank * 5 : 0,
     });
-    if (SHOOTERS.has(e.archetype)) out.push({ key: slot.projectile(e.id), kind: "projectile", text: `${e.element} projectile ${e.look.tags}`, prefer: [e.element], world: false, genPriority: 0 });
+    // What flies: a gun in the hand fires bullets, a bottle in the hand flies as a flask, else the element's shot (#88).
+    if (SHOOTERS.has(e.archetype)) out.push({ key: slot.projectile(e.id), kind: "projectile", ...creatureShot(e.look.tags, e.element, firearms, firstBiome((r) => r.enemies.some((m) => m.enemy === e.id))), world: false, genPriority: 0 });
   }
   for (const b of spec.bosses) {
     const patterns = [...new Set(b.phases.flatMap((p) => p.attacks.map((a) => a.pattern)))];
     out.push({
-      key: slot.boss(b.id), kind: "boss", text: b.look.tags, group: "boss", biome: firstBiome((r) => r.boss === b.id),
+      key: slot.boss(b.id), kind: "boss", text: b.look.tags, group: "boss", biome: firstBiome((r) => r.boss === b.id), ...cast(b.name, sexOf(b.name, [])),
       prefer: [...(b.flying ? ["flying"] : []), ...((b.look.scale ?? 1) >= 1.4 ? ["giant"] : []), ...patterns],
       world: false, genPriority: b.id === finalBoss ? 90 : 70,
     });
     if (b.phases.some((p) => p.attacks.some((a) => PROJECTILE_PATTERNS.has(a.pattern)))) {
       const el = b.phases.flatMap((p) => p.attacks).find((a) => a.element !== "none")?.element ?? "none";
-      out.push({ key: slot.projectile(b.id), kind: "projectile", text: `${el} projectile ${b.look.tags}`, prefer: [el], world: false, genPriority: 0 });
+      out.push({ key: slot.projectile(b.id), kind: "projectile", ...creatureShot(b.look.tags, el, firearms, firstBiome((r) => r.boss === b.id)), world: false, genPriority: 0 });
     }
   }
   for (const n of spec.npcs) {
-    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0 });
+    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
     out.push({ key: slot.portrait(n.id), kind: "character", text: n.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.npc(n.id) });
   }
-  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item" });
+  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item", name: i.name });
   for (const w of spec.weapons) {
     if (w.kind === "none" || w.kind === "aura" || w.kind === "heal_pulse") continue;
-    out.push({ key: slot.weapon(w.id), kind: "weapon", text: `${w.name} ${w.look?.tags ?? ""}`, prefer: WEAPON_ROLE(w.kind, w.element), world: false, genPriority: 0 });
-    if (PROJECTILE_WEAPONS.has(w.kind)) out.push({ key: slot.projectile(w.id), kind: "projectile", text: `${w.element} ${w.look?.tags ?? w.name}`, prefer: [w.element], world: false, genPriority: 0 });
+    out.push({ key: slot.weapon(w.id), kind: "weapon", text: `${w.name} ${w.look?.tags ?? ""}`, prefer: WEAPON_ROLE(w.kind, w.element), world: false, genPriority: 0, name: w.name });
+    if (PROJECTILE_WEAPONS.has(w.kind)) out.push({ key: slot.projectile(w.id), kind: "projectile", ...weaponShot(w), world: false, genPriority: 0 });
   }
   for (const o of spec.objects) {
     const biome = firstBiome((r) => r.id === o.region);
-    if (o.look) out.push({ key: slot.object(o.id), kind: "prop", text: o.look.tags, biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });
+    const named = NAMEABLE.has(o.type) && o.name ? headNouns(o.name) : [];
+    if (o.look) out.push({
+      key: slot.object(o.id), kind: "prop", text: named.length ? `${o.name} ${o.look.tags}` : o.look.tags, biome, role: o.type, prefer: [o.type], world: true, genPriority: 0,
+      ...(named.length ? { thing: named, named: o.name, ...(o.type === "push_block" ? { fit: true } : {}) } : {}),
+    });
     // Spec objects are drawn with their type's generic look when they have none of their own.
     if (biome) out.push({ key: slot.objectType(o.type, biome), kind: "prop", text: o.type.replace(/_/g, " "), biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });
   }
   followBoss(spec, out);
   return dedupe(out);
+}
+
+/** Every string in a value, depth first. */
+function strings(v: unknown, out: string[] = []): string[] {
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) for (const x of v) strings(x, out);
+  else if (v && typeof v === "object") for (const x of Object.values(v)) strings(x, out);
+  return out;
+}
+
+/**
+ * The sex a named character's own text gives it (issue #57: "Pim wants the full set for her garage wall", Pell
+ * "after you free him"), read once per spec: its bible, then sentences that name it and no other character.
+ */
+function castSex(spec: GameSpec): (name: string, own: string[]) => "f" | "m" | undefined {
+  const text = strings({ quests: spec.quests, dialogues: spec.dialogues, npcs: spec.npcs.map((n) => n.dialogue), items: spec.items, text: spec.text, brief: spec.brief });
+  const names = [spec.player.name, ...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name)].filter((x): x is string => !!x);
+  return (name, own) => (name ? pronounSex(name, own, text, names) : undefined);
+}
+
+/** The kind-check words of a named character: the titles of its name and the sex its text gives it. */
+function cast(name: string | undefined, sex: "f" | "m" | undefined): Pick<SlotNeed, "name" | "about"> {
+  const titles = name ? titleWords(name) : "";
+  return { ...(titles ? { name: titles } : {}), ...(sex ? { about: sex === "f" ? "she" : "he" } : {}) };
 }
 
 /**
@@ -188,7 +286,10 @@ export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: str
         break;
       case "landmark": {
         const hit = landmarks.get(a);
-        w({ kind: "prop", text: hit ? `${hit.l.name} ${hit.l.tags}` : a.replace(/_/g, " "), biome: hit?.biome, prefer: ["structure", "building"] });
+        // A named sight is drawn by the thing its name says when the library has one ("Long Table", "Front Desk"),
+        // else the place's own structures (#59: a hotel's front desk, safe and fireplace were all battlement walls).
+        const thing = hit ? headNouns(hit.l.name) : [];
+        w({ kind: "prop", text: hit ? `${hit.l.name} ${hit.l.tags}` : a.replace(/_/g, " "), biome: hit?.biome, prefer: ["structure", "building"], ...(thing.length ? { thing, named: hit!.l.name } : {}) });
         break;
       }
       default:

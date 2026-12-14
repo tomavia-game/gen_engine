@@ -1,0 +1,123 @@
+{
+ "job": "fb_enemy_field_rat",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_field_rat",
+   "kind": "enemy",
+   "name": "Field Rat",
+   "tags": [
+    "field",
+    "rat",
+    "rodent",
+    "harvest",
+    "vermin",
+    "enemy",
+    "farm",
+    "chaser",
+    "swarm",
+    "walker",
+    "animal",
+    "pink",
+    "brown",
+    "scruffy",
+    "monster"
+   ],
+   "desc": "A farm enemy, a scruffy brown field rat with a pink tail, sharp front teeth and a stolen ear of corn; suits the chaser, swarm, walker archetypes.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "meadow",
+    "village"
+   ],
+   "file": "enemy/enm_field_rat.webp",
+   "w": 1560,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 248,
+      "h": 223,
+      "px": 103,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 250,
+      "y": 18,
+      "w": 265,
+      "h": 221,
+      "px": 123,
+      "py": 221
+     },
+     {
+      "x": 517,
+      "y": 16,
+      "w": 258,
+      "h": 223,
+      "px": 125,
+      "py": 223
+     }
+    ],
+    "tell": [
+     {
+      "x": 777,
+      "y": 8,
+      "w": 233,
+      "h": 231,
+      "px": 106,
+      "py": 231
+     }
+    ],
+    "attack": [
+     {
+      "x": 1012,
+      "y": 19,
+      "w": 314,
+      "h": 220,
+      "px": 120,
+      "py": 220
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1328,
+      "y": 0,
+      "w": 232,
+      "h": 239,
+      "px": 113,
+      "py": 239
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.958,
+   "colors": [
+    "#885937",
+    "#472915",
+    "#a87648",
+    "#d6aa76",
+    "#cb8468"
+   ],
+   "roles": [
+    "animal",
+    "chaser",
+    "swarm",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_field_rat#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:06.221Z"
+}

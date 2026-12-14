@@ -16,7 +16,7 @@ import type { Asset, AssetManifest, GameSpec } from "@gen/spec";
 import type { SlotNeed } from "./slots";
 import { kindContext, wrongKind } from "../visuals/kind";
 
-type Fit = "good" | "ok" | "poor" | "none";
+type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
 
 export function spriteQueue(spec: GameSpec, needs: SlotNeed[], pickOf: (key: string) => { asset?: string; fit: Fit } | undefined, manifest: AssetManifest): SlotNeed[] {
   const byId = new Map<string, Asset>(manifest.assets.map((a) => [a.id, a]));
@@ -24,7 +24,9 @@ export function spriteQueue(spec: GameSpec, needs: SlotNeed[], pickOf: (key: str
   const wrongness = (n: SlotNeed): number => {
     const p = pickOf(n.key);
     if (!p || !p.asset || p.fit === "none") return 3;
-    if (wrongKind(n, byId.get(p.asset), ctx)) return 2;
+    // The picker's verdict first (assets/kind.ts through resolve.ts: fit "wrong_kind"); the report's own checks
+    // (setting, law, one look) only add to it.
+    if (p.fit === "wrong_kind" || wrongKind(n, byId.get(p.asset), ctx)) return 2;
     return p.fit === "poor" ? 1 : 0;
   };
   return needs

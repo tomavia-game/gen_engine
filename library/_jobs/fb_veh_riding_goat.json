@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_riding_goat",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_riding_goat",
+   "kind": "vehicle",
+   "name": "Riding Goat",
+   "tags": [
+    "riding",
+    "goat",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "animal",
+    "sky",
+    "mountain",
+    "blue",
+    "white",
+    "large",
+    "long",
+    "curved",
+    "directional"
+   ],
+   "desc": "Mount: large white mountain goat with long curved horns, a shaggy coat, a small leather saddle and a woven blue saddle blanket, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_riding_goat.webp",
+   "w": 1561,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 164,
+      "h": 334,
+      "px": 82,
+      "py": 334
+     },
+     {
+      "x": 166,
+      "y": 58,
+      "w": 255,
+      "h": 326,
+      "px": 128,
+      "py": 326
+     },
+     {
+      "x": 423,
+      "y": 79,
+      "w": 365,
+      "h": 305,
+      "px": 183,
+      "py": 305
+     },
+     {
+      "x": 790,
+      "y": 0,
+      "w": 243,
+      "h": 384,
+      "px": 122,
+      "py": 384
+     },
+     {
+      "x": 1035,
+      "y": 12,
+      "w": 160,
+      "h": 372,
+      "px": 80,
+      "py": 372
+     }
+    ],
+    "top": [
+     {
+      "x": 1197,
+      "y": 227,
+      "w": 364,
+      "h": 157,
+      "px": 182,
+      "py": 79
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 164,
+      "h": 334,
+      "px": 82,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.859,
+   "colors": [
+    "#e6c8a9",
+    "#f8e4c7",
+    "#c7ab95",
+    "#573828",
+    "#97583a"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "goat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_riding_goat#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:52.721Z"
+}
