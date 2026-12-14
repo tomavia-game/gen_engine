@@ -20,6 +20,7 @@
 import { JOBS, MISSION, type SideJob } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
+import { rideWords } from "../../guide/ride";
 import { openArea } from "../core";
 import type { JobRun } from "./data";
 import { emptyStep } from "./data";
@@ -82,7 +83,8 @@ const taxi: JobKindImpl = {
       const dest = routeDestination(g, { x: s.x, y: s.y }, JOBS.routeMin, JOBS.routeMax, 0.7, [{ x: s.x, y: s.y }]);
       if (!dest) return findFare(g, run);
       stepTo(g, run, "ride", dest, true, job);
-      g.emit({ t: "job", job: job.id, state: "step", pay: 0, text: `Fare on board: ${dest.label === "the marked door" ? "drive to the marked stop" : `drive to ${dest.label}`}.` });
+      const go = rideWords(g, job.vehicle).go;
+      g.emit({ t: "job", job: job.id, state: "step", pay: 0, text: `Fare on board: ${dest.label === "the marked door" ? `${go} to the marked stop` : `${go} to ${dest.label}`}.` });
       return;
     }
     if (s.phase === "ride") {
@@ -94,15 +96,19 @@ const taxi: JobKindImpl = {
   },
   say(g, job, run) {
     const s = run.step;
-    const vn = vehicleName(g, job.vehicle) || "car";
+    const w = rideWords(g, job.vehicle);
+    const vn = vehicleName(g, job.vehicle) || (w.noun === "vehicle" ? "car" : w.noun);
     if (s.phase === "pickup") return `Pick up the fare waiting ${s.where}.`;
     if (s.phase === "ride") {
       const to = s.label === "the marked door" ? `the marked stop ${s.where}` : `${s.label} ${s.where.replace(/^at [^ ].*? (in|on|at) /, "$1 ")}`;
-      return `Drive the fare to ${s.label === "the marked door" ? to : s.where.replace(/^at /, "")} before ${secs(s.limit - s.t)} run out.`.replace(/ {2,}/g, " ");
+      return `${w.Go} the fare to ${s.label === "the marked door" ? to : s.where.replace(/^at /, "")} before ${secs(s.limit - s.t)} run out.`.replace(/ {2,}/g, " ");
     }
-    return `Drive around in the ${vn}: the next fare will be marked.`;
+    return `${w.Go} around ${w.on} the ${vn}: the next fare will be marked.`;
   },
-  offer: (g, job) => `Pick up fares in ${job.vehicle ? `the ${vehicleName(g, job.vehicle)}` : "any car"} and drive them where they ask.`,
+  offer: (g, job) => {
+    const w = rideWords(g, job.vehicle);
+    return `Pick up fares ${w.on} ${job.vehicle ? `the ${vehicleName(g, job.vehicle)}` : "any car"} and ${w.go} them where they ask.`;
+  },
 };
 
 function findFare(g: Game, run: JobRun): void {

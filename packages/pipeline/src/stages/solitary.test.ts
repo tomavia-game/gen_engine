@@ -20,11 +20,20 @@ describe("solitary requests (#102)", () => {
     expect(solitaryRequest("you are not alone: a whole village helps you")).toBe(false);
   });
 
+  it("is off by default: intake does not mark the state", async () => {
+    const clock = new VirtualClock();
+    const meter = new CostMeter();
+    const models = new FakeModels(SPEC, clock, meter, { answers: { intake: () => fakeIntake("top", {}) } });
+    const i = await intake(ALONE, fakeHost().host, { models, meter, clock });
+    expect((i.state as IntakeState).solitary).toBeUndefined();
+  });
+
   it("intake marks the state; the brief reads the constraint; the checklist carries it", async () => {
     const clock = new VirtualClock();
     const meter = new CostMeter();
     const models = new FakeModels(SPEC, clock, meter, { answers: { intake: () => fakeIntake("top", {}) } });
     const h = fakeHost();
+    (h.host.env as Record<string, string>).PIPELINE_SOLITARY = "1";
     const i = await intake(ALONE, h.host, { models, meter, clock });
     expect((i.state as IntakeState).solitary).toBe(true);
     const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: ALONE, answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock, stopAfter: "static" });

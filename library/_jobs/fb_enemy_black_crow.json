@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_black_crow",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_black_crow",
+   "kind": "enemy",
+   "name": "Black Crow",
+   "tags": [
+    "black",
+    "crow",
+    "raven",
+    "bird",
+    "harvest",
+    "enemy",
+    "farm",
+    "flyer",
+    "swarm",
+    "chaser",
+    "animal",
+    "flying",
+    "yellow",
+    "grey",
+    "scruffy"
+   ],
+   "desc": "A farm enemy, a scruffy black crow with a sharp grey beak, ragged wing feathers and one glinting yellow eye; suits the flyer, swarm, chaser archetypes.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted",
+    "meadow",
+    "forest",
+    "village"
+   ],
+   "file": "enemy/enm_black_crow.webp",
+   "w": 1379,
+   "h": 241,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 211,
+      "h": 223,
+      "px": 103,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 213,
+      "y": 85,
+      "w": 271,
+      "h": 156,
+      "px": 114,
+      "py": 156
+     },
+     {
+      "x": 486,
+      "y": 59,
+      "w": 201,
+      "h": 182,
+      "px": 118,
+      "py": 182
+     }
+    ],
+    "tell": [
+     {
+      "x": 689,
+      "y": 41,
+      "w": 222,
+      "h": 200,
+      "px": 114,
+      "py": 200
+     }
+    ],
+    "attack": [
+     {
+      "x": 913,
+      "y": 0,
+      "w": 230,
+      "h": 241,
+      "px": 171,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1145,
+      "y": 47,
+      "w": 234,
+      "h": 194,
+      "px": 129,
+      "py": 194
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.641,
+   "colors": [
+    "#473838",
+    "#695655",
+    "#2a1b16",
+    "#dba568",
+    "#976946"
+   ],
+   "roles": [
+    "animal",
+    "bird",
+    "flying",
+    "flyer",
+    "swarm",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_black_crow#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:55.880Z"
+}

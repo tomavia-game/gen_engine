@@ -21,6 +21,8 @@ const BAD = /\b(wrong|false|innocent|fail|failed|fails|lost|lose|loses|bad|escap
 const ACT_WORDS = new Set(["chose", "choose", "chosen", "picked", "pick", "accused", "accuse", "named", "name", "blamed", "blame", "sided", "side", "with", "the", "a", "an", "of", "to"]);
 const TITLES = new Set(["Mr", "Mrs", "Ms", "Miss", "Dr", "Lady", "Lord", "Sir", "Captain", "The"]);
 const ACTION_TEXT_MAX = 120;
+/** How the creator's line about this repair opens (stages/repair.ts finds it by these words). */
+export const DECIDING_LINE = "The final choice now decides the ending";
 
 export interface Decision {
   choice: StageChoice;
@@ -29,27 +31,27 @@ export interface Decision {
   why: string;
 }
 
-/** Which options are wrong, or null when code cannot tell without guessing. */
+/**
+ * Which options are wrong, or null when code cannot tell without guessing. Only a positive signal decides
+ * (review d9): an option that already leads to a `lose` (the others are right), or the win's own text (the win
+ * text, a winning rule's lines, a winning quest reward) naming whom exactly one option picks. The word list
+ * (wrong, innocent, escape...) only supports such a signal: alone it never makes an option a loss, so a mercy
+ * or flavour choice ("Let the fox escape", "Declare him innocent") is left alone.
+ */
 export function decide(spec: GameSpec, c: StageChoice): Decision | null {
   const options = c.options.filter((o) => o.finishes);
   const d = spec.dialogues[c.dialogueIndex]!;
   const nodeText = (id: string) => d.nodes.find((n) => n.id === id)?.text ?? "";
-  const bad = new Set<number>();
-  const reasons: string[] = [];
-  for (const o of options) {
-    if (o.loses) (bad.add(o.index), reasons.push(`option ${o.index + 1} already loses`));
-    else if (o.outcomeFlags.some((f) => BAD.test(f.replace(/_/g, " ")))) (bad.add(o.index), reasons.push(`flag ${o.outcomeFlags.join(",")} names a bad outcome`));
-    else if (BAD.test(nodeText(o.next))) (bad.add(o.index), reasons.push(`option ${o.index + 1} leads to a bad-ending line`));
-  }
+  const losing = options.filter((o) => o.loses).map((o) => o.index);
+  if (losing.length > 0 && losing.length < options.length) return { choice: c, wrong: losing, why: `option ${losing.map((i) => i + 1).join(", ")} already loses` };
   const right = rightByWin(spec, c);
-  if (bad.size > 0 && bad.size < options.length) {
-    if (right !== undefined && bad.has(right)) return null;
-    return { choice: c, wrong: [...bad], why: reasons.join("; ") };
-  }
-  if (bad.size === 0 && right !== undefined) {
-    return { choice: c, wrong: options.map((o) => o.index).filter((i) => i !== right), why: `only option ${right + 1} names who the win text names` };
-  }
-  return null;
+  if (right === undefined) return null;
+  const worded = (o: (typeof options)[number]) => o.outcomeFlags.some((f) => BAD.test(f.replace(/_/g, " "))) || BAD.test(nodeText(o.next));
+  // The words contradict the win text (the option it names reads as the bad ending): do not guess.
+  if (worded(options.find((o) => o.index === right)!)) return null;
+  const wrong = options.map((o) => o.index).filter((i) => i !== right);
+  const support = options.filter((o) => wrong.includes(o.index) && worded(o)).length;
+  return { choice: c, wrong, why: `only option ${right + 1} names who the win text names${support ? `; ${support} wrong option(s) also read as the bad ending` : ""}` };
 }
 
 /** The one option whose chosen name appears in the win's own text, if exactly one does. */
@@ -108,6 +110,11 @@ export function decideChoices(spec: GameSpec, fix: (msg: string) => void = () =>
     const msg = `quest ${c.quest}: the choice in ${c.dialogue} now decides the ending: ${decision.wrong.map((i) => `"${node.choices[i]!.text}"`).join(", ")} lose (${decision.why})`;
     changes.push(msg);
     fix(msg);
+    // The creator reads what changed (Job.changes, stages/repair.ts picks these lines up by their opening words).
+    const right = c.options.filter((o) => o.finishes && !decision.wrong.includes(o.index)).map((o) => `"${node.choices[o.index]!.text}"`);
+    const line = `${DECIDING_LINE}: choosing anything but ${right.join(" or ")} loses.`;
+    changes.push(line);
+    fix(line);
   }
   return changes;
 }

@@ -4,7 +4,7 @@ import type { GameAcc } from "./acc";
 import type { EpochMap } from "./epoch";
 import { humanView } from "./epoch";
 import { faredOf, humanAtFloor } from "./summary";
-import { isoTime } from "./util";
+import { getOwn, isoTime } from "./util";
 
 /**
  * Each game's row from people's play in its latest content epoch; a game under
@@ -15,9 +15,9 @@ import { isoTime } from "./util";
 export function buildIndex(accs: readonly GameAcc[], now: number, epochs: EpochMap = {}): TelemetryIndex {
   const games: GameFared[] = [];
   for (const acc of accs) {
-    const view = humanView(acc, epochs[acc.game]);
+    const view = humanView(acc, getOwn(epochs, acc.game));
     if (!view || !humanAtFloor(view.v)) continue;
-    const f = faredOf(acc, epochs[acc.game]);
+    const f = faredOf(acc, getOwn(epochs, acc.game));
     if (f && f.sessions >= TELEMETRY_LIMITS.minSessionsForPositions) games.push(f);
   }
   games.sort((a, b) => (a.game < b.game ? -1 : a.game > b.game ? 1 : 0));

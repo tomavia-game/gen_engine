@@ -1,0 +1,123 @@
+{
+ "job": "fb_veh_brown_riding_goat",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_brown_riding_goat",
+   "kind": "vehicle",
+   "name": "Brown Riding Goat",
+   "tags": [
+    "brown",
+    "riding",
+    "goat",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "animal",
+    "mountain",
+    "rural",
+    "red",
+    "large",
+    "cream",
+    "ridged",
+    "directional"
+   ],
+   "desc": "Mount: large brown and cream riding goat with ridged horns, a rope bridle and a patched red saddle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_brown_riding_goat.webp",
+   "w": 1549,
+   "h": 375,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 164,
+      "h": 342,
+      "px": 82,
+      "py": 342
+     },
+     {
+      "x": 166,
+      "y": 40,
+      "w": 233,
+      "h": 335,
+      "px": 117,
+      "py": 335
+     },
+     {
+      "x": 401,
+      "y": 68,
+      "w": 357,
+      "h": 307,
+      "px": 179,
+      "py": 307
+     },
+     {
+      "x": 760,
+      "y": 0,
+      "w": 240,
+      "h": 375,
+      "px": 120,
+      "py": 375
+     },
+     {
+      "x": 1002,
+      "y": 6,
+      "w": 161,
+      "h": 369,
+      "px": 81,
+      "py": 369
+     }
+    ],
+    "top": [
+     {
+      "x": 1165,
+      "y": 211,
+      "w": 384,
+      "h": 164,
+      "px": 192,
+      "py": 82
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 164,
+      "h": 342,
+      "px": 82,
+      "py": 342
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.977,
+   "colors": [
+    "#895537",
+    "#d7a878",
+    "#583827",
+    "#ecc497",
+    "#b7865b"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "goat",
+    "rural"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_brown_riding_goat#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:11.089Z"
+}

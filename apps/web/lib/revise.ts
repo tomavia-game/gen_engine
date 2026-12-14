@@ -5,18 +5,34 @@
  * Free of React and the DOM so it can be unit tested.
  */
 import { ApiError } from "./api";
-import { REVISION_LIMITS, type Job, type RevisionEntry, type RevisionInfo, type RevisionOutcome } from "@gen/spec";
+import { REVISION_LIMITS, revisionCounts, type Job, type RevisionEntry, type RevisionInfo, type RevisionOutcome } from "@gen/spec";
 
 /** What the panel shows when the server sent no `revisions` (an older server, or none used yet). */
 export function revisionInfoOrEmpty(info: RevisionInfo | undefined): RevisionInfo {
   return info ?? { used: 0, limit: REVISION_LIMITS.perGame, history: [] };
 }
 
+/**
+ * Whether the creator area (the "Edit game" button and drawer) is shown: only to the holder
+ * of the edit token, and only once the server sent `revisions` for the game. A server with
+ * editing switched off (REVISIONS=0) sends none, so the area stays hidden.
+ */
+export function creatorAreaShown(editToken: string | undefined, info: RevisionInfo | undefined): boolean {
+  return !!editToken && !!info;
+}
+
+/** Error codes after which the request form stays disabled: editing this game cannot go on. */
+export const FORM_CLOSED_CODES: readonly string[] = ["revision_broken", "revisions_off"];
+
 export function editsLeft(info: Pick<RevisionInfo, "used" | "limit">): number {
   return Math.max(0, info.limit - info.used);
 }
 
-/** "3 of 3 edits left", "1 of 3 edits left", "You have used all 3 edits for this game." */
+/**
+ * "3 of 3 edits left", "1 of 3 edits left", "You have used all 3 edits for this game."
+ * `used` is edit prompts used (design-review-1 ruling 17): every request that started a
+ * revision and ended published, unproven or unchanged.
+ */
 export function editsLeftText(info: Pick<RevisionInfo, "used" | "limit">): string {
   const left = editsLeft(info);
   const noun = info.limit === 1 ? "edit" : "edits";
@@ -46,9 +62,21 @@ export function charCount(text: string): string {
 /** Example requests shown as hints under the box. */
 export const REVISE_EXAMPLES = ["Make the last boss easier", "Rename the shopkeeper to Maro", "Add a second kind of enemy to the caves"] as const;
 
-/** The one sentence that a new version starts players fresh (saves belong to a version). */
-export const FRESH_START =
-  "A new version starts every player from the beginning: progress saved in the current version does not carry over.";
+/** Said next to the submit button before anything is sent (ruling 17: every prompt that starts an edit counts). */
+export const USES_ONE_EDIT = `This uses one of your ${REVISION_LIMITS.perGame} edits.`;
+
+/**
+ * What a new version does to players' progress, said next to the submit button before the
+ * creator confirms (ruling 6). Open worlds save progress in the browser, and a save is
+ * loaded only into the same spec and seed (packages/runtime/src/player/saves.ts), so a
+ * revision's saves start over. Regional games keep no progress between visits, so there is
+ * nothing to lose and nothing alarming to say.
+ */
+export function freshStartText(open: boolean): string {
+  return open
+    ? "Players' saved progress in this game starts over with the new version: saves made in the current version are not loaded."
+    : "Players get the new version the next time they open the game.";
+}
 
 export function isRevisionJob(job: Pick<Job, "revision"> | undefined): boolean {
   return !!job?.revision;
@@ -75,10 +103,40 @@ export interface RevisionNotice {
   changes: string[];
   /** What the creator could ask for instead (not published). */
   suggestions: string[];
-  /** Always true for anything but published: the game and the count are as they were. */
+  /** Always true for anything but published: the game is as it was. */
   unchanged: boolean;
+  /** Whether it used one of the game's edits (published, unproven, unchanged). */
+  counted: boolean;
+  /** For an edit that did not publish: whether it used one of the edits, in plain words. */
+  countLine?: string;
   /** The version it made, when published. */
   version?: number;
+}
+
+/** Said after an edit that did not publish (ruling 17): unproven and unchanged used one, the rest did not. */
+export const USED_ONE = "That used one of your edits. Your game is unchanged.";
+/** Why an edit was not counted, in plain words (the lead's wording, design-review-1 ruling 17). */
+export const NOT_COUNTED_REASONS = {
+  unsupported: "we could not do that kind of change",
+  refused: "it was turned away by the content rules",
+  failed: "something went wrong on our side",
+  superseded: "the game was changed somewhere else meanwhile",
+} as const;
+
+/** "That edit was not counted: <reason>." */
+export function notCountedLine(job: Pick<Job, "revision">, outcome: RevisionOutcome): string {
+  const why = job.revision?.superseded ? NOT_COUNTED_REASONS.superseded : outcome === "unsupported" || outcome === "refused" ? NOT_COUNTED_REASONS[outcome] : NOT_COUNTED_REASONS.failed;
+  return `That edit was not counted: ${why}.`;
+}
+
+/** A server reason without its "Your game is unchanged." sentence, which the notice says once itself. */
+function withoutUnchanged(reason: string): string {
+  return reason.replace(/\s*Your game is unchanged[.;,]?\s*/gi, " ").replace(/\s+/g, " ").trim();
+}
+
+/** The whole line about the count and the game under an edit that did not publish. */
+export function unchangedLine(n: Pick<RevisionNotice, "counted" | "countLine">): string {
+  return n.counted ? (n.countLine ?? USED_ONE) : `Your game is unchanged. ${n.countLine ?? `That edit was not counted: ${NOT_COUNTED_REASONS.failed}.`}`;
 }
 
 const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
@@ -100,16 +158,20 @@ export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">):
       changes: clean(job.revision?.changes).slice(0, REVISION_LIMITS.changeLines),
       suggestions: [],
       unchanged: false,
+      counted: true,
       ...(job.revision?.version !== undefined ? { version: job.revision.version } : {}),
     };
   }
   return {
     published: false,
     title: "Your edit could not be made.",
-    reason: job.error?.trim() || OUTCOME_REASON[outcome],
+    // "Your game is unchanged." is said once, by the panel and the banner, next to whether an edit was used.
+    reason: withoutUnchanged(job.error?.trim() || "") || OUTCOME_REASON[outcome],
     changes: [],
     suggestions: clean(job.revision?.suggestions).slice(0, 4),
     unchanged: true,
+    counted: revisionCounts(outcome),
+    countLine: revisionCounts(outcome) ? USED_ONE : notCountedLine(job, outcome),
   };
 }
 
@@ -147,7 +209,21 @@ export function postErrorMessage(err: unknown): string {
   return "We couldn't send your request. Please try again.";
 }
 
-/** Published edits, newest first, for the history list. */
+/** How a counted edit ended, in plain words, for the history list. An entry without an outcome was published. */
+export function historyOutcomeText(e: Pick<RevisionEntry, "outcome" | "version">): string {
+  switch (e.outcome ?? "published") {
+    case "published":
+      return `Made version ${e.version}.`;
+    case "unproven":
+      return "Not made: our playtest bots could not finish the changed game. Your game is unchanged.";
+    case "unchanged":
+      return "Nothing changed: the game already worked that way.";
+    default:
+      return "Not made. Your game is unchanged.";
+  }
+}
+
+/** Counted edits (published or not), newest first, for the history list. */
 export function historyNewestFirst(info: Pick<RevisionInfo, "history"> | undefined): RevisionEntry[] {
   return [...(info?.history ?? [])].sort((a, b) => b.n - a.n || b.at - a.at);
 }

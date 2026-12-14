@@ -18,3 +18,4 @@ export * from "./reference";
 export * from "./visuals";
 export * from "./controls";
 export * from "./telemetry";
+export * from "./vehicle-words";

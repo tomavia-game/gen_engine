@@ -9,7 +9,7 @@
  * localStorage can be missing or throw (private mode, blocked storage), so
  * every access is guarded and the app keeps working without it.
  */
-import type { ModelChoice } from "@gen/spec";
+import type { ControlsSpec, ModelChoice } from "@gen/spec";
 import { asModelChoice } from "./models";
 
 export interface JobEntry {
@@ -21,6 +21,8 @@ export interface JobEntry {
   answers?: Record<string, string>;
   /** The creator's note from the design sheet, kept for a retry. */
   notes?: string;
+  /** The design sheet's controls as sent (only what differs from the defaults), kept for a retry. */
+  controls?: ControlsSpec;
   gameId?: string;
   /** Set only when the job runs on a model other than the default (from `job.model`), for the play page's tag. */
   model?: ModelChoice;

@@ -408,7 +408,7 @@ export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: st
   camera: { group: "World", help: "The camera the game starts in." },
   combat: { group: "Play", help: "Decides the weapons you get and how you aim them." },
   progression: { group: "Play", help: "Decides what you earn as you go: new moves, gear, level-up choices or collectibles." },
-  difficulty: { group: "Play", help: "We playtest the game with a player of this level before you get it." },
+  difficulty: { group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." },
   length: { group: "Play", help: "Sets the play time, and with it the number of places and quests." },
   narrative: { group: "Story", help: "Decides how many characters, conversations and side quests there are." },
   tone: { group: "Story", help: "Sets the look, the music and the mood of the writing." },

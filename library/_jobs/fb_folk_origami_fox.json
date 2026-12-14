@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_origami_fox",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_origami_fox",
+   "kind": "character",
+   "name": "Origami Fox",
+   "tags": [
+    "origami",
+    "fox",
+    "hero",
+    "player",
+    "library",
+    "castle",
+    "temple",
+    "paper",
+    "folded",
+    "animal",
+    "melee",
+    "orange",
+    "white",
+    "black",
+    "bright"
+   ],
+   "desc": "Playable hero: a small fox folded from bright orange paper with white creased cheeks, a sharp folded tail and black ink-dot eyes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "temple"
+   ],
+   "file": "character/chr_origami_fox.webp",
+   "w": 1788,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 288,
+      "h": 320,
+      "px": 139,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 290,
+      "y": 0,
+      "w": 287,
+      "h": 321,
+      "px": 144,
+      "py": 321
+     },
+     {
+      "x": 579,
+      "y": 0,
+      "w": 288,
+      "h": 321,
+      "px": 149,
+      "py": 321
+     }
+    ],
+    "jump": [
+     {
+      "x": 869,
+      "y": 4,
+      "w": 281,
+      "h": 317,
+      "px": 146,
+      "py": 317
+     }
+    ],
+    "attack": [
+     {
+      "x": 1152,
+      "y": 9,
+      "w": 359,
+      "h": 312,
+      "px": 133,
+      "py": 312
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1513,
+      "y": 4,
+      "w": 275,
+      "h": 317,
+      "px": 125,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.985,
+   "colors": [
+    "#f77824",
+    "#38180a",
+    "#f9d9b6",
+    "#d95416",
+    "#973814"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_origami_fox#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:25.844Z"
+}

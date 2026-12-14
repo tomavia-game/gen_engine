@@ -50,7 +50,10 @@ export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | 
   e.shotSpeed = fairShotSpeed(g.spec, FEEL.enemyProjectileSpeed * 1.1);
   e.ai.speed = t5(ENEMY_SPEED, 2);
   const contact = atkDamage(g, e, { pattern: "charge", power: 2, speed: 3, element: "none", minion: "" });
-  e.dmg = contact;
+  // Harmless until it fights: dormant and through its intro (at least FAIR.minTell), the body does no contact
+  // damage and no knockback. A boss that appears where the player stands (one held back until the last wave,
+  // #68) cannot hit on the frame it appears. The intro's end restores `contact`.
+  e.dmg = 0;
   e.boss = {
     st: "dormant", t: 0, phase: 0, atk: -1, last: -1, rec: 0, pat: {}, minions: [], invuln: true, arena: null,
     homeX: x, homeY: y, enraged: false, contact,
@@ -176,20 +179,20 @@ export function updateBoss(g: Game, e: Entity): void {
     case "intro":
       b.invuln = true;
       // The intro and phase changes hurt nobody: the boss's body is harmless until it fights (research note 7.3 #5).
-      e.dmg = 0;
+      if (FEEL.bossCalm) e.dmg = 0;
       e.vx = 0;
       e.facing = e.ai.pdx >= 0 ? 1 : -1;
       setAnim(e, "tell");
-      if (b.t >= FEEL.bossIntroTime) {
+      if (b.t >= Math.max(FEEL.bossIntroTime, FAIR.minTell)) {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.6;
-        e.dmg = b.contact;
+        if (FEEL.bossCalm) e.dmg = b.contact;
       }
       break;
     case "transition":
       b.invuln = true;
-      e.dmg = 0;
+      if (FEEL.bossCalm) e.dmg = 0;
       e.vx = 0;
       if (!g.side || !e.gravity) e.vy = 0;
       setAnim(e, "hurt");
@@ -197,7 +200,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.5;
-        e.dmg = b.contact;
+        if (FEEL.bossCalm) e.dmg = b.contact;
       }
       break;
     case "idle":

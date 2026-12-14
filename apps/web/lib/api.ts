@@ -232,8 +232,11 @@ export function createApiClient(opts: ApiClientOptions = {}) {
      * the usual controls. Errors carry the server's plain message.
      */
     async saveControls(id: string, editToken: string, controls: ControlsSpec): Promise<GameRecord> {
-      const body: SaveControlsRequest = { editToken, controls };
-      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/controls`), json("POST", body), "unprocessed-only")).game;
+      // The token goes in the x-edit-token header only; the server ignores one in the body.
+      const body: SaveControlsRequest = { controls };
+      const init = json("POST", body);
+      init.headers = { ...(init.headers as Record<string, string>), "x-edit-token": editToken };
+      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/controls`), init, "unprocessed-only")).game;
     },
     async listGames(limit = 24): Promise<GameRecord[]> {
       return (await request<{ games: GameRecord[] }>(path(`/games?limit=${limit}`), json("GET"), "idempotent")).games;

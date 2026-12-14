@@ -77,7 +77,7 @@ export const CODES = {
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "pace.short": { severity: "warn", desc: "The mid bot's play time, scaled for a person (PACE), is well under the length the game asks for (meta.minutes)." },
   "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
-  "quest.action_spent": { severity: "warn", desc: "A conversation's advance_quest on a quest whose talk stage names that person: talking passes the stage, so the engine ignores the action." },
+  "quest.action_spent": { severity: "warn", desc: "A greeting's advance_quest on a quest whose talk stage names that person, where every other stage passes by itself: talking already passes that stage and the engine ignores the action there. An advance that could be the way a stage passes is kept and not reported." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
   /* dialogue */
@@ -247,13 +247,19 @@ export const CODES = {
   "playtest.opening_hard": { severity: "warn", desc: "In the first minutes the low-skill bot fell outside a boss region: a difficulty step a first-time player meets before learning anything (dynamic/opening.ts)." },
   "playtest.open_traffic_stalled": { severity: "warn", desc: "Over the open-world mission runs fewer than half of the driven cars near the player were moving (issue #31): traffic stands still." },
   "playtest.open_escape_failed": { severity: "warn", desc: "The bot could not lose three or five wanted stars from the first story mission's start (issue #14): a chase the player may not get out of." },
+  // A warning for now: the sim asks for the act (the fix for stages passing on history); a stage left that is
+  // already true when it begins passes harmlessly. It becomes an error again when compile drops the common
+  // shapes itself, so that it does not cost most jobs a second full playtest.
+  "playtest.open_stage_unplayed": { severity: "warn", desc: "A stage of a story mission or the finale began and passed within one step of the simulation, so the player never played it (a talk to someone already talked to, an escape with nothing in pursuit)." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
+  /* visual states (the visual plan, docs/PIPELINE.md) */
+  "visual.state_uncovered": { severity: "warn", desc: "A state the game's mechanics can reach (a wreck, an explosion, a status, a broken object) that has neither a runtime stand-in nor art." },
   /* the human stage (dynamic/human/): the game as the chosen difficulty's player meets it */
   "human.boss_hard": { severity: "error", desc: "The difficulty's human profile does not beat a boss within a person's patience on enough seeds, even after balancing for it." },
-  "human.boss_unmeasured": { severity: "error", desc: "The human stage's outer wall-clock limit ran out before a boss could be fought by the human profile: the game is not proven for its difficulty." },
+  "human.boss_unmeasured": { severity: "warn", desc: "The human stage's wall-clock limit ran out before a boss could be fought by the human profile: the game is unproven for its difficulty (report.human.verdict), which no repair of the game can change." },
   "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
   "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },
   "human.region_hard": { severity: "warn", desc: "A region outside a boss fight cost the human profile more falls than the difficulty allows; its enemies' damage was lowered." },

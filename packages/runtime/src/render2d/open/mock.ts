@@ -14,7 +14,7 @@
  */
 import {
   Flag, Tile, type Area, type Building, type BuiltWorld, type Decor, type DistrictInfo, type EntityView, type GameSpec,
-  type OpenArea, type OpenView, type Poi, type RoadEdge, type RoadNode, type SimState, type Spawn,
+  type OpenArea, type OpenView, type Poi, type RoadEdge, type RoadNode, type SimEvent, type SimState, type Spawn,
 } from "@gen/spec";
 import { hash01 } from "../../assets/hash";
 
@@ -410,4 +410,69 @@ export function mockOpenState(spec: GameSpec, world: BuiltWorld, hour: number, o
     timeLeft: -1, guide: null,
     open: mockOpenView({ region: area.regionId, clock: mockClock(hour), vehicle }),
   };
+}
+
+/** The damage stages the 2D fallback draws (destruction.ts), for mockVehicleStages. */
+export const MOCK_STAGES = ["intact", "dented", "smoking", "burning", "wreck"] as const;
+export type MockStage = (typeof MOCK_STAGES)[number];
+
+/** Hit points, flags and anim of a vehicle in a damage stage (maxHp 100). */
+export function stageEntity(stage: MockStage): Pick<EntityView, "hp" | "maxHp" | "flags" | "anim"> {
+  switch (stage) {
+    case "intact": return { hp: 100, maxHp: 100, flags: 0, anim: "idle" };
+    case "dented": return { hp: 45, maxHp: 100, flags: 0, anim: "idle" };
+    case "smoking": return { hp: 15, maxHp: 100, flags: 0, anim: "idle" };
+    case "burning": return { hp: 0, maxHp: 100, flags: Flag.Wrecking, anim: "idle" };
+    case "wreck": return { hp: 0, maxHp: 100, flags: Flag.Wrecked, anim: "dead" };
+  }
+}
+
+/**
+ * Three vehicles of the game's own in one damage stage beside the start (`stage`), at three
+ * headings, so a screenshot shows the stage's look and that a wreck keeps its heading. Returns
+ * their ids. `"all"` lays one of each stage in a row instead.
+ */
+export function mockVehicleStages(spec: GameSpec, state: SimState, stage: MockStage | "all"): number[] {
+  const vehicles = spec.vehicles ?? [];
+  if (!vehicles.length) return [];
+  const me = state.entities.find((e) => e.id === state.player.entity)!;
+  const ids: number[] = [];
+  let id = 9000;
+  const list = stage === "all" ? MOCK_STAGES.map((s, i) => [s, i] as const) : ([0, 1, 2] as const).map((i) => [stage, i] as const);
+  for (const [s, i] of list) {
+    const n = list.length;
+    const v = vehicles.find((x) => x.kind === "car" || x.kind === "fast_car") ?? vehicles[0]!;
+    const ref = stage === "all" ? v.id : (vehicles.filter((x) => x.kind !== "boat")[i] ?? v).id;
+    const dir = stage === "all" ? 0.5 : [-0.5, 0.9, 2.6][i]!;
+    ids.push(id);
+    (state.entities as EntityView[]).push(ent({ id: id++, kind: "vehicle", ref, x: me.x + (i - (n - 1) / 2) * (stage === "all" ? 3 : 3.6), y: me.y - 2.6, dir, w: 1.9, h: 1, ...stageEntity(s) }));
+  }
+  return ids;
+}
+
+/**
+ * The blast of a burning vehicle as the sim sends it (destruction.ts): `destruct` to "wreck" and
+ * the `explosion` with its `source` in the same tick, in that order. The entity becomes the husk
+ * in place, same heading. Also a crash and a skid, for the impact and tyre marks.
+ */
+export function mockBlastEvents(state: SimState, id: number): SimEvent[] {
+  const e = state.entities.find((x) => x.id === id);
+  if (!e) return [];
+  Object.assign(e, stageEntity("wreck"));
+  const ev: SimEvent[] = [
+    { t: "destruct", id, kind: "vehicle", ref: e.ref, stage: "wreck", from: "burning", x: e.x, y: e.y, dir: e.dir, cause: "fire" },
+    { t: "explosion", x: e.x, y: e.y, r: 2.5, element: "fire", source: id },
+  ];
+  return ev;
+}
+
+/** A hard crash and a skid of a moving car (crash.nx, ny: the surface hit). */
+export function mockCrashEvents(state: SimState): SimEvent[] {
+  const own = state.open?.vehicle?.entity;
+  const car = state.entities.find((e) => e.id === own) ?? state.entities.find((e) => e.kind === "vehicle" && (e.vx || e.vy));
+  if (!car) return [];
+  return [
+    { t: "crash", id: car.id, x: car.x + Math.cos(car.dir), y: car.y + Math.sin(car.dir), speed: 16, nx: -Math.cos(car.dir), ny: -Math.sin(car.dir) },
+    { t: "vehicle", id: car.id, ref: car.ref, state: "skid", x: car.x, y: car.y },
+  ];
 }

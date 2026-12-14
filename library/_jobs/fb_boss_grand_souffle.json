@@ -1,0 +1,109 @@
+{
+ "job": "fb_boss_grand_souffle",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_grand_souffle",
+   "kind": "boss",
+   "name": "Grand Souffle",
+   "tags": [
+    "grand",
+    "souffle",
+    "kitchen",
+    "dessert",
+    "cake",
+    "pudding",
+    "food",
+    "boss",
+    "village",
+    "blob",
+    "construct",
+    "giant",
+    "gold",
+    "white",
+    "towering"
+   ],
+   "desc": "A village boss, a towering golden baked pudding monster puffing up out of a white fluted dish, with a swirl of cream for a crown, two cherry eyes and curls of steam; suits ring, slam, enrage attack patterns.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "boss/bos_grand_souffle.webp",
+   "w": 1870,
+   "h": 953,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 557,
+      "h": 472,
+      "px": 259,
+      "py": 472
+     }
+    ],
+    "tell": [
+     {
+      "x": 559,
+      "y": 1,
+      "w": 574,
+      "h": 473,
+      "px": 231,
+      "py": 473
+     }
+    ],
+    "attack": [
+     {
+      "x": 1135,
+      "y": 0,
+      "w": 735,
+      "h": 474,
+      "px": 222,
+      "py": 474
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 476,
+      "w": 584,
+      "h": 477,
+      "px": 299,
+      "py": 477
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.955,
+   "colors": [
+    "#fbb639",
+    "#f7dbb6",
+    "#a84919",
+    "#d88628",
+    "#c8a588"
+   ],
+   "roles": [
+    "boss",
+    "blob",
+    "construct",
+    "giant",
+    "ring",
+    "slam",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_grand_souffle#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:14.652Z"
+}

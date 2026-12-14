@@ -717,9 +717,9 @@
    "limits": [
     "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
-    "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 213 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 90% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1689 accept-or-reject decisions is 0.77. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
+    "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 212 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 93% of slots, the mean Jaccard overlap of their acceptable sets is 0.78, and Cohen's kappa over 1649 accept-or-reject decisions is 0.76. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
-    "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game."
+    "Three repetitions per game by default; agreement is a share over 17 to 45 labelled slots per game."
    ]
   },
   {
@@ -1269,6 +1269,70 @@
      "label": "Entity kinds",
      "about": "Enemy, person and boss types plus distinct object types in the shipped spec; shipped games only.",
      "unit": "count",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "refsLibrary",
+     "label": "Reference library",
+     "about": "Reference cards in the folder the run was given (EVALS_REFS); 0 without one. The flag \"references\" says what the switch PIPELINE_REFERENCES was (\"default\" when unset).",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "referencesOffered",
+     "label": "Reference cards offered",
+     "about": "Cards the host handed the pipeline's reference check; 0 when it never asked (PIPELINE_REFERENCES=0) or had no library.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "reuseGames",
+     "label": "Similar games used",
+     "about": "Earlier games close enough that the pipeline drew on them (its reuse note); 0 when none was close enough.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "reusedArt",
+     "label": "Art reused",
+     "about": "Art choices (library assets for characters, objects, world slots) the pipeline took from similar games, by its reuse note.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "reusedWorldArt",
+     "label": "World art reused",
+     "about": "World slots (ground and scenery) whose art the pipeline took from similar games, read from its reuse note's line about them.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "reusedSprites",
+     "label": "Sprites reused",
+     "about": "Sprites generated for earlier games that this game reused as they were, by the pipeline's reuse note (0 here while images are off and the library pass makes none).",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "setupsOffered",
+     "label": "Proven set-ups offered",
+     "about": "Proven set-ups (enemies, bosses, regions) offered to the writing stages in the \"Proven in similar games\" block, by the reuse note; only PIPELINE_REFERENCES=all offers them, and only from games whose human check said \"ok\".",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "humanOk",
+     "label": "Human check ok",
+     "about": "1 when the human profile of the game's difficulty found it right (verdict \"ok\"; the flag humanVerdict has the verdict: ok, hard, trivial or unproven); games whose bundle carries the human report only.",
+     "unit": "share",
      "better": "higher",
      "kind": "measured"
     },

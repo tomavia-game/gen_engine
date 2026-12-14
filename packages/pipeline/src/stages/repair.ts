@@ -14,6 +14,7 @@ import { runVerify } from "../adapters/verify";
 import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
+import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
@@ -28,16 +29,17 @@ import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
 import { isLibraryBehavior } from "../compile/elements";
 import { pruneDangling } from "../compile/prune";
-import { decideChoices } from "../compile/deciding";
+import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
+import { reconcileQuests } from "../text/final";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { dropUnplayed, finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
@@ -149,13 +151,17 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
+/** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
+const HUMAN_CLOCK_FLOOR_MS = 8_000;
 
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
   // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
   const cal = await playCalibration(run.host);
-  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(options, cal)));
+  // The human stage gets what is left of the job's clock (and the grace the ladder has), and the host's off switch.
+  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(run.host.env.PIPELINE_HUMAN === "0" ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
+  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
@@ -746,6 +752,10 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
     const r = gateFix.apply(spec);
     if (r.changes.length) return { ...r, fix: gateFix };
   }
+  if (errors.some((i) => i.code === "quest.activate_invalid")) {
+    const r = pylonFix.apply(spec);
+    if (r.changes.length) return { ...r, fix: pylonFix };
+  }
   if (errors.some((i) => i.code === "open.win_not_finale")) {
     const r = winFix.apply(spec);
     if (r.changes.length) return { ...r, fix: winFix };
@@ -782,6 +792,36 @@ export const winFix: Fix = {
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
     s.win = { ...s.win, kind: "quest", ref: finale.id, n: 0 };
     return { spec: s, changes: [`win: ${was} became finishing the finale ${finale.id}`] };
+  },
+};
+
+/**
+ * Story stages a playtest saw pass in the moment they began (`playtest.open_stage_unplayed` in `report`) are
+ * dropped and what they did moves to the stage they passed with (open-ladder.ts, dropUnplayed); the mission
+ * stays. Model-free, for the places that verify a stored game again (a revision, reverify): the defect was in
+ * the game as published. The report must be of the spec passed to `apply`.
+ */
+export function unplayedFix(report: VerifyReport): Fix {
+  return {
+    name: "unplayed",
+    apply(spec) {
+      const s: GameSpec = JSON.parse(JSON.stringify(spec));
+      const changes = dropUnplayed(s, report);
+      if (!changes.length) return { spec, changes: [] };
+      reconcileQuests(s, spec);
+      return { spec: parseSpec(s), changes };
+    },
+  };
+}
+
+/** An activate stage pointed at a pylon: the pylon becomes a torch (compile/prune.ts, lightPylons). */
+export const pylonFix: Fix = {
+  name: "pylons",
+  apply(spec) {
+    const s: GameSpec = JSON.parse(JSON.stringify(spec));
+    const changes: string[] = [];
+    lightPylons(s, (m) => changes.push(m));
+    return changes.length ? { spec: s, changes } : { spec, changes };
   },
 };
 
@@ -832,6 +872,10 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
   const changes = creatorChanges(authored, v.spec, { renamed: built.names });
+  // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
+  for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^static: /, ""))]) {
+    if (line.startsWith(DECIDING_LINE) && !changes.includes(line)) changes.push(line);
+  }
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests);
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));

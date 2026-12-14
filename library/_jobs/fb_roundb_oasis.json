@@ -1,0 +1,269 @@
+{
+ "job": "fb_roundb_oasis",
+ "group": "fb_roundb_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_date_palm",
+   "kind": "prop",
+   "name": "Date Palm",
+   "tags": [
+    "date",
+    "palm",
+    "desert",
+    "oasis",
+    "camp",
+    "tall",
+    "tree",
+    "block",
+    "brown",
+    "rough",
+    "trunk"
+   ],
+   "desc": "A tall date palm with a rough trunk and hanging clusters of brown dates.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_date_palm.webp",
+   "w": 512,
+   "h": 494,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 494,
+      "px": 256,
+      "py": 494
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.592,
+   "colors": [
+    "#494717",
+    "#596737",
+    "#784825",
+    "#898628",
+    "#b87537"
+   ],
+   "roles": [
+    "tall",
+    "tree",
+    "block",
+    "palm",
+    "date",
+    "oasis"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
+   "id": "prop_clay_oven",
+   "kind": "prop",
+   "name": "Clay Oven",
+   "tags": [
+    "clay",
+    "oven",
+    "desert",
+    "oasis",
+    "camp",
+    "station",
+    "block",
+    "cooking",
+    "glowing",
+    "round",
+    "mud",
+    "brick",
+    "bread"
+   ],
+   "desc": "A round mud-brick bread oven with a small fire glowing inside.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_clay_oven.webp",
+   "w": 512,
+   "h": 379,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 379,
+      "px": 256,
+      "py": 379
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.99,
+   "colors": [
+    "#f4b669",
+    "#b76839",
+    "#d58949",
+    "#683717",
+    "#fbd28a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "station",
+    "block",
+    "oven",
+    "clay",
+    "cooking"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
+   "id": "prop_mud_brick_wall",
+   "kind": "prop",
+   "name": "Mud-Brick Wall",
+   "tags": [
+    "mud",
+    "brick",
+    "wall",
+    "desert",
+    "oasis",
+    "camp",
+    "structure",
+    "short",
+    "section",
+    "sun",
+    "baked"
+   ],
+   "desc": "A short section of sun-baked mud-brick wall with a rounded top.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_mud_brick_wall.webp",
+   "w": 512,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 295,
+      "px": 256,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.974,
+   "colors": [
+    "#d68849",
+    "#eaa965",
+    "#a96538",
+    "#f9c986",
+    "#784725"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "structure",
+    "wall",
+    "mud",
+    "brick"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
+   "id": "prop_stone_well_2",
+   "kind": "prop",
+   "name": "Stone Well",
+   "tags": [
+    "stone",
+    "well",
+    "desert",
+    "oasis",
+    "camp",
+    "structure",
+    "station",
+    "water",
+    "pale",
+    "round"
+   ],
+   "desc": "A round desert well of pale stone with a wooden beam, a rope and a clay jar.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_stone_well_2.webp",
+   "w": 512,
+   "h": 383,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 383,
+      "px": 256,
+      "py": 383
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.942,
+   "colors": [
+    "#f6c688",
+    "#e5a969",
+    "#975829",
+    "#c68a57",
+    "#673919"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "structure",
+    "station",
+    "well",
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:54:09.419Z"
+}

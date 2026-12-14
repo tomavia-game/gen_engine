@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_fedora_clerk",
+ "group": "fb_folk_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_fedora_clerk",
+   "kind": "character",
+   "name": "Clerk in a Fedora",
+   "tags": [
+    "clerk",
+    "fedora",
+    "npc",
+    "adult",
+    "man",
+    "period",
+    "pedestrian",
+    "city",
+    "office",
+    "noir",
+    "1930s",
+    "brown",
+    "thin",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: a thin adult man of the 1930s in a brown fedora, a long tan overcoat and round glasses, a folded newspaper under one arm.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_fedora_clerk.webp",
+   "w": 864,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 320,
+      "px": 50,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 95,
+      "y": 7,
+      "w": 164,
+      "h": 313,
+      "px": 80,
+      "py": 313
+     },
+     {
+      "x": 261,
+      "y": 7,
+      "w": 165,
+      "h": 313,
+      "px": 79,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 428,
+      "y": 2,
+      "w": 152,
+      "h": 318,
+      "px": 54,
+      "py": 318
+     },
+     {
+      "x": 582,
+      "y": 2,
+      "w": 141,
+      "h": 318,
+      "px": 53,
+      "py": 318
+     }
+    ],
+    "hurt": [
+     {
+      "x": 725,
+      "y": 13,
+      "w": 139,
+      "h": 307,
+      "px": 70,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.968,
+   "colors": [
+    "#ca9a64",
+    "#684936",
+    "#392518",
+    "#a7784a",
+    "#f5c497"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_fedora_clerk#0",
+    "batch": "fb_folk_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:14.139Z"
+}

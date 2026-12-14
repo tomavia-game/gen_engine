@@ -4,7 +4,7 @@
  * same name always becomes the same invented word, preserving capitalisation).
  */
 import type { GameSpec } from "@gen/spec";
-import { CASE_SENSITIVE_NAMES, COMMON_PHRASE_NAMES, findProtectedNames, standsAlone } from "@gen/design";
+import { CASE_SENSITIVE_NAMES, COMMON_PHRASE_NAMES, findProtectedNames } from "@gen/design";
 import { hash } from "./util/text";
 
 /** Keys whose string values are player-facing or feed image prompts. Ids and refs are never touched. */
@@ -49,14 +49,9 @@ export function standIn(name: string): string {
   return COMMON_PHRASE_NAMES[name] ?? inventName(name);
 }
 
-/**
- * Replace a protected name in a string. An ordinary-phrase title is replaced
- * only where it stands as a name of its own, the same test the finder uses, so
- * "Harvest Moon Stag" keeps its words.
- */
+/** Replace a protected name in a string, wherever it stands. */
 function replaceName(s: string, name: string, to: string): string {
-  if (!(name in COMMON_PHRASE_NAMES)) return s.replace(nameRegex(name), to);
-  return s.replace(nameRegex(name), (m: string, index: number) => (standsAlone(s, index, m.length) ? to : m));
+  return s.replace(nameRegex(name), to);
 }
 
 /** Replace every protected name in a string with its stand-in. */

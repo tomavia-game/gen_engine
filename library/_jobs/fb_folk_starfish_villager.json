@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_starfish_villager",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_starfish_villager",
+   "kind": "character",
+   "name": "Starfish Villager",
+   "tags": [
+    "starfish",
+    "villager",
+    "npc",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "tide",
+    "animal",
+    "orange",
+    "blue",
+    "cheerful",
+    "tiny",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a cheerful orange starfish villager with a tiny blue scarf standing on two of its arms.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_starfish_villager.webp",
+   "w": 1461,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 320,
+      "px": 126,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 220,
+      "y": 3,
+      "w": 224,
+      "h": 317,
+      "px": 124,
+      "py": 317
+     },
+     {
+      "x": 446,
+      "y": 4,
+      "w": 230,
+      "h": 316,
+      "px": 122,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 678,
+      "y": 31,
+      "w": 258,
+      "h": 289,
+      "px": 125,
+      "py": 289
+     }
+    ],
+    "cast": [
+     {
+      "x": 938,
+      "y": 1,
+      "w": 264,
+      "h": 319,
+      "px": 131,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1204,
+      "y": 7,
+      "w": 257,
+      "h": 313,
+      "px": 177,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.91,
+   "colors": [
+    "#fa9847",
+    "#56260c",
+    "#c9562a",
+    "#e97735",
+    "#fbb466"
+   ],
+   "roles": [
+    "npc",
+    "animal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_starfish_villager#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:15.405Z"
+}

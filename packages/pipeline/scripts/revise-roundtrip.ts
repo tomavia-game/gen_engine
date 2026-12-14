@@ -8,6 +8,10 @@
  * Default: every result under smoke-results/. --pin applies revise/pin.ts (the text and the
  * fields compile does not own carried over from the game before), as runRevision does.
  * --paths prints every differing path, not only the kinds.
+ * --rate prints, per game and in total, which revisions it can take (design review 1, ruling 16): a
+ * game whose unedited rebuild is itself (revise/run.ts rebuildsToItself: same spec but art and
+ * bookkeeping, no new blocking problem) takes every revision; any other takes direct edits only
+ * (text, balance, look, renames).
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -63,6 +67,31 @@ function noop(spec: GameSpec, withPin: boolean): GameSpec {
   if (!withPin) return build(run, s).spec;
   s = pinText(spec, s, build(run, s).spec);
   return carryOver(spec, build(run, s).spec);
+}
+
+if (args.includes("--rate")) {
+  const { rebuildsToItself } = await import("../src/revise/run");
+  let all = 0, sections = 0;
+  const byDir = new Map<string, [number, number]>();
+  for (const f of files) {
+    let j: { spec?: unknown; ok?: boolean };
+    try { j = JSON.parse(readFileSync(f, "utf8")); } catch { continue; }
+    if (!j.spec || !j.ok) continue;
+    let spec: GameSpec;
+    try { spec = parseSpec(j.spec); } catch { continue; }
+    const d = decompile(spec);
+    const s: Sections = { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
+    const r = await rebuildsToItself({ seed: spec.meta.seed, axes: d.axes }, spec, s);
+    all++;
+    if (r.ok) sections++;
+    const dir = path.relative(path.join(here, "../smoke-results"), path.dirname(f)) || ".";
+    const row = byDir.get(dir) ?? [0, 0];
+    byDir.set(dir, [row[0] + 1, row[1] + (r.ok ? 1 : 0)]);
+    console.log(`${r.ok ? "every revision" : "direct only   "}  ${path.relative(path.join(here, ".."), f)}${r.ok ? "" : `  (${r.paths.slice(0, 3).join("; ")}${r.paths.length > 3 ? `; ${r.paths.length - 3} more` : ""})`}`);
+  }
+  for (const [dir, [n, ok]] of [...byDir].sort()) console.log(`  ${dir}: ${ok} of ${n} take every revision`);
+  console.log(`\n## ${all} stored games: ${sections} take every revision (section path allowed), ${all - sections} direct edits only`);
+  process.exit(0);
 }
 
 const kinds = new Map<string, number>();

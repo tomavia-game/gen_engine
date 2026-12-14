@@ -8,6 +8,7 @@
 import type { GameSpec, WorldObject } from "@gen/spec";
 import type { Ctx } from "./context";
 import { scatteredItems, staticSupply } from "./supply";
+import { forEachActionList } from "./view";
 
 const words = (s: string): Set<string> =>
   new Set(s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4).map((w) => w.replace(/(?<=[^s])s$/, "")));
@@ -33,9 +34,22 @@ export function chestItemFor(spec: GameSpec, chest: WorldObject, unsourced = uns
   return undefined;
 }
 
+/**
+ * Does anything else name this object (an objective, a rule's trigger, an action)? A chest that
+ * is opened for a stage or a rule does something even with nothing in it.
+ */
+export function objectUsed(spec: GameSpec, id: string): boolean {
+  if (spec.quests.some((q) => q.stages.some((st) => st.objective.ref === id || st.objective.to === id))) return true;
+  if (spec.rules.some((r) => r.ref === id)) return true;
+  let used = false;
+  forEachActionList(spec, (arr) => { if (arr.some((a) => a.ref === id)) used = true; });
+  return used;
+}
+
 export function checkChests(ctx: Ctx): void {
   ctx.spec.objects.forEach((o, oi) => {
     if (o.type !== "chest" || o.item) return;
+    if (!o.flag && objectUsed(ctx.spec, o.id)) return;
     if (o.flag) {
       ctx.add("object.chest_empty", `objects[${oi}].item`,
         `Chest ${o.id} has a flag (${o.flag}) and no item: opening it gives nothing.`,

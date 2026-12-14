@@ -22,6 +22,7 @@ import { registerHows } from "./how";
 import { itemCount, itemName, itemOne, landmarkName } from "./names";
 import type { Plan, Planner, Spot } from "./plan";
 import { ITEM_SOURCES, GATE_GUIDES, ROUTE_GUIDES } from "./registry";
+import { rideWords } from "./ride";
 import { capitalize, definite, indefinite, inPlace, plural, sentence } from "./words";
 
 /* ------------------------------------------------------------- blocks */
@@ -465,7 +466,7 @@ function vehicleGate(p: Planner, gate: GateSpec, what: string): Plan | null {
     const v = kinds.find((x) => x.id === e.ref)!;
     if (d < bd) (bd = d), (best = { area: g.area.id, x: e.x, y: e.y, entity: e.id, label: definite(v.name) });
   }
-  if (best) return p.sub(`gate:vehicle:${gate.ref}`, reason, () => p.go(p.withHow({ text: sentence(`Get in ${best!.label} ${p.c.where(best!.area, best!)}`), reason: "", spot: best }, "step:enter_vehicle", best!.label)));
+  if (best) return p.sub(`gate:vehicle:${gate.ref}`, reason, () => p.go(p.withHow({ text: sentence(`${rideWords(g, gate.ref).getIn} ${best!.label} ${p.c.where(best!.area, best!)}`), reason: "", spot: best }, "step:enter_vehicle", best!.label)));
   for (const it of g.spec.items) {
     if (it.kind !== "vehicle" || !kinds.some((v) => v.id === it.ref)) continue;
     const plan = p.sub(`gate:vehicle:${gate.ref}`, reason, () => p.acquire(it.id, 1));
