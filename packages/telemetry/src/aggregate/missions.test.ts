@@ -9,8 +9,9 @@ import { buildCalibration } from "./calibration";
 import { sanitizeBatch } from "./closed";
 import { buildLessons } from "./lessons";
 import { SESSION_CAPS, SessionGuard } from "./session";
+import { memoryFs, runExport, utcDay } from "./export";
 import { summarizeGame } from "./summary";
-import { accOf, closedFor, foldThrough, shuffled, synthSessions, type SynthGame } from "./testing";
+import { accOf, closedFor, foldThrough, shuffled, synthNewSender, synthSessions, type SynthGame } from "./testing";
 
 const NOW = Date.UTC(2026, 11, 14, 12);
 
@@ -90,6 +91,29 @@ describe("synthetic missions", () => {
     expect(sum.automated!.missions!.every((r) => r.started === 0)).toBe(true);
     const plain = summarizeGame(accOf({ ...CITY, id: "plaincity1", quests: [CITY.quests[3]!] }, 5, 1), NOW, null, undefined, { closed: closedFor({ ...CITY, quests: [CITY.quests[3]!] }) });
     expect(plain.missions).toBeUndefined();
+  });
+
+  it("the automated section lists the missions of the version the automated sessions played (review m2-telemetry, m2)", async () => {
+    // People played version 1, which has no side mission; the scripted sessions played version 2, which adds it.
+    const v1: SynthGame = { ...CITY, version: 1, quests: CITY.quests.filter((q) => q.id !== "m_side") };
+    const v2: SynthGame = { ...CITY, version: 2, auto: true };
+    const batches = [...synthSessions(v1, 4, 51), ...synthSessions(v2, 3, 52)];
+    const rows = batches.map((batch, i) => {
+      const receivedAt = NOW - 3_600_000 + i * 1000;
+      return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#m${i}`, receivedAt, batch, newSender: synthNewSender(batch) };
+    });
+    const fs = memoryFs();
+    await runExport({
+      source: async (day, after, limit) => rows.filter((r) => r.day === day && (after === null || r.key > after)).slice(0, limit),
+      closed: async (_g, version) => closedFor(version === 1 ? v1 : v2),
+      // Both versions are one content epoch.
+      dir: "/m", now: NOW, fs,
+    });
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`/m/games/${CITY.id}.json`)!));
+    expect(sum.fared.version).toBe(1);
+    expect(sum.missions!.map((r) => r.quest)).toEqual(["m_open", "m_heist"]);
+    expect(sum.automated!.sessions).toBe(3);
+    expect(sum.automated!.missions!.map((r) => r.quest)).toEqual(["m_open", "m_heist", "m_side"]);
   });
 
   it("without a closed set lists the missions the accumulator has seen, and says when abandons named no stage", () => {

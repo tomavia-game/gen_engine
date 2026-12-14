@@ -213,6 +213,23 @@ Not proved yet: the Milestone 2 code on the live site (it is not deployed); the 
 
 Known limit, recorded with the lead: `auto` is a label the client sets. A scripted play that hides `navigator.webdriver` is stored as a person; it is then bounded only by the two sessions per sender per game per day and by the people floors.
 
+### After the review of the Milestone 2 tip (`docs/feedback/reviews/m2-telemetry.md`, 2026-12-14)
+
+| Finding | What changed |
+|---|---|
+| M1, a new player against an older API | The release rule is written down (`docs/OPERATIONS.md` "Release order", `docs/TELEMETRY.md` "Release order"): API first, site second, the reverse on a rollback. The player also recovers by itself without asking the server anything first: a batch refused with 400 that carries a newer optional field is sent once more without it, and the play goes on in the older form (`transport.ts`, `withoutNewerFields`). Not recovered: the newer fields' values for that play, and a closing-page beacon when no earlier batch of the play had shown the server to be older. |
+| M2, one person's play by difference | New play is held privately and released into a game's file only when 3 new people arrived in its latest epoch since the file was written (automated play: 3 new automated sessions). Committed cursors name the day only; the exact position is the private item `telacc#cursor`. Test: `export.test.ts` "a released file changes only when three new people have arrived". Decision recorded: the group is counted per game, not per version of the game, so inside one release a version only one of the three played shows that play in `acc` and `all`; counting per version would keep rarely played versions out for good. |
+| m1, the automated line | Printed only for games that got automated batches in the run. A single client-labelled session is still printed (the lead's ruling was the first half only). |
+| m2, automated missions | They use the closed set of the version the automated sessions played. |
+| m3, a dispatch on another branch | The workflow header and `OPERATIONS.md` say what happens: the job is skipped. |
+| N2, no bound on a run | 25,000 rows per run (`TELEMETRY_EXPORT_MAX_ROWS`), stopping at a cursor. |
+| The lead's item 5, DeleteItem never run live | A probe at the start of a writing run: a delete of `telacc#probe` and the guard's query; a refusal stops the run before anything is read. The exact position's put, made before the push, is also the first PutItem of a run. |
+| Missing tests | The automated line's text and when it appears; the outbox path inside the repository (`outboxPathProblem`); the probe; the outbox's export number. |
+
+One private write now happens before the push, against code review 5's rule that private state moves after it: the exact position. It is safe because it carries the run's number and is used only when `state.json` carries the same number; a position whose run was never pushed sends the next run back to where that run started.
+
+`@gen/spec` change, additive: `GameSummary.releases` (optional integer).
+
 ### Log
 
 - 2026-12-14: contract, package skeleton, empty files and this design pushed.
@@ -222,3 +239,4 @@ Known limit, recorded with the lead: `auto` is a label the client sets. A script
 - 2026-12-14: design review 1 (rulings 3, 4, 7, 11, 22, 27) taken on: two workers are building the closed-set rule for everything a client sends, automated sessions kept apart, content epochs, the private live copy read through `PipelineHost.playData`, the daily random salt and the per-sender-per-game cap.
 - 2026-12-14: Milestone 1 hand-in 6c7d0965 merged by the lead. Follow-ups: 4b9181e0 (two recorded plays per sender per game per day, people floors) and the fixes for code review 3 (invented sessions, grid shapes, prototype ids, storage errors, per-game caps, the lower global cap).
 - 2026-12-14: Milestone 1 live (`main` a93d2e8e). Live-site flow passed (41 steps); the first export on `main` committed the cursor only (5a3f79c2). Milestone 2 tip faab7687 handed in: missions section, reading time, the outbox, the guard under `telguard`, a counts-only line per game for automated play. Deploy order for it: the API with or before the site.
+- 2026-12-14: the independent read of faab7687 (`docs/feedback/reviews/m2-telemetry.md`) taken on: grouped releases and the private position, the older-server resend in the player, the row budget, the permission probe, the automated line only for games with automated batches, the automated missions' version.

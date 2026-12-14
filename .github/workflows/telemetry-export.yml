@@ -10,15 +10,16 @@ name: telemetry-export
 # the floor) and the live copy the running servers read. The Export step sets
 # TELEMETRY_EXPORT_WRITE=1 only when github.ref is refs/heads/main; without it the script is a dry
 # run (docs/OPERATIONS.md "Play telemetry"; code review 3, m2): it reads production, computes the
-# files in memory and writes nothing, and the commit step is skipped. A manual dispatch on another
-# branch is therefore safe and shows in its log what an export would do.
+# files in memory and writes nothing, and the commit step is skipped. The job itself runs only on
+# main (its `if`): a manual dispatch on another branch starts a run whose job is skipped, so
+# nothing is read there.
 #
 # The private state moves only after the files are pushed (code review 5, finding 4): the Export
 # step writes the files and puts the private writes (pending store, session guard, live copy) in
 # an outbox under $RUNNER_TEMP, outside the repository; the commit step pushes telemetry/; only
 # then does the Apply step write the outbox to the table. A failed push leaves the private state
 # where the committed cursor is, and the next run simply makes the same export again. A failed
-# apply after a good push leaves the files ahead: games under the floor lose that run's batches
+# apply after a good push leaves the files ahead: games with held play lose that run's batches
 # and the live copy stays one run stale (docs/OPERATIONS.md "Play telemetry"); nothing is folded
 # twice, which is why this order is the safer one.
 on:

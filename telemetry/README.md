@@ -9,7 +9,9 @@ How people play the games made with gen_engine, as anonymous aggregates. The fil
 | `lessons.json`, `LESSONS.md` | Findings across games, each with its numbers and sample size |
 | `calibration.json` | People against the bot (`baseline` says which: the proving profile or a bot session) per kind of step and per boss fight, pooled and per difficulty, read by verification; the blocks G acts on only from 10 sessions in 3 games |
 | `baselines/` | The bot's own times on games with play data |
-| `state.json` | How far the export has read |
+| `state.json` | The day the export has read to and how many exports there were (the exact position is kept privately) |
+
+A game's file changes only when at least 3 new people have played since it was last written (`releases` counts these), so no two versions of a file differ by one person's play; until then new play waits in private storage.
 
 Each game file ends with the export's accumulator (`acc`): raw events expire, so it is the only memory of the game's play; `packages/telemetry/README.md` explains it.
 
