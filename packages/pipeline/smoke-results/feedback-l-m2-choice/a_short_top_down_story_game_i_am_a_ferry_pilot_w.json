@@ -1,0 +1,4577 @@
+{
+ "prompt": "A short top-down story game. I am a ferry pilot who finds the harbour master's stolen ledger. Walk the harbour town, talk to three people who each want the ledger, and at the end tell the harbour master in a conversation what I do with it: hand it back to her, sell it to the smuggler, or burn it. Handing it back is the good ending; the other two choices end the game badly.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-14T20:22:53.995Z",
+ "intake": {
+  "ok": true,
+  "summary": "A ferry pilot walks a harbour town, talks to three people who want a stolen ledger, then chooses in a final talk to return it, sell it, or burn it.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "top",
+    "kind": "one",
+    "group": "World",
+    "help": "Side view means jumping across stages; top view means roaming in every direction.",
+    "advanced": true
+   },
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "story_adventure",
+      "label": "A story with choices",
+      "hint": "Meet characters, help them, and make a choice the ending remembers."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     }
+    ],
+    "default": "story_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "town_and_dungeons",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "story",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "quick",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "For someone who plays now and then. A fair challenge most players finish."
+     },
+     {
+      "id": "tough",
+      "label": "Tough",
+      "hint": "For practised players. Hard fights and tricky jumps."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "rich",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What mood should the harbour town have?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Fog, quiet docks and hidden clues that feel like a mystery."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and urgent",
+      "hint": "Pounding music and a sense that time is running out."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and friendly",
+      "hint": "Soft colours and gentle faces, with the ledger as a small puzzle."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0014,
+   "tokensIn": 9184,
+   "tokensOut": 491,
+   "images": 0
+  },
+  "mature": [
+   "crime"
+  ]
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "mysterious",
+   "length": "quick",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Ledger in the Fog",
+  "view": "top",
+  "regions": 3,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 5,
+  "quests": 2,
+  "dialogueNodes": 18,
+  "rules": 6,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 35.5,
+  "encounters": 2.1,
+  "skeleton_fighters": 5,
+  "brief_extras": 5.2,
+  "skeleton_regions": 8.7,
+  "skeleton_people": 12.9,
+  "skeleton_logic": 15.1,
+  "skeleton": 15.1,
+  "rules": 5.1,
+  "tables": 6.9,
+  "asset_match": 8.5,
+  "narrative": 15.8,
+  "comprehension": 2.9,
+  "text_repair": 2,
+  "verify_static": 3.1,
+  "repair_skeleton": 23.6,
+  "verify_full": 4.5
+ },
+ "pipelineSeconds": 99,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [
+   "Removed an action the engine ignored: ines_holt's greeting in ines_holt_talk no longer advances find_ledger; talking to ines_holt already passes that stage, and the engine ignored the action.",
+   "region fogside_docks: no fighting promised; its enemies (dock_rat, night_watchman, fog_gull) were taken out",
+   "region old_customs_house: no fighting promised; its enemies (crate_crab, dock_rat, fog_gull) were taken out",
+   "You asked for no fighting: the Dock Rat and three other creatures that could hurt you were taken out.",
+   "region saltmere_town: banner no longer repeats the name shown above it",
+   "region fogside_docks: banner no longer repeats the name shown above it",
+   "region old_customs_house: banner no longer repeats the name shown above it"
+  ],
+  "ladder": {
+   "path": "model",
+   "fullRuns": 3,
+   "seeds": [],
+   "fixes": [
+    "counts: no change"
+   ],
+   "codes": [
+    "enemy.unused",
+    "flag.never_set",
+    "flag.unused",
+    "inject.quest_stage",
+    "playtest.opening_hard",
+    "playtest.region_hard",
+    "playtest.shop_unaffordable",
+    "quest.item_unobtainable",
+    "win.bypass",
+    "world.count_short",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 1.6s, playtests won, fail: world.count_short Quest shell_hunt stage 1 (\"Find 5 Lucky Shells around the harbour\") needs 5 × lucky_shell; the built world places 3 (saltmere_town 1, fogsid",
+    "counts: 1.3s, playtests won, fail: world.count_short Quest shell_hunt stage 1 (\"Find 5 Lucky Shells around the harbour\") needs 5 × lucky_shell; the built world places 3 (saltmere_town 1, fogsid",
+    "model repair: 1.6s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 4 of find_ledger (\"Find the Torn Page in the Old Customs House\") did not complete: time; the playe"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 3,
+   "played": {}
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[0]",
+   "enemy.unused enemies[1]",
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "flag.never_set rules[3].if[0]",
+   "flag.never_set rules[3].if[1]",
+   "flag.unused dialogues[0].nodes[2].choices[0].do[0]",
+   "flag.unused rules[0].do[1]",
+   "win.bypass rules",
+   "world.shop_unaffordable npcs[2].shop[0].price",
+   "playtest.region_hard regions[2]",
+   "playtest.shop_unaffordable (fixed) npcs[2].shop[0].price",
+   "playtest.opening_hard regions[2]",
+   "inject.quest_stage quests[0].stages[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "nothing in the game is a fight"
+   },
+   {
+    "id": "c_has_choice_1",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "5 NPCs (need 4)"
+   },
+   {
+    "id": "c_min_regions_3",
+    "pass": true,
+    "note": "3 regions (need 3)"
+   },
+   {
+    "id": "c_has_item_kind_quest",
+    "pass": true,
+    "note": "2 quest items (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_manual_6",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "8/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 4 problems before, 4 lines rewritten by the model, 0 left after rewrite and templates",
+  "compile: 1 greeting no longer carries an advance_quest the engine ignored (talking already passes that stage)",
+  "changed: \"Find 5 Lucky Shells\" now asks for 2 instead of 5 to make the game playable: the game holds no more (\"Find 5 Lucky Shells around the harbour\").",
+  "changed: You asked for no fighting: the Dock Rat and three other creatures that could hurt you were taken out.",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.region_intro regions[0].intro",
+   "text.region_intro regions[1].intro",
+   "text.region_intro regions[2].intro"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Find the Torn Page in the Old Customs House, then talk to Ines Holt in Saltmere Town and choose.",
+     "firstStep": "Talk to Ines Holt at the Harbour Office",
+     "where": "Harbour Office",
+     "confusing": "The title goal says to find the Torn Page in the Old Customs House, but the quest log and Ines Holt say to find the Harbour Ledger at the Net Warehouse on Fogside Docks. The screens never explain how the Torn Page relates to the Ledger."
+    }
+   }
+  ],
+  "rewritten": 4,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.9161,
+  "tokensIn": 270657,
+  "tokensOut": 22485,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after model repair (3 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Ledger in the Fog",
+   "tagline": "Search the foggy harbour for the stolen Ledger, then decide who gets it.",
+   "synopsis": "You are Ro Marlow, a ferry pilot who has been handed the stolen Harbour Ledger. Search Saltmere Town, Fogside Docks and the Old Customs House, sneak past Night Watchmen, and light 3 Torches to find the Torn Page. Then talk to Ines Holt and choose who gets the Ledger.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Foggy, tense and wry, with a salty harbour mood and a moral sting at the end.",
+   "minutes": 8,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Search foggy buildings and stashes, dodge gulls and watchmen, and talk to people who change their tune as you learn more.",
+   "fantasy": "You are a quiet ferry pilot holding the one book that could sink half the harbour.",
+   "twist": "Everyone who wants the Harbour Ledger is written inside it, and one of them stole it.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "No fighting: the player has no weapon and wins by a final dialogue choice, not combat.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_1",
+     "text": "The final conversation with Ines offers three choices: hand back, sell or burn the Ledger.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "You talk to at least three people who each want the Harbour Ledger.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_min_regions_3",
+     "text": "The harbour has a town plus docks and the Old Customs House to explore.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_has_item_kind_quest",
+     "text": "The Harbour Ledger exists as a quest item you find and carry.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Brass Lantern grants light to enter the dark Old Customs House.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_manual_6",
+     "text": "Only handing the Ledger back to Ines gives the good ending; the other two end badly.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "tense"
+   }
+  },
+  "player": {
+   "name": "Ro Marlow",
+   "look": {
+    "tags": "lean ferry pilot, salt-stained navy coat, knit cap, rope belt, carrying a worn leather ledger",
+    "asset": "chr_sky_pilot",
+    "hue": 170
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "empty_hands",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "coin",
+     "n": 3
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "empty_hands",
+    "name": "Empty Hands",
+    "kind": "none",
+    "look": {
+     "tags": "bare hands, no weapon"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "fog_gull",
+    "name": "Fog Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "grey seagull, white belly, yellow beak, wide wings, drifting in fog",
+     "asset": "enm_harbor_gull"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_biscuit",
+      "chance": 0.15
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "night_watchman",
+    "name": "Night Watchman",
+    "archetype": "guard",
+    "look": {
+     "tags": "stocky watchman, dark green coat, peaked cap, swinging brass lantern, wooden baton",
+     "asset": "enm_fb_lantern_cultist"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dock_rat",
+    "name": "Dock Rat",
+    "archetype": "walker",
+    "look": {
+     "tags": "fat brown rat, pink tail, whiskers, pacing on wet wooden planks",
+     "asset": "enm_field_rat"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_biscuit",
+      "chance": 0.2
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "crate_crab",
+    "name": "Crate Crab",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "orange-red crab, big pincers, hiding under a small wooden crate",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "lucky_shell",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "ines_holt",
+    "name": "Ines Holt",
+    "role": "quest giver",
+    "look": {
+     "tags": "stern middle-aged woman, long grey harbour master coat with brass buttons, peaked cap, ring of keys at belt",
+     "asset": "npc_scribe_woman"
+    },
+    "bible": {
+     "personality": "Stern and proud. Fears the Ledger shows her kindness to people in debt. Fair when pressed.",
+     "voice": "Short, clipped sentences. Calls the player 'Pilot'. Gives the task first, then one dry remark.",
+     "wants": "Her stolen Harbour Ledger returned, and her private kindness kept quiet."
+    },
+    "dialogue": "ines_holt_talk",
+    "shop": [],
+    "region": "saltmere_town",
+    "at": "harbour_office"
+   },
+   {
+    "id": "cass_varrow",
+    "name": "Cass Varrow",
+    "role": "rival smuggler",
+    "look": {
+     "tags": "grinning woman, plum velvet coat, gold hoop earrings, striped scarf, sits on a crate with a coin purse",
+     "asset": "chr_fb_fruit_vendor",
+     "hue": -95
+    },
+    "bible": {
+     "personality": "Charming and slippery. Every crate she ships is listed in the Ledger. Never cruel, always bargaining.",
+     "voice": "Smooth and playful. Calls the player 'captain'. Names her price in the first line, then adds a joke.",
+     "wants": "To buy the Harbour Ledger so her crates stay hidden."
+    },
+    "dialogue": "cass_varrow_talk",
+    "shop": [],
+    "region": "fogside_docks",
+    "at": "casss_crate_pier"
+   },
+   {
+    "id": "old_pell",
+    "name": "Old Pell",
+    "role": "mentor fishmonger",
+    "look": {
+     "tags": "stooped old man, yellow oilskin apron, white beard, rubber boots, fish basket and brass lantern",
+     "asset": "npc_old_fisher"
+    },
+    "bible": {
+     "personality": "Gruff but kind. Ashamed of an old debt page in the Ledger.",
+     "voice": "Slow and gravelly, uses fishing sayings after the point. Calls the player 'lass or lad'.",
+     "wants": "His debt page burned, and the Torn Page found."
+    },
+    "dialogue": "old_pell_talk",
+    "shop": [
+     {
+      "item": "sea_biscuit",
+      "price": 3
+     }
+    ],
+    "region": "saltmere_town",
+    "at": "pells_fish_stall"
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "nervous clerk",
+    "look": {
+     "tags": "slim young clerk, oversized grey waistcoat, ink-stained fingers, round glasses, satchel clutched to chest",
+     "asset": "npc_princess"
+    },
+    "bible": {
+     "personality": "Anxious and honest underneath. Took the Ledger to hide her brother's debt.",
+     "voice": "Quick, worried, full sentences. Calls the player 'Pilot Marlow'. Asks first, apologises second.",
+     "wants": "The Ledger kept away from Ines so her brother's debt stays secret."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "saltmere_town",
+    "at": "the_ferry_slip"
+   },
+   {
+    "id": "biscuit",
+    "name": "Biscuit",
+    "role": "companion dog",
+    "look": {
+     "tags": "scruffy small brown harbour dog, floppy ears, red collar, wagging tail",
+     "asset": "npc_dog_guard"
+    },
+    "bible": {
+     "personality": "Loyal, curious and greedy for treats. Never fights.",
+     "voice": "Barks only. Two barks mean a hidden stash is close.",
+     "wants": "A Sea Biscuit to eat."
+    },
+    "dialogue": "biscuit_talk",
+    "shop": [],
+    "region": "saltmere_town",
+    "at": "the_ferry_slip"
+   }
+  ],
+  "items": [
+   {
+    "id": "harbour_ledger",
+    "name": "Harbour Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick worn leather ledger, brass corners, frayed ribbon bookmark, salt stains",
+     "asset": "itm_account_ledger"
+    },
+    "desc": "Quest item. Carry it to Ines Holt at the end to decide who gets it. Lists every debt and crate in the harbour.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_lantern",
+    "name": "Brass Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, round glass, warm yellow flame, ring handle",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lets you see in the dark Old Customs House. Pell lends it to you in Saltmere Town.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "warehouse_key",
+    "name": "Warehouse Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key with fish-shaped bow, rust flecks, blue twine",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Net Warehouse door on Fogside Docks. Found in a chest on the docks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "torn_page",
+    "name": "Torn Page",
+    "kind": "quest",
+    "look": {
+     "tags": "ragged yellowed paper page, inked columns, torn left edge, small red wax smudge",
+     "asset": "itm_torn_page"
+    },
+    "desc": "Quest item. Found on the Page Altar in the Old Customs House. Show it to Wren at the Ferry Slip.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lucky_shell",
+    "name": "Lucky Shell",
+    "kind": "collectible",
+    "look": {
+     "tags": "small pearly spiral shell, pink and cream, glossy",
+     "asset": "itm_spiral_shell"
+    },
+    "desc": "Collectible. Find all 5 Lucky Shells hidden in stashes around the harbour. Biscuit barks when one is near.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_biscuit",
+    "name": "Sea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round hard tan biscuit, stamped anchor, crumbly edges",
+     "asset": "itm_bread_loaf"
+    },
+    "desc": "Restores a heart after a Fog Gull or Night Watchman hits you. Buy one from Old Pell in Saltmere Town.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "coin",
+    "name": "Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small shiny gold coin",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend it at Pell's Fish Stall in Saltmere Town. Earned from stashes.",
+    "ref": "",
+    "n": 1
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sturdy_coat",
+    "name": "Sturdy Coat",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "warehouse_door",
+    "type": "door",
+    "name": "Net Warehouse Door",
+    "look": {
+     "tags": "heavy grey plank door with rusty iron hinges and a brass keyhole, hung with fishing nets",
+     "asset": "obj_door_wood"
+    },
+    "region": "fogside_docks",
+    "at": "net_warehouse",
+    "gate": {
+     "kind": "key",
+     "ref": "warehouse_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "key_chest",
+    "type": "chest",
+    "name": "Dockhand's Chest",
+    "look": {
+     "tags": "small salt-bleached wooden chest with rope handles, half buried in sand",
+     "asset": "obj_chest_wood"
+    },
+    "region": "fogside_docks",
+    "at": "casss_crate_pier",
+    "item": "warehouse_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledger_chest",
+    "type": "chest",
+    "name": "Ledger Chest",
+    "look": {
+     "tags": "dark oak sea chest with brass corners, wrapped in old fishing net",
+     "asset": "obj_chest_wood"
+    },
+    "region": "fogside_docks",
+    "at": "net_warehouse",
+    "item": "harbour_ledger",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_pickup",
+    "type": "pickup",
+    "name": "Brass Lantern",
+    "look": {
+     "tags": "small brass ship lantern with glowing amber glass and a ring handle",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "saltmere_town",
+    "at": "pells_fish_stall",
+    "item": "brass_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "town_sign",
+    "type": "sign",
+    "name": "Harbour Sign",
+    "look": {
+     "tags": "weathered wooden signpost with painted white arrows, salt crusted",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "saltmere_town",
+    "at": "the_ferry_slip",
+    "item": "",
+    "flag": "",
+    "text": "Harbour Office: talk to Ines Holt. Fogside Docks is east through the fog.",
+    "hidden": false
+   },
+   {
+    "id": "docks_portal",
+    "type": "portal",
+    "name": "Path to Fogside Docks",
+    "look": {
+     "tags": "wooden jetty stairs leading into thick grey fog, hanging lantern",
+     "asset": "obj_portal_wood"
+    },
+    "region": "saltmere_town",
+    "at": "the_ferry_slip",
+    "item": "",
+    "flag": "",
+    "text": "fogside_docks",
+    "hidden": false
+   },
+   {
+    "id": "customs_door",
+    "type": "door",
+    "name": "Customs House Gate",
+    "look": {
+     "tags": "tall black iron gate in a crumbling stone arch, dark beyond, green moss",
+     "asset": "obj_door_wood"
+    },
+    "region": "fogside_docks",
+    "at": "casss_crate_pier",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "customs_portal",
+    "type": "portal",
+    "name": "Customs House Stairs",
+    "look": {
+     "tags": "worn stone stairs descending into a dark archway with cold draught",
+     "asset": "obj_portal_wood"
+    },
+    "region": "fogside_docks",
+    "at": "casss_crate_pier",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "old_customs_house",
+    "hidden": false
+   },
+   {
+    "id": "hall_torch_a",
+    "type": "torch",
+    "name": "Hall Torch One",
+    "look": {
+     "tags": "iron wall torch, unlit, tar-soaked head on cracked stone pillar",
+     "asset": "obj_torch_wood"
+    },
+    "region": "old_customs_house",
+    "at": "torch_hall",
+    "item": "",
+    "flag": "torch_a_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hall_torch_b",
+    "type": "torch",
+    "name": "Hall Torch Two",
+    "look": {
+     "tags": "iron wall torch, unlit, tar-soaked head on cracked stone pillar",
+     "asset": "obj_torch_wood"
+    },
+    "region": "old_customs_house",
+    "at": "torch_hall",
+    "item": "",
+    "flag": "torch_b_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hall_torch_c",
+    "type": "torch",
+    "name": "Hall Torch Three",
+    "look": {
+     "tags": "iron wall torch, unlit, tar-soaked head on cracked stone pillar",
+     "asset": "obj_torch_wood"
+    },
+    "region": "old_customs_house",
+    "at": "torch_hall",
+    "item": "",
+    "flag": "torch_c_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "page_altar_obj",
+    "type": "altar",
+    "name": "Page Altar",
+    "look": {
+     "tags": "low stone altar with carved anchor, a torn yellowed page pinned under glass",
+     "asset": "obj_altar_wood"
+    },
+    "region": "old_customs_house",
+    "at": "page_altar",
+    "item": "torn_page",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "town_checkpoint",
+    "type": "checkpoint",
+    "name": "Ferry Bench",
+    "look": {
+     "tags": "wooden bench with a coiled rope and a small hanging lamp",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "saltmere_town",
+    "at": "harbour_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "saltmere_town",
+    "name": "Saltmere Town",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "biscuit"
+     },
+     {
+      "beat": "npc",
+      "ref": "ines_holt"
+     },
+     {
+      "beat": "landmark",
+      "ref": "harbour_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "old_pell"
+     },
+     {
+      "beat": "secret",
+      "ref": "lucky_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lucky_shell"
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "harbour_office",
+      "name": "Harbour Office",
+      "tags": "grey stone office with a brass bell, green shutters, ledger-shaped sign above the door"
+     },
+     {
+      "id": "pells_fish_stall",
+      "name": "Pell's Fish Stall",
+      "tags": "wooden fish stall with striped blue awning, ice crates, hanging silver fish, tin lanterns"
+     },
+     {
+      "id": "the_ferry_slip",
+      "name": "The Ferry Slip",
+      "tags": "wet stone ramp with a small red ferry boat, mooring posts, coiled ropes, lamp on a pole"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fogside_docks"
+     }
+    ],
+    "intro": "Saltmere Town: talk to Ines Holt at the Harbour Office."
+   },
+   {
+    "id": "fogside_docks",
+    "name": "Fogside Docks",
+    "biome": "beach",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "sprint"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lucky_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lucky_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "warehouse_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "casss_crate_pier"
+     },
+     {
+      "beat": "npc",
+      "ref": "cass_varrow"
+     },
+     {
+      "beat": "key_door",
+      "ref": "warehouse_door"
+     },
+     {
+      "beat": "landmark",
+      "ref": "net_warehouse"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "net_warehouse",
+      "name": "Net Warehouse",
+      "tags": "tall dark timber warehouse, heavy padlocked door, fishing nets draped over the roof"
+     },
+     {
+      "id": "casss_crate_pier",
+      "name": "Cass's Crate Pier",
+      "tags": "long wooden pier stacked with crates, yellow lanterns, a patched red sail canopy"
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltmere_town"
+     },
+     {
+      "to": "old_customs_house",
+      "gate": {
+       "kind": "ability",
+       "ref": "light",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Fogside Docks: find the Warehouse Key. Night Watchmen guard the Net Warehouse."
+   },
+   {
+    "id": "old_customs_house",
+    "name": "Old Customs House",
+    "biome": "ruins",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "torch_hall"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lucky_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lucky_shell"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "page_altar"
+     },
+     {
+      "beat": "treasure",
+      "ref": "torn_page"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "torch_hall",
+      "name": "Torch Hall",
+      "tags": "long dark stone hall with three unlit iron torch stands, cracked tile floor, hanging cobwebs"
+     },
+     {
+      "id": "page_altar",
+      "name": "Page Altar",
+      "tags": "small stone altar under a round window, brass scales, a torn paper page lying on top"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fogside_docks"
+     }
+    ],
+    "intro": "Old Customs House: light 3 Torches in Torch Hall to find the Torn Page."
+   }
+  ],
+  "start": "saltmere_town",
+  "quests": [
+   {
+    "id": "find_ledger",
+    "title": "Return the Harbour Ledger",
+    "desc": "Ines Holt lost her Ledger and the harbour is uneasy.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Ines Holt at the Harbour Office",
+      "objective": {
+       "type": "talk",
+       "ref": "ines_holt",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Harbour Ledger in the Net Warehouse",
+      "objective": {
+       "type": "collect",
+       "ref": "harbour_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have the Ledger. Take the Brass Lantern from Old Pell."
+       }
+      ]
+     },
+     {
+      "text": "Take the Brass Lantern at Pell's Fish Stall",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Torn Page in the Old Customs House",
+      "objective": {
+       "type": "collect",
+       "ref": "torn_page",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Show the Torn Page to Wren in Saltmere Town",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Tell Ines Holt your choice at the Harbour Office",
+      "objective": {
+       "type": "choice",
+       "ref": "ledger_decided",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   },
+   {
+    "id": "shell_hunt",
+    "title": "Find 2 Lucky Shells",
+    "desc": "Biscuit the dog loves shells hidden in stashes around the harbour.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 2 Lucky Shells in Saltmere Town and Fogside Docks",
+      "objective": {
+       "type": "collect",
+       "ref": "lucky_shell",
+       "to": "",
+       "n": 2
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "sea_biscuit",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "ines_holt_talk",
+    "starts": [
+     {
+      "node": "ines_final",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "wren_caught",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ines_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "find_ledger",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ines_repeat",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "harbour_ledger",
+        "op": "lt",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "ines_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ines_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "ines_first",
+      "who": "ines_holt",
+      "text": "Pilot, someone stole my Harbour Ledger. Find it at the Net Warehouse on Fogside Docks. Bring it to me. Try not to read it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "ines_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ines_repeat",
+      "who": "ines_holt",
+      "text": "Pilot, the Harbour Ledger is still at the Net Warehouse on Fogside Docks. The Warehouse Key is somewhere on the docks. Fog hides everything.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ines_final",
+      "who": "ines_holt",
+      "text": "Pilot, you have the Harbour Ledger and you know who took it. Decide what happens to it now.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Hand the Ledger back to Ines",
+        "next": "ines_good",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_return_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_decided",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Sell the Ledger to Cass",
+        "next": "ines_sell",
+        "if": [],
+        "do": [
+         {
+          "do": "lose",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Cass took the Ledger and the harbour lost its records. Next time, hand the Ledger back to Ines."
+         }
+        ]
+       },
+       {
+        "text": "Burn the Ledger",
+        "next": "ines_burn",
+        "if": [],
+        "do": [
+         {
+          "do": "lose",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "The Ledger burned and every debt was lost in the smoke. Next time, hand the Ledger back to Ines."
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "ines_sell",
+      "who": "ines_holt",
+      "text": "You sold it to Cass.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ines_burn",
+      "who": "ines_holt",
+      "text": "You burned the Harbour Ledger. Every debt and crate is gone, so Cass Varrow is free of Ines Holt. The harbour starts fresh.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ines_good",
+      "who": "ines_holt",
+      "text": "Thank you, Pilot. The Ledger stays in the Harbour Office. My kindness to debtors stays in it too. Fair is fair.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ines_after",
+      "who": "ines_holt",
+      "text": "The Ledger is safe in the Harbour Office, Pilot. The harbour owes you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "cass_varrow_talk",
+    "starts": [
+     {
+      "node": "cass_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "cass_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "cass_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "cass_first",
+      "who": "cass_varrow",
+      "text": "Captain, I pay well in Coins for the Harbour Ledger. Head on to the Old Customs House next; the Torn Page is there. Fog makes friends of us all.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "cass_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "cass_repeat",
+      "who": "cass_varrow",
+      "text": "Captain, the Old Customs House is next. You need the Brass Lantern from Old Pell first. My offer for the Ledger still stands.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_pell_talk",
+    "starts": [
+     {
+      "node": "pell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "pell_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "old_pell",
+      "text": "Lass or lad, I sell Sea Biscuits. One heals you after a hit. Take this Brass Lantern too; it lights the Old Customs House. Calm seas, my friend.",
+      "emote": "neutral",
+      "next": "pell_ask",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "pell_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "brass_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "sea_biscuit",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_ask",
+      "who": "old_pell",
+      "text": "My debt page is in that Ledger. I would like it gone. A hook never lies, but a man can.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_repeat",
+      "who": "old_pell",
+      "text": "Lass or lad, take the Brass Lantern to the Old Customs House and light 3 Torches. Sea Biscuits heal you; I sell them here.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "sea_biscuit",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "wren_caught",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "wren_caught",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wren_page",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "torn_page",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "wren_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wren_first",
+      "who": "wren",
+      "text": "Pilot Marlow, please keep the Harbour Ledger away from Ines. Please. I can't say why.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_page",
+      "who": "wren",
+      "text": "Pilot Marlow, is that the Torn Page? It has my handwriting on it. I took the Ledger to hide my brother's debt. I'm sorry.",
+      "emote": "sad",
+      "next": "wren_end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "wren_caught",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "find_ledger",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "wren_end",
+      "who": "wren",
+      "text": "Talk to Ines Holt in Saltmere Town and choose what happens to the Ledger.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_caught",
+      "who": "wren",
+      "text": "Pilot Marlow, talk to Ines Holt in Saltmere Town and choose. I will not stop you.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "biscuit_talk",
+    "starts": [
+     {
+      "node": "biscuit_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "biscuit_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "biscuit_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "biscuit_first",
+      "who": "biscuit",
+      "text": "Woof! Head on to the Fogside Docks next. Two barks mean a Lucky Shell is close.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "biscuit_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "biscuit_repeat",
+      "who": "biscuit",
+      "text": "Woof woof! Fogside Docks are the way forward. Two barks mean a hidden stash is near.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "torches_all_lit",
+    "on": "flag_set",
+    "ref": "torch_c_lit",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "torch_a_lit",
+      "op": "is",
+      "n": 0
+     },
+     {
+      "test": "flag",
+      "ref": "torch_b_lit",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "page_altar_obj",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "torches_done",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "All 3 Torches are lit. Take the Torn Page from the Page Altar."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "torn_page_found",
+    "on": "item_collected",
+    "ref": "torn_page",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have the Torn Page. Show it to Wren in Saltmere Town."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ledger_found",
+    "on": "item_collected",
+    "ref": "harbour_ledger",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have the Harbour Ledger. Ask Old Pell for the Brass Lantern."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ending_hand_back",
+    "on": "flag_set",
+    "ref": "ledger_decided",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_sell",
+      "op": "not",
+      "n": 0
+     },
+     {
+      "test": "flag",
+      "ref": "chose_burn",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You hand the Ledger back to Ines. The harbour stays honest, and the fog lifts."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ending_sell",
+    "on": "flag_set",
+    "ref": "ledger_decided",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_sell",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "harbour_ledger",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "lose",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cass takes the Ledger. Her crates stay hidden and the harbour loses its truth."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ending_burn",
+    "on": "flag_set",
+    "ref": "ledger_decided",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_burn",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "harbour_ledger",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "lose",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You burn the Ledger. Every debt is lost, and nobody can trust the harbour books again."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "find_ledger",
+   "n": 0,
+   "text": "You found the Torn Page, proving Wren took the Harbour Ledger. You told Ines Holt your choice, and the Ledger is decided."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "You sold or burned the Harbour Ledger, and the harbour's debts were lost or exposed. Return it to Ines Holt at the Harbour Office next time."
+  },
+  "text": {
+   "goal": "Find the Torn Page in the Old Customs House, then talk to Ines Holt in Saltmere Town and choose.",
+   "intro": [
+    "Start in Saltmere Town. Talk to Ines Holt at the Harbour Office.",
+    "Her Harbour Ledger is missing, and many debts in the harbour are written inside it."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Ledger in the Fog",
+   "tagline": "Find the stolen harbour ledger, hear who wants it, then choose who gets it.",
+   "tone": "Foggy, tense and wry, with a salty harbour mood and a moral sting at the end.",
+   "minutes": 8,
+   "difficulty": "standard",
+   "fantasy": "You are a quiet ferry pilot holding the one book that could sink half the harbour.",
+   "loop": "Search foggy buildings and stashes, dodge gulls and watchmen, and talk to people who change their tune as you learn more.",
+   "twist": "Everyone who wants the Harbour Ledger is written inside it, and one of them stole it.",
+   "twistMechanics": "Light 3 Torches in the Old Customs House to reveal the Torn Page; showing it to Wren sets a caught flag and unlocks a final dialogue line.",
+   "player": {
+    "name": "Ro Marlow",
+    "concept": "A tired ferry pilot who sees everything that crosses the harbour and says little.",
+    "lookTags": "lean ferry pilot, salt-stained navy coat, knit cap, rope belt, carrying a worn leather ledger",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Empty Hands",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Harbour Ledger",
+     "kind": "quest",
+     "purpose": "Ines's stolen book; decide who gets it at the end."
+    },
+    {
+     "name": "Brass Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to enter the dark Old Customs House."
+    },
+    {
+     "name": "Warehouse Key",
+     "kind": "key",
+     "purpose": "Opens the Net Warehouse on Fogside Docks."
+    },
+    {
+     "name": "Torn Page",
+     "kind": "quest",
+     "purpose": "Proves who stole the Ledger; show it to Wren."
+    },
+    {
+     "name": "Lucky Shell",
+     "kind": "collectible",
+     "purpose": "Hidden in stashes; 5 to find around the harbour."
+    },
+    {
+     "name": "Sea Biscuit",
+     "kind": "heal",
+     "purpose": "Restores a heart after a gull or watchman hit."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Ines Holt",
+     "role": "quest giver",
+     "concept": "Stern harbour master who asks you to find her Ledger; she fears it shows her own kindness to debtors.",
+     "region": "Saltmere Town"
+    },
+    {
+     "name": "Cass Varrow",
+     "role": "rival",
+     "concept": "Smiling smuggler who offers tokens for the Ledger; her crates are listed on every page.",
+     "region": "Fogside Docks"
+    },
+    {
+     "name": "Old Pell",
+     "role": "mentor",
+     "concept": "Fishmonger who lends you the Brass Lantern; he wants his debt page burned.",
+     "region": "Saltmere Town"
+    },
+    {
+     "name": "Wren",
+     "role": "mystery",
+     "concept": "Nervous young clerk who begs for the Ledger; she stole it to hide her brother's debt.",
+     "region": "Saltmere Town"
+    },
+    {
+     "name": "Biscuit",
+     "role": "companion",
+     "concept": "Scruffy harbour dog who follows you and barks at hidden stashes; never fights.",
+     "region": "Saltmere Town"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Saltmere Town",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Ines, Pell and Wren, search houses, and tame Biscuit with a Sea Biscuit.",
+     "gateIn": "",
+     "landmarks": [
+      "Harbour Office",
+      "Pell's Fish Stall",
+      "The Ferry Slip"
+     ]
+    },
+    {
+     "name": "Fogside Docks",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Sneak past Night Watchmen through fog; open the Net Warehouse and find the Ledger.",
+     "gateIn": "",
+     "landmarks": [
+      "Net Warehouse",
+      "Cass's Crate Pier"
+     ]
+    },
+    {
+     "name": "Old Customs House",
+     "biome": "ruins",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Light 3 Torches in the dark while dodging hazards to uncover the Torn Page.",
+     "gateIn": "light",
+     "landmarks": [
+      "Torch Hall",
+      "Page Altar"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Fog Gull",
+     "archetype": "flyer",
+     "concept": "Grey gull that drifts in the fog and swoops for your bread; dodge its dive.",
+     "region": "Saltmere Town"
+    },
+    {
+     "name": "Night Watchman",
+     "archetype": "guard",
+     "concept": "Lantern-carrying watchman who shoves you out of his zone; sneak around his post.",
+     "region": "Fogside Docks"
+    },
+    {
+     "name": "Dock Rat",
+     "archetype": "walker",
+     "concept": "Fat rat pacing the planks, nipping your heels; step around its path.",
+     "region": "Fogside Docks"
+    },
+    {
+     "name": "Crate Crab",
+     "archetype": "ambusher",
+     "concept": "Crab hiding under crates that pinches when you pass too close; watch for twitching crates.",
+     "region": "Old Customs House"
+    }
+   ],
+   "bosses": [],
+   "progression": "Find the Warehouse Key, get the Ledger, earn the Brass Lantern from Pell, then find the Torn Page for the truth.",
+   "beats": [
+    "Ines asks you to find her stolen Harbour Ledger on Fogside Docks.",
+    "You find the Ledger in the Net Warehouse; Cass offers to buy it.",
+    "Pell lends his Brass Lantern and begs you to burn his page.",
+    "In the Old Customs House the Torn Page shows Wren stole the Ledger.",
+    "At the Harbour Office you tell Ines what you do with the Ledger."
+   ],
+   "choice": "Return the Ledger to Ines for the good ending; selling it to Cass or burning it ends the game badly.",
+   "checklist": [
+    {
+     "text": "No fighting: the player has no weapon and wins by a final dialogue choice, not combat.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "The final conversation with Ines offers three choices: hand back, sell or burn the Ledger.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You talk to at least three people who each want the Harbour Ledger.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The harbour has a town plus docks and the Old Customs House to explore.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "text": "The Harbour Ledger exists as a quest item you find and carry.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "text": "The Brass Lantern grants light to enter the dark Old Customs House.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "Only handing the Ledger back to Ines gives the good ending; the other two end badly.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Everyone who wants the Ledger is written inside it",
+    "Biscuit the dog barks when a hidden stash is near",
+    "Light 3 Torches to learn who really stole the book"
+   ],
+   "titleCard": "A lone ferry pilot in a navy coat stands on a fog-wrapped pier at dawn, holding a worn ledger, a scruffy dog at her feet, the harbour office lamp glowing amber through grey mist behind."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Ro Marlow",
+    "lookTags": "lean ferry pilot, salt-stained navy coat, knit cap, rope belt, carrying a worn leather ledger",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "empty_hands",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "empty_hands",
+     "name": "Empty Hands",
+     "kind": "none",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "bare hands, no weapon"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "fog_gull",
+     "name": "Fog Gull",
+     "archetype": "flyer",
+     "lookTags": "grey seagull, white belly, yellow beak, wide wings, drifting in fog",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_biscuit",
+       "chance": 0.15
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "night_watchman",
+     "name": "Night Watchman",
+     "archetype": "guard",
+     "lookTags": "stocky watchman, dark green coat, peaked cap, swinging brass lantern, wooden baton",
+     "toughness": 3,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "dock_rat",
+     "name": "Dock Rat",
+     "archetype": "walker",
+     "lookTags": "fat brown rat, pink tail, whiskers, pacing on wet wooden planks",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_biscuit",
+       "chance": 0.2
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "crate_crab",
+     "name": "Crate Crab",
+     "archetype": "ambusher",
+     "lookTags": "orange-red crab, big pincers, hiding under a small wooden crate",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "lucky_shell",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [],
+   "npcs": [
+    {
+     "id": "ines_holt",
+     "name": "Ines Holt",
+     "role": "quest giver",
+     "lookTags": "stern middle-aged woman, long grey harbour master coat with brass buttons, peaked cap, ring of keys at belt",
+     "personality": "Stern and proud. Fears the Ledger shows her kindness to people in debt. Fair when pressed.",
+     "voice": "Short, clipped sentences. Calls the player 'Pilot'. Gives the task first, then one dry remark.",
+     "wants": "Her stolen Harbour Ledger returned, and her private kindness kept quiet.",
+     "region": "saltmere_town",
+     "at": "harbour_office",
+     "shop": []
+    },
+    {
+     "id": "cass_varrow",
+     "name": "Cass Varrow",
+     "role": "rival smuggler",
+     "lookTags": "grinning woman, plum velvet coat, gold hoop earrings, striped scarf, sits on a crate with a coin purse",
+     "personality": "Charming and slippery. Every crate she ships is listed in the Ledger. Never cruel, always bargaining.",
+     "voice": "Smooth and playful. Calls the player 'captain'. Names her price in the first line, then adds a joke.",
+     "wants": "To buy the Harbour Ledger so her crates stay hidden.",
+     "region": "fogside_docks",
+     "at": "casss_crate_pier",
+     "shop": []
+    },
+    {
+     "id": "old_pell",
+     "name": "Old Pell",
+     "role": "mentor fishmonger",
+     "lookTags": "stooped old man, yellow oilskin apron, white beard, rubber boots, fish basket and brass lantern",
+     "personality": "Gruff but kind. Ashamed of an old debt page in the Ledger.",
+     "voice": "Slow and gravelly, uses fishing sayings after the point. Calls the player 'lass or lad'.",
+     "wants": "His debt page burned, and the Torn Page found.",
+     "region": "saltmere_town",
+     "at": "pells_fish_stall",
+     "shop": [
+      {
+       "item": "sea_biscuit",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "role": "nervous clerk",
+     "lookTags": "slim young clerk, oversized grey waistcoat, ink-stained fingers, round glasses, satchel clutched to chest",
+     "personality": "Anxious and honest underneath. Took the Ledger to hide her brother's debt.",
+     "voice": "Quick, worried, full sentences. Calls the player 'Pilot Marlow'. Asks first, apologises second.",
+     "wants": "The Ledger kept away from Ines so her brother's debt stays secret.",
+     "region": "saltmere_town",
+     "at": "the_ferry_slip",
+     "shop": []
+    },
+    {
+     "id": "biscuit",
+     "name": "Biscuit",
+     "role": "companion dog",
+     "lookTags": "scruffy small brown harbour dog, floppy ears, red collar, wagging tail",
+     "personality": "Loyal, curious and greedy for treats. Never fights.",
+     "voice": "Barks only. Two barks mean a hidden stash is close.",
+     "wants": "A Sea Biscuit to eat.",
+     "region": "saltmere_town",
+     "at": "the_ferry_slip",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "harbour_ledger",
+     "name": "Harbour Ledger",
+     "kind": "quest",
+     "lookTags": "thick worn leather ledger, brass corners, frayed ribbon bookmark, salt stains",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "brass_lantern",
+     "name": "Brass Lantern",
+     "kind": "ability",
+     "lookTags": "small brass lantern, round glass, warm yellow flame, ring handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "warehouse_key",
+     "name": "Warehouse Key",
+     "kind": "key",
+     "lookTags": "heavy iron key with fish-shaped bow, rust flecks, blue twine",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "torn_page",
+     "name": "Torn Page",
+     "kind": "quest",
+     "lookTags": "ragged yellowed paper page, inked columns, torn left edge, small red wax smudge",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "lucky_shell",
+     "name": "Lucky Shell",
+     "kind": "collectible",
+     "lookTags": "small pearly spiral shell, pink and cream, glossy",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "sea_biscuit",
+     "name": "Sea Biscuit",
+     "kind": "heal",
+     "lookTags": "round hard tan biscuit, stamped anchor, crumbly edges",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "coin",
+     "name": "Coin",
+     "kind": "currency",
+     "lookTags": "small shiny gold coin",
+     "ref": "",
+     "n": 1
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "sturdy_coat",
+     "name": "Sturdy Coat",
+     "desc": "Gain more max health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "warehouse_door",
+     "type": "door",
+     "name": "Net Warehouse Door",
+     "lookTags": "heavy grey plank door with rusty iron hinges and a brass keyhole, hung with fishing nets",
+     "region": "fogside_docks",
+     "at": "net_warehouse",
+     "gate": {
+      "kind": "key",
+      "ref": "warehouse_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "key_chest",
+     "type": "chest",
+     "name": "Dockhand's Chest",
+     "lookTags": "small salt-bleached wooden chest with rope handles, half buried in sand",
+     "region": "fogside_docks",
+     "at": "casss_crate_pier",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "warehouse_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ledger_chest",
+     "type": "chest",
+     "name": "Ledger Chest",
+     "lookTags": "dark oak sea chest with brass corners, wrapped in old fishing net",
+     "region": "fogside_docks",
+     "at": "net_warehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "harbour_ledger",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lantern_pickup",
+     "type": "pickup",
+     "name": "Brass Lantern",
+     "lookTags": "small brass ship lantern with glowing amber glass and a ring handle",
+     "region": "saltmere_town",
+     "at": "pells_fish_stall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "town_sign",
+     "type": "sign",
+     "name": "Harbour Sign",
+     "lookTags": "weathered wooden signpost with painted white arrows, salt crusted",
+     "region": "saltmere_town",
+     "at": "the_ferry_slip",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Harbour Office: talk to Ines Holt. Fogside Docks is east through the fog.",
+     "hidden": false
+    },
+    {
+     "id": "docks_portal",
+     "type": "portal",
+     "name": "Path to Fogside Docks",
+     "lookTags": "wooden jetty stairs leading into thick grey fog, hanging lantern",
+     "region": "saltmere_town",
+     "at": "the_ferry_slip",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "fogside_docks",
+     "hidden": false
+    },
+    {
+     "id": "customs_door",
+     "type": "door",
+     "name": "Customs House Gate",
+     "lookTags": "tall black iron gate in a crumbling stone arch, dark beyond, green moss",
+     "region": "fogside_docks",
+     "at": "casss_crate_pier",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "customs_portal",
+     "type": "portal",
+     "name": "Customs House Stairs",
+     "lookTags": "worn stone stairs descending into a dark archway with cold draught",
+     "region": "fogside_docks",
+     "at": "casss_crate_pier",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "old_customs_house",
+     "hidden": false
+    },
+    {
+     "id": "hall_torch_a",
+     "type": "torch",
+     "name": "Hall Torch One",
+     "lookTags": "iron wall torch, unlit, tar-soaked head on cracked stone pillar",
+     "region": "old_customs_house",
+     "at": "torch_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "torch_a_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hall_torch_b",
+     "type": "torch",
+     "name": "Hall Torch Two",
+     "lookTags": "iron wall torch, unlit, tar-soaked head on cracked stone pillar",
+     "region": "old_customs_house",
+     "at": "torch_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "torch_b_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hall_torch_c",
+     "type": "torch",
+     "name": "Hall Torch Three",
+     "lookTags": "iron wall torch, unlit, tar-soaked head on cracked stone pillar",
+     "region": "old_customs_house",
+     "at": "torch_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "torch_c_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "page_altar_obj",
+     "type": "altar",
+     "name": "Page Altar",
+     "lookTags": "low stone altar with carved anchor, a torn yellowed page pinned under glass",
+     "region": "old_customs_house",
+     "at": "page_altar",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "torn_page",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "town_checkpoint",
+     "type": "checkpoint",
+     "name": "Ferry Bench",
+     "lookTags": "wooden bench with a coiled rope and a small hanging lamp",
+     "region": "saltmere_town",
+     "at": "harbour_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "saltmere_town",
+     "name": "Saltmere Town",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "biscuit"
+      },
+      {
+       "beat": "npc",
+       "ref": "ines_holt"
+      },
+      {
+       "beat": "landmark",
+       "ref": "harbour_office"
+      },
+      {
+       "beat": "npc",
+       "ref": "old_pell"
+      },
+      {
+       "beat": "secret",
+       "ref": "lucky_shell"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lucky_shell"
+      },
+      {
+       "beat": "npc",
+       "ref": "wren"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "harbour_office",
+       "name": "Harbour Office",
+       "tags": "grey stone office with a brass bell, green shutters, ledger-shaped sign above the door"
+      },
+      {
+       "id": "pells_fish_stall",
+       "name": "Pell's Fish Stall",
+       "tags": "wooden fish stall with striped blue awning, ice crates, hanging silver fish, tin lanterns"
+      },
+      {
+       "id": "the_ferry_slip",
+       "name": "The Ferry Slip",
+       "tags": "wet stone ramp with a small red ferry boat, mooring posts, coiled ropes, lamp on a pole"
+      }
+     ],
+     "connections": [
+      {
+       "to": "fogside_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Ines Holt, Old Pell and Wren are waiting to talk to you."
+    },
+    {
+     "id": "fogside_docks",
+     "name": "Fogside Docks",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "night",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "sprint"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lucky_shell"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lucky_shell"
+      },
+      {
+       "beat": "treasure",
+       "ref": "warehouse_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "casss_crate_pier"
+      },
+      {
+       "beat": "npc",
+       "ref": "cass_varrow"
+      },
+      {
+       "beat": "key_door",
+       "ref": "warehouse_door"
+      },
+      {
+       "beat": "landmark",
+       "ref": "net_warehouse"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "net_warehouse",
+       "name": "Net Warehouse",
+       "tags": "tall dark timber warehouse, heavy padlocked door, fishing nets draped over the roof"
+      },
+      {
+       "id": "casss_crate_pier",
+       "name": "Cass's Crate Pier",
+       "tags": "long wooden pier stacked with crates, yellow lanterns, a patched red sail canopy"
+      }
+     ],
+     "connections": [
+      {
+       "to": "saltmere_town",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "old_customs_house",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Night Watchmen guard the docks. Find the Warehouse Key."
+    },
+    {
+     "id": "old_customs_house",
+     "name": "Old Customs House",
+     "biome": "ruins",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "torch_hall"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lucky_shell"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lucky_shell"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "page_altar"
+      },
+      {
+       "beat": "treasure",
+       "ref": "torn_page"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "torch_hall",
+       "name": "Torch Hall",
+       "tags": "long dark stone hall with three unlit iron torch stands, cracked tile floor, hanging cobwebs"
+      },
+      {
+       "id": "page_altar",
+       "name": "Page Altar",
+       "tags": "small stone altar under a round window, brass scales, a torn paper page lying on top"
+      }
+     ],
+     "connections": [
+      {
+       "to": "fogside_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Light 3 Torches here to find the Torn Page."
+    }
+   ],
+   "start": "saltmere_town",
+   "quests": [
+    {
+     "id": "find_ledger",
+     "title": "Return the Harbour Ledger",
+     "desc": "Ines Holt lost her Ledger and the harbour is uneasy.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Ines Holt at the Harbour Office",
+       "objective": {
+        "type": "talk",
+        "ref": "ines_holt",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Harbour Ledger in the Net Warehouse",
+       "objective": {
+        "type": "collect",
+        "ref": "harbour_ledger",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have the Ledger. Take the Brass Lantern from Old Pell."
+        }
+       ]
+      },
+      {
+       "text": "Take the Brass Lantern at Pell's Fish Stall",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Torn Page in the Old Customs House",
+       "objective": {
+        "type": "collect",
+        "ref": "torn_page",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Show the Torn Page to Wren in Saltmere Town",
+       "objective": {
+        "type": "talk",
+        "ref": "wren",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Tell Ines Holt your choice at the Harbour Office",
+       "objective": {
+        "type": "choice",
+        "ref": "ledger_decided",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "shell_hunt",
+     "title": "Find 2 Lucky Shells",
+     "desc": "Biscuit the dog loves shells hidden in stashes around the harbour.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 2 Lucky Shells in Saltmere Town and Fogside Docks",
+       "objective": {
+        "type": "collect",
+        "ref": "lucky_shell",
+        "to": "",
+        "n": 2
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "sea_biscuit",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "torches_all_lit",
+     "on": "flag_set",
+     "ref": "torch_c_lit",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "torch_a_lit",
+       "op": "is",
+       "n": 0
+      },
+      {
+       "test": "flag",
+       "ref": "torch_b_lit",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "page_altar_obj",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "torches_done",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "All 3 Torches are lit. Take the Torn Page from the Page Altar."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "torn_page_found",
+     "on": "item_collected",
+     "ref": "torn_page",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You have the Torn Page. Show it to Wren in Saltmere Town."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_found",
+     "on": "item_collected",
+     "ref": "harbour_ledger",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You have the Harbour Ledger. Ask Old Pell for the Brass Lantern."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ending_hand_back",
+     "on": "flag_set",
+     "ref": "ledger_decided",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_sell",
+       "op": "not",
+       "n": 0
+      },
+      {
+       "test": "flag",
+       "ref": "chose_burn",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You hand the Ledger back to Ines. The harbour stays honest, and the fog lifts."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ending_sell",
+     "on": "flag_set",
+     "ref": "ledger_decided",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_sell",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "harbour_ledger",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "lose",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cass takes the Ledger. Her crates stay hidden and the harbour loses its truth."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ending_burn",
+     "on": "flag_set",
+     "ref": "ledger_decided",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_burn",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "harbour_ledger",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "lose",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You burn the Ledger. Every debt is lost, and nobody can trust the harbour books again."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "find_ledger",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "ines_holt_talk",
+     "npc": "ines_holt",
+     "starts": [
+      {
+       "node": "ines_final",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "wren_caught",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ines_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_ledger",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ines_repeat",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "harbour_ledger",
+         "op": "lt",
+         "n": 1
+        },
+        {
+         "test": "flag",
+         "ref": "ines_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ines_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "ines_first",
+       "who": "ines_holt",
+       "text": "Pilot, someone stole my Harbour Ledger. Find it at the Net Warehouse on Fogside Docks. Bring it to me. Try not to read it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "ines_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "find_ledger",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "ines_repeat",
+       "who": "ines_holt",
+       "text": "Pilot, the Harbour Ledger is still at the Net Warehouse on Fogside Docks. The Warehouse Key is somewhere on the docks. Fog hides everything.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ines_final",
+       "who": "ines_holt",
+       "text": "Pilot, you have the Harbour Ledger and you know who took it. Decide what happens to it now.",
+       "emote": "worried",
+       "next": "",
+       "choices": [
+        {
+         "text": "Hand the Ledger back to Ines",
+         "next": "ines_good",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_return_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_decided",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Sell the Ledger to Cass",
+         "next": "ines_sell",
+         "if": [],
+         "do": [
+          {
+           "do": "lose",
+           "ref": "",
+           "n": 0,
+           "at": "",
+           "text": "Cass took the Ledger and the harbour lost its records. Next time, hand the Ledger back to Ines."
+          }
+         ]
+        },
+        {
+         "text": "Burn the Ledger",
+         "next": "ines_burn",
+         "if": [],
+         "do": [
+          {
+           "do": "lose",
+           "ref": "",
+           "n": 0,
+           "at": "",
+           "text": "The Ledger burned and every debt was lost in the smoke. Next time, hand the Ledger back to Ines."
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "ines_sell",
+       "who": "ines_holt",
+       "text": "You sold it to Cass.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ines_burn",
+       "who": "ines_holt",
+       "text": "You burned it.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ines_good",
+       "who": "ines_holt",
+       "text": "Thank you, Pilot. The Ledger stays in the Harbour Office. My kindness to debtors stays in it too. Fair is fair.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ines_after",
+       "who": "ines_holt",
+       "text": "The Ledger is safe in the Harbour Office, Pilot. The harbour owes you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "cass_varrow_talk",
+     "npc": "cass_varrow",
+     "starts": [
+      {
+       "node": "cass_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "cass_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "cass_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "cass_first",
+       "who": "cass_varrow",
+       "text": "Captain, I pay well in Coins for the Harbour Ledger. Head on to the Old Customs House next; the Torn Page is there. Fog makes friends of us all.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "cass_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "cass_repeat",
+       "who": "cass_varrow",
+       "text": "Captain, the Old Customs House is next. You need the Brass Lantern from Old Pell first. My offer for the Ledger still stands.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "old_pell_talk",
+     "npc": "old_pell",
+     "starts": [
+      {
+       "node": "pell_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pell_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pell_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pell_first",
+       "who": "old_pell",
+       "text": "Lass or lad, I sell Sea Biscuits. One heals you after a hit. Take this Brass Lantern too; it lights the Old Customs House. Calm seas, my friend.",
+       "emote": "neutral",
+       "next": "pell_ask",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pell_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "brass_lantern",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "sea_biscuit",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pell_ask",
+       "who": "old_pell",
+       "text": "My debt page is in that Ledger. I would like it gone. A hook never lies, but a man can.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pell_repeat",
+       "who": "old_pell",
+       "text": "Lass or lad, take the Brass Lantern to the Old Customs House and light 3 Torches. Sea Biscuits heal you; I sell them here.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "give_item",
+         "ref": "sea_biscuit",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wren_talk",
+     "npc": "wren",
+     "starts": [
+      {
+       "node": "wren_caught",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "wren_caught",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "wren_page",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "torn_page",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "wren_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "wren_first",
+       "who": "wren",
+       "text": "Pilot Marlow, please keep the Harbour Ledger away from Ines. Please. I can't say why.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wren_page",
+       "who": "wren",
+       "text": "Pilot Marlow, is that the Torn Page? It has my handwriting on it. I took the Ledger to hide my brother's debt. I'm sorry.",
+       "emote": "sad",
+       "next": "wren_end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "wren_caught",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "find_ledger",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "wren_end",
+       "who": "wren",
+       "text": "Talk to Ines Holt in Saltmere Town and choose what happens to the Ledger.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wren_caught",
+       "who": "wren",
+       "text": "Pilot Marlow, talk to Ines Holt in Saltmere Town and choose. I will not stop you.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "biscuit_talk",
+     "npc": "biscuit",
+     "starts": [
+      {
+       "node": "biscuit_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "biscuit_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "biscuit_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "biscuit_first",
+       "who": "biscuit",
+       "text": "Woof! Head on to the Fogside Docks next. Two barks mean a Lucky Shell is close.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "biscuit_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "biscuit_repeat",
+       "who": "biscuit",
+       "text": "Woof woof! Fogside Docks are the way forward. Two barks mean a hidden stash is near.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [],
+   "regions": [
+    {
+     "region": "saltmere_town",
+     "enemies": [
+      {
+       "enemy": "fog_gull",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "fogside_docks",
+     "enemies": [
+      {
+       "enemy": "dock_rat",
+       "weight": 3
+      },
+      {
+       "enemy": "night_watchman",
+       "weight": 2
+      },
+      {
+       "enemy": "fog_gull",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "old_customs_house",
+     "enemies": [
+      {
+       "enemy": "crate_crab",
+       "weight": 3
+      },
+      {
+       "enemy": "dock_rat",
+       "weight": 2
+      },
+      {
+       "enemy": "fog_gull",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Find the Torn Page in the Old Customs House, then talk to Ines Holt in Saltmere Town and choose.",
+   "tagline": "Search the foggy harbour for the stolen Ledger, then decide who gets it.",
+   "synopsis": "You are Ro Marlow, a ferry pilot who has been handed the stolen Harbour Ledger. Search Saltmere Town, Fogside Docks and the Old Customs House, sneak past Night Watchmen, and light 3 Torches to find the Torn Page. Then talk to Ines Holt and choose who gets the Ledger.",
+   "intro": [
+    "Find the Torn Page in the Old Customs House, then talk to Ines Holt in Saltmere Town and choose.",
+    "Start in Saltmere Town. Talk to Ines Holt at the Harbour Office.",
+    "Her Harbour Ledger is missing, and many debts in the harbour are written inside it."
+   ],
+   "items": [
+    {
+     "id": "harbour_ledger",
+     "desc": "Quest item. Carry it to Ines Holt at the end to decide who gets it. Lists every debt and crate in the harbour."
+    },
+    {
+     "id": "brass_lantern",
+     "desc": "Lets you see in the dark Old Customs House. Pell lends it to you in Saltmere Town."
+    },
+    {
+     "id": "warehouse_key",
+     "desc": "Opens the Net Warehouse door on Fogside Docks. Found in a chest on the docks."
+    },
+    {
+     "id": "torn_page",
+     "desc": "Quest item. Found on the Page Altar in the Old Customs House. Show it to Wren at the Ferry Slip."
+    },
+    {
+     "id": "lucky_shell",
+     "desc": "Collectible. Find all 5 Lucky Shells hidden in stashes around the harbour. Biscuit barks when one is near."
+    },
+    {
+     "id": "sea_biscuit",
+     "desc": "Restores a heart after a Fog Gull or Night Watchman hits you. Buy one from Old Pell in Saltmere Town."
+    },
+    {
+     "id": "coin",
+     "desc": "Currency. Spend it at Pell's Fish Stall in Saltmere Town. Earned from stashes."
+    }
+   ],
+   "winText": "You found the Torn Page, proving Wren took the Harbour Ledger. You told Ines Holt your choice, and the Ledger is decided.",
+   "loseText": "You sold or burned the Harbour Ledger, and the harbour's debts were lost or exposed. Return it to Ines Holt at the Harbour Office next time.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "tense"
+    }
+   },
+   "regions": [
+    {
+     "region": "saltmere_town",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "fogside_docks",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "old_customs_house",
+     "palette": "deep_cave"
+    }
+   ]
+  },
+  "textFixes": {
+   "dialogues{ines_holt_talk}.nodes{ines_burn}.text": "You burned the Harbour Ledger. Every debt and crate is gone, so Cass Varrow is free of Ines Holt. The harbour starts fresh.",
+   "regions{saltmere_town}.intro": "Saltmere Town: talk to Ines Holt at the Harbour Office. Old Pell sells Sea Biscuits.",
+   "regions{fogside_docks}.intro": "Fogside Docks: find the Warehouse Key. Night Watchmen guard the Net Warehouse.",
+   "regions{old_customs_house}.intro": "Old Customs House: light 3 Torches in Torch Hall to find the Torn Page."
+  }
+ },
+ "slots": {
+  "resolved": 106,
+  "generated": 0
+ },
+ "seconds": 102.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.6,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.1,
+   "stop": "end_turn",
+   "tokensIn": 9184,
+   "tokensOut": 491,
+   "cachedIn": 0,
+   "cacheWrite": 9048,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 35.5,
+   "stop": "end_turn",
+   "tokensIn": 19528,
+   "tokensOut": 3537,
+   "cachedIn": 0,
+   "cacheWrite": 18458,
+   "images": 0,
+   "usd": 0.1673
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.1,
+   "stop": "end_turn",
+   "tokensIn": 11934,
+   "tokensOut": 261,
+   "cachedIn": 0,
+   "cacheWrite": 9317,
+   "images": 0,
+   "usd": 0.0311
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 22151,
+   "tokensOut": 764,
+   "cachedIn": 0,
+   "cacheWrite": 18936,
+   "images": 0,
+   "usd": 0.0614
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 18786,
+   "tokensOut": 505,
+   "cachedIn": 0,
+   "cacheWrite": 15773,
+   "images": 0,
+   "usd": 0.101
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 21436,
+   "tokensOut": 1462,
+   "cachedIn": 0,
+   "cacheWrite": 18184,
+   "images": 0,
+   "usd": 0.0666
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "end_turn",
+   "tokensIn": 21114,
+   "tokensOut": 1545,
+   "cachedIn": 0,
+   "cacheWrite": 17889,
+   "images": 0,
+   "usd": 0.0666
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 22628,
+   "tokensOut": 2431,
+   "cachedIn": 0,
+   "cacheWrite": 19390,
+   "images": 0,
+   "usd": 0.0793
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 19629,
+   "tokensOut": 808,
+   "cachedIn": 0,
+   "cacheWrite": 14660,
+   "images": 0,
+   "usd": 0.0547
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 14371,
+   "tokensOut": 1596,
+   "cachedIn": 0,
+   "cacheWrite": 9134,
+   "images": 0,
+   "usd": 0.0025
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 8094,
+   "tokensOut": 2020,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.8,
+   "stop": "end_turn",
+   "tokensIn": 15789,
+   "tokensOut": 2823,
+   "cachedIn": 0,
+   "cacheWrite": 10575,
+   "images": 0,
+   "usd": 0.0651
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 852,
+   "tokensOut": 467,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 11165,
+   "tokensOut": 245,
+   "cachedIn": 0,
+   "cacheWrite": 9697,
+   "images": 0,
+   "usd": 0.0296
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "end_turn",
+   "tokensIn": 20503,
+   "tokensOut": 1790,
+   "cachedIn": 0,
+   "cacheWrite": 14465,
+   "images": 0,
+   "usd": 0.0661
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 21021,
+   "tokensOut": 695,
+   "cachedIn": 0,
+   "cacheWrite": 15034,
+   "images": 0,
+   "usd": 0.0565
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 21656,
+   "tokensOut": 1536,
+   "cachedIn": 0,
+   "cacheWrite": 14883,
+   "images": 0,
+   "usd": 0.0661
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32501,
+   "tokensOut": 4574,
+   "cachedIn": 0,
+   "cacheWrite": 18788,
+   "usd": 0.006,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38314,
+   "tokensOut": 4042,
+   "cachedIn": 0,
+   "cacheWrite": 34231,
+   "usd": 0.2683,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 209026,
+   "tokensOut": 14360,
+   "cachedIn": 0,
+   "cacheWrite": 163030,
+   "usd": 0.6431,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after model repair (3 full runs)"
+ ],
+ "usd": 0.9175,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3105,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3107,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38622,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38623,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 43828,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 53740,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 53740,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 53741,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 69711,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 69711,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 74627,
+   "stage": "fill",
+   "status": "done",
+   "pct": 76
+  },
+  {
+   "t": 74643,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 75568,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 2 problems (round 1)"
+  },
+  {
+   "t": 87756,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 89413,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts)"
+  },
+  {
+   "t": 91408,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 101996,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 102007,
+   "stage": "verify",
+   "status": "done",
+   "pct": 94
+  },
+  {
+   "t": 102051,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 102051,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 102057,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
