@@ -774,6 +774,8 @@ describe("mutation suite", () => {
       "text.stale_name",
       // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
       "text.condition_unkept", "text.stray_item",
+      // Fires only for a state table row without a stand-in: exercised by visuals/reach.test.ts with a fake table.
+      "visual.state_uncovered",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
