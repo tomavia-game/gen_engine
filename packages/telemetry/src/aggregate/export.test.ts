@@ -259,7 +259,7 @@ describe("what the files may contain", () => {
   /** Strings the aggregator's and the contract's code contain: any non-input string in a file must come from there. */
   const here = dirname(fileURLToPath(import.meta.url));
   const code = [
-    ...readdirSync(here).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "testing.ts").map((f) => readFileSync(join(here, f), "utf8")),
+    ...readdirSync(here).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "testing.ts" && f !== "samples.ts").map((f) => readFileSync(join(here, f), "utf8")),
     readFileSync(join(here, "../../../spec/src/telemetry.ts"), "utf8"),
   ].join("\n");
   /** Prose and times written by code from numbers. */
