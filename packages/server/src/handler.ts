@@ -13,6 +13,7 @@ import type { StoredGame, StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
+import { createTelemetryRoute } from "./telemetry";
 import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseShots, parseText } from "./validate";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
@@ -57,6 +58,7 @@ function checkId(id: string): string {
 
 export function createApiHandler(deps: ServerDeps): ApiHandler {
   const { config, storage, pipeline, launcher } = deps;
+  const postTelemetry = createTelemetryRoute(deps);
 
   async function loadJob(id: string): Promise<StoredJob> {
     const job = await storage.getJob(checkId(id));
@@ -289,13 +291,15 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (resource === "health" && parts.length === 2) {
       allow("GET");
       // `accessCode: true` tells the web app to ask for the code before a game is made;
-      // `models` lists the choices beside the default that this server can run.
+      // `models` lists the choices beside the default that this server can run;
+      // `telemetry: true` tells the player to record play and show the notice.
       const health: ApiHealth = {
         ok: true,
         storage: storage.kind,
         pipeline: pipeline.name,
         ...(config.createAccessCode ? { accessCode: true } : {}),
         ...(config.models.length ? { models: [...config.models] } : {}),
+        ...(config.telemetry ? { telemetry: true } : {}),
       };
       return json(200, health);
     }
@@ -314,6 +318,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/": ["GET", () => listGames(url)],
       "games/:id": ["GET", () => getGame(id)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
+      "telemetry/": ["POST", () => postTelemetry(request, ctx)],
     };
     if (parts.length > 4) throw notFound();
     const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${action}` : ""}`;

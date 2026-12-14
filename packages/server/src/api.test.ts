@@ -290,6 +290,6 @@ describe("validation and errors", () => {
 
   it("reports health", async () => {
     const { handler } = makeTestServer();
-    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake" });
+    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake", telemetry: true });
   });
 });

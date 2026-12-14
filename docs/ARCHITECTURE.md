@@ -102,7 +102,7 @@ Exports `runIntake` and `runPipeline` (the `PipelineHost` seam), plus `compile`,
 
 `handleApi(request)` is a framework-agnostic handler on web-standard `Request` and `Response`, so the same code runs inside Next.js locally, in the API Lambda, and in a small Node dev server. Dependencies are built from the environment on first use: storage adapter (`STORAGE=local|aws`), pipeline (`PIPELINE=real|fake|auto`), job launcher (in process locally, async Lambda invoke on AWS) and limits. `runJob` runs the pipeline for one job and never throws, so an async Lambda invoke is never retried into a second paid run.
 
-Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id`; `POST /api/games/:id/publish`; and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN.
+Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id`; `POST /api/games/:id/publish`; `POST /api/telemetry` (anonymous play telemetry from the player, open to players, validated, size- and rate-limited; see `packages/server/README.md`); and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN.
 
 ### `apps/web`: the site
 
@@ -166,12 +166,13 @@ browser ──► Vercel (Next.js, apps/web)
 |---|---|---|
 | Jobs (status, stages, reveal, cost, intake state) | DynamoDB `job#<id>`, 30-day TTL | `.data/db/jobs/<id>.json` |
 | Games (record, draft keys, edit token hash) | DynamoDB `game#<id>` | `.data/db/games/` |
-| Per-IP daily job counters, daily spend counter | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
+| Per-IP daily job counters, daily spend counter, daily telemetry counters (per sender by a hash of IP and day, and global) | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
 | Client screenshots, waiting for the visual check | DynamoDB `shots#<jobId>`, 1-day TTL | `.data/db/shots/` |
 | Draft bundles `games/<id>/draft/<hash>/bundle.json` | S3 via CloudFront | `.data/files/`, served at `/api/files/` |
 | Published bundles `games/<id>/v<n>/bundle.json` | S3 via CloudFront | same |
 | Per-game images `games/<id>/a/<hash>-<name>` | S3 via CloudFront | same |
 | Library art and `manifest.json` | S3 `lib/`, synced by the deploy | `library/` in the repo, served at `/api/files/lib/` |
+| Raw play telemetry (one validated batch per record, nothing about the sender) | DynamoDB `tel#<UTC day>`, 90-day TTL; never in S3 | `.data/telemetry/<day>/` (outside `files/`, not served) |
 | Which jobs and games this browser made, edit tokens | browser `localStorage` | same |
 | Game play state | in memory in the browser; nothing is saved between visits except volume settings | same |
 

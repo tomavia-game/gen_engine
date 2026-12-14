@@ -148,6 +148,11 @@ export interface ApiHealth {
    * Absent or empty: only the default. The web app offers a switch for each one listed.
    */
   models?: ModelChoice[];
+  /**
+   * The server collects anonymous play telemetry (POST /api/telemetry). Absent: collection is
+   * off, so the player records nothing and the play page shows no notice.
+   */
+  telemetry?: boolean;
 }
 
 /** Body of POST /api/jobs. */

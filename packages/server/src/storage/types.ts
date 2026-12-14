@@ -1,4 +1,5 @@
-import type { AssetManifest, GameRecord, Job, ReferenceCard, Shot } from "@gen/spec";
+import type { AssetManifest, GameRecord, Job, ReferenceCard, Shot, TelemetryBatch } from "@gen/spec";
+import { newId } from "../util";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -32,6 +33,26 @@ export interface StoredGame extends GameRecord {
   updatedAt?: number;
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
   history?: { version: number; at: number; reason: string }[];
+}
+
+/** One stored telemetry batch. `key` orders batches of a day by arrival. */
+export interface StoredTelemetry {
+  day: string;
+  key: string;
+  receivedAt: number;
+  batch: TelemetryBatch;
+}
+
+/** A UTC day as telemetry is partitioned, e.g. "2026-12-14". */
+export const TELEMETRY_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Sort key of a telemetry batch: arrival time in ms, zero-padded to 13 digits, then 8 random
+ * base32 characters so two batches in the same millisecond do not collide. Fixed length, so
+ * string order is arrival order; both adapters use it, so a cursor works on either.
+ */
+export function telemetryKey(receivedAt: number): string {
+  return `${String(Math.max(0, Math.floor(receivedAt))).padStart(13, "0")}#${newId(8)}`;
 }
 
 export interface PutOptions {
@@ -86,6 +107,18 @@ export interface Storage {
   getReference(gameId: string): Promise<ReferenceCard | null>;
   /** Every stored reference card, in no particular order. */
   listReferences(): Promise<ReferenceCard[]>;
+
+  /**
+   * Stores one validated telemetry batch exactly as given (nothing about the sender), under
+   * the UTC day of `receivedAt`. Raw telemetry is private: never in the public bucket or under
+   * the files served at /api/files/. It expires after TELEMETRY_LIMITS.retentionDays.
+   */
+  putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void>;
+  /**
+   * Batches received on one UTC day ("2026-12-14"), in arrival order, strictly after
+   * `afterKey` (null = from the start), at most `limit`. Expired or unreadable batches are skipped.
+   */
+  listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]>;
 
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;

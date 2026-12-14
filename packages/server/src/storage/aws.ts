@@ -8,8 +8,18 @@ import {
   DeleteCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { S3Client, GetObjectCommand, PutObjectCommand, CopyObjectCommand, NoSuchKey } from "@aws-sdk/client-s3";
-import type { AssetManifest, Job, ReferenceCard, Shot } from "@gen/spec";
-import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type StoredJob } from "./types";
+import { TELEMETRY_LIMITS, parseTelemetryBatch, type AssetManifest, type Job, type ReferenceCard, type Shot, type TelemetryBatch } from "@gen/spec";
+import { dayKey } from "../util";
+import {
+  EMPTY_MANIFEST,
+  TELEMETRY_DAY_RE,
+  telemetryKey,
+  type PutOptions,
+  type Storage,
+  type StoredGame,
+  type StoredJob,
+  type StoredTelemetry,
+} from "./types";
 
 /**
  * Production storage.
@@ -23,9 +33,14 @@ import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type St
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
  *                 / ~done      n, written last so readers never see a partial upload
+ *   tel#<UTC day> / <ms, 13 digits>#<8 random>
+ *                              doc (JSON string of a validated TelemetryBatch, nothing about
+ *                              the sender), ttl TELEMETRY_LIMITS.retentionDays; one item per
+ *                              batch, sort key in arrival order (the export reads by cursor)
  *
  * S3 holds bundles, per-game assets and the library (lib/...); public URLs go
- * through CloudFront. The library manifest is cached in memory.
+ * through CloudFront. The whole bucket is public that way, so raw telemetry never goes
+ * to S3. The library manifest is cached in memory.
  */
 export interface AwsStorageOptions {
   region: string;
@@ -42,6 +57,7 @@ const DAY = 86_400;
 const JOB_TTL = 30 * DAY;
 const SHOTS_TTL = DAY;
 const SHOTS_DONE = "~done";
+const TELEMETRY_TTL = TELEMETRY_LIMITS.retentionDays * DAY;
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
@@ -244,6 +260,51 @@ export class AwsStorage implements Storage {
     return Number(res.Item.n ?? 0);
   }
 
+  async putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void> {
+    await this.ddb.send(
+      new PutCommand({
+        TableName: this.table,
+        Item: {
+          pk: `tel#${dayKey(receivedAt)}`,
+          sk: telemetryKey(receivedAt),
+          doc: JSON.stringify(batch),
+          ttl: Math.floor(receivedAt / 1000) + TELEMETRY_TTL,
+        },
+      }),
+    );
+  }
+
+  async listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]> {
+    if (!TELEMETRY_DAY_RE.test(day) || limit <= 0) return [];
+    const now = this.nowSec();
+    const out: StoredTelemetry[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: afterKey ? "pk = :p AND sk > :after" : "pk = :p",
+          ExpressionAttributeValues: { ":p": `tel#${day}`, ...(afterKey ? { ":after": afterKey } : {}) },
+          ScanIndexForward: true,
+          ConsistentRead: true,
+          ExclusiveStartKey: start,
+          Limit: limit - out.length,
+        }),
+      );
+      for (const it of res.Items ?? []) {
+        // DynamoDB TTL deletion is lazy: an expired item can still be returned for a while.
+        if (typeof it.ttl === "number" && it.ttl < now) continue;
+        const batch = parseDoc(it.doc);
+        if (!batch) continue;
+        const key = String(it.sk);
+        out.push({ day, key, receivedAt: Number(key.slice(0, 13)), batch });
+        if (out.length >= limit) return out;
+      }
+      start = res.LastEvaluatedKey;
+    } while (start);
+    return out;
+  }
+
   async putFile(key: string, bytes: Uint8Array, opts: PutOptions): Promise<void> {
     await this.s3.send(
       new PutObjectCommand({
@@ -294,5 +355,14 @@ export class AwsStorage implements Storage {
     const value = bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as AssetManifest) : EMPTY_MANIFEST;
     this.manifest = { value, at: Date.now() };
     return value;
+  }
+}
+
+function parseDoc(doc: unknown): TelemetryBatch | null {
+  if (typeof doc !== "string") return null;
+  try {
+    return parseTelemetryBatch(JSON.parse(doc));
+  } catch {
+    return null;
   }
 }

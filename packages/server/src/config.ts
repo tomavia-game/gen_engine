@@ -51,6 +51,16 @@ export interface Config {
    */
   models: ModelChoice[];
 
+  /**
+   * Play telemetry (POST /api/telemetry). Off (TELEMETRY=0): the route answers 204 and stores
+   * nothing, and health stops advertising it, so collection stops without a client change.
+   */
+  telemetry: boolean;
+  /** Telemetry batches one sender (a daily hash of the IP, never stored) may send per UTC day. */
+  telemetryMaxPerSenderPerDay: number;
+  /** Telemetry batches stored per UTC day from everyone: caps the table's cost. */
+  telemetryMaxPerDay: number;
+
   /** Passed through to the pipeline as PipelineHost.env (per job, through jobEnv in models.ts). */
   env: Record<string, string | undefined>;
 }
@@ -114,6 +124,9 @@ export function loadConfig(env: Env = process.env): Config {
     cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
     workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
+    telemetry: bool(env, "TELEMETRY", true),
+    telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
+    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 300_000),
     env,
   };
   if (storage === "aws") {
