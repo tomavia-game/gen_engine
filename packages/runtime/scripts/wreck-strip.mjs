@@ -10,7 +10,7 @@
 //
 //   scripts/heavy.sh --browser node packages/runtime/scripts/wreck-strip.mjs [--out DIR] [--cameras overhead,chase,first]
 //     [--light day,night,lamp] [--veh street_sedan] [--tag before|after] [--no-strip]
-//   --out DIR   strips and numbers (default docs/feedback/streams/b-visuals/strip)
+//   --out DIR   strips and numbers (default docs/feedback/streams/b-visuals/strip)   --json NAME   the numbers file (default strip-<tag>.json)
 //   camera "2d": the 2D fallback renderer (dev/strip.ts r2d=1); its silhouettes are the frame against the ground
 //   before the car was spawned, so the husk's also holds its scorch mark (the share check is weaker there)
 //
@@ -256,6 +256,6 @@ ${caps.map(([a, b], i) => `<text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 14}" f
   server.close();
 }
 numbers.seconds = Math.round((Date.now() - t0) / 1000);
-await writeFile(join(out, `strip-${tag}.json`), JSON.stringify(numbers, null, 1));
+await writeFile(join(out, arg("json", `strip-${tag}.json`)), JSON.stringify(numbers, null, 1));
 console.log(`${failed ? "FAIL" : "PASS"} wreck strip: ${failed} failed, ${numbers.seconds} s`);
 process.exit(failed ? 1 : 0);
