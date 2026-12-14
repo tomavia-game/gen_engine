@@ -36,3 +36,5 @@ export {
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
+export { reachableStates, type VisualNeed } from "./visuals/reach";
+export { visualStateIssues, visualIssuePath } from "./visuals/check";

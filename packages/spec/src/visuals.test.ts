@@ -9,8 +9,8 @@ const v = (hp: number, flags = 0, anim: "idle" | "dead" = "idle") => ({ hp, maxH
 describe("visual states", () => {
   it("reads a vehicle's state from its view, worst first", () => {
     expect(vehicleVisualState(v(200))).toBe("intact");
-    expect(vehicleVisualState(v(200 * VEHICLE_VISUAL.smokeAt))).toBe("damaged");
-    expect(vehicleVisualState(v(200 * VEHICLE_VISUAL.fireAt))).toBe("critical");
+    expect(vehicleVisualState(v(200 * VEHICLE_VISUAL.dentedAt))).toBe("dented");
+    expect(vehicleVisualState(v(200 * VEHICLE_VISUAL.smokingAt))).toBe("smoking");
     expect(vehicleVisualState(v(0, Flag.Wrecking))).toBe("burning");
     expect(vehicleVisualState(v(0, 0, "dead"))).toBe("wreck");
     expect(vehicleVisualState(v(0, Flag.Wrecking, "dead"))).toBe("wreck");
