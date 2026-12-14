@@ -38,13 +38,14 @@ describe("a player who cannot plan", () => {
     (plain ? plainFight : humanFight)(s.spec, s.world, REF, s.at.at, balance, avg, s.seed * 31 + i, s.hints, { tries, minutesPlayed: 1.5 });
 
   it("is off by default, and then the fight is exactly as before the option existed", () => {
-    // Recorded from cb98d030 (before human/plain.ts): the average person on Bit Bounce, as written and as shipped.
+    // Recorded on 007a97e8, the tree just before human/plain.ts was merged (it has the body-width floor for tall
+    // bosses, which changed this fight): the average person on Bit Bounce, as written and as shipped.
     const written = fight(false, {}, 0, 2);
     const shipped = fight(false, raw.balance, 0, 2);
     expect(written.human.plain).toBe(false);
-    expect(digest(written)).toBe("ca0a8bc2801c30ad");
-    expect(digest(shipped)).toBe("6798dfc578cf6444");
-    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[false, 57.4, 52], [false, 68.5, 21]]);
+    expect(digest(written)).toBe("fb9a6608ac7b9d7e");
+    expect(digest(shipped)).toBe("52c38da6cc5a0471");
+    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[false, 78.7, 30], [true, 81.2, 0]]);
   }, 60_000);
 
   it("never tries inputs on a copy of the game, and does worse against the shipped Bit Bounce boss than the planner", () => {
