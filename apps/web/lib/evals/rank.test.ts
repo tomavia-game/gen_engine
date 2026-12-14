@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EvalIndex, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
-import { barMax, bestPerColumn, coverage, latestRuns, leaderboards, lineupsWith, overview, rankOf, reportedMetrics, UNRANKED, unrankedRuns } from "./rank";
+import { barMax, bestPerColumn, CONTRACT_REASONS, contractReason, coverage, latestRuns, leaderboards, lineupsWith, overview, rankOf, rankOn, reportedMetrics, UNRANKED, unrankedRuns } from "./rank";
 
 /** A stat with three repetitions and a narrow spread around the mean, so distinct means do not tie. */
 const st = (mean: number, n = 4, reps = 3): Stat => ({ mean, min: mean, max: mean, n, reps, repMin: mean, repMax: mean });
@@ -37,8 +37,9 @@ describe("leaderboards", () => {
     expect(boards.map((b) => b.category)).toEqual(["cost", "complexity", "speed_generation", "speed_combination", "bugs", "validity", "judged"]);
     const cost = boards[0]!;
     expect(cost.blocks).toHaveLength(1);
-    // b and c have the same mean and zero-width spreads that touch: a tie.
-    expect(cost.blocks[0]!.ranked.map((r) => [r.entry.subject.id, r.rank, r.tied])).toEqual([["b", 1, true], ["c", 1, true], ["a", 3, false]]);
+    // b's price is an estimate, so it is listed but not ranked on a dollar column; c then leads alone.
+    expect(cost.blocks[0]!.ranked.map((r) => [r.entry.subject.id, r.rank, r.tied])).toEqual([["c", 1, false], ["a", 2, false]]);
+    expect(cost.blocks[0]!.unranked.map((r) => [r.entry.subject.id, r.reason])).toEqual([["b", CONTRACT_REASONS.estimate]]);
     expect(boards.find((b) => b.category === "complexity")!.blocks).toEqual([]);
     // games declares a bugs metric but has no runs: the block stays, with no rows.
     const bugs = boards.find((b) => b.category === "bugs")!;
@@ -57,7 +58,8 @@ describe("tables", () => {
     expect(latest).toHaveLength(3);
     expect(reportedMetrics(suite, latest).map((m) => m.id)).toEqual(["usd", "valid", "bytes", "judged.fit"]);
     const best = bestPerColumn(suite.metrics, latest);
-    expect([...best.get("usd")!]).toEqual(["b", "c"]);
+    // b's dollars are estimated: never the best on a dollar column.
+    expect([...best.get("usd")!]).toEqual(["c"]);
     expect([...best.get("valid")!]).toEqual(["b"]);
     expect(best.has("bytes")).toBe(false);
     // A single row is not "best" of anything.
@@ -138,5 +140,33 @@ describe("coverage and line-ups", () => {
   it("summarises the index", () => {
     expect(overview(index)).toEqual({ runs: 4, latestRuns: 3, subjects: 3, newestDate: "2026-12-14T00:00:00.000Z", totalSpendUsd: 0.4, anyEstimated: true });
     expect(overview({ schema: 1, suites: [], runs: [], totalSpendUsd: 0 }).newestDate).toBeNull();
+  });
+});
+
+describe("the contract's extra reasons", () => {
+  const usd = metric("usd", "lower", { unit: "usd" });
+  it("names why a run is kept off a metric", () => {
+    const e = entry("a", { usd: { ...st(1), itemsKey: "k2" } });
+    expect(contractReason(e, metric("x", "higher", { notRankedFor: ["a"], notRankedWhy: "it wrote these labels" }))).toBe("it wrote these labels");
+    expect(contractReason(e, metric("x", "higher", { notRankedFor: ["a"] }))).toBe(CONTRACT_REASONS.fallback);
+    expect(contractReason({ ...e, usdEstimated: true }, usd)).toBe(CONTRACT_REASONS.estimate);
+    expect(contractReason(e, usd, "k1")).toBe(CONTRACT_REASONS.items);
+    expect(contractReason(e, usd, "k2")).toBeUndefined();
+    expect(contractReason(e, usd)).toBeUndefined();
+  });
+
+  it("ranks only runs on the newest run's item set, never a subject that wrote the labels, and keeps the others with the reason", () => {
+    const m = metric("agree", "higher", { notRankedFor: ["d"], notRankedWhy: "it wrote these labels" });
+    const rows = [
+      entry("a", { agree: { ...st(0.9), itemsKey: "nine" } }, { date: "2026-12-14T02:00:00.000Z" }),
+      entry("b", { agree: { ...st(0.8), itemsKey: "nine" } }),
+      entry("c", { agree: { ...st(0.99), itemsKey: "fifteen" } }),
+      entry("d", { agree: { ...st(0.95), itemsKey: "nine" } }),
+    ];
+    const r = rankOn(rows, m);
+    expect(r.ranked.map((x) => [x.entry.subject.id, x.rank])).toEqual([["a", 1], ["b", 2]]);
+    expect(r.unranked.map((x) => [x.entry.subject.id, x.reason])).toEqual([["c", CONTRACT_REASONS.items], ["d", "it wrote these labels"]]);
+    expect(bestPerColumn([m], rows).get("agree")).toEqual(new Set(["a"]));
+    expect(rankOf(rows, m, "d")).toEqual({ reason: "it wrote these labels" });
   });
 });
