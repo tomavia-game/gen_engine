@@ -68,6 +68,54 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/pipeline/src/compile/chests.test.ts` ("hotel-heron: the Frozen Pearls chest gets the Pearl Necklace"; compile fills a flag-only chest; verify error for a bare chest) and the `object.chest_empty` case in `packages/verify/src/mutations.test.ts`.
 - **Round C:**
 
+### #101: [L] No notice that a mystery with interrogation and deduction is at the edge of what the engine makes
+- **Seen in:** hotel-heron, round A; severity minor; area pipeline
+- **Symptom:** The creator of a detective mystery got no notice, and the plan promised an accusation that decides the ending and lies that unlock rooms.
+- **Root cause:** `unsupportedRequest` (`packages/pipeline/src/stages/unsupported.ts`) knew eight kinds the engine cannot make and was all-or-nothing (it moves the genre); a kind made only in part had no way to say so.
+- **Fix:** this commit (ae3aab6e): `partialNotice` adds a notice for mystery, detective, deduction and interrogation prompts (made as a story adventure; questioning is talking and choosing; clues are items shown or handed over; no evidence board; the ending is a win or a loss). It goes through the same `IntakeOutput.notice` as the unsupported kinds, before anything is spent; nothing else moves.
+- **Check:** `packages/pipeline/src/stages/unsupported.test.ts` ("a mystery is made in part: a plain notice before anything is spent, the genre and the state unchanged").
+- **Round C:**
+
+### #102: [L] "I am alone" became a cast of nine with a rival, a shopkeeper and a monster boss
+- **Seen in:** ice-shelf, round A; severity minor; area pipeline
+- **Symptom:** "My research ship has sunk and I am alone" gave a plan with a rival, an ally, a shopkeeper, an informant and a monster boss.
+- **Root cause:** Nothing carried the request's solitude: intake read only the design axes, and the open-world story stage and the `mission-chains` skill ask for a rival and a finale for every open world.
+- **Fix:** this commit (71dd200c), intake half only: `stages/solitary.ts` detects a solitary request; intake marks the state; the run adds a line to the creator's choices that the brief reads, and compile adds a manual checklist line. Not done (stream K): the story bible stage and the `mission-chains` / `mission-design` skills must honour that line (no rival, ally, shopkeeper or informant met in person; voices and traces instead; a finale against the place, the weather or creatures).
+- **Check:** `packages/pipeline/src/stages/solitary.test.ts` (detection; the brief request carries the line; the compiled checklist carries the manual line).
+- **Round C:**
+
+### #104: [L] The plan card repeats the loop sentence among the systems and does not show the chosen camera
+- **Seen in:** ice-shelf, round A; severity minor; area pipeline
+- **Symptom:** The loop sentence appeared both as the loop and as a system, and the first-person camera that was chosen was not shown.
+- **Root cause:** `gamePlanOf` (`packages/pipeline/src/plan.ts`) appended the loop to `systems` and never set `GamePlan.camera` (an optional field that already existed in `packages/spec/src/api.ts`).
+- **Fix:** this commit (b08c0088): the loop is no longer among the systems, and an open world's plan sets `camera` to the camera the spec starts in (`decidedCamera`, overhead when none was chosen). No spec change.
+- **Check:** `packages/pipeline/src/plan.test.ts` ("plans an open world": no system repeats the loop, a camera is shown; "builds the reviewed plan": the plan's camera is the spec's).
+- **Round C:**
+
+### #117: [L] The sheet promises ten to fifteen minutes for an open world while the spec says thirty
+- **Seen in:** ringside-couriers, cannery-row, round A; severity polish; area pipeline
+- **Symptom:** Both city open worlds' sheets offered "about ten to fifteen minutes"; the specs shipped 30 minutes.
+- **Root cause:** The sheet (`designSheet`, `packages/design/src/onboarding.ts`) showed the regional length texts for every game, while compile (`decidedMinutes`) clamps an open world to `OPEN_LENGTH_MINUTES`; the plan card computed its own figure.
+- **Fix:** this commit (ab67a19d): `OPEN_LENGTH_MINUTES` moved to `@gen/design` beside the sheet (re-exported from `authoring/axes.ts`), an open world's length options state that range in words, and the plan's minutes come from `specMinutes`, the function compile now uses for `meta.minutes`.
+- **Check:** `packages/design/src/onboarding.test.ts` ("an open world's length options state the open-world minutes"), `packages/pipeline/src/plan.test.ts` (the plan's minutes equal `meta.minutes`).
+- **Round C:**
+
+### #119: [L] The sheet asks open-world questions for a side-view platformer
+- **Seen in:** clockwork-mouse, round A; severity polish; area pipeline
+- **Symptom:** Tick Tock Climb's sheet offered camera, world size and open-world features for a side-view precision platformer.
+- **Root cause:** `designSheet` added the open-world questions whenever the structure question offered `open_world`, and it offered it for every regional genre; those unanswered questions also reached the brief as creator answers.
+- **Fix:** this commit (72808294): a genre whose recipe is side view is not offered the open-world layout, so the open-world questions are not asked. Deliberate prompt-input change: the side-view fixture's brief and later requests lose three lines of open-world answers; the `side_emberwake` requests hash in `identity.test.ts` was re-recorded.
+- **Check:** `packages/design/src/onboarding.test.ts` ("a side-view genre is never offered an open world, so no open-world questions").
+- **Round C:**
+
+### #121: [L] Intake flags "police" as an 18+ theme for a cosy detective story with an inspector
+- **Seen in:** hotel-heron, round A; severity polish; area pipeline
+- **Symptom:** The sheet asked an age question for a cosy detective mystery with an inspector and no fighting.
+- **Root cause:** The keyword backup of theme detection (`themesFromKeywords`, `packages/pipeline/src/prompts/mature.ts`) listed "detectives?" under police, and `detectThemes` adds keyword themes to the model's list.
+- **Fix:** this commit (e3bb5d9c): "detective" removed from the police keywords; the other police words are unchanged.
+- **Check:** `packages/pipeline/src/prompts/mature-keywords.test.ts` ("a cosy detective mystery with an inspector raises no theme").
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
@@ -76,6 +124,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Root cause:** `TopNav.cost` in `packages/verify/src/dynamic/nav-top.ts` priced a hazard cell at 12 and a cell beside one like open floor, so A* took the short route through a one-cell gap between spikes and a wall; a corner or a hazard return put the body back on the spikes, and the replanned route was the same. Rerolling the world hid it; no check looks for repeated hazard deaths beside a free lane.
 - **Fix:** this commit (68e78447): a hazard cell costs 40 and a floor cell next to a hazard 2, so the path prefers a lane with room on both sides and crosses a hazard only when that is the only way.
 - **Check:** `packages/verify/src/dynamic/nav-top.test.ts` ("hotel-heron, world seed 2: the mid bot crosses the Cold Cellar's spike room without a death"; softlocked with five deaths on the old code).
+- **Round C:**
+
+### #97: [L] A wall-jump shaft right after a landing builds a world the bot cannot route while checkWorld passes it
+- **Seen in:** clockwork-mouse (reconstruction), round A; severity minor; area verify
+- **Symptom:** In the reconstructed Weight Shaft the bot softlocked on every skill while `checkWorld` passed the same world.
+- **Root cause:** Not reproduced on the stream L branch (2026-12-14): with `recon-shaft_forced.json` on seed 1257617179, `checkWorld` passes and the high and mid bots cross the shaft in about 25 s and win with the stored balance. The study ran on an earlier commit; which change closed the disagreement was not identified.
+- **Fix:** none needed on this branch; b06ce38b adds the agreement test so a regression shows.
+- **Check:** `packages/verify/src/dynamic/shaft.test.ts` ("clockwork-mouse recon: checkWorld and the high bot agree on the shaft"); it does not fail on this branch's code.
 - **Round C:**
 
 ## sim
