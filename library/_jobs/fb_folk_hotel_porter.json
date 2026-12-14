@@ -1,7 +1,7 @@
 {
  "job": "fb_folk_hotel_porter",
  "group": "fb_folk_regional",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -33,78 +33,78 @@
     "village"
    ],
    "file": "character/npc_hotel_porter.webp",
-   "w": 984,
+   "w": 910,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 124,
+      "w": 107,
       "h": 320,
-      "px": 63,
+      "px": 52,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 126,
-      "y": 7,
-      "w": 150,
-      "h": 313,
-      "px": 76,
-      "py": 313
+      "x": 109,
+      "y": 4,
+      "w": 149,
+      "h": 316,
+      "px": 75,
+      "py": 316
      },
      {
-      "x": 278,
-      "y": 8,
+      "x": 260,
+      "y": 2,
       "w": 145,
-      "h": 312,
+      "h": 318,
       "px": 71,
-      "py": 312
+      "py": 318
      }
     ],
     "jump": [
      {
-      "x": 425,
-      "y": 25,
-      "w": 183,
-      "h": 295,
-      "px": 89,
-      "py": 295
+      "x": 407,
+      "y": 29,
+      "w": 161,
+      "h": 291,
+      "px": 75,
+      "py": 291
      }
     ],
     "cast": [
      {
-      "x": 610,
-      "y": 9,
-      "w": 179,
-      "h": 311,
-      "px": 68,
-      "py": 311
+      "x": 570,
+      "y": 1,
+      "w": 159,
+      "h": 319,
+      "px": 56,
+      "py": 319
      }
     ],
     "hurt": [
      {
-      "x": 791,
-      "y": 17,
-      "w": 193,
-      "h": 303,
-      "px": 127,
-      "py": 303
+      "x": 731,
+      "y": 4,
+      "w": 179,
+      "h": 316,
+      "px": 117,
+      "py": 316
      }
     ]
    },
    "tiles": 1.5,
    "facing": "right",
-   "hue": 23,
-   "hueShare": 0.991,
+   "hue": 31,
+   "hueShare": 0.473,
    "colors": [
-    "#573727",
-    "#391909",
-    "#c74827",
-    "#fac589",
-    "#78543c"
+    "#495636",
+    "#292717",
+    "#f6c795",
+    "#573717",
+    "#e5aa77"
    ],
    "roles": [
     "npc",
@@ -112,10 +112,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_hotel_porter#0",
+    "sheet": "fb_folk_hotel_porter#1",
     "batch": "fb_folk_regional"
    }
   }
  ],
- "finishedAt": "2026-12-14T08:28:34.563Z"
+ "finishedAt": "2026-12-14T08:32:50.120Z"
 }

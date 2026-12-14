@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T08:28:59.895Z",
+ "generatedAt": "2026-12-14T08:34:03.245Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -250,78 +250,78 @@
     "underwater"
    ],
    "file": "character/chr_archive_librarian.webp",
-   "w": 1402,
+   "w": 1280,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 193,
+      "w": 149,
       "h": 320,
-      "px": 86,
+      "px": 66,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 195,
-      "y": 6,
-      "w": 196,
-      "h": 314,
-      "px": 88,
-      "py": 314
+      "x": 151,
+      "y": 5,
+      "w": 176,
+      "h": 315,
+      "px": 86,
+      "py": 315
      },
      {
-      "x": 393,
-      "y": 8,
-      "w": 193,
-      "h": 312,
-      "px": 78,
-      "py": 312
+      "x": 329,
+      "y": 3,
+      "w": 170,
+      "h": 317,
+      "px": 87,
+      "py": 317
      }
     ],
     "jump": [
      {
-      "x": 588,
-      "y": 37,
-      "w": 209,
-      "h": 283,
-      "px": 70,
-      "py": 283
+      "x": 501,
+      "y": 64,
+      "w": 201,
+      "h": 256,
+      "px": 72,
+      "py": 256
      }
     ],
     "attack": [
      {
-      "x": 799,
-      "y": 22,
-      "w": 354,
-      "h": 298,
-      "px": 101,
-      "py": 298
+      "x": 704,
+      "y": 40,
+      "w": 351,
+      "h": 280,
+      "px": 113,
+      "py": 280
      }
     ],
     "hurt": [
      {
-      "x": 1155,
-      "y": 31,
-      "w": 247,
-      "h": 289,
-      "px": 160,
-      "py": 289
+      "x": 1057,
+      "y": 30,
+      "w": 223,
+      "h": 290,
+      "px": 129,
+      "py": 290
      }
     ]
    },
    "tiles": 1.5,
    "facing": "right",
-   "hue": 23,
-   "hueShare": 0.958,
+   "hue": 24,
+   "hueShare": 0.931,
    "colors": [
-    "#583828",
-    "#351c0b",
-    "#95462c",
-    "#856a33",
-    "#f4c49a"
+    "#382518",
+    "#864b3a",
+    "#58462b",
+    "#87734a",
+    "#ebba96"
    ],
    "roles": [
     "hero",
@@ -330,7 +330,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_archive_librarian#0",
+    "sheet": "fb_folk_archive_librarian#1",
     "batch": "fb_folk_regional"
    }
   },
@@ -17148,78 +17148,78 @@
     "village"
    ],
    "file": "character/npc_hotel_porter.webp",
-   "w": 984,
+   "w": 910,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 124,
+      "w": 107,
       "h": 320,
-      "px": 63,
+      "px": 52,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 126,
-      "y": 7,
-      "w": 150,
-      "h": 313,
-      "px": 76,
-      "py": 313
+      "x": 109,
+      "y": 4,
+      "w": 149,
+      "h": 316,
+      "px": 75,
+      "py": 316
      },
      {
-      "x": 278,
-      "y": 8,
+      "x": 260,
+      "y": 2,
       "w": 145,
-      "h": 312,
+      "h": 318,
       "px": 71,
-      "py": 312
+      "py": 318
      }
     ],
     "jump": [
      {
-      "x": 425,
-      "y": 25,
-      "w": 183,
-      "h": 295,
-      "px": 89,
-      "py": 295
+      "x": 407,
+      "y": 29,
+      "w": 161,
+      "h": 291,
+      "px": 75,
+      "py": 291
      }
     ],
     "cast": [
      {
-      "x": 610,
-      "y": 9,
-      "w": 179,
-      "h": 311,
-      "px": 68,
-      "py": 311
+      "x": 570,
+      "y": 1,
+      "w": 159,
+      "h": 319,
+      "px": 56,
+      "py": 319
      }
     ],
     "hurt": [
      {
-      "x": 791,
-      "y": 17,
-      "w": 193,
-      "h": 303,
-      "px": 127,
-      "py": 303
+      "x": 731,
+      "y": 4,
+      "w": 179,
+      "h": 316,
+      "px": 117,
+      "py": 316
      }
     ]
    },
    "tiles": 1.5,
    "facing": "right",
-   "hue": 23,
-   "hueShare": 0.991,
+   "hue": 31,
+   "hueShare": 0.473,
    "colors": [
-    "#573727",
-    "#391909",
-    "#c74827",
-    "#fac589",
-    "#78543c"
+    "#495636",
+    "#292717",
+    "#f6c795",
+    "#573717",
+    "#e5aa77"
    ],
    "roles": [
     "npc",
@@ -17227,7 +17227,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_hotel_porter#0",
+    "sheet": "fb_folk_hotel_porter#1",
     "batch": "fb_folk_regional"
    }
   },
@@ -25082,78 +25082,78 @@
     "city"
    ],
    "file": "enemy/enm_bookcase_golem.webp",
-   "w": 1731,
-   "h": 659,
+   "w": 1767,
+   "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 12,
-      "w": 304,
+      "y": 0,
+      "w": 236,
       "h": 320,
-      "px": 150,
+      "px": 114,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 306,
-      "y": 13,
-      "w": 343,
-      "h": 319,
-      "px": 148,
-      "py": 319
+      "x": 238,
+      "y": 4,
+      "w": 298,
+      "h": 316,
+      "px": 133,
+      "py": 316
      },
      {
-      "x": 651,
-      "y": 23,
-      "w": 352,
-      "h": 309,
-      "px": 176,
-      "py": 309
+      "x": 538,
+      "y": 7,
+      "w": 268,
+      "h": 313,
+      "px": 124,
+      "py": 313
      }
     ],
     "tell": [
      {
-      "x": 1005,
-      "y": 0,
-      "w": 349,
-      "h": 332,
-      "px": 140,
-      "py": 332
+      "x": 808,
+      "y": 23,
+      "w": 296,
+      "h": 297,
+      "px": 125,
+      "py": 297
      }
     ],
     "attack": [
      {
-      "x": 1356,
-      "y": 23,
-      "w": 375,
-      "h": 309,
-      "px": 153,
-      "py": 309
+      "x": 1106,
+      "y": 33,
+      "w": 351,
+      "h": 287,
+      "px": 134,
+      "py": 287
      }
     ],
     "hurt": [
      {
-      "x": 0,
-      "y": 334,
-      "w": 346,
-      "h": 325,
-      "px": 154,
-      "py": 325
+      "x": 1459,
+      "y": 11,
+      "w": 308,
+      "h": 309,
+      "px": 121,
+      "py": 309
      }
     ]
    },
    "tiles": 2,
    "facing": "right",
-   "hue": 24,
-   "hueShare": 0.922,
+   "hue": 25,
+   "hueShare": 0.953,
    "colors": [
-    "#472a19",
-    "#76482b",
-    "#b67848",
-    "#f4cc93",
-    "#474946"
+    "#462b1a",
+    "#76492b",
+    "#99643a",
+    "#ba8554",
+    "#ecc695"
    ],
    "light": {
     "r": 1.5,
@@ -25168,7 +25168,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_enemy_bookcase_golem#0",
+    "sheet": "fb_enemy_bookcase_golem#1",
     "batch": "fb_enemies"
    }
   },
@@ -32262,78 +32262,78 @@
     "suburbs"
    ],
    "file": "enemy/enm_fb_plainclothes_detective.webp",
-   "w": 1257,
+   "w": 1140,
    "h": 304,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 168,
+      "w": 113,
       "h": 304,
-      "px": 55,
+      "px": 53,
       "py": 304
      }
     ],
     "walk": [
      {
-      "x": 170,
-      "y": 5,
-      "w": 190,
-      "h": 299,
-      "px": 77,
-      "py": 299
+      "x": 115,
+      "y": 7,
+      "w": 171,
+      "h": 297,
+      "px": 84,
+      "py": 297
      },
      {
-      "x": 362,
-      "y": 6,
-      "w": 211,
-      "h": 298,
-      "px": 96,
-      "py": 298
+      "x": 288,
+      "y": 9,
+      "w": 186,
+      "h": 295,
+      "px": 98,
+      "py": 295
      }
     ],
     "tell": [
      {
-      "x": 575,
-      "y": 10,
-      "w": 211,
-      "h": 294,
-      "px": 88,
-      "py": 294
+      "x": 476,
+      "y": 13,
+      "w": 208,
+      "h": 291,
+      "px": 99,
+      "py": 291
      }
     ],
     "attack": [
      {
-      "x": 788,
-      "y": 7,
-      "w": 264,
-      "h": 297,
-      "px": 97,
-      "py": 297
+      "x": 686,
+      "y": 12,
+      "w": 267,
+      "h": 292,
+      "px": 100,
+      "py": 292
      }
     ],
     "hurt": [
      {
-      "x": 1054,
-      "y": 6,
-      "w": 203,
-      "h": 298,
-      "px": 107,
-      "py": 298
+      "x": 955,
+      "y": 9,
+      "w": 185,
+      "h": 295,
+      "px": 96,
+      "py": 295
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 27,
-   "hueShare": 0.993,
+   "hue": 26,
+   "hueShare": 0.964,
    "colors": [
-    "#664a37",
-    "#a87745",
-    "#482815",
-    "#c5945b",
-    "#85634a"
+    "#684836",
+    "#b58957",
+    "#46291b",
+    "#956b45",
+    "#d4a86b"
    ],
    "roles": [
     "humanoid",
@@ -32347,7 +32347,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_enm_plainclothes_detective#1",
+    "sheet": "fb_enm_plainclothes_detective#2",
     "batch": "fb_foes_period"
    }
   },

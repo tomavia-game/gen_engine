@@ -1,7 +1,7 @@
 {
  "job": "fb_folk_archive_librarian",
  "group": "fb_folk_regional",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -32,78 +32,78 @@
     "underwater"
    ],
    "file": "character/chr_archive_librarian.webp",
-   "w": 1402,
+   "w": 1280,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 193,
+      "w": 149,
       "h": 320,
-      "px": 86,
+      "px": 66,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 195,
-      "y": 6,
-      "w": 196,
-      "h": 314,
-      "px": 88,
-      "py": 314
+      "x": 151,
+      "y": 5,
+      "w": 176,
+      "h": 315,
+      "px": 86,
+      "py": 315
      },
      {
-      "x": 393,
-      "y": 8,
-      "w": 193,
-      "h": 312,
-      "px": 78,
-      "py": 312
+      "x": 329,
+      "y": 3,
+      "w": 170,
+      "h": 317,
+      "px": 87,
+      "py": 317
      }
     ],
     "jump": [
      {
-      "x": 588,
-      "y": 37,
-      "w": 209,
-      "h": 283,
-      "px": 70,
-      "py": 283
+      "x": 501,
+      "y": 64,
+      "w": 201,
+      "h": 256,
+      "px": 72,
+      "py": 256
      }
     ],
     "attack": [
      {
-      "x": 799,
-      "y": 22,
-      "w": 354,
-      "h": 298,
-      "px": 101,
-      "py": 298
+      "x": 704,
+      "y": 40,
+      "w": 351,
+      "h": 280,
+      "px": 113,
+      "py": 280
      }
     ],
     "hurt": [
      {
-      "x": 1155,
-      "y": 31,
-      "w": 247,
-      "h": 289,
-      "px": 160,
-      "py": 289
+      "x": 1057,
+      "y": 30,
+      "w": 223,
+      "h": 290,
+      "px": 129,
+      "py": 290
      }
     ]
    },
    "tiles": 1.5,
    "facing": "right",
-   "hue": 23,
-   "hueShare": 0.958,
+   "hue": 24,
+   "hueShare": 0.931,
    "colors": [
-    "#583828",
-    "#351c0b",
-    "#95462c",
-    "#856a33",
-    "#f4c49a"
+    "#382518",
+    "#864b3a",
+    "#58462b",
+    "#87734a",
+    "#ebba96"
    ],
    "roles": [
     "hero",
@@ -112,10 +112,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_archive_librarian#0",
+    "sheet": "fb_folk_archive_librarian#1",
     "batch": "fb_folk_regional"
    }
   }
  ],
- "finishedAt": "2026-12-14T08:28:20.564Z"
+ "finishedAt": "2026-12-14T08:33:15.359Z"
 }

@@ -1,7 +1,7 @@
 {
  "job": "fb_enm_plainclothes_detective",
  "group": "fb_foes_period",
- "attempt": 1,
+ "attempt": 2,
  "problems": [],
  "assets": [
   {
@@ -31,78 +31,78 @@
     "suburbs"
    ],
    "file": "enemy/enm_fb_plainclothes_detective.webp",
-   "w": 1257,
+   "w": 1140,
    "h": 304,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 168,
+      "w": 113,
       "h": 304,
-      "px": 55,
+      "px": 53,
       "py": 304
      }
     ],
     "walk": [
      {
-      "x": 170,
-      "y": 5,
-      "w": 190,
-      "h": 299,
-      "px": 77,
-      "py": 299
+      "x": 115,
+      "y": 7,
+      "w": 171,
+      "h": 297,
+      "px": 84,
+      "py": 297
      },
      {
-      "x": 362,
-      "y": 6,
-      "w": 211,
-      "h": 298,
-      "px": 96,
-      "py": 298
+      "x": 288,
+      "y": 9,
+      "w": 186,
+      "h": 295,
+      "px": 98,
+      "py": 295
      }
     ],
     "tell": [
      {
-      "x": 575,
-      "y": 10,
-      "w": 211,
-      "h": 294,
-      "px": 88,
-      "py": 294
+      "x": 476,
+      "y": 13,
+      "w": 208,
+      "h": 291,
+      "px": 99,
+      "py": 291
      }
     ],
     "attack": [
      {
-      "x": 788,
-      "y": 7,
-      "w": 264,
-      "h": 297,
-      "px": 97,
-      "py": 297
+      "x": 686,
+      "y": 12,
+      "w": 267,
+      "h": 292,
+      "px": 100,
+      "py": 292
      }
     ],
     "hurt": [
      {
-      "x": 1054,
-      "y": 6,
-      "w": 203,
-      "h": 298,
-      "px": 107,
-      "py": 298
+      "x": 955,
+      "y": 9,
+      "w": 185,
+      "h": 295,
+      "px": 96,
+      "py": 295
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 27,
-   "hueShare": 0.993,
+   "hue": 26,
+   "hueShare": 0.964,
    "colors": [
-    "#664a37",
-    "#a87745",
-    "#482815",
-    "#c5945b",
-    "#85634a"
+    "#684836",
+    "#b58957",
+    "#46291b",
+    "#956b45",
+    "#d4a86b"
    ],
    "roles": [
     "humanoid",
@@ -116,10 +116,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_enm_plainclothes_detective#1",
+    "sheet": "fb_enm_plainclothes_detective#2",
     "batch": "fb_foes_period"
    }
   }
  ],
- "finishedAt": "2026-12-14T08:27:01.312Z"
+ "finishedAt": "2026-12-14T08:34:03.217Z"
 }
