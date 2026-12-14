@@ -127,20 +127,20 @@ One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per stu
 | 2.6 (pause menu, reload, hints) | `scripts/heavy.sh --browser node packages/runtime/scripts/controls-check.mjs --game all` on `6a4e248c` (09:02 UTC) | 31 of 31 steps passed in 632 s: side_emberwake (369 s) and open_saltmarrow (264 s, 2D renderer). Rebind in Pause, Controls; the new key works and the old does not; the pause list, "What now?" and a token hint ("Walk up to Rook and press O.") show the new key; it survives a reload (`gx.controls:<saveKey>`); a clash swaps with a plain line; a needed action's last key is refused; reset; a game that ships its own controls; touch stick right and large buttons on 390x844 and 320x568; a pad rebind by capture (side view, a faked pad) | the script; screenshots are not committed |
 | 2.6 (a save survives a controls version) | `saves.test.ts`: the spec hash is the same with and without `controls` | passes | `packages/runtime/src/player/saves.test.ts` |
 | 2.6 (creator saves for everyone) | `packages/server/src/controls/controls.test.ts` (12 tests): token checks, validation, version n+1 differing only in `spec.controls`, unchanged save makes no version, 409 on a stale save and during a revision, the daily cap, an old draft stays private | passes | the test file |
-| 2.5, 2.6 in a browser on the site | `apps/web/scripts/controls-flow.mjs` | not run to the end yet (in progress at 09:05 UTC) | |
+| 2.5, 2.6 in a browser on the site | `scripts/heavy.sh --browser node apps/web/scripts/controls-flow.mjs --serve fake` on `c7b7c09e` (09:10 UTC); in the combined flows as `node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls` | 18 of 18 steps passed in 249 s: two bindings set on the sheet by key presses arrive in the built game's `spec.controls`, Z jumps and Space does not, the pause list names Z; a taken key swaps with a plain line and Undo; the server refuses one key on two actions with a 400 naming both; a pause-menu rebind holds after a reload; the creator's save makes version 2 without restarting the game and an unchanged save makes none; a fresh browser gets the saved controls and no creator tools; an open world shows its Driving rows on the sheet and in the game; a player's save survives a controls version (Continue loads). Keyboard only; the save in the last step is written through the runtime's own save writer | `apps/web/scripts/controls-flow.mjs`; screenshots are not committed |
 | 2.5 (sheet to spec) | server test "valid controls arrive in the built spec" (side and open), pipeline `compile/controls.test.ts` and `run.test.ts` | pass | `packages/server/src/controls/controls.test.ts`, `packages/pipeline/src/compile/controls.test.ts` |
 | A game without `spec.controls` behaves as before | `input/compiled.test.ts` holds the compiled defaults of side, top and open to the tables they replaced; no existing input test was edited; `identity.test.ts` not re-recorded | pass (runtime 760 tests) | `packages/runtime/src/input/compiled.test.ts` |
 | Study #49 | `promises.test.ts`, `peace.test.ts` on the shipped specs of three round A games; `scripts/replay-gate.sh` compare: 35 unchanged, 0 broken; ladder replays of 13 specs: 12 pass before and after, peaceful games with fights 4 to 0; open-world acceptance passed | pass | [d-controls-promises.md](d-controls-promises.md) |
 
 ## What is left (after hand-in 2)
 
-- The site flow and two points from J's drive of the sheet (the preset's name in the summary; saying which action lost its key, with undo), in progress.
+- Undo in the in-game Controls screen (the sheet has it).
 - Design review 15: own rows for leaving a vehicle, handbrake, horn, place and remove. Today they follow the on-foot rows.
 - Design review 31: a test that pins `[data-gen-player].__genPlayer`.
 - Code review 5: the controls route takes the token from the header only.
 - The 409 during a revision reads `game.revisingJobId`; switch to stream E's `activeRevision()` when it is on the integration branch.
 - Study issues #50, #114, #115.
-- Known limits: a retry after a failed job does not carry the sheet's controls; "Reset to this game's controls" resets every device at once; the open world's touch top row is not mirrored; the side-view game's pause button is off screen on a 320 px phone held upright (older than this work).
+- Known limits: "Reset to this game's controls" resets every device at once; the open world's touch top row is not mirrored; the side-view game's pause button is off screen on a 320 px phone held upright (older than this work).
 
 ## Spend
 
