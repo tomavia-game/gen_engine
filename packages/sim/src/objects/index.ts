@@ -918,6 +918,7 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
   evt(g, e, "break");
   if (o.item) spawnPickup(g, o.item, e.x, e.y - (g.side ? 0.3 : 0), 1);
   g.remove(e);
+  g.signal("object_destroyed", e.ref, 0);
 }
 
 /** Force a door or object open or closed (rule actions). */

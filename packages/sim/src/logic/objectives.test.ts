@@ -243,8 +243,9 @@ describe("wave rosters ramp from the region's easiest enemies (#11)", () => {
 /* ----------------------------------------------------------------- defend */
 
 describe("defend counts only while the target is under attack, and can be lost (#9)", () => {
-  const defendGame = (n = 8) => {
+  const defendGame = (n = 8, mut?: (s: GameSpec) => void) => {
     const spec = bareSpec("top", (s) => {
+      mut?.(s);
       s.objects.push({ id: "core_pylon", type: "pylon", name: "Core Pylon", region: "marsh_road", at: "", item: "", flag: "", text: "", hidden: false });
       s.regions.find((r) => r.id === "marsh_road")!.enemies = [{ enemy: "mill_rat", weight: 1 }];
       s.quests = [quest([
@@ -302,5 +303,49 @@ describe("defend counts only while the target is under attack, and can be lost (
     expect(qd(g).stage).toBe(0);
     expect(qd(g).timer).toBeLessThan(0.1);
     expect(ev.some((e) => e.t === "toast" && e.text === "The Core Pylon fell. Defend it again: keep enemies off it until the time is up.")).toBe(true);
+  });
+
+  /** Wear the target down to nothing with an attacker on top of it. */
+  const fell = (g: Game) => {
+    g.player.x = 5.5;
+    run(g, 60 * 4);
+    const t = pylon(g);
+    t.hp = 1;
+    const foe = enemies(g)[0]!;
+    foe.x = t.x;
+    foe.y = t.y;
+    foe.spawnT = 0;
+    t.obj!.hurtT = 0;
+    return run(g, 2);
+  };
+
+  it("a rule on object_destroyed makes the fall final: the game is lost with the rule's own text (#69)", () => {
+    const text = "The Core Pylon fell and the dark came in. Stay beside it and strike what touches it.";
+    const g = defendGame(30, (s) => {
+      s.rules.push({ id: "pylon_lost", on: "object_destroyed", ref: "core_pylon", n: 0, if: [], once: true, do: [{ do: "lose", ref: "", n: 0, at: "", text }] });
+    });
+    const ev = fell(g);
+    expect(g.state.mode).toBe("lost");
+    expect(ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon fell. Defend it again"))).toBe(false);
+    expect(ev.some((e) => e.t === "end" && e.result === "lost" && e.text === text)).toBe(true);
+  });
+
+  it("without such a rule the stage still starts again (games with a defend stage today are unchanged)", () => {
+    const g = defendGame(30);
+    fell(g);
+    expect(g.state.mode).toBe("playing");
+    expect(pylon(g).alive).toBe(true);
+  });
+
+  it("a breakable that breaks signals object_destroyed with its id", () => {
+    const g = defendGame(30, (s) => {
+      s.rules.push({ id: "pylon_gone", on: "object_destroyed", ref: "core_pylon", n: 0, if: [], once: true, do: [{ do: "toast", ref: "", n: 0, at: "", text: "gone" }] });
+      s.quests = [];
+    });
+    const t = pylon(g);
+    const ev: { t: string; text?: string }[] = [];
+    kill(g, t, g.player.id);
+    ev.push(...(run(g, 2) as { t: string; text?: string }[]));
+    expect(ev.some((e) => e.t === "toast" && e.text === "gone")).toBe(true);
   });
 });

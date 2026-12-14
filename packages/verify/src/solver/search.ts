@@ -985,7 +985,8 @@ export class Engine {
       }
     }
 
-    const occasions = ["timer", "at_time", "player_hp_below", "player_died"];
+    // object_destroyed (#69): an object with health may fall whenever enemies reach it; the player cannot rule that out.
+    const occasions = ["timer", "at_time", "player_hp_below", "player_died", "object_destroyed"];
     if (this.o) {
       occasions.push("time_of_day", "night_began", "day_began");
       if (this.o.wanted) occasions.push("crime", "wanted_changed");
