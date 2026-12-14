@@ -2,7 +2,7 @@
  * Replays verification on the specs stored in smoke results (failed runs
  * included) or bundles, with no model calls.
  *
- *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--budget MS]
+ *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--genre ID] [--budget MS]
  *
  * Default: full verification per seed, printing the verdict, the playtests and
  * every blocking issue. --ladder runs the pipeline's whole repair ladder
@@ -19,6 +19,8 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { runVerify } from "../src/adapters/verify";
 import { blocking, verdict } from "../src/stages/fixes";
 import { verifyAndRepair } from "../src/stages/repair";
+import { unmet } from "../src/stages/promises";
+import { fightsIn, promisesPeace } from "@gen/verify";
 import { decompile } from "../src/compile/decompile";
 import { CostMeter } from "../src/providers/cost";
 import { Deadline, realClock } from "../src/util/clock";
@@ -32,6 +34,8 @@ const opt = (name: string) => {
 };
 const seeds = opt("seeds")?.split(",").map(Number) ?? [];
 const ladderMode = args.includes("--ladder");
+// --genre ID: the genre the ladder reads the core of the request from (stages/core.ts), for a spec stored without its axes.
+const genreArg = args.includes("--genre") ? args[args.indexOf("--genre") + 1] : undefined;
 const budget = Number(opt("budget") ?? 100_000);
 // --dump DIR: write each ladder's final spec (passed or failed) to DIR/<result name>.spec.json, for open-playtest.ts.
 const dumpDir = opt("dump");
@@ -39,7 +43,7 @@ const dumpDir = opt("dump");
 const width = args.includes("--wide") ? 4000 : 260;
 let current = "";
 const files: string[] = [];
-for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump"].includes(args[i - 1] ?? ""))) {
+for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump", "--genre"].includes(args[i - 1] ?? ""))) {
   if (!statSync(a).isDirectory()) {
     files.push(a);
     continue;
@@ -59,6 +63,7 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
   // The authored sections when the result stored them (smoke results since open-world run B); else the spec decompiled.
   // Stored sections carry no axes: the result's own axes are used then.
   const d = { ...(sections ?? decompile(spec)), ...(sections && axes ? { axes } : {}) } as ReturnType<typeof decompile>;
+  if (genreArg) d.axes = { ...d.axes, genre: genreArg as typeof d.axes.genre };
   const notes: string[] = [];
   const run = {
     host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
@@ -74,14 +79,16 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
     console.log(`  ladder: ${L.path} in ${((Date.now() - t) / 1000).toFixed(1)} s, ${L.fullRuns} full runs, steps [${L.steps.join(" > ")}], regions ${r.spec.regions.length}/${L.authoredRegions}, ok ${r.report.ok}`);
     for (const line of L.runs) console.log(`    ${line.slice(0, width)}`);
     for (const n of notes) console.log(`    note: ${n.slice(0, 300)}`);
-    return { path: L.path, steps: L.steps, kept: r.spec.regions.length === L.authoredRegions, seconds: (Date.now() - t) / 1000 };
+    for (const c of r.changes) console.log(`    change: ${c}`);
+    const unkept = unmet(r.spec).filter((u) => !u.item.id.startsWith("c_engaging_")).length;
+    return { path: L.path, steps: L.steps, kept: r.spec.regions.length === L.authoredRegions, seconds: (Date.now() - t) / 1000, changes: r.changes.length, unkept, fights: promisesPeace(r.spec) ? fightsIn(r.spec).length : 0 };
   } catch (err) {
     const det = (err as { detail?: { spec?: GameSpec; ladder?: { runs?: string[]; fixes?: string[] } } }).detail;
     if (det?.spec) dump(det.spec);
     console.log(`  ladder: FAILED in ${((Date.now() - t) / 1000).toFixed(1)} s: ${(err as Error).message}`);
     for (const f of det?.ladder?.fixes ?? []) console.log(`    fix: ${f.slice(0, 200)}`);
     for (const line of det?.ladder?.runs ?? []) console.log(`    ${line.slice(0, width)}`);
-    return { path: "failed", steps: [], kept: false, seconds: (Date.now() - t) / 1000 };
+    return { path: "failed", steps: [], kept: false, seconds: (Date.now() - t) / 1000, changes: 0, unkept: 0, fights: 0 };
   }
 }
 
@@ -91,7 +98,7 @@ function dump(spec: GameSpec): void {
   writeFileSync(path.join(dumpDir, `${current}.spec.json`), JSON.stringify(spec));
 }
 
-const summary: { file: string; path: string; steps: string[]; kept: boolean; seconds: number }[] = [];
+const summary: { file: string; path: string; steps: string[]; kept: boolean; seconds: number; changes: number; unkept: number; fights: number }[] = [];
 for (const f of files) {
   const j = JSON.parse(readFileSync(f, "utf8"));
   const raw = j.spec ?? j.bundle?.spec ?? j;
@@ -114,5 +121,6 @@ for (const f of files) {
 }
 if (summary.length) {
   console.log("\n== summary");
-  for (const s of summary) console.log(`${s.path.padEnd(12)} ${s.seconds.toFixed(1).padStart(6)} s  kept regions ${s.kept ? "yes" : "no "}  [${s.steps.join(" > ")}]  ${s.file}`);
+  // unkept: checklist entries of the request the shipped game does not meet; fights: what a game that promised no fighting still has.
+  for (const s of summary) console.log(`${s.path.padEnd(12)} ${s.seconds.toFixed(1).padStart(6)} s  kept regions ${s.kept ? "yes" : "no "}  changes ${s.changes}  unkept ${s.unkept}  fights ${s.fights}  [${s.steps.join(" > ")}]  ${s.file}`);
 }

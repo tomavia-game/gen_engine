@@ -20,7 +20,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
 | `publish.ts` | `publishVersion`: the one function that turns a finished bundle into the next published version of a game (versioned copy, record, gallery listing, reference card) |
-| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, publishes the finished game with `publishVersion`, stores what it reused from similar games as `job.reuse`, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
+| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, publishes the finished game with `publishVersion`, stores what it reused from similar games as `job.reuse`, the playtests' sentence for the chosen difficulty as `job.playtest` (`playtestOf`, from `report.human`), and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
 | `jobs/revise.ts` | `runRevisionJob`: runs `pipeline.runRevision` for a revision job, publishes a proved result through `publishVersion` onto the version it started from, and counts the edit (published, unproven, unchanged) in the history; only a published result changes the game's version or files; never throws |
 | `revise/lock.ts` | The per-game revision lock, a time-bucketed atomic counter |
 | `revise/end.ts` | The edit count in atomic counters (`revused#`, `revjobs#`), `refundable`, and `endRevisionJob`: the one way a revision job ends (claim `revend#<jobId>`) |
@@ -32,6 +32,8 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 ## Mature content
 
 Intake's mature themes are stored as `job.mature = { themes, confirmed: false }`. `POST /api/jobs/:id/start` takes `mature: true` (the creator's 18+ checkbox): it is honoured only when the job has themes, and then the job records `confirmed: true` and `confirmedAt`, and the pipeline gets `PipelineInput.mature`. On a job without themes it is ignored; a value that is not a boolean is a 400. No birth date or other personal detail is collected. The game record carries `mature` and `themes` when the game was made with the confirmation, for the play page's content notice and the gallery's Mature tag; published mature games are listed like any other. The fake pipeline reports themes for a few obvious words (gun, police, crime, drugs, gore, swearing).
+
+The fake pipeline's sheet asks the difficulty like the real one (default "tough" for "hard" or "brutal", "relaxed" for "easy" or "for my kid", else "standard"), writes the answer to the fixture's `meta.difficulty`, and reports a stand-in `HumanReport` (`fakeHumanReport`) in the report and the bundle, so `job.playtest` and the progress line can be seen without the verify stage.
 
 ## Design sheet and plan review
 
@@ -119,7 +121,8 @@ The export (`scripts/telemetry-export.ts`) writes the aggregate files to `teleme
 | `TELEMETRY` | on | `0` switches play telemetry off: the route answers `204` and stores nothing, health stops reporting it |
 | `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` | 3000 | Telemetry batches one sender (daily IP hash) may send per UTC day |
 | `TELEMETRY_MAX_BATCHES_PER_DAY` | 300000 | Telemetry batches stored per UTC day from everyone |
-| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 20 | Plays (batches with `seq` 0) one sender may start per game per UTC day |
+| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 2 | Plays (batches with `seq` 0, not `auto`) recorded per sender per game per UTC day; later plays are answered 204 and not stored, nor are their later batches |
+| `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 40 | The same for plays marked `auto`, on a separate counter |
 | `TELEMETRY_SALT` | unset | Optional deploy-time secret mixed into the sender hash's salt, on top of the random daily secret |
 | `SUBQ_API_KEY` | unset | When set and not blank, the server offers the `savant` model choice (see below). Under the build workspace's proxy the placeholder `proxy-injected` is enough; the same rule holds with `PIPELINE=fake` |
 

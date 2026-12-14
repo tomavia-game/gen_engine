@@ -39,6 +39,14 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     expect(lines).toContain(`"${top.bosses[0]!.name}" is now called "Ink King".`);
   });
 
+  it("names a place that is locked now, or open now, in plain words", () => {
+    const open = edit(city, (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate; });
+    expect(diffSpecs(open, city)).toEqual(["The Nightjar Tower is locked now: the story opens it."]);
+    expect(diffSpecs(city, open)).toEqual(["The Nightjar Tower is open from the start now."]);
+    const keyed = edit(city, (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") c.gate = { kind: "quest", ref: "m5_relays", n: 1 }; });
+    expect(diffSpecs(open, keyed)[0]).toMatch(/^The Nightjar Tower is locked now: it opens when you finish "/);
+  });
+
   it("says easier or harder in words, never numbers", () => {
     const softer = edit(top, (s) => {
       s.bosses[0]!.toughness = Math.max(1, s.bosses[0]!.toughness - 1);

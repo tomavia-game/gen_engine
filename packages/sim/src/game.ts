@@ -4,7 +4,7 @@
  * receive the Game as context; see ARCHITECTURE.md for the per-tick order.
  */
 import {
-  Button, DT, Flag, NO_INPUT, SIDE, XP, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type InputFrame,
+  Button, DT, Flag, NO_INPUT, SIDE, TOP, XP, sideEnvelope, type Area, type BuiltWorld, type GameSpec, type InputFrame,
   type Injection, type Sim, type SimEvent, type SimOptions, type SimState,
 } from "@gen/spec";
 import type { GameData, PlayerData, WeaponSlot } from "./data";
@@ -154,7 +154,7 @@ export class Game implements Sim {
     this.moveSpeed = playerMoveSpeed(this.spec, this.mods);
     this.env = sideEnvelope(this.spec.player, s.abilities);
     const dcd = Math.max(0.3, 1 - (this.mods.dash_cooldown ?? 0) / 100);
-    this.d.pl.dashCdMax = (this.spec.meta.view === "side" ? SIDE.dashCooldown : 0.7) * dcd;
+    this.d.pl.dashCdMax = (this.spec.meta.view === "side" ? SIDE.dashCooldown : TOP.dashCooldown) * dcd;
     const wv = s.weapons;
     this.wstats = [wv.primary, wv.secondary, wv.special].map((id) => {
       const w = this.spec.weapons.find((x) => x.id === id);

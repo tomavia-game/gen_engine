@@ -520,6 +520,28 @@ const cases: Case[] = [
     ],
   },
   {
+    // Ice-shelf (study round A): "Bring the Mast Coil to the Ridge Seal", a door. Only people and altars take items
+    // in the sim; V1 accepted any usable object, and the mission softlocked in play.
+    name: "deliver to a door", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "rusted_gate", type: "door", region: "marsh_road" }));
+      s.quests.push(make.quest({
+        id: "gate_offering", title: "Gate Offering", auto: true, stages: [
+          { text: "Bring it to the gate", objective: { type: "deliver", ref: s.items[0]!.id, to: "rusted_gate", n: 1 } },
+        ],
+      }));
+    },
+    want: [{ code: "quest.activate_invalid", path: "quests[1].stages[0].objective.to" }],
+  },
+  {
+    // #35: the greeting of the person a talk stage names carries advance_quest; talking already passes the stage.
+    name: "advance_quest in the conversation of a talk stage's person", fixture: L,
+    mutate: (s) => {
+      s.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(make.action({ do: "advance_quest", ref: "the_route" }));
+    },
+    want: [{ code: "quest.action_spent", severity: "warn", path: "dialogues[0].nodes[0].do[0]" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
@@ -568,6 +590,17 @@ const cases: Case[] = [
       s.dialogues.push(make.dialogue({ id: "saga", starts: [{ node: "n0" }], nodes }));
     },
     want: [{ code: "dialogue.too_many_nodes", path: "dialogues[4].nodes" }, { code: "dialogue.unused", path: "dialogues[4]" }],
+  },
+  {
+    // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
+    name: "a final choice that decides nothing; a label that spoils it", fixture: L,
+    mutate: (s) => {
+      s.quests[0]!.stages[4]!.objective = { type: "choice", ref: "miller_delivered", to: "", n: 1 };
+      const ask = s.dialogues[3]!.nodes[1]!;
+      ask.choices[0]!.text = "It's yours. Here. (the dead rest)";
+      ask.choices[1]!.do[1]!.ref = "letter_kept";
+    },
+    want: [{ code: "choice.decides_nothing", path: "quests[0].stages[4].objective" }, { code: "choice.label_spoils", path: "dialogues[3].nodes[1].choices[0]" }],
   },
   {
     name: "flag read but never set; flag set but never read", fixture: L,
@@ -781,7 +814,8 @@ describe("mutation suite", () => {
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
-    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
+    // The human stage's codes are exercised by dynamic/human/*.test.ts.
+    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance|human)\./.test(k));
     expect(missing).toEqual([]);
   });
 });

@@ -172,6 +172,20 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
     const where = cap(placeInSentence(r.name));
     if (old.biome !== r.biome || old.layout !== r.layout) add(4, `${where} has a new ${old.biome !== r.biome ? "setting" : "layout"}.`);
     if (old.difficulty !== r.difficulty) add(6, `${where} got ${r.difficulty < old.difficulty ? "easier" : "harder"}.`);
+    // A way in that was open and is now shut (the build locks the place a story ends in when nothing did: a
+    // defect of the game as it was, mended whenever it is verified again), or the other way round.
+    for (const from of after.regions) {
+      for (const c of from.connections) {
+        if (c.to !== r.id || from.id === r.id) continue;
+        const was = before.regions.find((x) => x.id === from.id)?.connections.find((x) => x.to === r.id);
+        if (!was || !!was.gate === !!c.gate) continue;
+        if (!c.gate) add(5, `${where} is open from the start now.`);
+        else if (c.gate.kind === "key") add(5, `${where} is locked now: you need ${after.items.find((i) => i.id === c.gate!.ref)?.name ?? "its key"} to get in.`);
+        else if (c.gate.kind === "quest") add(5, `${where} is locked now: it opens when you finish "${after.quests.find((q) => q.id === c.gate!.ref)?.title ?? "the mission before it"}".`);
+        else add(5, `${where} is locked now: the story opens it.`);
+        break;
+      }
+    }
     if (old.boss !== r.boss && r.boss && old.boss) {
       const b = after.bosses.find((x) => x.id === r.boss);
       if (b) add(4, `${cap(sayBoss(b))} now waits ${inPlace(r.name)}.`);

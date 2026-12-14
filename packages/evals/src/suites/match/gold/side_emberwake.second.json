@@ -13,46 +13,47 @@
   },
   "enemy:frost_mite": {
    "ok": [
-    "enm_frost_mite"
+    "enm_frost_mite",
+    "enm_scarab_swarm"
    ],
-   "why": "The Frost Mite is the small ice beetle, unlike the acorn-shelled forest beetle or desert scarab."
+   "why": "The Frost Mite is the exact ice beetle, and the plain blue scarab retains its compact beetle silhouette."
   },
   "enemy:snow_bat": {
    "ok": [
     "enm_snow_bat",
-    "enm_gem_bat"
+    "enm_gem_bat",
+    "enm_forest_bat"
    ],
-   "why": "The Snow Bat has icy wings, and the Gem Bat’s wing crystals could plausibly read as ice."
+   "why": "The Snow Bat has icy wings, the Gem Bat’s crystals can read as ice, and the Leaf Bat keeps a recognizable woodland bat shape."
   },
   "enemy:icicle_imp": {
    "ok": [
-    "enm_icicle_imp"
+    "enm_icicle_imp",
+    "enm_fire_imp"
    ],
-   "why": "The Icicle Imp depicts both the imp and its distinctive thrown icicles."
+   "why": "The Icicle Imp shows the exact attack, while the Fire Imp preserves the small spell-throwing imp silhouette."
   },
   "proj:icicle_imp": {
    "ok": [
-    "prj_ice_shard"
+    "prj_ice_shard",
+    "prj_ice_arrow"
    ],
-   "why": "A sharp ice shard reads as a thrown icicle without adding an arrow shaft or changing the shot into a ball."
-  },
-  "enemy:rime_boar": {
-   "ok": [
-    "enm_rime_boar"
-   ],
-   "why": "The Rime Boar has the tusks, frost-covered hide and charging quadruped silhouette."
+   "why": "A sharp ice shard reads directly as a thrown icicle, and an ice arrow has a similar pointed profile in flight."
   },
   "enemy:frost_wisp": {
    "ok": [
-    "enm_frost_wisp"
+    "enm_frost_wisp",
+    "enm_wind_spirit",
+    "enm_flame_wisp"
    ],
-   "why": "The Frost Wisp is the tiny glowing spirit with the identifying snowflake shape."
+   "why": "The Frost Wisp has the defining snowflake shape, while the wind swirl and glowing blue wisp can both read as airborne cold spirits."
   },
   "boss:rime_warden": {
    "ok": [
-    "bos_rime_warden"
+    "bos_rime_warden",
+    "bos_frost_giant"
    ],
-   "why": "The Rime Warden combines the frozen crown, knightly sword and towering ice-golem body."
+   "why": "The Rime Warden has the crown and knight’s sword, while the Frost Giant preserves the towering armored ice guardian silhouette."
   },
   "proj:rime_warden": {
    "ok": [
@@ -64,16 +65,19 @@
   },
   "npc:old_tamsin": {
    "ok": [
-    "npc_hermit",
-    "npc_librarian"
+    "npc_hermit_woman",
+    "npc_old_ranger",
+    "chr_fb_lamplighter",
+    "chr_fb_parka_villager"
    ],
-   "why": "The mountain hermit captures Tamsin’s age and cloak, while the librarian carries the beacon keeper’s signature lantern."
+   "why": "The cloaked elders best convey Tamsin’s age, while the lamplighter supplies her lantern and the wool-clad villager fits her winter home."
   },
   "item:ember_boots": {
    "ok": [
-    "itm_stomp_boots"
+    "itm_stomp_boots",
+    "itm_winged_boots"
    ],
-   "why": "The Stomp Boots retain the substantial boot silhouette without conspicuous wings, metal armor or modern sneaker styling."
+   "why": "The stomp boots keep the clearest boot silhouette, while the brown winged pair still reads as enchanted leather footwear."
   },
   "item:beacon_key": {
    "ok": [
@@ -94,16 +98,16 @@
    "ok": [
     "itm_sunstone",
     "itm_comet_shard",
-    "itm_crystal_shard",
-    "itm_crystal_shard_2"
+    "itm_crystal_shard_2",
+    "itm_crystal_shard"
    ],
-   "why": "The sunstone supplies the orange crystal glow directly, and the other shards retain the pointed fragment shape."
+   "why": "The sunstone provides the orange crystal glow, and the comet and crystal shards preserve the fragment shape."
   },
   "item:warm_tea": {
    "ok": [
     "itm_tea_cup"
    ],
-   "why": "The steaming teacup matches both the vessel and the drink."
+   "why": "The Tea Cup depicts steaming tea rather than a different drink or a bowl of food."
   },
   "weapon:watch_blade": {
    "ok": [
@@ -113,14 +117,38 @@
    "why": "The steel shortsword is exact, and the dagger offers a similar short melee-blade silhouette."
   },
   "weapon:ember_shot": {
-   "ok": [],
-   "why": "None of the held weapons depicts a small conjured fireball."
+   "ok": [
+    "wpn_spark_orb"
+   ],
+   "why": "The Spark Orb depicts the small glowing ember fireball in its held form."
   },
   "proj:ember_shot": {
    "ok": [
-    "prj_fireball"
+    "prj_fireball",
+    "prj_spark_bolt",
+    "prj_sun_orb_shot"
    ],
-   "why": "The Fireball depicts flame in flight rather than a solid projectile with a burning tip or trail."
+   "why": "The trailing fireball is exact, while the bright ember bolt and radiant sun orb also read as flying balls of fire magic."
   }
- }
+ },
+ "updates": [
+  {
+   "date": "2026-12-14",
+   "promptHash": "1c2c052d92a9485597b7b31a840573ae58852b055e9002dbe3616fb783cc9228",
+   "slots": [
+    "enemy:frost_mite",
+    "enemy:snow_bat",
+    "enemy:icicle_imp",
+    "proj:icicle_imp",
+    "enemy:frost_wisp",
+    "boss:rime_warden",
+    "npc:old_tamsin",
+    "item:ember_boots",
+    "item:ember_shard",
+    "item:warm_tea",
+    "weapon:ember_shot",
+    "proj:ember_shot"
+   ]
+  }
+ ]
 }

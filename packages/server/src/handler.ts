@@ -48,6 +48,7 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
     createdAt: g.createdAt,
     ...(g.mature ? { mature: true, themes: g.themes ?? [] } : {}),
     ...(g.open ? { open: true } : {}),
+    ...(g.difficulty ? { difficulty: g.difficulty } : {}),
     ...(g.model && g.model !== "default" ? { model: g.model } : {}),
     ...(g.contentVersion !== undefined ? { contentVersion: g.contentVersion } : {}),
     ...(revisions ? { revisions } : {}),

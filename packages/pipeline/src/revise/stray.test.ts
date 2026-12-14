@@ -78,3 +78,12 @@ describe("what a repair changed is named", () => {
     expect(diffSpecs(before, after).join(" ")).toMatch(/is no longer a key: it is a quest now\./);
   });
 });
+
+describe("the judge of a boss bias", () => {
+  it("is @gen/verify's checkBossFight (stream G), not the local stand-in", async () => {
+    const verify = await import("@gen/verify");
+    const confirm = await import("./confirm");
+    expect(typeof verify.checkBossFight).toBe("function");
+    expect(confirm.checkBossFight).toBe(verify.checkBossFight);
+  });
+});

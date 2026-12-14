@@ -27,13 +27,15 @@ The creator's notes on a finished job (`lib/notes.ts`, `components/make/JobNotes
 | `changes` | What we changed to make it playable | `job.changes` |
 | `revision` | What your change did | `job.revision.changes` (published revisions) |
 | `reuse` | Built on games like it | `job.reuse.lines` (the mock reports reuse for "[reuse]" prompts) |
-| `playtest` | How it plays | `job.human.line`: waiting for stream G to put the human playtest's line on the job (today it is only on the bundle) |
+| `playtest` | How it plays | `job.playtest.line`: one plain sentence from the human playtest for the chosen difficulty (stream G) |
 | `visuals` | How it looks | `job.visuals.lines`: waiting for stream B's `Job.visuals` |
 | `model` | Who wrote it | `job.model` ("savant") and `job.cost.notes` (the stand-in models' note), in plain words |
 
 To add a note, add one entry to `NOTE_SOURCES` (`{ id, heading, lead?, tone?, reads, from(job) }`, where `from` returns the plain sentences from the job field it reads) and a case in `lib/notes.test.ts`; no component changes. Put it where it belongs in the order: what changed first, then reuse, playtest, visuals and the model notice. A field that is announced but not on `Job` yet is read with `pending(job, "<field>")` until it lands. `buildChanges` and `reuseLines` in `lib/progress.ts` read single groups.
 
 Automatic gallery: every finished game is published when its job finishes (`published: true`, version 1) and is listed in the gallery; there is no publish step. In the creator's browser the play page shows "In the gallery" in the bar (a link to `/gallery`) and, on their first visit, a note (top centre, closable) saying anyone with the link can play it, with the job's notes (`JobNotes`). A game made before this change can still be an unpublished draft (`published: false`, version 0): it opens only in the browser that made it, which sees a Private tag and a Publish button (`PublishDialog`, `POST /api/games/:id/publish`). The mock makes such a draft for "[draft]" prompts.
+
+Difficulty (stream G): the design sheet always asks it up front in Play (Relaxed, Balanced, Tough, each saying who it is for). Gallery cards and the play bar show the level a game was made and playtested for as a small tag (`difficultyLabel` in `lib/site.ts`, from `GameRecord.difficulty`); older records have none and show nothing. The mock asks the difficulty too (the default is "tough" for prompts with "hard", "relaxed" for "for my kid" and the like) and fills the record and the line. `docs/feedback/streams/g-shots/sheet-shots.mjs` drives the sheet, the progress line, the play bar and a gallery card with `PIPELINE=fake` in a headless browser.
 
 Play page: the game's own end card (won or lost, with Play again) is the only one; `PlayClient` mounts none of its own, and Share stays in the bar.
 

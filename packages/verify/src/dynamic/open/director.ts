@@ -194,6 +194,13 @@ export function missionDirector(quest: string): Director {
         .sort((a, b) => Math.hypot(a.x - me0.x, a.y - me0.y) - Math.hypot(b.x - me0.x, b.y - me0.y))[0];
       const at = live ?? spawn ?? home;
       if (at) return { goal: { kind: "hunt", area: st.areaId, refs: [so.o.ref], x: at.x, y: at.y, why: `find ${so.o.ref} where they live` }, label };
+      // None of them here and this is not the open world (the hunt strayed through a door into a special region:
+      // a stored game's bot stood in the finale's den until the softlock): they live outside, so go back out.
+      const livesHere = bot.spec.regions.find((r) => r.id === bot.area().regionId)?.enemies.some((x) => x.enemy === so.o.ref);
+      if (!bot.area().open && !livesHere) {
+        const out = bot.wayOut();
+        if (out) return { goal: { kind: "go", area: st.areaId, x: out.x, y: out.y, r: 0, why: `back outside to find ${so.o.ref}`, exit: true }, label };
+      }
     }
     // No place to go: stand and defend (a timer, a wave, something that comes to the player).
     const me = bot.me();

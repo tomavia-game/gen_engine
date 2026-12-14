@@ -69,10 +69,17 @@ export interface Config {
   /** Telemetry batches stored per UTC day from everyone: caps the table's cost. */
   telemetryMaxPerDay: number;
   /**
-   * Play sessions (batches with seq 0) one sender may start per game per UTC day, so one
-   * sender cannot fill a game's numbers with invented sessions (design review ruling 7).
+   * Play sessions (batches with seq 0, without `auto`) one sender may have recorded per game
+   * per UTC day. Two count as people: one sender is then at most 2 of the 6 sessions a game
+   * needs before the pipeline uses it (TELEMETRY_LIMITS.minPeopleForConfidence). A session
+   * beyond it is answered 204 and not stored, and neither are its later batches.
    */
   telemetryMaxSessionsPerSenderPerGamePerDay: number;
+  /**
+   * The same for scripted sessions (`auto: true`), which never count as people anywhere; a
+   * separate counter, so automated checks can play a game more often.
+   */
+  telemetryMaxAutoSessionsPerSenderPerGamePerDay: number;
   /**
    * Optional deploy-time secret mixed into the sender hash's salt on top of the random daily
    * secret held in storage. Never in the repository.
@@ -147,7 +154,8 @@ export function loadConfig(env: Env = process.env): Config {
     telemetry: bool(env, "TELEMETRY", true),
     telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
     telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 300_000),
-    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 20),
+    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 2),
+    telemetryMaxAutoSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 40),
     telemetrySalt: env.TELEMETRY_SALT?.trim() || undefined,
     env,
   };

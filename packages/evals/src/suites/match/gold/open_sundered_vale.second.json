@@ -8,86 +8,93 @@
    "ok": [
     "chr_ranger_girl"
    ],
-   "why": "The young ranger's green hooded cloak gives her the silhouette of a traveler in the Vale."
+   "why": "The young ranger’s green hooded cloak gives her the settler’s silhouette, though she carries a bow rather than a satchel."
   },
   "enemy:gloomling": {
    "ok": [
     "enm_m_shadow_imp",
     "enm_shadow_imp"
    ],
-   "why": "Both are small, eye-lit shadow creatures, with the white-eyed imp matching best."
+   "why": "Both are small shadow imps, with the inky, white-eyed imp matching the gloomling exactly."
   },
   "enemy:mire_wisp": {
    "ok": [
-    "enm_m_bog_wisp"
+    "enm_m_bog_wisp",
+    "enm_flame_wisp"
    ],
-   "why": "The bog wisp has the trailing light and floating silhouette of a marsh will-o'-wisp."
+   "why": "The bog wisp has the exact sickly glow and tail, while the flame wisp has a recolourable core and wispy trail."
   },
   "enemy:stone_beetle": {
    "ok": [
-    "enm_acorn_beetle",
-    "enm_frost_mite"
+    "enm_horned_beetle",
+    "enm_acorn_beetle"
    ],
-   "why": "Both read as beetles, and the acorn beetle has a prominent shell and a charging role."
+   "why": "Both are charging beetles with prominent shells, and the horned beetle’s thick plates look most like rock."
   },
   "enemy:delve_crawler": {
    "ok": [],
-   "why": "Neither the spider nor the worm has a centipede's long plated body lined with legs."
+   "why": "None has the centipede’s long plated body lined with legs; the cave worm and spider each lack half that silhouette."
   },
   "enemy:ash_hound": {
    "ok": [
-    "enm_m_ash_hound",
-    "enm_m_gloom_wolf"
+    "enm_m_ash_hound"
    ],
-   "why": "The ash hound has ember-flecked fur, while the gloom wolf offers a similar smoky canine silhouette."
+   "why": "The lean grey hound’s ember-flecked fur matches the ash hound directly."
   },
   "enemy:ember_imp": {
    "ok": [
     "enm_fire_imp",
-    "enm_icicle_imp"
+    "enm_winged_imp"
    ],
-   "why": "Both are little projectile-throwing imps, but the fire imp's fireball looks more like a tossed ember."
+   "why": "Both are little imps wielding fire in their hands, with the red fire imp closest in appearance."
   },
   "proj:ember_imp": {
    "ok": [
+    "prj_lava_ball",
+    "prj_spark_bolt",
     "prj_fireball"
    ],
-   "why": "A compact fireball with a trail reads as a flying coal."
+   "why": "The lava ball’s dark crust looks like a tossed coal, while the spark and fireball also read as thrown embers."
   },
   "enemy:spire_sentinel": {
    "ok": [
     "enm_obsidian_brute",
-    "enm_shadow_knight"
+    "enm_ember_knight",
+    "enm_stone_statue"
    ],
-   "why": "The brute captures the cracked obsidian body, while the shade knight captures the dark armored guard silhouette."
+   "why": "The obsidian golem has the exact glowing fissures, while the charred knight and stone statue capture the armoured guard and statue forms respectively."
   },
   "boss:hollow_king": {
    "ok": [
     "bos_m_hollow_king"
    ],
-   "why": "The hollow bronze armor and orange-lit chest identify this boss."
+   "why": "Its towering blackened bronze armour encloses the king’s defining empty, glowing chest."
   },
   "proj:hollow_king": {
    "ok": [
-    "prj_fireball"
+    "prj_lava_ball",
+    "prj_fireball",
+    "prj_spark_bolt",
+    "prj_sun_orb_shot"
    ],
-   "why": "A trailing fireball suits the fire coming from the king's glowing armor."
+   "why": "All four read as magical fire shots, with the lava ball’s dark crust and molten glow echoing the king’s armour."
   },
   "npc:bramble": {
    "ok": [],
-   "why": "None of the guides has a scarecrow body or pumpkin-lantern head."
+   "why": "None depicts a scarecrow with a pumpkin lantern head; a farm worker’s straw hat alone does not convey Bramble."
   },
   "npc:ottoline": {
    "ok": [
-    "npc_ghost_lady"
+    "npc_ghost_lady",
+    "npc_ghost_grandmother"
    ],
-   "why": "The translucent woman reads as Ottoline's ghost, though she lacks the miner's helmet."
+   "why": "Both read as female apparitions, though neither has Ottoline’s candle-topped mining helmet."
   },
   "item:oak_log": {
    "ok": [
     "itm_log"
    ],
-   "why": "The short bark-covered log depicts cut timber."
+   "why": "The short bark-covered log matches the oak material pickup."
   },
   "item:plank": {
    "ok": [
@@ -111,7 +118,7 @@
    "ok": [
     "itm_coal"
    ],
-   "why": "The black lump is recognizable as coal."
+   "why": "The icon depicts the requested lump of black coal."
   },
   "item:iron_ore": {
    "ok": [
@@ -258,7 +265,7 @@
    "ok": [
     "itm_raw_fish"
    ],
-   "why": "The whole silver uncooked fish fits a freshly caught trout."
+   "why": "The whole uncooked silver fish reads as a freshly caught trout."
   },
   "item:grilled_trout": {
    "ok": [
@@ -289,27 +296,60 @@
   "item:forge_note": {
    "ok": [
     "itm_torn_page",
-    "itm_folded_note"
+    "itm_journal_page"
    ],
-   "why": "The torn yellowed page looks like a damaged book leaf, while the folded note still reads as a loose paper message."
+   "why": "Both show torn, written book pages, with the plain yellowed page avoiding the journal page’s frosted edges."
   },
   "weapon:fists": {
-   "ok": [],
-   "why": "Every candidate puts an object in the fighter's bare hands."
+   "ok": [
+    "wpn_wrapped_fist",
+    "wpn_gloved_fist"
+   ],
+   "why": "Both show an unarmed clenched fist, with the wrapped version leaving more skin visible."
   },
   "weapon:iron_sword": {
    "ok": [
     "wpn_steel_shortsword"
    ],
-   "why": "The plain metal blade and leather grip match the equipped sword."
+   "why": "Its plain metal blade and brown leather grip match the iron sword’s visible features."
   },
   "weapon:sling": {
-   "ok": [],
-   "why": "None has a leather sling's pouch and cords."
+   "ok": [
+    "wpn_hunting_sling"
+   ],
+   "why": "The stone pouch and loose leather straps identify a sling rather than a forked slingshot."
   },
   "proj:sling": {
    "ok": [],
    "why": "The slot specifies no projectile, and none of the sprites depicts a sling stone."
   }
- }
+ },
+ "updates": [
+  {
+   "date": "2026-12-14",
+   "promptHash": "756bd205c0f44e12681d58080cde2076d36b43e6cfc578734d2114617b5c2a4a",
+   "slots": [
+    "player",
+    "enemy:gloomling",
+    "enemy:mire_wisp",
+    "enemy:stone_beetle",
+    "enemy:delve_crawler",
+    "enemy:ash_hound",
+    "enemy:ember_imp",
+    "proj:ember_imp",
+    "enemy:spire_sentinel",
+    "boss:hollow_king",
+    "proj:hollow_king",
+    "npc:bramble",
+    "npc:ottoline",
+    "item:oak_log",
+    "item:coal",
+    "item:raw_trout",
+    "item:forge_note",
+    "weapon:fists",
+    "weapon:iron_sword",
+    "weapon:sling"
+   ]
+  }
+ ]
 }

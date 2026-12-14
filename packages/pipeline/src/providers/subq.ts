@@ -50,6 +50,20 @@ export interface ProviderProfile {
   /** A "too many open requests" 429 waits and tries again this many times (pauses double from `capacityWaitMs`). */
   capacityRetries: number;
   capacityWaitMs: number;
+  /**
+   * The provider's speed moves from day to day: the job measures it (providers/pace.ts) and stretches
+   * what is left of its caps and deadline by tuned/measured. Absent: fixed scales only.
+   */
+  pace?: {
+    /** Output tokens a second the scales above were tuned at. */
+    tunedTokS: number;
+    /** Assumed until a call is measured: slow, so the first calls are not cut off. */
+    assumedTokS: number;
+    /** The most the caps and deadline stretch. */
+    maxFactor: number;
+    /** A streamed call that is writing is stopped after this long with nothing new (providers/stream.ts). */
+    idleMs: number;
+  };
 }
 
 /**
@@ -85,7 +99,43 @@ export const SUBQ_PROFILE: ProviderProfile = {
   maxConcurrent: 6,
   capacityRetries: 4,
   capacityWaitMs: 2_000,
+  // 2026-12-14: 45 to 55 tokens a second, so a fixed doubling no longer fits (docs/STATUS.md). The
+  // caps above hold at 140; slower than that, what is left stretches by 140/measured, at most 4 times.
+  // Before the first call is measured the job assumes 60, today's pace, so the brief is not cut off.
+  pace: { tunedTokS: 140, assumedTokS: 60, maxFactor: 4, idleMs: 30_000 },
 };
+
+/**
+ * Output tokens (thinking included) Savant writes per stage, measured with the pipeline's real
+ * requests on 2026-12-03 and 2026-12-14 (docs/STATUS.md, "SubQ Savant"). Two uses: a call that
+ * times out bounds the pace (it wrote fewer than this in that time), and the run projects whether
+ * what the creator asked for fits the worker's wall (stages/pace-plan.ts).
+ */
+export const SUBQ_STAGE_TOKENS: Record<string, number> = {
+  intake: 3_800,
+  pace_check: 1_500,
+  brief: 10_000,
+  brief_open: 6_000,
+  brief_extras: 4_000,
+  story: 19_000,
+  skeleton: 10_000,
+  missions_act: 12_000,
+  narrative: 12_000,
+  encounters: 8_000,
+  rules: 6_000,
+  tables: 6_000,
+  text_repair: 6_000,
+  comprehension: 3_000,
+  repair: 8_000,
+  content_review: 4_000,
+};
+
+/** The expected output of a call by its label (`skeleton_world` reads as `skeleton`, `missions_act2` as `missions_act`). */
+export function expectedTokens(label: string): number | undefined {
+  if (SUBQ_STAGE_TOKENS[label] !== undefined) return SUBQ_STAGE_TOKENS[label];
+  const key = Object.keys(SUBQ_STAGE_TOKENS).filter((k) => label.startsWith(k)).sort((a, b) => b.length - a.length)[0];
+  return key ? SUBQ_STAGE_TOKENS[key] : undefined;
+}
 
 export function profileOf(ref: ModelRef): ProviderProfile | undefined {
   return ref.provider === "subq" ? SUBQ_PROFILE : undefined;
@@ -94,7 +144,8 @@ export function profileOf(ref: ModelRef): ProviderProfile | undefined {
 export function createSubQ(env: Record<string, string | undefined>): OpenAIProvider {
   return new OpenAIProvider(env.SUBQ_API_KEY, {
     baseURL: env.SUBQ_BASE_URL?.trim() || SUBQ_BASE_URL,
-    quirks: { fullAllowanceIsTruncated: true, plainRefusals: true, retryUnusableReplies: true },
+    // Streamed so a slow call that is writing is let finish (providers/stream.ts); measured to stream on 2026-12-14.
+    quirks: { fullAllowanceIsTruncated: true, plainRefusals: true, retryUnusableReplies: true, stream: true },
   });
 }
 
