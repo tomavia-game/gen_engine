@@ -9,8 +9,15 @@
  * - Mounts never hurt anyone; NPCs (mission givers) are shoved, never hurt.
  * - A wreck burns VEHICLE.wreckDelay seconds with a circle telegraph of the blast
  *   before it explodes, and the player can always get out meanwhile.
+ *
+ * Destruction (packages/spec/src/destruction.ts): hit points take a vehicle through
+ * intact, dented and smoking (slower); at 0 it burns for the fuse, then the blast
+ * (damage falling off toward the rim, a push on vehicles around, a chain reaction with
+ * a shorter fuse on a vehicle it finishes off) leaves a burnt husk: the same entity
+ * with Flag.Wrecked, solid and pushable, removed later when the player cannot see it.
+ * Every change of stage fires one `destruct` event (syncStage).
  */
-import { Flag, VEHICLE } from "@gen/spec";
+import { DAMAGE_STAGES, Flag, OPEN_FAIR, VEHICLE, damageStage, stageIndex, type DestructCause } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, setFlag, Team } from "../../entity";
 import type { Game } from "../../game";
@@ -20,7 +27,7 @@ import { memory } from "../../area";
 import { moveBody } from "../../world/collide";
 import { cache as coreCache } from "../core/data";
 import { moveVehicle } from "./drive";
-import { statsOf, wrecking } from "./entity";
+import { statsOf, wrecked, wrecking } from "./entity";
 import { crashEvent, notify, vehicleEvent } from "./events";
 import { vdata } from "./data";
 import { exitVehicle, throwRider } from "./player";
@@ -33,28 +40,51 @@ const REHIT = 0.5;
 
 /* ------------------------------------------------------------------ damage */
 
-/** Damage a vehicle; at 0 hp it starts to burn. Returns true when damage was applied. */
-export function damageVehicle(g: Game, v: Entity, amount: number, source: number): boolean {
+/** Damage a vehicle; at 0 hp it starts to burn. Returns true when damage was applied. `cause` is what the `destruct` event reports. */
+export function damageVehicle(g: Game, v: Entity, amount: number, source: number, cause: DestructCause = "world"): boolean {
   if (!v.alive || v.gone || wrecking(v) || amount <= 0) return false;
   const dmg = Math.max(1, Math.round(amount));
+  if (v.ai.stg === undefined) v.ai.stg = stageIndex(damageStage(v));
   v.hp -= dmg;
   v.hurtT = 0;
+  v.ai.cause = cause;
   g.emit({ t: "hit", target: v.id, source, dmg, x: v.x, y: v.y, crit: false, element: "none", killed: v.hp <= 0 });
   notify("damaged", g, v, dmg, source);
-  if (v.hp <= 0) wreck(g, v, source);
+  if (v.hp <= 0) wreck(g, v, source, cause === "blast" ? VEHICLE.chainDelay : VEHICLE.wreckDelay);
+  else syncStage(g, v);
   return true;
 }
 
-/** Set a vehicle burning: crew out, a circle telegraph of the blast, the player warned. */
-export function wreck(g: Game, v: Entity, source: number): void {
+/**
+ * Announce a change of damage stage. `ai.stg` is the stage last announced; it is set the first time a
+ * vehicle is damaged (to the stage it had, silently), so one that starts damaged announces nothing.
+ */
+export function syncStage(g: Game, v: Entity): void {
+  const now = stageIndex(damageStage(v));
+  const was = v.ai.stg as number | undefined;
+  if (was === now) return;
+  v.ai.stg = now;
+  if (was === undefined) return;
+  const cause: DestructCause = now < was ? "repair" : ((v.ai.cause as DestructCause | undefined) ?? "world");
+  g.emit({ t: "destruct", id: v.id, kind: v.kind, ref: v.ref, stage: DAMAGE_STAGES[now]!, from: DAMAGE_STAGES[was]!, x: round2(v.x), y: round2(v.y), dir: v.dir, cause });
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Set a vehicle burning: crew out, a circle telegraph of the blast, the player warned. `fuse` is the seconds until the blast. */
+export function wreck(g: Game, v: Entity, source: number, fuse: number = VEHICLE.wreckDelay): void {
   if (wrecking(v)) return;
+  if (v.ai.stg === undefined) v.ai.stg = stageIndex(damageStage(v));
   v.hp = 0;
-  v.ai.wreckT = VEHICLE.wreckDelay;
+  v.ai.wreckT = fuse;
+  if (fuse < VEHICLE.wreckDelay) v.ai.chain = 1;
   setFlag(v, Flag.Wrecking, true);
   setFlag(v, Flag.Siren, false);
   clearTells(v);
-  startTell(v, g, "wreck", "circle", v.x, v.y, VEHICLE.explodeRadius, 0, 0, VEHICLE.wreckDelay);
+  startTell(v, g, "wreck", "circle", v.x, v.y, VEHICLE.explodeRadius, 0, 0, fuse);
   vehicleEvent(g, v, "wreck");
+  syncStage(g, v);
+  v.ai.cause = "fire";
   if (v.ai.drv === "ai") {
     unloadCrew(g, v);
     v.ai.drv = "";
@@ -65,9 +95,20 @@ export function wreck(g: Game, v: Entity, source: number): void {
   g.signal("vehicle_wrecked", v.ref, 0);
 }
 
-/** Burn down a wreck's timer; explode at zero. Called every tick for every burning vehicle. */
+/**
+ * Per tick for every vehicle: announce stage changes (repairs included), burn down a burning vehicle's
+ * fuse and explode at zero, and age a burnt wreck until it can be taken away.
+ */
 export function tickWreck(g: Game, v: Entity): void {
-  if (!wrecking(v)) return;
+  if (!wrecking(v)) {
+    // `stg` exists only once a vehicle was damaged, so an untouched world's state is what it always was.
+    if (v.ai.stg !== undefined && v.ai.stg !== stageIndex(damageStage(v))) syncStage(g, v);
+    return;
+  }
+  if (wrecked(v)) {
+    tickHusk(g, v);
+    return;
+  }
   const tg = v.telegraphs[0];
   if (tg) (tg.x = v.x), (tg.y = v.y);
   v.ai.wreckT -= g.dt;
@@ -75,43 +116,125 @@ export function tickWreck(g: Game, v: Entity): void {
   explode(g, v);
 }
 
+/** Blast strength at distance `d` from the centre: 1 inside the core, falling to VEHICLE.explodeEdge at the rim `r`. */
+export function blastShare(d: number, r: number): number {
+  const core = r * VEHICLE.explodeCore;
+  if (d <= core) return 1;
+  if (d >= r) return VEHICLE.explodeEdge;
+  return 1 - ((d - core) / (r - core)) * (1 - VEHICLE.explodeEdge);
+}
+
 function explode(g: Game, v: Entity): void {
   const R = VEHICLE.explodeRadius;
   const x = v.x;
   const y = v.y;
   if (vdata(g).drive === v.id) exitVehicle(g, true);
-  v.alive = false;
   clearTells(v);
-  setAnim(v, "dead");
-  g.emit({ t: "explosion", x, y, r: R, element: "fire" });
+  g.emit({ t: "explosion", x, y, r: R, element: "fire", source: v.id, chain: !!v.ai.chain });
   g.shake(0.5);
   const p = g.player;
   if (p.alive && !(p.flags & Flag.Driving) && (p.x - x) ** 2 + (p.y - y) ** 2 <= (R + 0.3) ** 2) {
     const m = Math.sqrt((p.x - x) ** 2 + (p.y - y) ** 2) || 1;
-    hurtPlayer(g, Math.max(1, Math.round((p.maxHp * VEHICLE.explodeDamagePct) / 100)), { source: v.id, element: "fire", kb: 8, dirX: (p.x - x) / m, dirY: (p.y - y) / m, kind: "area" });
+    const k = blastShare(m, R);
+    hurtPlayer(g, Math.max(1, Math.round((p.maxHp * VEHICLE.explodeDamagePct * k) / 100)), { source: v.id, element: "fire", kb: 8 * k, dirX: (p.x - x) / m, dirY: (p.y - y) / m, kind: "area" });
   }
-  const near = g.spatial.query(x - R - 2, y - R - 2, x + R + 2, y + R + 2, g.q2).slice();
+  const PR = R * VEHICLE.explodePushRadius;
+  const near = g.spatial.query(x - PR - 2, y - PR - 2, x + PR + 2, y + PR + 2, g.q2).slice();
   for (const o of near) {
     if (o === v || !o.alive || o.gone) continue;
     const d2 = (o.x - x) ** 2 + (o.y - y) ** 2;
-    if (d2 > (R + Math.max(o.w, o.h) / 2) ** 2) continue;
     const m = Math.sqrt(d2) || 1;
-    if (o.kind === "vehicle") damageVehicle(g, o, VEHICLE.explodeDamage, v.id);
-    else if (o.kind === "enemy") damage(g, o, VEHICLE.explodeDamage, { source: v.id, element: "fire", kb: 8, dirX: (o.x - x) / m, dirY: (o.y - y) / m, kind: "area" });
-    else if (o.kind === "ped") hurtPed(g, o, VEHICLE.explodeDamage, v.id, (o.x - x) / m, (o.y - y) / m);
+    const edge = Math.max(o.w, o.h) / 2;
+    if (o.kind === "vehicle" && m <= PR + edge) {
+      // Thrown outward, lighter vehicles further; a wreck is thrown too.
+      const push = (VEHICLE.explodePush * (1 - Math.min(1, m / (PR + edge)) * 0.6)) / bodyMass(g, o);
+      o.vx += ((o.x - x) / m) * push;
+      o.vy += ((o.y - y) / m) * push;
+    }
+    if (m > R + edge) continue;
+    const dmg = VEHICLE.explodeDamage * blastShare(Math.max(0, m - edge), R);
+    if (o.kind === "vehicle") damageVehicle(g, o, dmg, v.id, "blast");
+    else if (o.kind === "enemy") damage(g, o, dmg, { source: v.id, element: "fire", kb: 8, dirX: (o.x - x) / m, dirY: (o.y - y) / m, kind: "area" });
+    else if (o.kind === "ped") hurtPed(g, o, dmg, v.id, (o.x - x) / m, (o.y - y) / m);
   }
-  removeVehicle(g, v);
+  husk(g, v);
+}
+
+/** Mass in collisions and blasts: a burnt wreck is lighter than the vehicle it was. */
+export function bodyMass(g: Game, v: Entity): number {
+  const m = statsOf(g, v).mass;
+  return wrecked(v) ? m * VEHICLE.wreckMass : m;
+}
+
+/**
+ * Turn an exploded vehicle into its burnt wreck. It leaves the game's books as before (a world spawn is
+ * marked gone, a dynamic record dropped, so it never comes back after streaming out or a reload of the
+ * area), but the entity stays where it is as a body until tickHusk removes it.
+ */
+function husk(g: Game, v: Entity): void {
+  if (vdata(g).drive === v.id) exitVehicle(g, true);
+  retire(g, v);
+  v.hp = 0;
+  v.ai.wreckT = 0;
+  v.ai.huskT = 0;
+  v.ai.drv = "";
+  v.ai.crew = [];
+  v.ai.amb = "";
+  v.ai.c = { m: "park" };
+  v.armedT = 0;
+  v.team = Team.Neutral;
+  v.light = 0;
+  v.flags &= ~(Flag.Wrecking | Flag.Driving | Flag.Siren | Flag.Owned | Flag.Hostile | Flag.Pursuing | Flag.Interactable);
+  v.flags |= Flag.Wrecked;
+  setAnim(v, "dead");
+  v.ai.cause = "fire";
+  syncStage(g, v);
+  // Keep the number of wrecks bounded: the oldest goes at once (out of sight first).
+  const husks = (g.d.state.entities as Entity[]).filter((e) => e.kind === "vehicle" && !e.gone && wrecked(e));
+  if (husks.length > VEHICLE.wreckCap) {
+    husks.sort((a, b) => Number(seen(g, a)) - Number(seen(g, b)) || (b.ai.huskT as number) - (a.ai.huskT as number) || a.id - b.id);
+    clearHusk(g, husks[0]!);
+  }
+}
+
+/** Can the player see this point (inside the view the fairness floors protect)? */
+function seen(g: Game, v: Entity): boolean {
+  const p = g.player;
+  const r = p.flags & Flag.Driving ? OPEN_FAIR.view.drive : OPEN_FAIR.view.foot;
+  return (v.x - p.x) ** 2 + (v.y - p.y) ** 2 <= r * r;
+}
+
+function tickHusk(g: Game, v: Entity): void {
+  v.anim = "dead";
+  const t = ((v.ai.huskT as number | undefined) ?? 0) + g.dt;
+  v.ai.huskT = t;
+  if (t >= VEHICLE.wreckLingerMax || (t >= VEHICLE.wreckLinger && !seen(g, v))) clearHusk(g, v);
+}
+
+/** Take a burnt wreck out of the world; renderers fade it on the event. */
+function clearHusk(g: Game, v: Entity): void {
+  g.emit({ t: "destruct", id: v.id, kind: v.kind, ref: v.ref, stage: "gone", from: "wreck", x: round2(v.x), y: round2(v.y), dir: v.dir, cause: "world" });
+  g.remove(v);
+}
+
+/** A world spawn is marked gone and a dynamic record dropped: the vehicle will not be streamed in again. */
+function retire(g: Game, v: Entity): void {
+  if (v.uid) {
+    const mem = memory(g, g.area.id);
+    if (!mem.gone.includes(v.uid)) mem.gone.push(v.uid);
+    coreCache(g).live.delete(v.uid);
+    v.uid = "";
+  }
+  if (v.ai.dv) {
+    dropDyn(g, v.ai.dv);
+    v.ai.dv = "";
+  }
 }
 
 /** Take a vehicle out of the world for good: a world spawn is marked gone, a dynamic record dropped. */
 export function removeVehicle(g: Game, v: Entity): void {
   if (vdata(g).drive === v.id) exitVehicle(g, true);
-  if (v.uid) {
-    const mem = memory(g, g.area.id);
-    if (!mem.gone.includes(v.uid)) mem.gone.push(v.uid);
-    coreCache(g).live.delete(v.uid);
-  }
-  if (v.ai.dv) dropDyn(g, v.ai.dv);
+  retire(g, v);
   g.remove(v);
 }
 
@@ -127,7 +250,7 @@ export function onImpact(g: Game, v: Entity, other: Entity | null, speed: number
   if (speed > VEHICLE.crashSpeed) {
     crashEvent(g, v, speed);
     if (mine) g.shake(Math.min(0.6, 0.1 + (speed - VEHICLE.crashSpeed) * 0.03));
-    if (hurt) damageVehicle(g, v, VEHICLE.crashDamage * (speed - VEHICLE.crashSpeed), other?.id ?? 0);
+    if (hurt) damageVehicle(g, v, VEHICLE.crashDamage * (speed - VEHICLE.crashSpeed), other?.id ?? 0, "crash");
     if (mine && statsOf(g, v).impl.throws && speed > VEHICLE.throwSpeed && !v.gone) throwRider(g, v, speed);
   }
 }
@@ -178,10 +301,8 @@ function penetration(a: Entity, b: Entity): { nx: number; ny: number; depth: num
 function vehiclePair(g: Game, a: Entity, b: Entity): void {
   const pen = penetration(a, b);
   if (!pen) return;
-  const sa = statsOf(g, a);
-  const sb = statsOf(g, b);
-  const ma = sa.mass;
-  const mb = sb.mass;
+  const ma = bodyMass(g, a);
+  const mb = bodyMass(g, b);
   const inv = 1 / ma + 1 / mb;
   // Separate, heavier moves less; moving through the vehicle mover keeps both out of walls.
   const ka = (1 / ma / inv) * (pen.depth + 0.01);
@@ -281,7 +402,7 @@ export function shotAtDriver(g: Game, s: Entity, p: NonNullable<Entity["proj"]>)
   const half = Math.max(v.w, v.h) / 2;
   if (Math.abs(v.x - s.x) > half + p.r || Math.abs(v.y - s.y) > half + p.r) return true;
   p.hits.push(v.id);
-  damageVehicle(g, v, p.dmg, p.owner);
+  damageVehicle(g, v, p.dmg, p.owner, "shot");
   if (p.kind !== "orbit") g.remove(s);
   return true;
 }
@@ -302,7 +423,7 @@ export function shotsHitVehicles(g: Game): void {
       if (Math.abs(o.x - s.x) > half + r || Math.abs(o.y - s.y) > half + r) continue;
       s.proj.hits.push(o.id);
       const m = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
-      if (o.kind === "vehicle") damageVehicle(g, o, s.proj.dmg, s.proj.owner);
+      if (o.kind === "vehicle") damageVehicle(g, o, s.proj.dmg, s.proj.owner, "shot");
       else hurtPed(g, o, s.proj.dmg, s.proj.owner, s.vx / m, s.vy / m);
       if (s.proj.pierce > 0) s.proj.pierce--;
       else {

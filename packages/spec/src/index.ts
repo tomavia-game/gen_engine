@@ -4,6 +4,7 @@ export * from "./world";
 export * from "./sim";
 export * from "./assets";
 export * from "./tuning";
+export * from "./destruction";
 export * from "./verify";
 export * from "./api";
 export * from "./slots";

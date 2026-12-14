@@ -306,6 +306,34 @@ export const VEHICLE = {
   explodeDamagePct: 35,
   /** Explosion damage to other walkers and vehicles in the radius. */
   explodeDamage: 60,
+  /**
+   * Damage stages as shares of max hp (destruction.ts): at or under `dented` the body shows it, at or under
+   * `smoking` the engine smokes and the vehicle loses speed.
+   */
+  stage: { dented: 0.6, smoking: 0.3 },
+  /** Top speed and acceleration of a smoking vehicle, and of a burning one, as shares of normal. */
+  smokingTop: 0.85,
+  burningTop: 0.6,
+  /**
+   * The blast: full damage inside `explodeCore` of the radius, falling in a line to `explodeEdge` of it at the
+   * rim. Vehicles and wrecks within `explodePushRadius` radii are thrown outward at up to `explodePush` tiles
+   * per second (divided by their mass).
+   */
+  explodeCore: 0.4,
+  explodeEdge: 0.35,
+  explodePush: 9,
+  explodePushRadius: 1.6,
+  /** A vehicle a blast finishes off burns only this long before its own blast (a chain reaction; above FAIR.minTell). */
+  chainDelay: 1.2,
+  /**
+   * The burnt wreck: it stays at least `wreckLinger` seconds and is then removed once the player cannot see it,
+   * or after `wreckLingerMax` wherever it is; at most `wreckCap` wrecks exist (the oldest goes first). Other
+   * vehicles push it as a body of `wreckMass` times its mass.
+   */
+  wreckLinger: 20,
+  wreckLingerMax: 45,
+  wreckCap: 10,
+  wreckMass: 0.6,
   /** How close the player must be to get in, tiles (from the vehicle's edge). */
   enterRange: 1.8,
   /** Ambient traffic drives at this share of its top speed. */
