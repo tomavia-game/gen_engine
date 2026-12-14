@@ -508,7 +508,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Symptom:** the games asked for things the library could not draw (a goat mount, a scarecrow hero, crows, a clockwork owlet, a hotel or clock interior).
 - **Root cause:** library gaps (stream I's table: the pictures did not exist).
 - **Fix:** `d13cadc4`, `924a1316` and `cb3740dc` (`-art` only): 41 jobs, 65 assets ($1.87): a 1930s cast and vehicles, two riding goats, a sail skimmer, a scarecrow hero, a librarian hero, an inspector, a hotel porter, a talking goat, a crow, a clockwork owlet, a bookcase golem, a hostile scarecrow, a hotel lobby, the inside of a clock, a bookcase on rollers, thrown tools. Not done: stateful named objects (a jewel-box chest, a bell switch), portraits.
-- **Check:** none named yet (the issue asked for a library coverage test; stream I's `study-a.test.ts` cases for the crow, scarecrow and owlet test the picker, not the library).
+- **Check:** `packages/pipeline/src/assets/study-a-coverage.test.ts`, describe "#58: the library covers the kinds the study's prompts asked for" (13 tests over sky-shepherd, pumpkin-watch, hotel-heron, clockwork-mouse). Each resolves the slot twice: on the library without this round's art the pick is flagged poor (it fails on the old library); on today's library the pick carries the kind's word (goat, scarecrow, crow, desk, safe, fireplace, owl, bell) and is not poor. Stream I, `claude/dazzling-turing-xmvez6-art` at 67056960.
 - **Rule:** none stated by stream I beyond the picker's: a slot the library cannot draw as its kind is flagged `kindMismatch`, so its sprite is made (#55, #56).
 - **Round C:** (to be replayed)
 
