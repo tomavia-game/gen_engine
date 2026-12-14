@@ -10,9 +10,10 @@ Proves a game spec sound before it ships. `verify(spec, options)` runs named sta
 3. `world`: builds the world for each seed and counts the real copies of every item in progression order (`src/dynamic/count.ts`) against item gates, collect and deliver stages and shop prices. A small shortfall is lowered in the spec and the world together (`world.count_lowered`), a large one is an error (`world.count_short`), and a count met only by holding a delivery back or picking one dialogue choice is a warning (`world.count_fragile`). The generator's own `checkWorld` findings are reported as `world.check`, less those a count shortfall already explains. A region with an enemy mix holding fewer enemies than `RAMP` asks for its size is a warning (`world.sparse_region`); the open-field generators (`top_overworld`, `side_linear`) top up to that floor themselves.
 4. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world. In side view it jumps, wall-jumps, dashes, double-jumps, climbs ladders, swims up water columns and ground-pounds through weak floors; when no route exists it plans again with each ability the game can grant and fetches that ability first; it leaves a foe it cannot bring lower for 8 s, and clears a sealed room before a boss beyond its walls. In top-view games every push block that shares an area with a pressure plate is then shoved about by seeded random pushes and left (`src/dynamic/careless.ts`); it must still be able to reach a plate afterwards (`playtest.push_stuck`). Each shop's cheapest item must cost no more than the currency the bot had held by the first boss fight after it reached the shop; a dearer price is lowered to that, or, when the bot held none, the player starts with enough of the currency for it (`playtest.shop_unaffordable`, fixed), since prices never change the built world. A permadeath game whose main run fell, or lost at least `NEAR_FALL` of its health in one region or boss fight, gets `playtest.permadeath_harsh` (`src/dynamic/permadeath.ts`). The low-skill bot then plays the first `OPENING_SECONDS` of the game on the first seed (`src/dynamic/opening.ts`): a fall outside a boss region is a step in difficulty a newcomer meets before learning anything (`playtest.opening_hard`, a warning that says when permadeath makes it end the run). The bot's tests include a dark nine-wave arena won by the low-skill bot without dying and a defend stage on a pylon won with kills (`src/dynamic/waves.test.ts`).
 5. `inject`: boss phases, gates and quest stages checked from injected situations.
-6. `balance`: measures boss fights and region damage with the mid-skill bot and derives `SimOptions.balance` multipliers.
+6. `balance`: measures region damage (and, when the human stage is off, boss fights) with the mid-skill bot and derives `SimOptions.balance` multipliers.
+7. `human`: the game as the chosen difficulty's player meets it (see "The human stage" below). Fights each boss as that difficulty's human profile over several seeds and steers its multipliers into the difficulty's window, then plays the whole game once as that profile. Fills `report.human`.
 
-Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBalance`. A stage that throws becomes a `verify.stage_failed` issue and never aborts verification.
+Dynamic stages (3 to 7) are skipped with `staticOnly`; balance and human also with `noBalance`; human alone with `human: { off: true }` (boss steering then falls back to the mid-skill bot, as before the stage existed). A stage that throws becomes a `verify.stage_failed` issue and never aborts verification.
 
 ## Entry points
 
@@ -116,6 +117,24 @@ pnpm --filter @gen/verify exec tsx scripts/open-verify.ts open_saltmarrow 1     
 GEN_OPEN_ACCEPTANCE=1 pnpm vitest run packages/verify/src/dynamic/open                              # also the long acceptance runs (seeds 1 to 5, both fixtures, and the drill pass)
 pnpm --filter @gen/verify exec tsx scripts/open-acceptance.ts open_saltmarrow 1,2,3 drill          # one fixture's acceptance rows; `drill` fails and retries every failable story stage
 ```
+
+## The human stage
+
+The bots decide what to do; `src/dynamic/human/` changes how well and how fast it gets done, so that "the bot finished it" becomes "the person this game was made for can finish it". `relaxed` is proven with a newcomer, `standard` with an average player, `tough` with a practised one (`HUMAN`, `HUMAN_PASS`, `PROFILE_FOR` in `@gen/spec`; sources in `docs/feedback/research/human-play.md`; the design and measurements in `docs/feedback/streams/g-difficulty.md`).
+
+| File | What it does |
+|---|---|
+| `human/human.ts` | `Human`: hands (`filter()` between the bot's intended input and the sim: late starts and reversals, a person's press rate, mistimed and wrong presses, lapses, panic, pauses to read and look around) and head (familiarity per kind of warning, knowledge of a fight across attempts, reading time). One `Human` is one person: keep it across attempts. Seeded, no clock. |
+| `human/fight.ts` | `humanFight`: a chain of attempts at one boss by one person, from the situation the main run met it in |
+| `human/stage.ts` | The stage: `judgeBoss`, `steerHumanBoss`, the confirming replay, the whole playthrough, `humanLine`, the report |
+| `human/calibrate.ts` | Adjusts a profile from real play (below) |
+| `human/on.ts` | `humanOn(ctx)`: whether the stage will run (the balance stage leaves bosses to it then) |
+
+Hooks in the bots, all inert without `BotOptions.human`: `Bot.step` (inputs pass through the hands, except inside forward-model trials), the wait before a dialogue line is advanced and the pause when the HUD's instruction changes (`bot.ts`), noticing and reaction by familiarity (`combat.ts`), the sometimes second-best dodge (`dodge.ts`), the mistimed jump that costs a fall's time and a retry (`nav-side.ts`).
+
+What passes (per boss, `HUMAN_PASS[difficulty]`): at least `winShare` of the seeds win within the tries measured, the usual winning try lies in `tries`, and the winning attempt is not far beyond `seconds`. Outside it, health is steered against the profile's own kill time and damage against what a first attempt should cost (`firstLoss`); the best measurement is kept. Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`), so the result is the same on any machine. Codes: `human.boss_hard` (error: the pipeline's ladder softens the boss), `human.boss_trivial`, `human.balanced`, `human.region_hard`, `human.jump_tight`, `human.timer_tight`, `human.over_budget`, `human.stuck`, `human.unproven`.
+
+Scripts: `scripts/human-table.ts` (games at each difficulty: tries, seconds, multipliers, time spent) and `scripts/bitbounce-repro.ts` (the boss that started this, fought by the old bots and the profiles).
 
 ## Calibration from real play
 
