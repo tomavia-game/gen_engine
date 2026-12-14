@@ -50,6 +50,17 @@ export function initScript(o) {
       const ev = orig();
       for (const e of ev) {
         st.counts[e.t] = (st.counts[e.t] || 0) + 1;
+        // The game ended: from this moment no key or click of the script reaches the page, so nothing can
+        // land on the end card's focused "Play again" (the run records the card and stops).
+        if (e.t === "end" && !st.ended) {
+          st.ended = { tick: sim.state.tick, result: e.result, text: e.text, title: e.title ?? "" };
+          const stop = (x) => {
+            if (!x.isTrusted) return;
+            x.stopImmediatePropagation();
+            x.preventDefault();
+          };
+          for (const type of ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "pointerdown", "pointerup"]) window.addEventListener(type, stop, true);
+        }
         if (NOISY.has(e.t) && !(e.t === "hit" && e.killed)) continue;
         if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e });
       }
@@ -85,7 +96,7 @@ export function snapshot() {
         const py = top ? pe.y : pe.y - pe.h / 2, ey = top ? e.y : e.y - e.h / 2;
         for (let k = 1; k < n && los; k++) if (c.sim.solidAt(pe.x + ((e.x - pe.x) * k) / n, py + ((ey - py) * k) / n)) los = false;
       }
-      if (d < 14) near.push({ los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0 });
+      if (d < 14) near.push({ w: e.w, h: e.h, los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0, tels: (e.telegraphs || []).map((t) => ({ shape: t.shape, x: t.x, y: t.y, r: t.r, w: t.w, dir: t.dir, t: t.t })) });
     }
     near.sort((a, b) => a.d - b.d);
   }
@@ -102,6 +113,22 @@ export function snapshot() {
     dialogue: s.dialogue ? { id: s.dialogue.id, name: s.dialogue.name, text: s.dialogue.text, choices: s.dialogue.choices } : null,
     draft: s.draft, shop: s.shop, boss: s.boss, wave: s.wave, timeLeft: s.timeLeft, deathText: s.deathText ?? "", stats: s.stats,
     near: near.slice(0, 12),
+    // Foes keeping a shut room shut (SimState.sealFoes) and the wave's foes, wherever they are.
+    seal: (s.sealFoes || s.wave?.ids || []).map((id) => s.entities.find((e) => e.id === id)).filter((e) => e && e.hp > 0)
+      .map((e) => ({ id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), z: e.z ?? 0, hp: e.hp, d: pe ? +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2) : 99 })),
+    sealed: !!s.sealFoes?.length,
+    // The player's main weapon: whether it fires by itself, and its reach in tiles (tuning.ts MELEE_REACH, RANGED_RANGE).
+    wpn: (() => {
+      const w = (c.spec.weapons || []).find((x) => x.id === s.player.weapons.primary);
+      const t5 = (t, v) => t[Math.max(1, Math.min(5, Math.round(v || 3))) - 1];
+      const kind = w?.kind ?? "";
+      const ranged = /ranged|auto_shot|thrown|bomb/.test(kind);
+      return { id: w?.id ?? "", kind, auto: c.spec.player.aim === "auto" || /auto_shot|orbit|aura/.test(kind), ranged, reach: ranged ? t5([6, 8, 10, 13, 16], w?.range) : t5([1.0, 1.3, 1.6, 2.0, 2.5], w?.range), aim: c.spec.player.aim };
+    })(),
+    second: (() => {
+      const ids = [s.player.weapons.secondary, s.player.weapons.special].filter(Boolean);
+      return ids.map((id) => (c.spec.weapons || []).find((x) => x.id === id)).filter((w) => w && /ranged|auto_shot|thrown|bomb|beam/.test(w.kind)).map((w) => w.id === s.player.weapons.secondary ? "KeyK" : "KeyL");
+    })(),
     o: o ? {
       region: o.region, search: o.wanted?.search ?? null, hour: o.clock.hour, phase: o.clock.phase, day: o.clock.day, wanted: o.wanted?.level ?? 0, searching: !!o.wanted?.searching,
       vehicle: o.vehicle ? { ref: o.vehicle.ref, name: o.vehicle.name, kind: o.vehicle.kind, speed: o.vehicle.speed ?? 0, hp: o.vehicle.hp } : null,
@@ -180,6 +207,11 @@ export function domCheck(ids) {
     const cs = getComputedStyle(e);
     if ((cs.position === "absolute" || cs.position === "fixed") && (alphaOf(cs.backgroundColor) >= 0.45 || /gx-(screen|modal|map|ow-full)/.test(String(e.className)))) scope = e;
   }
+  // An open screen of the HUD (title, cards, the pause menu, the map): its overlay holds a card.
+  for (const e of document.querySelectorAll(".gx-ui .gx-screen, .gx-ui .gx-modal")) {
+    const r = e.getBoundingClientRect();
+    if (r.width > 40 && r.height > 40 && isVis(e)) scope = e.closest(".gx-screen") ?? e;
+  }
   const widgets = [];
   for (const { e, r } of visible) {
     const cs = getComputedStyle(e);
@@ -254,6 +286,81 @@ export function domCheck(ids) {
       if (!text && !e.querySelector("img,svg,canvas") && cs.backgroundImage === "none" && !e.getAttribute("aria-label") && r.width > 10 && r.height > 10) {
         out.push({ kind: "empty", key: `empty|${desc(e)}`, what: `${desc(e)} is a visible box with nothing in it`, rect: rect(r) });
       }
+    }
+  }
+  // HUD drawn over an open screen (z-order): sample points of each HUD widget outside the screen that
+  // lie on the screen's cards; where the topmost element there belongs to the widget, it covers the card.
+  // elementsFromPoint skips elements that take no pointer events, so for this moment every element does.
+  if (scope) {
+    const cards = [...scope.querySelectorAll(".gx-modal, .gx-panel, .gx-dlg-box, button")].filter((e) => isVis(e)).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 20 && r.height > 20);
+    if (!cards.length) cards.push(scope.getBoundingClientRect());
+    const outside = [];
+    for (const { e, r } of visible) {
+      const cs = getComputedStyle(e);
+      if ((cs.position !== "absolute" && cs.position !== "fixed") || scope.contains(e) || e.contains(scope) || !isVis(e)) continue;
+      if (r.width * r.height > W * H * 0.45) continue;
+      outside.push({ e, r });
+    }
+    // The outermost widget only: a chip inside a column that covers the card is one finding.
+    for (let i = outside.length - 1; i >= 0; i--) if (outside.some((o, j) => j !== i && o.e.contains(outside[i].e))) outside.splice(i, 1);
+    if (outside.length) {
+      const style = document.createElement("style");
+      style.textContent = "*{pointer-events:auto !important}";
+      document.head.appendChild(style);
+      try {
+        const done = new Set();
+        for (const { e, r } of outside) {
+          for (const c of cards) {
+            const x0 = Math.max(r.left, c.left), x1 = Math.min(r.right, c.right), y0 = Math.max(r.top, c.top), y1 = Math.min(r.bottom, c.bottom);
+            if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+            let hits = 0;
+            for (const [fx, fy] of [[0.5, 0.5], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) {
+              const px = x0 + (x1 - x0) * fx, py = y0 + (y1 - y0) * fy;
+              const top = document.elementsFromPoint(px, py)[0];
+              if (top && e.contains(top) && document.elementsFromPoint(px, py).some((u) => scope.contains(u))) hits++;
+            }
+            const key = `over|${desc(e).slice(0, 60)}`;
+            if (hits && !done.has(key)) {
+              done.add(key);
+              out.push({ kind: "over-modal", key, what: `${desc(e)} is drawn over the open screen (${desc(scope).slice(0, 60)}) at ${hits} of 5 sample points`, rect: rect(r), rect2: rect(c) });
+            }
+          }
+        }
+      } finally {
+        style.remove();
+      }
+    }
+  }
+  // The title's start, Continue and New game buttons: anything on the page drawn over them (a play-data
+  // notice, a card, a banner) at any of five sample points, with every element taking pointer events for
+  // the moment so elementsFromPoint sees it.
+  const starts = [...document.querySelectorAll(".gx-prompt, .gx-ow-tbtn, .gx-title-start, [data-gx-start]")].filter((b) => {
+    const r = b.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 && isVis(b);
+  });
+  if (starts.length) {
+    const style = document.createElement("style");
+    style.textContent = "*{pointer-events:auto !important}";
+    document.head.appendChild(style);
+    try {
+      for (const b of starts) {
+        const r = b.getBoundingClientRect();
+        const covers = new Map();
+        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
+          const top = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+          if (!top || b.contains(top) || top.contains(b)) continue;
+          // Name the covering widget: its outermost positioned ancestor below the page root.
+          let w = top;
+          for (let n = top; n && n !== document.body; n = n.parentElement) {
+            const cs = getComputedStyle(n);
+            if ((cs.position === "fixed" || cs.position === "absolute") && !n.contains(b)) w = n;
+          }
+          covers.set(w, (covers.get(w) ?? 0) + 1);
+        }
+        for (const [w, k] of covers) out.push({ kind: "covers-start", key: `covers|${desc(b).slice(0, 40)}|${desc(w).slice(0, 50)}`, what: `${desc(w)} is drawn over the button ${desc(b)} at ${k} of 5 sample points`, rect: rect(r), rect2: rect(w.getBoundingClientRect()) });
+      }
+    } finally {
+      style.remove();
     }
   }
   for (const img of document.querySelectorAll("img")) {

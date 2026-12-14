@@ -1,0 +1,290 @@
+[
+  {
+    "number": 92,
+    "seen_add": [
+      "cannery-row-21"
+    ],
+    "comment": "**New instance from the real player (`cannery-row-21`, Fog and Rye):** the Hot Crates offer card's reward chip reads **\"2 Bandagess\"** (pass 1, `033`). ![bandagess](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-13-offer-bandagess.webp)\n\nCause (read in `packages/spec/src/words.ts`, `pluralWord`): \"Bandages\" ends in \"-ges\", so it does not match the \"already plural\" rule `/[^aeiou]s$/` (the letter before the final \"s\" is a vowel) or `/[aeiou]{2}s$/`, and falls through to `word + \"s\"`. The chip is built in the sim (`packages/sim/src/open/missions/offers.ts`). Add \"Bandages\" (and \"Supplies\", \"Matches\") to the words test. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md).\n\nAlso seen in the real player (Tick Tock Climb, `clockwork-mouse-08`): \"in Clock Face\" on the briefing, the help card and the pause card.",
+    "posted": true
+  },
+  {
+    "number": 39,
+    "seen_add": [],
+    "comment": "**Real player confirms (Fog and Rye, pass 1):** Ike's Back Room was accepted at 264.0 s and showed \"Step 3 of 4\" at 265.1 s; \"Reach Ike's Pawn\" and \"Talk to Ike Lunt\" passed by themselves. Hot Crates' \"Talk to Rosa Vance\" passed in the tick it began. A person sees the tracker jump past two stages. ![step 3 at accept](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-14-step3-at-accept.webp) Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-01`).",
+    "posted": true
+  },
+  {
+    "number": 35,
+    "seen_add": [],
+    "comment": "**Real player confirms in all three games:**\n- The Drowned Archive: the tracker reads \"Talk to Ivo\" while Maren is still saying \"please talk to Pell\" (`live/008` to `011`). ![tracker skips Pell](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/drowned-archive-03-tracker-skips-pell.webp) From the Ink Vault state, walking to Wren ends the game in 9 s; the VICTORY card (\"You defeated the Ink Warden\", never fought) covers Wren's conversation. ![victory](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/drowned-archive-05-victory-unfought.webp)\n- Straw Sentinel: talking to Old Tobin moves the tracker from \"Survive 5 waves (0 of 5)\" to \"Survive 1 wave\" within the second (`live/009`, `010`). The game did not end in a minute only because the scripted player could not beat the Stag (see the new boss-reset issue).\n- Pearls in the Snow: Mrs. Hale's greeting moves the tracker straight to \"Bring the Torn Glove to Lady Vane\" (`live/009` to `011`).\n\nDocs: [drowned-archive.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/drowned-archive.md), [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md), [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md).",
+    "posted": true
+  },
+  {
+    "number": 38,
+    "seen_add": [],
+    "comment": "**Real player confirms (Tick Tock Climb):** a keyboard script went from the title to the victory card in 37.3 s of sim time by walking right and throwing cogs. No jump was needed, the Spring Boots chest was never opened, and the dash was never used. The \"wall jump\" hint at 6.4 s appeared with no wall to use it on. ![briefing](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/clockwork-mouse-04-briefing.webp) Doc: [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md) (`clockwork-mouse-01`).",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": [],
+    "comment": "**Real player confirms:**\n- Fog and Rye: the offer card promises \"buy the Drum Machine Gun\" and \"Lou Gatto's shotgun men\" (`083`). The play page's content notice lists \"strong language\", which the game does not have (see #95).\n- Pearls in the Snow: no Night Porter, Steam Valve or Cellar Mouse appears in either run. The threats that are there are unnamed (the Bell Hound, now its own issue in this batch, and the spikes).\n- Straw Sentinel: every fall card shows the lose text \"The Lantern Pumpkins went dark and the night closed in before dawn\", though the pumpkins are untouched and the player simply respawns. ![fall card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/pumpkin-watch-03-fall-card.webp) The Moon Seed counter climbs from 0 to 30 and nothing uses it.\n\nDocs: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md), [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md), [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md).",
+    "posted": true
+  },
+  {
+    "number": 51,
+    "seen_add": [],
+    "comment": "**Real player, mixed (Fog and Rye, pass 1):** ordinary enemies are fragile: every one the script hit died to one punch (damage 16 to 32). But each hit takes about a fifth of the player's health: the only mission fight (Ike's Back Room) cost a fresh Steel Vest and 54 of 90 health in 24 s, and a patrolman's three hits ended in an arrest. \"Gentle\" holds for enemy health, not for enemy damage. The boss (x0.32) is still unseen in the real player. Tick Tock Climb's real-player result is #124. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-09`).",
+    "posted": true
+  },
+  {
+    "number": 52,
+    "seen_add": [],
+    "comment": "**Real player contradicts \"too easy\" for a player who does not dodge (Straw Sentinel):** the scripted player fell to the Stag 11 times and never beat it. The first fight lasted 41.5 s, ending in a fall with the Stag at about a quarter of its health; later lives lasted 16 to 29 s. \"Too easy\" holds only for the bots, which dodge every telegraph and fight with the waves cleared. The window measures one bot fight, not a fight among the waves with the boss resetting after each fall (new issue in this batch). Tick Tock Climb: the stitched run's two falls were to the owlets and charges, not to the owl's own hits. Docs: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-09`), [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md).",
+    "posted": true
+  },
+  {
+    "number": 53,
+    "seen_add": [],
+    "comment": "**Real player confirms (Tick Tock Climb):** the stitched run's first fall (`live-states/011-death.png`, 44.5 s) was in the boss room with an owlet 0.49 tiles away; three owlets circle the owl. ![owlets](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/clockwork-mouse-06-owlets-tells.webp) Doc: [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md) (`clockwork-mouse-02`).",
+    "posted": true
+  },
+  {
+    "number": 55,
+    "seen_add": [],
+    "comment": "**Real player confirms on screen, with one correction:**\n- Fog and Rye: the label \"a Krall Gunman\" sits over a uniformed police officer with a peaked cap. The script itself punched a patrolman to death and then a gunman, unable to tell the uniforms apart. ![gunman as police](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-10-gunman-as-police.webp)\n- Tick Tock Climb: the owlets are purple stone gargoyles beside the brass owl, and the \"Chime Bell\" is a crystal obelisk.\n- The Drowned Archive: Ada is the red-jacketed courier; Maren is the young blacksmith with a hammer, in the dialogue portrait too.\n- Pearls in the Snow: the dialogue portraits are the princess and the queen.\n- Straw Sentinel: the scarecrow is the farm girl; the crow is a purple gargoyle; the Gourd Mite is a cherry bomb. **Correction:** the field does show small pumpkin props in the planters; what has no pumpkin picture is the Lantern Pumpkins to defend (see #60).\n\nDocs: the five game docs.",
+    "posted": true
+  },
+  {
+    "number": 57,
+    "seen_add": [],
+    "comment": "**Real player, one addition and one correction:** in Fog and Rye, Maggie Doyle's portrait (the Clerk sprite) reads as a boy in a green cap (`010`). **Correction** for Pearls in the Snow: the -60 hue turns Lady Vane's hair pink and her gown green, so she is easy to tell from Mrs. Hale's blonde princess (`live-states/026`); the style mix stands. Docs: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md), [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md).",
+    "posted": true
+  },
+  {
+    "number": 59,
+    "seen_add": [],
+    "comment": "**Real player confirms, with a correction:**\n- Tick Tock Climb: in play the camera never shows the sky layers, so the level reads as an **indoor castle hall**, not outdoors. It has a stone brick wall, a turreted tower standing inside, a gatehouse with a portcullis, suits of armour, banners, chandeliers and a cannon. No gear, brass or clock part is on screen anywhere except the boss. ![castle hall](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/clockwork-mouse-05-castle-hall.webp)\n- Pearls in the Snow: the whole Grand Lobby is a castle courtyard (cobbles, gatehouses, towers, braziers, a cannon, a pool). ![lobby](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-04-lobby-castle.webp) The Guest Wing's library set reads well enough as a hotel.\n\nDocs: [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md), [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md).",
+    "posted": true
+  },
+  {
+    "number": 60,
+    "seen_add": [],
+    "comment": "**Real player (Straw Sentinel):** the Lantern Pumpkins are crystal obelisks on screen (`live/006`), while small pumpkin props do appear in the field's planters. So the library and biome have pumpkins; only the object slot (type `pylon`) cannot use them, which is exactly this issue's cause. Doc: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-04`).",
+    "posted": true
+  },
+  {
+    "number": 63,
+    "seen_add": [],
+    "comment": "**Real player confirms on the title screen:** Pearls in the Snow's inspector wears flying goggles and holds a wrench (`live/002-title.png`); Straw Sentinel's card shows a red-haired girl with a pitchfork and scarecrows coming over the field (`live/002`). Docs: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md), [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md).",
+    "posted": true
+  },
+  {
+    "number": 64,
+    "seen_add": [],
+    "comment": "**Real player confirms (Pearls in the Snow):** handing Lady Vane the glove gets only \"Head on to the Guest Wing next, darling inspector.\" (`live-states/026-dialogue.png`). Handing Mrs. Hale the Fake Pearl gets a line about the glove (the new stale-repeat issue in this batch). Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md).",
+    "posted": true
+  },
+  {
+    "number": 65,
+    "seen_add": [],
+    "comment": "**Real player confirms, and the HUD makes it worse (Pearls in the Snow):** the title card and briefing show \"YOUR GOAL Decide what to do.\"; the first intro card is \"Recover it before the guests leave.\"; every NEW OBJECTIVE card ends \"Find the Ledger Page at the Room of Mr.\"; the tracker cuts the title further to \"FIND THE LEDGER PAGE AT THE RO…\" (the tracker's width is the new tracker-title issue in this batch). ![briefing](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-03-briefing-goal.webp) Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-04`).",
+    "posted": true
+  },
+  {
+    "number": 66,
+    "seen_add": [],
+    "comment": "**Real player confirms (Pearls in the Snow):** Lady Vane's small arched door stands open beside the giant double doors of the \"Room of Lady Vane\" landmark, and the Jewel Box sits out in the corridor (`live-states/027-periodic.png`). ![vane door](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-05-vane-room-door.webp) Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-06`).",
+    "posted": true
+  },
+  {
+    "number": 68,
+    "seen_add": [],
+    "comment": "**Real player confirms, worse than the bots showed (Straw Sentinel):** the Stag's intro plays at 19.0 s, before wave 1, and the fight then runs through every wave. ![Stag at the start](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/pumpkin-watch-02-stag-at-start.webp) With the Stag back to full health after each fall and waves never counted as cleared while it lives (two new issues in this batch), the continuous run spent 317 s and 12 falls on one boss, with waves 2 to 8 piling up around it. Doc: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-02`).",
+    "posted": true
+  },
+  {
+    "number": 69,
+    "seen_add": [],
+    "comment": "**Real player confirms (Straw Sentinel):** no enemy went near the obelisks in 317 s. The scripted toast at wave 5 never showed, because wave 5 was never cleared (new wave-rule issue in this batch). Doc: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-03`).",
+    "posted": true
+  },
+  {
+    "number": 75,
+    "seen_add": [],
+    "comment": "**Real player confirms (Fog and Rye):** stepping out of Ike's Pawn at 270.0 s, the minimap chip read \"a Krall Gunman 1 m\" while the 3D view was still black (the new black-exit issue in this batch). The fight that followed cost the Steel Vest and 54 health in 24 s. ![black after door](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-11-black-after-door.webp) Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-10`).",
+    "posted": true
+  },
+  {
+    "number": 76,
+    "seen_add": [],
+    "comment": "**Real player confirms and adds one case (Fog and Rye):** the offer card says \"Steal the Beer Truck at Blue Anchor Bar\" and the tracker says \"at the Night Fares\". \"Drive the Beer Truck to Doyle Flat\" appears only once the player is in the cab. **New:** inside Ike's Pawn the guide says \"Defeat 3 Krall Gunmen in Pier Row\" while the mission's own three wait at Ike's door in Fishtown (`084` to `090`). The stage's spawns are made only when the player is outside, so until then the guide points at ambient gunmen in another district. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-12`).",
+    "posted": true
+  },
+  {
+    "number": 89,
+    "seen_add": [],
+    "comment": "**Real player confirms and widens (Fog and Rye):** the Beer Truck is a modern box truck; the Blue Anchor Bar has flat-screen television units on its back wall; the Velvet Room, a 1930s club, is a lawn with café parasols, a park bench and a lit vending machine. ![velvet room](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-15-velvet-room.webp) The street itself (brick, cobbles, gas lamps) reads as period. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-08`).",
+    "posted": true
+  },
+  {
+    "number": 94,
+    "seen_add": [],
+    "comment": "**Real player (Tick Tock Climb):** the continuous run finished in 37 s of sim time (end card 0:33) against the sheet's \"five to eight minutes\". Doc: [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md) (`clockwork-mouse-12`).",
+    "posted": true
+  },
+  {
+    "number": 95,
+    "seen_add": [],
+    "comment": "**Real player:** the play page's content notice lists \"strong language\" (`001`), so the creator and the player are told to expect what the game does not have. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-15`).",
+    "posted": true
+  },
+  {
+    "number": 96,
+    "seen_add": [],
+    "comment": "**Real player confirms (Pearls in the Snow):** entering the Cold Cellar the hint \"It is dark.\" appears over a room lit plainly by candles and a brazier, so the missing lantern changes nothing a player can see. The \"Cellar Door\" in the Guest Wing is an arched wooden door by the spiral staircase that leads nowhere. Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-07`).",
+    "posted": true
+  },
+  {
+    "number": 99,
+    "seen_add": [],
+    "comment": "**Real player (Pearls in the Snow, play seed):** the scripted player, like the seed-2 bot, kept walking into the spike block beside its safe spot (five touches in three seconds after the respawn, `live-states/044` to `048`). The lanes are three tiles wide and visible, so a person should get through. ![death](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-07-death-spikes.webp) Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-09`).",
+    "posted": true
+  },
+  {
+    "number": 105,
+    "seen_add": [],
+    "comment": "**Real player confirms (The Drowned Archive):** no water on screen in the Upper Stacks or the Drowned Stacks; the Drowned Stacks is a dry, candle-lit crypt (`live-states/024` to `028`). Doc: [drowned-archive.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/drowned-archive.md) (`drowned-archive-04`).",
+    "posted": true
+  },
+  {
+    "number": 109,
+    "seen_add": [],
+    "comment": "**Real player (Straw Sentinel):** the three chests stand in a row by the barn door, and their prompt reads \"pumpkin field chest o5\" (new runtime issue in this batch). The scripted player did not open them. The wave rules that should also hand the items out never fired, because no wave after the first was \"cleared\" (new wave-rule issue in this batch), so in play the chests are the only source. Doc: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-07`).",
+    "posted": true
+  },
+  {
+    "number": 116,
+    "seen_add": [],
+    "comment": "**Real player:** in play the waves do not stay small. Uncleared waves pile up because the next wave starts on its timer, so the field holds rats, mites, beetles and crows from several waves at once (`live/039`, `050`). Doc: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-10`).",
+    "posted": true
+  },
+  {
+    "number": 118,
+    "seen_add": [],
+    "comment": "**Real player confirms and widens (Tick Tock Climb):** the briefing card shows \"YOUR GOAL Defeat the Brass Owl in Clock Face.\" over \"FIRST Defeat the Brass Owl in Clock Face.\", and the tracker says it a third time. The help card and the pause card show the same sentence as both \"YOUR GOAL\" and \"NEXT\". ![briefing](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/clockwork-mouse-04-briefing.webp) (The region banner's repeated name is the new banner issue in this batch.) Doc: [clockwork-mouse.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/clockwork-mouse.md) (`clockwork-mouse-08`).",
+    "posted": true
+  },
+  {
+    "number": 120,
+    "seen_add": [],
+    "comment": "**Real player confirms (Pearls in the Snow):** Mrs. Hale stands 4 tiles north of the start, not at the Front Desk the intro names (`live/008-quest_started.png`). Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-16`).",
+    "posted": true
+  },
+  {
+    "number": 130,
+    "seen_add": [
+      "ringside-couriers-27"
+    ],
+    "comment": "**Same defect in Rain Courier (`ringside-couriers-27`), and one part withdrawn:**\n- Rain Courier: from the first second the weapon card reads \"DART PISTOL 0/16 | 0\". The hint \"Press K to fire the Dart Pistol.\", Doc Ilsa's call \"Use the Dart Pistol from range.\" and the reward \"+1 Dart Pistol\" change nothing; Dart Packs are sold at Pim's. ![no darts](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-08-dart-pistol-no-ammo.webp) Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md).\n- **Withdrawn** for Fog and Rye: the Drum Machine Gun *can* be held and fired. Pass 2 shows \"DRUM MACHINE GUN 13/40 | 32\" on the weapon card (`079`). ![drum gun](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-23-drum-gun-warehouse.webp) The empty Revolver (\"REVOLVER 0/10 | 0\") stands. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-22`)."
+  },
+  {
+    "number": 129,
+    "seen_add": [
+      "ringside-couriers-30"
+    ],
+    "comment": "**Same defect in Rain Courier (`ringside-couriers-30`):** the Drip Loft landmark (`prop_city_neon_arrow`) beside the start is a pink neon arrow twice the player's height, wider than a shop front, filling the opening view (`006`, `007`). More of the same arrows are mounted inside Ilsa's Clinic (`016`, `075`). ![opening](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-05-opening-brick-street.webp) Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md)."
+  },
+  {
+    "number": 134,
+    "seen_add": [
+      "ringside-couriers-33",
+      "hotel-heron-24"
+    ],
+    "comment": "**Seen again in two games, plus a third case of the same class:**\n- **Rain Courier** (`ringside-couriers-33`, the arrest part): arrested at 241.9 s with two toasts in one tick, \"Busted. You paid 8 credits and kept your gear.\" and \"You went down. You woke up at Drip Loft. You lost 8 Credits.\". There was no card: the Drip Loft room appears at full health. ![busted](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-11-busted-no-card.webp) (The same doc entry's tutorial-tip part is a new issue in this batch. That the arrest also completed the escape stage is a new K issue.)\n- **Fog and Rye, pass 2:** a *knockout* has no card either: only the toast \"A Krall Bruiser took you down. You woke up at Doyle Warehouse. You lost 140 Dollars.\" (`123`). ![knocked out](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-19-tar-yards-night-down.webp)\n- **Pearls in the Snow** (`hotel-heron-24`, same class: runtime strings made for action games): the end card scores a no-fighting mystery as \"DEFEATED 0, FALLS 0, DAMAGE DEALT 0, DAMAGE TAKEN 84\", and nothing about the case. `EndScreen` in `packages/runtime/src/ui/screens/Menus.tsx` shows one fixed list of six stats for every regional game. ![end card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-11-end-card.webp)\n\nThe fix this issue asks for (cards that fit the cause and the kind of game) should cover the end card's stats as well. Docs: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md), [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md), [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md)."
+  },
+  {
+    "number": 140,
+    "seen_add": [
+      "ringside-couriers-34"
+    ],
+    "comment": "**Same defects in Rain Courier (`ringside-couriers-34`), plus one new case:**\n- **New:** the \"Act 1 of 3\" chip (`div.gx-ow-actchip`) is drawn over the What now sheet (`013`, 14 times) and inside every dialogue box (`016`, `050`, `058`, `086`). It sits outside the modal layer.\n- Two toasts over the \"Rain Charm 0 / 10\" chip (`060`). ![two stars](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-10-escape-two-stars.webp)\n- The tracker's THEN line is cut: \"THENA Roof in the Rain: Earn 237 more credits with Night Far...\", with the space after \"THEN\" missing too (`072` to `076`).\n- Moss's speech bubble starts off the left edge of the screen (`078`).\n\nDoc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md)."
+  },
+  {
+    "number": 128,
+    "seen_add": [
+      "ringside-couriers-32"
+    ],
+    "comment": "**Same count mismatch in Rain Courier (`ringside-couriers-32`):** the HUD counts \"Rain Charm 0 / 10\" from the start (`007`), while the item text says \"Hidden set of 8 charms. Find all 8 and Pim pays for the full set.\" This is this issue's \"one total everywhere\" check: the explore system places its own count and the text pass does not read it. Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md)."
+  },
+  {
+    "number": 131,
+    "seen_add": [],
+    "comment": "**Real player, pass 2 (Fog and Rye):** on foot, the timed crate run failed once in three tries. The timer ran out on the Velvet Room's threshold (0:01 left inside, then \"Mission failed: Time ran out\" with Retry and Abandon). Pass 1 made it with 3.5 s to spare; the third try made it in about 23 s. The truck the stage hands out was never worth taking. ![time out](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/cannery-row-20-crates-time-out.webp) Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-27`)."
+  },
+  {
+    "number": 36,
+    "seen_add": [],
+    "comment": "**Real player, run 2 (Pearls in the Snow, a full playthrough):** the accusation is on screen exactly as written. \"1 Accuse Mr. Finch (the pearls go back to Mrs. Hale)\" is **already highlighted as the default**, and \"2 Accuse Lady Vane\" and \"3 Accuse Mr. Bram\" both say \"(the thief may escape)\". A player who presses Enter names the culprit without reading. Holt, Pell and Oduya cannot be named. The end card text comes from the win rule, not the choice, so a wrong accusation would show the same \"VICTORY\" card. ![accuse](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-10-accuse.webp) That the verdict line is covered by the card is a new issue in this batch. Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-01`)."
+  },
+  {
+    "number": 65,
+    "seen_add": [],
+    "comment": "**Real player, run 2 (Pearls in the Snow):** the end card reads exactly \"VICTORY / Pearls in the Snow / You named Mr. Case closed.\". The other cut line, \"You accused Mr. Mrs. Hale can finally sleep...\", is not shown, because the rule's `win` text replaces `win.text` (`notices.endText`). ![end card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/hotel-heron-11-end-card.webp) Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-04`)."
+  },
+  {
+    "number": 127,
+    "seen_add": [],
+    "comment": "**Real player, run 2 (Pearls in the Snow):** in the two full playthroughs, a player who walks round walls but does not dash lost **66 hp (11 bites)** and **84 hp (14 bites)** to the Bell Hound at the cellar door. Health on reaching the Ice Room was 4/100 and 16/100; no death, but half a heart left once. Doc: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md) (`hotel-heron-18`)."
+  },
+  {
+    "number": 94,
+    "seen_add": [],
+    "comment": "**Measured lengths from the full playthroughs:**\n\n| Game | Real player | Sheet |\n|---|---|---|\n| Pearls in the Snow (run 2) | won at 181 s, card 2:46 | \"ten to fifteen minutes\" |\n| Tick Tock Climb (earlier) | 37 s | \"five to eight minutes\" |\n\nTwo other games' full playthroughs, as evidence of the same gap (the cause there is #35):\n\n| Game | Real player | Sheet |\n|---|---|---|\n| The Drowned Archive (run 2) | won at 175 s, card 2:38 | \"ten to fifteen minutes\" |\n| Straw Sentinel (run 2) | won at 133 s, card 1:44 | \"five to eight minutes\" |\n\nDocs: [hotel-heron.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/hotel-heron.md), [drowned-archive.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/drowned-archive.md), [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md)."
+  },
+  {
+    "number": 35,
+    "seen_add": [],
+    "comment": "**Real player, run 2 (full playthroughs):**\n- **The Drowned Archive:** won at 175.3 s from a fresh start by talking to Wren. There is no boss event in the whole log (the Archive Golem and the Ink Warden were never met), and Pell was never visited.\n  - At Ivo, the tracker showed \"Defeat an Archive Golem\" then \"Talk to Wren\" in one tick, and the toast \"You got the Vault Key\" played with no key given.\n  - The VICTORY card (\"You defeated the Ink Warden in the Warden's Vault...\") covers Wren's lines. ![run 2 victory](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/drowned-archive-07-run2-victory.webp)\n- **Straw Sentinel:** only wave 1 was needed before the Stag stage (44.8 s); the game ended at wave 4 of 9, after 2 level-ups. ![victory](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/pumpkin-watch-08-run2-victory.webp)\n\nDocs: [drowned-archive.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/drowned-archive.md), [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md)."
+  },
+  {
+    "number": 86,
+    "seen_add": [],
+    "comment": "**Real player, run 2 (The Drowned Archive):** the full playthrough ended with **7 pennies**, against the Steel Quill's price of 60. Tobb's shop was never worth opening. Doc: [drowned-archive.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/drowned-archive.md) (`drowned-archive-05`)."
+  },
+  {
+    "number": 137,
+    "seen_add": [],
+    "comment": "**Refined by Straw Sentinel run 2:** wave rewards do arrive when the waves do not overlap. Wave 3 was cleared at 118.3 s, before wave 4 started, and the toast \"You got Sickle Whirl. Sickles now circle you.\" played, the first wave reward seen in any run. So the defect is exactly the overlap: a rule keyed to wave N is lost once wave N runs into N+1 with enemies alive, which happened for every wave in run 1. ![Stag low](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/pumpkin-watch-07-run2-stag-low.webp) Doc: [pumpkin-watch.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/pumpkin-watch.md) (`pumpkin-watch-12`)."
+  },
+  {
+    "number": 39,
+    "seen_add": [],
+    "comment": "**Confirmed on screen in Rain Courier (pass 1):**\n- \"Talk to Doc Ilsa\" passed 0.4 s after it began, from the saddle, without a word with her.\n- Pier Nine Pickup showed \"Step 2 of 4\" 0.7 s after it was accepted: \"Reach Pier Nine\" had passed by itself because the race had just ended there.\n\n![drones and the Comet](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-07-comet-drones-spawn.webp) Fog and Rye pass 2 also shows Doyle Warehouse going to \"Step 2 of 2\" at once (`084`). Docs: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md), [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md)."
+  },
+  {
+    "number": 75,
+    "seen_add": [],
+    "comment": "**Confirmed on screen in Rain Courier (pass 1):** two Patrol Drones were spawned at Ilsa's Clinic as the player arrived, and died to two rams of the Comet (24 and 23 damage) in 2.6 s. A street ambush (\"Dock Bruisers are closing in to the northwest\") came and went in 0.5 s. ![drones](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-07-comet-drones-spawn.webp) Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-10`)."
+  },
+  {
+    "number": 79,
+    "seen_add": [],
+    "comment": "**Confirmed on screen in Rain Courier (pass 1):** the map shows two \"Drip Loft\" markers a block apart, \"Drip Loft (Home)\" and \"For sale: Drip Loft (400)\" (`022`). ![two Drip Lofts](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-09-map-two-drip-lofts.webp) Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-13`)."
+  },
+  {
+    "number": 87,
+    "seen_add": [],
+    "comment": "**Confirmed on screen in Rain Courier (pass 1):** the Comet, \"a low magenta hover-bike\", is a teal-and-silver bubble-canopy hover car (`031`, `033`). The Cargo Haulers and Patrol Cruisers were heard in the log (horns, sirens) but were not in any frame, so their art is still unseen. ![Comet](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/ringside-couriers-07-comet-drones-spawn.webp) Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md) (`ringside-couriers-16`)."
+  },
+  {
+    "number": 50,
+    "seen_add": [],
+    "comment": "**Confirmed on screen in Rain Courier (pass 1):**\n- Doc Ilsa's offer card lists \"Reward: ... The Dart Pistol\", which the player has held since the start, and the reward shows \"+1 Dart Pistol\".\n- Pim's line \"Static Grenade and Static Grenades stun crowds\" (see #111).\n- Pim is still the bearded old mechanic whom the text calls \"her\".\n\nDoc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md)."
+  },
+  {
+    "number": 70,
+    "seen_add": [],
+    "comment": "**Confirmed on screen in Rain Courier (pass 1):** at Pier Nine, Moss says \"Head on to Neon Mile next, boss! Ride the Tide Docks road to get there.\" (`058`). Brakka speaks the stage line as his own: \"Reach the Pier Nine at the Tide Docks, kid! ...\". Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md)."
+  }
+]

@@ -60,11 +60,12 @@ export const INTAKE_SAFETY = `Safety and mature themes. Refuse only when the gam
  * model's list is the main signal; this only ever adds themes, and a theme added
  * here can only lead to a checkbox the creator may leave unticked.
  */
+// "detective" and "inspector" are not here: a detective or an inspector in a mystery is not policing (#121).
 const THEME_KEYWORDS: Record<MatureTheme, RegExp> = {
   violence: /\b(murder(s|ed|er|ers|ous)?|massacres?|shoot-?outs?|executions?|torture[ds]?|bloodbath|hit ?m[ae]n|brutal(ity)?|ultra-?violen(t|ce)|realistic(ally)? violen(t|ce)|drive-?by)\b/i,
   guns: /\b(guns?|gunfights?|gunfire|gunman|gunmen|pistols?|rifles?|shotguns?|revolvers?|firearms?|handguns?|machine ?guns?|snipers?|assault rifles?|submachine)\b/i,
   crime: /\b(crimes?|criminals?|gangs?|gangsters?|mafia|mobsters?|mob boss|heists?|robber(y|ies|s)?|rob (a|the) bank|carjack(ing|er)?s?|car thie(f|ves)|steal(ing)? cars?|cartels?|smuggl(e|er|ers|ing)|crime lord|organi[sz]ed crime|underworld|getaway driver)\b/i,
-  police: /\b(police|policem[ae]n|cops?|sheriffs?|swat|state troopers?|detectives?|wanted level|squad cars?|patrol cars?)\b/i,
+  police: /\b(police|policem[ae]n|cops?|sheriffs?|swat|state troopers?|wanted level|squad cars?|patrol cars?)\b/i,
   drugs: /\b(drugs?|drug dealers?|narcotics?|cocaine|heroin|meth|crack house|weed dealer|marijuana|cartels?|dealers? (of|selling) drugs)\b/i,
   gore: /\b(gore|gory|gruesome|dismember(ed|ment|ing)?|decapitat(e|ed|ion|ions)|disembowel(ed|ing)?|blood ?spatter|splatter|guts)\b/i,
   language: /\b(swear(ing|s|y)?|profanity|profane|curse words|cussing|cuss words?|foul-?mouthed|strong language|f-?words?|expletives?)\b/i,

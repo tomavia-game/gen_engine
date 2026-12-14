@@ -50,7 +50,10 @@ export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | 
   e.shotSpeed = fairShotSpeed(g.spec, FEEL.enemyProjectileSpeed * 1.1);
   e.ai.speed = t5(ENEMY_SPEED, 2);
   const contact = atkDamage(g, e, { pattern: "charge", power: 2, speed: 3, element: "none", minion: "" });
-  e.dmg = contact;
+  // Harmless until it fights: dormant and through its intro (at least FAIR.minTell), the body does no contact
+  // damage and no knockback. A boss that appears where the player stands (one held back until the last wave,
+  // #68) cannot hit on the frame it appears. The intro's end restores `contact`.
+  e.dmg = 0;
   e.boss = {
     st: "dormant", t: 0, phase: 0, atk: -1, last: -1, rec: 0, pat: {}, minions: [], invuln: true, arena: null,
     homeX: x, homeY: y, enraged: false, contact,
@@ -167,6 +170,9 @@ export function updateBoss(g: Game, e: Entity): void {
   switch (b.st) {
     case "dormant": {
       b.invuln = true;
+      // Dormant and through its intro the body is harmless, without condition (FAIR.minTell, #68 and review B1):
+      // this is the one place the rule lives with the intro below; FEEL.bossCalm governs phase changes only.
+      e.dmg = 0;
       setAnim(e, "idle");
       const p = g.player;
       const near = Math.hypot(p.x - e.x, p.y - e.y) < FEEL.bossWakeRange;
@@ -175,16 +181,16 @@ export function updateBoss(g: Game, e: Entity): void {
     }
     case "intro":
       b.invuln = true;
-      // The intro and phase changes hurt nobody: the boss's body is harmless until it fights (research note 7.3 #5).
-      if (FEEL.bossCalm) e.dmg = 0;
+      // The intro hurts nobody: the boss's body is harmless until it fights (research note 7.3 #5), at least FAIR.minTell.
+      e.dmg = 0;
       e.vx = 0;
       e.facing = e.ai.pdx >= 0 ? 1 : -1;
       setAnim(e, "tell");
-      if (b.t >= FEEL.bossIntroTime) {
+      if (b.t >= Math.max(FEEL.bossIntroTime, FAIR.minTell)) {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.6;
-        if (FEEL.bossCalm) e.dmg = b.contact;
+        e.dmg = b.contact;
       }
       break;
     case "transition":
@@ -305,6 +311,8 @@ export function resetBoss(g: Game): void {
   }
   b.minions = [];
   b.st = "dormant";
+  // endAttack above restored contact; a dormant boss (and its second intro) is harmless again.
+  e.dmg = 0;
   // A shield raised before the player died must not outlive the fight (its pylons crumble).
   shieldTick(e, g);
   b.phase = 0;

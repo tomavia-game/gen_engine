@@ -1,0 +1,182 @@
+// Node checks of the live player's decisions (live/act.mjs) on made-up states, no browser:
+//   node scripts/study/live/act-check.mjs
+// Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
+import { Player, escapeFrom } from "./act.mjs";
+import { routeTop } from "./nav.mjs";
+import { writeReport } from "./report.mjs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+let bad = 0;
+const check = (ok, what) => {
+  if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
+};
+const fakeH = () => {
+  const run = { deaths: [], renderers: [] };
+  const shots = [];
+  return { run, shots, h: { run, log() {}, shot: async (n) => shots.push(n), record() {}, simSec: (s) => s.tick / 60, opts: {} } };
+};
+const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near: [], quests: [], guide: null, kind: "2d", o: null, boss: null };
+
+{
+  const { run, h } = fakeH();
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 0 };
+  await P.observe({ ...base, tick: 100, hp: 70 }, [{ t: "respawn", tick: 100, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 200, hp: 60 }, [{ t: "respawn", tick: 200, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 300, hp: 0, mode: "dead", deathText: "The Stag knocked you down" }, [{ t: "death", kind: "player", tick: 300, x: 1, y: 1 }]);
+  await P.observe({ ...base, tick: 400, hp: 100 }, [{ t: "respawn", tick: 400, x: 2, y: 2 }]);
+  await P.observe({ ...base, tick: 1200, hp: 0 }, [{ t: "death", kind: "player", tick: 1200 }]);
+  await P.observe({ ...base, tick: 1210, hp: 0, mode: "dead", deathText: "Fell" }, []);
+  check(run.deaths.length === 2 && run.deaths[0].text === "The Stag knocked you down" && run.deaths[1].text === "Fell", `two hazard touches and two deaths count two deaths (got ${run.deaths.length})`);
+  check(run.hazards?.length === 2, `the two touches are listed as hazards (got ${run.hazards?.length})`);
+}
+
+// Walking: a marker behind a wall is reached round through the gap, and when the gap is shut, the
+// route goes to the reachable cell nearest it by the way round (skipping approaches that failed).
+// Map (# wall, . floor, N a notch beside the marker with a wall between, G the marker):
+{
+  const rows = [
+    "##########",
+    "#.....#..#",
+    "#.....#G.#",
+    "#....N#..#",
+    "#........#",
+    "##########",
+  ];
+  const W = 10, H = rows.length;
+  const tiles = rows.flatMap((r) => [...r].map((ch) => (ch === "#" ? 1 : 0)));
+  const area = { w: W, h: H, tiles, spawns: [] };
+  const sim = { solidAt: (x, y) => tiles[Math.floor(y) * W + Math.floor(x)] === 1 };
+  globalThis.document = { querySelector: () => ({ __genPlayer: { state: { areaId: "a", player: { abilities: [], inventory: {} } }, sim, builtWorld: { areas: { a: area } }, spec: { objects: [] } } }) };
+  const r = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, {}]);
+  check(!!r && !r[r.length - 1].partial && r.some((c) => Math.floor(c.y) === 4 && Math.floor(c.x) >= 7), `a reachable marker is routed round through the gap (${r?.length} cells)`);
+  // Shut the gap: now unreachable.
+  tiles[4 * W + 7] = 1;
+  tiles[4 * W + 8] = 1;
+  const n = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, { nearest: true }]);
+  const end = n?.[n.length - 1];
+  check(!!end?.partial, `an unreachable marker gives a route to an approach cell (ends at ${end && [Math.floor(end.x), Math.floor(end.y)]})`);
+  const again = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, { nearest: true, skipEnds: [[Math.floor(end.x), Math.floor(end.y)]] }]);
+  const e2 = again?.[again.length - 1];
+  check(!!e2?.partial && (Math.floor(e2.x) !== Math.floor(end.x) || Math.floor(e2.y) !== Math.floor(end.y)), `a failed approach is skipped for the next nearest (${e2 && [Math.floor(e2.x), Math.floor(e2.y)]})`);
+  const av = routeTop([{ x: 1.5, y: 1.5 }, { x: 5.5, y: 1.5 }, 20, 1000, { avoid: [[3, 1]] }]);
+  check(!!av && !av.some((c) => Math.floor(c.x) === 3 && Math.floor(c.y) === 1), "a cell where the walker got blocked is routed round");
+}
+
+// Telegraphs: inside or outside each shape, and which way out.
+{
+  const c = escapeFrom({ shape: "circle", x: 0, y: 0, r: 2, w: 0, dir: 0, t: 0.5 }, 1, 0);
+  check(c && c.x > 0.9, "inside a circle: step away from its centre");
+  check(escapeFrom({ shape: "circle", x: 0, y: 0, r: 2, w: 0, dir: 0, t: 0.5 }, 4, 0) === null, "outside a circle: no threat");
+  const l = escapeFrom({ shape: "line", x: 0, y: 0, r: 8, w: 1, dir: 0, t: 0.5 }, 4, 0.3);
+  check(l && Math.abs(l.x) < 0.01 && l.y > 0.9, "on a charge line: step sideways off it (the side already leaned to)");
+  check(escapeFrom({ shape: "line", x: 0, y: 0, r: 8, w: 1, dir: 0, t: 0.5 }, -3, 0) === null, "behind a charge line: no threat");
+  const k = escapeFrom({ shape: "cone", x: 0, y: 0, r: 3, w: 0.5, dir: 0, t: 0.5 }, 2, 0.2);
+  check(k && Math.abs(k.y) > 0.5, "in a cone: sideways out of it");
+  check(escapeFrom({ shape: "ring", x: 0, y: 0, r: 4, w: 1, dir: 0, t: 0.5 }, 1, 0) === null, "inside a ring's hole: safe");
+}
+
+// Reaction delay, kiting and hunting, with a recording stand-in for the keyboard.
+{
+  const { h } = fakeH();
+  const held = [];
+  h.keys = { held: new Set(), hold: async (k) => held.push(k.join("+")), release: async () => {}, tap: async (k) => held.push(`tap ${k}`) };
+  h.waitTicks = async () => {};
+  h.opts = { react: 0.35, stuckSec: 40 };
+  h.page = { evaluate: async () => null };
+  const P = new Player(h);
+  const boss = { id: 9, kind: "boss", ref: "stag", x: 7, y: 5, d: 2, hp: 50, los: true, tels: [{ shape: "line", x: 9, y: 5, r: 8, w: 1.2, dir: Math.PI, t: 0.2 }] };
+  const st = (tick, extra = {}) => ({ ...base, tick, x: 5, y: 5.1, yaw: 0, near: [boss], seal: [], wpn: { auto: true, ranged: true, reach: 10 }, ...extra });
+  check(P.threat(st(1000)) === null, "a telegraph is not reacted to on the tick it appears");
+  check(P.threat(st(1010)) === null, "nor 10 ticks later (reaction delay 0.35 s = 21 ticks)");
+  const th = P.threat(st(1022));
+  check(!!th && Math.abs(th.out.y) > 0.9, `after the delay: step sideways out of the charge line (${th && JSON.stringify(th.out)})`);
+  held.length = 0;
+  await P.kite(st(1100, { near: [{ ...boss, tels: [] }] }), { ...boss, x: 6, d: 1 });
+  check(held[0]?.includes("KeyA"), `an auto-firing weapon backs off a foe that is too close (keys ${held[0]})`);
+  const seal = [{ id: 4, kind: "enemy", ref: "bat", x: 20, y: 5, z: 1, hp: 5, d: 15 }];
+  check(P.huntTarget(st(1200, { near: [], seal, sealed: true }))?.id === 4, "a shut room's last foe is hunted even out of sight and out of the near list");
+  check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
+}
+
+// One spike touch puts the player back twice in a row: counted once.
+{
+  const { run, h } = fakeH();
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 0 };
+  await P.observe({ ...base, tick: 100, hp: 90 }, [{ t: "respawn", tick: 100, x: 3, y: 3 }, { t: "respawn", tick: 101, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 130, hp: 90 }, [{ t: "respawn", tick: 130, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 400, hp: 80 }, [{ t: "respawn", tick: 400, x: 3, y: 3 }]);
+  check(run.hazards?.length === 2, `two touches with three put-backs in the first second count 2 (got ${run.hazards?.length})`);
+}
+
+// The end: the sim's end event ends the run with the card taken, no key pressed; back on the title is a finding.
+{
+  const { run, h, shots } = fakeH();
+  const pressed = [];
+  h.keys = { held: new Set(), hold: async (k) => pressed.push(k), release: async () => {}, tap: async (k) => pressed.push(k), press: async (k) => pressed.push(k) };
+  h.page = { waitForTimeout: async () => {}, evaluate: async () => "THE END | You won | Play again" };
+  h.S = async () => ({ ...base, tick: 11350, mode: "won" });
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 11330 };
+  await P.observe({ ...base, tick: 11331, mode: "won" }, [{ t: "end", result: "won", text: "The pearls are found.", tick: 11331 }]);
+  check(P.ended && run.ending?.result === "won" && /Play again/.test(run.ending.card) && shots.includes("ending_won") && pressed.length === 0, `the end event ends the run: card "${run.ending?.card}", shot taken, ${pressed.length} key(s) pressed`);
+  const Q = new Player(h);
+  Q.seen.help = Q.seen.pause = true;
+  Q.prev = { ...base, tick: 11331, mode: "won" };
+  Q.endEvent = { t: "end", result: "won" };
+  Q.ended = true;
+  await Q.observe({ ...base, tick: 30, mode: "title" }, []);
+  check(!!run.restartAfterEnd, "back on the title after the end card is recorded as a finding");
+}
+
+// Boss touch: walk into the boss after its intro; "hurt" when a hit landed or health fell while touching.
+for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did NOT hurt"]]) {
+  const { run, h } = fakeH();
+  h.keys = { held: new Set(), hold: async () => {}, release: async () => {}, tap: async () => {} };
+  h.waitTicks = async () => {};
+  h.opts = { react: 0.35, stuckSec: 40 };
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  const boss = { id: 7, kind: "boss", ref: "owl", x: 5.3, y: 5, d: 0.3, w: 3, h: 3, hp: 100, los: true, tel: 0 };
+  const st = (tick, hp) => ({ ...base, tick, hp, near: [boss], boss: { phase: 0, phases: 2, hp: 100, maxHp: 100 } });
+  P.prev = st(0, 100);
+  await P.observe(st(60, 100), [{ t: "boss", ref: "owl", state: "intro", phase: 0, bark: "", tick: 60 }]);
+  check(P.touch?.phase === "approach", "a boss intro starts the touch probe");
+  await P.touchBoss(st(70, 100));
+  if (hurt) await P.observe(st(80, 90), [{ t: "player_hurt", dmg: 10, x: 5, y: 5, tick: 80 }]);
+  h.S = async () => st(170, hurt ? 90 : 100);
+  await P.touchBoss(st(170, hurt ? 90 : 100));
+  const r = run.bossTouches?.[0];
+  check(r?.result === want && r.hpBefore === 100 && r.hpAfter === (hurt ? 90 : 100), `${want}: health ${r?.hpBefore} -> ${r?.hpAfter}, ${r?.hits} hit(s), ${r?.sinceIntro} s after the intro`);
+}
+
+// The report of a run over several saved states sums their sim time and lists each; a stop from outside
+// is not called a crash.
+{
+  const dir = mkdtempSync(join(tmpdir(), "live-report-"));
+  const run = {
+    url: "https://x/g/abc", gameId: "abc", size: "1280x720", camera: "-", renderer: "3d", mode: "tour", fromState: "missions", startedAt: "-",
+    beats: [], errors: [], failedRequests: [], stuck: [], injected: [{ what: "start from a", state: true }, { what: "jump", sim: 50 }, { what: "start from b", state: true }],
+    deaths: [], dom: new Map(), shots: 3, renderers: [], counts: {}, wallMs: 600000, stopped: "SIGTERM",
+    segments: [
+      { file: "a.json", mission: "m1", startTick: 1000, endTick: 1000 + 300 * 60, sim: 300, result: "time", passed: false, jumps: 1, injectedBefore: 1 },
+      { file: "b.json", mission: "m2", startTick: 5000, sim: 0, injectedBefore: 3 },
+    ],
+    lastSnap: { tick: 5000 + 320 * 60, quests: [] },
+  };
+  writeReport(run, dir);
+  const md = readFileSync(join(dir, "report.md"), "utf8");
+  check(/Played 620 sim seconds/.test(md), "a two-state run reports 300 + 320 = 620 sim seconds played");
+  check(/stopped from outside \(SIGTERM\)/.test(md) && !/crashed/.test(md), "a SIGTERM reads as stopped from outside, not a crash");
+  check(/\| a\.json \| m1 \| 300 \| no \| 1 \|/.test(md) && /\| b\.json \| m2 \| 320 \| no \| 0 \|/.test(md), "each state is listed with its mission, sim seconds, pass and jumps");
+}
+
+console.log(bad ? `${bad} check(s) failed` : "all checks passed");
+process.exit(bad ? 1 : 0);
