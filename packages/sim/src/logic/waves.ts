@@ -67,16 +67,24 @@ export function updateWaves(g: Game): void {
     if (mem.objs.waves?.done) return;
     const room = g.area.rooms.find((r) => r.beat === "waves");
     if (room && s.roomId !== room.id) return;
-    d.wave = { n: 0, of: region.waves.count, t: FIRST, seconds: region.waves.seconds, spawned: [], active: false, region: region.id };
+    d.wave = { n: 0, of: region.waves.count, t: FIRST, seconds: region.waves.seconds, spawned: [], active: false, region: region.id, by: {} };
   }
   const w = d.wave;
   w.t -= g.dt;
   if (w.active) {
     w.spawned = w.spawned.filter((id) => !!g.get(id)?.alive);
+    // Each wave clears when its own enemies are down, whatever later waves are running (#137): the
+    // cleared signal for wave N fires once, in wave order. Saves made before `by` clear as one.
+    if (w.by) {
+      for (const k of Object.keys(w.by).map(Number).sort((a, b) => a - b)) {
+        const left = w.by[k]!.filter((id) => !!g.get(id)?.alive);
+        if (left.length) { w.by[k] = left; continue; }
+        delete w.by[k];
+        waveCleared(g, w, k);
+        if (!g.d.wave) return;
+      }
+    } else if (w.spawned.length === 0) waveCleared(g, w, w.n);
     if (w.spawned.length === 0) {
-      g.emit({ t: "wave", n: w.n, of: w.of, state: "cleared" });
-      d.wavesCleared++;
-      g.signal("wave_cleared", "", w.n);
       if (w.n >= w.of) {
         (mem.objs.waves ??= {}).done = true;
         d.wave = null;
@@ -111,9 +119,16 @@ export function joinWave(g: Game, e: Entity): void {
   if (DIM.has(g.d.state.lighting)) e.light = Math.max(e.light ?? 0, WAVE_LIGHT);
 }
 
+function waveCleared(g: Game, w: NonNullable<Game["d"]["wave"]>, n: number): void {
+  g.emit({ t: "wave", n, of: w.of, state: "cleared" });
+  g.d.wavesCleared++;
+  g.signal("wave_cleared", "", n);
+}
+
 function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: string; weight: number }[], difficulty: number): void {
   w.n++;
   w.active = true;
+  const before = w.spawned.length;
   w.t = w.seconds;
   // World convention: the generator lists each wave's enemies as dormant spawns with uid prefix "w<n>_".
   const listed = g.area.spawns.filter((sp) => sp.dormant && sp.kind === "enemy" && sp.uid.startsWith(`w${w.n}_`));
@@ -131,6 +146,7 @@ function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: str
       joinWave(g, e);
       w.spawned.push(e.id);
     });
+    (w.by ??= {})[w.n] = w.spawned.slice(before);
     g.emit({ t: "wave", n: w.n, of: w.of, state: "start" });
     return;
   }
@@ -165,5 +181,6 @@ function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: str
       w.spawned.push(e.id);
     }
   }
+  (w.by ??= {})[w.n] = w.spawned.slice(before);
   g.emit({ t: "wave", n: w.n, of: w.of, state: "start" });
 }
