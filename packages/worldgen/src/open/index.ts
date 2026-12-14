@@ -27,6 +27,7 @@ import { placeSites, specialDoors, wireSites, type SpecialDoor } from "./pois";
 import { linkPockets, reachFrom } from "./reach";
 import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets } from "./roads";
 import { scenicPoints } from "./scenic";
+import { cutIslands, isIslands, joinCarNetwork } from "./islands";
 import { sealDistricts } from "./seals";
 import { extendDangling, repairGraph } from "./stitch";
 import { placeSpawns } from "./spawns";
@@ -39,6 +40,8 @@ export interface OpenWorldResult {
   blocks: string[];
   /** Natural block supply against estimated demand per item (for the world check). */
   supply: Supply[];
+  /** Islands layout only: 1 on every tile of the channel between islands, bridges and gates over it included (for tests and tools; not part of the built world). */
+  channel?: Uint8Array;
 }
 
 export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): OpenWorldResult {
@@ -50,10 +53,13 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   layoutDistricts(g);
   const bdist = borderDistance(g);
   buildTerrain(g, bdist);
-  sealDistricts(g, bdist);
+  // Islands: a channel round every district, every connection a bridge; else seals on one ground.
+  if (isIslands(g)) cutIslands(g, bdist);
+  else sealDistricts(g, bdist);
   for (const d of g.districts) if (d.urban) urbanStreets(g, d);
   extendDangling(g);
   arterials(g, districtConns(g));
+  if (isIslands(g)) joinCarNetwork(g);
   // Join stray street pieces before buildings close the gaps between them.
   repairGraph(g, []);
   buildPiers(g);
@@ -104,7 +110,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   const open = assemble(g, roads);
   // X1 exploration: only when the spec asks for it, on its own RNG stream, after everything else.
   if (spec.open?.explore) interiors.push(...addExplore(g, open, lots, sx, sy).interiors);
-  return { open, interiors, doors, blocks: g.blockIds, supply: supplyOf(g) };
+  return { open, interiors, doors, blocks: g.blockIds, supply: supplyOf(g), ...(g.island ? { channel: g.island } : {}) };
 }
 
 /** A path from a place's door to the nearest road when it is not already beside one. */

@@ -319,7 +319,8 @@ export function buildPiers(g: OpenGen): void {
         for (let s = 0; s < len && ok; s++)
           for (let w = -1; w <= 1; w++) {
             const px = x + dx * s + (horiz ? w : 0), py = y + dy * s + (horiz ? 0 : w);
-            if (!g.inner(px, py) || g.surf[py * N + px] === S.Border) { ok = false; break; }
+            // A pier never reaches into an islands channel (it would bridge it).
+            if (!g.inner(px, py) || g.surf[py * N + px] === S.Border || g.island?.[py * N + px]) { ok = false; break; }
             cells.push(py * N + px);
           }
         if (!ok) continue;
