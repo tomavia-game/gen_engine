@@ -38,10 +38,21 @@ export function epochStarts(history: StoredGame["history"] | undefined, contentV
  * (its districts share one area).
  */
 export function bundleAreas(spec: GameSpec): string[] {
+  return bundleWorld(spec).ids;
+}
+
+/**
+ * The same, with the size of every built area in tiles: the closed set allows one position grid
+ * shape per area and clamps positions into it (an open world's districts have no size of their
+ * own; positions there are reported in the shared area).
+ */
+export function bundleWorld(spec: GameSpec): { ids: string[]; sizes: Record<string, { w: number; h: number }> } {
   const world = buildWorld(spec, spec.meta.seed);
   const ids = new Set(Object.keys(world.areas));
   if (isOpenWorld(spec)) for (const r of spec.regions) ids.add(r.id);
-  return [...ids].sort();
+  const sizes: Record<string, { w: number; h: number }> = {};
+  for (const [id, a] of Object.entries(world.areas)) sizes[id] = { w: a.w, h: a.h };
+  return { ids: [...ids].sort(), sizes };
 }
 
 /**
@@ -71,13 +82,14 @@ export type ClosedSetLike = object;
  */
 export function closedFromStorage<C extends ClosedSetLike>(
   storage: Pick<Storage, "getFile">,
-  fromSpec: (spec: GameSpec, areaIds: readonly string[]) => C,
+  fromSpec: (spec: GameSpec, areaIds: readonly string[], areaSizes?: Record<string, { w: number; h: number }>) => C,
 ): (game: string, version: number) => Promise<C | null> {
   return async (game, version) => {
     const spec = await publishedSpec(storage, game, version);
     if (!spec) return null;
     try {
-      return fromSpec(spec, bundleAreas(spec));
+      const world = bundleWorld(spec);
+      return fromSpec(spec, world.ids, world.sizes);
     } catch {
       return null;
     }
