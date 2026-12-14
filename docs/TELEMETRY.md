@@ -49,7 +49,7 @@ Worst case with every cap reached, per day (DynamoDB on-demand, assumed $0.625 p
 
 ## The files
 
-`telemetry/games/<id>.json` (one game: per stage reached, finished, median time, falls, retries, stuck; bosses by attempt; where people stop; a heat grid; scripted play apart), `telemetry/index.json` (one row per game), `telemetry/lessons.json` and `LESSONS.md` (findings across games), `telemetry/calibration.json` (people against the profile that proved each game), `telemetry/state.json` (the export's cursor). Formats: `GameSummary`, `TelemetryIndex`, `Lessons`, `Calibration` in `packages/spec/src/telemetry.ts`.
+`telemetry/games/<id>.json` (one game: per stage reached, finished, median time, falls, retries, stuck; bosses by attempt; where people stop; for open worlds a `missions` section, one row per mission with its offers, starts, passes, fails, retries and abandons and per stage where people failed, gave up or got stuck; a heat grid; scripted play apart), `telemetry/index.json` (one row per game), `telemetry/lessons.json` and `LESSONS.md` (findings across games), `telemetry/calibration.json` (people against the profile that proved each game), `telemetry/state.json` (the export's cursor). Formats: `GameSummary`, `TelemetryIndex`, `Lessons`, `Calibration` in `packages/spec/src/telemetry.ts`. Reading time (the seconds from a stage starting to the player's first move or button press, `stage_done.read`) reaches the calibration as `readS` per step row and `readingByDifficulty`.
 
 ## Checking it
 
