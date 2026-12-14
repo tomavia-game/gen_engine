@@ -22,6 +22,8 @@
 //   heading <cam> h  intact and wreck use the same directional frame and flip at the same camera yaw,
 //                    the wreck is not the legacy single view, and the silhouette's long axis matches
 //   negative control the legacy single-view wreck forced in: the heading check must fail
+//   bake off the hot frame  the charred sheet was baked ahead and in slices: the longest slice one frame
+//                    paid is under the whole bake's time, and the burning body drew from the bake
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -249,6 +251,16 @@ try {
       `body mask ${bodyPx} px, fire region ${firePx} px; noise body ${names.map((k) => `${k} ${f2(nA[k])}`).join(", ")}; noise fire % ${names.map((k) => `${k} ${f2(nB[k])}`).join(", ")}`);
     for (const c of checked)
       console.log(`   ${c.ok ? "ok " : "LOW"} ${cam} ${c.k}: body ${f2(c.A)} (${f2(c.ra)} x noise${c.okA ? ", clears" : ""}), fire ${f2(c.B)}% (${f2(c.rb)} x${c.okB ? ", clears" : ""})${c.both ? " [needs both]" : ""}; information: fire mean ${f2(c.C)} (${f2(c.rc)} x), box ${f2(c.box)}%`);
+    // The charred bake off the hot frame (review 5 f8): queued when the vehicle started smoking and
+    // spread over frames, so no frame pays the whole sheet; the burning body drew from the bake.
+    if (full) {
+      const b = await W8(() => window.__wreck.bake());
+      numbers.bake = b;
+      const st = b.stats ?? {};
+      const drew = r.dbg.burning?.source === "derived" && r.dbg.burning.frames >= 5;
+      result(!!b.sheet && st.bakes >= 1 && drew && st.maxPumpMs < b.syncMs, "bake off the hot frame",
+        `sheet ${b.sheet}: whole bake at once ${b.syncMs} ms (what the frame a vehicle first burnt paid before); now the longest slice on one frame ${st.maxPumpMs} ms (budget ${b.budgetMs}), the bake ${st.lastBakeMs} ms over ${st.lastBakeFrames} frames, ${st.bakes} bake(s); burning drew ${r.dbg.burning?.source} with ${r.dbg.burning?.frames} frames`);
+    }
     // Step 2 in chase: the blast.
     if (full) {
       const burn = luminance(r.crops.burning);

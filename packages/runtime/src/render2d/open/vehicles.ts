@@ -28,6 +28,7 @@ import { vehiclePaint, vehicleTrim } from "./looks";
 import type { VehInfo, VehSink } from "./vehfx";
 import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, burns, emitOnTime, fullFxSet, mountDown, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
 import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
+import { bakeAhead } from "../../render3d/open/wreckPlan";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -63,6 +64,10 @@ interface Gfx {
   wreckAge: number;
   /** The char bake (or wreck art) drew; false: the body is only tinted dark. */
   baked: boolean;
+  /** The char bake was pending when the art was applied: applied again when a bake finishes (`CharCache.version`). */
+  charWait: number;
+  /** The charred bake was asked for ahead (wreckPlan.bakeAhead). */
+  prebaked: boolean;
   /** Fading out after the sim took the husk away (seconds left), or -1. */
   fade: number;
   acc: { smoke: number; flame: number; spark: number };
@@ -103,6 +108,8 @@ export class VehicleLayer {
   /** Sync vehicle entities; `night` 0..1 turns lights on. Returns nothing; adds lights to `lights`. */
   sync(entities: readonly EntityView[], tick: number, alpha: number, dt: number, night: number, cam: Camera, lights: LightLayer): void {
     this.time += dt;
+    // Charred bakes asked for ahead (a vehicle that started smoking) get a few ms of this frame.
+    this.chars.pump();
     for (const g of this.gfx.values()) g.seen = false;
     this.cands.length = 0;
     for (const e of entities) {
@@ -127,8 +134,13 @@ export class VehicleLayer {
         g.tick = tick;
       }
       this.stage(g, e, dt);
+      if (!g.prebaked && g.look && bakeAhead(g.kind, g.look.stage)) {
+        // From smoking on: the char bake is queued now, so it is ready (baked off the hot frame) when the body burns.
+        g.prebaked = true;
+        this.charredArt(e.ref, this.art(e.ref, (e.flags & Flag.Driving) !== 0));
+      }
       const key = this.artKey(e, g.mode);
-      if (key !== g.key) this.applyArt(g, e);
+      if (key !== g.key || (g.charWait >= 0 && g.charWait !== this.chars.version)) this.applyArt(g, e);
       const x = g.px + (g.cx - g.px) * alpha;
       const y = g.py + (g.cy - g.py) * alpha;
       // The drawn heading turns no faster than MOTION.maxDrawnTurn: a wall glance swings, never snaps.
@@ -204,7 +216,7 @@ export class VehicleLayer {
     const kind = this.kinds.get(e.ref)?.kind ?? "car";
     const g: Gfx = {
       root, body, shadow, px: e.x, py: e.y, pd: e.dir, cx: e.x, cy: e.y, cd: e.dir, tick: -1, key: "", seen: true, upright: false,
-      id: e.id, ref: e.ref, kind, x: e.x, y: e.y, d: e.dir, speed: 0, len: 1.9, wid: 1, look: null, mode: "paint", wreckAge: 0, baked: true, fade: -1,
+      id: e.id, ref: e.ref, kind, x: e.x, y: e.y, d: e.dir, speed: 0, len: 1.9, wid: 1, look: null, mode: "paint", wreckAge: 0, baked: true, charWait: -1, prebaked: false, fade: -1,
       acc: { smoke: 0, flame: 0, spark: 0 },
     };
     this.stage(g, e, 0);
@@ -248,11 +260,24 @@ export class VehicleLayer {
     const img = t.source?.resource as (CanvasImageSource & { width: number; height: number }) | undefined;
     if (!img || !img.width) return null;
     const f = t.frame;
-    return this.chars.get(id, img, { x: f.x, y: f.y, w: f.width, h: f.height });
+    const out = this.chars.want(id, img, { x: f.x, y: f.y, w: f.width, h: f.height });
+    if (out === undefined) this.waiting = true;
+    return out ?? null;
   }
+
+  /** Set by `charred` when a bake it asked for is still pending (read by `applyArt`). */
+  private waiting = false;
 
   private applyArt(g: Gfx, e: EntityView): void {
     g.key = this.artKey(e, g.mode);
+    this.waiting = false;
+    this.place(g, e);
+    // A pending bake draws the dark tint until it is done, then the art is applied again.
+    g.charWait = this.waiting ? this.chars.version : -1;
+    if (this.waiting) g.baked = false;
+  }
+
+  private place(g: Gfx, e: EntityView): void {
     const info = this.kinds.get(e.ref);
     const size = VEHICLE.kind[(info?.kind ?? "car") as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
     const driven = (e.flags & Flag.Driving) !== 0;
@@ -295,7 +320,7 @@ export class VehicleLayer {
     g.wid = art.wid;
   }
 
-  /** The vehicle's own art (top frame or drawn stand-in) charred; `placeholder` marks a failed bake (tinted instead). */
+  /** The vehicle's own art (top frame or drawn stand-in) charred; `placeholder` marks a failed or pending bake (tinted instead). */
   private charredArt(ref: string, art: VehicleArt): VehicleArt {
     const v = this.lib.has(`vehicle:${ref}`) ? this.lib.visual(`vehicle:${ref}`, `ph:veh:${ref}`, () => emptyArt()) : null;
     const id = art.placeholder ? `ow-veh:${ref}` : (v?.id ?? ref);

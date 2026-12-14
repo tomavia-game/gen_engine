@@ -21,6 +21,7 @@
 import { Flag, NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
+import { CHAR_BUDGET_MS, charCanvas, type CharStats } from "../src/assets/derive";
 
 type Stage = "intact" | "dented" | "smoking" | "burning" | "blast" | "wreck";
 
@@ -50,6 +51,7 @@ declare global {
       snap?(width: number): string;
       freeze?(on: boolean): void;
       pair?(box: { x: number; y: number; w: number; h: number }): { w: number; h: number; with: string; without: string };
+      bake?(): Record<string, unknown>;
     };
   }
 }
@@ -287,6 +289,23 @@ async function main(): Promise<void> {
       return { w: box.w, h: box.h, with: b64(a), without: b64(b) };
     },
     debug: () => veh.debug(FAKE),
+    // Review 5 f8: the charred bake's cost. `syncMs`: the whole sheet baked at once, as it was done on
+    // the frame a vehicle first burnt (median of three); `stats`: the bake as the renderer now does it,
+    // queued at smoking and spread over frames (the longest slice one frame paid, its total, frames).
+    bake() {
+      const c = (veh as unknown as { cars: Map<number, { frames: { tex: { image: CanvasImageSource & { width: number; height: number } } }[] | null }> }).cars.get(FAKE);
+      const img = c?.frames?.[0]?.tex.image;
+      const stats = (r as unknown as { tex: { charStats: CharStats } }).tex.charStats;
+      if (!img) return { sheet: null, stats: { ...stats }, budgetMs: CHAR_BUDGET_MS };
+      const ts: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        const t0 = performance.now();
+        charCanvas(img, { seed: 1 });
+        ts.push(performance.now() - t0);
+      }
+      ts.sort((a, b) => a - b);
+      return { sheet: `${img.width}x${img.height}`, syncMs: +ts[1]!.toFixed(2), stats: { ...stats, maxPumpMs: +stats.maxPumpMs.toFixed(2), lastBakeMs: +stats.lastBakeMs.toFixed(2) }, budgetMs: CHAR_BUDGET_MS };
+    },
     yaw: () => r.open!.cam.yaw,
     // One frame, then the whole canvas as a WebP data URL `width` pixels wide (quality 0.7).
     snap(width: number) {

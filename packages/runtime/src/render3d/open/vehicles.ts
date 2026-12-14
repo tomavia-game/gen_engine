@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { emitOnTime, fullFxSet, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { bakeAhead, burntHold, emitOnTime, fullFxSet, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -93,8 +93,15 @@ interface Car {
   /** The blast was drawn for it (fx.ts asked through `blastAt`). */
   blasted: boolean;
   /** Burnt body: where its picture comes from, decided once its art has loaded. */
-  burnt: { source: WreckSource; frames: Frame3[] | null; len: number } | null;
+  burnt: { source: WreckSource; frames: Frame3[] | null; len: number; wait?: boolean } | null;
   burntCheck: number;
+  /** `TexBridge.epoch` and `charVersion` when `burnt` was chosen (wreckPlan.burntHold). */
+  burntEpoch: number;
+  burntVer: number;
+  /** `TexBridge.epoch` when the own frames were taken: a sweep since disposed them. */
+  texEpoch: number;
+  /** The charred bake of the own frames was asked for ahead (wreckPlan.bakeAhead). */
+  prebaked: boolean;
   /** Emission accumulators (per second rates, wreckPlan.emitOnTime). */
   acc: { smoke: number; flame: number; spark: number };
   /** The card drawn last frame, so a removed hulk can sink away. */
@@ -202,6 +209,7 @@ export class Vehicles3 {
       px: e.x, py: e.y, cx: e.x, cy: e.y, pd: e.dir, cd: e.dir, tick, x: e.x, y: e.y, dir: e.dir, speed: 0, turn: 0, roll: 0,
       seen: true, phase: (e.id * 0.618) % 1, rider, snapped: true, view: null,
       assetId: "", stage: vehicleStage(e), wreckAge: 0, blasted: false, burnt: null, burntCheck: 0, acc: { smoke: 0, flame: 0, spark: 0 }, last: null,
+      burntEpoch: this.env.tex.epoch, burntVer: 0, texEpoch: this.env.tex.epoch, prebaked: false,
     };
     if (keep) Object.assign(c, keep);
     this.cars.set(e.id, c);
@@ -248,9 +256,14 @@ export class Vehicles3 {
    * Art that is resolved but still loading is waited for, with the charred own frames meanwhile.
    */
   private burntBody(c: Car, dt: number): NonNullable<Car["burnt"]> {
-    if (c.burnt && c.burntCheck > 0) {
-      c.burntCheck -= dt;
-      return c.burnt;
+    const tex = this.env.tex;
+    if (c.burnt) {
+      const hold = burntHold({ epoch: c.burntEpoch, ver: c.burntVer, wait: !!c.burnt.wait, check: c.burntCheck }, tex.epoch, tex.charVersion);
+      if (hold === "keep") {
+        c.burntCheck -= dt;
+        return c.burnt;
+      }
+      if (hold === "drop") c.burnt = null;
     }
     const pick = wreckArt(c.ref, c.kind, c.art && !!c.frames && c.frames.length >= 5, (k) => this.layout(k), c.art && !!c.frames && c.frames.length < 5);
     let out: NonNullable<Car["burnt"]> | null = null;
@@ -260,12 +273,16 @@ export class Vehicles3 {
     }
     const loaded = !!out;
     if (!out && c.art && c.frames) {
-      // Derived: the vehicle's own frames on a charred bake of its sheet; null frames mean the bake
-      // failed (an unreadable image) and the frames draw darkened instead.
-      out = { source: "derived", frames: this.env.tex.charred(c.frames, c.assetId || c.ref), len: c.len };
+      // Derived: the vehicle's own frames on a charred bake of its sheet, baked off the hot frame
+      // (TexBridge.pumpChars). Null frames draw darkened: while the bake is pending (`wait`, looked
+      // at again when a bake finishes) or for good when the image cannot be read.
+      const f = tex.charred(c.frames, c.assetId || c.ref);
+      out = { source: "derived", frames: f ?? null, len: c.len, wait: f === undefined };
     }
     out ??= { source: "model", frames: null, len: 0 };
     c.burnt = out;
+    c.burntEpoch = tex.epoch;
+    c.burntVer = tex.charVersion;
     // Settled once the chosen art drew or nothing better can come; else look again shortly.
     c.burntCheck = loaded || pick.source === "derived" || pick.source === "model" ? Infinity : 0.5;
     return out;
@@ -405,6 +422,18 @@ export class Vehicles3 {
       return;
     }
     if (c.mesh) c.mesh.visible = true;
+    if (c.texEpoch !== env.tex.epoch) {
+      // The bridge disposed its textures since (an area change's sweep, destroy): the own frames and
+      // the burnt body are taken again, never drawn from a disposed texture.
+      c.texEpoch = env.tex.epoch;
+      c.burnt = null;
+      c.prebaked = false;
+      if (c.art) {
+        c.art = false;
+        c.frames = null;
+        c.recheck = 0;
+      }
+    }
     c.recheck -= dt;
     if (!c.art && c.recheck <= 0) {
       c.recheck = 0.5;
@@ -415,6 +444,7 @@ export class Vehicles3 {
         c.assetId = a.id;
         c.art = true;
         c.burnt = null;
+        c.prebaked = false;
         if (c.mesh) {
           c.mesh.removeFromParent();
           c.mat?.dispose();
@@ -424,6 +454,12 @@ export class Vehicles3 {
     }
     const sirenA = siren ? (Math.sin(this.time * 14) > 0 ? 1 : 0.08) : 0;
     const sirenB = siren ? 1.08 - sirenA : 0;
+    // The charred bake is asked for from the smoking stage on, so it is ready when the body burns.
+    if (!c.prebaked && c.art && c.frames && bakeAhead(c.kind, stage)) {
+      c.prebaked = true;
+      // Only when the burnt body will be derived (no wreck art of its own or of its class).
+      if (wreckArt(c.ref, c.kind, c.frames.length >= 5, (k) => this.layout(k), c.frames.length < 5).source === "derived") env.tex.charred(c.frames, c.assetId || c.ref);
+    }
     const burnt = sfx.charred ? this.burntBody(c, dt) : null;
     const crumple = sfx.crumpled ? crumpleOf(c.id) : null;
     // The picture: the burnt body's frames when it has them, else the vehicle's own (darkened when burnt).

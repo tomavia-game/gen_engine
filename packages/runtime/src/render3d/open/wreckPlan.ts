@@ -125,6 +125,35 @@ export function stageFx(stage: VehStage, depth: number, age: number, quality: "l
 }
 
 /** Where a burnt body's picture comes from, best first (Design 3). */
+/**
+ * A charred bake is asked for ahead of the fire (review 5 f8): from the smoking stage on, so it is
+ * baked off the hot frame by the time the body burns. A mount never burns, so never bakes.
+ */
+export const bakeAhead = (kind: string, stage: VehStage): boolean => burns(kind) && (stage === "smoking" || stage === "burning" || stage === "wreck");
+
+/** A vehicle's burnt body as held from an earlier frame, with the texture bridge's counters when it was chosen. */
+export interface BurntHeld {
+  /** `TexBridge.epoch` then: it moves when the bridge disposes what it handed out. */
+  epoch: number;
+  /** `TexBridge.charVersion` then: it moves when a charred bake finishes. */
+  ver: number;
+  /** The charred bake was still pending (the body draws with the dark tint meanwhile). */
+  wait: boolean;
+  /** Seconds until resolved-but-loading art is looked for again. */
+  check: number;
+}
+
+/**
+ * What to do with a held burnt body this frame: "drop" when the bridge has disposed its textures
+ * since (an area change's sweep, destroy), so no disposed texture is drawn and everything is derived
+ * again; "again" when a bake it waited on has finished or its look-again time ran out; else "keep".
+ */
+export function burntHold(h: BurntHeld, epoch: number, version: number): "keep" | "again" | "drop" {
+  if (h.epoch !== epoch) return "drop";
+  if (h.wait) return h.ver === version ? "keep" : "again";
+  return h.check > 0 ? "keep" : "again";
+}
+
 export type WreckSource =
   /** The vehicle's own state art, `vehicle:<id>#wreck`, directional. */
   | "own"
