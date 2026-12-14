@@ -47,6 +47,7 @@ const poorTexts: Record<string, Record<string, number>> = {};
 const fallbacks: Record<string, number> = {};
 const biomeUse: Record<string, Record<string, number>> = {};
 const styleUse: Record<string, number> = {};
+let wrong = 0;
 const bump = (o: Record<string, number>, k: string, n = 1) => (o[k] = (o[k] ?? 0) + n);
 
 for (const [, spec] of specs) {
@@ -75,13 +76,16 @@ for (const [, spec] of specs) {
     const steps = (n as OpenNeed).steps;
     if (n.world && steps?.length && n.biome) {
       const a = byId.get(p?.slot.asset ?? "");
-      const first = steps[0]!;
-      const own = !!a && first.roles.every((r) => a.roles.includes(r)) && (!first.biome || a.biomes.includes(first.biome));
-      if (!own) {
+      // Which step answered: 0 is the district's own biome; later steps are another biome's art of
+      // the right kind, then art of the wrong kind (a set piece that is not this kind of place).
+      const hit = a ? steps.findIndex((st) => st.roles.every((r) => a.roles.includes(r)) && (!st.biome || a.biomes.includes(st.biome))) : -1;
+      if (hit !== 0) {
         row.fallback++;
         h[1]++;
         const parts = n.key.split(":");
-        bump(fallbacks, head === "poi" ? `poi ${parts[1]} in ${n.biome}` : `${parts[2]} in ${n.biome}`);
+        const wrongKind = head === "poi" && (hit < 0 || !steps[hit]!.roles.includes(parts[1]!));
+        if (wrongKind) wrong++;
+        bump(fallbacks, head === "poi" ? `poi ${parts[1]} in ${n.biome}${wrongKind ? " (not that kind of place)" : ""}` : `${parts[2]} in ${n.biome}`);
       }
     }
   }
@@ -114,7 +118,7 @@ for (const h of heads) {
   if (b) console.log(`| ${h} | ${cells.join(" | ")} | ${b}/${a} (${Math.round((100 * b) / a)}%) |`);
 }
 
-console.log(`\nWorld fallbacks (open worlds), most frequent:`);
+console.log(`\nWorld fallbacks (open worlds), most frequent (${wrong} set pieces are not even the right kind of place):`);
 for (const [k, n] of Object.entries(fallbacks).sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log(`  ${n}  ${k}`);
 console.log(`\nDistrict style / biome in open worlds:`);
 console.log("  " + Object.entries(styleUse).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", "));
