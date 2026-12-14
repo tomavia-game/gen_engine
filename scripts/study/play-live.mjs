@@ -487,6 +487,8 @@ try {
     const e = await S();
     const passed = !!e?.quests?.some((q) => q.state === "done" && seg.mission && q.id === seg.mission);
     Object.assign(seg, { endTick: e?.tick, result: r, sim: e ? +((e.tick - seg.startTick) / 60).toFixed(1) : 0, passed: r === "passed" || passed, jumps: run.injected.length - seg.injectedBefore });
+    // The game's ending ends the run (keys are blocked from the end event on; no "Play again").
+    if (run.ending) break;
     if (i < states.length - 1) say(`state ${i + 1}/${states.length} done (${r}); next`);
   }
 } catch (e) {

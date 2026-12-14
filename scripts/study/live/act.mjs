@@ -320,7 +320,9 @@ export class Player {
         case "respawn":
           // A respawn with no death before it is a hazard touch or a fall into a pit: some health lost and
           // put back on the last safe ground (player/common.ts). Listed apart from deaths.
-          if (e.tick - (this.lastDeathTick ?? -1e9) > 600) {
+          // One touch can put the player back twice in a row: one touch per health loss, merged within a second.
+          if (e.tick - (this.lastDeathTick ?? -1e9) > 600 && e.tick - (this.lastHazardTick ?? -1e9) > 60) {
+            this.lastHazardTick = e.tick;
             const hz = { tick: e.tick, sim: this.h.simSec(s), area: s.area, from: p.x !== undefined ? [+p.x.toFixed(1), +p.y.toFixed(1)] : null, to: [+e.x.toFixed(1), +e.y.toFixed(1)], hp: `${Math.round(s.hp)}/${s.maxHp}` };
             (this.h.run.hazards ??= []).push(hz);
             this.h.log({ kind: "hazard", ...hz });
@@ -328,6 +330,7 @@ export class Player {
           }
           break;
         case "end":
+          this.endEvent = e;
           break;
         default:
       }
@@ -379,8 +382,18 @@ export class Player {
         }
         case "won":
         case "lost":
-          add(`ending_${s.mode}`, await this.text());
-          this.ended = true;
+          // Recorded by the ending capture below (the sim's end event, or this mode without one).
+          this.endEvent ??= { t: "end", result: s.mode, text: "", tick: s.tick };
+          break;
+        case "title":
+          // Back on the title after an ending: the game restarted behind the end card.
+          if (p.mode === "won" || p.mode === "lost" || this.endEvent) {
+            const f = { tick: s.tick, sim: h.simSec(s), what: "the game restarted after the end card (back on the title)" };
+            h.run.restartAfterEnd = f;
+            h.log({ kind: "finding", ...f });
+            add("restarted_after_end", f.what);
+            this.ended = true;
+          }
           break;
         case "menu":
           if (!this.seen.menu.has(s.o?.menu)) {
@@ -400,6 +413,7 @@ export class Player {
     }
     this.prev = s;
     for (const [name, note] of beats.slice(0, 4)) await h.shot(name, note);
+    if (this.endEvent && !this.ended) await this.ending(this.endEvent);
     for (const [name, note] of beats.slice(4)) h.record(name, note, "", s);
     // The help panel and the map once each, early, as a curious person would open them.
     if (s.mode === "playing" && !this.seen.help && h.simSec(s) > 20) {
@@ -423,6 +437,26 @@ export class Player {
     if (s.mode === "playing" && !this.seen.pause && h.simSec(s) > 60) {
       this.seen.pause = true;
       await this.peek("Escape", "pause_menu");
+    }
+  }
+
+  /**
+   * The game ended (the sim's end event): press nothing (the page blocks the script's keys from that event
+   * on, page.mjs), let the end card come up fully, take it with the DOM pass, keep its text, and end the run.
+   */
+  async ending(e) {
+    const { h } = this;
+    this.ended = true;
+    await h.keys.release().catch(() => {});
+    await h.page.waitForTimeout(1500);
+    const s = await h.S();
+    const text = await this.text();
+    h.run.ending = { result: e.result, endText: e.text ?? "", title: e.title ?? "", card: text, tick: e.tick ?? s?.tick, sim: +(((e.tick ?? s?.tick ?? 0)) / 60).toFixed(1), modeAtShot: s?.mode };
+    h.log({ kind: "ending", ...h.run.ending });
+    await h.shot(`ending_${e.result}`, text, { raw: true });
+    if (s && s.mode === "title") {
+      h.run.restartAfterEnd = { tick: s.tick, sim: h.simSec(s), what: "the game restarted after the end card (back on the title)" };
+      h.log({ kind: "finding", ...h.run.restartAfterEnd });
     }
   }
 

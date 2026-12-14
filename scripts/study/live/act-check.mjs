@@ -103,6 +103,39 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
 }
 
+// One spike touch puts the player back twice in a row: counted once.
+{
+  const { run, h } = fakeH();
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 0 };
+  await P.observe({ ...base, tick: 100, hp: 90 }, [{ t: "respawn", tick: 100, x: 3, y: 3 }, { t: "respawn", tick: 101, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 130, hp: 90 }, [{ t: "respawn", tick: 130, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 400, hp: 80 }, [{ t: "respawn", tick: 400, x: 3, y: 3 }]);
+  check(run.hazards?.length === 2, `two touches with three put-backs in the first second count 2 (got ${run.hazards?.length})`);
+}
+
+// The end: the sim's end event ends the run with the card taken, no key pressed; back on the title is a finding.
+{
+  const { run, h, shots } = fakeH();
+  const pressed = [];
+  h.keys = { held: new Set(), hold: async (k) => pressed.push(k), release: async () => {}, tap: async (k) => pressed.push(k), press: async (k) => pressed.push(k) };
+  h.page = { waitForTimeout: async () => {}, evaluate: async () => "THE END | You won | Play again" };
+  h.S = async () => ({ ...base, tick: 11350, mode: "won" });
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 11330 };
+  await P.observe({ ...base, tick: 11331, mode: "won" }, [{ t: "end", result: "won", text: "The pearls are found.", tick: 11331 }]);
+  check(P.ended && run.ending?.result === "won" && /Play again/.test(run.ending.card) && shots.includes("ending_won") && pressed.length === 0, `the end event ends the run: card "${run.ending?.card}", shot taken, ${pressed.length} key(s) pressed`);
+  const Q = new Player(h);
+  Q.seen.help = Q.seen.pause = true;
+  Q.prev = { ...base, tick: 11331, mode: "won" };
+  Q.endEvent = { t: "end", result: "won" };
+  Q.ended = true;
+  await Q.observe({ ...base, tick: 30, mode: "title" }, []);
+  check(!!run.restartAfterEnd, "back on the title after the end card is recorded as a finding");
+}
+
 // Boss touch: walk into the boss after its intro; "hurt" when a hit landed or health fell while touching.
 for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did NOT hurt"]]) {
   const { run, h } = fakeH();

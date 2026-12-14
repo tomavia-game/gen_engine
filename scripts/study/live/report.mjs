@@ -17,6 +17,7 @@ export function writeReport(run, out) {
   const questsDone = s?.quests?.filter((q) => q.state === "done").length ?? 0;
   const firstInjection = run.injected.find((i) => !i.state);
   const ending = run.beats.find((b) => /^ending_/.test(b.beat));
+  const end = run.ending;
   const L = [];
   L.push(`# Live playthrough: ${run.gameTitle || run.title || run.gameId}`);
   L.push("");
@@ -29,6 +30,8 @@ export function writeReport(run, out) {
   if (fps.length) L.push(`- Frame rate on this machine: median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
   L.push(`- Quests done: ${questsDone}; ${firstInjection ? `first injected jump at sim ${firstInjection.sim}s (${firstInjection.stuckAt ?? ""})` : "no injected jump"}`);
   L.push(`- Ending: ${ending ? `${ending.beat.replace("ending_", "")} at sim ${ending.sim}s${run.injected.length ? ` (with ${run.injected.length} injected jump(s))` : " (played through without injection)"}` : "not reached"}`);
+  if (end) L.push(`- End card (${end.result}, sim ${end.sim}s): "${cell(end.card).slice(0, 300)}"${end.endText ? `; the game's end text: "${cell(end.endText).slice(0, 200)}"` : ""}`);
+  if (run.restartAfterEnd) L.push(`- FINDING: ${run.restartAfterEnd.what} at sim ${run.restartAfterEnd.sim}s`);
   if (run.gaveUp) L.push(`- Gave up at: "${run.gaveUp.guide}" (${run.gaveUp.area} ${run.gaveUp.pos?.join(",")})`);
   L.push(`- Deaths: ${run.deaths.length} (by the sim's death event); hazard touches put back on safe ground: ${run.hazards?.length ?? 0}; stuck points: ${run.stuck.length}; injected jumps: ${run.injected.length}; screenshots: ${run.shots}`);
   if (run.bossTouches?.length) L.push(`- Boss touch: ${run.bossTouches.map((b) => `${b.boss}: ${b.result} (${b.hpBefore} -> ${b.hpAfter})`).join("; ")}`);

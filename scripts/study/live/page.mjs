@@ -50,6 +50,17 @@ export function initScript(o) {
       const ev = orig();
       for (const e of ev) {
         st.counts[e.t] = (st.counts[e.t] || 0) + 1;
+        // The game ended: from this moment no key or click of the script reaches the page, so nothing can
+        // land on the end card's focused "Play again" (the run records the card and stops).
+        if (e.t === "end" && !st.ended) {
+          st.ended = { tick: sim.state.tick, result: e.result, text: e.text, title: e.title ?? "" };
+          const stop = (x) => {
+            if (!x.isTrusted) return;
+            x.stopImmediatePropagation();
+            x.preventDefault();
+          };
+          for (const type of ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "pointerdown", "pointerup"]) window.addEventListener(type, stop, true);
+        }
         if (NOISY.has(e.t) && !(e.t === "hit" && e.killed)) continue;
         if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e });
       }
