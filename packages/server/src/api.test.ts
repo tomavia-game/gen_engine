@@ -112,6 +112,39 @@ describe("full flow", () => {
     expect((await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")))).games.map((g) => g.id)).toEqual(["olddraft00000001"]);
   });
 
+  it("stores a reference card per published game and tells the creator of a later similar game what was reused", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "20" });
+    const make = async (prompt: string, start: Record<string, unknown>) => {
+      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt })));
+      await handler(req("POST", `/api/jobs/${job.id}/start`, start));
+      return pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    };
+    const first = await make("knight climbs a frozen mountain", {});
+    expect(first.status).toBe("done");
+    expect(first.reuse).toBeUndefined();
+    const cards = await deps.storage.listReferences();
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({ gameId: first.gameId, version: 1, mature: false, what: { kind: "regional", view: "side" } });
+    // No name or line of the game is on the card.
+    const text = JSON.stringify(cards[0]).toLowerCase();
+    for (const banned of ["emberwake", first.reveal.title!.toLowerCase(), first.reveal.tagline!.toLowerCase()]) expect(text).not.toContain(banned);
+
+    // A second game of the same kind is told what it built on; a different kind is told nothing.
+    const second = await make("another knight on another mountain", {});
+    expect(second.reuse).toMatchObject({ games: 1, lines: [expect.stringContaining("1 published game like this one"), expect.any(String)] });
+    const other = await make("a fox who delivers letters at night", { answers: { view: "top" } });
+    expect(other.status).toBe("done");
+    expect(other.reuse).toBeUndefined();
+    expect(await deps.storage.listReferences()).toHaveLength(3);
+
+    // A mature game's card is never a reference for a game made without the confirmation.
+    const mature = await make("a knight with a gun on a mountain", { mature: true });
+    expect((await deps.storage.getReference(mature.gameId!))!.mature).toBe(true);
+    expect(mature.reuse).toMatchObject({ games: 2 });
+    const after = await make("a third knight and a third mountain", {});
+    expect(after.reuse).toMatchObject({ games: 2 });
+  });
+
   it("a failed job makes no game", async () => {
     const { handler, deps } = makeTestServer();
     const orig = console.error;

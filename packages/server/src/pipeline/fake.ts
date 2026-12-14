@@ -11,6 +11,8 @@ import {
   type OnboardingQuestion,
   type PipelineInput,
   type PipelineOutput,
+  type ReferenceCard,
+  type ReuseNote,
   type RunIntake,
   type RunPipeline,
   type RunPlan,
@@ -233,6 +235,40 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   await host.progress({ stage: "verify", status: "done", pct: 95, note: shots ? `${shots.length} screenshots judged` : "Visual check skipped" });
 
   const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
-  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl };
+  const reference = fakeCard(spec, !!spec.meta.mature);
+  const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
+  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
   return out;
 };
+
+/**
+ * A small reference card for the fixture game: enough for the host to store one per
+ * published game and for a later fake job of the same kind to report a reuse. The real
+ * card is built by @gen/pipeline (src/reference/card.ts). Holds no name or text of the game.
+ */
+function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
+  const kind = spec.open ? "open" : "regional";
+  const family = spec.open?.family ?? "";
+  return {
+    v: 1, gameId: "", version: 0, at: 0, mature,
+    what: { kind, view: spec.meta.view, render: spec.meta.render, family, axes: {}, keywords: [], concept: [kind, spec.meta.view, family].filter(Boolean).join(" ") },
+    used: { art: [], world: [], sprites: [], look: {}, palettes: [...new Set(spec.regions.map((r) => r.palette))] },
+    made: {
+      abilities: [...spec.player.abilities], weapons: [],
+      enemies: spec.enemies.map((e) => ({ archetype: e.archetype, toughness: e.toughness, speed: e.speed, power: e.power, aggression: e.aggression, element: e.element, flying: e.flying })),
+      bosses: [], regions: [], objectives: [], systems: [], win: spec.win.kind, balance: {},
+    },
+    outcome: { verified: true, repairRounds: 0, openCodes: [] },
+  };
+}
+
+/** The fake reference check: published fixture games of the same kind and view count as close; mature ones only for a mature game. */
+function fakeReuse(card: ReferenceCard, library: ReferenceCard[]): ReuseNote | undefined {
+  const close = library.filter((c) => c.what.kind === card.what.kind && c.what.view === card.what.view && c.what.family === card.what.family && (card.mature || !c.mature));
+  if (!close.length) return undefined;
+  const n = close.length;
+  return {
+    lines: [`Looked at ${n} published ${n === 1 ? "game" : "games"} like this one.`, "Showed the designer enemy set-ups that playtests had proven there. The story, names and dialogue are new."],
+    games: n, art: 0, sprites: 0, combinations: card.made.enemies.length,
+  };
+}
