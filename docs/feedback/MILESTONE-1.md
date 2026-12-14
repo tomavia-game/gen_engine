@@ -68,7 +68,7 @@ From `docs/FEEDBACK.md`, "Gates before every push to main". Results are filled i
 
 1. `main` is merged into the integration branch first. `main` holds only the SubQ fix series, which the integration branch already has through the evals stream with later changes on top: a trial merge showed no file where `main` has something the branch lacks (five files conflict, and in each the lines only `main` has are older versions of lines the round changed). The merge therefore records `main` as merged and keeps the branch's tree; this is checked again at the time of the push in case `main` moved.
 2. `evals/request` has no run line; `packages/pipeline/smoke-request` names no branch; `infra/ops-request.json` is unchanged (so the push starts no ops run).
-3. The push to `main` starts: the AWS deploy (it touches `packages/`, `infra/`, `library/`), CI, and one telemetry export (the push adds `telemetry/export-request`; with no play stored it reads nothing and commits nothing).
+3. The push to `main` starts: the AWS deploy (it touches `packages/`, `infra/`, `library/`), CI, and one telemetry export (the push adds `telemetry/export-request`; with no play stored it reads nothing and commits nothing). It also starts one run of the log workflow, because the push adds `.github/ops/logs-request.json` with the last request stored in it (how often the visual check ran on live jobs in the last day): read-only, at most 300 masked lines.
 4. When the deploy's annotations and `/api/health` are good, the site is deployed with `scripts/deploy-vercel.sh` (production) from the same commit.
 
 ## Checks on the live site, and who runs them
