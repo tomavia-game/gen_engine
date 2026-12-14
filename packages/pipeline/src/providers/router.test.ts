@@ -1,0 +1,58 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { S } from "../schema/builder";
+import { VirtualClock } from "../testing/fake";
+import { RefusalError, SchemaRejectedError } from "../util/retry";
+import { CostMeter } from "./cost";
+import { OpenAIProvider } from "./openai";
+import { createModels, errorClass, failureLine } from "./router";
+import type { JsonRequest } from "./types";
+
+const schema = S.obj({ title: S.str() }).json;
+const SECRET_PROMPT = "a game about a secret lighthouse";
+const req: JsonRequest = { role: "top", label: "brief", system: "sys", user: SECRET_PROMPT, schema, schemaName: "brief", timeoutMs: 60_000, noRetry: true };
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("failed model calls", () => {
+  it("names the class of a failure from the error alone", () => {
+    expect(errorClass(Object.assign(new Error("Unauthorized"), { status: 401 }))).toBe("HTTP 401");
+    expect(errorClass(Object.assign(new Error("Concurrent requests limit exceeded"), { status: 429 }))).toBe("HTTP 429");
+    expect(errorClass(new Error("Request was aborted."))).toBe("timeout");
+    expect(errorClass(Object.assign(new Error("x"), { name: "APIConnectionTimeoutError", message: "Request timed out." }))).toBe("timeout");
+    expect(errorClass(new RefusalError("declined"))).toBe("refusal");
+    expect(errorClass(Object.assign(new Error("brief: response incomplete (max_output_tokens)"), { stop: "incomplete:max_output_tokens" }))).toBe("unusable reply");
+    expect(errorClass(new Error("brief: reply was not valid JSON"))).toBe("unusable reply");
+    expect(errorClass(new SchemaRejectedError("compiled grammar is too large"))).toBe("schema rejected");
+    expect(errorClass(new Error("fetch failed"))).toBe("connection");
+    expect(errorClass(new Error("something else"))).toBe("error");
+  });
+
+  it("writes one line per failed call with who was asked and why, and nothing of the prompt, the reply or a key", async () => {
+    vi.spyOn(OpenAIProvider.prototype, "json").mockImplementation(async () => {
+      throw Object.assign(new Error(`Request was aborted. ${SECRET_PROMPT}`), { raw: "the reply so far" });
+    });
+    const lines: string[] = [];
+    const clock = new VirtualClock();
+    const models = createModels({ env: { MODEL_PRESET: "savant", SUBQ_API_KEY: "sk-very-secret" }, meter: new CostMeter(), clock, warn: (l) => lines.push(l) });
+    await expect(models.json(req)).rejects.toThrow(/aborted/);
+    expect(lines).toEqual(["[models] call failed: provider=subq model=subq-savant-1.4 role=top stage=brief ms=0 error=timeout"]);
+    expect(lines.join("")).not.toMatch(/secret|reply so far/);
+  });
+
+  it("stays silent for a call that succeeds, and defaults to console.warn", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const json = vi.spyOn(OpenAIProvider.prototype, "json").mockResolvedValue({ value: { title: "x" }, usage: { tokensIn: 1, tokensOut: 1, cachedIn: 0, cacheWrite: 0, images: 0 }, stop: "completed" });
+    const models = createModels({ env: { MODEL_PRESET: "savant" }, meter: new CostMeter(), clock: new VirtualClock() });
+    await models.json(req);
+    expect(warn).not.toHaveBeenCalled();
+    json.mockRejectedValue(Object.assign(new Error("Unauthorized"), { status: 401 }));
+    await expect(models.json(req)).rejects.toThrow();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("error=HTTP 401"));
+  });
+
+  it("formats the line", () => {
+    expect(failureLine({ provider: "openai", model: "gpt-image-2.6-sunburst", stage: "title_card", ms: 1234.6, err: new Error("x") })).toBe(
+      "[models] call failed: provider=openai model=gpt-image-2.6-sunburst role=- stage=title_card ms=1235 error=error",
+    );
+  });
+});
