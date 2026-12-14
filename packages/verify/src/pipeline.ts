@@ -97,6 +97,17 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         message: "No playtest stage ran, so ok reflects static checks only.",
       });
     }
+    // The bot won a game the solver calls unwinnable: one of the two models is wrong. Counted on its own
+    // (a note, not a verdict), so such disagreements can be found and fixed where they are.
+    const unreachable = report.issues.find((i) => i.code === "win.unreachable" && !i.fixed);
+    const botWon = report.playtests.find((p) => p.outcome === "won");
+    if (unreachable && botWon) {
+      report.issues.push({
+        code: "verify.solver_disagrees", severity: "info", path: "win",
+        message: `The ${botWon.skill}-skill bot won (seed ${botWon.seed}) a game the progression solver calls unwinnable: ${unreachable.message}`,
+        hint: "Check which model is wrong: the solver's order of events or the sim's.",
+      });
+    }
     // Contract: ok needs no errors and a winning playtest. Until playtests exist (or when skipped), static issues decide.
     report.ok = !hasErrors(report.issues) && (report.playtests.length === 0 || report.playtests.some((p) => p.outcome === "won"));
     report.ms = performance.now() - t0;

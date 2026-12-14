@@ -5,9 +5,9 @@
  * at voice and bad at remembering where the Brass Key is; code knows.
  */
 import type { GameSpec } from "@gen/spec";
-import { winNames } from "@gen/verify";
+import { isFoe, winNames } from "@gen/verify";
 import { truthOf } from "./comprehension";
-import { directionLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
+import { directionLine, foeLine, goalTemplate, itemEffect, stepPhrase } from "./templates";
 import { missionGiver } from "./open";
 
 type Spec = GameSpec;
@@ -28,7 +28,9 @@ export function characterBriefing(spec: Spec): string {
   for (const q of spec.quests) {
     // Open worlds: a mission's giver offers it on the map; their first line says the job, the place and the reward.
     const giver = missionGiver(spec, q);
-    if (giver && q.stages[0]) push(giver.id, `offers the mission "${q.title}" (accepted at their map marker): say its first step "${stepPhrase(spec, q.stages[0].objective)}" and what the player gets`);
+    // A first stage that is talking to the giver is done by accepting: the line says the step after it (#70: "Talk to Brakka... That is me").
+    const ask = giver ? q.stages.find((s) => !(s.objective.type === "talk" && s.objective.ref === giver.id)) : undefined;
+    if (giver && ask) push(giver.id, `offers the mission "${q.title}" (accepted at their map marker): say its first step "${stepPhrase(spec, ask.objective)}" and what the player gets`);
     // A talk stage completes when the player talks to that person; they then give the next step.
     q.stages.forEach((s, k) => {
       const next = q.stages[k + 1];
@@ -46,7 +48,9 @@ export function characterBriefing(spec: Spec): string {
       const goods = n.shop.map((s) => spec.items.find((i) => i.id === s.item)).filter((x): x is Spec["items"][number] => !!x);
       push(n.id, `sells ${goods.map((i) => `${i.name} (${itemEffect(spec, i.id)})`).join(", ")}: name them and say what each does`);
     }
-    if (!say.has(n.id)) {
+    // A foe (a boss in person, the rival, a hostile or law faction member) threatens; directions come from friends (#70).
+    if (!say.has(n.id) && isFoe(spec, n.id)) push(n.id, `is against the player: threaten or taunt in the first person, never give directions, e.g. "${foeLine(spec, n.id)}"`);
+    else if (!say.has(n.id)) {
       const here = spec.regions.find((r) => r.id === n.region);
       const i = spec.regions.findIndex((r) => r.id === n.region);
       const ahead = spec.regions[i + 1] ?? here;

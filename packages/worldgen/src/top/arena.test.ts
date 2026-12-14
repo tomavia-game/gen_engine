@@ -27,3 +27,22 @@ describe("top_arena: a boss after the waves (#68)", () => {
     expect(bossSpawns(none).map((s) => !!s.dormant)).toEqual([false]);
   });
 });
+
+describe("top_arena: pylons a defend stage names stand in the arena (#69)", () => {
+  const pylons = (spec: GameSpec) => {
+    const area = Object.values(buildWorld(spec, spec.meta.seed).areas)[0]!;
+    const arena = area.rooms.find((r) => r.beat === "waves")!.rect;
+    const inArena = (x: number, y: number) => x >= arena.x && x < arena.x + arena.w && y >= arena.y && y < arena.y + arena.h;
+    return area.spawns.filter((s) => s.kind === "object" && s.ref.startsWith("lantern_pumpkin")).map((s) => ({ ref: s.ref, x: s.x, y: s.y, inArena: inArena(s.x, s.y) }));
+  };
+
+  it("moves the defended pylon into the arena and leaves the others where they were", () => {
+    const before = pylons(pumpkinWatch());
+    expect(before.every((p) => !p.inArena)).toBe(true);
+    const spec = pumpkinWatch();
+    spec.quests[0]!.stages.splice(2, 0, { text: "Defend the West Lantern Pumpkin", objective: { type: "defend", ref: "lantern_pumpkin_west", to: "", n: 30 }, then: [] });
+    const after = pylons(spec);
+    expect(after.find((p) => p.ref === "lantern_pumpkin_west")!.inArena).toBe(true);
+    for (const p of after.filter((x) => x.ref !== "lantern_pumpkin_west")) expect(p).toEqual(before.find((x) => x.ref === p.ref));
+  });
+});

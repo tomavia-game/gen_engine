@@ -34,7 +34,7 @@ const namedPlace = (spec: Spec, id: string, name: string) => {
 };
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
 /** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
-const many = (n: number, name: string) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name)}`);
+const many = (n: number, name: string, siblings: readonly string[] = []) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name, siblings)}`);
 
 /** The instruction for an open-world objective, or "" for any other objective type. */
 export function openStepPhrase(spec: Spec, o: Objective): string {
@@ -64,7 +64,7 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       const obj = spec.objects.find((x) => x.id === o.ref || x.id.startsWith(`${o.ref}_`));
       const name = obj?.name || vehicle?.name || "targets";
       const where = obj ? placeName(spec, obj.at) || spec.regions.find((r) => r.id === obj.region)?.name || "" : "";
-      return `Destroy ${n > 1 ? many(n, name) : the(name)}${where ? ` at ${where}` : ""}`;
+      return `Destroy ${n > 1 ? many(n, name, spec.objects.map((x) => x.name ?? "")) : the(name)}${where ? ` at ${where}` : ""}`;
     }
     case "gather": {
       const grows = (spec.blocks ?? []).find((b) => b.drops.some((d) => d.item === o.ref) && b.regions.length);

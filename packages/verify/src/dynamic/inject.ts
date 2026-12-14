@@ -19,6 +19,11 @@ import { WorldKnowledge, type GateRef } from "./knowledge";
 import { dyn, issue, stageBudget, timed, placePath, worldFor } from "./shared";
 import type { Task } from "./types";
 
+/** Is the door (centre x, y; w by h tiles) within a tile of one of the area's gated exits? */
+export function doorInExit(area: BuiltWorld["areas"][string], x: number, y: number, w: number, h: number): boolean {
+  return area.exits.some((e) => !!e.gate && x + w / 2 >= e.rect.x - 1 && x - w / 2 <= e.rect.x + e.rect.w + 1 && y + h / 2 >= e.rect.y - 1 && y - h / 2 <= e.rect.y + e.rect.h + 1);
+}
+
 export interface InjectLimits {
   /** Simulated seconds per boss-phase check. */
   bossSeconds: number;
@@ -140,6 +145,9 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       if (!req) continue;
       const w = s.props?.w ?? 1;
       const h = s.props?.h ?? (side ? 3 : 1);
+      // A door standing in an exit: its far side is the next area, and the ground "beyond" it in this
+      // area is reached by walking round, which is no leak. The exit check below proves it.
+      if (doorInExit(area, s.x, s.y, w, h)) continue;
       const vertical = h >= w;
       const cy = side ? s.y : s.y;
       const pts: { x: number; y: number }[] = [];

@@ -379,8 +379,19 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       requestTransition(g, to, o.toAnchor || `from:${g.area.regionId}`);
     },
   },
-  /** A pickup object becomes a pickup entity (see spawnObject). */
-  pickup: { init() {} },
+  /**
+   * A pickup object becomes a pickup entity (see spawnObject). A hidden one stays an object until it is
+   * revealed; then this turns it into the item where it stood (the detective case: a clue a conversation
+   * reveals was lying in plain sight from the start, so the clue order broke).
+   */
+  pickup: {
+    init(g, e) {
+      const item = e.obj?.item ?? "";
+      const p = item ? spawnPickup(g, item, e.x, e.y, 1) : null;
+      if (p && e.uid) p.uid = e.uid;
+      g.remove(e);
+    },
+  },
   altar: {
     init(_g, e) {
       setAnim(e, e.obj!.used ? "on" : "off");
@@ -842,7 +853,9 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
   const props = sp.props ?? {};
   if (type === "pickup") {
     const item = props.item ?? def?.item ?? "";
-    return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+    // A hidden pickup waits, as a hidden object, for its reveal (the pickup impl's init turns it into the item).
+    const waits = (props.hidden ?? def?.hidden ?? false) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
+    if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
   }
   const impl = OBJECT_IMPLS[type];
   if (!impl) {
@@ -918,6 +931,7 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
   evt(g, e, "break");
   if (o.item) spawnPickup(g, o.item, e.x, e.y - (g.side ? 0.3 : 0), 1);
   g.remove(e);
+  g.signal("object_destroyed", e.ref, 0);
 }
 
 /** Force a door or object open or closed (rule actions). */

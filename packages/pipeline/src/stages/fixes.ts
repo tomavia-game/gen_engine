@@ -39,11 +39,14 @@ export function blocking(report: VerifyReport): Issue[] {
  * out does not block a game whose full playthrough the bot won, because that
  * playthrough already completed the same stage from the same state; the
  * replay only re-rolls the bot's route. Every other injection check (gates,
- * boss phases) still blocks.
+ * boss phases) still blocks. Only a whole playthrough counts as the win: a run
+ * replayed from the first boss (PlaytestResult.from) does not.
  */
 export function verdict(report: VerifyReport): { pass: boolean; played: boolean } {
   const played = report.playtests.length > 0;
-  const won = report.playtests.some((p) => p.outcome === "won");
+  // Only a whole playthrough proves the game: a run replayed from the first boss (`from: "boss"`, the
+  // balance re-check) shows the fights can be won with the final numbers, not that the game can be played through.
+  const won = report.playtests.some((p) => p.outcome === "won" && !p.from);
   const errs = blocking(report).filter((i) => !(won && i.code === "inject.quest_stage"));
   return { pass: !errs.length && (!played || won), played };
 }
