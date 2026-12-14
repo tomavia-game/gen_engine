@@ -196,6 +196,28 @@ describe("full flow", () => {
     }
   });
 
+  it("pages the gallery: newest first, `next` while older games exist, every game reachable once", async () => {
+    const { handler, deps } = makeTestServer();
+    for (let n = 1; n <= 7; n++) {
+      await deps.storage.putGame({ id: `pagegame0000000${n}`, title: `G${n}`, tagline: "", synopsis: "", view: "side", render: "2d", version: 1, specUrl: "", assetsUrl: "", thumbUrl: "", published: true, createdAt: n, publishedAt: 1000 + n, editTokenHash: "", jobId: "", draftKey: "", draftAssetsKey: "" });
+    }
+    const seen: string[] = [];
+    let before: number | undefined;
+    let pages = 0;
+    for (;;) {
+      const page = await body<{ games: GameRecord[]; next?: number }>(await handler(req("GET", `/api/games?limit=3${before ? `&before=${before}` : ""}`)));
+      seen.push(...page.games.map((g) => g.title));
+      pages++;
+      if (!page.next) break;
+      before = page.next;
+    }
+    expect(seen).toEqual(["G7", "G6", "G5", "G4", "G3", "G2", "G1"]);
+    expect(pages).toBe(3);
+    // Exactly a full last page has no `next`.
+    expect((await body<{ next?: number }>(await handler(req("GET", "/api/games?limit=7")))).next).toBeUndefined();
+    expect((await handler(req("GET", "/api/games?before=soon"))).status).toBe(400);
+  });
+
   it("a failed job makes no game", async () => {
     const { handler, deps } = makeTestServer();
     const orig = console.error;

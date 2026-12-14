@@ -16,7 +16,7 @@ import { takeRevisionLock } from "./revise/lock";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
 import { createTelemetryRoute } from "./telemetry";
-import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
+import { parseAnswers, parseBefore, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
@@ -360,8 +360,12 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
   async function listGames(url: URL): Promise<Response> {
     const limit = parseLimit(url.searchParams.get("limit"));
-    const games = await storage.listPublishedGames(limit);
-    return json(200, { games: games.map((g) => publicGame(g)) });
+    const before = parseBefore(url.searchParams.get("before"));
+    // One more than asked for tells whether an older page exists, without a second query.
+    const found = await storage.listPublishedGames(limit + 1, before);
+    const games = found.slice(0, limit);
+    const last = games[games.length - 1];
+    return json(200, { games: games.map((g) => publicGame(g)), ...(found.length > limit && last ? { next: last.publishedAt ?? last.createdAt } : {}) });
   }
 
   async function publishGame(id: string, request: Request, url: URL): Promise<Response> {

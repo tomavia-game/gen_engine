@@ -137,7 +137,8 @@ export interface Storage {
    */
   putGame(game: StoredGame): Promise<void>;
   /** Published games, most recently published first. */
-  listPublishedGames(limit: number): Promise<StoredGame[]>;
+  /** With `before`, only games first published before that time (ms): the next page of the gallery. */
+  listPublishedGames(limit: number, before?: number): Promise<StoredGame[]>;
 
   /** Games that were never published (drafts made before automatic publishing), in no particular order. */
   listDraftGames(limit: number): Promise<StoredGame[]>;

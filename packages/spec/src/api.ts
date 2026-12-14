@@ -11,7 +11,8 @@
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
  *   POST /api/games/:id/revise     { editToken, prompt }      -> { job, game }  revise a finished game (revision.ts)
- *   GET  /api/games?limit=n                                    -> { games } recently published
+ *   GET  /api/games?limit=n&before=t                           -> { games, next? } published games, newest first;
+ *                                                                 `next` (when older games exist) is the `before` of the next page
  *   GET  /api/health                                           -> ApiHealth
  */
 

@@ -163,6 +163,15 @@ What this shows and what it does not. The "Proven in similar games" set-ups were
 
 Decision: the default stays `PIPELINE_REFERENCES=art`. `all` may be considered only after an `all` arm runs against a library whose cards have a human verdict of `ok` (A's command for it is in its README, about $2.30); this stream's share cannot pay for that run any more (see Spend).
 
+### The gallery with many games (asked by the lead before round B)
+
+One headless pass on the merged tree with the fixture pipeline, 52 games made through the API in a minute (regional side and top, open worlds, mature games) and one failed job.
+
+- Found: the gallery page showed the newest 48 games and the API refused a limit over 50, so with every finished game published the older ones could no longer be reached from the gallery at all. Fixed: `GET /api/games?limit=n&before=t` returns `next` while older games exist (`Storage.listPublishedGames(limit, before)`; the AWS adapter also follows query pages now, which the reference library's check of live games needs past 1 MB), and the gallery shows 24 games a page with "Older games" and "Newest games" links. Checked in the browser: 24, 24 and 4 cards over three pages, 52 games reached, none twice.
+- Order is newest first by first publish, so a revision does not move a game. Cards show the view, the Mature tag (9 of 52 here), the difficulty label (all 52) and the writer's tag only for a non-default model. No broken images.
+- A failed job leaves no game, no listing and no card. Its job record still carries the `gameId` it was given at the start, which points at nothing; the page does not link to it.
+- Two games first published in the same millisecond at a page boundary could put one of them on neither page (the cursor is a time). It stays reachable by its link.
+
 ### What is proven, what is weak, what was not done
 
 Proven: the table above. Weak or open:
