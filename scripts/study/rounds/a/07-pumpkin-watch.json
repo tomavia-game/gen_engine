@@ -1,0 +1,15 @@
+{
+  "order": 7,
+  "slug": "pumpkin-watch",
+  "kind": "wave arena, automatic attacks, level-up choices, quick",
+  "prompt": "A survivor arena game. I am a scarecrow who has come alive to defend a pumpkin field through one long night. Crows, beetles and field rats come in bigger and bigger waves, my attacks fire by themselves, I pick one of three upgrades each time I level up, and the Harvest Moon Stag comes in the last wave.",
+  "answers": {
+    "view": "top",
+    "structure": "arena",
+    "combat": "hands_free",
+    "progression": "level_ups",
+    "length": "quick",
+    "difficulty": "standard",
+    "tone": "spooky"
+  }
+}

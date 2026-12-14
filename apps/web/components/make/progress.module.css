@@ -498,16 +498,16 @@
   }
 }
 
-/* What the build changed to make the game playable (Job.changes), shown once it is done. */
-/* One plain line from the playtests once verification has run (Job.playtest). */
-.playtest {
-  margin: 4px 0 0;
-  max-width: 68ch;
-  font-size: 0.98rem;
-  line-height: 1.45;
-  color: var(--parchment-200);
-  animation: fade-in 0.6s var(--ease-out) both;
+/* The creator's notes on a finished job (JobNotes, lib/notes.ts): one section per group. */
+.jobNotes {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
 }
+.changes[data-tone="changed"] {
+  border-left: 4px solid var(--seal-600);
+}
+/* One note section (what the build changed, what it reused, ...), shown once the game is done. */
 .changes {
   margin-top: 6px;
   padding: 16px 20px 14px;

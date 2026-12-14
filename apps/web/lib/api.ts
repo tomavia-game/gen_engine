@@ -201,6 +201,10 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     async postShots(id: string, shots: Shot[]): Promise<Job> {
       return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/shots`), json("POST", { shots }), "idempotent")).job;
     },
+    /** Tells the server this browser has loaded the draft and is rendering, so it waits up to SHOTS_LIMITS.slowWaitMs. No body. */
+    async postShotsStarted(id: string): Promise<Job> {
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/shots/started`), json("POST"), "idempotent")).job;
+    },
     /**
      * With the edit token (sent as `x-edit-token`, never in the URL) the record carries the
      * creator's `revisions`; without it the record is the public one.
@@ -218,6 +222,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     async reviseGame(id: string, body: ReviseGameRequest): Promise<{ job: Job; game: GameRecord }> {
       return request<{ job: Job; game: GameRecord }>(path(`/games/${enc(id)}/revise`), json("POST", body), "none");
     },
+    /** Only for a draft made before every finished game was published automatically (version 0). */
     async publishGame(id: string, editToken: string): Promise<GameRecord> {
       return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/publish`), json("POST", { editToken }), "idempotent")).game;
     },

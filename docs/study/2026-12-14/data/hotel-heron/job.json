@@ -1,0 +1,610 @@
+{
+  "id": "6dgdwnx5jn7si66z",
+  "status": "done",
+  "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+  "summary": "A snowed-in seaside hotel mystery where you question six guests, search rooms for clues, expose lies, and make a final accusation that decides the ending.",
+  "questions": [
+    {
+      "id": "view",
+      "text": "How should we look at the world?",
+      "options": [
+        {
+          "id": "side",
+          "label": "From the side",
+          "hint": "Run and jump across platforms, like a storybook seen edge-on."
+        },
+        {
+          "id": "top",
+          "label": "From above",
+          "hint": "Roam in every direction through towns, fields and dungeons."
+        }
+      ],
+      "default": "top",
+      "kind": "one",
+      "group": "World",
+      "help": "Side view means jumping across stages; top view means roaming in every direction.",
+      "advanced": true
+    },
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "story_adventure",
+          "label": "A story with choices",
+          "hint": "Meet characters, help them, and make a choice the ending remembers."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        },
+        {
+          "id": "run_and_gun",
+          "label": "Blast your way forward",
+          "hint": "Non-stop shooting through stages that end in huge bosses."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        }
+      ],
+      "default": "story_adventure",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "structure",
+      "text": "How should the world be laid out?",
+      "options": [
+        {
+          "id": "stages",
+          "label": "A journey of stages",
+          "hint": "One place after another, each with its own look and challenge."
+        },
+        {
+          "id": "connected",
+          "label": "One connected world",
+          "hint": "Places link together and new powers open old paths."
+        },
+        {
+          "id": "town_and_dungeons",
+          "label": "A town and dungeons",
+          "hint": "A home base with people to meet, and dangerous places nearby."
+        },
+        {
+          "id": "runs",
+          "label": "Short runs",
+          "hint": "A fresh run every time through chains of rooms."
+        },
+        {
+          "id": "arena",
+          "label": "One big arena",
+          "hint": "Hold out in one place as things get wilder."
+        },
+        {
+          "id": "bosses",
+          "label": "Just the bosses",
+          "hint": "Skip the walking: fight one big boss after another."
+        },
+        {
+          "id": "open_world",
+          "label": "A big open world",
+          "hint": "One seamless world to roam, with missions to take and a final goal."
+        }
+      ],
+      "default": "town_and_dungeons",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides how the places connect and how many there are.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "story",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "rich",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Spooky",
+          "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Bittersweet",
+          "hint": "A quiet, wistful journey with a hopeful ending."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi",
+          "hint": "Glowing cities, space stations and synth music."
+        }
+      ],
+      "default": "mysterious",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing.",
+      "advanced": true
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "farming",
+          "label": "Farming",
+          "hint": "Plant seeds and harvest crops."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,secrets,bystanders,companions,animals",
+      "kind": "many",
+      "max": 13,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 2470
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 7
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 18078
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 15583
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 40442
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 21344
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25115
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Pearls in the Snow",
+    "tagline": "Question six hotel guests, search their rooms, and accuse the pearl thief in the Dining Room.",
+    "cast": [
+      "Inspector Wren",
+      "Mrs. Hale",
+      "Lady Vane",
+      "Captain Holt",
+      "Dr. Pell",
+      "Mr. Finch"
+    ],
+    "regions": [
+      "Grand Lobby",
+      "Guest Wing",
+      "Frozen Garden",
+      "Cold Cellar",
+      "Dining Room"
+    ],
+    "notes": [
+      "Show the right clue and a guest's lie falls apart",
+      "Every caught lie unlocks a new locked room",
+      "Accuse the wrong guest and the thief walks free"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/4gixj8nngmt8qhwy/a/5c9fad9262-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.0434,
+    "tokensIn": 291314,
+    "tokensOut": 24238,
+    "images": 2
+  },
+  "mature": {
+    "themes": [
+      "police"
+    ],
+    "confirmed": false
+  },
+  "createdAt": 1797231939580,
+  "updatedAt": 1797232071836,
+  "answers": {
+    "view": "top",
+    "genre": "story_adventure",
+    "structure": "town_and_dungeons",
+    "camera": "chase",
+    "size": "M",
+    "progression": "story",
+    "length": "standard",
+    "narrative": "rich",
+    "tone": "mysterious",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "review": true,
+  "gameId": "4gixj8nngmt8qhwy",
+  "plan": {
+    "title": "Pearls in the Snow",
+    "pitch": "Question six hotel guests, search their rooms, and accuse the pearl thief in the Dining Room. You are the sharp-eyed inspector who notices everything and catches every liar with proof.",
+    "loop": "Search rooms for clues, then show a clue to the guest it contradicts. Each caught lie unlocks a new room.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Grand Lobby",
+        "about": "Meet Mrs. Hale and the guests and learn to show clues; see the empty safe."
+      },
+      {
+        "name": "Guest Wing",
+        "about": "Search rooms while the Night Porter patrols; each caught lie unlocks the next door."
+      },
+      {
+        "name": "Frozen Garden",
+        "about": "Cross the storm past gulls and the Bell Hound to find the Wet Ticket and Storm Lantern."
+      },
+      {
+        "name": "Cold Cellar",
+        "about": "Sneak in the dark with your lantern past steam valves and find the frozen pearls."
+      },
+      {
+        "name": "Dining Room",
+        "about": "Gather all six guests and accuse one; your proof decides the ending."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Inspector Wren",
+        "role": "You",
+        "about": "A calm, patient inspector stranded by the blizzard who trusts proof over gossip."
+      },
+      {
+        "name": "Mrs. Hale",
+        "role": "quest giver",
+        "about": "The anxious hotel owner asks you to find her Pearl Necklace; she secretly fears it was never real."
+      },
+      {
+        "name": "Lady Vane",
+        "role": "suspect",
+        "about": "A proud actress who lies about touching the safe to hide that she borrowed the pearls for a photo."
+      },
+      {
+        "name": "Captain Holt",
+        "role": "suspect",
+        "about": "A gruff sea captain who lies about staying in, because he was checking his boat."
+      },
+      {
+        "name": "Dr. Pell",
+        "role": "suspect and helper",
+        "about": "A tired doctor who warns you about the Night Porter's rounds and hides a gambling debt."
+      },
+      {
+        "name": "Mr. Finch",
+        "role": "culprit",
+        "about": "A polite jeweller who swapped the pearls for glass and froze the real ones in the Cold Cellar."
+      },
+      {
+        "name": "Mrs. Oduya",
+        "role": "suspect",
+        "about": "A birdwatcher who saw a lantern in the cellar window but lies to protect a friend."
+      },
+      {
+        "name": "Mr. Bram",
+        "role": "suspect",
+        "about": "A cheerful cook who lies about the cellar key because he sneaks extra cake there."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Mrs. Hale finds her safe empty and begs you to find the Pearl Necklace."
+      },
+      {
+        "title": "Part 2",
+        "about": "Caught lies reveal small secrets: Lady Vane borrowed the pearls, Holt visited his boat."
+      },
+      {
+        "title": "Part 3",
+        "about": "The Fake Pearl shows the necklace in the safe was glass all along."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Ledger Page points to Mr. Finch; the Cellar Key leads below."
+      },
+      {
+        "title": "Part 5",
+        "about": "You find the real pearls frozen in the Ice Room."
+      },
+      {
+        "title": "Part 6",
+        "about": "In the Dining Room you accuse one guest; the truth or a mistake ends the night."
+      }
+    ],
+    "systems": [
+      "Search rooms for clues, then show a clue to the guest it contradicts. Each caught lie unlocks a new room."
+    ],
+    "minutes": 14
+  },
+  "planRound": 0,
+  "changes": [
+    "Cut to make the game playable: The Storm Lantern grants light to search the dark Cold Cellar.",
+    "A quest was cut to make the game playable: \"Catch Captain Holt's Lie\"."
+  ]
+}

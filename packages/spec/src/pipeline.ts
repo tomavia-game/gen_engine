@@ -54,6 +54,12 @@ export interface PipelineHost {
    * that already exist). The server stores the card of a new version itself when it publishes.
    */
   saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
+  /**
+   * Play data (stream H): the raw JSON of the committed `telemetry/` files the pipeline may use,
+   * each parsed with its `parse…` on the pipeline's side. Optional: a host without it, or one that
+   * returns null, gives a run with no play data, exactly as before play data existed.
+   */
+  playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null>;
 }
 
 export interface IntakeOutput {

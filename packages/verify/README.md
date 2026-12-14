@@ -134,22 +134,29 @@ The bots decide what to do; `src/dynamic/human/` changes how well and how fast i
 
 Hooks in the bots, all inert without `BotOptions.human`: `Bot.step` (inputs pass through the hands, except inside forward-model trials), the wait before a dialogue line is advanced and the pause when the HUD's instruction changes (`bot.ts`), noticing and reaction by familiarity (`combat.ts`), the sometimes second-best dodge (`dodge.ts`), the mistimed jump that costs a fall's time and a retry (`nav-side.ts`).
 
-What passes (per boss, `HUMAN_PASS[difficulty]`): at least `winShare` of the seeds win within the tries measured, the usual winning try lies in `tries`, and the winning attempt is not far beyond `seconds`. Outside it, health is steered against the profile's own kill time and damage against what a first attempt should cost (`firstLoss`); the best measurement is kept. Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`), so the result is the same on any machine. Codes: `human.boss_hard` (error: the pipeline's ladder softens the boss), `human.boss_trivial`, `human.balanced`, `human.region_hard`, `human.jump_tight`, `human.timer_tight`, `human.over_budget`, `human.stuck`, `human.unproven`.
+What passes (per boss, `HUMAN_PASS[difficulty]`): at least `winShare` of the seeds win within the tries measured, the usual winning try lies in `tries`, and the winning attempt is not far beyond `seconds`. Outside it, health is steered against the profile's own kill time and damage against what a first attempt should cost (`firstLoss`); the best measurement is kept. Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`), so the result is the same on any machine. Codes: `human.boss_hard` (error: the pipeline's ladder softens the boss), `human.boss_trivial`, `human.balanced`, `human.region_hard`, `human.jump_tight`, `human.timer_tight`, `human.over_budget`, `human.stuck`, `human.unproven`, `human.calibrated` (info: the profile was adjusted to real play; which parameters moved and by what factor).
 
 Scripts: `scripts/human-table.ts` (games at each difficulty: tries, seconds, multipliers, time spent) and `scripts/bitbounce-repro.ts` (the boss that started this, fought by the old bots and the profiles).
 
 ## Calibration from real play
 
-The human profiles (`HUMAN` in `@gen/spec` tuning; the model in `src/dynamic/human/`) come from research. When the telemetry export has written a calibration file from real play, `calibrate(profile, difficulty, cal)` in `src/dynamic/human/calibrate.ts` nudges the difficulty's profile toward what people did. The file is optional: without it, or with nothing usable in it, `calibrate` returns the profile it was given. Verify reads no files: the caller parses the JSON and passes it through `loadCalibration(json)`, which returns `undefined` (never throws) for anything that is not a version 1 calibration and drops single malformed entries or unknown keys.
+The human profiles (`HUMAN` in `@gen/spec` tuning; the model in `src/dynamic/human/`) come from research. Stream H's telemetry export writes `telemetry/calibration.json` at the repository root (`Calibration` in `packages/spec/src/telemetry.ts`, parsed with `parseCalibration`; committed empty until there is play data). `calibrate(profile, difficulty, cal)` in `src/dynamic/human/calibrate.ts` nudges the difficulty's profile toward what people did. Without a file, with the empty file, or with nothing usable in it, `calibrate` returns the very profile object it was given, so verification is unchanged.
 
-The shape is `PlayCalibration` in `packages/spec/src/human.ts`:
+Verify reads no files and imports nothing from `telemetry/`: the pipeline gets the file from its host (`PipelineHost.playData()`, stream H's one optional method for the committed play-data files; the server's host is H's to implement), parses it, and passes it as `options.human.calibration` to every full verification when it has data (`packages/pipeline/src/calibration.ts`, used by `verifyFull` in `stages/repair.ts`). `PIPELINE_TELEMETRY=0` switches that off; a caller that set `human.off` or its own `human.calibration` keeps its choice. A host without `playData` (the fake host, the identity test's) gives a run exactly as before.
+
+Of H's file only the simple blocks are read (`fromTelemetry(cal, difficulty)`; typed structurally as `CalibrationBlocks`, so the reader compiles whether or not this branch's `Calibration` declares them yet). H fills them only above its own sample floors:
 
 ```ts
-{ version: 1, sessions: 412,
-  pace:   { go: { ratio: 1.2, n: 80 }, talk: { ratio: 0.9, n: 40 }, boss: { ratio: 1.3, n: 35 } },  // people's time / the profile's, per kind of step
-  bosses: { standard: { wonByAttempt: [0.3, 0.3, 0.2], quit: 0.2, n: 55 } },                         // share of boss fights won at try 1, 2, 3..., and abandoned
-  falls:  { relaxed: { per10min: 0.7, n: 33 } } }                                                     // falls outside boss fights per ten minutes
+{ sessions: 412,
+  pace:               { go: { ratio: 1.2, n: 80 }, talk: { ratio: 0.9, n: 40 } },      // people's time over the proving profile's, per kind of step
+  paceByDifficulty:   { standard: { go: { ratio: 1.1, n: 50 } } },                      // the same for one difficulty; preferred when the game's has an entry
+  bossesByDifficulty: { standard: { wonByAttempt: [0.3, 0.3, 0.2, 0, 0, 0, 0, 0], quit: 0.2, n: 55 } },  // share of fights won AT try 1..8 (not cumulative), never won
+  fallsByDifficulty:  { relaxed: { per10min: 0.7, n: 33 } } }                           // falls outside boss fights per ten minutes
 ```
+
+A pace ratio is people over the profile that proved that game (H takes the profile's side from `GameBundle.human`; a game without it gives no ratio), so it is used as it is: 1 means the profile is right. `scripts/pace-table.ts` measures how far each profile is from the mid-skill bot per kind of step (for information; the numbers are in `docs/feedback/streams/g-difficulty.md`). Malformed entries are dropped one by one and nothing throws.
+
+When the human stage's profile moved, it adds an info issue `human.calibrated` listing each parameter and its factor (`calibrationShift(before, after)`).
 
 The kind of step of a quest stage is `paceKind(objectiveType, { boss })` from `@gen/spec` (every objective type maps onto one of nine kinds). The rules:
 
@@ -158,7 +165,7 @@ The kind of step of a quest stage is `paceKind(objectiveType, { boss })` from `@
 - `bosses[difficulty]`: the mean tries people took (an abandoned fight counts as the profile's patience plus one) over the middle of `HUMAN_PASS[difficulty].tries`. Its square root multiplies `learnExposures` and divides the first-sight `notice` and `dodgeSkill` (never above the learned values).
 - `falls[difficulty]`: people's falls over `HUMAN_FALLS_PER_10MIN[difficulty]`; its square root scales `timingSd` and `lapsePerMinute`.
 
-Every rule is monotonic: people slower or worse than the profile make it slower or worse. Tests: `calibrate.test.ts`.
+Every rule is monotonic: people slower or worse than the profile make it slower or worse. Tests: `calibrate.test.ts` (rules and reader), `calibrated.test.ts` (the stage), and `packages/pipeline/src/calibration.test.ts` (the host seam, and H's aggregator output read by the model; that part runs once H's branch is merged).
 
 ## Commands
 

@@ -10,13 +10,14 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 
 | File | Does |
 |---|---|
-| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/revise`, `POST /api/games/:id/publish`, `POST /api/games/:id/controls`, and `GET /api/files/<key>` with local storage |
+| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `POST /api/jobs/:id/shots/started`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/revise`, `POST /api/games/:id/publish` (only for drafts made before automatic publishing), `POST /api/games/:id/controls`, and `GET /api/files/<key>` with local storage |
 | `config.ts` | Every setting, read from the environment once |
 | `models.ts` | The job's model choice: which choice a new job really gets, and the `PipelineHost.env` for it |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
-| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one, and the playtests' sentence for the chosen difficulty as `job.playtest` (`playtestOf`, from `report.human`); never throws |
+| `publish.ts` | `publishVersion`: the one function that turns a finished bundle into the next published version of a game (versioned copy, record, gallery listing, reference card) |
+| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, publishes the finished game with `publishVersion`, stores what it reused from similar games as `job.reuse`, the playtests' sentence for the chosen difficulty as `job.playtest` (`playtestOf`, from `report.human`), and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
 | `jobs/revise.ts` | `runRevisionJob`: runs `pipeline.runRevision` for a revision job, publishes a proved result through `publishVersion` (or replaces an old private draft in place) and records the history; any other outcome leaves the game untouched; never throws |
 | `revise/lock.ts` | The per-game revision lock, a time-bucketed atomic counter |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
@@ -72,6 +73,7 @@ The lock (`revise/lock.ts`) is `revlock#<gameId>#<floor(now / 20 min)>`: a reque
 | `ALLOWED_ORIGIN` | empty | Comma-separated origins for the handler's CORS; empty disables it |
 | `TRUST_FORWARDED_FOR` | true locally, false otherwise (the stack sets true) | Use `X-Forwarded-For` for the client IP |
 | `SHOTS_WAIT_MS`, `SHOTS_POLL_MS` | 25000, 1000 | How long the visual check waits for client screenshots |
+| `SHOTS_SLOW_WAIT_MS` | 90000 | Once the browser has posted `/shots/started`: how long, from the request, the check keeps waiting (defaults from `SHOTS_LIMITS` in `@gen/spec`) |
 | `DATA_DIR`, `LIBRARY_DIR`, `PUBLIC_BASE_URL`, `PORT` | `.data/`, `library/`, `http://localhost:<PORT>`, 3000 | Local storage |
 | `AWS_REGION`, `TABLE_NAME`, `BUCKET_NAME`, `CDN_BASE`, `WORKER_FUNCTION_NAME` | `us-east-2` | AWS storage and launcher (set by the stack) |
 | `FAKE_PIPELINE_STEP_MS` | | Step delay of the fixture pipeline |

@@ -245,6 +245,7 @@ export const CODES = {
   "human.over_budget": { severity: "warn", desc: "The human profile needed much longer than the game's stated length." },
   "human.stuck": { severity: "warn", desc: "The human profile's whole playthrough did not finish although the mid-skill bot's did." },
   "human.unproven": { severity: "info", desc: "Part of the human stage did not run for lack of time; what ran is in report.human." },
+  "human.calibrated": { severity: "info", desc: "The difficulty's human profile was adjusted to real play (telemetry/calibration.json); the message lists which parameters moved and by what factor." },
 
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },

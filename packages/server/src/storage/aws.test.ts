@@ -163,10 +163,9 @@ describe("AwsStorage", () => {
     expect(readJson<GameBundle>(pub.game.specUrl).spec.meta.title).toBe("The Last Lantern Route");
     expect(ddb.items.get(`game#${done.gameId}|game`)).toMatchObject({ gsi1pk: "published", ver: 1 });
 
-    // The publish route (for older drafts) makes the next version through the same function.
+    // The publish route (for older drafts) leaves a published game as it is.
     const again = (await (await handler(req("POST", `/api/games/${done.gameId}/publish`, { editToken: token }))).json()) as { game: GameRecord };
-    expect(again.game.specUrl).toBe(`https://cdn.example/games/${done.gameId}/v2/bundle.json`);
-    expect(ddb.items.get(`game#${done.gameId}|game`)?.ver).toBe(2);
+    expect(again.game.version).toBe(1);
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.id)).toEqual([done.gameId]);
@@ -179,6 +178,20 @@ describe("AwsStorage", () => {
     ddb.items.delete("shots#job1|~done");
     expect(await storage.getShots("job1")).toBeNull();
     await storage.deleteShots("job1");
+    expect(ddb.items.size).toBe(0);
+  });
+
+  it("keeps the started mark beside the shots, out of them, and clears it with them", async () => {
+    const { ddb, storage } = setup();
+    expect(await storage.getShotsStarted("job1")).toBe(false);
+    await storage.putShotsStarted("job1");
+    expect(await storage.getShotsStarted("job1")).toBe(true);
+    expect(await storage.getShots("job1")).toBeNull();
+    await storage.putShots("job1", [{ label: "a", dataUrl: SHOT }]);
+    await storage.putShotsStarted("job1");
+    expect(await storage.getShots("job1")).toEqual([{ label: "a", dataUrl: SHOT }]);
+    await storage.deleteShots("job1");
+    expect(await storage.getShotsStarted("job1")).toBe(false);
     expect(ddb.items.size).toBe(0);
   });
 

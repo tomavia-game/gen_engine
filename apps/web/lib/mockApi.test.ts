@@ -39,11 +39,46 @@ describe("mock API", () => {
     expect(j.status).toBe("done");
     expect(j.pct).toBe(100);
 
-    const game = (await call("GET", `/games/${j.gameId}`)).body.game as { published: boolean };
-    expect(game.published).toBe(false);
-    expect((await call("POST", `/games/${j.gameId}/publish`, { editToken: "nope" })).status).toBe(403);
-    const pub = await call("POST", `/games/${j.gameId}/publish`, { editToken: job.editToken });
-    expect((pub.body.game as { published: boolean }).published).toBe(true);
+    // Every finished game is published when its job finishes: version 1, listed in the gallery.
+    const game = (await call("GET", `/games/${j.gameId}`)).body.game as GameRecord;
+    expect(game.published).toBe(true);
+    expect(game.version).toBe(1);
+    const listed = (await call("GET", "/games?limit=60")).body.games as GameRecord[];
+    expect(listed.map((g) => g.id)).toContain(j.gameId);
+    expect(j.reuse).toBeUndefined();
+  });
+
+  /** Walks a job with the given prompt to done and returns it (fake clock). */
+  async function finish(prompt: string): Promise<{ job: Job; editToken: string }> {
+    const created = (await call("POST", "/jobs", { prompt })).body.job as Job;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const t0 = Date.now();
+    await call("POST", `/jobs/${created.id}/start`, { answers: {} });
+    vi.setSystemTime(t0 + 30_000);
+    await call("GET", `/jobs/${created.id}`);
+    await call("POST", `/jobs/${created.id}/shots`, { shots: [] });
+    vi.setSystemTime(t0 + 60_000);
+    const job = (await call("GET", `/jobs/${created.id}`)).body.job as Job;
+    expect(job.status).toBe("done");
+    return { job, editToken: created.editToken! };
+  }
+
+  it("keeps the publish route for an old draft made before automatic publishing", async () => {
+    const { job, editToken } = await finish("A tiny knight climbs a frozen mountain [draft]");
+    const draft = (await call("GET", `/games/${job.gameId}`)).body.game as GameRecord;
+    expect(draft).toMatchObject({ published: false, version: 0 });
+    expect(((await call("GET", "/games?limit=60")).body.games as GameRecord[]).map((g) => g.id)).not.toContain(job.gameId);
+    expect((await call("POST", `/games/${job.gameId}/publish`, { editToken: "nope" })).status).toBe(403);
+    const pub = (await call("POST", `/games/${job.gameId}/publish`, { editToken })).body.game as GameRecord;
+    expect(pub).toMatchObject({ published: true, version: 1 });
+    expect(((await call("GET", "/games?limit=60")).body.games as GameRecord[]).map((g) => g.id)).toContain(job.gameId);
+  });
+
+  it("reports what a finished game reused from similar games", async () => {
+    const { job } = await finish("A tiny knight climbs a frozen mountain [reuse]");
+    expect(job.reuse?.lines.length).toBeGreaterThan(0);
+    expect(job.reuse?.games).toBeGreaterThan(0);
+    expect(job.summary).not.toMatch(/\[reuse\]/);
   });
 
   it("asks the difficulty up front; the answer reaches the game record and the playtest line", async () => {
@@ -64,7 +99,7 @@ describe("mock API", () => {
     vi.setSystemTime(t0 + 40_000);
     j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
     expect(j.status).toBe("done");
-    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our new player /) });
+    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our newcomer /) });
     const game = (await call("GET", `/games/${j.gameId}`)).body.game as { difficulty?: string };
     expect(game.difficulty).toBe("relaxed");
   });

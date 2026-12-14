@@ -188,9 +188,9 @@ export const HUMAN: Record<HumanProfileId, HumanProfile> = {
 
 /** When a game is right for its difficulty, as its profile plays it. */
 export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
-  relaxed: { tries: [1, 2], seconds: [20, 90], winShare: 0.66, trivialHpLost: 10, firstLoss: 55, regionFalls: 0.5 },
-  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, firstLoss: 80, regionFalls: 1 },
-  tough: { tries: [1, 5], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, firstLoss: 105, regionFalls: 2 },
+  relaxed: { tries: [1, 2], seconds: [20, 90], winShare: 0.66, trivialHpLost: 10, firstTry: [0.6, 1], firstLoss: 55, regionFalls: 0.5 },
+  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, firstTry: [0.3, 0.7], firstLoss: 80, regionFalls: 1 },
+  tough: { tries: [1, 5], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, firstTry: [0, 0.4], firstLoss: 105, regionFalls: 2 },
 };
 
 /** Bot seeds per measured fight, and the wall-clock budget of the human stage (ms). */

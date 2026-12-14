@@ -90,12 +90,40 @@ No story text by construction: the card type has no field for a name or a line. 
 - The card index is a DynamoDB partition, not a file on S3: no read-modify-write of a shared file, and no infrastructure change. One Query reads all cards; at about 8 KB a card this is fine for thousands of games, and the listing can move behind a vector index later without changing the seam.
 - The pipeline builds the card and the server stores it, so a failed job leaves no card and the server never imports pipeline code outside its one seam.
 
+### Evidence (rows of docs/feedback/ACCEPTANCE.md)
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 5.1 | Handler tests on local storage and on DynamoDB/S3 fakes; the web flow with the fixture pipeline in a headless browser (`apps/web/scripts/auto-gallery-check.mjs`) | A finished job's game is `published: true, version 1` and listed with no publish step; a failed job leaves no game, listing or card; six racing publishes get versions 2 to 7, each with its own bundle. Browser: the ready line says the game is in the gallery, the play page has no Publish button, `/gallery` lists the game. Not yet shown on the live site (needs the deploy). | `packages/server/src/api.test.ts`, `publish.test.ts`, `storage/aws.test.ts`, `backfill.test.ts` |
+| 5.2 | Card and pack tests on the four fixtures; end-to-end runs with the fake model layer; a real-model pair on the OpenAI stand-ins with a local library (`gen.ts --refs`) | Every published game gets a card (new ones at publish, older ones lazily). Real pair: game A "a side-scrolling platformer where a small robot climbs a clock tower..." left a card; game B (same idea, other words) scored 0.93 against it and its job says: "Looked at 1 published game like this one. Used art that already worked there for 1 character or object. Used the same ground and scenery art for 42 parts of the world. Showed the designer set-ups that playtests had proven there. The story, names and dialogue are new." 14 set-ups were offered; B's first three enemies have A's archetypes and tiers (walker 1/1/1, flyer 1/2/1, charger 3/4/2), and B kept four enemies where A had six. | `packages/pipeline/src/reference/*.test.ts`; `docs/feedback/evidence/f-gallery/` (summaries, B's reuse note, A's card) |
+| 5.3 | `reference/e2e.test.ts`, "the request wins over a reference that contradicts it" | With a close card whose set-ups are the opposite of the request (all brutes at tier 5, another boss, sprites described as something else), the designer is shown the block with "The creator's request and choices always win over them", the shipped game's enemies, bosses, regions, quests, dialogue and text equal those of a run with no library, and no sprite is reused. | `packages/pipeline/src/reference/e2e.test.ts` |
+| 5.4 | Type and fixture tests; the end-to-end test; the real pair with a control run | The card type has no field for a name or a line; on all four fixtures no name, id or text line of the game is in any card string; the prompt block holds ids and tiers only (a planted name in look tags is never printed). Real pair: titles, synopses, quests and dialogue differ; A and B share the hero name "Nib" and the place name "Weight Shaft". A's card holds neither (checked by search), and a control run of B's prompt with no library also named its hero "Nib" (and reused "Ada" and "Winder Row" from B): the same model given nearly the same request picks the same names by itself. | `reference/card.test.ts`, `block.test.ts`, `e2e.test.ts`; `evidence/f-gallery/pair-*-summary.txt` |
+| 5.5 | `similarity.test.ts`, `e2e.test.ts`; the real pair's third game | A side platformer against a library of an open-world city and a top-view dungeon: no pack. Real: game C "a cozy top-down farming village adventure..." against a library holding A and B: no reuse note, no reference line in its log, nothing reused. | same |
+| 7.4 | `reference/people.test.ts` on a non-empty index | With play data, an equally close game people finished ranks above one they left; low-confidence rows, unknown games, the empty file and an unreadable file change nothing; play data never lifts a game over the threshold. | `packages/pipeline/src/reference/people.ts`, `people.test.ts` |
+
 ### Log
 
 - 2026-12-14: M1 landed: `publishVersion`, automatic publishing, conditional game writes and card storage in both adapters, 52 server tests (versions under six racing publishes, a failed job makes no game, an old draft stays private until published).
+
+- 2026-12-14: old drafts: `publishDrafts` and `scripts/publish-drafts.ts` (dry run by default) and the `publishDrafts` key of `infra/ops-request.json`; tested on local storage, not run against the live stack. Whether old drafts should be published is left to the owner.
+- 2026-12-14: workers W1 (web flow), W2 (cards, similarity, pack) and W3 (asset reuse, prompt block, reuse note) merged; the lead wired the check into `run.ts`, added lazy cards for already published games, ranking by play data, and `docs/REFERENCES.md`.
+- 2026-12-14: the publish route returns an already published game unchanged; the ops workflow deletes a removed game's card; `publishVersion` keeps unknown record fields (E's revision count survives D's and G's publishes).
+
+### What is proven, what is weak, what was not done
+
+Proven: the table above. Weak or open:
+
+- **Not on the live site yet.** Everything was run locally; row 5.1's live check and the first lazy cards for the two live games happen after the deploy. The `publishDrafts` workflow steps have never run in Actions.
+- **Claude was not used for the pair.** The real-model pair ran on the OpenAI stand-ins (the default local routing). A smoke-workflow run on Claude with a library would need the smoke script to keep one; `smoke.ts` has no `--refs` yet.
+- **Same names from the same model.** Two close requests can get the same hero name with or without a library (see 5.4). References do not cause it and cannot prevent it without putting names on cards, which the design forbids. A fix would be a per-request variation in the brief stage; it is outside this stream.
+- **Reuse was modest in the real pair**: one entity's art and no sprite (the library already had good matches, so A generated no sprites to reuse). Sprite reuse is proven only with the fake model layer, where the library is empty.
+- **The model's art shortlist** shows a proven asset first without labelling it; vehicle and pedestrian slots do not get proven-art matching.
+- **`bundle.human`** (stream G's per-difficulty proof) is not read into cards yet.
 
 ### Spend
 
 | When | What | USD |
 |---|---|---|
-| | running total | 0.00 |
+| 2026-12-14 | Real-model pair on the OpenAI stand-ins: game A $0.63, game B $0.72, game C $0.60, control run of B without a library $0.50 | 2.45 |
+| 2026-12-14 | About 15 embedding calls (worker's measurements and the pair) | under 0.01 |
+| | running total | 2.46 |

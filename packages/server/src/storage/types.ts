@@ -80,9 +80,16 @@ export interface Storage {
   /** Published games, most recently published first. */
   listPublishedGames(limit: number): Promise<StoredGame[]>;
 
+  /** Games that were never published (drafts made before automatic publishing), in no particular order. */
+  listDraftGames(limit: number): Promise<StoredGame[]>;
+
   putShots(jobId: string, shots: Shot[]): Promise<void>;
   getShots(jobId: string): Promise<Shot[] | null>;
+  /** Clears the shots and the started mark. */
   deleteShots(jobId: string): Promise<void>;
+  /** The client's "I have loaded the draft and am rendering" mark (POST /shots/started); no free text. */
+  putShotsStarted(jobId: string): Promise<void>;
+  getShotsStarted(jobId: string): Promise<boolean>;
 
   /** Atomically adds `by` to a counter and returns the new value. Counters expire after `ttlSeconds`. */
   addToCounter(name: string, by: number, ttlSeconds: number): Promise<number>;

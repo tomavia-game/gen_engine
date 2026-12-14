@@ -16,3 +16,6 @@ tmp/
 # Agent worktrees (local working copies of feature branches)
 .claude/worktrees/
 .data/
+
+# Study harness output (bundles, screenshots, edit tokens)
+study-runs/

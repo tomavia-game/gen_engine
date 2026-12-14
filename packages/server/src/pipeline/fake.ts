@@ -78,7 +78,7 @@ const FAKE_EASY = /\b(easy|relaxing|cosy|cozy|for (a |my )?(kid|child))\b/i;
 
 const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
 const LEVEL_WORD: Record<Difficulty, string> = { relaxed: "relaxed", standard: "balanced", tough: "tough" };
-const PLAYER_WORD: Record<Difficulty, string> = { relaxed: "our new player", standard: "our average player", tough: "our practised player" };
+const PLAYER_WORD: Record<Difficulty, string> = { relaxed: "our newcomer", standard: "our average player", tough: "our practised player" };
 
 /**
  * A stand-in for what the human stage of verification reports (VerifyReport.human), so the bundle, the
@@ -89,8 +89,8 @@ export function fakeHumanReport(spec: GameSpec): HumanReport {
   const boss = spec.bosses[spec.bosses.length - 1];
   const tries = difficulty === "relaxed" ? 1 : difficulty === "standard" ? 2 : 3;
   const line = boss
-    ? `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} beat ${boss.name} on try ${tries}.`
-    : `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} finished it in about ${spec.meta.minutes} minutes.`;
+    ? `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} beat ${boss.name} on the ${["first", "second", "third"][tries - 1]} try and finished in about ${spec.meta.minutes} minutes.`
+    : `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} finished in about ${spec.meta.minutes} minutes.`;
   return {
     version: 1, difficulty, profile: PROFILE_FOR[difficulty], seeds: 3,
     bosses: boss ? [{ ref: boss.id, tries, wonShare: 1, firstTryShare: tries === 1 ? 1 : 0, seconds: 60, hpLostPct: 50, verdict: "ok" }] : [],
@@ -290,7 +290,9 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const shots = await host.requestShots(bundle);
   await host.progress({ stage: "verify", status: "done", pct: 95, note: shots ? `${shots.length} screenshots judged` : "Visual check skipped" });
 
-  const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1, human };
+  // The real pipeline's note for a check without screenshots (run.ts), which jobs/run.ts logs.
+  const issues: VerifyReport["issues"] = shots ? [] : [{ code: "pipeline.note", severity: "info", path: "", message: "visual check skipped: no screenshots" }];
+  const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
   const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
@@ -362,6 +364,16 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
 }
 
 export const fakeBuildReference = async (bundle: GameBundle): Promise<ReferenceCard> => fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+
+/**
+ * The fake re-verification: a game whose title holds "unprovable" is not proved; any other
+ * comes back with one balance number moved, as a re-balance on a newer build would.
+ */
+export const fakeReverify = async (bundle: GameBundle): Promise<{ ok: boolean; bundle?: GameBundle; notes: string[] }> => {
+  if (/unprovable/i.test(bundle.spec.meta.title)) return { ok: false, notes: ["fake verification: not proved"] };
+  if (bundle.balance["fake.rebalanced"] === 1) return { ok: true, bundle, notes: ["fake verification: nothing to change"] };
+  return { ok: true, bundle: { ...bundle, balance: { ...bundle.balance, "fake.rebalanced": 1 } }, notes: ["fake verification: balance changed"] };
+};
 
 /** The fake reference check: published fixture games of the same kind and view count as close; mature ones only for a mature game. */
 function fakeReuse(card: ReferenceCard, library: ReferenceCard[]): ReuseNote | undefined {

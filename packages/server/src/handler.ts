@@ -47,6 +47,8 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
     ...(g.mature ? { mature: true, themes: g.themes ?? [] } : {}),
     ...(g.open ? { open: true } : {}),
     ...(g.difficulty ? { difficulty: g.difficulty } : {}),
+    ...(g.model && g.model !== "default" ? { model: g.model } : {}),
+    ...(g.contentVersion !== undefined ? { contentVersion: g.contentVersion } : {}),
     ...(revisions ? { revisions } : {}),
   };
 }
@@ -238,6 +240,14 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(job) });
   }
 
+  /** The client has loaded the draft and is rendering: requestShots waits longer. Any body is ignored. */
+  async function postShotsStarted(id: string): Promise<Response> {
+    const job = await loadJob(id);
+    if (job.status !== "needs_shots") throw conflict("This job is not waiting for screenshots.");
+    await storage.putShotsStarted(job.id);
+    return json(200, { job: publicJob(job) });
+  }
+
   /**
    * Marks a dead running job failed. A revision's game was never touched by it; its lock
    * has already timed out (two buckets) and the game's `revisingJobId` is cleared on read.
@@ -361,6 +371,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
 
     // Games finished since automatic publishing are already out; this route remains for drafts made before it.
+    // Asked again for a published game it changes nothing: new versions come from a revision or a controls save.
+    if (game.published) return json(200, { game: publicGame(game) });
     const bytes = await storage.getFile(game.draftKey);
     if (!bytes) throw notFound("That game's files are missing.");
     const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
@@ -434,6 +446,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "jobs/:id/start": ["POST", () => startJob(id, request, ctx)],
       "jobs/:id/answers": ["POST", () => startJob(id, request, ctx)],
       "jobs/:id/shots": ["POST", () => postShots(id, request)],
+      "jobs/:id/shots/started": ["POST", () => postShotsStarted(id)],
       "jobs/:id/approve": ["POST", () => approveJob(id, request, url, ctx)],
       "games/": ["GET", () => listGames(url)],
       "games/:id": ["GET", () => getGame(id, request, url)],
@@ -441,8 +454,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
       "games/:id/controls": ["POST", () => saveControls(id, request, url)],
     };
-    if (parts.length > 4) throw notFound();
-    const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${action}` : ""}`;
+    if (parts.length > 5) throw notFound();
+    const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${parts.slice(3).join("/")}` : ""}`;
     const found = routes[shape];
     if (!found) throw notFound();
     allow(found[0]);

@@ -1,0 +1,443 @@
+{
+  "id": "8zda3vkwymuw8ixp",
+  "status": "done",
+  "prompt": "A gentle open-world adventure across floating sky islands joined by rope bridges and wind roads. I am a young shepherd who tames and rides giant woolly sky-goats, helps the island villagers with their troubles, finds lost lambs and old shrines, and at last rides to the Storm Crown island to calm the thunder spirit that is scattering the herds.",
+  "summary": "A gentle open-world adventure where a young shepherd rides sky-goats between floating islands, helps villagers, finds lost lambs and shrines, and calms a thunder spirit at the end.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "survival_sandbox",
+          "label": "Gather, craft and build",
+          "hint": "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."
+        },
+        {
+          "id": "open_adventure",
+          "label": "Open adventure",
+          "hint": "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."
+        }
+      ],
+      "default": "open_adventure",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "none",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "progression",
+      "text": "How should your shepherd grow stronger?",
+      "options": [
+        {
+          "id": "collection",
+          "label": "Find lost lambs and shrines",
+          "hint": "Hidden lambs and shrines open the way to new islands and the Storm Crown."
+        },
+        {
+          "id": "story",
+          "label": "Through helping villagers",
+          "hint": "You grow by helping islanders and making choices that matter."
+        },
+        {
+          "id": "abilities",
+          "label": "New gear for the sky",
+          "hint": "Find wind gear and tools that let you reach new islands."
+        }
+      ],
+      "default": "collection",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles."
+    },
+    {
+      "id": "length",
+      "text": "How long should one journey last?",
+      "options": [
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more islands and secrets."
+        },
+        {
+          "id": "quick",
+          "label": "A coffee-break flight",
+          "hint": "About five to eight minutes of sky and a finale."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests."
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "Gentle enemies and lots of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "A fair challenge that most players can finish."
+        },
+        {
+          "id": "tough",
+          "label": "Bring it on",
+          "hint": "Hard fights and tricky jumps for practised hands."
+        }
+      ],
+      "default": "relaxed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how tough enemies are and how forgiving a defeat is.",
+      "advanced": true
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        }
+      ],
+      "default": "cozy",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "interiors,secrets,bystanders,companions,animals",
+      "kind": "many",
+      "max": 11,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4034
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 38767
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 74238
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 25639
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 181652
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 82432
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25140
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Woolwind",
+    "tagline": "Ride giant sky-goats between floating islands, herd lost lambs home and calm the storm.",
+    "cast": [
+      "Juniper",
+      "Granny Wren",
+      "Tamsin",
+      "Pip",
+      "Old Moss",
+      "Barley"
+    ],
+    "regions": [
+      "Meadowfold",
+      "Blossom Terraces",
+      "Windmill Reach",
+      "Mistpine Isle",
+      "Storm Crown"
+    ],
+    "notes": [
+      "Bells of Home: Rumble's storm scattered the lambs of Meadowfold, so tame a sky-goat and",
+      "Up the Wind Roads: The storm is getting worse and Rook is hunting Rumble, so ride to",
+      "Listen to the Storm: Rook has taken Dot to Mistpine Isle, so find Old Moss, save Dot and"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/mzx2mip3axz69yff/a/751466b4a8-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.4267999999999998,
+    "tokensIn": 744999,
+    "tokensOut": 62689,
+    "images": 1
+  },
+  "createdAt": 1797231386143,
+  "updatedAt": 1797231658031,
+  "answers": {
+    "genre": "open_adventure",
+    "camera": "chase",
+    "size": "L",
+    "combat": "none",
+    "progression": "collection",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "cozy",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "gameId": "mzx2mip3axz69yff",
+  "changes": [
+    "Cut to make the game playable: No fighting: Juniper carries only the Shepherd's Crook and never attacks.",
+    "\"Over the Long Rope Bridge\" was made simpler to be playable: Drive to the Long Rope Bridge in the Blossom Terraces; Talk to Rook at the Long Rope Bridge; Reach the Long Rope Bridge in the Blossom Terraces; Bring Dot to Home Fold.",
+    "\"Three Bells Ringing\" was made simpler to be playable: Find the lost lambs at the Petal Shrine; Lead the lambs to Home Fold; Talk to Granny Wren at Wren's Cottage.",
+    "\"Fix the Sails at Pip's Mill\" was made simpler to be playable (what was caught or grown is now found on the spot): Talk to Pip at Pip's Mill; Find 3 Wool Tufts at Storm Crown; Talk to Pip at Pip's Mill.",
+    "\"Wind Road Roundup\" was made simpler to be playable: Escort Dot to the Great Windmill; Defeat the 2 Gust Sprites at the Great Windmill; Drive to Home Fold in Meadowfold.",
+    "\"Dot in the Mist\" was made simpler to be playable: Reach the Moss Shrine on Mistpine Isle; Talk to Dot in Rook's pen on Mistpine Isle; Take Dot to Moss Shrine on Mistpine Isle; Talk to Old Moss at the Moss Shrine.",
+    "\"Calm the Storm Crown\" was made simpler to be playable: Reach the Thunder Peak at Storm Crown; Ring the 3 Calm Bells at Thunder Peak; Survive Rumble's storm at Thunder Peak."
+  ]
+}

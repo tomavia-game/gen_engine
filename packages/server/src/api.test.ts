@@ -70,7 +70,7 @@ describe("full flow", () => {
     expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
-      ["assetsUrl", "createdAt", "difficulty", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
+      ["assetsUrl", "contentVersion", "createdAt", "difficulty", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
     );
     const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
     expect(thumb.headers.get("content-type")).toBe("image/png");
@@ -90,8 +90,8 @@ describe("full flow", () => {
     const again = await body<{ game: GameRecord }>(
       await handler(req("POST", `/api/games/${gameId}/publish`, {}, { "x-edit-token": token })),
     );
-    expect(again.game.version).toBe(2);
-    // v1 stays where it was.
+    // An already published game is returned as it is.
+    expect(again.game.version).toBe(1);
     expect((await handler(req("GET", pathOf(g0.game.specUrl)))).status).toBe(200);
   });
 
@@ -201,7 +201,7 @@ describe("full flow", () => {
     await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { difficulty: "tough" } }));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
     expect(done.status).toBe("done");
-    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on try \d\.$/) });
+    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on the third try and finished in about \d+ minutes\.$/) });
     const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
     expect(game.difficulty).toBe("tough");
     const bundle = await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))));
@@ -253,6 +253,9 @@ describe("full flow", () => {
       const failed = await pollJob(handler, job.id, (j) => j.status === "failed" || j.status === "done");
       expect(failed.status).toBe("failed");
       expect(failed.error).toBe(FAILED_MESSAGE);
+      // Where and why is kept on the job, without the error's message.
+      expect(failed.failure).toMatchObject({ stage: "brief", kind: "internal", error: "Error", seconds: expect.any(Number) });
+      expect(JSON.stringify(failed.failure)).not.toContain("exploded");
       expect(failed.stages.find((s) => s.id === "brief")?.status).toBe("failed");
       expect(errors.flat().map(String).join(" ")).toContain("exploded on purpose");
     } finally {
