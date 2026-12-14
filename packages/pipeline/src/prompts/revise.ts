@@ -60,9 +60,9 @@ export function reviseSystem(view: View, open: boolean, section: string, mode: "
     : mode === "look"
     ? `- This request changes how things look. Change only look tags (the words that describe how a character or thing looks). Never change anything else, never add or remove entries, and leave "remove" empty.`
     : `- Change, add or remove entries as the request needs, and nothing else. A new entry has a new lower_snake_case id that no existing entry uses; every reference uses an id from the game summary or one you add. To remove an entry, put its id in "remove" and do not return it.`;
-  return `${HOUSE}
-
-${vocabText(view, ["all"], open)}
+  // Editors that may change only words or look tags never choose vocabulary: they go without its listing (most of the prompt).
+  const vocab = mode === "free" ? `\n\n${vocabText(view, ["all"], open)}` : "";
+  return `${HOUSE}${vocab}
 
 # Your job: revise a finished game
 The game is already made and playable. Its creator asked for one change. You receive the design brief, a summary of the whole game, the creator's request (and earlier changes they made, which must stay done), and the current entries of the part of the game you edit.

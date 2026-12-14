@@ -87,7 +87,7 @@ describe("merging a revision reply", () => {
 describe("what a request touches", () => {
   it("maps areas to sections, guarding text-only requests", () => {
     const t = targetsFor(["text"], { open: undefined, rename: false });
-    expect(t.find((x) => x.section === "tables")!.allow).toBeUndefined();
+    expect(t.find((x) => x.section === "tables")!.allow).toEqual(expect.arrayContaining(["goal", "intro", "desc"]));
     expect(t.find((x) => x.section === "skeleton")).toMatchObject({ keys: ["quests"], allow: expect.arrayContaining(["title"]) });
     const m = targetsFor(["text", "missions"], { open: undefined, rename: false });
     expect(m.find((x) => x.section === "skeleton" && x.keys.includes("quests"))!.allow).toBeUndefined();

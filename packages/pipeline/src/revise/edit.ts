@@ -73,13 +73,13 @@ export function targetsFor(areas: readonly RevisionArea[], o: { open: OpenSectio
   for (const a of areas) {
     const tg: Guard | undefined = textOnly ? "text" : undefined;
     if (a === "text") {
-      add("tables", TABLE_TEXT);
+      add("tables", TABLE_TEXT, tg);
       add("narrative", open ? ["dialogues", "barks"] : ["dialogues"], tg);
       add("encounters", ["bosses"], tg);
       if (open) add("missions", ["missions"], tg);
       else add("skeleton", ["quests"], tg);
       if (o.rename) {
-        add("brief", ["title"]);
+        add("brief", ["title"], tg);
         add("skeleton", ["player", "weapons", "enemies", "bosses", "npcs", "items", "objects", "regions"], "text");
       }
     } else if (a === "enemies") {

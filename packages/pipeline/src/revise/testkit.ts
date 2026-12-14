@@ -6,6 +6,9 @@
 import type { GameSpec, RevisionInput } from "@gen/spec";
 import { CostMeter } from "../providers/cost";
 import type { JsonRequest } from "../providers/types";
+import type { Run } from "../stages/context";
+import { Deadline } from "../util/clock";
+import { decompile } from "../compile/decompile";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import type { TriageOut } from "./triage";
 
@@ -65,4 +68,13 @@ export function reviseSetup(spec: GameSpec, prompt: string, triage: TriageOut | 
     ...(o.earlier ? { earlier: o.earlier } : {}),
   };
   return { clock, meter, models, h, input };
+}
+
+/** A minimal Run for helpers that need one (art resolution in tests). */
+export function runFor(s: ReturnType<typeof reviseSetup>): Run {
+  const spec = s.input.bundle.spec;
+  return {
+    host: s.h.host, models: s.models, meter: s.meter, clock: s.clock, deadline: new Deadline(s.clock, 600_000), prompt: "", gameId: "g", seed: spec.meta.seed,
+    axes: decompile(spec).axes, preferences: [], log: () => {}, timings: {}, notes: [], ...(spec.open ? { open: spec.open.family } : {}), progress: async () => {},
+  };
 }

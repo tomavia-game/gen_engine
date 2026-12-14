@@ -55,7 +55,7 @@ describe("runRevision on the fixture games", () => {
     expect(JSON.stringify(spec)).not.toMatch(/Old Tamsin/);
     expect(spec.bosses.map((b) => b.id)).toEqual(ember.bosses.map((b) => b.id));
     expect(spec.quests.map((q) => q.stages.length)).toEqual(ember.quests.map((q) => q.stages.length));
-    expect(reviseLabels(r.models.calls).sort()).toEqual(["revise_brief", "revise_encounters_text", "revise_narrative_text", "revise_skeleton_fighters_text", "revise_skeleton_logic_text", "revise_skeleton_people_text", "revise_skeleton_regions_text", "revise_tables"].sort());
+    expect(reviseLabels(r.models.calls).sort()).toEqual(["revise_brief_text", "revise_encounters_text", "revise_narrative_text", "revise_skeleton_fighters_text", "revise_skeleton_logic_text", "revise_skeleton_people_text", "revise_skeleton_regions_text", "revise_tables_text"].sort());
     expect(r.output.stats!.editCalls).toBe(8);
     expect(r.output.changes.length).toBeGreaterThan(0);
     // Progress reads as a revision.
@@ -164,14 +164,14 @@ describe("runRevision on the fixture games", () => {
 
   it("keeps an earlier revision's boss bias through a later text revision", async () => {
     const bias = { "the_unread.hp": 1.1, "bias.the_unread.hp": 0.8, "bias.the_unread.damage": 0.75 };
-    const r = await revise(fox, "Reword the goal", triageOut({ areas: ["text"] }), { revise_tables: (cur) => ({ ...cur, goal: "Deliver every letter on the Lantern Route and defeat The Unread." }) }, { balance: bias, verify: staticVerify, earlier: ["Make The Unread easier"] });
+    const r = await revise(fox, "Reword the goal", triageOut({ areas: ["text"] }), { revise_tables_text: (cur) => ({ ...cur, goal: "Deliver every letter on the Lantern Route and defeat The Unread." }) }, { balance: bias, verify: staticVerify, earlier: ["Make The Unread easier"] });
     expect(r.output.outcome).toBe("published");
     const bal = r.output.bundle!.balance;
     expect(bal["bias.the_unread.hp"]).toBe(0.8);
     expect(bal["the_unread.hp"]).toBeCloseTo(0.8, 3);
     expect(r.output.bundle!.spec.text.goal).toMatch(/^Deliver every letter/);
     // Earlier requests reach the rewrite so it does not undo them.
-    expect(r.models.requests.find((q) => q.label === "revise_tables")!.user).toMatch(/Make The Unread easier/);
+    expect(r.models.requests.find((q) => q.label === "revise_tables_text")!.user).toMatch(/Make The Unread easier/);
   });
 
   it("changes a mission of an open world and proves it with the story playtests", async () => {
