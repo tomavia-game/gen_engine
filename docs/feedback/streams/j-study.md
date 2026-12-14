@@ -278,3 +278,9 @@ A finding that is not on the game's play seed is said as "on two other worlds of
 ### Survival verbs, second live run (Last Light Ice, 21:20 UTC, first person, 640x360)
 
 900 sim s in 26 wall min (the run's sim limit): 2 quests done (Scrap and Driftwood; Walls Before Dark), 7 quest stages, 0 deaths, 0 stuck points; stopped at the first step of the third mission (Holes in the Ice: "Reach the Fishing Holes in the Drift Fields."). Through the game's own screens: Planks, the Workbench (made and placed twice: the second is a waste, to fix), the Salvage Pick, 4 Plank Walls placed (30 cells tried, 2 moves), 2 Torches made and placed. The lead's proof asked for three missions: two are proven; the third needs a longer run. Data: `docs/study/2026-12-14-b/data/ice-shelf/live-survive/`.
+
+### Owed after the Milestone 2 deploy (lead, 21:59 UTC)
+
+- Heat Run v2 wreck proof for stream B on the live site: a car, by day and at night; the blast frame and three more from the destruct event, +1.5 s, +30 s, one frame each at dented, smoking and burning; the settling pair: the husk within 5 s of the blast in the chase camera by day beside the car just before it. Harness change in progress (blast hold from the event tap, car target, day/night).
+- The edit reruns (`docs/study/2026-12-14-b/EDIT-RERUNS.md`), round C's eight games, the replay of every stored game.
+- The boss table with the rule on after stream G's balancer commit (a second table, re-balanced boss).
