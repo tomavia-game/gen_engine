@@ -560,6 +560,41 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    // #127: a game without fighting still places enemies, and every regional enemy hurts.
+    name: "no fighting promised, an enemy still placed", fixture: L,
+    mutate: (s) => {
+      s.brief.checklist.push({ id: "c_peace", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 });
+    },
+    want: [{ code: "peace.enemy_hurts", severity: "warn", path: /^regions\[\d+\]\.enemies\[\d+\]$/ }],
+  },
+  {
+    // #64: an item's text says to show it to someone whose conversation has no line for it.
+    name: "a clue the text says to show to someone who has no line for it", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.dialogue)!;
+      s.items[0]!.desc = `A torn note. Show it to ${npc.name}.`;
+    },
+    want: [{ code: "item.show_unbuilt", severity: "warn", path: "items[0].desc" }],
+  },
+  {
+    // #105: a top-view game hands out swim with no gate that asks for it: no water is laid.
+    name: "swim granted with no gate that needs it", fixture: L,
+    mutate: (s) => {
+      s.items.push({ ...s.items[0]!, id: "cork_vest", name: "Cork Vest", kind: "ability", ref: "swim" });
+    },
+    want: [{ code: "ability.unneeded", severity: "warn" }],
+  },
+  {
+    // #136: a line ties the boss's shield to an authored object; the shield falls only to its own pylons or minions.
+    name: "a line that ties the boss's shield to an object", fixture: E,
+    mutate: (s) => {
+      s.bosses[0]!.phases[0]!.attacks[0]!.pattern = "shield_phase";
+      const o = s.objects[0]!;
+      s.items[0]!.desc = `Break the ${o.name} to drop the boss's shield.`;
+    },
+    want: [{ code: "text.shield_source", severity: "warn", path: "items[0].desc" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
@@ -807,6 +842,39 @@ const cases: Case[] = [
     ],
   },
 
+  {
+    name: "a giver who names themselves; a boss in person who gives directions", fixture: L,
+    mutate: (s) => {
+      const [a, b] = [s.npcs[0]!, s.npcs[1]!];
+      const da = s.dialogues.find((d) => d.id === a.dialogue)!;
+      da.nodes.find((n) => n.who === a.id)!.text = `Talk to ${a.name} by the well. That is me!`;
+      b.name = s.bosses[0]!.name;
+      const db = s.dialogues.find((d) => d.id === b.dialogue)!;
+      db.nodes.find((n) => n.who === b.id)!.text = `Head on to ${s.regions[1]!.name} next.`;
+    },
+    want: [
+      { code: "text.self_named", path: /^dialogues\[\d+\]\.nodes\[\d+\]\.text$/ },
+      { code: "text.foe_directions", path: /^dialogues\[\d+\]\.nodes\[\d+\]\.text$/ },
+    ],
+  },
+  {
+    name: "a banner naming a place the game does not have", fixture: L,
+    mutate: (s) => { s.regions[0]!.intro = `${s.regions[0]!.name}: Stand at the Accuse Altar and wait.`; },
+    want: [{ code: "text.unknown_place", path: "regions[0].intro" }],
+  },
+
+  {
+    name: "a currency nothing spends whose text promises a level-up (round B, Straw Sentinel)", fixture: L,
+    mutate: (s) => {
+      for (const n of s.npcs) n.shop = [];
+      s.items.find((i) => i.id === "glim")!.desc = "Collect them to fill your level bar and pick an upgrade.";
+    },
+    want: [
+      { code: "item.no_use", path: /^items\[\d+\]$/ },
+      { code: "text.xp_promise", path: /^items\[\d+\]\.desc$/ },
+    ],
+  },
+
   /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
@@ -873,7 +941,7 @@ describe("mutation suite", () => {
   it("exercises every issue code except those that need engine-side changes", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
     // World-stage codes are exercised in dynamic/world.test.ts.
-    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
+    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "verify.solver_disagrees", "text.protected_name",
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
       // Raised by the pipeline from the bots' measured play time against meta.minutes (stages/pace.ts).

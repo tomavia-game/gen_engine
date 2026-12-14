@@ -39,11 +39,14 @@ export function blocking(report: VerifyReport): Issue[] {
  * out does not block a game whose full playthrough the bot won, because that
  * playthrough already completed the same stage from the same state; the
  * replay only re-rolls the bot's route. Every other injection check (gates,
- * boss phases) still blocks.
+ * boss phases) still blocks. Only a whole playthrough counts as the win: a run
+ * replayed from the first boss (PlaytestResult.from) does not.
  */
 export function verdict(report: VerifyReport): { pass: boolean; played: boolean } {
   const played = report.playtests.length > 0;
-  const won = report.playtests.some((p) => p.outcome === "won");
+  // Only a whole playthrough proves the game: a run replayed from the first boss (`from: "boss"`, the
+  // balance re-check) shows the fights can be won with the final numbers, not that the game can be played through.
+  const won = report.playtests.some((p) => p.outcome === "won" && !p.from);
   const errs = blocking(report).filter((i) => !(won && i.code === "inject.quest_stage"));
   return { pass: !errs.length && (!played || won), played };
 }
@@ -332,6 +335,29 @@ export const layoutFix: Fix = {
 
 /** Beats a region keeps when its optional content is dropped: what the main path, its people and its boss need. */
 const ESSENTIAL = new Set(["intro", "npc", "shop", "landmark", "treasure", "boss", "exit", "rest", "waves"]);
+
+/**
+ * Ease before cutting (stream A's clock tower): the regions where the bot got stuck are built one difficulty
+ * tier lower. The side and top generators read the region's difficulty for gap widths, climb heights, hazard
+ * density and enemy counts, so the same beats come out in a gentler form; nothing is cut. Tier 1 is the floor.
+ * Applied twice in the ladder (two tiers) before `bare` cuts a beat. Deterministic: the world is built from the
+ * spec, so the eased game is the one that ships.
+ */
+export function easeFix(ids: string[]): Fix {
+  return {
+    name: `ease:${ids.join(",")}`,
+    apply(spec) {
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const r of s.regions) {
+        if (!ids.includes(r.id) || r.difficulty <= 1) continue;
+        changes.push(`region ${r.id}: difficulty ${r.difficulty} -> ${r.difficulty - 1}`);
+        r.difficulty -= 1;
+      }
+      return { spec: changes.length ? finish(s) : spec, changes };
+    },
+  };
+}
 
 /**
  * Step 5: the regions where the bot got stuck keep only their essential beats. With a core

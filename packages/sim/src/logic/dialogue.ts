@@ -10,6 +10,7 @@ import type { Game } from "../game";
 import { conditionsHold, runActions } from "./index";
 import { openShop } from "./shop";
 import { completeStage, tryDeliver, updateQuests } from "./quests";
+import { releaseEnd } from "../modes";
 
 export function interactNpc(g: Game, npc: Entity): void {
   const def = g.spec.npcs.find((n) => n.id === npc.ref);
@@ -139,6 +140,8 @@ function endDialogue(g: Game): void {
   if (!cur) return;
   g.emit({ t: "dialogue", state: "close", id: cur.id });
   if (cur.id !== "sign") g.signal("dialogue_ended", cur.id, 0);
+  // An ending held while this conversation was open (#155) happens now, before any shop opens.
+  releaseEnd(g);
   const npc = cur.npc ? g.spec.npcs.find((n) => n.id === cur.npc) : undefined;
   if (npc?.shop.length && s.mode === "playing") openShop(g, npc.id);
 }

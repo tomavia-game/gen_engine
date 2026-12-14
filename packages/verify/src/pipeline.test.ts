@@ -70,6 +70,25 @@ describe("verify", () => {
     expect((await v(FIXTURES.top_lanternfox!)).report.ok).toBe(false);
   });
 
+  it("notes a bot win on a game the solver calls unwinnable (verify.solver_disagrees)", async () => {
+    const won: VerifyStage = {
+      name: "playtest", kind: "dynamic",
+      run(ctx) { ctx.report.playtests.push({ seed: 3, skill: "mid", outcome: "won", seconds: 90, deaths: 0, kills: 1, damageTaken: 0, questsDone: [], regionsVisited: [], bossFights: {} }); },
+    };
+    // A win quest nothing ever starts: the solver's win.unreachable, while the stand-in bot "wins".
+    const s = fixture("top_lanternfox");
+    s.quests.find((q) => q.id === s.win.ref)!.auto = false;
+    const v = createVerify({ stages: [...staticOnlyStages(), won] });
+    const { report } = await v(s);
+    expect(report.issues.some((i) => i.code === "win.unreachable")).toBe(true);
+    const note = report.issues.find((i) => i.code === "verify.solver_disagrees");
+    expect(note).toMatchObject({ severity: "info", path: "win" });
+    expect(note!.message).toMatch(/mid-skill bot won \(seed 3\)/);
+    // No note when the solver and the bot agree.
+    const agree = await v(FIXTURES.top_lanternfox!);
+    expect(agree.report.issues.some((i) => i.code === "verify.solver_disagrees")).toBe(false);
+  });
+
   it("registers dynamic stages by name", () => {
     const before = DYNAMIC_STAGES.length;
     const stage: VerifyStage = { name: "test_only", kind: "dynamic", run() {} };

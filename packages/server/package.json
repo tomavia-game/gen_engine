@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "dev": "tsx scripts/dev-server.ts",
     "telemetry:export": "tsx scripts/telemetry-export.ts",
+    "telemetry:export:commit": "tsx scripts/telemetry-export-commit.ts",
     "build:lambda": "node scripts/build-lambda.mjs"
   },
   "dependencies": {

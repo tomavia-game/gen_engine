@@ -211,7 +211,12 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
     case "stage_done": {
       const k = kindAt(l, ev.q, ev.i);
       if (k === null) return null;
-      return { e: "stage_done", t: ev.t, q: ev.q, i: ev.i, k, dt: stageS(ev.dt), falls: counter(ev.falls), n: counter(ev.n) };
+      const dt = stageS(ev.dt);
+      // Reading time is part of the stage: at most its dt.
+      return {
+        e: "stage_done", t: ev.t, q: ev.q, i: ev.i, k, dt, falls: counter(ev.falls), n: counter(ev.n),
+        ...(ev.read !== undefined ? { read: clamp(ev.read, dt) } : {}),
+      };
     }
     case "quest_done":
       if (!own(c.stages, ev.q)) return null;
@@ -219,8 +224,9 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
     case "mission": {
       if (!own(c.stages, ev.q)) return null;
       const mk = own(c.missions, ev.q) ? c.missions[ev.q] : undefined;
-      const okI = ev.i !== undefined && kindAt(l, ev.q, ev.i) !== null;
-      return { e: "mission", t: ev.t, q: ev.q, ...(okI ? { i: ev.i } : {}), s: ev.s, ...(mk ? { mk } : {}) };
+      // A stage the quest does not have is no mission event of this game: nothing of it counts.
+      if (ev.i !== undefined && kindAt(l, ev.q, ev.i) === null) return null;
+      return { e: "mission", t: ev.t, q: ev.q, ...(ev.i !== undefined ? { i: ev.i } : {}), s: ev.s, ...(mk ? { mk } : {}) };
     }
     case "fall": {
       if (!l.areas.has(ev.a)) return null;

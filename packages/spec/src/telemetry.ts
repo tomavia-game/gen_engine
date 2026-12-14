@@ -42,8 +42,9 @@ export const TELEMETRY_LIMITS = {
   /** Below this many sessions a summary or a lesson is marked low confidence. */
   minSessionsForConfidence: 10,
   /**
-   * People: distinct senders, each counted once per game per UTC day (the route's one-bit
-   * `newSender`; nothing that links sessions is stored). A game's human numbers appear in the
+   * "People" are address-days: a sender address counted once per game per UTC day (the route's
+   * one-bit `newSender`; nothing that links sessions is stored), so one person on three days or
+   * on three networks counts three times. A game's human numbers appear in the
    * committed files only from `minPeopleForGame`, and are "ok" (used in the index's ok rows,
    * lessons and calibration) only from `minPeopleForConfidence` as well as the session floor.
    *
@@ -129,11 +130,20 @@ export const TelemetryEvent = z.discriminatedUnion("e", [
   z.object({ e: z.literal("begin"), t: T }).strict(),
   /** A quest stage became the current one. `n` counts how often this session has started it (1 = first time). */
   z.object({ e: z.literal("stage"), t: T, q: Id, i: Stage, k: Id, n: Count, main: z.boolean().optional() }).strict(),
-  /** A quest stage was finished after `dt` simulated seconds and `falls` falls. */
-  z.object({ e: z.literal("stage_done"), t: T, q: Id, i: Stage, k: Id, dt: Dur, falls: Count, n: Count }).strict(),
+  /**
+   * A quest stage was finished after `dt` simulated seconds and `falls` falls. `read` (optional):
+   * reading time, simulated seconds of play from the stage becoming current to the first step
+   * with a movement input or a button press (all of `dt` when none came), at most `dt`; absent
+   * when the host feeds the recorder no input.
+   */
+  z.object({ e: z.literal("stage_done"), t: T, q: Id, i: Stage, k: Id, dt: Dur, falls: Count, n: Count, read: Dur.optional() }).strict(),
   /** A quest was finished (`dt` since its first stage began). */
   z.object({ e: z.literal("quest_done"), t: T, q: Id, dt: Dur, main: z.boolean().optional() }).strict(),
-  /** Open world: a mission changed state. `mk` is the mission kind. */
+  /**
+   * Open world: a mission changed state. `mk` is the mission kind. `i` is the stage it was on:
+   * the live stage while the quest is active, and for "failed", "retry" and "abandoned" the last
+   * stage that was active even when the quest has already gone back to the map.
+   */
   z.object({
     e: z.literal("mission"), t: T, q: Id, i: Stage.optional(),
     s: z.enum(["offered", "started", "passed", "failed", "retry", "abandoned"]),
@@ -248,9 +258,20 @@ const Quartiles = z.object({ p25: z.number(), p50: z.number(), p75: z.number() }
  * size; a consumer ignores rows whose confidence is not "ok" unless it has nothing better.
  * An empty file (no rows) means "no data yet" and must change nothing.
  */
+/**
+ * Automated play (sessions whose header carries `auto`) the export has released for these games
+ * and left out of every number in the file. Present so a file that rests on few or no people
+ * says plainly that scripted play exists and counted for nothing. Absent in files written before
+ * it existed.
+ */
+export const AutomatedLeftOut = z.object({ sessions: z.number().int().min(0), games: z.number().int().min(0) });
+export type AutomatedLeftOut = z.infer<typeof AutomatedLeftOut>;
+
 export const Calibration = z.object({
   v: z.literal(1),
-  /** ISO time of the export, or null for the empty file committed before any data. */
+  /** Automated sessions left out of this file (see AutomatedLeftOut). */
+  automatedLeftOut: AutomatedLeftOut.optional(),
+  /** The UTC day of the export ("2026-12-14"; files written before that carried a full ISO time), or null for the empty file committed before any data. */
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
   games: z.number().int().min(0),
@@ -282,6 +303,12 @@ export const Calibration = z.object({
     stuckPer: z.number(),
     /** Share of sessions that reached such a stage and never finished it. */
     dropRate: z.number(),
+    /**
+     * Reading time (the `read` of stage_done): quartiles over games of each game's median
+     * seconds from such a stage starting to the first movement or button press. Null without
+     * readings; absent in files written before it existed.
+     */
+    readS: Quartiles.nullable().optional(),
     confidence: Confidence,
   })).default([]),
   /** Boss fights by the game's chosen difficulty and kind of game. */
@@ -338,12 +365,21 @@ export const Calibration = z.object({
     z.enum(["relaxed", "standard", "tough"]),
     z.object({ per10min: z.number(), n: z.number().int() }),
   ).default({}),
+  /**
+   * Per difficulty: reading time, the median over games of each game's median seconds from a
+   * stage starting to the first movement or button press, and the readings behind it. Same
+   * floors as the blocks above (a key is left out below them).
+   */
+  readingByDifficulty: z.partialRecord(
+    z.enum(["relaxed", "standard", "tough"]),
+    z.object({ p50: z.number(), n: z.number().int() }),
+  ).default({}),
 });
 export type Calibration = z.infer<typeof Calibration>;
 
 export const EMPTY_CALIBRATION: Calibration = {
   v: 1, generatedAt: null, sessions: 0, games: 0, baseline: "profile", steps: [], bosses: [], falls: [],
-  pace: {}, paceByDifficulty: {}, bossesByDifficulty: {}, fallsByDifficulty: {},
+  pace: {}, paceByDifficulty: {}, bossesByDifficulty: {}, fallsByDifficulty: {}, readingByDifficulty: {},
 };
 
 /** Parses a calibration file; anything unreadable is the empty calibration, so a consumer never fails on it. */
@@ -392,6 +428,8 @@ export type GameFared = z.infer<typeof GameFared>;
 /** `telemetry/index.json`: every game with play data, and the totals. */
 export const TelemetryIndex = z.object({
   v: z.literal(1),
+  /** Automated sessions left out of this file (see AutomatedLeftOut). */
+  automatedLeftOut: AutomatedLeftOut.optional(),
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
   games: z.array(GameFared).default([]),
@@ -459,6 +497,8 @@ export type Lesson = z.infer<typeof Lesson>;
 
 export const Lessons = z.object({
   v: z.literal(1),
+  /** Automated sessions left out of this file (see AutomatedLeftOut). */
+  automatedLeftOut: AutomatedLeftOut.optional(),
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
   games: z.number().int().min(0),
@@ -517,6 +557,32 @@ const BossRow = z.object({
   medianWinS: z.number().nullable(),
   medianHpLeftAtLoss: z.number().nullable(),
 });
+/** One mission stage, people's play: sessions that reached and finished it, and the mission events at it. */
+const MissionStageRow = z.object({
+  stage: z.number().int(),
+  objective: z.string(),
+  reached: z.number().int(),
+  finished: z.number().int(),
+  /** Mission "failed" and "abandoned" events at this stage (an abandon after a fail counts in both). */
+  failed: z.number().int(),
+  abandoned: z.number().int(),
+  /** Stuck reports on this stage. */
+  stuck: z.number().int(),
+  medianS: z.number().nullable(),
+});
+/** One open-world mission of the game (from its bundle), with its mission events counted. */
+const MissionRow = z.object({
+  quest: z.string(),
+  kind: z.enum(["story", "side", "activity", "finale"]),
+  /** Mission events by state: counts of events, not of sessions. */
+  offered: z.number().int(),
+  started: z.number().int(),
+  passed: z.number().int(),
+  failed: z.number().int(),
+  retried: z.number().int(),
+  abandoned: z.number().int(),
+  stages: z.array(MissionStageRow),
+});
 const QuitRow = z.object({ quest: z.string(), stage: z.number().int(), count: z.number().int(), share: Share });
 export const GameSummary = z.object({
   v: z.literal(1),
@@ -537,6 +603,11 @@ export const GameSummary = z.object({
   bosses: z.array(BossRow),
   /** Where people stopped without coming back, most first. */
   quits: z.array(QuitRow),
+  /**
+   * Open worlds: every mission of the game in spec order, with where people failed, gave up
+   * and got stuck. Absent for games without missions and in files written before it existed.
+   */
+  missions: z.array(MissionRow).optional(),
   /** What was played again: areas revisited, missions and boss fights restarted. */
   replayed: z.array(z.object({
     what: z.enum(["area", "mission", "boss"]),
@@ -580,8 +651,19 @@ export const GameSummary = z.object({
     /** Rebinds of the action per session (the recorder reports each change once), at most 1. */
     rebound: z.record(z.string(), Share),
   }),
-  /** How far the export had read when it wrote this file (the same as `state.json`), so a lost state file can be recovered. */
+  /**
+   * The UTC day the export had read to when it wrote this file. `key` is "" in files written since
+   * the exact position moved to the export's private state (it dated the last play to the minute).
+   */
   cursor: z.object({ day: z.string(), key: z.string() }).nullable().optional(),
+  /**
+   * How many times this file's numbers were released. A version of the game changes in the file
+   * only when at least TELEMETRY_LIMITS.minPeopleForGame new people played that version (or that
+   * many new automated sessions) since its last release. A "person" is a sender address on a UTC
+   * day: a group is at least three address-days, so one person on three days or on three
+   * networks makes a group alone. Absent in files written before it existed.
+   */
+  releases: z.number().int().min(0).optional(),
   /**
    * Sessions played by automation (the header's `auto`), kept apart from people's: every other
    * section of the file is people's play only. Absent in files written before it existed.
@@ -592,6 +674,7 @@ export const GameSummary = z.object({
     stages: z.array(StageRow),
     bosses: z.array(BossRow),
     quits: z.array(QuitRow),
+    missions: z.array(MissionRow).optional(),
   }).optional(),
   acc: z.unknown(),
 });

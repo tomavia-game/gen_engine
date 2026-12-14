@@ -8,6 +8,9 @@
 import type { GameSpec } from "@gen/spec";
 import { storyDoors } from "@gen/verify/storydoors";
 
+/** How the creator's line about this repair opens (stages/repair.ts finds it by these words, like compile/deciding.ts). */
+export const STORY_DOOR_LINE = "A door the story opens now stays shut until then";
+
 export function gateStoryDoors(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open) return;
   // Last first, so inserting the set_flag does not shift a later index in the same list.
@@ -18,6 +21,7 @@ export function gateStoryDoors(spec: GameSpec, fix: (msg: string) => void): void
     const flag = `${d.door}_opened`;
     list.splice(d.index, 0, { do: "set_flag", ref: flag, n: 0, at: "", text: "" } as (typeof list)[number]);
     door.gate = { kind: "flag", ref: flag, n: 1 } as NonNullable<typeof door.gate>;
+    fix(`${STORY_DOOR_LINE}: ${door.name || d.door}.`);
     fix(`door ${d.door}: opened by the story (${d.list}) but had no gate; gated on flag ${flag}, set by the same actions`);
   }
 }

@@ -15,9 +15,10 @@ export class ActionCounts {
   private readonly n = new Int32Array(32);
   private any = false;
 
-  /** One input frame: counts the buttons pressed this step that were not held the step before. */
-  input(buttons: number): void {
-    let rise = buttons & ~this.prev;
+  /** One input frame: counts the buttons pressed this step that were not held the step before, and returns them as a mask. */
+  input(buttons: number): number {
+    const edges = buttons & ~this.prev;
+    let rise = edges;
     this.prev = buttons;
     while (rise) {
       const bit = 31 - Math.clz32(rise);
@@ -25,6 +26,7 @@ export class ActionCounts {
       this.n[bit]!++;
       this.any = true;
     }
+    return edges;
   }
 
   /** After a restart the new sim starts with nothing held. */

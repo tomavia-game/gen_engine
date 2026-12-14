@@ -53,10 +53,13 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
     return { verb: "Take", name, phrase: `Take ${name}` };
   }
   const obj = spec.objects.find((o) => o.id === e.ref);
-  const type = obj?.type ?? e.ref;
+  // An object the world generator made for a beat (a treasure chest, a door) has no spec entry: its
+  // ref is an internal id ("pumpkin_field_chest_o5", #133); its variant is its type.
+  const generated = !obj && /_o\d+$/.test(e.ref) && !!e.variant;
+  const type = obj?.type ?? (generated ? e.variant : e.ref);
   const verb = OBJECT_VERBS[type] ?? "Use";
   // A named object keeps its name ("Open Summit Gate"); a generic one reads as a plain noun ("Open chest").
-  const name = obj?.name || (obj ? humanize(obj.type) : humanize(e.ref));
+  const name = obj?.name || humanize(type);
   const noun = obj?.name || name.toLowerCase();
   if (type === "portal" && obj?.text) {
     const region = spec.regions.find((r) => r.id === obj.text);

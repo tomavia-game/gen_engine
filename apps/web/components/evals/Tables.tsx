@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat } from "@gen/evals/record";
 import { itemView } from "@gen/evals/catalogue";
+import { FLAG_LABELS, TALLY_LABELS } from "../../lib/evals/labels";
 import { formatValue, spreadText } from "../../lib/evals/format";
 import { isEstimated } from "../../lib/evals/rank";
 import { coverageText, flagCellText, flagCount, humanize, resultsBehind, type FlagTable, type TallyTable } from "../../lib/evals/suite";
@@ -86,9 +87,9 @@ function CellSpread({ stat, metric }: { stat: Stat; metric: MetricDef }) {
 export function FlagTableView({ table, subjects, itemLabel }: { table: FlagTable; subjects: { id: string; label: string }[]; itemLabel: (id: string) => string }) {
   const rows = subjects.filter((s) => table.cells.has(s.id));
   return (
-    <div className={styles.scroller} tabIndex={0} role="region" aria-label={humanize(table.name)}>
+    <div className={styles.scroller} tabIndex={0} role="region" aria-label={FLAG_LABELS[table.name]?.label ?? "Outcome"}>
       <table className={styles.table}>
-        <caption className="visually-hidden">{humanize(table.name)} per item and model, one value per repetition (r1, r2, r3); “–” means that repetition did not set it</caption>
+        <caption className="visually-hidden">{FLAG_LABELS[table.name]?.label ?? "Outcome"} per item and model, one value per repetition (r1, r2, r3); “–” means that repetition did not set it</caption>
         <thead>
           <tr>
             <th scope="col" className={`${styles.rowHead} ${styles.left}`}>
@@ -134,13 +135,13 @@ export function FlagTableView({ table, subjects, itemLabel }: { table: FlagTable
 export function TallyTableView({ table, subjects }: { table: TallyTable; subjects: { id: string; label: string }[] }) {
   const cols = subjects.filter((s) => table.cells.has(s.id));
   return (
-    <div className={styles.scroller} tabIndex={0} role="region" aria-label={humanize(table.name)}>
+    <div className={styles.scroller} tabIndex={0} role="region" aria-label={TALLY_LABELS[table.name]?.label ?? "Count"}>
       <table className={styles.table}>
-        <caption className="visually-hidden">{humanize(table.name)}: how often each one occurred, summed over every item and every repetition, per model</caption>
+        <caption className="visually-hidden">{TALLY_LABELS[table.name]?.label ?? "Count"}: how often each one occurred, summed over every item and every repetition, per model</caption>
         <thead>
           <tr>
             <th scope="col" className={`${styles.rowHead} ${styles.left}`}>
-              {humanize(table.name)}
+              {TALLY_LABELS[table.name]?.label ?? "Count"}
             </th>
             {cols.map((s) => (
               <th key={s.id} scope="col">
@@ -173,7 +174,8 @@ export function SampleCard({ run, item, metrics, heading, headingHref }: { run: 
   const sample = item.samples?.[0];
   const reps = run.items.filter((i) => i.item === item.item).length;
   // The item as its own block reports it: an edit shows the edit columns (its usable verdict among them), never the sheet checks.
-  const own = Object.entries(itemView(run.suite, item).metrics).filter(([k]) => !["ok", "seconds", "usd"].includes(k));
+  // Only values with a column definition: a raw key is never shown as a label.
+  const own = Object.entries(itemView(run.suite, item).metrics).filter(([k]) => !["ok", "seconds", "usd"].includes(k) && defs.has(k));
   return (
     <article className={item.ok ? styles.sample : styles.sampleFailed}>
       <div className={styles.sampleHead}>

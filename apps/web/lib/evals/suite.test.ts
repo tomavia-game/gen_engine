@@ -36,8 +36,8 @@ describe("suite page assembly", () => {
 
   it("turns flags into per-item cells and sums tallies per subject", () => {
     const runs = [
-      run("x", [item("a", 1, { flags: { path: "first" }, tallies: { codes: { soft: 2 } } }), item("a", 2, { flags: { path: "spine" }, tallies: { codes: { soft: 1, jump: 1 } } })]),
-      run("y", [item("a", 1, { flags: { path: "first" }, tallies: { codes: { jump: 4 } } })]),
+      run("x", [item("a", 1, { flags: { path: "first" }, tallies: { cuts: { soft: 2 } } }), item("a", 2, { flags: { path: "spine" }, tallies: { cuts: { soft: 1, jump: 1 } } })]),
+      run("y", [item("a", 1, { flags: { path: "first" }, tallies: { cuts: { jump: 4 } } })]),
     ];
     const flags = flagTables(runs);
     expect(flagCellText(flags[0]!.cells.get("x")!.get("a")!)).toBe("r1 first · r2 spine");
@@ -49,7 +49,7 @@ describe("suite page assembly", () => {
   });
 
   it("keeps every repetition of a flag apart: one of three set never reads as three", () => {
-    const r = run("x", [item("e", 1, { flags: { limb: "yes" } }), item("e", 2), item("e", 3), item("f", 1, { flags: { limb: "yes" } }), item("f", 2, { flags: { limb: "yes" } })]);
+    const r = run("x", [item("e", 1, { flags: { limbSuspect: "yes" } }), item("e", 2), item("e", 3), item("f", 1, { flags: { limbSuspect: "yes" } }), item("f", 2, { flags: { limbSuspect: "yes" } })]);
     const cells = flagTables([r])[0]!.cells.get("x")!;
     expect(flagCellText(cells.get("e")!)).toBe("r1 yes · r2 – · r3 –");
     expect(flagCount(cells.get("e")!)).toBe("1 of 3");

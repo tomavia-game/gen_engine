@@ -1,0 +1,5406 @@
+{
+ "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-14T20:06:53.517Z",
+ "intake": {
+  "ok": true,
+  "summary": "A snowbound seaside hotel mystery where an inspector questions six guests, searches rooms for clues, exposes lies with evidence, and makes a final accusation that decides the ending.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "top",
+    "kind": "one",
+    "group": "World",
+    "help": "Side view means jumping across stages; top view means roaming in every direction.",
+    "advanced": true
+   },
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "story_adventure",
+      "label": "A story with choices",
+      "hint": "Meet characters, help them, and make a choice the ending remembers."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     }
+    ],
+    "default": "story_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "town_and_dungeons",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "story",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "For someone who plays now and then. A fair challenge most players finish."
+     },
+     {
+      "id": "tough",
+      "label": "Tough",
+      "hint": "For practised players. Hard fights and tricky jumps."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "rich",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Spooky",
+      "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and intense",
+      "hint": "Danger everywhere, pounding music and fights that test you."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Bittersweet",
+      "hint": "A quiet, wistful journey with a hopeful ending."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing cities, space stations and synth music."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing.",
+    "advanced": true
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0003,
+   "tokensIn": 9182,
+   "tokensOut": 385,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Pearl Snow",
+  "view": "top",
+  "regions": 5,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 7,
+  "quests": 1,
+  "dialogueNodes": 30,
+  "rules": 4,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 47,
+  "encounters": 2.3,
+  "brief_extras": 5,
+  "skeleton_fighters": 5.7,
+  "skeleton_regions": 12.8,
+  "skeleton_people": 13,
+  "skeleton_logic": 15,
+  "skeleton": 15,
+  "asset_match": 3.6,
+  "rules": 4.1,
+  "tables": 10.2,
+  "narrative": 24.7,
+  "comprehension": 8.2,
+  "verify_static": 0.1,
+  "verify_full": 0.2
+ },
+ "pipelineSeconds": 95.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "region guest_wing: no fighting promised; its enemies (night_porter) were taken out",
+   "region snowy_grounds: no fighting promised; its enemies (ice_gull) were taken out",
+   "region wine_cellar: no fighting promised; its enemies (sentry_lamp, cellar_rats) were taken out",
+   "You asked for no fighting: the Night Porter and three other creatures that could hurt you were taken out.",
+   "region hotel_lobby: banner no longer repeats the name shown above it",
+   "region guest_wing: banner no longer repeats the name shown above it",
+   "region snowy_grounds: banner no longer repeats the name shown above it",
+   "region wine_cellar: banner no longer repeats the name shown above it",
+   "region dining_room: banner no longer repeats the name shown above it",
+   "quest find_the_pearls: the final choice (accused) was offered by no conversation; mrs_crane now asks who it was, 4 names, mr_penrose right",
+   "The final accusation is asked by Mrs. Crane: name the culprit to them once you are ready; a wrong name loses.",
+   "text template: quests[0].stages[6].text: stage line from its objective",
+   "text template: regions[0].intro: banner starts with the region name",
+   "text template: regions[1].intro: banner starts with the region name",
+   "text template: regions[2].intro: banner starts with the region name",
+   "text template: regions[3].intro: banner starts with the region name",
+   "text template: regions[4].intro: banner starts with the region name"
+  ],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [],
+   "codes": [
+    "enemy.unused",
+    "progress.teach_order"
+   ],
+   "runs": [
+    "first: 0.2s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[0]",
+   "enemy.unused enemies[1]",
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "progress.teach_order regions[3].beats[1]",
+   "pace.short meta.minutes"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "nothing in the game is a fight"
+   },
+   {
+    "id": "c_min_npcs_7",
+    "pass": true,
+    "note": "7 NPCs (need 7)"
+   },
+   {
+    "id": "c_has_item_kind_quest",
+    "pass": true,
+    "note": "7 quest items (need 1)"
+   },
+   {
+    "id": "c_has_choice_3",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_min_dialogue_nodes_24",
+    "pass": true,
+    "note": "30 dialogue nodes (need 24)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "4/4 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first FAIL (goal ok, first step ok, place no); after_repair pass (goal ok, first step ok, place ok)",
+  "text checks: 6 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "changed: You asked for no fighting: the Night Porter and three other creatures that could hurt you were taken out.",
+  "changed: The final accusation is asked by Mrs. Crane: name the culprit to them once you are ready; a wrong name loses.",
+  "changed: The game is shorter than asked: about 1 minute for a first play, against the 15 minutes you chose.",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].stages[6].text",
+   "text.region_intro regions[0].intro",
+   "text.region_intro regions[1].intro",
+   "text.region_intro regions[2].intro",
+   "text.region_intro regions[3].intro",
+   "text.region_intro regions[4].intro"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Find the Pearl Necklace in the Wine Cellar, then talk to Mrs. Crane in the Hotel Lobby and choose the thief (title screen); the opening lines say to accuse the guilty guest at the Long Table.",
+     "firstStep": "Talk to Mrs. Crane in the Hotel Lobby",
+     "where": "Hotel Lobby",
+     "confusing": "The screens conflict on where the accusation happens: the title says to talk to Mrs. Crane in the Hotel Lobby, while the opening lines say to accuse the guest at the Long Table. It is also unclear whether you should name the thief now or only after finding the Pearl Necklace in the Wine Cellar."
+    }
+   },
+   {
+    "label": "after_repair",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Find the Pearl Necklace in the Wine Cellar, then talk to Mrs. Crane in the Hotel Lobby and choose the thief (the opening lines also say to accuse the guilty guest at the Long Table).",
+     "firstStep": "Talk to Mrs. Crane in the Hotel Lobby, at the Great Fireplace.",
+     "where": "Hotel Lobby",
+     "confusing": "The screens say to accuse the thief at the Long Table, but the title goal says to talk to Mrs. Crane in the Hotel Lobby and choose. It is unclear which place is correct for the accusation."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 0.7636,
+  "tokensIn": 206803,
+  "tokensOut": 23011,
+  "images": 0,
+  "notes": [
+   "comprehension: pass (first look fail)",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Pearl Snow",
+   "tagline": "Question six snowed-in guests, catch their lies with clues, and name the pearl thief.",
+   "synopsis": "You are Inspector Rowe, stranded by snow in a seaside hotel where Mrs. Crane's pearl necklace has vanished. Question the guests, show each one the clue that exposes their lie, then search the Guest Wing, Snowy Grounds and Wine Cellar for the real evidence. At the Long Table, accuse the guest who stole the pearls.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Cold, quiet and suspicious, warmed by the glow of the hotel fire.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Talk to a guest, search rooms and grounds for clues, then show a clue to the guest it exposes. Each caught lie opens a new door or lead.",
+   "fantasy": "You are the sharp, calm inspector who sees through every lie in a snowbound seaside hotel.",
+   "twist": "Every guest is lying, but only one lie hides the pearls; you must sort small secrets from the real crime.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "No fighting: every weapon is of kind none and there are no bosses or defeat stages.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_7",
+     "text": "Six guest suspects plus the hotel owner can be questioned.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "id": "c_has_item_kind_quest",
+     "text": "Clue items exist to show suspects and catch their lies.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_3",
+     "text": "The final accusation at the Long Table is a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The hotel holds a lobby, guest rooms, snowy grounds, a dark cellar and a dining room.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_min_dialogue_nodes_24",
+     "text": "Suspects have branching dialogue with confession nodes triggered by clues.",
+     "check": "min_dialogue_nodes",
+     "ref": "",
+     "n": 24
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Hotel Lantern grants light to search the dark Wine Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Inspector Rowe",
+   "look": {
+    "tags": "tall human inspector, long grey wool coat, dark scarf, flat cap, notebook in hand, brass lantern",
+    "asset": "chr_m_detective"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "sprint"
+   ],
+   "primary": "notebook",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "notebook",
+    "name": "Notebook",
+    "kind": "none",
+    "look": {
+     "tags": "small leather notebook with a pencil tucked in the spine"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "night_porter",
+    "name": "Night Porter",
+    "archetype": "guard",
+    "look": {
+     "tags": "stout human porter, navy uniform, brass buttons, peaked cap, carrying a lantern and a ring of keys",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "ice_gull",
+    "name": "Ice Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "large white seagull, frost-grey wings, pale blue beak, icy feathers",
+     "asset": "enm_harbor_gull"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "sentry_lamp",
+    "name": "Sentry Lamp",
+    "archetype": "turret",
+    "look": {
+     "tags": "old brass alarm lamp on an iron post, yellow glass, rotating bright beam",
+     "asset": "enm_lamp_spitter"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "cellar_rats",
+    "name": "Cellar Rats",
+    "archetype": "swarm",
+    "look": {
+     "tags": "pack of tiny dark brown rats, pink tails, red eyes, scurrying on stone floor",
+     "asset": "enm_dungeon_rat"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "mrs_crane",
+    "name": "Mrs. Crane",
+    "role": "quest giver",
+    "look": {
+     "tags": "older woman hotel owner, silver hair in a bun, deep green dress, black shawl, pearl-less neck",
+     "asset": "chr_fb_washerwoman"
+    },
+    "bible": {
+     "personality": "Proud and sharp, hides her old marriage to Doctor Vane behind a cold manner.",
+     "voice": "Clipped, formal sentences. Calls the player Inspector. Never explains more than she must.",
+     "wants": "To get her pearl necklace back without anyone learning about her past with Doctor Vane."
+    },
+    "dialogue": "mrs_crane_talk",
+    "shop": [],
+    "region": "hotel_lobby",
+    "at": "great_fireplace"
+   },
+   {
+    "id": "doctor_vane",
+    "name": "Doctor Vane",
+    "role": "suspect",
+    "look": {
+     "tags": "thin man, round spectacles, black doctor bag, grey suit, tired face",
+     "asset": "npc_hotel_porter"
+    },
+    "bible": {
+     "personality": "Gentle and tense. Came to make peace with his ex-wife and fears being exposed.",
+     "voice": "Soft, careful speech. Starts answers with 'Well, Inspector'. Hesitates, then speaks in full sentences.",
+     "wants": "To keep his past with Mrs. Crane private and speak with her in peace."
+    },
+    "dialogue": "doctor_vane_talk",
+    "shop": [],
+    "region": "guest_wing",
+    "at": ""
+   },
+   {
+    "id": "colonel_marsh",
+    "name": "Colonel Marsh",
+    "role": "suspect",
+    "look": {
+     "tags": "stout older man, white moustache, red waistcoat, medals, cane",
+     "asset": "npc_king"
+    },
+    "bible": {
+     "personality": "Loud, proud and stubborn. Hides a gambling habit.",
+     "voice": "Booming and short. Says 'Sir' to the player. Barks orders even when asking for help.",
+     "wants": "To keep his card debts secret and keep his good name."
+    },
+    "dialogue": "colonel_marsh_talk",
+    "shop": [],
+    "region": "hotel_lobby",
+    "at": "hotel_bar"
+   },
+   {
+    "id": "miss_lark",
+    "name": "Miss Lark",
+    "role": "suspect",
+    "look": {
+     "tags": "young woman singer, emerald evening gown, red lipstick, curled dark hair, fur stole",
+     "asset": "npc_queen"
+    },
+    "bible": {
+     "personality": "Dramatic and charming. Covers a private secret with a smile.",
+     "voice": "Warm and theatrical. Calls the player darling. Finishes lines with a small laugh.",
+     "wants": "To keep her secret letter private and get home when the snow clears."
+    },
+    "dialogue": "miss_lark_talk",
+    "shop": [],
+    "region": "hotel_lobby",
+    "at": "front_desk"
+   },
+   {
+    "id": "tobias_reed",
+    "name": "Tobias Reed",
+    "role": "suspect",
+    "look": {
+     "tags": "young pale man, ink-stained fingers, oversized brown coat, messy hair, notebook under arm",
+     "asset": "npc_scribe"
+    },
+    "bible": {
+     "personality": "Nervous and eager to impress. Pretends to be rich but is broke.",
+     "voice": "Fast and fidgety. Over-explains. Calls the player sir or Inspector.",
+     "wants": "To hide his debts and sell his next book."
+    },
+    "dialogue": "tobias_reed_talk",
+    "shop": [],
+    "region": "guest_wing",
+    "at": ""
+   },
+   {
+    "id": "mrs_fitch",
+    "name": "Mrs. Fitch",
+    "role": "suspect",
+    "look": {
+     "tags": "round elderly woman, lavender cardigan, walking stick, small glasses, rosy cheeks",
+     "asset": "chr_m_neighbour"
+    },
+    "bible": {
+     "personality": "Sweet and sly. Pretends to be frail so nobody checks on her.",
+     "voice": "Slow and cosy. Calls the player dear. Sighs about her knees.",
+     "wants": "To keep her secret wine trips to the Wine Cellar quiet."
+    },
+    "dialogue": "mrs_fitch_talk",
+    "shop": [],
+    "region": "guest_wing",
+    "at": ""
+   },
+   {
+    "id": "mr_penrose",
+    "name": "Mr. Penrose",
+    "role": "culprit",
+    "look": {
+     "tags": "neat middle-aged man, black three-piece suit, gold pocket watch, monocle, small tool case",
+     "asset": "npc_inspector"
+    },
+    "bible": {
+     "personality": "Polite, calm and very smooth. Stole the necklace and hides it well.",
+     "voice": "Courteous and precise. Calls the player my dear Inspector. Never raises his voice.",
+     "wants": "To keep the pearls and leave the hotel when the snow clears."
+    },
+    "dialogue": "mr_penrose_talk",
+    "shop": [],
+    "region": "guest_wing",
+    "at": "penrose_suite"
+   }
+  ],
+  "items": [
+   {
+    "id": "master_key",
+    "name": "Master Key",
+    "kind": "key",
+    "look": {
+     "tags": "small brass key on a red cord",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the guest rooms in the Guest Wing. Mrs. Crane gives it to you in the Hotel Lobby.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hotel_lantern",
+    "name": "Hotel Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "brass hotel lantern with a warm yellow glow",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Gives you light to search the dark Wine Cellar. Find it in the Boathouse on the Snowy Grounds.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "old_photo",
+    "name": "Old Photo",
+    "kind": "quest",
+    "look": {
+     "tags": "faded wedding photo of a young couple, curled edges",
+     "asset": "itm_photograph"
+    },
+    "desc": "Shows Doctor Vane married Mrs. Crane. Show it to Doctor Vane to crack his story.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "card_marker",
+    "name": "Card Marker",
+    "kind": "quest",
+    "look": {
+     "tags": "round red gambling chip with gold edge",
+     "asset": "itm_account_ledger"
+    },
+    "desc": "Shows Colonel Marsh left the bar to gamble. Show it to Colonel Marsh to crack his story.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wet_boots",
+    "name": "Wet Boots",
+    "kind": "quest",
+    "look": {
+     "tags": "pair of small dark boots caked in snow and wet sand",
+     "asset": "itm_iron_boots"
+    },
+    "desc": "Opens the Snowy Grounds. Show them to Miss Lark to prove she went out to the Boathouse.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "debt_notice",
+    "name": "Debt Notice",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream paper with a red stamp and ink lines",
+     "asset": "itm_parking_ticket"
+    },
+    "desc": "Shows Tobias Reed owes money. Show it to Tobias Reed to crack his story.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "empty_wine_bottle",
+    "name": "Empty Wine Bottle",
+    "kind": "quest",
+    "look": {
+     "tags": "dusty green glass bottle with an old label",
+     "asset": "itm_message_bottle"
+    },
+    "desc": "Shows Mrs. Fitch went down to the Wine Cellar. Show it to Mrs. Fitch to crack her story.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pearl_clasp",
+    "name": "Pearl Clasp",
+    "kind": "quest",
+    "look": {
+     "tags": "tiny broken silver clasp with a pearl-shaped catch",
+     "asset": "itm_pearl_necklace"
+    },
+    "desc": "A broken clasp from the necklace. Show it to Mr. Penrose to test his story.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pearl_necklace",
+    "name": "Pearl Necklace",
+    "kind": "quest",
+    "look": {
+     "tags": "long white pearl necklace with a silver clasp",
+     "asset": "itm_pearl_necklace"
+    },
+    "desc": "The stolen necklace, hidden in the Wine Cellar. Bring it to the Dining Room as proof.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "hotel_checkpoint",
+    "type": "checkpoint",
+    "name": "Fireside Rest",
+    "look": {
+     "tags": "stone hearth with a warm orange fire, red armchair, brass poker",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "hotel_lobby",
+    "at": "great_fireplace",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lobby_sign",
+    "type": "sign",
+    "name": "Hotel Notice",
+    "look": {
+     "tags": "small wooden sign on a brass stand, painted white letters",
+     "asset": "obj_sign_wood"
+    },
+    "region": "hotel_lobby",
+    "at": "front_desk",
+    "item": "",
+    "flag": "",
+    "text": "Guest Wing is through the north door. It needs the Master Key from Mrs. Crane.",
+    "hidden": false
+   },
+   {
+    "id": "guest_wing_door",
+    "type": "door",
+    "name": "Guest Wing Door",
+    "look": {
+     "tags": "heavy dark oak door with brass lock and number plates",
+     "asset": "obj_door_wood"
+    },
+    "region": "hotel_lobby",
+    "at": "hotel_bar",
+    "gate": {
+     "kind": "key",
+     "ref": "master_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "wing_portal",
+    "type": "portal",
+    "name": "Stairs to Guest Wing",
+    "look": {
+     "tags": "carpeted staircase with brass rail, warm lamp light",
+     "asset": "obj_portal_wood"
+    },
+    "region": "hotel_lobby",
+    "at": "front_desk",
+    "item": "",
+    "flag": "",
+    "text": "guest_wing",
+    "hidden": false
+   },
+   {
+    "id": "photo_drawer",
+    "type": "chest",
+    "name": "Vane's Desk Drawer",
+    "look": {
+     "tags": "small walnut writing desk drawer with brass handle, faded papers",
+     "asset": "obj_chest_wood"
+    },
+    "region": "guest_wing",
+    "at": "",
+    "item": "old_photo",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "marker_chest",
+    "type": "chest",
+    "name": "Marsh's Coat Pocket",
+    "look": {
+     "tags": "grey tweed coat hanging on a hook, green felt card peeking out",
+     "asset": "obj_chest_wood"
+    },
+    "region": "guest_wing",
+    "at": "",
+    "item": "card_marker",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "debt_chest",
+    "type": "chest",
+    "name": "Reed's Writing Case",
+    "look": {
+     "tags": "battered leather writing case, ink stains, crumpled red letters",
+     "asset": "obj_chest_wood"
+    },
+    "region": "guest_wing",
+    "at": "",
+    "item": "debt_notice",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bottle_pickup",
+    "type": "pickup",
+    "name": "Empty Wine Bottle",
+    "look": {
+     "tags": "dark green dusty wine bottle lying beside a bed",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "guest_wing",
+    "at": "",
+    "item": "empty_wine_bottle",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "clasp_chest",
+    "type": "chest",
+    "name": "Penrose Toolcase",
+    "look": {
+     "tags": "black velvet-lined toolcase with tiny silver pliers and loupe",
+     "asset": "obj_chest_wood"
+    },
+    "region": "guest_wing",
+    "at": "penrose_suite",
+    "item": "pearl_clasp",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "boots_pickup",
+    "type": "pickup",
+    "name": "Wet Boots",
+    "look": {
+     "tags": "pair of brown leather boots caked with snow and wet sand",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "guest_wing",
+    "at": "staff_corridor",
+    "item": "wet_boots",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grounds_sign",
+    "type": "sign",
+    "name": "Cliff Sign",
+    "look": {
+     "tags": "weathered wooden signpost half buried in snow",
+     "asset": "prop_snow_snowy_signpost"
+    },
+    "region": "snowy_grounds",
+    "at": "frozen_pier",
+    "item": "",
+    "flag": "",
+    "text": "The Boathouse is ahead. Stay away from falling ice and Ice Gulls.",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Boathouse Chest",
+    "look": {
+     "tags": "salt-stained sea chest with rope handles, brass lantern inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "snowy_grounds",
+    "at": "boathouse",
+    "item": "hotel_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "necklace_crate",
+    "type": "chest",
+    "name": "Hidden Crate",
+    "look": {
+     "tags": "old wooden crate with iron bands, shimmering white pearls",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "wine_cellar",
+    "at": "hidden_crate",
+    "item": "pearl_necklace",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cellar_sign",
+    "type": "sign",
+    "name": "Cellar Warning",
+    "look": {
+     "tags": "chalk board nailed to a rack, scratched words",
+     "asset": "prop_dungeon_wanted_poster"
+    },
+    "region": "wine_cellar",
+    "at": "old_wine_racks",
+    "item": "",
+    "flag": "",
+    "text": "Sentry Lamps sweep on a beat. Dash past between sweeps. The Hidden Crate is at the far end.",
+    "hidden": false
+   },
+   {
+    "id": "table_altar",
+    "type": "altar",
+    "name": "Long Table",
+    "look": {
+     "tags": "long polished dining table with white cloth, silver candlesticks",
+     "asset": "obj_altar_wood"
+    },
+    "region": "dining_room",
+    "at": "long_table",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "hotel_lobby",
+    "name": "Hotel Lobby",
+    "biome": "castle",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mrs_crane"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_fireplace"
+     },
+     {
+      "beat": "npc",
+      "ref": "colonel_marsh"
+     },
+     {
+      "beat": "npc",
+      "ref": "miss_lark"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hotel_bar"
+     },
+     {
+      "beat": "treasure",
+      "ref": "master_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_fireplace",
+      "name": "Great Fireplace",
+      "tags": "huge stone fireplace with orange flames, red armchairs, warm glow"
+     },
+     {
+      "id": "front_desk",
+      "name": "Front Desk",
+      "tags": "dark wood reception counter, brass bell, rows of room keys"
+     },
+     {
+      "id": "hotel_bar",
+      "name": "Hotel Bar",
+      "tags": "polished wood bar, bottles on shelves, round card table, green lamp"
+     }
+    ],
+    "connections": [
+     {
+      "to": "guest_wing",
+      "gate": {
+       "kind": "key",
+       "ref": "master_key",
+       "n": 1
+      }
+     },
+     {
+      "to": "dining_room",
+      "gate": {
+       "kind": "items",
+       "ref": "pearl_necklace",
+       "n": 1
+      }
+     },
+     {
+      "to": "wine_cellar"
+     }
+    ],
+    "intro": "Hotel Lobby: Mrs. Crane waits by the fire with the Master Key."
+   },
+   {
+    "id": "guest_wing",
+    "name": "Guest Wing",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "doctor_vane"
+     },
+     {
+      "beat": "treasure",
+      "ref": "old_photo"
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "staff_corridor"
+     },
+     {
+      "beat": "treasure",
+      "ref": "debt_notice"
+     },
+     {
+      "beat": "npc",
+      "ref": "tobias_reed"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mrs_fitch"
+     },
+     {
+      "beat": "treasure",
+      "ref": "card_marker"
+     },
+     {
+      "beat": "landmark",
+      "ref": "penrose_suite"
+     },
+     {
+      "beat": "npc",
+      "ref": "mr_penrose"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "penrose_suite",
+      "name": "Penrose Suite",
+      "tags": "tidy bedroom, velvet curtains, jeweller's toolcase on a desk"
+     },
+     {
+      "id": "staff_corridor",
+      "name": "Staff Corridor",
+      "tags": "narrow plain hallway, bare lamps, linen carts, porter's stool"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hotel_lobby"
+     },
+     {
+      "to": "snowy_grounds",
+      "gate": {
+       "kind": "items",
+       "ref": "wet_boots",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Guest Wing: Six rooms to search. The Night Porter guards the Staff Corridor."
+   },
+   {
+    "id": "snowy_grounds",
+    "name": "Snowy Grounds",
+    "biome": "snow",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "frost_moon",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "frozen_pier"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "empty_wine_bottle"
+     },
+     {
+      "beat": "landmark",
+      "ref": "boathouse"
+     },
+     {
+      "beat": "treasure",
+      "ref": "hotel_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "boathouse",
+      "name": "Boathouse",
+      "tags": "small wooden shed on stilts, blue paint, rowing boats, frosty roof"
+     },
+     {
+      "id": "frozen_pier",
+      "name": "Frozen Pier",
+      "tags": "icy wooden pier, rope posts, grey sea, snow drifts"
+     }
+    ],
+    "connections": [
+     {
+      "to": "guest_wing"
+     },
+     {
+      "to": "wine_cellar",
+      "gate": {
+       "kind": "ability",
+       "ref": "light",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Snowy Grounds: Find the Hotel Lantern in the Boathouse. Ice Gulls swoop here."
+   },
+   {
+    "id": "wine_cellar",
+    "name": "Wine Cellar",
+    "biome": "dungeon",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_wine_racks"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pearl_clasp"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "hidden_crate"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pearl_necklace"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_wine_racks",
+      "name": "Old Wine Racks",
+      "tags": "tall dusty wooden racks, green wine bottles, cobwebs"
+     },
+     {
+      "id": "hidden_crate",
+      "name": "Hidden Crate",
+      "tags": "locked wooden crate behind barrels, iron bands, straw"
+     }
+    ],
+    "connections": [
+     {
+      "to": "snowy_grounds"
+     },
+     {
+      "to": "hotel_lobby"
+     }
+    ],
+    "intro": "Wine Cellar: Sentry Lamps sweep the dark. The Pearl Necklace is in a crate."
+   },
+   {
+    "id": "dining_room",
+    "name": "Dining Room",
+    "biome": "castle",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "long_table"
+     },
+     {
+      "beat": "choice",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "long_table",
+      "name": "Long Table",
+      "tags": "long white-clothed table, silver candlesticks, six chairs, fire glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hotel_lobby"
+     }
+    ],
+    "intro": "Dining Room: Everyone waits at the Long Table. Accuse one guest."
+   }
+  ],
+  "start": "hotel_lobby",
+  "quests": [
+   {
+    "id": "find_the_pearls",
+    "title": "Find the Pearl Thief",
+    "desc": "Mrs. Crane's pearls are gone and snow keeps everyone inside.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Mrs. Crane in the Hotel Lobby",
+      "objective": {
+       "type": "talk",
+       "ref": "mrs_crane",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "master_key",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Master Key. Open the Guest Wing."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Guest Wing",
+      "objective": {
+       "type": "reach",
+       "ref": "guest_wing",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Wet Boots in the Staff Corridor",
+      "objective": {
+       "type": "collect",
+       "ref": "wet_boots",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Hotel Lantern at the Boathouse",
+      "objective": {
+       "type": "collect",
+       "ref": "hotel_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "light",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find the Pearl Necklace in the Wine Cellar",
+      "objective": {
+       "type": "collect",
+       "ref": "pearl_necklace",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Long Table in the Dining Room",
+      "objective": {
+       "type": "reach",
+       "ref": "long_table",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Mrs. Crane in the Hotel Lobby and choose",
+      "objective": {
+       "type": "choice",
+       "ref": "accused",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mrs_crane_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "find_the_pearls",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "accuse",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "find_the_pearls",
+        "op": "active",
+        "n": 0
+       },
+       {
+        "test": "flag",
+        "ref": "accused",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "master_key",
+        "op": "eq",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mrs_crane",
+      "text": "Inspector, my Pearl Necklace is stolen. Take this Master Key and reach the Guest Wing. Question all six guests. Be discreet.",
+      "emote": "worried",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "master_key",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "find_the_pearls",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "player",
+      "text": "I will question everyone and follow every clue. Show a clue to the guest it exposes.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "mrs_crane",
+      "text": "Reach the Guest Wing with the Master Key and search the rooms for clues. Then show each clue to the guest it exposes.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "mrs_crane",
+      "text": "The case is closed, Inspector. You have my thanks. Please keep what you learned private.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "accuse",
+      "who": "mrs_crane",
+      "text": "Everyone is here. Who is the thief? Name them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Name Doctor Vane",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "lose",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Doctor Vane was not the thief. Look again at your clues, and try again."
+         }
+        ]
+       },
+       {
+        "text": "Name Colonel Marsh",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "lose",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Colonel Marsh was not the thief. Look again at your clues, and try again."
+         }
+        ]
+       },
+       {
+        "text": "Name Miss Lark",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "lose",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Miss Lark was not the thief. Look again at your clues, and try again."
+         }
+        ]
+       },
+       {
+        "text": "Name Mr. Penrose",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "accused",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_mr_penrose",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "doctor_vane_talk",
+    "starts": [
+     {
+      "node": "caught",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "caught_vane",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "confess",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "old_photo",
+        "op": "ge",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "caught_vane",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_vane",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "doctor_vane",
+      "text": "Well, Inspector, head on to the Snowy Grounds next. You need the Wet Boots to get through. I never met Mrs. Crane before this trip.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_vane",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "doctor_vane",
+      "text": "Well, Inspector, you need the Wet Boots to reach the Snowy Grounds. Find the Old Photo in the Guest Wing if you doubt me.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "confess",
+      "who": "doctor_vane",
+      "text": "Well, Inspector, that Old Photo is mine. I was married to Mrs. Crane. I came to make peace, not to steal.",
+      "emote": "sad",
+      "next": "confess2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "caught_vane",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Caught: Doctor Vane knew Mrs. Crane."
+       }
+      ]
+     },
+     {
+      "id": "confess2",
+      "who": "player",
+      "text": "Understood. Your secret is not the crime. I still need the thief.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "caught",
+      "who": "doctor_vane",
+      "text": "Well, Inspector, I told you the truth about Mrs. Crane. Now the Snowy Grounds need the Wet Boots. Find the thief.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "colonel_marsh_talk",
+    "starts": [
+     {
+      "node": "caught",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "caught_marsh",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "confess",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "card_marker",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_marsh",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "colonel_marsh",
+      "text": "Sir! Head on to the Guest Wing next. You need the Master Key to get through. I never left this bar all night!",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_marsh",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "colonel_marsh",
+      "text": "Sir! The Guest Wing needs the Master Key. Mrs. Crane has it. Look for a Card Marker there if you doubt my word.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "confess",
+      "who": "colonel_marsh",
+      "text": "Sir, that Card Marker is mine. I slipped out to gamble. I lost money, but I never touched any pearls!",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "caught_marsh",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Caught: Colonel Marsh left the bar."
+       }
+      ]
+     },
+     {
+      "id": "caught",
+      "who": "colonel_marsh",
+      "text": "Sir, I confessed my cards. Now go to the Guest Wing with the Master Key and find the real thief!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "miss_lark_talk",
+    "starts": [
+     {
+      "node": "caught",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "caught_lark",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "confess",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "wet_boots",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_lark",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "miss_lark",
+      "text": "Darling, head on to the Guest Wing next. You need the Master Key to get through. I sang in the lounge all night, ha!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_lark",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "miss_lark",
+      "text": "Darling, the Guest Wing needs the Master Key. Mrs. Crane gave it to you. Search the rooms for my muddy boots, ha!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "confess",
+      "who": "miss_lark",
+      "text": "Darling, those Wet Boots are mine. I went to the Boathouse to mail a private letter. That is all, ha!",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "caught_lark",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Caught: Miss Lark went to the Boathouse."
+       }
+      ]
+     },
+     {
+      "id": "caught",
+      "who": "miss_lark",
+      "text": "Darling, now you know my letter secret. The Boathouse in the Snowy Grounds is open to you in those boots, ha!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tobias_reed_talk",
+    "starts": [
+     {
+      "node": "caught",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "caught_tobias",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "confess",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "debt_notice",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tobias",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tobias_reed",
+      "text": "Inspector, head on to the Snowy Grounds next. You need the Wet Boots to get through. I am rich, you know, so I need no pearls!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tobias",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "tobias_reed",
+      "text": "Sir, you need the Wet Boots to enter the Snowy Grounds. Search the Guest Wing rooms for clues about me, if you must.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "confess",
+      "who": "tobias_reed",
+      "text": "Sir, that Debt Notice is mine. I am broke, not rich. But I did not steal the pearls, I swear!",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "caught_tobias",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Caught: Tobias Reed is in debt."
+       }
+      ]
+     },
+     {
+      "id": "caught",
+      "who": "tobias_reed",
+      "text": "Sir, now you know I am broke. The Snowy Grounds need the Wet Boots. Please find the real thief.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mrs_fitch_talk",
+    "starts": [
+     {
+      "node": "caught",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "caught_fitch",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "confess",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "empty_wine_bottle",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_fitch",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mrs_fitch",
+      "text": "Dear, head on to the Snowy Grounds next. You need the Wet Boots to get through. My knees cannot climb stairs, so I stay up here.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_fitch",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "mrs_fitch",
+      "text": "Dear, the Snowy Grounds need the Wet Boots. Look around for clues. My poor knees stay here.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "confess",
+      "who": "mrs_fitch",
+      "text": "Dear, that Empty Wine Bottle is mine. I sneak down to the Wine Cellar for a drink. I saw no pearls, dear.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "caught_fitch",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Caught: Mrs. Fitch visits the Wine Cellar."
+       }
+      ]
+     },
+     {
+      "id": "caught",
+      "who": "mrs_fitch",
+      "text": "Dear, the Wine Cellar is dark. You need the Hotel Lantern from the Boathouse to see in there.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mr_penrose_talk",
+    "starts": [
+     {
+      "node": "accused",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "caught_penrose",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "confess",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "pearl_clasp",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_penrose",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mr_penrose",
+      "text": "My dear Inspector, head on to the Snowy Grounds next. You need the Wet Boots to get through. I never touched the necklace.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_penrose",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "mr_penrose",
+      "text": "My dear Inspector, the Snowy Grounds need the Wet Boots. Search carefully. You will find nothing against me.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "confess",
+      "who": "mr_penrose",
+      "text": "My dear Inspector, that Pearl Clasp has jeweller's marks. Yes, it is mine. Find the necklace in the Wine Cellar and accuse me at the Long Table.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "caught_penrose",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Caught: Mr. Penrose has jeweller's tools."
+       }
+      ]
+     },
+     {
+      "id": "accused",
+      "who": "mr_penrose",
+      "text": "My dear Inspector, you have the clasp. Bring the Pearl Necklace to the Dining Room and name me at the Long Table.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "quest_start_toast",
+    "on": "game_start",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Talk to Mrs. Crane by the Great Fireplace."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cellar_music",
+    "on": "enter_region",
+    "ref": "wine_cellar",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Find the Pearl Necklace in the Hidden Crate. Avoid the Sentry Lamps."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "necklace_found_toast",
+    "on": "item_collected",
+    "ref": "pearl_necklace",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have the Pearl Necklace. Go to the Dining Room and accuse a guest."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "accuse_penrose",
+    "on": "flag_set",
+    "ref": "chose_mr_penrose",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Mr. Penrose is caught with the pearls. The snow clears and the case is closed."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "find_the_pearls",
+   "n": 0,
+   "text": "You named Mr. Penrose, who stole the Pearl Necklace and hid it in the Wine Cellar. The Pearl Snow is solved and the hotel can breathe again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The thief slipped away in the snow. Show each guest the clue that exposes their lie, find the Pearl Necklace, and then accuse the right guest at the Long Table."
+  },
+  "text": {
+   "goal": "Find the Pearl Necklace in the Wine Cellar, then talk to Mrs. Crane in the Hotel Lobby and choose.",
+   "intro": [
+    "The Pearl Necklace is missing, and the thief is still in the hotel. Solve the case and accuse the guilty guest at the Long Table.",
+    "Start in the Hotel Lobby. Talk to Mrs. Crane at the Great Fireplace.",
+    "The snow has closed the roads, so no one can leave until you find the truth."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Pearl Snow",
+   "tagline": "Question six snowed-in guests, catch their lies with clues, and name the pearl thief.",
+   "tone": "Cold, quiet and suspicious, warmed by the glow of the hotel fire.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are the sharp, calm inspector who sees through every lie in a snowbound seaside hotel.",
+   "loop": "Talk to a guest, search rooms and grounds for clues, then show a clue to the guest it exposes. Each caught lie opens a new door or lead.",
+   "twist": "Every guest is lying, but only one lie hides the pearls; you must sort small secrets from the real crime.",
+   "twistMechanics": "Six quest clue items; each suspect dialogue has a start needing has_item clue plus flag caught not set, which sets that caught flag; the Dining Room accusation choice reads the caught flags and ends with win text per suspect.",
+   "player": {
+    "name": "Inspector Rowe",
+    "concept": "A patient police inspector stranded by snow on a holiday that just became a case.",
+    "lookTags": "tall human inspector, long grey wool coat, dark scarf, flat cap, notebook in hand, brass lantern",
+    "startAbilities": [
+     "dash",
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Notebook",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Master Key",
+     "kind": "key",
+     "purpose": "Opens the guest rooms in the Guest Wing."
+    },
+    {
+     "name": "Hotel Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to search the dark Wine Cellar."
+    },
+    {
+     "name": "Old Photo",
+     "kind": "quest",
+     "purpose": "Shows Doctor Vane married Mrs. Crane. Show it to Doctor Vane."
+    },
+    {
+     "name": "Card Marker",
+     "kind": "quest",
+     "purpose": "Shows Colonel Marsh left the bar to gamble. Show it to Colonel Marsh."
+    },
+    {
+     "name": "Wet Boots",
+     "kind": "quest",
+     "purpose": "Shows Miss Lark went out to the Boathouse. Show them to Miss Lark."
+    },
+    {
+     "name": "Debt Notice",
+     "kind": "quest",
+     "purpose": "Shows Tobias Reed owes money. Show it to Tobias Reed."
+    },
+    {
+     "name": "Empty Wine Bottle",
+     "kind": "quest",
+     "purpose": "Shows Mrs. Fitch went down to the Wine Cellar. Show it to Mrs. Fitch."
+    },
+    {
+     "name": "Pearl Clasp",
+     "kind": "quest",
+     "purpose": "A broken clasp from the necklace, found with jeweller's tools. Show it to Mr. Penrose."
+    },
+    {
+     "name": "Pearl Necklace",
+     "kind": "quest",
+     "purpose": "The stolen necklace, hidden in the Wine Cellar. Bring it to the Dining Room."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Mrs. Crane",
+     "role": "quest giver",
+     "concept": "The proud hotel owner asks you to find her pearls; she hides that she was once married to Doctor Vane.",
+     "region": "Hotel Lobby"
+    },
+    {
+     "name": "Doctor Vane",
+     "role": "suspect",
+     "concept": "Claims he never met Mrs. Crane before; secretly her ex-husband who came to make peace.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Colonel Marsh",
+     "role": "suspect",
+     "concept": "Claims he never left the bar; really slipped out to play cards for money.",
+     "region": "Hotel Lobby"
+    },
+    {
+     "name": "Miss Lark",
+     "role": "suspect",
+     "concept": "A singer who claims she sang in the lounge all night; really mailed a letter at the Boathouse.",
+     "region": "Hotel Lobby"
+    },
+    {
+     "name": "Tobias Reed",
+     "role": "suspect",
+     "concept": "A nervous young writer who claims he is rich; really deep in debt, but innocent.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Mrs. Fitch",
+     "role": "suspect",
+     "concept": "Claims she cannot climb stairs; really sneaks down to the Wine Cellar to drink.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Mr. Penrose",
+     "role": "culprit",
+     "concept": "A polite jeweller who claims he never touched the necklace; he stole it and hid it in the cellar.",
+     "region": "Guest Wing"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Hotel Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet the guests and Mrs. Crane by the fire; she gives you the Master Key.",
+     "gateIn": "",
+     "landmarks": [
+      "Great Fireplace",
+      "Front Desk",
+      "Hotel Bar"
+     ]
+    },
+    {
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 3,
+     "purpose": "Search six rooms for clues while slipping past the Night Porter on his rounds.",
+     "gateIn": "Master Key",
+     "landmarks": [
+      "Penrose Suite",
+      "Staff Corridor"
+     ]
+    },
+    {
+     "name": "Snowy Grounds",
+     "biome": "snow",
+     "layout": "top_overworld",
+     "difficulty": 4,
+     "purpose": "Cross the storm-swept cliffs, dodge falling ice, and find the Hotel Lantern at the Boathouse.",
+     "gateIn": "Wet Boots",
+     "landmarks": [
+      "Boathouse",
+      "Frozen Pier"
+     ]
+    },
+    {
+     "name": "Wine Cellar",
+     "biome": "dungeon",
+     "layout": "top_dungeon",
+     "difficulty": 6,
+     "purpose": "Sneak through the dark past Sentry Lamps and rats; find the Pearl Necklace in a locked crate.",
+     "gateIn": "light",
+     "landmarks": [
+      "Old Wine Racks",
+      "Hidden Crate"
+     ]
+    },
+    {
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 2,
+     "purpose": "Gather everyone at the Long Table and accuse one guest; the ending follows your choice.",
+     "gateIn": "Pearl Necklace",
+     "landmarks": [
+      "Long Table"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Night Porter",
+     "archetype": "guard",
+     "concept": "A grumpy porter guarding the Staff Corridor; he shoves you out if he sees you.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Ice Gull",
+     "archetype": "flyer",
+     "concept": "Storm gulls that swoop at you on the cliffs; dodge them, never fight them.",
+     "region": "Snowy Grounds"
+    },
+    {
+     "name": "Sentry Lamp",
+     "archetype": "turret",
+     "concept": "An old alarm lamp that sweeps bright beams on a rhythm; time your path between them.",
+     "region": "Wine Cellar"
+    },
+    {
+     "name": "Cellar Rats",
+     "archetype": "swarm",
+     "concept": "Squeaking rat packs that rush across the floor; dash around them.",
+     "region": "Wine Cellar"
+    }
+   ],
+   "bosses": [],
+   "progression": "You grow through the case: the Master Key opens rooms, Wet Boots open the grounds, the Lantern opens the cellar, caught flags unlock confessions.",
+   "beats": [
+    "Snow traps the hotel; Mrs. Crane's pearl necklace is gone from her room.",
+    "Mrs. Crane gives you the Master Key and asks you to question all six guests.",
+    "Room clues catch Doctor Vane, Colonel Marsh and Tobias Reed in small lies.",
+    "Miss Lark's boots lead to the Boathouse, where you find the Hotel Lantern.",
+    "In the dark Wine Cellar you find the Pearl Necklace beside the Pearl Clasp trail.",
+    "At the Long Table you accuse one guest, and the ending follows."
+   ],
+   "choice": "At the Long Table you accuse one of six guests; naming Mr. Penrose wins the true ending, anyone else lets the thief escape.",
+   "checklist": [
+    {
+     "text": "No fighting: every weapon is of kind none and there are no bosses or defeat stages.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "Six guest suspects plus the hotel owner can be questioned.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "text": "Clue items exist to show suspects and catch their lies.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "text": "The final accusation at the Long Table is a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The hotel holds a lobby, guest rooms, snowy grounds, a dark cellar and a dining room.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Suspects have branching dialogue with confession nodes triggered by clues.",
+     "check": "min_dialogue_nodes",
+     "ref": "",
+     "n": 24
+    },
+    {
+     "text": "The Hotel Lantern grants light to search the dark Wine Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every guest is lying. Only one of them stole the pearls.",
+    "Show a guest the right clue and watch their story crack.",
+    "Slip past the Night Porter on his rounds in the Guest Wing."
+   ],
+   "titleCard": "A tall inspector in a grey coat holds a brass lantern in a snowy hotel doorway, warm firelight behind, blue storm and sea beyond."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Inspector Rowe",
+    "lookTags": "tall human inspector, long grey wool coat, dark scarf, flat cap, notebook in hand, brass lantern",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "sprint"
+    ],
+    "primary": "notebook",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "notebook",
+     "name": "Notebook",
+     "kind": "none",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small leather notebook with a pencil tucked in the spine"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "night_porter",
+     "name": "Night Porter",
+     "archetype": "guard",
+     "lookTags": "stout human porter, navy uniform, brass buttons, peaked cap, carrying a lantern and a ring of keys",
+     "toughness": 3,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "ice_gull",
+     "name": "Ice Gull",
+     "archetype": "flyer",
+     "lookTags": "large white seagull, frost-grey wings, pale blue beak, icy feathers",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "ice",
+     "flying": true,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "sentry_lamp",
+     "name": "Sentry Lamp",
+     "archetype": "turret",
+     "lookTags": "old brass alarm lamp on an iron post, yellow glass, rotating bright beam",
+     "toughness": 3,
+     "speed": 2,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "cellar_rats",
+     "name": "Cellar Rats",
+     "archetype": "swarm",
+     "lookTags": "pack of tiny dark brown rats, pink tails, red eyes, scurrying on stone floor",
+     "toughness": 1,
+     "speed": 4,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    }
+   ],
+   "bosses": [],
+   "npcs": [
+    {
+     "id": "mrs_crane",
+     "name": "Mrs. Crane",
+     "role": "quest giver",
+     "lookTags": "older woman hotel owner, silver hair in a bun, deep green dress, black shawl, pearl-less neck",
+     "personality": "Proud and sharp, hides her old marriage to Doctor Vane behind a cold manner.",
+     "voice": "Clipped, formal sentences. Calls the player Inspector. Never explains more than she must.",
+     "wants": "To get her pearl necklace back without anyone learning about her past with Doctor Vane.",
+     "region": "hotel_lobby",
+     "at": "great_fireplace",
+     "shop": []
+    },
+    {
+     "id": "doctor_vane",
+     "name": "Doctor Vane",
+     "role": "suspect",
+     "lookTags": "thin man, round spectacles, black doctor bag, grey suit, tired face",
+     "personality": "Gentle and tense. Came to make peace with his ex-wife and fears being exposed.",
+     "voice": "Soft, careful speech. Starts answers with 'Well, Inspector'. Hesitates, then speaks in full sentences.",
+     "wants": "To keep his past with Mrs. Crane private and speak with her in peace.",
+     "region": "guest_wing",
+     "at": "",
+     "shop": []
+    },
+    {
+     "id": "colonel_marsh",
+     "name": "Colonel Marsh",
+     "role": "suspect",
+     "lookTags": "stout older man, white moustache, red waistcoat, medals, cane",
+     "personality": "Loud, proud and stubborn. Hides a gambling habit.",
+     "voice": "Booming and short. Says 'Sir' to the player. Barks orders even when asking for help.",
+     "wants": "To keep his card debts secret and keep his good name.",
+     "region": "hotel_lobby",
+     "at": "hotel_bar",
+     "shop": []
+    },
+    {
+     "id": "miss_lark",
+     "name": "Miss Lark",
+     "role": "suspect",
+     "lookTags": "young woman singer, emerald evening gown, red lipstick, curled dark hair, fur stole",
+     "personality": "Dramatic and charming. Covers a private secret with a smile.",
+     "voice": "Warm and theatrical. Calls the player darling. Finishes lines with a small laugh.",
+     "wants": "To keep her secret letter private and get home when the snow clears.",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "shop": []
+    },
+    {
+     "id": "tobias_reed",
+     "name": "Tobias Reed",
+     "role": "suspect",
+     "lookTags": "young pale man, ink-stained fingers, oversized brown coat, messy hair, notebook under arm",
+     "personality": "Nervous and eager to impress. Pretends to be rich but is broke.",
+     "voice": "Fast and fidgety. Over-explains. Calls the player sir or Inspector.",
+     "wants": "To hide his debts and sell his next book.",
+     "region": "guest_wing",
+     "at": "",
+     "shop": []
+    },
+    {
+     "id": "mrs_fitch",
+     "name": "Mrs. Fitch",
+     "role": "suspect",
+     "lookTags": "round elderly woman, lavender cardigan, walking stick, small glasses, rosy cheeks",
+     "personality": "Sweet and sly. Pretends to be frail so nobody checks on her.",
+     "voice": "Slow and cosy. Calls the player dear. Sighs about her knees.",
+     "wants": "To keep her secret wine trips to the Wine Cellar quiet.",
+     "region": "guest_wing",
+     "at": "",
+     "shop": []
+    },
+    {
+     "id": "mr_penrose",
+     "name": "Mr. Penrose",
+     "role": "culprit",
+     "lookTags": "neat middle-aged man, black three-piece suit, gold pocket watch, monocle, small tool case",
+     "personality": "Polite, calm and very smooth. Stole the necklace and hides it well.",
+     "voice": "Courteous and precise. Calls the player my dear Inspector. Never raises his voice.",
+     "wants": "To keep the pearls and leave the hotel when the snow clears.",
+     "region": "guest_wing",
+     "at": "penrose_suite",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "master_key",
+     "name": "Master Key",
+     "kind": "key",
+     "lookTags": "small brass key on a red cord",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hotel_lantern",
+     "name": "Hotel Lantern",
+     "kind": "ability",
+     "lookTags": "brass hotel lantern with a warm yellow glow",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "old_photo",
+     "name": "Old Photo",
+     "kind": "quest",
+     "lookTags": "faded wedding photo of a young couple, curled edges",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "card_marker",
+     "name": "Card Marker",
+     "kind": "quest",
+     "lookTags": "round red gambling chip with gold edge",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "wet_boots",
+     "name": "Wet Boots",
+     "kind": "quest",
+     "lookTags": "pair of small dark boots caked in snow and wet sand",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "debt_notice",
+     "name": "Debt Notice",
+     "kind": "quest",
+     "lookTags": "folded cream paper with a red stamp and ink lines",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "empty_wine_bottle",
+     "name": "Empty Wine Bottle",
+     "kind": "quest",
+     "lookTags": "dusty green glass bottle with an old label",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pearl_clasp",
+     "name": "Pearl Clasp",
+     "kind": "quest",
+     "lookTags": "tiny broken silver clasp with a pearl-shaped catch",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pearl_necklace",
+     "name": "Pearl Necklace",
+     "kind": "quest",
+     "lookTags": "long white pearl necklace with a silver clasp",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "hotel_checkpoint",
+     "type": "checkpoint",
+     "name": "Fireside Rest",
+     "lookTags": "stone hearth with a warm orange fire, red armchair, brass poker",
+     "region": "hotel_lobby",
+     "at": "great_fireplace",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lobby_sign",
+     "type": "sign",
+     "name": "Hotel Notice",
+     "lookTags": "small wooden sign on a brass stand, painted white letters",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Guest Wing is through the north door. It needs the Master Key from Mrs. Crane.",
+     "hidden": false
+    },
+    {
+     "id": "guest_wing_door",
+     "type": "door",
+     "name": "Guest Wing Door",
+     "lookTags": "heavy dark oak door with brass lock and number plates",
+     "region": "hotel_lobby",
+     "at": "hotel_bar",
+     "gate": {
+      "kind": "key",
+      "ref": "master_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "wing_portal",
+     "type": "portal",
+     "name": "Stairs to Guest Wing",
+     "lookTags": "carpeted staircase with brass rail, warm lamp light",
+     "region": "hotel_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "guest_wing",
+     "hidden": false
+    },
+    {
+     "id": "photo_drawer",
+     "type": "chest",
+     "name": "Vane's Desk Drawer",
+     "lookTags": "small walnut writing desk drawer with brass handle, faded papers",
+     "region": "guest_wing",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "old_photo",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "marker_chest",
+     "type": "chest",
+     "name": "Marsh's Coat Pocket",
+     "lookTags": "grey tweed coat hanging on a hook, green felt card peeking out",
+     "region": "guest_wing",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "card_marker",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "debt_chest",
+     "type": "chest",
+     "name": "Reed's Writing Case",
+     "lookTags": "battered leather writing case, ink stains, crumpled red letters",
+     "region": "guest_wing",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "debt_notice",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bottle_pickup",
+     "type": "pickup",
+     "name": "Empty Wine Bottle",
+     "lookTags": "dark green dusty wine bottle lying beside a bed",
+     "region": "guest_wing",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "empty_wine_bottle",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "clasp_chest",
+     "type": "chest",
+     "name": "Penrose Toolcase",
+     "lookTags": "black velvet-lined toolcase with tiny silver pliers and loupe",
+     "region": "guest_wing",
+     "at": "penrose_suite",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "pearl_clasp",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "boots_pickup",
+     "type": "pickup",
+     "name": "Wet Boots",
+     "lookTags": "pair of brown leather boots caked with snow and wet sand",
+     "region": "guest_wing",
+     "at": "staff_corridor",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "wet_boots",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "grounds_sign",
+     "type": "sign",
+     "name": "Cliff Sign",
+     "lookTags": "weathered wooden signpost half buried in snow",
+     "region": "snowy_grounds",
+     "at": "frozen_pier",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "The Boathouse is ahead. Stay away from falling ice and Ice Gulls.",
+     "hidden": false
+    },
+    {
+     "id": "lantern_chest",
+     "type": "chest",
+     "name": "Boathouse Chest",
+     "lookTags": "salt-stained sea chest with rope handles, brass lantern inside",
+     "region": "snowy_grounds",
+     "at": "boathouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hotel_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "necklace_crate",
+     "type": "chest",
+     "name": "Hidden Crate",
+     "lookTags": "old wooden crate with iron bands, shimmering white pearls",
+     "region": "wine_cellar",
+     "at": "hidden_crate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "pearl_necklace",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_sign",
+     "type": "sign",
+     "name": "Cellar Warning",
+     "lookTags": "chalk board nailed to a rack, scratched words",
+     "region": "wine_cellar",
+     "at": "old_wine_racks",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Sentry Lamps sweep on a beat. Dash past between sweeps. The Hidden Crate is at the far end.",
+     "hidden": false
+    },
+    {
+     "id": "table_altar",
+     "type": "altar",
+     "name": "Long Table",
+     "lookTags": "long polished dining table with white cloth, silver candlesticks",
+     "region": "dining_room",
+     "at": "long_table",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "hotel_lobby",
+     "name": "Hotel Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mrs_crane"
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_fireplace"
+      },
+      {
+       "beat": "npc",
+       "ref": "colonel_marsh"
+      },
+      {
+       "beat": "npc",
+       "ref": "miss_lark"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hotel_bar"
+      },
+      {
+       "beat": "treasure",
+       "ref": "master_key"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "great_fireplace",
+       "name": "Great Fireplace",
+       "tags": "huge stone fireplace with orange flames, red armchairs, warm glow"
+      },
+      {
+       "id": "front_desk",
+       "name": "Front Desk",
+       "tags": "dark wood reception counter, brass bell, rows of room keys"
+      },
+      {
+       "id": "hotel_bar",
+       "name": "Hotel Bar",
+       "tags": "polished wood bar, bottles on shelves, round card table, green lamp"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "key",
+        "ref": "master_key",
+        "n": 1
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "items",
+        "ref": "pearl_necklace",
+        "n": 1
+       }
+      },
+      {
+       "to": "wine_cellar",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Mrs. Crane waits by the fire with the Master Key."
+    },
+    {
+     "id": "guest_wing",
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "doctor_vane"
+      },
+      {
+       "beat": "treasure",
+       "ref": "old_photo"
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "staff_corridor"
+      },
+      {
+       "beat": "treasure",
+       "ref": "debt_notice"
+      },
+      {
+       "beat": "npc",
+       "ref": "tobias_reed"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mrs_fitch"
+      },
+      {
+       "beat": "treasure",
+       "ref": "card_marker"
+      },
+      {
+       "beat": "landmark",
+       "ref": "penrose_suite"
+      },
+      {
+       "beat": "npc",
+       "ref": "mr_penrose"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "penrose_suite",
+       "name": "Penrose Suite",
+       "tags": "tidy bedroom, velvet curtains, jeweller's toolcase on a desk"
+      },
+      {
+       "id": "staff_corridor",
+       "name": "Staff Corridor",
+       "tags": "narrow plain hallway, bare lamps, linen carts, porter's stool"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hotel_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "snowy_grounds",
+       "gate": {
+        "kind": "items",
+        "ref": "wet_boots",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Six rooms to search. The Night Porter guards the Staff Corridor."
+    },
+    {
+     "id": "snowy_grounds",
+     "name": "Snowy Grounds",
+     "biome": "snow",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "frozen_pier"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "empty_wine_bottle"
+      },
+      {
+       "beat": "landmark",
+       "ref": "boathouse"
+      },
+      {
+       "beat": "treasure",
+       "ref": "hotel_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "boathouse",
+       "name": "Boathouse",
+       "tags": "small wooden shed on stilts, blue paint, rowing boats, frosty roof"
+      },
+      {
+       "id": "frozen_pier",
+       "name": "Frozen Pier",
+       "tags": "icy wooden pier, rope posts, grey sea, snow drifts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "wine_cellar",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Find the Hotel Lantern in the Boathouse. Ice Gulls swoop here."
+    },
+    {
+     "id": "wine_cellar",
+     "name": "Wine Cellar",
+     "biome": "dungeon",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_wine_racks"
+      },
+      {
+       "beat": "treasure",
+       "ref": "pearl_clasp"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "hidden_crate"
+      },
+      {
+       "beat": "treasure",
+       "ref": "pearl_necklace"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "old_wine_racks",
+       "name": "Old Wine Racks",
+       "tags": "tall dusty wooden racks, green wine bottles, cobwebs"
+      },
+      {
+       "id": "hidden_crate",
+       "name": "Hidden Crate",
+       "tags": "locked wooden crate behind barrels, iron bands, straw"
+      }
+     ],
+     "connections": [
+      {
+       "to": "snowy_grounds",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "hotel_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Sentry Lamps sweep the dark. The Pearl Necklace is in a crate."
+    },
+    {
+     "id": "dining_room",
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "long_table"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "long_table",
+       "name": "Long Table",
+       "tags": "long white-clothed table, silver candlesticks, six chairs, fire glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hotel_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Everyone waits at the Long Table. Accuse one guest."
+    }
+   ],
+   "start": "hotel_lobby",
+   "quests": [
+    {
+     "id": "find_the_pearls",
+     "title": "Find the Pearl Thief",
+     "desc": "Mrs. Crane's pearls are gone and snow keeps everyone inside.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Mrs. Crane in the Hotel Lobby",
+       "objective": {
+        "type": "talk",
+        "ref": "mrs_crane",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "master_key",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You got the Master Key. Open the Guest Wing."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Guest Wing",
+       "objective": {
+        "type": "reach",
+        "ref": "guest_wing",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Wet Boots in the Staff Corridor",
+       "objective": {
+        "type": "collect",
+        "ref": "wet_boots",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Hotel Lantern at the Boathouse",
+       "objective": {
+        "type": "collect",
+        "ref": "hotel_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "grant_ability",
+         "ref": "light",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Find the Pearl Necklace in the Wine Cellar",
+       "objective": {
+        "type": "collect",
+        "ref": "pearl_necklace",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Long Table in the Dining Room",
+       "objective": {
+        "type": "reach",
+        "ref": "long_table",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Accuse a guest at the Long Table",
+       "objective": {
+        "type": "choice",
+        "ref": "accused",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "quest_start_toast",
+     "on": "game_start",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "cozy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Talk to Mrs. Crane by the Great Fireplace."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "cellar_music",
+     "on": "enter_region",
+     "ref": "wine_cellar",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Find the Pearl Necklace in the Hidden Crate. Avoid the Sentry Lamps."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "necklace_found_toast",
+     "on": "item_collected",
+     "ref": "pearl_necklace",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You have the Pearl Necklace. Go to the Dining Room and accuse a guest."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "accuse_penrose",
+     "on": "flag_set",
+     "ref": "chose_mr_penrose",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Mr. Penrose is caught with the pearls. The snow clears and the case is closed."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "find_the_pearls",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "mrs_crane_talk",
+     "npc": "mrs_crane",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_the_pearls",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "master_key",
+         "op": "eq",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mrs_crane",
+       "text": "Inspector, my Pearl Necklace is stolen. Take this Master Key and reach the Guest Wing. Question all six guests. Be discreet.",
+       "emote": "worried",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "give_item",
+         "ref": "master_key",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "find_the_pearls",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "player",
+       "text": "I will question everyone and follow every clue. Show a clue to the guest it exposes.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "mrs_crane",
+       "text": "Reach the Guest Wing with the Master Key and search the rooms for clues. Then show each clue to the guest it exposes.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "mrs_crane",
+       "text": "The case is closed, Inspector. You have my thanks. Please keep what you learned private.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "doctor_vane_talk",
+     "npc": "doctor_vane",
+     "starts": [
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_vane",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "confess",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "old_photo",
+         "op": "ge",
+         "n": 1
+        },
+        {
+         "test": "flag",
+         "ref": "caught_vane",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_vane",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "doctor_vane",
+       "text": "Well, Inspector, head on to the Snowy Grounds next. You need the Wet Boots to get through. I never met Mrs. Crane before this trip.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_vane",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "doctor_vane",
+       "text": "Well, Inspector, you need the Wet Boots to reach the Snowy Grounds. Find the Old Photo in the Guest Wing if you doubt me.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "confess",
+       "who": "doctor_vane",
+       "text": "Well, Inspector, that Old Photo is mine. I was married to Mrs. Crane. I came to make peace, not to steal.",
+       "emote": "sad",
+       "next": "confess2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_vane",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Caught: Doctor Vane knew Mrs. Crane."
+        }
+       ]
+      },
+      {
+       "id": "confess2",
+       "who": "player",
+       "text": "Understood. Your secret is not the crime. I still need the thief.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "doctor_vane",
+       "text": "Well, Inspector, I told you the truth about Mrs. Crane. Now the Snowy Grounds need the Wet Boots. Find the thief.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "colonel_marsh_talk",
+     "npc": "colonel_marsh",
+     "starts": [
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_marsh",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "confess",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "card_marker",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_marsh",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "colonel_marsh",
+       "text": "Sir! Head on to the Guest Wing next. You need the Master Key to get through. I never left this bar all night!",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_marsh",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "colonel_marsh",
+       "text": "Sir! The Guest Wing needs the Master Key. Mrs. Crane has it. Look for a Card Marker there if you doubt my word.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "confess",
+       "who": "colonel_marsh",
+       "text": "Sir, that Card Marker is mine. I slipped out to gamble. I lost money, but I never touched any pearls!",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_marsh",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Caught: Colonel Marsh left the bar."
+        }
+       ]
+      },
+      {
+       "id": "caught",
+       "who": "colonel_marsh",
+       "text": "Sir, I confessed my cards. Now go to the Guest Wing with the Master Key and find the real thief!",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "miss_lark_talk",
+     "npc": "miss_lark",
+     "starts": [
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_lark",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "confess",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "wet_boots",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_lark",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "miss_lark",
+       "text": "Darling, head on to the Guest Wing next. You need the Master Key to get through. I sang in the lounge all night, ha!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_lark",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "miss_lark",
+       "text": "Darling, the Guest Wing needs the Master Key. Mrs. Crane gave it to you. Search the rooms for my muddy boots, ha!",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "confess",
+       "who": "miss_lark",
+       "text": "Darling, those Wet Boots are mine. I went to the Boathouse to mail a private letter. That is all, ha!",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_lark",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Caught: Miss Lark went to the Boathouse."
+        }
+       ]
+      },
+      {
+       "id": "caught",
+       "who": "miss_lark",
+       "text": "Darling, now you know my letter secret. The Boathouse in the Snowy Grounds is open to you in those boots, ha!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tobias_reed_talk",
+     "npc": "tobias_reed",
+     "starts": [
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_tobias",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "confess",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "debt_notice",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tobias",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tobias_reed",
+       "text": "Inspector, head on to the Snowy Grounds next. You need the Wet Boots to get through. I am rich, you know, so I need no pearls!",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tobias",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "tobias_reed",
+       "text": "Sir, you need the Wet Boots to enter the Snowy Grounds. Search the Guest Wing rooms for clues about me, if you must.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "confess",
+       "who": "tobias_reed",
+       "text": "Sir, that Debt Notice is mine. I am broke, not rich. But I did not steal the pearls, I swear!",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_tobias",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Caught: Tobias Reed is in debt."
+        }
+       ]
+      },
+      {
+       "id": "caught",
+       "who": "tobias_reed",
+       "text": "Sir, now you know I am broke. The Snowy Grounds need the Wet Boots. Please find the real thief.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mrs_fitch_talk",
+     "npc": "mrs_fitch",
+     "starts": [
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_fitch",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "confess",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "empty_wine_bottle",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_fitch",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mrs_fitch",
+       "text": "Dear, head on to the Snowy Grounds next. You need the Wet Boots to get through. My knees cannot climb stairs, so I stay up here.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_fitch",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "mrs_fitch",
+       "text": "Dear, the Snowy Grounds need the Wet Boots. Look around for clues. My poor knees stay here.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "confess",
+       "who": "mrs_fitch",
+       "text": "Dear, that Empty Wine Bottle is mine. I sneak down to the Wine Cellar for a drink. I saw no pearls, dear.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_fitch",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Caught: Mrs. Fitch visits the Wine Cellar."
+        }
+       ]
+      },
+      {
+       "id": "caught",
+       "who": "mrs_fitch",
+       "text": "Dear, the Wine Cellar is dark. You need the Hotel Lantern from the Boathouse to see in there.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mr_penrose_talk",
+     "npc": "mr_penrose",
+     "starts": [
+      {
+       "node": "accused",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "caught_penrose",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "confess",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "pearl_clasp",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_penrose",
+         "op": "not",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mr_penrose",
+       "text": "My dear Inspector, head on to the Snowy Grounds next. You need the Wet Boots to get through. I never touched the necklace.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_penrose",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "mr_penrose",
+       "text": "My dear Inspector, the Snowy Grounds need the Wet Boots. Search carefully. You will find nothing against me.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "confess",
+       "who": "mr_penrose",
+       "text": "My dear Inspector, that Pearl Clasp has jeweller's marks. Yes, it is mine. Find the necklace in the Wine Cellar and accuse me at the Long Table.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "caught_penrose",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Caught: Mr. Penrose has jeweller's tools."
+        }
+       ]
+      },
+      {
+       "id": "accused",
+       "who": "mr_penrose",
+       "text": "My dear Inspector, you have the clasp. Bring the Pearl Necklace to the Dining Room and name me at the Long Table.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [],
+   "regions": [
+    {
+     "region": "hotel_lobby",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "guest_wing",
+     "enemies": [
+      {
+       "enemy": "night_porter",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "snowy_grounds",
+     "enemies": [
+      {
+       "enemy": "ice_gull",
+       "weight": 4
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "wine_cellar",
+     "enemies": [
+      {
+       "enemy": "sentry_lamp",
+       "weight": 3
+      },
+      {
+       "enemy": "cellar_rats",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dining_room",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Find the Pearl Necklace in the Wine Cellar, then talk to Mrs. Crane in the Hotel Lobby and choose.",
+   "tagline": "Question six snowed-in guests, catch their lies with clues, and name the pearl thief.",
+   "synopsis": "You are Inspector Rowe, stranded by snow in a seaside hotel where Mrs. Crane's pearl necklace has vanished. Question the guests, show each one the clue that exposes their lie, then search the Guest Wing, Snowy Grounds and Wine Cellar for the real evidence. At the Long Table, accuse the guest who stole the pearls.",
+   "intro": [
+    "The Pearl Necklace is missing, and the thief is still in the hotel. Solve the case and accuse the guilty guest at the Long Table.",
+    "Start in the Hotel Lobby. Talk to Mrs. Crane at the Great Fireplace.",
+    "The snow has closed the roads, so no one can leave until you find the truth."
+   ],
+   "items": [
+    {
+     "id": "master_key",
+     "desc": "Opens the guest rooms in the Guest Wing. Mrs. Crane gives it to you in the Hotel Lobby."
+    },
+    {
+     "id": "hotel_lantern",
+     "desc": "Gives you light to search the dark Wine Cellar. Find it in the Boathouse on the Snowy Grounds."
+    },
+    {
+     "id": "old_photo",
+     "desc": "Shows Doctor Vane married Mrs. Crane. Show it to Doctor Vane to crack his story."
+    },
+    {
+     "id": "card_marker",
+     "desc": "Shows Colonel Marsh left the bar to gamble. Show it to Colonel Marsh to crack his story."
+    },
+    {
+     "id": "wet_boots",
+     "desc": "Opens the Snowy Grounds. Show them to Miss Lark to prove she went out to the Boathouse."
+    },
+    {
+     "id": "debt_notice",
+     "desc": "Shows Tobias Reed owes money. Show it to Tobias Reed to crack his story."
+    },
+    {
+     "id": "empty_wine_bottle",
+     "desc": "Shows Mrs. Fitch went down to the Wine Cellar. Show it to Mrs. Fitch to crack her story."
+    },
+    {
+     "id": "pearl_clasp",
+     "desc": "A broken clasp from the necklace. Show it to Mr. Penrose to test his story."
+    },
+    {
+     "id": "pearl_necklace",
+     "desc": "The stolen necklace, hidden in the Wine Cellar. Bring it to the Dining Room as proof."
+    }
+   ],
+   "winText": "You named Mr. Penrose, who stole the Pearl Necklace and hid it in the Wine Cellar. The Pearl Snow is solved and the hotel can breathe again.",
+   "loseText": "The thief slipped away in the snow. Show each guest the clue that exposes their lie, find the Pearl Necklace, and then accuse the right guest at the Long Table.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "hotel_lobby",
+     "palette": "library_candle"
+    },
+    {
+     "region": "guest_wing",
+     "palette": "royal_hall"
+    },
+    {
+     "region": "snowy_grounds",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "wine_cellar",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "dining_room",
+     "palette": "golden_hour"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 120,
+  "generated": 0
+ },
+ "seconds": 97.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 9182,
+   "tokensOut": 385,
+   "cachedIn": 9048,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 47,
+   "stop": "end_turn",
+   "tokensIn": 19280,
+   "tokensOut": 4949,
+   "cachedIn": 0,
+   "cacheWrite": 18195,
+   "images": 0,
+   "usd": 0.1943
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.3,
+   "stop": "end_turn",
+   "tokensIn": 12503,
+   "tokensOut": 278,
+   "cachedIn": 0,
+   "cacheWrite": 8959,
+   "images": 0,
+   "usd": 0.0323
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 19228,
+   "tokensOut": 493,
+   "cachedIn": 0,
+   "cacheWrite": 15510,
+   "images": 0,
+   "usd": 0.1023
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 22860,
+   "tokensOut": 727,
+   "cachedIn": 0,
+   "cacheWrite": 18673,
+   "images": 0,
+   "usd": 0.0623
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 22145,
+   "tokensOut": 2282,
+   "cachedIn": 0,
+   "cacheWrite": 17921,
+   "images": 0,
+   "usd": 0.0761
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 21823,
+   "tokensOut": 1872,
+   "cachedIn": 0,
+   "cacheWrite": 17626,
+   "images": 0,
+   "usd": 0.0712
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15,
+   "stop": "end_turn",
+   "tokensIn": 23337,
+   "tokensOut": 2536,
+   "cachedIn": 0,
+   "cacheWrite": 19127,
+   "images": 0,
+   "usd": 0.0816
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 10818,
+   "tokensOut": 937,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 20606,
+   "tokensOut": 549,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0539
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.2,
+   "stop": "end_turn",
+   "tokensIn": 15434,
+   "tokensOut": 2488,
+   "cachedIn": 0,
+   "cacheWrite": 8776,
+   "images": 0,
+   "usd": 0.003
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.7,
+   "stop": "end_turn",
+   "tokensIn": 17001,
+   "tokensOut": 4513,
+   "cachedIn": 0,
+   "cacheWrite": 10217,
+   "images": 0,
+   "usd": 0.0842
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 884,
+   "tokensOut": 806,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.5,
+   "stop": "end_turn",
+   "tokensIn": 884,
+   "tokensOut": 581,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 37202,
+   "tokensOut": 5197,
+   "cachedIn": 9048,
+   "cacheWrite": 9382,
+   "usd": 0.0058,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38508,
+   "tokensOut": 5442,
+   "cachedIn": 0,
+   "cacheWrite": 33705,
+   "usd": 0.2966,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 140275,
+   "tokensOut": 12757,
+   "cachedIn": 0,
+   "cacheWrite": 106825,
+   "usd": 0.4616,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass (first look fail)",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.7638,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2420,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2421,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 49389,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 49390,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 54417,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 64416,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 64416,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 64416,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 89294,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 89294,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 97521,
+   "stage": "fill",
+   "status": "done",
+   "pct": 76
+  },
+  {
+   "t": 97543,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 97602,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 97842,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 97855,
+   "stage": "verify",
+   "status": "done",
+   "pct": 94
+  },
+  {
+   "t": 97930,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 97930,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 97936,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

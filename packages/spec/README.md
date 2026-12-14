@@ -34,3 +34,22 @@ pnpm vitest run packages/spec
 - Keep the fixtures valid and meaningful: every package tests against them.
 
 See [docs/SPEC.md](../../docs/SPEC.md) for a guide to the spec and how to add a mechanic.
+
+## Generator versions
+
+`spec.meta.gen` is the version of the generator and of the play rules a game was proven with. It is optional and absent means 1: every game stored before the field existed. The browser rebuilds the world from `(spec, seed)`, so a published game keeps the world and the behaviour the bots verified only if the code keeps doing for it what it did then.
+
+The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored game's built world, or how a stored game plays, either goes behind the next generator version or is proven on every stored game by name (the fixtures, the study bundles, the replay set). A fix that only makes a broken thing work, and that no stored game reaches, needs neither; say which case it is in the commit.
+
+| Version | Constant | What it switches on | Where |
+|---|---|---|---|
+| 2 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena` | `packages/worldgen/src/top/arena.ts` |
+| 2 | `GEN_SIEGE` | During an active defend stage, wave enemies nearer the defended object than the player go for it | `packages/sim/src/logic/defend.ts` |
+
+`GEN_VERSION` is the newest number. Who writes the field:
+
+- Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move.
+- Re-verifying or republishing a stored game never writes it.
+- An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`) keeps what the game has. An edit that decompiles and compiles the game again rebuilds its levels: it gets the version compile gives a new game, is proven again like any revision, and its change list says the levels were rebuilt.
+
+To add a version: raise `GEN_VERSION`, add a named constant for the feature, read `(spec.meta.gen ?? 1) >= THAT_CONSTANT` at the one place the behaviour changes, teach `settleGenVersion` when a new game needs it, and add a test that a stored game without the field builds or plays exactly as before (a recorded world hash is the usual proof).

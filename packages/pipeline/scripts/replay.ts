@@ -62,7 +62,8 @@ const noModels = {
 async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?: unknown) {
   // The authored sections when the result stored them (smoke results since open-world run B); else the spec decompiled.
   // Stored sections carry no axes: the result's own axes are used then.
-  const d = { ...(sections ?? decompile(spec)), ...(sections && axes ? { axes } : {}) } as ReturnType<typeof decompile>;
+  // Sections stored without axes (a build record: spec and sections only) take the axes decompiled from the spec.
+  const d = { ...(sections ?? decompile(spec)), ...(sections ? { axes: axes ?? (sections as { axes?: unknown }).axes ?? decompile(spec).axes } : {}) } as ReturnType<typeof decompile>;
   if (genreArg) d.axes = { ...d.axes, genre: genreArg as typeof d.axes.genre };
   const notes: string[] = [];
   const run = {

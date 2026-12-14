@@ -32,9 +32,25 @@ function endsSentence(text: string, start: number, next: string): boolean {
   const w = wordBefore(text, start);
   if (TITLES.has(w)) return false;
   if (SOFT.has(w)) return !/[0-9]/.test(next);
-  // A single capital letter is an initial: "J. Finch".
-  if (/^[A-Z]$/.test(text.slice(start - 1, start)) && (start === 1 || /[\s(“"]/.test(text[start - 2]!))) return false;
+  // A single capital letter is an initial ("J. Finch") only when what comes before it is not part of
+  // a name: nothing, an opening bracket or quote, a lower-case word, a title, another initial, or the
+  // first word of the sentence ("Find J. Finch"). After a capitalised word inside the sentence it is a
+  // label ending the sentence: "Light Beacon A. Then return to Ode."
+  if (/^[A-Z]$/.test(text.slice(start - 1, start)) && (start === 1 || /[\s(“"]/.test(text[start - 2]!))) return !isInitial(text, start - 1);
   return true;
+}
+
+/** Whether the capital at `at` (followed by a full stop) is an initial rather than a label. */
+function isInitial(text: string, at: number): boolean {
+  const before = text.slice(0, at).trimEnd();
+  if (!before || /[(“"']$/.test(before)) return true;
+  const m = /([A-Za-z.]+)$/.exec(before);
+  const prev = m?.[1] ?? "";
+  if (!prev || /^[a-z]/.test(prev)) return true;
+  if (TITLES.has(prev.replace(/\.$/, "").toLowerCase()) || /^[A-Z]\.$/.test(prev)) return true;
+  // A capitalised word that starts the sentence is a verb or a greeting, not part of the name.
+  const lead = before.slice(0, before.length - prev.length).trimEnd();
+  return !lead || /[.!?:;"“]$/.test(lead);
 }
 
 /** Split text into sentences, each trimmed and keeping its end mark. */

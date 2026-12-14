@@ -10,16 +10,18 @@ import {
   ATTEMPT_SLOTS, HOT_CELL, canonical, newVerAcc, peopleOf, withoutEarlyPositions,
   type BossAcc, type GameAcc, type StageAcc, type VerAcc,
 } from "./acc";
+import type { ClosedSet } from "./closed";
 import { autoView, humanView, type GameView } from "./epoch";
 import { histQuantile, histMerge, type Hist } from "./hist";
-import { byKey, countQuartiles, isoTime, ratio, share, sig3 } from "./util";
+import { byKey, countQuartiles, getOwn, isoDay, ratio, share, sig3 } from "./util";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 
 /**
  * Confidence of one game's numbers: "ok" needs the session floor and the people floor
- * (TELEMETRY_LIMITS.minPeopleForConfidence: distinct senders, once per day), so one sender's
- * sessions alone never make a game "ok".
+ * (TELEMETRY_LIMITS.minPeopleForConfidence address-days: an address counted once per UTC day), so
+ * one address on one day never makes a game "ok". One person on enough days or networks does:
+ * nothing links a person across days.
  */
 export function confidenceOf(sessions: number, people: number): Confidence {
   if (sessions <= 0) return "none";
@@ -268,6 +270,71 @@ const TOP_HOTSPOTS = 20;
 const TOP_REPLAYED = 10;
 const TOP_QUITS = 10;
 
+/** What the missions section needs from a version's closed set: which quests are missions, of what kind, with which stages. */
+export type MissionSet = Pick<ClosedSet, "missions" | "stages">;
+
+type MissionKind = ClosedSet["missions"][string];
+const MISSION_KINDS: readonly string[] = ["story", "side", "activity", "finale"];
+
+const stuckOf = (s: StageAcc) => Object.values(s.stuck).reduce((a, n) => a + n, 0);
+
+/**
+ * The game's missions, in spec order, from the closed set of the version the file describes.
+ * Without one (a caller that has no bundle), the quests the accumulator knows as missions
+ * (`mk`, which only the closed set writes) with the stages it has seen.
+ */
+function missionList(v: VerAcc, closed: MissionSet | null | undefined): { quest: string; kind: MissionKind; stages: string[] }[] {
+  if (closed) {
+    return Object.keys(closed.missions).map((quest) => ({ quest, kind: closed.missions[quest]!, stages: getOwn(closed.stages, quest) ?? [] }));
+  }
+  const out: { quest: string; kind: MissionKind; stages: string[] }[] = [];
+  for (const [quest, q] of byKey(v.quests)) {
+    if (!MISSION_KINDS.includes(q.mk)) continue;
+    const stages: string[] = [];
+    for (const r of stageRefs(v)) if (r.quest === quest && r.stage < 64) stages[r.stage] = r.s.k;
+    out.push({ quest, kind: q.mk as MissionKind, stages: Array.from(stages, (k) => k ?? "") });
+  }
+  return out;
+}
+
+/**
+ * One row per mission: its events by state (counts of events), and per stage the sessions that
+ * reached and finished it, the fails, abandons and stuck reports there and the median time of a
+ * finish. Undefined for a game without missions, so files of other games do not change.
+ */
+export function missionRows(v: VerAcc, closed: MissionSet | null | undefined) {
+  const list = missionList(v, closed);
+  if (!list.length) return undefined;
+  return list.map(({ quest, kind, stages }) => {
+    const ms = getOwn(v.quests, quest)?.ms ?? {};
+    const n = (state: string) => Math.max(0, getOwn(ms, state) ?? 0);
+    return {
+      quest, kind,
+      offered: n("offered"), started: n("started"), passed: n("passed"), failed: n("failed"), retried: n("retry"), abandoned: n("abandoned"),
+      stages: stages.map((objective, stage) => {
+        const s = getOwn(v.stages, `${quest}#${stage}`);
+        return {
+          stage, objective: s?.k || objective,
+          reached: s?.reach ?? 0, finished: s ? finished(s) : 0,
+          failed: s?.fail ?? 0, abandoned: s?.abandon ?? 0, stuck: s ? stuckOf(s) : 0,
+          medianS: s ? median(s.dt) : null,
+        };
+      }),
+    };
+  });
+}
+
+/** Plain notes on the missions section: what its numbers count, and abandons that named no stage. */
+function missionNotes(rows: ReturnType<typeof missionRows>): string[] {
+  if (!rows) return [];
+  const notes = [
+    "Mission counts (offered, started, passed, failed, retried, abandoned) count events, not sessions: a mission offered or failed several times in one session counts each time, and a mission given up after a fail counts as both failed and abandoned.",
+  ];
+  const unplaced = rows.reduce((n, r) => n + Math.max(0, r.abandoned - r.stages.reduce((a, s) => a + s.abandoned, 0)), 0);
+  if (unplaced > 0) notes.push(`${unplaced} abandoned missions did not say at which stage (sent by an older version of the player), so the stage rows count fewer abandons than the mission rows.`);
+  return notes;
+}
+
 function notesOf(v: VerAcc, positions: boolean): string[] {
   const notes = [
     "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
@@ -275,6 +342,7 @@ function notesOf(v: VerAcc, positions: boolean): string[] {
     "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
     "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
     "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
   ];
   if (v.resumesBare > 0) {
     notes.push(`${v.resumesBare} returns did not say when the player had left, so minutes per session also counts some quits the player came back from.`);
@@ -300,7 +368,7 @@ function stageRow(r: StageRef) {
     retries: Math.max(0, s.starts - s.reach),
     abandons: s.abandon,
     fails: s.fail,
-    stuck: Object.values(s.stuck).reduce((a, n) => a + n, 0),
+    stuck: stuckOf(s),
     stuckBy: Object.fromEntries(byKey(s.stuck)),
     help: s.help,
     quits: Math.max(0, s.quits),
@@ -348,7 +416,20 @@ export interface ExportCursor {
  * versions (the export keeps those in the private pending store).
  */
 export function summarizeGame(
-  acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[], opts: { withholdHuman?: boolean } = {},
+  acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[],
+  opts: {
+    withholdHuman?: boolean;
+    /**
+     * The closed set of the version the file describes (`fared.version`): its missions, in spec
+     * order, are the rows of `missions`, every mission listed even with no play. Without it the
+     * rows are the missions the accumulator has seen.
+     */
+    closed?: MissionSet | null;
+    /** The closed set of the version the automated sessions played, for the automated missions (default: `closed`). */
+    autoClosed?: MissionSet | null;
+    /** The file's release count (export.ts). */
+    releases?: number;
+  } = {},
 ): GameSummary {
   const anyHuman = humanView(acc, epochs);
   const av = autoView(acc, epochs);
@@ -399,10 +480,11 @@ export function summarizeGame(
   for (const [a, n] of byKey(v.rebound)) rebound[a] = share(n, v.ses);
 
   const all = Object.values(acc.versions);
+  const missions = missionRows(v, opts.closed);
   return GameSummary.parse({
     v: 1,
     game: acc.game,
-    generatedAt: isoTime(now),
+    generatedAt: isoDay(now),
     confidence: fared.confidence,
     fared,
     all: {
@@ -411,10 +493,11 @@ export function summarizeGame(
       wins: all.reduce((s, x) => s + endsOf(x).won, 0),
       minutes: sig3(all.reduce((s, x) => s + x.played10, 0) / 600),
     },
-    notes: notesOf(v, positions),
+    notes: [...notesOf(v, positions), ...missionNotes(missions)],
     stages: ordered.map(stageRow),
     bosses: byKey(v.bosses).map(([ref, b]) => bossRow(ref, b, diff)),
     quits,
+    ...(missions ? { missions } : {}),
     replayed,
     hotspots,
     heat,
@@ -428,7 +511,8 @@ export function summarizeGame(
       rebound,
     },
     cursor,
-    automated: automatedOf(av),
+    ...(opts.releases !== undefined ? { releases: opts.releases } : {}),
+    automated: automatedOf(av, opts.autoClosed !== undefined ? opts.autoClosed : opts.closed),
     acc: canonical(withoutEarlyPositions(acc, TELEMETRY_LIMITS.minSessionsForPositions)),
   });
 }
@@ -442,16 +526,18 @@ function quitRows(v: VerAcc, ordered: StageRef[]) {
 }
 
 /** The automated section of a file: the same per-stage, boss and quit rows, no positions. */
-function automatedOf(view: GameView | null) {
+function automatedOf(view: GameView | null, closed: MissionSet | null | undefined) {
   const v = view?.v ?? newVerAcc();
   const ordered = orderedStages(v);
   const diff = difficultyOf(v);
+  const missions = missionRows(v, closed);
   return {
     sessions: v.began,
     wins: endsOf(v).won,
     stages: ordered.map(stageRow),
     bosses: byKey(v.bosses).map(([ref, b]) => bossRow(ref, b, diff)),
     quits: quitRows(v, ordered),
+    ...(missions ? { missions } : {}),
   };
 }
 
