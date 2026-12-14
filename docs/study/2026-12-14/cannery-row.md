@@ -158,9 +158,48 @@ Fights were short but not free: the only mission fight took a fresh Steel Vest a
 
 **Not seen in this pass:** Pier Row onward, the stash trip back to the warehouse (cannery-row-03), the Bruisers (cannery-row-10's bounty), the Cannery and the finale (cannery-row-02), Maggie's ledger choice (cannery-row-05), the detective, riot squad and boss sprites on screen.
 
-#### Pass 2: stitched, every mission from botplay's saved start (tour mode, injected jumps)
+#### Pass 2: stitched, every mission from botplay's saved start (tour mode, 13 injected jumps; not a playthrough)
 
-**TODO:** running (`live-states/`, about 50 sim seconds per mission, until about 11:45 UTC). It will be added here when it finishes. It does not count as a playthrough (ruling 32).
+`study-runs/a/cannery-row/live-states/` (`report.md`, `log.jsonl`, 156 screenshots), started 2026-12-14 09:47:59 UTC. Same page, renderer and camera as pass 1.
+
+Each of the 13 mission states botplay saved was loaded through the player's own `sim.load` and played for about 50 sim seconds in tour mode: 641 sim s in all, in 77 wall minutes. **This is stitched and does not count as a playthrough (ruling 32).**
+
+The run was stopped from outside during the 13th state, so the report says "script crashed". Its header line "Played 10 sim seconds" is wrong for a multi-state run; the times below come from the log.
+
+Totals: 7 quests done, 1 knockout, 1 stuck point (walking to Sal, 89.8 tiles out, freed by re-pathing), 0 console errors, 0 failed requests, 14 DOM findings. The times in the table are sim seconds inside each state.
+
+**50 seconds was mostly too short to reach a mission's key moment.** A chained state starts where the mission before ended, often a district away from the next giver. For example, the finale state starts in the Tar Yards with Maggie 180 m away in Fishtown.
+
+| State (sim s played) | Shots | What the screen showed |
+|---|---|---|
+| Krall's Beer Truck (50.8) | `007`–`026` | Same opening as pass 1, in daylight (`018`–`025`: clear streets, trees, cobbles, a period roadster in traffic beside modern box trucks). Stage 1 (drive to Doyle Flat) took 9.3 s. On "Drive to Blue Anchor Bar" the scripted driver went the wrong way into Pier Row (`024`, `025`, 26–35 km/h) and was still 45 m off when the state ended (`026`, map). The "Mission passed" card showed only after the next state loaded (`028`). |
+| Hot Crates (52) | `027`–`046` | Offer card again with "2 Bandagess" (`033`). Crates picked up at the door (`036`, "+4 Liquor Crate"); 0:30 for the 50 m to the Velvet Room on foot (`037`–`040`). **The timer ran out on the Velvet Room's threshold**: 0:01 left inside (`042`, `043`), then the card "Mission failed: Time ran out", with Retry and Abandon (`044`, `045`). Retry put the player back in Fishtown with 0:30 (`046`). The scripted player made this timer in pass 1 with 3.5 s to spare, failed it here, and made it in the third try (state Flask Hunt, below) in about 23 s. |
+| Ike's Back Room (51.3) | `047`–`060` | Loaded inside the Velvet Room. Out (black view, `048`), toward Ike. Ike's place offers Flask Hunt first (`049`); the script took it and went into `int_b16` (`057`–`060`, empty minimap, black again in `059`/`060`). Ike's Back Room itself was not reached (it was seen in pass 1). |
+| Guns on the Pier (51.3) | `061`–`070` | 72/90; guide "Talk to Sal Moreno at Moreno Boathouse in Pier Row", 90 m. The weapon card reads "FIRE BOTTLE No ammo needed" with a count badge of 3 (`061`). Stuck at 110 s; then Flask Hunt again and a stash (`070`). **Not reached.** |
+| The Bookkeeper (51.1) | `071`–`078` | 37/90. Sal Moreno follows as a companion (left panel, "Sal Moreno, wait here"). Wren Pike, drawn as an elderly woman with "Shine, mister? Two bits." (`072`, `073`). The offer card (`074`) and "Wreck the Black Roadster before it reaches Doyle Warehouse in Pier Row" (`075`). **Four interact prompts stack in the middle of the street**: "Talk to Wren Pike / Talk to Sal Moreno / Tell Sal Moreno to wait here / Part ways with Sal Moreno" (`075`–`077`, cannery-row-31). A street event, "A trader has stopped to the southwest, in the Tar Yards selling Revolver, which no shop sells", points into the Tar Yards, which are still locked in act 2 (`076`, `077`, cannery-row-30). The chase began into Pier Row (`078`, a park with sunflowers and a blossom tree); the wreck was not reached. Bank Row is a wall of **dark blue glass and steel towers** (`040`, `048`, `072`–`077`, `147`–`156`; cannery-row-08). |
+| Doyle Warehouse (52) | `079`–`090` | Loaded inside the Doyle Warehouse: a lawn with a bench and pots. **The weapon card shows "DRUM MACHINE GUN 13/40 \| 32"** (`079`), so the drum gun can be held and fired (cannery-row-22 changed). Outside, the property prompt "Buy Doyle Warehouse for 400 dollars: it becomes a safehouse ... earns 40 dollars a day" stands at the door (`080`). The guide still sends the player 70 m to Maggie first for the mission. Offer (`083`); **"Step 2 of 2" at once** ("Reach Doyle Warehouse" passed, `084`; cannery-row-01). Back toward the warehouse, through `int_b16` again, and a night warning "Night falls in about 30 seconds. Stay in the light, or sleep in a bed until morning." (`090`). **Purchase not reached.** |
+| Smoke at the Depot (51.3) | `091`–`094` | Captain Boyle's call, "YOUR SAFEHOUSE Doyle Warehouse" sign (`091`). Night falls (`093`: "Night has fallen. Krall Gunmen and Riot Squads come out in the dark, away from light."). Into Doyle Flat to Tommy (`094`). **Offer not reached; the stash trip back to the warehouse (cannery-row-03) is still not seen.** |
+| Sal's Price (51.3) | `095`–`106` | Smoke at the Depot's "Mission passed" and Krall's "You burned my stash" arrive with the load (`096`, `097`). Sal and Tommy both follow. Sal, standing beside the player in the street, gives the mission whose first step is "Drive to Moreno Boathouse in Pier Row" to talk to him there (`100`–`103`). Tommy's bark "I'll drive you anywhere now, Eddie." The Beer Truck is "YOURS" (`105`). The drive was under way at night (`105`, `106`); the two talk stages were not reached. |
+| Top of the Smokestack (51.3) | `107`–`116` | A lighthouse and a moored pirate ship in Pier Row (`107`–`109`, cannery-row-08). One star from a patrolman. Tommy in Doyle Flat gives the offer: "Climb the Smokestack Ladder in the Tar Yards and kill Lou Gatto to take the Cannery Key" (`113`); the opening follows (`114`–`116`). **The fight and the key were not reached.** |
+| King of the Cannery (51.1) | `117`–`130` | Loaded in the Tar Yards at night with 2 stars. Guide: "Talk to Maggie Doyle in Blue Anchor Bar in Fishtown", **180 m** (`117`, `118`, cannery-row-32). Sal, following, offers **"Pier Row Bounty: Sal pays you cash to put down 3 Krall Bruisers on Pier Row" with "FIRST Defeat 3 Krall Bruisers in the Tar Yards (0 of 3)"** (`119`, cannery-row-29). The guide led to ambient Bruisers at the Cannery gate (the gate opened for the player's Cannery Key). The companions shot four patrolmen (3, then 4 stars), Tommy went down ("I'm hit! I'm down!", `122`), and **a Krall Bruiser and a bomber's fire knocked the player out** (31 + 23 + 31 damage) at 470.7 s. No knockout card: a toast "A Krall Bruiser took you down. You woke up at Doyle Warehouse. You lost 140 Dollars." (`123`, cannery-row-26). From the warehouse the stage now said "in Pier Row" (`125`); the companions killed the three spawned Bruisers and the bounty passed (`128`–`130`). **The finale was never offered; the Cannery, Victor Krall and the detective were not seen.** |
+| Flask Hunt, derived (51.1) | `131`–`142` | A start-of-game state, so Maggie offered Hot Crates instead. Done in about 23 s on foot; the escape again passed inside the Velvet Room (`139`–`142`). Flask Hunt was not offered (it was seen in pass 1). |
+| Pier Row Bounty, derived (52.9) | `143`–`150` | An act 2 state: "Ask Sal Moreno to come along" (`143`), Wren offers The Bookkeeper again (`147`–`150`). The bounty itself was not offered here (it was played in the finale state above). |
+| Bank Row Sprint, derived (cut off) | `151`–`156` | Activity card: "Race the Black Roadster ... Timed: 30 seconds" (`151`–`154`); checkpoint 1 at 10 m (`155`, `156`). Two checkpoints were passed, then the run was stopped. |
+
+**Settled by pass 2:**
+- The Drum Machine Gun can be selected and used (`079`).
+- Bank Row's towers are modern glass.
+- Knockouts, like arrests, have no card.
+- A companion gives his missions wherever he stands.
+- Street events point into locked districts.
+
+**Still open, for pass 3:**
+- the stash trip (cannery-row-03);
+- the finale and the posthumous taunt (cannery-row-02);
+- Victor Krall, the detective and the riot squad on screen (cannery-row-06);
+- the Depot strongbox (cannery-row-13);
+- the ledger choice (cannery-row-05);
+- what the shop buys (no shop visit in pass 2).
 
 #### Pass 3: continuous long run toward the ending
 

@@ -675,6 +675,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not covered:** two indoor landmarks of the same game still get small props (`gutting_floor` a steam vent, `krall_office` a pendant lamp; both flagged poor).
 - **Round B:**
 - **Round C:**
+- **Rule:** (stream I to state; from its note: every building landmark gets art three tiles or taller, and a small prop is never drawn at building height)
+
 
 ## web
 
