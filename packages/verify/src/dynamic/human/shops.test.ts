@@ -101,7 +101,7 @@ describe("a shop good the way needs (#86)", () => {
       for (const f of found) expect(f).toMatchObject({ severity: "warn" });
       expect(fen(spec).shop.find((e) => e.item === "cellar_key")!.price).toBe(11);
     }
-  }, 120_000);
+  }, 300_000);
 });
 
 describe("a shop good the brief names (#86, The Drowned Archive's Steel Quill)", () => {

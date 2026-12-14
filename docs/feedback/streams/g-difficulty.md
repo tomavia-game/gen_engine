@@ -946,3 +946,33 @@ Which stored side-view bosses each one touches is the table in "The fairness flo
 ### Contract note (this branch)
 
 `@gen/spec` changes on this branch are additive for stored data (no field of a stored game, a bundle or a report was renamed or removed). Tuning constants removed from `HUMAN_OPEN` in `packages/spec/src/tuning.ts` against the integration branch `origin/claude/dazzling-turing-xmvez6` (none of them exist in the round's base f6758bc6, which has no `HUMAN_OPEN`): `overBudget` (1.25), `bossShare` (0.8), `minBossMs` (1500), `minReplayMs` (2500), and in `HUMAN_OPEN.steer`: `seeds` (2), `hardDamage` (0.7), `trivialDamage` (1.3), `secondsAt` (0.35), `hpStep` ([0.5, 2]), `hp` ([0.15, 6]), `damage` ([0.1, 4]). Changed: `HUMAN_OPEN.budgetMs` 20,000 to 25,000, `HUMAN_OPEN.steer.rounds` 3 to 4. Added: `HUMAN_OPEN.fightSeconds`, `replaySeconds`, `abortFactor`; `HUMAN_ADDS`, `HUMAN_STEER` (the bounds the removed `steer.hp` and `steer.damage` held, now shared with the regional stage), `HUMAN_SHOP`, `HUMAN_WAVES`, `HUMAN_BOSS_SECONDS`, `HUMAN_FIGHT_CAP`; the `FAIR.side*` floors. Nothing outside the repo reads tuning constants. This round adds no `@gen/spec` change.
+
+**B1 follow-up: tries in which the boss never fought (stream L's scarecrow arena, a job that failed 15 times).** In this arena the boss, harvest_moon_stag, wakes only after the last of twelve waves (#68). The bot records a boss start at the boss's intro, which here comes after the waves (245 s into the main run). An injection carries no wave state, though, so every try replayed the waves, hit the 220 s cap with the Stag asleep at 100%, and was counted as a lost fight: 0 of 3 seeds, `human.boss_hard`. Two rules now apply.
+
+1. A try that ends on its time cap with no win, no fall, and the boss never awake or never damaged is `idle`. The chain is cut there (`HumanFight.cut` "idle"), steering does not step on that measurement, and by B1 and M1 the boss is unproven unless the complete chains alone prove it hard. The open-world attempt follows the same rule.
+2. `humanAttempt` wakes a boss that is held behind its arena's waves, using the sim's own injection for a held boss (`bossPhase` 0, which marks the waves done and begins the fight). This applies only in a boss region with waves, and only when the boss is not already in the area. The open path needs nothing: its starts are full saves taken at the intro, wave state included.
+
+With rule 1 alone, the Stag at standard becomes unproven ("on 3 of 3 seeds a try ran out of time (220 s) before harvest_moon_stag was ever fought"). With both rules it is fought on every seed:
+
+| Difficulty | Before | After |
+|---|---|---|
+| relaxed | not measured | as written trivial (100% first try in 13.6 s); steered to hp x2.5, damage x2.5: try 1, 100%, 100%, 27.8 s, ok |
+| standard | 0 of 3 won, `human.boss_hard` (error) | as written trivial (14.8 s); steered to hp x2.5, damage x2.13: try 1, 100%, 67%, 33.3 s, ok |
+| tough | not measured | as written trivial (16.7 s); steered to hp x2.5, damage x2.43: try 2, 100%, 33%, 38.1 s, ok |
+
+Test: `human/arena.test.ts` (fixture `human/fixtures/scarecrow-arena.json`). It checks that every try meets the Stag within 120 s, and that verification judges it on real fights with no `human.boss_hard`. `human/legacy.test.ts`, `open/human.identity.test.ts` and the plain digests (12bd3d48dd4406a0 and 1f25084c13028fb5 on the head) did not move.
+
+**The #52 side effect, tried and left as stated.** I measured the adds' share only over attempts that reached the boss's first summoning phase, so that summons nobody had met counted as deciding the fight. At relaxed it changes nothing: the owl summons from its first phase, so every attempt has "met" the owlets, and the newcomer's losses still show little damage from them. At tough it brought the owlets back down (hp x0.8, minions x0.33). The cost was a first-try share of 67%, above the tough range, and a human stage of 87 s instead of 10 s. Not committed. A real fix needs the share per phase the attempt was in, not per attempt.
+
+**Cut with only too-hard measurements: the next easier step ships (integration ruling).** When the search ends on its rounds, its purse or the clock, and no complete measurement was inside the window, the boss does not ship at numbers a complete measurement found too hard. It ships at "the next step": the step a round would take from the last complete measurement (`step(fights, "hard")` in `judge.ts`).
+- Health: target kill time over the measured kill time, clamped to x0.4 to x2.5 and never above 1. Kill time is each attempt's seconds over the share of the boss it took, averaged; with adds, the median.
+- Damage: the first loss the window aims at over (measured hit rate × kill time × the health step), to the power 0.85, capped at x0.7.
+- Adds: the damage cut goes to the adds first, as `splitStep` shares it.
+- Each multiplier is then clamped to `HUMAN_STEER`. With the damage already at its floor, the health step is x0.7.
+- If the step moves nothing, the floors are written.
+
+The verdict stays unproven, and the issue and the creator's line say "<Boss> was too hard in our last test, so we made it easier again; we ran out of time to test that version." A stall (an easing that changed nothing) keeps its numbers and is named as not fully tested. The open pass gets the same numbers through `steerHumanBoss`. Its issue text and line are unchanged here, because open/human.ts belongs to another worker now. Test: `human/purse.test.ts`.
+
+**A region the test player found too hard (integration ruling 4).** The creator's line now names such a region next to the boss sentence ("that player fell 4 times in the Pendulum Shaft"). Only the line part is done. The bot's per-region record (`run.regions`: seconds, damage, deaths) counts deaths without their cause. Telling a fall from a jump apart from a fall to an enemy would mean a new field in that record. The record is part of `run.result`, which `human/legacy.test.ts` hashes, so it is not a few lines.
+
+What "eased" does and does not address: `human.region_hard` lowers the damage of the region's enemies (`<enemy>.damage`, not below 0.35, once per run, not played again). That addresses falls to enemies only. Falls from jumps are not addressed, and the issue says so. The jump the person keeps missing has its own finding, `human.jump_tight`.

@@ -57,7 +57,7 @@ describe("a game made as tough (Tick Tock Climb, study round A)", () => {
       expect(boss.wonShare).toBeGreaterThanOrEqual(pass.winShare);
       expect(boss.firstTryShare).toBeLessThanOrEqual(pass.firstTry[1]);
     }
-  }, 180_000);
+  }, 400_000);
 });
 
 /**

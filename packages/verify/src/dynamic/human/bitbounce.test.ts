@@ -95,7 +95,7 @@ describe("the Bit Bounce boss", () => {
     expect(boss.tries).toBeLessThanOrEqual(pass.tries[1]);
     expect(report.balance[`${REF}.hp`] ?? 1).toBeLessThan(2);
     expect(report.issues.some((i) => i.code === "human.boss_hard")).toBe(false);
-    expect(h.line).toMatch(/^Playtested for a balanced game: our average player beat Metastable on the (first|second|third) try/);
+    expect(h.line).toMatch(/^Playtested for a balanced game: our test player \(average skill\), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Metastable on the (first|second|third) try/);
     // The same fights, measured apart from the stage, with the multipliers it reported.
     const again = judgeBoss(REF, fights(report.balance), pass, limit);
     expect(again.verdict).toBe("ok");

@@ -40,7 +40,7 @@ import type { StageTime } from "./pace";
  * One attempt by this person at a boss from its saved start: a fresh sim (a respawn restores the fight), ended
  * by the boss's defeat or the player's first death. The Human carries over between attempts.
  */
-export function humanOpenAttempt(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, human: Human, botSeed: number, cap: number): FightSample {
+export function humanOpenAttempt(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, human: Human, botSeed: number, cap: number): FightSample & { idle?: boolean } {
   const sim = createSim({ spec, world, seed: botSeed, autostart: true, balance });
   sim.load(start.save);
   sim.drainEvents();
@@ -66,7 +66,9 @@ export function humanOpenAttempt(spec: GameSpec, world: BuiltWorld, start: BossS
     return won || left <= 0.5 || sim.state.stats.deaths > deaths0;
   }, cap);
   if (!won && left <= 0.5 && sim.state.stats.deaths === deaths0) won = true;
-  return { won, seconds: (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left };
+  // Out of time with no fall and the boss never touched: nothing was fought (human/fight.ts, `idle`).
+  const idle = !won && sim.state.stats.deaths === deaths0 && left >= 100;
+  return { ...(idle ? { idle } : {}), won, seconds: (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left };
 }
 
 /**
@@ -76,7 +78,7 @@ export function humanOpenAttempt(spec: GameSpec, world: BuiltWorld, start: BossS
  */
 export function humanOpenFight(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, profile: HumanProfile, seed: number, o: FightOptions = {}): HumanFight {
   const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed });
-  const attempts: FightSample[] = [];
+  const attempts: (FightSample & { idle?: boolean })[] = [];
   const tries = o.tries ?? profile.bossTries;
   let cut: HumanFight["cut"];
   for (let i = 0; i < tries; i++) {
@@ -92,6 +94,11 @@ export function humanOpenFight(spec: GameSpec, world: BuiltWorld, start: BossSta
     }
     const a = humanOpenAttempt(spec, world, start, balance, human, seed * 131 + i, o.cap ?? HUMAN_OPEN.fightCap);
     if (o.purse) o.purse.seconds -= a.seconds;
+    // Nothing fought is not a lost attempt: the chain is cut there (code review 5, B1 follow-up).
+    if (a.idle) {
+      cut = "idle";
+      break;
+    }
     attempts.push(a);
     if (a.won) break;
     if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
