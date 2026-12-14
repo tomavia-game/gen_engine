@@ -28,5 +28,7 @@ describe("classifyFailure", () => {
     expect(classifyFailure(new TypeError("x is undefined"), "assets", 0, 0)).toMatchObject({ kind: "internal", error: "TypeError" });
     expect(classifyFailure("a string", "assets", 0, 0)).toMatchObject({ kind: "internal", error: "Error" });
     expect(classifyFailure(named("weird name; DROP"), "assets", 0, 0).error).toBe("Error");
+    // A class name the server does not know is not copied, even a harmless-looking one.
+    expect(classifyFailure(named("TheCreatorsPromptAsAClassName"), "assets", 0, 0).error).toBe("Error");
   });
 });
