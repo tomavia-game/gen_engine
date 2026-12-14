@@ -115,6 +115,18 @@ export function complexity(parts: { distinctAssets: number; distinctDecorSlots: 
   return parts.distinctAssets + parts.distinctDecorSlots + parts.entityKinds + Math.round(parts.decorPer1000Tiles);
 }
 
+/**
+ * World slots (ground and scenery) whose art came from similar games. The reuse note has no count for them, only
+ * its line ("Used the same ground and scenery art for 56 parts of the world.", reference/reuse.ts), so it is read from there.
+ */
+export function reusedWorld(lines: string[]): number {
+  for (const l of lines) {
+    const m = /for (\d+) parts? of the world/.exec(l);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
 export function collect(raw: GameRaw, m: Measured): ItemOutcome {
   const path = pathName(raw);
   const L = raw.repair?.ladder ?? raw.failure?.ladder;
@@ -241,6 +253,7 @@ export function collect(raw: GameRaw, m: Measured): ItemOutcome {
     if (raw.ok) {
       metrics.reuseGames = r?.games ?? 0;
       metrics.reusedArt = r?.art ?? 0;
+      metrics.reusedWorldArt = reusedWorld(r?.lines ?? []);
       metrics.reusedSprites = r?.sprites ?? 0;
       metrics.setupsOffered = r?.combinations ?? 0;
     }

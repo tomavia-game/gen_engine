@@ -58,7 +58,7 @@ EVALS_DIR=$D/all EVALS_REFS=$D/cards PIPELINE_REFERENCES=all OPENAI_API_KEY=prox
 
 - `EVALS_REFS=<dir>` gives the host `loadReferences()` with every `.json` card in the folder (as `gen.ts --refs` reads them); unset, the host has no reference methods. `EVALS_REFS_SAVE=<dir>` also writes each game's own card there (gameId `evals-<line-up>-<item>-rep<N>-<time>`, version 1); every card is kept beside the raw record as `<item>--rep<N>.reference.json` either way.
 - Set-ups ("Proven in similar games") are offered only from cards whose `outcome.human.verdict` is `ok`; check the library's cards before reading the `all` arm.
-- Columns: `refsLibrary`, `referencesOffered` (0 under `PIPELINE_REFERENCES=0`), `reuseGames`, `reusedArt`, `reusedSprites`, `setupsOffered` (from the pipeline's reuse note), `humanOk` with the flag `humanVerdict`; the flag `references` is the switch (`default` when unset). Dry runs and older results have none of them.
+- Columns: `refsLibrary`, `referencesOffered` (0 under `PIPELINE_REFERENCES=0`), `reuseGames`, `reusedArt`, `reusedWorldArt`, `reusedSprites`, `setupsOffered` (from the pipeline's reuse note), `humanOk` with the flag `humanVerdict`; the flag `references` is the switch (`default` when unset). Dry runs and older results have none of them.
 - The run's `inputs.hash` takes the switch and a hash of the library's card ids when either is set, so the two arms are never resumed into each other; with neither set the hash is as before.
 - Compare the arms on `errorsShipped`, `warnsShipped`, `cuts`, `shipped`, seconds and dollars. The measurement of December 2026 is in `docs/feedback/streams/a-refs-measurement/`.
 

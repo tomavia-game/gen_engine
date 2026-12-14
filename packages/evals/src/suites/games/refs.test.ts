@@ -103,16 +103,16 @@ describe("reference metrics", () => {
 
   it("reads the switch, the library, what was reused and the human verdict", () => {
     const out = collect(base({
-      references: { mode: "all", library: 2, offered: 2, reuse: { games: 1, art: 5, sprites: 0, combinations: 3, lines: ["Used art that worked in 1 similar game for 5 characters."] } },
+      references: { mode: "all", library: 2, offered: 2, reuse: { games: 1, art: 5, sprites: 0, combinations: 3, lines: ["Looked at 1 published game like this one.", "Used the same ground and scenery art for 56 parts of the world."] } },
       human: { verdict: "hard", difficulty: "standard", minutes: 12 },
     }), measured);
     expect(out.flags).toMatchObject({ references: "all", humanVerdict: "hard" });
-    expect(out.metrics).toMatchObject({ refsLibrary: 2, referencesOffered: 2, reuseGames: 1, reusedArt: 5, reusedSprites: 0, setupsOffered: 3, humanOk: 0 });
+    expect(out.metrics).toMatchObject({ refsLibrary: 2, referencesOffered: 2, reuseGames: 1, reusedArt: 5, reusedWorldArt: 56, reusedSprites: 0, setupsOffered: 3, humanOk: 0 });
   });
 
   it("a shipped game with nothing close reports zeros; a failed one reports no reuse; an old record reports none of it", () => {
     const none = collect(base({ references: { mode: "default", library: 0, offered: 0 }, human: { verdict: "ok", difficulty: "relaxed", minutes: 8 } }), measured);
-    expect(none.metrics).toMatchObject({ refsLibrary: 0, referencesOffered: 0, reuseGames: 0, reusedArt: 0, setupsOffered: 0, humanOk: 1 });
+    expect(none.metrics).toMatchObject({ refsLibrary: 0, referencesOffered: 0, reuseGames: 0, reusedArt: 0, reusedWorldArt: 0, setupsOffered: 0, humanOk: 1 });
     expect(none.flags?.references).toBe("default");
     const failed = collect(base({ ok: false, error: "x", references: { mode: "0", library: 2, offered: 0 } }), measured);
     expect(failed.metrics.referencesOffered).toBe(0);
