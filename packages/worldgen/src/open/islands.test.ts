@@ -5,7 +5,7 @@
  * hash; land worlds are untouched (their golden hashes are in open.test.ts).
  */
 import { describe, expect, it } from "vitest";
-import { Tile, districtAt, type Area, type GameSpec } from "@gen/spec";
+import { NEEDS, Tile, districtAt, isSkyFloor, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "../build";
 import { checkWorld } from "../check";
@@ -167,6 +167,30 @@ describe("islands layout", () => {
     };
     expect(keys(PROBES[0]![1]).has("sky")).toBe(false);
     expect(keys(PROBES[2]![1]).has("sky")).toBe(true);
+  });
+
+  it("no fishing place reaches open sky: its cast reach and spot radius stay off the sky channel", () => {
+    const allSky = islands(OPEN_FIXTURES.open_sundered_vale!, (s) => {
+      s.open!.size = "S";
+      for (const r of s.regions) if (r.district) r.biome = "sky_islands";
+    });
+    const r = NEEDS.spotRadius + NEEDS.castReach;
+    let spots = 0;
+    for (const spec of [PROBES[2]![1], allSky])
+      for (const seed of SEEDS) {
+        const a = buildOpenWorld(spec, seed, planWorld(spec)).open;
+        for (const p of a.open!.pois) {
+          if (p.kind !== "fishing") continue;
+          spots++;
+          for (let y = Math.max(0, Math.floor(p.y - r)); y <= Math.min(a.h - 1, Math.floor(p.y + r)); y++)
+            for (let x = Math.max(0, Math.floor(p.x - r)); x <= Math.min(a.w - 1, Math.floor(p.x + r)); x++) {
+              const i = y * a.w + x;
+              if ((x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2 > r * r) continue;
+              expect(isSkyFloor(a.materials[a.floor?.[i] ?? 0]?.key), `${p.id} seed ${seed} at ${x},${y}`).toBe(false);
+            }
+        }
+      }
+    expect(spots).toBeGreaterThan(0);
   });
 
   it("city bridges carry the road graph: cars reach every district on streets and avenues, over the bridges", () => {
