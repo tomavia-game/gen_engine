@@ -11,7 +11,7 @@ import { missionPlan } from "../../open/plan";
 import type { FightSample } from "../balance";
 import { Human } from "../human/human";
 import type { HumanFight } from "../human/fight";
-import { judgeBoss, triesToMeasure } from "../human/stage";
+import { judgeBoss, triesToMeasure } from "../human/judge";
 import { estimateStage, openHumanForStage, openHumanPass, openHumanReport, paceFactors, settled } from "./human";
 import type { StageTime } from "./pace";
 import { playMission, type MissionRun } from "./playtest";

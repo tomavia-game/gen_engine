@@ -25,7 +25,7 @@ import { createSim } from "@gen/sim";
 import type { FightSample } from "../balance";
 import { Human } from "../human/human";
 import type { FightOptions, HumanFight } from "../human/fight";
-import { judgeBoss, steerHumanBoss, triesToMeasure } from "../human/stage";
+import { judgeBoss, steerHumanBoss, triesToMeasure } from "../human/judge";
 import { issue } from "../shared";
 import { OpenBot, type BossStart } from "./bot";
 import { measureOpenFight, OPEN_TARGETS } from "./balance";
