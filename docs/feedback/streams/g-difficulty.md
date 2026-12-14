@@ -200,6 +200,30 @@ Measured on Tick Tock Climb with the practised profile: as shipped it wins at th
 
 What it says: the scripted person deals about 11 to 12 damage a second on both versions and loses about 5 health a second on v2 (3 on v1, at half damage). On v1 a try takes away about a fifth of the boss; on v2 about two fifths. Neither version is beaten by this script: v2 is roughly twice as close per try, but the scripted player needs about 46 s of survival on v2 and gets 20. Most of its damage is the boss's body and its swing right after a charge, both taken standing next to it, which the human model's dodge (a forward simulation of the next second) avoids and this script does not. So either this script is clumsier than the "average" profile (likely: it has no dodge planning at all), or the average profile's 87% health lost on its winning first try leaves too thin a margin for a real average player. Worth a look before calling Metastable fixed: the profile wins with 13% health to spare. Screenshots: `g-shots/boss-fight-v1.png` (the intro of the fight), `g-shots/boss-fight-v2.png` (mid-fight, v2). No win screenshot exists.
 
+**Second round: two policies, learning across tries** (`boss-fight.mjs --policy naive|spaced`; rules in the script header). `spaced` is hit and retreat: walk up to reach, two or three hits 0.35 to 0.5 s apart, step back about three tiles for a second, never stand in the boss's body, move out of a warning's shape after the reaction, jump a charge, wait out the swing after a charge. From try 2 the same person reacts 20% faster a try (floor 0.2 s), and attacks one hit fewer a visit after a try that ended by contact. The person sees only positions, warning shapes and the two health bars. Each hit taken is labelled for this report from the sim's state at that moment (never used for decisions). v2 at x1.26 damage was dropped (the lead took it out); naive cut to 2 runs of 4 tries to fit the time.
+
+| Version | Policy | Runs x tries | Tries won | First win per run | Seconds per try | Boss health left on losses | Attack presses per try |
+|---|---|---|---|---|---|---|---|
+| v2 (no boss multipliers) | spaced | 3 x 5 | 0 / 15 | none, none, none | 16 to 30 (mean 23) | 67 to 97% (mean 88%) | 4.7 |
+| v2 | naive | 2 x 4 | 0 / 8 | none, none | 14 to 25 (mean 21) | 45 to 78% (mean 62%) | 15.9 |
+| v1 (hp x3.76, damage x0.5) | spaced | 3 x 5 | 0 / 15 | none, none, none | 33 to 52 (mean 44) | 92 to 99% (mean 97%) | 5.1 |
+| v1 | naive | 2 x 4 | 0 / 8 | none, none | 34 to 43 (mean 38) | 74 to 83% (mean 79%) | 30.5 |
+
+Health left is 0 on every try (all were losses). Where the damage came from on losses (share of damage taken; "touching" means the player's body overlapped the boss's at that moment):
+
+| Version, policy | Damage taken by source |
+|---|---|
+| v2 spaced | charge (body) 41%, unlabelled 22%, contact while the boss was not attacking 20%, sweep after a charge 11%, fan 4%, projectiles 3% |
+| v2 naive | charge (body) 35%, contact 33%, sweep 15%, unlabelled 10%, fan 6%, rain 2% |
+| v1 spaced | charge (body) 52%, unlabelled 20%, contact 14%, sweep 10%, fan 2%, projectiles 2% |
+| v1 naive | charge (body) 38%, contact 26%, fan 15%, sweep 13%, unlabelled 7% |
+
+("Unlabelled": no boss attack under way, no projectile within 1.5 tiles, bodies not quite overlapping. Most likely the tail of a charge or the contact rule's margin.)
+
+What kills it: **Metastable's charge cannot be jumped from the floor.** The boss is 4 by 5.2 tiles; the charge's danger band is 0.9 of its height (about 4.7 tiles from the floor), and Sparky's jump (tier 3) is 3.6 tiles. Feet at the top of a jump from the floor are still inside the boss's body as it passes. The arena (x 31 to 60) has low one-way platforms (y 21 at x 35 to 39 and x 53 to 57, two tiles up; y 19 at x 41 to 50, four tiles up) and side walls; a jump from a platform at the right moment, or a wall jump, clears the charge. A person has to work that out. Nothing on screen says so: the bark says "Stay on the move". The human model's dodge plays candidate inputs forward on a copy of the game, so it finds the platform jump or the wall jump even when it takes its second or third best plan. A person, or this script, jumps on the floor and is hit. Charges come every few seconds in both phases (the dash appears in phase 1 as `charge` and in phase 2 as `dash_combo`), which is why `spaced` almost never gets an opening: each charge restarts its wait.
+
+So by the lead's rule: `spaced` cannot win v2, and I did not tune it further. The profile is too generous for this fight in one specific way: its dodge finds an answer (a platform or wall jump) that a person does not see and cannot learn from the screen in a few tries. Two things for the model and the game: (1) the human dodge could be limited to answers a person can see, e.g. moving out of the shape and a jump from where they stand, with platform or wall answers only after the person has seen them work; (2) a charge whose band is taller than the player's jump is a fairness gap the sim could close (`FAIR`: a body dash in side view must be jumpable from the floor, or the boss's band limited to the jump height). No win screenshot.
+
 ### What was found on the way (and changed)
 
 - **Each imperfection alone must not decide a fight.** First version: a reversal kept moving the old way for the latency, and a dodge not chosen well was any of four other plans; either alone turned fights the mid bot won comfortably into losses. Now a reversal stops first, a start from rest takes half the latency, and a poorer dodge is the second or third best plan. Ablation on both fixture bosses: each component alone costs one win in six; together they give practised 4/6, average 2/6, newcomer 0/6 at the first try on a boss the mid bot beats 6/6.
