@@ -4,7 +4,7 @@
  * the south holds the arrival and the calm beats; the arena's gate seals
  * behind the player, and the way on to the north opens when the fight ends.
  */
-import { Tile, type Area, type BeatRef } from "@gen/spec";
+import { GEN_ARENA_PYLONS, Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { SIZE_MUL } from "../content";
 import { planHosts, type HostSet } from "../hosts";
@@ -117,8 +117,9 @@ export function buildTopArena(ctx: LayoutCtx): Area {
     for (const sp of b.spawns) if (sp.kind === "boss" && sp.ref === region.boss) sp.dormant = true;
   }
   // Pylons a defend stage names stand in the arena, between its centre and the wave spawn points, where the
-  // attackers reach them (issue #69). Only arenas with such a stage change, so other worlds stay as they were.
-  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "defend").map((st) => st.objective.ref));
+  // attackers reach them (issue #69). Only arenas with such a stage change, and only from generator version
+  // GEN_ARENA_PYLONS: stored games with a defend stage (built before) keep their world as published.
+  const defended = (spec.meta.gen ?? 1) < GEN_ARENA_PYLONS ? new Set<string>() : new Set(spec.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "defend").map((st) => st.objective.ref));
   const targets = spec.objects.filter((o) => o.region === region.id && o.type === "pylon" && defended.has(o.id)).map((o) => o.id);
   if (targets.length) {
     const spawnsAt = [0, 1, 2, 3].map((i) => b.anchors[`wave_spawn:${i}`]).filter((p): p is { x: number; y: number } => !!p);

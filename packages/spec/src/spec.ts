@@ -856,6 +856,14 @@ export const ChecklistItem = z.object({
 });
 export type ChecklistItem = z.infer<typeof ChecklistItem>;
 
+/**
+ * The current generator version (meta.gen). 2: a top arena places the pylons a defend stage names in the
+ * arena (#69 d).
+ */
+export const GEN_VERSION = 2;
+/** The first generator version with the defended-pylon placement in a top arena (#69 d). */
+export const GEN_ARENA_PYLONS = 2;
+
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
   meta: z.object({
@@ -871,6 +879,13 @@ export const GameSpec = z.object({
     /** Intended length of one playthrough. */
     minutes: z.number().min(2).max(60),
     difficulty: z.enum(["relaxed", "standard", "tough"]).default("standard"),
+    /**
+     * Generator version the world is built with (GEN_VERSION). The browser rebuilds the world from
+     * (spec, seed), so a generator change that would move things in a stored game is switched on by
+     * this number: absent means 1, the generator every game stored before it was built with. The
+     * pipeline writes it only when a newer feature applies, so other specs are unchanged.
+     */
+    gen: z.number().int().min(1).optional(),
     /**
      * The creator confirmed they are 18 or older for a prompt with mature themes, so the
      * game may depict them plainly. Four limits hold regardless (docs/OPENWORLD.md).
