@@ -1241,6 +1241,19 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
 }
 
 /**
+ * The conditions of a stored open world that a model-free settle repairs, in the order they are applied, each with
+ * the sentence a creator reads when it changed their game (a revision's change list, the republish notes). Only a
+ * condition the stored game really has is settled (the code is in its own static report).
+ */
+export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[] = [
+  { code: "open.ending_unreachable", fix: endingFix, line: "The choice that decides the ending is now a step of a story mission, so every ending can be reached." },
+  { code: "open.companion_early", fix: companionFix, line: "A companion now joins after the mission in which you meet them." },
+  { code: "open.faction_shared_member", fix: factionFix, line: "Fighters that two groups shared now belong to one group only." },
+  { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
+  { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
+];
+
+/**
  * The model-free code fixes a stored open world is brought forward with before it is verified again (rebalance.ts
  * `reverify`), in this order: the finale's seal and idle keys, the win, activate stages on pylons, then the compile
  * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.
