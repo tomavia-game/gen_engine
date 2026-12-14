@@ -172,6 +172,8 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/verify/src/waves-study.test.ts` ("quest.unguarded"), mutation case "a defend game with nothing to defend".
 - **Round C:**
 
+- **Story games (gen-detective-1, a run on 2026-12-14, no issue number):** a detective game written with four places, seven people and an accusation shipped as the spine (2 places, 1 person, "talk -> reach"). The core now includes the story (`storyCoreOf` in `stages/core.ts`; code constants `STORY_CORE`): when the winning quest ends in a `choice`, a result without one has lost the core, and so has one whose winning quest keeps under half its stages; when the game has a cast (four or more people with conversations, or a `min_npcs` line), a result with fewer than half of them has lost it. The job then fails with "We could not make the conversations with all seven people and the final choice work, so we stopped instead of giving you a walk through two places. Try again, or ask for fewer people." Check: `packages/pipeline/src/stages/story-core.test.ts` on the stored sections (`stages/testdata/gen-detective-1.json`) with a fake verifier where only the spine passes.
+
 ### #67: The ladder's "open" removes every lock and leaves the keys, plates and text behind
 - **Seen in:** drowned-archive, round A; severity major; area pipeline
 - **Symptom:** "push bookcases onto floor plates, find brass keys": after the ladder no door takes a key, six chests still hold Brass and Vault Keys, the one plate opens a door that opens by hand, and the text still promises the locks.

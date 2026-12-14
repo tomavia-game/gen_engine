@@ -43,6 +43,50 @@ export interface Core {
   minRegions: number;
   /** The request names keys or locks and the game was written with key gates: at least one stays (#67). Absent: false. */
   locks?: boolean;
+  /** Story games (gen-detective-1): the shape the writing promised. Absent: no story core. */
+  story?: StoryCore;
+}
+
+/**
+ * The story a game was written with, kept like its places (gen-detective-1: four places, seven
+ * people and an accusation shipped as "talk -> reach" through two rooms with one person).
+ */
+export interface StoryCore {
+  /** The winning quest ends in a `choice` stage (an accusation, a verdict): a choice stays in it. */
+  choice: boolean;
+  /** People with conversations the game was written with, and the fewest that must stay (0: no rule). */
+  people: number;
+  minPeople: number;
+  /** Stages of the winning quest as written, and the fewest it may keep. */
+  stages: number;
+  minStages: number;
+}
+
+/** Code constants, not prompt numbers: a cast of this many talking people is a promise; a share kept below this is lost. */
+export const STORY_CORE = { castFrom: 4, keepShare: 0.5 } as const;
+
+/** The quest that wins the game (the win quest, else the main one). */
+export function winQuest(spec: GameSpec): GameSpec["quests"][number] | undefined {
+  return (spec.win.kind === "quest" ? spec.quests.find((q) => q.id === spec.win.ref) : undefined) ?? spec.quests.find((q) => q.main);
+}
+
+const talking = (spec: GameSpec) => spec.npcs.filter((n) => n.dialogue && spec.dialogues.some((d) => d.id === n.dialogue)).length;
+
+/**
+ * The story core: present when the winning quest ends in a choice or the game has a cast (four or
+ * more talking people, or a checklist `min_npcs` line). The quest's shape (half its stages) is part
+ * of it only when the quest ends in a choice: the spine always rebuilds the main quest to two
+ * stages, so for a cast without a final choice the shape rule would refuse every spine, and a spine
+ * that keeps the people is the accepted last resort there.
+ */
+export function storyCoreOf(authored: GameSpec): StoryCore | undefined {
+  const q = winQuest(authored);
+  const choice = !!q && q.stages[q.stages.length - 1]?.objective.type === "choice";
+  const people = talking(authored);
+  const cast = people >= STORY_CORE.castFrom || authored.brief.checklist.some((c) => c.check === "min_npcs" && !c.id.startsWith("c_engaging_"));
+  if (!choice && !cast) return undefined;
+  const stages = q?.stages.length ?? 0;
+  return { choice, people, minPeople: cast ? Math.ceil(people * STORY_CORE.keepShare) : 0, stages, minStages: choice ? Math.ceil(stages * STORY_CORE.keepShare) : 0 };
 }
 
 export const NO_CORE: Core = { genre: "", beats: [], regions: {}, names: {}, minRegions: 1 };
@@ -63,10 +107,11 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const minRegions = authored.regions.length >= 2 && !singleArena ? 2 : 1;
   // Locks are the core when the request promised them (stages/promises.ts, `lockPromised`) and the game has them.
   const locks = lockPromised(authored) && keyGates(authored) > 0;
-  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}) };
+  const story = storyCoreOf(authored);
+  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(story ? { story } : {}) };
 }
 
-export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks;
+export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks || !!core.story;
 
 /** Key gates on connections and objects. */
 export const keyGates = (spec: GameSpec): number =>
@@ -106,6 +151,14 @@ export const beatNouns = (kinds: string[]): string => list(kinds.map((k) => NOUN
 export function coreLost(core: Core, spec: GameSpec): string[] {
   const out: string[] = [];
   if (core.locks && keyGates(spec) === 0) out.push("no locked door is left for its keys");
+  if (core.story) {
+    const st = core.story;
+    const q = winQuest(spec);
+    if (st.choice && !q?.stages.some((x) => x.objective.type === "choice")) out.push("the final choice is gone");
+    const now = talking(spec);
+    if (st.minPeople && now < st.minPeople) out.push(`only ${now} of the ${st.people} people are left to talk to`);
+    if ((q?.stages.length ?? 0) < st.minStages) out.push(`the main quest went from ${st.stages} steps to ${q?.stages.length ?? 0}`);
+  }
   if (spec.regions.length < core.minRegions) out.push(`the game went from several places to ${spec.regions.length === 1 ? "one" : spec.regions.length}`);
   if (core.beats.length && !spec.regions.some((r) => r.beats.some((b) => core.beats.includes(b.beat)))) out.push(`no ${beatNouns(core.beats)} are left`);
   else for (const r of spec.regions) {
@@ -120,6 +173,27 @@ export function coreLost(core: Core, spec: GameSpec): string[] {
  * was the final fight (`boss`: its name), that is what the creator reads first: the places
  * were cut for a fight they did not cause.
  */
+/** Which `coreLost` lines are the story's (for the failure reason). */
+export const STORY_LOSS = /^(the final choice is gone|only \d+ of the \d+ people|the main quest went from)/;
+
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const word = (n: number) => WORDS[n] ?? String(n);
+
+/**
+ * The reason when the story could not be kept: what the people and the ending were, and what the
+ * refused rung would have shipped (`places`: its place count). Null when the story was not what failed.
+ */
+export function storyFailureReason(core: Core, places: number): string | null {
+  const st = core.story;
+  if (!st) return null;
+  const parts = [
+    ...(st.minPeople ? [`the conversations with all ${word(st.people)} people`] : []),
+    ...(st.choice ? ["the final choice"] : []),
+  ];
+  if (!parts.length) parts.push(`the ${word(st.stages)} steps of the story`);
+  return `We could not make ${list(parts)} work, so we stopped instead of giving you a walk through ${word(places)} ${places === 1 ? "place" : "places"}. Try again, or ask for ${st.minPeople ? "fewer people" : "a simpler story"}.`;
+}
+
 export function coreFailureReason(core: Core, authored: GameSpec, boss = ""): string {
   const held = authored.regions.filter((r) => core.regions[r.id]?.length).map((r) => r.name);
   const what = core.beats.length ? `the ${beatNouns(core.beats)}${core.locks ? " and the locked doors" : ""}` : core.locks ? "the locked doors" : "the places";
