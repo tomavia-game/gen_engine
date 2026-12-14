@@ -85,3 +85,9 @@ NODE_USE_ENV_PROXY=1 revs study-runs/a/pumpkin-watch       # before and after st
 5. **Heat Run's wreck scenario in three cameras** (acceptance row 2.2), with stream B's frame list: the command is in `docs/study/README.md` (play-live, `--scenario wreck`); output to `study-runs/live-wreck/after/`, WebP copies to `docs/study/2026-12-14/heat-run-wreck/after/` beside `before/`.
 6. **The republished Bit Bounce in the real player** (row 6.2 is not claimed: stream G's scripted player has no win on the fixed build): `scripts/heavy.sh --browser node scripts/study/play-live.mjs --url https://gen-engine-ten.vercel.app/g/z3kzksdssb3vbgi4 --out study-runs/live-bitbounce/after --mode guide --budget 30`; record how far a scripted person gets: deaths, survival time in the boss fight, the boss's health left at each death.
 7. **The gallery check** rides on round B's first game: it appears in the gallery with no further step, and every round B game can be reached through the gallery's pages.
+
+## Added by the lead at 11:23 UTC
+
+8. **The play-data notice on the title screen.** Photograph the title screen of one game with a browser save and one without, at 1280x800 and at 1366x650: the notice card must not sit on the Continue or start button (`play-live.mjs --size 1280x800` and `--size 1366x650`, title shots only; the game with a save is an open world played for a minute first in the same browser context).
+9. **Round B's no-fighting game (08, hotel-heron's successor):** read the job's change list word for word; it must not blame playability for what the peace repair removed.
+10. **Every round B boss fight:** walk into the boss during its first seconds after the intro and write down whether touching it hurts (a merge fault left bosses harmless by touch until their first attack ended).

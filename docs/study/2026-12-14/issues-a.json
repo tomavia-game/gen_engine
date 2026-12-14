@@ -1535,10 +1535,10 @@
   },
   {
     "key": "a-93",
-    "owner": "R",
+    "owner": "D",
     "area": "runtime",
     "severity": "major",
-    "title": "[R] In a side-view boss fight the boss bar and caption cover the floor, hiding the player",
+    "title": "[D] In a side-view boss fight the boss bar and caption cover the floor, hiding the player",
     "seen": [
       "clockwork-mouse-15"
     ],
@@ -1625,10 +1625,10 @@
   },
   {
     "key": "a-99",
-    "owner": "R",
+    "owner": "B",
     "area": "runtime",
     "severity": "minor",
-    "title": "[R] Leaving a building the 3D world stays black for seconds while the game runs on",
+    "title": "[B] Leaving a building the 3D world stays black for seconds while the game runs on",
     "seen": [
       "cannery-row-19"
     ],
@@ -1640,10 +1640,10 @@
   },
   {
     "key": "a-100",
-    "owner": "R",
+    "owner": "L",
     "area": "runtime",
     "severity": "minor",
-    "title": "[R] The chest prompt shows an internal id: \"Use pumpkin field chest o5\"",
+    "title": "[L] The chest prompt shows an internal id: \"Use pumpkin field chest o5\"",
     "seen": [
       "pumpkin-watch-13"
     ],
@@ -1655,10 +1655,10 @@
   },
   {
     "key": "a-101",
-    "owner": "R",
+    "owner": "C",
     "area": "runtime",
     "severity": "minor",
-    "title": "[R] The knockout card does not fit what happened: \"You fell\" for spikes, no card at all for an arrest",
+    "title": "[C] The knockout card does not fit what happened: \"You fell\" for spikes, no card at all for an arrest",
     "seen": [
       "hotel-heron-19",
       "cannery-row-26"
@@ -1747,10 +1747,10 @@
   },
   {
     "key": "a-107",
-    "owner": "R",
+    "owner": "D",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip",
+    "title": "[D] Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip",
     "seen": [
       "cannery-row-28"
     ],
@@ -1762,10 +1762,10 @@
   },
   {
     "key": "a-108",
-    "owner": "R",
+    "owner": "D",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] The tracker cuts quest titles longer than about 30 letters: \"GUARD THE PUMPKIN FIELD TILL D...\"",
+    "title": "[D] The tracker cuts quest titles longer than about 30 letters: \"GUARD THE PUMPKIN FIELD TILL D...\"",
     "seen": [
       "pumpkin-watch-14"
     ],
@@ -1777,10 +1777,10 @@
   },
   {
     "key": "a-109",
-    "owner": "R",
+    "owner": "B",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] A large pale boss's white hit flash hides the player standing under it",
+    "title": "[B] A large pale boss's white hit flash hides the player standing under it",
     "seen": [
       "pumpkin-watch-16"
     ],
@@ -1792,10 +1792,10 @@
   },
   {
     "key": "a-110",
-    "owner": "R",
+    "owner": "B",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] Fog is drawn as brown blurred blobs over the camera, like smudges on a lens",
+    "title": "[B] Fog is drawn as brown blurred blobs over the camera, like smudges on a lens",
     "seen": [
       "cannery-row-23"
     ],
@@ -1807,10 +1807,10 @@
   },
   {
     "key": "a-111",
-    "owner": "R",
+    "owner": "K",
     "area": "runtime",
     "severity": "polish",
-    "title": "[R] Interiors look like walled yards on a street, and ordinary buildings have no minimap",
+    "title": "[K] Interiors look like walled yards on a street, and ordinary buildings have no minimap",
     "seen": [
       "cannery-row-24"
     ],
