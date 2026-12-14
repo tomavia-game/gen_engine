@@ -26,10 +26,11 @@ export const FEEL = {
    */
   aimAssistDeg: 0 as number,
   /**
-   * A boss's body does no contact damage during its intro and its phase changes (boss/machine.ts). Off: regional
-   * games play on foot exactly as before until the bots are re-proven with each on-foot change (Milestone 2).
+   * A boss's body does no contact damage during a phase change (boss/machine.ts; it is harmless while dormant
+   * and through its intro in any case). On since Milestone 2: alone against the element proofs, the recorded
+   * bot runs, the acceptance run and the replay gate it changed nothing but that.
    */
-  bossCalm: false as boolean,
+  bossCalm: true as boolean,
   /** Full arc of melee swings in degrees (top view must be at least 100). */
   sideArcDeg: 160,
   topArcDeg: 130,
