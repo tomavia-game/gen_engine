@@ -11,6 +11,8 @@
 //   scripts/heavy.sh --browser node packages/runtime/scripts/wreck-strip.mjs [--out DIR] [--cameras overhead,chase,first]
 //     [--light day,night,lamp] [--veh street_sedan] [--tag before|after] [--no-strip]
 //   --out DIR   strips and numbers (default docs/feedback/streams/b-visuals/strip)   --json NAME   the numbers file (default strip-<tag>.json)
+//   --husk30    also save the single frame 30 s after the blast as husk30_<camera>_<light>.webp (the capture size)
+//               and a 3x crop around the car (_crop3x), and print what is at the car then (the README's lamp case)
 //   camera "2d": the 2D fallback renderer (dev/strip.ts r2d=1); its silhouettes are the frame against the ground
 //   before the car was spawned, so the husk's also holds its scorch mark (the share check is weaker there)
 //
@@ -102,6 +104,34 @@ function crop(img, b) {
   return { w: b.w, h: b.h, data: o };
 }
 
+/** Encode an RGBA image (base64 or bytes) as WebP, optionally a box of it scaled by k with no smoothing. */
+async function webp(img, file, box = null, k = 1) {
+  const d = bytes(img);
+  let p = sharp(Buffer.from(d.buffer, d.byteOffset, d.byteLength), { raw: { width: img.w, height: img.h, channels: 4 } }).removeAlpha();
+  if (box) p = sharp(await p.extract({ left: box.x, top: box.y, width: box.w, height: box.h }).png().toBuffer()).resize(box.w * k, box.h * k, { kernel: "nearest" });
+  await p.webp({ quality: 80 }).toFile(file);
+}
+
+/** The husk 30 s after the blast as pictures, and what is at the car then. */
+async function saveHusk30(key, img, pair, s0, s1, near, info) {
+  const side = Math.round(Math.max(48, s0.half * 2.6));
+  const box = { x: Math.max(0, Math.min(W - side, Math.round(s1.x - side / 2))), y: Math.max(0, Math.min(H - side, Math.round(s1.y - side * 0.6))), w: side, h: side };
+  const base = join(out, `husk30_${key}`);
+  await webp(img, `${base}.webp`);
+  await webp(img, `${base}_crop3x.webp`, box, 3);
+  const diag = arg("diag", "");
+  if (diag) {
+    await mkdir(diag, { recursive: true });
+    if (pair?.without) await webp(pair.without, join(diag, `husk30_${key}_novehicles_crop3x.webp`), box, 3);
+    if (pair?.with) await webp(pair.with, join(diag, `husk30_${key}_pairwith_crop3x.webp`), box, 3);
+  }
+  // How much of the box the vehicle layer changes at all, at three thresholds (the strip's mask uses 40).
+  const counts = pair?.without ? [40, 20, 10].map((t) => diffMask(crop(pair.with, box), crop(pair.without, box), t).filter(Boolean).length) : null;
+  console.log(`   ${key} husk30: car on screen at (${f1(s1.x)}, ${f1(s1.y)}), at the spawn it was (${f1(s0.x)}, ${f1(s0.y)}); vehicle-layer pixels in the crop box over 40/20/10: ${counts?.join("/") ?? "n/a"}; in sim ${info.inSim}, alive ${info.alive}, light ${info.light}; near ${JSON.stringify(near)}`);
+  numbers.husk30 ??= {};
+  numbers.husk30[key] = { screenAtSpawn: { x: +f1(s0.x), y: +f1(s0.y) }, screenAt30: { x: +f1(s1.x), y: +f1(s1.y) }, box, layerPixels: counts, info, near };
+}
+
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on("pageerror", (e) => console.log("   [page]", (e.stack || e.message).slice(0, 300)));
@@ -164,6 +194,7 @@ try {
       const gone15 = await E(() => window.__strip.advance(1800 - 93, 4));
       F.husk30 = await two(30);
       const pairHusk30 = await pairOf(F.husk30[0]);
+      if (process.argv.includes("--husk30")) await saveHusk30(key, F.husk30[0], pairHusk30, s, await E(() => window.__strip.screen()), await E(() => window.__strip.near()), await E(() => window.__strip.info()));
       const gone30 = await E(() => window.__strip.advance(1800, 4));
       const gone2 = [...gone15.map((e) => ({ ...e })), ...gone30.map((e) => ({ ...e, s: e.s + (1800 - 93) / 60 }))];
       F.minute = await two(30);
