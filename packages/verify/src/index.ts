@@ -13,6 +13,7 @@ export {
 } from "./pipeline";
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
 export { CODES, type IssueCode } from "./codes";
+export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./places";
 export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {

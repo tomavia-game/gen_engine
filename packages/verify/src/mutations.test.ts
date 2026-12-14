@@ -767,6 +767,11 @@ const cases: Case[] = [
       { code: "text.foe_directions", path: /^dialogues\[\d+\]\.nodes\[\d+\]\.text$/ },
     ],
   },
+  {
+    name: "a banner naming a place the game does not have", fixture: L,
+    mutate: (s) => { s.regions[0]!.intro = `${s.regions[0]!.name}: Stand at the Accuse Altar and wait.`; },
+    want: [{ code: "text.unknown_place", path: "regions[0].intro" }],
+  },
 
   /* ----------------------------------------------------------------- waves */
   {

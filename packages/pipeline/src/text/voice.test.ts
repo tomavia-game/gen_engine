@@ -71,4 +71,14 @@ describe("who says what (#70)", () => {
     expect(line).not.toContain("Head on to");
     expect(foeLine(s, "roan")).toBe("Spire Security will stop you. Turn back while you can.");
   });
+
+  it("Pearls in the Snow: a line naming a place the game does not have loses that sentence (#120)", () => {
+    const s = study("hotel-heron");
+    const path = plainTextIssues(s).find((i) => i.code === "text.unknown_place")!.path;
+    expect(path).toMatch(/^dialogues\[\d+\]\.nodes\[\d+\]\.text$/);
+    enforcePlainText(s);
+    const bram = s.dialogues.find((d) => d.id === "mr_bram_talk")!.nodes.find((n) => n.id === "accuse")!;
+    expect(bram.text).toBe("Chief, you have the pearls. Choose with care.");
+    expect(plainTextIssues(s).filter((i) => i.code === "text.unknown_place")).toEqual([]);
+  });
 });

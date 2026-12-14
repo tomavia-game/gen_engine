@@ -2,6 +2,7 @@
  * Player-facing text: required strings, length limits, duplicate names, hint
  * topics, and the protected-names hook.
  */
+import { unknownPlaces } from "./places";
 import { bossIsPerson, endsCutOff, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
@@ -400,7 +401,7 @@ export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -526,6 +527,16 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     if (selfNamedSentences(n.text, speaker.name).length) add("text.self_named", p, `${speaker.name} speaks of themselves as someone else: "${n.text}".`, "In their own mouth: \"talk to me\", \"I wait at ...\", or leave it out.");
     else if (isFoe(spec, speaker.id) && foeDirections(n.text).length) add("text.foe_directions", p, `${speaker.name} is against the player but gives directions: "${n.text}".`, "A rival, boss or hostile character threatens or taunts in the first person; directions come from friends.");
   }));
+
+  // Places the game does not have (#120): "Stand at the Accuse Altar" with no altar anywhere.
+  const nowhere = (path: string, text: string) => {
+    const gone = unknownPlaces(spec, text);
+    if (gone.length) add("text.unknown_place", path, `"${text}" names ${gone.map((g) => `"${g}"`).join(", ")}, which the game does not have.`, "Name a place, person or thing the game has, or leave the place out.");
+  };
+  spec.text.intro.forEach((l, i) => nowhere(`text.intro[${i}]`, l));
+  spec.regions.forEach((r, i) => { if (r.intro) nowhere(`regions[${i}].intro`, r.intro); });
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => nowhere(`dialogues[${di}].nodes[${ni}].text`, n.text)));
+  spec.objects.forEach((o, i) => { if (o.type === "sign" && o.text) nowhere(`objects[${i}].text`, o.text); });
 
   // One event, one toast: a rule on a stage's completion that toasts while the stage's own `then` toasts too.
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");

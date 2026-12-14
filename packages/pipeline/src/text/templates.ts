@@ -6,7 +6,7 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
-import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, foeDirections, isFiller, isFoe, selfNamedSentences, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, foeDirections, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -416,6 +416,29 @@ export function enforcePlainText(spec: Spec): Enforced {
     const threat = isFoe(spec, speaker.id) ? foeLine(spec, speaker.id) : "";
     const next = threat && !rest.includes(threat) ? `${threat}${rest ? ` ${rest}` : ""}` : rest;
     if (next) set(i.path, next, "speaker no longer sends the player to themselves or gives a foe's directions");
+  }
+  // Places the game does not have (#120): the sentence naming one goes; a line left empty gets a useful one.
+  const emptiedIntro: number[] = [];
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.unknown_place") continue;
+    const cur = getText(spec, i.path) ?? "";
+    const gone = new Set(sentencesNamingUnknownPlaces(spec, cur));
+    const rest = splitSentences(cur).filter((x) => !gone.has(x)).join(" ");
+    let m: RegExpMatchArray | null;
+    if (rest) set(i.path, rest, "sentence naming a place the game does not have dropped");
+    else if ((m = i.path.match(/^regions\[(\d+)\]\.intro$/))) set(i.path, spec.regions[Number(m[1])]!.name, "banner names a place the game does not have: name only");
+    else if ((m = i.path.match(/^text\.intro\[(\d+)\]$/))) emptiedIntro.push(Number(m[1]));
+    else if ((m = i.path.match(/^dialogues\[(\d+)\]\.nodes\[\d+\]\.text$/))) {
+      const di = Number(m[1]);
+      const o = owner(di);
+      const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
+      const useful = step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      if (useful) set(i.path, useful, "line naming a place the game does not have replaced");
+    }
+  }
+  if (emptiedIntro.length) {
+    spec.text.intro = spec.text.intro.filter((_, k) => !emptiedIntro.includes(k));
+    rewrites.push(`text.intro: ${emptiedIntro.length} lines naming places the game does not have dropped`);
   }
   // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
   const doubled = new Set(doubleToasts(spec).map((d) => d.path));
