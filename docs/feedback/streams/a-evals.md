@@ -240,6 +240,13 @@ Checked: evals and web typecheck; 294 tests in 33 files; the web build on the re
 - **Chart legend.** The numbers in the scatter legend follow the models' names (the page sorts by label), not a value, so "1" and "2" there are not a rank. Not changed.
 - Checked: web typecheck; 298 tests in 34 files (evals and web); web build; `evals-check.mjs` 25 of 25.
 
+### Prepared for after round C (stacked on this branch after `eadf8747`; the lead merges them on his word)
+
+- **Tidy list** (`e0509e8d`, merged as `9966fea1`): `evals.yml` names no branch; a request runs only on the branch its `@branch <name>` line names, as in `pipeline-smoke`; `scripts/judge.ts` packs each subject's newest run by date; `packages/pipeline/smoke-request` requests nothing. The push of this commit started both workflows on this branch and both ran nothing (evals run 49401623607: no run lines).
+- **Shipped-only columns of whole games ranked over the games every compared line-up shipped** (worker W16, `packages/evals/src/common.ts`, computed when the index is built; no run file changes). On the ranked runs that is one game, the top-view adventure: bugs left in what ships 5.7 (Claude) and 8 (OpenAI), a tie; visual complexity 382 and 290, Claude first. The suite page names the game above that table and the method page says so in one sentence.
+- Checked on the stacked tip: evals and web typecheck; 322 tests in 35 files; web build; `evals-check.mjs` 25 of 25.
+- Last sha safe to merge before round C ends: `eadf8747`.
+
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 | Row | What was run | Result | Where |

@@ -25,8 +25,9 @@ describe("games suite (dry)", () => {
     const ids = new Set(metricsOf("games").map((m) => m.id));
     expect(ids.size).toBe(metricsOf("games").length);
     for (const cat of ["cost", "speed_generation", "bugs", "validity", "complexity"]) expect(metricsOf("games").some((m) => m.category === cat)).toBe(true);
-    // Both counts of bugs are on the overview: what the models wrote, and what is left in what ships.
-    expect(metricsOf("games").filter((m) => m.category === "bugs").map((m) => m.id)).toEqual(["errorsBefore", "issuesShipped"]);
+    // Both counts of bugs are on the overview: what the models wrote, and what is left in what ships, the latter over
+    // the games every compared line-up shipped (the index fills `common.*`; see src/common.ts).
+    expect(metricsOf("games").filter((m) => m.category === "bugs").map((m) => m.id)).toEqual(["errorsBefore", "common.issuesShipped"]);
     expect(suite.defaultReps).toBe(3);
   });
 
@@ -38,7 +39,8 @@ describe("games suite (dry)", () => {
     expect(run.spendUsd).toBe(0);
     const by = Object.fromEntries(run.items.map((i) => [i.item, i]));
     // Every metric the suite declares is written by at least one dry item, and nothing undeclared is.
-    const declared = new Set(metricsOf("games").map((m) => m.id));
+    // `common.*` columns are not written by items: the index computes them across line-ups.
+    const declared = new Set(metricsOf("games").filter((m) => m.scope !== "common").map((m) => m.id));
     const written = new Set(run.items.flatMap((i) => Object.keys(i.metrics)));
     for (const k of written) expect(declared.has(k), k).toBe(true);
     // The reference and human-check columns come only from a real run's pipeline output (refs.ts); a dry run has none.

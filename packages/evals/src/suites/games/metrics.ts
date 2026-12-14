@@ -75,3 +75,14 @@ export const METRICS: MetricDef[] = [
 
   m("checklistPassed", "Design checklist", "share", "higher", "Share of the brief's design checklist items the shipped game meets; shipped games only."),
 ];
+
+/**
+ * The columns a failed game reports no value on ("shipped games only"): each covers only the games a line-up shipped,
+ * so two line-ups that shipped different games are measured on different items. The index adds a `common.<id>` copy
+ * of each, over the games every compared line-up shipped (see `src/common.ts`), and that copy is the one ranked.
+ */
+export const SHIPPED_ONLY: readonly string[] = [
+  "issuesShipped", "worldComplexity", "pipelineSeconds", "errorsShipped", "warnsShipped", "changesTold",
+  "regionsKept", "regionsKeptShare", "slotsResolved", "slotsGenerated", "slotsMissing", "distinctAssets",
+  "decorCount", "decorPer1000Tiles", "distinctDecorSlots", "entityKinds", "checklistPassed",
+];
