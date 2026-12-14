@@ -10,7 +10,8 @@ import type { GameBundle, GameRecord, Job } from "@gen/spec";
 import { loadConfig } from "../config";
 import { createDeps } from "../deps";
 import { createApiHandler } from "../handler";
-import { pollJob, req } from "../testing";
+import { pollJob, req, sampleTelemetryBatch } from "../testing";
+import { TELEMETRY_LIMITS } from "@gen/spec";
 import { AwsStorage } from "./aws";
 
 type Item = Record<string, unknown>;
@@ -55,10 +56,19 @@ function fakeDynamo() {
             const all = [...items.values()].filter((i) => i.gsi1pk === v).sort((a, b) => Number(b.gsi1sk) - Number(a.gsi1sk));
             return { Items: clone(all.slice(0, input.Limit)) };
           }
-          const all = [...items.values()].filter((i) => i.pk === v).sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
+          const after = input.ExpressionAttributeValues[":after"];
+          if (input.KeyConditionExpression !== (after === undefined ? "pk = :p" : "pk = :p AND sk > :after")) {
+            throw new Error(`fake dynamo: unexpected key condition ${input.KeyConditionExpression}`);
+          }
+          // Binary (code point) order, as DynamoDB sorts string keys.
+          const all = [...items.values()]
+            .filter((i) => i.pk === v && (after === undefined || String(i.sk) > after))
+            .sort((a, b) => (String(a.sk) < String(b.sk) ? -1 : String(a.sk) > String(b.sk) ? 1 : 0));
+          if (input.ScanIndexForward === false) all.reverse();
           const from = input.ExclusiveStartKey ? all.findIndex((i) => key(i) === key(input.ExclusiveStartKey)) + 1 : 0;
-          const page = all.slice(from, from + PAGE);
-          const more = from + PAGE < all.length;
+          const size = Math.min(PAGE, input.Limit ?? PAGE);
+          const page = all.slice(from, from + size);
+          const more = from + size < all.length;
           return { Items: clone(page), LastEvaluatedKey: more ? { pk: page.at(-1)!.pk, sk: page.at(-1)!.sk } : undefined };
         }
       }
@@ -180,5 +190,50 @@ describe("AwsStorage", () => {
     expect(await storage.getCounter("x")).toBe(0);
     expect((await storage.loadLibrary()).assets).toEqual([]);
     expect(await storage.getFile("nope")).toBeNull();
+  });
+
+  it("stores telemetry as private table items with a TTL, never in the bucket", async () => {
+    const { ddb, s3, storage } = setup();
+    const at = Date.UTC(2026, 11, 14, 23, 59, 59, 123);
+    const batch = sampleTelemetryBatch();
+    await storage.putTelemetry(batch, at);
+    const [item] = [...ddb.items.values()];
+    expect(Object.keys(item).sort()).toEqual(["doc", "pk", "sk", "ttl"]);
+    expect(item.pk).toBe("tel#2026-12-14");
+    expect(item.sk).toMatch(new RegExp(`^${String(at).padStart(13, "0")}#[a-z0-9]{8}$`));
+    expect(JSON.parse(item.doc as string)).toEqual(batch);
+    expect(item.ttl).toBe(Math.floor(at / 1000) + TELEMETRY_LIMITS.retentionDays * 86_400);
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("lists a day's telemetry in arrival order across pages, after a key, skipping expired and unreadable items", async () => {
+    const { ddb, storage } = setup();
+    const t0 = Date.now();
+    const day = new Date(t0).toISOString().slice(0, 10);
+    for (let i = 0; i < 9; i++) await storage.putTelemetry(sampleTelemetryBatch({ seq: i }), t0 + i);
+    const items = [...ddb.items.values()].sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
+    // TTL deletion is lazy: an item past its ttl can still be read and must be skipped.
+    items[2].ttl = 1;
+    items[5].doc = "{not json";
+    items[6].doc = JSON.stringify({ v: 9 });
+
+    const all = await storage.listTelemetry(day, null, 100);
+    expect(all.map((t) => t.batch.seq)).toEqual([0, 1, 3, 4, 7, 8]);
+    expect(all.map((t) => t.receivedAt)).toEqual([0, 1, 3, 4, 7, 8].map((i) => t0 + i));
+    expect(all.every((t) => t.day === day)).toBe(true);
+
+    // Paging by the last key returned, at most `limit` per call, across the fake's 2-item pages.
+    const seen: number[] = [];
+    let after: string | null = null;
+    for (;;) {
+      const page = await storage.listTelemetry(day, after, 3);
+      if (!page.length) break;
+      expect(page.length).toBeLessThanOrEqual(3);
+      seen.push(...page.map((t) => t.batch.seq));
+      after = page.at(-1)!.key;
+    }
+    expect(seen).toEqual([0, 1, 3, 4, 7, 8]);
+    expect(await storage.listTelemetry("2001-01-01", null, 10)).toEqual([]);
+    expect(await storage.listTelemetry("tel#x", null, 10)).toEqual([]);
   });
 });
