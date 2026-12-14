@@ -89,7 +89,7 @@ describe("image-gen pieces", () => {
 });
 
 describe("image-gen dry runs", () => {
-  const opts = { dry: true, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234" };
+  const opts = { dry: true, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234", reps: 1 };
 
   it("runs every brief through the library's processing for an image model and saves small WebP samples", async () => {
     const roots = scratch();

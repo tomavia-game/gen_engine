@@ -54,7 +54,7 @@ export const suite: Suite = {
   title: "Combining existing visuals",
   about: "The asset-matching job a game runs after its spec is written: for each character, enemy, boss, item and weapon slot the model picks one asset from a shortlist of the hand-painted library. Run on six fixed games with images off and scored against a gold set of acceptable assets.",
   subjectKind: "text",
-  defaultReps: 2,
+  defaultReps: 3,
   seeds: [],
   items: items(),
   metrics: METRICS,
@@ -62,7 +62,7 @@ export const suite: Suite = {
     "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
-    "Two repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game.",
+    "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game.",
   ],
   concurrency: () => 2,
   async run(ctx, item, rep) {

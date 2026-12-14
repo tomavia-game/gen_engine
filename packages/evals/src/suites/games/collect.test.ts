@@ -83,7 +83,7 @@ describe("collect", () => {
     expect(out.flags).toMatchObject({ path: "first time", beforeBasis: "authored", view: "top" });
     expect(out.metrics).toMatchObject({
       shipped: 1, gameUsd: 0.42, gameSeconds: 120.5, pipelineSeconds: 110, passedFirstTime: 1, fullRuns: 1, ladderSteps: 0,
-      errorsBefore: 1, warnsBefore: 2, firstRunErrors: 0, errorsShipped: 0, warnsShipped: 1, cuts: 0, regionsAuthored: 3, regionsKept: spec.regions.length,
+      errorsBefore: 1, warnsBefore: 2, firstRunErrors: 0, errorsShipped: 0, warnsShipped: 1, issuesShipped: 1, cuts: 0, regionsAuthored: 3, regionsKept: spec.regions.length,
       textIssuesBefore: 2, textIssuesAfter: 0, comprehensionPassed: 1, slotsResolved: 3, slotsGenerated: 1, slotsMissing: 1, distinctAssets: 4,
       decorCount: 50, decorPer1000Tiles: 25, distinctDecorSlots: 7, checklistPassed: 0.5,
     });
@@ -106,7 +106,7 @@ describe("collect", () => {
     expect(out.error).toMatch(/^PipelineError/);
     expect(out.flags?.path).toBe("failed");
     expect(out.metrics).toMatchObject({ shipped: 0, gameUsd: 0.9, gameSeconds: 300, fullRuns: 6, ladderSteps: 3, errorsBefore: 1, firstRunErrors: 1, cuts: 1, failedCalls: 1, degradedStages: 1 });
-    for (const k of ["slotsResolved", "distinctAssets", "worldComplexity", "regionsKept", "errorsShipped", "pipelineSeconds"]) expect(out.metrics[k]).toBeUndefined();
+    for (const k of ["slotsResolved", "distinctAssets", "worldComplexity", "regionsKept", "errorsShipped", "issuesShipped", "pipelineSeconds"]) expect(out.metrics[k]).toBeUndefined();
     expect(out.tallies?.issues).toEqual({ "flag.unused": 1, "playtest.softlock": 1, "boss.unwinnable": 1 });
     expect(out.tallies?.degraded).toEqual({ tables: 1 });
   });

@@ -50,7 +50,7 @@ describe("judge packets", () => {
     const out = merge(runs, key, answers);
     const item = out.runs[0]!.items.find((i) => i.item === "tree")!;
     expect(item.judged).toEqual({ faithfulness: { scores: [5, 5], mean: 5, n: 2, spread: 0 }, readability: { scores: [4, 2], mean: 3, n: 2, spread: 2 } });
-    expect(out.runs[0]!.summary["judged.readability"]).toEqual({ mean: 3, min: 3, max: 3, n: 1 });
+    expect(out.runs[0]!.summary["judged.readability"]).toMatchObject({ mean: 3, min: 3, max: 3, n: 1 });
     expect(out.runs[0]!.notes.join(" ")).toMatch(/blind judges/);
     expect(out.runs[1]!.items.every((i) => !i.judged)).toBe(true);
     expect(out.ignored).toHaveLength(3); // style is not in the vector rubric, Z is not a letter, 9 is not a score

@@ -15,7 +15,7 @@ function scratch(): Roots {
   return { results, samples: path.join(results, "samples"), samplesUrl: "/eval-samples", raw: path.join(results, "raw") };
 }
 
-const opts = (roots: Roots) => ({ dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234" });
+const opts = (roots: Roots) => ({ dry: true, roots, date: "2026-12-14T00:00:00.000Z", commit: "abcdef1234", reps: 1 });
 
 describe("games suite (dry)", () => {
   it("has five original prompts across the kinds the design asks for", () => {
@@ -25,6 +25,9 @@ describe("games suite (dry)", () => {
     const ids = new Set(metricsOf("games").map((m) => m.id));
     expect(ids.size).toBe(metricsOf("games").length);
     for (const cat of ["cost", "speed_generation", "bugs", "validity", "complexity"]) expect(metricsOf("games").some((m) => m.category === cat)).toBe(true);
+    // Both counts of bugs are on the overview: what the models wrote, and what is left in what ships.
+    expect(metricsOf("games").filter((m) => m.category === "bugs").map((m) => m.id)).toEqual(["errorsBefore", "issuesShipped"]);
+    expect(suite.defaultReps).toBe(3);
   });
 
   it("runs every prompt on the fixtures, measures real worlds and art, and repeats exactly", async () => {
@@ -51,6 +54,8 @@ describe("games suite (dry)", () => {
     }
     expect(run.summary.shipped).toMatchObject({ mean: 1, min: 1, max: 1, n: 5 });
     expect(run.summary.errorsBefore!.n).toBe(5);
+    expect(run.summary.issuesShipped).toMatchObject({ n: 5, reps: 1 });
+    for (const it of run.items) expect(it.metrics.issuesShipped).toBe((it.metrics.errorsShipped ?? 0) + (it.metrics.warnsShipped ?? 0));
 
     const again = await runSuite(suite, findSubject("savant"), opts(scratch()));
     expect(JSON.stringify(again.run)).toBe(JSON.stringify(run));
