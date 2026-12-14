@@ -28,7 +28,7 @@ import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
 import { parkAt } from "./park";
 import { beginRace } from "./race";
-import { markSince } from "./acts";
+import { markFresh, markSince } from "./acts";
 import { markWatched } from "./alarm";
 import { roadDistance } from "./roads";
 
@@ -61,6 +61,7 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
   if (questDef(g, q.id)?.mission && !m.active) m.active = q.id;
   initCounters(g, s, st.objective);
   markSince(g, s);
+  markFresh(g, s);
   if (retry) s.c.retry = 1;
   runBegin(g, s, st);
   return s;

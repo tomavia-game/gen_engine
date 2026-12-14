@@ -10,7 +10,7 @@ import type { OpenSystem } from "../systems";
 import { missions, questDef, stageDef, stageOf } from "./data";
 import { failTexts, missionVehicle } from "./fails";
 import { signalObjective } from "./objectives";
-import { noteTalk } from "./acts";
+import { noteGain, noteTalk } from "./acts";
 import { acceptOffer, declineOffer, offerMarkers, offerView, onDialogueEnded, onInteract, tickOffers } from "./offers";
 import { tickPark } from "./park";
 import { dropBeginCalls } from "../story/calls";
@@ -41,6 +41,7 @@ export const missionSystem: OpenSystem = {
       if (!s || !st) continue;
       signalObjective(g, s, st.objective, type, ref, n);
       noteTalk(s, st.objective, type, ref);
+      noteGain(s, st.objective, type, ref, n);
       if (type === "vehicle_wrecked" && ref && ref === missionVehicle(g, null, st, s)) s.c.wreckedOwn = 1;
     }
   },
