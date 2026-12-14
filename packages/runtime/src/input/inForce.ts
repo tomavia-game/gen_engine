@@ -6,7 +6,7 @@
  * functions ask `boundLabels` first: for an action whose binding is the kind's default it
  * answers null and the label tables of before apply unchanged; for a changed one it derives
  * the labels from the inputs (`@gen/spec` inputLabels), and a derived row (Accelerate,
- * Handbrake, Get out...) from the action it follows.
+ * Brake, Steer) from the action it follows.
  *
  * Module state, like `setLookLabels`: two live players on one page would share it, which
  * the site never does. Pure otherwise.
@@ -102,17 +102,9 @@ export function boundLabels(action: string, device: Device | "touch", kind: Cont
       return keys && changed("move_up") ? own("move_up") : null;
     case "brake":
       return keys && changed("move_down") ? own("move_down") : null;
-    case "handbrake":
-      return changed("dash") ? own("dash") : null;
-    case "horn":
-      // The jump keys that are not also Dash (a shared key is the handbrake in a vehicle); the pad's is fixed.
-      return keys && changed("jump", "dash") ? list((b.jump ?? []).filter((k) => !(b.dash ?? []).includes(k))) : null;
-    case "exit":
-      return changed("interact") ? own("interact") : null;
-    case "place":
-      return changed("attack") ? own("attack") : null;
-    case "mine":
-      return changed("secondary") ? own("secondary") : null;
+    case "handbrake": case "horn": case "exit": case "place": case "mine":
+      // Rows of their own since design review 15 (they followed Dash, Jump, Talk, Attack and Second weapon before).
+      return changed(action) ? own(action) : null;
     case "camera":
       if (!keys || !changed("camera_left", "camera_right")) return null;
       return [...(look ? ["Mouse"] : []), ...orNone(pairSlots(b.camera_left ?? [], b.camera_right ?? []), device)];

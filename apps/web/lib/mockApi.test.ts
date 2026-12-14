@@ -150,14 +150,17 @@ describe("mock API", () => {
     let game = (await call("GET", `/games/${done.gameId}`)).body.game as { specUrl: string; version: number; published: boolean };
     expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
 
-    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: "nope", controls: {} })).status).toBe(403);
-    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: { keyboard: { attack: ["Space"] } } })).status).toBe(400);
+    // The token travels in the x-edit-token header only, as on the server.
+    const tok = { "x-edit-token": job.editToken! };
+    expect((await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: {} })).status).toBe(401);
+    expect((await call("POST", `/games/${done.gameId}/controls`, { controls: {} }, { "x-edit-token": "nope" })).status).toBe(403);
+    expect((await call("POST", `/games/${done.gameId}/controls`, { controls: { keyboard: { attack: ["Space"] } } }, tok)).status).toBe(400);
     await call("POST", `/games/${done.gameId}/publish`, { editToken: job.editToken });
-    const saved = await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: { keyboard: { item: ["KeyR"] } } });
+    const saved = await call("POST", `/games/${done.gameId}/controls`, { controls: { keyboard: { item: ["KeyR"] } } }, tok);
     game = saved.body.game as typeof game;
     expect(game).toMatchObject({ published: true, version: 2 });
     expect((await bundleAt(game.specUrl)).spec.controls).toEqual({ keyboard: { item: ["KeyR"] } });
-    game = (await call("POST", `/games/${done.gameId}/controls`, { editToken: job.editToken, controls: {} })).body.game as typeof game;
+    game = (await call("POST", `/games/${done.gameId}/controls`, { controls: {} }, tok)).body.game as typeof game;
     expect((await bundleAt(game.specUrl)).spec.controls).toBeUndefined();
   });
 

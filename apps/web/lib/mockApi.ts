@@ -730,7 +730,10 @@ export async function handleMockApi(req: Request): Promise<Response> {
       return json({ game: g.record });
     }
     if (parts[2] === "controls" && method === "POST") {
-      const { editToken, controls } = await body<{ editToken: string; controls: ControlsSpec }>(req);
+      // As the server: the token in the x-edit-token header only; a body value is ignored.
+      const { controls } = await body<{ controls: ControlsSpec }>(req);
+      const editToken = req.headers.get("x-edit-token");
+      if (!editToken) return json({ error: "Saving the game's controls needs the edit token in the x-edit-token header.", code: "unauthorized" }, 401);
       if (editToken !== g.editToken) return json({ error: "That edit token does not match this game.", code: "forbidden" }, 403);
       if (!controls || typeof controls !== "object") return json({ error: "Send the controls to save.", code: "bad_request" }, 400);
       const kind = controlKind(FIXTURES[g.fixture]);

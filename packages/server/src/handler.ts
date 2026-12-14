@@ -384,14 +384,16 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
   /**
    * POST /api/games/:id/controls: the creator saves bindings as the game's own (controls/save.ts).
-   * The same token checks as publishing; no model call and no spend.
+   * The token comes from the `x-edit-token` header only (code review 5): a token in the body or
+   * the query is ignored, so it never lands in a logged URL or body. No model call and no spend.
    */
-  async function saveControls(id: string, request: Request, url: URL): Promise<Response> {
+  async function saveControls(id: string, request: Request): Promise<Response> {
     const body = await readJson(request, LIMITS.json);
     const game = await storage.getGame(checkId(id));
     if (!game) throw notFound("That game does not exist.");
-    const token = presentedToken(request, url, body);
-    if (!token) throw new HttpError(401, "unauthorized", "Saving the game's controls needs the edit token.");
+    const header = request.headers.get("x-edit-token");
+    const token = header ? header : undefined;
+    if (!token) throw new HttpError(401, "unauthorized", "Saving the game's controls needs the edit token in the x-edit-token header.");
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
     return json(200, { game: publicGame(await saveGameControls(deps, game, body.controls)) });
   }
@@ -457,7 +459,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/:id/revise": ["POST", () => reviseGame(id, request, url, ctx)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
       "telemetry/": ["POST", () => postTelemetry(request, ctx)],
-      "games/:id/controls": ["POST", () => saveControls(id, request, url)],
+      "games/:id/controls": ["POST", () => saveControls(id, request)],
     };
     if (parts.length > 5) throw notFound();
     const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${parts.slice(3).join("/")}` : ""}`;

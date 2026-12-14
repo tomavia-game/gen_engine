@@ -6,7 +6,11 @@
 // (`spec.controls`, given to the dev page as `&controls=<JSON>`) starts with them and Reset goes
 // back to them, not to the engine's; the touch layout options move the stick and keep the
 // buttons on screen; a controller button can be rebound by capture (a stubbed
-// `navigator.getGamepads`, which the input layer polls).
+// `navigator.getGamepads`, which the input layer polls); in an open world the Driving rows of
+// their own (Get out, Handbrake, Horn) are editable, and Get out rebound to O gets the player out
+// of a vehicle while E does not (design review 15). Step 0 checks the handle the study's
+// harness reads (`[data-gen-player].__genPlayer`: state, controls, controlsSummary(), saves), and
+// step 11d that Undo in the Controls screen puts the last change back.
 //
 // Usage (one browser at a time on the build machine):
 //   scripts/heavy.sh --browser node packages/runtime/scripts/controls-check.mjs [--game side_emberwake|open_saltmarrow|all] [--out DIR]
@@ -31,8 +35,8 @@ const which = arg("game", "all");
 const out = arg("out", "/tmp/gen-controls");
 const port = Number(arg("port", "5189"));
 const openRenderer = arg("renderer", "2d");
-// --only main,shipped,touch,pad: run some parts (main is steps 1 to 7, shipped 8, touch 9, pad 10).
-const only = arg("only", "main,shipped,touch,pad").split(",");
+// --only main,shipped,touch,pad,vehicle: run some parts (main is steps 0 to 7, shipped 8, touch 9, pad 10, vehicle 11).
+const only = arg("only", "main,shipped,touch,pad,vehicle").split(",");
 
 /**
  * One game's check: the action rebound, its default key and the new one, a key another action
@@ -55,6 +59,8 @@ const GAMES = {
     // The "how" line names the key to talk to the first giver ({interact}): rebind it and read the line.
     hint2: { action: "interact", key: "KeyO", cap: "O", oldCap: "E" },
     touchInject: { items: { smg_item: 1, shotgun_item: 1 }, abilities: ["sneak"] },
+    // 11: the vehicle rows of their own; Get out moved to O.
+    vehicle: { action: "exit", key: "KeyO", cap: "O", oldKey: "KeyE", oldCap: "E", rows: { exit: ["E"], handbrake: ["Shift", "Space"], horn: ["G"] } },
   },
 };
 const games = which === "all" ? Object.values(GAMES) : [GAMES[which]].filter(Boolean);
@@ -76,7 +82,22 @@ function step(game, name, ok, observed) {
 }
 
 /** Sharing a key is allowed only for these pairs (CONTROL_SHARED in @gen/spec). */
-const SHARED = { open: { keyboard: [["jump", "dash"]], gamepad: [["jump", "dash"], ["option", "attack"], ["option2", "special"]] } };
+const SHARED = { open: { keyboard: [["jump", "dash"]], gamepad: [["jump", "dash"], ["option", "attack"], ["option2", "special"], ["option", "place"], ["horn", "view"]] } };
+/**
+ * Open worlds: where an action is live (`ControlAction.contexts` in @gen/spec, copied here because
+ * this script runs without the TypeScript sources); two actions with no context in common may
+ * share a key (Talk and Get out on E). Everything not listed is live everywhere.
+ */
+const CONTEXTS = {
+  interact: ["foot", "build"], dash: ["foot", "build"], jump: ["foot", "build"], sneak: ["foot", "build"],
+  attack: ["foot", "vehicle"], secondary: ["foot", "vehicle"],
+  exit: ["vehicle"], handbrake: ["vehicle"], horn: ["vehicle"], place: ["build"], mine: ["build"],
+};
+const together = (kind, a, b) => {
+  if (kind !== "open") return true;
+  const all = ["foot", "vehicle", "build"];
+  return (CONTEXTS[a] ?? all).some((c) => (CONTEXTS[b] ?? all).includes(c));
+};
 
 /** Everything that drives one page. */
 function driver(page, g) {
@@ -253,9 +274,13 @@ function clashes(kind, r) {
     const holders = new Map();
     for (const [id, inputs] of Object.entries(r[device])) for (const i of inputs) holders.set(i, [...(holders.get(i) ?? []), id]);
     for (const [input, ids] of holders) {
-      if (ids.length < 2) continue;
-      const allowed = ids.length === 2 && (SHARED[kind]?.[device] ?? []).some(([a, b]) => ids.includes(a) && ids.includes(b));
-      if (!allowed) out.push(`${device} ${input}: ${ids.join(", ")}`);
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          const [a, b] = [ids[i], ids[j]];
+          const shared = (SHARED[kind]?.[device] ?? []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+          if (together(kind, a, b) && !shared) out.push(`${device} ${input}: ${a}, ${b}`);
+        }
+      }
     }
   }
   return out;
@@ -285,6 +310,19 @@ async function mainSteps(g) {
   try {
     await page.goto(url(g));
     await d.start();
+
+    // 0. The handle the study's harness reads (design review 31): `[data-gen-player].__genPlayer`
+    // is the PlayerController with state, controls, controlsSummary() and saves.
+    const handle = await d.P(() => {
+      const els = document.querySelectorAll("[data-gen-player]");
+      const c = els[0]?.__genPlayer;
+      return {
+        elements: els.length, has: !!c, state: typeof c?.state?.tick === "number", controls: typeof c?.controls?.resolved === "function",
+        summary: c && typeof c.controlsSummary === "function" ? c.controlsSummary()?.kind ?? null : null, saves: !!c?.saves && typeof c.saves === "object",
+      };
+    });
+    step(G, "0 [data-gen-player].__genPlayer has state, controls, controlsSummary() and saves",
+      handle.elements === 1 && handle.has && handle.state && handle.controls && handle.summary === kind && handle.saves, JSON.stringify(handle));
 
     // 1. The default key works.
     let r = await d.tryKey(g.oldKey);
@@ -629,6 +667,131 @@ async function padSteps(g) {
   }
 }
 
+/**
+ * 11. Open world: the Driving rows of their own (design review 15). In Pause, Controls, Get out,
+ * Handbrake and Horn are editable and show today's keys, Accelerate and Brake follow Move; Get
+ * out is rebound to O (stored, shown, Talk and use keeps E); then in a vehicle (the player is put
+ * beside a stopped vehicle with the sim's `inject`, as open-beats.mjs does) E does not get out
+ * and O does.
+ */
+async function vehicleSteps(g) {
+  const G = g.game;
+  const v = g.vehicle;
+  const { ctx, page } = await newPage();
+  const d = driver(page, g);
+  try {
+    await page.goto(url(g));
+    await d.start();
+    await d.openControls();
+    if ((await d.P(() => document.querySelector("[data-gx-ctl]").getAttribute("data-gx-ctl"))) !== "keyboard") await page.click('[data-gx-ctl-tab="keyboard"]');
+    const rowInfo = (a) => d.P((id) => {
+      const r = document.querySelector(`[data-gx-ctl-group="driving"] [data-gx-ctl-row="${id}"]`);
+      return r ? { editable: r.getAttribute("data-gx-ctl-editable"), change: !!r.querySelector("[data-gx-ctl-change]") } : null;
+    }, a);
+    const rows = {};
+    let rowsOk = true;
+    for (const [id, want] of Object.entries(v.rows)) {
+      const info = await rowInfo(id);
+      const caps = await d.rowCaps(id);
+      rows[id] = { ...info, caps };
+      if (!info || info.editable !== "1" || !info.change || want.join() !== caps.join()) rowsOk = false;
+    }
+    for (const id of ["accelerate", "brake"]) {
+      const info = await rowInfo(id);
+      rows[id] = info;
+      if (!info || info.editable !== "0" || info.change) rowsOk = false;
+    }
+    const spec = await d.P(() => {
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      return { blocks: (c.spec?.blocks ?? c.sim?.spec?.blocks ?? []).length };
+    });
+    const building = await d.P(() => [...document.querySelectorAll('[data-gx-ctl-group="building"] [data-gx-ctl-row]')].map((r) => [r.getAttribute("data-gx-ctl-row"), r.getAttribute("data-gx-ctl-editable")]));
+    await page.locator('[data-gx-ctl-group="driving"]').scrollIntoViewIfNeeded().catch(() => {});
+    await shot(page, `${G}_11_driving_rows`);
+    step(G, "11a Pause, Controls: Get out, Handbrake and Horn are editable rows on their keys; Accelerate and Brake follow Move",
+      rowsOk, `${JSON.stringify(rows)}; Building rows ${JSON.stringify(building)} (the game has ${spec.blocks} block kinds${spec.blocks ? "" : ", so the group is hidden"})`);
+
+    const st = await d.capture(v.action, v.key);
+    const exitCaps = await d.rowCaps(v.action);
+    const talkCaps = await d.rowCaps("interact");
+    const r = await d.resolved();
+    const stored = await d.P(() => Object.entries(localStorage).filter(([k]) => k.startsWith("gx.controls:")).map(([, x]) => x));
+    await shot(page, `${G}_11_exit_rebound`);
+    step(G, `11b Get out rebound to ${v.cap}: stored and shown, Talk and use keeps ${v.oldCap}, no clash`,
+      st?.kind === "ok" && exitCaps.join() === v.cap && talkCaps.includes(v.oldCap) && r.keyboard.exit?.join() === v.key && stored.some((x) => x.includes(`"exit":["${v.key}"]`)) && clashes("open", r).length === 0,
+      `status "${st?.text}"; Get out ${JSON.stringify(exitCaps)}, Talk and use ${JSON.stringify(talkCaps)}; stored ${JSON.stringify(stored)}; shared keys ${JSON.stringify(clashes("open", r))}`);
+
+    // 11d. Undo in the status line puts the change back, and goes away on the next change.
+    const undoShown = !!(await page.$("[data-gx-ctl-undo]"));
+    if (undoShown) await page.click("[data-gx-ctl-undo]");
+    const stU = await d.status();
+    const capsU = await d.rowCaps(v.action);
+    const storedU = await d.P(() => Object.keys(localStorage).filter((k) => k.startsWith("gx.controls:")).length);
+    const goneAfterUndo = !(await page.$("[data-gx-ctl-undo]"));
+    const stAgain = await d.capture(v.action, v.key);
+    const undoAgain = !!(await page.$("[data-gx-ctl-undo]"));
+    await page.click('[data-gx-ctl-tab="touch"]');
+    await page.click('[data-gx-ctl-size="large"]');
+    const goneAfterNext = !(await page.$("[data-gx-ctl-undo]"));
+    await page.click('[data-gx-ctl-size="medium"]');
+    await page.click('[data-gx-ctl-tab="keyboard"]');
+    step(G, "11d Undo after a rebind restores the controls, and goes away on the next change",
+      undoShown && /Undone/.test(stU?.text ?? "") && capsU.join() === v.oldCap && storedU === 0 && goneAfterUndo && stAgain?.kind === "ok" && undoAgain && goneAfterNext,
+      `Undo offered ${undoShown}; status "${stU?.text}"; Get out ${JSON.stringify(capsU)}; stored entries ${storedU}; Undo gone after undoing ${goneAfterUndo}; `
+      + `rebound again ("${stAgain?.text}"), Undo offered ${undoAgain}, gone after a touch-size change ${goneAfterNext}`);
+    await d.resume();
+
+    // In a vehicle: put the player beside a stopped one and get in with Talk and use (E).
+    const driving = () => d.P(() => !!document.querySelector("[data-gen-player]").__genPlayer.state.open?.vehicle);
+    let got = false;
+    const tried = [];
+    for (let i = 0; i < 6 && !got; i++) {
+      const car = await d.P((n) => {
+        const c = document.querySelector("[data-gen-player]").__genPlayer;
+        const s = c.state;
+        const pe = s.entities.find((e) => e.id === s.player.entity);
+        const cars = s.entities.filter((e) => e.kind === "vehicle" && Math.hypot(e.vx ?? 0, e.vy ?? 0) < 0.3)
+          .sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y));
+        const e = cars[n % Math.max(1, cars.length)];
+        if (!e) return null;
+        c.sim.inject({ pos: { x: e.x + 1.4, y: e.y } });
+        return { id: e.id, ref: e.ref, x: e.x, y: e.y };
+      }, i);
+      if (!car) break;
+      await d.waitTicks(6);
+      await page.keyboard.down(v.oldKey);
+      await d.waitTicks(4);
+      await page.keyboard.up(v.oldKey);
+      got = await page.waitForFunction(() => !!document.querySelector("[data-gen-player]").__genPlayer.state.open?.vehicle, null, { timeout: 30000, polling: 100 }).then(() => true, () => false);
+      tried.push(`${car.ref}#${car.id}${got ? " got in" : ""}`);
+    }
+    if (!got) {
+      step(G, "11c in a vehicle: E does not get out, O does", null, `could not get into a vehicle (${tried.join(", ") || "no stopped vehicle in the state"}); the core tests cover it (situations.test.ts)`);
+    } else {
+      await d.waitTicks(20);
+      await page.keyboard.down(v.oldKey);
+      await d.waitTicks(6);
+      await page.keyboard.up(v.oldKey);
+      await d.waitTicks(20);
+      const afterOld = await driving();
+      await page.keyboard.down(v.key);
+      await d.waitTicks(6);
+      await page.keyboard.up(v.key);
+      const out = await page.waitForFunction(() => !document.querySelector("[data-gen-player]").__genPlayer.state.open?.vehicle, null, { timeout: 30000, polling: 100 }).then(() => true, () => false);
+      await shot(page, `${G}_11_got_out`);
+      step(G, `11c in a vehicle: ${v.oldCap} does not get out, ${v.cap} does`, afterOld && out, `${tried.join(", ")}; after ${v.oldCap} still driving ${afterOld}; after ${v.cap} out ${out}`);
+    }
+    await d.openControls();
+    await page.click("[data-gx-ctl-reset]");
+    await d.resume();
+  } catch (e) {
+    step(G, "11 run", false, `stopped: ${e.message.split("\n")[0]}`);
+    await shot(page, `${G}_11_error`).catch(() => {});
+  } finally {
+    await ctx.close();
+  }
+}
+
 try {
   for (const g of games) {
     const t0 = Date.now();
@@ -636,6 +799,7 @@ try {
     if (g.shipped && only.includes("shipped")) await shippedSteps(g);
     if (only.includes("touch")) await touchSteps(g);
     if (g.pad && only.includes("pad")) await padSteps(g);
+    if (g.vehicle && only.includes("vehicle")) await vehicleSteps(g);
     console.log(`${g.game}: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
 } finally {
