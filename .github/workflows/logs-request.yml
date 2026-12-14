@@ -15,6 +15,9 @@ name: logs-request
 #            from five minutes before its first match to one minute after its last
 #   limit    most lines to read (1 to 500)
 #
+#   skip     true: read nothing. Set it when a request has been read, so that a branch which merges
+#            this file later does not run the request again.
+#
 #   record   optional: a job id. Also prints that job's build record (jobs/record.ts: the ladder,
 #            the blocking issues and the game as written when the build failed), as a short summary
 #            and as gzip + base64 lines that scripts/ops/read-build-record.sh turns back into JSON.
@@ -53,6 +56,12 @@ jobs:
         run: |
           set -euo pipefail
           REQ=.github/ops/logs-request.json
+          # A stream that merges the integration branch pushes this file too, which would run the last
+          # request again on its branch. "skip": true is the resting state between requests.
+          if [ "$(jq -r '.skip // false' "$REQ")" = "true" ]; then
+            echo "::notice title=Log request::nothing asked for (skip is true)"
+            exit 0
+          fi
           export AWS_REGION="$(jq -r .region infra/outputs.json)" AWS_DEFAULT_REGION="$(jq -r .region infra/outputs.json)"
           STACK="$(jq -r .stack infra/outputs.json)"
           GROUP="$(jq -r '.group // "worker"' "$REQ")"
