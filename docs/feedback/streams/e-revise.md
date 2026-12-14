@@ -99,3 +99,4 @@ Running total: $0.00 of $12.
 ### Log
 
 - 2026-12-14: contract and design written and pushed.
+- 2026-12-14: stubs with the final signatures of `revise/diff.ts`, `accept.ts` and `assets.ts` committed (`ba796be`); four workers started off that commit in their own worktrees (local branches `revise-w1` to `revise-w4`). The lead was told the design is up.
