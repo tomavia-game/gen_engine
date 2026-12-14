@@ -219,6 +219,11 @@ Reading it: a car now gets off the line faster and takes longer over the last te
   - The vehicle the player is in always gets the long fuse, also when a blast finishes it off. Not done: chained blasts 1.2 s apart can outlast the 0.8 s of invulnerability of a player on foot between two cars.
   - This stream's two edits in the open-world bot's talk step were removed again: stream K's bot handles a giver wedged behind a parked vehicle, and the two together lost a finale of the city fixture in the acceptance run. Only the driving sidestep remains of this stream's bot edits.
   - Checked: acceptance run 2 of 2; the stored city game flesh-f seed 1234 has all eleven missions won (its only issue is the old static one); Tick Tock Climb passes; element proofs and recorded bot runs pass except the two open-world recordings that differ on purpose.
+- Isolated after the hand-in, each switch turned on alone against the recorded runs (`packages/verify/src/dynamic/human`, the element proofs, the acceptance run, the Tick Tock Climb replay):
+  - `FEEL.bossCalm` on: everything passes unchanged. Nothing is known against it; it can be the first on-foot change to come back.
+  - `SIDE.dashLedgeSnap` 0.25: `human/tough.test.ts` passes.
+  - `SIDE.wallJumpReach` 0.2: `human/tough.test.ts` fails. This is what slowed the invulnerable bot against the stored side-view boss. The wider reach is used for the wall the player "touches" in general (`player/side.ts`, the wall direction), so it also starts the wall slide from 0.2 tiles away, which changes how a body falls beside any wall. Before it comes back, the reach must apply to the jump only, not to the slide.
+- Study round A, second batch (#130 a gun handed over with no rounds, #131 a truck no faster than sprinting, #139 the player walking into the person they talk to): with a fixing worker, for Milestone 2.
 
 ### What the next agent must know
 
