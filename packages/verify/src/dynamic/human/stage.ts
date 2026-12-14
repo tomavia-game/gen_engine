@@ -283,11 +283,25 @@ export const humanStage: VerifyStage = {
       const ceiling = ctx.options.human?.fightSeconds ?? HUMAN_FIGHT_CAP;
       /** Simulated seconds the bosses before this one cost (overshoots and extensions included). */
       let spent = 0;
+      /**
+       * A boss the clock left without a complete answer ships no harder than written (integration review, A2): its
+       * health and damage multipliers at most 1, whatever an earlier balance or a stored game held, and whatever the
+       * search had already eased (`eased`, lower numbers only) kept.
+       */
+      const noHarderThanWritten = (ref: string, eased?: { hp: number; damage: number }) => {
+        for (const [k, v] of [["hp", eased?.hp], ["damage", eased?.damage]] as const) {
+          const key = `${ref}.${k}`;
+          const next = Math.min(balance[key] ?? 1, v ?? 1, 1);
+          if (next >= 1) delete balance[key];
+          else balance[key] = next;
+        }
+      };
       fightList.forEach((s, k) => {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
         if (performance.now() > hardEnd) {
           // Only when the machine is several times slower than the stage allows for: a boss nobody measured is not a proven game.
+          noHarderThanWritten(s.ref);
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
@@ -345,6 +359,8 @@ export const humanStage: VerifyStage = {
           // A complete measurement inside the window stands; only the search for a better one was cut.
           issues.push(issue("human.unproven", `bosses[${bi}]`, `The clock cut the balancing of ${s.ref} short after ${out.rounds} rounds; the last complete measurement (inside the window) was kept.`));
         } else if (out.aborted) {
+          // Nothing the search had already eased is lost, and nothing ships harder than written.
+          noHarderThanWritten(s.ref, out);
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
