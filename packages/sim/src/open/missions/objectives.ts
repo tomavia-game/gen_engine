@@ -48,7 +48,8 @@ export const MISSION_OBJECTIVES: Record<string, ObjectiveImpl> = {
     // One tick has to pass: the stage's begin actions may just have raised the wanted level.
     progress: (g, o, q) => {
       const s = stageOf(g, q.id);
-      return (s?.t ?? 0) > 0 && escaped(g, o, !!s?.c.since) ? 1 : 0;
+      // An arrest clears the stars; it is not an escape (arrest.ts fails the stage).
+      return (s?.t ?? 0) > 0 && !s?.c.arrested && escaped(g, o, !!s?.c.since) ? 1 : 0;
     },
     goal: () => 1,
   },

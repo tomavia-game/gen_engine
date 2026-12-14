@@ -917,6 +917,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/spec/src/words.test.ts` ("names from the study (#92)": Victor Krall with the person hint, Governor Calder, Clock Face, Warden's Vault, Relay Mast A) and `packages/sim/src/guide/guide.test.ts` (instruction "defeat a person": "Defeat Victor Krall on the Marsh Road. ..."). Both fail on the old helpers.
 - **Round C:**
 
+### #147: Getting arrested completes "Lose the Spire Security": the escape stage passes and the crates are kept
+- **Seen in:** ringside-couriers, round A; severity minor; area sim
+- **Symptom:** in Pier Nine Pickup the player was arrested at two stars; in the same tick the wanted level went to 0, "You lost the Spire Security." played, the escape stage passed and the player delivered the crates after waking at the station.
+- **Root cause (stream K):** an escape stage passes when the wanted level is under its bound (`escaped` in `packages/sim/src/open/missions/objectives.ts`). `carryOutBust` (`packages/sim/src/open/city/busted.ts`) clears the stars with `clearWanted`, which signals the quest engine, and the engine re-reads progress at once, so the stage passed inside the arrest. Nothing in missions knew about arrests, and the respawn the arrest goes through fails only timed and escort stages. Not caught because the bot escapes by hiding and is never arrested, and no test arrested a player during a mission.
+- **Fix:** branch `openworld-k-m3-missions` (stream K, round B): `packages/sim/src/open/missions/arrest.ts`. A mission "about the law" (a stage is an escape, has a `wanted` fail or raises the wanted level) is marked before the stars clear (`holdOnArrest`: an escape cannot pass on the cleared stars) and its current stage fails after the respawn with "You were arrested." (`failOnArrest`), with the normal Retry and Abandon. Other missions go on as before. The contraband the stage is about is not taken (the issue's second wish; not in this fix).
+- **Check:** `packages/sim/src/open/city/city.test.ts`, describe "busted during a mission (issue #147)": "an arrest during an escape stage fails it with a plain reason and offers the retry; it never passes" (on the old code the quest is on stage 1 after the arrest) and "an arrest in a stage of a mission with no wanted part does not fail it".
+- **Rule:** an arrest is never an escape: a mission about the law fails its stage when the player is arrested.
+- **Round C:** (to be replayed)
+
 ## worldgen
 
 ### #44: Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths
