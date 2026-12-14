@@ -216,8 +216,9 @@ export const humanStage: VerifyStage = {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
         if (performance.now() > hardEnd) {
+          // Only when the machine is several times slower than the stage allows for: a boss nobody measured is not a proven game.
           unproven = true;
-          issues.push(issue("human.unproven", `bosses[${bi}]`, `No time was left to fight ${s.ref} as the ${profile.id} profile.`));
+          issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out before ${s.ref} could be fought as the ${profile.id} profile (the stage's outer limit of ${budget * 4} ms).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
           return;
         }
         // Each boss gets its share of the simulated fighting time that is left.

@@ -15,6 +15,7 @@ import { playthrough } from "../playtest";
 import { planHints } from "../shared";
 import { humanFight } from "./fight";
 import { judgeBoss, triesToMeasure } from "./stage";
+import { checkBossFight } from "./check";
 
 const raw = JSON.parse(readFileSync(new URL("./fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: unknown; balance: Record<string, number> };
 const REF = "metastable";
@@ -70,4 +71,41 @@ describe("the Bit Bounce boss", () => {
     const again = judgeBoss(REF, fights(report.balance), pass, limit);
     expect(again.verdict).toBe("ok");
   }, 120_000);
+
+  it("checkBossFight gives the same answer to callers outside verify: fail as shipped, pass as written", () => {
+    const spec = parseSpec(raw.spec);
+    const shippedCheck = checkBossFight(spec, REF, raw.balance);
+    expect(shippedCheck.measured).toBe(true);
+    expect(shippedCheck.pass).toBe(false);
+    expect(shippedCheck.result!.verdict).toBe("hard");
+    const written = checkBossFight(spec, REF, {});
+    expect(written.pass).toBe(true);
+    expect(written.profile).toBe("average");
+  }, 120_000);
+
+  it("finds the same numbers whatever the wall-clock budget: what is measured is bounded in simulated time", async () => {
+    const a = (await verify(parseSpec(raw.spec))).report;
+    const b = (await verify(parseSpec(raw.spec), { human: { budgetMs: 10_000_000 } })).report;
+    expect(b.balance).toEqual(a.balance);
+    expect({ ...b.human, ms: 0 }).toEqual({ ...a.human, ms: 0 });
+    // A clock that has already run out measures nothing and says so as an error, never as a pass.
+    const c = (await verify(parseSpec(raw.spec), { human: { budgetMs: 0 } })).report;
+    expect(c.issues.some((i) => i.code === "human.boss_unmeasured" && i.severity === "error")).toBe(true);
+    expect(c.ok).toBe(false);
+  }, 120_000);
+
+  it("judges the same fight differently for each difficulty: the shipped boss is too hard for a standard game and within reach at the other two", () => {
+    const at = (d: "relaxed" | "standard" | "tough") => {
+      const spec = parseSpec(raw.spec);
+      spec.meta.difficulty = d;
+      return checkBossFight(spec, REF, raw.balance);
+    };
+    const [relaxed, standard, tough] = [at("relaxed"), at("standard"), at("tough")];
+    expect([relaxed.profile, standard.profile, tough.profile]).toEqual(["newcomer", "average", "practised"]);
+    // Relaxed also softens the game itself (DIFFICULTY_SETTING), which brings even the shipped boss within a newcomer's reach.
+    expect(relaxed.result!.verdict).not.toBe("hard");
+    expect(standard.result!.verdict).toBe("hard");
+    expect(tough.result!.verdict).not.toBe("hard");
+    expect(tough.result!.wonShare).toBeGreaterThan(standard.result!.wonShare);
+  }, 180_000);
 });
