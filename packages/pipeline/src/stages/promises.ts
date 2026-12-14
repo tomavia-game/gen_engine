@@ -162,6 +162,13 @@ const destination = (st: QuestStage): string => {
  * beats and fight gates go, fighting companions become medics, and an open world's districts lose
  * their hostile spawns. Enemies a regional game asks the player to dodge stay: they are hazards.
  */
+/** What stands where a boss fight stood in a game with no fighting: a challenge that is not a fight. */
+function challengeBeats(view: "side" | "top"): { beat: "hazards" | "platforming"; ref: string }[] {
+  return view === "side"
+    ? [{ beat: "hazards", ref: "" }, { beat: "platforming", ref: "" }, { beat: "hazards", ref: "" }]
+    : [{ beat: "hazards", ref: "" }, { beat: "hazards", ref: "" }];
+}
+
 export function peaceFix(addPromise: boolean): Fix {
   return {
     name: "peace",
@@ -231,10 +238,18 @@ export function peaceFix(addPromise: boolean): Fix {
       for (const r of s.regions) {
         r.boss = "";
         const n = r.beats.length;
-        r.beats = r.beats.filter((b) => b.beat !== "boss" && !FIGHT_BEATS.has(b.beat));
+        // The boss's place must not become a stroll: where the fight stood, the genre's own
+        // challenge stands instead (things to time and dodge; jumps in side view). Regional games only:
+        // an open world's finale is a mission, not a room (stream K). A side-view
+        // arena is one room built for a fight, so it becomes a run that has room for them.
+        const hadBoss = !s.open && r.beats.some((b) => b.beat === "boss");
+        r.beats = r.beats.flatMap((b) => (b.beat === "boss" ? (hadBoss ? challengeBeats(s.meta.view) : []) : FIGHT_BEATS.has(b.beat) ? [] : [b]));
+        if (hadBoss && r.layout === "side_arena") (r.layout = "side_linear", changes.push(`region ${r.id}: side_arena -> side_linear`));
+        if (hadBoss) changes.push(`region ${r.id}: the boss fight is now hazards to get past`);
         if (!r.beats.some((b) => b.beat === "waves")) delete r.waves;
         if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
-        if (n !== r.beats.length) changes.push(`region ${r.id}: ${n - r.beats.length} fight beats removed`);
+        const cut = n - (r.beats.length - (hadBoss ? challengeBeats(s.meta.view).length - 1 : 0)) - (hadBoss ? 1 : 0);
+        if (cut > 0) changes.push(`region ${r.id}: ${cut} fight beats removed`);
         for (const c of r.connections) if (c.gate?.kind === "clear" || c.gate?.kind === "boss") (delete c.gate, changes.push(`region ${r.id}: the way to ${c.to} no longer waits for a fight`));
         if (s.open && r.enemies.length) (r.enemies = [], changes.push(`district ${r.id}: no hostile spawns`));
       }
