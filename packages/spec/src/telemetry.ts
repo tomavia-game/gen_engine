@@ -656,10 +656,11 @@ export const GameSummary = z.object({
    */
   cursor: z.object({ day: z.string(), key: z.string() }).nullable().optional(),
   /**
-   * How many times this file's numbers were released. A file changes only when at least
-   * TELEMETRY_LIMITS.minPeopleForGame new people (or that many new automated sessions) arrived
-   * since the last release, so two versions of it never differ by one person's play. Absent in
-   * files written before it existed.
+   * How many times this file's numbers were released. A version of the game changes in the file
+   * only when at least TELEMETRY_LIMITS.minPeopleForGame new people played that version (or that
+   * many new automated sessions) since its last release. A "person" is a sender address on a UTC
+   * day: a group is at least three address-days, so one person on three days or on three
+   * networks makes a group alone. Absent in files written before it existed.
    */
   releases: z.number().int().min(0).optional(),
   /**

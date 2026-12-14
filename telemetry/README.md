@@ -11,7 +11,7 @@ How people play the games made with gen_engine, as anonymous aggregates. The fil
 | `baselines/` | The bot's own times on games with play data |
 | `state.json` | The day the export has read to and how many exports there were (the exact position is kept privately) |
 
-A game's file changes only when at least 3 new people have played since it was last written (`releases` counts these), so no two versions of a file differ by one person's play; until then new play waits in private storage.
+A game's file changes only in groups: a version of the game is updated when at least 3 new "people" have played that version since it was last written (`releases` counts these updates); until then new play waits in private storage. A "person" here is an address on a day, so a group is at least three address-days: one person on three days or three networks makes a group alone (`docs/TELEMETRY.md`).
 
 Scripted play (a browser driven by automation: the study's players, flow checks) feeds no number in `index.json`, `lessons.json`, `LESSONS.md` or `calibration.json`. When there is any, each of those files says how much was left out (`automatedLeftOut`: sessions and games; a sentence in `LESSONS.md`), so a file with few or no people's sessions is not read as resting on it.
 

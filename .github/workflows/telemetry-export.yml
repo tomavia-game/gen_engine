@@ -76,6 +76,8 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
+          # An AWS error names resources by ARN; the account id must not reach a log or an annotation.
+          mask-aws-account-id: true
 
       # Reads the table (raw batches after the cursor in telemetry/state.json) and published
       # bundles from the CDN (for the bot's baseline on games with enough play). On main it writes
@@ -151,7 +153,7 @@ jobs:
             echo "::${kind} title=Telemetry export::${rest}"
           done || true
           if [ "$status" -ne 0 ]; then
-            echo "::error title=Telemetry export::the files are pushed but the private state was not (fully) applied; games under the floor lose this run's batches and the live copy is one run stale"
+            echo "::error title=Telemetry export::the files are pushed but the private state was not (fully) applied; games with held play lose this run's batches and the live copy is one run stale"
             exit "$status"
           fi
           # pnpm exits 0 when no package has the script, so a silent run is a failed run.

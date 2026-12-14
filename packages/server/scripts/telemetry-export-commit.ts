@@ -1,6 +1,6 @@
 /**
  * The second half of a writing telemetry export: applies the private writes the export left in
- * its outbox (the pending store of games under the floor, the per-session guard, the live copy)
+ * its outbox (the pending store of held play, the per-session guard, the live copy)
  * once the workflow has pushed the files (code review 5, finding 4; src/telemetryOutbox.ts).
  *
  *   STORAGE=aws TABLE_NAME=... BUCKET_NAME=... CDN_BASE=... TELEMETRY_PRIVATE_OUTBOX=... \
@@ -17,6 +17,7 @@
 import { readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { findRepoRoot, loadConfig } from "../src/config";
+import { safeErrorText } from "../src/telemetryExport";
 import { createStorage } from "../src/storage";
 import { applyOutbox, parseOutbox, sameCursor, stateCursor, stateExports } from "../src/telemetryOutbox";
 
@@ -55,7 +56,7 @@ if (outbox!.ops.length > 0 && outbox!.exports !== undefined && stateExports(stat
 
 const storage = createStorage(loadConfig());
 const result = await applyOutbox(storage, outbox!, (line) => console.log(line)).catch((err: unknown) =>
-  fail(`${(err as Error)?.message ?? String(err)} (applying the same outbox again is safe)`),
+  fail(`${safeErrorText(err)} (applying the same outbox again is safe)`),
 );
 // Kept when the live copy failed, so the same outbox can be applied again.
 if (result.liveFailed) process.exitCode = 1;

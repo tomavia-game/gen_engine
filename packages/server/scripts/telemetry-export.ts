@@ -39,7 +39,7 @@ import { join, resolve } from "node:path";
 import * as specModule from "@gen/spec";
 import { findRepoRoot, loadConfig } from "../src/config";
 import { createStorage } from "../src/storage";
-import { exportMaxRows, exportMode, exportResume, exportSettleMs, outboxPathProblem } from "../src/telemetryExport";
+import { exportMaxRows, exportMode, exportResume, exportSettleMs, outboxPathProblem, safeErrorText } from "../src/telemetryExport";
 import { exportTelemetryRun } from "../src/telemetryExportRun";
 
 process.env.STORAGE ??= "local";
@@ -84,7 +84,9 @@ const { liveFailed } = await exportTelemetryRun({
   ...(maxRows !== undefined ? { maxRows } : {}),
   ...(resume ? { resume } : {}),
 }).catch((err: unknown) => {
-  console.log(`warning: the telemetry export stopped before moving its cursor: ${(err as Error)?.message ?? String(err)}`);
+  // Nothing was committed and the private state did not move (the position saved before the push
+  // counts only once state.json carries its number). The text is masked: it becomes an annotation.
+  console.log(`warning: the telemetry export stopped and committed nothing: ${safeErrorText(err)}`);
   process.exit(1);
 });
 if (liveFailed) process.exitCode = 1;

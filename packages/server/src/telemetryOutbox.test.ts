@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { TelemetryBatch } from "@gen/spec";
 import type { Storage } from "./storage/types";
-import { exportMaxRows, exportMode, exportResume, outboxPathProblem } from "./telemetryExport";
+import { exportMaxRows, exportMode, exportResume, outboxPathProblem, safeErrorText } from "./telemetryExport";
 import { PRIVATE_CURSOR_ID, PROBE_ID, automatedLine, exportTelemetryRun, probeExportPermissions } from "./telemetryExportRun";
 import { LEGACY_GUARD_PENDING_ID, applyOutbox, isGuardState, parseOutbox, sameCursor, stateCursor, type PrivateOp } from "./telemetryOutbox";
 import { makeTestServer, putTestGame, req, sampleTelemetryBatch } from "./testing";
@@ -286,6 +286,21 @@ describe("the export's outbox (code review 5, finding 4)", () => {
     expect(exportResume(" next-day ")).toBe("next-day");
     expect(exportResume("yes")).toBeUndefined();
     expect(exportResume(undefined)).toBeUndefined();
+  });
+
+  it("masks an error before it becomes a log line: no ARN, no account id, one bounded line (review m2-telemetry-tip2, item 3)", () => {
+    const denied = Object.assign(
+      new Error("User: arn:aws:iam::123456789012:user/deploy is not authorized to perform: dynamodb:Query on resource: arn:aws:dynamodb:us-east-2:123456789012:table/some-Table\nbecause no identity-based policy allows it (account 123456789012)"),
+      { name: "AccessDeniedException" },
+    );
+    const text = safeErrorText(denied);
+    expect(text).toBe("AccessDeniedException: User: <arn> is not authorized to perform: dynamodb:Query on resource: <arn> because no identity-based policy allows it (account <number>)");
+    expect(text).not.toMatch(/\d{12}|arn:|\n/);
+    expect(safeErrorText(Object.assign(new Error("x"), { name: "bad name\n::error::" }))).toBe("Error: x");
+    expect(safeErrorText("plain 000000000000")).toBe("Error: plain <number>");
+    expect(safeErrorText(new Error("y".repeat(1000))).length).toBeLessThanOrEqual(307);
+    // The workflow masks the account id as well.
+    expect(readFileSync(resolve(serverDir, "../../.github/workflows/telemetry-export.yml"), "utf8")).toContain("mask-aws-account-id: true");
   });
 
   it("the workflow commits state.json and the files it describes in one commit, from the branch head, and applies private state only on main after it", () => {

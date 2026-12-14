@@ -26,7 +26,7 @@
  */
 import type { GameAcc } from "@gen/telemetry";
 import type { PlayData, Storage } from "./storage/types";
-import type { PendingStoreLike } from "./telemetryExport";
+import { safeErrorText, type PendingStoreLike } from "./telemetryExport";
 
 /**
  * Where the guard state lived before it had its own storage key: the pending store, under an id
@@ -149,7 +149,7 @@ export async function applyOutbox(storage: PrivateStorage, outbox: PrivateOutbox
           counts.live++;
           log("notice: stored the live play data the running servers read");
         } catch (err) {
-          log(`warning: the live play data could not be stored: ${(err as Error).message}`);
+          log(`warning: the live play data could not be stored: ${safeErrorText(err)}`);
           liveFailed = true;
           continue;
         }

@@ -296,6 +296,39 @@ describe("games under the floor", () => {
     expect(file2.acc).toEqual(canonical(direct));
   });
 
+  it("a play on another version does not ride along with a release: each version needs its own three new people (review m2-telemetry-tip2, MJ2)", async () => {
+    const fs = memoryFs();
+    const v1: SynthGame = { ...SAMPLE_GAME, version: 1 };
+    const v2: SynthGame = { ...SAMPLE_GAME, version: 2 };
+    const opts = { dir: DIR, fs, epochs: async () => [1, 2] as const };
+    const held = () => JSON.parse(fs.files.get("/t/pending/gamealpha1.json")!) as GameAcc;
+    const file = () => parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.acc as GameAcc;
+    // Version 1 has a file from four people. After a republish three people play version 2 and a fourth plays one session of version 1.
+    let data = rowsOf(synthSessions(v1, 4, 61), T0);
+    await runExport({ ...opts, source: sourceOf(data), now: T0 + DAY });
+    const v1Before = file().versions["1"]!;
+    const straggler = synthSessions(v1, 1, 62);
+    data = [...data, ...rowsOf([...synthSessions(v2, 3, 63), ...straggler], T0 + 2 * DAY)];
+    const r = await runExport({ ...opts, source: sourceOf(data), now: T0 + 3 * DAY });
+    expect(r.games).toEqual(["gamealpha1"]);
+    // Version 2 is released; version 1's committed numbers do not move, and the one session is still held.
+    expect(file().versions["2"]!.people).toBe(3);
+    expect(file().versions["1"]).toEqual(v1Before);
+    expect(Object.keys(held().versions)).toEqual(["1"]);
+    expect(held().versions["1"]).toMatchObject({ began: 1, people: 1 });
+    // One more on version 1: two are still not a group.
+    data = [...data, ...rowsOf(synthSessions(v1, 1, 64), T0 + 4 * DAY)];
+    const r2 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 5 * DAY });
+    expect(r2.games).toEqual([]);
+    expect(file().versions["1"]).toEqual(v1Before);
+    // The third: version 1's three are released together.
+    data = [...data, ...rowsOf(synthSessions(v1, 1, 65), T0 + 6 * DAY)];
+    const r3 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 7 * DAY });
+    expect(r3.games).toEqual(["gamealpha1"]);
+    expect(file().versions["1"]!.people! - v1Before.people!).toBe(3);
+    expect(held().versions).toEqual({});
+  });
+
   it("commits the day it read to and never the key, which holds the minute a batch arrived", async () => {
     const fs = memoryFs();
     const data = rowsOf(synthSessions(SAMPLE_GAME, 4, 33), T0);

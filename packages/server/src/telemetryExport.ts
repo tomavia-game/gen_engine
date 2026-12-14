@@ -210,6 +210,22 @@ export function exportMaxRows(raw: string | undefined): number | undefined {
   return raw?.trim() && Number.isInteger(n) && n >= 1 ? n : undefined;
 }
 
+/**
+ * An error as a log line may carry it. The export's lines become workflow annotations, and an
+ * AWS error's message names resources by ARN, with the account id in it: every ARN and every
+ * run of twelve digits is replaced, and the text is cut to one line of bounded length.
+ */
+export function safeErrorText(err: unknown): string {
+  const e = err as { name?: unknown; message?: unknown } | null;
+  const name = typeof e?.name === "string" && /^[A-Za-z0-9_.]{1,60}$/.test(e.name) ? e.name : "Error";
+  const message = (typeof e?.message === "string" ? e.message : String(err))
+    .replace(/arn:[^\s"',)]+/gi, "<arn>")
+    .replace(/\d{12}/g, "<number>")
+    .replace(/\s+/g, " ")
+    .slice(0, 300);
+  return `${name}: ${message}`;
+}
+
 /** TELEMETRY_EXPORT_RESUME: "next-day" is the only value; anything else is no decision. */
 export function exportResume(raw: string | undefined): "next-day" | undefined {
   return raw?.trim() === "next-day" ? "next-day" : undefined;
