@@ -37,9 +37,10 @@ import { SPENT_LINE } from "../compile/spent";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 import { ACCUSATION_LINE } from "../compile/accusation";
+import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
-const CREATOR_LINES = [ACCUSATION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
+const CREATOR_LINES = [ACCUSATION_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
