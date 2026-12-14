@@ -10,6 +10,7 @@ import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
 import { missionPlan } from "./plan";
+import { finaleSeal } from "./finale";
 import { buildModel } from "../solver/model";
 import { search } from "../solver/search";
 import { storyCases } from "./story.cases";
@@ -177,6 +178,34 @@ const cases: Case[] = [
     mutate: (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "ember_spire") delete c.gate; },
     want: [{ code: "open.finale_open", path: /^regions\[\d+\]\.connections\[\d+\]$/ }],
     after: (_spec, issues) => { expect(issues.some((i) => i.code === "open.key_opens_nothing")).toBe(false); },
+  },
+  // Code review 4, finding 5: the ways in are read as the world generator reads them.
+  {
+    name: "the finale's region joined only from its own side: its door is built ungated in that district", fixture: S,
+    mutate: (s) => { const gm = region(s, "glass_mile"); gm.connections = gm.connections.filter((c) => c.to !== "nightjar_tower"); },
+    want: [{ code: "open.finale_open", path: "regions[2].connections", message: /its door stands in .*Glass Mile|Add \{ to: "nightjar_tower"/ }],
+    after: (spec) => {
+      const seal = finaleSeal(spec)!;
+      expect(seal.ways).toEqual([{ from: 2, conn: -1 }]);
+      expect(seal.gate).toMatchObject({ kind: "flag", ref: "tower_open" });
+    },
+  },
+  {
+    name: "the finale's region pointed at from two districts, the first (where its door is built) ungated", fixture: S,
+    mutate: (s) => { region(s, "harbor_row").connections.push({ to: "nightjar_tower" }); },
+    want: [{ code: "open.finale_open", path: /^regions\[1\]\.connections\[\d+\]$/, message: /Harbor Row/ }],
+    after: (spec) => {
+      const seal = finaleSeal(spec)!;
+      expect(seal.ways).toEqual([{ from: 1, conn: region(spec, "harbor_row").connections.findIndex((c) => c.to === "nightjar_tower") }]);
+      // The gate the author wrote on the way the world does not build.
+      expect(seal).toMatchObject({ by: "written", gate: { kind: "flag", ref: "tower_open" } });
+    },
+  },
+  // Code review 4, finding 11a: a win by every main quest ignores a finale that is not main.
+  {
+    name: "win: every main quest, and the finale is not one", fixture: S,
+    mutate: (s) => { s.win = { ...s.win, kind: "quest", ref: "" }; quest(s, "m6_finale").main = false; },
+    want: [{ code: "open.win_not_finale", path: "win", message: /not a main quest/ }],
   },
   {
     name: "a key no gate names", fixture: S,
@@ -495,6 +524,27 @@ describe("open-world mutations", () => {
       c.after?.(out, issues);
     });
   }
+
+  it("the finale seal never gates with a key the finale still needs inside (code review 4, finding 11c)", () => {
+    // The Tower Pass is handed out by a story mission and opens nothing: the natural gate for the open tower.
+    const spec = openFixture(S);
+    for (const r of spec.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
+    spec.items.push({ ...spec.items.find((i) => i.kind === "quest")!, id: "tower_pass", name: "Tower Pass", kind: "key" });
+    quest(spec, "m5_relays").rewards.push({ do: "give_item", ref: "tower_pass", n: 1, at: "", text: "" });
+    expect(finaleSeal(spec)).toMatchObject({ by: "key", gate: { kind: "key", ref: "tower_pass" } });
+    // A finale stage inside the tower asks for it again: a gate would use it up, so the seal is the flag instead.
+    for (const later of [
+      { text: "Show the Tower Pass", objective: { type: "collect", ref: "tower_pass", to: "", n: 1 }, then: [] },
+      { text: "Hand over the Tower Pass", objective: { type: "deliver", ref: "tower_pass", to: "rook_tamsin", n: 1 }, then: [] },
+      { text: "Defeat Madame Orrin", objective: { type: "defeat", ref: "glass_queen", to: "", n: 1 }, then: [{ do: "take_item", ref: "tower_pass", n: 1, at: "", text: "" }] },
+    ]) {
+      const s = structuredClone(spec);
+      quest(s, "m6_finale").stages.splice(1, 0, later as never);
+      const seal = finaleSeal(s)!;
+      expect(seal.gate.kind, later.text).not.toBe("key");
+      expect(seal.gate, later.text).toMatchObject({ kind: "flag", ref: "tower_open" });
+    }
+  });
 
   it("a key lying in a district's treasure chest is a source for the plan", () => {
     // Two locks and two passes: the chest's pass is held from the first mission on (one pass does not open two
