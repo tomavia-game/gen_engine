@@ -40,7 +40,7 @@ import { confirmBalance } from "./confirm";
 import { COULD_NOT_FINISH, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
-import { triage, type Triage } from "./triage";
+import { namedIds, triage, type Triage } from "./triage";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -53,7 +53,7 @@ export interface RevisionDebug {
   timings: Record<string, number>;
   notes: string[];
   triage?: Triage;
-  edit?: Pick<EditResult, "calls" | "failed" | "removed" | "renamed" | "labels">;
+  edit?: Pick<EditResult, "calls" | "failed" | "removed" | "renamed" | "labels" | "ignored" | "sizes">;
   /** "direct" (the spec edited in place, direct.ts) or "sections" (decompile, rewrite, compile). */
   path?: "direct" | "sections";
   direct?: { rewritten: string[]; renamed: [string, string][]; look: string[] };
@@ -123,6 +123,40 @@ function capLines(lines: string[]): string[] {
   return lines.map((l) => clip(l, REVISION_LIMITS.changeChars)).filter((l) => l && !seen.has(l) && (seen.add(l), true)).slice(0, REVISION_LIMITS.changeLines);
 }
 
+const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
+
+/** What the game is won by (the final boss and its arena, the final quest or the finale mission), by id, and its name. */
+export function winTarget(spec: GameSpec): { ids: string[]; name: string } | null {
+  const w = spec.win;
+  if (w.kind === "boss" && w.ref) {
+    const b = spec.bosses.find((x) => x.id === w.ref);
+    const arena = spec.regions.find((r) => r.boss === w.ref);
+    return b ? { ids: [b.id, ...(arena ? [arena.id] : [])], name: b.name } : null;
+  }
+  const q = (w.kind === "quest" ? spec.quests.find((x) => x.id === w.ref) : undefined) ?? spec.quests.find((x) => x.mission?.kind === "finale");
+  if (!q) return null;
+  // A final quest won by beating a boss: that boss is the way to win too.
+  const boss = [...q.stages].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref;
+  return { ids: [q.id, ...(boss ? [boss] : [])], name: q.title };
+}
+
+/** The plain answer to a request that would remove the way to win. */
+function cannotRemoveWin(name: string): Omit<RevisionOutput, "cost" | "areas" | "changes"> {
+  return {
+    outcome: "unsupported",
+    reason: `The game is won through ${name}, so it can't be removed. Your game is unchanged.`,
+    suggestions: [`Make ${name} easier or harder.`, `Rename ${name} or change how it looks.`, "Change what happens on the way to the end."],
+  };
+}
+
+/** Failed edit calls whose part no answering call also covered. */
+function uncovered(e: EditResult): string[] {
+  return e.failedLabels.filter((l) => {
+    const prefix = l.replace(/_(text|look)$/, "");
+    return !e.labels.some((x) => x !== l && !e.failedLabels.includes(x) && x.replace(/_(text|look)$/, "") === prefix && !/_(text|look)$/.test(x));
+  });
+}
+
 /** How each boss whose bias the revision changed feels now (the change list says that, once per boss). */
 function bossFeel(bias: BossBias, before: BossBias): NonNullable<DiffOptions["bossFeel"]> {
   const out: NonNullable<DiffOptions["bossFeel"]> = {};
@@ -187,6 +221,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (!tri.supported) return done({ outcome: "unsupported", reason: tri.reason, suggestions: tri.suggestions });
   await run.progress("intake", "done", 10);
 
+  /* ------------------------------------ removing the way to win: answered at once */
+  const win = winTarget(before);
+  if (win && REMOVE_WORDS.test(input.prompt) && namedIds(before, input.prompt).some((id) => win.ids.includes(id))) return done(cannotRemoveWin(win.name));
+
   /* ------------------------------- no structure changes: edit the spec in place */
   if (isDirect(tri)) {
     debug.path = "direct";
@@ -230,11 +268,18 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const editAreas = tri.areas.filter((a) => a !== "balance");
   if (editAreas.length) {
     await run.progress("fill", "running", 15, { note: "Rewriting the parts you asked about" });
-    const edit = await editSections(run, sections, { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec });
+    const edit = await editSections(run, sections, { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec, concerns: tri.concerns, adds: tri.adds });
     editCalls = edit.calls;
-    debug.edit = { calls: edit.calls, failed: edit.failed, removed: edit.removed, renamed: edit.renamed, labels: edit.labels };
+    debug.edit = { calls: edit.calls, failed: edit.failed, removed: edit.removed, renamed: edit.renamed, labels: edit.labels, ignored: edit.ignored, sizes: edit.sizes };
     if (edit.refused) return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
-    if (edit.calls > 0 && edit.failed === edit.calls) throw new PipelineError("We couldn't work on your change just now. Please try again in a moment.", true);
+    // Half a request applied is worse than none: a call that failed after its retry ends the revision, unless
+    // what it was to change is also covered by calls that answered.
+    if (uncovered(edit).length) {
+      run.log(`[revise] edit calls failed: ${edit.failedLabels.join(", ")}`);
+      return done({ outcome: "unproven", reason: COULD_NOT_FINISH, suggestions: ["Try the same request again.", ...SUGGEST.smaller.slice(0, 1)] });
+    }
+    const win = winTarget(before);
+    if (win && edit.removed.some((id) => win.ids.includes(id))) return done(cannotRemoveWin(win.name));
     sections = edit.sections;
     await run.progress("fill", "done", 40);
   }
