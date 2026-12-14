@@ -135,6 +135,15 @@ The stream lead writes the contract, reviews and integrates, runs the real-model
 | No generated images in a revision for now | Keeps a revision to text-model cost and time; the library covers new slots. |
 | An unpublished old draft is revised as a draft | Revising must not publish a game its creator kept private. |
 
+### Evidence (rows of docs/feedback/ACCEPTANCE.md)
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 3.1 | (open) browser test on the fixture pipeline; one real-model revision each of balance, text, content, art | | |
+| 3.2 | (partly) `packages/server/src/revise.test.ts`: every outcome other than published leaves version, URLs and stored bundle bytes untouched; same id, next version on success. Still open: the before/after spec comparison in the pipeline tests | server part passes (72 tests in `packages/server`) | `packages/server/src/revise.test.ts` |
+| 3.3 | (open) progress, done and failed notices, and a creator who comes back | | |
+| 3.4 | `revise.test.ts`: three revisions pass, the fourth is 409 `revision_limit`; two requests at once give one 200 and one 409. Still open: the page's count | server part passes | `packages/server/src/revise.test.ts` |
+
 ### Spend
 
 Running total: $0.00 of $12.
