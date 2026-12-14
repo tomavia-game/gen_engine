@@ -195,7 +195,7 @@ export function buildCalibration(
       const s = r.s;
       if (!s.k || s.reach <= 0) continue;
       const m = mine.get(s.k) ?? mine.set(s.k, { dt: {}, bots: [], ratios: [], n: 0, stages: 0, falls: 0, help: 0, stuck: 0, reach: 0, done: 0 }).get(s.k)!;
-      m.n += s.dones;
+      m.n += s.dones - (s.replays ?? 0);
       m.stages++;
       histMerge(m.dt, s.dt);
       m.falls += s.falls;

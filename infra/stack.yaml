@@ -89,6 +89,13 @@ Parameters:
     Description: >-
       1 makes an open-world game when a prompt asks for one. 0 switches open worlds
       off: such a request is made as a regional top-view game and the job notes say so.
+  Revisions:
+    Type: String
+    Default: "1"
+    AllowedValues: ["0", "1"]
+    Description: >-
+      1 lets creators revise a finished game (POST /api/games/:id/revise). 0 switches it
+      off: the route answers 503 revisions_off and the play page shows no edit button.
   PipelineMode:
     Type: String
     Default: real
@@ -482,6 +489,7 @@ Resources:
           BUCKET_NAME: !Ref Bucket
           CDN_BASE: !Sub "https://${Distribution.DomainName}"
           WORKER_FUNCTION_NAME: !Ref WorkerFunction
+          REVISIONS: !Ref Revisions
           ANTHROPIC_API_KEY: !Ref AnthropicApiKey
           OPENAI_API_KEY: !Ref OpenAIApiKey
           SUBQ_API_KEY: !If [HasSubqApiKey, !Ref SubqApiKey, !Ref AWS::NoValue]

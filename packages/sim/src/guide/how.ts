@@ -12,6 +12,8 @@
  */
 import type { Game } from "../game";
 import { HOW_GUIDES, type HowCtx, type HowGuide } from "./registry";
+import { rideWords } from "./ride";
+import { capitalize, indefinite } from "./words";
 
 /** Does the player fight with guns (the arsenal) rather than a swing? */
 const guns = (g: Game) => !!g.spec.open?.arsenal;
@@ -19,19 +21,16 @@ const guns = (g: Game) => !!g.spec.open?.arsenal;
 /** "press {attack} to fire" or "hit it with {attack}" for the game's fighting. */
 const attackWords = (g: Game) => (guns(g) ? "Aim at it and press {attack} to fire" : "Hit it with {attack}");
 
-/** What getting in is called for the game's vehicles. */
-function getIn(g: Game): string {
-  const kinds = new Set((g.spec.vehicles ?? []).map((v) => v.kind));
-  if (kinds.size && [...kinds].every((k) => k === "mount")) return "get on";
-  return "get in";
-}
+/** The vehicle an objective or gate is about (an id or a kind), for its words. */
+const rideRef = (h: HowCtx) => (h.o && ["drive", "steal", "race", "chase"].includes(h.o.type) ? h.o.ref : h.gate?.kind === "vehicle" ? h.gate.ref : "");
 
-const enterVehicle: HowGuide = ({ g, driving }) =>
-  driving ? "Steer with {move}. Follow the route on the minimap." : `Walk up to it and press {interact} to ${getIn(g)}, then steer with {move}.`;
+const enterVehicle: HowGuide = (h) =>
+  h.driving ? "Steer with {move}. Follow the route on the minimap." : `Walk up to it and press {interact} to ${rideWords(h.g, rideRef(h)).getIn}, then steer with {move}.`;
 
 const reach: HowGuide = ({ g, driving }) => {
   const car = !driving && (g.spec.vehicles ?? []).some((v) => v.traffic > 0 || v.kind === "mount");
-  return `Follow the route on the minimap to the marker.${car ? ` Press {interact} beside a vehicle to ${getIn(g)} and get there faster.` : ""}`;
+  const w = rideWords(g);
+  return `Follow the route on the minimap to the marker.${car ? ` Press {interact} beside ${indefinite(w.noun)} to ${w.getIn} and get there faster.` : ""}`;
 };
 
 const talk: HowGuide = ({ name }) => (name ? `Walk up to ${name} and press {interact}.` : "Walk up to them and press {interact}.");
@@ -53,7 +52,9 @@ const STEPS: Record<string, HowGuide> = {
   "step:enter_vehicle": enterVehicle,
   "step:reach": reach,
   // G2: a step inside a building from the street, or out of one.
-  "step:enter": () => "Walk through its door to go in. The marker shows the door.",
+  // Doors take walkers only (logic/index.ts checkExits): a rider gets off first.
+  "step:enter": ({ g, driving }) =>
+    `${driving ? `${capitalize(rideWords(g).getOut)}, then walk` : "Walk"} through its door to go in. The marker shows the door.`,
   "step:leave": () => "Walk out through the door to go back outside.",
 };
 
@@ -85,20 +86,29 @@ const OBJECTIVES: Record<string, HowGuide> = {
   choice: () => "Talk to them with {interact} and pick an answer.",
   defend: ({ g }) => `Stay close to it and ${guns(g) ? "shoot" : "hit"} anything that attacks it with {attack}.`,
   clear: fight,
-  escape: () => "Get out of their sight and drive or run out of the search circle on the minimap. The stars go out when you are clear.",
+  escape: ({ g }) => `Get out of their sight and ${rideWords(g).go} or run out of the search circle on the minimap. The stars go out when you are clear.`,
   chase: ({ g, o }) => {
     const vehicle = !!o && (g.spec.vehicles ?? []).some((v) => v.id === o.ref);
     return vehicle
       ? `Keep up with it in a vehicle and ram it, or ${guns(g) ? "shoot it with {attack}" : "hit it"}, until it is wrecked.`
       : `Run them down and ${guns(g) ? "shoot them with {attack}" : "hit them with {attack}"} until they fall.`;
   },
-  race: ({ driving, g }) => (driving ? "Drive through each checkpoint in order. The next one is marked on the minimap." : `Press {interact} beside a vehicle to ${getIn(g)}, then drive through each checkpoint in order.`),
+  race: (h) => {
+    const w = rideWords(h.g, rideRef(h));
+    return h.driving
+      ? `${w.Go} through each checkpoint in order. The next one is marked on the minimap.`
+      : `Press {interact} beside ${indefinite(w.noun)} to ${w.getIn}, then ${w.go} through each checkpoint in order.`;
+  },
   // The person escorted, from the objective: the step's own name is where they are going.
   escort: ({ g, o, name }) => {
     const who = o ? g.spec.npcs.find((n) => n.id === o.ref)?.name ?? "" : name;
-    return `${who ? `${who} follows` : "They follow"} you on foot and rides with you in a vehicle. Do not get too far ahead.`;
+    const w = rideWords(g);
+    return `${who ? `${who} follows` : "They follow"} you on foot and rides with you ${w.on} ${indefinite(w.noun)}. Do not get too far ahead.`;
   },
-  steal: ({ driving, g }) => (driving ? "Drive it with {move} to the marker. Avoid crashing it." : `Walk up to it and press {interact} to ${getIn(g)}.`),
+  steal: (h) => {
+    const w = rideWords(h.g, rideRef(h));
+    return h.driving ? `${w.Go} it with {move} to the marker. ${w.wreck ? "Avoid crashing it" : "Keep it out of harm's way"}.` : `Walk up to it and press {interact} to ${w.getIn}.`;
+  },
   destroy: ({ g }) => `${attackWords(g)} until it breaks. Ram vehicles to wreck them.`,
   gather: () => "Stand next to it and hit it with {attack}. What it drops goes into your bag.",
   craft: ({ name }) => `Press {craft} to open crafting, pick ${name || "it"} and make it.`,
@@ -106,7 +116,7 @@ const OBJECTIVES: Record<string, HowGuide> = {
   drive: enterVehicle,
   // Fleshing-out objectives: plain defaults; the systems that implement them may replace these.
   tail: () => "Stay behind them, not too close and not too far. Keep out of their sight.",
-  discover: () => "Explore: walk or drive somewhere new. Places you find appear on the map.",
+  discover: ({ g }) => `Explore: walk or ${rideWords(g).go} somewhere new. Places you find appear on the map.`,
   tame: () => "Walk up slowly with the food it likes and press {interact} to feed it.",
   job: () => "Go to the job's marker and press {interact} to start the work.",
   buy: () => "Walk up to the sign and press {interact} to buy it.",
@@ -205,7 +215,7 @@ const TEXT_ACTION: readonly (readonly [RegExp, StepAction])[] = [
   [/^Open\b/, "open"],
   [/^(Break|Smash)\b/, "break"],
   [/^Buy\b/, "buy"],
-  [/^(Get in|Get on|Get back in|Drive|Steal|Race)\b/, "vehicle"],
+  [/^(Get in|Get on|Get back (in|on)|Drive|Ride (?!the zip line)|Sail|Steal|Race)\b/, "vehicle"],
   [/^Bring\b/, "deliver"],
 ];
 

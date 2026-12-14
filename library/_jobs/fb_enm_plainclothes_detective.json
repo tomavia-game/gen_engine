@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_plainclothes_detective",
+ "group": "fb_foes_period",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_plainclothes_detective",
+   "kind": "enemy",
+   "name": "Plainclothes Detective",
+   "tags": [
+    "plainclothes",
+    "detective",
+    "enemy",
+    "period",
+    "shooter",
+    "police",
+    "law",
+    "gun",
+    "noir",
+    "grey",
+    "adult",
+    "man",
+    "1930s"
+   ],
+   "desc": "A period enemy, an adult man police detective of the 1930s in a rumpled tan trench coat and a grey fedora aiming a revolver; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_plainclothes_detective.webp",
+   "w": 1140,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 113,
+      "h": 304,
+      "px": 53,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 115,
+      "y": 7,
+      "w": 171,
+      "h": 297,
+      "px": 84,
+      "py": 297
+     },
+     {
+      "x": 288,
+      "y": 9,
+      "w": 186,
+      "h": 295,
+      "px": 98,
+      "py": 295
+     }
+    ],
+    "tell": [
+     {
+      "x": 476,
+      "y": 13,
+      "w": 208,
+      "h": 291,
+      "px": 99,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 686,
+      "y": 12,
+      "w": 267,
+      "h": 292,
+      "px": 100,
+      "py": 292
+     }
+    ],
+    "hurt": [
+     {
+      "x": 955,
+      "y": 9,
+      "w": 185,
+      "h": 295,
+      "px": 96,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.964,
+   "colors": [
+    "#684836",
+    "#b58957",
+    "#46291b",
+    "#956b45",
+    "#d4a86b"
+   ],
+   "roles": [
+    "humanoid",
+    "police",
+    "law",
+    "detective",
+    "gun",
+    "noir",
+    "period",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_plainclothes_detective#2",
+    "batch": "fb_foes_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:34:03.217Z"
+}

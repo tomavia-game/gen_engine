@@ -205,10 +205,26 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   for (const q of missions) {
     const st = q.stages[0];
     if (!st || q.stages.length < 2 || st.objective.type !== "talk" || !q.mission!.giver || st.objective.ref !== q.mission!.giver) continue;
-    if ((st.then ?? []).length || (st.begin ?? []).length || saysMore(q, q.mission!.giver)) continue;
+    if ((st.then ?? []).length || !onlyCalls(st) || saysMore(q, q.mission!.giver)) continue;
     q.stages.shift();
+    passCalls(st, q.stages[0]!);
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
+  // Likewise a first stage that asks to reach the place the mission is taken at (its giver's spot, or its own
+  // place): the player is there when it begins, so it passes at once and is never played (round A, "Two Crews").
+  for (const q of missions) {
+    const st = q.stages[0];
+    const at = q.mission!.at || w.spec.npcs.find((n) => n.id === q.mission!.giver)?.at || "";
+    if (!st || q.stages.length < 2 || !at || st.objective.type !== "reach" || st.objective.ref !== at) continue;
+    if ((st.then ?? []).length || !onlyCalls(st)) continue;
+    q.stages.shift();
+    passCalls(st, q.stages[0]!);
+    fix(`mission ${q.id}: its first stage asked to reach ${at}, where the mission is taken; dropped`);
+  }
+
+  // A stage that repeats the one before it is never played (mergeRepeats): the two become one.
+  const bossIds = new Set(w.spec.bosses.map((b) => b.id));
+  for (const q of missions) mergeRepeats(q, fix, bossIds);
 
   // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
   const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
@@ -238,7 +254,7 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         add({ do: "give_vehicle", ref: fastest.id, n: 0, at: ob.ref, text: "" });
         fix(`mission ${q.id}: the race gives ${fastest.id} at the start line`);
       }
-      if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q.id, fix);
+      if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q, st, fix);
       // A timer on a destroy stage is fair only when its targets stand together: targets at several places of one
       // district are gathered at the first one's place; targets in different districts lose the timer.
       if (ob.type === "destroy" && st.timer) {
@@ -570,35 +586,187 @@ export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
 
 /**
  * A destroy stage needs its targets: an object, a vehicle, or objects sharing
- * the ref as a prefix. When none exist (the objects are written by another
- * part in parallel), create n breakable objects at the stage's place.
+ * the ref as a prefix (the sim's `destroyObjects`). Settled here (issue #46):
+ * - a ref that names one of a lettered family ("relay_box_a" beside relay_box_b and relay_box_c) asks for the
+ *   family: the stage counts every one of them, and no copies of the first are made;
+ * - targets nobody wrote stand where the mission is (`missionPlace`), never at a fallback district: breakables
+ *   already standing there that the stage's words name (the model's "Stash Barrel A/B" for a Krall Stash) are
+ *   the targets when they form a family of their own, and only the shortfall is added;
+ * - fewer than the stage asks for: copies of the first one, at its place, lettered on.
  */
-function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: string, fix: (m: string) => void): void {
+/** A stage whose begin actions are only calls (a call rides along with whichever stage begins then). */
+const onlyCalls = (st: QuestStage) => (st.begin ?? []).every((a) => a.do === "call");
+
+/** A dropped first stage's calls go to the stage that now begins when the mission is taken. */
+function passCalls(from: QuestStage, to: QuestStage): void {
+  const calls = (from.begin ?? []).filter((a) => a.do === "call");
+  if (calls.length) to.begin = [...calls, ...(to.begin ?? [])];
+}
+
+/**
+ * Objective kinds whose second stage in a row with the same ref and destination asks for nothing new: the
+ * same person talked to again, the same place reached again, the same pursuit lost again, the same state held.
+ * Counted kinds (defeat of enemies, activate, deliver, gather, craft, build, destroy, the routes...) ask
+ * for more each time and are never merged.
+ */
+const REPEATABLE_STATE = new Set(["talk", "reach", "escape", "drive", "choice", "clear", "buy"]);
+
+function repeats(a: QuestStage["objective"], b: QuestStage["objective"], bosses: ReadonlySet<string>): boolean {
+  if (a.type !== b.type || a.ref !== b.ref || (a.to ?? "") !== (b.to ?? "")) return false;
+  if (REPEATABLE_STATE.has(b.type)) return true;
+  // Holding an item, or a boss that is down, stays true: a second stage asking for no more is already met.
+  if (b.type === "collect") return b.n <= a.n;
+  return b.type === "defeat" && bosses.has(b.ref);
+}
+
+/**
+ * A stage that repeats the stage before it (same objective, ref and destination) passed in the moment it
+ * began, so the player never played it (study round A: "Reach the Coolant Pump" then "Reach the Coolant
+ * Pump unseen"; two talks with Sal in a row). The two become one stage: the later one's begin actions, fail
+ * conditions and timer apply from the start of the first (its text too when it carries them: it says what
+ * the step asks), and both stages' completion actions run when it is done.
+ */
+export function mergeRepeats(q: Quest, fix: (m: string) => void, bosses: ReadonlySet<string> = new Set()): void {
+  for (let i = 1; i < q.stages.length; i++) {
+    const a = q.stages[i - 1]!;
+    const b = q.stages[i]!;
+    if (!repeats(a.objective, b.objective, bosses)) continue;
+    const strict = (b.begin ?? []).length > 0 || (b.fail ?? []).length > 0 || !!b.timer;
+    const begin = [...(a.begin ?? []), ...(b.begin ?? [])];
+    const fail = [...(a.fail ?? [])];
+    for (const f of b.fail ?? []) if (!fail.some((x) => x.kind === f.kind && x.ref === f.ref)) fail.push(f);
+    const timer = b.timer || a.timer;
+    const merged: QuestStage = {
+      text: strict ? b.text : a.text,
+      objective: { ...a.objective, n: Math.max(a.objective.n, b.objective.n) },
+      then: [...a.then, ...b.then],
+    };
+    if (begin.length) merged.begin = begin;
+    if (timer) merged.timer = timer;
+    if (fail.length) merged.fail = fail.slice(0, 3);
+    q.stages.splice(i - 1, 2, merged);
+    fix(`mission ${q.id} stage ${i + 1}: repeated stage ${i} (${b.objective.type} ${b.objective.ref || b.objective.to}); the two are one stage`);
+    i--;
+  }
+}
+
+function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, q: Quest, st: QuestStage, fix: (m: string) => void): void {
   const objs = w.spec.objects;
   if (w.spec.vehicles.some((v) => v.id === ob.ref)) return;
+  const want = Math.min(6, Math.max(1, ob.n));
   // Targets the ref names, as the sim counts them: the object itself, or objects whose id starts with `<ref>_`.
-  const have = objs.filter((x) => x.id === ob.ref || x.id.startsWith(`${ob.ref}_`));
-  if (have.length) {
-    // Fewer than the stage asks for: copies of the first one, at its place.
-    const want = Math.min(6, Math.max(1, ob.n));
-    if (have.length >= want) return;
-    const base = have[0]!;
-    for (let i = have.length; i < want; i++) {
-      const id = ctx.t.object.add(`${ob.ref}_${String.fromCharCode(97 + i)}`, base.name);
-      objs.push({ ...base, id });
+  const named = (ref: string) => objs.filter((x) => x.id === ref || x.id.startsWith(`${ref}_`) || x.type === ref);
+  let have = named(ob.ref);
+  const family = have.length === 1 && have[0]!.id === ob.ref && ob.n > 1 ? letteredFamily(objs, have[0]!) : "";
+  if (family) {
+    fix(`mission ${q.id}: destroy ${ob.n} ${ob.ref} names one of the ${family} family; the stage counts all of them`);
+    ob.ref = family;
+    have = named(family);
+  }
+  if (!have.length) {
+    const place = missionPlace(q, st, w);
+    const standing = standingFamily(objs, ob.ref, place);
+    if (standing) {
+      fix(`mission ${q.id}: destroy ${ob.ref} became ${standing}, the breakables already standing at ${place.at || place.region}`);
+      ob.ref = standing;
+      have = named(standing);
+    } else {
+      const name = ob.ref.split("_").filter(Boolean).map((x) => x[0]!.toUpperCase() + x.slice(1)).join(" ");
+      for (let i = 0; i < want; i++) {
+        const id = ctx.t.object.add(`${ob.ref}_${String.fromCharCode(97 + i)}`, name);
+        objs.push({ id, type: "breakable", name: name.slice(0, 40), region: place.region, at: place.at, item: "", flag: "", text: "", hidden: false });
+      }
+      fix(`mission ${q.id}: added ${want} ${ob.ref} targets at ${place.at || place.region}, where the mission is`);
+      return;
     }
-    fix(`mission ${quest}: destroy ${ob.n} ${ob.ref} had ${have.length}; added ${want - have.length} more at ${base.at || base.region}`);
-    return;
   }
-  const region = w.spec.regions.find((r) => r.landmarks.some((l) => l.id === ob.to)) ?? w.spec.regions.find((r) => r.id !== w.spec.start && r.layout === "top_open") ?? w.spec.regions[0]!;
-  const at = ob.to && region.landmarks.some((l) => l.id === ob.to) ? ob.to : region.landmarks[0]?.id ?? "";
-  const name = ob.ref.split("_").map((x) => x[0]!.toUpperCase() + x.slice(1)).join(" ");
-  const n = Math.max(1, Math.min(6, ob.n));
-  for (let i = 0; i < n; i++) {
-    const id = ctx.t.object.add(`${ob.ref}_${String.fromCharCode(97 + i)}`, name);
-    objs.push({ id, type: "breakable", name: name.slice(0, 40), region: region.id, at, item: "", flag: "", text: "", hidden: false });
+  // Fewer than the stage asks for: copies of the first one, at its place, lettered after the last.
+  if (have.length >= want) return;
+  const base = have[0]!;
+  for (let i = have.length; i < want; i++) {
+    const letter = String.fromCharCode(97 + i);
+    const id = ctx.t.object.add(`${ob.ref}_${letter}`, base.name);
+    // "Relay Mast A" copied is "Relay Mast C", not a third "Relay Mast A".
+    const name = /\s[A-Z]$/.test(base.name) ? `${base.name.slice(0, -1)}${letter.toUpperCase()}` : base.name;
+    objs.push({ ...base, id, name });
   }
-  fix(`mission ${quest}: added ${n} ${ob.ref} targets in ${region.id}`);
+  fix(`mission ${q.id}: destroy ${ob.n} ${ob.ref} had ${have.length}; added ${want - have.length} more at ${base.at || base.region}`);
+}
+
+/** Ids of a lettered family: "relay_box_a" gives "relay_box" when relay_box_b (or _2) of the same type stands in the same district. */
+function letteredFamily(objs: World["spec"]["objects"], one: World["spec"]["objects"][number]): string {
+  const m = /^(.+)_([a-z0-9])$/.exec(one.id);
+  if (!m) return "";
+  const stem = m[1]!;
+  const kin = objs.filter((x) => x.id.startsWith(`${stem}_`));
+  // Every object the stem would count is a sibling of the same kind in the same district, and there is more than one.
+  if (kin.length < 2 || kin.some((x) => x.type !== one.type || x.region !== one.region) || objs.some((x) => x.id === stem || x.type === stem)) return "";
+  return stem;
+}
+
+const GENERIC = new Set(["the", "and", "with", "box", "big", "small", "old", "new", "one", "two", "three"]);
+const wordsOf = (s: string) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 2 && !GENERIC.has(x)));
+
+/**
+ * Breakables already standing at the mission's place that the stage's words name, when they form a family the
+ * sim can count (ids sharing a stem nothing else has): that stem, or "".
+ */
+function standingFamily(objs: World["spec"]["objects"], ref: string, place: { region: string; at: string }): string {
+  const want = wordsOf(ref);
+  const here = objs.filter((x) => x.type === "breakable" && x.region === place.region && (!place.at || x.at === place.at)
+    && [...wordsOf(`${x.id} ${x.name} ${x.look?.tags ?? ""}`)].some((k) => want.has(k)));
+  if (!here.length) return "";
+  const m = /^(.+)_[a-z0-9]$/.exec(here[0]!.id);
+  const stem = here.length === 1 ? here[0]!.id : m?.[1] ?? "";
+  if (!stem) return "";
+  const counted = objs.filter((x) => x.id === stem || x.id.startsWith(`${stem}_`) || x.type === stem);
+  return counted.length === here.length && counted.every((x) => here.includes(x)) ? stem : "";
+}
+
+/**
+ * Where a mission's stage happens, for targets nobody placed: the stage's own destination, a place its line
+ * names, where its begin actions put things, the places of the mission's other stages (nearest first, earlier
+ * before later), the giver's place; the first district that is not the start only when nothing says.
+ */
+export function missionPlace(q: Quest, st: QuestStage, w: Pick<World, "spec" | "home">): { region: string; at: string } {
+  const regions = w.spec.regions;
+  const open = (r: (typeof regions)[number] | undefined) => !!r && r.layout === "top_open";
+  const landmark = (id: string) => {
+    const r = id ? regions.find((x) => x.landmarks.some((l) => l.id === id)) : undefined;
+    return r ? { region: r.id, at: id } : undefined;
+  };
+  const region = (id: string) => {
+    const r = id ? regions.find((x) => x.id === id) : undefined;
+    // A district names no single spot: its first place that is not the player's home.
+    return r ? { region: r.id, at: r.landmarks.find((l) => l.id !== w.home)?.id ?? "" } : undefined;
+  };
+  const place = (id: string) => landmark(id) ?? region(id);
+  const fromTo = landmark(st.objective.to);
+  if (fromTo) return fromTo;
+  const text = st.text.toLowerCase();
+  const inText = regions.flatMap((r) => r.landmarks.map((l) => ({ region: r.id, at: l.id, name: l.name.toLowerCase() })))
+    .filter((l) => l.name.length > 2 && text.includes(l.name)).sort((a, b) => b.name.length - a.name.length)[0];
+  if (inText) return { region: inText.region, at: inText.at };
+  for (const a of st.begin ?? []) {
+    const p = landmark(a.at);
+    if (p) return p;
+  }
+  const si = q.stages.indexOf(st);
+  const others = q.stages.map((s, i) => ({ s, d: i < si ? si - i : i > si ? i - si + 0.5 : Infinity })).filter((x) => x.d !== Infinity).sort((a, b) => a.d - b.d);
+  for (const { s } of others) {
+    const o = s.objective;
+    // A place the stage goes to, or a person or object it is about (where they stand).
+    const npc = w.spec.npcs.find((n) => n.id === o.ref);
+    const obj = w.spec.objects.find((x) => x.id === o.ref);
+    const p = place(o.to) ?? place(o.ref) ?? (npc ? landmark(npc.at) ?? region(npc.region) : undefined) ?? (obj ? landmark(obj.at) ?? region(obj.region) : undefined)
+      ?? (s.begin ?? []).map((a) => landmark(a.at)).find(Boolean);
+    if (p && open(regions.find((r) => r.id === p.region))) return p;
+  }
+  const giver = w.spec.npcs.find((n) => n.id === q.mission?.giver);
+  const g = (giver ? landmark(giver.at) ?? region(giver.region) : undefined) ?? place(q.mission?.at ?? "");
+  if (g) return g;
+  const r = regions.find((x) => x.id !== w.spec.start && x.layout === "top_open") ?? regions[0]!;
+  return { region: r.id, at: r.landmarks[0]?.id ?? "" };
 }
 
 /** A plain stage line for an open-world objective the model left without one. */

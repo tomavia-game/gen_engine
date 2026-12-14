@@ -90,6 +90,7 @@ export const wrecked = (v: Entity) => (v.flags & Flag.Wrecked) !== 0;
 /** Share of its top speed a vehicle can still reach: a smoking engine is slower, a burning one slower still. */
 export function damageTop(v: Entity): number {
   if (wrecking(v)) return VEHICLE.burningTop;
+  if (v.ai.vk === "mount") return 1;
   return v.maxHp > 0 && v.hp / v.maxHp <= VEHICLE.stage.smoking ? VEHICLE.smokingTop : 1;
 }
 

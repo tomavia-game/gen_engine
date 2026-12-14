@@ -21,6 +21,8 @@ import { completeStage, questSignal, startQuest, syncQuestViews, tickQuestTimers
 import { startDialogue } from "./dialogue";
 import { updateWaves } from "./waves";
 import { pumpHints } from "../guide/hints";
+import { rideWords } from "../guide/ride";
+import { capitalize } from "../guide/words";
 import { timeUpLine } from "../guide/death";
 
 export type Trigger = keyof typeof TRIGGERS;
@@ -373,11 +375,29 @@ function checkExits(g: Game): void {
       break;
     }
   }
+  const riding = (p.flags & Flag.Driving) !== 0;
+  // Got off or out on a doorway: the player is put down beside the vehicle, which stands on the door and is a
+  // body they cannot walk through. The hint said "get off to go in", so getting off there goes in.
+  if (!riding && d.exitRide) {
+    const id = d.exitRide;
+    d.exitRide = "";
+    inside = g.area.exits.find((ex) => ex.id === id) ?? inside;
+  } else if (riding && !inside) d.exitRide = "";
   if (d.exitGuard) {
     if (!inside) d.exitGuard = false;
     return;
   }
   if (!inside) return;
+  // Doors are for walkers: a player driving or riding over a doorway stays outside and in the seat (a race
+  // past a shop's door, a mount on a doorstep), and is told once per crossing.
+  if (riding) {
+    if (d.exitRide !== inside.id) {
+      const w = rideWords(g);
+      g.emit({ t: "hint", about: "door_vehicle", text: `${capitalize(w.getOut)} to go in. You cannot ${w.go} inside.` });
+    }
+    d.exitRide = inside.id;
+    return;
+  }
   const mem = memory(g, g.area.id);
   const key = `exit:${inside.id}`;
   const unlocked = !!mem.objs[key]?.unlocked;
@@ -393,14 +413,22 @@ function checkExits(g: Game): void {
   requestTransition(g, inside.toArea, inside.toAnchor);
 }
 
+/** Half the side of the square round a landmark's anchor in which the player is at it. */
+export const LANDMARK_NEAR = 3;
+
+/** Is the player at a landmark of the current area now (the test that marks a landmark seen)? */
+export function atLandmark(g: Game, name: string): boolean {
+  const a = g.area.anchors[name];
+  if (!a || !g.spec.regions.some((r) => r.landmarks.some((l) => l.id === name))) return false;
+  const p = g.player;
+  return Math.abs(a.x - p.x) < LANDMARK_NEAR && Math.abs(a.y - p.y) < LANDMARK_NEAR;
+}
+
 function checkLandmarks(g: Game): void {
   if ((g.d.state.tick & 7) !== 0) return;
-  const p = g.player;
   for (const name in g.area.anchors) {
     if (g.d.landmarksSeen.includes(name)) continue;
-    if (!g.spec.regions.some((r) => r.landmarks.some((l) => l.id === name))) continue;
-    const a = g.area.anchors[name]!;
-    if (Math.abs(a.x - p.x) < 3 && Math.abs(a.y - p.y) < 3) {
+    if (atLandmark(g, name)) {
       g.d.landmarksSeen.push(name);
       g.signal("enter_landmark", name, 0);
     }

@@ -12,7 +12,9 @@
  * - Multiword titles that are also ordinary phrases ("Dead Cells", "Risk of
  *   Rain") are in CASE_SENSITIVE_NAMES and only match when written in title
  *   case, which is how a title appears and how an ordinary phrase usually does
- *   not.
+ *   not. The most ordinary of them ("Harvest Moon") also have a plain
+ *   stand-in in COMMON_PHRASE_NAMES, which the renamer uses instead of
+ *   invented syllables ("Harvest Moon Stag" -> "Autumn Moon Stag").
  *
  * A false positive costs a rename in repair; a miss puts someone else's name in
  * a published game. When unsure about a distinctive name, include it.
@@ -119,6 +121,33 @@ export const CASE_SENSITIVE_NAMES: readonly string[] = [
   "Story of Seasons", "Streets of Rage", "Temple Run",
   "Sleeping Dogs", "Don't Starve", "Crazy Taxi", "Just Cause", "Far Cry", "Liberty City", "No Man's Sky",
 ];
+
+/**
+ * Titles in CASE_SENSITIVE_NAMES that are ordinary English phrases ("the
+ * harvest moon" is the full moon of autumn), each with a plain stand-in. They are
+ * protected wherever they stand in title case, like every other title ("Far Cry
+ * Primal" is caught); the stand-in is only what the renamer writes instead of
+ * invented syllables: "Harvest Moon Stag" becomes "Autumn Moon Stag". Lower-case
+ * ordinary use ("under the harvest moon") is not matched, as for every
+ * case-sensitive title.
+ */
+export const COMMON_PHRASE_NAMES: Readonly<Record<string, string>> = {
+  "Harvest Moon": "Autumn Moon",
+  "Monument Valley": "Pillar Valley",
+  "Dream Land": "Dreamfield",
+  "Lands Between": "Middle Lands",
+  "Sea of Stars": "Sea of Lights",
+  "Rain World": "Wet World",
+  "Sleeping Dogs": "Dozing Hounds",
+  "Just Cause": "Fair Cause",
+  "Far Cry": "Long Shout",
+  "Temple Run": "Temple Dash",
+  "Duck Hunt": "Duck Shoot",
+  "Story of Seasons": "Tale of Seasons",
+  "Night in the Woods": "Night in the Forest",
+  "Into the Breach": "Through the Gap",
+  "Death's Door": "Death's Gate",
+};
 
 /**
  * Deliberately not matched: ordinary words that are also famous names, and

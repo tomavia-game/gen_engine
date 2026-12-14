@@ -129,7 +129,7 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
     },
     {
       // Always asked, up front, like the real sheet (@gen/design DIFFICULTY_SHEET); "hard" or "for my kid" in the prompt sets the default.
-      id: "difficulty", kind: "one", group: "Play", help: "We playtest the game with a player of this level before you get it.",
+      id: "difficulty", kind: "one", group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.",
       text: "How challenging should it be?",
       options: [
         { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
@@ -352,8 +352,12 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   const spec = parseSpec(JSON.parse(JSON.stringify({ ...old, meta: { ...old.meta, tagline: old.meta.tagline.slice(0, 120 - marker.length) + marker } })));
   const bundle: GameBundle = { ...input.bundle, spec };
   const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
+  // The revised game's card, marked so a test can tell it from the card of the version before.
+  const card = fakeCard(spec, !!spec.meta.mature);
+  // The marker sits in what the game is made of (the revision's to describe) and in the keywords (which the host keeps from the original card).
+  const reference: ReferenceCard = { ...card, made: { ...card.made, systems: [`edit-${input.n}`] }, what: { ...card.what, keywords: [`edit-${input.n}`] } };
   return {
-    outcome: "published", areas: ["text"], bundle, report, cost: cost(usd),
+    outcome: "published", areas: ["text"], bundle, report, reference, cost: cost(usd),
     changes: [`Changed the game as you asked: "${p.slice(0, 120)}".`, `The tagline now ends with "${marker.trim()}".`],
   };
 };

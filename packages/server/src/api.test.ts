@@ -61,8 +61,11 @@ describe("full flow", () => {
     // Only the creator (holding the token) sees it on the job.
     const mine = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": token })));
     expect(mine.job.editToken).toBe(token);
-    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=nope`)));
+    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": "nope" })));
     expect(wrong.job.editToken).toBeUndefined();
+    // A token in the query string is ignored, even the right one: it must never travel in a URL.
+    const inUrl = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=${encodeURIComponent(token)}`)));
+    expect(inUrl.job.editToken).toBeUndefined();
 
     const gameId = done.gameId!;
     const g0 = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`)));
@@ -174,8 +177,13 @@ describe("full flow", () => {
     const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
     const started = await body<{ job: Job }>(await handler(req("POST", `/api/jobs/${job.id}/start`, {})));
     const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
-    // The record exists in storage...
-    const record = await deps.storage.getBuildRecord(job.id);
+    // The record exists in storage... It is written just after the job is marked done (it must never
+    // delay the creator), so a poll that saw "done" can be ahead of it on a busy machine: wait for it.
+    let record: string | null = null;
+    for (let i = 0; i < 150 && !record; i++) {
+      record = await deps.storage.getBuildRecord(job.id);
+      if (!record) await new Promise((r) => setTimeout(r, 20));
+    }
     expect(record).toBeTruthy();
     const fields = Object.keys(JSON.parse(record!)).filter((k) => !["v", "jobId", "gameId", "outcome", "cost", "changes", "failure"].includes(k));
     expect(fields.length).toBeGreaterThan(0);

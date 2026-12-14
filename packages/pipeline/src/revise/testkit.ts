@@ -11,6 +11,9 @@ import { Deadline } from "../util/clock";
 import { decompile } from "../compile/decompile";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import type { TriageOut } from "./triage";
+import { sectionsOf } from "./run";
+import { carryOver, pinText } from "./pin";
+import { build } from "../stages/repair";
 
 /** The current entries a revision call was given (prompts/revise.ts reviseUser). */
 export function currentOf(req: JsonRequest): Record<string, unknown> {
@@ -29,7 +32,7 @@ export function noChange(req: JsonRequest): Record<string, unknown> {
 export type EditAnswer = (cur: Record<string, unknown>, req: JsonRequest) => Record<string, unknown>;
 
 export function triageOut(o: Partial<TriageOut>): TriageOut {
-  return { areas: [], supported: true, reason: "", suggestions: [], rename: false, balance: [], ...o };
+  return { areas: [], supported: true, reason: "", suggestions: [], rename: false, renames: [], renameOnly: false, concerns: [], adds: false, balance: [], ...o };
 }
 
 export class ReviseModels extends FakeModels {
@@ -77,4 +80,39 @@ export function runFor(s: ReturnType<typeof reviseSetup>): Run {
     host: s.h.host, models: s.models, meter: s.meter, clock: s.clock, deadline: new Deadline(s.clock, 600_000), prompt: "", gameId: "g", seed: spec.meta.seed,
     axes: decompile(spec).axes, preferences: [], log: () => {}, timings: {}, notes: [], ...(spec.open ? { open: spec.open.family } : {}), progress: async () => {},
   };
+}
+
+/** The lines a direct text call offered (prompts/revise.ts reviseTextUser): key, limit and text. */
+export function offeredLines(req: JsonRequest): { key: string; max: number; text: string }[] {
+  const m = /Lines you may rewrite \(key \| longest length \| current text\):\n([\s\S]*?)\n\nReturn only/.exec(req.user);
+  if (!m) return [];
+  return m[1]!.split("\n").map((l) => {
+    const [key, max, ...rest] = l.split(" | ");
+    return { key: key!, max: Number(max), text: rest.join(" | ") };
+  });
+}
+
+/** Every leaf path where two JSON values differ. */
+export function diffPaths(a: unknown, b: unknown, p = ""): string[] {
+  if (JSON.stringify(a) === JSON.stringify(b)) return [];
+  if (a && b && typeof a === "object" && typeof b === "object" && Array.isArray(a) === Array.isArray(b)) {
+    const keys = new Set([...Object.keys(a as object), ...Object.keys(b as object)]);
+    return [...keys].flatMap((k) => diffPaths((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], Array.isArray(a) ? `${p}[${k}]` : p ? `${p}.${k}` : k));
+  }
+  return [p];
+}
+
+/** Paths the art stage writes (asset ids, recolours, the title card): never the creator's change. */
+export const ART_PATH = /\.look\.(asset|hue|tint|scale)$|^look\.titleCard$/;
+
+/**
+ * A fixture after one build, as a published game is (decompile, build with its text pinned, carry
+ * over): the hand-written fixtures settle what compile owns in their first build, and only a game
+ * that rebuilds to itself takes the section path (run.ts rebuildsToItself).
+ */
+export function settle(fixture: GameSpec): GameSpec {
+  const sec = sectionsOf(fixture);
+  const d = decompile(fixture);
+  const run = { seed: fixture.meta.seed, axes: d.axes };
+  return carryOver(fixture, build(run, pinText(fixture, sec, build(run, sec).spec)).spec);
 }

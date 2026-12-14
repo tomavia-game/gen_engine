@@ -58,7 +58,19 @@ describe("rebalanceBundle refuses", () => {
     const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
     expect(out.bundle.spec.meta.minutes).toBe(spec.meta.minutes + 1);
     expect(out.changed).toBe(true);
+    // reverify runs on with the repaired spec and says what the repair was ("passes after a code repair").
+    next.report = report({ issues: [{ code: "ramp.step", severity: "warn", path: "regions[1]", message: "The second region was far harder than the first; its difficulty was lowered.", fixed: true }] });
+    const re = await reverify(bundle, {});
+    expect(re.ok).toBe(true);
+    expect(re.bundle!.spec.meta.minutes).toBe(spec.meta.minutes + 1);
+    expect(re.repaired).toEqual(["The second region was far harder than the first; its difficulty was lowered."]);
+    // Still not proven after the repair: a refusal with codes, as for any game.
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect((await reverify(bundle, {})).ok).toBe(false);
+    // Nothing needed repairing: no `repaired`.
     next.spec = undefined;
+    next.report = report();
+    expect((await reverify(bundle, {})).repaired).toBeUndefined();
   });
 
   it("nothing when the balance and the record come out the same (apart from the time taken)", async () => {
@@ -93,5 +105,24 @@ describe("rebalanceBundle refuses", () => {
     expect((await reverify(bundle, {})).codes).toEqual(["human.boss_hard"]);
     next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
     expect((await reverify(bundle, {})).ok).toBe(false);
+  });
+});
+
+describe("reverify repairs a stored open world before it verifies", () => {
+  it("an open world whose win is not its finale is verified, and returned, with the finale as its win", async () => {
+    const open = parseSpec(structuredClone(Object.values(FIXTURES).find((s) => s.open)!));
+    const finale = open.quests.find((q) => q.mission?.kind === "finale")!;
+    const other = open.quests.find((q) => q.id !== finale.id)!;
+    const broken: GameSpec = { ...open, win: { ...open.win, kind: "quest", ref: other.id } };
+    let seen: GameSpec | undefined;
+    next.spec = (s) => ((seen = s), s);
+    next.report = report({ human: undefined, playtests: [{ outcome: "won", questsDone: open.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]] });
+    const re = await reverify({ ...bundle, spec: broken, balance: {} }, {});
+    next.spec = undefined;
+    // Verification got the repaired spec, not the stored one.
+    expect(seen!.win.ref).toBe(finale.id);
+    expect(re.ok).toBe(true);
+    expect(re.bundle!.spec.win.ref).toBe(finale.id);
+    expect(re.repaired?.length).toBeGreaterThan(0);
   });
 });

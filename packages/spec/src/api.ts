@@ -206,7 +206,11 @@ export interface StartJobRequest {
  * call, and it is not one of the game's revisions.
  */
 export interface SaveControlsRequest {
-  editToken: string;
+  /**
+   * Sent in the `x-edit-token` header; a body value is ignored (code review 5: the token stays
+   * out of logged request bodies and URLs). Optional and kept only so older callers still type.
+   */
+  editToken?: string;
   /** Sparse, as `GameSpec.controls`; an empty object puts the game back on the engine's defaults. */
   controls: import("./controls").ControlsSpec;
 }
@@ -298,6 +302,8 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /** Once done: the visual plan's coverage report (PipelineOutput.visuals). Absent for jobs made before it. */
+  visuals?: import("./visuals").VisualCoverage;
   /**
    * What the game reused from published games that are close to it (art that worked, proven
    * combinations), in plain words for the progress screen. Absent when nothing was close enough.

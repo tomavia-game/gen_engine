@@ -6,6 +6,7 @@ import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon } from "./common";
+import { itemIconRef } from "../../assets/stateLook";
 
 const PATHS = {
   map: "M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14",
@@ -61,10 +62,12 @@ export { MARKER_STYLES };
 export function OwItemIcon({ item }: { item: string }): ReactElement {
   const { assets, spec } = useHud();
   const it = spec.items.find((i) => i.id === item);
+  // The same choice the world's pickups and the HUD's ItemIcon make (assets/stateLook.ts).
+  const ref = itemIconRef(spec, item);
   // Gun pickups have no art of their own and resolve to ammo; draw the weapon instead.
-  if (it?.kind === "weapon" && it.ref) return <WeaponIcon id={it.ref} />;
+  if (ref.kind === "weapon") return <WeaponIcon id={ref.ref} />;
   // Block items have no icon: a cube of the block's texture, or its prop (stations, placeables, plants).
-  if (it?.kind === "block" && it.ref) return <BlockIcon block={it.ref} />;
+  if (ref.kind === "block") return <BlockIcon block={ref.ref} />;
   const img = resolveSlot(assets, `item:${item}`);
   if (img) return <SpriteImg img={img} />;
   switch (it?.kind) {

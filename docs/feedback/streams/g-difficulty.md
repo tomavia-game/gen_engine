@@ -206,7 +206,7 @@ What it says: the scripted person deals about 11 to 12 damage a second on both v
 - **The person's clock is not the game's clock.** Timers inside the model used simulation ticks, which restart on every attempt; later attempts never attacked. They use the person's own count of ticks played.
 - **A missed jump must not change the route.** Keeping the state after a mistimed jump left the bot in places its navigator could not leave (a false softlock on Emberwake's climb). A miss now costs the time of the fall and a retry; after five misses of one jump it is reported (`human.jump_tight`) and then made. The health a fall would cost is not counted.
 - **Learning single warnings does not show between attempts**: all seven of Metastable's patterns present as two warning shapes, seen a dozen times within the first attempt. What carries over is knowledge of the fight as a whole (`Human.edge`, per attempt at that boss), acting on hit timing, movement lateness, reactions and the choice of a way out. Shipped boss, average player, mean boss health left by attempt: 42, 38, 38, 25, 32, 14%.
-- **A budget in wall-clock time made results depend on machine load** (two fixture checks failed only while other tests ran). Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`); the clock is a safety four times beyond the nominal budget, and what it cuts is reported as `human.unproven`.
+- **A budget in wall-clock time made results depend on machine load** (two fixture checks failed only while other tests ran). Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`); the clock is an outer limit (20 times the nominal budget, or the time left on the job when the caller gives it), and a boss it cuts is reported as `human.boss_unmeasured`.
 - **The bot offers an attack only every 0.12 s**, so a person's real press gap is the profile's rounded up to the next offer (average 0.33 s becomes about 0.39 s) and a declined chance costs 0.12 s, less than `attackUptime` suggests. Known; the windows were set with it in.
 
 ### Weak, and not done yet
@@ -270,6 +270,39 @@ Decisions:
 - 2026-12-14: the budget is 20 s, not a third of `HUMAN_BUDGET_MS`: one judged boss alone takes 3 to 12 s.
 
 Open: the pipeline's reaction to `human.boss_hard` on an open world (the open repair ladder does not know it yet; the pass runs by default on every open-world verify); per-step pace calibration from H's file; regions outside boss fights are not measured with the profile in open worlds.
+
+### Code review 4 (2026-12-14): what changed, what is modelled, what is deliberate
+
+Fixes on the merged tree (`human/budget.test.ts` holds the first two):
+
+- **A fight chain the budget cut is not judged** (finding 2). `humanFight` marks a chain stopped by the simulated-time purse or the clock (`cut`); `judgeBoss` judges complete chains only and says how many (`HumanBossResult.judged`); with none complete the boss is `unproven` and the issue is `human.unproven` with the numbers, never `human.boss_hard`. A purse overshoot is charged to the bosses that follow.
+- **The creator's line says "finished" only after a won playthrough** (finding 3). Otherwise it says what happened ("... beat X on the second try in a test fight, but gave up on X after 6 tries when playing the whole game"; "... the whole game was not played through as that player for lack of time"). A playthrough that was lost, stuck or skipped makes `report.human.verdict` at least `unproven`, so nothing is borrowed from that game as proven.
+- **Time** (findings 6 and 7). The stage's outer clock comes from the caller (`HumanOptions.clockMs`; the pipeline passes the time left on the job's deadline plus half the ladder's grace, at least 8 s), and is never more than 20 times the nominal budget (240 s). The whole playthrough is clock-gated in every case. `human.boss_unmeasured` (the clock ran out before or while a boss was fought) is a warning: the verdict is `unproven`, and no model repair or simplification rung is spent on it. Steering the clock cut short keeps the last complete measurement and says so. `REGIONAL_BUDGET.fullVerifyMs` is 30 s (was 20 s).
+- **Measured cost** over the stored regional games (`packages/verify/scripts/human-cost.ts`, 9 games, the stage ran on the 6 that pass the earlier stages; build machine, idle): stage median 3.6 s, worst 28.7 s (a boss rush with four bosses); whole verify median 4.4 s, worst 37.2 s.
+- **Region easing** (finding 8): once per enemy per run (the strongest easing any of its regions asks for, never the product), not below a multiplier of 0.35 (an absolute floor on the multiplier, not a share of what it was), the message states the final multiplier and that the game was not played again with it. A hard region makes the whole verdict `unproven`, not `hard`.
+- **The sheet's help** (finding 10) is true for every game: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." For an open world on this milestone that means the bot plays every story mission with the level's settings; the human profile's pass for open worlds is not on by default yet (`HumanOptions.open`).
+- **`PIPELINE_HUMAN=0`** (finding 12) is read from the host's environment in the pipeline's verify call; `process.env` remains the fallback for scripts.
+
+What the shop fix and the region easing depend on: both happen only when the profile's whole playthrough ran and (for shops) was won. When the clock skipped it, the report says so and neither is applied.
+
+**What the model does and does not do** (finding 9):
+
+| The owner's words | Modelled | Not modelled |
+|---|---|---|
+| getting used to the controls | timing error and wrong presses are higher in the first minutes and for the first uses of each button, and fall with use | rebinding, or a control scheme that is itself confusing |
+| not understanding the next step | time: reading each new instruction and line of dialogue, looking around and sometimes setting off the wrong way in a place not seen before | misunderstanding: the person always follows the engine's guide in the end; a wrong reading of an instruction is not simulated |
+| a delay at each step | late starts and reversals, a person's press rate, pauses | |
+| not playing perfectly | mistimed and wrong presses, lapses, panic at low health, a second-best dodge, learning a fight over attempts | a missed jump costs time and a retry, not health or a life (a deadly jump only warns: `human.jump_tight`) |
+| limited patience | tries per boss before giving up; the whole game against its stated length (a warning) | `stuckMinutes` is defined and not yet used |
+
+**Ways a game too hard for people can still ship, and which are deliberate:**
+
+1. *The profile's whole playthrough was lost although the test fights passed.* Ships with `human.stuck` (a warning), verdict `unproven`, and a line that says what happened. Deliberate for now: the fights are measured on three seeds and the playthrough on one, so the playthrough alone is not treated as proof the game is broken. My recommendation for Milestone 2: send it back to the ladder's boss rung when the playthrough lost at a boss whose fights leaned hard, and keep it a warning otherwise; decide with round B's games.
+2. *A boss the main playthrough never met.* Not measured. Not deliberate: issue #54, being fixed (`human.boss_unmet`, measured from an injected situation).
+3. *The stage is skipped when earlier stages left errors.* Deliberate: such a game does not ship as it is; the ladder changes it and it is verified again.
+4. *Open worlds.* The human pass is opt-in on this milestone, so an open world's bosses are balanced for the mid-skill bot as before. Not the end state: the pass with a simulated-time budget is ready for Milestone 2.
+
+Stream E's revisions: a per-boss "harder" is to be accepted only when `checkBossFight` passes for the game's difficulty; the function is exported from `@gen/verify`, and E's production call arrives with E's own hand-in (it is not in this tree).
 
 ### Decisions
 

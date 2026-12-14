@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTROL_ACTIONS, CONTROL_DEFAULTS, CONTROL_PRESETS, ControlsSpec, applyPreset, assignInput, boundActions, changedActions, clearInput,
-  controlActions, controlIssues, controlKind, controlKindOfAnswers, controlsEmpty, controlsSummary, fitControls, inputLabel, inputLabels, matchingPreset,
-  mergeControls, presetControls, reservedInput, resolveControls, setBinding, sparseControls, validInput,
+  controlAction, controlActions, controlIssues, controlKind, controlKindOfAnswers, controlsEmpty, controlsSummary, fitControls, inputLabel, inputLabels, matchingPreset,
+  mayHoldTogether, mergeControls, presetControls, reservedInput, resolveControls, setBinding, shareContext, sparseControls, validInput,
   type ControlDevice, type ControlKind,
 } from "./controls";
 import { FIXTURES } from "./fixtures";
@@ -121,7 +121,9 @@ describe("issues", () => {
     expect(codes("open", {})).toEqual([]);
     expect(codes("open", { keyboard: { jump: ["Space"] } })).toEqual([]);
     expect(codes("open", { keyboard: { attack: ["KeyT", "Mouse0"] } })).toEqual(["conflict"]);
-    expect(codes("open", { gamepad: { option: ["Y"], option2: ["X"], attack: ["Y", "RT"], special: ["X"] } })).toEqual([]);
+    // Place a block came along when it got a row of its own (design review 15); a set stored before keeps meaning the same.
+    expect(codes("open", { gamepad: { option: ["Y"], option2: ["X"], attack: ["Y", "RT"], special: ["X"], place: ["Y", "RT"] } })).toEqual([]);
+    expect(fitControls("open", { gamepad: { option: ["Y"], option2: ["X"], attack: ["Y", "RT"], special: ["X"] } }).gamepad?.place).toEqual(["Y", "RT"]);
     expect(codes("side", { keyboard: { dash: ["Space"] } })).toEqual(["conflict"]);
   });
 
@@ -256,6 +258,129 @@ describe("the spec field", () => {
     const s = controlsSummary("side", { keyboard: { jump: ["KeyZ"] } }, { gamepad: { dash: ["A"], jump: ["B"] }, touch: { stick: "right" } });
     expect(s).toEqual({ kind: "side", game: { keyboard: ["jump"], gamepad: [], touch: false }, player: { keyboard: [], gamepad: ["jump", "dash"], touch: true } });
     expect(JSON.stringify(s)).not.toContain("KeyZ");
+  });
+});
+
+describe("contexts: on foot, in a vehicle, in build mode (design review 15)", () => {
+  const ctx = (id: string) => controlAction(id)!.contexts;
+  const codes = (c: ControlsSpec) => controlIssues("open", c).map((i) => i.code);
+
+  it("says where each action is live", () => {
+    for (const a of CONTROL_ACTIONS) expect(a.contexts.length, a.id).toBeGreaterThan(0);
+    for (const id of ["interact", "dash", "jump", "sneak"]) expect(ctx(id), id).toEqual(["foot", "build"]);
+    for (const id of ["exit", "handbrake", "horn", "accelerate", "brake", "steer_left", "steer_right"]) expect(ctx(id), id).toEqual(["vehicle"]);
+    for (const id of ["place", "mine"]) expect(ctx(id), id).toEqual(["build"]);
+    for (const id of ["attack", "secondary"]) expect(ctx(id), id).toEqual(["foot", "vehicle"]);
+    for (const id of ["move_up", "special", "item", "reload", "next", "prev", "option", "option2", "map", "craft", "inventory", "build", "help", "pause", "view", "camera_left", "camera_right"]) {
+      expect(ctx(id), id).toEqual(["foot", "vehicle", "build"]);
+    }
+  });
+
+  it("gives Get out, Handbrake, Horn, Place and Mine rows of their own on today's keys; driving keeps following Move", () => {
+    const k = CONTROL_DEFAULTS.open.keyboard;
+    const p = CONTROL_DEFAULTS.open.gamepad;
+    expect(k.exit).toEqual(k.interact);
+    expect(k.handbrake).toEqual(k.dash);
+    expect(k.horn).toEqual(["KeyG"]);
+    expect(k.place).toEqual(k.attack);
+    expect(k.mine).toEqual(k.secondary);
+    expect(p.exit).toEqual(p.interact);
+    expect(p.handbrake).toEqual(["B"]);
+    expect(p.horn).toEqual(["RS"]);
+    expect(p.place).toEqual(p.attack);
+    expect(p.mine).toEqual(p.secondary);
+    for (const id of ["exit", "handbrake", "horn", "place", "mine"]) {
+      const a = controlAction(id)!;
+      expect(a.follows, id).toBeUndefined();
+      expect(a.rebind, id).toEqual(["keyboard", "gamepad"]);
+      expect(a.required, id).toEqual(["open"]);
+    }
+    for (const id of ["accelerate", "brake", "steer_left", "steer_right"]) expect(controlAction(id)!.follows, id).toBeTruthy();
+    expect(boundActions("open", "keyboard").map((a) => a.id)).toEqual(expect.arrayContaining(["exit", "handbrake", "horn", "place", "mine"]));
+    expect(boundActions("side", "keyboard").map((a) => a.id)).not.toContain("exit");
+  });
+
+  it("reports a conflict only between actions that share a context", () => {
+    // E is Talk on foot and Get out in a vehicle; J is Attack and Place.
+    expect(shareContext("open", "interact", "exit")).toBe(false);
+    expect(mayHoldTogether("open", "keyboard", "attack", "place")).toBe(true);
+    expect(codes({})).toEqual([]);
+    // E on Talk and on Dash: both on foot.
+    expect(codes({ keyboard: { dash: ["KeyE"] } })).toEqual(["conflict"]);
+    // A vehicle key on another vehicle key.
+    const both = controlIssues("open", { keyboard: { horn: ["KeyE"] } });
+    expect(both).toHaveLength(1);
+    expect(both[0]).toMatchObject({ code: "conflict", input: "KeyE" });
+    expect([both[0]!.action, both[0]!.other].sort()).toEqual(["exit", "horn"]);
+    // A vehicle key on a key that works everywhere (the map).
+    expect(codes({ keyboard: { exit: ["KeyM"] } })).toEqual(["conflict"]);
+    // Get out moved to O; E is Talk alone.
+    expect(codes({ keyboard: { exit: ["KeyO"] } })).toEqual([]);
+    // Place on a free key is fine; on Talk's key it is not (Talk works in build mode); Mine on Place's key is not.
+    expect(codes({ keyboard: { place: ["KeyO"] } })).toEqual([]);
+    expect(codes({ keyboard: { place: ["KeyE"] } })).toEqual(["conflict"]);
+    expect(codes({ keyboard: { mine: ["KeyJ"] } })).toEqual(["conflict"]);
+    // A side view game is all on foot: nothing changes there.
+    expect(shareContext("side", "interact", "exit")).toBe(true);
+    expect(controlIssues("side", { keyboard: { dash: ["KeyE"] } }).map((i) => i.code)).toEqual(["conflict"]);
+  });
+
+  it("needs a key for each of the five, and the pad's triggers stay the pedals", () => {
+    expect(codes({ keyboard: { exit: [] } })).toEqual(["unbound"]);
+    expect(codes({ gamepad: { horn: [] } })).toEqual(["unbound"]);
+    expect(codes({ gamepad: { exit: ["RT"] } })).toContain("reserved");
+    // Off the right stick: the horn and the camera button are no longer on one button.
+    expect(codes({ gamepad: { horn: ["LB"] } })).toEqual(["conflict"]);
+    expect(codes({ gamepad: { horn: ["Up"], craft: ["RB"], next: ["LB"], prev: [] } })).toEqual([]);
+    expect(codes({ gamepad: { horn: ["Left"], reload: ["LB"], prev: [] } })).toEqual([]);
+  });
+
+  it("assigning swaps only with an action live at the same time", () => {
+    // Get out takes O: nothing else moves.
+    let c = assignInput("open", {}, "keyboard", "exit", 0, "KeyO");
+    expect(c).toEqual({ keyboard: { exit: ["KeyO"] } });
+    // Get out takes J (Attack's, also live in a vehicle): Attack cannot take E, which Get out
+    // gave up (Talk has it on foot), so it keeps the mouse; Place keeps J, never live with Get out.
+    c = assignInput("open", {}, "keyboard", "exit", 0, "KeyJ");
+    const r = resolveControls("open", c).keyboard;
+    expect(r.exit).toEqual(["KeyJ"]);
+    expect(r.attack).toEqual(["Mouse0"]);
+    expect(r.place).toEqual(["KeyJ", "Mouse0"]);
+    expect(controlIssues("open", c)).toEqual([]);
+    // Talk takes G (Jump's and the horn's): Jump swaps to E, the horn keeps G.
+    c = assignInput("open", {}, "keyboard", "interact", 0, "KeyG");
+    expect(resolveControls("open", c).keyboard.horn).toEqual(["KeyG"]);
+    expect(resolveControls("open", c).keyboard.jump).toEqual(["KeyE", "Space"]);
+    expect(controlIssues("open", c)).toEqual([]);
+  });
+
+  it("reads a set stored before the split as it was meant", () => {
+    // Talk moved to O and Use item put on E: Get out followed Talk to O then, so it goes there.
+    const old: ControlsSpec = { keyboard: { interact: ["KeyO"], item: ["KeyE"] } };
+    expect(codes(old)).toEqual(["conflict"]);
+    const fit = fitControls("open", old);
+    expect(fit).toEqual({ keyboard: { interact: ["KeyO"], item: ["KeyE"], exit: ["KeyO"] } });
+    expect(controlIssues("open", fit)).toEqual([]);
+    // Jump moved to N and G given to Use item: the horn was N then.
+    expect(fitControls("open", { keyboard: { jump: ["KeyN", "Space"], item: ["KeyG"] } }).keyboard).toEqual({ jump: ["KeyN", "Space"], item: ["KeyG"], horn: ["KeyN"] });
+    // A set that names none of the five and clashes with none is kept as it is.
+    expect(fitControls("open", { keyboard: { interact: ["KeyO"] } })).toEqual({ keyboard: { interact: ["KeyO"] } });
+  });
+
+  it("presets move the five with the rows they came from", () => {
+    const left = resolveControls("open", presetControls("left_handed", "open")).keyboard;
+    expect(left.exit).toEqual(left.interact);
+    expect(left.place).toEqual(left.attack);
+    expect(left.mine).toEqual(left.secondary);
+    expect(left.horn).toEqual(["KeyN"]);
+    const arrows = resolveControls("open", presetControls("arrows", "open")).keyboard;
+    expect(arrows.place).toEqual(arrows.attack);
+    expect(arrows.mine).toEqual(arrows.secondary);
+    const pad = resolveControls("open", presetControls("pad_swapped", "open")).gamepad;
+    expect(pad.exit).toEqual(["B"]);
+    expect(pad.handbrake).toEqual(["A"]);
+    expect(pad.place).toEqual(["Y", "RT"]);
+    expect(pad.horn).toEqual(["RS"]);
   });
 });
 

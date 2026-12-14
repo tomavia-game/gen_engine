@@ -21,6 +21,8 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planChanges?: string[];
   /** A revision job's lock token (revise/lock.ts), given back by the worker when the job ends. */
   revisionLock?: number;
+  /** A revision job gave its edit back when it ended (revise/count.ts); written in the job's one ending write. */
+  revisionRefunded?: boolean;
   /**
    * The controls set on the design sheet (StartJobRequest.controls), checked at start and
    * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
@@ -47,8 +49,8 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   updatedAt?: number;
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
   history?: { version: number; at: number; reason: string }[];
-  /** Published revisions (docs/feedback/streams/e-revise.md). Shown only to the edit-token holder as GameRecord.revisions. */
-  revisions?: { used: number; history: RevisionEntry[] };
+  /** Counted edit prompts (docs/feedback/streams/e-revise.md): the history. `used` is only on records from before the count moved to the counter `revused#<id>` (revise/end.ts); read it through `editsUsed`. Shown only to the edit-token holder as GameRecord.revisions. */
+  revisions?: { used?: number; history: RevisionEntry[] };
   /** The revision job running now, if any; reported as revisions.activeJobId while it runs. */
   revisingJobId?: string;
 }
@@ -76,12 +78,42 @@ export interface TelemetryMeta {
 export const TELEMETRY_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Sort key of a telemetry batch: arrival time in ms, zero-padded to 13 digits, then 8 random
- * base32 characters so two batches in the same millisecond do not collide. Fixed length, so
- * string order is arrival order; both adapters use it, so a cursor works on either.
+ * The arrival time a stored batch keeps: whole minutes (code review 3, m9). With the batch's
+ * own `t` (seconds since its session began) a millisecond arrival time would date a play to the
+ * second and could be joined with edge logs; the aggregates never need more than the day.
+ */
+export const TELEMETRY_TIME_UNIT_MS = 60_000;
+
+/** An arrival time truncated to its UTC minute, as every stored batch (key, record, ttl) keeps it. */
+export function telemetryMinute(receivedAt: number): number {
+  const ms = Math.max(0, Math.floor(receivedAt));
+  return ms - (ms % TELEMETRY_TIME_UNIT_MS);
+}
+
+/**
+ * Sort key of a telemetry batch: the arrival time truncated to the minute, in ms zero-padded to
+ * 13 digits, then `#` and 8 random base32 characters (40 bits; the adapters also refuse to
+ * overwrite an existing key, so a collision inside one minute draws a new suffix instead of
+ * losing a batch). Both adapters use it, so a cursor works on either.
+ *
+ * Ordering, which the export's cursor relies on (packages/telemetry/src/aggregate/export.ts):
+ * keys order by minute, and inside one minute in no particular order. That is safe because the
+ * cursor never passes a batch younger than the settle window, measured on the truncated
+ * `receivedAt`. A batch written after an export passed key `T#x` has a minute later than T as
+ * long as settle >= one minute (the width of a truncated minute) + the longest time between
+ * the route reading its clock and the item landing (the API function's timeout, 30 s) + clock
+ * skew between the writing instance and the exporter. The aggregator's own default (two
+ * minutes) leaves 30 s for skew between NTP-synced machines; the export script passes three
+ * minutes, leaving 90 s, and never less than 90 s against AWS (exportSettleMs in
+ * telemetryExport.ts). Everything in the same minute is then complete before any of it is
+ * passed, so its order inside the minute does not matter.
+ *
+ * Keys written before this change hold the arrival to the millisecond (`<13-digit ms>#<8>`).
+ * They have the same width and the same 13-digit time prefix, so plain string order still sorts
+ * old and new keys by time; the listing reports their `receivedAt` truncated to the minute too.
  */
 export function telemetryKey(receivedAt: number): string {
-  return `${String(Math.max(0, Math.floor(receivedAt))).padStart(13, "0")}#${newId(8)}`;
+  return `${String(telemetryMinute(receivedAt)).padStart(13, "0")}#${newId(8)}`;
 }
 
 /** The play-data aggregates as the export last stored them (Storage.putPlayData). */

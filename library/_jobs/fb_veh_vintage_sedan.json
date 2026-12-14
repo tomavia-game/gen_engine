@@ -1,0 +1,123 @@
+{
+ "job": "fb_veh_vintage_sedan",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_sedan",
+   "kind": "vehicle",
+   "name": "Vintage Sedan",
+   "tags": [
+    "vintage",
+    "sedan",
+    "vehicle",
+    "car",
+    "period",
+    "civilian",
+    "noir",
+    "green",
+    "dark",
+    "1930s",
+    "door",
+    "saloon",
+    "long",
+    "bonnet",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s four-door saloon car with a long bonnet, round separate headlamps, running boards, a spare wheel on the back and dark green paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_sedan.webp",
+   "w": 1728,
+   "h": 301,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 179,
+      "h": 300,
+      "px": 90,
+      "py": 300
+     },
+     {
+      "x": 181,
+      "y": 0,
+      "w": 302,
+      "h": 301,
+      "px": 151,
+      "py": 301
+     },
+     {
+      "x": 485,
+      "y": 94,
+      "w": 377,
+      "h": 207,
+      "px": 189,
+      "py": 207
+     },
+     {
+      "x": 864,
+      "y": 39,
+      "w": 292,
+      "h": 262,
+      "px": 146,
+      "py": 262
+     },
+     {
+      "x": 1158,
+      "y": 18,
+      "w": 183,
+      "h": 283,
+      "px": 92,
+      "py": 283
+     }
+    ],
+    "top": [
+     {
+      "x": 1343,
+      "y": 134,
+      "w": 385,
+      "h": 167,
+      "px": 193,
+      "py": 84
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 179,
+      "h": 300,
+      "px": 90,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 87,
+   "hueShare": 0.513,
+   "colors": [
+    "#48573b",
+    "#2c3723",
+    "#757a57",
+    "#17160d",
+    "#988876"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_sedan#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:13.276Z"
+}

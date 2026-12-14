@@ -8,34 +8,32 @@
  * coverage test and the pipeline's visual plan both read it, so "covered" means the same
  * thing in both.
  *
- * Pure data and pure helpers. Additive: a bundle made before this file existed has none of
+ * A vehicle's stage is read with `damageStage` (destruction.ts, stream C): intact, dented,
+ * smoking, burning, wreck. This file never derives it a second way.
+ *
+ * Pure data. Additive: a bundle made before this file existed has none of
  * the state slots and every state then falls to its stand-in.
  */
-import { Flag, type EntityView } from "./sim";
-
-/** Share of health at which a vehicle starts to smoke, and at which flames show. Looks only: no behaviour hangs on these. */
-export const VEHICLE_VISUAL = {
-  smokeAt: 0.5,
-  fireAt: 0.25,
-} as const;
-
-/** What a vehicle looks like right now, worst first when several hold. */
-export type VehicleVisualState = "intact" | "damaged" | "critical" | "burning" | "wreck";
+import { damageStage, type DamageStage } from "./destruction";
+import type { EntityView } from "./sim";
+import { VEHICLE } from "./tuning";
 
 /**
- * A vehicle's visual state from its view alone, so every renderer agrees and games
- * published before this round show damage with no new sim state.
- * `wreck`: the hulk left after the blast (`anim: "dead"`). `burning`: the fuse (`Flag.Wrecking`).
+ * @deprecated Use `damageStage` (destruction.ts). Kept because it was exported for an hour on
+ * 2026-12-14 and the contract is additive. It IS `damageStage`: one derivation of a vehicle's
+ * damage, stream C's, with the thresholds in `VEHICLE.stage` and the wreck read from `Flag.Wrecked`.
  */
-export function vehicleVisualState(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">): VehicleVisualState {
-  if (e.anim === "dead") return "wreck";
-  if (e.flags & Flag.Wrecking) return "burning";
-  if (e.maxHp <= 0) return "intact";
-  const k = e.hp / e.maxHp;
-  if (k <= VEHICLE_VISUAL.fireAt) return "critical";
-  if (k <= VEHICLE_VISUAL.smokeAt) return "damaged";
-  return "intact";
-}
+export const vehicleVisualState = (e: Pick<EntityView, "hp" | "maxHp" | "flags">): DamageStage => damageStage(e);
+/** @deprecated The same value as `DamageStage`. */
+export type VehicleVisualState = DamageStage;
+/**
+ * @deprecated Read `VEHICLE.stage`. These are that table's numbers under the old names (smoke began
+ * at what is now `dented`, flames at what is now `smoking`); nothing in the engine reads them.
+ */
+export const VEHICLE_VISUAL = {
+  get smokeAt(): number { return VEHICLE.stage.dented; },
+  get fireAt(): number { return VEHICLE.stage.smoking; },
+} as const;
 
 /** Size classes that share one wreck. A mount is an animal and has none. */
 export type WreckClass = "car" | "heavy" | "bike" | "boat" | "cart" | "hover";
@@ -51,9 +49,30 @@ export const WRECK_CLASS_OF: Record<string, { cls: WreckClass; legacy: "car" | "
   hover: { cls: "hover", legacy: "car" },
 };
 
+/**
+ * District styles whose roads carry lane paint and zebra crossings: the modern, engineered ones.
+ * A village's dirt road, an old town's lane, a park path and every wild style are bare
+ * (a medieval village drawn with white lane dashes was a study finding).
+ */
+export const PAINTED_ROAD_STYLES: ReadonlySet<string> = new Set(["downtown", "residential", "industrial", "harbor"]);
+
 /** Game-wide effects a bundle may carry art for (`slot.fx`). Every one has a procedural stand-in in each renderer. */
 export const FX_NAMES = ["explosion", "fire", "smoke", "debris_metal", "debris_wood", "debris_stone", "scorch", "water_blast"] as const;
 export type FxName = (typeof FX_NAMES)[number];
+
+/**
+ * The effects whose painted art a renderer really draws, by kind of game. This is the one list:
+ * the open-world renderers preload exactly these slots, and the pipeline resolves and counts as
+ * "matched" only these. Every other effect is drawn by its procedural stand-in whatever the
+ * library holds, and the visual plan reports it as that (code review 5, f2). Add a name here in
+ * the same change that makes a renderer draw its art.
+ */
+export const DRAWN_FX: { readonly open: readonly FxName[]; readonly regional: readonly FxName[] } = {
+  open: ["explosion", "debris_metal", "scorch"],
+  regional: [],
+};
+/** The painted effects the renderers of this kind of game draw. */
+export const drawnFx = (open: boolean): readonly FxName[] => (open ? DRAWN_FX.open : DRAWN_FX.regional);
 
 /** How the runtime stands in for a state when the bundle has no art for it. */
 export type StandIn =
@@ -85,11 +104,48 @@ export interface VisualStateDef {
  * (packages/pipeline/src/visuals) lists which rows a spec can reach.
  */
 export const VISUAL_STATES: readonly VisualStateDef[] = [
-  { id: "vehicle.damaged", family: "vehicle", state: "damaged", shows: "Grey smoke from the engine end.", fx: ["smoke"], standIn: "procedural" },
-  { id: "vehicle.critical", family: "vehicle", state: "critical", shows: "Dark smoke, small flames and sparks.", fx: ["smoke", "fire"], standIn: "procedural" },
+  { id: "vehicle.dented", family: "vehicle", state: "dented", shows: "Light grey smoke from the engine end.", fx: ["smoke"], standIn: "procedural" },
+  { id: "vehicle.smoking", family: "vehicle", state: "smoking", shows: "Dark smoke, sparks and at most a small flicker of flame.", fx: ["smoke"], standIn: "procedural" },
   { id: "vehicle.burning", family: "vehicle", state: "burning", shows: "The body chars in place, large flames, a smoke column.", fx: ["fire", "smoke"], standIn: "char" },
   { id: "vehicle.explode", family: "vehicle", state: "explode", shows: "Flash, fireball, shock ring, debris, rising smoke, shake.", fx: ["explosion", "debris_metal", "smoke"], standIn: "procedural" },
   { id: "vehicle.wreck", family: "vehicle", state: "wreck", shows: "A burnt, crumpled hulk in the vehicle's heading on a scorch mark.", fx: ["scorch", "smoke"], standIn: "char" },
+  // Added by the visual plan (stream B, P5). Each stand-in was checked against render2d and render3d
+  // (which the open-world layers share for entities and effects); rows the runtime does not yet show
+  // everywhere are listed in docs/PIPELINE.md ("The visual plan") as runtime gaps.
+  /** A bomb, a lobbed shot, an exploder, a bomb_lob or rain pattern, a behaviour's `explode` step. */
+  { id: "world.explosion", family: "world", state: "explosion", shows: "Flash, fireball, shock ring and smoke where the blast lands.", fx: ["explosion", "smoke"], standIn: "procedural" },
+  /** A breakable or pylon destroyed, or a weak wall tile broken by a blast or a ground pound. */
+  { id: "object.broken", family: "object", state: "broken", shows: "The object bursts into debris and dust and is gone.", fx: ["debris_wood"], standIn: "procedural" },
+  { id: "object.open", family: "object", state: "open", shows: "A chest or door stands open.", fx: [], standIn: "frame" },
+  { id: "object.closed", family: "object", state: "closed", shows: "A chest or door stands shut.", fx: [], standIn: "frame" },
+  { id: "object.on", family: "object", state: "on", shows: "A switch, plate, torch, beam or jet is on (lit, pressed, firing).", fx: [], standIn: "frame" },
+  { id: "object.off", family: "object", state: "off", shows: "A switch, plate, torch, beam or jet is off.", fx: [], standIn: "frame" },
+  /** Open worlds: a block being chopped, mined or dug. */
+  { id: "block.cracked", family: "block", state: "cracked", shows: "Cracks deepen on the block with each hit, with a ring that fills toward the break.", fx: [], standIn: "procedural" },
+  { id: "block.mined", family: "block", state: "mined", shows: "The block breaks into chips and dust and is gone; a felled tree falls.", fx: ["debris_stone"], standIn: "procedural" },
+  { id: "enemy.hurt", family: "enemy", state: "hurt", shows: "A white flash and a recoil when hit.", fx: [], standIn: "frame" },
+  { id: "enemy.tell", family: "enemy", state: "tell", shows: "The wind-up before an attack: a pulsing tint, then the telegraph.", fx: [], standIn: "frame" },
+  { id: "enemy.dead", family: "enemy", state: "dead", shows: "The body fades out in a burst of light and dust.", fx: [], standIn: "frame" },
+  { id: "enemy.burning", family: "enemy", state: "burning", shows: "Orange tint and small flames while fire burns it.", fx: ["fire"], standIn: "tint" },
+  { id: "enemy.chilled", family: "enemy", state: "chilled", shows: "Pale blue tint while ice slows it.", fx: [], standIn: "tint" },
+  { id: "enemy.poisoned", family: "enemy", state: "poisoned", shows: "Green tint and rising drops while poison hurts it.", fx: [], standIn: "tint" },
+  { id: "enemy.shocked", family: "enemy", state: "shocked", shows: "A stunned wobble after an electric hit.", fx: [], standIn: "frame" },
+  { id: "boss.hurt", family: "boss", state: "hurt", shows: "A white flash when hit.", fx: [], standIn: "frame" },
+  { id: "boss.tell", family: "boss", state: "tell", shows: "The wind-up before each attack, with its telegraph.", fx: [], standIn: "frame" },
+  { id: "boss.dead", family: "boss", state: "dead", shows: "A large burst, a shake and the body fading out.", fx: [], standIn: "frame" },
+  /** A boss with more than one phase. */
+  { id: "boss.phase", family: "boss", state: "phase", shows: "A white flash and a shake as the next phase begins.", fx: [], standIn: "procedural" },
+  /** The `enrage` pattern. */
+  { id: "boss.enraged", family: "boss", state: "enraged", shows: "A pulsing red tint while enraged.", fx: [], standIn: "tint" },
+  { id: "boss.burning", family: "boss", state: "burning", shows: "Orange tint and small flames while fire burns it.", fx: ["fire"], standIn: "tint" },
+  { id: "boss.chilled", family: "boss", state: "chilled", shows: "Pale blue tint while ice slows it.", fx: [], standIn: "tint" },
+  { id: "boss.poisoned", family: "boss", state: "poisoned", shows: "Green tint and rising drops while poison hurts it.", fx: [], standIn: "tint" },
+  { id: "player.hurt", family: "player", state: "hurt", shows: "A red screen flash, sparks, a shake and a flicker while invulnerable.", fx: [], standIn: "frame" },
+  { id: "player.dead", family: "player", state: "dead", shows: "The hero fades out; a ring shows where they come back.", fx: [], standIn: "frame" },
+  { id: "player.burning", family: "player", state: "burning", shows: "Orange tint and small flames while fire burns the hero.", fx: ["fire"], standIn: "tint" },
+  { id: "player.chilled", family: "player", state: "chilled", shows: "Pale blue tint while ice slows the hero.", fx: [], standIn: "tint" },
+  { id: "player.poisoned", family: "player", state: "poisoned", shows: "Green tint and rising drops while poison hurts the hero.", fx: [], standIn: "tint" },
+  { id: "player.shocked", family: "player", state: "shocked", shows: "The hero is stunned for a moment after an electric hit.", fx: [], standIn: "frame" },
 ];
 
 /** What the visual plan found for one game. Small and typed: the evals read it as a metric. */
@@ -108,4 +164,67 @@ export interface VisualCoverage {
   items: { state: string; subject: string; how: "matched" | "derived" | "generated" | "missing"; slot?: string }[];
   /** Milliseconds the plan took. */
   ms?: number;
+  /**
+   * The base art of every entity slot the asset stage resolved, as it really ended up (docs/PIPELINE.md,
+   * "The visual plan"). Absent in reports made before it.
+   */
+  base?: VisualBaseCoverage;
+  /** State images (PIPELINE_STATE_IMAGES): the states that earned an image made for this game, and what became of each. */
+  stateImages?: VisualStateImage[];
+  /**
+   * The owner's question, answered: slots and states that need art made for this game and did not get it
+   * (base slots `poor`, `wrong_kind` or `none`, plus states that earned an image but did not get one).
+   */
+  needsNewArt?: number;
+  /** Images made for this game that the bundle uses: generated base sprites and state images. */
+  madeNewArt?: number;
+}
+
+/** How one entity slot's base art is covered. */
+export type VisualBaseHow =
+  /** A library asset that fits. */
+  | "matched"
+  /** A library asset that fits badly (weak text match or missing role), kept because no image was made. */
+  | "poor"
+  /** A library asset of another kind of thing than the spec says (a police officer drawn as a kobold, a hover-bike as a car, a goat as a horse). Worse than poor. */
+  | "wrong_kind"
+  /** A sprite made for this game (`gen:` id). */
+  | "generated"
+  /** A sprite made for a similar game and reused (`ref:` id). */
+  | "reused"
+  /** Unresolved: the runtime draws a placeholder shape. */
+  | "none";
+
+export interface VisualBaseItem {
+  slot: string;
+  how: VisualBaseHow;
+  /** The look text the slot was searched with. */
+  look: string;
+  /** The asset the bundle uses, when any. */
+  asset?: string;
+  /** Why it is poor, wrong or unresolved, and why no image replaced it ("image cap reached", "never generated for this kind"). */
+  why?: string;
+}
+
+export interface VisualBaseCoverage {
+  matched: number;
+  poor: number;
+  wrong_kind?: number;
+  generated: number;
+  reused: number;
+  none: number;
+  /** The slots that are not `matched`, `generated` or `reused`, most prominent first (at most 40). */
+  items: VisualBaseItem[];
+}
+
+export interface VisualStateImage {
+  /** `VisualStateDef.id`. */
+  state: string;
+  subject: string;
+  /** The base slot the image belongs to. */
+  slot: string;
+  /** made: in the bundle; budget: the image cap or the spend cap was reached; deadline: behind schedule; failed: the image call failed or was refused; off: PIPELINE_STATE_IMAGES is not set. */
+  how: "made" | "budget" | "deadline" | "failed" | "off";
+  /** Where it was written (`<asset id>` frame name), when made. */
+  frame?: string;
 }

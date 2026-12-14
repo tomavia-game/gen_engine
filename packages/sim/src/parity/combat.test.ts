@@ -3,7 +3,7 @@
  * (docs/feedback/research/mechanics-reference.md, section 3). Each `it` is one behaviour,
  * measured by driving the real sim or, where the behaviour is a table, over the whole table.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import {
   ARSENAL, Button, difficultyDamageMul, difficultyHpMul, ENEMY_ATTACK_COOLDOWN, ENEMY_DAMAGE, ENEMY_HP, ENEMY_TELL_TIME, FAIR,
   PLAYER_HP, PROJECTILE_SPEED, t5, TOP, WEAPON_COOLDOWN, WEAPON_DAMAGE, type GameSpec, type SimEvent, type Weapon,
@@ -18,6 +18,13 @@ import { run } from "../testing";
 import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { city, onRoad } from "../open/crime/test-helpers";
 import { crime } from "../open/crime/data";
+
+// The top-view aim assist is built but off by default (FEEL.aimAssistDeg 0) until the bots are re-proven with it:
+// this file measures the built behaviour, so it switches it on for itself.
+const BUILT_AIM = 20;
+let aimWas = 0;
+beforeAll(() => ((aimWas = FEEL.aimAssistDeg), ((FEEL as { aimAssistDeg: number }).aimAssistDeg = BUILT_AIM)));
+afterAll(() => ((FEEL as { aimAssistDeg: number }).aimAssistDeg = aimWas));
 
 /** Reference thresholds (research note section 3.2 and 3.3; [C] community convention, [D] developer, [M] measured). */
 export const COMBAT_REF = {

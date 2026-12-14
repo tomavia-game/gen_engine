@@ -1,0 +1,125 @@
+{
+ "job": "fb_enemy_thistle_hopper",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_thistle_hopper",
+   "kind": "enemy",
+   "name": "Thistle Hopper",
+   "tags": [
+    "thistle",
+    "hopper",
+    "plant",
+    "spiky",
+    "enemy",
+    "meadow",
+    "chaser",
+    "swarm",
+    "green",
+    "purple",
+    "round",
+    "creature",
+    "flower",
+    "monster"
+   ],
+   "desc": "A meadow enemy, a small round creature made of a purple thistle flower head with spiky green leaves for legs and two bright eyes; suits the hopper, chaser, swarm archetypes.",
+   "biomes": [
+    "meadow",
+    "mountain",
+    "sky_islands",
+    "forest",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_thistle_hopper.webp",
+   "w": 1606,
+   "h": 237,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 257,
+      "h": 223,
+      "px": 110,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 259,
+      "y": 13,
+      "w": 257,
+      "h": 224,
+      "px": 80,
+      "py": 224
+     },
+     {
+      "x": 518,
+      "y": 14,
+      "w": 251,
+      "h": 223,
+      "px": 117,
+      "py": 223
+     }
+    ],
+    "tell": [
+     {
+      "x": 771,
+      "y": 0,
+      "w": 233,
+      "h": 237,
+      "px": 102,
+      "py": 237
+     }
+    ],
+    "attack": [
+     {
+      "x": 1006,
+      "y": 21,
+      "w": 328,
+      "h": 216,
+      "px": 115,
+      "py": 216
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1336,
+      "y": 8,
+      "w": 270,
+      "h": 229,
+      "px": 141,
+      "py": 229
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 335,
+   "hueShare": 0.446,
+   "colors": [
+    "#36270b",
+    "#555925",
+    "#a74975",
+    "#76365b",
+    "#ea869a"
+   ],
+   "roles": [
+    "plant",
+    "hopper",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_thistle_hopper#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:41.488Z"
+}

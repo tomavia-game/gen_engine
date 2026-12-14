@@ -155,3 +155,30 @@ Limit found: the progress screen renders the draft off screen and uploads three 
 | | **Total (before dedup)** | **115** | **7** | **27** | **60** | **21** | |
 
 Every game the bots "won" has at least one way it is not the game that was asked for, and five of seven can be finished without their main content. The bots pass because a stage that completes itself is a pass.
+
+### What round B and round C must look for (fixes reported by the streams; issues stay open until seen in a new or replayed game)
+
+| Issue | Stream | Reported fixed in | What to see in a new or replayed game |
+|---|---|---|---|
+| #112 | F | 694f5d84 | The stage list never shows "Writing, casting and painting" running once playtests begin |
+| #113 | F | ae241ad2 | A job started with plan review shows the design stage running with a note while the plan is written |
+| #48 | F | a34e3a11 | A game the ladder changed lists what was lost (opened locks, cut cast, eased fights, renames) |
+| #47 | F | 9cb6512, 2d6edb11 | A failed job shows a sentence for its kind of failure; `GET /api/jobs/:id` carries `failure`; an operator can read the build record |
+| #35 | L | (in progress) | Found in 30 of 34 stored regional games, not three; the fix is an engine rule, so round A's regional games play their second stage for real after the deploy: replay them |
+| controls sheet | D | (in progress) | Summary names the nearest preset ("Arrow keys, 1 change"); the status says where a displaced key went; "R Shift" label |
+| #90, #91 | C | 4cbfe7e, 021dda8 | Woolwind: a ridden goat is "Ride to"; riding over a doorway does not enter. Driving also changed (acceleration, rolling, wall deflection, wrecks stay; chase and first-person cameras follow the car's heading): send handling findings from the real-player pass to C |
+| #49 | D | 90647ec, 96b6384 | A game whose sheet said no fighting ships with no fight or the job fails with a plain sentence; every other unmet promise is one line at the top of `Job.changes` ("You asked for X; the game has Y, because Z"); the shipped report keeps checklist misses as errors. The controls sheet's summary reads "Arrow keys, 1 change", the status names where a displaced key went, with Undo (c7b7c09e) |
+
+### Browser time (10:30 UTC)
+
+The machine's gate allows two headless browsers. Measured speed under software WebGL: 2D 0.27 of real time, 3D open worlds 0.12 to 0.13. One open world needs about 40 wall minutes for five simulated minutes, so the three round A open worlds cannot each have a continuous run to the ending, a stitched pass and a re-run today on one machine. Order chosen, by deadline: (1) the Heat Run "before" car-wreck run, which must finish before the Milestone 1 deploy reaches the site (acceptance row 2.2); (2) the local end-to-end test of the hardened round B runner, which round B waits on; (3) the stitched passes of Fog and Rye and Rain Courier (running); (4) Pearls in the Snow (running), then Woolwind. The queue that would have started Woolwind next was stopped after its current game for (1) and (2). A request to run a third browser outside the gate was refused by the session's permission rules, correctly: the gate is the machine's limit. Round B's real-player passes go to other machines for the same reason.
+
+### State at 11:00 UTC
+
+- **Issues:** 112 filed (#33 to #122 from the written pass; #124 to #145 from the real-player pass), tracking #123, 30 comments on existing issues from the real-player pass. Owners K, L, F, D, G, I, B, C, and nine runtime issues labelled `stream:R` for the lead to route. Six issues closed early by a stream were reopened; an issue closes when its row in `docs/study/2026-12-14/CHECK-AFTER-DEPLOY.md` is ticked.
+- **Root causes:** `docs/study/ROOT-CAUSES.md`, 67 entries covering 68 issues, each with fix, check and rule. Milestone 1 (integration tip d0c4776b) carries 24 fixes whole and 7 in part of 91; the list is the top section of the checklist.
+- **Round A in the real player:** Tick Tock Climb: full playthrough, 37 simulated seconds. The Drowned Archive, Straw Sentinel, Pearls in the Snow: not full (docs say what stopped each: partly the game, partly the script); re-runs with the improved script are queued. Fog and Rye: 305 s continuous by play alone, four quests, ending not reached in the budget; stitched pass running. Rain Courier, Woolwind: queued.
+- **Harness:** `make-web.mjs`, `revise.mjs`, `controls-save.mjs`, `make-round-web.sh`, `keep.sh` (round B, tested end to end against a local site at c48a04a9); `play-live.mjs` with the game's own key bindings, wall-aware walking, hunting in shut rooms, a person-like reaction to telegraphed attacks, real-death counting, a HUD-over-card check, the car-wreck scenario with close-ups; `play-queue.sh`.
+- **Product change handed in:** the "started" signal for the visual check's screenshots (Milestone 1).
+- **Acceptance row 2.2:** the Heat Run "before" record is in `docs/study/2026-12-14/heat-run-wreck/before/`.
+- **Spend:** $12.88 of $88 (the share after $12 moved to stream L).

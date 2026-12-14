@@ -107,6 +107,14 @@ export interface HumanBossResult {
   seconds: number;
   hpLostPct: number;
   verdict: HumanVerdict;
+  /**
+   * True when balance made this fight easier than it was written because the difficulty's profile could not
+   * beat it as written. The creator is told (the report's line): a game asked to be tough that had to be eased
+   * should not pass silently for the game that was asked for.
+   */
+  eased?: boolean;
+  /** Seeds whose chain of attempts ran to its end and was judged; fewer than the seeds asked for when the budget cut some. Absent in older reports. */
+  judged?: number;
 }
 
 export interface HumanRegionResult {
@@ -198,6 +206,11 @@ export interface HumanOptions {
   calibration?: Calibration;
   /** Wall-clock budget for the stage in milliseconds (default HUMAN_BUDGET_MS). What is measured is bounded by `fightSeconds`; the clock only stops a run on a machine several times slower than expected. */
   budgetMs?: number;
+  /**
+   * The most wall-clock milliseconds the stage may take, when the caller knows (the time left on a job's
+   * deadline). The stage never judges by the clock: what it cuts is reported as unproven. Default: the outer limit.
+   */
+  clockMs?: number;
   /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */
   fightSeconds?: number;
   /**

@@ -10,6 +10,7 @@
  *   the multipliers (`withBalance`, no balancing, no side missions or escape probes).
  */
 import type { GameSpec } from "@gen/spec";
+import { checkBossFight as verifyBossFight } from "@gen/verify";
 import { createVerify, staticStage, type StageContext, type VerifyStage } from "@gen/verify";
 import { dyn, worldFor } from "@gen/verify/dynamic/shared";
 import { playthrough } from "@gen/verify/dynamic/playtest";
@@ -57,4 +58,28 @@ export async function confirmBalance(spec: GameSpec, balance: Record<string, num
   if (res) return res;
   const err = r.report.issues.find((i) => i.code === "verify.stage_failed");
   return { won: false, note: err ? err.message.slice(0, 160) : "the confirming playtest did not run" };
+}
+
+/* ------------------------------------------------ one boss, judged for the game's players */
+
+/**
+ * One boss fight judged with the human profile of the game's difficulty (PROFILE_FOR[spec.meta.difficulty],
+ * HUMAN_PASS): stream G's `checkBossFight` from @gen/verify (dynamic/human/check.ts). It is the only judge;
+ * tests may pass their own through RevisionDeps.check.
+ */
+export type BossCheck = Awaited<ReturnType<typeof verifyBossFight>>;
+export type CheckBossFight = (spec: GameSpec, bossId: string, balance: Record<string, number>, o?: { seeds?: number }) => BossCheck | Promise<BossCheck>;
+export const checkBossFight: CheckBossFight = (spec, bossId, balance, o) => verifyBossFight(spec, bossId, balance, o);
+
+/**
+ * Whether a biased boss is fit for the game's players. A harder fight must come out "ok": it
+ * may never leave the window for the game's difficulty. An easier fight is always fit: it can
+ * only help, and a boss that is still judged "hard" after it was eased is no worse than the
+ * one the game has now (refusing would keep the harder boss). A fight that could not be
+ * measured (an open world, a boss the playthrough never reached) is not judged here: the
+ * confirming playtest decides.
+ */
+export function fits(c: BossCheck, direction: "easier" | "harder"): boolean {
+  if (!c.measured || !c.result) return true;
+  return direction === "easier" ? true : c.result.verdict === "ok";
 }

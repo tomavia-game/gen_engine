@@ -54,7 +54,9 @@ export const REGIONAL_BUDGET: Budget = {
   textRepairMs: 40_000,
   comprehensionMs: 20_000,
   repairMs: 45_000,
-  fullVerifyMs: 20_000,
+  // With the human stage (fights by the difficulty's profile, one playthrough by it): 5 to 12 s for most games,
+  // up to about 22 s for a long three-phase boss (docs/feedback/streams/g-difficulty.md, "Measured").
+  fullVerifyMs: 30_000,
   ladderGraceMs: 60_000,
   ladderAttempts: 10,
   reviewFloorMs: 30_000,

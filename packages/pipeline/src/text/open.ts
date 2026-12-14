@@ -5,7 +5,7 @@
  * the first step, templates) so open-world games are described as precisely
  * as regional ones. The live in-game instruction is the sim's (S5).
  */
-import { inPlace, personInSentence, placeInSentence, plural, type GameSpec, type Objective, type Quest } from "@gen/spec";
+import { gameVehicleWords, inPlace, personInSentence, placeInSentence, plural, vehicleKindOf, vehicleWords, type GameSpec, type Objective, type Quest } from "@gen/spec";
 
 type Spec = GameSpec;
 
@@ -59,7 +59,7 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       return `Take ${npc ? personInSentence(npc.name) : "them"} to ${to || "safety"}`;
     }
     case "steal":
-      return `Steal ${the(vehicle?.name ?? "vehicle")}${to ? ` and drive it to ${to}` : ""}`;
+      return `Steal ${the(vehicle?.name ?? "vehicle")}${to ? ` and ${vehicleWords(vehicle?.kind).go} it to ${to}` : ""}`;
     case "destroy": {
       const obj = spec.objects.find((x) => x.id === o.ref || x.id.startsWith(`${o.ref}_`));
       const name = obj?.name || vehicle?.name || "targets";
@@ -81,8 +81,11 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       const where = to || (spec.open?.home ? placeName(spec, spec.open.home) : "home");
       return `Build ${n > 1 ? many(n, block?.name ?? "block") : the(block?.name ?? "block")} at ${where}`;
     }
-    case "drive":
-      return `Drive to ${to || "the destination"}`;
+    case "drive": {
+      // The verb follows the ride (VEHICLE_WORDS): "Ride to" on a mount, "Sail to" in a boat.
+      const kind = vehicleKindOf(spec, o.ref);
+      return `${(kind ? vehicleWords(kind) : gameVehicleWords(spec)).Go} to ${to || "the destination"}`;
+    }
     // The fleshed-out objectives (docs/FLESHOUT.md), in the words of the sim's guide (open/*/guide.ts).
     case "tail": {
       const npc = spec.npcs.find((x) => x.id === o.ref);

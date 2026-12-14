@@ -238,6 +238,43 @@ describe("parity: fire, blast and wreck", () => {
     expect(g2.player.hp).toBe(g2.player.maxHp);
   });
 
+  it("a mount never smokes, burns, explodes or leaves a wreck: at 0 it throws its rider unhurt and runs off", () => {
+    const g = vehicleGame(cityVehicleSpec(), { god: false });
+    const horse = rideAt(g, "test_horse", 60, ROAD_Y + 1);
+    g.drainEvents();
+    damageVehicle(g, horse, horse.maxHp * 0.8, 0, "shot");
+    expect(destructs(g.drainEvents(), horse.id)).toHaveLength(0);
+    hold(g, 3, 1, 0);
+    expect(forwardSpeed(horse)).toBeGreaterThan(statsOf(g, horse).top * 0.95);
+    damageVehicle(g, horse, 99999, 0, "shot");
+    const ev: SimEvent[] = [...g.drainEvents()];
+    for (let i = 0; i < 60 * 6; i++) {
+      g.step(NO_INPUT);
+      ev.push(...g.drainEvents());
+    }
+    expect(horse.gone).toBe(true);
+    expect(g.player.flags & Flag.Driving).toBeFalsy();
+    expect(g.player.hp).toBe(g.player.maxHp);
+    expect(ev.some((e) => e.t === "explosion")).toBe(false);
+    expect(ev.some((e) => e.t === "vehicle" && e.state === "wreck")).toBe(false);
+    expect(ev.some((e) => e.t === "hint" && /on fire/.test(e.text))).toBe(false);
+    expect(destructs(ev, horse.id).map((e) => e.stage)).toEqual(["gone"]);
+    expect(ev.some((e) => e.t === "toast" && /is hurt and runs off\.$/.test(e.text))).toBe(true);
+    expect(vehicles(g).filter(wrecked)).toHaveLength(0);
+  });
+
+  it("the vehicle the player is in gets the long fuse even when a blast finishes it off", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    const mine = rideAt(g, "sedan", 60, ROAD_Y + 1);
+    mine.hp = 5;
+    damageVehicle(g, mine, 50, 0, "blast");
+    expect(wrecking(mine)).toBe(true);
+    expect(mine.ai.wreckT).toBeCloseTo(VEHICLE.wreckDelay, 5);
+    const other = spawnVehicle(g, "sedan", 80, ROAD_Y + 1, { hp: 5 })!;
+    damageVehicle(g, other, 50, 0, "blast");
+    expect(other.ai.wreckT).toBeCloseTo(VEHICLE.chainDelay, 5);
+  });
+
   it("a wreck is cleared after it lingered and the player cannot see it, with a 'gone' event; in view it stays until the hard limit", () => {
     const g = vehicleGame(cityVehicleSpec());
     const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1)!;

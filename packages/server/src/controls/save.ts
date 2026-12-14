@@ -4,6 +4,7 @@
  * changes, and the result becomes the game's next version. No model call, no spend, and it
  * is not one of the game's revisions. The caller has checked the edit token.
  */
+import { activeRevision } from "../revise/active";
 import { controlKind, sparseControls, type ControlsSpec, type GameBundle } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { HttpError, badRequest, conflict, notFound } from "../errors";
@@ -45,7 +46,9 @@ export async function saveGameControls(deps: ServerDeps, game: StoredGame, value
   if (JSON.stringify(controls ?? {}) === JSON.stringify(sparseControls(controlKind(bundle.spec), bundle.spec.controls))) return game;
   // A revision is being built from the version that is live now; a controls version under it
   // would be overwritten by the revision's. The creator saves again when it is done.
-  if (game.revisingJobId) throw conflict(REVISING_MESSAGE);
+  // Asked through activeRevision, not the raw field: a `revisingJobId` left by a dead or ended job is cleared
+  // there and does not refuse controls saves for good (code review 5, finding 7).
+  if (game.revisingJobId && (await activeRevision(deps, game))) throw conflict(REVISING_MESSAGE);
   const cap = `ctlsave#${game.id}#${dayKey()}`;
   if ((await deps.storage.addToCounter(cap, 1, COUNTER_TTL_SECONDS)) > CONTROLS_SAVES_PER_DAY) throw new HttpError(429, "rate_limited", CAP_MESSAGE);
   const next = withControls(bundle, controls);

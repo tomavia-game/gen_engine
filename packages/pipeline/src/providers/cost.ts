@@ -29,7 +29,7 @@ export function textCost(model: string, u: Usage, role: Role = "top"): number {
 export function imageCost(model: string, u: Usage): number {
   const p = IMAGE_PRICES[model] ?? IMAGE_PRICES["gpt-image-2.6-sunburst"]!;
   if (!u.tokensIn && !u.imageTokensOut) return p.perImageFallback * u.images;
-  return (u.tokensIn * p.textIn + (u.imageTokensOut ?? u.tokensOut) * p.imageOut) / 1e6;
+  return (u.tokensIn * p.textIn + (u.imageTokensIn ?? 0) * (p.imageIn ?? p.textIn * 2) + (u.imageTokensOut ?? u.tokensOut) * p.imageOut) / 1e6;
 }
 
 /** Collects every call of a job and turns it into JobCost. Safe to share across parallel stages. */

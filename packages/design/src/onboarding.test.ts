@@ -135,6 +135,24 @@ describe("design sheet", () => {
     expect(sheet.find((q) => q.id === "genre")!.default).toBe("top_down_adventure");
   });
 
+  it("a side-view genre is never offered an open world, so no open-world questions (#119)", () => {
+    const sheet = designSheet({ known: { genre: "precision_platformer" }, choice: choiceOf({ genre: "precision_platformer", view: "side" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
+    const ids = sheet.map((q) => q.id);
+    for (const id of ["camera", "size", "features"] as const) expect(ids).not.toContain(id);
+    expect(sheet.find((q) => q.id === "structure")?.options.map((o) => o.id) ?? []).not.toContain("open_world");
+    expect(sheet.find((q) => q.id === "genre")!.options.map((o) => o.id)).not.toContain("city_sandbox");
+  });
+
+  it("an open world's length options state the open-world minutes (#117)", () => {
+    const sheet = designSheet({ known: {}, choice: choiceOf({ genre: "city_sandbox", structure: "open_world", view: "top" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
+    const hints = Object.fromEntries(sheet.find((q) => q.id === "length")!.options.map((o) => [o.id, o.hint]));
+    expect(hints.standard).toBe("About thirty to forty-five minutes in one open world.");
+    expect(hints.quick).toMatch(/twenty to thirty/);
+    expect(hints.long).toMatch(/forty-five to sixty/);
+    const regional = designSheet({ known: {}, choice: choiceOf({ genre: "top_down_adventure", view: "top" }) });
+    expect(regional.find((q) => q.id === "length")?.options.find((o) => o.id === "standard")?.hint ?? "About ten to fifteen minutes with a proper ending.").toMatch(/ten to fifteen/);
+  });
+
   it("an open city: camera up front, size and systems under More options, genres limited to open worlds", () => {
     const sheet = designSheet({
       known: { genre: "city_sandbox", structure: "open_world" },
@@ -221,7 +239,7 @@ describe("design sheet", () => {
         expect(d, genre).toHaveLength(1);
         expect(d[0], genre).toMatchObject({ kind: "one", group: "Play", advanced: false, default: "tough", text: "How challenging should it be?" });
         expect(d[0]!.options.map((o) => [o.id, o.label]), genre).toEqual([["relaxed", "Relaxed"], ["standard", "Balanced"], ["tough", "Tough"]]);
-        expect(d[0]!.help).toBe("We playtest the game with a player of this level before you get it.");
+        expect(d[0]!.help).toBe("Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.");
       }
     }
     for (const o of DIFFICULTY_SHEET) {

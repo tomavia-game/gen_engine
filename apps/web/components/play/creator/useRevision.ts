@@ -18,6 +18,8 @@ import {
   postErrorMessage,
   revisionEnded,
   revisionInfoOrEmpty,
+  creatorAreaShown,
+  FORM_CLOSED_CODES,
   revisionNotice,
   shouldNotify,
   type RevisionNotice,
@@ -38,6 +40,12 @@ interface Active {
 export interface RevisionState {
   /** Count and history; an empty count until the first answer. */
   info: RevisionInfo;
+  /** The server sent `revisions` for this game: editing is offered. Until then, and when it never does, the creator area is hidden. */
+  available: boolean;
+  /** The server said editing this game cannot go on (revision_broken, revisions_off): the form is disabled. */
+  broken: boolean;
+  /** The game is an open world (it keeps saves, which a new version starts over). */
+  open: boolean;
   /** The first answer with the token has arrived (or failed). */
   loaded: boolean;
   /** The revision that is running now: its last polled job (absent until the first poll) and the request. */
@@ -70,6 +78,7 @@ export function useRevision(opts: {
   const gameId = game.id;
   const [info, setInfo] = useState<RevisionInfo>();
   const [loaded, setLoaded] = useState(false);
+  const [broken, setBroken] = useState(false);
   const [active, setActive] = useState<Active>();
   const [job, setJob] = useState<Job>();
   const [ended, setEnded] = useState<{ job: Job; notice: RevisionNotice }>();
@@ -89,7 +98,8 @@ export function useRevision(opts: {
     if (!editToken) return undefined;
     try {
       const g = await api.getGame(gameId, { editToken });
-      setInfo(revisionInfoOrEmpty(g.revisions));
+      // Absent `revisions` means this server offers no editing (REVISIONS=0, or an older server): the area stays hidden.
+      setInfo(g.revisions);
       return g;
     } catch {
       return undefined;
@@ -232,6 +242,7 @@ export function useRevision(opts: {
         return true;
       } catch (err) {
         setPostError(postErrorMessage(err));
+        if (err instanceof ApiError && err.code !== undefined && FORM_CLOSED_CODES.includes(err.code)) setBroken(true);
         // The count or the running job on the server differs from ours: catch up.
         if (err instanceof ApiError && err.status === 409) void refresh().then(resume);
         return false;
@@ -262,6 +273,9 @@ export function useRevision(opts: {
 
   return {
     info: revisionInfoOrEmpty(info),
+    available: creatorAreaShown(editToken, info),
+    broken,
+    open: !!game.open,
     loaded,
     ...(active ? { running: { job, prompt: active.prompt || job?.prompt || "" } } : {}),
     ...(ended ? { ended } : {}),
