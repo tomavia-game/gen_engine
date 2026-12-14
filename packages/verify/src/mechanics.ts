@@ -306,7 +306,8 @@ function killHits(spec: Spec): MechanicHit[] {
       const re = new RegExp(`\\b(?:kill|defeat|beat|slay|take down|take out|finish off|shoot|murder|fight|gun down)\\s+(?:the\\s+)?${esc(n.name)}\\b(?!['’]s?\\b)`, "i");
       const m = re.exec(sent);
       if (!m) continue;
-      const clause = new RegExp(`,?\\s*(?:and|then)\\s+${esc(m[0])}[^,.;]*`, "i").exec(sent)?.[0];
+      // The cut stops before what the fight was for ("and kill Lou Gatto | to take the Cannery Key").
+      const clause = new RegExp(`,?\\s*(?:and|then)\\s+${esc(m[0])}[^,.;]*?(?=\\s+(?:to|so|for)\\s|[,.;]|$)`, "i").exec(sent)?.[0];
       out.push({ kind: "kill", path: s.path, text: s.text, sentence: sent, why: `asks to ${m[0].trim().replace(/^\w+/, (w) => w.toLowerCase())}, but ${n.name} is never fought: no boss or enemy is ${n.name}`, ...(clause ? { clause } : {}) });
       break;
     }
