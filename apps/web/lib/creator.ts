@@ -1,7 +1,9 @@
 /**
  * What this browser remembers about the games it made: job ids with their
  * edit tokens (so a reload resumes the progress screen) and, once a game
- * exists, the edit token that lets this browser publish it.
+ * exists, its edit token: it marks this browser as the creator (the play page
+ * shows the creator's own note and tags) and lets it publish an old draft made
+ * before every finished game went to the gallery automatically.
  *
  * localStorage can be missing or throw (private mode, blocked storage), so
  * every access is guarded and the app keeps working without it.
@@ -29,6 +31,7 @@ const GAMES = "gen.games.v1";
 const ACTIVE = "gen.activeJob.v1";
 const ACCESS = "gen.accessCode.v1";
 const MODEL = "gen.model.v1";
+const NOTED = "gen.galleryNoted.v1";
 const MAX_JOBS = 20;
 
 function read<T>(key: string, fallback: T): T {
@@ -94,6 +97,16 @@ export function getJobEntryForGame(gameId: string): JobEntry | undefined {
 
 export function getEditToken(gameId: string): string | undefined {
   return read<Record<string, string>>(GAMES, {})[gameId];
+}
+
+/** Whether the play page already showed the creator its "in the gallery" note for this game (shown once). */
+export function isGalleryNoteSeen(gameId: string): boolean {
+  return read<string[]>(NOTED, []).includes(gameId);
+}
+
+export function markGalleryNoteSeen(gameId: string): void {
+  const seen = read<string[]>(NOTED, []).filter((id) => id !== gameId);
+  write(NOTED, [gameId, ...seen].slice(0, MAX_JOBS));
 }
 
 function stripUndefined<T extends object>(o: T): Partial<T> {

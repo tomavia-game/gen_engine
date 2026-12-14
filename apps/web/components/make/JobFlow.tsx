@@ -173,7 +173,7 @@ export function JobFlow({ id }: { id: string }) {
       {job.status === "done" && job.gameId ? (
         <div className={styles.ready} role="status">
           <span className={styles.readyText}>
-            <strong>{reveal.title ?? "Your game"}</strong> is ready.
+            <strong>{reveal.title ?? "Your game"}</strong> is ready and in the gallery. Anyone with the link can play it.
           </span>
           <Link href={`/g/${encodeURIComponent(job.gameId)}`} className="btn btn-seal">
             Play now <span className="arrow" aria-hidden="true">→</span>

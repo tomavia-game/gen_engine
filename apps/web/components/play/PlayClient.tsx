@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
-import { getEditToken, getJobEntryForGame } from "../../lib/creator";
+import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { SAVANT_COPY } from "../../lib/models";
+import { reuseLines } from "../../lib/progress";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
+import { ReuseNotes } from "../make/ReuseNotes";
 import { Player } from "../player/Player";
 import { PublishDialog } from "./PublishDialog";
 import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
@@ -26,7 +28,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
+  // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
+  // The creator's note: the game is in the gallery, and what it reused from similar games (Job.reuse).
+  const [reused, setReused] = useState<string[]>([]);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [stageEmpty, setStageEmpty] = useState(false);
   // Mature games show a content notice with a Play button before the game mounts; nobody is asked their age.
   const [noticeAccepted, setNoticeAccepted] = useState(false);
@@ -47,6 +53,32 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     setSavant(Boolean(token) && getJobEntryForGame(game.id)?.model === "savant");
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
+
+  // In the creator's browser, say once that the game is in the gallery, with what it reused. Others see nothing.
+  useEffect(() => {
+    if (!editToken || !game.published || isGalleryNoteSeen(game.id)) return;
+    // Shown on the first visit only; it stays until closed.
+    setNoteOpen(true);
+    markGalleryNoteSeen(game.id);
+  }, [editToken, game.id, game.published]);
+
+  useEffect(() => {
+    if (!noteOpen) return;
+    const entry = getJobEntryForGame(game.id);
+    if (!entry) return;
+    let alive = true;
+    api
+      .getJob(entry.id)
+      .then((job) => alive && setReused(reuseLines(job)))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [noteOpen, game.id]);
+
+  function closeNote() {
+    setNoteOpen(false);
+  }
 
   useEffect(() => {
     if (access !== "ok") return;
@@ -101,7 +133,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         <div className={`parchment ruled ${styles.missingCard}`}>
           <Emblem size={44} />
           <h1>This game isn’t public yet</h1>
-          <p>Its maker hasn’t published it. Once they do, this link will open for anyone. In the meantime, there’s plenty in the gallery.</p>
+          <p>It is an early draft that only its maker can open. You can play other games in the gallery or make your own.</p>
           <div className={styles.missingActions}>
             <Link href="/gallery" className="btn btn-seal">
               Browse the gallery
@@ -191,6 +223,13 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           ) : null}
         </div>
         <div className={styles.tools}>
+          {isCreator && game.published ? (
+            <Link href="/gallery" className={`btn ${styles.tool} ${styles.galleryTag}`} title="Your game is in the gallery. Anyone with the link can play it." data-testid="in-gallery">
+              <Glyph name="check" size={18} />
+              <span className={styles.toolText}>In the gallery</span>
+              <span className="visually-hidden">: anyone with the link can play it</span>
+            </Link>
+          ) : null}
           {isCreator && !game.published ? (
             <button type="button" className={`btn btn-seal ${styles.tool} ${styles.publish}`} onClick={() => setPublishOpen(true)}>
               <Glyph name="seal" size={18} />
@@ -214,6 +253,21 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           ) : null}
         </div>
       </header>
+
+      {noteOpen && bundle && !showNotice ? (
+        <div className={styles.creatorNote} role="note" data-testid="gallery-note">
+          <div className={styles.creatorNoteHead}>
+            <Glyph name="check" size={22} className={styles.creatorNoteIcon} />
+            <p>
+              Your game is in the <Link href="/gallery">gallery</Link>. Anyone with the link can play it. Use Share to copy the link.
+            </p>
+            <button type="button" className={styles.rotateClose} onClick={closeNote} aria-label="Dismiss">
+              <Glyph name="close" size={16} />
+            </button>
+          </div>
+          <ReuseNotes lines={reused} className={styles.creatorReuse} />
+        </div>
+      ) : null}
 
       {portrait.show ? (
         <div className={styles.rotate} role="note">

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Job, Reveal } from "@gen/spec";
 import { jobModel } from "../../lib/models";
-import { buildChanges, displayPct, headline, newReveals, timing } from "../../lib/progress";
+import { buildChanges, displayPct, headline, newReveals, reuseLines, timing } from "../../lib/progress";
+import { ReuseNotes } from "./ReuseNotes";
 import { ModelTag } from "../ModelTag";
 import { Dial } from "./Dial";
 import { StageLedger } from "./StageLedger";
@@ -67,6 +68,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
   const fillRunning = job.stages.some((s) => s.id === "fill" && s.status === "running");
   const notes = reveal.notes ?? [];
   const changes = buildChanges(job);
+  const reused = reuseLines(job);
 
   return (
     <div className={styles.layout}>
@@ -92,6 +94,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
             </ul>
           </section>
         ) : null}
+        <ReuseNotes lines={reused} />
       </header>
 
       <div className={styles.stage}>
