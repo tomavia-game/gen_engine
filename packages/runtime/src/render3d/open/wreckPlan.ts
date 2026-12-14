@@ -88,7 +88,7 @@ export function stageFx(stage: VehStage, depth: number, age: number, quality: "l
     case "intact":
       return NONE;
     case "dented":
-      return { ...NONE, smoke: (3 + depth * 4) * q, smokeColor: smokeTint(hpFrac), smokeSize: 0.55 + depth * 0.35, smokeRise: 1, smokeLife: 1.6 + depth * 0.4, smokeAlpha: 0.55 + depth * 0.2 };
+      return { ...NONE, smoke: (6 + depth * 5) * q, smokeColor: smokeTint(hpFrac), smokeSize: 0.6 + depth * 0.35, smokeRise: 0.9, smokeLife: 1.8 + depth * 0.4, smokeAlpha: 0.75 + depth * 0.15 };
     case "smoking":
       // Dark smoke, sparks and at most a small flicker: large flames mean the blast is coming, so only `burning` has them.
       return { ...NONE, smoke: (9 + depth * 5) * q, smokeColor: SMOKE_DARK, smokeSize: 0.95 + depth * 0.25, smokeRise: 1.2, smokeLife: 2.2, smokeAlpha: 0.85, flames: (2 + depth * 2) * q, flameSize: 0.22 + depth * 0.06, sparks: 1.2 * q, scorch: 0 };
