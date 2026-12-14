@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_news_seller",
+ "group": "fb_folk_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_news_seller",
+   "kind": "character",
+   "name": "Newspaper Seller",
+   "tags": [
+    "newspaper",
+    "seller",
+    "npc",
+    "adult",
+    "man",
+    "period",
+    "pedestrian",
+    "city",
+    "street",
+    "noir",
+    "1930s",
+    "stout",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: a stout adult man newspaper seller of the 1930s in a tweed cap and a canvas apron with a bundle of papers under one arm.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_news_seller.webp",
+   "w": 1069,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 136,
+      "h": 320,
+      "px": 69,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 138,
+      "y": 6,
+      "w": 186,
+      "h": 317,
+      "px": 99,
+      "py": 317
+     },
+     {
+      "x": 326,
+      "y": 7,
+      "w": 196,
+      "h": 316,
+      "px": 107,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 524,
+      "y": 0,
+      "w": 195,
+      "h": 323,
+      "px": 72,
+      "py": 323
+     },
+     {
+      "x": 721,
+      "y": 0,
+      "w": 176,
+      "h": 323,
+      "px": 73,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 899,
+      "y": 7,
+      "w": 170,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.993,
+   "colors": [
+    "#684a34",
+    "#dbb687",
+    "#3a2517",
+    "#896448",
+    "#c6986a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_news_seller#0",
+    "batch": "fb_folk_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:16.909Z"
+}

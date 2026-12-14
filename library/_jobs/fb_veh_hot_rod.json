@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_hot_rod",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_hot_rod",
+   "kind": "vehicle",
+   "name": "Hot Rod",
+   "tags": [
+    "hot",
+    "rod",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "retro",
+    "orange",
+    "black",
+    "open",
+    "engine",
+    "chopped",
+    "directional"
+   ],
+   "desc": "Vehicle: open-engine hot rod with a chopped black body painted with orange flames, big rear wheels and chrome exhaust pipes. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_hot_rod.webp",
+   "w": 1927,
+   "h": 311,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 311,
+      "px": 114,
+      "py": 311
+     },
+     {
+      "x": 229,
+      "y": 9,
+      "w": 344,
+      "h": 302,
+      "px": 172,
+      "py": 302
+     },
+     {
+      "x": 575,
+      "y": 82,
+      "w": 384,
+      "h": 229,
+      "px": 192,
+      "py": 229
+     },
+     {
+      "x": 961,
+      "y": 34,
+      "w": 335,
+      "h": 277,
+      "px": 168,
+      "py": 277
+     },
+     {
+      "x": 1298,
+      "y": 28,
+      "w": 251,
+      "h": 283,
+      "px": 126,
+      "py": 283
+     }
+    ],
+    "top": [
+     {
+      "x": 1551,
+      "y": 53,
+      "w": 376,
+      "h": 258,
+      "px": 188,
+      "py": 129
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 311,
+      "px": 114,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.754,
+   "colors": [
+    "#463529",
+    "#685549",
+    "#27160b",
+    "#967a65",
+    "#b8a698"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_hot_rod#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:01.086Z"
+}

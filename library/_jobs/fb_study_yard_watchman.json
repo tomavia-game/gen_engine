@@ -1,0 +1,122 @@
+{
+ "job": "fb_study_yard_watchman",
+ "group": "fb_study_cast",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_yard_watchman",
+   "kind": "character",
+   "name": "Yard Watchman",
+   "tags": [
+    "yard",
+    "watchman",
+    "npc",
+    "modern",
+    "adult",
+    "period",
+    "1930s",
+    "noir",
+    "guard",
+    "harbor",
+    "humanoid",
+    "civilian",
+    "dark",
+    "old",
+    "man"
+   ],
+   "desc": "NPC: an old adult man night watchman of the 1930s in a long dark coat and a peaked cap, carrying a lit oil lantern and a ring of keys.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_yard_watchman.webp",
+   "w": 1072,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 147,
+      "h": 320,
+      "px": 57,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 149,
+      "y": 6,
+      "w": 192,
+      "h": 315,
+      "px": 93,
+      "py": 315
+     },
+     {
+      "x": 343,
+      "y": 6,
+      "w": 187,
+      "h": 315,
+      "px": 94,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 532,
+      "y": 0,
+      "w": 182,
+      "h": 321,
+      "px": 66,
+      "py": 321
+     },
+     {
+      "x": 716,
+      "y": 3,
+      "w": 165,
+      "h": 318,
+      "px": 64,
+      "py": 318
+     }
+    ],
+    "hurt": [
+     {
+      "x": 883,
+      "y": 11,
+      "w": 189,
+      "h": 310,
+      "px": 101,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.977,
+   "colors": [
+    "#493a35",
+    "#685348",
+    "#2b1c15",
+    "#e9a46a",
+    "#976745"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_yard_watchman#1",
+    "batch": "fb_study_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:32:07.318Z"
+}

@@ -9,7 +9,7 @@
  * reads the species and the sex from the name, description and tags (pipeline figure.ts).
  */
 
-export type Area = "frontier" | "medieval" | "wasteland" | "snow" | "tropical" | "scifi" | "haunted" | "modern" | "rural";
+export type Area = "frontier" | "medieval" | "wasteland" | "snow" | "tropical" | "scifi" | "haunted" | "modern" | "rural" | "period";
 
 /**
  * Biomes each area's cast is tagged with. The medieval kingdom also lays `city` districts, but
@@ -26,6 +26,8 @@ export const AREA_BIOMES: Record<Area, string[]> = {
   haunted: ["haunted", "swamp", "crypt"],
   modern: ["downtown", "suburbs", "harbor", "city"],
   rural: ["farm", "meadow", "village", "suburbs"],
+  // A city of the 1920s and 1930s (study round A, issue #89): the modern city's biomes, another era.
+  period: ["downtown", "harbor", "city", "suburbs"],
 };
 
 /** Plain words for each area, used in tags and descriptions. */
@@ -39,6 +41,7 @@ export const AREA_WORDS: Record<Area, string[]> = {
   haunted: ["haunted", "spooky", "gothic"],
   modern: ["modern", "city", "urban"],
   rural: ["rural", "countryside", "farm"],
+  period: ["period", "1930s", "vintage"],
 };
 
 /* ------------------------------------------------------------ townsfolk */
@@ -113,6 +116,15 @@ export const FOLK: Record<Area, string[]> = {
     "farmhand | Farmhand | a sunburnt adult man farmhand with a straw hat, a faded blue work shirt, canvas trousers and dusty boots carrying a pitchfork | farm,worker",
     "ranch_hand | Ranch Hand | a cheerful young adult woman ranch hand with a straw hat, patched denim overalls and work gloves carrying a hay bale | farm,ranch",
   ],
+  // Study round A (#89, #55): a 1930s harbour town had only present-day people to draw from.
+  period: [
+    "flat_cap_docker | Dockside Worker | a broad adult man dock worker of the 1930s in a grey flat cap, a collarless shirt with rolled sleeves, braces and heavy boots, a coil of rope over one shoulder | dock,harbor,worker,noir",
+    "cloche_shopper | Woman in a Cloche Hat | an adult woman of the 1930s in a plum cloche hat and a long belted grey coat with a fur collar, carrying a small handbag | city,shopper,noir",
+    "fedora_clerk | Clerk in a Fedora | a thin adult man of the 1930s in a brown fedora, a long tan overcoat and round glasses, a folded newspaper under one arm | city,office,noir",
+    "news_seller | Newspaper Seller | a stout adult man newspaper seller of the 1930s in a tweed cap and a canvas apron with a bundle of papers under one arm | city,merchant,street,noir",
+    "lounge_singer | Lounge Singer | an adult woman lounge singer of the 1930s with dark skin, finger-waved black hair and a long emerald evening dress with long gloves | club,music,noir",
+    "cannery_worker | Cannery Worker | an adult woman cannery worker of the 1930s in a red headscarf, a long rubber apron and boots, carrying a wooden crate of fish | harbor,worker,fish,noir",
+  ],
 };
 
 /* ------------------------------------------------------------ hostile kinds */
@@ -180,6 +192,14 @@ export const FOES: Record<Area, string[]> = {
     "grey_wolf | Grey Wolf | a big grey timber wolf with a thick ruff, bared teeth and amber eyes | chaser,charger,swarm | quadruped,animal,wolf,canine,forest | forest,meadow,mountain,farm,autumn_woods,village",
     "black_bear | Black Bear | a big black bear rearing up on its hind legs with long claws and a pale brown snout | brute,charger | quadruped,animal,bear,forest | forest,mountain,autumn_woods,farm,meadow",
   ],
+  // Study round A (#55): "1930s patrolman" was a kobold miner and a pinstriped gunman a modern officer.
+  period: [
+    "beat_patrolman | Beat Patrolman | an adult man police patrolman of the 1930s in a dark blue double-breasted tunic with brass buttons and a peaked cap, holding a wooden truncheon | guard,chaser | humanoid,police,law,officer,noir",
+    "plainclothes_detective | Plainclothes Detective | an adult man police detective of the 1930s in a rumpled tan trench coat and a grey fedora aiming a revolver | shooter | humanoid,police,law,detective,gun,noir",
+    "pinstripe_gunman | Pinstripe Gunman | an adult man gangster of the 1930s in a dark pinstripe suit, a black fedora and a red tie aiming a revolver | shooter | humanoid,gang,gangster,criminal,gun,noir",
+    "gang_bruiser | Gang Bruiser | a huge adult man gangster bruiser of the 1930s in a waistcoat with rolled shirt sleeves and a flat cap, brass knuckles on both fists | brute,charger | humanoid,gang,gangster,criminal,noir",
+    "bootleg_runner | Bootleg Runner | a wiry adult man bootlegger of the 1930s in a newsboy cap, braces and a scarf, with a glass bottle raised to throw | lobber | humanoid,gang,gangster,criminal,smuggler,noir",
+  ],
 };
 
 /* ------------------------------------------------------------ bosses */
@@ -238,4 +258,24 @@ export const RIDES: string[] = [
   "hover_truck | Hover Truck | boxy hover cargo truck with no wheels, white and orange panels, an open cargo bed and four glowing cyan thruster pads underneath | hover | scifi,future,cargo,colony",
   "colony_crawler | Colony Crawler | big six-wheeled colony crawler rover with a white pressurised cab with round windows, orange side panels, a dish antenna and a work light | heavy | scifi,colony,space,rover",
   "riding_bird | Riding Bird | giant flightless riding bird with long strong legs, fluffy tan and white feathers, a short hooked beak, a saddle and reins, no rider | mount | fantasy,tropical,bird,exotic",
+  // Study round A (#58, #87, #89): sky-goats drawn as horses, a sail skimmer as a hover-bike, a 1930s town with present-day cars.
+  "riding_goat | Riding Goat | large white mountain goat with long curved horns, a shaggy coat, a small leather saddle and a woven blue saddle blanket, no rider | mount | fantasy,animal,goat,sky,mountain",
+  "brown_riding_goat | Brown Riding Goat | large brown and cream riding goat with ridged horns, a rope bridle and a patched red saddle, no rider | mount | fantasy,animal,goat,mountain,rural",
+  "sail_skimmer | Sail Skimmer | small hovering skiff with no wheels, a wooden boat hull, one tall cream triangular sail and two glowing blue lift pads underneath | hover | fantasy,sky,sail,skiff,boat",
+  "racing_hover_bike | Racing Hover Bike | long low racing hover bike with no wheels, a red and white fairing, a small windscreen and one glowing orange thruster at the back, no rider | hover | scifi,future,fast,racing,bike",
+  "vintage_sedan | Vintage Sedan | 1930s four-door saloon car with a long bonnet, round separate headlamps, running boards, a spare wheel on the back and dark green paint | car | period,vintage,civilian,noir",
+  "vintage_coupe | Vintage Coupe | 1930s two-door coupe with a long bonnet, swooping mudguards, round headlamps, whitewall tyres and deep red paint | fast_car | period,vintage,fast,noir",
+  "vintage_police_sedan | Vintage Police Sedan | 1930s police saloon car painted black with white doors, round headlamps, running boards and one round red lamp on the roof | car | period,vintage,police,law,siren,noir",
+  "vintage_delivery_truck | Vintage Delivery Truck | 1930s flatbed delivery lorry with a boxy dark blue cab, round headlamps, wooden stake sides and a load of wooden barrels | heavy | period,vintage,truck,cargo,noir",
+  "vintage_taxi | Vintage Taxi | 1930s taxi cab with a tall boxy body, running boards, round headlamps, yellow paint with a black roof and a small roof lamp | car | period,vintage,taxi,civilian,noir",
+  "vintage_motorcycle | Vintage Motorcycle | 1930s motorcycle with a teardrop black fuel tank, a sprung leather saddle, a big round headlamp and leather saddlebags, no rider | bike | period,vintage,noir",
+  "cabin_launch | Cabin Launch | 1930s wooden harbour launch with a varnished brown hull, a small white cabin with round portholes and a brass lamp on the bow | boat | period,vintage,harbor,water,launch,noir",
+  // Round B of the study: a street-racing game, a highway patrol, a station's security, a port city's ferry.
+  "rally_car | Rally Car | compact rally car with wide wheel arches, a roof scoop, a rear wing, mud flaps and a white body with one blue stripe, no lettering | fast_car | modern,racing,fast,rally",
+  "hot_rod | Hot Rod | open-engine hot rod with a chopped black body painted with orange flames, big rear wheels and chrome exhaust pipes | fast_car | modern,racing,fast,retro",
+  "street_racer | Street Racer | low tuned street racing coupe with a wide body kit, a tall rear wing, a bonnet vent and bright lime green paint, no lettering | fast_car | modern,racing,fast,tuned",
+  "supercar | Supercar | low wedge-shaped sports car of an invented make with plain round headlights, a plain strip tail light, a smooth flat rear deck, one oval side intake and bright yellow paint | fast_car | modern,racing,fast,exotic",
+  "highway_patrol_car | Highway Patrol Car | low fast police pursuit coupe painted black and white with a slim red and blue light bar on the roof and a push bumper, no lettering | fast_car | modern,police,law,siren,pursuit",
+  "security_hover_cruiser | Security Hover Cruiser | armoured hover patrol car with no wheels, a dark navy and white body, a red and blue light bar and glowing cyan lift pads underneath, no lettering | hover | scifi,future,police,law,siren",
+  "harbour_ferry | Harbour Ferry | small flat car ferry boat with a white wheelhouse at one side, a red hull, a ramp at the bow and a single funnel | boat | modern,harbor,water,ferry",
 ];

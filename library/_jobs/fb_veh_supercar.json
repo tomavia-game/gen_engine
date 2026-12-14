@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_supercar",
+ "group": "fb_vehicles",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_supercar",
+   "kind": "vehicle",
+   "name": "Supercar",
+   "tags": [
+    "supercar",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "exotic",
+    "yellow",
+    "low",
+    "wedge",
+    "sports",
+    "car",
+    "invented",
+    "make",
+    "directional"
+   ],
+   "desc": "Vehicle: low wedge-shaped sports car of an invented make with plain round headlights, a plain strip tail light, a smooth flat rear deck, one oval side intake and bright yellow paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_supercar.webp",
+   "w": 1822,
+   "h": 253,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 253,
+      "px": 109,
+      "py": 253
+     },
+     {
+      "x": 220,
+      "y": 14,
+      "w": 303,
+      "h": 239,
+      "px": 152,
+      "py": 239
+     },
+     {
+      "x": 525,
+      "y": 89,
+      "w": 383,
+      "h": 164,
+      "px": 192,
+      "py": 164
+     },
+     {
+      "x": 910,
+      "y": 40,
+      "w": 306,
+      "h": 213,
+      "px": 153,
+      "py": 213
+     },
+     {
+      "x": 1218,
+      "y": 9,
+      "w": 221,
+      "h": 244,
+      "px": 111,
+      "py": 244
+     }
+    ],
+    "top": [
+     {
+      "x": 1441,
+      "y": 50,
+      "w": 381,
+      "h": 203,
+      "px": 191,
+      "py": 102
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 253,
+      "px": 109,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.796,
+   "colors": [
+    "#fcc726",
+    "#da9505",
+    "#463628",
+    "#545c65",
+    "#7b8388"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_supercar#1",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:58:50.785Z"
+}

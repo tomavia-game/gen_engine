@@ -112,8 +112,8 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | 2026-12-14 | Savant fix: probes and three local whole games (0.12), one smoke run (0.04) | 0.16 |
 | 2026-12-14 | relabelling the match gold set's second labeller for the 3,049-asset library | 0.71 |
 | 2026-12-14 | two live Savant games for row 8.2 | 0.19 |
-| 2026-12-14 | **accident**: the evals workflow ran the nine Claude lines on ten other branches and once, cut short, on the integration branch (see "The accidental workflow runs") | 38.68 |
-| **Total so far** (one more accidental run was still in progress on the art branch, about 3.80; stream F's references measurement, 5.84, is on F's line) | | **55.57** |
+| 2026-12-14 | **accident**: the evals workflow ran the nine Claude lines on ten other branches and once, cut short, on the integration branch (see "The accidental workflow runs") | 42.48 |
+| **Total so far** of a share of $80 (stream F's references measurement, 5.84, is on F's line) | | **59.37** |
 
 ### Log
 
@@ -170,11 +170,12 @@ Whole games are measured per line-up, not per single model: that is the unit the
 ### The accidental workflow runs (2026-12-14, stream A's fault)
 
 - What happened: `.github/workflows/evals.yml` ran on a change to `evals/request` on every branch of the round. That file travels with merges. An older tip of this branch whose request file held nine run lines (the three text suites on Haiku, Sonnet and Opus) was merged into the integration branch; every stream that then merged the integration branch and pushed ran those nine lines, at three repetitions, on its own branch, and the workflow committed the results there.
-- Cost, from the result files of each run: visuals 3.81, regional 3.87, gallery 3.80, revise 3.79, controls 3.79, openworld 3.77, difficulty 3.78, telemetry 3.78, mechanics 3.79, study 3.95, and the integration branch's run cancelled by the lead at about 0.55: $38.68. One more started on the art branch afterwards.
+- Cost, from the result files of each run: visuals 3.81, regional 3.87, gallery 3.80, revise 3.79, controls 3.79, openworld 3.77, difficulty 3.78, telemetry 3.78, mechanics 3.79, study 3.95, the art branch about 3.80 (started later, booked as finished), and the integration branch's run cancelled by the lead at about 0.55: $42.48 for eleven finished runs and one cancelled.
 - Stopped by: the request file holds comments only at every hand-in (`bd2f7a47`), the workflow triggers only on `claude/dazzling-turing-xmvez6-evals` and by hand (`b928881a`), and the lead gave `pipeline-smoke` a `@branch` line for the same reason. Neither the lead nor this session was allowed to cancel runs in progress.
 - The lesson for whoever builds the next request-file workflow: a file that starts paid work must name the one branch it runs on, in the workflow, from the first commit; and the commit that records results must also clear the request.
 - The ten runs are real three-repetition measurements of the Claude models, but on ten code trees and the old art library, so the ranking rule excludes them. Their files are removed where they reach the evals branch; the method page states the accident.
-- Consequence: about $10 to $14 of the share is left for the ranked runs, which were planned at about $18.50. The lead decides between money from the reserve and a cut matrix (text suites on OpenAI, Claude and Savant, whole games on one prompt, image models left at their single judged run).
+- Consequence and the lead's decision: the share was raised to $80 (ten dollars moved from stream I's unspent share) so the ranked runs go ahead in full, about $18.50, all on the Milestone 1 tree.
+- Tidy list for the end of the round: `evals.yml` must not name a round branch (main with a branch guard in the request file, or dispatch only); `packages/pipeline/smoke-request` on this branch still holds the Savant prompt of 2026-12-14.
 
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 

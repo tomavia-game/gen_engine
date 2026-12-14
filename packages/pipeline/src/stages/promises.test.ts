@@ -254,3 +254,35 @@ describe("no fighting against a boss the brief added (the paper bird)", () => {
     expect(notes).toContain(`You asked for "The Blaze has two phases dodged by movement alone in the Bell Tower"; the game has no boss fight, because you asked for no fighting.`);
   });
 });
+
+/** Code review 5, finding 8: a key only an enemy dropped cannot be won by a player who does not fight. */
+describe("no fighting and an item only a fight gave", () => {
+  function keyFromAnEnemy(): GameSpec {
+    const s = structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
+    const foe = s.enemies[0]!;
+    s.items.push({ ...s.items[0]!, id: "study_gate_key", name: "Gate Key", kind: "key" } as GameSpec["items"][number]);
+    foe.drops = [{ item: "study_gate_key", chance: 0.3 }];
+    const main = s.quests.find((q) => q.main) ?? s.quests[0]!;
+    main.stages.unshift({ text: "Get the Gate Key", objective: { type: "collect", ref: "study_gate_key", to: "", n: 1 }, then: [] } as GameSpec["quests"][number]["stages"][number]);
+    s.brief.checklist.push({ id: "c_uses_weapon_kind_none", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 1 } as GameSpec["brief"]["checklist"][number]);
+    return s;
+  }
+
+  it("the item goes into a chest where that enemy stood, and the change list says so", () => {
+    const before = keyFromAnEnemy();
+    const foe = before.enemies[0]!.id;
+    const home = before.regions.find((r) => r.enemies.some((x) => x.enemy === foe))!.id;
+    const r = peaceFix(false).apply(before);
+    expect(r.spec.regions.find((x) => x.id === home)!.beats).toContainEqual({ beat: "treasure", ref: "study_gate_key" });
+    expect(r.changes).toContain(`item study_gate_key: now in a chest in ${home}, because only fighting ${foe} gave it`);
+    expect(fightsIn(r.spec)).toEqual([]);
+  });
+
+  it("an item with another source is left alone", () => {
+    const s = keyFromAnEnemy();
+    s.regions[0]!.beats.push({ beat: "treasure", ref: "study_gate_key" });
+    const r = peaceFix(false).apply(s);
+    expect(r.changes.some((c) => c.startsWith("item study_gate_key"))).toBe(false);
+    expect(r.spec.regions.flatMap((x) => x.beats).filter((b) => b.ref === "study_gate_key")).toHaveLength(1);
+  });
+});

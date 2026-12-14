@@ -33,7 +33,12 @@ describe("planVisuals", () => {
     const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
     expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)).toEqual({ state: "vehicle.wreck", subject: car.id, how: "matched", slot: "vehicle:_wreck_car" });
     expect(c.items.find((i) => i.state === "world.explosion")).toMatchObject({ how: "matched", slot: "fx:explosion" });
-    expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "matched", slot: "fx:smoke" });
+    // Smoke has art in this manifest but no renderer draws it: the stand-in draws the state, and the plan says so.
+    expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "derived" });
+    // A bundle that carries an effect slot nobody draws (made before the rule) is not matched by it either.
+    const old = resolved(city, stateArtManifest);
+    old.slots["fx:smoke"] = { asset: "fx_smoke_seq" };
+    expect(planVisuals(city, old, stateArtManifest).items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "derived" });
     expect(c.matched).toBeGreaterThan(0);
     expect(c.missing).toBe(0);
   });
@@ -127,7 +132,10 @@ describe("planVisuals", () => {
     for (const [name, spec] of Object.entries(FIXTURES)) {
       const c = planVisuals(spec, resolved(spec, art!), art!);
       expect(c.missing, name).toBe(0);
-      for (const i of c.items.filter((x) => x.state === "vehicle.wreck" || x.state === "vehicle.explode" || x.state === "world.explosion")) expect(i.how, `${name} ${i.state} ${i.subject}`).toBe("matched");
+      // An explosion's painted art is drawn only by the open-world renderers (DRAWN_FX): in a regional game it is the stand-in.
+      const open = !!spec.open;
+      for (const i of c.items.filter((x) => x.state === "vehicle.wreck" || x.state === "vehicle.explode" || x.state === "world.explosion")) expect(i.how, `${name} ${i.state} ${i.subject}`).toBe(open ? "matched" : "derived");
+      for (const i of c.items.filter((x) => x.state === "vehicle.smoking" || x.state === "vehicle.burning" || x.state === "block.mined" || x.state === "object.broken")) expect(i.how === "matched" && (i.slot ?? "").startsWith("fx:"), `${name} ${i.state} ${i.subject}`).toBe(false);
     }
   });
 });

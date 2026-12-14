@@ -2,7 +2,11 @@
 // everything the study needs: the job record at every change, the stage times, the cost, what the
 // build changed, the plan (when reviewed) and the bundle.
 //
-//   NODE_USE_ENV_PROXY=1 node scripts/study/make.mjs <config.json> [--out DIR] [--site URL] [--resume] [--strict]
+//   NODE_USE_ENV_PROXY=1 node scripts/study/make.mjs <config.json> [--out DIR] [--site URL] [--api URL] [--resume] [--strict]
+//
+// Every call goes to the API's own address (--api, else STUDY_API, else infra/outputs.json's
+// apiUrl for the live site, else the site; scripts/study/site.mjs), not through the site's pages,
+// whose security checkpoint blocks plain polling. --site stays for the play link.
 //
 // The config: { slug, prompt, answers?: {questionId: optionId}, mature?: bool, notes?: string,
 //               review?: bool, changes?: string[] (plan change requests, in order), model?: "savant" }
@@ -16,6 +20,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { apiBase } from "./site.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -29,6 +34,7 @@ if (!cfgFile) {
 }
 const cfg = JSON.parse(await readFile(cfgFile, "utf8"));
 const site = (opt("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
+const api0 = apiBase(site, opt("api"));
 const out = opt("out", join("study-runs", cfg.slug));
 const resume = args.includes("--resume");
 // The access code is the site's shared word-of-mouth code (default in .github/workflows/deploy-aws.yml).
@@ -51,7 +57,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function api(method, path, body, token) {
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(site + path, {
+      const res = await fetch(api0 + path, {
         method,
         headers: { "content-type": "application/json", ...(token ? { "x-edit-token": token } : {}) },
         body: body ? JSON.stringify(body) : undefined,

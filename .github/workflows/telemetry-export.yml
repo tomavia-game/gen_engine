@@ -5,6 +5,13 @@ name: telemetry-export
 # Runs every day, by hand, and on request: append a dated line to telemetry/export-request
 # and push it. The commit touches only telemetry/**, which no deploy workflow watches, and
 # carries [skip ci], so it starts neither CI nor a deploy.
+#
+# Only the run on main writes production's shared state: the private pending store (games under
+# the floor) and the live copy the running servers read. The Export step sets
+# TELEMETRY_EXPORT_WRITE=1 only when github.ref is refs/heads/main; without it the script is a dry
+# run (docs/OPERATIONS.md "Play telemetry"; code review 3, m2): it reads production, computes the
+# files in memory and writes nothing, and the commit step is skipped. A manual dispatch on another
+# branch is therefore safe and shows in its log what an export would do.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -50,8 +57,12 @@ jobs:
           aws-region: us-east-2
 
       # Reads the table (raw batches after the cursor in telemetry/state.json) and published
-      # bundles from the CDN (for the bot's baseline on games with enough play). Writes files only.
+      # bundles from the CDN (for the bot's baseline on games with enough play). On main it writes
+      # the files, the pending store and the live copy; elsewhere it is a dry run.
       - name: Export
+        env:
+          # The authoritative run on main alone (see the header); anything else is a dry run.
+          TELEMETRY_EXPORT_WRITE: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
         run: |
           set -euo pipefail
           export STORAGE=aws
@@ -71,6 +82,8 @@ jobs:
           done || true
 
       - name: Commit telemetry/
+        # A dry run (any branch but main) wrote no file; nothing of it may be committed.
+        if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git add -A telemetry

@@ -1,0 +1,127 @@
+{
+ "job": "fb_enm_bootleg_runner",
+ "group": "fb_foes_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_bootleg_runner",
+   "kind": "enemy",
+   "name": "Bootleg Runner",
+   "tags": [
+    "bootleg",
+    "runner",
+    "enemy",
+    "period",
+    "lobber",
+    "gang",
+    "gangster",
+    "criminal",
+    "smuggler",
+    "noir",
+    "wiry",
+    "adult",
+    "man",
+    "bootlegger",
+    "1930s"
+   ],
+   "desc": "A period enemy, a wiry adult man bootlegger of the 1930s in a newsboy cap, braces and a scarf, with a glass bottle raised to throw; suits the lobber archetype.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_bootleg_runner.webp",
+   "w": 1200,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 304,
+      "px": 71,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 134,
+      "y": 16,
+      "w": 175,
+      "h": 288,
+      "px": 96,
+      "py": 288
+     },
+     {
+      "x": 311,
+      "y": 17,
+      "w": 176,
+      "h": 287,
+      "px": 98,
+      "py": 287
+     }
+    ],
+    "tell": [
+     {
+      "x": 489,
+      "y": 7,
+      "w": 218,
+      "h": 297,
+      "px": 103,
+      "py": 297
+     }
+    ],
+    "attack": [
+     {
+      "x": 709,
+      "y": 26,
+      "w": 303,
+      "h": 278,
+      "px": 101,
+      "py": 278
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1014,
+      "y": 17,
+      "w": 186,
+      "h": 287,
+      "px": 107,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#684528",
+    "#472a14",
+    "#946a45",
+    "#e5c49a",
+    "#e9aa76"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "gangster",
+    "criminal",
+    "smuggler",
+    "noir",
+    "period",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bootleg_runner#0",
+    "batch": "fb_foes_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:42.329Z"
+}
