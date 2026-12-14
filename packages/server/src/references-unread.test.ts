@@ -27,8 +27,9 @@ async function run(breakLibrary: boolean, prompt = "knight climbs a frozen mount
     const end = await pollJob(t.handler, job.id, (j) => j.status === "done" || j.status === "failed");
     let raw: string | null = null;
     for (let i = 0; i < 50 && !raw; i++) (raw = await t.deps.storage.getBuildRecord(job.id)) || (await new Promise((r) => setTimeout(r, 10)));
-    const line = logs.filter((l) => l.includes(`job ${job.id} references`));
-    return { ...t, end, record: JSON.parse(raw!) as StoredBuildRecord, raw: raw!, line };
+    const line = logs.filter((l) => l.includes(`job ${job.id} references (`));
+    const upkeep = logs.filter((l) => l.includes(`job ${job.id} references upkeep`));
+    return { ...t, end, record: JSON.parse(raw!) as StoredBuildRecord, raw: raw!, line, upkeep };
   } finally {
     console.error = orig.error;
     console.log = orig.log;
@@ -91,6 +92,9 @@ describe("a reference library that cannot be read", () => {
     expect(second.end.status).toBe("done");
     expect(second.record.library).toEqual({ published: 1, stored: 1, cards: 1, written: 0, missing: 0, upgraded: 1 });
     expect(second.line[0]).toMatch(/handed over 1, written 0, missing 0, brought up to date 1; check: /);
+    // And its own line with the job's id, which a plan's invocation (no build record) also writes.
+    expect(second.upkeep).toEqual([`[gen/server] job ${second.end.id} references upkeep: 1 older card brought up to date`]);
+    expect(first.upkeep).toEqual([]);
     expect((await server.deps.storage.getReference(first.end.gameId!))!.what.subject).toBe("request");
   });
 
