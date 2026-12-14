@@ -7,6 +7,7 @@
  * in `@gen/verify` (`src/dynamic/human/`). Everything here is optional on the things that carry it: a
  * game, report or bundle without it behaves exactly as before.
  */
+import type { ObjectiveType } from "./vocab";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 export type HumanProfileId = "newcomer" | "average" | "practised";
@@ -130,6 +131,50 @@ export interface HumanReport {
 
 /** Kinds of step whose pace is compared between people and the profile. */
 export type PaceKind = "go" | "talk" | "use" | "collect" | "defeat" | "boss" | "drive" | "craft" | "build";
+export const PACE_KINDS: readonly PaceKind[] = ["go", "talk", "use", "collect", "defeat", "boss", "drive", "craft", "build"];
+
+/**
+ * The kind of step each quest objective is, for comparing people's pace with the profile's (the
+ * telemetry export and the calibration reader both key on it). Typed against every objective id, so
+ * a new objective cannot be added without choosing its kind.
+ *
+ * go: travelling on foot to a place; talk: reading and answering; use: working objects in place;
+ * collect: picking things up; defeat: fighting foes; boss: a boss fight (a `defeat` whose ref is a
+ * boss); drive: travelling or pursuing in a vehicle; craft and build: the survival loop.
+ */
+const PACE_OF: Record<ObjectiveType, PaceKind> = {
+  reach: "go",
+  defeat: "defeat",
+  collect: "collect",
+  talk: "talk",
+  deliver: "go", // carrying the items to someone: the walk is the step
+  activate: "use",
+  survive: "defeat",
+  choice: "talk",
+  defend: "defeat",
+  clear: "defeat",
+  escape: "drive", // losing the wanted level is mostly done at the wheel
+  chase: "drive",
+  race: "drive",
+  escort: "go",
+  steal: "drive",
+  destroy: "defeat",
+  gather: "collect",
+  craft: "craft",
+  build: "build",
+  drive: "drive",
+  tail: "drive",
+  discover: "go",
+  tame: "use",
+  job: "drive", // fares and deliveries are driven
+  buy: "use",
+};
+
+/** The kind of step an objective is; `boss` when a `defeat` targets a boss. Unknown types count as travel. */
+export function paceKind(objectiveType: string, o: { boss?: boolean } = {}): PaceKind {
+  const k = (PACE_OF as Record<string, PaceKind | undefined>)[objectiveType] ?? "go";
+  return k === "defeat" && o.boss && objectiveType === "defeat" ? "boss" : k;
+}
 
 /**
  * Calibration from real play (written by the telemetry export into `telemetry/calibration.json`, read by
