@@ -505,6 +505,54 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **First guess at the cause:** fixed-height boxes in the open-world HUD (`packages/runtime/src/ui/open/`) and the call card and centre banner sharing the top centre.
 - **Why the build did not catch it:** no HUD layout check in the build.
 
+### cannery-row-29: A companion gives his side mission wherever he follows: "Pier Row Bounty" offered in the Tar Yards, whose card says both "on Pier Row" and "in the Tar Yards"
+- **GitHub:** new (the wrong-district line is in the family of [#76](https://github.com/tomavia-game/gen_engine/issues/76))
+- **Severity / area:** minor / sim
+- **Evidence:**
+  - Pass 2, finale state, the Tar Yards at night. Sal Moreno, following as a companion, opens his offer card: "Pier Row Bounty. Sal pays you cash to put down 3 Krall Bruisers on Pier Row. FIRST Defeat 3 Krall Bruisers in the Tar Yards (0 of 3)." (`119`; ![bounty card](img/cannery-row-18-bounty-card-tar-yards.webp)).
+  - The stage's own Bruisers were spawned at the Moreno Boathouse in Pier Row, so until they were near, the guide's hunt pointed at the ambient Bruisers guarding the Cannery gate. The player was knocked out there (`122`, `123`). Back in Pier Row the line became "in Pier Row" (`125`), and the companions killed the three (`128`–`130`).
+  - In the same way Sal, walking beside the player, gives "Sal's Price", whose first step is to drive to his boathouse to talk to him (`100`–`103`).
+- **Reproduce:** game `4i84b8mgvg9kd665`, `states/king_of_the_cannery.json` (Sal following); stand still until his offer card opens.
+- **Expected:** a giver who is a companion offers his missions at his place (or the mission is rewritten to start where he stands), and a defeat stage names the place of its own spawns.
+- **First guess at the cause:** the offer opens when the giver is beside the player (`packages/sim/src/open/missions/offers.ts`), and a companion is always beside the player. The defeat guide's hunt (`packages/sim/src/guide/plan.ts`) picks the nearest enemy of the ref before the stage's own spawns exist or are near (the same cause as the Ike's Back Room line in cannery-row-12).
+- **Why the build did not catch it:** the bots take each mission at its giver's start; the plan never has the giver following the player.
+
+### cannery-row-30: Street events send the player into a district that is still locked: "A trader ... in the Tar Yards selling Revolver" in act 2
+- **GitHub:** new (the missing article is the family of [#92](https://github.com/tomavia-game/gen_engine/issues/92))
+- **Severity / area:** minor / sim
+- **Evidence:** pass 2, The Bookkeeper state (act 2, before the Doyle Warehouse is bought, which is the flag that opens the Tar Yards). Street event: "A trader has stopped to the southwest, in the Tar Yards selling Revolver, which no shop sells. Go and buy one before they move on." (`076`, `077`; log tick 7746 at 66.5,122.5). The same event came again in the finale state (tick 27766). The player starts with a Revolver, and the line lacks "a".
+- **Reproduce:** `states/the_bookkeeper.json`, wait about 10 s in Bank Row.
+- **Expected:** street events happen only where the player can go now; "selling a Revolver" (or skip goods the player already holds).
+- **First guess at the cause:** the trader event (`packages/sim/src/open/life/events/`) picks a spot by distance and road, not by the open districts; its line puts the item name in without an article.
+- **Why the build did not catch it:** street events are not part of any bot run.
+
+### cannery-row-31: With a companion, three or four interact prompts stack in the middle of the screen all the time
+- **GitHub:** new
+- **Severity / area:** polish / runtime
+- **Evidence:** "Talk to Sal Moreno / Tell Sal Moreno to wait here / Part ways with Sal Moreno", plus "Talk to Wren Pike" when an NPC is near. They sit centred over the street just below the player in `075`–`077`, `081`, `100`–`104`, `117`–`121`, `128`–`130`, whenever a companion stands next to the player, which is always. A left-hand panel also lists each companion with "Following/Fighting" and buttons "Sal Moreno, wait here" / "All wait here". ![prompts](img/cannery-row-21-companion-prompts-trader.webp)
+- **Reproduce:** any state from act 2 on with Sal following.
+- **Expected:** one prompt for the main action; the companion orders on a key or in the left panel only, or shown only while the player stands still facing the companion.
+- **First guess at the cause:** the HUD's interact prompts list every action of every interactable in reach (`packages/runtime/src/ui/open/`), and a following companion is always in reach.
+- **Why the build did not catch it:** no HUD check with companions.
+
+### cannery-row-32: The finale is given by Maggie in Fishtown, 180 m from the Cannery gate where the mission before ends, and the open gate waits with Bruisers beside it
+- **GitHub:** new
+- **Severity / area:** minor / pipeline
+- **Evidence:** "Top of the Smokestack" ends at the Smokestack Ladder beside the Cannery Gate, in the Tar Yards. The finale state starts there with "Talk to Maggie Doyle in Blue Anchor Bar in Fishtown", 180 m (`117`, `118`). The bot made the same round trip in part 1 (Tar Yards, the bar, back to the Cannery: about 80 s of its 175). The gate opens for the key the player holds (`cannery_door` opened, log tick 27833). Ambient Bruisers and bombers stand at it at night: the scripted player was knocked out there in pass 2.
+- **Reproduce:** `states/king_of_the_cannery.json`.
+- **Expected:** the finale is offered where the player stands when the key is taken (a call from Maggie, or a giver at the gate), or the walk back is part of the story.
+- **First guess at the cause:** the model gave every Maggie mission to Maggie at the bar, and compile has no rule about the distance between the last mission's end and the finale's giver (`packages/pipeline/src/compile/open/missions.ts`).
+- **Why the build did not catch it:** the bot does the round trip without complaint; a long walk is not a failure.
+
+### cannery-row-33: The weapon card says "No ammo needed" for the Fire Bottle, a counted throwable
+- **GitHub:** new
+- **Severity / area:** polish / runtime
+- **Evidence:** "FIRE BOTTLE No ammo needed" with a count badge "3" on its button (`061`–`070`).
+- **Reproduce:** select the Fire Bottle after Ike's Back Room.
+- **Expected:** "3 left" or "Throws: 3".
+- **First guess at the cause:** the card treats every weapon without an `ammo` item as unlimited (`packages/runtime/src/ui/open/`), but thrown specials are counted by their item.
+- **Why the build did not catch it:** no HUD text check for weapons.
+
 ## What worked well
 
 - The two generated sprites (Krall Bruiser: a huge dockhand with an iron pipe; Krall Bomber: an aproned thug with a burning bottle) are exactly what the look tags say, and the title card is a strong, period-true picture of the prompt.
