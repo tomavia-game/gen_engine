@@ -1,8 +1,7 @@
-# Fleshing-out run F, the measurement on the code that goes to main (after the fixes run E led to: walking up to
-# a gated door that already stands open counts as opening it; a station's same-named material is the item that
-# places it; a road route ends on the goal district's own roads; headway along a road route counts as progress).
-# One prompt at a time: the two prompts the round was asked to get close to.
+# 2026-12-14, feedback round, stream A: the prompt that failed on the live site with the Savant switch
+# (job 9tzbaahgv9v6s92j), after the adaptive pace work (streamed calls, caps and deadline from the measured
+# pace, fewer calls open when slow, the decision against the 900 s wall). One prompt, Savant on every text role.
 @concurrency 1
-@out flesh-f
-[mature] make GTA
-make minecraft
+@out savant-b
+@env MODEL_PRESET=savant
+a small top-down game about a lighthouse keeper's cat who relights three lamps

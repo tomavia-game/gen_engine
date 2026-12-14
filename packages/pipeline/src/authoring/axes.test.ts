@@ -3,7 +3,7 @@ import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { FEATURE_DEFAULTS, axisById, type SheetId } from "@gen/design";
 import {
-  OPEN_LENGTH_MINUTES, applyAnswers, axesFromChoice, choiceFromIntake, choiceFromPrompt, decidedCamera, decidedDifficulty, decidedMinutes,
+  OPEN_LENGTH_MINUTES, applyAnswers, axesFromChoice, choiceFromIntake, choiceFromPrompt, choiceFromWords, decidedCamera, decidedDifficulty, decidedMinutes,
   defaultAxes, designChoices, isIntakeState, openOnlyWhenAsked, sheetFromIntake, type IntakeState,
 } from "./axes";
 import type { IntakeOut } from "./intake";
@@ -78,6 +78,63 @@ describe("an open world only when it is asked for", () => {
   it("with no model answer, plain words in the prompt still make an open world", () => {
     const read = choiceFromPrompt("an open-world crime city with stolen cars", choiceFromIntake({}));
     expect(read.choice).toMatchObject({ genre: "city_sandbox", structure: "open_world", view: "top" });
+  });
+});
+
+describe("with no model answer, the view and kind of game in plain words", () => {
+  const words = (prompt: string) => choiceFromPrompt(prompt, choiceFromWords(prompt, choiceFromIntake({})));
+  const axes = (prompt: string) => axesFromChoice(words(prompt).choice, {});
+
+  it("reads a top view, and does not let the side-view fallback genre take it back (the 2026-12-14 lighthouse cat)", () => {
+    const prompt = "a small top-down game about a lighthouse keeper's cat who relights three lamps";
+    expect(words(prompt).known.view).toBe("top");
+    expect(axes(prompt)).toMatchObject({ view: "top", genre: "top_down_adventure" });
+    for (const p of ["a top down game about bees", "a game seen from above about a lost dog", "a farm in bird's-eye view", "a heist with an overhead camera"]) {
+      expect(axes(p).view, p).toBe("top");
+    }
+    // "Overhead" alone is an everyday word, not a view.
+    expect(axes("a game about overhead power lines").view).toBe("side");
+  });
+  it("reads side-scrolling and platformers as the side view", () => {
+    expect(axes("a side-scrolling game about a fox")).toMatchObject({ view: "side", genre: "action_platformer" });
+    expect(axes("a platformer about a paper bird")).toMatchObject({ view: "side", genre: "action_platformer" });
+    expect(axes("a hard precision platformer about a paper bird")).toMatchObject({ view: "side", genre: "precision_platformer" });
+    expect(words("a sidescroller").known.view).toBe("side");
+  });
+  it("reads a kind of game named without a view (the goblin dungeon crawler)", () => {
+    expect(axes("a dungeon crawler where you are a goblin accountant")).toMatchObject({ view: "top", genre: "dungeon_crawler" });
+    expect(words("a dungeon crawler where you are a goblin accountant").known.genre).toBe("dungeon_crawler");
+    expect(axes("a twin-stick shooter in a bakery").genre).toBe("twin_stick_shooter");
+  });
+  it("keeps a view and a kind of game that disagree apart: the stated view wins", () => {
+    expect(axes("a top-down platformer").view).toBe("top");
+  });
+  it("leaves a prompt with neither alone, and an open world still wins", () => {
+    expect(words("a game about a cat")).toEqual(choiceFromIntake({}));
+    expect(words("a top-down open-world crime city").choice).toMatchObject({ genre: "city_sandbox", structure: "open_world", view: "top" });
+  });
+  it("changes nothing when the intake model answers", async () => {
+    const spec = FIXTURES[Object.keys(FIXTURES)[0]!]!;
+    const meter = new CostMeter();
+    const models = new FakeModels(spec, clock, meter);
+    const answered = await intake("a side-scrolling platformer", fakeHost(), { models, meter, clock });
+    const st = answered.state as IntakeState;
+    // The model's reading stands (the fake reads the fixture's view), with no notice and no words flag.
+    expect(st.axes.view).toBe(spec.meta.view);
+    expect(st.fromWords).toBeUndefined();
+    expect(answered.notice).toBeUndefined();
+  });
+  it("tells the creator the sheet came from the prompt's words, and the run notes it", async () => {
+    const spec = FIXTURES[Object.keys(FIXTURES)[0]!]!;
+    const meter = new CostMeter();
+    const models = new FakeModels(spec, clock, meter, { fail: ["intake"] });
+    const r = await intake("a small top-down game about a lighthouse keeper's cat who relights three lamps", fakeHost(), { models, meter, clock });
+    const st = r.state as IntakeState;
+    expect(st.fromWords).toBe(true);
+    expect(st.axes).toMatchObject({ view: "top", genre: "top_down_adventure" });
+    expect(r.notice).toMatch(/could not read your idea in detail in time/);
+    // The kind of game is the first thing the creator checks (the sheet puts the notice's question up front).
+    expect(r.questions.some((q) => q.id === "genre")).toBe(true);
   });
 });
 
