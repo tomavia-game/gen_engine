@@ -38,3 +38,4 @@ The lead runs it after each merge into the integration branch and before every p
 | When (UTC) | Code | Result |
 |---|---|---|
 | 2026-12-14 07:58 | integration `0ced1e23` (controls, revise, gallery merged) | gallery 12 of 12 steps (72 s), revise 13 of 13 (110 s) |
+| 2026-12-14 08:13 | integration `a5819f12` (plus the started signal and the shared finishing function) | gallery 12 of 12 steps (46 s), revise 13 of 13 (110 s) |
