@@ -387,6 +387,15 @@ Entries for `docs/study/ROOT-CAUSES.md` (to be copied under their area headings)
 - **Round C:**
 ```
 
+### Milestone 2, morning of 2026-12-14 (lead)
+
+- **No hard floor yet under a tough game; an honest label instead (Milestone 1, commit d4549768).** What limits easing today: the clamps on the multipliers, the tough window's first-try share (at most 40%, so steering pushes back up when the practised profile wins too easily) and the `human.boss_trivial` warning. Nothing refuses a game whose boss fits only at the clamp. Until the floor exists the creator's line says so: `HumanBossResult.eased` (additive) is set when the profile could not beat the fight as written and balance lowered its health or damage, and the line ends "<Boss> was made easier than written, because that player could not beat it as written." Not on the card: the card belongs to stream F and shows only the difficulty. Reason for the label rather than a refusal now: a refusal changes which games ship, which needs the replay gate and the ladder's answer, and neither fits before the Milestone 1 freeze.
+- **The study-issue work is merged into the tip** (#52, #53, #54). An unmeasured boss stays a warning (the review-4 ruling), not the worker branch's error.
+- **The summons test claims the fix, not a number**: the boss stays above the floor of its health (x0.4) at every difficulty. The earlier bound (x0.6) was a measurement of one tree; with the sim's fairness floor relaxed lands at x0.51.
+- **The unmet-boss test changed its fault.** The sim now lets a conversation pass only the stage current when it opened (stream C, study issue #35), so a talk can no longer skip the boss stage. The test skips it with a rule on the talk's end, which still gets through; `human.boss_unmet` is the net for that.
+- **Row 6.2 (a recorded real-player win on the fixed game) is not met.** Round 3 on the sim-fixed build: the floor jump clears the charge, the scripted player survives 25 to 45 s, no win in the first 26 tries. Body contact, the sweep and shots during the boss's moves still hit. A worker is extending the sim's dodge proof to tall bosses against a player with only a jump (branch `g-floor`).
+- Tests on the merged tip (stream folders): 500 passed, 6 failed, of which four are the baselines waiting on stream C's fix (legacy x3, tough x1; not re-recorded on the lead's instruction) and two were the two points above, since fixed.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
