@@ -108,3 +108,13 @@ describe("wild static checks", () => {
     expect(bad, describeIssues(bad)).toEqual([]);
   });
 });
+
+describe("a tame stage that names no animal (#115)", () => {
+  it("is warned about as wild.tame_any; naming the animal clears it", () => {
+    const stage = (ref: string) => staticCheck(wild((s) => {
+      s.quests.push(Quest.parse({ id: "q_pet", title: "A Friend", desc: "Tame an animal.", stages: [{ text: "Tame an animal", objective: { type: "tame", ref, n: 1 } }] }));
+    })).issues.filter((i) => i.code === "wild.tame_any");
+    expect(stage("").length).toBe(1);
+    expect(stage("fox")).toEqual([]);
+  });
+});

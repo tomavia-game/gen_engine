@@ -2,7 +2,7 @@
  * Player-facing text: required strings, length limits, duplicate names, hint
  * topics, and the protected-names hook.
  */
-import { endsCutOff, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
+import { OBJECTIVES, VEHICLE_WORDS, endsCutOff, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
@@ -313,9 +313,23 @@ export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "tail", "evade",
 ]);
 
+/**
+ * Verbs the engine itself writes or that name an objective (#115: "Tame an animal" was read as no verb).
+ * Derived from the objective vocabulary and the vehicle words, so a new objective type cannot be forgotten:
+ * every objective id that is a verb, every way to travel, and the first words of the engine's own step
+ * phrases (`stepPhrase` in @gen/pipeline, the guide in @gen/sim). Accepted in every game: a regional
+ * game never has these objectives, so the words only appear there as plain verbs.
+ */
+const NOT_VERBS = new Set(["choice", "job"]);
+export const ENGINE_VERBS: ReadonlySet<string> = new Set([
+  ...Object.keys(OBJECTIVES).filter((k) => !NOT_VERBS.has(k)),
+  ...Object.values(VEHICLE_WORDS).map((v) => v.go),
+  "talk", "find", "bring", "use", "decide", "take", "make", "follow", "finish", "catch", "feed", "press",
+]);
+
 export function startsWithVerb(text: string, open = false): boolean {
   const w = words(text)[0] ?? "";
-  return OBJECTIVE_VERBS.has(w) || (open && OPEN_OBJECTIVE_VERBS.has(w));
+  return OBJECTIVE_VERBS.has(w) || ENGINE_VERBS.has(w) || (open && OPEN_OBJECTIVE_VERBS.has(w));
 }
 
 const INTERJECTIONS = new Set([
