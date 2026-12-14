@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_bog_fisher",
+ "group": "fb_folk_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_bog_fisher",
+   "kind": "character",
+   "name": "Bog Fisher",
+   "tags": [
+    "bog",
+    "fisher",
+    "npc",
+    "adult",
+    "man",
+    "haunted",
+    "pedestrian",
+    "swamp",
+    "fishing",
+    "spooky",
+    "pale",
+    "gaunt",
+    "skin",
+    "wide",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a haunted open world: a gaunt adult man with pale skin, a wide-brimmed oilskin hat, tall rubber boots and a wicker eel trap.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "character/chr_fb_bog_fisher.webp",
+   "w": 1090,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 146,
+      "h": 320,
+      "px": 83,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 148,
+      "y": 20,
+      "w": 188,
+      "h": 313,
+      "px": 95,
+      "py": 313
+     },
+     {
+      "x": 338,
+      "y": 18,
+      "w": 191,
+      "h": 315,
+      "px": 89,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 531,
+      "y": 10,
+      "w": 198,
+      "h": 323,
+      "px": 83,
+      "py": 323
+     },
+     {
+      "x": 731,
+      "y": 0,
+      "w": 192,
+      "h": 333,
+      "px": 86,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 925,
+      "y": 14,
+      "w": 165,
+      "h": 319,
+      "px": 91,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.991,
+   "colors": [
+    "#584628",
+    "#3a2714",
+    "#866b45",
+    "#f5b57a",
+    "#f3d6a7"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "haunted"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_bog_fisher#0",
+    "batch": "fb_folk_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:02.748Z"
+}

@@ -1,0 +1,137 @@
+{
+ "job": "fb_poi_medieval_2",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_market_stall",
+   "kind": "prop",
+   "name": "Market Stall",
+   "tags": [
+    "market",
+    "stall",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "shop",
+    "wooden",
+    "striped",
+    "canvas"
+   ],
+   "desc": "A wooden market stall with a striped canvas roof and baskets of bread and apples.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_market_stall.webp",
+   "w": 473,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 512,
+      "px": 237,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.93,
+   "colors": [
+    "#683719",
+    "#f7c786",
+    "#c75638",
+    "#3a1908",
+    "#e5a96b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "shop",
+    "market"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_2#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_half_timbered_shop",
+   "kind": "prop",
+   "name": "Half-Timbered Shop",
+   "tags": [
+    "half",
+    "timbered",
+    "shop",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "narrow",
+    "bay"
+   ],
+   "desc": "A narrow half-timbered shop with a bay window of pots, cloth bolts and candles.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "prop/prop_poi_half_timbered_shop.webp",
+   "w": 377,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 377,
+      "h": 512,
+      "px": 189,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.875,
+   "colors": [
+    "#985529",
+    "#482714",
+    "#753a1b",
+    "#a87a56",
+    "#696639"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_2#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:14.776Z"
+}

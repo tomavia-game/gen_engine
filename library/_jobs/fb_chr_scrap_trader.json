@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_scrap_trader",
+ "group": "fb_folk_wasteland",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_scrap_trader",
+   "kind": "character",
+   "name": "Scrap Trader",
+   "tags": [
+    "scrap",
+    "trader",
+    "npc",
+    "adult",
+    "man",
+    "wasteland",
+    "pedestrian",
+    "post apocalyptic",
+    "wiry",
+    "goggles",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a wasteland open world: a wiry adult man scrap trader with goggles pushed up on a dusty head wrap, a patched long coat hung with tin cups and gears, and a heavy backpack.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "character/chr_fb_scrap_trader.webp",
+   "w": 1097,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 141,
+      "h": 320,
+      "px": 91,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 143,
+      "y": 21,
+      "w": 185,
+      "h": 308,
+      "px": 93,
+      "py": 308
+     },
+     {
+      "x": 330,
+      "y": 22,
+      "w": 181,
+      "h": 307,
+      "px": 89,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 513,
+      "y": 4,
+      "w": 212,
+      "h": 325,
+      "px": 91,
+      "py": 325
+     },
+     {
+      "x": 727,
+      "y": 0,
+      "w": 184,
+      "h": 329,
+      "px": 88,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 913,
+      "y": 12,
+      "w": 184,
+      "h": 317,
+      "px": 104,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.9,
+   "colors": [
+    "#67482a",
+    "#382818",
+    "#89643a",
+    "#a78656",
+    "#e6ab75"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "wasteland",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_scrap_trader#1",
+    "batch": "fb_folk_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:37.005Z"
+}

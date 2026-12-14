@@ -247,7 +247,7 @@ export class AssetJob {
   }
 
   private async generateSprites(spec: GameSpec): Promise<void> {
-    this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated);
+    await this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated, { gameId: this.run.gameId, host: this.run.host, log: this.run.log });
     if (!this.run.deadline.has(60_000)) {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;

@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_frontier_6",
+ "group": "fb_poi_frontier",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_outlaw_hideout",
+   "kind": "prop",
+   "name": "Outlaw Hideout",
+   "tags": [
+    "outlaw",
+    "hideout",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "lair",
+    "rock",
+    "walled",
+    "shack",
+    "wedged",
+    "canyon"
+   ],
+   "desc": "A rock-walled shack wedged in a canyon with a lookout ladder.",
+   "biomes": [
+    "desert",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_outlaw_hideout.webp",
+   "w": 401,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 401,
+      "h": 512,
+      "px": 201,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.945,
+   "colors": [
+    "#874728",
+    "#482716",
+    "#e89659",
+    "#b76838",
+    "#584438"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "lair",
+    "hideout"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_6#1",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_wanted_board",
+   "kind": "prop",
+   "name": "Wanted Board",
+   "tags": [
+    "wanted",
+    "board",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "job",
+    "bounty",
+    "wooden",
+    "pinned",
+    "posters",
+    "showing"
+   ],
+   "desc": "A wooden board of pinned posters showing only faces under a little roof.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_poi_wanted_board.webp",
+   "w": 432,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 512,
+      "px": 216,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.992,
+   "colors": [
+    "#874926",
+    "#b56a38",
+    "#572b17",
+    "#e4a56a",
+    "#ca8656"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "job",
+    "bounty",
+    "board"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_6#1",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:36:57.149Z"
+}

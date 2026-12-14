@@ -1,0 +1,68 @@
+{
+ "job": "fb_block_moss",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_moss",
+   "kind": "texture",
+   "name": "Moss Block",
+   "tags": [
+    "moss",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "forest",
+    "green",
+    "thick",
+    "soft",
+    "carpet",
+    "deep"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: a thick soft carpet of deep green moss with tiny sprigs.",
+   "biomes": [],
+   "file": "texture/tex_blk_moss.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 84,
+   "hueShare": 0.999,
+   "colors": [
+    "#395719",
+    "#57771b",
+    "#789626",
+    "#a6b836",
+    "#1e3613"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "moss",
+    "forest"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_block_moss#0",
+    "batch": "fb_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:32.984Z"
+}

@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_goblin_bookkeeper",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_goblin_bookkeeper",
+   "kind": "character",
+   "name": "Goblin Bookkeeper",
+   "tags": [
+    "goblin",
+    "bookkeeper",
+    "hero",
+    "player",
+    "village",
+    "library",
+    "castle",
+    "ledger",
+    "clerk",
+    "quill",
+    "humanoid",
+    "melee",
+    "green",
+    "brown",
+    "round"
+   ],
+   "desc": "Playable hero: a small green goblin clerk with round spectacles, an ink-stained brown waistcoat, a quill pen behind the ear and a heavy ledger book.",
+   "biomes": [
+    "village",
+    "library",
+    "castle",
+    "dungeon",
+    "city"
+   ],
+   "file": "character/chr_goblin_bookkeeper.webp",
+   "w": 1597,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 211,
+      "y": 7,
+      "w": 212,
+      "h": 313,
+      "px": 118,
+      "py": 313
+     },
+     {
+      "x": 425,
+      "y": 7,
+      "w": 206,
+      "h": 313,
+      "px": 112,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 633,
+      "y": 34,
+      "w": 243,
+      "h": 286,
+      "px": 109,
+      "py": 286
+     }
+    ],
+    "attack": [
+     {
+      "x": 878,
+      "y": 32,
+      "w": 440,
+      "h": 288,
+      "px": 115,
+      "py": 288
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1320,
+      "y": 18,
+      "w": 277,
+      "h": 302,
+      "px": 184,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.812,
+   "colors": [
+    "#573628",
+    "#e8c599",
+    "#c6a94a",
+    "#29160c",
+    "#7a5339"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_goblin_bookkeeper#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:55.292Z"
+}

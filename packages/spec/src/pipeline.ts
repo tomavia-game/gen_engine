@@ -29,6 +29,9 @@ export interface PipelineHost {
    *                                       The host sets it per job from the job's ModelChoice.
    *   MODEL_IMAGE, MODEL_IMAGE_FAST       OpenAI image model ids
    *   MAX_IMAGES_PER_GAME, MAX_USD_PER_GAME
+   *   PIPELINE_REFERENCES                 "0"/"off": no reference check; "art" (default): art reuse only;
+   *                                       "all": art and proven set-ups for the writing stages (docs/REFERENCES.md)
+   *   PIPELINE_TELEMETRY                  "0": ignore `playData` (play data from real players)
    */
   env: Record<string, string | undefined>;
   /** Public base URL of the library on the CDN (no trailing slash). */
@@ -54,6 +57,13 @@ export interface PipelineHost {
    * that already exist). The server stores the card of a new version itself when it publishes.
    */
   saveReference?(card: import("./reference").ReferenceCard): Promise<void>;
+  /**
+   * Play data from real players (stream H's telemetry export): the lessons, the calibration and
+   * the per-game index. Optional, and it may return null: each reader parses its own part and
+   * treats a missing or unreadable part as empty, so a host without it (the identity test's)
+   * gives runs exactly as before. `PIPELINE_TELEMETRY=0` makes the pipeline ignore it.
+   */
+  playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null>;
 }
 
 export interface IntakeOutput {

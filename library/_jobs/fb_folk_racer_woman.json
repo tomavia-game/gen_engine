@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_racer_woman",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_racer_woman",
+   "kind": "character",
+   "name": "Racer Woman",
+   "tags": [
+    "racer",
+    "woman",
+    "npc",
+    "villager",
+    "desert",
+    "city",
+    "mountain",
+    "driver",
+    "goggles",
+    "humanoid",
+    "orange",
+    "wiry",
+    "cap",
+    "riding",
+    "chibi"
+   ],
+   "desc": "NPC: a wiry woman racer with goggles on her cap, riding gloves, an orange poncho and a quick grin.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "city",
+    "mountain"
+   ],
+   "file": "character/npc_racer_woman.webp",
+   "w": 1311,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 202,
+      "h": 320,
+      "px": 121,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 204,
+      "y": 13,
+      "w": 210,
+      "h": 317,
+      "px": 116,
+      "py": 317
+     },
+     {
+      "x": 416,
+      "y": 16,
+      "w": 205,
+      "h": 314,
+      "px": 116,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 623,
+      "y": 36,
+      "w": 211,
+      "h": 294,
+      "px": 100,
+      "py": 294
+     }
+    ],
+    "cast": [
+     {
+      "x": 836,
+      "y": 0,
+      "w": 239,
+      "h": 330,
+      "px": 117,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1077,
+      "y": 1,
+      "w": 234,
+      "h": 329,
+      "px": 162,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.879,
+   "colors": [
+    "#472919",
+    "#77472a",
+    "#f8cb98",
+    "#190a03",
+    "#866938"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_racer_woman#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:15.304Z"
+}

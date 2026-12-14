@@ -1,0 +1,149 @@
+{
+ "job": "fb_poi_wilds_14",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_root_gate",
+   "kind": "prop",
+   "name": "Root Gate",
+   "tags": [
+    "root",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "black",
+    "great",
+    "sealed",
+    "thorny"
+   ],
+   "desc": "A great sealed gate of thorny black roots in a hillside.",
+   "biomes": [
+    "forest",
+    "autumn_woods",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_root_gate.webp",
+   "w": 458,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 458,
+      "h": 512,
+      "px": 229,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.649,
+   "colors": [
+    "#271b14",
+    "#473528",
+    "#775846",
+    "#978836",
+    "#a88668"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "gate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_14#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_rune_stone_door",
+   "kind": "prop",
+   "name": "Rune Stone Door",
+   "tags": [
+    "rune",
+    "stone",
+    "door",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "gate",
+    "blue",
+    "glowing",
+    "carved",
+    "mountainside",
+    "sealed"
+   ],
+   "desc": "A carved stone door in a mountainside sealed by a ring of glowing blue patterns.",
+   "biomes": [
+    "mountain",
+    "cave"
+   ],
+   "file": "prop/prop_poi_rune_stone_door.webp",
+   "w": 442,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 512,
+      "px": 221,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.444,
+   "colors": [
+    "#897567",
+    "#675a57",
+    "#b69877",
+    "#494539",
+    "#586987"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0d0ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lair",
+    "gate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_14#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:28.445Z"
+}

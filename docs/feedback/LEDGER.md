@@ -6,20 +6,20 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 
 | Stream | Share | Reported so far | Notes |
 |---|---|---|---|
-| A evals | $70 | $12.65 | Whole-game runs on several model line-ups are the largest part |
+| A evals | $70 | $15.47 | Whole-game runs on several model line-ups are the largest part |
 | B visuals | $15 | $0 | Pipeline runs that generate state visuals |
 | C mechanics | $5 | $0 | |
 | D controls | $2 | $0 | |
 | E revise | $12 | $1.11 | Real-model revision round |
-| F gallery | $10 | $2.46 | Real-model reuse runs, embeddings |
+| F gallery | $10 | $2.99 | Real-model reuse runs, embeddings |
 | G difficulty | $8 | $0.63 | |
 | H telemetry | $1 | $0 | |
 | I art | $60 | $22.94 | Images; each one is also in `library/ledger.jsonl` |
-| J study | $88 | $11.28 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC) |
+| J study | $88 | $12.88 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC) |
 | K open worlds | $10 | $0 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
 | L regional games | $12 | $0 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes |
 | Reserve | $7 | $0 | Held by the lead session |
-| **Total** | **$300** | **$51.07** | |
+| **Total** | **$300** | **$56.02** | |
 
 ## Log
 
@@ -31,3 +31,4 @@ Newest last: date, stream, what, dollars.
 - 2026-12-14 08:00 UTC, as reported: I $18.90 (653 new library assets, about 80 pictures being redone). Others unchanged. Total $35.75.
 - 2026-12-14 08:10 UTC, as reported: A $12.65 (text suites on OpenAI and SubQ models, image evals, Claude models in Actions), G $0.63 (one real-model run). Total $47.03.
 - 2026-12-14 08:10 UTC, as reported: I $22.94 (generation and review redos finished: 3,049 assets, +655; two redo requests were declined by the image provider and were not sent again). Total $51.07.
+- 2026-12-14 08:25 UTC, as reported with the hand-ins: A $15.47 (adds whole games on the OpenAI line-up and a second gold labeller), F $2.99, J $12.88 (one local run of the failed arctic prompt). Total $56.02.

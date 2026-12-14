@@ -1,0 +1,118 @@
+{
+ "job": "fb_enm_pirate_bosun",
+ "group": "fb_foes_tropical",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_pirate_bosun",
+   "kind": "enemy",
+   "name": "Pirate Bosun",
+   "tags": [
+    "pirate",
+    "bosun",
+    "enemy",
+    "tropical",
+    "brute",
+    "bandit",
+    "sea",
+    "huge",
+    "bald",
+    "bare"
+   ],
+   "desc": "A tropical enemy, a huge bald pirate bosun with bare muscled arms and a leather vest swinging a giant iron anchor; suits the brute archetype.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "enemy/enm_fb_pirate_bosun.webp",
+   "w": 1770,
+   "h": 362,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 42,
+      "w": 272,
+      "h": 320,
+      "px": 110,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 60,
+      "w": 267,
+      "h": 302,
+      "px": 119,
+      "py": 302
+     },
+     {
+      "x": 543,
+      "y": 56,
+      "w": 264,
+      "h": 306,
+      "px": 104,
+      "py": 306
+     }
+    ],
+    "tell": [
+     {
+      "x": 809,
+      "y": 0,
+      "w": 256,
+      "h": 362,
+      "px": 134,
+      "py": 362
+     }
+    ],
+    "attack": [
+     {
+      "x": 1067,
+      "y": 83,
+      "w": 411,
+      "h": 279,
+      "px": 169,
+      "py": 279
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1480,
+      "y": 64,
+      "w": 290,
+      "h": 298,
+      "px": 142,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.82,
+   "colors": [
+    "#e6a778",
+    "#573a29",
+    "#86583a",
+    "#575758",
+    "#b87755"
+   ],
+   "roles": [
+    "humanoid",
+    "pirate",
+    "bandit",
+    "sea",
+    "tropical",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_pirate_bosun#1",
+    "batch": "fb_foes_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:58.624Z"
+}

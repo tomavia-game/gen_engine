@@ -11,7 +11,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary } from "@gen/assets/search";
-import { openNeeds, refineForOpenWorld, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
+import { openNeeds, refineForOpenWorld, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, themeArtBiome, worldSlotNeeds, type SlotNeed } from "./slots";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 
@@ -34,6 +34,17 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     const withRole = pool.filter((a) => a.roles.includes(need.role!));
     if (withRole.length) pool = withRole;
   }
+  // A thing thrown by hand (a bomb, a flask, a coin; role `thrown`) is not what a creature spits or shoots:
+  // it answers a shot only when the look speaks of throwing or of such a thing.
+  if (need.key.startsWith("proj:") && !THROW_WORDS.test(need.text.toLowerCase())) {
+    const shots = pool.filter((a) => !a.roles.includes("thrown"));
+    if (shots.length) pool = shots;
+  }
+  // Block art that carries biomes so tree blocks find it (driftwood, a cactus) is not a sight to name a place after.
+  if (need.key.startsWith("landmark:")) {
+    const sights = pool.filter((a) => !a.roles.includes("block"));
+    if (sights.length) pool = sights;
+  }
   if (need.world && need.biome) {
     // The theme's art set first (a neon game's city is the modern downtown), then the biome's own.
     const inArt = need.artBiome ? pool.filter((a) => a.biomes.includes(need.artBiome!)) : [];
@@ -52,6 +63,8 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
   if (need.world && need.place) pool = placePool(pool, need.place);
   return rankPool(pool, need, k);
 }
+
+const THROW_WORDS = /\b(throw\w*|toss\w*|lob\w*|hurl\w*|bombs?|flasks?|pots?|kegs?|coins?|gears?|cogs?|seeds?|pods?|pucks?|darts?|envelopes?|letters?|pebbles?|stones?|grenades?|bottles?|fuse)\b/;
 
 /** Roles of furniture that belongs to one kind of place. */
 const PLACE_FURNITURE = new Set(["clinic", "station", "office", "shop", "counter", "kitchen", "bed", "lockers"]);
@@ -129,7 +142,10 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       continue;
     }
     const cast = isCastSlot(need.key);
-    const fig = cast ? figureOf(need.text) : {};
+    // Enemies are held to the animal their look names (a pale wolf is a wolf, not an eel that shares "pale"
+    // and an archetype); what a person among them wears and carries is left to the words.
+    const beast = need.key.startsWith("enemy:") ? figureOf(need.text) : {};
+    const fig = cast ? figureOf(need.text) : beast.species && beast.species !== "human" ? { species: beast.species } : {};
     let misfit = false;
     let deep: Candidate[] = [];
     if (fig.species || fig.sex) {
@@ -161,7 +177,10 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     picks.set(need.key, {
       slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
       candidates: cands,
-      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"),
+      // A hero drawn for the look serves a named character as well as an NPC sheet does.
+      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item" && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
+        // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
+        && !(need.key.startsWith("boss:") && !!(fig.species || fig.sex) && !misfit && fitsFigure(chosen.asset, fig))),
     });
   }
   for (const need of needs) {
@@ -204,7 +223,7 @@ export function paintShift(a: Asset, target: number): number {
  */
 export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: string } {
   const world = worldSlotNeeds(spec);
-  const entity = refineForOpenWorld(spec, entitySlots(spec));
+  const entity = refineForOpenWorld(spec, refineThrown(spec, entitySlots(spec)));
   const open = openNeeds(spec);
   const keys = new Set(entity.map((n) => n.key));
   const first = [...entity, ...open.filter((n) => !keys.has(n.key))];

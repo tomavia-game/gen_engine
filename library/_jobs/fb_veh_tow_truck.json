@@ -1,0 +1,119 @@
+{
+ "job": "fb_veh_tow_truck",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_tow_truck",
+   "kind": "vehicle",
+   "name": "Tow Truck",
+   "tags": [
+    "tow",
+    "truck",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "utility",
+    "red",
+    "orange",
+    "white",
+    "cab",
+    "directional"
+   ],
+   "desc": "Vehicle: tow truck with a white and red cab, an orange roof light bar and a crane boom with a hook and chain at the back. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_tow_truck.webp",
+   "w": 1727,
+   "h": 358,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 358,
+      "px": 100,
+      "py": 358
+     },
+     {
+      "x": 202,
+      "y": 33,
+      "w": 295,
+      "h": 325,
+      "px": 148,
+      "py": 325
+     },
+     {
+      "x": 499,
+      "y": 93,
+      "w": 347,
+      "h": 265,
+      "px": 174,
+      "py": 265
+     },
+     {
+      "x": 848,
+      "y": 59,
+      "w": 286,
+      "h": 299,
+      "px": 143,
+      "py": 299
+     },
+     {
+      "x": 1136,
+      "y": 56,
+      "w": 205,
+      "h": 302,
+      "px": 103,
+      "py": 302
+     }
+    ],
+    "top": [
+     {
+      "x": 1343,
+      "y": 135,
+      "w": 384,
+      "h": 223,
+      "px": 192,
+      "py": 112
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 358,
+      "px": 100,
+      "py": 358
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.899,
+   "colors": [
+    "#f8dbb8",
+    "#37251a",
+    "#775a46",
+    "#584537",
+    "#983828"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_tow_truck#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:19.647Z"
+}

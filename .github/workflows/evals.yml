@@ -1,0 +1,119 @@
+name: evals
+
+# Runs model evals (packages/evals) with the repository's model keys, Claude included, for the
+# lines in evals/request, and commits the result files back to the same branch. Edit the request
+# file and push to start a run. Format, one run per line ("#" comments and blank lines ignored):
+#   <suite> <model or line-up> [--reps N] [--items a,b]
+# Every line is checked against the known suites, models and items before anything runs
+# (packages/evals/src/request.ts); a line is passed to the eval command as an argument list,
+# never through a shell. Keep runs short and few: Actions minutes are shared with the deploys.
+on:
+  push:
+    branches: [main, 'claude/dazzling-turing-xmvez6*']
+    paths:
+      - evals/request
+  workflow_dispatch:
+
+permissions:
+  contents: write # commits result files back to the branch
+
+concurrency:
+  group: evals-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    # The games suite on one line-up is five whole games one at a time: about 20 minutes with Claude.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # A request file of comments only runs nothing; this needs no install.
+      - name: Count run lines
+        id: plan
+        run: |
+          n="$(grep -cvE '^[[:space:]]*(#|$)' evals/request || true)"
+          echo "runs=${n:-0}" >> "$GITHUB_OUTPUT"
+          if [ "${n:-0}" = "0" ]; then echo "::notice title=evals::no run lines in evals/request; nothing to do"; fi
+
+      - name: Check required secrets
+        if: steps.plan.outputs.runs != '0'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          missing=()
+          for name in ANTHROPIC_API_KEY OPENAI_API_KEY; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error title=Missing secrets::Add these repository secrets: ${missing[*]}."
+            exit 1
+          fi
+
+      - name: Check optional secrets
+        if: steps.plan.outputs.runs != '0'
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+        run: |
+          if [ -n "$SUBQ_API_KEY" ]; then
+            echo "::notice title=SubQ key::present; Savant subjects can run"
+          else
+            echo "::notice title=SubQ key::absent; lines naming SubQ Savant (subq-savant-1.4, savant) will fail and the others run"
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.plan.outputs.runs != '0'
+
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.runs != '0'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        if: steps.plan.outputs.runs != '0'
+
+      - name: Run the requested evals
+        if: steps.plan.outputs.runs != '0'
+        working-directory: packages/evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+        # One line at a time; a line that fails does not stop the ones after it. Rejected lines and failed
+        # runs make this step fail, after every good line has run; the steps below still run.
+        run: npx tsx scripts/request.ts ../../evals/request --run
+
+      - name: Rebuild the index
+        if: always() && steps.plan.outputs.runs != '0'
+        run: pnpm --filter @gen/evals index
+
+      # Raw outputs (every game's full record, failed ones included, replayable with
+      # packages/pipeline/scripts/replay.ts) are not committed; fetch them from the run's artifacts.
+      - name: Upload raw outputs
+        if: always() && steps.plan.outputs.runs != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: evals-raw-${{ github.run_id }}
+          path: packages/evals/out/raw
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Commit results
+        if: always() && steps.plan.outputs.runs != '0'
+        run: |
+          # The index is derived from the run files and is rebuilt wherever results are merged
+          # (pnpm --filter @gen/evals index); committing it here would conflict with runs made elsewhere meanwhile.
+          git checkout -- evals/index.json 2>/dev/null || rm -f evals/index.json
+          if [ -z "$(git status --porcelain -- evals apps/web/public/eval-samples)" ]; then
+            echo "no results to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evals apps/web/public/eval-samples
+          git commit -m "Eval results for ${GITHUB_SHA::7} [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_heavy_thug",
+ "group": "fb_foes_modern",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_heavy_thug",
+   "kind": "enemy",
+   "name": "Heavy Thug",
+   "tags": [
+    "heavy",
+    "thug",
+    "enemy",
+    "modern",
+    "brute",
+    "chaser",
+    "gang",
+    "criminal",
+    "street",
+    "black",
+    "brass",
+    "huge",
+    "bald",
+    "adult"
+   ],
+   "desc": "A modern enemy, a huge bald adult thug in a black tank top with tattooed arms and brass knuckles; suits the brute, chaser archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_fb_heavy_thug.webp",
+   "w": 1420,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 320,
+      "px": 76,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 142,
+      "y": 11,
+      "w": 228,
+      "h": 309,
+      "px": 108,
+      "py": 309
+     },
+     {
+      "x": 372,
+      "y": 10,
+      "w": 218,
+      "h": 310,
+      "px": 112,
+      "py": 310
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 7,
+      "w": 238,
+      "h": 313,
+      "px": 115,
+      "py": 313
+     }
+    ],
+    "attack": [
+     {
+      "x": 832,
+      "y": 17,
+      "w": 321,
+      "h": 303,
+      "px": 122,
+      "py": 303
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1155,
+      "y": 10,
+      "w": 265,
+      "h": 310,
+      "px": 154,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.979,
+   "colors": [
+    "#785838",
+    "#493627",
+    "#e3a978",
+    "#2b1c12",
+    "#c6875b"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "criminal",
+    "street",
+    "modern",
+    "brute",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_heavy_thug#1",
+    "batch": "fb_foes_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:55.364Z"
+}

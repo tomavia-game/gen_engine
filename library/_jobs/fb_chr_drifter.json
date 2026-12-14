@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_drifter",
+ "group": "fb_folk_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_drifter",
+   "kind": "character",
+   "name": "Drifter",
+   "tags": [
+    "drifter",
+    "npc",
+    "adult",
+    "man",
+    "modern",
+    "pedestrian",
+    "street",
+    "traveller",
+    "city",
+    "grey",
+    "lean",
+    "stubble",
+    "long",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a modern place: a lean adult man drifter with stubble, a long grey coat, a knit cap and a worn backpack.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_drifter.webp",
+   "w": 1077,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 115,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 117,
+      "y": 22,
+      "w": 199,
+      "h": 307,
+      "px": 101,
+      "py": 307
+     },
+     {
+      "x": 318,
+      "y": 21,
+      "w": 211,
+      "h": 308,
+      "px": 107,
+      "py": 308
+     }
+    ],
+    "cast": [
+     {
+      "x": 531,
+      "y": 10,
+      "w": 182,
+      "h": 319,
+      "px": 71,
+      "py": 319
+     },
+     {
+      "x": 715,
+      "y": 0,
+      "w": 165,
+      "h": 329,
+      "px": 75,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 882,
+      "y": 23,
+      "w": 195,
+      "h": 306,
+      "px": 103,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.987,
+   "colors": [
+    "#786656",
+    "#462a17",
+    "#67462b",
+    "#985739",
+    "#e8aa75"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_drifter#0",
+    "batch": "fb_folk_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:42.279Z"
+}

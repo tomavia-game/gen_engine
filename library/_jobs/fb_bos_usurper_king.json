@@ -1,0 +1,107 @@
+{
+ "job": "fb_bos_usurper_king",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_usurper_king",
+   "kind": "boss",
+   "name": "Usurper King",
+   "tags": [
+    "usurper",
+    "king",
+    "boss",
+    "medieval",
+    "man",
+    "royal",
+    "knight",
+    "sweep melee",
+    "slam",
+    "summon",
+    "red",
+    "dark",
+    "tall",
+    "adult"
+   ],
+   "desc": "A medieval boss, a tall adult man usurper king in a dark red fur-trimmed robe over chainmail with a spiked iron crown and a great flail; suits sweep_melee, slam, summon attack patterns.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "boss/bos_fb_usurper_king.webp",
+   "w": 2037,
+   "h": 983,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 539,
+      "h": 489,
+      "px": 257,
+      "py": 489
+     }
+    ],
+    "tell": [
+     {
+      "x": 541,
+      "y": 2,
+      "w": 666,
+      "h": 487,
+      "px": 386,
+      "py": 487
+     }
+    ],
+    "attack": [
+     {
+      "x": 1209,
+      "y": 38,
+      "w": 828,
+      "h": 451,
+      "px": 270,
+      "py": 451
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 491,
+      "w": 614,
+      "h": 492,
+      "px": 304,
+      "py": 492
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.974,
+   "colors": [
+    "#582723",
+    "#674639",
+    "#dbb596",
+    "#2b1814",
+    "#953b34"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "royal",
+    "king",
+    "knight",
+    "medieval",
+    "sweep_melee",
+    "slam",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_usurper_king#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:08.030Z"
+}

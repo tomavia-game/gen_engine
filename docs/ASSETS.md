@@ -8,12 +8,14 @@ Every game draws from one shared library of painted sprites, textures and backdr
 
 ```
 library/
-  manifest.json        the catalogue: one entry per asset (2,394 entries, 396 of them open-world art and 123 from the fleshing-out round)
+  manifest.json        the catalogue: one entry per asset (3,049 entries: 396 of them open-world art, 123 from the fleshing-out round, 655 from the feedback round)
   ledger.jsonl         every image request made while generating the library, with its cost
   _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
   _spike/              output of the first image-generation test; not referenced by games, not synced
   backdrop/ boss/ cap/ character/ creature/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
 ```
+
+The table below is the library before the feedback round; "Feedback-round art" further down lists what that round added (3,049 assets in all: 1,420 props, 368 items, 292 textures, 227 enemies, 191 characters, 106 creatures, 101 backdrops, 82 weapons, 80 bosses, 64 vehicles, 47 projectiles, 38 effects, 33 caps).
 
 | Kind | Count | Notes |
 |---|---|---|
@@ -138,6 +140,28 @@ Added by work package A2 of [FLESHOUT.md](FLESHOUT.md). Taxonomy in `taxonomy/fl
 
 **Slots** (`packages/pipeline/src/assets/open.ts`): `creature:<id>` ranks every animal by the creature's name and look tags, with its kind as the first preference and its first region's biome as a bonus, and keeps three runners-up as alternates. In open worlds, items of kind food, seed, armor, note and collectible resolve only from icons with their kind's role (armour also prefers its tier). `block:<id>` of kind `crop` resolves to crop props.
 
+## Feedback-round art (2026-12-14): new areas, state visuals, regional gaps
+
+Added by stream I of the feedback round; the audit, the decisions, the review notes and the contact sheets are in [feedback/streams/i-art.md](feedback/streams/i-art.md). Taxonomy in `taxonomy/fb_*.ts`, jobs appended by `taxonomy/jobs_fb.ts` after every older job; every group name starts with `fb_`.
+
+- **State visuals** (`fb_state_*`, for the visual-state table in `packages/spec/src/visuals.ts`): six **directional wrecks**, one per size class (`veh_wreck_<car|truck|bike|boat|cart|hover>_dirs`, roles `wreck`, the class and `dirs`), in the vehicle layout (`frames.dir` five views, `frames.top`, and `frames.wreck` = the south-east view); and **effect flipbooks** whose `frames.idle` is the sequence, all cells equal: `fx_explosion_seq` (8 frames), `fx_fire_loop` (6, pivot at the base), `fx_smoke_seq` (6, neutral grey for tinting), `fx_water_blast` (6), three debris sets of eight pieces (`fx_debris_metal|wood|stone`) and `fx_scorch` (three top-down burn marks). The older single-view wrecks stay for published games.
+- **Settings for open worlds.** No new biome or district style: existing biomes got what a town needs, and every themed piece carries its setting as a role: `frontier`, `medieval`, `wasteland`, `snow`, `tropical`, `scifi`, `haunted`, `modern`, plus `wilds`, `industrial` and `rural`. Biome ids are shared between settings (`desert` is a frontier town and a wasteland, `city` a modern old town and a medieval capital), so the resolver reads the game's setting (`packages/pipeline/src/assets/setting.ts`, from the regions' biomes and the game's words) and prefers that role; with no clear setting everything resolves as before.
+  - **Points of interest** (`fb_poi_<setting>`, 184 set pieces, two per image): every `POI_KINDS` id in each setting where it makes sense, tagged with the biomes it belongs to. `poi:<kind>:<biome>` looks for the setting's piece in the biome, then (town settings) the setting's piece anywhere, then as before. Landmarks made as sights (statues, fountains, great trees; roles `poi`, `landmark`) come before any building of the biome.
+  - **Street sets** (`fb_street`): sidewalk, roof and two facades for `factory`, `village`, `castle`, `desert`, `snow`, `beach`, `space_station`, `haunted`, `farm`, `mountain`, `jungle` and `lab`; a road of their own where the shared natural roads look wrong; lane markings for `factory`, `space_station` and `lab`; six more facades for `downtown` and `harbor`. New facades carry the role `storey` and are preferred (see "Facades" below).
+  - **Casts** (`fb_folk_<setting>`, `fb_foes_<setting>`, `fb_bosses_open`): about six townsfolk (roles `npc`, `civilian`, the setting), five hostile kinds and two bosses per setting, and the modern and countryside gaps (commuters, club goers, farmhands, human bosses in suits and coats, wolves, a bear). Pedestrians of a themed world come from its townsfolk; a city-family game in a frontier or medieval setting no longer prefers the modern cast.
+  - **Vehicles and mounts** (`fb_vehicles`, 26 directional sets): worn pickup, tanker, tow truck, tractor, launch, trawler, skiff, raft, punt, outrigger, hay cart, rickshaw, stagecoach, pony, war horse, armoured horse, camel, mule, dog sled, snowmobile, dune buggy, war rig, scrap bike, hover truck, colony crawler, riding bird.
+- **Regional gaps** (`fb_bosses`, `fb_enemies`, `fb_folk_regional`, `fb_weapons`, `fb_proj`, `fb_items`): the archetypes that side-view and top-view games asked for most and did not get: spirit, tree, clockwork and giant-animal bosses; toads, beetles, moths, ink and paper things, pipes and boilers, roots, statues, frost critters, imps; animal townsfolk, goblins, fishers, children, ghosts; thrown weapons (bombs with fuses, pots, kegs, coins, gears, stones), slings, orbs, fists; their projectiles; bomb icons.
+- **Survival** (`fb_blocks`): six beds, campfire, brazier and torch post as off/on pairs, a chest, eight stations, seven block textures, nine tree-like blocks with biomes (cactus, bamboo, driftwood, giant mushroom...), six crops. **Animals** (`fb_animals`, 36 more single views) and **animated animals** (`fb_animals_walk`, 16 strips of `idle` and two `walk` frames under new ids `crt_<name>_w`, role `animated`, preferred by `creature:` slots; the 3D layer plays them).
+- **A dark forest set for `haunted`** (`fb_spooky`): trees, hanging moss, ground pieces, lights, two set pieces, a floor and a trail texture and two backdrops. A wood (`forest`, `autumn_woods`) that the game's title, tagline or region name calls haunted, spooky, cursed, ghostly or eerie draws from the `haunted` set (`themeArtBiome`).
+
+**Flipbook jobs** (`type: "flipbook"`, `processFlipbook` in `runner.ts`, prompt `flipPrompt`): the sheet is cut by its grid, not by alpha components (smoke and sparks come apart into many pieces); frames are registered on each other by `flip.anchor` (`center` as drawn in the cell, `bottom` on the base of each drawing, `each` on its own box) and written as equal cells.
+
+**Facades.** The usual seam repair cross-fades a half-shifted copy of the image into the edges, which is right for ground but leaves a faint second row of windows at every storey joint of a facade (the "ragged window light" of the first open-world facades). Facade jobs now use `seam: "match"` (`matchEdges` in `seams.ts`: the edges are made to meet by a colour ramp, nothing is moved) and a prompt that asks for one centred opening with plain wall all round. Facades made this way carry the role `storey`, and `terrain:<biome>:facade` prefers them; the older facades stay in the library for published games.
+
+**Other tooling changes.** Alpha below 20 is cleared before slicing (the image model sometimes leaves a wash of its backdrop that shows as a pale box); pose prompts forbid motion and emphasis marks and ask for held things to stay put; a directional sheet's `alias` adds `frames.wreck`; `scripts/batch-sheets.ts` writes review sheets as small WebP files; `packages/pipeline/scripts/art-audit.ts` measures the library against the stored games (poor entity matches, and street art or set pieces that are not of the district's biome or the game's setting).
+
+**Three boss `hurt` frames were dropped** (`bos_clockwork_dragon`, `bos_frost_dragon`, `bos_swamp_hag`: they read as a second wind-up); those bosses flinch with the idle frame and the procedural lean. A review of every enemy and boss frame found no left-facing sprite.
+
 ## What it cost
 
 The library was generated on 2026-12-01 in about one hour (04:36 to 05:37 UTC): 966 image requests, $31.48 in total ($25.43 on `gpt-image-2.6-sunburst` for characters, creatures, props and sheets; $6.05 on `gpt-image-2.6-flare` for textures and icons), against an owner budget of about $120. A medium-quality 1024 image costs about $0.045. The ledger records 136 requests that did not return a usable image.
@@ -146,7 +170,10 @@ The open-world art (A1) was added the same day (10:22 to 10:57 UTC): 238 request
 
 The fleshing-out art (A2) was added on 2026-12-03: 14 requests, $0.54, every sheet accepted on its first attempt (ledger total $40.73 before, $41.27 after).
 
+The feedback round's art (2026-12-14) took 605 requests and $22.94 (ledger $41.27 before, $64.21 after) for 655 assets, review redos included; five requests returned no usable image. Two redo requests (a sheet of thrown weapons and a sheet of slings) were declined by the image provider and were not sent again.
+
 ## Known issues
 
-- Some boss `hurt` poses and a few enemy facings are inconsistent with the rest of their sheet. See [STATUS.md](STATUS.md).
+- Four-legged bosses tend to rear up in both the wind-up and the hurt pose, so the two can read alike at game size.
+- The first open-world facades (`tex_<biome>_facade`, `tex_facade_*`) have a faint ghost row of windows from the old seam repair; new games get the `storey` facades instead.
 - The `neon` treatment is disabled because edge glow on painted art was too noisy; the art was not made for it.

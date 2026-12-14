@@ -1,0 +1,69 @@
+{
+ "job": "fb_block_sandstone",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_sandstone",
+   "kind": "texture",
+   "name": "Sandstone Block",
+   "tags": [
+    "sandstone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "desert",
+    "stone",
+    "orange",
+    "layered",
+    "warm",
+    "tan"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: layered warm tan and orange sandstone with soft horizontal bands.",
+   "biomes": [],
+   "file": "texture/tex_blk_sandstone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 1,
+   "colors": [
+    "#f59848",
+    "#fcb664",
+    "#da7738",
+    "#ba5a29",
+    "#fccf8f"
+   ],
+   "roles": [
+    "block",
+    "rock",
+    "sandstone",
+    "desert",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_block_sandstone#0",
+    "batch": "fb_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:28.563Z"
+}

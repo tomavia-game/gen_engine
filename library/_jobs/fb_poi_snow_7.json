@@ -1,0 +1,138 @@
+{
+ "job": "fb_poi_snow_7",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_first_aid_hut",
+   "kind": "prop",
+   "name": "First Aid Hut",
+   "tags": [
+    "first",
+    "aid",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "clinic",
+    "green",
+    "cross"
+   ],
+   "desc": "A small first aid hut with a green cross sign and a stretcher by the door.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_first_aid_hut.webp",
+   "w": 440,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 512,
+      "px": 220,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.794,
+   "colors": [
+    "#b76b34",
+    "#381905",
+    "#683717",
+    "#f6d4a9",
+    "#f4e9da"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "clinic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_7#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_ski_start_hut",
+   "kind": "prop",
+   "name": "Ski Start Hut",
+   "tags": [
+    "ski",
+    "start",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "race",
+    "striped"
+   ],
+   "desc": "A ski race start hut with a striped swing gate and pennants.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_ski_start_hut.webp",
+   "w": 387,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 387,
+      "h": 512,
+      "px": 194,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.756,
+   "colors": [
+    "#c67639",
+    "#381906",
+    "#67361a",
+    "#f5d8b7",
+    "#486697"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "race_start",
+    "race",
+    "ski"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_7#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:11.680Z"
+}

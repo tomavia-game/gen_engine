@@ -1,0 +1,131 @@
+{
+ "job": "fb_enemy_horned_beetle",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_horned_beetle",
+   "kind": "enemy",
+   "name": "Horned Beetle",
+   "tags": [
+    "horned",
+    "beetle",
+    "shell",
+    "horn",
+    "armored",
+    "enemy",
+    "forest",
+    "brute",
+    "charger",
+    "shielded",
+    "chaser",
+    "insect",
+    "blue",
+    "dark",
+    "huge"
+   ],
+   "desc": "A forest enemy, a huge dark blue armoured beetle with a big curved horn and thick shell plates; suits the brute, charger, shielded, chaser archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon",
+    "jungle",
+    "ruins"
+   ],
+   "file": "enemy/enm_horned_beetle.webp",
+   "w": 1734,
+   "h": 765,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 64,
+      "w": 433,
+      "h": 320,
+      "px": 179,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 435,
+      "y": 71,
+      "w": 436,
+      "h": 313,
+      "px": 143,
+      "py": 313
+     },
+     {
+      "x": 873,
+      "y": 75,
+      "w": 466,
+      "h": 309,
+      "px": 206,
+      "py": 309
+     }
+    ],
+    "tell": [
+     {
+      "x": 1341,
+      "y": 0,
+      "w": 393,
+      "h": 384,
+      "px": 167,
+      "py": 384
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 457,
+      "w": 526,
+      "h": 308,
+      "px": 197,
+      "py": 308
+     }
+    ],
+    "hurt": [
+     {
+      "x": 528,
+      "y": 386,
+      "w": 370,
+      "h": 379,
+      "px": 137,
+      "py": 379
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.232,
+   "colors": [
+    "#383847",
+    "#575768",
+    "#291b15",
+    "#86883a",
+    "#78563b"
+   ],
+   "roles": [
+    "insect",
+    "brute",
+    "charger",
+    "shielded",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_horned_beetle#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:34.633Z"
+}

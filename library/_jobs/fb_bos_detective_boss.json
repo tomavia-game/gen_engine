@@ -1,0 +1,109 @@
+{
+ "job": "fb_bos_detective_boss",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_detective_boss",
+   "kind": "boss",
+   "name": "Crooked Detective",
+   "tags": [
+    "crooked",
+    "detective",
+    "boss",
+    "modern",
+    "man",
+    "law",
+    "gun",
+    "aimed burst",
+    "dash combo",
+    "teleport strike",
+    "brown",
+    "tall",
+    "smiling",
+    "adult"
+   ],
+   "desc": "A modern boss, a tall smiling adult man detective in a rumpled tan trench coat and a brown hat holding a pistol; suits aimed_burst, dash_combo, teleport_strike attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_fb_detective_boss.webp",
+   "w": 1810,
+   "h": 507,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 507,
+      "px": 124,
+      "py": 507
+     }
+    ],
+    "tell": [
+     {
+      "x": 255,
+      "y": 9,
+      "w": 441,
+      "h": 498,
+      "px": 235,
+      "py": 498
+     }
+    ],
+    "attack": [
+     {
+      "x": 698,
+      "y": 54,
+      "w": 661,
+      "h": 453,
+      "px": 267,
+      "py": 453
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1361,
+      "y": 17,
+      "w": 449,
+      "h": 490,
+      "px": 251,
+      "py": 490
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.965,
+   "colors": [
+    "#664639",
+    "#ba8658",
+    "#3a2824",
+    "#966849",
+    "#e9a976"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "law",
+    "detective",
+    "gun",
+    "modern",
+    "aimed_burst",
+    "dash_combo",
+    "teleport_strike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_detective_boss#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:52.275Z"
+}

@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_frontier_7",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_stagecoach_station",
+   "kind": "prop",
+   "name": "Stagecoach Station",
+   "tags": [
+    "stagecoach",
+    "station",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "job",
+    "courier",
+    "hitching",
+    "rail",
+    "water"
+   ],
+   "desc": "A small stagecoach station with a hitching rail and a water trough.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_stagecoach_station.webp",
+   "w": 467,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 467,
+      "h": 512,
+      "px": 234,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.975,
+   "colors": [
+    "#a74836",
+    "#58261a",
+    "#f5b667",
+    "#976a58",
+    "#774a37"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "job",
+    "courier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_7#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_train_depot",
+   "kind": "prop",
+   "name": "Train Depot",
+   "tags": [
+    "train",
+    "depot",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "landmark",
+    "rail",
+    "wooden",
+    "platform",
+    "tall"
+   ],
+   "desc": "A small wooden train depot with a platform and a tall water spout.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_train_depot.webp",
+   "w": 512,
+   "h": 458,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 458,
+      "px": 256,
+      "py": 458
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.802,
+   "colors": [
+    "#484637",
+    "#38251a",
+    "#985735",
+    "#867a54",
+    "#e59a59"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "landmark",
+    "depot",
+    "rail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_7#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:25.596Z"
+}

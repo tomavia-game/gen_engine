@@ -1,0 +1,151 @@
+{
+ "job": "fb_poi_wilds_6",
+ "group": "fb_poi_wilds",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_stone_forge",
+   "kind": "prop",
+   "name": "Stone Forge",
+   "tags": [
+    "stone",
+    "forge",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "workshop",
+    "glowing",
+    "open",
+    "bellows",
+    "anvil"
+   ],
+   "desc": "An open stone forge with a bellows, an anvil and glowing coals under a shingled roof.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "volcano"
+   ],
+   "file": "prop/prop_poi_stone_forge.webp",
+   "w": 488,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.96,
+   "colors": [
+    "#493429",
+    "#371808",
+    "#763919",
+    "#995527",
+    "#785647"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "workshop",
+    "forge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_6#1",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_survivor_hut",
+   "kind": "prop",
+   "name": "Survivor Hut",
+   "tags": [
+    "survivor",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "safehouse",
+    "survival",
+    "logs",
+    "bark",
+    "moss",
+    "roof"
+   ],
+   "desc": "A small hut of logs and bark with a moss roof and a hide door.",
+   "biomes": [
+    "forest",
+    "autumn_woods",
+    "meadow",
+    "jungle"
+   ],
+   "file": "prop/prop_poi_survivor_hut.webp",
+   "w": 456,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 456,
+      "h": 512,
+      "px": 228,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.841,
+   "colors": [
+    "#774927",
+    "#996537",
+    "#361b08",
+    "#776708",
+    "#584808"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "safehouse",
+    "survival"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_6#1",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:15.668Z"
+}

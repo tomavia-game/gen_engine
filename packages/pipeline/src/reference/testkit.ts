@@ -3,7 +3,7 @@
  * with the axes and requests a creator could have given for them. Used by the tests here and
  * by other workers' tests; never by pipeline code.
  */
-import type { GameBundle, GameSpec, PipelineHost, ReferenceCard, ResolvedAssets, VerifyReport } from "@gen/spec";
+import type { GameBundle, GameSpec, HumanReport, HumanVerdict, PipelineHost, ReferenceCard, ResolvedAssets, VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { openTables, fleshTables } from "@gen/spec";
 import { buildReferenceCard } from "./card";
@@ -104,12 +104,27 @@ export function fakeReport(spec: GameSpec): VerifyReport {
   };
 }
 
-/** The bundle and card of a fixture as a published game would have them. */
-export function fixtureCard(id: string, opts: { withRequest?: boolean } = {}): ReferenceCard {
+/** A human report with the given verdict, as verification would store it on the bundle (names in it on purpose: they must not reach a card). */
+export function fakeHuman(spec: GameSpec, verdict: HumanVerdict): HumanReport {
+  return {
+    version: 1, difficulty: "standard", profile: "average", seeds: 3,
+    bosses: spec.bosses.map((b) => ({ ref: b.id, tries: 2, wonShare: 1, firstTryShare: 0.4, seconds: 50, hpLostPct: 55, verdict })),
+    regions: spec.regions.map((r) => ({ id: r.id, falls: 1, verdict })),
+    stages: {}, tightJumps: 0, minutes: 14.27, verdict, line: `${spec.meta.title} plays as intended.`, ms: 900,
+  };
+}
+
+/**
+ * The bundle and card of a fixture as a published game would have them. `human` is the verdict of
+ * the bundle's human report ("ok" by default, so the card lends its set-ups), or "none" for a game
+ * verified before the human check existed.
+ */
+export function fixtureCard(id: string, opts: { withRequest?: boolean; human?: HumanVerdict | "none" } = {}): ReferenceCard {
   const spec = FIXTURES[id]!;
   const req = FIXTURE_REQUESTS[id]!;
   const report = fakeReport(spec);
-  const bundle: GameBundle = { spec, assets: fakeAssets(spec, id), balance: report.balance };
+  const verdict = opts.human ?? "ok";
+  const bundle: GameBundle = { spec, assets: fakeAssets(spec, id), balance: report.balance, ...(verdict !== "none" ? { human: fakeHuman(spec, verdict) } : {}) };
   const card = buildReferenceCard({
     bundle, report, repair: { rounds: 1, ladder: { path: "proven", cut: 0, simplified: 1 } },
     ...(opts.withRequest === false ? {} : { axes: req.axes, prompt: req.prompt, mature: req.mature }),

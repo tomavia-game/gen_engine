@@ -1,0 +1,115 @@
+{
+ "job": "fb_boss_letter_swarm",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_letter_swarm",
+   "kind": "boss",
+   "name": "Letter Swarm",
+   "tags": [
+    "letter",
+    "swarm",
+    "envelope",
+    "mail",
+    "paper",
+    "boss",
+    "library",
+    "spirit",
+    "flying",
+    "giant",
+    "glowing",
+    "huge",
+    "swirling",
+    "storm",
+    "unopened"
+   ],
+   "desc": "A library boss, a huge swirling storm of unopened envelopes and torn paper letters with a single glowing eye at its heart; suits spiral, summon, rain attack patterns.",
+   "biomes": [
+    "library",
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "ruins"
+   ],
+   "file": "boss/bos_letter_swarm.webp",
+   "w": 2013,
+   "h": 983,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 607,
+      "h": 498,
+      "px": 297,
+      "py": 498
+     }
+    ],
+    "tell": [
+     {
+      "x": 609,
+      "y": 3,
+      "w": 622,
+      "h": 495,
+      "px": 297,
+      "py": 495
+     }
+    ],
+    "attack": [
+     {
+      "x": 1233,
+      "y": 21,
+      "w": 780,
+      "h": 477,
+      "px": 277,
+      "py": 477
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 500,
+      "w": 590,
+      "h": 483,
+      "px": 300,
+      "py": 483
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.856,
+   "colors": [
+    "#eac7a7",
+    "#573838",
+    "#785758",
+    "#d6a988",
+    "#b58a78"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "spirit",
+    "swarm",
+    "flying",
+    "giant",
+    "spiral",
+    "summon",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_letter_swarm#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:16.580Z"
+}

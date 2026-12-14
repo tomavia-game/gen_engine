@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_rain_commuter",
+ "group": "fb_folk_modern",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_rain_commuter",
+   "kind": "character",
+   "name": "Rain Commuter",
+   "tags": [
+    "rain",
+    "commuter",
+    "npc",
+    "adult",
+    "man",
+    "modern",
+    "pedestrian",
+    "office",
+    "city",
+    "black",
+    "grey",
+    "dark",
+    "hooded",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a modern place: an adult man commuter in a dark grey hooded raincoat holding an open black umbrella and a briefcase.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_rain_commuter.webp",
+   "w": 959,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 152,
+      "h": 320,
+      "px": 53,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 154,
+      "y": 7,
+      "w": 166,
+      "h": 316,
+      "px": 74,
+      "py": 316
+     },
+     {
+      "x": 322,
+      "y": 7,
+      "w": 168,
+      "h": 316,
+      "px": 71,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 492,
+      "y": 0,
+      "w": 152,
+      "h": 323,
+      "px": 61,
+      "py": 323
+     },
+     {
+      "x": 646,
+      "y": 0,
+      "w": 151,
+      "h": 323,
+      "px": 63,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 799,
+      "y": 4,
+      "w": 160,
+      "h": 319,
+      "px": 90,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.504,
+   "colors": [
+    "#2a2626",
+    "#544c48",
+    "#796455",
+    "#160c08",
+    "#e7a977"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_rain_commuter#1",
+    "batch": "fb_folk_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:42:40.846Z"
+}

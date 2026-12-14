@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_night_commuter",
+ "group": "fb_folk_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_night_commuter",
+   "kind": "character",
+   "name": "Night Commuter",
+   "tags": [
+    "night",
+    "commuter",
+    "npc",
+    "adult",
+    "woman",
+    "modern",
+    "pedestrian",
+    "rain",
+    "city",
+    "messy",
+    "bun",
+    "beige",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a modern place: an adult woman commuter with a messy bun in a beige raincoat with a folded umbrella and a shoulder bag.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_night_commuter.webp",
+   "w": 908,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 100,
+      "h": 320,
+      "px": 57,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 102,
+      "y": 18,
+      "w": 178,
+      "h": 313,
+      "px": 88,
+      "py": 313
+     },
+     {
+      "x": 282,
+      "y": 18,
+      "w": 171,
+      "h": 313,
+      "px": 89,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 455,
+      "y": 8,
+      "w": 147,
+      "h": 323,
+      "px": 62,
+      "py": 323
+     },
+     {
+      "x": 604,
+      "y": 0,
+      "w": 138,
+      "h": 331,
+      "px": 59,
+      "py": 331
+     }
+    ],
+    "hurt": [
+     {
+      "x": 744,
+      "y": 20,
+      "w": 164,
+      "h": 311,
+      "px": 96,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.885,
+   "colors": [
+    "#e3ac67",
+    "#774728",
+    "#492816",
+    "#665957",
+    "#c68a48"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_night_commuter#0",
+    "batch": "fb_folk_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:27.034Z"
+}

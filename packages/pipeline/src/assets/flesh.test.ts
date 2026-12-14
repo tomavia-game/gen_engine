@@ -82,11 +82,12 @@ describe("fleshing-out art", () => {
   it("picks the animal the look names, with alternates", () => {
     const r = resolveAssetsOffline(survival, manifest, "");
     const at = (k: string) => r.slots[k]!.asset;
-    expect(at("creature:red_deer")).toBe("crt_red_deer");
-    expect(at("creature:fox")).toBe("crt_red_fox");
-    expect(at("creature:wild_pony")).toBe("crt_pony");
+    // The animal the look names; its animated strip (`_w`, idle and two walk frames) where the library has one.
+    expect(at("creature:red_deer")).toBe("crt_red_deer_w");
+    expect(at("creature:fox")).toBe("crt_red_fox_w");
+    expect(at("creature:wild_pony")).toBe("crt_pony_w");
     expect(at("creature:trout")).toBe("crt_trout");
-    expect(["crt_white_goat", "crt_mountain_goat"]).toContain(at("creature:goat"));
+    expect(["crt_white_goat_w", "crt_mountain_goat_w"]).toContain(at("creature:goat"));
     expect(r.slots["creature:red_deer"]!.alts?.length).toBeGreaterThan(0);
     expect(byId.get(at("creature:wild_pony"))!.roles).toContain("steed");
   });

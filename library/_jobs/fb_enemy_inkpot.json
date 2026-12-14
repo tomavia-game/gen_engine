@@ -1,0 +1,125 @@
+{
+ "job": "fb_enemy_inkpot",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_inkpot",
+   "kind": "enemy",
+   "name": "Inkpot Creature",
+   "tags": [
+    "inkpot",
+    "creature",
+    "ink",
+    "inkwell",
+    "bottle",
+    "glass",
+    "pot",
+    "enemy",
+    "library",
+    "lobber",
+    "spawner",
+    "turret",
+    "hopper",
+    "construct",
+    "black"
+   ],
+   "desc": "A library enemy, a tipped round glass inkpot on stubby feet with a cork hat, black ink sloshing from its open neck; suits the lobber, spawner, turret, hopper archetypes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_inkpot.webp",
+   "w": 1713,
+   "h": 584,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 295,
+      "px": 150,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 312,
+      "y": 5,
+      "w": 321,
+      "h": 290,
+      "px": 150,
+      "py": 290
+     },
+     {
+      "x": 635,
+      "y": 16,
+      "w": 345,
+      "h": 279,
+      "px": 164,
+      "py": 279
+     }
+    ],
+    "tell": [
+     {
+      "x": 982,
+      "y": 20,
+      "w": 316,
+      "h": 275,
+      "px": 171,
+      "py": 275
+     }
+    ],
+    "attack": [
+     {
+      "x": 1300,
+      "y": 25,
+      "w": 413,
+      "h": 270,
+      "px": 137,
+      "py": 270
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 297,
+      "w": 344,
+      "h": 287,
+      "px": 165,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.501,
+   "colors": [
+    "#362c34",
+    "#594349",
+    "#994439",
+    "#57281a",
+    "#c8b8b6"
+   ],
+   "roles": [
+    "construct",
+    "lobber",
+    "spawner",
+    "turret",
+    "hopper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_inkpot#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:28.598Z"
+}

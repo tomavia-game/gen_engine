@@ -34,6 +34,7 @@ export {
   checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
   consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
+  finaleSeal, finaleRegion, idleKeys, type FinaleSeal,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
 export { reachableStates, type VisualNeed } from "./visuals/reach";

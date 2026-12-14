@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_hedgehog_shopkeeper",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_hedgehog_shopkeeper",
+   "kind": "character",
+   "name": "Hedgehog Shopkeeper",
+   "tags": [
+    "hedgehog",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "village",
+    "meadow",
+    "forest",
+    "quills",
+    "market",
+    "animal",
+    "merchant",
+    "green",
+    "brown",
+    "round",
+    "striped"
+   ],
+   "desc": "NPC: a round brown hedgehog shopkeeper in a striped green apron and a tiny knitted scarf, holding a basket of tea tins.",
+   "biomes": [
+    "village",
+    "meadow",
+    "forest",
+    "autumn_woods",
+    "farm"
+   ],
+   "file": "character/npc_hedgehog_shopkeeper.webp",
+   "w": 1665,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 272,
+      "h": 320,
+      "px": 139,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 11,
+      "w": 274,
+      "h": 318,
+      "px": 144,
+      "py": 318
+     },
+     {
+      "x": 550,
+      "y": 10,
+      "w": 272,
+      "h": 319,
+      "px": 139,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 824,
+      "y": 16,
+      "w": 264,
+      "h": 313,
+      "px": 136,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 1090,
+      "y": 0,
+      "w": 280,
+      "h": 329,
+      "px": 141,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1372,
+      "y": 1,
+      "w": 293,
+      "h": 328,
+      "px": 210,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.858,
+   "colors": [
+    "#874926",
+    "#572c17",
+    "#f4c68a",
+    "#a86536",
+    "#88833b"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hedgehog_shopkeeper#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:23.341Z"
+}

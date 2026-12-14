@@ -1,0 +1,831 @@
+{
+ "schema": 1,
+ "id": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+ "suite": "image-gen",
+ "subject": {
+  "kind": "image",
+  "id": "gpt-image-2.6-flare",
+  "label": "GPT Image 2.6 Flare",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-image-2.6-flare"
+  }
+ },
+ "commit": "fc677419b004810cfede9c04fd9146ae9c753caa",
+ "date": "2026-12-14T07:11:12.267Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "character",
+   "enemy",
+   "boss",
+   "vehicle",
+   "props",
+   "texture",
+   "effects",
+   "items",
+   "backdrop"
+  ],
+  "hash": "9a059fb4c64c30405502ace46aab7f0d6b09c26f16f88540c877afa81b95fc2f",
+  "seeds": []
+ },
+ "reps": 1,
+ "spendUsd": 0.3686,
+ "seconds": 33.8,
+ "complete": true,
+ "items": [
+  {
+   "item": "character",
+   "rep": 1,
+   "ok": true,
+   "seconds": 11.19,
+   "usd": 0.0351,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9934,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.1959,
+    "colors": 1524.3333,
+    "entropy": 6.9242,
+    "complexity": 0.5887,
+    "paletteDistance": 0.2861,
+    "heightSpread": 0.1239,
+    "framePaletteDistance": 0.0684,
+    "footSpread": 0.0106,
+    "frameConsistency": 0.9323,
+    "generationSeconds": 9.38,
+    "usdPerUsable": 0.00585,
+    "secondsPerUsable": 1.563
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "character",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/character-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "enemy",
+   "rep": 1,
+   "ok": true,
+   "seconds": 10.55,
+   "usd": 0.03508,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.285,
+    "colors": 1775.3333,
+    "entropy": 7.6468,
+    "complexity": 0.6535,
+    "paletteDistance": 0.1963,
+    "heightSpread": 0.0847,
+    "framePaletteDistance": 0.1071,
+    "footSpread": 0.0466,
+    "frameConsistency": 0.9205,
+    "generationSeconds": 8.92,
+    "usdPerUsable": 0.005846,
+    "secondsPerUsable": 1.487
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "enemy",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/enemy-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "boss",
+   "rep": 1,
+   "ok": true,
+   "seconds": 13.18,
+   "usd": 0.04184,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 4,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9888,
+    "frames": 4,
+    "framesOk": 1,
+    "usablePerImage": 4,
+    "edgeDensity": 0.3217,
+    "colors": 2086.25,
+    "entropy": 7.4305,
+    "complexity": 0.6618,
+    "paletteDistance": 0.39,
+    "heightSpread": 0.0644,
+    "framePaletteDistance": 0.1048,
+    "footSpread": 0.0061,
+    "frameConsistency": 0.9416,
+    "generationSeconds": 10.27,
+    "usdPerUsable": 0.01046,
+    "secondsPerUsable": 2.569
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "boss",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/boss-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
+  },
+  {
+   "item": "vehicle",
+   "rep": 1,
+   "ok": true,
+   "seconds": 10.85,
+   "usd": 0.04267,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 6,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 6,
+    "framesOk": 1,
+    "usablePerImage": 6,
+    "edgeDensity": 0.3148,
+    "colors": 2293.6667,
+    "entropy": 7.7611,
+    "complexity": 0.6763,
+    "paletteDistance": 0.2654,
+    "heightSpread": 0.2434,
+    "framePaletteDistance": 0.1545,
+    "footSpread": 0.1533,
+    "frameConsistency": 0.8163,
+    "generationSeconds": 9.03,
+    "usdPerUsable": 0.007112,
+    "secondsPerUsable": 1.506
+   },
+   "flags": {
+    "jobType": "dirs",
+    "kind": "vehicle",
+    "size": "1536x1024",
+    "quality": "high",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/vehicle-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "props",
+   "rep": 1,
+   "ok": true,
+   "seconds": 13.08,
+   "usd": 0.04495,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9982,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.2686,
+    "colors": 2452.3333,
+    "entropy": 7.4086,
+    "complexity": 0.6463,
+    "paletteDistance": 0.252,
+    "generationSeconds": 10.37,
+    "usdPerUsable": 0.004994,
+    "secondsPerUsable": 1.152
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "prop",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/props-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "texture",
+   "rep": 1,
+   "ok": true,
+   "seconds": 8.4,
+   "usd": 0.04417,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 1.044,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.1272,
+    "colors": 1443,
+    "entropy": 6.1035,
+    "complexity": 0.53,
+    "paletteDistance": 0.4827,
+    "generationSeconds": 7.06,
+    "usdPerUsable": 0.04417,
+    "secondsPerUsable": 7.062
+   },
+   "flags": {
+    "jobType": "texture",
+    "kind": "texture",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/texture-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "effects",
+   "rep": 1,
+   "ok": true,
+   "seconds": 11.05,
+   "usd": 0.04478,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 9,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 9,
+    "framesOk": 1,
+    "usablePerImage": 9,
+    "edgeDensity": 0.3083,
+    "colors": 1426.6667,
+    "entropy": 7.3023,
+    "complexity": 0.6371,
+    "paletteDistance": 0.2881,
+    "generationSeconds": 8.77,
+    "usdPerUsable": 0.004975,
+    "secondsPerUsable": 0.974
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "effect",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/effects-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "items",
+   "rep": 1,
+   "ok": true,
+   "seconds": 9.67,
+   "usd": 0.04515,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 16,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 0.9961,
+    "frames": 16,
+    "framesOk": 1,
+    "usablePerImage": 16,
+    "edgeDensity": 0.3963,
+    "colors": 1652.625,
+    "entropy": 7.5543,
+    "complexity": 0.683,
+    "paletteDistance": 0.1381,
+    "generationSeconds": 7.54,
+    "usdPerUsable": 0.002822,
+    "secondsPerUsable": 0.472
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "item",
+    "size": "1024x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/items-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "backdrop",
+   "rep": 1,
+   "ok": true,
+   "seconds": 9.48,
+   "usd": 0.03485,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "backgroundClean": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 0.8918,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.1756,
+    "colors": 1932,
+    "entropy": 6.9455,
+    "complexity": 0.5905,
+    "paletteDistance": 0.3609,
+    "generationSeconds": 7.4,
+    "usdPerUsable": 0.034855,
+    "secondsPerUsable": 7.4
+   },
+   "flags": {
+    "jobType": "backdrop",
+    "kind": "backdrop",
+    "size": "1536x1024",
+    "quality": "medium",
+    "priceSource": "list"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2.6-flare/backdrop-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  }
+ ],
+ "summary": {
+  "backgroundClean": {
+   "mean": 0.997063,
+   "min": 0.9888,
+   "max": 1,
+   "n": 8
+  },
+  "backgroundOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "boundsOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "checksPassed": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "colors": {
+   "mean": 1842.912033,
+   "min": 1426.6667,
+   "max": 2452.3333,
+   "n": 9
+  },
+  "complexity": {
+   "mean": 0.629689,
+   "min": 0.53,
+   "max": 0.683,
+   "n": 9
+  },
+  "edgeDensity": {
+   "mean": 0.265933,
+   "min": 0.1272,
+   "max": 0.3963,
+   "n": 9
+  },
+  "entropy": {
+   "mean": 7.230756,
+   "min": 6.1035,
+   "max": 7.7611,
+   "n": 9
+  },
+  "footSpread": {
+   "mean": 0.05415,
+   "min": 0.0061,
+   "max": 0.1533,
+   "n": 4
+  },
+  "frameConsistency": {
+   "mean": 0.902675,
+   "min": 0.8163,
+   "max": 0.9416,
+   "n": 4
+  },
+  "framePaletteDistance": {
+   "mean": 0.1087,
+   "min": 0.0684,
+   "max": 0.1545,
+   "n": 4
+  },
+  "frames": {
+   "mean": 6.444444,
+   "min": 1,
+   "max": 16,
+   "n": 9
+  },
+  "framesOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "generationSeconds": {
+   "mean": 8.748889,
+   "min": 7.06,
+   "max": 10.37,
+   "n": 9
+  },
+  "heightSpread": {
+   "mean": 0.1291,
+   "min": 0.0644,
+   "max": 0.2434,
+   "n": 4
+  },
+  "judged.faithfulness": {
+   "mean": 3.777778,
+   "min": 3,
+   "max": 4.5,
+   "n": 9
+  },
+  "judged.readability": {
+   "mean": 4.5,
+   "min": 4,
+   "max": 5,
+   "n": 9
+  },
+  "judged.style": {
+   "mean": 3.888889,
+   "min": 3,
+   "max": 4.5,
+   "n": 9
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "paletteDistance": {
+   "mean": 0.295511,
+   "min": 0.1381,
+   "max": 0.4827,
+   "n": 9
+  },
+  "seam": {
+   "mean": 0.9679,
+   "min": 0.8918,
+   "max": 1.044,
+   "n": 2
+  },
+  "seamOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "seconds": {
+   "mean": 10.827778,
+   "min": 8.4,
+   "max": 13.18,
+   "n": 9
+  },
+  "secondsPerUsable": {
+   "mean": 1.357586,
+   "min": 0.47125,
+   "max": 7.4,
+   "n": 9
+  },
+  "sliceOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "spritesFound": {
+   "mean": 6.444444,
+   "min": 1,
+   "max": 16,
+   "n": 9
+  },
+  "usablePerImage": {
+   "mean": 6.444444,
+   "min": 1,
+   "max": 16,
+   "n": 9
+  },
+  "usd": {
+   "mean": 0.040954,
+   "min": 0.03485,
+   "max": 0.04515,
+   "n": 9
+  },
+  "usdPerUsable": {
+   "mean": 0.006355,
+   "min": 0.002822,
+   "max": 0.04417,
+   "n": 9
+  }
+ },
+ "notes": [
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+ ],
+ "limits": [
+  "One image per brief and one repetition per model: a single unlucky or lucky picture moves a model's numbers a lot.",
+  "Nine briefs, one per library category; results may not hold for other subjects or kinds of art.",
+  "A real library run regenerates a rejected image up to twice; here every image gets one attempt, so validity is the first-try pass rate.",
+  "Animation is not judged: frame consistency compares sizes, colours and foot lines, not whether the poses read as the asked actions or face the right way.",
+  "Visual complexity counts detail at game scale; it is not quality, and more detail is not better art.",
+  "Palette distance compares colour statistics with a sample of at most 60 library assets of the same kind; it cannot tell a fitting new colour scheme from a wrong one.",
+  "Dollars use the pipeline's price table; models without an entry are priced as gpt-image-2.6-sunburst (see the priceSource flag).",
+  "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present."
+ ]
+}
