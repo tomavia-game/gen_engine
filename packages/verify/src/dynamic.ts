@@ -27,8 +27,9 @@ import { worldStage } from "./dynamic/world";
 import { playtestStage } from "./dynamic/playtest";
 import { injectStage } from "./dynamic/inject";
 import { balanceStage } from "./dynamic/balance";
+import { humanStage } from "./dynamic/human/stage";
 
-export const DYNAMIC_STAGES: VerifyStage[] = [worldStage, playtestStage, injectStage, balanceStage];
+export const DYNAMIC_STAGES: VerifyStage[] = [worldStage, playtestStage, injectStage, balanceStage, humanStage];
 
 export function registerDynamicStage(stage: VerifyStage): void {
   if (stage.kind !== "dynamic") throw new Error(`registerDynamicStage: ${stage.name} must have kind "dynamic"`);

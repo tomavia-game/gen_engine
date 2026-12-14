@@ -80,6 +80,8 @@ export interface HumanPass {
   winShare: number;
   /** Trivial: every seed wins at the first try losing less than this share of health (percent). */
   trivialHpLost: number;
+  /** Share of health (percent) the first attempt should cost, which balance steers the boss's damage toward. */
+  firstLoss: number;
   /** A region outside a boss fight may cost the profile at most this many falls on average. */
   regionFalls: number;
 }

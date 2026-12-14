@@ -41,6 +41,8 @@ export interface FightOptions {
   tries?: number;
   /** Wall-clock time (performance.now()) after which no new attempt starts. */
   deadline?: number;
+  /** Stop after two attempts in a row that leave the boss more than this share of its health (percent): steering needs no more to know the fight is too hard. */
+  hopeless?: number;
   /** Open-world arsenal: fight with the gun in hand. */
   gunner?: boolean;
 }
@@ -76,6 +78,7 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
     const a = humanAttempt(spec, world, ref, start, balance, human, seed * 131 + i, hints, o);
     attempts.push(a);
     if (a.won) break;
+    if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
   }
   return { ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human };
 }

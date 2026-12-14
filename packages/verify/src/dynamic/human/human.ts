@@ -227,7 +227,8 @@ export class Human {
         this.wantSince = t;
         this.wantDir = { x: mx, y: my };
       }
-      const wait = Math.round(p.moveLatency * this.stress * 60);
+      // A reversal is two movements (let go, press the other way); a start from rest is one, and quicker.
+      const wait = Math.round(p.moveLatency * (was ? 1 : 0.5) * this.stress * 60);
       if (t - this.wantSince < wait) {
         // Not yet. Letting go is quicker than pressing the other way: a reversal stops first, a start stays put.
         mx = 0;

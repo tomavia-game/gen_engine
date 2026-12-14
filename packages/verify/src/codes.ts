@@ -234,6 +234,17 @@ export const CODES = {
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
+  /* the human stage (dynamic/human/): the game as the chosen difficulty's player meets it */
+  "human.boss_hard": { severity: "error", desc: "The difficulty's human profile does not beat a boss within a person's patience on enough seeds, even after balancing for it." },
+  "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
+  "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },
+  "human.region_hard": { severity: "warn", desc: "A region outside a boss fight cost the human profile more falls than the difficulty allows; its enemies' damage was lowered." },
+  "human.jump_tight": { severity: "warn", desc: "A jump on the way was missed repeatedly by the human profile: it needs near-perfect timing." },
+  "human.timer_tight": { severity: "warn", desc: "A timer (the game's time limit, a stage or mission timer, nightfall) runs out on the human profile at a person's pace." },
+  "human.over_budget": { severity: "warn", desc: "The human profile needed much longer than the game's stated length." },
+  "human.stuck": { severity: "warn", desc: "The human profile's whole playthrough did not finish although the mid-skill bot's did." },
+  "human.unproven": { severity: "info", desc: "Part of the human stage did not run for lack of time; what ran is in report.human." },
+
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
