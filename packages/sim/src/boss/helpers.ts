@@ -49,3 +49,21 @@ export function spawnMinion(g: Game, b: Entity, ref: string, x: number, y: numbe
 
 /** Bosses move a little faster when enraged. */
 export const bossSpeed = (b: Entity) => (b.ai.speed as number) * (b.boss!.enraged ? 1.3 : 1);
+
+/**
+ * Side view, a boss on the ground: how high above its feet its body harms on contact (FAIR.sideBodyClear of
+ * the player's jump height, at most its own height). Infinity elsewhere: the whole body harms.
+ */
+export function harmBand(g: Game, b: Entity): number {
+  if (!g.side || b.kind !== "boss" || !b.gravity) return Infinity;
+  // A boss a floor jump already clears with room to spare is left exactly as it was.
+  if (b.h * 0.9 <= FAIR.sideBodyTall * g.env.jumpHeight) return Infinity;
+  return Math.min(b.h, FAIR.sideBodyClear * g.env.jumpHeight);
+}
+
+/** The warning of a body charge in side view: as tall as what will harm, sitting on the boss's feet. */
+export function chargeBand(g: Game, b: Entity, centre: number): { w: number; y: number } {
+  if (!g.side) return { w: b.w, y: centre };
+  const band = harmBand(g, b);
+  return band < b.h * 0.9 ? { w: band, y: b.y - band / 2 } : { w: b.h * 0.9, y: centre };
+}

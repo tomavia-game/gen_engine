@@ -109,6 +109,15 @@ export const FAIR = {
   minGapBodies: 2.2,
   /** Max live minions a boss may have. */
   maxMinions: 4,
+  /**
+   * Side view, a boss that stands on the ground and is tall for the player: when 0.9 of its height is more
+   * than `sideBodyTall` of the player's own jump height, its body harms only within `sideBodyClear` of that
+   * jump height above its feet. So a jump from the floor clears any body charge, however large the boss is
+   * drawn and whatever abilities the player has (a boss drawn at twice the size was 4.7 tiles of harm against
+   * a 3.6-tile jump: the Bit Bounce boss, which no floor jump could clear). Smaller bosses are untouched.
+   */
+  sideBodyTall: 0.8,
+  sideBodyClear: 0.5,
 } as const;
 
 /** Enemy stat multiplier for region difficulty 1..10. */

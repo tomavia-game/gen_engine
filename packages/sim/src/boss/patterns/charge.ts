@@ -6,7 +6,7 @@
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, centerY, endTell, halt, sense, tellReady } from "../../ai/helpers";
-import { atkDamage, bossTellStart } from "../helpers";
+import { atkDamage, bossTellStart, chargeBand } from "../helpers";
 import { HIT_L, HIT_R, HIT_D, HIT_U } from "../../world/collide";
 
 function lineDir(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2]): number {
@@ -24,7 +24,8 @@ export const charge: BossPatternModule = {
     const dir = lineDir(b, g);
     const len = lineLen(b, g, dir);
     b.boss!.pat = { dir, len, st: "tell", dist: 0, t: 0 };
-    bossTellStart(g, b, atk, "line", b.x, centerY(g, b), len, g.side ? b.h * 0.9 : b.w, dir);
+    const band = chargeBand(g, b, centerY(g, b));
+    bossTellStart(g, b, atk, "line", b.x, band.y, len, band.w, dir);
     halt(b, g);
   },
   update(b, atk, g) {
@@ -39,7 +40,7 @@ export const charge: BossPatternModule = {
         p.len = lineLen(b, g, p.dir);
       }
       tg.x = b.x;
-      tg.y = centerY(g, b);
+      tg.y = chargeBand(g, b, centerY(g, b)).y;
       tg.dir = p.dir;
       tg.r = p.len;
       b.facing = Math.cos(p.dir) >= 0 ? 1 : -1;
