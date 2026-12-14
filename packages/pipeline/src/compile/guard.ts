@@ -12,6 +12,7 @@
  * rebuilt Straw Sentinel the mid bot lost 7 s into the stage, 28 tiles from the pumpkin). Wire it once the bot
  * fights only near a target it defends (stream G's bot.ts).
  */
+import { settleGenVersion } from "./gen";
 import type { Action, GameSpec } from "@gen/spec";
 import { unguarded } from "@gen/verify";
 import { clip } from "../util/text";
@@ -44,6 +45,8 @@ export function guardPylons(spec: GameSpec, fix: (msg: string) => void = () => {
     if: [{ test: "flag", ref: flag, op: "is", n: 0 }],
     do: [act({ do: "lose", text: clip(`${Name} fell. Stay beside it and strike the enemies that reach it, then try again.`, 120) })],
   });
+  // The arena then stands the pylon in the fight: a generator version-2 feature (compile/gen.ts).
+  settleGenVersion(spec);
   const msg = `quest ${q.id}: the goal says to guard ${pylon.id}; a defend stage on it was added before stage ${at + 1}, and its fall loses the game`;
   fix(msg);
   return [msg];

@@ -10,7 +10,7 @@
  * - If the target would fall, the stage is lost and starts again: the target is restored, its
  *   timer goes back to zero and the toast says what to do (defendFalls, called by the pylon).
  */
-import type { Objective } from "@gen/spec";
+import { GEN_SIEGE, type Objective } from "@gen/spec";
 import type { QuestData } from "../data";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -151,6 +151,8 @@ function defendTargets(g: Game): Entity[] {
  * attacker than the player is. Distances only, no randomness.
  */
 export function siegeTarget(g: Game, e: Entity): Entity | undefined {
+  // From generator version GEN_SIEGE only: a stored game plays as the bots verified it (meta.gen absent = 1).
+  if ((g.spec.meta.gen ?? 1) < GEN_SIEGE) return undefined;
   const targets = defendTargets(g);
   if (!targets.length) return undefined;
   const p = g.player;

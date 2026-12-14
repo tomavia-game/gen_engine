@@ -43,6 +43,7 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
+import { settleGenVersion } from "./gen";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
 import { questionBeforeAccusing } from "./questioning";
@@ -1182,6 +1183,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
+  // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
+  if (!ow) settleGenVersion(spec as unknown as GameSpec);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 
