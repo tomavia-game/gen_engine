@@ -109,7 +109,8 @@ export function cleanLook(tags: string, names: string[]): string {
   let s = norm(tags ?? "");
   for (const n of [...names, ...findProtectedNames(s)].sort((a, b) => b.length - a.length)) {
     const needle = norm(n).trim();
-    if (needle.length < 3) continue;
+    // Short names ("Nib", "Fen", "Bo") are stripped like long ones; \b keeps "fen" in "fence".
+    if (needle.length < 2) continue;
     s = s.replace(new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}('s)?\\b`, "gi"), " ");
   }
   // A capitalised word that does not start the text or a sentence is written like a name.
