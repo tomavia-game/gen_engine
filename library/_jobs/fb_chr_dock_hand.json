@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_dock_hand",
+ "group": "fb_folk_modern",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_dock_hand",
+   "kind": "character",
+   "name": "Dock Hand",
+   "tags": [
+    "dock",
+    "hand",
+    "npc",
+    "adult",
+    "man",
+    "modern",
+    "pedestrian",
+    "harbor",
+    "docks",
+    "worker",
+    "city",
+    "yellow",
+    "broad",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a modern place: a broad adult man dock hand in a yellow rain slicker and a navy wool cap carrying a coil of rope.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_dock_hand.webp",
+   "w": 1183,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 155,
+      "h": 320,
+      "px": 87,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 157,
+      "y": 6,
+      "w": 197,
+      "h": 317,
+      "px": 104,
+      "py": 317
+     },
+     {
+      "x": 356,
+      "y": 8,
+      "w": 213,
+      "h": 315,
+      "px": 110,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 571,
+      "y": 3,
+      "w": 218,
+      "h": 320,
+      "px": 87,
+      "py": 320
+     },
+     {
+      "x": 791,
+      "y": 0,
+      "w": 193,
+      "h": 323,
+      "px": 87,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 986,
+      "y": 17,
+      "w": 197,
+      "h": 306,
+      "px": 104,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.955,
+   "colors": [
+    "#e3a339",
+    "#583728",
+    "#875737",
+    "#ca8526",
+    "#e8a779"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_dock_hand#2",
+    "batch": "fb_folk_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:46:59.735Z"
+}

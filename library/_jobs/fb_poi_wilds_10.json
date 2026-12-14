@@ -1,0 +1,144 @@
+{
+ "job": "fb_poi_wilds_10",
+ "group": "fb_poi_wilds",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_fletchers_hut",
+   "kind": "prop",
+   "name": "Fletcher'S Hut",
+   "tags": [
+    "fletchers",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "armory",
+    "shop",
+    "bows",
+    "bundles",
+    "arrows"
+   ],
+   "desc": "A fletcher's hut with bows and bundles of arrows on racks outside.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_fletchers_hut.webp",
+   "w": 449,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 449,
+      "h": 512,
+      "px": 225,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#985828",
+    "#67381a",
+    "#47230c",
+    "#ba7436",
+    "#e6a858"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "armory",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_10#2",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_herbalists_hut",
+   "kind": "prop",
+   "name": "Herbalist'S Hut",
+   "tags": [
+    "herbalists",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "clinic",
+    "healer",
+    "moss",
+    "roofed",
+    "jars"
+   ],
+   "desc": "A moss-roofed herbalist's hut with jars on the sill and herbs drying.",
+   "biomes": [
+    "swamp",
+    "forest",
+    "autumn_woods",
+    "jungle"
+   ],
+   "file": "prop/prop_poi_herbalists_hut.webp",
+   "w": 447,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 447,
+      "h": 512,
+      "px": 224,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.825,
+   "colors": [
+    "#663a1a",
+    "#985927",
+    "#46260c",
+    "#b97435",
+    "#696618"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "clinic",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_10#2",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:05.235Z"
+}

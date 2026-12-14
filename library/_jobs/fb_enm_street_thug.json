@@ -1,0 +1,123 @@
+{
+ "job": "fb_enm_street_thug",
+ "group": "fb_foes_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_street_thug",
+   "kind": "enemy",
+   "name": "Street Thug",
+   "tags": [
+    "street",
+    "thug",
+    "enemy",
+    "modern",
+    "chaser",
+    "charger",
+    "gang",
+    "criminal",
+    "red",
+    "black",
+    "young",
+    "adult"
+   ],
+   "desc": "A modern enemy, a young adult street thug in a red bomber jacket and a black face mask swinging a wooden bat; suits the chaser, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_fb_street_thug.webp",
+   "w": 1255,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 115,
+      "h": 304,
+      "px": 57,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 117,
+      "y": 11,
+      "w": 188,
+      "h": 299,
+      "px": 91,
+      "py": 299
+     },
+     {
+      "x": 307,
+      "y": 10,
+      "w": 179,
+      "h": 300,
+      "px": 100,
+      "py": 300
+     }
+    ],
+    "tell": [
+     {
+      "x": 488,
+      "y": 0,
+      "w": 210,
+      "h": 310,
+      "px": 107,
+      "py": 310
+     }
+    ],
+    "attack": [
+     {
+      "x": 700,
+      "y": 28,
+      "w": 320,
+      "h": 282,
+      "px": 119,
+      "py": 282
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1022,
+      "y": 11,
+      "w": 233,
+      "h": 299,
+      "px": 113,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.986,
+   "colors": [
+    "#473727",
+    "#984833",
+    "#695542",
+    "#2b1a0d",
+    "#ba6445"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "criminal",
+    "street",
+    "modern",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_street_thug#0",
+    "batch": "fb_foes_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:29.893Z"
+}

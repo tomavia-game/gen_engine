@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_knight_horse",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_knight_horse",
+   "kind": "vehicle",
+   "name": "Armoured Horse",
+   "tags": [
+    "armoured",
+    "horse",
+    "vehicle",
+    "mount",
+    "medieval",
+    "knight",
+    "fantasy",
+    "blue",
+    "white",
+    "steel",
+    "barding",
+    "plates",
+    "directional"
+   ],
+   "desc": "Mount: white horse in steel barding plates over a blue and white chequered cloth caparison with a saddle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_knight_horse.webp",
+   "w": 1482,
+   "h": 361,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 46,
+      "w": 147,
+      "h": 315,
+      "px": 74,
+      "py": 315
+     },
+     {
+      "x": 149,
+      "y": 69,
+      "w": 221,
+      "h": 292,
+      "px": 111,
+      "py": 292
+     },
+     {
+      "x": 372,
+      "y": 84,
+      "w": 348,
+      "h": 277,
+      "px": 174,
+      "py": 277
+     },
+     {
+      "x": 722,
+      "y": 3,
+      "w": 237,
+      "h": 358,
+      "px": 119,
+      "py": 358
+     },
+     {
+      "x": 961,
+      "y": 0,
+      "w": 135,
+      "h": 361,
+      "px": 68,
+      "py": 361
+     }
+    ],
+    "top": [
+     {
+      "x": 1098,
+      "y": 225,
+      "w": 384,
+      "h": 136,
+      "px": 192,
+      "py": 68
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 46,
+      "w": 147,
+      "h": 315,
+      "px": 74,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.558,
+   "colors": [
+    "#e9d9c6",
+    "#483627",
+    "#495676",
+    "#cbb499",
+    "#875a43"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "medieval",
+    "horse",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_knight_horse#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:44.094Z"
+}

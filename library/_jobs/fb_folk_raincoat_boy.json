@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_raincoat_boy",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_raincoat_boy",
+   "kind": "character",
+   "name": "Raincoat Boy",
+   "tags": [
+    "raincoat",
+    "boy",
+    "npc",
+    "villager",
+    "village",
+    "beach",
+    "snow",
+    "kid",
+    "child",
+    "humanoid",
+    "yellow",
+    "oversized",
+    "wool",
+    "mittens",
+    "chibi"
+   ],
+   "desc": "NPC: a small boy in an oversized yellow raincoat, wool mittens and rubber boots.",
+   "biomes": [
+    "village",
+    "beach",
+    "snow"
+   ],
+   "file": "character/npc_raincoat_boy.webp",
+   "w": 1194,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 148,
+      "h": 320,
+      "px": 79,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 150,
+      "y": 4,
+      "w": 185,
+      "h": 317,
+      "px": 83,
+      "py": 317
+     },
+     {
+      "x": 337,
+      "y": 4,
+      "w": 201,
+      "h": 317,
+      "px": 95,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 540,
+      "y": 27,
+      "w": 217,
+      "h": 294,
+      "px": 82,
+      "py": 294
+     }
+    ],
+    "cast": [
+     {
+      "x": 759,
+      "y": 0,
+      "w": 198,
+      "h": 321,
+      "px": 83,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 959,
+      "y": 3,
+      "w": 235,
+      "h": 318,
+      "px": 153,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 34,
+   "hueShare": 0.906,
+   "colors": [
+    "#f3b828",
+    "#965a2b",
+    "#39230a",
+    "#facc96",
+    "#d99716"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "child"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_raincoat_boy#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:04.108Z"
+}

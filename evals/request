@@ -1,0 +1,26 @@
+# Requests for the evals workflow (.github/workflows/evals.yml). Pushing a change to this file on
+# main or a claude/dazzling-turing-xmvez6* branch runs every line below that is not a comment, one at
+# a time, with the repository's model keys (Claude included), and commits the result files to evals/.
+#
+# One run per line:
+#   <suite> <model or line-up> [--reps N] [--items a,b]
+# Suites: image-gen, vector, match, elements, games. Models and line-ups: see
+# `pnpm --filter @gen/evals eval list` (a line-up may be named without "lineup-", e.g. claude).
+# --reps N: repetitions per item (1 to 5; default: the suite's own). --items: only these item ids.
+# Anything else on a line rejects it. Blank lines and lines starting with # are ignored, so a file of
+# comments only runs nothing.
+#
+# Examples (remove the leading "# " to run one):
+# vector claude-opus-5-5
+# games claude --items side,top
+
+# 2026-12-14, run 1: the three text suites on the three Claude models (default repetitions).
+vector claude-haiku-5-5
+vector claude-sonnet-5-5
+vector claude-opus-5-5
+match claude-haiku-5-5
+match claude-sonnet-5-5
+match claude-opus-5-5
+elements claude-haiku-5-5
+elements claude-sonnet-5-5
+elements claude-opus-5-5

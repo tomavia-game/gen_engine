@@ -96,6 +96,29 @@
   .cta {
     padding: 0 12px;
   }
+  /* Three items beside the wordmark at phone width: tighter spacing keeps them on one line. */
+  .inner {
+    gap: 8px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .wordmark {
+    font-size: 1.15rem;
+  }
+  .link {
+    padding: 10px 4px;
+  }
+  .cta {
+    padding: 0 10px;
+  }
+}
+
+/* Narrower than a common phone: the emblem alone stands for the brand (the link keeps its label). */
+@media (max-width: 370px) {
+  .wordmark {
+    display: none;
+  }
 }
 
 .footer {
@@ -114,7 +137,8 @@
 }
 .footLinks {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 .footLinks a {
   color: var(--text-muted);

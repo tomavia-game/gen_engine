@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_tropical_4",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_bamboo_lookout",
+   "kind": "prop",
+   "name": "Bamboo Lookout",
+   "tags": [
+    "bamboo",
+    "lookout",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "tower",
+    "palm",
+    "thatch"
+   ],
+   "desc": "A bamboo lookout tower with a palm-thatch top and a rope ladder.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "prop/prop_poi_bamboo_lookout.webp",
+   "w": 324,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 512,
+      "px": 162,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.968,
+   "colors": [
+    "#462809",
+    "#784616",
+    "#e6a64a",
+    "#f5c878",
+    "#c98736"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "tower",
+    "lookout"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_4#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_carved_posts",
+   "kind": "prop",
+   "name": "Carved Posts",
+   "tags": [
+    "carved",
+    "posts",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "landmark",
+    "group",
+    "tall",
+    "wooden"
+   ],
+   "desc": "A group of tall carved wooden posts with painted faces and torches.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "prop/prop_poi_carved_posts.webp",
+   "w": 431,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 431,
+      "h": 512,
+      "px": 216,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.843,
+   "colors": [
+    "#673819",
+    "#ebb569",
+    "#371b08",
+    "#975827",
+    "#d89649"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "landmark"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_4#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:27.574Z"
+}

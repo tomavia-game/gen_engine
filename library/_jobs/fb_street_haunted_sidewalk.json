@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_haunted_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_haunted_sidewalk",
+   "kind": "texture",
+   "name": "Haunted Sidewalk",
+   "tags": [
+    "haunted",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "dark",
+    "cracked",
+    "flagstones",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for haunted: cracked dark grey flagstones with moss and fallen dead leaves in the joints.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/tex_fb_haunted_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 46,
+   "hueShare": 0.418,
+   "colors": [
+    "#58544a",
+    "#7a7367",
+    "#393528",
+    "#686429",
+    "#868847"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_haunted_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:50.535Z"
+}

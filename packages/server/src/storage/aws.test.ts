@@ -36,8 +36,10 @@ function fakeDynamo() {
             if (!cur || cur.status !== input.ExpressionAttributeValues[":s"]) fail();
           } else if (input.ConditionExpression === "attribute_not_exists(pk)") {
             if (cur) fail();
-          } else if (input.ConditionExpression === "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))") {
-            if (!cur || (cur.ver !== undefined && cur.ver !== input.ExpressionAttributeValues[":v"])) fail();
+          } else if (input.ConditionExpression === "#r = :r") {
+            if (!cur || cur.rev !== input.ExpressionAttributeValues[":r"]) fail();
+          } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
+            if (!cur || cur.rev !== undefined) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
           return {};
@@ -178,6 +180,20 @@ describe("AwsStorage", () => {
     ddb.items.delete("shots#job1|~done");
     expect(await storage.getShots("job1")).toBeNull();
     await storage.deleteShots("job1");
+    expect(ddb.items.size).toBe(0);
+  });
+
+  it("keeps the started mark beside the shots, out of them, and clears it with them", async () => {
+    const { ddb, storage } = setup();
+    expect(await storage.getShotsStarted("job1")).toBe(false);
+    await storage.putShotsStarted("job1");
+    expect(await storage.getShotsStarted("job1")).toBe(true);
+    expect(await storage.getShots("job1")).toBeNull();
+    await storage.putShots("job1", [{ label: "a", dataUrl: SHOT }]);
+    await storage.putShotsStarted("job1");
+    expect(await storage.getShots("job1")).toEqual([{ label: "a", dataUrl: SHOT }]);
+    await storage.deleteShots("job1");
+    expect(await storage.getShotsStarted("job1")).toBe(false);
     expect(ddb.items.size).toBe(0);
   });
 

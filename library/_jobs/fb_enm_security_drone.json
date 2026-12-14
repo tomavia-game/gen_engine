@@ -1,0 +1,127 @@
+{
+ "job": "fb_enm_security_drone",
+ "group": "fb_foes_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_security_drone",
+   "kind": "enemy",
+   "name": "Security Drone",
+   "tags": [
+    "security",
+    "drone",
+    "enemy",
+    "scifi",
+    "flyer",
+    "sniper",
+    "robot",
+    "flying",
+    "machine",
+    "orange",
+    "cyan",
+    "glowing",
+    "boxy"
+   ],
+   "desc": "A scifi enemy, a boxy orange security drone with a glowing cyan lens, a bright searchlight and two small side thrusters; suits the flyer, sniper archetypes.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "enemy/enm_fb_security_drone.webp",
+   "w": 2001,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 295,
+      "h": 268,
+      "px": 111,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 297,
+      "y": 64,
+      "w": 352,
+      "h": 213,
+      "px": 121,
+      "py": 213
+     },
+     {
+      "x": 651,
+      "y": 64,
+      "w": 329,
+      "h": 213,
+      "px": 100,
+      "py": 213
+     }
+    ],
+    "tell": [
+     {
+      "x": 982,
+      "y": 0,
+      "w": 330,
+      "h": 277,
+      "px": 283,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 1314,
+      "y": 36,
+      "w": 346,
+      "h": 241,
+      "px": 293,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1662,
+      "y": 25,
+      "w": 339,
+      "h": 252,
+      "px": 136,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.779,
+   "colors": [
+    "#e57739",
+    "#fbe7a7",
+    "#b6582b",
+    "#291809",
+    "#473927"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#7fd8ff"
+   },
+   "roles": [
+    "robot",
+    "flying",
+    "machine",
+    "security",
+    "scifi",
+    "flyer",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_security_drone#0",
+    "batch": "fb_foes_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:49.796Z"
+}

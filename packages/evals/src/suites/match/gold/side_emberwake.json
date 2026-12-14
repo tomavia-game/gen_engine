@@ -1,0 +1,26 @@
+{
+ "game": "side_emberwake",
+ "labelledBy": "agent, from library descriptions",
+ "eras": ["fantasy", "medieval"],
+ "biomes": ["forest", "meadow", "autumn_woods", "mountain", "snow", "village", "cave", "crystal_cave", "castle", "ruins", "temple", "haunted", "dungeon", "crypt", "sky_islands", "volcano"],
+ "slots": {
+  "player": { "ok": ["chr_knight_pim"], "why": "The only small knight with a red plume; the paladin and shadow knight are other characters." },
+  "enemy:frost_mite": { "ok": ["enm_frost_mite"], "why": "Exact match: small blue ice beetle." },
+  "enemy:snow_bat": { "ok": ["enm_snow_bat"], "why": "Exact match: white bat with icy wings." },
+  "enemy:icicle_imp": { "ok": ["enm_icicle_imp"], "why": "Exact match: blue imp throwing icicles." },
+  "proj:icicle_imp": { "ok": ["prj_ice_shard", "prj_ice_arrow"], "why": "An icicle reads as an ice shard; an ice arrow is close." },
+  "enemy:rime_boar": { "ok": ["enm_rime_boar"], "why": "Exact match: frost-covered boar." },
+  "enemy:frost_wisp": { "ok": ["enm_frost_wisp"], "why": "Exact match: snowflake spirit." },
+  "boss:rime_warden": { "ok": ["bos_rime_warden"], "why": "Exact match: ice golem knight with a frozen crown." },
+  "proj:rime_warden": { "ok": ["prj_ice_shard", "prj_ice_arrow", "prj_snowball"], "why": "Any ice projectile suits an ice golem." },
+  "npc:old_tamsin": { "ok": ["npc_hermit", "npc_gravekeeper", "npc_librarian"], "why": "No elderly cloaked woman with a lantern; the cloaked hermit and the lantern-carrying gravekeeper and librarian are the fair choices. The modern neighbour is the wrong era." },
+  "item:ember_boots": { "ok": ["itm_winged_boots", "itm_stomp_boots", "itm_iron_boots", "itm_dash_boots"], "why": "Any boots read as boots; gloves, charms and leather do not." },
+  "item:beacon_key": { "ok": ["itm_flame_key", "itm_gold_key", "itm_gear_key"], "why": "Flame bow, ornate gold and brass keys all fit an ornate brass key with a flame emblem." },
+  "item:heart_berry": { "ok": ["itm_red_heart", "itm_red_berries"], "why": "A red heart or red berries; not a blue berry or a pie." },
+  "item:ember_shard": { "ok": ["itm_sunstone", "itm_comet_shard"], "why": "A glowing orange crystal; the sunstone is exact and a glowing comet shard is close. Pink and blue shards are the wrong colour." },
+  "item:warm_tea": { "ok": ["itm_tea_cup"], "why": "Exact match: steaming cup of tea." },
+  "weapon:watch_blade": { "ok": ["wpn_steel_shortsword"], "why": "Exact match: short steel sword." },
+  "weapon:ember_shot": { "ok": [], "why": "A fireball spell needs a staff or wand; the shortlist has only guns, a crossbow and a bow." },
+  "proj:ember_shot": { "ok": ["prj_fireball"], "why": "Exact match: fireball." }
+ }
+}

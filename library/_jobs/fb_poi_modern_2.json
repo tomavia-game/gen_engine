@@ -1,0 +1,147 @@
+{
+ "job": "fb_poi_modern_2",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_precinct_house",
+   "kind": "prop",
+   "name": "Precinct House",
+   "tags": [
+    "precinct",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "station",
+    "law",
+    "police",
+    "blue",
+    "wide",
+    "concrete"
+   ],
+   "desc": "A wide concrete police precinct with blue lamps either side of the steps and a row of square windows.",
+   "biomes": [
+    "downtown",
+    "city"
+   ],
+   "file": "prop/prop_poi_precinct_house.webp",
+   "w": 512,
+   "h": 466,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 466,
+      "px": 256,
+      "py": 466
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.606,
+   "colors": [
+    "#d8b797",
+    "#aa9488",
+    "#887469",
+    "#685a57",
+    "#486687"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a0d0ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "station",
+    "law",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_2#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_boat_quay",
+   "kind": "prop",
+   "name": "Boat Quay",
+   "tags": [
+    "boat",
+    "quay",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "dock",
+    "harbor",
+    "concrete",
+    "edge",
+    "iron",
+    "bollards"
+   ],
+   "desc": "A concrete quay edge with iron bollards, a small motor boat moored and a slipway ramp.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_poi_boat_quay.webp",
+   "w": 512,
+   "h": 436,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 436,
+      "px": 256,
+      "py": 436
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.542,
+   "colors": [
+    "#c7a689",
+    "#786658",
+    "#a78b76",
+    "#2a6975",
+    "#564b47"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "dock",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_2#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:33.729Z"
+}

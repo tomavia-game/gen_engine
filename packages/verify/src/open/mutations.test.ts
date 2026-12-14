@@ -148,6 +148,39 @@ const cases: Case[] = [
     mutate: (s) => { quest(s, "m1_wheels").mission!.requires.push({ kind: "quest", ref: "m6_finale", n: 1 }); },
     want: [{ code: "open.mission_cycle", path: /^quests\[\d\]\.mission\.requires\[\d\]$/, message: /loop/ }],
   },
+  // Study round A: a win the finale does not bring about (sky-shepherd: unwinnable; ringside: won in 130 s without a mission).
+  {
+    name: "win: a boss the finale does not fight", fixture: V,
+    mutate: (s) => { const q = s.quests.find((x) => x.mission?.kind === "finale")!; q.stages = q.stages.filter((st) => st.objective.type !== "defeat"); },
+    want: [{ code: "open.win_not_finale", path: "win", message: /not the last stage of the finale/ }],
+  },
+  {
+    name: "win: a flag set outside the finale", fixture: S,
+    mutate: (s) => { s.win = { ...s.win, kind: "flag", ref: "valve_on" }; quest(s, "m1_wheels").rewards.push({ do: "set_flag", ref: "valve_on", n: 0, at: "", text: "" }); },
+    want: [{ code: "open.win_not_finale", path: "win", message: /set outside the finale/ }],
+  },
+  {
+    name: "win: another quest than the finale", fixture: S,
+    mutate: (s) => { s.win = { ...s.win, kind: "quest", ref: "m1_wheels" }; },
+    want: [{ code: "open.win_not_finale", path: "win" }],
+  },
+  // Study round A, ringside-couriers-03: the last place open from the start, a key that opens nothing.
+  {
+    name: "the finale's region with its gate gone (city: the flag a story mission sets)", fixture: S,
+    mutate: (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate; },
+    want: [{ code: "open.finale_open", path: /^regions\[\d+\]\.connections\[\d+\]$/, message: /Gate that connection|open from the start/ }],
+  },
+  {
+    name: "the finale's region with its gate gone (survival: the idle key is the gate, so no second report)", fixture: V,
+    mutate: (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "ember_spire") delete c.gate; },
+    want: [{ code: "open.finale_open", path: /^regions\[\d+\]\.connections\[\d+\]$/ }],
+    after: (_spec, issues) => { expect(issues.some((i) => i.code === "open.key_opens_nothing")).toBe(false); },
+  },
+  {
+    name: "a key no gate names", fixture: S,
+    mutate: (s) => { s.items.push({ ...s.items[0]!, id: "spare_keycard", name: "Spare Keycard", kind: "key" }); },
+    want: [{ code: "open.key_opens_nothing", path: /^items\[\d+\]$/ }],
+  },
   {
     name: "two finales", fixture: S,
     mutate: (s) => { quest(s, "m5_relays").mission!.kind = "finale"; },

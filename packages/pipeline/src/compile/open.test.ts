@@ -115,6 +115,37 @@ describe("open-world compile fills what the design says code owns", () => {
     for (const q of spec.quests.filter((x) => x.mission?.kind === "activity")) expect(q.mission!.requires.map((g) => g.ref)).toEqual([story[0]!.id]);
   });
 
+  // Study round A: sky-shepherd shipped with win "boss" and a finale that never fights it (unwinnable);
+  // ringside-couriers with a flag win a lever sets (won in 130 s without a mission).
+  it("an open world's win is its finale whatever kind was written; a peaceful game gets no boss stage", () => {
+    for (const [kind, ref] of [["flag", "tower_lever_on"], ["survive", ""]] as const) {
+      const a = fromFixture(OPEN_FIXTURES.open_saltmarrow);
+      (a.skeleton as { win: unknown }).win = { kind, ref, n: 0, text: "Done." };
+      const out = compile(a);
+      const fin = out.spec.quests.find((q) => q.mission?.kind === "finale")!;
+      expect(out.spec.win).toMatchObject({ kind: "quest", ref: fin.id });
+      expect(out.repairs.some((f) => /an open world is won by its finale/.test(f))).toBe(true);
+    }
+    // A boss win stays when defeating that boss is the finale's last stage: the two agree.
+    const kept = fromFixture(OPEN_FIXTURES.open_saltmarrow);
+    (kept.skeleton as { win: unknown }).win = { kind: "boss", ref: "glass_queen", n: 0, text: "Done." };
+    expect(compile(kept).spec.win).toMatchObject({ kind: "boss", ref: "glass_queen" });
+    // The finale without its defeat stage: a game with fighting gets the stage back, a peaceful one does not.
+    const strip = (combat: string) => {
+      const a = fromFixture(OPEN_FIXTURES.open_saltmarrow);
+      (a.axes as { combat: string }).combat = combat;
+      (a.skeleton as { win: unknown }).win = { kind: "boss", ref: "glass_queen", n: 0, text: "Done." };
+      const q = a.open!.missions!.missions.find((m) => m.kind === "finale")!;
+      q.stages = q.stages.filter((st) => st.type !== "defeat");
+      const out = compile(a);
+      const fin = out.spec.quests.find((x) => x.mission?.kind === "finale")!;
+      expect(out.spec.win).toMatchObject({ kind: "quest", ref: fin.id });
+      return fin.stages.some((st) => st.objective.type === "defeat");
+    };
+    expect(strip("mixed")).toBe(true);
+    expect(strip("none")).toBe(false);
+  });
+
   it("keeps timers only on route objectives, with a time_out fail, and adds the begin actions objectives need", () => {
     const a = survival();
     a.open!.missions!.missions[0]!.stages[0]!.timer = 3; // gather: no timer

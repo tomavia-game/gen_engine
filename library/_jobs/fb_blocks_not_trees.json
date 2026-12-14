@@ -1,0 +1,558 @@
+{
+ "job": "fb_blocks_not_trees",
+ "group": "fb_blocks",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_driftwood_log",
+   "kind": "prop",
+   "name": "Driftwood Log",
+   "tags": [
+    "driftwood",
+    "log",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "grey",
+    "pale",
+    "bleached",
+    "trunk"
+   ],
+   "desc": "A pale grey bleached driftwood trunk with a few stubby broken branches, lying on its side.",
+   "biomes": [
+    "beach",
+    "swamp"
+   ],
+   "file": "prop/prop_driftwood_log.webp",
+   "w": 422,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 214,
+      "px": 211,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.568,
+   "colors": [
+    "#877768",
+    "#d8c5a9",
+    "#a79887",
+    "#685649",
+    "#493428"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "driftwood",
+    "log",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_bamboo_clump",
+   "kind": "prop",
+   "name": "Bamboo Clump",
+   "tags": [
+    "bamboo",
+    "clump",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "jungle",
+    "green",
+    "tall",
+    "stalks"
+   ],
+   "desc": "A tall clump of green bamboo stalks with narrow leaves.",
+   "biomes": [
+    "jungle",
+    "temple",
+    "swamp"
+   ],
+   "file": "prop/prop_bamboo_clump.webp",
+   "w": 294,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 324,
+      "px": 147,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.97,
+   "colors": [
+    "#798527",
+    "#586727",
+    "#a7a936",
+    "#56490c",
+    "#c6c548"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "bamboo",
+    "jungle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_tall_cactus",
+   "kind": "prop",
+   "name": "Tall Cactus",
+   "tags": [
+    "tall",
+    "cactus",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "desert",
+    "green",
+    "pale",
+    "saguaro",
+    "raised"
+   ],
+   "desc": "A tall green saguaro cactus with two raised arms and pale spines.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "prop/prop_tall_cactus.webp",
+   "w": 253,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 328,
+      "px": 127,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.815,
+   "colors": [
+    "#788629",
+    "#576829",
+    "#a7a838",
+    "#384826",
+    "#c8c558"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "cactus",
+    "desert"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_giant_mushroom_stalk",
+   "kind": "prop",
+   "name": "Giant Mushroom Stalk",
+   "tags": [
+    "giant",
+    "mushroom",
+    "stalk",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "fungus",
+    "brown",
+    "pale",
+    "tall",
+    "thick"
+   ],
+   "desc": "A giant mushroom as tall as a tree with a thick pale stalk and a wide brown cap.",
+   "biomes": [
+    "cave",
+    "swamp",
+    "forest",
+    "crystal_cave"
+   ],
+   "file": "prop/prop_giant_mushroom_stalk.webp",
+   "w": 375,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 326,
+      "px": 188,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.925,
+   "colors": [
+    "#a88867",
+    "#896547",
+    "#d68956",
+    "#f5e5c7",
+    "#b76a46"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "mushroom",
+    "fungus",
+    "giant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_bare_dead_tree",
+   "kind": "prop",
+   "name": "Bare Dead Tree",
+   "tags": [
+    "bare",
+    "dead",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "wasteland",
+    "grey",
+    "dry"
+   ],
+   "desc": "A dry grey dead tree with bare twisted branches and no leaves.",
+   "biomes": [
+    "desert",
+    "volcano",
+    "ruins",
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_bare_dead_tree.webp",
+   "w": 435,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 435,
+      "h": 328,
+      "px": 218,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.468,
+   "colors": [
+    "#a89887",
+    "#877768",
+    "#c6b9a7",
+    "#665c57",
+    "#584637"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "dead",
+    "bare",
+    "wasteland"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_crystal_pillar",
+   "kind": "prop",
+   "name": "Crystal Pillar",
+   "tags": [
+    "crystal",
+    "pillar",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "gem",
+    "blue",
+    "violet",
+    "pale",
+    "tall",
+    "cluster"
+   ],
+   "desc": "A tall cluster of pale blue and violet crystal columns.",
+   "biomes": [
+    "crystal_cave",
+    "cave",
+    "alien"
+   ],
+   "file": "prop/prop_crystal_pillar.webp",
+   "w": 318,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 329,
+      "px": 159,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 225,
+   "hueShare": 0.491,
+   "colors": [
+    "#6878b6",
+    "#b8d8e6",
+    "#8798c8",
+    "#e7e8eb",
+    "#b6a9d6"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "crystal",
+    "gem",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_coral_tree",
+   "kind": "prop",
+   "name": "Coral Tree",
+   "tags": [
+    "coral",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "reef",
+    "sea",
+    "orange",
+    "pink",
+    "tall",
+    "branching"
+   ],
+   "desc": "A tall branching pink and orange coral shaped like a small tree.",
+   "biomes": [
+    "underwater",
+    "beach"
+   ],
+   "file": "prop/prop_coral_tree.webp",
+   "w": 365,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 365,
+      "h": 327,
+      "px": 183,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.839,
+   "colors": [
+    "#d76868",
+    "#f59777",
+    "#a84858",
+    "#883728",
+    "#fbc778"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "coral",
+    "reef",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_acacia_tree",
+   "kind": "prop",
+   "name": "Acacia Tree",
+   "tags": [
+    "acacia",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "savanna",
+    "green",
+    "flat",
+    "topped",
+    "thin"
+   ],
+   "desc": "A flat-topped acacia tree with a thin crooked trunk and a wide green crown.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_acacia_tree.webp",
+   "w": 503,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 503,
+      "h": 329,
+      "px": 252,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.579,
+   "colors": [
+    "#485638",
+    "#868a27",
+    "#472a16",
+    "#c6b938",
+    "#785537"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "acacia",
+    "savanna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_frosted_tree",
+   "kind": "prop",
+   "name": "Frosted Tree",
+   "tags": [
+    "frosted",
+    "tree",
+    "block",
+    "harvest",
+    "wood",
+    "frost",
+    "ice",
+    "frozen",
+    "white",
+    "leafless",
+    "coated"
+   ],
+   "desc": "A small leafless tree coated in white frost and icicles.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_frosted_tree.webp",
+   "w": 375,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 332,
+      "px": 188,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 215,
+   "hueShare": 0.138,
+   "colors": [
+    "#e6e8ea",
+    "#969ba7",
+    "#c5ccd7",
+    "#686568",
+    "#777a87"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "frost",
+    "ice",
+    "frozen"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_not_trees#2",
+    "batch": "fb_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:35.445Z"
+}

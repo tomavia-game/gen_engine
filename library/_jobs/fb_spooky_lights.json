@@ -1,0 +1,250 @@
+{
+ "job": "fb_spooky_lights",
+ "group": "fb_spooky",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_wisp_lantern",
+   "kind": "prop",
+   "name": "Wisp Lantern",
+   "tags": [
+    "wisp",
+    "lantern",
+    "haunted",
+    "light",
+    "spooky",
+    "dark forest",
+    "blue",
+    "pale",
+    "eerie",
+    "glowing",
+    "old",
+    "iron",
+    "holding"
+   ],
+   "desc": "An old iron lantern holding a floating pale blue wisp light, hung on a crooked branch post, a light prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_wisp_lantern.webp",
+   "w": 220,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 448,
+      "px": 110,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.381,
+   "colors": [
+    "#382627",
+    "#584548",
+    "#876a65",
+    "#a78777",
+    "#575875"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a8d8ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_lights#1",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_will_o_wisps",
+   "kind": "prop",
+   "name": "Will-O-Wisps",
+   "tags": [
+    "will",
+    "wisps",
+    "haunted",
+    "light",
+    "spooky",
+    "dark forest",
+    "blue",
+    "pale",
+    "glowing",
+    "eerie",
+    "softly"
+   ],
+   "desc": "Three small softly glowing pale blue will-o-wisp lights floating above a mossy stone, a light prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_will_o_wisps.webp",
+   "w": 317,
+   "h": 413,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 413,
+      "px": 159,
+      "py": 413
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 198,
+   "hueShare": 0.27,
+   "colors": [
+    "#382826",
+    "#95bbd4",
+    "#585668",
+    "#fbfefe",
+    "#453948"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a8d8ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_lights#1",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_glowing_fungus_stump",
+   "kind": "prop",
+   "name": "Glowing Fungus Stump",
+   "tags": [
+    "glowing",
+    "fungus",
+    "stump",
+    "haunted",
+    "light",
+    "spooky",
+    "dark forest",
+    "green",
+    "blue",
+    "eerie",
+    "rotten",
+    "covered",
+    "softly"
+   ],
+   "desc": "A rotten stump covered in softly glowing blue-green fungus, a light prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_glowing_fungus_stump.webp",
+   "w": 443,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 443,
+      "h": 448,
+      "px": 222,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.261,
+   "colors": [
+    "#372628",
+    "#584756",
+    "#866968",
+    "#a78579",
+    "#687798"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a8d8ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_lights#1",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_crooked_signpost",
+   "kind": "prop",
+   "name": "Crooked Signpost",
+   "tags": [
+    "crooked",
+    "signpost",
+    "haunted",
+    "sign",
+    "spooky",
+    "dark forest",
+    "eerie",
+    "marker",
+    "old",
+    "wooden"
+   ],
+   "desc": "A crooked old wooden signpost with three blank cracked arrow boards, a sign prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_crooked_signpost.webp",
+   "w": 259,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 259,
+      "h": 448,
+      "px": 130,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.494,
+   "colors": [
+    "#392627",
+    "#967b76",
+    "#b59788",
+    "#584649",
+    "#78655a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_lights#1",
+    "batch": "fb_spooky"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:00:24.009Z"
+}

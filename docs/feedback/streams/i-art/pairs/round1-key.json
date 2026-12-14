@@ -1,0 +1,1922 @@
+[
+ {
+  "head": "block",
+  "game": "make_minecraft",
+  "key": "block:campfire",
+  "text": "Campfire ring of stones with logs and flame",
+  "before": "prop_cooking_pot",
+  "after": "prop_campfire",
+  "id": "block-1",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "block:mud",
+  "text": "Mud wet dark swamp mud soil",
+  "before": "tex_blk_clay",
+  "after": "tex_blk_mud",
+  "id": "block-2",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "block:turnip_crop",
+  "text": "Turnip purple top, green leaves, white root",
+  "before": "prop_potato_crop",
+  "after": "prop_turnip_crop",
+  "id": "block-3",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "make_minecraft",
+  "key": "block:torch",
+  "text": "Torch wooden stick with bright orange flame",
+  "before": "prop_lantern_post",
+  "after": "prop_torch_post",
+  "id": "block-4",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "block:ghost_birch",
+  "text": "Ghost Birch pale white birch, faint glow, thin branches",
+  "before": "prop_haunted_dead_tree",
+  "after": "prop_haunted_ghost_birch",
+  "id": "block-5",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "block:fur_bed",
+  "text": "Fur Bed wooden frame bed with thick grey fur blankets",
+  "before": "prop_quilt_bed",
+  "after": "prop_fur_bed",
+  "id": "block-6",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "block:torch",
+  "text": "Torch wooden torch with warm orange flame",
+  "before": "prop_snow_torch",
+  "after": "prop_torch_post",
+  "id": "block-7",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "block:cabin_bed",
+  "text": "Cabin Bed wooden bed with a thick red wool blanket",
+  "before": "prop_quilt_bed",
+  "after": "prop_cosy_cabin_bed",
+  "id": "block-8",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "make_minecraft",
+  "key": "block:bed",
+  "text": "Bed red blanket bed with white pillow",
+  "before": "prop_quilt_bed",
+  "after": "prop_cosy_cabin_bed",
+  "id": "block-9",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "block:bog_mud",
+  "text": "Bog Mud dark wet mud, bubbles soil",
+  "before": "tex_blk_clay",
+  "after": "tex_blk_mud",
+  "id": "block-10",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "block:straw_bed",
+  "text": "Straw Bed cosy straw bed with red blanket",
+  "before": "prop_quilt_bed",
+  "after": "prop_cosy_cabin_bed",
+  "id": "block-11",
+  "a": "before"
+ },
+ {
+  "head": "block",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "block:campfire",
+  "text": "Campfire ring of stones with a warm orange fire",
+  "before": "prop_forge",
+  "after": "prop_campfire",
+  "id": "block-12",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "a_survival_game_in_a_haunted_forest_open_world",
+  "key": "block:straw_bed",
+  "text": "Straw Bed low bed of straw and patched cloth",
+  "before": "prop_quilt_bed",
+  "after": "prop_straw_bed",
+  "id": "block-13",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "block:camp_bed",
+  "text": "Camp Bed fur blanket bed on a plank frame",
+  "before": "prop_quilt_bed",
+  "after": "prop_fur_bed",
+  "id": "block-14",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "block:camp_bed",
+  "text": "Camp Bed simple bed of furs and planks",
+  "before": "prop_quilt_bed",
+  "after": "prop_fur_bed",
+  "id": "block-15",
+  "a": "after"
+ },
+ {
+  "head": "block",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "block:driftwood_log",
+  "text": "Driftwood Log bleached driftwood trunk, salt-worn, beach",
+  "before": "prop_beach_coconut_palm",
+  "after": "prop_driftwood_log",
+  "id": "block-16",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "boss:hollowfrost",
+  "text": "towering ice giant, jagged blue crystal body, cracked chest glowing pale cyan, huge fists",
+  "before": "bos_m_cave_worm",
+  "after": "bos_frost_giant",
+  "id": "boss-1",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "boss:the_blaze",
+  "text": "towering living flame, orange and white core, red embers, glowing eyes, burning book pages",
+  "before": "bos_shadow_lord",
+  "after": "bos_living_flame",
+  "id": "boss-2",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_fox_courier_delivers_the_last_letters_through",
+  "key": "boss:corvin",
+  "text": "tall drowned crow-like courier, tattered black coat, dripping satchel of soggy letters, glowing pale eyes, bell on belt",
+  "before": "bos_storm_roc",
+  "after": "bos_owl_king",
+  "id": "boss-3",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "make_minecraft",
+  "key": "boss:moonmaw",
+  "text": "giant dark indigo night cube, wide grinning white teeth, glowing yellow eyes, star specks",
+  "before": "bos_elder_treant",
+  "after": "bos_jelly_cube_king",
+  "id": "boss-4",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "boss:the_frost_warden",
+  "text": "towering ice giant, crystal armor, pale blue glow, jagged crown of icicles, huge frozen fists",
+  "before": "bos_frost_dragon",
+  "after": "bos_frost_giant",
+  "id": "boss-5",
+  "a": "before"
+ },
+ {
+  "head": "boss",
+  "game": "a_rowing_adventure_across_foggy_islands_to_reach",
+  "key": "boss:fog_warden",
+  "text": "huge grey mist serpent, pale glowing eyes, coiled scales, trailing fog",
+  "before": "bos_m_cave_worm",
+  "after": "bos_mist_serpent",
+  "id": "boss-6",
+  "a": "before"
+ },
+ {
+  "head": "boss",
+  "game": "a_rowing_adventure_across_foggy_islands_to_reach",
+  "key": "boss:fog_mother",
+  "text": "huge grey fog spirit shaped like a robed woman, glowing white eyes, drifting mist hair, dark lamp in chest",
+  "before": "bos_witch_queen",
+  "after": "bos_fb_scrap_queen",
+  "id": "boss-7",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "boss:mother_mildew",
+  "text": "looming grey-green mold mass, fuzzy spores, drooping tendrils, pale glowing eyes",
+  "before": "bos_void_eye",
+  "after": "bos_ghost_postmaster",
+  "id": "boss-8",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "an_open_world_city_at_war_between_two_gangs_wher",
+  "key": "boss:rook_calder",
+  "text": "tall gaunt arms broker, charcoal long coat, silver hair, gold ring, cane, cold stare",
+  "before": "bos_mech_titan",
+  "after": "bos_fb_overseer",
+  "id": "boss-9",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "boss:hollow_mother",
+  "text": "giant hollow tree spirit, gnarled black bark, glowing green eyes, root arms, violet mist",
+  "before": "bos_shadow_lord",
+  "after": "bos_tree_spirit",
+  "id": "boss-10",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_neon_city_where_you_are_a_courier_who_climbs_r",
+  "key": "boss:lyra_voss",
+  "text": "tall calm woman, white tailored coat, silver hair, glowing magenta shock blade, police badge crest",
+  "before": "bos_m_warlord",
+  "after": "bos_ice_queen",
+  "id": "boss-11",
+  "a": "before"
+ },
+ {
+  "head": "boss",
+  "game": "a_boss_rush_against_the_four_seasons",
+  "key": "boss:harrow",
+  "text": "Giant straw scarecrow, tattered orange coat, pumpkin head, huge scythe, crows",
+  "before": "bos_elder_treant",
+  "after": "bos_fb_scarecrow_king",
+  "id": "boss-12",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "boss:skarn",
+  "text": "towering giant of blue ice and dark stone, glowing cyan eyes, jagged crown of icicles",
+  "before": "bos_yeti_king",
+  "after": "bos_fb_wolf_matriarch",
+  "id": "boss-13",
+  "a": "before"
+ },
+ {
+  "head": "boss",
+  "game": "make_gta",
+  "key": "boss:captain_voss",
+  "text": "tall police captain, white dress shirt, black coat, gold badge, silver hair, pistol",
+  "before": "bos_mech_titan",
+  "after": "bos_fb_police_captain",
+  "id": "boss-14",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_boss_rush_against_the_four_seasons",
+  "key": "boss:sunbright",
+  "text": "floating golden sun spirit, fiery orange mane, glowing white face, flame rays",
+  "before": "bos_shadow_lord",
+  "after": "bos_sun_spirit",
+  "id": "boss-15",
+  "a": "after"
+ },
+ {
+  "head": "boss",
+  "game": "a_boss_rush_against_the_four_seasons",
+  "key": "boss:the_turning_year",
+  "text": "giant stone and brass wheel with four glowing season faces: blossom, sun, leaf, snowflake",
+  "before": "bos_storm_roc",
+  "after": "bos_season_spirit",
+  "id": "boss-16",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "a_survival_game_in_a_haunted_forest_open_world",
+  "key": "creature:ridge_goat",
+  "text": "Ridge Goat shaggy grey goat with curled horns and a bell collar",
+  "before": "crt_mountain_goat",
+  "after": "crt_mountain_goat_w",
+  "id": "creature-1",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "creature:river_otter",
+  "text": "River Otter glossy brown, whiskered face, sleek tail",
+  "before": "crt_pheasant",
+  "after": "crt_river_otter",
+  "id": "creature-2",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "make_minecraft",
+  "key": "creature:fluff_hen",
+  "text": "Fluff Hen yellow, round blocky body, tiny red comb",
+  "before": "crt_hen",
+  "after": "crt_hen_w",
+  "id": "creature-3",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "creature:wild_hare",
+  "text": "Wild Hare sandy fur, long ears, white tail",
+  "before": "crt_snow_hare",
+  "after": "crt_snow_hare_w",
+  "id": "creature-4",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "a_survival_game_in_a_haunted_forest_open_world",
+  "key": "creature:mire_cat",
+  "text": "Mire Cat sleek black cat with reed-green eyes and wet paws",
+  "before": "crt_tabby_cat",
+  "after": "crt_black_cat",
+  "id": "creature-5",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "fixture open_sundered_vale",
+  "key": "creature:fox_pup",
+  "text": "Fox Pup small orange fox pup with a white tail tip",
+  "before": "crt_red_fox",
+  "after": "crt_red_fox_w",
+  "id": "creature-6",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "creature:ridge_goat",
+  "text": "Ridge Goat white fur, curled horns, sure feet",
+  "before": "crt_white_goat",
+  "after": "crt_white_goat_w",
+  "id": "creature-7",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "creature:snow_hare",
+  "text": "Snow Hare white fur, small body, black ear tips",
+  "before": "crt_snow_hare",
+  "after": "crt_snow_hare_w",
+  "id": "creature-8",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "creature:reed_perch",
+  "text": "Reed Perch silver scales, green stripes, small fins",
+  "before": "crt_turtle",
+  "after": "crt_iguana",
+  "id": "creature-9",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "make_minecraft",
+  "key": "creature:golden_carp",
+  "text": "Golden Carp bright gold, round blocky fish, white fins",
+  "before": "crt_salmon",
+  "after": "crt_rooster",
+  "id": "creature-10",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "creature:valley_hen",
+  "text": "Valley Hen rust red, round body, bright yellow beak",
+  "before": "crt_hen",
+  "after": "crt_hen_w",
+  "id": "creature-11",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "creature:kip",
+  "text": "Kip grey husky, blue eyes, frayed red harness",
+  "before": "crt_red_fox",
+  "after": "crt_husky",
+  "id": "creature-12",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "creature:pond_char",
+  "text": "Pond Char dark green, round body, orange belly",
+  "before": "crt_salmon",
+  "after": "crt_brown_horse_w",
+  "id": "creature-13",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "creature:husky_pup",
+  "text": "Husky Pup grey and white fur, small body, one blue eye",
+  "before": "crt_parrot",
+  "after": "crt_husky",
+  "id": "creature-14",
+  "a": "before"
+ },
+ {
+  "head": "creature",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "creature:prairie_deer",
+  "text": "Prairie Deer russet brown, slim body, white tail patch",
+  "before": "crt_red_deer",
+  "after": "crt_red_deer_w",
+  "id": "creature-15",
+  "a": "after"
+ },
+ {
+  "head": "creature",
+  "game": "make_minecraft",
+  "key": "creature:wild_pony",
+  "text": "Wild Pony chestnut brown, blocky body, yellow mane",
+  "before": "crt_pony",
+  "after": "crt_pony_w",
+  "id": "creature-16",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "enemy:coin_mite",
+  "text": "tiny beetle made of copper pennies, six legs, shiny brown shell",
+  "before": "enm_shadow_imp",
+  "after": "enm_windup_beetle",
+  "id": "enemy-1",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "enemy:dust_moth",
+  "text": "fluffy grey moth with dusty wings, tiny dark eyes, soft fuzz",
+  "before": "enm_dark_eye",
+  "after": "enm_dusty_moth",
+  "id": "enemy-2",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "enemy:storm_crow",
+  "text": "large black crow, wide wings, grey-blue sheen, sharp yellow beak",
+  "before": "enm_forest_bat",
+  "after": "enm_wasp",
+  "id": "enemy-3",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "enemy:gang_gunslinger",
+  "text": "outlaw with red bandana, long brown coat, stun pistol, crouched behind crates",
+  "before": "enm_fire_imp",
+  "after": "enm_fb_bandit_sharpshooter",
+  "id": "enemy-4",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "a_rowing_adventure_across_foggy_islands_to_reach",
+  "key": "enemy:spit_clam",
+  "text": "giant ridged grey clam shell, open mouth showing a white pearl, barnacles",
+  "before": "enm_crystal_turtle",
+  "after": "enm_giant_clam",
+  "id": "enemy-5",
+  "a": "before"
+ },
+ {
+  "head": "enemy",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "enemy:stump_lurker",
+  "text": "rotten tree stump with root legs, red glowing eyes, mossy bark, sharp splinter teeth",
+  "before": "enm_swamp_crocodile",
+  "after": "enm_rotten_stump",
+  "id": "enemy-6",
+  "a": "before"
+ },
+ {
+  "head": "enemy",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "enemy:cinder_swarm",
+  "text": "flock of tiny orange sparks, glowing red cores, trailing black ash specks",
+  "before": "enm_frost_wisp",
+  "after": "enm_winged_imp",
+  "id": "enemy-7",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "enemy:gutter_drip",
+  "text": "rusty copper pipe leaking heavy water drops, green patina, mounted on stone wall",
+  "before": "enm_gargoyle",
+  "after": "enm_leaky_pipe",
+  "id": "enemy-8",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "enemy:dock_bruiser",
+  "text": "huge dockworker thug, grey hooded sweatshirt, scarred arms, chain wrapped on fist",
+  "before": "enm_m_biker",
+  "after": "enm_fb_heavy_thug",
+  "id": "enemy-9",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "a_twin_stick_shooter_where_a_tiny_robot_defends",
+  "key": "enemy:snail_tank",
+  "text": "huge brown snail, thick spiral shell with iron-like ridges, mossy back",
+  "before": "enm_swamp_crocodile",
+  "after": "enm_shell_snail",
+  "id": "enemy-10",
+  "a": "before"
+ },
+ {
+  "head": "enemy",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "enemy:root_spitter",
+  "text": "rooted purple-brown pod plant, open maw, dripping green sap, tangled roots",
+  "before": "enm_coffin_mimic",
+  "after": "enm_seed_pod",
+  "id": "enemy-11",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "make_minecraft",
+  "key": "enemy:bat_cube",
+  "text": "flappy dark blue square bat, small square wings, red eyes",
+  "before": "enm_ember_bat",
+  "after": "enm_harbor_gull",
+  "id": "enemy-12",
+  "a": "after"
+ },
+ {
+  "head": "enemy",
+  "game": "an_open_world_desert_border_town_where_you_are_a",
+  "key": "enemy:deputy",
+  "text": "officer in tan shirt, brown hat, baton, badge, sunburnt",
+  "before": "enm_forest_bat",
+  "after": "enm_fb_rattlesnake",
+  "id": "enemy-13",
+  "a": "before"
+ },
+ {
+  "head": "enemy",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "enemy:mine_brute",
+  "text": "huge bald bruiser, leather apron, iron wrist cuffs, red scarf, pickaxe handle",
+  "before": "enm_kobold_miner",
+  "after": "enm_horned_beetle",
+  "id": "enemy-14",
+  "a": "before"
+ },
+ {
+  "head": "enemy",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "enemy:snow_wolf",
+  "text": "pale grey-white wolf, pale blue eyes, frosted fur, lean body",
+  "before": "enm_thorn_wolf",
+  "after": "enm_moray_eel",
+  "id": "enemy-15",
+  "a": "before"
+ },
+ {
+  "head": "enemy",
+  "game": "a_boss_rush_against_the_four_seasons",
+  "key": "enemy:petal_sprite",
+  "text": "tiny pink flower petal fairy, round body, translucent wings, flocking",
+  "before": "enm_bee_soldier",
+  "after": "enm_aphid",
+  "id": "enemy-16",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "item:copper_key",
+  "text": "Copper Key small copper key with a round clover handle, green tarnish",
+  "before": "itm_iron_key",
+  "after": "itm_keycard_green",
+  "id": "item-1",
+  "a": "before"
+ },
+ {
+  "head": "item",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "item:tax_bomb_pack",
+  "text": "Tax Bomb Pack round black bomb with a paper tax stamp and short fuse",
+  "before": "itm_round_bomb",
+  "after": "itm_fuse_bomb",
+  "id": "item-2",
+  "a": "before"
+ },
+ {
+  "head": "item",
+  "game": "make_gta",
+  "key": "item:pipe_bomb_pickup",
+  "text": "Pipe Bomb short grey metal pipe with taped ends and a short fuse",
+  "before": "itm_round_bomb",
+  "after": "itm_fuse_bomb",
+  "id": "item-3",
+  "a": "before"
+ },
+ {
+  "head": "item",
+  "game": "a_metroidvania_lite_in_a_sunken_clockwork_city",
+  "key": "item:pressure_valve",
+  "text": "Pressure Valve round brass valve wheel with a small pressure dial, teal glow",
+  "before": "itm_sniper_rounds",
+  "after": "itm_steering_wheel",
+  "id": "item-4",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "item:wool_coat",
+  "text": "Wool Coat thick grey wool coat, toggle buttons, fur trim",
+  "before": "itm_chainmail_shirt",
+  "after": "itm_warm_coat",
+  "id": "item-5",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "item:gust_feather",
+  "text": "Gust Feather silver-grey feather with swirl lines, wind streaks, faint glow",
+  "before": "itm_dash_boots",
+  "after": "itm_silver_bell",
+  "id": "item-6",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "item:vault_pouch",
+  "text": "Vault Pouch fat velvet pouch with clasp, jingling",
+  "before": "itm_wheat_seed_pouch",
+  "after": "itm_velvet_purse",
+  "id": "item-7",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_boss_rush_against_the_four_seasons",
+  "key": "item:ember_bomb",
+  "text": "Ember Bomb Round black clay bomb with glowing orange cracks and short rope fuse",
+  "before": "itm_round_bomb",
+  "after": "itm_fire_pot",
+  "id": "item-8",
+  "a": "before"
+ },
+ {
+  "head": "item",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "item:expedition_pages",
+  "text": "Expedition Pages folded yellowed journal page with ink and frost",
+  "before": "itm_alien_relic",
+  "after": "itm_journal_page",
+  "id": "item-9",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_cosy_story_adventure_about_a_mole_who_runs_a_t",
+  "key": "item:paddle_fins",
+  "text": "Paddle Fins pair of green rubber flippers, bright orange straps",
+  "before": "itm_orange",
+  "after": "itm_swim_flippers",
+  "id": "item-10",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_metroidvania_lite_in_a_sunken_clockwork_city",
+  "key": "item:diving_bell",
+  "text": "Diving Bell small brass bell helmet, round glass window, blue bubbles",
+  "before": "itm_diving_mask",
+  "after": "itm_silver_bell",
+  "id": "item-11",
+  "a": "before"
+ },
+ {
+  "head": "item",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "item:frost_bombs",
+  "text": "Frost Bombs round blue glass bombs with frosty cracks and short fuse",
+  "before": "itm_round_bomb",
+  "after": "itm_frost_flask",
+  "id": "item-12",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "an_open_world_city_at_war_between_two_gangs_wher",
+  "key": "item:gun_crate_ledger",
+  "text": "Gun Crate Ledger battered black ledger, stained cover, red elastic band",
+  "before": "itm_steering_wheel",
+  "after": "itm_ray_gun",
+  "id": "item-13",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "item:expedition_pages_warden",
+  "text": "Expedition Pages Warden folded paper note",
+  "before": "itm_torn_page",
+  "after": "itm_folded_note",
+  "id": "item-14",
+  "a": "before"
+ },
+ {
+  "head": "item",
+  "game": "make_gta",
+  "key": "item:pipe_bomb",
+  "text": "Pipe Bomb grey metal pipe, taped ends, short fuse",
+  "before": "itm_round_bomb",
+  "after": "itm_fuse_bomb",
+  "id": "item-15",
+  "a": "after"
+ },
+ {
+  "head": "item",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "item:tax_bomb_item",
+  "text": "Tax Bomb round black bomb stamped with a tax seal, short fuse",
+  "before": "itm_round_bomb",
+  "after": "itm_fuse_bomb",
+  "id": "item-16",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "make_gta",
+  "key": "npc:teo_reyes",
+  "text": "young wiry man, teal bandana, scarred cheek, open work jacket, revolver in belt ally who follows you",
+  "before": "chr_m_doctor",
+  "after": "chr_m_arms_dealer",
+  "id": "npc-1",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "fixture open_sundered_vale",
+  "key": "npc:bramble",
+  "text": "friendly scarecrow with a pumpkin lantern head and a patched hat talking scarecrow and Odo's guide",
+  "before": "npc_robot_helper",
+  "after": "npc_moth_peddler",
+  "id": "npc-2",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "npc:tamsin",
+  "text": "brave reed-cutter, braided red hair, reed hat, mud-stained apron, long sickle on back Second giver",
+  "before": "npc_frog_sage",
+  "after": "chr_fb_mourner",
+  "id": "npc-3",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "a_story_adventure_about_a_fox_courier_delivering",
+  "key": "npc:bramble",
+  "text": "round badger tea-seller, striped snout, patched green apron, steaming kettle stall, tin cups shopkeeper",
+  "before": "npc_cat_shopkeeper",
+  "after": "npc_badger_shopkeeper",
+  "id": "npc-4",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "a_metroidvania_lite_in_a_sunken_clockwork_city",
+  "key": "npc:the_archivist",
+  "text": "rusted ledger-keeper automaton, tall narrow frame, paper-scroll ribbons, cracked green lens eye, barnacled brass hands mystery",
+  "before": "npc_robot_helper",
+  "after": "npc_clockwork_clerk",
+  "id": "npc-5",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "npc:pip",
+  "text": "lantern moth, thumb-sized, soft cream wings, glowing amber abdomen, fuzzy antennae, tiny lantern-shaped pattern on the back ally",
+  "before": "npc_librarian",
+  "after": "npc_moth_peddler",
+  "id": "npc-6",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "npc:nib",
+  "text": "Faded ink ghost, dripping quill hand, hollow eyes, long tattered ribbon of manuscript trailing behind. quest giver",
+  "before": "npc_ghost_lady",
+  "after": "npc_ghost_child",
+  "id": "npc-7",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "a_cosy_story_adventure_about_a_mole_who_runs_a_t",
+  "key": "npc:wren",
+  "text": "small robin with rust-red chest, tiny courier sash, seed pouch tied to one leg quest giver",
+  "before": "npc_penguin_chef",
+  "after": "npc_sparrow_courier",
+  "id": "npc-8",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "npc:skimwick",
+  "text": "thin goblin steward, black coat with gold buttons, white gloves, slicked hair, thin smile, overstuffed coin purse villain",
+  "before": "npc_merchant",
+  "after": "npc_goblin_clerk",
+  "id": "npc-9",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "npc:tobin",
+  "text": "round cheerful man, red wool hat, fur-trimmed vest, backpack stacked with pelts shopkeeper",
+  "before": "chr_m_food_vendor",
+  "after": "npc_fur_trapper",
+  "id": "npc-10",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "npc:pip",
+  "text": "round cheerful goblin, striped apron, market stall piled with gold coins, big grin, tiny scale shopkeeper",
+  "before": "npc_merchant",
+  "after": "npc_goblin_merchant",
+  "id": "npc-11",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "an_open_world_pirate_archipelago_where_you_sail",
+  "key": "npc:navigator_juno",
+  "text": "slim young man, round glasses, green scarf, rolled charts under one arm, satchel Escort and guide. Walks with you to Wreck Shore.",
+  "before": "npc_astronaut",
+  "after": "chr_fb_boat_builder",
+  "id": "npc-12",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "npc:captain_rowan",
+  "text": "stern woman captain, silver plate armor, red plume helm, grey braid, gold sun crest cloak main quest giver",
+  "before": "npc_knight_captain",
+  "after": "chr_fb_cantina_regular",
+  "id": "npc-13",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "npc:old_kindle",
+  "text": "elderly flame spirit, dim amber glow, white wispy beard of smoke, tiny cane, hunched mentor",
+  "before": "npc_ghost_lady",
+  "after": "npc_ghost_child",
+  "id": "npc-14",
+  "a": "after"
+ },
+ {
+  "head": "npc",
+  "game": "a_story_adventure_about_a_fox_courier_delivering",
+  "key": "npc:hazel",
+  "text": "old grey-haired postmistress, round spectacles, green shawl, ink-stained fingers, holds a brass stamp mentor and shopkeeper",
+  "before": "npc_owl_mentor",
+  "after": "npc_mouse_clerk",
+  "id": "npc-15",
+  "a": "before"
+ },
+ {
+  "head": "npc",
+  "game": "make_minecraft",
+  "key": "npc:bix",
+  "text": "Round trader, striped red vest, huge backpack, curly mustache, market stall with melons Shopkeeper",
+  "before": "npc_cat_shopkeeper",
+  "after": "npc_goblin_merchant",
+  "id": "npc-16",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "ped:dock_worker",
+  "text": "Dock Worker orange vest, hard hat, work boots",
+  "before": "chr_m_dockworker",
+  "after": "chr_fb_dock_hand",
+  "id": "ped-1",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "ped:villager_child",
+  "text": "Village Child small child, green hood, wooden toy sword",
+  "before": "npc_child",
+  "after": "chr_fb_peasant",
+  "id": "ped-2",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "make_gta",
+  "key": "ped:night_commuter",
+  "text": "Night Commuter grey raincoat, folded umbrella, tired walk",
+  "before": "chr_m_office_worker",
+  "after": "chr_fb_night_commuter",
+  "id": "ped-3",
+  "a": "before"
+ },
+ {
+  "head": "ped",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "ped:farm_hand",
+  "text": "Farm Hand patched overalls, work gloves, dusty boots",
+  "before": "npc_sheep_farmer",
+  "after": "chr_fb_prospector",
+  "id": "ped-4",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "make_a_crime_city_open_world",
+  "key": "ped:market_hauler",
+  "text": "Market Hauler dock worker in a striped shirt pushing a hand cart",
+  "before": "chr_m_tourist",
+  "after": "chr_fb_dock_hand",
+  "id": "ped-5",
+  "a": "before"
+ },
+ {
+  "head": "ped",
+  "game": "make_gta",
+  "key": "ped:night_clubber",
+  "text": "Night Clubber shiny silver jacket, neon sneakers",
+  "before": "chr_m_businesswoman",
+  "after": "chr_fb_night_clubber",
+  "id": "ped-6",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "ped:villager_merchant",
+  "text": "Merchant yellow cap, red vest, basket of apples",
+  "before": "npc_child",
+  "after": "chr_fb_market_woman",
+  "id": "ped-7",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_city_at_war_between_two_gangs_wher",
+  "key": "ped:night_commuter",
+  "text": "Night Commuter tired office worker, grey coat, umbrella",
+  "before": "chr_m_office_worker",
+  "after": "chr_fb_rain_commuter",
+  "id": "ped-8",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "make_gta",
+  "key": "ped:neon_clubber",
+  "text": "Neon Clubber young person in a glowing jacket and bright sneakers",
+  "before": "chr_m_dockworker",
+  "after": "chr_fb_night_clubber",
+  "id": "ped-9",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "ped:villager_child",
+  "text": "Village Child yellow tunic, messy hair, wooden toy sword",
+  "before": "npc_child",
+  "after": "chr_fb_washerwoman",
+  "id": "ped-10",
+  "a": "before"
+ },
+ {
+  "head": "ped",
+  "game": "make_gta",
+  "key": "ped:dock_hand",
+  "text": "Dock Hand orange vest, work boots, wool hat",
+  "before": "chr_m_dockworker",
+  "after": "chr_fb_dock_hand",
+  "id": "ped-11",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "ped:night_commuter",
+  "text": "Night Commuter grey raincoat, umbrella, briefcase",
+  "before": "chr_m_office_worker",
+  "after": "chr_fb_night_commuter",
+  "id": "ped-12",
+  "a": "before"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_pirate_archipelago_where_you_sail",
+  "key": "ped:fish_seller",
+  "text": "Fish Seller yellow apron, straw hat, basket of fish",
+  "before": "chr_m_food_vendor",
+  "after": "chr_fb_fruit_vendor",
+  "id": "ped-13",
+  "a": "before"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_desert_border_town_where_you_are_a",
+  "key": "ped:dusty_farmhand",
+  "text": "Farmhand sunburnt man, straw hat, faded work shirt",
+  "before": "chr_m_tourist",
+  "after": "chr_fb_cattle_hand",
+  "id": "ped-14",
+  "a": "before"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "ped:dock_worker",
+  "text": "Dock Worker yellow slicker, orange hard hat, heavy gloves",
+  "before": "chr_m_office_worker",
+  "after": "chr_fb_dock_hand",
+  "id": "ped-15",
+  "a": "after"
+ },
+ {
+  "head": "ped",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "ped:villager_farmer",
+  "text": "Villager straw hat, brown tunic, green apron",
+  "before": "npc_farmer",
+  "after": "chr_fb_peasant",
+  "id": "ped-16",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "player",
+  "text": "small green goblin, round spectacles, brown waistcoat, ink-stained cuffs, quill pen in hand, coin pouch on belt",
+  "before": "chr_crystal_golem",
+  "after": "chr_goblin_bookkeeper",
+  "id": "player-1",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "player",
+  "text": "Origami bird, cream paper wings with scorched edges, ink-dot eyes, ember-orange tail, small and nimble",
+  "before": "chr_owl_scholar",
+  "after": "chr_origami_bird",
+  "id": "player-2",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "player",
+  "text": "small origami bird, cream paper with faded ink text, singed orange wing tips, bright black dot eyes",
+  "before": "chr_owl_scholar",
+  "after": "chr_origami_bird",
+  "id": "player-3",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "player",
+  "text": "small origami bird, cream map paper with faded ink lines, red scorch on one wingtip, bright amber eye",
+  "before": "chr_owl_scholar",
+  "after": "chr_origami_bird",
+  "id": "player-4",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "player",
+  "text": "small cream paper boat, faded handwriting on hull, tiny folded sail, ink-blue trim, soft lamplight glow",
+  "before": "chr_owl_scholar",
+  "after": "chr_origami_bird",
+  "id": "player-5",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "player",
+  "text": "lean young woodcutter, mossy green hood, patched brown coat, red scarf, short iron-headed axe",
+  "before": "chr_ranger_girl",
+  "after": "chr_fox_courier",
+  "id": "player-6",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "player",
+  "text": "small white paper boat with a folded sail, ink-stamped hull, tiny lantern glow, cream and pale blue",
+  "before": "chr_spirit_wisp",
+  "after": "chr_origami_bird",
+  "id": "player-7",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "player",
+  "text": "small folded paper boat with tiny eyes, cream paper, blue ink lines, toothpick oar, little paper flag",
+  "before": "chr_shadow_knight",
+  "after": "chr_origami_bird",
+  "id": "player-8",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "player",
+  "text": "small green goblin clerk, round ears, ink-stained waistcoat, brass spectacles, giant white feather quill, tiny boots",
+  "before": "chr_owl_scholar",
+  "after": "chr_goblin_bookkeeper",
+  "id": "player-9",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "player",
+  "text": "tiny folded paper boat with stubby legs, cream paper, faded blue ink stripes, little red bookmark flag",
+  "before": "chr_ninja",
+  "after": "chr_origami_bird",
+  "id": "player-10",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "player",
+  "text": "small green goblin, round spectacles, brown waistcoat, ink-stained cuffs, letter opener and coin pouch",
+  "before": "chr_ranger_girl",
+  "after": "chr_goblin_bookkeeper",
+  "id": "player-11",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "player",
+  "text": "small origami bird, cream paper, faint ink lines on wings, singed red-orange wing tips",
+  "before": "chr_owl_scholar",
+  "after": "chr_origami_bird",
+  "id": "player-12",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "player",
+  "text": "small folded paper boat, cream page with faded ink letters, tiny red thread mast, soft lamplight glow",
+  "before": "chr_owl_scholar",
+  "after": "chr_origami_bird",
+  "id": "player-13",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_paper_boat_saves_the_books_of_a_library_that_i",
+  "key": "player",
+  "text": "small folded paper boat, cream paper with faint ink lines, tiny red ribbon sail, two dot eyes",
+  "before": "chr_shadow_knight",
+  "after": "chr_origami_bird",
+  "id": "player-14",
+  "a": "after"
+ },
+ {
+  "head": "player",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "player",
+  "text": "small green goblin, round spectacles, brown waistcoat, ink-stained sleeves, heavy ledger book, coin pouch",
+  "before": "chr_ranger_girl",
+  "after": "chr_goblin_bookkeeper",
+  "id": "player-15",
+  "a": "before"
+ },
+ {
+  "head": "player",
+  "game": "a_dungeon_crawler_where_you_are_a_goblin_account",
+  "key": "player",
+  "text": "small green goblin, round spectacles, ink-stained waistcoat, quill behind ear, iron spike, coin pouch",
+  "before": "chr_crystal_golem",
+  "after": "chr_goblin_bookkeeper",
+  "id": "player-16",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "poi:home:forest",
+  "text": "Home Clearing safe mossy clearing, circle of stumps, patch of lantern light, small flat ground for building (a home in a forest district of a haunted world)",
+  "before": "prop_log_cabin",
+  "after": "prop_poi_crooked_house",
+  "id": "poi-1",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "poi:station:downtown",
+  "text": "Central Station blue-lit police station, glass doors, patrol cars, flashing lights, concrete steps (a station in a downtown district of a modern world)",
+  "before": "prop_police_station",
+  "after": "prop_poi_precinct_house",
+  "id": "poi-2",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "poi:ruin:crystal_cave",
+  "text": "Sunken Station half-frozen research hut with glowing windows, cables and instruments (a ruin in a crystal_cave district of a snow world)",
+  "before": "prop_ruined_watchtower",
+  "after": "prop_poi_frozen_ruin",
+  "id": "poi-3",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "a_neon_city_where_you_are_a_courier_who_climbs_r",
+  "key": "poi:job:harbor",
+  "text": "Dock Parcel Run dock parcel run with a painted sign (a job in a harbor district of a modern world)",
+  "before": "prop_harbor_harbor_office",
+  "after": "prop_poi_dockmaster_hut",
+  "id": "poi-4",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "make_gta",
+  "key": "poi:tower:suburbs",
+  "text": "Old Water Tower tall rusted water tank on steel legs, ladder, graffiti, overgrown lot (a tower in a suburbs district of a modern world)",
+  "before": "prop_lighthouse",
+  "after": "prop_poi_radio_tower",
+  "id": "poi-5",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_desert_border_town_where_you_are_a",
+  "key": "poi:clinic:desert",
+  "text": "Dead Cow Wells dry stone well, windmill with broken blades, bleached cattle skulls, cracked ground (a clinic in a desert district of a frontier world)",
+  "before": "prop_clinic",
+  "after": "prop_poi_doctors_office",
+  "id": "poi-6",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_city_at_war_between_two_gangs_wher",
+  "key": "poi:tower:downtown",
+  "text": "Mirror Tower tall glass office tower, reflecting neon signs, rain streaking down the panels (a tower in a downtown district of a modern world)",
+  "before": "prop_lighthouse",
+  "after": "prop_poi_office_tower_entrance",
+  "id": "poi-7",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "make_minecraft",
+  "key": "poi:fishing:beach",
+  "text": "Fishing Dock short wooden pier, square posts, fishing buckets, turquoise water (a fishing in a beach district)",
+  "before": "prop_beach_fishing_shack",
+  "after": "prop_poi_wooden_jetty",
+  "id": "poi-8",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_desert_border_town_where_you_are_a",
+  "key": "poi:garage:village",
+  "text": "Tio's Garage corrugated tin garage, open bay doors, stacked tires, oil drums, tow hook (a garage in a village district of a frontier world)",
+  "before": "prop_garage",
+  "after": "prop_poi_livery_stable",
+  "id": "poi-9",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "poi:shop:forest",
+  "text": "Tobin's Trading Post timber shack with fur-draped stall, hanging lanterns, stacked pelts (a shop in a forest district of a snow world)",
+  "before": "prop_diner",
+  "after": "prop_poi_fur_trading_post",
+  "id": "poi-10",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "poi:hangout:farm",
+  "text": "Oswin's Barn big red barn, white trim, hay bales, wooden fence, scarecrow (a hangout in a farm district of a medieval world)",
+  "before": "prop_diner",
+  "after": "prop_poi_timber_inn",
+  "id": "poi-11",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "poi:landmark:harbor",
+  "text": "Kane Gate tall steel gate, guard booth, barbed wire, searchlights, warehouse behind (a landmark in a harbor district of a modern world)",
+  "before": "prop_harbor_warehouse",
+  "after": "prop_poi_warehouse_loft",
+  "id": "poi-12",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "poi:camp:forest",
+  "text": "Hesper's Fire stone hearth with orange fire, hermit's hut of grey logs, hanging herbs (a camp in a forest district of a haunted world)",
+  "before": "prop_tent_camp",
+  "after": "prop_poi_tattered_camp",
+  "id": "poi-13",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "poi:cave:haunted",
+  "text": "Iron Vein black rock wall with rusty orange ore seams, dead twisted trees (a cave in a haunted district of a haunted world)",
+  "before": "prop_cave_mouth",
+  "after": "prop_poi_crypt_stairs",
+  "id": "poi-14",
+  "a": "after"
+ },
+ {
+  "head": "poi",
+  "game": "make_gta",
+  "key": "poi:race_start:harbor",
+  "text": "Wharf Race Start wide waterfront road, checkered line painted on asphalt, tire barriers, floodlights (a race_start in a harbor district of a modern world)",
+  "before": "prop_race_start_arch",
+  "after": "prop_poi_start_gantry",
+  "id": "poi-15",
+  "a": "before"
+ },
+ {
+  "head": "poi",
+  "game": "an_open_world_frozen_island_where_you_gather_woo",
+  "key": "poi:home:snow",
+  "text": "Camp Hollow sheltered snowy clearing with a cold fire pit, stacked logs and a canvas lean-to (a home in a snow district of a snow world)",
+  "before": "prop_log_cabin",
+  "after": "prop_poi_snowed_in_cabin",
+  "id": "poi-16",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "a_boss_rush_against_the_four_seasons",
+  "key": "proj:ember_bomb",
+  "text": "fire Round black iron bomb with glowing orange cracks and a short fuse (a projectile)",
+  "before": "prj_black_bomb",
+  "after": "prj_fuse_bomb_shot",
+  "id": "proj-1",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "proj:ember_imp",
+  "text": "fire projectile small red fire imp, horns, glowing orange belly, holds burning coals (a projectile)",
+  "before": "prj_rocket",
+  "after": "prj_fire_flask_shot",
+  "id": "proj-2",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "proj:sable_vane",
+  "text": "fire projectile tall woman outlaw, long black coat, crimson scarf, ember-orange sash, silver-trimmed hat (a projectile)",
+  "before": "prj_rocket",
+  "after": "prj_spark_bolt",
+  "id": "proj-3",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "a_neon_city_where_you_are_a_courier_who_climbs_r",
+  "key": "proj:lyra_voss",
+  "text": "electric projectile tall calm woman, white tailored coat, silver hair, glowing magenta shock blade, police badge crest (a projectile)",
+  "before": "prj_lightning_orb",
+  "after": "prj_stun_puck_shot",
+  "id": "proj-4",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "a_frontier_valley_where_you_are_a_bounty_hunter",
+  "key": "proj:powder_thrower",
+  "text": "fire projectile soot-black miner outlaw, goggles, satchel of round smoke bombs (a projectile)",
+  "before": "prj_black_bomb",
+  "after": "prj_fuse_bomb_shot",
+  "id": "proj-5",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "a_metroidvania_lite_in_a_sunken_clockwork_city",
+  "key": "proj:spare_gear",
+  "text": "none small round brass gear lobbed in an arc, ticking, bursts in steam (a projectile)",
+  "before": "prj_bullet",
+  "after": "prj_gear_shot",
+  "id": "proj-6",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "proj:wick_sentinel",
+  "text": "fire projectile Candle stub on a brass bookend, dripping wax and spitting three slow sparks (a projectile)",
+  "before": "prj_fireball",
+  "after": "prj_spark_bolt",
+  "id": "proj-7",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "make_minecraft",
+  "key": "proj:boom_block",
+  "text": "fire red cube bomb with white fuse and yellow spark, blocky (a projectile)",
+  "before": "prj_black_bomb",
+  "after": "prj_spark_bolt",
+  "id": "proj-8",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "fixture top_lanternfox",
+  "key": "proj:spark_toss",
+  "text": "fire small glowing spark (a projectile)",
+  "before": "prj_fireball",
+  "after": "prj_spark_bolt",
+  "id": "proj-9",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "proj:pipe_bomb",
+  "text": "fire rusty iron pipe capped both ends, short red fuse, orange blast (a projectile)",
+  "before": "prj_rocket",
+  "after": "prj_fuse_bomb_shot",
+  "id": "proj-10",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "proj:shard_spitter",
+  "text": "ice projectile blue ice crab, jagged crystal shell, raised claws (a projectile)",
+  "before": "prj_ice_arrow",
+  "after": "prj_frost_flask_shot",
+  "id": "proj-11",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "a_rainy_harbour_city_where_you_are_a_smuggler_wi",
+  "key": "proj:flare_bomb",
+  "text": "fire red signal flare canister with a short fuse, bright orange sparks (a projectile)",
+  "before": "prj_rocket",
+  "after": "prj_spark_bolt",
+  "id": "proj-12",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "a_twin_stick_shooter_where_a_tiny_robot_defends",
+  "key": "proj:sun_beam",
+  "text": "fire big glowing golden sun orb with warm rays, charged from the watering-can head (a projectile)",
+  "before": "prj_fireball",
+  "after": "prj_sun_orb_shot",
+  "id": "proj-13",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "proj:sling",
+  "text": "none leather strap sling hurling small round grey stones (a projectile)",
+  "before": "prj_black_bomb",
+  "after": "prj_pebble_spread",
+  "id": "proj-14",
+  "a": "after"
+ },
+ {
+  "head": "proj",
+  "game": "a_hard_precision_platformer_about_a_paper_bird_e",
+  "key": "proj:ashmaw",
+  "text": "fire projectile huge beast made of roaring flame, black charred jaws, white-hot eyes, trailing embers and burning page scraps (a projectile)",
+  "before": "prj_rocket",
+  "after": "prj_fire_pot_shot",
+  "id": "proj-15",
+  "a": "before"
+ },
+ {
+  "head": "proj",
+  "game": "make_gta",
+  "key": "proj:pipe_bomb",
+  "text": "fire grey steel pipe with taped ends and a short fuse, orange blast (a projectile)",
+  "before": "prj_rocket",
+  "after": "prj_fuse_bomb_shot",
+  "id": "proj-16",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "vehicle:harbor_launch",
+  "text": "Harbor Launch grey open motorboat, rope fenders, small rusty cabin",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-1",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "vehicle:hay_cart",
+  "text": "Hay Cart yellow wooden cart, piled with hay, big red wheels",
+  "before": "veh_covered_wagon",
+  "after": "veh_fb_hay_cart",
+  "id": "vehicle-2",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "make_gta",
+  "key": "vehicle:harbor_skiff",
+  "text": "Harbor Skiff small green fishing skiff, tarp cover, outboard motor",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-3",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_pirate_archipelago_where_you_sail",
+  "key": "vehicle:cargo_cart",
+  "text": "Cargo Cart wooden cart, barrel load, patched canvas cover",
+  "before": "veh_covered_wagon",
+  "after": "veh_fb_dog_sled",
+  "id": "vehicle-4",
+  "a": "after"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_pirate_archipelago_where_you_sail",
+  "key": "vehicle:cargo_cart",
+  "text": "Cargo Cart wooden handcart, green canvas cover, rope-tied barrels",
+  "before": "veh_covered_wagon",
+  "after": "veh_fb_dog_sled",
+  "id": "vehicle-5",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "vehicle:bandit_pony",
+  "text": "Bandit Pony shaggy black pony, torn red saddle, patched bridle",
+  "before": "veh_riding_lizard",
+  "after": "veh_fb_shaggy_pony",
+  "id": "vehicle-6",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_city_at_war_between_two_gangs_wher",
+  "key": "vehicle:harbor_launch",
+  "text": "Harbor Launch grey open motorboat, rope fenders, small spotlight on the bow",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-7",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "vehicle:hay_cart",
+  "text": "Hay Cart brown wooden cart, piled golden hay, big spoked wheels",
+  "before": "veh_covered_wagon",
+  "after": "veh_fb_hay_cart",
+  "id": "vehicle-8",
+  "a": "after"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "vehicle:harbor_launch",
+  "text": "Harbor Launch white motor launch, rusty rail, green running light",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-9",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "vehicle:harbor_launch",
+  "text": "Harbor Launch rusty grey motor launch, open deck, red hull stripe",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-10",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "a_neon_city_where_you_are_a_courier_who_climbs_r",
+  "key": "vehicle:dock_skimmer",
+  "text": "Dock Skimmer grey hover skiff, orange rails, rust patches",
+  "before": "veh_hover_bike",
+  "after": "veh_fb_hover_truck",
+  "id": "vehicle-11",
+  "a": "after"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "vehicle:hay_cart",
+  "text": "Hay Cart yellow wooden cart, piled with hay, two big spoked wheels",
+  "before": "veh_covered_wagon",
+  "after": "veh_fb_hay_cart",
+  "id": "vehicle-12",
+  "a": "after"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "vehicle:swift_courser",
+  "text": "Swift Courser tall grey horse, silver mane, red bridle",
+  "before": "veh_grey_horse",
+  "after": "veh_fb_war_horse",
+  "id": "vehicle-13",
+  "a": "after"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "vehicle:harbor_launch",
+  "text": "Harbor Launch teal motor boat, white hull, cyan deck lamp",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-14",
+  "a": "before"
+ },
+ {
+  "head": "vehicle",
+  "game": "roam_a_whole_city_as_a_taxi_driver_who_takes_job",
+  "key": "vehicle:harbor_launch",
+  "text": "Harbor Launch grey motor boat, open deck, rope coil at the bow",
+  "before": "veh_speedboat",
+  "after": "veh_fb_motor_launch",
+  "id": "vehicle-15",
+  "a": "after"
+ },
+ {
+  "head": "vehicle",
+  "game": "an_open_world_fantasy_kingdom_where_you_ride_a_h",
+  "key": "vehicle:raider_pony",
+  "text": "Raider Pony shaggy black pony, patched leather saddle, torn red ribbon",
+  "before": "veh_riding_lizard",
+  "after": "veh_fb_shaggy_pony",
+  "id": "vehicle-16",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "weapon:cinder_bomb",
+  "text": "Cinder Bomb round black coal bomb, glowing red cracks, lit fuse, orange blast",
+  "before": "itm_firebomb",
+  "after": "itm_fire_pot",
+  "id": "weapon-1",
+  "a": "after"
+ },
+ {
+  "head": "weapon",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "weapon:oil_flask",
+  "text": "Oil Flask round glass flask of amber oil, rag wick, orange flame burst",
+  "before": "itm_firebomb",
+  "after": "itm_fire_flask",
+  "id": "weapon-2",
+  "a": "after"
+ },
+ {
+  "head": "weapon",
+  "game": "a_story_adventure_about_a_fox_courier_delivering",
+  "key": "weapon:brass_postmark",
+  "text": "Brass Postmark round brass stamp disc with engraved rim, spinning, golden glint",
+  "before": "wpn_star_wand",
+  "after": "wpn_throwing_gear",
+  "id": "weapon-3",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "weapon:flare_burst",
+  "text": "Flare Burst bright orange fire arc, gold sparks, curved flame slash",
+  "before": "wpn_flame_sword",
+  "after": "wpn_spark_orb",
+  "id": "weapon-4",
+  "a": "after"
+ },
+ {
+  "head": "weapon",
+  "game": "a_neon_city_where_you_are_a_courier_who_climbs_r",
+  "key": "weapon:arc_disc",
+  "text": "Arc Disc flat silver ring with cyan glowing edge, leaves a light trail",
+  "before": "wpn_ray_gun",
+  "after": "wpn_throwing_disc",
+  "id": "weapon-5",
+  "a": "after"
+ },
+ {
+  "head": "weapon",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "weapon:hunting_sling",
+  "text": "Hunting Sling leather sling with small round stones, brown cord",
+  "before": "wpn_steel_shortsword",
+  "after": "wpn_hunting_sling",
+  "id": "weapon-6",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_side_scrolling_platformer_about_a_fox_who_coll",
+  "key": "weapon:bite",
+  "text": "Bite quick white fox bite arc, pale cream crescent slash",
+  "before": "wpn_held_crystal_axe",
+  "after": "wpn_paw_claws",
+  "id": "weapon-7",
+  "a": "after"
+ },
+ {
+  "head": "weapon",
+  "game": "a_survival_game_on_a_frozen_island_where_you_hun",
+  "key": "weapon:hunting_bow",
+  "text": "Hunting Bow curved wooden bow with pale string, fletched wooden arrows",
+  "before": "wpn_crystal_bow",
+  "after": "wpn_hunting_sling",
+  "id": "weapon-8",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_metroidvania_lite_in_a_sunken_clockwork_city",
+  "key": "weapon:cog_throw",
+  "text": "Cog Throw spinning brass cog with sharp teeth, amber glint, returns to hand",
+  "before": "wpn_cannon_arm",
+  "after": "wpn_throwing_gear",
+  "id": "weapon-9",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "make_minecraft",
+  "key": "weapon:boom_block",
+  "text": "Boom Block red cube bomb with white fuse and yellow spark, blocky",
+  "before": "itm_firebomb",
+  "after": "itm_fuse_bomb",
+  "id": "weapon-10",
+  "a": "after"
+ },
+ {
+  "head": "weapon",
+  "game": "an_open_world_survival_game_in_a_haunted_forest",
+  "key": "weapon:pitch_bomb",
+  "text": "Pitch Bomb black clay pot of pitch, burning rag fuse, orange fire burst",
+  "before": "itm_firebomb",
+  "after": "itm_fire_pot",
+  "id": "weapon-11",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "weapon:spark_bolt",
+  "text": "Spark Bolt small glowing orange fireball, yellow core, trailing sparks",
+  "before": "wpn_held_sunsteel_axe",
+  "after": "wpn_spark_orb",
+  "id": "weapon-12",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "an_open_world_crime_city_where_you_start_as_a_ge",
+  "key": "weapon:fists",
+  "text": "Fists bare gloved fists, quick punches, white impact flash",
+  "before": "wpn_baseball_bat",
+  "after": "wpn_gloved_fist",
+  "id": "weapon-13",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "make_minecraft",
+  "key": "weapon:pebble_sling",
+  "text": "Pebble Sling small grey square pebbles fired from a brown leather sling",
+  "before": "wpn_steel_shortsword",
+  "after": "wpn_forked_slingshot",
+  "id": "weapon-14",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "weapon:flame_swipe",
+  "text": "Flame Swipe short orange fire arc, gold sparks, bright flame crescent",
+  "before": "wpn_flame_sword",
+  "after": "wpn_spark_orb",
+  "id": "weapon-15",
+  "a": "before"
+ },
+ {
+  "head": "weapon",
+  "game": "a_small_ember_spirit_carries_fire_up_a_frozen_mo",
+  "key": "weapon:spark_shot",
+  "text": "Spark Shot small glowing orange spark bolt with a gold trail",
+  "before": "wpn_held_sunsteel_axe",
+  "after": "wpn_spark_orb",
+  "id": "weapon-16",
+  "a": "before"
+ }
+]

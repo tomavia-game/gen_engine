@@ -16,9 +16,11 @@ import { parseSpec, type AssetManifest, type GameSpec } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { allNeeds, resolveNeeds } from "../src/assets/offline";
 import type { OpenNeed } from "../src/assets/open";
+import { SETTINGS, settingOf } from "../src/assets/setting";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const manifest = JSON.parse(readFileSync(path.resolve(here, "../../../library/manifest.json"), "utf8")) as AssetManifest;
+// GEN_MANIFEST: measure another manifest (the library before a round of new art) with today's resolver.
+const manifest = JSON.parse(readFileSync(process.env.GEN_MANIFEST ?? path.resolve(here, "../../../library/manifest.json"), "utf8")) as AssetManifest;
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith("--"));
@@ -47,6 +49,8 @@ const poorTexts: Record<string, Record<string, number>> = {};
 const fallbacks: Record<string, number> = {};
 const biomeUse: Record<string, Record<string, number>> = {};
 const styleUse: Record<string, number> = {};
+let wrong = 0;
+const places = { all: 0, kind: 0, biome: 0, foreign: 0 };
 const bump = (o: Record<string, number>, k: string, n = 1) => (o[k] = (o[k] ?? 0) + n);
 
 for (const [, spec] of specs) {
@@ -59,6 +63,7 @@ for (const [, spec] of specs) {
   }
   const { needs } = allNeeds(spec);
   const picks = resolveNeeds(manifest, needs);
+  const setting = spec.open ? settingOf(spec) : undefined;
   for (const n of needs) {
     if (n.sameAs) continue;
     const head = n.key.split(":")[0]!;
@@ -73,15 +78,32 @@ for (const [, spec] of specs) {
     }
     // World slots of open worlds: did the district's own biome answer, or a fallback?
     const steps = (n as OpenNeed).steps;
+    // A named place's own picture (`landmark:<id>` of a point of interest): counted on its own, below.
+    if (head === "landmark" && steps?.length && n.biome) {
+      const a = byId.get(p?.slot.asset ?? "");
+      const kind = n.prefer[0]!;
+      places.all++;
+      if (a?.roles.includes(kind)) places.kind++;
+      else if (a && a.roles.includes("structure") && a.biomes.includes(n.biome)) places.biome++;
+      if (a && setting && SETTINGS.some((x) => x !== setting && a.roles.includes(x))) places.foreign++;
+      h[1] += a && (a.roles.includes(kind) || (a.roles.includes("structure") && a.biomes.includes(n.biome))) ? 0 : 1;
+      continue;
+    }
     if (n.world && steps?.length && n.biome) {
       const a = byId.get(p?.slot.asset ?? "");
-      const first = steps[0]!;
-      const own = !!a && first.roles.every((r) => a.roles.includes(r)) && (!first.biome || a.biomes.includes(first.biome));
-      if (!own) {
+      // Own art: the right kind of thing, made for the district's biome or for the game's setting
+      // (a frontier saloon in a frontier game's mountain district). Anything else is a fallback.
+      const parts0 = n.key.split(":");
+      const kindOk = !!a && (head !== "poi" ? a.roles.includes(parts0[2]!) : parts0[1] === "landmark" ? a.roles.includes("structure") || a.roles.includes("landmark") : a.roles.includes(parts0[1]!));
+      const placeOk = !!a && (a.biomes.includes(n.biome) || (!!setting && a.roles.includes(setting)));
+      const hit = kindOk && placeOk ? 0 : kindOk ? 1 : -1;
+      if (hit !== 0) {
         row.fallback++;
         h[1]++;
         const parts = n.key.split(":");
-        bump(fallbacks, head === "poi" ? `poi ${parts[1]} in ${n.biome}` : `${parts[2]} in ${n.biome}`);
+        const wrongKind = head === "poi" && hit < 0;
+        if (wrongKind) wrong++;
+        bump(fallbacks, head === "poi" ? `poi ${parts[1]} in ${n.biome}${wrongKind ? " (not that kind of place)" : ""}` : `${parts[2]} in ${n.biome}`);
       }
     }
   }
@@ -114,8 +136,9 @@ for (const h of heads) {
   if (b) console.log(`| ${h} | ${cells.join(" | ")} | ${b}/${a} (${Math.round((100 * b) / a)}%) |`);
 }
 
-console.log(`\nWorld fallbacks (open worlds), most frequent:`);
+console.log(`\nWorld fallbacks (open worlds), most frequent (${wrong} set pieces are not even the right kind of place):`);
 for (const [k, n] of Object.entries(fallbacks).sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log(`  ${n}  ${k}`);
+console.log(`\nNamed places (the picture a point of interest wears in the 3D world): ${places.all}; ${places.kind} a set piece of their kind, ${places.biome} a building of their biome found by name, ${places.all - places.kind - places.biome} neither; ${places.foreign} wear another setting's building.`);
 console.log(`\nDistrict style / biome in open worlds:`);
 console.log("  " + Object.entries(styleUse).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log(`\nBiomes per kind of game:`);

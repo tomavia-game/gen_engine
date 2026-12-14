@@ -1,0 +1,132 @@
+{
+ "job": "fb_enemy_seed_pod",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_seed_pod",
+   "kind": "enemy",
+   "name": "Seed Pod",
+   "tags": [
+    "seed",
+    "pod",
+    "sap",
+    "enemy",
+    "forest",
+    "spawner",
+    "lobber",
+    "turret",
+    "plant",
+    "green",
+    "purple",
+    "dark",
+    "glowing",
+    "large",
+    "pulsing"
+   ],
+   "desc": "A forest enemy, a large pulsing seed pod plant with a dark purple husk, an open maw, tangled roots and glowing green veins; suits the spawner, lobber, turret archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "jungle",
+    "ruins",
+    "swamp",
+    "sewer"
+   ],
+   "file": "enemy/enm_seed_pod.webp",
+   "w": 1796,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 262,
+      "h": 295,
+      "px": 123,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 264,
+      "y": 13,
+      "w": 277,
+      "h": 283,
+      "px": 110,
+      "py": 283
+     },
+     {
+      "x": 543,
+      "y": 14,
+      "w": 290,
+      "h": 282,
+      "px": 170,
+      "py": 282
+     }
+    ],
+    "tell": [
+     {
+      "x": 835,
+      "y": 13,
+      "w": 294,
+      "h": 283,
+      "px": 136,
+      "py": 283
+     }
+    ],
+    "attack": [
+     {
+      "x": 1131,
+      "y": 24,
+      "w": 362,
+      "h": 272,
+      "px": 140,
+      "py": 272
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1495,
+      "y": 0,
+      "w": 301,
+      "h": 296,
+      "px": 133,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 45,
+   "hueShare": 0.547,
+   "colors": [
+    "#56373a",
+    "#382617",
+    "#86565a",
+    "#968936",
+    "#6a662a"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "plant",
+    "spawner",
+    "lobber",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_seed_pod#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:44.692Z"
+}

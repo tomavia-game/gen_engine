@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_tropical_1",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_beach_bar",
+   "kind": "prop",
+   "name": "Beach Bar",
+   "tags": [
+    "beach",
+    "bar",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "hangout",
+    "thatched",
+    "bamboo",
+    "stools"
+   ],
+   "desc": "A thatched beach bar with bamboo stools and hanging lanterns.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_beach_bar.webp",
+   "w": 462,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 462,
+      "h": 512,
+      "px": 231,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.937,
+   "colors": [
+    "#eaa846",
+    "#673817",
+    "#a96526",
+    "#f7c567",
+    "#d58b33"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "hangout",
+    "bar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_1#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_bamboo_hut",
+   "kind": "prop",
+   "name": "Bamboo Hut",
+   "tags": [
+    "bamboo",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "home",
+    "safehouse",
+    "palm",
+    "leaf",
+    "roof"
+   ],
+   "desc": "A bamboo hut with a palm-leaf roof and a hammock on the porch.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "prop/prop_poi_bamboo_hut.webp",
+   "w": 468,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 468,
+      "h": 512,
+      "px": 234,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.735,
+   "colors": [
+    "#a86728",
+    "#593517",
+    "#889739",
+    "#eaa846",
+    "#b7b747"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_1#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:15.449Z"
+}

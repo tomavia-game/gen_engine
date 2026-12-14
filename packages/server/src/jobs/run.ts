@@ -72,6 +72,16 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
  * are recorded on the job (player-facing message) and logged (detail), so a
  * Lambda async invoke is not retried into a second, paid run.
  */
+/**
+ * `[visual] ran` or `[visual] skipped: <reason>`, one per finished build, from the pipeline's
+ * "visual check skipped: ..." note (pipeline run.ts). The reason is the fixed part, before any detail
+ * ("vision model failed: <error>" logs as "vision model failed"), so live logs can be counted.
+ */
+export function visualLogLine(issues: { code: string; message: string }[]): string {
+  const note = issues.find((i) => i.code === "pipeline.note" && i.message.startsWith("visual check skipped: "));
+  return note ? `[visual] skipped: ${note.message.slice("visual check skipped: ".length).split(":")[0]!.trim()}` : "[visual] ran";
+}
+
 export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
   const { storage, pipeline } = deps;
   const job = await storage.getJob(jobId);
@@ -129,6 +139,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
         if (s.status === "running") s.status = "done";
       }
     });
+    console.log(`${visualLogLine(out.report.issues)} (job ${jobId})`);
     console.log(`[gen/server] job ${jobId} done in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}, report ok=${out.report.ok}`);
   } catch (err) {
     console.error(`[gen/server] job ${jobId} failed after ${Date.now() - started} ms`, err);

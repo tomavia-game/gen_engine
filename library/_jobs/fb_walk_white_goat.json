@@ -1,0 +1,94 @@
+{
+ "job": "fb_walk_white_goat",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_white_goat_w",
+   "kind": "creature",
+   "name": "White Goat",
+   "tags": [
+    "white",
+    "goat",
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "milk",
+    "farm",
+    "short",
+    "horns",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (herd): a white farm goat with short horns and a little beard, side view facing right, with two walk frames.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "mountain"
+   ],
+   "file": "creature/crt_white_goat_w.webp",
+   "w": 876,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 282,
+      "h": 300,
+      "px": 98,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 284,
+      "y": 5,
+      "w": 300,
+      "h": 295,
+      "px": 133,
+      "py": 295
+     },
+     {
+      "x": 586,
+      "y": 0,
+      "w": 290,
+      "h": 300,
+      "px": 126,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.737,
+   "colors": [
+    "#f4e4c8",
+    "#e4cba8",
+    "#452b19",
+    "#c4ac96",
+    "#664a36"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "goat",
+    "milk",
+    "farm",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_white_goat#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:30.183Z"
+}

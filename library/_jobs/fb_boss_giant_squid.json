@@ -1,0 +1,113 @@
+{
+ "job": "fb_boss_giant_squid",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_giant_squid",
+   "kind": "boss",
+   "name": "Giant Squid",
+   "tags": [
+    "giant",
+    "squid",
+    "tentacles",
+    "ink",
+    "boss",
+    "sea",
+    "aquatic",
+    "yellow",
+    "purple",
+    "glowing",
+    "huge",
+    "sweep melee",
+    "fan",
+    "spikes",
+    "monster"
+   ],
+   "desc": "A sea boss, a giant purple squid with a huge round head, glowing yellow slit eyes and thick suckered tentacles; suits sweep_melee, fan, spikes attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "boss/bos_giant_squid.webp",
+   "w": 1418,
+   "h": 909,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 654,
+      "h": 440,
+      "px": 322,
+      "py": 440
+     }
+    ],
+    "tell": [
+     {
+      "x": 656,
+      "y": 0,
+      "w": 715,
+      "h": 453,
+      "px": 367,
+      "py": 453
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 484,
+      "w": 855,
+      "h": 425,
+      "px": 266,
+      "py": 425
+     }
+    ],
+    "hurt": [
+     {
+      "x": 857,
+      "y": 455,
+      "w": 561,
+      "h": 454,
+      "px": 289,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 326,
+   "hueShare": 0.777,
+   "colors": [
+    "#884975",
+    "#b76789",
+    "#673857",
+    "#492836",
+    "#d788a5"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "aquatic",
+    "giant",
+    "sweep_melee",
+    "fan",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_giant_squid#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:26:29.506Z"
+}

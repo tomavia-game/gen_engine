@@ -1,0 +1,75 @@
+{
+ "job": "fb_street_facade_snow_log",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_snow_log",
+   "kind": "texture",
+   "name": "Snow Log Facade",
+   "tags": [
+    "snow",
+    "log",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "logs",
+    "cabin",
+    "dark",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for snow: a dark log cabin wall of round stacked logs: one storey with one small warm-lit window with a snowy sill.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "texture/snow/tex_fb_facade_snow_log.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.986,
+   "colors": [
+    "#684836",
+    "#3a2b24",
+    "#966847",
+    "#db8837",
+    "#edb757"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "logs",
+    "cabin",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_snow_log#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:49.272Z"
+}

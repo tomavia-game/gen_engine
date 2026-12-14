@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_root_snapper",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_root_snapper",
+   "kind": "enemy",
+   "name": "Root Snapper",
+   "tags": [
+    "root",
+    "snapper",
+    "bramble",
+    "vine",
+    "thorn",
+    "enemy",
+    "forest",
+    "ambusher",
+    "chaser",
+    "plant",
+    "brown",
+    "twisted",
+    "tree",
+    "snapping",
+    "monster"
+   ],
+   "desc": "A forest enemy, a twisted brown tree root with small snapping jaws and curled finger-like tips, half hidden in dirt; suits the ambusher, chaser archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "swamp",
+    "jungle",
+    "sewer",
+    "haunted"
+   ],
+   "file": "enemy/enm_root_snapper.webp",
+   "w": 1768,
+   "h": 581,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 53,
+      "w": 308,
+      "h": 259,
+      "px": 141,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 310,
+      "y": 53,
+      "w": 343,
+      "h": 259,
+      "px": 109,
+      "py": 259
+     },
+     {
+      "x": 655,
+      "y": 55,
+      "w": 370,
+      "h": 257,
+      "px": 168,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 1027,
+      "y": 0,
+      "w": 301,
+      "h": 312,
+      "px": 124,
+      "py": 312
+     }
+    ],
+    "attack": [
+     {
+      "x": 1330,
+      "y": 63,
+      "w": 438,
+      "h": 249,
+      "px": 118,
+      "py": 249
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 314,
+      "w": 316,
+      "h": 267,
+      "px": 133,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.933,
+   "colors": [
+    "#774928",
+    "#472a16",
+    "#a76a35",
+    "#c58945",
+    "#7d7323"
+   ],
+   "roles": [
+    "plant",
+    "ambusher",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_root_snapper#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:21.187Z"
+}
