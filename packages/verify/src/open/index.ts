@@ -39,6 +39,7 @@ export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type Miss
 export { ladderItems } from "./survival";
 export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
 export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
+export { winDisagrees } from "./missions";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {

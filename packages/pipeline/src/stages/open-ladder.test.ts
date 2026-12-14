@@ -3,7 +3,7 @@ import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, 
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, gateFix, settleCounts, winFix } from "./repair";
+import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
 import { staticCheck } from "@gen/verify";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -133,8 +133,9 @@ describe("open-world ladder steps", () => {
     const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[0]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Old Quarter on m6_finale stage 1: no progress for 60s; last route problem: no headway for 20s` };
     const r = openWayStep(s, report([], [i]));
     expect(r.kind).toBe("open");
-    // The Glass Mile's crossing into the tower had the tower_open flag gate.
-    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toBeUndefined();
+    // The Glass Mile's crossing into the tower had the tower_open flag gate. The flag gate goes; the tower keeps the
+    // finale's seal in its plain form, open once the mission the finale requires is done (code review 4, finding 1).
+    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toEqual({ kind: "quest", ref: "m5b_ledger", n: 1 });
     expect(r.spec.quests.map((q) => q.id)).toEqual(s.quests.map((q) => q.id));
     expect(r.spec.regions.length).toBe(s.regions.length);
   });
@@ -145,7 +146,7 @@ describe("open-world ladder steps", () => {
     expect(r.kind).toBe("sure");
     const story = r.spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id);
     expect(story).toEqual(["m1_wheels", "m2_hot_cargo", "m6_finale"]);
-    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toBeUndefined();
+    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toEqual({ kind: "quest", ref: "m2_hot_cargo", n: 1 });
     expect(r.spec.regions.length).toBe(s.regions.length);
   });
 
@@ -179,7 +180,8 @@ describe("open-world ladder steps", () => {
     expect(fin.mission!.giver).toBe(first.mission!.giver);
     const tower = r.spec.regions.find((x) => x.boss === "glass_queen")!;
     expect(tower.connections.map((c) => c.to)).toEqual([r.spec.start]);
-    expect(r.spec.regions.find((x) => x.id === r.spec.start)!.connections.some((c) => c.to === tower.id && !c.gate)).toBe(true);
+    // The way in from home keeps the finale's seal in its plain form: it opens with the mission the finale requires.
+    expect(r.spec.regions.find((x) => x.id === r.spec.start)!.connections.some((c) => c.to === tower.id && (!c.gate || c.gate.kind === "quest"))).toBe(true);
     expect(r.spec.regions.filter((x) => x.id !== r.spec.start && x.id !== tower.id).some((x) => x.connections.some((c) => c.to === tower.id))).toBe(false);
     // Nothing is cut: every district and mission stays.
     expect(r.spec.regions.length).toBe(s.regions.length);
@@ -317,6 +319,58 @@ describe("gates that gate", () => {
     expect(wayIn(gateFix.apply(s).spec).map((c) => c.gate)).toEqual([{ kind: "quest", ref: pre, n: 1 }]);
     const sound = city();
     expect(gateFix.apply(sound).spec).toBe(sound);
+  });
+});
+
+describe("a stage that asks the player to use a pylon", () => {
+  // A stored generated game ("light the four braziers" after the boss, the braziers written as pylons): a written
+  // pylon cannot be hit or used, so the stage could never be done. It went unseen while the boss's death won the
+  // game; once the finale has to be finished, the bot softlocked there and the ladder failed the game.
+  it("is reported, and the pylon becomes a torch; a pylon a stage defends is left alone", () => {
+    const s = city();
+    const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
+    const at = s.regions.find((r) => r.id === "nightjar_tower")!.landmarks[0]?.id ?? "";
+    const obj = (id: string) => ({ ...s.objects[0]!, id, type: "pylon" as const, name: id, region: "nightjar_tower", at, flag: `${id}_lit`, item: "", gate: undefined });
+    s.objects.push(obj("brazier_a"), obj("ward_stone"));
+    fin.stages.push({ text: "Light the brazier", objective: { type: "activate", ref: "brazier_a", to: "", n: 1 }, then: [] } as never);
+    const spec = parseSpec(s);
+    expect(staticCheck(spec).issues.some((i) => i.code === "quest.activate_invalid" && i.severity === "error")).toBe(true);
+    const r = pylonFix.apply(spec);
+    expect(r.spec.objects.find((o) => o.id === "brazier_a")!.type).toBe("torch");
+    expect(r.spec.objects.find((o) => o.id === "ward_stone")!.type).toBe("pylon");
+    expect(staticCheck(r.spec).issues.filter((i) => i.code === "quest.activate_invalid")).toEqual([]);
+    expect(pylonFix.apply(r.spec).spec).toBe(r.spec);
+  });
+});
+
+describe("the last resorts agree with the finale rules (code review 4, finding 1)", () => {
+  // Opening the way and the sure path removed the finale's own gate; open.finale_open then blocked a game that
+  // shipped by those steps before. Each step now leaves the finale sealed by the mission before it, which is done
+  // by the time the finale is offered, so the fault that opened the way cannot come back with the seal.
+  const stuckFinale = (s: GameSpec) => {
+    const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
+    const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${s.quests.indexOf(fin)}].stages[0]`, message: `Mission "${fin.title}" (${fin.id}, finale, seed 1) is stuck at the gate on ${fin.id} stage 1: no walkable path to the way in` };
+    return { fin, rep: report([], [i]) };
+  };
+  const FINALE_CODES = /^open\.(finale_open|key_opens_nothing|win_not_finale)$/;
+
+  it.each(["open_saltmarrow", "open_sundered_vale"])("%s: opening the way and the sure path leave none of the three codes, and every static error they leave is listed", (name) => {
+    for (const step of [openWayStep, surePath]) {
+      const s = parseSpec(JSON.parse(JSON.stringify(OPEN_FIXTURES[name]!)));
+      const { fin, rep } = stuckFinale(s);
+      const r = step(s, rep);
+      // Nothing to open on the way (the survival game's spire hangs off an open district): no step, nothing to check.
+      if (!r.changes.length) continue;
+      const errors = staticCheck(r.spec).issues.filter((i) => i.severity === "error");
+      expect(errors.filter((i) => FINALE_CODES.test(i.code)).map((i) => `${i.code} ${i.path}`), step.name).toEqual([]);
+      // The seal that is left opens with the mission the finale requires: nothing the bot can be stuck on.
+      const region = r.spec.regions.find((x) => x.layout !== "top_open" && x.id !== r.spec.start && fin.stages.some((st) => st.objective.ref === x.id || x.boss === st.objective.ref || x.landmarks.some((l) => l.id === st.objective.ref)));
+      const ways = r.spec.regions.flatMap((x) => x.connections.filter((c) => c.to === region?.id && x.id !== region?.id));
+      for (const c of ways) expect(c.gate?.kind, `${step.name}: ${JSON.stringify(c)}`).toBe("quest");
+      // And nothing else blocking is left: an act emptied by the cuts is gone, no companion waits for a cut mission
+      // (a checklist miss is a design goal the ladder reports, never a blocker).
+      expect(errors.filter((i) => i.code !== "checklist.fail").map((i) => `${i.code} ${i.path}`), `${step.name} leaves`).toEqual([]);
+    }
   });
 });
 

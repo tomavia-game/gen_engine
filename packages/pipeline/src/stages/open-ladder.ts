@@ -19,6 +19,7 @@
  * The steps are pure functions of the spec and the report (tested in open-ladder.test.ts).
  */
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
+import { settleFinale } from "../compile/open/seals";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
@@ -111,10 +112,37 @@ export interface OpenStep {
   kind: "soften" | "simplify" | "boss" | "cut_side" | "quiet" | "plain" | "cut_story" | "strip" | "open" | "sure" | "home" | "none";
 }
 
-const finish = (s: GameSpec): GameSpec => {
+/** A step's result, pruned, with the finale rules settled (see settleFinale); `plain` for the steps that open the way. */
+const finish = (s: GameSpec, plain = false): GameSpec => {
   pruneDangling(s, () => {});
+  healCuts(s);
+  settleFinale(s, { plain });
   return parseSpec(s);
 };
+
+/**
+ * What a cut story mission leaves behind that the static checks reject (open.story_act, life.ref: both were
+ * left by the sure path on both reference games, so that last resort could not pass): an act with no story
+ * mission goes and the acts after it move up, and a companion who waited for a cut mission can be asked along
+ * from the start.
+ */
+function healCuts(s: GameSpec): void {
+  const life = s.open?.life;
+  for (const c of life?.companions ?? []) if (c.after && !s.quests.some((q) => q.id === c.after)) c.after = "";
+  const acts = s.open?.story?.acts;
+  if (!acts?.length) return;
+  const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
+  for (let n = acts.length; n >= 1; n--) {
+    if (acts.length <= 1 || s.quests.some((q) => main(q) && q.mission!.act === n)) continue;
+    acts.splice(n - 1, 1);
+    for (const q of s.quests) {
+      const m = q.mission;
+      if (m?.act === undefined) continue;
+      if (m.act > n) m.act--;
+      else if (m.act === n) m.act = Math.min(n, acts.length);
+    }
+  }
+}
 
 /** Is a landmark or region id somewhere in an open district (route objectives must end there)? */
 function inOpen(spec: GameSpec, id: string): boolean {
@@ -514,7 +542,7 @@ export function openWayStep(spec: GameSpec, report: VerifyReport): OpenStep {
     if (target) changes.push(...openWays(s, wayTo(s, target)));
   }
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes: [...new Set(changes)], kind: "open" };
+  return { spec: finish(s, true), changes: [...new Set(changes)], kind: "open" };
 }
 
 /**
@@ -645,7 +673,7 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
     if (cutStory(s, q)) changes.push(`story mission ${q.id} cut; the chain goes around it`);
   }
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes, kind: "sure" };
+  return { spec: finish(s, true), changes, kind: "sure" };
 }
 
 /** Is the finale still unproven because the bot could not get somewhere (to its giver, to its fight)? */
@@ -725,5 +753,5 @@ export function finaleHome(spec: GameSpec, report: VerifyReport): OpenStep {
   }
   void fault;
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes, kind: "home" };
+  return { spec: finish(s, true), changes, kind: "home" };
 }
