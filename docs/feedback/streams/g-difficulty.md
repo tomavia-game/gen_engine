@@ -300,6 +300,91 @@ The next smallest change (not made):
 
 No win screenshot exists; the mid-fight screenshots of this round were not kept.
 
+**Fifth round: the body rule** (2026-12-14, worker g-body; branch g-body = the difficulty branch at d71727e0 plus stream C's rule 26a25bf7, cherry-picked because a merge of 26a25bf7 brought 51 other commits and conflicted; the four conflicted files were resolved to keep both the tall-boss floors and the rule, and come out identical to stream C's own resolution on its branch). The rule, `FEEL.bossBodyInAttackOnly` in `packages/sim/src/feel.ts` (on): a boss's body deals contact damage only while a pattern marked `body` (charge, dash_combo) strikes, after its tell; never in idle, stalk, recovery, transition or intro. The rule-off comparisons below are the same tree without the cherry-pick (d71727e0, in a separate worktree), which is the switch's off behaviour by the commit's own claim; nothing was committed with the switch off.
+
+Bundles. A is the live v1 bundle with its shipped multipliers (hp x3.76, damage x0.5). B is A through `rebalanceBundle` on this tree (no model calls, 3.2 s): balance `bug_walker.damage 1.25, noise_flyer.damage 1.25` (no boss multiplier, as in rounds 3 and 4), verdict ok, the average profile wins Metastable at try 1 in 33.4 s with 44% of its health lost (77% in round 4), and the creator's line is "Playtested for a balanced game: our average player beat Metastable on the first try and finished in about 2 minutes." The policies are round 4's, unchanged. A run is one drawn person and ends at its first win (the script's rule since round 2), so a run that wins at try 1 has one try. The machine was loaded (other streams' suites): a try took 2 to 2.5 times its game time on the wall clock, so B spaced was cut to one run and the A rows to one run each to fit the hour.
+
+| Bundle | Policy | Runs, tries | Tries won | First win per run | Seconds per try | Boss health left on losses | Attack presses per try |
+|---|---|---|---|---|---|---|---|
+| B (re-verified, no boss multiplier) | naive | 3 runs, 3 tries | **3 / 3** | try 1, try 1, try 1 | 28 to 43 (mean 35) | no losses | 38.7 |
+| B | steady | 3 runs, 5 tries | **3 / 5** | try 1, try 1, try 3 | 63 to 85 (mean 74) | 6 and 9% | 39.6 |
+| B | spaced | 1 run, 5 tries | 0 / 5 | none | 78 to 107 (mean 88) | 42 to 69% (mean 56%) | 17.4 |
+| A (shipped: hp x3.76, damage x0.5) | naive | 1 run, 3 tries | 0 / 3 | none | 115 to 167 (mean 142) | 9 to 23% (mean 14%) | 123.7 |
+| A | steady | 1 run, 3 tries | 0 / 3 | none | 124 to 164 (mean 142) | 44 to 53% (mean 49%) | 66.7 |
+| A | spaced | 1 run, 2 tries | 0 / 2 | none | 113 to 133 (mean 123) | 82 to 88% (mean 85%) | 23.5 |
+
+Round 4 on the same bundles, for comparison: B naive 0 / 8 (boss left 44 to 67%), B steady 0 / 15 (34 to 78%), B spaced 0 / 15 (75 to 91%), A naive 0 / 8 (61 to 82%), A spaced 0 / 15 (90 to 95%).
+
+Health left at the wins (100 minus the damage taken; the win screen's health includes the Heart Battery the boss drops, so the script's own "health left" on a win is not used): naive 26, 78 and 67%; steady 13, 15 and 37%.
+
+Damage taken, by source (all tries of the row; measured from `player_hurt.src` as in round 4). "Body in a body attack" is a hit with the bodies overlapping and the damage equal to the boss's contact damage at that moment, during a charge or dash_combo. "Not identified": dealt by the boss with no overlap, no pattern under way and no boss shot within 1.5 tiles when the events were read (with the rule on it cannot be the body, which deals nothing outside a body strike); most likely the fan's and the rain's shots, which vanish on impact before the label is read. "Strike, pattern ended": the bodies overlapped and the damage was an attack's, not the body's.
+
+| Bundle, policy | Damage taken, by source |
+|---|---|
+| B naive (wins only) | not identified 43%, body in a charge 26%, body in a dash_combo 17%, rain 9%, minion (bug_walker) 6% |
+| B steady | not identified 47%, body in a dash_combo 15%, minion (bug_walker) 14%, strike with pattern ended 7%, body in a charge 7%, dash_combo strike 5%, sweep 2%, charge strike 2% |
+| B spaced | not identified 86%, charge strike 6%, strike with pattern ended 4%, body in a charge 2%, minion 1% |
+| A naive | not identified 43%, body in a charge 16%, body in a dash_combo 12%, minion (bug_walker) 10%, rain 8%, sweep 4%, charge strike 4%, strike with pattern ended 2%, summon 2% |
+| A steady | not identified 51%, body in a charge 22%, strike with pattern ended 12%, sweep 8%, charge strike 4%, body in a dash_combo 2%, minion 1% |
+| A spaced | not identified 91%, strike with pattern ended 6%, body in a charge 3% |
+
+The body outside a body attack: **0 damage in every row** (round 4: 62 to 83% of all damage). The rule does what it says in the real player.
+
+Punching-bag check. No try of any policy was won, or played, without being hurt: the least damage in a winning try is 22 (B naive, run 2: a charge's body and one unidentified hit), and every try of every row took damage. The attacks that landed, identified: charge (its body and its strike), dash_combo (body and strike), rain, sweep, the summoned bug_walkers; plus the unidentified shots. Never identified as landing in any row: **slam** (phase 2) and **fan** by name; the fan is most likely inside "not identified" (it is the phase-1 attack that hits from range, and spaced, which stands off at three tiles in phase 1, takes 86% of its damage as unidentified), so slam is the one attack with no landed hit in any of the five rows. The boss is not a punching bag: it still kills naive on A and spaced on both bundles, and steady on B loses two tries in five at 6 to 9% boss health.
+
+The win. Screenshot `g-shots/boss-fight-body-rule-win.png` (the win screen of B naive, run 3: 0:42, 512 damage dealt, 33 taken). Its log line:
+
+`B run 3 try 1: won after 43.4 s, health left 100%, boss left 0% (76 s wall, 43 attack presses) [naive, reaction 0.39] damage taken: boss: body (during charge) 11, boss: not the body, no attack under way 11, boss: body (during dash_combo) 11`
+
+(The other two naive wins: run 1 at 33.3 s, 74 damage taken; run 2 at 28.3 s, 22 taken.)
+
+**Tick Tock Climb v3 (the lead's second bundle), rule on: not measured.** The bundle at its published numbers (`docs/study/2026-12-14-b/data/clockwork-mouse/bundle-v3.json` on the integration branch: `brass_owl.hp x0.8, brass_owl.damage x0.18`) loads and the script finds the bot's situation at the owl (met after 319 s, in clock_face), but in both naive tries the person never engaged: 180 s each, 0 attack presses, no damage either way, boss at 100%. The mid-fight screenshot shows the owl's intro card and boss bar up, the owl standing at the arena's right edge on the floor and the player at the bottom middle; why the policy never walked up is not diagnosed (most likely the script's approach does not fit this arena or this boss's position; the intro also offers a skip button). Making it work is new work on the script, so it was stopped there; steady and the rule-off comparison were not run.
+
+**The simulation side, rule on.** `human-table.ts` on the Bit Bounce fixture (the spec as written, with the engine's own multipliers):
+
+| Difficulty | Profile | Rule | Usual try | First try | Seconds | Health lost | Verdict | Multipliers |
+|---|---|---|---|---|---|---|---|---|
+| relaxed | newcomer | off | 1 | 100% | 41.4 | 39.2% | ok | hp x1, dmg x1 |
+| relaxed | newcomer | on | 1 | 100% | 40.9 | 26.4% | ok | hp x1, dmg x1 |
+| standard | average | off | 1 | 100% | 28.2 | 55% | ok | hp x1, dmg x1 |
+| standard | average | on | 1 | 100% | 33.4 | 44% | ok | hp x1, dmg x1 |
+| tough | practised | off | 2 | 0% | 41.2 | 86.7% | ok | hp x2.01, dmg x0.64 |
+| tough | practised | on | 2 | 0% | 40.9 | 53.3% | ok | hp x2.48, dmg x0.85 |
+
+The model loses 11 to 33 points less health with the rule; the tough window is still met, now with the boss made tougher (hp x2.48 against x2.01) rather than softer.
+
+Every stored side-view boss (`floor-inventory.ts`: 58 bosses in 40 files; `human-table.ts` on each file at the three difficulties, one at a time, rule on: about 50 minutes on the loaded machine). 165 boss rows: 139 ok, 3 hard, 2 unproven, 2 **trivial**, and 19 rows from files whose verify fails before the human stage (no boss measured; not checked with the rule off). The two trivial rows, both new with the rule on (run again with the rule off for these two files only):
+
+| File | Boss | Difficulty | Rule off | Rule on |
+|---|---|---|---|---|
+| `smoke-results/reliability-a/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | drowned_regulator (ground, stalks, scale 2) | relaxed | ok: 67% won, 66.9% health lost, hp x1, dmg x0.77 | trivial: 6.3% health lost, hp x0.4, dmg x0.7 |
+| `smoke-results/text-after/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | hoarfrost (flying, hovers, scale 2) | tough | ok: 85.6% health lost at try 3, hp x2.02, dmg x0.86 | trivial: won at try 1 with 18.9% health lost, hp x1, dmg x1 |
+
+The full rule-off pass over all 40 files was not run (it would not have finished before the deadline); so a boss that was trivial with the rule off and stays trivial is not told apart here; the two above were checked.
+
+**Recorded tests that move with the rule on** (`scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/human packages/sim/src/boss`, nothing re-recorded): 14 failures with the rule on; the same command on the tree without the rule fails 1 (`shops.test.ts`, a 120 s timeout on the loaded machine, which passed with the rule on). So 13 move with the rule, and one more is a timeout:
+
+| File | Test | Recorded (expected) | With the rule |
+|---|---|---|---|
+| `sim/src/boss/dodge-tall.test.ts` | scale 2: a running jump carries the player over a standing boss; walking into it hurts | walking into it: hurts > 0 | 0 (a standing boss is harmless: the test's second half is the old rule) |
+| `sim/src/boss/dodge-tall.test.ts` | scale 2.5: the same | hurts > 0 | 0 |
+| `verify/.../human/legacy.test.ts` | side_emberwake, mid bot | won, 170.3 s, damage 43, kills 16, hash fdf0e588fb489944 | won, 156 s, damage 51, kills 13, hash d2bdecb39c98630b |
+| same | side_emberwake, low bot | lost, 172.8 s, damage 218 | lost, 187.1 s, damage 220 |
+| same | side_emberwake, high bot | won, 160.7 s, damage 46 | won, 155.2 s, damage 79 |
+| same | top_lanternfox, low bot | lost, 150.4 s, damage 278 | lost, 148.8 s, damage 269 |
+| same | top_lanternfox, high bot | won, 113.1 s, damage 90 | won, 112.7 s, damage 68 |
+| `verify/.../human/bitbounce.test.ts` | judges the same fight with each difficulty's own player and window: harder the tougher the game | standard's first-try share at least tough's | standard 0.33, tough 0.67 |
+| `verify/.../human/fight.test.ts` | gives up after the profile's patience (bossTries), or the tries asked for, or the deadline | the newcomer does not win (won = false) | won = true |
+| `verify/.../human/plain.test.ts` | is off by default, and then the fight is exactly as before the option existed | digest 12bd3d48dd4406a0 | 15efa61d1c623211 |
+| `verify/.../human/purse.test.ts` | the boss rush at standard: never calls a boss too hard short of its floors... | main run lost | won (the test's setting no longer arises) |
+| `verify/.../human/lost-at-boss.test.ts` | is tuned by the human stage and then finished | main run lost at the Ink Warden | won (the test's setting no longer arises) |
+| `verify/.../human/tough.test.ts` | Tick Tock Climb verified again as tough: inside the tough window... | first-try share <= 0.4 | 1 |
+| `verify/.../human/fixtures.test.ts` | top_lanternfox: is deterministic | (timed out at 120 s; not a value change, likely load) | |
+
+These agree with stream C's list from its own base (legacy 5 runs with the same numbers, bitbounce, fight, tough, lost-at-boss), plus dodge-tall's "walking into it hurts", plain's digest and purse's lost main run, which its list did not name.
+
+**What it says.** With the body harmless outside its two body attacks, the scripted real player beats re-balanced Bit Bounce for the first time in five rounds: naive won all 3 of its runs at the first try, steady 3 of 5 tries (every run won), after 0 of 209 tries over rounds 1 to 4. The body's share of damage outside a body attack went from 62 to 83% to 0. The fight did not become a punching bag: every try was hurt, the narrowest win left 13% health, naive and steady still lose the shipped bundle A (hp x3.76) and spaced, which barely attacks, loses B. The one attack that never landed is slam. On the simulation side the human model now loses less health (Bit Bounce standard 55% to 44%), two stored bosses become "trivial" (drowned_regulator at relaxed, hoarfrost at tough), and 13 recorded tests move; none were re-recorded. My reading: the rule removes the fault that made Bit Bounce unwinnable for a person, and the evidence supports switching it on in the next round, with the tests above re-premised or re-recorded and the two trivial bosses re-tuned by the republish check.
+
 ### What was found on the way (and changed)
 
 - **Each imperfection alone must not decide a fight.** First version: a reversal kept moving the old way for the latency, and a dodge not chosen well was any of four other plans; either alone turned fights the mid bot won comfortably into losses. Now a reversal stops first, a start from rest takes half the latency, and a poorer dodge is the second or third best plan. Ablation on both fixture bosses: each component alone costs one win in six; together they give practised 4/6, average 2/6, newcomer 0/6 at the first try on a boss the mid bot beats 6/6.
@@ -432,7 +517,7 @@ Updated at each milestone. "Run" is the command; all are deterministic and need 
 | 6.1 how the profiles fare on the reference games | `tsx packages/verify/scripts/human-table.ts` | The table under "Measured"; regional done, open worlds pending | this doc |
 | 6.2 the cause, with numbers | `tsx packages/verify/scripts/bitbounce-repro.ts 10` | Finding 1 and the table "The Bit Bounce boss with the human profiles" | this doc |
 | 6.2 a test holds the balance pass to the human profile | `bitbounce.test.ts` | As shipped: verdict hard for the standard profile. Re-verified: no boss multipliers, verdict ok, usual winning try within 1 to 3 | `human/bitbounce.test.ts` |
-| 6.2 the live game re-balanced and replayed | Local end to end: the live v1 bundle seeded as an old-style record, re-verified and published through `publishVersion` (reason `rebalanced`) | Version 1 became version 2 with no Metastable multiplier and a `human` record; a second run changed nothing. On the live site: stream F's republish request (`"republish": ["z3kzksdssb3vbgi4"], "republishApply": true` in `infra/ops-request.json`) calls `reverify` from `@gen/pipeline` after the Milestone 1 deploy. The scripted fight in the real player: see "Deliverable 7"; not yet won | `packages/pipeline/src/rebalance.ts` |
+| 6.2 the live game re-balanced and replayed | Local end to end: the live v1 bundle seeded as an old-style record, re-verified and published through `publishVersion` (reason `rebalanced`) | Version 1 became version 2 with no Metastable multiplier and a `human` record; a second run changed nothing. On the live site: stream F's republish request (`"republish": ["z3kzksdssb3vbgi4"], "republishApply": true` in `infra/ops-request.json`) calls `reverify` from `@gen/pipeline` after the Milestone 1 deploy. The scripted fight in the real player: see "Deliverable 7"; not won in rounds 1 to 4 (0 of 209); won in round 5 with the body rule on (stream C, FEEL.bossBodyInAttackOnly): naive 3 of 3, steady 3 of 5 on the re-balanced bundle | `packages/pipeline/src/rebalance.ts` |
 | 6.3 the sheet asks before generation | design, pipeline, server and web tests (621 pass); headless browser screenshots with the fixture pipeline | The question is on every sheet, the answer reaches `spec.meta.difficulty`, the label and the playtest line are shown | `g-shots/sheet-difficulty.png`, `progress-playtest-line.png`, `play-difficulty-tag.png`, `gallery-card-difficulty.png` |
 | 6.3 a real-model run | `pnpm --filter @gen/pipeline gen "<a side-view platformer ... for my little sister who is new to games>" --no-images --answer difficulty=relaxed` (OpenAI stand-ins, $0.63, 145 s) | `meta.difficulty` relaxed; `bundle.human`: newcomer beat the boss on the first try in 49 s losing 52%, whole game 2.3 minutes, human stage 1.1 s. (The ladder simplified this game to its main path for navigation reasons of its own.) | scratch output, not committed |
 | 6.4 the pass follows the difficulty | `bitbounce.test.ts` ("judges the same fight differently for each difficulty") and `fixtures.test.ts` | The shipped fight passes a relaxed game (the newcomer, with the engine's relaxed multipliers) and fails a standard and a tough one; both regional fixtures pass at all three with different multipliers | `human/` |
