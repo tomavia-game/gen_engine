@@ -16,6 +16,9 @@ import styles from "./play.module.css";
 
 type Access = "checking" | "ok" | "private";
 
+/** Play telemetry goes to the site's own API (same origin, so the beacon needs no CORS preflight). */
+const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
+
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
@@ -128,6 +131,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
+            telemetry={TELEMETRY}
             className={styles.player}
           />
         ) : null}
@@ -161,6 +165,9 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <span className="spinner" aria-hidden="true" /> Unrolling the map…
             </p>
           )}
+          <p className={styles.telemetryNote} data-testid="telemetry-note">
+            This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.
+          </p>
         </div>
       ) : null}
 
