@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generatedAt": "2026-12-14T12:00:00.000Z",
+  "generatedAt": "2026-12-14",
   "sessions": 360,
   "games": 9,
   "baseline": "profile",
@@ -18,6 +18,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 4.83, "p50": 4.88, "p75": 4.88 },
       "confidence": "ok"
     },
     {
@@ -33,6 +34,7 @@
       "helpPer": 0,
       "stuckPer": 0.833,
       "dropRate": 0.526,
+      "readS": { "p25": 4.75, "p50": 5.03, "p75": 5.19 },
       "confidence": "ok"
     },
     {
@@ -48,6 +50,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 4.88, "p50": 4.92, "p75": 5.04 },
       "confidence": "ok"
     },
     {
@@ -63,6 +66,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 4.6, "p50": 4.85, "p75": 5.1 },
       "confidence": "ok"
     },
     {
@@ -78,6 +82,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 2.1, "p50": 2.11, "p75": 2.15 },
       "confidence": "ok"
     },
     {
@@ -93,6 +98,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 1.9, "p50": 2.05, "p75": 2.1 },
       "confidence": "ok"
     },
     {
@@ -108,6 +114,7 @@
       "helpPer": 0.5,
       "stuckPer": 0,
       "dropRate": 0.35,
+      "readS": { "p25": 1.79, "p50": 1.79, "p75": 1.95 },
       "confidence": "ok"
     },
     {
@@ -123,6 +130,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0.125,
+      "readS": { "p25": 3.2, "p50": 3.26, "p75": 3.27 },
       "confidence": "ok"
     },
     {
@@ -138,6 +146,7 @@
       "helpPer": 0,
       "stuckPer": 0.125,
       "dropRate": 0,
+      "readS": { "p25": 3.02, "p50": 3.1, "p75": 3.12 },
       "confidence": "ok"
     },
     {
@@ -153,6 +162,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 2.86, "p50": 2.86, "p75": 2.88 },
       "confidence": "ok"
     },
     {
@@ -168,6 +178,7 @@
       "helpPer": 0.125,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 2.81, "p50": 2.88, "p75": 2.99 },
       "confidence": "ok"
     },
     {
@@ -183,6 +194,7 @@
       "helpPer": 0,
       "stuckPer": 0,
       "dropRate": 0,
+      "readS": { "p25": 3.1, "p50": 3.16, "p75": 3.21 },
       "confidence": "ok"
     }
   ],
@@ -303,5 +315,9 @@
   "fallsByDifficulty": {
     "standard": { "per10min": 0.497, "n": 240 },
     "tough": { "per10min": 3.16, "n": 120 }
+  },
+  "readingByDifficulty": {
+    "standard": { "p50": 3.96, "n": 1052 },
+    "tough": { "p50": 2.04, "n": 243 }
   }
 }
