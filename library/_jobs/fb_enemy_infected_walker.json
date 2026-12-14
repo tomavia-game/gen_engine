@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_infected_walker",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_infected_walker",
+   "kind": "enemy",
+   "name": "Infected Walker",
+   "tags": [
+    "infected",
+    "walker",
+    "zombie",
+    "outbreak",
+    "enemy",
+    "city",
+    "chaser",
+    "swarm",
+    "humanoid",
+    "undead",
+    "red",
+    "green",
+    "white",
+    "grey",
+    "pale"
+   ],
+   "desc": "A city enemy, a shambling tall adult man with stubble and a heavy jaw in a torn rain jacket, with plain even pale grey-green skin, blank white eyes and arms reaching forward, no wounds, no blotches and nothing red; suits the walker, chaser, swarm archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_infected_walker.webp",
+   "w": 1119,
+   "h": 234,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 164,
+      "h": 223,
+      "px": 53,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 166,
+      "y": 14,
+      "w": 177,
+      "h": 220,
+      "px": 63,
+      "py": 220
+     },
+     {
+      "x": 345,
+      "y": 16,
+      "w": 179,
+      "h": 218,
+      "px": 77,
+      "py": 218
+     }
+    ],
+    "tell": [
+     {
+      "x": 526,
+      "y": 0,
+      "w": 173,
+      "h": 234,
+      "px": 68,
+      "py": 234
+     }
+    ],
+    "attack": [
+     {
+      "x": 701,
+      "y": 16,
+      "w": 254,
+      "h": 218,
+      "px": 79,
+      "py": 218
+     }
+    ],
+    "hurt": [
+     {
+      "x": 957,
+      "y": 1,
+      "w": 162,
+      "h": 233,
+      "px": 86,
+      "py": 233
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.929,
+   "colors": [
+    "#584539",
+    "#362619",
+    "#c89845",
+    "#a77a36",
+    "#a79a76"
+   ],
+   "roles": [
+    "humanoid",
+    "undead",
+    "walker",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_infected_walker#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:58:42.420Z"
+}

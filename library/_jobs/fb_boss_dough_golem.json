@@ -1,0 +1,109 @@
+{
+ "job": "fb_boss_dough_golem",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_dough_golem",
+   "kind": "boss",
+   "name": "Dough Golem",
+   "tags": [
+    "dough",
+    "golem",
+    "kitchen",
+    "bread",
+    "food",
+    "baker",
+    "boss",
+    "village",
+    "construct",
+    "blob",
+    "giant",
+    "pale",
+    "huge",
+    "lumpy",
+    "slam"
+   ],
+   "desc": "A village boss, a huge lumpy golem of pale rising bread dough dusted with flour, with raisin eyes and two wooden rolling pins for fists; suits slam, leap, summon attack patterns.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "boss/bos_dough_golem.webp",
+   "w": 1968,
+   "h": 976,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 613,
+      "h": 487,
+      "px": 239,
+      "py": 487
+     }
+    ],
+    "tell": [
+     {
+      "x": 615,
+      "y": 0,
+      "w": 569,
+      "h": 489,
+      "px": 298,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 1186,
+      "y": 10,
+      "w": 782,
+      "h": 479,
+      "px": 297,
+      "py": 479
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 491,
+      "w": 532,
+      "h": 485,
+      "px": 204,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.91,
+   "colors": [
+    "#e7b987",
+    "#cb936a",
+    "#b85746",
+    "#f7e5d8",
+    "#67372a"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "blob",
+    "giant",
+    "slam",
+    "leap",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_dough_golem#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:44.161Z"
+}

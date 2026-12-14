@@ -1,0 +1,125 @@
+{
+ "job": "fb_veh_highway_patrol_car",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_highway_patrol_car",
+   "kind": "vehicle",
+   "name": "Highway Patrol Car",
+   "tags": [
+    "highway",
+    "patrol",
+    "car",
+    "vehicle",
+    "fast car",
+    "modern",
+    "police",
+    "law",
+    "siren",
+    "pursuit",
+    "red",
+    "blue",
+    "white",
+    "black",
+    "low"
+   ],
+   "desc": "Vehicle: low fast police pursuit coupe painted black and white with a slim red and blue light bar on the roof and a push bumper, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_highway_patrol_car.webp",
+   "w": 1719,
+   "h": 269,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 269,
+      "px": 95,
+      "py": 269
+     },
+     {
+      "x": 191,
+      "y": 28,
+      "w": 287,
+      "h": 241,
+      "px": 144,
+      "py": 241
+     },
+     {
+      "x": 480,
+      "y": 104,
+      "w": 376,
+      "h": 165,
+      "px": 188,
+      "py": 165
+     },
+     {
+      "x": 858,
+      "y": 69,
+      "w": 283,
+      "h": 200,
+      "px": 142,
+      "py": 200
+     },
+     {
+      "x": 1143,
+      "y": 22,
+      "w": 190,
+      "h": 247,
+      "px": 95,
+      "py": 247
+     }
+    ],
+    "top": [
+     {
+      "x": 1335,
+      "y": 72,
+      "w": 384,
+      "h": 197,
+      "px": 192,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 269,
+      "px": 95,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.464,
+   "colors": [
+    "#352b27",
+    "#564a48",
+    "#f4dbc4",
+    "#d5b59a",
+    "#78645a"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_highway_patrol_car#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:04.144Z"
+}

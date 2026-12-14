@@ -18,8 +18,9 @@ import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
 import { entitySlots, personScale, type SlotNeed } from "./slots";
-import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
+import { allNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spriteQueue } from "./spend";
@@ -32,11 +33,29 @@ const EMPTY_MANIFEST: AssetManifest = { version: 1, style: "", generatedAt: "", 
 
 type Slot = ResolvedAssets["slots"][string];
 
+/**
+ * How well a slot's asset fits. `wrong_kind`: the asset is not the kind of thing the look names (a person drawn
+ * by a creature, a law car by a car without sirens; `kindMismatch` says which); it is drawn all the same, and like
+ * `poor` it is worth a custom sprite where the slot has priority.
+ */
+export type PickFit = "good" | "ok" | "poor" | "wrong_kind" | "none";
+
 interface Pick {
   slot: Slot;
-  fit: "good" | "ok" | "poor" | "none";
+  fit: PickFit;
   candidates: Candidate[];
+  /** Set with fit `wrong_kind`: what the look asks for and what draws it (offline.ts `OfflinePick.kindMismatch`). */
+  kindMismatch?: string;
 }
+
+/** The fit an offline pick starts with. */
+export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" : p.kindMismatch ? "wrong_kind" : p.poor ? "poor" : "ok");
+
+/** The model may choose another shortlisted asset only when it scores at least this share of the offline pick (#56). */
+export const MODEL_MARGIN = 0.6;
+
+/** A fit that marks a slot for a custom sprite. */
+export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
 
 export class AssetJob {
   private manifest: AssetManifest = EMPTY_MANIFEST;
@@ -152,7 +171,7 @@ export class AssetJob {
   private async matchEntities(spec: GameSpec): Promise<void> {
     const needs = entitySlots(spec).filter((n) => !this.picks.has(n.key));
     const offline = resolveNeeds(this.manifest, needs);
-    for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: p.slot.asset ? (p.poor ? "poor" : "ok") : "none", candidates: p.candidates });
+    for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
     this.reference.preferArt(this.run.references, spec, needs, this.picks, this.manifest);
     const pinned = this.pinTitleHero(needs);
     const ask = needs.filter((n) => !n.world && !n.sameAs && n.key !== pinned && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
@@ -183,8 +202,11 @@ export class AssetJob {
       this.run.notes.push("asset matching model failed; offline search picks used");
       return;
     }
-    // The model chooses among the shortlist, but never a character of another species or sex than its tags
-    // say, nor an asset another named character already has (figure.ts; issues #7 and #27).
+    // The model chooses among the shortlist (issue #56), but never: a character of another species or sex than its
+    // tags say, nor an asset another named character already has (figure.ts; issues #7 and #27); an asset of another
+    // kind than the look names while the offline pick is of it (kind.ts); an asset scoring far below the offline pick
+    // (an alien blob at 1.3 for a thistle puff whose offline pick scored 11.2). Its "ok" never clears an offline
+    // poor or wrong-kind flag: the fit of what is drawn is judged again from the look.
     const castAssets = (except: string) => new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => this.picks.get(x.key)?.slot.asset).filter(Boolean));
     for (const n of ask) {
       const cur = this.picks.get(n.key)!;
@@ -192,16 +214,24 @@ export class AssetJob {
       if (!mp) continue;
       const chosen = cur.candidates.find((c) => c.asset.id === mp.asset);
       if (!chosen) {
-        if (mp.asset === "" || mp.fit === "poor") cur.fit = "poor";
+        if ((mp.asset === "" || mp.fit === "poor") && cur.fit !== "wrong_kind") cur.fit = "poor";
         continue;
       }
-      if (isCastSlot(n.key) && chosen.asset.id !== cur.slot.asset) {
-        const fig = figureOf(n.text);
-        if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
+      const offline = cur.candidates.find((c) => c.asset.id === cur.slot.asset);
+      if (chosen.asset.id !== cur.slot.asset) {
+        if (offline && chosen.score < offline.score * MODEL_MARGIN) continue;
+        const kind = kindOf(n);
+        if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
+        if (isCastSlot(n.key)) {
+          const fig = figureOf(n.text);
+          if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
+        }
       }
+      const judged = judgePick(n, chosen);
+      const fit: PickFit = judged.kindMismatch ? "wrong_kind" : judged.poor || mp.fit === "poor" ? "poor" : (mp.fit as PickFit);
       const hue = clamp(Math.round(mp.hue || 0), -180, 180);
       const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
-      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit: mp.fit as Pick["fit"], candidates: cur.candidates });
+      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit, candidates: cur.candidates, ...(judged.kindMismatch ? { kindMismatch: judged.kindMismatch } : {}) });
     }
     // Portraits follow their character.
     for (const n of needs) if (n.sameAs && this.picks.get(n.sameAs)) this.picks.set(n.key, { ...this.picks.get(n.sameAs)!, slot: { asset: this.picks.get(n.sameAs)!.slot.asset, ...(this.picks.get(n.sameAs)!.slot.hue ? { hue: this.picks.get(n.sameAs)!.slot.hue } : {}) } });
@@ -252,10 +282,11 @@ export class AssetJob {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;
     }
-    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61).
+    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). A pick this resolver flagged
+    // `wrong_kind` (#56) counts at least as poor there, so it is never dropped from the queue.
     const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
-      return p && { asset: p.slot.asset, fit: p.fit };
+      return p && { asset: p.slot.asset, fit: p.fit === "wrong_kind" ? "poor" : p.fit };
     }, this.manifest);
     const batch: SlotNeed[] = [];
     for (const n of needs) {
@@ -294,7 +325,7 @@ export class AssetJob {
     const { needs, worldError } = allNeeds(spec);
     // Slots new since the preview (and every world slot) resolve offline.
     const fresh = resolveNeeds(this.manifest, needs.filter((n) => !this.picks.has(n.key)));
-    for (const [k, p] of fresh) this.picks.set(k, { slot: p.slot, fit: p.poor ? "poor" : "ok", candidates: p.candidates });
+    for (const [k, p] of fresh) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
     this.reference.preferWorld(this.run.references, needs, this.picks);
     const titleUrl = await this.titleCard;
     const slots: ResolvedAssets["slots"] = {};
@@ -346,8 +377,8 @@ export class AssetJob {
    */
 
   /** Each slot's fit as matching left it, the generated sprites and their files. */
-  planView(): { fits: ReadonlyMap<string, Pick["fit"]>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
-    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
+  planView(): { fits: ReadonlyMap<string, Exclude<PickFit, "wrong_kind">>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit === "wrong_kind" ? "poor" : p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
   }
 
   /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */

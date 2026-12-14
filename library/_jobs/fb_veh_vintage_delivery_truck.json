@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_vintage_delivery_truck",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_delivery_truck",
+   "kind": "vehicle",
+   "name": "Vintage Delivery Truck",
+   "tags": [
+    "vintage",
+    "delivery",
+    "truck",
+    "vehicle",
+    "heavy",
+    "period",
+    "cargo",
+    "noir",
+    "blue",
+    "dark",
+    "1930s",
+    "flatbed",
+    "lorry",
+    "boxy",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s flatbed delivery lorry with a boxy dark blue cab, round headlamps, wooden stake sides and a load of wooden barrels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_delivery_truck.webp",
+   "w": 1726,
+   "h": 317,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     },
+     {
+      "x": 174,
+      "y": 4,
+      "w": 285,
+      "h": 313,
+      "px": 143,
+      "py": 313
+     },
+     {
+      "x": 461,
+      "y": 110,
+      "w": 383,
+      "h": 207,
+      "px": 192,
+      "py": 207
+     },
+     {
+      "x": 846,
+      "y": 22,
+      "w": 308,
+      "h": 295,
+      "px": 154,
+      "py": 295
+     },
+     {
+      "x": 1156,
+      "y": 16,
+      "w": 184,
+      "h": 301,
+      "px": 92,
+      "py": 301
+     }
+    ],
+    "top": [
+     {
+      "x": 1342,
+      "y": 149,
+      "w": 384,
+      "h": 168,
+      "px": 192,
+      "py": 84
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.583,
+   "colors": [
+    "#261b16",
+    "#586788",
+    "#a5683b",
+    "#473a35",
+    "#d6955a"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_delivery_truck#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:43.426Z"
+}

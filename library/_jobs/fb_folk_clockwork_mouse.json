@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_clockwork_mouse",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_clockwork_mouse",
+   "kind": "character",
+   "name": "Clockwork Mouse",
+   "tags": [
+    "clockwork",
+    "mouse",
+    "hero",
+    "player",
+    "factory",
+    "castle",
+    "library",
+    "brass",
+    "mechanical",
+    "gear",
+    "robot",
+    "animal",
+    "melee",
+    "copper",
+    "round"
+   ],
+   "desc": "Playable hero: a small brass clockwork mouse with round rivets, big copper ears, a spring tail and a wind-up key in its back.",
+   "biomes": [
+    "factory",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "character/chr_clockwork_mouse.webp",
+   "w": 1701,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 263,
+      "h": 320,
+      "px": 133,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 265,
+      "y": 3,
+      "w": 269,
+      "h": 317,
+      "px": 133,
+      "py": 317
+     },
+     {
+      "x": 536,
+      "y": 3,
+      "w": 265,
+      "h": 317,
+      "px": 126,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 803,
+      "y": 24,
+      "w": 265,
+      "h": 296,
+      "px": 119,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 1070,
+      "y": 24,
+      "w": 356,
+      "h": 296,
+      "px": 124,
+      "py": 296
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1428,
+      "y": 17,
+      "w": 273,
+      "h": 303,
+      "px": 156,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.942,
+   "colors": [
+    "#371a08",
+    "#885628",
+    "#b87828",
+    "#d57949",
+    "#663b19"
+   ],
+   "roles": [
+    "hero",
+    "robot",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_clockwork_mouse#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:08.861Z"
+}

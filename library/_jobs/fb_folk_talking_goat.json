@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_talking_goat",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_talking_goat",
+   "kind": "character",
+   "name": "Talking Goat",
+   "tags": [
+    "talking",
+    "goat",
+    "npc",
+    "villager",
+    "mountain",
+    "sky islands",
+    "meadow",
+    "farm",
+    "herd",
+    "sky",
+    "animal",
+    "quadruped",
+    "blue",
+    "white",
+    "shaggy"
+   ],
+   "desc": "NPC: a shaggy white goat with curled horns, a wise bearded face and a blue woven scarf, standing on four legs.",
+   "biomes": [
+    "mountain",
+    "sky_islands",
+    "meadow",
+    "farm"
+   ],
+   "file": "character/npc_talking_goat.webp",
+   "w": 1683,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 273,
+      "h": 320,
+      "px": 119,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 13,
+      "w": 272,
+      "h": 320,
+      "px": 124,
+      "py": 320
+     },
+     {
+      "x": 549,
+      "y": 17,
+      "w": 272,
+      "h": 316,
+      "px": 135,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 823,
+      "y": 28,
+      "w": 273,
+      "h": 305,
+      "px": 79,
+      "py": 305
+     }
+    ],
+    "cast": [
+     {
+      "x": 1098,
+      "y": 0,
+      "w": 298,
+      "h": 333,
+      "px": 122,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1398,
+      "y": 2,
+      "w": 285,
+      "h": 331,
+      "px": 139,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.855,
+   "colors": [
+    "#f5dab7",
+    "#b99675",
+    "#dbb994",
+    "#4a2514",
+    "#77482a"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "quadruped"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_talking_goat#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:59.870Z"
+}

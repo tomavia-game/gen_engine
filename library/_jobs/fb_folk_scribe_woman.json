@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_scribe_woman",
+ "group": "fb_folk_regional",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_scribe_woman",
+   "kind": "character",
+   "name": "Scribe Woman",
+   "tags": [
+    "scribe",
+    "woman",
+    "npc",
+    "villager",
+    "library",
+    "ruins",
+    "castle",
+    "village",
+    "scholar",
+    "archive",
+    "humanoid",
+    "blue",
+    "grey",
+    "brown",
+    "dark"
+   ],
+   "desc": "NPC: a tall middle-aged adult woman scribe with a long dark braid in a blue-grey robe and a brown apron, holding a rolled scroll and an ink pot.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_scribe_woman.webp",
+   "w": 1199,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 167,
+      "h": 320,
+      "px": 94,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 169,
+      "y": 4,
+      "w": 205,
+      "h": 317,
+      "px": 104,
+      "py": 317
+     },
+     {
+      "x": 376,
+      "y": 4,
+      "w": 195,
+      "h": 317,
+      "px": 96,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 573,
+      "y": 17,
+      "w": 201,
+      "h": 304,
+      "px": 91,
+      "py": 304
+     }
+    ],
+    "cast": [
+     {
+      "x": 776,
+      "y": 0,
+      "w": 210,
+      "h": 321,
+      "px": 96,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 988,
+      "y": 4,
+      "w": 211,
+      "h": 317,
+      "px": 123,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.668,
+   "colors": [
+    "#676669",
+    "#281509",
+    "#98643b",
+    "#47352a",
+    "#f3b57b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scribe_woman#2",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T10:00:11.475Z"
+}
