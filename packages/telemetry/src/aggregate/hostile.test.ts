@@ -19,7 +19,7 @@ import { buildCalibration } from "./calibration";
 import { closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
 import { memoryFs, runExport, utcDay, type ExportOptions } from "./export";
 import { sampleStepKind } from "./samples";
-import { foldThrough, synthFromSpec, synthSessions, type SynthGame } from "./testing";
+import { foldThrough, synthFromSpec, synthNewSender, synthSessions, type SynthGame } from "./testing";
 
 const spec = FIXTURES.top_lanternfox!;
 const AREAS = Object.keys(buildWorld(spec, spec.meta.seed).areas);
@@ -42,11 +42,11 @@ function botBase(): Baseline {
   return { stages, bosses: { [boss]: { attempts: 1, seconds: 30 } }, fallsPer10min: 0.5 };
 }
 
-interface Row { day: string; key: string; receivedAt: number; batch: unknown }
+interface Row { day: string; key: string; receivedAt: number; batch: unknown; newSender?: boolean }
 function rowsOf(batches: unknown[], start = NOW - 20 * 3_600_000): Row[] {
   return batches.map((batch, i) => {
     const receivedAt = start + i * 1000;
-    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#h${i}`, receivedAt, batch };
+    return { day: utcDay(receivedAt), key: `${String(receivedAt).padStart(15, "0")}#h${i}`, receivedAt, batch, newSender: synthNewSender(batch as { seq: number; auto?: boolean }) };
   });
 }
 const sourceOf = (rows: Row[]): ExportOptions["source"] => async (day, after, limit) =>
@@ -328,5 +328,127 @@ describe("content epochs", () => {
     const one = await exportOf([...v1, ...v2, ...v3]);
     const sAll = parseGameSummary(JSON.parse(one.fs.files.get(`${DIR}/games/epochgame01.json`)!))!;
     expect(sAll.fared).toMatchObject({ version: 3, epoch: 1, sessions: 60 });
+  });
+});
+
+describe("one sender cannot move a game's summary alone (people floors)", () => {
+  /** Rows as the route stores them: `newSender` only where `isNew(sessionIndex)` says the session's sender is new today. */
+  function rowsWithPeople(groups: { batches: TelemetryBatch[]; isNew: (session: number) => boolean }[]): Row[] {
+    const batches: { batch: TelemetryBatch; newSender: boolean }[] = [];
+    for (const g of groups) {
+      let session = -1;
+      for (const b of g.batches) {
+        if (b.seq === 0) session++;
+        batches.push({ batch: b, newSender: b.seq === 0 && !b.auto && g.isNew(session) });
+      }
+    }
+    return rowsOf(batches.map((x) => x.batch)).map((r, i) => ({ ...r, newSender: batches[i]!.newSender }));
+  }
+  async function exportRows(rows: Row[]) {
+    const fs = memoryFs();
+    const report = await runExport({
+      source: sourceOf(rows), dir: DIR, now: NOW, fs, closed: async () => CLOSED,
+      baselines: async () => botBase(), stepKind: sampleStepKind,
+    });
+    return { fs, report };
+  }
+  const honestGames = ["peoplegamea1", "peoplegameb1", "peoplegamec1"].map((id, i) => ({
+    batches: synthSessions(honest(id), 15, 120 + i), isNew: () => true,
+  }));
+
+  it("a game with 20 sessions from one sender (1 person) stays private and counts toward no index row, lesson or calibration", async () => {
+    const one = { batches: synthSessions(honest("onesender01"), 20, 130), isNew: (n: number) => n === 0 };
+    const { fs, report } = await exportRows(rowsWithPeople([...honestGames, one]));
+    expect(report.pending).toEqual(["onesender01"]);
+    expect(fs.files.has(`${DIR}/games/onesender01.json`)).toBe(false);
+    expect(fs.files.has(`${DIR}/pending/onesender01.json`)).toBe(true);
+    const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
+    expect(index.games.map((g) => g.game)).toEqual(["peoplegamea1", "peoplegameb1", "peoplegamec1"]);
+    expect(index.games.every((g) => g.confidence === "ok" && g.people === 15)).toBe(true);
+    for (const f of ["index.json", "lessons.json", "calibration.json", "LESSONS.md"]) expect(fs.files.get(`${DIR}/${f}`)!, f).not.toContain("onesender01");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(Lessons.parse(JSON.parse(fs.files.get(`${DIR}/lessons.json`)!)).games).toBe(3);
+  });
+
+  it("a game with 20 sessions from 4 people is listed at low confidence and is not used across games", async () => {
+    const few = { batches: synthSessions(honest("fewpeople01"), 20, 131), isNew: (n: number) => n < 4 };
+    const { fs } = await exportRows(rowsWithPeople([...honestGames, few]));
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/fewpeople01.json`)!));
+    expect(sum.fared).toMatchObject({ sessions: 20, people: 4, confidence: "low" });
+    const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
+    expect(index.games.find((g) => g.game === "fewpeople01")!.confidence).toBe("low");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain("fewpeople01");
+  });
+
+  it("automated play keeps writing a file, with people's sections empty while people's play is under the people floor", async () => {
+    const id = "mixedgame01";
+    const robots = { batches: synthSessions({ ...honest(id), auto: true }, 3, 140), isNew: () => false };
+    const people2 = { batches: synthSessions(honest(id), 4, 141), isNew: (n: number) => n < 2 };
+    const pending = new Map<string, GameAcc>();
+    const store = {
+      async load(g: string) { return pending.get(g) ?? null; },
+      async save(g: string, acc: GameAcc) { pending.set(g, structuredClone(acc)); },
+      async remove(g: string) { pending.delete(g); },
+    };
+    const fs = memoryFs();
+    const rows = rowsWithPeople([robots, people2]);
+    await runExport({ source: sourceOf(rows.slice(0, rows.length - 5)), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    await runExport({ source: sourceOf(rows), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(sum.automated!.sessions).toBe(3);
+    expect(sum.fared).toMatchObject({ sessions: 0, people: 0, confidence: "none" });
+    expect(sum.stages).toEqual([]);
+    expect(sum.all.sessions).toBe(0);
+    expect((sum.acc as GameAcc).versions).toEqual({});
+    // People's versions wait privately, folded exactly once across the two runs.
+    const held = pending.get(id)!;
+    expect(held.auto).toBeUndefined();
+    expect(held.versions["1"]!.ses).toBe(4);
+    expect(held.versions["1"]!.people).toBe(2);
+    // A third person arrives: the people's sections appear and the private copy goes.
+    const third = { batches: synthSessions(honest(id), 1, 142), isNew: () => true };
+    const more = [...rows, ...rowsWithPeople([third]).map((r, i) => ({ ...r, key: `${String(NOW - 3_600_000 + i).padStart(15, "0")}#x${i}`, receivedAt: NOW - 3_600_000 + i, day: utcDay(NOW - 3_600_000 + i) }))];
+    await runExport({ source: sourceOf(more), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
+    const after = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(after.fared).toMatchObject({ sessions: 5, people: 3, confidence: "low" });
+    expect(pending.has(id)).toBe(false);
+  });
+
+  it("the lead's case (3 real plays from 3 senders, plus the 2 sessions a hostile sender can store in a day): the file keeps the real plays' median stage time and quit stage, and the game is not used across games (4 people, under 5)", async () => {
+    const id = "leadcase001";
+    const shape = (medianS: number, quitAt: number): SynthGame => {
+      const g = honest(id);
+      return {
+        ...g,
+        boss: undefined,
+        quests: g.quests.map((q) => ({ ...q, stages: q.stages.map((s, i) => ({ ...s, medianS, falls: 0, stuck: 0, help: 0, drop: i === quitAt ? 1 : 0 })) })),
+      };
+    };
+    // Real plays finish stages 0 and 1 in about 40 s and stop at stage 2; the hostile sender
+    // finishes stage 0 in three hours and stops at stage 1, both sessions.
+    const real = synthSessions(shape(40, 2), 3, 150);
+    const hostile = synthSessions(shape(10_800, 1), 2, 151);
+    const rows = rowsWithPeople([
+      ...honestGames,
+      { batches: real, isNew: () => true },
+      { batches: hostile, isNew: (n) => n === 0 },
+    ]);
+    const { fs } = await exportRows(rows);
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
+    expect(sum.fared).toMatchObject({ sessions: 5, people: 4, confidence: "low" });
+    const realDt = real.flatMap((b) => b.ev).filter((e): e is Extract<TelemetryEvent, { e: "stage_done" }> => e.e === "stage_done" && e.i === 0).map((e) => e.dt);
+    expect(realDt).toHaveLength(3);
+    const s0 = sum.stages.find((s) => s.stage === 0)!;
+    expect(s0.finished).toBe(5);
+    // The median of five finishes is the third: always a real play's (histogram buckets round it a little).
+    expect(s0.medianS!).toBeGreaterThanOrEqual(Math.min(...realDt) * 0.9);
+    expect(s0.medianS!).toBeLessThanOrEqual(Math.max(...realDt) * 1.1);
+    expect(sum.fared.quitAt).toBe(`${firstQuest.id}#2`);
+    // Not used across games: the index lists it at low confidence; lessons and calibration leave it out.
+    const index = TelemetryIndex.parse(JSON.parse(fs.files.get(`${DIR}/index.json`)!));
+    expect(index.games.find((g) => g.game === id)!.confidence).toBe("low");
+    expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
+    expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain(id);
   });
 });
