@@ -12,6 +12,15 @@ name: telemetry-export
 # run (docs/OPERATIONS.md "Play telemetry"; code review 3, m2): it reads production, computes the
 # files in memory and writes nothing, and the commit step is skipped. A manual dispatch on another
 # branch is therefore safe and shows in its log what an export would do.
+#
+# The private state moves only after the files are pushed (code review 5, finding 4): the Export
+# step writes the files and puts the private writes (pending store, session guard, live copy) in
+# an outbox under $RUNNER_TEMP, outside the repository; the commit step pushes telemetry/; only
+# then does the Apply step write the outbox to the table. A failed push leaves the private state
+# where the committed cursor is, and the next run simply makes the same export again. A failed
+# apply after a good push leaves the files ahead: games under the floor lose that run's batches
+# and the live copy stays one run stale (docs/OPERATIONS.md "Play telemetry"); nothing is folded
+# twice, which is why this order is the safer one.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -58,11 +67,13 @@ jobs:
 
       # Reads the table (raw batches after the cursor in telemetry/state.json) and published
       # bundles from the CDN (for the bot's baseline on games with enough play). On main it writes
-      # the files, the pending store and the live copy; elsewhere it is a dry run.
+      # the files and the outbox of private writes; elsewhere it is a dry run and writes neither.
       - name: Export
         env:
           # The authoritative run on main alone (see the header); anything else is a dry run.
           TELEMETRY_EXPORT_WRITE: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
+          # Outside the checkout: it holds session ids and must never be committed.
+          TELEMETRY_PRIVATE_OUTBOX: ${{ runner.temp }}/telemetry-outbox.json
         run: |
           set -euo pipefail
           export STORAGE=aws
@@ -97,3 +108,33 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
           echo "::notice title=Telemetry export::committed $(git rev-parse --short HEAD) to ${GITHUB_REF_NAME}"
+
+      # Only after the push succeeded, or there was nothing to commit (a failed commit step skips
+      # this one): the private writes the export recorded, in order. Applying them again is safe.
+      - name: Apply private state
+        if: github.ref == 'refs/heads/main'
+        env:
+          TELEMETRY_PRIVATE_OUTBOX: ${{ runner.temp }}/telemetry-outbox.json
+        run: |
+          set -euo pipefail
+          export STORAGE=aws
+          export AWS_REGION="$(jq -r .region infra/outputs.json)"
+          export TABLE_NAME="$(jq -r .table infra/outputs.json)"
+          export BUCKET_NAME="$(jq -r .bucket infra/outputs.json)"
+          export CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
+          status=0
+          pnpm --filter @gen/server telemetry:export:commit > apply.log || status=$?
+          cat apply.log
+          grep -E '^(notice|warning):' apply.log | while IFS= read -r line; do
+            kind="${line%%:*}"; rest="${line#*: }"
+            echo "::${kind} title=Telemetry export::${rest}"
+          done || true
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Telemetry export::the files are pushed but the private state was not (fully) applied; games under the floor lose this run's batches and the live copy is one run stale"
+            exit "$status"
+          fi
+          # pnpm exits 0 when no package has the script, so a silent run is a failed run.
+          if ! grep -q '^notice: applied ' apply.log; then
+            echo "::error title=Telemetry export::the private state was not applied"
+            exit 1
+          fi

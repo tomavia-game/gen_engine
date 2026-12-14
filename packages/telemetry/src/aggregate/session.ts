@@ -33,6 +33,10 @@ export const SESSION_CAPS = {
   replaysPerStage: 3,
   /** Highest boss attempt number kept. */
   bossAttempts: 30,
+  /** Revisits of one area, mission or boss kept per session. */
+  againPerPlace: 12,
+  /** Things remembered about one session (first reaches, finishes, attempts, counters): its state stays a few kB. */
+  keys: 600,
 } as const;
 
 /** Grid samples one batch may add beyond its `played` seconds (the recorder samples once a simulated second). */
@@ -138,11 +142,14 @@ export class SessionGuard {
     x.seqs.add(batch.seq);
     if (at > x.at) x.at = at;
     const s = x;
-    const once = (k: string) => (s.once.has(k) ? false : (s.once.add(k), true));
+    // One session's memory is bounded: past SESSION_CAPS.keys remembered things, nothing new is
+    // remembered and so nothing new is admitted (a real three-hour play stays far below it).
+    const room = () => s.once.size + s.n.size < SESSION_CAPS.keys;
+    const once = (k: string) => (s.once.has(k) || !room() ? false : (s.once.add(k), true));
     const get = (k: string) => s.n.get(k) ?? 0;
     const upTo = (k: string, max: number) => {
       const n = get(k);
-      if (n >= max) return false;
+      if (n >= max || (n === 0 && !s.n.has(k) && !room())) return false;
       s.n.set(k, n + 1);
       return true;
     };
@@ -193,7 +200,8 @@ export class SessionGuard {
           if (e.r === "won" && !once(`bw:${e.ref}`)) return false;
           return once(`b:${e.ref}#${e.n}`);
         case "again":
-          return once(`a:${e.what}:${e.id}#${e.n}`);
+          // Counted per place, not per visit number: one remembered thing however often it is revisited.
+          return upTo(`a:${e.what}:${e.id}`, SESSION_CAPS.againPerPlace);
         case "fall":
           return upTo("falls", SESSION_CAPS.falls);
         case "stuck":

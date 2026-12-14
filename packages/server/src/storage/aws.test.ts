@@ -376,6 +376,38 @@ describe("AwsStorage", () => {
     expect(s3.objects.size).toBe(0);
   });
 
+  it("keeps the export's session guard under telguard, chunked with the head last, apart from every game's pending item (code review 5)", async () => {
+    const { ddb, s3, storage } = setup();
+    expect(await storage.getTelemetryGuard()).toBeNull();
+    // About 700 kB with non-ASCII text: more than one item holds.
+    const big = { v: 1, s: Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`game0001|h|sess${i}`, { at: i, q: [[0, i]], o: ["r:q_é#0"], n: { pad: "ü".repeat(20) } }])) };
+    const order: string[] = [];
+    const send = ddb.send.bind(ddb);
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      if (cmd.constructor.name === "PutCommand" && cmd.input.Item?.pk === "telguard") order.push(String(cmd.input.Item.sk));
+      return send(cmd);
+    };
+    await storage.putTelemetryGuard(big);
+    expect(order.length).toBeGreaterThan(2);
+    expect(order.at(-1)).toBe("state");
+    const items = [...ddb.items.values()].filter((it) => it.pk === "telguard");
+    for (const c of items.filter((it) => it.sk !== "state")) {
+      expect(String(c.sk)).toMatch(/^chunk#\d{3}$/);
+      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
+      expect(Number(c.ttl)).toBeGreaterThan(Math.floor(Date.now() / 1000));
+    }
+    expect(await storage.getTelemetryGuard()).toEqual(big);
+    // A game with the old reserved id is an ordinary pending item; the guard is not one.
+    await storage.putTelemetryPending("sessionguard0", { v: 1, game: "sessionguard0" });
+    expect(await storage.getTelemetryPending("sessionguard0")).toEqual({ v: 1, game: "sessionguard0" });
+    expect(await storage.getTelemetryGuard()).toEqual(big);
+    // A smaller state replaces it and the chunks it no longer needs are deleted.
+    await storage.putTelemetryGuard({ v: 1, s: {} });
+    expect([...ddb.items.values()].filter((it) => it.pk === "telguard").map((it) => it.sk).sort()).toEqual(["chunk#000", "state"]);
+    expect(await storage.getTelemetryGuard()).toEqual({ v: 1, s: {} });
+    expect(s3.objects.size).toBe(0);
+  });
+
   it("never gives a reader half of a set being written: the previous complete set or null", async () => {
     const { ddb, storage } = setup();
     const big = (tag: string) => ({ v: 1, games: Array.from({ length: 4000 }, (_, i) => ({ game: `${tag}${i}`, pad: "x".repeat(100) })) });

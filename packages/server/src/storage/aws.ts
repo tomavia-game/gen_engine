@@ -40,6 +40,9 @@ import {
  *                              (ctr#telok#<session id>: that session's first batch was accepted)
  *   telacc#<game> / acc       doc (JSON string), ttl 1 year: the telemetry export's accumulator for a game
  *                              with too few plays to appear in the committed files
+ *   telguard      / chunk#<3-digit index>   s (a chunk of at most PLAY_DATA_CHUNK characters of ASCII
+ *                              JSON), gen, ttl 30 days: the export's per-session guard state
+ *                 / state     gen, n (chunks), ttl, written last; a key no game id can equal
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
  *                 / ~done      n, written last so readers never see a partial upload
  *   telsalt#<UTC day> / salt  salt (64 hex chars), ttl 2 days: the telemetry sender-hash secret
@@ -76,6 +79,10 @@ const SHOTS_DONE = "~done";
 const TELEMETRY_TTL = TELEMETRY_LIMITS.retentionDays * DAY;
 const SALT_TTL = 2 * DAY;
 const PLAY_DATA_PK = "teldata";
+const GUARD_PK = "telguard";
+const GUARD_HEAD = "state";
+/** The guard state is rewritten by every export; one left behind by an export that stopped running for a month is stale anyway. */
+const GUARD_TTL = 30 * DAY;
 const PLAY_DATA_HEAD = "head";
 /** Characters per play-data chunk. The JSON is ASCII (escaped), so this is also bytes, well under the 400 KB item limit. */
 export const PLAY_DATA_CHUNK = 300_000;
@@ -361,6 +368,72 @@ export class AwsStorage implements Storage {
     await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: `telacc#${gameId}`, sk: "acc" } }));
   }
 
+  /**
+   * Chunks first, the head last, then chunks the new state no longer needs are deleted, as for
+   * the play data: a reader sees the previous complete state or the new one. Only the export
+   * writes it (one run at a time: the workflow's concurrency group).
+   */
+  async putTelemetryGuard(value: unknown): Promise<void> {
+    const gen = randomBytes(6).toString("hex");
+    const ttl = this.nowSec() + GUARD_TTL;
+    const before = await this.queryPk(GUARD_PK, true);
+    const text = asciiJson(value);
+    const n = Math.max(1, Math.ceil(text.length / PLAY_DATA_CHUNK));
+    const written = new Set<string>();
+    for (let i = 0; i < n; i++) {
+      const sk = chunkSk("chunk", i);
+      written.add(sk);
+      await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: GUARD_PK, sk, gen, ttl, s: text.slice(i * PLAY_DATA_CHUNK, (i + 1) * PLAY_DATA_CHUNK) } }));
+    }
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: GUARD_PK, sk: GUARD_HEAD, gen, n, ttl } }));
+    for (const it of before) {
+      const sk = String(it.sk);
+      if (sk !== GUARD_HEAD && !written.has(sk)) await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: GUARD_PK, sk } }));
+    }
+  }
+
+  /** Null when none was stored. A state torn by a write in progress is read again; still torn, it throws (the export then starts the guard empty and says so). */
+  async getTelemetryGuard(): Promise<unknown | null> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const items = await this.queryPk(GUARD_PK);
+      const head = items.find((it) => it.sk === GUARD_HEAD);
+      if (!head) return null;
+      const n = Number(head.n);
+      if (!Number.isInteger(n) || n < 1 || n > 999) throw new Error("telemetry guard: unreadable head");
+      const bySk = new Map(items.map((it) => [String(it.sk), it]));
+      let text = "";
+      let torn = false;
+      for (let i = 0; i < n && !torn; i++) {
+        const it = bySk.get(chunkSk("chunk", i));
+        if (!it || it.gen !== head.gen || typeof it.s !== "string") torn = true;
+        else text += it.s;
+      }
+      if (torn) continue;
+      return JSON.parse(text) as unknown;
+    }
+    throw new Error("telemetry guard: the stored state is being rewritten");
+  }
+
+  private async queryPk(pk: string, keysOnly = false): Promise<Record<string, unknown>[]> {
+    const items: Record<string, unknown>[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :p",
+          ExpressionAttributeValues: { ":p": pk },
+          ConsistentRead: true,
+          ExclusiveStartKey: start,
+          ...(keysOnly ? { ProjectionExpression: "pk, sk" } : {}),
+        }),
+      );
+      items.push(...(res.Items ?? []));
+      start = res.LastEvaluatedKey;
+    } while (start);
+    return items;
+  }
+
   async getOrCreateDailySecret(day: string): Promise<string> {
     if (!TELEMETRY_DAY_RE.test(day)) throw new Error(`Invalid day: ${day}`);
     const Key = { pk: `telsalt#${day}`, sk: "salt" };
@@ -414,24 +487,8 @@ export class AwsStorage implements Storage {
     }
   }
 
-  private async playDataItems(keysOnly = false): Promise<Record<string, unknown>[]> {
-    const items: Record<string, unknown>[] = [];
-    let start: Record<string, unknown> | undefined;
-    do {
-      const res = await this.ddb.send(
-        new QueryCommand({
-          TableName: this.table,
-          KeyConditionExpression: "pk = :p",
-          ExpressionAttributeValues: { ":p": PLAY_DATA_PK },
-          ConsistentRead: true,
-          ExclusiveStartKey: start,
-          ...(keysOnly ? { ProjectionExpression: "pk, sk" } : {}),
-        }),
-      );
-      items.push(...(res.Items ?? []));
-      start = res.LastEvaluatedKey;
-    } while (start);
-    return items;
+  private playDataItems(keysOnly = false): Promise<Record<string, unknown>[]> {
+    return this.queryPk(PLAY_DATA_PK, keysOnly);
   }
 
   /** A set whose chunks do not all match the head's generation is being rewritten: read again, then give up with null. */

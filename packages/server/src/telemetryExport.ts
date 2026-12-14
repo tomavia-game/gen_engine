@@ -213,15 +213,6 @@ export interface PendingStoreLike<A> {
   remove(game: string): Promise<void>;
 }
 
-/** The pending store of a writing run: the storage's private one. */
-export function storagePending<A>(storage: Pick<Storage, "getTelemetryPending" | "putTelemetryPending" | "deleteTelemetryPending">): PendingStoreLike<A> {
-  return {
-    load: async (game) => (await storage.getTelemetryPending(game)) as A | null,
-    save: (game, acc) => storage.putTelemetryPending(game, acc),
-    remove: (game) => storage.deleteTelemetryPending(game),
-  };
-}
-
 /**
  * The pending store of a dry run: saves and removals go to `folder` through `fs` (a removal
  * leaves `null`, so a later dry run does not read production's entry back); a game the folder
