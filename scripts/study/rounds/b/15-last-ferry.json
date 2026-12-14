@@ -1,0 +1,22 @@
+{
+  "order": 15,
+  "round_a": false,
+  "slug": "last-ferry",
+  "kind": "city and survival together, a zombie outbreak, 18+ confirmed, first person, tough",
+  "mature": true,
+  "prompt": "A zombie outbreak in a rainy port city, for adults: bloody and frightening. I am a ferry mechanic trying to get my sister out. Scavenge food and scrap, craft weapons, barricade a safehouse before each night, drive whatever still runs, shoot or sneak past the infected and the looters, and reach the last ferry before it leaves.",
+  "answers": {
+    "camera": "first",
+    "size": "M",
+    "difficulty": "tough",
+    "tone": "spooky",
+    "features": "interiors,stealth,companions,hunger,secrets"
+  },
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [
+    "Make the nights more dangerous: more infected near the safehouse, but never inside it.",
+    "Give my sister a bigger part: she should come with me as a companion after the first act."
+  ]
+}

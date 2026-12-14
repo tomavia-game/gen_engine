@@ -1,17 +1,17 @@
 # Round A issues (2026-12-14)
 
-90 GitHub issues from 115 per-game findings in eight jobs. Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. The source of this table is `issues-a.json` (filed with `scripts/study/file-issues.mjs`).
+90 GitHub issues from 115 per-game findings in eight jobs; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. The source of this table is `issues-a.json` (filed with `scripts/study/file-issues.mjs`). Stream L (regional games) took the issues first filed under "lead", except #100 (G) and #103 (K).
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
-| K | 2 | 8 | 15 | 2 | 27 |
+| K | 2 | 8 | 16 | 2 | 28 |
+| L | 4 | 7 | 16 | 6 | 33 |
 | F | 0 | 2 | 0 | 2 | 4 |
 | D | 0 | 2 | 0 | 2 | 4 |
-| G | 0 | 4 | 1 | 1 | 6 |
+| G | 0 | 4 | 2 | 1 | 7 |
 | I | 0 | 6 | 3 | 0 | 9 |
 | B | 0 | 3 | 0 | 0 | 3 |
 | C | 0 | 0 | 2 | 0 | 2 |
-| lead | 4 | 7 | 18 | 6 | 35 |
 | **All** | 6 | 32 | 39 | 13 | 90 |
 
 ## Stream K
@@ -43,8 +43,47 @@
 | [#83](https://github.com/tomavia-game/gen_engine/issues/83) | minor | pipeline | A collect stage asks for the currency the player holds by the hundred, so it passes at once | sky-shepherd-08 |
 | [#84](https://github.com/tomavia-game/gen_engine/issues/84) | minor | pipeline | "Ring the 3 Calm Bells" is one bell pressed three times; the other two bells are never needed | sky-shepherd-10 |
 | [#85](https://github.com/tomavia-game/gen_engine/issues/85) | minor | verify | Side activities ship unplayed; the bot remounts every second chasing a far NPC | sky-shepherd-15 |
+| [#103](https://github.com/tomavia-game/gen_engine/issues/103) | minor | runtime | The open-world map legend calls every law faction "the police" | ringside-couriers-19 |
 | [#110](https://github.com/tomavia-game/gen_engine/issues/110) | polish | pipeline | Races are six checkpoints on one street and last six seconds | ringside-couriers-24, cannery-row-14 |
 | [#111](https://github.com/tomavia-game/gen_engine/issues/111) | polish | pipeline | The shop sells "Static Grenade" and "Static Grenades" as two different things | ringside-couriers-20 |
+
+## Stream L
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#35](https://github.com/tomavia-game/gen_engine/issues/35) | blocker | pipeline | A greeting carrying advance_quest passes two stages: bosses and waves skipped, won in a minute | drowned-archive-01, pumpkin-watch-01, hotel-heron-10 |
+| [#36](https://github.com/tomavia-game/gen_engine/issues/36) | blocker | pipeline | The accusation decides nothing: all three choices win, and the labels give it away | hotel-heron-01 |
+| [#37](https://github.com/tomavia-game/gen_engine/issues/37) | blocker | sim | Searching rooms before being asked softlocks: an early clue makes a find stage impossible | hotel-heron-03 |
+| [#38](https://github.com/tomavia-game/gen_engine/issues/38) | blocker | pipeline | A climbing platformer ships as one flat boss arena: no climb, rooms, jumps or hazards | clockwork-mouse-01 |
+| [#64](https://github.com/tomavia-game/gen_engine/issues/64) | major | pipeline | Nobody is questioned and no lie is caught: no way to show a clue to a suspect | hotel-heron-02 |
+| [#65](https://github.com/tomavia-game/gen_engine/issues/65) | major | pipeline | The text pass cuts sentences at "Mr.": goal "Decide what to do.", "You named Mr. Case closed." | hotel-heron-04 |
+| [#66](https://github.com/tomavia-game/gen_engine/issues/66) | major | pipeline | Rooms a story beat should unlock are open from the start: rule-opened doors have no gate | hotel-heron-06 |
+| [#67](https://github.com/tomavia-game/gen_engine/issues/67) | major | pipeline | The ladder's "Opening locked ways" removes every lock and puzzle, leaving keys to nothing | drowned-archive-03 |
+| [#68](https://github.com/tomavia-game/gen_engine/issues/68) | major | worldgen | In a wave arena the boss is live from the start instead of after the last wave | pumpkin-watch-02 |
+| [#69](https://github.com/tomavia-game/gen_engine/issues/69) | major | pipeline | Nothing to defend in a defend-the-field game: nothing attacks the pumpkins, no way to lose | pumpkin-watch-03 |
+| [#70](https://github.com/tomavia-game/gen_engine/issues/70) | major | pipeline | Directions in every mouth: villains give directions, givers send you to themselves | ringside-couriers-14, cannery-row-12, sky-shepherd-12, hotel-heron-02, hotel-heron-10 |
+| [#92](https://github.com/tomavia-game/gen_engine/issues/92) | minor | sim | Engine grammar of names: "Defeat the Victor Krall", "3 Relay Mast As", "in Clock Face" | cannery-row-11, ringside-couriers-14, ringside-couriers-09, clockwork-mouse-08, drowned-archive-09 |
+| [#93](https://github.com/tomavia-game/gen_engine/issues/93) | minor | pipeline | Model strings clipped mid-sentence: summary, tone, plan pitch, a choice label | ringside-couriers-22, cannery-row-18, clockwork-mouse-08, ice-shelf-04, cannery-row-05 |
+| [#94](https://github.com/tomavia-game/gen_engine/issues/94) | minor | pipeline | Games far shorter than asked: one to three minutes for "five to eight" | clockwork-mouse-12, hotel-heron-15 |
+| [#95](https://github.com/tomavia-game/gen_engine/issues/95) | minor | pipeline | 18+ confirmed and strong language asked for, but the game has none | cannery-row-15 |
+| [#96](https://github.com/tomavia-game/gen_engine/issues/96) | minor | pipeline | Regional cuts leave dead parts: beetles never placed, keys to nothing, a dark cellar | clockwork-mouse-06, hotel-heron-07 |
+| [#97](https://github.com/tomavia-game/gen_engine/issues/97) | minor | verify | A wall-jump shaft right after a landing builds a world the bot cannot route while checkWorld passes it | clockwork-mouse-14 |
+| [#98](https://github.com/tomavia-game/gen_engine/issues/98) | minor | pipeline | The "Frozen Pearls" chest gives nothing: written with a flag and no item | hotel-heron-05 |
+| [#99](https://github.com/tomavia-game/gen_engine/issues/99) | minor | verify | The top-view bot dies five times on spikes with a free lane beside it | hotel-heron-09 |
+| [#101](https://github.com/tomavia-game/gen_engine/issues/101) | minor | pipeline | No notice that a mystery with interrogation and deduction is at the edge of what the engine makes | hotel-heron-14 |
+| [#102](https://github.com/tomavia-game/gen_engine/issues/102) | minor | pipeline | "I am alone" became a cast of nine with a rival, a shopkeeper and a monster boss | ice-shelf-05 |
+| [#104](https://github.com/tomavia-game/gen_engine/issues/104) | minor | pipeline | The plan card repeats the loop sentence among the systems and does not show the chosen camera | ice-shelf-04 |
+| [#105](https://github.com/tomavia-game/gen_engine/issues/105) | minor | worldgen | The flooded archive has no water where it is drowned; the swim vest is never needed | drowned-archive-04 |
+| [#106](https://github.com/tomavia-game/gen_engine/issues/106) | minor | pipeline | "Rescue" is a conversation in regional games: the scribes stay in the dungeon and nobody comes home | drowned-archive-08 |
+| [#107](https://github.com/tomavia-game/gen_engine/issues/107) | minor | pipeline | renameProtected turned "Harvest Moon Stag" into "Thiadoth Vetreir Stag" everywhere the player reads it | pumpkin-watch-05 |
+| [#108](https://github.com/tomavia-game/gen_engine/issues/108) | minor | pipeline | Wave counts disagree: "Survive nine waves" in the text, "Survive 1 wave" in the tracker | pumpkin-watch-06 |
+| [#109](https://github.com/tomavia-game/gen_engine/issues/109) | minor | pipeline | Wave rewards also lie in chests by the start: every weapon in the first ten seconds | pumpkin-watch-07 |
+| [#117](https://github.com/tomavia-game/gen_engine/issues/117) | polish | pipeline | The sheet promises ten to fifteen minutes for an open world while the spec says thirty | cannery-row-18, ringside-couriers-22 |
+| [#118](https://github.com/tomavia-game/gen_engine/issues/118) | polish | pipeline | After a big cut the briefing repeats the goal three times: "Defeat the Brass Owl in Clock Face." x3 | clockwork-mouse-08 |
+| [#119](https://github.com/tomavia-game/gen_engine/issues/119) | polish | pipeline | The sheet asks open-world questions for a side-view platformer | clockwork-mouse-11 |
+| [#120](https://github.com/tomavia-game/gen_engine/issues/120) | polish | pipeline | Pearls in the Snow text: two toasts for one lie, an Accuse Altar that is not there | hotel-heron-16 |
+| [#121](https://github.com/tomavia-game/gen_engine/issues/121) | polish | pipeline | Intake flags "police" as an 18+ theme for a cosy detective story with an inspector | hotel-heron-17 |
+| [#122](https://github.com/tomavia-game/gen_engine/issues/122) | polish | pipeline | The Drowned Archive text: the hero called "Girl", a boss saying jump in a top view | drowned-archive-09 |
 
 ## Stream F
 
@@ -73,6 +112,7 @@
 | [#53](https://github.com/tomavia-game/gen_engine/issues/53) | major | pipeline | A lost boss fight was answered by cutting every place; the minions were never touched | clockwork-mouse-02 |
 | [#54](https://github.com/tomavia-game/gen_engine/issues/54) | major | verify | A boss the build's playthrough never fought ships unbalanced and unproven | drowned-archive-02 |
 | [#86](https://github.com/tomavia-game/gen_engine/issues/86) | minor | verify | Shop prices are not checked against what the game pays: a 60-penny sword in an 11-penny game | drowned-archive-05, sky-shepherd-17 |
+| [#100](https://github.com/tomavia-game/gen_engine/issues/100) | minor | pipeline | No difficulty question for a story adventure; "no fighting" ships as standard | hotel-heron-13 |
 | [#116](https://github.com/tomavia-game/gen_engine/issues/116) | polish | worldgen | "Bigger and bigger waves" are 3 to 7 enemies each, 47 in the whole night | pumpkin-watch-10 |
 
 ## Stream I
@@ -103,43 +143,3 @@
 |---|---|---|---|---|
 | [#90](https://github.com/tomavia-game/gen_engine/issues/90) | minor | sim | "Drive to" for a goat you ride: mounts are worded as cars | sky-shepherd-09 |
 | [#91](https://github.com/tomavia-game/gen_engine/issues/91) | minor | sim | Riding a mount over a building's doorway takes the rider inside on foot | sky-shepherd-14 |
-
-## Stream lead
-
-| Issue | Severity | Area | What | Per-game ids |
-|---|---|---|---|---|
-| [#35](https://github.com/tomavia-game/gen_engine/issues/35) | blocker | pipeline | A greeting carrying advance_quest passes two stages: bosses and waves skipped, won in a minute | drowned-archive-01, pumpkin-watch-01, hotel-heron-10 |
-| [#36](https://github.com/tomavia-game/gen_engine/issues/36) | blocker | pipeline | The accusation decides nothing: all three choices win, and the labels give it away | hotel-heron-01 |
-| [#37](https://github.com/tomavia-game/gen_engine/issues/37) | blocker | sim | Searching rooms before being asked softlocks: an early clue makes a find stage impossible | hotel-heron-03 |
-| [#38](https://github.com/tomavia-game/gen_engine/issues/38) | blocker | pipeline | A climbing platformer ships as one flat boss arena: no climb, rooms, jumps or hazards | clockwork-mouse-01 |
-| [#64](https://github.com/tomavia-game/gen_engine/issues/64) | major | pipeline | Nobody is questioned and no lie is caught: no way to show a clue to a suspect | hotel-heron-02 |
-| [#65](https://github.com/tomavia-game/gen_engine/issues/65) | major | pipeline | The text pass cuts sentences at "Mr.": goal "Decide what to do.", "You named Mr. Case closed." | hotel-heron-04 |
-| [#66](https://github.com/tomavia-game/gen_engine/issues/66) | major | pipeline | Rooms a story beat should unlock are open from the start: rule-opened doors have no gate | hotel-heron-06 |
-| [#67](https://github.com/tomavia-game/gen_engine/issues/67) | major | pipeline | The ladder's "Opening locked ways" removes every lock and puzzle, leaving keys to nothing | drowned-archive-03 |
-| [#68](https://github.com/tomavia-game/gen_engine/issues/68) | major | worldgen | In a wave arena the boss is live from the start instead of after the last wave | pumpkin-watch-02 |
-| [#69](https://github.com/tomavia-game/gen_engine/issues/69) | major | pipeline | Nothing to defend in a defend-the-field game: nothing attacks the pumpkins, no way to lose | pumpkin-watch-03 |
-| [#70](https://github.com/tomavia-game/gen_engine/issues/70) | major | pipeline | Directions in every mouth: villains give directions, givers send you to themselves | ringside-couriers-14, cannery-row-12, sky-shepherd-12, hotel-heron-02, hotel-heron-10 |
-| [#92](https://github.com/tomavia-game/gen_engine/issues/92) | minor | sim | Engine grammar of names: "Defeat the Victor Krall", "3 Relay Mast As", "in Clock Face" | cannery-row-11, ringside-couriers-14, ringside-couriers-09, clockwork-mouse-08, drowned-archive-09 |
-| [#93](https://github.com/tomavia-game/gen_engine/issues/93) | minor | pipeline | Model strings clipped mid-sentence: summary, tone, plan pitch, a choice label | ringside-couriers-22, cannery-row-18, clockwork-mouse-08, ice-shelf-04, cannery-row-05 |
-| [#94](https://github.com/tomavia-game/gen_engine/issues/94) | minor | pipeline | Games far shorter than asked: one to three minutes for "five to eight" | clockwork-mouse-12, hotel-heron-15 |
-| [#95](https://github.com/tomavia-game/gen_engine/issues/95) | minor | pipeline | 18+ confirmed and strong language asked for, but the game has none | cannery-row-15 |
-| [#96](https://github.com/tomavia-game/gen_engine/issues/96) | minor | pipeline | Regional cuts leave dead parts: beetles never placed, keys to nothing, a dark cellar | clockwork-mouse-06, hotel-heron-07 |
-| [#97](https://github.com/tomavia-game/gen_engine/issues/97) | minor | verify | A wall-jump shaft right after a landing builds a world the bot cannot route while checkWorld passes it | clockwork-mouse-14 |
-| [#98](https://github.com/tomavia-game/gen_engine/issues/98) | minor | pipeline | The "Frozen Pearls" chest gives nothing: written with a flag and no item | hotel-heron-05 |
-| [#99](https://github.com/tomavia-game/gen_engine/issues/99) | minor | verify | The top-view bot dies five times on spikes with a free lane beside it | hotel-heron-09 |
-| [#100](https://github.com/tomavia-game/gen_engine/issues/100) | minor | pipeline | No difficulty question for a story adventure; "no fighting" ships as standard | hotel-heron-13 |
-| [#101](https://github.com/tomavia-game/gen_engine/issues/101) | minor | pipeline | No notice that a mystery with interrogation and deduction is at the edge of what the engine makes | hotel-heron-14 |
-| [#102](https://github.com/tomavia-game/gen_engine/issues/102) | minor | pipeline | "I am alone" became a cast of nine with a rival, a shopkeeper and a monster boss | ice-shelf-05 |
-| [#103](https://github.com/tomavia-game/gen_engine/issues/103) | minor | runtime | The open-world map legend calls every law faction "the police" | ringside-couriers-19 |
-| [#104](https://github.com/tomavia-game/gen_engine/issues/104) | minor | pipeline | The plan card repeats the loop sentence among the systems and does not show the chosen camera | ice-shelf-04 |
-| [#105](https://github.com/tomavia-game/gen_engine/issues/105) | minor | worldgen | The flooded archive has no water where it is drowned; the swim vest is never needed | drowned-archive-04 |
-| [#106](https://github.com/tomavia-game/gen_engine/issues/106) | minor | pipeline | "Rescue" is a conversation in regional games: the scribes stay in the dungeon and nobody comes home | drowned-archive-08 |
-| [#107](https://github.com/tomavia-game/gen_engine/issues/107) | minor | pipeline | renameProtected turned "Harvest Moon Stag" into "Thiadoth Vetreir Stag" everywhere the player reads it | pumpkin-watch-05 |
-| [#108](https://github.com/tomavia-game/gen_engine/issues/108) | minor | pipeline | Wave counts disagree: "Survive nine waves" in the text, "Survive 1 wave" in the tracker | pumpkin-watch-06 |
-| [#109](https://github.com/tomavia-game/gen_engine/issues/109) | minor | pipeline | Wave rewards also lie in chests by the start: every weapon in the first ten seconds | pumpkin-watch-07 |
-| [#117](https://github.com/tomavia-game/gen_engine/issues/117) | polish | pipeline | The sheet promises ten to fifteen minutes for an open world while the spec says thirty | cannery-row-18, ringside-couriers-22 |
-| [#118](https://github.com/tomavia-game/gen_engine/issues/118) | polish | pipeline | After a big cut the briefing repeats the goal three times: "Defeat the Brass Owl in Clock Face." x3 | clockwork-mouse-08 |
-| [#119](https://github.com/tomavia-game/gen_engine/issues/119) | polish | pipeline | The sheet asks open-world questions for a side-view platformer | clockwork-mouse-11 |
-| [#120](https://github.com/tomavia-game/gen_engine/issues/120) | polish | pipeline | Pearls in the Snow text: two toasts for one lie, an Accuse Altar that is not there | hotel-heron-16 |
-| [#121](https://github.com/tomavia-game/gen_engine/issues/121) | polish | pipeline | Intake flags "police" as an 18+ theme for a cosy detective story with an inspector | hotel-heron-17 |
-| [#122](https://github.com/tomavia-game/gen_engine/issues/122) | polish | pipeline | The Drowned Archive text: the hero called "Girl", a boss saying jump in a top view | drowned-archive-09 |
