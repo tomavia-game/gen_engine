@@ -1,7 +1,7 @@
 {
  "job": "fb_boss_ghost_postmaster",
  "group": "fb_bosses",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -40,60 +40,60 @@
     "mountain"
    ],
    "file": "boss/bos_ghost_postmaster.webp",
-   "w": 1928,
-   "h": 1015,
+   "w": 1683,
+   "h": 987,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 507,
-      "h": 512,
-      "px": 224,
-      "py": 512
+      "w": 419,
+      "h": 501,
+      "px": 190,
+      "py": 501
      }
     ],
     "tell": [
      {
-      "x": 509,
-      "y": 6,
-      "w": 616,
-      "h": 506,
-      "px": 320,
-      "py": 506
+      "x": 421,
+      "y": 25,
+      "w": 571,
+      "h": 476,
+      "px": 289,
+      "py": 476
      }
     ],
     "attack": [
      {
-      "x": 1127,
-      "y": 41,
-      "w": 801,
-      "h": 471,
-      "px": 335,
-      "py": 471
+      "x": 994,
+      "y": 74,
+      "w": 689,
+      "h": 427,
+      "px": 255,
+      "py": 427
      }
     ],
     "hurt": [
      {
       "x": 0,
-      "y": 514,
-      "w": 558,
-      "h": 501,
-      "px": 242,
-      "py": 501
+      "y": 503,
+      "w": 495,
+      "h": 484,
+      "px": 207,
+      "py": 484
      }
     ]
    },
    "tiles": 4,
    "facing": "right",
-   "hue": 25,
-   "hueShare": 0.252,
+   "hue": 22,
+   "hueShare": 0.457,
    "colors": [
-    "#484648",
-    "#686767",
-    "#2b2827",
-    "#978778",
-    "#98a499"
+    "#362926",
+    "#776967",
+    "#574948",
+    "#988678",
+    "#d9c4a9"
    ],
    "light": {
     "r": 2,
@@ -112,10 +112,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_boss_ghost_postmaster#0",
+    "sheet": "fb_boss_ghost_postmaster#1",
     "batch": "fb_bosses"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:25:15.816Z"
+ "finishedAt": "2026-12-14T07:53:11.760Z"
 }

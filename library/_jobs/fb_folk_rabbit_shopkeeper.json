@@ -1,7 +1,7 @@
 {
  "job": "fb_folk_rabbit_shopkeeper",
  "group": "fb_folk_regional",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -32,78 +32,78 @@
     "snow"
    ],
    "file": "character/npc_rabbit_shopkeeper.webp",
-   "w": 1520,
+   "w": 1657,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 243,
+      "w": 266,
       "h": 320,
-      "px": 129,
+      "px": 140,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 245,
-      "y": 6,
-      "w": 232,
-      "h": 314,
-      "px": 131,
-      "py": 314
+      "x": 268,
+      "y": 1,
+      "w": 268,
+      "h": 319,
+      "px": 143,
+      "py": 319
      },
      {
-      "x": 479,
-      "y": 3,
-      "w": 243,
-      "h": 317,
-      "px": 144,
-      "py": 317
+      "x": 538,
+      "y": 1,
+      "w": 267,
+      "h": 319,
+      "px": 147,
+      "py": 319
      }
     ],
     "jump": [
      {
-      "x": 724,
-      "y": 29,
-      "w": 275,
-      "h": 291,
-      "px": 128,
-      "py": 291
+      "x": 807,
+      "y": 14,
+      "w": 281,
+      "h": 306,
+      "px": 130,
+      "py": 306
      }
     ],
     "cast": [
      {
-      "x": 1001,
-      "y": 1,
-      "w": 252,
-      "h": 319,
-      "px": 132,
-      "py": 319
+      "x": 1090,
+      "y": 0,
+      "w": 268,
+      "h": 320,
+      "px": 143,
+      "py": 320
      }
     ],
     "hurt": [
      {
-      "x": 1255,
+      "x": 1360,
       "y": 8,
-      "w": 265,
+      "w": 297,
       "h": 312,
-      "px": 193,
+      "px": 203,
       "py": 312
      }
     ]
    },
    "tiles": 1.2,
    "facing": "right",
-   "hue": 29,
-   "hueShare": 0.746,
+   "hue": 31,
+   "hueShare": 0.737,
    "colors": [
-    "#f7dbba",
-    "#85844d",
-    "#48230b",
-    "#d9ab84",
-    "#677588"
+    "#f6dbb4",
+    "#888744",
+    "#c79a76",
+    "#e6bc93",
+    "#583419"
    ],
    "roles": [
     "npc",
@@ -112,10 +112,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_rabbit_shopkeeper#0",
+    "sheet": "fb_folk_rabbit_shopkeeper#1",
     "batch": "fb_folk_regional"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:30:37.313Z"
+ "finishedAt": "2026-12-14T07:51:41.850Z"
 }

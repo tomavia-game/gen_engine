@@ -11,7 +11,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary } from "@gen/assets/search";
-import { openNeeds, refineForOpenWorld, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
+import { openNeeds, refineForOpenWorld, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, themeArtBiome, worldSlotNeeds, type SlotNeed } from "./slots";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 
@@ -210,7 +210,7 @@ export function paintShift(a: Asset, target: number): number {
  */
 export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: string } {
   const world = worldSlotNeeds(spec);
-  const entity = refineForOpenWorld(spec, entitySlots(spec));
+  const entity = refineForOpenWorld(spec, refineThrown(spec, entitySlots(spec)));
   const open = openNeeds(spec);
   const keys = new Set(entity.map((n) => n.key));
   const first = [...entity, ...open.filter((n) => !keys.has(n.key))];

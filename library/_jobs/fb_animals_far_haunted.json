@@ -30,23 +30,23 @@
    ],
    "file": "creature/crt_shaggy_alien_beast.webp",
    "w": 384,
-   "h": 345,
+   "h": 346,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 384,
-      "h": 345,
+      "h": 346,
       "px": 192,
-      "py": 345
+      "py": 346
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
    "hue": 205,
-   "hueShare": 0.423,
+   "hueShare": 0.422,
    "colors": [
     "#7896a7",
     "#a6b8b8",
@@ -116,10 +116,10 @@
    "hueShare": 0.999,
    "colors": [
     "#e89749",
-    "#683719",
-    "#c66b35",
-    "#967a68",
-    "#985937"
+    "#683819",
+    "#ca7439",
+    "#967a67",
+    "#985837"
    ],
    "roles": [
     "animal",
@@ -167,16 +167,16 @@
    ],
    "file": "creature/crt_pet_drone.webp",
    "w": 384,
-   "h": 247,
+   "h": 248,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 384,
-      "h": 247,
+      "h": 248,
       "px": 192,
-      "py": 247
+      "py": 248
      }
     ]
    },
@@ -240,16 +240,16 @@
    ],
    "file": "creature/crt_ghost_hound.webp",
    "w": 384,
-   "h": 310,
+   "h": 307,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 384,
-      "h": 310,
+      "h": 307,
       "px": 192,
-      "py": 310
+      "py": 307
      }
     ]
    },
@@ -261,8 +261,8 @@
     "#b8e6f7",
     "#97bad8",
     "#e6fbfc",
-    "#7ac3f4",
-    "#5aa8ea"
+    "#76bbf3",
+    "#569ad8"
    ],
    "light": {
     "r": 1.5,
@@ -315,23 +315,23 @@
    ],
    "file": "creature/crt_ghost_horse.webp",
    "w": 384,
-   "h": 325,
+   "h": 326,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 384,
-      "h": 325,
+      "h": 326,
       "px": 192,
-      "py": 325
+      "py": 326
      }
     ]
    },
    "tiles": 1.9,
    "facing": "right",
    "hue": 201,
-   "hueShare": 0.8,
+   "hueShare": 0.802,
    "colors": [
     "#b7e7f7",
     "#96bad8",
@@ -390,16 +390,16 @@
    ],
    "file": "creature/crt_glow_moth.webp",
    "w": 384,
-   "h": 216,
+   "h": 218,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 384,
-      "h": 216,
+      "h": 218,
       "px": 192,
-      "py": 216
+      "py": 218
      }
     ]
    },
@@ -436,5 +436,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-14T07:33:12.768Z"
+ "finishedAt": "2026-12-14T08:00:52.926Z"
 }

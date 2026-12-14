@@ -1,7 +1,7 @@
 {
  "job": "fb_folk_sparrow_courier",
  "group": "fb_folk_regional",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -35,78 +35,78 @@
     "beach"
    ],
    "file": "character/npc_sparrow_courier.webp",
-   "w": 1768,
-   "h": 325,
+   "w": 1697,
+   "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 5,
-      "w": 283,
+      "y": 0,
+      "w": 279,
       "h": 320,
-      "px": 161,
+      "px": 159,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 285,
-      "y": 9,
-      "w": 291,
-      "h": 316,
-      "px": 162,
-      "py": 316
+      "x": 281,
+      "y": 5,
+      "w": 279,
+      "h": 315,
+      "px": 158,
+      "py": 315
      },
      {
-      "x": 578,
-      "y": 8,
-      "w": 291,
-      "h": 317,
-      "px": 163,
-      "py": 317
+      "x": 562,
+      "y": 5,
+      "w": 275,
+      "h": 315,
+      "px": 154,
+      "py": 315
      }
     ],
     "jump": [
      {
-      "x": 871,
-      "y": 18,
-      "w": 291,
-      "h": 307,
-      "px": 155,
-      "py": 307
+      "x": 839,
+      "y": 19,
+      "w": 280,
+      "h": 301,
+      "px": 142,
+      "py": 301
      }
     ],
     "cast": [
      {
-      "x": 1164,
-      "y": 2,
-      "w": 318,
-      "h": 323,
-      "px": 160,
-      "py": 323
+      "x": 1121,
+      "y": 4,
+      "w": 306,
+      "h": 316,
+      "px": 148,
+      "py": 316
      }
     ],
     "hurt": [
      {
-      "x": 1484,
-      "y": 0,
-      "w": 284,
-      "h": 325,
-      "px": 169,
-      "py": 325
+      "x": 1429,
+      "y": 13,
+      "w": 268,
+      "h": 307,
+      "px": 155,
+      "py": 307
      }
     ]
    },
    "tiles": 1.2,
    "facing": "right",
    "hue": 26,
-   "hueShare": 0.897,
+   "hueShare": 0.918,
    "colors": [
-    "#f5cb97",
-    "#975b34",
-    "#381908",
-    "#b87745",
-    "#c74a34"
+    "#ecc798",
+    "#a5663c",
+    "#381c0a",
+    "#79482a",
+    "#54687a"
    ],
    "roles": [
     "npc",
@@ -115,10 +115,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_sparrow_courier#0",
+    "sheet": "fb_folk_sparrow_courier#1",
     "batch": "fb_folk_regional"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:30:19.116Z"
+ "finishedAt": "2026-12-14T07:51:41.199Z"
 }

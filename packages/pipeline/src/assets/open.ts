@@ -231,6 +231,15 @@ const OWN_ART_KINDS = new Set(["food", "seed", "armor", "note", "collectible"]);
 
 const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_shot", "ranged_charge"]);
 
+/**
+ * A thrown bomb in the hand shows its item icon (a bomb, a pot, a keg; role `thrown_bomb`), in every
+ * kind of game: the held-weapon art is swords, staffs and guns, and whichever ranked first stood in.
+ */
+export function refineThrown(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
+  const bombs = new Set(spec.weapons.filter((w) => w.kind === "thrown_bomb").map((w) => slot.weapon(w.id)));
+  return bombs.size ? needs.map((n) => (bombs.has(n.key) ? ({ ...n, prefer: ["thrown_bomb"], steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed) : n)) : needs;
+}
+
 /** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
 export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   if (!isOpenWorld(spec)) return needs;
@@ -252,7 +261,7 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
       // The weapon art has nothing thrown: a firebomb or grenade in the wheel shows its item icon, not whichever weapon ranks first.
-      if (head === "weapon" && w.kind === "thrown_bomb") return { ...n, prefer: ["thrown_bomb"], steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
+      if (head === "weapon" && w.kind === "thrown_bomb") return n; // refineThrown has given it its bomb icon
       if (!gun) return n;
       const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
       return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };

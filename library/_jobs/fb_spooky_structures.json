@@ -1,7 +1,7 @@
 {
  "job": "fb_spooky_structures",
  "group": "fb_spooky",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -29,30 +29,30 @@
     "haunted"
    ],
    "file": "prop/haunted/prop_haunted_hollow_tree_hut.webp",
-   "w": 513,
+   "w": 488,
    "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 513,
+      "w": 488,
       "h": 640,
-      "px": 257,
+      "px": 244,
       "py": 640
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 14,
-   "hueShare": 0.27,
+   "hue": 15,
+   "hueShare": 0.515,
    "colors": [
-    "#483946",
-    "#685558",
-    "#271d24",
-    "#887577",
-    "#a89696"
+    "#483539",
+    "#775957",
+    "#2a1716",
+    "#987667",
+    "#b89578"
    ],
    "solid": {
     "w": 0.9,
@@ -64,7 +64,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_spooky_structures#0",
+    "sheet": "fb_spooky_structures#1",
     "batch": "fb_spooky"
    }
   },
@@ -92,16 +92,16 @@
     "haunted"
    ],
    "file": "prop/haunted/prop_haunted_forest_shrine.webp",
-   "w": 514,
+   "w": 503,
    "h": 640,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 514,
+      "w": 503,
       "h": 640,
-      "px": 257,
+      "px": 252,
       "py": 640
      }
     ]
@@ -109,13 +109,13 @@
    "tiles": 5,
    "facing": "front",
    "hue": 35,
-   "hueShare": 0.216,
+   "hueShare": 0.349,
    "colors": [
-    "#675759",
-    "#463b46",
-    "#887678",
-    "#29242a",
-    "#a9938a"
+    "#584856",
+    "#776669",
+    "#372b37",
+    "#998479",
+    "#766839"
    ],
    "solid": {
     "w": 0.9,
@@ -127,10 +127,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_spooky_structures#0",
+    "sheet": "fb_spooky_structures#1",
     "batch": "fb_spooky"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:34:32.649Z"
+ "finishedAt": "2026-12-14T08:00:51.583Z"
 }

@@ -1,7 +1,7 @@
 {
  "job": "fb_walk_hen",
  "group": "fb_animals_walk",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -30,14 +30,14 @@
     "suburbs"
    ],
    "file": "creature/crt_hen_w.webp",
-   "w": 505,
+   "w": 484,
    "h": 200,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 167,
+      "w": 161,
       "h": 200,
       "px": 82,
       "py": 200
@@ -45,33 +45,33 @@
     ],
     "walk": [
      {
-      "x": 169,
-      "y": 2,
-      "w": 167,
-      "h": 198,
-      "px": 81,
-      "py": 198
+      "x": 163,
+      "y": 3,
+      "w": 160,
+      "h": 197,
+      "px": 84,
+      "py": 197
      },
      {
-      "x": 338,
-      "y": 2,
-      "w": 167,
-      "h": 198,
-      "px": 88,
-      "py": 198
+      "x": 325,
+      "y": 1,
+      "w": 159,
+      "h": 199,
+      "px": 92,
+      "py": 199
      }
     ]
    },
    "tiles": 0.5,
    "facing": "right",
-   "hue": 22,
-   "hueShare": 0.998,
+   "hue": 24,
+   "hueShare": 0.999,
    "colors": [
-    "#b65927",
-    "#873b1b",
-    "#d98747",
-    "#4a2308",
-    "#e8a566"
+    "#b76a35",
+    "#57270a",
+    "#884825",
+    "#d6965a",
+    "#d48a29"
    ],
    "roles": [
     "animal",
@@ -87,10 +87,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_walk_hen#0",
+    "sheet": "fb_walk_hen#1",
     "batch": "fb_animals_walk"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:33:31.803Z"
+ "finishedAt": "2026-12-14T07:58:43.033Z"
 }

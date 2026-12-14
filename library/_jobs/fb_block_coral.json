@@ -1,7 +1,7 @@
 {
  "job": "fb_block_coral",
  "group": "fb_blocks",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -40,14 +40,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 9,
-   "hueShare": 0.999,
+   "hue": 12,
+   "hueShare": 1,
    "colors": [
-    "#f88877",
-    "#e76859",
-    "#faa796",
-    "#b95747",
-    "#fac9b5"
+    "#fa957a",
+    "#fdb498",
+    "#f67959",
+    "#c86758",
+    "#a74b46"
    ],
    "roles": [
     "block",
@@ -58,11 +58,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_block_coral#0",
+    "sheet": "fb_block_coral#1",
     "batch": "fb_blocks"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:32:32.651Z"
+ "finishedAt": "2026-12-14T08:00:01.371Z"
 }

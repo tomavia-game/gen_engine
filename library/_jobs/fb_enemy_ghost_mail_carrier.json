@@ -1,7 +1,7 @@
 {
  "job": "fb_enemy_ghost_mail_carrier",
  "group": "fb_enemies",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -35,64 +35,64 @@
     "ruins"
    ],
    "file": "enemy/enm_ghost_mail_carrier.webp",
-   "w": 1575,
+   "w": 1379,
    "h": 259,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 228,
+      "w": 200,
       "h": 259,
-      "px": 91,
+      "px": 98,
       "py": 259
      }
     ],
     "walk": [
      {
-      "x": 230,
-      "y": 41,
-      "w": 309,
-      "h": 218,
-      "px": 168,
-      "py": 218
+      "x": 202,
+      "y": 35,
+      "w": 243,
+      "h": 224,
+      "px": 156,
+      "py": 224
      },
      {
-      "x": 541,
-      "y": 33,
-      "w": 242,
-      "h": 226,
-      "px": 117,
-      "py": 226
+      "x": 447,
+      "y": 35,
+      "w": 214,
+      "h": 224,
+      "px": 136,
+      "py": 224
      }
     ],
     "tell": [
      {
-      "x": 785,
-      "y": 9,
-      "w": 230,
-      "h": 250,
-      "px": 98,
-      "py": 250
+      "x": 663,
+      "y": 8,
+      "w": 209,
+      "h": 251,
+      "px": 118,
+      "py": 251
      }
     ],
     "attack": [
      {
-      "x": 1017,
-      "y": 66,
-      "w": 309,
-      "h": 193,
-      "px": 218,
-      "py": 193
+      "x": 874,
+      "y": 53,
+      "w": 265,
+      "h": 206,
+      "px": 156,
+      "py": 206
      }
     ],
     "hurt": [
      {
-      "x": 1328,
+      "x": 1141,
       "y": 25,
-      "w": 247,
+      "w": 238,
       "h": 234,
-      "px": 113,
+      "px": 124,
       "py": 234
      }
     ]
@@ -100,13 +100,13 @@
    "tiles": 1.1,
    "facing": "right",
    "hue": 23,
-   "hueShare": 0.286,
+   "hueShare": 0.226,
    "colors": [
-    "#2a1a14",
-    "#584956",
-    "#877779",
-    "#a99994",
-    "#c6b5a9"
+    "#271916",
+    "#978888",
+    "#776c73",
+    "#483b45",
+    "#b4a49c"
    ],
    "roles": [
     "spirit",
@@ -118,10 +118,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_enemy_ghost_mail_carrier#0",
+    "sheet": "fb_enemy_ghost_mail_carrier#1",
     "batch": "fb_enemies"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:29:56.479Z"
+ "finishedAt": "2026-12-14T07:58:19.159Z"
 }

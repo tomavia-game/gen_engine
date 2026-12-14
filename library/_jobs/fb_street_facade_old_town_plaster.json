@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_old_town_plaster",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_old_town_plaster",
+   "kind": "texture",
+   "name": "Old Town Plaster Facade",
+   "tags": [
+    "old",
+    "town",
+    "plaster",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "city",
+    "wall",
+    "building",
+    "storey",
+    "townhouse",
+    "green",
+    "house",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for city: an old town house wall: one storey of warm cream plaster with one tall sash window with a stone sill and painted green shutters.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_fb_facade_old_town_plaster.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.808,
+   "colors": [
+    "#edd3a9",
+    "#9aa683",
+    "#c9b797",
+    "#77856c",
+    "#5b6b5a"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "plaster",
+    "townhouse",
+    "old"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_old_town_plaster#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T08:01:01.290Z"
+}

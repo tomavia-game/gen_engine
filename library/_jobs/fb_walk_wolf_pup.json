@@ -1,7 +1,7 @@
 {
  "job": "fb_walk_wolf_pup",
  "group": "fb_animals_walk",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -29,48 +29,48 @@
     "mountain"
    ],
    "file": "creature/crt_wolf_pup_w.webp",
-   "w": 1054,
+   "w": 920,
    "h": 300,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 347,
+      "w": 300,
       "h": 300,
-      "px": 157,
+      "px": 139,
       "py": 300
      }
     ],
     "walk": [
      {
-      "x": 349,
-      "y": 1,
-      "w": 351,
-      "h": 299,
-      "px": 177,
-      "py": 299
+      "x": 302,
+      "y": 6,
+      "w": 303,
+      "h": 294,
+      "px": 154,
+      "py": 294
      },
      {
-      "x": 702,
-      "y": 1,
-      "w": 352,
-      "h": 299,
-      "px": 177,
-      "py": 299
+      "x": 607,
+      "y": 2,
+      "w": 313,
+      "h": 298,
+      "px": 143,
+      "py": 298
      }
     ]
    },
    "tiles": 0.7,
    "facing": "right",
-   "hue": 27,
-   "hueShare": 0.684,
+   "hue": 28,
+   "hueShare": 0.876,
    "colors": [
-    "#97857a",
-    "#f1dabc",
-    "#563926",
-    "#d5b89a",
-    "#7a6a64"
+    "#988577",
+    "#e7cba8",
+    "#c7a888",
+    "#7a6b63",
+    "#482b14"
    ],
    "roles": [
     "animal",
@@ -85,10 +85,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_walk_wolf_pup#0",
+    "sheet": "fb_walk_wolf_pup#1",
     "batch": "fb_animals_walk"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:34:01.896Z"
+ "finishedAt": "2026-12-14T07:59:03.874Z"
 }
