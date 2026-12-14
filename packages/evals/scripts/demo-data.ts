@@ -199,7 +199,7 @@ const SUITES: DemoSuite[] = [
     reps: 3,
     info: {
       id: "games", title: "Whole games", subjectKind: "lineup",
-      about: "Each line-up of three text models writes five whole games from fixed prompts, through the same pipeline the site uses, with images off. The numbers come from what the pipeline reports.",
+      about: "Each line-up of three text models writes whole games from five fixed prompts, through the same pipeline the site uses, with images off. The numbers come from what the pipeline reports.",
       items: items("games"),
       metrics: [
         ...COMMON_METRICS,

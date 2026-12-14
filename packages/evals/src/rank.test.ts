@@ -90,3 +90,41 @@ describe("placeOf", () => {
     expect(placeOf(entries, lower, "zz")).toBeNull();
   });
 });
+
+describe("item sets, estimated prices and subjects never ranked", () => {
+  const keyed = (mean: number, itemsKey: string | undefined): Stat => ({ ...st(mean), ...(itemsKey ? { items: 9, itemsKey } : {}) });
+
+  it("never ranks two runs measured on different sets of items together", () => {
+    const entries = [run("nine", keyed(1, "aaa")), run("fifteen", keyed(0.5, "bbb")), run("nine-too", keyed(2, "aaa"))];
+    const r = rankMetric(entries, lower);
+    // The newest run ("nine-too") sets the item set.
+    expect(ids(r.ranked)).toEqual(["nine", "nine-too"]);
+    expect(r.unranked.map((x) => [x.entry.id, x.reason])).toEqual([["fifteen", UNRANKED.items]]);
+    expect(UNRANKED.items).toBe("measured on a different set of items");
+  });
+
+  it("treats a Stat without itemsKey as an unknown set: ranked only beside others without one", () => {
+    const r = rankMetric([run("old", st(1)), run("new", keyed(2, "aaa"))], lower);
+    expect(ids(r.ranked)).toEqual(["new"]);
+    expect(r.unranked.map((x) => [x.entry.id, x.reason])).toEqual([["old", UNRANKED.items]]);
+    expect(ids(rankMetric([run("x", st(1)), run("y", st(2))], lower).ranked)).toEqual(["x", "y"]);
+  });
+
+  it("keeps a run whose price is an estimate out of every dollars rank, and only those", () => {
+    const entries = [run("listed", st(2)), run("guessed", st(1), { usdEstimated: true })];
+    const usd = rankMetric(entries, { id: "m", better: "lower", unit: "usd" });
+    expect(ids(usd.ranked)).toEqual(["listed"]);
+    expect(usd.unranked.map((x) => [x.entry.id, x.reason])).toEqual([["guessed", UNRANKED.estimate]]);
+    expect(UNRANKED.estimate).toBe("its price is an estimate");
+    expect(ids(rankMetric(entries, { id: "m", better: "lower", unit: "share" }).ranked)).toEqual(["guessed", "listed"]);
+  });
+
+  it("leaves a subject in notRankedFor out with the metric's own reason, and does not let it set the item set", () => {
+    const metric = { id: "m", better: "higher" as const, notRankedFor: ["labeller"], notRankedWhy: "it wrote these labels" };
+    const entries = [run("a", keyed(0.9, "aaa"), { subject: { id: "model-a" } }), run("b", keyed(0.95, "aaa"), { subject: { id: "model-b" } }), run("c", keyed(0.99, "zzz"), { subject: { id: "labeller" } })];
+    const r = rankMetric(entries, metric);
+    expect(ids(r.ranked)).toEqual(["b", "a"]);
+    expect(r.unranked.map((x) => [x.entry.id, x.reason])).toEqual([["c", "it wrote these labels"]]);
+    expect(placeOf(entries, metric, "c")).toEqual({ reason: "it wrote these labels" });
+  });
+});

@@ -7,15 +7,14 @@
  * workflow's artifact). The count is read the way the suite reads it (collect.ts, changesOf): the
  * record's `changes` when it kept them, else its "changed: " notes. Each shipped item gets the
  * column only when its record is found and matches the item (same ok, seconds and dollars); a failed
- * item reports none, as in a fresh run. The summary is recomputed with the runner's own summariseWith
+ * item reports none, as in a fresh run. The summary is recomputed with the runner's own summariseSuite
  * and the script refuses to write when any other number, item or the items' order would change.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { EvalRun, type EvalItem } from "../src/record";
-import { metricsOf } from "../src/catalogue";
-import { summariseWith } from "../src/summary";
+import { summariseSuite } from "../src/catalogue";
 import { changesOf } from "../src/suites/games/collect";
 import type { GameRaw } from "../src/suites/games/raw";
 
@@ -63,7 +62,7 @@ for (const it of run.items) {
 
 const changed = done.length > 0;
 if (changed) {
-  run.summary = summariseWith(metricsOf("games"), run.items);
+  run.summary = summariseSuite("games", run.items);
   const fromNotes = done.filter((d) => d.endsWith("(from notes)")).length;
   const failed = run.items.filter((i) => !i.ok).length;
   const missing = skipped.filter((s) => !s.includes("failed (")).map((s) => s.split(":")[0]);

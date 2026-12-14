@@ -18,13 +18,16 @@ import { loadProductCheck, measureEdit } from "./edit-measure";
 import { sampleWebp } from "./measure";
 import { syntheticEdit } from "./synthetic";
 
-/** Thin parts gained (limbGain) from which an edit is flagged `limbSuspect`; see the suite's limits. */
+/**
+ * Thin parts gained (limbGain) from which an edit is flagged `limbSuspect`; see the suite's limits. A noisy hint, not
+ * a verdict: the flag stays on each item and repetition and is never summed into a per-item or per-model verdict.
+ */
 export const LIMB_SUSPECT = 2;
 
 const frozen: Clock = { now: () => 0, sleep: async () => {} };
 
 /** Validity columns of an edit that produced no picture. */
-const FAILED = { checksPassed: 0, editsPassed: 0, backgroundOk: 0, sliceOk: 0, boundsOk: 0, usablePerImage: 0 };
+const FAILED = { checksPassed: 0, editsPassed: 0, keptBase: 0, backgroundOk: 0, sliceOk: 0, boundsOk: 0, usablePerImage: 0 };
 
 export async function runEdit(ctx: SuiteContext, edit: Edit, rep: number): Promise<ItemOutcome> {
   const model = ctx.subject.models.model!;
@@ -61,7 +64,8 @@ export async function runEdit(ctx: SuiteContext, edit: Edit, rep: number): Promi
     return { ok: false, usd, metrics: { ...FAILED, generationSeconds: seconds }, flags: { ...flags, failure: "unreadable" }, error: `unreadable image: ${(e as Error).message}` };
   }
   const pass = measured.ok ? 1 : 0;
-  const metrics: Record<string, number> = { ...measured.metrics, checksPassed: pass, editsPassed: pass, usablePerImage: pass, generationSeconds: seconds };
+  // keptBase: the measured checks alone (edit.keptBase); usablePerImage and checksPassed keep the item's verdict for old readers.
+  const metrics: Record<string, number> = { ...measured.metrics, checksPassed: pass, editsPassed: pass, keptBase: measured.independentOk ? 1 : 0, usablePerImage: pass, generationSeconds: seconds };
   if (pass) {
     metrics.usdPerUsable = Math.round(usd * 1e6) / 1e6;
     metrics.secondsPerUsable = seconds;

@@ -9,9 +9,15 @@
  *    uncommitted changes. The ranking set is the candidates on the reference's code and library.
  *    A run outside it is listed as not ranked with the reason; a run without those records, or
  *    marked dirty, is never ranked.
- * 3. Inside the set, a run is ranked on the metric only when at least three repetitions reported it
+ * 3. Inside the set, a run is left unranked, with the reason, when the metric's unit is dollars and its price is an
+ *    estimate (`usdEstimated`); when its subject is in the metric's `notRankedFor` (the reason is `notRankedWhy`);
+ *    or when it was measured on another set of items than the reference (below).
+ *    Items: the metric's reference item set is that of the newest run in the set that reports the metric and has
+ *    none of the two reasons before (the reference run of step 2 when it qualifies). A run whose `Stat.itemsKey` differs is not ranked; a Stat without an
+ *    `itemsKey` (a file written before it) is an unknown item set, ranked only beside other Stats without one.
+ * 4. A run is ranked on the metric only when at least three repetitions reported it
  *    (`Stat.reps >= 3`): one or two repetitions say too little about how much a model varies.
- * 4. Ranked runs are ordered by mean in the metric's direction. A row ties with the row above it when
+ * 5. Ranked runs are ordered by mean in the metric's direction. A row ties with the row above it when
  *    their spreads across repetitions ([repMin, repMax]) overlap, and then shares its rank. Ties chain
  *    down the list in this simple way: if B ties A and C ties B, all three share A's rank even when the
  *    spreads of A and C do not overlap. The next untied row takes its position ("1, =1, 3").
@@ -28,8 +34,17 @@ export const UNRANKED = {
   library: "run on a different art library",
   dirty: "run with uncommitted changes",
   direction: "this measure is shown, not ranked",
+  items: "measured on a different set of items",
+  estimate: "its price is an estimate",
 } as const;
-export type UnrankedReason = (typeof UNRANKED)[keyof typeof UNRANKED];
+/** One of `UNRANKED`, or a metric's own `notRankedWhy`. */
+export type UnrankedReason = (typeof UNRANKED)[keyof typeof UNRANKED] | (string & {});
+
+/** What the rule reads of a metric. */
+export type RankMetric = Pick<MetricDef, "id" | "better"> & Partial<Pick<MetricDef, "unit" | "notRankedFor" | "notRankedWhy">>;
+
+/** The reason given for a subject in `notRankedFor` when the metric states none. */
+const NOT_RANKED_DEFAULT = "not ranked on this measure";
 
 /** The fields of an index entry the rule reads. */
 export interface RankEntry {
@@ -39,6 +54,10 @@ export interface RankEntry {
   code?: string;
   library?: string;
   dirty?: boolean;
+  /** True when the run's dollars are an estimate: never ranked on a metric whose unit is "usd". */
+  usdEstimated?: boolean;
+  /** The subject, for a metric's `notRankedFor`. */
+  subject?: { id: string };
   summary: Record<string, Stat>;
 }
 
@@ -82,6 +101,15 @@ export function setReason(e: RankEntry, reference: Ranking<RankEntry>["reference
   return undefined;
 }
 
+/**
+ * The item set a metric is ranked on: the `itemsKey` of the newest eligible run that reports the metric (the
+ * reference run of step 2 when it does). Undefined: an unknown set, as in files written before `itemsKey`.
+ */
+function referenceItems(eligible: RankEntry[], id: string): string | undefined {
+  const newest = [...eligible].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
+  return newest?.summary[id]!.itemsKey;
+}
+
 /** True when two spreads across repetitions overlap (touching ends count as overlapping). */
 export function overlaps(a: Stat, b: Stat): boolean {
   return a.repMin! <= b.repMax! && b.repMin! <= a.repMax!;
@@ -92,17 +120,25 @@ export function overlaps(a: Stat, b: Stat): boolean {
  * left out; runs that do but may not be ranked are returned in `unranked` with the reason, ordered
  * the same way as the ranked rows.
  */
-export function rankMetric<T extends RankEntry>(entries: T[], metric: Pick<MetricDef, "id" | "better">): Ranking<T> {
+export function rankMetric<T extends RankEntry>(entries: T[], metric: RankMetric): Ranking<T> {
   const candidates = entries.filter((e) => e.latest);
   const reference = referenceOf(candidates);
   const dir = metric.better === "lower" ? 1 : -1;
   const order = (a: { entry: T; stat: Stat }, b: { entry: T; stat: Stat }) => dir * (a.stat.mean - b.stat.mean) || a.entry.id.localeCompare(b.entry.id);
   const inSet: { entry: T; stat: Stat }[] = [];
   const unranked: Unranked<T>[] = [];
-  for (const entry of candidates) {
-    const stat = entry.summary[metric.id];
-    if (!stat || !Number.isFinite(stat.mean)) continue;
-    const reason = metric.better === "none" ? UNRANKED.direction : setReason(entry, reference) ?? ((stat.reps ?? 0) < MIN_REPS || stat.repMin === undefined || stat.repMax === undefined ? UNRANKED.reps : undefined);
+  const reporting = candidates.filter((e) => e.summary[metric.id] && Number.isFinite(e.summary[metric.id]!.mean));
+  // Reasons that do not depend on the items; the runs without one set the reference item set.
+  const before = (e: T) => setReason(e, reference)
+    ?? (metric.unit === "usd" && e.usdEstimated ? UNRANKED.estimate : undefined)
+    ?? (e.subject && metric.notRankedFor?.includes(e.subject.id) ? metric.notRankedWhy ?? NOT_RANKED_DEFAULT : undefined);
+  const items = referenceItems(reporting.filter((e) => !before(e)), metric.id);
+  for (const entry of reporting) {
+    const stat = entry.summary[metric.id]!;
+    const reason = metric.better === "none" ? UNRANKED.direction
+      : before(entry)
+      ?? (stat.itemsKey !== items ? UNRANKED.items : undefined)
+      ?? ((stat.reps ?? 0) < MIN_REPS || stat.repMin === undefined || stat.repMax === undefined ? UNRANKED.reps : undefined);
     if (reason) unranked.push({ entry, stat, reason });
     else inSet.push({ entry, stat });
   }
@@ -122,7 +158,7 @@ export function rankMetric<T extends RankEntry>(entries: T[], metric: Pick<Metri
 }
 
 /** One run's place on a metric: its rank among the ranked rows, or why it is not ranked; null when it does not report the metric. */
-export function placeOf<T extends RankEntry>(entries: T[], metric: Pick<MetricDef, "id" | "better">, id: string): { rank: number; tied: boolean; of: number } | { reason: UnrankedReason } | null {
+export function placeOf<T extends RankEntry>(entries: T[], metric: RankMetric, id: string): { rank: number; tied: boolean; of: number } | { reason: UnrankedReason } | null {
   const r = rankMetric(entries, metric);
   const mine = r.ranked.find((x) => x.entry.id === id);
   if (mine) return { rank: mine.rank, tied: mine.tied, of: r.ranked.length };
