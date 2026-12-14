@@ -7,6 +7,8 @@
  *   bundle=<path under dev/>   veh=<vehicle id>   camera=overhead|chase|first   quality=low|high
  *   hour=<0..24>   dist=<tiles from the player>   spot=any|dark|lamp (dark: away from every street
  *   lamp's light; lamp: in the pool of light under one; the player is moved next to the spot)
+ *   r2d=1   the 2D fallback renderer (Renderer2D) instead: no camera to turn, no lamps to look for (spot=any),
+ *           no pair (the script takes the car's mask against `ground()`, the canvas before the car was spawned)
  *
  * window.__strip = { hit(stage), blast(maxFrames, after), advance(steps, every), run(n), freeze(on),
  *   shot(), pair(), screen(), info() }. Images are the whole canvas as RGBA base64 copied right after a render.
@@ -15,6 +17,7 @@ import { NO_INPUT, type BuiltWorld, type GameSpec, type ResolvedAssets, type Sim
 import type { Game } from "@gen/sim";
 import { damageVehicle, spawnVehicle } from "@gen/sim/open/vehicles/index";
 import { Renderer3D } from "../src/render3d";
+import { Renderer2D } from "../src/render2d/Renderer2D";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
 
 type Img = { w: number; h: number; data: string };
@@ -37,6 +40,8 @@ async function main(): Promise<void> {
   const seed = spec.meta.seed ?? 1;
   const world = bundle.world ?? resolveBuildWorld()!(spec, seed);
   const canvas = document.getElementById("c") as HTMLCanvasElement;
+  const r2d = q.get("r2d") === "1";
+  if (r2d) return main2d(spec, world, canvas);
   const r = new Renderer3D();
   const quality = (q.get("quality") as "high" | "low") ?? "low";
   await r.init({ canvas, spec, world, assets: bundle.assets, quality });
@@ -89,17 +94,20 @@ async function main(): Promise<void> {
     const l = ls[0];
     if (l) at = { x: l.x - l.r * 0.45, y: l.y };
   }
-  if (!at)
-    search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 4, d0 + 7, d0 + 11, d0 + 16]) {
+  if (!at) {
+    // The nearest clear spot; `dark`: the least lit clear spot within about 25 tiles (a lit city has few unlit ones).
+    let best = Infinity;
+    for (const rad of [d0, d0 + 1, d0 + 2, d0 + 4, d0 + 7, d0 + 11, d0 + 16, d0 + 20]) {
       for (let k = 0; k < 16; k++) {
         const a = (k * Math.PI) / 8;
         const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
-        if (clear(c.x, c.y) && (spot !== "dark" || lightAt(c.x, c.y) <= 0)) {
-          at = c;
-          break search;
-        }
+        if (!clear(c.x, c.y)) continue;
+        const score = spot === "dark" ? lightAt(c.x, c.y) * 100 + rad * 0.01 : rad;
+        if (score < best) (best = score), (at = c);
       }
+      if (at && spot !== "dark") break;
     }
+  }
   if (!at) throw new Error(`no ${spot} spot near the player`);
   // The player stands d0 from the car on clear ground (moved there when the spot is not d0 away).
   if (Math.abs(Math.hypot(at.x - pe.x, at.y - pe.y) - d0) > 0.5) {
@@ -229,6 +237,135 @@ async function main(): Promise<void> {
       inSim: !!sim.byId.get(v.id), hour: sim.state.open?.clock?.hour, spot, light: +lightAt(v.x, v.y).toFixed(2), lampsLoaded: lamps().length,
       calls: r.info.calls, tick: sim.state.tick,
     })) as never,
+  };
+  window.__ready = true;
+}
+
+/**
+ * The same flow on the 2D fallback renderer: the car spawned beside the player (whom the 2D camera follows)
+ * and damaged in the sim; `ground()` is the canvas before the car was spawned (the world frozen since).
+ */
+async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasElement): Promise<void> {
+  const bundle = (await (await fetch(`./${q.get("bundle")}`)).json()) as { assets: ResolvedAssets };
+  const r = new Renderer2D();
+  await r.init({ canvas, spec: { ...spec, meta: { ...spec.meta, render: "2d" as const } }, world, assets: bundle.assets, quality: (q.get("quality") as "high" | "low") ?? "low" });
+  r.resize(canvas.clientWidth, canvas.clientHeight, 1);
+  const sim = resolveCreateSim()!({ spec, world, seed: spec.meta.seed ?? 1, autostart: true }) as unknown as Game;
+  sim.inject({ noTutorial: true, godMode: true, hour: num("hour", 13) });
+  let frozen = false;
+  let extra = 0;
+  const seen: SimEvent[] = [];
+  const state = () => ({ ...sim.state, tick: sim.state.tick + extra });
+  const frame = (dt = 1 / 60) => {
+    if (frozen) extra++;
+    else sim.step(NO_INPUT);
+    const ev = sim.drainEvents();
+    seen.push(...ev);
+    r.frame(state(), ev, 1, dt);
+    return ev;
+  };
+  for (let i = 0; i < 60; i++) frame();
+  const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
+  const clear = (x: number, y: number) => {
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (sim.solidAt(x + i * 1.1, y + j * 1.1)) return false;
+    return true;
+  };
+  const d0 = num("dist", 3);
+  let at: { x: number; y: number } | null = null;
+  search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 3]) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8;
+      const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
+      if (clear(c.x, c.y)) {
+        at = c;
+        break search;
+      }
+    }
+  }
+  if (!at) throw new Error("no clear spot near the player");
+  frozen = true;
+  const copy = (): Img => {
+    const cv = document.createElement("canvas");
+    cv.width = canvas.width;
+    cv.height = canvas.height;
+    const g = cv.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(canvas, 0, 0);
+    const u = g.getImageData(0, 0, cv.width, cv.height).data;
+    let bin = "";
+    for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000));
+    return { w: cv.width, h: cv.height, data: btoa(bin) };
+  };
+  frame();
+  const ground = copy();
+  const cars = (spec.vehicles ?? []).filter((v) => v.kind === "car");
+  const ref = cars.find((v) => v.id === q.get("veh"))?.id ?? cars[0]!.id;
+  const heading = 0.5;
+  const v = spawnVehicle(sim, ref, at.x, at.y, { dir: heading })!;
+  v.dir = heading;
+  sim.syncViews();
+  for (let i = 0; i < 30; i++) frame();
+  const mine = (e: SimEvent) => e.t === "destruct" && e.id === v.id;
+  window.__strip = {
+    hit: ((stage: "dented" | "smoking" | "burning") => {
+      const share = stage === "dented" ? 0.5 : stage === "smoking" ? 0.2 : 0;
+      const before = seen.length;
+      damageVehicle(sim, v, v.hp - Math.floor(v.maxHp * share), 0, "shot");
+      sim.syncViews();
+      frame();
+      return seen.slice(before).filter(mine);
+    }) as never,
+    blast: ((maxFrames: number, after: number) => {
+      frozen = false;
+      for (let i = 0; i < maxFrames; i++) {
+        const ev = frame();
+        const d = ev.find((e) => mine(e) && (e as { stage: string }).stage === "wreck");
+        if (!d) continue;
+        const ex = ev.find((e) => e.t === "explosion" && (e as { source?: number }).source === v.id);
+        const shots = [copy()];
+        for (let k = 0; k < after; k++) {
+          frame();
+          shots.push(copy());
+        }
+        frozen = true;
+        return { frame: i, tick: sim.state.tick, event: d, explosion: !!ex, shots };
+      }
+      frozen = true;
+      return null;
+    }) as never,
+    advance: ((steps: number, every: number) => {
+      frozen = false;
+      let ev: SimEvent[] = [];
+      for (let i = 1; i <= steps; i++) {
+        sim.step(NO_INPUT);
+        const e = sim.drainEvents();
+        seen.push(...e);
+        ev.push(...e);
+        if (i % every === 0 || i === steps) {
+          r.frame(state(), ev, 1, every / 60);
+          ev = [];
+        }
+      }
+      frozen = true;
+      return seen.filter(mine).map((e) => (e as { stage: string }).stage);
+    }) as never,
+    run: ((n: number) => {
+      for (let i = 0; i < n; i++) frame();
+    }) as never,
+    freeze: ((on: boolean) => {
+      frozen = on;
+    }) as never,
+    shot: (() => {
+      frame();
+      return copy();
+    }) as never,
+    pair: (() => null) as never,
+    ground: (() => ground) as never,
+    screen: (() => {
+      const c = r.worldToScreen(v.x, v.y);
+      const p = r.worldToScreen(v.x + 1.6, v.y);
+      return { x: c.x, y: c.y, half: Math.max(8, Math.abs(p.x - c.x)), w: canvas.width, h: canvas.height };
+    }) as never,
+    info: (() => ({ veh: ref, id: v.id, at: { x: v.x, y: v.y }, heading, hp: v.hp, alive: v.alive && !v.gone, inSim: !!sim.byId.get(v.id), tick: sim.state.tick, renderer: "2d" })) as never,
   };
   window.__ready = true;
 }
