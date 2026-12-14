@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_security_trooper",
+ "group": "fb_foes_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_security_trooper",
+   "kind": "enemy",
+   "name": "Security Trooper",
+   "tags": [
+    "security",
+    "trooper",
+    "enemy",
+    "scifi",
+    "shooter",
+    "guard",
+    "soldier",
+    "gun",
+    "armoured",
+    "orange",
+    "teal",
+    "grey",
+    "adult",
+    "colony"
+   ],
+   "desc": "A scifi enemy, an adult colony security trooper in teal and grey padded armour and an orange visor helmet holding a blaster rifle; suits the shooter, guard archetypes.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "enemy/enm_fb_security_trooper.webp",
+   "w": 1256,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 163,
+      "h": 304,
+      "px": 57,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 165,
+      "y": 6,
+      "w": 193,
+      "h": 298,
+      "px": 91,
+      "py": 298
+     },
+     {
+      "x": 360,
+      "y": 9,
+      "w": 195,
+      "h": 295,
+      "px": 106,
+      "py": 295
+     }
+    ],
+    "tell": [
+     {
+      "x": 557,
+      "y": 13,
+      "w": 222,
+      "h": 291,
+      "px": 92,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 781,
+      "y": 21,
+      "w": 284,
+      "h": 283,
+      "px": 101,
+      "py": 283
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1067,
+      "y": 9,
+      "w": 189,
+      "h": 295,
+      "px": 50,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.661,
+   "colors": [
+    "#584739",
+    "#37271a",
+    "#786756",
+    "#4b635b",
+    "#c5a989"
+   ],
+   "roles": [
+    "humanoid",
+    "security",
+    "soldier",
+    "gun",
+    "armoured",
+    "scifi",
+    "shooter",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_security_trooper#0",
+    "batch": "fb_foes_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:42.423Z"
+}

@@ -14,6 +14,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
+import { SETTINGS, settingOf } from "./setting";
 import type { SlotNeed } from "./slots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -27,6 +28,10 @@ export interface PoolStep {
 export interface OpenNeed extends SlotNeed {
   /** Where to look, in order; the first non-empty step is the pool. */
   steps?: PoolStep[];
+  /** A pool of its own, tried before the steps (the art of a named place: its kind's set pieces and the biome's buildings together). */
+  pool?: (a: Asset) => boolean;
+  /** Roles that rule an asset out of every step, while any other asset answers it (another setting's set pieces). */
+  avoid?: string[];
   /** Target hue in degrees for the asset's dominant colour (vehicle paint). */
   paint?: number;
 }
@@ -65,9 +70,17 @@ export function paintHue(tags: string): number | undefined {
 
 /** The first non-empty pool among a need's steps. Wrecks only answer steps that ask for them. */
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
+  if (need.pool) {
+    const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a));
+    if (own.length) return own;
+  }
   for (const s of need.steps ?? []) {
     const wreck = s.roles.includes("wreck");
     const pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    // A frontier depot tagged for farmland is not a medieval kingdom's landmark: leave out what belongs to
+    // another setting unless the step has nothing else.
+    const fit = need.avoid?.length ? pool.filter((a) => !a.roles.some((r) => need.avoid!.includes(r))) : pool;
+    if (fit.length) return fit;
     if (pool.length) return pool;
   }
   return [];
@@ -83,13 +96,20 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const city = spec.open!.family === "city" || spec.open!.family === "both";
   const regionBiome = new Map(spec.regions.map((r) => [r.id, r.biome]));
   const startBiome = regionBiome.get(spec.start);
+  // The themed sets (feedback round) carry their setting as a role. Preferring it changes nothing
+  // for art without such a role, so a game whose setting has no art of its own resolves as before.
+  const setting = settingOf(spec);
+  const themed = setting && setting !== "modern" ? setting : undefined;
+  const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
 
   for (const v of vehicles) {
     const roles = [v.kind];
     out.push(need({
       key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, world: false, group: "vehicle",
-      prefer: [v.kind, ...(v.siren ? ["siren", "police"] : [])], paint: paintHue(v.look.tags),
+      prefer: [v.kind, ...(v.siren ? ["siren", "police"] : []), ...(setting ? [setting] : [])], paint: paintHue(v.look.tags),
       steps: [{ roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
+      // A dog sled is a cart only in the snow, an outrigger a boat only in the tropics.
+      avoid: ["snow", "tropical", "scifi"].filter((x) => x !== setting),
     }));
   }
   const classes = new Set(vehicles.map((v) => WRECK_CLASS[v.kind]).filter((c): c is "car" | "heavy" | "bike" => !!c));
@@ -99,7 +119,10 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;
     out.push(need({
       key: slot.ped(p.id), kind: "character", text: `${p.name} ${p.look.tags}`, biome, world: false, group: "ped",
-      prefer: city ? ["civilian", "modern"] : ["npc"], steps: [{ roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }],
+      // A frontier or medieval world played as a city game (law, a wanted level) walks its own townsfolk, not commuters.
+      prefer: city ? ["civilian", themed ?? "modern"] : ["npc", ...(themed ? ["civilian", themed] : [])],
+      // The setting's townsfolk are preferred, not required: "Village Child" is still the child. Another setting's folk stay out.
+      steps: [{ roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }], avoid: otherSettings,
     }));
   }
 
@@ -139,17 +162,43 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // so a deer named as a pet still gets the deer and a tame pony a riding animal over a wild one.
   for (const c of fleshTables(spec).creatures) {
     const biome = regionBiome.get(c.regions[0] ?? "") ?? startBiome;
-    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal"] }));
+    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal", "animated"],
+      // What swims is drawn by a fish: a carp never shows as a rooster because both are "golden".
+      ...(c.kind === "fish" ? { steps: [{ roles: ["fish"] }, { roles: ["animal"] }] } : {}) }));
   }
 
   for (const r of spec.regions) {
     if (r.layout !== "top_open") continue;
     for (const l of r.landmarks) {
       if (!l.poi) continue;
+      // A named sight is looked up by its name among everything that stands in the biome (the farm's windmill,
+      // the forest's great oak), with sights made as such (statues, fountains) and the game's setting preferred.
       const steps: PoolStep[] = l.poi === "landmark"
         ? [{ roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] }]
-        : [{ roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] }];
-      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure"], steps }));
+        : [
+          // The setting's own piece for this biome, then the setting's piece anywhere (a medieval capital is
+          // biome `city`, whose own pieces are modern; a pirate port is biome `harbor`); then as before.
+          ...(setting ? [{ roles: ["poi", l.poi, setting], biome: r.biome }] : []),
+          ...(setting ? [{ roles: ["poi", l.poi, setting] }] : []),
+          { roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] },
+        ];
+      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure", ...(setting ? [setting] : [])], steps, avoid: otherSettings }));
+      // The place's own picture (`landmark:<id>`, which the 3D renderer puts on the wall with the door) is looked
+      // up by its name among the set pieces of its kind and the biome's own buildings together: "Hilde's Barn"
+      // finds the farm's barn, "The Rusty Anchor" a hangout. Never another setting's piece, never block art.
+      const kind = l.poi;
+      out.push(need({
+        key: slot.landmark(l.id), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, steps, avoid: otherSettings,
+        // A kind of place leans on its kind's set pieces; a sight is found by its name.
+        prefer: [kind, ...(kind === "landmark" ? [] : ["poi"]), ...(setting ? [setting] : []), "structure"],
+        pool: (a) => {
+          if (a.roles.includes("block") || a.roles.some((x) => otherSettings.includes(x as never))) return false;
+          const here = a.biomes.includes(r.biome);
+          // A sight belongs to its biome; a kind of place also comes from the game's setting wherever the district lies, or from the pieces made for no biome.
+          if (a.roles.includes("poi")) return a.roles.includes(kind) && (here || (kind !== "landmark" && (a.biomes.length === 0 || (!!setting && a.roles.includes(setting)))));
+          return here && a.roles.includes("structure");
+        },
+      }));
     }
     const style = r.district?.style ?? "wilds";
     const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(SETTLED.has(style) ? ["facade", "roof"] : [])];
@@ -161,7 +210,9 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
         { roles: [part] },
       ];
-      out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps }));
+      out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps,
+        // Facades drawn as one clean storey (role `storey`) before the older ones, whose seam repair left a faint second row of windows.
+        ...(part === "facade" ? { prefer: ["storey"] } : {}) }));
     }
   }
   return dedupe(out);
@@ -185,10 +236,22 @@ const OWN_ART_KINDS = new Set(["food", "seed", "armor", "note", "collectible"]);
 
 const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_shot", "ranged_charge"]);
 
+/**
+ * A thrown bomb in the hand shows its item icon (a bomb, a pot, a keg; role `thrown_bomb`), in every
+ * kind of game: the held-weapon art is swords, staffs and guns, and whichever ranked first stood in.
+ */
+export function refineThrown(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
+  const bombs = new Set(spec.weapons.filter((w) => w.kind === "thrown_bomb").map((w) => slot.weapon(w.id)));
+  return bombs.size ? needs.map((n) => (bombs.has(n.key) ? ({ ...n, prefer: ["thrown_bomb"], steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed) : n)) : needs;
+}
+
 /** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
 export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   if (!isOpenWorld(spec)) return needs;
   const city = spec.open!.family === "city" || spec.open!.family === "both";
+  const setting = settingOf(spec);
+  // People of the game's setting; in a city game with no themed setting, the modern cast as before.
+  const cast = setting && setting !== "modern" ? setting : city ? "modern" : undefined;
   const weapons = new Map(spec.weapons.map((w) => [w.id, w]));
   const items = new Map(spec.items.map((i) => [i.id, i]));
   const enemies = new Map([...spec.enemies, ...spec.bosses].map((e) => [e.id, e.look.tags]));
@@ -203,7 +266,7 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
       // The weapon art has nothing thrown: a firebomb or grenade in the wheel shows its item icon, not whichever weapon ranks first.
-      if (head === "weapon" && w.kind === "thrown_bomb") return { ...n, steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
+      if (head === "weapon" && w.kind === "thrown_bomb") return n; // refineThrown has given it its bomb icon
       if (!gun) return n;
       const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
       return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
@@ -224,14 +287,15 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (kind === "weapon") {
         const w = weapons.get(i.ref);
         // A gun to pick up or buy shows the gun: the item icons hold ammunition for guns, not the guns themselves.
-        if (w && GUN_KINDS.has(w.kind)) {
+        // Only for weapons whose words name a gun: a bow, a sling or a harpoon keeps its own icon.
+        if (w && GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""} ${i.name}`.toLowerCase())) {
           const sub = gunRole(`${w.name} ${w.look?.tags ?? ""} ${i.name}`);
           return { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind], steps: [...(sub ? [{ kind: "weapon" as const, roles: ["gun", sub] }] : []), { kind: "weapon", roles: ["gun"] }, { roles: [] }] } as OpenNeed;
         }
       }
       return n;
     }
-    if (city && (head === "player" || head === "npc" || head === "enemy")) return { ...n, prefer: [...n.prefer, "modern"] };
+    if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast] };
     return n;
   });
 }

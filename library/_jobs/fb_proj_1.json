@@ -1,0 +1,948 @@
+{
+ "job": "fb_proj_1",
+ "group": "fb_proj",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prj_fuse_bomb_shot",
+   "kind": "projectile",
+   "name": "Fuse Bomb Shot",
+   "tags": [
+    "fuse",
+    "bomb",
+    "shot",
+    "projectile",
+    "fire",
+    "orange",
+    "black",
+    "glowing",
+    "round",
+    "iron",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A round black iron bomb with glowing orange cracks and a short sparking fuse.",
+   "biomes": [],
+   "file": "projectile/prj_fuse_bomb_shot.webp",
+   "w": 160,
+   "h": 128,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "px": 80,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.927,
+   "colors": [
+    "#573529",
+    "#795647",
+    "#37160b",
+    "#997764",
+    "#a6643a"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_fire_pot_shot",
+   "kind": "projectile",
+   "name": "Fire Pot Shot",
+   "tags": [
+    "fire",
+    "pot",
+    "shot",
+    "bomb",
+    "projectile",
+    "round",
+    "clay",
+    "burning",
+    "rag",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A round clay pot with a burning rag fuse trailing embers.",
+   "biomes": [],
+   "file": "projectile/prj_fire_pot_shot.webp",
+   "w": 160,
+   "h": 119,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 119,
+      "px": 80,
+      "py": 60
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.977,
+   "colors": [
+    "#a74a17",
+    "#c96726",
+    "#7a3614",
+    "#481906",
+    "#e48439"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_powder_keg_shot",
+   "kind": "projectile",
+   "name": "Powder Keg Shot",
+   "tags": [
+    "powder",
+    "keg",
+    "shot",
+    "bomb",
+    "projectile",
+    "fire",
+    "round",
+    "wooden",
+    "iron",
+    "bands",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A small round wooden keg with iron bands and a burning fuse.",
+   "biomes": [],
+   "file": "projectile/prj_powder_keg_shot.webp",
+   "w": 160,
+   "h": 130,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 130,
+      "px": 80,
+      "py": 65
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.971,
+   "colors": [
+    "#371606",
+    "#884815",
+    "#c4792a",
+    "#765949",
+    "#4a3329"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_spark_bolt",
+   "kind": "projectile",
+   "name": "Spark Bolt",
+   "tags": [
+    "spark",
+    "bolt",
+    "ember",
+    "projectile",
+    "fire",
+    "orange",
+    "yellow",
+    "gold",
+    "glowing",
+    "shot",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A small glowing orange spark bolt with a yellow core and a gold trail.",
+   "biomes": [],
+   "file": "projectile/prj_spark_bolt.webp",
+   "w": 160,
+   "h": 64,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 64,
+      "px": 80,
+      "py": 32
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 37,
+   "hueShare": 0.925,
+   "colors": [
+    "#f79803",
+    "#d85702",
+    "#fcf9e6",
+    "#fcc817",
+    "#fbf4b8"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_sun_orb_shot",
+   "kind": "projectile",
+   "name": "Sun Orb Shot",
+   "tags": [
+    "sun",
+    "orb",
+    "shot",
+    "projectile",
+    "fire",
+    "gold",
+    "glowing",
+    "golden",
+    "warm",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A big glowing golden sun orb with warm rays.",
+   "biomes": [],
+   "file": "projectile/prj_sun_orb_shot.webp",
+   "w": 160,
+   "h": 140,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 140,
+      "px": 80,
+      "py": 70
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 39,
+   "hueShare": 0.982,
+   "colors": [
+    "#fbb717",
+    "#f78904",
+    "#fcd947",
+    "#fce776",
+    "#d84701"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_fire_flask_shot",
+   "kind": "projectile",
+   "name": "Fire Flask Shot",
+   "tags": [
+    "fire",
+    "flask",
+    "shot",
+    "bottle",
+    "projectile",
+    "orange",
+    "glowing",
+    "spinning",
+    "glass",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A spinning glass flask of glowing orange fire with a cork.",
+   "biomes": [],
+   "file": "projectile/prj_fire_flask_shot.webp",
+   "w": 160,
+   "h": 142,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 142,
+      "px": 80,
+      "py": 71
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.891,
+   "colors": [
+    "#fba705",
+    "#f56701",
+    "#c83604",
+    "#d9b688",
+    "#e78629"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_lava_ball",
+   "kind": "projectile",
+   "name": "Lava Ball",
+   "tags": [
+    "lava",
+    "ball",
+    "magma",
+    "projectile",
+    "fire",
+    "black",
+    "glowing",
+    "cracked",
+    "shot",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A glowing ball of lava with a cracked black crust.",
+   "biomes": [],
+   "file": "projectile/prj_lava_ball.webp",
+   "w": 160,
+   "h": 105,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 105,
+      "px": 80,
+      "py": 53
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.919,
+   "colors": [
+    "#683727",
+    "#c73706",
+    "#885945",
+    "#972808",
+    "#d85816"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "projectile",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_seed_bomb_shot",
+   "kind": "projectile",
+   "name": "Seed Bomb Shot",
+   "tags": [
+    "seed",
+    "bomb",
+    "shot",
+    "projectile",
+    "poison",
+    "green",
+    "brown",
+    "round",
+    "sack",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A round brown sack bomb with green sprouts and a lit string fuse.",
+   "biomes": [],
+   "file": "projectile/prj_seed_bomb_shot.webp",
+   "w": 160,
+   "h": 127,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 127,
+      "px": 80,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.887,
+   "colors": [
+    "#885627",
+    "#c78946",
+    "#683a17",
+    "#48240a",
+    "#dba665"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#90ff70"
+   },
+   "roles": [
+    "projectile",
+    "poison",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_frost_flask_shot",
+   "kind": "projectile",
+   "name": "Frost Flask Shot",
+   "tags": [
+    "frost",
+    "flask",
+    "shot",
+    "projectile",
+    "ice",
+    "blue",
+    "pale",
+    "spinning",
+    "glass",
+    "swirling",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A spinning glass flask swirling with pale blue frost.",
+   "biomes": [],
+   "file": "projectile/prj_frost_flask_shot.webp",
+   "w": 160,
+   "h": 127,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 127,
+      "px": 80,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 207,
+   "hueShare": 0.761,
+   "colors": [
+    "#6a95b7",
+    "#2768b6",
+    "#88b8e8",
+    "#f9fbf9",
+    "#b7d9f4"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "projectile",
+    "ice",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_coin_shot",
+   "kind": "projectile",
+   "name": "Coin Shot",
+   "tags": [
+    "coin",
+    "shot",
+    "gold",
+    "projectile",
+    "physical",
+    "spinning",
+    "short",
+    "glint",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A spinning gold coin with a short glint trail.",
+   "biomes": [],
+   "file": "projectile/prj_coin_shot.webp",
+   "w": 160,
+   "h": 118,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 118,
+      "px": 80,
+      "py": 59
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 36,
+   "hueShare": 0.996,
+   "colors": [
+    "#b86805",
+    "#f6b828",
+    "#974903",
+    "#d8870a",
+    "#672901"
+   ],
+   "roles": [
+    "projectile",
+    "none",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_gear_shot",
+   "kind": "projectile",
+   "name": "Gear Shot",
+   "tags": [
+    "gear",
+    "shot",
+    "cog",
+    "brass",
+    "projectile",
+    "physical",
+    "spinning",
+    "sharp",
+    "teeth",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A spinning brass cog with sharp teeth and a motion trail.",
+   "biomes": [],
+   "file": "projectile/prj_gear_shot.webp",
+   "w": 160,
+   "h": 125,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 125,
+      "px": 80,
+      "py": 63
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.997,
+   "colors": [
+    "#b77826",
+    "#562a09",
+    "#d89935",
+    "#774618",
+    "#956736"
+   ],
+   "roles": [
+    "projectile",
+    "none",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_paper_dart",
+   "kind": "projectile",
+   "name": "Paper Dart",
+   "tags": [
+    "paper",
+    "dart",
+    "letter",
+    "projectile",
+    "physical",
+    "folded",
+    "cream",
+    "faint",
+    "shot",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A folded cream paper dart with faint ink lines.",
+   "biomes": [],
+   "file": "projectile/prj_paper_dart.webp",
+   "w": 160,
+   "h": 83,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 83,
+      "px": 80,
+      "py": 42
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.997,
+   "colors": [
+    "#e5c599",
+    "#aa7438",
+    "#492913",
+    "#d4ab78",
+    "#795637"
+   ],
+   "roles": [
+    "projectile",
+    "none",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_envelope_shot",
+   "kind": "projectile",
+   "name": "Envelope Shot",
+   "tags": [
+    "envelope",
+    "shot",
+    "letter",
+    "mail",
+    "projectile",
+    "physical",
+    "red",
+    "sealed",
+    "cream",
+    "wax",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A sealed cream envelope with a red wax seal, flying flat.",
+   "biomes": [],
+   "file": "projectile/prj_envelope_shot.webp",
+   "w": 160,
+   "h": 76,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 76,
+      "px": 80,
+      "py": 38
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.916,
+   "colors": [
+    "#e8c699",
+    "#aa7549",
+    "#c69869",
+    "#562c14",
+    "#b63a25"
+   ],
+   "roles": [
+    "projectile",
+    "none",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_pebble_spread",
+   "kind": "projectile",
+   "name": "Pebble Spread",
+   "tags": [
+    "pebble",
+    "spread",
+    "stone",
+    "sling",
+    "projectile",
+    "physical",
+    "grey",
+    "round",
+    "pebbles",
+    "flying",
+    "together",
+    "shot",
+    "thrown",
+    "attack"
+   ],
+   "desc": "Three small round grey pebbles flying together.",
+   "biomes": [],
+   "file": "projectile/prj_pebble_spread.webp",
+   "w": 160,
+   "h": 89,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 89,
+      "px": 80,
+      "py": 45
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.903,
+   "colors": [
+    "#594737",
+    "#796756",
+    "#37261a",
+    "#b9a48a",
+    "#9a836b"
+   ],
+   "roles": [
+    "projectile",
+    "none",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_water_jet",
+   "kind": "projectile",
+   "name": "Water Jet",
+   "tags": [
+    "water",
+    "jet",
+    "splash",
+    "projectile",
+    "physical",
+    "blue",
+    "white",
+    "narrow",
+    "shot",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A narrow jet of blue water with a white foam tip.",
+   "biomes": [],
+   "file": "projectile/prj_water_jet.webp",
+   "w": 160,
+   "h": 64,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 64,
+      "px": 80,
+      "py": 32
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 202,
+   "hueShare": 0.779,
+   "colors": [
+    "#3789b7",
+    "#266a97",
+    "#e8eae6",
+    "#c8d5d9",
+    "#98b7c9"
+   ],
+   "roles": [
+    "projectile",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  },
+  {
+   "id": "prj_stun_puck_shot",
+   "kind": "projectile",
+   "name": "Stun Puck Shot",
+   "tags": [
+    "stun",
+    "puck",
+    "shot",
+    "disc",
+    "projectile",
+    "electric",
+    "black",
+    "glowing",
+    "magenta",
+    "ring",
+    "thrown",
+    "attack"
+   ],
+   "desc": "A small black disc with a glowing magenta ring crackling with sparks.",
+   "biomes": [],
+   "file": "projectile/prj_stun_puck_shot.webp",
+   "w": 160,
+   "h": 84,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 84,
+      "px": 80,
+      "py": 42
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 325,
+   "hueShare": 0.732,
+   "colors": [
+    "#774a56",
+    "#583745",
+    "#b6388a",
+    "#381827",
+    "#d648a7"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff070"
+   },
+   "roles": [
+    "projectile",
+    "electric",
+    "thrown"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_proj_1#0",
+    "batch": "fb_proj"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:16.187Z"
+}

@@ -1,0 +1,108 @@
+{
+ "job": "fb_boss_lizard_treasurer",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_lizard_treasurer",
+   "kind": "boss",
+   "name": "Lizard Treasurer",
+   "tags": [
+    "lizard",
+    "treasurer",
+    "kobold",
+    "steward",
+    "ledger",
+    "monocle",
+    "boss",
+    "castle",
+    "humanoid",
+    "giant",
+    "green",
+    "black",
+    "tall",
+    "sweep melee",
+    "aimed burst"
+   ],
+   "desc": "A castle boss, a tall green lizard treasurer in a black suit with a monocle, a heavy ledger book, a ring of keys and a long tail; suits sweep_melee, aimed_burst, summon attack patterns.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "boss/bos_lizard_treasurer.webp",
+   "w": 1455,
+   "h": 974,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 631,
+      "h": 505,
+      "px": 351,
+      "py": 505
+     }
+    ],
+    "tell": [
+     {
+      "x": 633,
+      "y": 2,
+      "w": 651,
+      "h": 503,
+      "px": 358,
+      "py": 503
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 539,
+      "w": 816,
+      "h": 435,
+      "px": 363,
+      "py": 435
+     }
+    ],
+    "hurt": [
+     {
+      "x": 818,
+      "y": 507,
+      "w": 637,
+      "h": 467,
+      "px": 312,
+      "py": 467
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.782,
+   "colors": [
+    "#382a24",
+    "#5a433a",
+    "#8a8448",
+    "#d89749",
+    "#f7d6b7"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "sweep_melee",
+    "aimed_burst",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_lizard_treasurer#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:11.695Z"
+}

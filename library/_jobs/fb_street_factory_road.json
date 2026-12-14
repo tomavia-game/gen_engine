@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_factory_road",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_factory_road",
+   "kind": "texture",
+   "name": "Factory Road",
+   "tags": [
+    "factory",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "pale",
+    "poured",
+    "concrete",
+    "top view"
+   ],
+   "desc": "Seamless road texture for factory: pale grey poured concrete road slabs with tar-filled joints, oil spots and faint tyre marks.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_fb_factory_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.005,
+   "colors": [
+    "#aaa39b",
+    "#8c8883",
+    "#c4bcb2",
+    "#595856",
+    "#3c3c3b"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_factory_road#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:15.673Z"
+}

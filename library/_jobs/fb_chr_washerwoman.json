@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_washerwoman",
+ "group": "fb_folk_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_washerwoman",
+   "kind": "character",
+   "name": "Washerwoman",
+   "tags": [
+    "washerwoman",
+    "npc",
+    "adult",
+    "woman",
+    "medieval",
+    "pedestrian",
+    "village",
+    "laundry",
+    "kingdom",
+    "grey",
+    "older",
+    "rolled",
+    "sleeves",
+    "patched",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a medieval open world: an older woman washerwoman with rolled sleeves, a patched grey dress, a linen cap and a wooden tub of laundry on one hip.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "character/chr_fb_washerwoman.webp",
+   "w": 1129,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 148,
+      "h": 320,
+      "px": 87,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 150,
+      "y": 15,
+      "w": 196,
+      "h": 314,
+      "px": 98,
+      "py": 314
+     },
+     {
+      "x": 348,
+      "y": 14,
+      "w": 195,
+      "h": 315,
+      "px": 98,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 545,
+      "y": 6,
+      "w": 203,
+      "h": 323,
+      "px": 88,
+      "py": 323
+     },
+     {
+      "x": 750,
+      "y": 0,
+      "w": 186,
+      "h": 329,
+      "px": 87,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 938,
+      "y": 4,
+      "w": 191,
+      "h": 325,
+      "px": 91,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.877,
+   "colors": [
+    "#e5caa8",
+    "#887568",
+    "#382518",
+    "#eaab75",
+    "#675649"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_washerwoman#0",
+    "batch": "fb_folk_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:55.012Z"
+}

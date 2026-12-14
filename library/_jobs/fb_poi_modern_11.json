@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_modern_11",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_apartment_block",
+   "kind": "prop",
+   "name": "Apartment Block",
+   "tags": [
+    "apartment",
+    "block",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "residential",
+    "storey",
+    "brick",
+    "boarded"
+   ],
+   "desc": "A three-storey brick apartment block with boarded ground windows and a blank board on a post.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_apartment_block.webp",
+   "w": 362,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 362,
+      "h": 512,
+      "px": 181,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.92,
+   "colors": [
+    "#a85537",
+    "#673727",
+    "#d66a3a",
+    "#b88865",
+    "#775946"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "residential"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_11#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_warehouse_lot",
+   "kind": "prop",
+   "name": "Warehouse Lot",
+   "tags": [
+    "warehouse",
+    "lot",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "industrial",
+    "fenced",
+    "brick",
+    "loading"
+   ],
+   "desc": "A fenced lot with a small brick warehouse, a loading dock and a blank board on the fence.",
+   "biomes": [
+    "harbor",
+    "factory"
+   ],
+   "file": "prop/prop_poi_warehouse_lot.webp",
+   "w": 488,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.867,
+   "colors": [
+    "#c69a79",
+    "#775946",
+    "#987559",
+    "#b75b38",
+    "#583728"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "property",
+    "warehouse",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_11#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:01:53.007Z"
+}

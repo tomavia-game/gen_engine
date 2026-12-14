@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_leaky_pipe",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_leaky_pipe",
+   "kind": "enemy",
+   "name": "Leaky Pipe",
+   "tags": [
+    "leaky",
+    "pipe",
+    "brass",
+    "drain",
+    "water",
+    "leak",
+    "enemy",
+    "machine",
+    "turret",
+    "lobber",
+    "construct",
+    "green",
+    "blue",
+    "copper",
+    "rusty"
+   ],
+   "desc": "A machine enemy, a rusty copper pipe stub bolted to a stone wall, green patina, spraying heavy blue water drops; suits the turret, lobber archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "library",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "enemy/enm_leaky_pipe.webp",
+   "w": 1941,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 314,
+      "h": 259,
+      "px": 158,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 316,
+      "y": 4,
+      "w": 316,
+      "h": 258,
+      "px": 146,
+      "py": 258
+     },
+     {
+      "x": 634,
+      "y": 4,
+      "w": 319,
+      "h": 258,
+      "px": 184,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 955,
+      "y": 0,
+      "w": 302,
+      "h": 262,
+      "px": 156,
+      "py": 262
+     }
+    ],
+    "attack": [
+     {
+      "x": 1259,
+      "y": 4,
+      "w": 396,
+      "h": 258,
+      "px": 195,
+      "py": 258
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1657,
+      "y": 18,
+      "w": 284,
+      "h": 244,
+      "px": 118,
+      "py": 244
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.864,
+   "colors": [
+    "#a86639",
+    "#685836",
+    "#472a14",
+    "#a78758",
+    "#c8a677"
+   ],
+   "roles": [
+    "construct",
+    "turret",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_leaky_pipe#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:56.753Z"
+}

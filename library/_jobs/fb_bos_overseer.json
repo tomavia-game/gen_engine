@@ -1,0 +1,109 @@
+{
+ "job": "fb_bos_overseer",
+ "group": "fb_bosses_open",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_overseer",
+   "kind": "boss",
+   "name": "Station Overseer",
+   "tags": [
+    "station",
+    "overseer",
+    "boss",
+    "scifi",
+    "man",
+    "robot",
+    "corporate",
+    "flying",
+    "laser sweep",
+    "summon",
+    "shield phase",
+    "gold",
+    "white",
+    "adult",
+    "long"
+   ],
+   "desc": "A scifi boss, an adult man overseer in a long white and gold coat inside a hovering glass control pod with two robotic arms; suits laser_sweep, summon, shield_phase attack patterns.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "boss/bos_fb_overseer.webp",
+   "w": 1937,
+   "h": 939,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 595,
+      "h": 464,
+      "px": 283,
+      "py": 464
+     }
+    ],
+    "tell": [
+     {
+      "x": 597,
+      "y": 8,
+      "w": 586,
+      "h": 456,
+      "px": 277,
+      "py": 456
+     }
+    ],
+    "attack": [
+     {
+      "x": 1185,
+      "y": 54,
+      "w": 752,
+      "h": 410,
+      "px": 294,
+      "py": 410
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 466,
+      "w": 607,
+      "h": 473,
+      "px": 254,
+      "py": 473
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.703,
+   "colors": [
+    "#a5a7aa",
+    "#493428",
+    "#976738",
+    "#c9c8c5",
+    "#b98548"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "robot",
+    "corporate",
+    "flying",
+    "scifi",
+    "laser_sweep",
+    "summon",
+    "shield_phase"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_overseer#1",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:47:44.876Z"
+}

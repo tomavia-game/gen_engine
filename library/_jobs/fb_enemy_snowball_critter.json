@@ -1,0 +1,123 @@
+{
+ "job": "fb_enemy_snowball_critter",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_snowball_critter",
+   "kind": "enemy",
+   "name": "Snowball Critter",
+   "tags": [
+    "snowball",
+    "critter",
+    "snowman",
+    "enemy",
+    "ice",
+    "walker",
+    "chaser",
+    "lobber",
+    "ambusher",
+    "construct",
+    "blue",
+    "white",
+    "pale",
+    "lumpy",
+    "creature"
+   ],
+   "desc": "A ice enemy, a lumpy white snowball creature with coal eyes, stubby arms and pale blue shadows; suits the walker, chaser, lobber, ambusher archetypes.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "village"
+   ],
+   "file": "enemy/enm_snowball_critter.webp",
+   "w": 1513,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 226,
+      "h": 259,
+      "px": 108,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 228,
+      "y": 0,
+      "w": 254,
+      "h": 259,
+      "px": 116,
+      "py": 259
+     },
+     {
+      "x": 484,
+      "y": 2,
+      "w": 257,
+      "h": 257,
+      "px": 125,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 743,
+      "y": 4,
+      "w": 226,
+      "h": 255,
+      "px": 122,
+      "py": 255
+     }
+    ],
+    "attack": [
+     {
+      "x": 971,
+      "y": 13,
+      "w": 285,
+      "h": 246,
+      "px": 97,
+      "py": 246
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1258,
+      "y": 25,
+      "w": 255,
+      "h": 234,
+      "px": 132,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 211,
+   "hueShare": 0.214,
+   "colors": [
+    "#f4e6d9",
+    "#c9c5c8",
+    "#98a5b8",
+    "#768ca5",
+    "#37271b"
+   ],
+   "roles": [
+    "construct",
+    "walker",
+    "chaser",
+    "lobber",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_snowball_critter#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:31.302Z"
+}

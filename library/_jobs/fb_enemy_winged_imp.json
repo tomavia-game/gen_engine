@@ -1,0 +1,132 @@
+{
+ "job": "fb_enemy_winged_imp",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_winged_imp",
+   "kind": "enemy",
+   "name": "Winged Imp",
+   "tags": [
+    "winged",
+    "imp",
+    "spark",
+    "enemy",
+    "fire",
+    "shooter",
+    "flyer",
+    "lobber",
+    "healer",
+    "flying",
+    "humanoid",
+    "tiny",
+    "grinning",
+    "pointed",
+    "ears"
+   ],
+   "desc": "A fire enemy, a tiny grinning imp with pointed ears, bat wings and crackling sparks in its hands; suits the shooter, flyer, lobber, healer archetypes.",
+   "biomes": [
+    "volcano",
+    "desert",
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_winged_imp.webp",
+   "w": 1693,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 260,
+      "y": 49,
+      "w": 343,
+      "h": 210,
+      "px": 134,
+      "py": 210
+     },
+     {
+      "x": 605,
+      "y": 3,
+      "w": 271,
+      "h": 256,
+      "px": 159,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 878,
+      "y": 18,
+      "w": 235,
+      "h": 241,
+      "px": 119,
+      "py": 241
+     }
+    ],
+    "attack": [
+     {
+      "x": 1115,
+      "y": 59,
+      "w": 323,
+      "h": 200,
+      "px": 210,
+      "py": 200
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1440,
+      "y": 29,
+      "w": 253,
+      "h": 230,
+      "px": 137,
+      "py": 230
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 10,
+   "hueShare": 0.858,
+   "colors": [
+    "#c84835",
+    "#883835",
+    "#37140b",
+    "#572a27",
+    "#e86825"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "flying",
+    "humanoid",
+    "shooter",
+    "flyer",
+    "lobber",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_winged_imp#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:12.693Z"
+}

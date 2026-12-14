@@ -1,0 +1,145 @@
+{
+ "job": "fb_poi_modern_9",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_courier_depot",
+   "kind": "prop",
+   "name": "Courier Depot",
+   "tags": [
+    "courier",
+    "depot",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "job",
+    "parcel",
+    "roll",
+    "door",
+    "stacked"
+   ],
+   "desc": "A small parcel depot with a roll-up door, stacked cardboard boxes and a loading bay.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs",
+    "factory"
+   ],
+   "file": "prop/prop_poi_courier_depot.webp",
+   "w": 443,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 443,
+      "h": 512,
+      "px": 222,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.798,
+   "colors": [
+    "#a86738",
+    "#a8846a",
+    "#eac598",
+    "#472817",
+    "#77645a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "job",
+    "courier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_9#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_dockmaster_hut",
+   "kind": "prop",
+   "name": "Dockmaster Hut",
+   "tags": [
+    "dockmaster",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "job",
+    "dock",
+    "harbor",
+    "dockmasters",
+    "window",
+    "hatch",
+    "cargo"
+   ],
+   "desc": "A small dockmaster's hut with a window hatch, a cargo board and stacked wooden crates.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_poi_dockmaster_hut.webp",
+   "w": 461,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 461,
+      "h": 512,
+      "px": 231,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.745,
+   "colors": [
+    "#a76738",
+    "#677a87",
+    "#784729",
+    "#e6b987",
+    "#482816"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "job",
+    "dock",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_9#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:51.502Z"
+}

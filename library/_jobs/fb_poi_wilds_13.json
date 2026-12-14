@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_wilds_13",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_log_stable",
+   "kind": "prop",
+   "name": "Log Stable",
+   "tags": [
+    "log",
+    "stable",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "garage",
+    "mount",
+    "open",
+    "mounts",
+    "feed"
+   ],
+   "desc": "An open log stable for mounts with a feed trough, saddles on a rail and a hay pile.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_log_stable.webp",
+   "w": 512,
+   "h": 471,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 471,
+      "px": 256,
+      "py": 471
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.968,
+   "colors": [
+    "#774728",
+    "#482716",
+    "#a76838",
+    "#c98549",
+    "#f7b669"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "garage",
+    "stable",
+    "mount"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_13#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_abandoned_homestead",
+   "kind": "prop",
+   "name": "Abandoned Homestead",
+   "tags": [
+    "abandoned",
+    "homestead",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "property",
+    "timber",
+    "sagging",
+    "fence"
+   ],
+   "desc": "An abandoned timber homestead with a sagging fence and a blank board by the gate.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "autumn_woods"
+   ],
+   "file": "prop/prop_poi_abandoned_homestead.webp",
+   "w": 491,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 491,
+      "h": 512,
+      "px": 246,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.78,
+   "colors": [
+    "#b88658",
+    "#392616",
+    "#684629",
+    "#986946",
+    "#170c07"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "property",
+    "homestead"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_13#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:31.911Z"
+}

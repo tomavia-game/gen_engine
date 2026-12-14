@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_frontier_2",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_sheriffs_office",
+   "kind": "prop",
+   "name": "Sheriff'S Office",
+   "tags": [
+    "sheriffs",
+    "office",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "station",
+    "law",
+    "sheriff",
+    "brick",
+    "barred",
+    "windows"
+   ],
+   "desc": "A brick sheriff's office with barred windows and a star-shaped emblem over the door.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_poi_sheriffs_office.webp",
+   "w": 441,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 441,
+      "h": 512,
+      "px": 221,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.935,
+   "colors": [
+    "#e4ab77",
+    "#b75938",
+    "#773a27",
+    "#d97449",
+    "#482717"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "station",
+    "law",
+    "sheriff"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_2#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_gunsmith",
+   "kind": "prop",
+   "name": "Gunsmith",
+   "tags": [
+    "gunsmith",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "armory",
+    "shop",
+    "narrow",
+    "false",
+    "front",
+    "shuttered"
+   ],
+   "desc": "A narrow false-front shop with shuttered windows and a round target sign.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_poi_gunsmith.webp",
+   "w": 404,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 404,
+      "h": 512,
+      "px": 202,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.788,
+   "colors": [
+    "#a65a36",
+    "#978855",
+    "#e49a57",
+    "#c87847",
+    "#393628"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "armory",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_2#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:03.087Z"
+}

@@ -1,0 +1,415 @@
+{
+ "job": "fb_animals_birds",
+ "group": "fb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_toucan",
+   "kind": "creature",
+   "name": "Toucan",
+   "tags": [
+    "toucan",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "bird",
+    "tropical",
+    "orange",
+    "yellow",
+    "black",
+    "huge"
+   ],
+   "desc": "Animal (pet, prey): a black toucan with a huge orange and yellow beak, perched upright, side view facing right.",
+   "biomes": [
+    "jungle",
+    "beach",
+    "temple"
+   ],
+   "file": "creature/crt_toucan.webp",
+   "w": 384,
+   "h": 358,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 358,
+      "px": 192,
+      "py": 358
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.617,
+   "colors": [
+    "#463937",
+    "#371b0c",
+    "#f9e2bb",
+    "#595359",
+    "#fbc637"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "bird",
+    "toucan",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_birds#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_flamingo",
+   "kind": "creature",
+   "name": "Flamingo",
+   "tags": [
+    "flamingo",
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "bird",
+    "tropical",
+    "wader",
+    "pink",
+    "standing",
+    "long",
+    "legs"
+   ],
+   "desc": "Animal (prey, herd): a pink flamingo standing on its long legs, side view facing right.",
+   "biomes": [
+    "beach",
+    "swamp",
+    "jungle"
+   ],
+   "file": "creature/crt_flamingo.webp",
+   "w": 306,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 384,
+      "px": 153,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.994,
+   "colors": [
+    "#f7b699",
+    "#f4967a",
+    "#d87768",
+    "#672a14",
+    "#fad5b7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "bird",
+    "flamingo",
+    "tropical",
+    "wader"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_birds#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_crow",
+   "kind": "creature",
+   "name": "Crow",
+   "tags": [
+    "crow",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "bird",
+    "raven",
+    "black",
+    "night",
+    "spooky",
+    "small",
+    "glossy",
+    "standing",
+    "head"
+   ],
+   "desc": "Animal (prey, pet): a glossy black crow standing with its head cocked, side view facing right.",
+   "biomes": [
+    "haunted",
+    "farm",
+    "forest",
+    "city",
+    "village",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_crow.webp",
+   "w": 371,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 371,
+      "h": 384,
+      "px": 186,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.453,
+   "colors": [
+    "#473738",
+    "#594b56",
+    "#371b0c",
+    "#696478",
+    "#88849a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "bird",
+    "crow",
+    "raven",
+    "black",
+    "night",
+    "spooky",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_birds#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_vulture",
+   "kind": "creature",
+   "name": "Vulture",
+   "tags": [
+    "vulture",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "scavenger",
+    "desert",
+    "brown",
+    "bald",
+    "headed",
+    "folded"
+   ],
+   "desc": "Animal (prey): a bald-headed brown vulture with folded wings, perched upright, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "mountain"
+   ],
+   "file": "creature/crt_vulture.webp",
+   "w": 327,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 327,
+      "h": 384,
+      "px": 164,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.985,
+   "colors": [
+    "#875839",
+    "#583827",
+    "#a9744b",
+    "#371b0c",
+    "#e9c9a7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "vulture",
+    "scavenger",
+    "desert"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_birds#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_heron",
+   "kind": "creature",
+   "name": "Heron",
+   "tags": [
+    "heron",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "wader",
+    "river",
+    "grey",
+    "tall",
+    "standing",
+    "long"
+   ],
+   "desc": "Animal (prey): a tall grey heron standing on long legs with a dagger beak, side view facing right.",
+   "biomes": [
+    "swamp",
+    "meadow",
+    "harbor",
+    "beach"
+   ],
+   "file": "creature/crt_heron.webp",
+   "w": 328,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 384,
+      "px": 164,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.513,
+   "colors": [
+    "#482816",
+    "#a69c94",
+    "#d8b798",
+    "#484549",
+    "#787578"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "heron",
+    "wader",
+    "river"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_birds#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_ptarmigan",
+   "kind": "creature",
+   "name": "Ptarmigan",
+   "tags": [
+    "ptarmigan",
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "bird",
+    "grouse",
+    "fowl",
+    "cold",
+    "small",
+    "red",
+    "white",
+    "plump",
+    "cream",
+    "snow"
+   ],
+   "desc": "Animal (prey, herd): a plump cream-white snow grouse with soft feathers, feathered feet and a small red eyebrow, standing, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "forest",
+    "meadow"
+   ],
+   "file": "creature/crt_ptarmigan.webp",
+   "w": 373,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 373,
+      "h": 384,
+      "px": 187,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.45,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.631,
+   "colors": [
+    "#f6e3ca",
+    "#e5c8aa",
+    "#c6ab97",
+    "#4a2715",
+    "#a68a78"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "bird",
+    "ptarmigan",
+    "grouse",
+    "fowl",
+    "cold",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_birds#0",
+    "batch": "fb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:06.233Z"
+}

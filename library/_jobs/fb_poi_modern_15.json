@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_modern_15",
+ "group": "fb_poi_modern",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_hospital_wing",
+   "kind": "prop",
+   "name": "Hospital Wing",
+   "tags": [
+    "hospital",
+    "wing",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "clinic",
+    "green",
+    "white",
+    "covered",
+    "ambulance"
+   ],
+   "desc": "A white hospital wing with a covered ambulance bay, glass doors and a green cross sign.",
+   "biomes": [
+    "downtown",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_poi_hospital_wing.webp",
+   "w": 512,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 382,
+      "px": 256,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.353,
+   "colors": [
+    "#f6e9d5",
+    "#699877",
+    "#796657",
+    "#b49c87",
+    "#d6b787"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "clinic",
+    "hospital"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_15#1",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_fishing_jetty",
+   "kind": "prop",
+   "name": "Fishing Jetty",
+   "tags": [
+    "fishing",
+    "jetty",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "short",
+    "wooden",
+    "railings",
+    "bench"
+   ],
+   "desc": "A short wooden jetty with railings, a bench, a bait bucket and rod holders.",
+   "biomes": [
+    "harbor",
+    "suburbs",
+    "city"
+   ],
+   "file": "prop/prop_poi_fishing_jetty.webp",
+   "w": 512,
+   "h": 444,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 444,
+      "px": 256,
+      "py": 444
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.939,
+   "colors": [
+    "#c88955",
+    "#885735",
+    "#e5a668",
+    "#593926",
+    "#371b0a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "fishing",
+    "jetty"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_15#1",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:21.312Z"
+}

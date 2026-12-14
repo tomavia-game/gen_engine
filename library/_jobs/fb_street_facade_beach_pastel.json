@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_beach_pastel",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_beach_pastel",
+   "kind": "texture",
+   "name": "Beach Pastel Facade",
+   "tags": [
+    "beach",
+    "pastel",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "wood",
+    "tropical",
+    "white",
+    "turquoise",
+    "painted",
+    "wooden"
+   ],
+   "desc": "Seamless facade texture for beach: a pastel turquoise painted wooden plank wall: one storey with one white-shuttered window and a raised white plank ledge along the bottom.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "texture/beach/tex_fb_facade_beach_pastel.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 169,
+   "hueShare": 0.616,
+   "colors": [
+    "#8ac4b9",
+    "#eae5d8",
+    "#b8c8b9",
+    "#568986",
+    "#6baaa4"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "wood",
+    "pastel",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_beach_pastel#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:50.336Z"
+}

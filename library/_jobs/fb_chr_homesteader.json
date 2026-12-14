@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_homesteader",
+ "group": "fb_folk_frontier",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_homesteader",
+   "kind": "character",
+   "name": "Homesteader",
+   "tags": [
+    "homesteader",
+    "npc",
+    "adult",
+    "woman",
+    "frontier",
+    "pedestrian",
+    "farm",
+    "settler",
+    "western",
+    "blue",
+    "brown",
+    "dark",
+    "tall",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a frontier open world: a tall adult woman homesteader with dark brown skin, a faded blue calico dress, a wide straw bonnet and a basket of bread.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "character/chr_fb_homesteader.webp",
+   "w": 1008,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 116,
+      "h": 320,
+      "px": 63,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 118,
+      "y": 16,
+      "w": 188,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     },
+     {
+      "x": 308,
+      "y": 15,
+      "w": 188,
+      "h": 317,
+      "px": 96,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 498,
+      "y": 4,
+      "w": 162,
+      "h": 328,
+      "px": 63,
+      "py": 328
+     },
+     {
+      "x": 662,
+      "y": 0,
+      "w": 156,
+      "h": 332,
+      "px": 63,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 820,
+      "y": 9,
+      "w": 188,
+      "h": 323,
+      "px": 92,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.661,
+   "colors": [
+    "#777777",
+    "#dabc95",
+    "#472a17",
+    "#575858",
+    "#96562a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_homesteader#1",
+    "batch": "fb_folk_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:54.567Z"
+}

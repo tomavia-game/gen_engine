@@ -83,6 +83,33 @@ export function repairAxis(r: Raster, axis: "x" | "y", band = 0.5): Raster {
   return { w, h, data: out };
 }
 
+/**
+ * Makes the image tile along one axis without moving anything: each line across the seam gets the
+ * difference between its two edge pixels spread out as a ramp over `band` of the size from either
+ * edge, so the edges meet at their average. For drawings with structure (a facade with windows),
+ * where `repairAxis` would fade a shifted copy of the windows into the edges.
+ */
+export function matchEdges(r: Raster, axis: "x" | "y", band = 0.12): Raster {
+  const { w, h, data } = r;
+  const out = new Uint8Array(data);
+  const n = axis === "x" ? w : h, m = axis === "x" ? h : w;
+  const reach = Math.max(2, Math.round(n * band));
+  const at = (line: number, t: number) => (axis === "x" ? line * w + t : t * w + line) * 4;
+  for (let line = 0; line < m; line++)
+    for (let c = 0; c < 3; c++) {
+      // Edge colours averaged over a few pixels, so a single speck does not set the ramp.
+      let a = 0, b = 0;
+      for (let k = 0; k < 3; k++) { a += data[at(line, k) + c]; b += data[at(line, n - 1 - k) + c]; }
+      const half = (a - b) / 6;
+      for (let t = 0; t < reach; t++) {
+        const f = smooth(1 - t / reach) * half;
+        out[at(line, t) + c] = Math.max(0, Math.min(255, Math.round(data[at(line, t) + c] - f)));
+        out[at(line, n - 1 - t) + c] = Math.max(0, Math.min(255, Math.round(data[at(line, n - 1 - t) + c] + f)));
+      }
+    }
+  return { w, h, data: out };
+}
+
 export function makeTileable(r: Raster, tile: "xy" | "x", band = 0.5): Raster {
   let o = repairAxis(r, "x", band);
   if (tile === "xy") o = repairAxis(o, "y", band);

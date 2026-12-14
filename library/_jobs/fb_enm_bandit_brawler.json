@@ -1,0 +1,123 @@
+{
+ "job": "fb_enm_bandit_brawler",
+ "group": "fb_foes_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_bandit_brawler",
+   "kind": "enemy",
+   "name": "Bandit Brawler",
+   "tags": [
+    "bandit",
+    "brawler",
+    "enemy",
+    "frontier",
+    "brute",
+    "chaser",
+    "outlaw",
+    "criminal",
+    "western",
+    "black",
+    "burly",
+    "adult",
+    "thick"
+   ],
+   "desc": "A frontier enemy, a big burly adult bandit with a thick black beard, a torn leather vest and rolled sleeves swinging a wooden club; suits the brute, chaser archetypes.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "enemy/enm_fb_bandit_brawler.webp",
+   "w": 1624,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 20,
+      "w": 183,
+      "h": 320,
+      "px": 85,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 185,
+      "y": 25,
+      "w": 264,
+      "h": 315,
+      "px": 115,
+      "py": 315
+     },
+     {
+      "x": 451,
+      "y": 31,
+      "w": 247,
+      "h": 309,
+      "px": 127,
+      "py": 309
+     }
+    ],
+    "tell": [
+     {
+      "x": 700,
+      "y": 0,
+      "w": 302,
+      "h": 340,
+      "px": 119,
+      "py": 340
+     }
+    ],
+    "attack": [
+     {
+      "x": 1004,
+      "y": 58,
+      "w": 342,
+      "h": 282,
+      "px": 133,
+      "py": 282
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1348,
+      "y": 32,
+      "w": 276,
+      "h": 308,
+      "px": 142,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.983,
+   "colors": [
+    "#573927",
+    "#885535",
+    "#d9b58a",
+    "#e39c68",
+    "#b8764a"
+   ],
+   "roles": [
+    "humanoid",
+    "outlaw",
+    "bandit",
+    "criminal",
+    "western",
+    "frontier",
+    "brute",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bandit_brawler#0",
+    "batch": "fb_foes_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:00.217Z"
+}

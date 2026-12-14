@@ -1,0 +1,119 @@
+{
+ "job": "fb_enm_rogue_guard",
+ "group": "fb_foes_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_rogue_guard",
+   "kind": "enemy",
+   "name": "Rogue Guard",
+   "tags": [
+    "rogue",
+    "guard",
+    "enemy",
+    "medieval",
+    "shielded",
+    "soldier",
+    "knight",
+    "red",
+    "adult",
+    "dented",
+    "steel"
+   ],
+   "desc": "A medieval enemy, an adult rogue guard in a dented steel helmet and a stained red tabard behind a round wooden shield holding a spear; suits the shielded, guard archetypes.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "enemy/enm_fb_rogue_guard.webp",
+   "w": 1356,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 160,
+      "h": 304,
+      "px": 78,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 162,
+      "y": 11,
+      "w": 189,
+      "h": 301,
+      "px": 92,
+      "py": 301
+     },
+     {
+      "x": 353,
+      "y": 11,
+      "w": 155,
+      "h": 301,
+      "px": 56,
+      "py": 301
+     }
+    ],
+    "tell": [
+     {
+      "x": 510,
+      "y": 0,
+      "w": 226,
+      "h": 312,
+      "px": 118,
+      "py": 312
+     }
+    ],
+    "attack": [
+     {
+      "x": 738,
+      "y": 43,
+      "w": 375,
+      "h": 269,
+      "px": 102,
+      "py": 269
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1115,
+      "y": 46,
+      "w": 241,
+      "h": 266,
+      "px": 147,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.97,
+   "colors": [
+    "#573929",
+    "#37241c",
+    "#875839",
+    "#8a7566",
+    "#aa9686"
+   ],
+   "roles": [
+    "humanoid",
+    "guard",
+    "soldier",
+    "knight",
+    "medieval",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_rogue_guard#0",
+    "batch": "fb_foes_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:13.917Z"
+}

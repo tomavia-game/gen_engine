@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_rust_pickup",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_rust_pickup",
+   "kind": "vehicle",
+   "name": "Rust Pickup",
+   "tags": [
+    "rust",
+    "pickup",
+    "vehicle",
+    "car",
+    "rural",
+    "frontier",
+    "wasteland",
+    "truck",
+    "civilian",
+    "worn",
+    "orange",
+    "old",
+    "faded",
+    "directional"
+   ],
+   "desc": "Vehicle: worn old pickup truck with faded rust-orange paint, dented panels, a cracked windscreen, an open bed with a spare tyre and big dusty wheels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_rust_pickup.webp",
+   "w": 1756,
+   "h": 291,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 291,
+      "px": 99,
+      "py": 291
+     },
+     {
+      "x": 200,
+      "y": 5,
+      "w": 289,
+      "h": 286,
+      "px": 145,
+      "py": 286
+     },
+     {
+      "x": 491,
+      "y": 65,
+      "w": 373,
+      "h": 226,
+      "px": 187,
+      "py": 226
+     },
+     {
+      "x": 866,
+      "y": 21,
+      "w": 305,
+      "h": 270,
+      "px": 153,
+      "py": 270
+     },
+     {
+      "x": 1173,
+      "y": 13,
+      "w": 197,
+      "h": 278,
+      "px": 99,
+      "py": 278
+     }
+    ],
+    "top": [
+     {
+      "x": 1372,
+      "y": 65,
+      "w": 384,
+      "h": 226,
+      "px": 192,
+      "py": 113
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 291,
+      "px": 99,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.894,
+   "colors": [
+    "#573926",
+    "#d9744a",
+    "#a85837",
+    "#795438",
+    "#271c13"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "rural",
+    "frontier",
+    "wasteland",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_rust_pickup#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:55.401Z"
+}

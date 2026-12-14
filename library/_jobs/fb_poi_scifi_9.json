@@ -1,0 +1,144 @@
+{
+ "job": "fb_poi_scifi_9",
+ "group": "fb_poi_scifi",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_hover_race_gate",
+   "kind": "prop",
+   "name": "Hover Race Gate",
+   "tags": [
+    "hover",
+    "race",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "glowing",
+    "start"
+   ],
+   "desc": "A hover race start gate of two glowing rings on pylons.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_hover_race_gate.webp",
+   "w": 512,
+   "h": 502,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 502,
+      "px": 256,
+      "py": 502
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.315,
+   "colors": [
+    "#e9d4b9",
+    "#a79898",
+    "#f5fdfc",
+    "#c8b7a8",
+    "#58260a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "race_start",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_9#1",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_orbit_monument",
+   "kind": "prop",
+   "name": "Orbit Monument",
+   "tags": [
+    "orbit",
+    "monument",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "landmark",
+    "giant",
+    "ringed",
+    "planet",
+    "sculpture",
+    "floating"
+   ],
+   "desc": "A giant ringed planet sculpture floating over a round plinth.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_orbit_monument.webp",
+   "w": 502,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 502,
+      "h": 512,
+      "px": 251,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.477,
+   "colors": [
+    "#e8c8a8",
+    "#f9e8c7",
+    "#f8fdfd",
+    "#c6a998",
+    "#876778"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "landmark",
+    "monument"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_9#1",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:38:04.454Z"
+}
