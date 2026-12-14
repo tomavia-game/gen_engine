@@ -32,6 +32,8 @@ import { TEMPER, humanFight, type HumanFight } from "./fight";
 import { Human } from "./human";
 import { bossAdds, hasAdds, withAdds } from "./adds";
 import { shareOf } from "./split";
+import { shopPriceIssues } from "./shops";
+import { easeWaves, judgeWaves, waveIssues } from "./waves";
 import { injectedStart, requiredBosses } from "./unmet";
 
 // (Not imported from ../../pipeline: a value import from there would make this file part of an import cycle.)
@@ -287,6 +289,7 @@ export const humanStage: VerifyStage = {
       /** The multipliers as the playthrough met them: region easing works from these, once. */
       const entering = { ...balance };
       let easedNote = "";
+      let wavesHard = false;
       const cost = main.run.ms * profile.timeFactor * 2.5;
       if (!unmeasured && !issues.some((i) => i.code === "human.boss_hard")) {
         if (performance.now() + cost > hardEnd) {
@@ -297,6 +300,7 @@ export const humanStage: VerifyStage = {
         } else {
           const human = new Human(profile, main.seed);
           const { bot, run } = playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human });
+          d.person = { bot, run };
           const r = run.result;
           r.profile = profile.id;
           ctx.report.playtests.push(r);
@@ -334,6 +338,17 @@ export const humanStage: VerifyStage = {
                 `Lower ${id}'s difficulty or thin its enemy mix.`));
             }
           }
+          // Waves (waves.ts): judged on the late waves of each waves region, eased like a region when too hard.
+          const judged = judgeWaves(bot.waves, difficulty);
+          const wavesEased: Record<string, Record<string, number>> = {};
+          for (const w of judged) {
+            if (w.verdict !== "hard") continue;
+            const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
+            for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
+            wavesEased[w.region] = Object.fromEntries(Object.keys(ease).map((k) => [k, balance[k]!]));
+            wavesHard = true;
+          }
+          issues.push(...waveIssues(spec, judged, difficulty, profile.id, wavesEased));
           const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);
           ss.forEach((s, i) => {
             stages[`${s.quest}:${s.stage}`] = r1((ss[i + 1]?.seconds ?? r.seconds) - s.seconds);
@@ -344,13 +359,16 @@ export const humanStage: VerifyStage = {
             issues.push(issue("human.jump_tight", at.path, `A jump the way needs in ${at.where} was missed again and again by the ${profile.id} profile: it only lands with near-perfect timing.`,
               "Lower the ledge or narrow the gap there, or move the ability that makes it easy earlier."));
           }
+          // Shop prices against what this person earned (shops.ts): goods the way needs after any playthrough, the
+          // rest after a won one; then the cheapest-item check of the playtest stage with this person's wallet.
+          const fixed = structuredClone(spec);
+          const prices = shopPriceIssues(fixed, bot.wallet, { difficulty, who: profile.id, fix: true, won: r.outcome === "won" });
+          const shops = r.outcome === "won" ? shopIssues(fixed, bot.wallet, { fix: true }) : [];
+          if (prices.some((i) => i.fixed) || shops.some((i) => i.fixed)) ctx.spec = fixed;
+          issues.push(...prices, ...shops.map((i) => ({ ...i, message: i.message.replace("the mid-skill bot", `the ${profile.id} profile`) })));
           if (r.outcome === "won") {
             const stated = spec.meta.minutes * profile.timeFactor;
             if (minutes > stated) issues.push(issue("human.over_budget", "meta.minutes", `The ${profile.id} profile needed ${minutes} minutes; the game says ${spec.meta.minutes} (a person may take up to ${r1(stated)}).`, "Shorten the way or raise meta.minutes."));
-            const fixed = structuredClone(spec);
-            const shops = shopIssues(fixed, bot.wallet, { fix: true });
-            if (shops.some((i) => i.fixed)) ctx.spec = fixed;
-            issues.push(...shops.map((i) => ({ ...i, message: i.message.replace("the mid-skill bot", `the ${profile.id} profile`) })));
           } else if (r.outcome === "lost" && spec.lose.timeLimit > 0 && r.seconds >= spec.lose.timeLimit - 1) {
             issues.push(issue("human.timer_tight", "lose.timeLimit", `The game's time limit of ${spec.lose.timeLimit}s ran out on the ${profile.id} profile (the mid-skill bot needed ${Math.round(main.run.result.seconds)}s).`, "Raise the time limit or shorten the way."));
           } else if (r.outcome === "lost") {
@@ -373,7 +391,7 @@ export const humanStage: VerifyStage = {
       }
       const worst = (xs: HumanVerdict[]): HumanVerdict => (xs.includes("hard") ? "hard" : unproven ? "unproven" : xs.includes("trivial") ? "trivial" : "ok");
       // A hard region was eased and not played again: that is unproven for the whole, not a boss that cannot be beaten.
-      if (regions.some((r) => r.verdict === "hard")) unproven = true;
+      if (regions.some((r) => r.verdict === "hard") || wavesHard) unproven = true;
       const verdict = worst(bosses.map((b) => b.verdict));
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,

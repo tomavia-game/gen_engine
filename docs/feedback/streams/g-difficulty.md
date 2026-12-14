@@ -444,6 +444,34 @@ Entries for `docs/study/ROOT-CAUSES.md` (to be copied under their area headings)
 - **Row 6.2 (a recorded real-player win on the fixed game) is not met.** Round 3 on the sim-fixed build: the floor jump clears the charge, the scripted player survives 25 to 45 s, no win in the first 26 tries. Body contact, the sweep and shots during the boss's moves still hit. A worker is extending the sim's dodge proof to tall bosses against a player with only a jump (branch `g-floor`).
 - Tests on the merged tip (stream folders): 500 passed, 6 failed, of which four are the baselines waiting on stream C's fix (legacy x3, tough x1; not re-recorded on the lead's instruction) and two were the two points above, since fixed.
 
+### Shop prices and wave sizes (#86, #116)
+
+Part of deliverable 4. Both are judged in the human stage, on the difficulty's profile's whole playthrough: that is the run whose wallet and pace are a person's, and the stage knows the difficulty. The mid-bot balance stage only scales fights, and no balance key reaches a price or a wave's size (the sim reads prices from the spec; the generator lists each wave's enemies), so neither could be steered there.
+
+**What is measured.** The bot (inert bookkeeping, no change to how it plays) now records in its wallet everything taken in (`earned`, purchases not subtracted) and a `want` mark the first time its plan goes to a shop for a good, with what was in hand then; and each wave it meets (its own size from the world's `w<n>_` spawns, seconds to clear against the wave's limit, health lost, falls). Numbers in `tuning.ts`: `HUMAN_SHOP` (shares of what the profile held or took in) and `HUMAN_WAVES` (windows for the late waves).
+
+- Shops (`human/shops.ts`): a good the way needs (a `want`) that costs more than `HUMAN_SHOP.need` (relaxed 0.7, standard 0.85, tough 1) of what was in hand when first needed: `human.shop_unaffordable` (error) when it could not be paid at all, `human.shop_tight` (warning) otherwise; the price is lowered to that share, or the player gets a start purse when it held nothing (fixed). A good the brief or title screen names by its item name, costing more than `HUMAN_SHOP.named` (0.6, 0.8, 1) of what was taken in before the next boss after reaching the shop: `human.shop_named` (warning, lowered; won runs only). More than `HUMAN_SHOP.rich` (10) times every shop's stock taken in: `human.shop_cheap` (warning, never fixed: verification does not raise prices). The playtest stage's cheapest-item check stays for a catalogue nobody can buy from.
+- Waves (`human/waves.ts`): per waves region, the last third of the waves the run met; thin (`human.waves_thin`, warning) when they take less than `clear[0]` of their time (relaxed 0.2, standard 0.35, tough 0.5) and cost less than `hpLost[0]` health (2, 5, 10%); too hard (`human.waves_hard`, warning) with more falls than `HUMAN_PASS.regionFalls` or more than `hpLost[1]` (30, 40, 55%) per late wave, eased through the existing `<enemy>.damage` once (as a hard region; verdict unproven). Thin waves are only reported, with a hint (region difficulty or size, tougher kinds later, shorter wave time): raising the wave enemies' health would also change fights the stage has already measured (in Straw Sentinel every wave enemy is also in the stag's arena).
+
+**Root causes.** #86: `shopIssues` judged each shop's cheapest row only, against the peak held; nothing knew which goods the way needs or the brief names, and the wallet kept no income and no moment of need. #116: the waves beat sizes wave i as `min(8, 1 + count(2) + floor(i / 2))` (`packages/worldgen/src/top/beats.ts`, not changed here: worldgen golden hashes, and the issue's own fix), and nothing measured a waves game's density: the region checks leave out a region that also holds the boss, which a waves arena usually does.
+
+**Numbers on the study games** (`packages/verify/scripts/econ-probe.ts`, the bundle's seed):
+
+| Game | Difficulty | What the profile met | Finding |
+|---|---|---|---|
+| The Drowned Archive | relaxed (newcomer) | 5 pennies taken in before the Ink Warden, 9 in the whole run | `human.shop_named`: Steel Quill 60 lowered to 3 |
+| The Drowned Archive | standard | not reached: the stage does not run (the mid bot loses the warden; `inject.quest_stage` error) | |
+| The Drowned Archive | tough (practised) | 8 before the warden, 22 in all | `human.shop_named`: 60 lowered to 8 |
+| Lanternfox, cellar key sold at 11 instead of given | standard / tough | 10 glim in hand when the key was first needed | `human.shop_unaffordable` (error, fixed): 11 lowered to 8 / 10; at a price of 10: `human.shop_tight` at relaxed and standard, nothing at tough |
+| Straw Sentinel | relaxed (newcomer) | 6 waves of 3, 4, 4, 5, 5, 6; late waves 33 to 38% of their 35 s, 0% health | ok for a relaxed game |
+| Straw Sentinel | standard | not reached: the mid bot softlocks in the waves (wave 2 never cleared, the next waves pile up to 7, 9, 11 on the field) | |
+| Straw Sentinel | tough (practised) | 7 waves of 3, 4, 4, 5, 5, 6, 6; late waves 40% of their time, 0% health | `human.waves_thin` |
+| Woolwind | | open world: not covered (the regional check skips open worlds; its economy is `open/economy.ts`) | |
+
+Tests: `human/shops.test.ts` (the cheapest-item check misses each case; the error, the tight warning, the start purse and the named good at all three difficulties; the key found and fixed in a real verify at standard and tough; the study bundle at relaxed; `human.shop_cheap`; a game without shops says nothing), `human/waves.test.ts` (thin at tough and not at relaxed on the practised profile's recorded waves; hard and its easing; Straw Sentinel verified at tough and relaxed).
+
+**Weak.** One playthrough on one seed decides each finding, as for regions and jumps. A `want` is the first time the plan went to a shop, so a good needed in several units is judged by one unit's price. "Named" is a match of the item's name in the brief's text; a purchase the prompt describes in other words is not found. The named target uses the takings before the next boss, so a shop in the last stretch is judged against the whole game's income. Thin waves are reported, not fixed: the density fix belongs in the generator (#116's own check) and a repair. Neither standard case on the study games could be measured, because earlier stages already fail them.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.

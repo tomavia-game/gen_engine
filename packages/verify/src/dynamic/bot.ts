@@ -87,11 +87,48 @@ export interface Fight {
   firstLeftPct?: number;
 }
 
-/** Currency over a run (shop prices are checked against it, see playtest.ts `shopIssues`). */
+/** Currency over a run (shop prices are checked against it, see playtest.ts `shopIssues` and human/shops.ts). */
 export interface Wallet {
   currency: string;
   peak: number;
-  marks: { kind: "region" | "boss"; id: string; peak: number }[];
+  /** All currency taken in so far (every rise of the count: drops, pickups, rewards), purchases not subtracted. */
+  earned?: number;
+  /**
+   * In order: the peak (and what was earned) at each first region entry and first boss fight, and a `want` the
+   * first time the plan needed a shop good (`id` the item, `held` what was in hand then, `price`, `npc`).
+   */
+  marks: WalletMark[];
+}
+
+export interface WalletMark {
+  kind: "region" | "boss" | "want";
+  id: string;
+  peak: number;
+  earned?: number;
+  held?: number;
+  price?: number;
+  npc?: string;
+  seconds?: number;
+}
+
+/** One wave of a waves region as the run met it (human/waves.ts judges them). */
+export interface WaveStat {
+  region: string;
+  n: number;
+  of: number;
+  /** Enemies the wave brought. */
+  size: number;
+  /** Seconds the wave allows before the next one comes anyway. */
+  limit: number;
+  /** Seconds from the wave's start to its last enemy down (the limit when the next wave came first). */
+  seconds: number;
+  /** Health lost during the wave, percent of max health. */
+  hpLostPct: number;
+  falls: number;
+  cleared: boolean;
+  start: number;
+  dmg0: number;
+  deaths0: number;
 }
 
 export class Bot {
@@ -134,7 +171,11 @@ export class Bot {
   readonly stageStarts: { quest: string; stage: number; at: Injection; seconds: number }[] = [];
   readonly bossStarts: { ref: string; at: Injection; seconds: number }[] = [];
   /** The game's currency: the most held so far, and that peak at each first region entry and first boss fight, in order. */
-  readonly wallet: Wallet = { currency: "", peak: 0, marks: [] };
+  readonly wallet: Wallet = { currency: "", peak: 0, earned: 0, marks: [] };
+  /** The count of currency at the last committed tick (for `wallet.earned`). */
+  private purse = 0;
+  /** Every wave met, in order. */
+  readonly waves: WaveStat[] = [];
   private pendingStages: { quest: string; stage: number }[] = [];
   /** A task that overrides the brain (state injection tests, balance fights). */
   forced: Task | null = null;
@@ -392,7 +433,7 @@ export class Bot {
             this.dirty = true;
             if (!this.bossStarts.some((b) => b.ref === e.ref)) {
               this.bossStarts.push({ ref: e.ref, at: this.snapshot(), seconds: this.tick / 60 });
-              this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak });
+              this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak, earned: this.wallet.earned });
             }
             const f = (this.fights[e.ref] ??= { start: this.tick, hp0: 0, dmg0: 0, attempts: 0, won: false, seconds: 0, hpLostPct: 0 });
             f.start = this.tick;
@@ -413,6 +454,28 @@ export class Bot {
             this.progress();
           } else if (e.state === "phase") this.progress();
           break;
+        case "wave": {
+          const st = this.sim.state;
+          const region = this.know.regionOf(st.areaId);
+          const close = (w: WaveStat, cleared: boolean) => {
+            w.cleared = cleared;
+            w.seconds = cleared ? (this.tick - w.start) / 60 : w.limit;
+            w.hpLostPct = (100 * (st.stats.damageTaken - w.dmg0)) / Math.max(1, st.player.maxHp);
+            w.falls = st.stats.deaths - w.deaths0;
+          };
+          if (e.state === "start") {
+            // A wave still open when the next one comes was not cleared in its time.
+            for (const w of this.waves) if (w.region === region && w.start >= 0 && !w.cleared && w.seconds < 0) close(w, false);
+            const limit = this.spec.regions.find((x) => x.id === region)?.waves?.seconds ?? 0;
+            // The wave's own enemies: the generator lists them as "w<n>_" spawns; without a list, what is on the field now.
+            const listed = this.sim.world.areas[st.areaId]?.spawns.filter((sp) => sp.kind === "enemy" && sp.uid.startsWith(`w${e.n}_`)).length ?? 0;
+            this.waves.push({ region, n: e.n, of: e.of, size: listed || (st.wave?.remaining ?? 0), limit, seconds: -1, hpLostPct: 0, falls: 0, cleared: false, start: this.tick, dmg0: st.stats.damageTaken, deaths0: st.stats.deaths });
+          } else if (e.state === "cleared") {
+            const w = this.waves.find((x) => x.region === region && x.n === e.n && x.seconds < 0);
+            if (w) close(w, true);
+          }
+          break;
+        }
         case "player_hurt":
           if (this.opts.debug) {
             const p = this.me();
@@ -467,6 +530,14 @@ export class Bot {
     void me;
   }
 
+  /** The first time the plan goes to a shop for a good: what was in hand and earned by then (human/shops.ts). */
+  private noteWant(): void {
+    const need = this.brain.shopNeed;
+    const w = this.wallet;
+    if (!need || !w.currency || w.marks.some((m) => m.kind === "want" && m.id === need.item)) return;
+    w.marks.push({ kind: "want", id: need.item, npc: need.npc, price: need.price, peak: w.peak, earned: w.earned, held: this.sim.state.player.inventory[w.currency] ?? 0, seconds: this.tick / 60 });
+  }
+
   private progress(): void {
     this.progressT = this.tick;
     this.dirty = true;
@@ -478,11 +549,16 @@ export class Bot {
     const region = this.know.regionOf(st.areaId);
     const r = (this.regions[region] ??= { seconds: 0, damage: 0, deaths: 0, maxHp: st.player.maxHp, entered: 0 });
     const w = this.wallet;
-    if (w.currency) w.peak = Math.max(w.peak, st.player.inventory[w.currency] ?? 0);
+    if (w.currency) {
+      const now = st.player.inventory[w.currency] ?? 0;
+      w.peak = Math.max(w.peak, now);
+      if (now > this.purse) w.earned = (w.earned ?? 0) + now - this.purse;
+      this.purse = now;
+    }
     if (!this.regionsVisited.includes(region)) {
       this.regionsVisited.push(region);
       r.entered++;
-      w.marks.push({ kind: "region", id: region, peak: w.peak });
+      w.marks.push({ kind: "region", id: region, peak: w.peak, earned: w.earned });
     }
     const dt = st.tick - this.lastAcc.tick;
     if (st.mode === "playing" || st.mode === "dead" || st.mode === "transition") r.seconds += dt / 60;
@@ -734,6 +810,7 @@ export class Bot {
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
       const n = this.forced ? { task: this.forced, label: "forced" } : this.brain.next();
+      if (!this.forced) this.noteWant();
       this.task = n.task;
       this.taskLabel = n.label;
       this.dirty = false;
