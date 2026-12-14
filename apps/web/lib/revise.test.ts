@@ -1,0 +1,168 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { REVISION_LIMITS, type Job } from "@gen/spec";
+import { ApiError } from "./api";
+import { clearRunningRevision, getRunningRevision, saveRunningRevision } from "./creator";
+import {
+  charCount,
+  doneTitle,
+  editsLeft,
+  editsLeftText,
+  editsTag,
+  historyNewestFirst,
+  notifyHelp,
+  postErrorMessage,
+  promptProblem,
+  revisionInfoOrEmpty,
+  revisionNotice,
+  revisionOutcome,
+  shouldNotify,
+  whenText,
+} from "./revise";
+
+const job = (over: Partial<Job>): Pick<Job, "status" | "revision" | "error"> => ({ status: "running", revision: { gameId: "g", n: 1 }, ...over });
+
+describe("revise panel: the count", () => {
+  it("says how many edits are left in words", () => {
+    expect(editsLeftText({ used: 0, limit: 3 })).toBe("3 of 3 edits left");
+    expect(editsLeftText({ used: 2, limit: 3 })).toBe("1 of 3 edits left");
+    expect(editsLeftText({ used: 3, limit: 3 })).toBe("You have used all 3 edits for this game.");
+    expect(editsLeftText({ used: 5, limit: 3 })).toBe("You have used all 3 edits for this game.");
+    expect(editsLeftText({ used: 0, limit: 1 })).toBe("1 of 1 edit left");
+    expect(editsLeftText({ used: 1, limit: 1 })).toBe("You have used the 1 edit for this game.");
+    expect(editsTag({ used: 1, limit: 3 })).toBe("2 left");
+    expect(editsTag({ used: 3, limit: 3 })).toBe("none left");
+    expect(editsLeft({ used: 4, limit: 3 })).toBe(0);
+  });
+
+  it("falls back to an empty count when the server sent none", () => {
+    expect(revisionInfoOrEmpty(undefined)).toEqual({ used: 0, limit: REVISION_LIMITS.perGame, history: [] });
+  });
+});
+
+describe("revise panel: the request box", () => {
+  it("checks the request before it is sent", () => {
+    expect(promptProblem("   ")).toMatch(/Write what you want to change/);
+    expect(promptProblem("Make the boss easier")).toBeUndefined();
+    expect(promptProblem("a".repeat(REVISION_LIMITS.promptChars))).toBeUndefined();
+    expect(promptProblem("a".repeat(REVISION_LIMITS.promptChars + 3))).toMatch(/under 400 characters: you have 403/);
+    expect(charCount("  hello ")).toBe(`5 / ${REVISION_LIMITS.promptChars}`);
+  });
+
+  it("shows the server's plain message for a refused request", () => {
+    expect(postErrorMessage(new ApiError("You have used all 3 edits for this game.", 409, false, "revision_limit"))).toBe("You have used all 3 edits for this game.");
+    expect(postErrorMessage(new ApiError("", 403, false))).toMatch(/Only the game's creator/);
+    expect(postErrorMessage(new Error("boom"))).toMatch(/couldn't send/);
+  });
+});
+
+describe("revise panel: how a revision ends", () => {
+  it("is not over while running", () => {
+    expect(revisionOutcome(job({}))).toBeUndefined();
+    expect(revisionNotice(job({}))).toBeUndefined();
+  });
+
+  it("published: the changes and the version", () => {
+    const n = revisionNotice(job({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 2, changes: ["The boss is easier.", "The boss is easier.", " "] } }));
+    expect(n).toEqual({ published: true, title: "Your edit is done.", changes: ["The boss is easier."], suggestions: [], unchanged: false, version: 2 });
+    // A done job with no outcome is published (the contract's only done outcome).
+    expect(revisionOutcome(job({ status: "done", revision: { gameId: "g", n: 1 } }))).toBe("published");
+  });
+
+  it("anything else: the reason, suggestions, and the game unchanged", () => {
+    const n = revisionNotice(
+      job({ status: "failed", error: "We can't make racing games.", revision: { gameId: "g", n: 1, outcome: "unsupported", suggestions: ["Make the boss easier"] } }),
+    );
+    expect(n).toMatchObject({ published: false, title: "Your edit could not be made.", reason: "We can't make racing games.", suggestions: ["Make the boss easier"], unchanged: true });
+    // Without a server reason each outcome still says something plain.
+    for (const outcome of ["unchanged", "unproven", "failed", "refused", "unsupported"] as const) {
+      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.reason).toBeTruthy();
+    }
+    expect(revisionOutcome(job({ status: "failed", revision: { gameId: "g", n: 1 } }))).toBe("failed");
+  });
+});
+
+describe("revise panel: title and notification", () => {
+  it("marks the tab title until the edit is seen, without stacking", () => {
+    expect(doneTitle("Emberwake", true)).toBe("Edit done · Emberwake");
+    expect(doneTitle("Edit done · Emberwake", true)).toBe("Edit done · Emberwake");
+    expect(doneTitle("Edit done · Emberwake", false)).toBe("Emberwake");
+    expect(doneTitle("Emberwake", false)).toBe("Emberwake");
+  });
+
+  it("notifies only when asked, granted and not already looking", () => {
+    const base = { asked: true, permission: "granted" as const, hidden: false, drawerOpen: false };
+    expect(shouldNotify(base)).toBe(true);
+    expect(shouldNotify({ ...base, drawerOpen: true })).toBe(false);
+    expect(shouldNotify({ ...base, drawerOpen: true, hidden: true })).toBe(true);
+    expect(shouldNotify({ ...base, asked: false })).toBe(false);
+    expect(shouldNotify({ ...base, permission: "denied" })).toBe(false);
+    expect(shouldNotify({ ...base, permission: "unsupported" })).toBe(false);
+    expect(notifyHelp("granted")).toBeUndefined();
+    expect(notifyHelp("default")).toBeUndefined();
+    expect(notifyHelp("denied")).toMatch(/blocked/);
+    expect(notifyHelp("unsupported")).toMatch(/can't show notifications/);
+  });
+});
+
+describe("revise panel: history", () => {
+  it("lists published edits newest first with a plain time", () => {
+    const h = historyNewestFirst({
+      history: [
+        { n: 1, at: 1, prompt: "a", version: 2, changes: [] },
+        { n: 2, at: 2, prompt: "b", version: 3, changes: [] },
+      ],
+    });
+    expect(h.map((e) => e.n)).toEqual([2, 1]);
+    expect(historyNewestFirst(undefined)).toEqual([]);
+    const now = 10 * 86_400_000;
+    expect(whenText(now - 20_000, now)).toBe("just now");
+    expect(whenText(now - 60_000, now)).toBe("1 minute ago");
+    expect(whenText(now - 5 * 60_000, now)).toBe("5 minutes ago");
+    expect(whenText(now - 3 * 3_600_000, now)).toBe("3 hours ago");
+    expect(whenText(now - 30 * 3_600_000, now)).toBe("yesterday");
+    expect(whenText(now - 3 * 86_400_000, now)).toBe("3 days ago");
+  });
+});
+
+describe("creator store: the running revision", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("remembers one running revision per game and forgets it by job", () => {
+    const mem = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+    });
+    expect(getRunningRevision("g")).toBeUndefined();
+    saveRunningRevision("g", { jobId: "j1", prompt: "Make the boss easier", notify: true, startedAt: 5 });
+    saveRunningRevision("h", { jobId: "j2", prompt: "Rename Maro", notify: false, startedAt: 6 });
+    expect(getRunningRevision("g")).toEqual({ jobId: "j1", prompt: "Make the boss easier", notify: true, startedAt: 5 });
+    clearRunningRevision("g", "other");
+    expect(getRunningRevision("g")?.jobId).toBe("j1");
+    clearRunningRevision("g", "j1");
+    expect(getRunningRevision("g")).toBeUndefined();
+    expect(getRunningRevision("h")?.jobId).toBe("j2");
+    clearRunningRevision("h");
+    expect(mem.size).toBe(0);
+  });
+
+  it("keeps working when storage throws or holds junk", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+      removeItem: () => {
+        throw new Error("blocked");
+      },
+    });
+    expect(() => saveRunningRevision("g", { jobId: "j", prompt: "p", notify: false, startedAt: 0 })).not.toThrow();
+    expect(getRunningRevision("g")).toBeUndefined();
+    expect(() => clearRunningRevision("g")).not.toThrow();
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ g: { jobId: 4 } }), setItem: () => {}, removeItem: () => {} });
+    expect(getRunningRevision("g")).toBeUndefined();
+  });
+});

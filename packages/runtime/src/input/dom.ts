@@ -4,9 +4,10 @@
  * only translates events, protects the page from scrolling and zooming, and
  * cleans up after itself.
  */
-import type { InputFrame, UiCommand, View } from "@gen/spec";
+import type { ControlDevice, InputFrame, ResolvedControls, UiCommand, View } from "@gen/spec";
 import type { InputKind, InputSource } from "../contracts";
 import type { NavAction } from "./bindings";
+import type { CompiledBindings } from "./compiled";
 import { DRAG_TURN, InputCore, type InputMode, type PromptContext, type RawControls } from "./core";
 import type { BindingProfile, DriveControl, OpenIntent } from "./openBindings";
 import type { Vec } from "./stick";
@@ -74,6 +75,23 @@ export interface GameInput extends InputSource {
   setLook(on: boolean): void;
   /** True while the mouse is captured for looking (the HUD hides its "click to look" hint). */
   readonly lookLocked: boolean;
+  /**
+   * The bindings the input acts on now (input/compiled.ts; `bindings.resolved` is what they
+   * were compiled from). Defaults of the profile's kind until `setBindings` is called.
+   */
+  readonly bindings: CompiledBindings;
+  /**
+   * Act on these bindings (`@gen/spec` resolveControls: defaults, the game's, the player's)
+   * whenever the profile is of their kind; null goes back to the defaults. Held keys are released.
+   */
+  setBindings(resolved: ResolvedControls | null): void;
+  /**
+   * Hand the next key or mouse button ("keyboard") or the next freshly pressed pad button
+   * ("gamepad") to `fn` as a `@gen/spec` input string, and to nothing else: no menu
+   * navigation, no game button, no pause, no HUD key. Escape or the pad's Start cancel
+   * with null. Returns a function that cancels without calling `fn`.
+   */
+  capture(device: ControlDevice, fn: (input: string | null) => void): () => void;
 }
 
 export function isGameInput(input: InputSource | null | undefined): input is GameInput {
@@ -143,6 +161,39 @@ export function createDomInput(options: DomInputOptions): GameInput {
     if (target.contains(ae)) return !isTextEntry(ae);
     return false;
   };
+
+  // A rebinding screen waiting for a press takes it before anything else on the page (the
+  // HUD's own key listeners included): window, capture phase, registered first.
+  on(win, "keydown", (e: KeyboardEvent) => {
+    if (!core.capturing || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    core.keyDown(e.code, e.repeat);
+  }, { capture: true });
+  /** After a captured mouse press, the click it makes must not press a HUD button. */
+  let swallowClickUntil = 0;
+  // Only a press on the game surface is a mouse binding. A press on HUD UI (`[data-gx-ui]`:
+  // the Controls screen's Back, its tabs, another row's Change) is never captured as
+  // "Mouse0": it reaches the UI as a normal click, and the game path below skips it too.
+  on(win, "pointerdown", (e: PointerEvent) => {
+    if (!core.capturing || e.pointerType !== "mouse") return;
+    const el = e.target as Element | null;
+    if (!el || !target.contains(el) || el.closest?.(`[${UI_ATTR}]`)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    swallowClickUntil = now() + 1000;
+    core.mouseButton(e.button, true, now());
+  }, { capture: true });
+  const swallowClick = (e: Event) => {
+    if (now() > swallowClickUntil) return;
+    if (e.type !== "pointerup") swallowClickUntil = 0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  on(win, "pointerup", swallowClick, { capture: true });
+  on(win, "click", swallowClick, { capture: true });
+  on(win, "auxclick", swallowClick, { capture: true });
+  on(win, "contextmenu", swallowClick, { capture: true });
 
   on(win, "keydown", (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.code === "Tab") return;
@@ -279,7 +330,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
   };
   const pollPads = () => {
     const list = pads();
-    if (list.length) core.padUpdate(readPads(list, view, core.profile), now());
+    if (list.length) core.padUpdate(readPads(list, view, core.bindings), now());
     return list.length;
   };
   // Polled on its own frame loop, not only in read(): menus must work while the sim is paused.
@@ -292,7 +343,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
   };
   on(win, "gamepadconnected", startLoop);
   on(win, "gamepaddisconnected", () => {
-    if (pads().length === 0) core.padUpdate(readPads([], view, core.profile), now());
+    if (pads().length === 0) core.padUpdate(readPads([], view, core.bindings), now());
   });
   if (pads().length) startLoop();
 
@@ -342,6 +393,16 @@ export function createDomInput(options: DomInputOptions): GameInput {
       }
     },
     setProfile: (p) => core.setProfile(p),
+    get bindings() {
+      return core.bindings;
+    },
+    setBindings: (resolved) => core.setBindings(resolved),
+    capture(device, fn) {
+      const cancel = core.capture(device, fn);
+      // A pad press is only seen while the pads are polled.
+      if (device === "gamepad") startLoop();
+      return cancel;
+    },
     setDriving: (on) => core.setDriving(on),
     setPromptContext: (ctx) => core.setPromptContext(ctx),
     get sneaking() {

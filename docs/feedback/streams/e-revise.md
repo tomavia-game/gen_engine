@@ -124,6 +124,45 @@ A no-op must be a no-op: decompile then compile of an unrevised game is checked 
 - W4 web: the creator area, the Revise panel, the API client and mock API, the notice, a headless-browser script for the acceptance flow.
 The stream lead writes the contract, reviews and integrates, runs the real-model round and writes the results here.
 
+### One function finishes a game (design review 1, ruling 1; proposed 2026-12-14, not built yet)
+
+A revision must finish a game the way a new job does, so a revised game never loses the creator's saved controls, the human report, state slots or its reference card. Proposal sent to D, G, B and F: file `packages/pipeline/src/finish.ts` (new, mine; each of you owns the lines of your own step inside it):
+
+    export interface FinishInput {
+      run: Run;                       // stages/context.ts
+      spec: GameSpec;                 // verified and repaired, after the content review
+      report: VerifyReport;
+      assets: { spec: GameSpec; resolved: ResolvedAssets };   // what AssetJob.finish or reviseAssets returned
+      controls?: ControlsSpec;        // a new game: PipelineInput.controls
+      previous?: GameBundle;          // a revision: the version being revised
+      visual?: boolean;               // run the visual check (a new game; a revision skips it)
+    }
+    export async function finishGame(i: FinishInput): Promise<{ bundle: GameBundle; reference?: ReferenceCard; reuse?: ReuseNote; visual?: VisualResult }>
+
+Steps, in this order, each a small exported function so it can be tested alone:
+    1. bundle = { spec, assets, balance: report.balance }                       (as run.ts today)
+    2. visual check when asked                                                  (as run.ts today)
+    3. D: controls: applyControls(spec, i.controls ?? i.previous?.spec.controls) so a revision keeps the creator's saved controls
+    4. G: human: bundle.human = report.human when verification produced one; for a revision that did not re-run your stage, i.previous?.human is kept only if nothing balance-relevant changed (I pass that as a flag), else dropped
+    5. B: state slots and the visual report: whatever your step adds to bundle.assets / the report after resolution; for a revision, slots of things whose look did not change are kept from i.previous (reviseAssets already keeps a slot whose search signature is unchanged; tell me if state slots need more than that)
+    6. F: reference card and reuse note built from the finished bundle, returned as PipelineOutput.reference / RevisionOutput.reference (I add `reference?` to RevisionOutput and pass it to publishVersion, so a revised game's card describes the revised game)
+
+Each stream owns the lines of its own step; this stream owns the file and the proof (a revision test whose fixture bundle has saved controls, a human report and state slots, and all survive; `run.test.ts` and `identity.test.ts` unchanged). `RevisionOutput` gains `reference?`, passed to `publishVersion`.
+
+### Design review 1: this stream's rulings and what is done about each
+
+| Ruling | What it asks | State |
+|---|---|---|
+| 1 | One finishing function shared by `run.ts` and the revision; until then `carryOver` keeps controls | Proposed above; the interim (controls, human report and state slots survive both paths, with a test) is in the fifth work package |
+| 2 | A balance edit is judged by G's fight harness with the game's difficulty profile, accepted only inside `HUMAN_PASS`; open-world edits are played in both directions; proof on the Bit Bounce fixture | In the fifth work package |
+| 5, 10 | `publishVersion` takes the version the caller started from; the old-draft rule lives only inside it | Waits for F's change; the call site is prepared in the sixth work package |
+| 6 | Decide and test what a revision does to saved progress; tell the creator before confirming | Sixth work package |
+| 12 | One creator area on the play page | Done: `CREATOR_SECTIONS` in `apps/web/components/play/creator/CreatorArea.tsx` |
+| 16 | The stored spec is edited, not rebuilt; a game whose unedited rebuild differs does not take the rebuild path; a change outside the triaged areas is not published; report the rate over stored games | Fifth work package (direct edits for balance, text, look; the two guards; the rate) |
+| 17 | Count every prompt that starts a revision job except engine or provider faults; prompts turned away before any work do not count; the page says "This uses one of your 3 edits" | Sixth work package. This replaces the first decision below ("only a published revision counts") |
+| 31 | Remove the stale paragraph about this stream's own publish file | Sixth work package |
+| 36 | Repeat the real-model checks on the live site with Claude after the Milestone 1 deploy | After the deploy |
+
 ### Decisions
 
 | Decision | Reason |
@@ -139,14 +178,14 @@ The stream lead writes the contract, reviews and integrates, runs the real-model
 
 | Row | What was run | Result | Where |
 |---|---|---|---|
-| 3.1 | (open) browser test on the fixture pipeline; one real-model revision each of balance, text, content, art | | |
-| 3.2 | (partly) `packages/server/src/revise.test.ts`: every outcome other than published leaves version, URLs and stored bundle bytes untouched; same id, next version on success. Still open: the before/after spec comparison in the pipeline tests | server part passes (72 tests in `packages/server`) | `packages/server/src/revise.test.ts` |
-| 3.3 | (open) progress, done and failed notices, and a creator who comes back | | |
-| 3.4 | `revise.test.ts`: three revisions pass, the fourth is 409 `revision_limit`; two requests at once give one 200 and one 409. Still open: the page's count | server part passes | `packages/server/src/revise.test.ts` |
+| 3.1 | Browser test: `scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake` (the Next.js app, the real server code, the fixture pipeline). Real-model revisions: round 1 below (balance, text, content three times, art, one open world) | Browser: 13 of 13 steps pass (2026-12-14, on the branch with F's automatic publishing and D's controls merged). Real models: 7 of 7 supported requests published and won by the bot, but round 1 changed more than was asked (see the round's table); round 2 on the direct path is pending | `apps/web/scripts/revise-flow.mjs`; screenshots in `apps/web/scripts/out/revise-flow/` (not committed) |
+| 3.2 | `packages/pipeline/src/revise/confined.test.ts` (after a revision that retunes one enemy every differing spec path is inside that enemy and every other art slot is identical; a regional and an open-world fixture); `packages/server/src/revise.test.ts` (same id, next version on success; every other outcome leaves version, URLs and stored bundle bytes untouched); `revise/accept.test.ts` (the never-worse rule) | pass. Open: the same confinement for balance, text and look requests on older games (the direct path, in work) | those files |
+| 3.3 | The browser test: stages while running, the banner "Your edit is done." with what changed, the tab title "Edit done · <title>", a browser notification, the new version loading in place (version 1 to 4), the count after a reload; `apps/web/lib/revise.test.ts` for the failed notices and for resuming a running revision from `activeJobId` or the browser's memory | pass (13 of 13; 75 web tests) | `apps/web/scripts/revise-flow.mjs`, `apps/web/lib/revise.test.ts`, `apps/web/lib/mockApi.test.ts` |
+| 3.4 | `revise.test.ts`: three revisions pass, the fourth is 409 `revision_limit`; two requests at once give one 200 and one 409. Browser test: the button shows "3 left", the panel "3 of 3 edits left" down to "You have used all 3 edits for this game.", and the server's 409 says the same | pass | `packages/server/src/revise.test.ts`, `apps/web/scripts/revise-flow.mjs` |
 
 ### Spend
 
-Running total: $0.00 of $12.
+Running total: $1.11 of $12: $0.24 for the pipeline worker's sanity revision, $0.87 for round 1 (eight revisions). All on OpenAI stand-ins.
 
 ### Log
 
@@ -158,3 +197,26 @@ Running total: $0.00 of $12.
 - 2026-12-14: pipeline-edges work package merged (`revise-w2`): `revise/diff.ts` (plain lines of what changed, at most 12), `revise/accept.ts` (the never-worse rule: played and won, no last-resort ladder step, nothing lost that the request did not remove, no checklist promise broken), `revise/assets.ts` (a slot keeps its art when its search signature, biome and palette are unchanged; new slots from the library; no images generated), `revise/pin.ts` (`pinText` keeps the published wording of every line the rewrite did not touch; `carryOver` keeps the mature marks). 31 tests in `packages/pipeline/src/revise`; identity and compile tests unchanged (131 pass together).
   Measured no-op drift (`packages/pipeline/scripts/revise-roundtrip.ts`, 88 stored real games, decompile then build, art ignored): identical games 1 before, 35 after; every text line the same 60 before, 61 after; `diffSpecs` silent 52 before, 55 after. Fixed in `decompile.ts` (additive: axes read back from the spec, checklist ids, camera, the mature notice). What is left is compile behaviour that changed after those games were made (a mission pays once, one ammo item per gun, `met_` dialogue flags, open-world closure): a revision of an older game also applies those engine fixes, and the diff says so in its lines. Games from the current code round-trip with their text unchanged.
   Weak: `enforcePlainText` is not idempotent on one templated stage line longer than the stage limit (`open_saltmarrow`, `m3_runner`; tolerated in the round-trip test, the fix belongs in `text/templates.ts`); a new enemy in a revision can pick the same library picture as a kept one; the boss easier/harder wording uses a rough score.
+- 2026-12-14: pipeline core merged (`revise-w1`): `runRevision` and `runRevisionDetailed` (`revise/run.ts`), triage (`triage.ts`, prompts in the new `prompts/revise.ts`), the section rewrite with removals and merge by id (`edit.ts`), the balance path (`balance.ts`, `confirm.ts`), the CLI `packages/pipeline/scripts/revise.ts`, and "Revising a game" in `docs/PIPELINE.md`. On the merged branch: pipeline, spec and server typecheck; 125 tests pass in the revise, identity and server suites (17 files).
+  How "make the boss easier" survives auto-balance: tiers move in code (`applyBalanceOps`), and because auto-balance re-centres a boss fight whatever its tiers, the targeted boss's health and damage multipliers are then scaled by `REVISION_BALANCE` per step (new constant in `packages/spec/src/tuning.ts`, additive), kept inside auto-balance's own bounds, stored in `bundle.balance` under `bias.<boss>.*` (keys the sim does not read) and applied again by every later revision; a confirming playtest without auto-balance follows, and a harder bias the bot cannot beat is backed off.
+  Row 3.2's test is `revise/confined.test.ts`: after a revision that retunes one enemy, every differing spec path lies inside that enemy and every art slot of other things is identical (regional fixture with real verification, open-world fixture with static verification).
+  Reported weak points, given to a fifth work package (`revise-w5`): `pinText` checks a line's old wording anywhere in the sections and not at its own place; the open-world streets and wild sections are not reachable by any area; removals under the real acceptance rule are untested; a text request with a rename makes up to eight rewrite calls (one real run: 34 s, $0.24); a failed rewrite call is skipped silently.
+- 2026-12-14: real-model round 1 started (eight requests on stored games, OpenAI stand-ins; Claude is not reachable from this machine).
+- 2026-12-14: web work package merged (`revise-w4`): `apps/web/components/play/creator/` (`CreatorArea.tsx` with `CREATOR_SECTIONS`, `RevisePanel.tsx`, `useRevision.ts`), `lib/revise.ts`, the API client and the mock API, and the headless script `apps/web/scripts/revise-flow.mjs`. Web: 75 tests pass, typecheck and production build pass. A second section is one entry `{ id, title, render(ctx) }` in `CREATOR_SECTIONS` (told to D).
+  Headless run by the lead on the merged branch (`scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake`): 11 of 13 steps passed: the game made through the UI, "3 left" on the button, three edits each with the running stages, the banner "Your edit is done.", the tab title "Edit done · Emberwake · gen_engine", the version going 1 to 2 to 3 to 4, a notification, the fourth refused with "You have used all 3 edits for this game.", three history entries, the count after a reload, and no creator area in a fresh browser. The two failures were the script's own check that focus is on `body` after the drawer closes; after a new version loads the game holds focus, which is right. The check now asserts focus is not left in the drawer. Rerun after merging the integration branch (D's controls in the same files): 13 of 13. One earlier run failed at its first step on a cold dev server (the page was not interactive yet); the script now waits for the page to settle.
+
+### Real-model round 1 (2026-12-14, OpenAI stand-ins, stored games of 2026-12-01 to 03, `packages/pipeline/scripts/revise.ts`)
+
+| Request | Game | Outcome | Seconds | Dollars | What changed | What should not have |
+|---|---|---|---|---|---|---|
+| "Make the final boss easier." (balance) | Four Crowns (regional) | published, bot won | 40 | 0.049 | Queen Rime biased easier, confirmed by a playthrough | A model repair round ran on the rebuilt game: three regions "got easier", two text lines rewritten, and a line saying the boss is harder beside the one saying easier |
+| "Make the shopkeeper sound grumpier and change the goal line so it mentions tea." (text) | Under the Hill (regional) | published | 32 | 0.140 | New goal line, the shopkeeper's lines | Two quests added, a quest's steps and the shop's prices changed (repair round on the rebuilt game) |
+| "Add a second kind of enemy to the first area: a slow armoured beetle." (content) | Hoard Audit (regional) | published, first verify | 18 | 0.129 | "Added an enemy: the Copperplate Beetle." | One other text line |
+| "Add a healing item the player can find in the first area." (content) | Sprout Guard (regional) | published, first verify | 22 | 0.145 | "Added an item: the Nectar Drop." | A region "got easier" |
+| "Add a side quest to find three lost letters." (content) | Last Post Fen (regional) | published, first verify | 29 | 0.075 | "Added a quest: Find 3 Lost Letters", two characters' lines | One other text line |
+| "Make the hero look like a blue flame and give the last region a colder colour palette." (art) | Ember Climb (regional) | published | 41 | 0.122 | New colours for the last region; two things look different | The hero is not among the things that changed look; a region got a new layout (repair round) |
+| "Add online multiplayer so two people can play together." | Brickwild (open world) | unsupported, at once | 1.5 | 0.001 | Nothing. Reason: "The engine does not support online or multiplayer play.", with three things to ask for instead | |
+| "Make the last boss harder and rename the first story mission to First Blood Money." (text and balance, 18+) | Kill the Lights (open world) | published, 10 story missions and the finale won by the bot | 76 | 0.159 | The mission renamed everywhere, the boss biased harder and confirmed | An ammo item removed, a shop changed, four characters' lines and twelve other lines rewritten (the rebuild applies later engine fixes to an old game); the boss line twice, once with a wrong article |
+
+What round 1 showed: every request ended the right way and every published game was won by the bot, in 18 to 76 seconds for $0.05 to $0.16. But requests that touch no structure (balance, text, look) still went through decompile, rebuild and the repair ladder, and on these older games that changed things nobody asked for. That breaks "keep everything the request did not ask to change". Fix under way in the fifth work package: balance, text and look requests edit the spec directly (no rebuild, no repair round), so everything outside the touched fields is identical by construction; structural requests keep the section path and report an old game's engine fixes as such, apart from the creator's changes. Round 2 repeats these requests on that code.
+- 2026-12-14: integration branch merged again (stream D's controls: conflicts in PlayClient, the API client, the mock API, the handler, the fixture pipeline, storage types and validation; both sides kept). Web and server typecheck; 171 web and server tests pass. D's "Controls" button stays in the bar beside "Edit game" for now; moving it into the drawer is one entry in `CREATOR_SECTIONS`.

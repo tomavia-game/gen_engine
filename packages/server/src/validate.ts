@@ -1,4 +1,4 @@
-import { MODEL_CHOICES, REVISION_LIMITS, type ModelChoice, type OnboardingQuestion, type Shot } from "@gen/spec";
+import { MODEL_CHOICES, REVISION_LIMITS, type ModelChoice, type OnboardingQuestion, type Shot, CONTROL_ACTIONS, ControlsSpec, controlIssues, controlKindOfAnswers, controlsEmpty, sparseControls, type ControlKind } from "@gen/spec";
 import { badRequest } from "./errors";
 
 export const SHOT_LIMITS = {
@@ -134,4 +134,54 @@ export function parseRevisionPrompt(value: unknown): string {
   const prompt = parseText(value, REVISION_LIMITS.promptChars, "your change");
   if (prompt.length < 3) throw badRequest("Please describe the change you want in a few words.");
   return prompt;
+}
+
+/** Largest `controls` value accepted, as JSON text: the whole action table rebound three times over fits well inside it. */
+export const CONTROLS_MAX_CHARS = 8_000;
+
+/** Shape checks shared by both entry points: absent is undefined, anything else must parse and stay small. */
+function controlsShape(value: unknown): ControlsSpec | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "object" || Array.isArray(value)) throw badRequest("controls must be an object of keyboard, gamepad and touch settings.");
+  if (JSON.stringify(value).length > CONTROLS_MAX_CHARS) throw badRequest("Those controls are too long to save.");
+  const parsed = ControlsSpec.strict().safeParse(value);
+  if (!parsed.success) throw badRequest("Those controls could not be read. Reset them and try again.");
+  for (const device of ["keyboard", "gamepad"] as const) {
+    if (Object.keys(parsed.data[device] ?? {}).length > CONTROL_ACTIONS.length) throw badRequest("Those controls list more actions than a game has.");
+  }
+  return parsed.data;
+}
+
+/**
+ * `controls` for a game of a known kind (docs/feedback/streams/d-controls.md): absent gives
+ * undefined; it must parse as a ControlsSpec and raise no issue for the kind (400 with the
+ * first issue in plain words). Returns what differs from the kind's defaults, or undefined
+ * when nothing does.
+ */
+export function parseControls(value: unknown, kind: ControlKind): ControlsSpec | undefined {
+  const controls = controlsShape(value);
+  if (!controls) return undefined;
+  const issues = controlIssues(kind, controls);
+  if (issues.length) throw badRequest(issues[0]!.message);
+  const sparse = sparseControls(kind, controls);
+  return controlsEmpty(sparse) ? undefined : sparse;
+}
+
+/**
+ * `controls` on POST /api/jobs/:id/start, checked against the kind the answers lead to
+ * (`controlKindOfAnswers`, shared with the design sheet). The server cannot read a genre's
+ * fixed view (that lives in @gen/design), so a regional set is accepted when it is clean for
+ * the side view or the top view, the answers' reading first. The set is stored as sent, not
+ * made sparse, because a set made sparse for the wrong view could lose an entry; compile fits
+ * it to the kind of game that was built.
+ */
+export function parseStartControls(value: unknown, answers: Record<string, string>): ControlsSpec | undefined {
+  const controls = controlsShape(value);
+  if (!controls || controlsEmpty(controls)) return undefined;
+  const read = controlKindOfAnswers(answers);
+  const kinds: ControlKind[] = read === "open" ? ["open"] : read === "top" ? ["top", "side"] : ["side", "top"];
+  const first = controlIssues(kinds[0]!, controls);
+  if (!first.length) return controls;
+  if (kinds.slice(1).some((k) => !controlIssues(k, controls).length)) return controls;
+  throw badRequest(first[0]!.message);
 }

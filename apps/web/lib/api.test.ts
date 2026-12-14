@@ -194,3 +194,35 @@ describe("retry helpers", () => {
     expect(backoffDelay(3, 400, 5000, () => 0)).toBe(800);
   });
 });
+
+describe("api client: revisions", () => {
+  it("sends the edit token as a header on getGame only when given", async () => {
+    const { c, f } = client(async () => respond(200, { game: { id: "g" } }));
+    await c.getGame("g");
+    expect((f.mock.calls[0][1].headers as Record<string, string>)["x-edit-token"]).toBeUndefined();
+    await c.getGame("g", { editToken: "tok" });
+    expect(f.mock.calls[1][0]).toBe("/api/games/g");
+    expect((f.mock.calls[1][1].headers as Record<string, string>)["x-edit-token"]).toBe("tok");
+  });
+
+  it("posts a revision and returns the job and the game", async () => {
+    const { c, f } = client(async () => respond(200, { job: { ...job, status: "running", revision: { gameId: "g", n: 1 } }, game: { id: "g" } }));
+    const got = await c.reviseGame("g 1", { editToken: "tok", prompt: "Make the boss easier" });
+    expect(got.job.revision).toEqual({ gameId: "g", n: 1 });
+    expect(got.game.id).toBe("g");
+    expect(f.mock.calls[0][0]).toBe("/api/games/g%201/revise");
+    expect(JSON.parse(String(f.mock.calls[0][1].body))).toEqual({ editToken: "tok", prompt: "Make the boss easier" });
+  });
+
+  it("a refused or limited revision is an ApiError with the server's message and code, never resent", async () => {
+    for (const [status, code] of [[409, "revision_limit"], [409, "revision_running"], [422, "refused"], [429, "rate_limited"], [503, "budget_exhausted"]] as const) {
+      const { c, f } = client(async () => respond(status, { error: `plain ${code}`, code }));
+      const err = (await c.reviseGame("g", { editToken: "t", prompt: "p" }).catch((e: unknown) => e)) as ApiError;
+      expect(err).toBeInstanceOf(ApiError);
+      expect(err.status).toBe(status);
+      expect(err.code).toBe(code);
+      expect(err.message).toBe(`plain ${code}`);
+      expect(f).toHaveBeenCalledTimes(1);
+    }
+  });
+});
