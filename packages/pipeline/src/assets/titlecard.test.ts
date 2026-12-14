@@ -22,15 +22,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const side = FIXTURES.side_emberwake!;
+/** The library the study's games were built on: before the feedback round drew a scarecrow hero and a librarian. */
+const studyLibrary: AssetManifest = { ...manifest, assets: manifest.assets.filter((a) => !a.source.batch.startsWith("fb_")) };
 
-function job(spec: GameSpec) {
+function job(spec: GameSpec, lib: AssetManifest = manifest) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter);
   const prompts = new Map<string, string>();
   const image = models.image.bind(models);
   models.image = async (req) => (prompts.set(req.label, req.prompt), image(req));
-  const { host } = fakeHost({ manifest });
+  const { host } = fakeHost({ manifest: lib });
   const run = {
     host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7,
     axes: {}, preferences: [], timings: {}, notes: [], log: () => {}, progress: async () => {},
@@ -51,7 +53,7 @@ const STUDY = [
 describe("the title card copies no wrong hero sprite (#63)", () => {
   it.each(STUDY)("$game: the card prompt does not take $copied as its hero", async ({ tags, copied }) => {
     const spec = withHero(tags);
-    const { assets, prompts } = job(spec);
+    const { assets, prompts } = job(spec, studyLibrary);
     assets.startTitleCard(brief(tags));
     assets.startEarly(spec);
     const { resolved } = await assets.finish(spec);
@@ -67,7 +69,7 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
   it("a scarecrow hero gets its own sprite, drawn from the same tags as the card", async () => {
     const { tags } = STUDY[2]!;
     const spec = withHero(tags);
-    const { assets, prompts } = job(spec);
+    const { assets, prompts } = job(spec, studyLibrary);
     assets.startTitleCard(brief(tags));
     assets.startEarly(spec);
     const { resolved } = await assets.finish(spec);
@@ -106,6 +108,6 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
     expect(lookHead("small grey tabby cat, yellow raincoat")).toBe("cat");
     expect(cardHeroMismatch(STUDY[0]!.tags, byId.get("chr_sky_pilot")!)).toMatch(/inspector/);
     expect(cardHeroMismatch(STUDY[2]!.tags, byId.get("chr_farm_girl")!)).toBeTruthy();
-    expect(cardHeroMismatch("brave young knight in silver armour", byId.get("chr_knight") ?? manifest.assets.find((x) => x.kind === "character" && x.tags.includes("knight"))!)).toBeUndefined();
+    expect(cardHeroMismatch("brave young knight in silver armour", byId.get("chr_knight_pim")!)).toBeUndefined();
   });
 });

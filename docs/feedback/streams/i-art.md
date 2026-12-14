@@ -275,6 +275,14 @@ Review (two Fable sub-agents, every asset): 57 clean passes of 75, no drops. 14 
 
 Resolver: the riot squad officer, the deputy and the looter got the roles the picker reads (`police`, `law`, `criminal`). Four study-A tests that asserted "the library cannot draw this" (bike icon, marten, stag) now assert the right art is picked, and the stag cases also run against a library without the stag so the report path stays tested. `packages/assets` and `packages/pipeline/src/assets`: 137 tests pass. `packages/evals/src/suites/match` fails three tests because stream A's gold set is tied to the earlier shortlists (A told).
 
+### Likeness pass on older art, and the chef (10:15 to 10:35 UTC, asked by the lead)
+
+`chr_chef` (made before this round) was a short round man with a big moustache, blue trousers and brown shoes: too close to a famous plumber. Redrawn under the same id with the same frames (idle, two walk, jump, attack, hurt): a tall thin woman cook, dark hair tied back, striped green apron, checked grey trousers. Before and after: `i-art/chr_chef_before.webp`, `i-art/chr_chef_after.webp`. This is the one picture of the earlier library this round replaced.
+
+Search of the earlier library for other look-alikes: by words in names, descriptions and tags (moustache with cap or overalls, plumber, hedgehog, a yellow or electric rodent, a pink puffball, an elf or green tunic, a bounty hunter or power suit, a green cap), then by eye on all 42 original heroes and the eight word hits (`i-art/likeness_check_heroes.webp`). Found none that reads as an existing character. Closest, kept: `chr_m_mechanic` (an old grey-bearded man in blue overalls and a flat cap with a wrench; tall, bearded, no red, no moustache alone), `enm_hedgehog_roller` and `crt_hedgehog` (brown, natural hedgehogs), `chr_ranger_girl` (green hood and bow, a woman, no pointed ears), `chr_robot_scout` (a round white robot with an arm tool). The word search cannot see what a picture shows beyond its tags, and the enemies, bosses and NPCs of the earlier library were not all looked at again by eye.
+
+Merging the integration branch at d0c4776b brought two neighbouring fixes together (the sprite queue of #61 and the title card of #63 with this stream's wrong-kind picker). Resolved: a pick this resolver flags `wrong_kind` reaches the sprite queue and the visual plan as at least poor; a trade named in a hero's look (an inspector) now outweighs two colour words (`kind.ts`, trade bonus); three title-card tests that depend on the study's library run on the library without this round's art; one sprite-queue test accepts that the matcher now refuses the golem outright.
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.
@@ -301,7 +309,8 @@ Resolver: the riot squad officer, the deputy and the looter got the roles the pi
 | **Milestone 1 total** | 655 assets kept | **605** | **22.94 of 60** | 64.21 |
 | 08:26 to 08:57 | Study round A's gaps: period city, goats, scarecrow, crows, hotel, clock interior (65 assets) | 55 | 2.05 | 66.26 |
 | 09:35 to 10:01 | Study round B's kinds (75 assets), then redos of 14 of them from review (one sent to the wrong job by mistake and its old picture restored) | 68 | 2.55 | 68.81 |
-| **Round total so far** | 795 assets kept | **728** | **27.54 of 60** | 68.81 |
+| 10:14 | `chr_chef` redrawn (likeness) | 1 | 0.04 | 68.85 |
+| **Round total so far** | 795 assets kept, 1 replaced | **729** | **27.58 of 50** (share lowered from 60 at 09:37) | 68.85 |
 
 Five requests returned no usable image. Two redo requests were declined by the provider (see "Weak, and not done"); nothing was reworded and sent again. Sub-agents (workers, reviewers, judges) ran on the session's own models and are not in this figure.
 

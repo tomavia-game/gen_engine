@@ -291,7 +291,7 @@ export function nameBonus(a: Asset, need: SlotNeed, kind: Kind | undefined): num
   for (const t of new Set((cut > 0 ? first.slice(0, cut) : first).map(stem))) if (t.length > 2 && !PLAIN.has(t) && !n.has(t) && all.has(t)) tagHits += 0.5;
   // A title says what the character is outright: Dr. Pell is the Doctor before a knight whose words happen to match.
   const titled = kind?.titles.some((t) => n.has(t)) ? 3 : 0;
-  const trade = kind?.trades.length && inGroups(a, { ...kind, groups: kind.trades }) ? 1.5 : 0;
+  const trade = kind?.trades.length && inGroups(a, { ...kind, groups: kind.trades }) ? 2.5 : 0; // above two colour or place words: an inspector is a detective before a cook in a red scarf
   return Math.min(3, hits) + Math.min(1, tagHits) + titled + trade;
 }
 
