@@ -56,6 +56,19 @@ A first-time player must always see the goal, the next step and which way to go.
 
 The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/runtime/dev-ui/index.html`) has a scenario for each: `guide`, `marker`, `briefing`, `help`, `objective`, `dlgquest`, `hints`. `node packages/runtime/dev-ui/flows.cjs` drives them with keyboard, a fake gamepad and touch; `dev-ui/shoot.cjs` takes screenshots.
 
+## Pause, Controls (docs/feedback/streams/d-controls.md)
+
+When the shell passes `HudProps.controls` (a `ControlsChoice`), the pause menu gains a **Controls** button (`data-gx-controls-open`); without it the pause menu is unchanged. The button opens `ui/screens/Controls.tsx`:
+
+- Tabs for Keyboard and mouse, Controller and Touch (`data-gx-ctl-tab`), opening on the device in use. The rows are the action table's actions of the game's kind (`controlRows` in `ui/controlsEdit.ts`), grouped Move, Actions, Menus, Camera, Driving, Building, with their inputs as key caps or pad buttons. Rows a game cannot use are left out where that is cheap to know (`usedActions`: classic buttons by the HUD's button mask and the spec; open worlds without vehicles, blocks or an arsenal). Derived rows (Accelerate, Get out, Place...) are read-only and say which action they follow; a pad's stick, Start and Back rows are read-only.
+- **Change** (`data-gx-ctl-change`) and **+** (`data-gx-ctl-add`, a second or third key) start `controls.capture(device)`: the row shows "Press a key" (`data-gx-ctl-capture` on the panel), the press is placed with `assignInput`, and the status line (`data-gx-ctl-status`, `ok` or `bad`) says what moved ("Jump is now E. Talk and use moved to Space."). Escape (Start on a pad) stops. **x** (`data-gx-ctl-remove="action:input"`) takes a key off. An edit with issues changes nothing and shows the first issue's message.
+- Presets of the device (`data-gx-ctl-preset`, the matching one pressed), **Reset to this game's controls** (`data-gx-ctl-reset`, `set({})`), the Touch tab's stick side (`data-gx-ctl-stick`) and button size (`data-gx-ctl-size`), and for the game's creator (`controls.saveAsGame`) **Save as this game's controls** (`data-gx-ctl-save`, `busy` while saving; the answer in `data-gx-ctl-saved`). **Back** is `data-gx-ctl-back`.
+- The screen edits the merged set (game, then player) with the `@gen/spec` helpers and hands `set` the player's layer that reproduces it on top of the game's (`playerLayer`).
+
+Touch options: `TouchControls.tsx` and `open/OpenTouch.tsx` read `controls.resolved().touch` (`useTouchOptions`). With the stick on the right the move stick zone and the button cluster swap sides (twin-stick games swap the two sticks; the build layout's tap-to-target layer moves with the buttons); small and large scale the button slots and the buttons by 0.85 and 1.2 (`touchPlace.ts`, so spacing keeps its proportions). Left and medium give the old inline styles exactly.
+
+Tests: `ui/controlsEdit.test.ts`, `ui/touchPlace.test.ts`, `ui/screens/controls.test.ts`, against the in-memory `ControlsChoice` in `dev-ui/controlsMock.ts`. On the HUD dev page add `&controls=1` (or `&controls=creator`) and open the pause menu (`?state=pause&controls=1`).
+
 ## Open-world HUD and saves (U1)
 
 Games with `spec.open` (docs/OPENWORLD.md) get an extra layer, all in `src/ui/open/`; a game without `state.open` renders exactly the HUD above. Every word about what to do still comes from the sim (`QuestView.instruction`, `fails`, `timeLeft`, `MissionOfferView`, `OpenView.failed.why`); the HUD places it.
