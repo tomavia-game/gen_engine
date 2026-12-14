@@ -50,6 +50,9 @@ import { CameraRig } from "./rig";
 import { TC } from "./heights";
 import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
+import { SkyClouds } from "./skyClouds";
+import { CLOUD_DROP, SkyVoid } from "./skyVoid";
+import { skyAt } from "../../assets/skyFloor";
 import { ChunkStreamer } from "./streamer";
 import { Vehicles3 } from "./vehicles";
 import { Decals3, skidCanvas } from "./decals";
@@ -107,6 +110,10 @@ export class OpenWorld3D {
   /** Building index per tile (-1 for none), for the chase camera's collision. */
   private buildingAt: Int32Array;
   readonly heights: OpenHeights;
+  /** Open sky between islands (skyVoid.ts), null for every other world. */
+  readonly skyVoid: SkyVoid | null;
+  /** The cloud deck below floating islands (skyClouds.ts), only with open sky. */
+  private clouds: SkyClouds | null = null;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
   /** Scorch marks (decals.ts): one draw, cleared with the area. */
@@ -176,6 +183,7 @@ export class OpenWorld3D {
       const d = this.blockDefs[area.open!.block[i] ?? 0];
       return !!d && d.solid;
     });
+    this.skyVoid = SkyVoid.of(area, this.heights);
     this.layers = new LayerSet(o.quality === "high" ? 256 : 128, this.layerSpecs(), o.lib, o.anisotropy);
     this.wu.uLayers.value = this.layers.tex;
     this.worldMat = makeWorldMaterial(o.shared, this.wu);
@@ -193,6 +201,7 @@ export class OpenWorld3D {
     this.chunkEnv = {
       area,
       heights: this.heights,
+      sky: this.skyVoid,
       layer: (id) => this.layers.layer(id),
       tileAt: (i) => this.tileOv.get(i) ?? area.tiles[i]!,
       blockAt: (i) => this.blockOv.get(i) ?? area.open!.block[i] ?? 0,
@@ -237,7 +246,9 @@ export class OpenWorld3D {
     this.vehicles = new Vehicles3({
       spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx, decals: this.scorch,
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
+      void: this.skyVoid ? (x, y) => skyAt(this.skyVoid!.mask, area, x, y) : undefined,
     });
+    if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
     this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
@@ -433,6 +444,13 @@ export class OpenWorld3D {
   /** A ring of sea (or land) around the area so the horizon never shows the void. */
   private buildSkirt(): void {
     const a = this.o.area;
+    if (this.skyVoid) {
+      // Floating islands: no sea and no land past the edge, only the void (the dome's haze) and a
+      // cloud deck well below the lowest island.
+      this.clouds = new SkyClouds(a.w, a.h, this.skyVoid.low - CLOUD_DROP);
+      this.group.add(this.clouds.mesh);
+      return;
+    }
     let water = 0, n = 0;
     for (let x = 0; x < a.w; x += 4) for (const y of [0, a.h - 1]) (n++, a.tiles[y * a.w + x] === 5 && water++);
     for (let y = 0; y < a.h; y += 4) for (const x of [0, a.w - 1]) (n++, a.tiles[y * a.w + x] === 5 && water++);
@@ -702,6 +720,7 @@ export class OpenWorld3D {
     this.water.uLight.value = Math.min(1.2, l.hemiI * 0.45 + l.keyI * 0.25);
     this.water.uSun.value.set(...(l.night > 0.5 ? l.moon : l.sun));
     this.sky.set(l);
+    this.clouds?.set(l);
     this.vehicles.lampsOn = l.lamps;
   }
 
@@ -811,6 +830,7 @@ export class OpenWorld3D {
   prepare(state: SimState, events: readonly SimEvent[], alpha: number, dt: number): void {
     this.time += dt;
     this.water.uTime.value = this.time;
+    this.clouds?.update(this.time);
     for (const ev of events) this.handle(ev);
     this.applyEdits(state);
     this.applyDay(state, this.cam.fx, this.cam.fy);
@@ -1056,6 +1076,8 @@ export class OpenWorld3D {
     this.o.fx.vehicleAt = null;
     this.o.fx.vehicleKind = null;
     this.o.fx.onScorch = null;
+    this.o.fx.noWater = null;
+    this.clouds?.dispose();
     this.o.fx.onSkid = null;
     this.o.fx.vehicleShape = null;
     this.o.fx.ownVehicle = () => -1;

@@ -94,6 +94,11 @@ if (bld && cutY < 1e3) {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.84, 0.76), smoothstep(cutY - 0.16, cutY - 0.11, vWorld.y));
   if (!gl_FrontFacing) diffuseColor.rgb *= 0.6;
 }
+// A floating island's underside (skyVoid.ts): strata, then darker the deeper it hangs.
+if (vMeta.x > 7.5 && vMeta.x < 8.5) {
+  float dd = clamp(vMeta.y, 0.0, 1.0);
+  diffuseColor.rgb *= (0.86 + 0.2 * vn(vec2(vWorld.y * 1.7, (vWorld.x + vWorld.z) * 0.25))) * mix(1.0, 0.5, dd);
+}
 // Large-scale tone variation so repeated ground never reads as a grid.
 if (vMeta.x < 0.5) diffuseColor.rgb *= 0.88 + 0.16 * vn(vWorld.xz / 9.0) + 0.08 * vn(vWorld.xz / 2.3);`,
         )
@@ -149,6 +154,14 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
 }
 if (vMeta.x > 3.5 && vMeta.x < 4.5) totalEmissiveRadiance += texel.rgb * (0.35 + 0.65 * uNight);`,
+        )
+        // The deep end of an island's underside melts into the haze of the void below it.
+        .replace(
+          "#include <fog_fragment>",
+          `#include <fog_fragment>
+#ifdef USE_FOG
+if (vMeta.x > 7.5 && vMeta.x < 8.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, clamp(vMeta.y, 0.0, 1.0) * 0.65);
+#endif`,
         );
   };
   mat.customProgramCacheKey = () => "open-world";

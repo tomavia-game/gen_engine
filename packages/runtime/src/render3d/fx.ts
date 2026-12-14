@@ -111,6 +111,8 @@ export class Fx3 {
   number: ((x: number, y: number, z: number, v: number, c: number, big: boolean) => void) | null = null;
   /** Scorch mark sink (x, y, radius): the open world's decal layer. */
   onScorch: ((x: number, y: number, r: number) => void) | null = null;
+  /** Where water is not drawn although the sim says water (open sky between islands): no splash there. */
+  noWater: ((x: number, y: number) => boolean) | null = null;
   /**
    * The vehicle an explosion at (x, y) belongs to, from the renderer's own record (a car that was
    * burning there; `id` when the event names it), or null for any other explosion.
@@ -477,6 +479,7 @@ export class Fx3 {
             this.addTrauma(0.45);
             break;
           case "splash":
+            if (this.noWater?.(ev.x, ev.y)) break;
             this.droplets(ev.x, ev.y, lighten(this.look.water, 0.4), 12);
             this.ring(ev.x, ev.y, -0.18, 0xffffff, 0.2, 1, 0.4, 0.6);
             break;

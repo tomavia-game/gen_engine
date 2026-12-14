@@ -52,6 +52,8 @@ export interface VehicleEnv {
   decals?: Decals3;
   ground: (x: number, y: number) => number;
   stand: (x: number, y: number) => number;
+  /** Open sky under a point (assets/skyFloor.ts): a boat or hover vehicle crossing it casts no contact shadow. */
+  void?: (x: number, y: number) => boolean;
   quality: "low" | "high";
 }
 
@@ -530,7 +532,7 @@ export class Vehicles3 {
     }
     // Contact shadow, longer along the vehicle.
     const r = Math.max(L, W) * 0.55;
-    env.blobs.add(c.x, c.y, r, r * 0.6, boat ? 0.25 : 0.7);
+    if (!env.void?.(c.x, c.y)) env.blobs.add(c.x, c.y, r, r * 0.6, boat ? 0.25 : 0.7);
     // Lamp glow sprites and road light pools at night; siren flashes any time.
     const fx = Math.cos(c.dir), fy = Math.sin(c.dir), rx = -fy, ry = fx;
     const lamps = sfx.lamps ? this.lampsOn : 0;
