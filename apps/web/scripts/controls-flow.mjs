@@ -477,6 +477,33 @@ try {
     return `${m.page} px in ${m.view} px`;
   });
 
+  // The lead saw both on the live sheet: the sticky top bar over the section's heading, and a Reset that looked switched off.
+  await check("a5. the heading clears the site's top bar and Reset reads as a button, desktop and phone", async () => {
+    const seen = [];
+    for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(300);
+      const m = await page.evaluate(() => {
+        const sec = document.querySelector("[data-testid=controls-section]");
+        sec.scrollIntoView();
+        const bars = [...document.querySelectorAll("header, [class*=header]")].filter((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position));
+        const bar = Math.max(0, ...bars.map((h) => h.getBoundingClientRect().bottom));
+        const head = sec.querySelector("summary").getBoundingClientRect();
+        const top = document.elementFromPoint(head.left + 12, head.top + head.height / 2);
+        const reset = sec.querySelector("[data-testid=controls-reset]");
+        const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+        const cs = getComputedStyle(reset);
+        return { bar: Math.round(bar), head: Math.round(head.top), onTop: !!top && sec.contains(top), disabled: reset.disabled, lum: lum(cs.color), border: cs.borderTopWidth, opacity: cs.opacity };
+      });
+      assert(m.head >= m.bar && m.onTop, `at ${size.width} px the heading sits at ${m.head} px under a bar ending at ${m.bar} px`);
+      assert(!m.disabled && m.opacity === "1" && m.lum < 0.45 && m.border !== "0px", `at ${size.width} px Reset looks off: ${JSON.stringify(m)}`);
+      await shot(page, `sheet-heading-${size.width}`);
+      seen.push(`${size.width} px: heading at ${m.head}, bar ends ${m.bar}`);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    return seen.join("; ");
+  });
+
   // b. The server refuses a clash it is sent directly.
   await check("b2. the server refuses one key on two actions with a 400 naming both", async () => {
     const created = await api("/api/jobs", {
