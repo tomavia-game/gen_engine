@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import { BOSS_PATTERNS, Button, FAIR, NO_INPUT, SIDE, type InputFrame } from "@gen/spec";
 import { atk, bossFight, runOracle } from "./dodge-kit";
 import { attacksFor } from "./dodge-suite";
+import { FEEL } from "../feel";
 import { harmBand, harmHalfWidth } from "./helpers";
 
 type Fight = ReturnType<typeof bossFight>;
@@ -76,12 +77,20 @@ describe("a tall boss's body can be got past with a single jump", () => {
   });
 
   for (const scale of [2, 2.5]) {
-    it(`scale ${scale}: a running jump carries the player over a standing boss; walking into it hurts`, () => {
+    it(`scale ${scale}: a running jump carries the player over a standing boss; walking into it hurts only under the old body rule`, () => {
       const over = play(minKit(scale), runJump(1, 0.6), 240);
       expect(over.crossed).toBe(true);
       expect(over.hurts).toBe(0);
-      const into = play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240);
-      expect(into.hurts).toBeGreaterThan(0);
+      // A standing boss's body is no attack under FEEL.bossBodyInAttackOnly; under the old rule walking into it hurts.
+      const was = FEEL.bossBodyInAttackOnly;
+      try {
+        FEEL.bossBodyInAttackOnly = true;
+        expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBe(0);
+        FEEL.bossBodyInAttackOnly = false;
+        expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBeGreaterThan(0);
+      } finally {
+        FEEL.bossBodyInAttackOnly = was;
+      }
     });
   }
 
