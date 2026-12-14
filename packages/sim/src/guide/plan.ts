@@ -415,34 +415,6 @@ export class Planner {
     return first ?? null;
   }
 
-  /**
-   * An open-world mission stage that sends its own foes (a `spawn_enemy` of the kind at a named place in its begin
-   * actions): the hunt is for those, never for others of the kind roaming elsewhere (issue #150: a bounty on Pier Row
-   * hunted ambient bruisers in the Tar Yards). While none of them is about (before the stage begins, on the offer
-   * card; their place's area not loaded), the step names the place they are sent to and points there.
-   * Undefined when the stage sends none: the ordinary hunt.
-   */
-  sentFoes(o: Objective, q: QuestData, say?: (where: string) => string): Plan | null | undefined {
-    if (!this.g.spec.open) return undefined;
-    const qd = this.g.spec.quests.find((x) => x.id === q.id);
-    const st = qd?.mission ? qd.stages[q.stage] : undefined;
-    const send = st?.begin?.find((a) => a.do === "spawn_enemy" && a.ref === o.ref && !!a.at);
-    if (!send) return undefined;
-    const all = this.g.d.state.entities as Entity[];
-    const mine = (e: Entity) => e.ai.owMission === q.id;
-    const foe = (e: Entity) => e.kind === "enemy" && e.alive && !e.gone && e.ref === o.ref;
-    if (q.state === "active" && all.some((e) => foe(e) && mine(e))) {
-      const others = new Set(all.filter((e) => foe(e) && !mine(e)).map((e) => e.id));
-      return this.hunt([o.ref], o.n, "", "", say, others);
-    }
-    const lm = this.k.landmarkAt.get(send.at);
-    if (!lm) return undefined;
-    const name = landmarkName(this.k, send.at);
-    const where = `at ${name} ${this.c.where(lm.area, lm)}`;
-    const text = say ? say(where) : `Defeat ${enemyCount(this.k, o.ref, Math.max(1, o.n))} ${where}`;
-    return this.go(this.withHow({ text: sentence(text), reason: "", spot: { area: lm.area, x: lm.x, y: lm.y, label: name } }, "step:fight", name));
-  }
-
   /** No route guide (a shut district crossing of an open world) stands between the player and this spot. */
   reachableNow(s: Spot): boolean {
     for (const route of ROUTE_GUIDES) if (route(this, s) !== undefined) return false;
@@ -822,9 +794,7 @@ export class Planner {
       case "defeat": {
         if (k.bosses.has(o.ref)) return this.fight(o.ref);
         // The count words the step itself; a detour on the way (a seal, the tool to break it) keeps its own words and how line.
-        const say = o.n > 1 ? (where: string) => `Defeat ${enemyCount(k, o.ref, o.n)} ${where}${progressOf(progress, o.n)}` : undefined;
-        const own = q ? this.sentFoes(o, q, say) : undefined;
-        return own !== undefined ? own : this.hunt([o.ref], o.n, "", "", say);
+        return this.hunt([o.ref], o.n, "", "", o.n > 1 ? (where) => `Defeat ${enemyCount(k, o.ref, o.n)} ${where}${progressOf(progress, o.n)}` : undefined);
       }
       case "activate": {
         const plan = this.useObject(o.ref, o.n);

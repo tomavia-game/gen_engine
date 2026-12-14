@@ -85,21 +85,6 @@ describe("how, progress and after", () => {
     expect(guide(g).after).toEqual(["That finishes Test Job."]);
   });
 
-  it("on the last step of the mission before the finale, says where the finale is taken (issue #152)", () => {
-    const spec = openSpec(CITY, true, (s) => {
-      s.quests = [
-        quest({ id: "job", title: "Test Job", desc: "", main: true, stages: [{ text: "y", objective: { type: "talk", ref: "rook_tamsin" } }], mission: { kind: "story", giver: "rook_tamsin", reward: 1 } }),
-        quest({ id: "end", title: "Last Job", desc: "", main: true, stages: [{ text: "z", objective: { type: "drive", to: "palm_gazebo" } }], mission: { kind: "finale", giver: "dix_halloran", reward: 1, requires: [{ kind: "quest", ref: "job", n: 1 }] } }),
-      ];
-    });
-    const g = openGame(spec);
-    g.inject({ quests: { job: 0 } });
-    run(g, 1);
-    const after = guide(g).after ?? [];
-    expect(after[0]).toBe("That finishes Test Job.");
-    expect(after[1]).toMatch(/^Last Job: Talk to Dix at Dix.s Armo.+\.$/);
-  });
-
   it("a counted stage carries a live count", () => {
     const spec = openSpec(VALE, true, (s) => {
       s.quests = [quest({

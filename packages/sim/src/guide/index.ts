@@ -319,11 +319,7 @@ function afterLines(c: Ctx, plan: Plan, goal: { o: Objective; q: QuestData | nul
       const text = instructionIn(c, nx.objective, { id: q.id, state: "active", stage: q.stage + 1, progress: 0, timer: 0, base: 0 }, nx.text).text;
       return text ? [text] : [];
     }
-    if (!qd.mission) return [];
-    // The mission this one opens, and where it is taken (issue #152: the finale's giver stood 180 m away, and
-    // nothing during the last step said the next move was a trip back to her).
-    const next = openedBy(c, qd.id);
-    return next ? [`That finishes ${qd.title}.`, next] : [`That finishes ${qd.title}.`];
+    return qd.mission ? [`That finishes ${qd.title}.`] : [];
   }
   if (!front) return [];
   const qd = g.spec.quests.find((x) => x.id === front);
@@ -332,34 +328,6 @@ function afterLines(c: Ctx, plan: Plan, goal: { o: Objective; q: QuestData | nul
   if (!qd?.mission || !fq || fq.state === "active" || !first) return [];
   const text = instructionIn(c, first.objective, { id: qd.id, state: "inactive", stage: 0, progress: 0, timer: 0, base: 0 }, first.text).text;
   return [text ? `${qd.title}: ${text}` : `${qd.title}.`];
-}
-
-/**
- * "King of the Cannery: Talk to Maggie Doyle in Blue Anchor Bar in Fishtown." for the story mission (the finale
- * first) that finishing `quest` makes available, taken from a giver; "" when none is, or it is not certain (another
- * requirement still open).
- */
-function openedBy(c: Ctx, quest: string): string {
-  const g = c.g;
-  if (!g.spec.open) return "";
-  const order = { finale: 0, story: 1, side: 2, activity: 3 } as const;
-  const list = g.spec.quests
-    .filter((x) => x.mission && (x.mission.kind === "finale" || x.mission.kind === "story") && x.mission.giver && x.mission.requires.some((r) => r.kind === "quest" && r.ref === quest))
-    .sort((a, b) => order[a.mission!.kind] - order[b.mission!.kind]);
-  for (const qd of list) {
-    const st = g.d.quests.find((x) => x.id === qd.id);
-    if (!st || st.state !== "inactive") continue;
-    const ready = qd.mission!.requires.every((r) => r.ref === quest || (r.kind === "quest" && g.d.quests.find((x) => x.id === r.ref)?.state === "done"));
-    if (!ready) continue;
-    let plan: Plan | null = null;
-    try {
-      plan = new Planner(c, false).talk(qd.mission!.giver);
-    } catch (err) {
-      g.warnOnce("guide:opened", `next mission line failed: ${(err as Error).message}`);
-    }
-    return plan ? `${qd.title}: ${withDirections(c, plan)}` : "";
-  }
-  return "";
 }
 
 function sameExtras(a: GuideView, b: GuideView): boolean {
