@@ -156,8 +156,10 @@ async function sheetFor(page, prompt) {
     assert(accessCode, "the site asks for an access code: set GEN_ACCESS_CODE");
     await code.fill(accessCode);
   }
-  await page.locator("form button[type=submit]").first().click();
-  await page.waitForURL(/\/make\//, { timeout: 60_000 });
+  // The first page of a freshly started dev server compiles on demand; on a busy machine the
+  // form is not ready to be clicked within the default 30 s (seen twice with the suites running).
+  await page.locator("form button[type=submit]").first().click({ timeout: 180_000 });
+  await page.waitForURL(/\/make\//, { timeout: 120_000 });
   await page.waitForSelector("[data-testid=controls-section]", { timeout: 120_000 });
   return decodeURIComponent(new URL(page.url()).pathname.split("/")[2]);
 }
