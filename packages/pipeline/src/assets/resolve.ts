@@ -24,7 +24,7 @@ import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spriteQueue } from "./spend";
-import { cardHeroMismatch, lookHead } from "./cardhero";
+import { GENERIC, cardHeroMismatch, lookHead } from "./cardhero";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -54,13 +54,18 @@ export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" :
 /** The model may choose another shortlisted asset only when it scores at least this share of the offline pick (#56). */
 export const MODEL_MARGIN = 0.6;
 
-/** A fit that marks a slot for a custom sprite. */
-/** Whether an asset's name or tags carry the word (or its plural or singular). */
-const namesIt = (a: Asset, word: string): boolean => {
+/**
+ * Whether an asset is named for the word: the head of its name (its last word: an "Archive Librarian" is a
+ * librarian, a "Guard Dog" is a dog and not a guard) is the word, or its plural or singular. Tags do not count:
+ * a pick merely tagged `woman` names nothing.
+ */
+export const namesIt = (a: { name: string }, word: string): boolean => {
   const w = word.replace(/s$/, "");
-  return [...a.name.toLowerCase().split(/[^a-z]+/), ...a.tags].some((t) => t === word || t === w || t === `${w}s`);
+  const head = a.name.toLowerCase().split(/[^a-z]+/).filter(Boolean).pop() ?? "";
+  return head === word || head === w || head === `${w}s`;
 };
 
+/** A fit that marks a slot for a custom sprite. */
 export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
 
 export class AssetJob {
@@ -231,8 +236,9 @@ export class AssetJob {
         if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
         // The offline pick is named for what the look says the thing is ("young human librarian": the Archive
         // Librarian) and the model's choice is not (a chef, second on words like "apron"): the name stands.
+        // Heads that only say "a person" ("old woman", "tall man") name nothing, and the pick must be the slot's kind.
         const head = lookHead(n.text);
-        if (head && offline && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
+        if (head && !GENERIC.has(head) && offline && offline.asset.kind === n.kind && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
           const fig = figureOf(n.text);
           if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;

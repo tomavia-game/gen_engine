@@ -12,6 +12,8 @@ import { missionDeps } from "./deps";
 
 /** Tiles between a parked vehicle's box and a door trigger or a door's arrival point. */
 const DOOR_CLEAR = 1.5;
+/** Slack (tiles) within which a vehicle's box counts as standing on a doorway. */
+const ON_DOOR = 0.3;
 
 /** Remember the vehicle the player delivered in. */
 export function markDelivered(g: Game): void {
@@ -20,6 +22,28 @@ export function markDelivered(g: Game): void {
 }
 
 /** Each playing tick: move a delivered vehicle off the door once the player has got out. */
+/**
+ * Put a vehicle (with the player at its wheel) back at a point; by a door, on the kerb nearest it clear of every door: a
+ * retry returns the player to where the stage began, often a giver's doorway, and a vehicle set down on a
+ * doorway took the player indoors at once and was left blocking the way in.
+ */
+export function parkAt(g: Game, v: Entity, x: number, y: number): void {
+  const st = statsOf(g, v);
+  const doors = doorPoints(g);
+  const half = (st?.size ?? 1) / 2;
+  // Only a vehicle that would stand on a doorway moves (the player at its wheel would be taken in): elsewhere it goes
+  // back exactly where the stage began.
+  const byDoor = doors.some((d) => Math.abs(d.x - x) < half + d.r + ON_DOOR && Math.abs(d.y - y) < half + d.r + ON_DOOR);
+  const spot = st && byDoor ? kerbSpot(g, g.area, st, x, y, doors) : null;
+  v.x = spot?.x ?? x;
+  v.y = spot?.y ?? y;
+  if (spot) {
+    v.dir = spot.dir;
+    v.facing = Math.cos(spot.dir) < 0 ? -1 : 1;
+  }
+  v.vx = v.vy = 0;
+}
+
 export function tickPark(g: Game): void {
   const m = missions(g);
   const id = m.park ?? 0;
@@ -47,7 +71,7 @@ export function tickPark(g: Game): void {
 }
 
 /** Centres of the area's exits and door arrival points, with their half-extent. */
-function doorPoints(g: Game): { x: number; y: number; r: number }[] {
+export function doorPoints(g: Game): { x: number; y: number; r: number }[] {
   const out: { x: number; y: number; r: number }[] = [];
   for (const ex of g.area.exits) out.push({ x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2, r: Math.max(ex.rect.w, ex.rect.h) / 2 });
   for (const k in g.area.anchors) if (k.startsWith("door:")) out.push({ x: g.area.anchors[k]!.x, y: g.area.anchors[k]!.y, r: 0.5 });

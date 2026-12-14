@@ -72,6 +72,7 @@ function cells(g: Game, e: Entity): number[] {
 function writeCells(g: Game, e: Entity, tile: number | null): void {
   const list: number[] = e.obj!.cells ?? (e.obj!.cells = cells(g, e));
   for (const c of list) g.grid.tiles[c] = tile === null ? g.area.tiles[c]! : tile;
+  g.grid.touch();
 }
 
 function playerNear(g: Game, e: Entity, r: number): boolean {

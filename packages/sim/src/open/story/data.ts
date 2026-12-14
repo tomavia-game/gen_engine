@@ -13,6 +13,9 @@ export interface QueuedCall {
   from: string;
   name: string;
   text: string;
+  /** A stage's begin call: "quest:stage" and the tick it was queued, so it is dropped when its mission ends in that tick (dropBeginCalls). */
+  stage?: string;
+  tick?: number;
 }
 
 export interface TailData {
@@ -46,6 +49,10 @@ export interface TailData {
   stall?: number;
   dodge?: number;
   side?: number;
+  /** Where the walking target last made headway (tiles) and the seconds since: boxed in by parked cars, it slips through (tail.ts). */
+  bx?: number;
+  by?: number;
+  bt?: number;
 }
 
 export interface StoryData {

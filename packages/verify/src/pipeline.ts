@@ -82,6 +82,15 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
       try {
         await stage.run(ctx);
         ctx.ran.push(stage.name);
+        // Conditions the caller says the stored game already had are carried as warnings (VerifyOptions.known).
+        if (options.known?.length) {
+          const known = new Set(options.known);
+          for (const i of report.issues) {
+            if (i.severity !== "error" || !known.has(`${i.code}|${i.path}`)) continue;
+            i.severity = "warn";
+            i.hint = `${i.hint ? `${i.hint} ` : ""}The published game already had this; it is listed, not repaired.`;
+          }
+        }
       } catch (err) {
         report.issues.push({
           code: "verify.stage_failed", severity: "error", path: "",

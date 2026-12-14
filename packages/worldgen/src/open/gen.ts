@@ -147,6 +147,12 @@ export class OpenGen {
   gate: Uint8Array;
   /** Tiles carved by a recorded road segment: routes treat these as the network to join. */
   net: Uint8Array;
+  /**
+   * Islands layout (`spec.open.layout`): 1 on tiles of the channel between islands and
+   * round the edge; undefined on land worlds. `skyGap`: the channel is open sky, not sea.
+   */
+  island?: Uint8Array;
+  skyGap = false;
   readonly b: AreaBuilder;
   readonly segs: Seg[] = [];
   readonly crossings: Crossing[] = [];

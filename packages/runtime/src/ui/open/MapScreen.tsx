@@ -14,7 +14,7 @@ import { UI_ATTR, SCROLL_ATTR } from "../../input/dom";
 import { formatDistance } from "../waypoint";
 import { decodeExplored, isExplored, chunkGrid, mapView, markerPoint, routeGoal, routeTo, paletteFor, type Pt } from "./geo";
 import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute, drawSearch, fitCanvas, toScreen, toWorld, type Cam } from "./mapdraw";
-import { MISSION_ICONS, markerStyle } from "./markers";
+import { MISSION_ICONS, markerName, markerStyle } from "./markers";
 import { lockMarkers } from "./locks";
 import { fleshMarkers, restyleMarkers } from "./fleshMarkers";
 import { MarkerBadge, OwIcon } from "./icons";
@@ -85,7 +85,7 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     });
     for (const m of places.slice(0, 14)) {
       const p = markerPoint(area, m, state.entities);
-      if (p) out.push({ key: m.id, icon: m.icon, title: m.label, sub: [markerStyle(m.icon).name, regionName(p)].filter(Boolean).join(" · "), at: p });
+      if (p) out.push({ key: m.id, icon: m.icon, title: m.label, sub: [markerName(m.icon, lawName(spec)), regionName(p)].filter(Boolean).join(" · "), at: p });
     }
     return out;
   }, [area, o.markers, state.guide, state.quests]);
@@ -297,12 +297,7 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
     if (o.waypoint) seen.add("waypoint");
     return [...seen].filter((i) => i !== "custom").sort((a, b) => markerStyle(b).z - markerStyle(a).z);
   }, [o.markers, o.waypoint]);
-  const legendName = (icon: string) => {
-    const n = markerStyle(icon).name;
-    if (law && icon === "enforcer") return `${law} chasing you`;
-    if (law && icon === "station") return `${law} station`;
-    return n;
-  };
+  const legendName = (icon: string) => markerName(icon, law);
 
   const district = spec.regions.find((r) => r.id === o.region)?.name ?? "";
   const howTo = kind === "touch"

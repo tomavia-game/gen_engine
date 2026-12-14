@@ -12,7 +12,7 @@
  * "Climb down the ladder." / "Drop down to the street." Text is engine-written from spec
  * names and the built world only.
  */
-import { EXPLORE, type Climb, type Objective, type Secret } from "@gen/spec";
+import { EXPLORE, plural, type Climb, type Objective, type Secret } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Plan, Planner, Spot } from "../../guide/plan";
 import { OBJECTIVE_GUIDES, ROUTE_GUIDES } from "../../guide/registry";
@@ -31,12 +31,12 @@ const kindWords = (kind: string) => kind.replace(/_/g, " ");
 export function discoverTarget(g: Planner["g"], ref: string): { spot: Spot; secret?: Secret; poi?: string } | null {
   const c = cache(g);
   const p = g.player;
-  if (ref === "secret") {
+  if (ref === "secret" || ref === "collectible") {
     const d = ed(g);
     let best: { s: Secret; v: number } | null = null;
     for (const list of c.secrets.values())
       for (const s of list) {
-        if (d.found.includes(s.id)) continue;
+        if (d.found.includes(s.id) || (ref === "collectible" && s.kind !== "collectible")) continue;
         let v: number;
         if (s.area === g.area.id) v = Math.hypot(s.x - p.x, s.y - p.y) + (s.level !== d.level ? 25 : 0);
         else {
@@ -68,6 +68,12 @@ export function discoverTarget(g: Planner["g"], ref: string): { spot: Spot; secr
   return { spot: { area: a.id, x: best.x, y: best.y, label: ref ? indefinite(kindWords(ref)) : "a new place" }, poi: best.id };
 }
 
+/** The game's collectible by name ("Silver Flasks"), or plain words when it has none. */
+function collectibleName(g: Planner["g"], many: boolean): string {
+  const it = g.spec.items.find((i) => i.id === g.spec.open?.explore?.collectible);
+  return it ? (many ? plural(it.name) : it.name) : many ? "hidden finds" : "a hidden find";
+}
+
 function secretLabel(g: Planner["g"], s: Secret): string {
   if (s.kind === "stash") return "the hidden stash";
   const it = g.spec.items.find((i) => i.id === s.item);
@@ -80,7 +86,7 @@ function discover(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   const have = q ? Math.min(n, Math.max(0, discoverCount(g, o.ref).found - q.base)) : 0;
   const t = discoverTarget(g, o.ref);
   const prog = progressOf(have, n);
-  if (!t) return { text: sentence(`Explore to find ${o.ref === "secret" ? "hidden things" : o.ref ? indefinite(kindWords(o.ref)) : "new places"}${prog}`), reason: "", spot: null };
+  if (!t) return { text: sentence(`Explore to find ${o.ref === "secret" ? "hidden things" : o.ref === "collectible" ? collectibleName(g, true) : o.ref ? indefinite(kindWords(o.ref)) : "new places"}${prog}`), reason: "", spot: null };
   const where = p.c.where(t.spot.area, t.spot);
   if (t.secret) {
     const verb = t.secret.kind === "collectible" ? "Pick up" : t.secret.kind === "note" ? "Read" : "Search";
