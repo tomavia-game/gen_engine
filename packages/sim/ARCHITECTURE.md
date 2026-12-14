@@ -588,6 +588,20 @@ matching events. In the top view (regional games only) a body pushing straight
 into a corner it only clips, by up to `FEEL.cornerSlide`, slides round it
 instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum camera displacement.
 
+Movement forgiveness, side view (`player/side.ts`, numbers in `SIDE`): coyote time and the jump
+buffer; apex hang (lower gravity near the top while jump is held) and a heavier fall; a ceiling
+corner the head clips by up to `cornerCorrection` is slid round; falling into a wall whose top is at
+most `ledgeSnap` above the feet while pressing toward it steps up onto it, and a dash that clips a
+ledge's lip pops onto it (`snapOntoLedge`); a wall jump fires up to `wallJumpReach` off the wall. None
+of these change `sideEnvelope`: they only add reach on top of what the generator assumes. Top view
+(`player/top.ts`, `TOP`): dodge cooldown `TOP.dashCooldown`; in regional games a hit's knockback keeps
+its speed for `TOP.knockbackHold` so it carries the player about a body width clear.
+
+Parity tests (`src/parity/`) drive the controllers with scripted input and hold each measured
+behaviour to a range in `parity/reference.ts`, taken from
+`docs/feedback/research/mechanics-reference.md`; behaviours that would change `sideEnvelope`, shorten
+the dodge or move what the bots plan with are `it.todo`s that state the measured value.
+
 ## Fairness (enforced in code)
 
 - `startTell` (`ai/helpers.ts`) raises every telegraph to `FAIR.minTell`, and
