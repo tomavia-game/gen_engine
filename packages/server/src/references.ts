@@ -130,7 +130,11 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
   if (opts.upkeep && todo.length && budget) {
     opts.upkeep(
       upgradeCards(deps, env, todo, budget, published).then(
-        (upgraded) => tell(made, upgraded),
+        (upgraded) => {
+          // Logged here too: a plan's invocation reads the library and writes no build record.
+          console.log(`[gen/server] reference library upkeep: ${upgraded} older ${upgraded === 1 ? "card" : "cards"} brought up to date, ${todo.length} had no label`);
+          tell(made, upgraded);
+        },
         (err) => console.error("[gen/server] the reference library's upkeep failed", err),
       ),
     );
