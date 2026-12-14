@@ -216,6 +216,13 @@ try {
       }
     });
     // Leaving the page is what a player does last: the collector must get its last batch out by beacon.
+    // The tab is hidden first, as when a player switches away, so the beacon leaves while the page
+    // is still there to be watched (a request made as a page unloads is not reported to the script).
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await sleep(1000);
     await page.goto("about:blank");
     await sleep(1500);
     await context.close();
@@ -260,7 +267,7 @@ try {
   log("events", JSON.stringify(kinds));
   check(kinds.begin === SESSIONS, "one begin per session");
   check((kinds.stage ?? 0) >= SESSIONS, "the quest stage in play was recorded");
-  check((kinds.quit ?? 0) >= SESSIONS, "leaving the page sent a last batch with a quit");
+  check((kinds.quit ?? 0) >= SESSIONS, "hiding the tab sent a last batch with a quit");
   check((kinds.help ?? 0) >= 1, "opening What now? was recorded");
   if (FULL) check((kinds.stuck ?? 0) >= 1, "a spell without progress was recorded as stuck");
   check(batches.some((b) => b.grid?.length), "where the player went was recorded as counts on a coarse grid");
@@ -274,7 +281,7 @@ try {
   check(sent.every((b) => !b.headers.cookie), "no cookie travels with a batch");
   if (data) {
     const got = stored().slice(stored0);
-    check(got.length === batches.length, `the server stored every batch it was sent (${got.length} of ${batches.length})`);
+    check(got.length >= batches.length, `the server stored every batch the browser was seen to send (${got.length} stored, ${batches.length} seen)`);
     check(!/Mozilla|HeadlessChrome|127\.0\.0\.1|::1|localhost/.test(JSON.stringify(got)), "what the server stored holds no user agent, address or host");
   }
 

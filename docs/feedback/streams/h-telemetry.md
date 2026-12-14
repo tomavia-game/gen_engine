@@ -92,9 +92,43 @@ consumers: G reads calibration.json, F reads index.json, the pipeline reads less
 
 **Touches outside this stream's own files** (announced to the lead): one export line in `packages/spec/src/index.ts`; one dependency line in the `package.json` of runtime, server and pipeline; optional props on `GamePlayerProps` and `HudProps` (`packages/runtime/src/contracts.ts`); one row in the pause menu (stream D also edits that menu); two methods on the server's `Storage` interface; a new workflow file. Nothing in `infra/`.
 
+### After design review 1 (rulings 3, 4, 7, 11, 22, 27): what changed in the design
+
+All six rulings were accepted and built; none was disputed.
+
+- **Ruling 7, nothing a client sends is trusted.** At the route: strict schema, objective kinds and action names from the engine's vocabulary, the game must be published, a cap of sessions per sender per game per day (20) beside the daily caps. At the export: every batch goes through `sanitizeBatch` against a `ClosedSet` built from the game version's own published bundle (quests and stages, areas of the rebuilt world, bosses, what can cause a fall); events naming anything else are dropped, a stage's objective kind and a quest's "main" come from the bundle, the header's kind and difficulty are overwritten from the bundle, the build id is removed. `foldBatch` only accepts the branded `SanitizedBatch`, so an unchecked batch cannot be folded by mistake. Lessons: the subject must be a vocabulary id or fixed word (`isLessonSubject`, enforced by `parseLessons`), the sentence is written by code from fixed templates and numbers and may use only a plain character set, and the pipeline checks subject, floors (30 sessions, 3 games), confidence, length and characters again before a lesson enters a prompt (`trustedLesson`). Numbers that cross games are medians of per-game medians, clamped, with a floor of three distinct games before the blocks G reads are written at all.
+- **Ruling 4, scripted play is marked.** The header has an optional `auto`, set by the collector from `navigator.webdriver`. Such sessions are folded into a separate section of the accumulator and shown under `automated` in the game's file; they never count toward the game's own figures, the index, lessons or calibration. A game with three or more of them still gets its file, so scripted play proves the export.
+- **Ruling 11, content epochs.** The accumulator stays per version; summaries, the index row, lessons and calibration use the versions of the game's latest content epoch (since the last publish whose reason is not "controls", read from the game record's history).
+- **Ruling 22, delivery.** The three aggregate files reach the pipeline through `PipelineHost.playData` (optional). The export stores a private copy in the table (`teldata`, chunked), the server's job host reads it with a ten-minute cache (30 seconds when it read nothing), and locally the committed files are read. `PIPELINE_TELEMETRY=0` switches every use off. No play data starts a deploy. The committed files remain the record in the codebase.
+- **Ruling 27.** The sender hash is salted with a random value per UTC day kept in the table (`telsalt#<day>`, two-day TTL), plus `TELEMETRY_SALT` when set. Drafts and unpublished games are neither stored nor exported, and the collector sends nothing for a draft.
+- **Ruling 3.** `Calibration` is the file's only type. For G it also carries `baseline` ("profile": the bot side of every ratio is the human profile that proved the game, from `GameBundle.human`), `pace` and `paceByDifficulty` keyed by G's `paceKind`, `bossesByDifficulty` and `fallsByDifficulty`. A sample produced by the aggregator is committed for G's and F's tests (`packages/telemetry/src/aggregate/fixtures/`), kept identical to the aggregator by `samples.test.ts`.
+
+What stays possible and is written in `docs/OPERATIONS.md`: someone who knows a published game's real ids can send false outcomes for that game inside the caps, which moves that game's own numbers and, by faking about half the games of a kind, a cross-game median. `auto` is self-declared.
+
 ### Evidence (acceptance rows 7.1 to 7.5)
 
-(Filled at each milestone.)
+Commands are run from the repository root; the browser flow is `scripts/heavy.sh --browser node apps/web/scripts/telemetry-e2e.mjs --full --out <dir>` (it starts its own site with the fixture pipeline; `--base <url>` uses a running one).
+
+| Row | What was run | Result |
+|---|---|---|
+| 7.1 every game, old ones too | The browser flow: the fixture game "Emberwake" (a spec written long before this round) made by the fixture pipeline and played in headless Chromium on the real play page. Recording lives in the player shell (`packages/runtime/src/telemetry/`), not in the game. | Three visits sent 12 batches seen by the script and 15 stored (the three last ones leave by beacon as the page unloads); one `begin` and one stage start per visit. |
+| 7.2 movements, stuck, repeats, missions | The same run, and `packages/telemetry` tests. Movements: a coarse position grid per area in every batch, a heat grid per area in the game file. Stuck: `stuck` events with place, where the guide pointed and how (idle, circling, far, wander). Repeats: `again` (areas, missions, bosses) and `n` on stage starts. Missions and stages: `stage`, `stage_done`, `mission` (failed, retry, abandoned), `quit` with the stage. | Browser run: 5 falls, 4 stuck reports (3 "far", 1 "idle") on stage `wake_the_flame#0`, 1 help open; the game file shows reached 3, finished 0, quits 3 at that stage. Bot sessions through the recorder (`record/botSession.test.ts`, `aggregate/bot.test.ts`): a `stage`/`stage_done` pair for every main stage, boss attempts numbered, mission fail and retry on `open_saltmarrow`. |
+| 7.3 files in the codebase | The export in the browser flow wrote `games/<id>.json`, `index.json`, `lessons.json`, `LESSONS.md`, `calibration.json`, `state.json`; a second export wrote nothing. The `telemetry-export` workflow ran from this branch against the live table (run 49238047968): read 0 batches, no commit (the route is not deployed yet). | The run on real play from the study is still owed: it needs the milestone deploy. |
+| 7.4 future games improve | The pipeline reads lessons through the host seam: `packages/pipeline/src/lessons.seam.test.ts` (with three valid lessons only the brief's `context` changes; with `PIPELINE_TELEMETRY=0` or no data every request is byte-identical; `elements/identity.test.ts` hashes unchanged). | G's reader and F's ranking each test on the committed sample files; those tests are theirs. |
+| 7.5 not personal | `packages/server/src/telemetry.test.ts` (the stored record is exactly the batch; counter names hold no address; drafts dropped), `packages/telemetry/src/aggregate/hostile.test.ts` (a marker string in every string field, invented ids, a build id: none of it in any written byte; a flood of 500 sessions on one game leaves the cross-game numbers inside the two honest games' range), `packages/server/src/telemetry.path.test.ts` (two plays leave only `state.json`; the third creates the file; no session id or address in any file), the browser flow. | Browser flow: only contract fields in a batch, no user agent, address, host or cookie; nothing sent after the pause-menu switch is turned off, on a later visit, with Do Not Track or with Global Privacy Control; scripted sessions marked `auto` and kept out of the index and calibration. |
+
+Frame time (the stream's own acceptance): in the browser flow the median frame interval was 50.0 ms with the collector on and 50.0 ms with it off (p90 66.7 ms both; headless software WebGL, so the absolute numbers mean little and only the comparison counts). The recorder itself measures 1.8 microseconds per frame on real bot play (`record/botSession.test.ts`, budget 100).
+
+What the first full browser run produced, for the record (game `qpscw4x6ta77224f`, three scripted visits):
+
+```
+automated: { sessions: 3, wins: 0,
+  stages: [ { quest: "wake_the_flame", stage: 0, objective: "reach", main: true, reached: 3, finished: 0,
+              falls: 7, stuck: 4, stuckBy: { far: 3, idle: 1 }, help: 1, quits: 3 } ],
+  quits: [ { quest: "wake_the_flame", stage: 0, count: 3, share: 1 } ] }
+fared: { sessions: 0, confidence: "none", epoch: 1, version: 1, kind: "side", difficulty: "standard" }
+index.json: { sessions: 0, games: [] }      calibration.json: { sessions: 0, baseline: "profile", steps: [], pace: {} ... }
+```
 
 ### Log
 
