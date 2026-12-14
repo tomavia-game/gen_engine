@@ -61,14 +61,32 @@ export function spawnMinion(g: Game, b: Entity, ref: string, x: number, y: numbe
 export const bossSpeed = (b: Entity) => (b.ai.speed as number) * (b.boss!.enraged ? 1.3 : 1);
 
 /**
+ * The body floors as plain numbers, for tools that read a stored spec without a running game (the inventory
+ * of stored games they change, packages/verify/scripts/floor-inventory.ts): the harm band above the feet of a
+ * grounded side-view boss of height `h` against a player who jumps `jumpHeight`, Infinity when not tall.
+ */
+export function bodyBand(h: number, jumpHeight: number): number {
+  // A boss a floor jump already clears with room to spare is left exactly as it was.
+  if (h * 0.9 <= FAIR.sideBodyTall * jumpHeight) return Infinity;
+  return Math.min(h, FAIR.sideBodyClear * jumpHeight);
+}
+
+/** The harmful half-width of a body of width `w` with band `band` (finite), Infinity when already narrow enough. */
+export function bodyHalfWidth(w: number, band: number, jumpHeight: number, runSpeed: number, playerW: number): number {
+  // Seconds of a full jump spent above the band: the rise and the (faster) fall, apex hang left out.
+  const above = Math.sqrt(Math.max(0, 1 - band / jumpHeight));
+  const air = SIDE.jumpApexTime * above * (1 + 1 / Math.sqrt(SIDE.fallGravityMul));
+  const half = (runSpeed * air * FAIR.sideBodyCross) / 2 - playerW * 0.4;
+  return half < w * 0.4 ? Math.max(0, half) : Infinity;
+}
+
+/**
  * Side view, a boss on the ground: how high above its feet its body harms on contact (FAIR.sideBodyClear of
  * the player's jump height, at most its own height). Infinity elsewhere: the whole body harms.
  */
 export function harmBand(g: Game, b: Entity): number {
   if (!g.side || b.kind !== "boss" || !b.gravity) return Infinity;
-  // A boss a floor jump already clears with room to spare is left exactly as it was.
-  if (b.h * 0.9 <= FAIR.sideBodyTall * g.env.jumpHeight) return Infinity;
-  return Math.min(b.h, FAIR.sideBodyClear * g.env.jumpHeight);
+  return bodyBand(b.h, g.env.jumpHeight);
 }
 
 /**
@@ -80,11 +98,7 @@ export function harmBand(g: Game, b: Entity): number {
 export function harmHalfWidth(g: Game, b: Entity): number {
   const band = harmBand(g, b);
   if (band === Infinity) return Infinity;
-  // Seconds of a full jump spent above the band: the rise and the (faster) fall, apex hang left out.
-  const above = Math.sqrt(Math.max(0, 1 - band / g.env.jumpHeight));
-  const air = SIDE.jumpApexTime * above * (1 + 1 / Math.sqrt(SIDE.fallGravityMul));
-  const half = (g.env.runSpeed * air * FAIR.sideBodyCross) / 2 - g.player.w * 0.4;
-  return half < b.w * 0.4 ? Math.max(0, half) : Infinity;
+  return bodyHalfWidth(b.w, band, g.env.jumpHeight, g.env.runSpeed, g.player.w);
 }
 
 /** The warning of a body charge in side view: as tall as what will harm, sitting on the boss's feet. */
