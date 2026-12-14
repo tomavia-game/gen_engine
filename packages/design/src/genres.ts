@@ -546,7 +546,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     progression: {
       abilityItems: false, xp: true, shop: false, currency: false,
       upgrades: ["projectile_count", "area", "attack_speed", "damage", "pickup_range", "move_speed", "max_hp", "regen", "lifesteal", "xp_gain", "pierce", "crit"],
-      note: "Ten or more upgrades in the draft; the build is the game.",
+      note: "Ten or more upgrades in the draft; the build is the game. Experience comes from each defeated enemy, never from an item; magnet and pickup_range only with heal drops.",
     },
     quests: { objectives: ["survive", "defeat"], shapes: ["Main: survive n waves, then defeat the boss."] },
     minutes: [8, 15],
@@ -556,7 +556,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     music: { title: "tense", explore: "frantic", combat: "frantic", boss: "epic" },
     lighting: ["night", "dusk", "eerie"],
     weather: ["embers", "spores", "none"],
-    pitfalls: ["Manual aim.", "A mix that never changes.", "Granting magnet at the start."],
+    pitfalls: ["Manual aim.", "A mix that never changes.", "Granting magnet at the start.", "Magnet or pickup_range with no heal drops: experience is not a pickup.", "An item said to give experience or fill a level bar."],
     tags: ["survivor", "waves", "draft", "progression"],
     cards: ["survivor_power_curve", "wave_escalation_script", "greed_and_pickup_pull", "survivor_elite_interrupts", "draft_for_synergy", "brute_and_swarm"],
   },
