@@ -9,6 +9,7 @@ import { setAnim, Team } from "./entity";
 import type { Game } from "./game";
 import { loadArea } from "./area";
 import { resetBoss } from "./boss/machine";
+import { talkSpace } from "./player/space";
 import { advanceDialogue, chooseDialogue } from "./logic/dialogue";
 import { buyItem, closeShop } from "./logic/shop";
 import { openDraft, pickUpgrade } from "./logic/progression";
@@ -55,6 +56,7 @@ export function handleModes(g: Game): void {
       }
       break;
     case "dialogue":
+      talkSpace(g);
       if (ui?.type === "dialogue_choice") {
         consumePresses(g);
         chooseDialogue(g, ui.index);
