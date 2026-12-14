@@ -221,3 +221,36 @@ describe("what the creator is told", () => {
     expect(passes(r.spec, "c_has_ability_light")).toBe(true);
   });
 });
+
+/**
+ * Code review 4, row L1: a stored game whose sheet said no fighting and whose brief also wrote a
+ * two-phase boss ("a hard precision platformer about a paper bird escaping a burning library").
+ * The sheet wins: the boss goes. The creator is told so by name, and the boss's room keeps a
+ * challenge that is not a fight.
+ */
+describe("no fighting against a boss the brief added (the paper bird)", () => {
+  const stored = (): GameSpec =>
+    parseSpec(JSON.parse(readFileSync(new URL("../../smoke-results/regional-check/a_hard_precision_platformer_about_a_paper_bird_e.json", import.meta.url), "utf8")).spec);
+
+  it("the boss's room is not an empty walk after the repair", () => {
+    const before = stored();
+    expect(before.regions.find((r) => r.id === "bell_tower")).toMatchObject({ layout: "side_arena", boss: "the_blaze" });
+    const s = peaceFix(false).apply(before).spec;
+    const tower = s.regions.find((r) => r.id === "bell_tower")!;
+    expect(s.bosses).toEqual([]);
+    expect(fightsIn(s)).toEqual([]);
+    const beats = tower.beats.map((b) => b.beat);
+    expect(beats).not.toContain("boss");
+    // Where the fight stood: things to time and dodge, and jumps (a treasure the boss dropped may follow).
+    expect(beats.slice(0, 6)).toEqual(["intro", "rest", "landmark", "hazards", "platforming", "hazards"]);
+    // An arena is one room built for a fight; the run that replaces it has room for the hazards.
+    expect(tower.layout).toBe("side_linear");
+  });
+
+  it("the creator is told the boss went, by name, and why", () => {
+    const before = stored();
+    const notes = promiseNotes(before, peaceFix(false).apply(before).spec);
+    expect(notes[0]).toMatch(/^You asked for no fighting; the game has none: the boss The Blaze /);
+    expect(notes).toContain(`You asked for "The Blaze has two phases dodged by movement alone in the Bell Tower"; the game has no boss fight, because you asked for no fighting.`);
+  });
+});
