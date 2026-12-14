@@ -7,7 +7,7 @@
  * `advanced`. Up-front questions show in their groups; advanced ones sit under "More
  * options"; text questions (the creator's note) are shown last, outside the groups.
  */
-import { PLAN_LIMITS, type Job, type OnboardingQuestion, type StartJobRequest } from "@gen/spec";
+import { PLAN_LIMITS, controlsEmpty, type ControlsSpec, type Job, type OnboardingQuestion, type StartJobRequest } from "@gen/spec";
 
 export const GROUP_ORDER = ["World", "Play", "Story", "Systems"] as const;
 
@@ -93,11 +93,14 @@ export interface StartOptions {
   mature: boolean;
   notes?: string;
   review: boolean;
+  /** The Controls section's bindings (sparse); sent only when something differs from the defaults. */
+  controls?: ControlsSpec;
 }
 
 /**
  * Body of POST /api/jobs/:id/start. The note goes in `notes` (not as a text answer),
- * `mature` only when ticked on a job that asked, `review` only when on.
+ * `mature` only when ticked on a job that asked, `review` only when on, `controls` only
+ * when not empty.
  */
 export function startRequest(job: Pick<Job, "questions" | "mature">, answers: Record<string, string>, opts: StartOptions): StartJobRequest {
   const text = new Set((job.questions ?? []).filter((q) => kindOf(q) === "text").map((q) => q.id));
@@ -109,6 +112,7 @@ export function startRequest(job: Pick<Job, "questions" | "mature">, answers: Re
     ...(opts.mature && asks ? { mature: true } : {}),
     ...(notes ? { notes } : {}),
     ...(opts.review ? { review: true } : {}),
+    ...(opts.controls && !controlsEmpty(opts.controls) ? { controls: opts.controls } : {}),
   };
 }
 

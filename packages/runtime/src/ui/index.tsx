@@ -18,7 +18,7 @@
 import {
   useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement,
 } from "react";
-import type { SimEvent, UiCommand } from "@gen/spec";
+import type { GameSpec, SimEvent, UiCommand } from "@gen/spec";
 import type { HudProps, HudStore, InputKind, InputSource } from "../contracts";
 import { isGameInput } from "../input/dom";
 import { relevantButtons } from "../input/relevance";
@@ -35,7 +35,7 @@ import { DeadScreen, EndScreen, LevelUpScreen, ShopScreen } from "./screens/Menu
 import { PauseMenu, loadVolume } from "./screens/Pause";
 import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
-import { HELP_KEYS, HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON } from "./HelpGlyph";
+import { HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON, isHelpKey } from "./HelpGlyph";
 import { BACK_HOLD_MS } from "../input/openBindings";
 import { OpenScreen, OpenTitle, OpenTouch, handleOpenEvents } from "./open";
 
@@ -64,6 +64,13 @@ function useStore(store: HudStore, onEvents: (e: SimEvent[]) => void): number {
     [store],
   );
   return useSyncExternalStore(subscribe, () => version.current, () => 0);
+}
+
+/** Re-render when the bindings in force change (the choice notifies after every change). */
+function useControlsVersion(controls: HudProps["controls"]): number {
+  const [v, setV] = useState(0);
+  useEffect(() => controls?.subscribe(() => setV((n) => n + 1)), [controls]);
+  return v;
 }
 
 function useInputKind(input: InputSource): InputKind {
@@ -123,8 +130,11 @@ function useHelpControls(
   rootRef: { current: HTMLElement | null },
   notices: Notices,
   h: { open(): void; close(): void; live: { current: HelpLive } },
-  openWorld = false,
+  spec: GameSpec,
 ): void {
+  const openWorld = !!spec.open;
+  const specRef = useRef(spec);
+  specRef.current = spec;
   const ref = useRef(h);
   ref.current = h;
   useEffect(() => {
@@ -138,7 +148,8 @@ function useHelpControls(
       if (e.ctrlKey || e.metaKey || e.altKey || !ours()) return;
       const { live, open, close } = ref.current;
       const l = live.current;
-      if (HELP_KEYS.has(e.code)) {
+      // The help action's keys in force, and Tab (input/inForce.ts).
+      if (isHelpKey(e.code, specRef.current)) {
         if (l.help) close();
         else if (l.paused || l.mode !== "playing") return;
         else if (!e.repeat) open();
@@ -256,7 +267,9 @@ export function Hud(props: HudProps): ReactElement {
     setHelp(false);
     if (live.current.paused) live.current.onPauseToggle();
   }, []);
-  useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, !!spec.open);
+  useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, spec);
+  // Glyphs and hints follow a change of bindings at once (Pause, Controls).
+  useControlsVersion(props.controls);
 
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,

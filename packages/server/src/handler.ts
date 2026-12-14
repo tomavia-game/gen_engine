@@ -11,10 +11,11 @@ import { publishVersion } from "./publish";
 import { LocalStorage } from "./storage/local";
 import type { StoredGame, StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
+import { saveGameControls } from "./controls/save";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
 import { createTelemetryRoute } from "./telemetry";
-import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseShots, parseText } from "./validate";
+import { parseAnswers, parseControls, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseShots, parseStartControls, parseText } from "./validate";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
 const STALE_JOB_MS = 17 * 60_000;
@@ -23,7 +24,7 @@ export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Respons
 
 /** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
 function publicJob(job: StoredJob, editToken?: string): Job {
-  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, ...rest } = job;
+  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, controls: _c, ...rest } = job;
   return editToken ? { ...rest, editToken } : rest;
 }
 
@@ -135,6 +136,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const answers = parseAnswers(body.answers, questions);
     const wantsMature = parseMature(body.mature);
     const review = parseFlag(body.review, "review");
+    // Before the note's check, so a refused set of controls costs nothing.
+    const controls = parseStartControls(body.controls, answers);
     // The note arrives as `notes` or as the answer to the sheet's text question; it is stored once, as job.notes.
     const textQ = questions.filter((q) => q.kind === "text").map((q) => q.id);
     const notes = parseText(body.notes, PLAN_LIMITS.notesChars, "your note") || textQ.map((q) => answers[q]).find(Boolean) || "";
@@ -153,6 +156,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       answers,
       ...(notes ? { notes } : {}),
       ...(review ? { review: true } : {}),
+      ...(controls ? { controls } : {}),
       ...(themes ? { mature: confirmMature(themes, wantsMature, now) } : {}),
       ...(checked.usd ? { cost: addCost(job.cost, { usd: checked.usd, tokensIn: 0, tokensOut: 0, images: 0 }) } : {}),
       gameId: newId(),
@@ -260,6 +264,20 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { game: publicGame(published) });
   }
 
+  /**
+   * POST /api/games/:id/controls: the creator saves bindings as the game's own (controls/save.ts).
+   * The same token checks as publishing; no model call and no spend.
+   */
+  async function saveControls(id: string, request: Request, url: URL): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const game = await storage.getGame(checkId(id));
+    if (!game) throw notFound("That game does not exist.");
+    const token = presentedToken(request, url, body);
+    if (!token) throw new HttpError(401, "unauthorized", "Saving the game's controls needs the edit token.");
+    if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
+    return json(200, { game: publicGame(await saveGameControls(deps, game, body.controls)) });
+  }
+
   async function serveFile(path: string, request: Request): Promise<Response> {
     if (!(storage instanceof LocalStorage)) throw notFound();
     const decoded = decodeURIComponent(path);
@@ -319,6 +337,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/:id": ["GET", () => getGame(id)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
       "telemetry/": ["POST", () => postTelemetry(request, ctx)],
+      "games/:id/controls": ["POST", () => saveControls(id, request, url)],
     };
     if (parts.length > 4) throw notFound();
     const shape = parts.length === 2 ? `${resource}/` : `${resource}/:id${action ? `/${action}` : ""}`;

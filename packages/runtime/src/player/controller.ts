@@ -8,14 +8,16 @@
  * contracts.ts describes, pauses when asked or when the tab is hidden, swaps
  * areas on `area` events and cleans everything up on destroy.
  */
-import type { BuiltWorld, CameraMode, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
-import type { AudioEngine, CameraChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer, TelemetryChoice } from "../contracts";
+import type { BuiltWorld, CameraMode, ControlsSummary, GameSpec, ResolvedAssets, ResolvedControls, Sim, SimEvent, SimState } from "@gen/spec";
+import type { AudioEngine, CameraChoice, ControlsChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer, TelemetryChoice } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
 import { createInput, readFrame } from "../input";
 import { isGameInput } from "../input/dom";
 import type { CrosshairStatus } from "../ui/camera/Crosshair";
 import { setLookLabels } from "../input/openBindings";
+import { bindingsInForce, setBindingsInForce } from "../input/inForce";
+import { PlayerControls } from "./controls";
 import { cameraModes, initialCamera, loadCameraPref, nextCamera, saveCameraPref } from "./camera";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
@@ -286,6 +288,7 @@ export class PlayerController {
     } catch {
       this.input = createFallbackInput(this.host);
     }
+    this.setupControls();
     this.audio = createAudio(spec);
     this.store = new HudStoreImpl(this.sim.state);
     this.watchPage();
@@ -294,6 +297,48 @@ export class PlayerController {
     this.cb.onStatus("ready");
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /** The game's and the player's controls (player/controls.ts); null before the input exists. */
+  private playerControls: PlayerControls | null = null;
+  /** The bindings this player last put in force for the labels, to take them back on destroy. */
+  private bindingsShown: ResolvedControls | null = null;
+
+  /**
+   * The controls of this game on this device, and the bindings in force applied to the
+   * input and the labels before the first frame. The input is created once per run;
+   * a renderer switch or a restart keeps it and its bindings.
+   */
+  private setupControls(): void {
+    const input = this.input;
+    const save = this.props.onSaveControls;
+    this.playerControls = new PlayerControls({
+      spec: this.spec,
+      gameId: this.props.gameId,
+      apply: (resolved) => this.applyBindings(resolved),
+      capture: (device, fn) => (isGameInput(this.input) ? this.input.capture(device, fn) : () => {}),
+      onSaveControls: save ? (c) => save(c) : undefined,
+    });
+    if (isGameInput(input)) this.playerControls.apply();
+  }
+
+  private applyBindings(resolved: ResolvedControls): void {
+    const input = this.input;
+    // The keyboard-only fallback input keeps its fixed keys, so its labels stay the defaults.
+    if (!isGameInput(input)) return;
+    input.setBindings(resolved);
+    setBindingsInForce(resolved);
+    this.bindingsShown = resolved;
+  }
+
+  /** The controls choice for the HUD (`HudProps.controls`), once the input exists. */
+  get controls(): ControlsChoice | undefined {
+    return isGameInput(this.input) ? this.playerControls?.choice : undefined;
+  }
+
+  /** Which actions the game and this player rebound, without key names (play tracking). Null before the input exists. */
+  controlsSummary(): ControlsSummary | null {
+    return this.playerControls?.summary() ?? null;
   }
 
   /** Live sim state, for tests and debugging tools. */
@@ -485,8 +530,8 @@ export class PlayerController {
    * Play telemetry: only on the normal path (never with `onShots`) and only when the host gave
    * an endpoint. The pause menu's row gets a choice whenever the host asked for telemetry, so
    * a player who switched it off can switch it back on; the collector exists only while it is on.
-   * Rebound actions: stream D's control bindings feed `this.tel?.signal({ t: "rebound", actions })`
-   * here, with the whole list of actions bound away from the defaults, once at start and on each change.
+   * Rebound actions come from the controls summary (action ids only, never key names): the
+   * whole list of actions this player bound away from the game's own, at start and on each change.
    */
   private startTelemetry(): void {
     const t = this.props.telemetry;
@@ -510,15 +555,29 @@ export class PlayerController {
     this.tel = this.newCollector();
     const input = this.input;
     if (input) this.cleanups.push(input.onKindChange((inp) => this.tel?.signal({ t: "device", inp })));
+    const unsub = this.playerControls?.choice.subscribe(() => this.tellRebound());
+    if (unsub) this.cleanups.push(unsub);
+  }
+
+  /** Tell the collector which actions this player has rebound (nothing when none ever were). */
+  private tellRebound(): void {
+    const sum = this.controlsSummary();
+    if (!sum || !this.tel) return;
+    this.tel.signal({ t: "rebound", actions: [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() });
   }
 
   /** A collector with a fresh session id, or null when telemetry is not allowed. */
   private newCollector(): Collector | null {
     if (!this.world || !this.input || this.destroyed) return null;
-    return createCollector({
+    const tel = createCollector({
       spec: this.spec, world: this.world, props: this.props, createRecorder: resolveCreateRecorder(),
       inp: this.input.kind, r: this.kind, cam: this.hasCamera ? this.cameraMode : undefined,
     });
+    // Bindings changed in an earlier visit are in force from the start.
+    const sum = this.controlsSummary();
+    const rebound = sum ? [...new Set([...sum.player.keyboard, ...sum.player.gamepad])].sort() : [];
+    if (tel && rebound.length) tel.signal({ t: "rebound", actions: rebound });
+    return tel;
   }
 
   private watchPage(): void {
@@ -553,6 +612,9 @@ export class PlayerController {
     this.unwatchContext?.();
     this.unwatchContext = null;
     this.cb.onHud(null);
+    if (this.bindingsShown && bindingsInForce() === this.bindingsShown) setBindingsInForce(null);
+    this.bindingsShown = null;
+    this.playerControls = null;
     this.input?.destroy();
     this.audio?.destroy();
     this.renderer?.destroy();
