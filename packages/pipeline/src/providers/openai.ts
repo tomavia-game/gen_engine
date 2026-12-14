@@ -78,10 +78,12 @@ export class OpenAIProvider {
     try {
       let r: ResponseLike;
       if (q.stream) {
-        // The streamed call has no total-time timer: the stream limit stops it (providers/stream.ts).
-        clearTimeout(timer);
         const limit: StreamLimit = opts.limit ?? { thinkMs: () => req.timeoutMs, idleMs: req.timeoutMs, ceilingMs: () => req.timeoutMs };
         const events = (await this.client.responses.create({ ...body, stream: true }, { signal: controller.signal })) as unknown;
+        // Once the stream is open it has no total-time timer: the stream limit stops it (providers/stream.ts).
+        // Until then the call's own cap still runs, so a connection that is accepted and never answers is cut
+        // at the cap and not at the SDK's ten-minute default.
+        clearTimeout(timer);
         r = await this.readStreamed(events, req.label, limit, opts.clock ?? realClock, () => controller.abort());
       } else {
         r = (await this.client.responses.create(body, { signal: controller.signal })) as unknown as ResponseLike;
