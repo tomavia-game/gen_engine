@@ -722,6 +722,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/compile/banners.test.ts` on the drowned-archive and clockwork-mouse bundles; the reference games are unchanged.
 - **Round C:**
 
+### #138: The giver's repeat line never moves on
+- **Seen in:** hotel-heron (real-player pass); severity minor; area pipeline
+- **Symptom:** after the Fake Pearl is handed to Mrs. Hale, every visit from stage 2 to 8 plays "Inspector, find the Torn Glove in the Guest Wing …".
+- **Root cause:** a conversation is written once and its repeat start is unconditional after the first visit; the engine has no condition on a quest's current stage (`quest` tests only inactive, active or done), and the text pass checks that a giver's line gives an instruction (`stepsGivenBy` takes the first step), not that it is the current one.
+- **Fix:** prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP` 6): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
+- **Check:** `packages/pipeline/src/compile/repeats.test.ts` (Mrs. Hale on the hotel-heron bundle sends the player for the Fake Pearl once the glove is shown; a fixture stays solvable).
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
