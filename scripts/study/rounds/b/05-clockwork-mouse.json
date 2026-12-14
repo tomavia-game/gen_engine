@@ -12,7 +12,11 @@
     "progression": "abilities"
   },
   "controls": {
-    "preset": "arrows"
+    "preset": "arrows",
+    "rebind": {
+      "jump": "KeyZ",
+      "dash": "KeyX"
+    }
   },
   "revisions": [
     "Add two more rooms to climb before the owl, with pendulums and moving gears to jump across.",

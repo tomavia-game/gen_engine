@@ -13,7 +13,10 @@
     "tone": "mysterious"
   },
   "controls": {
-    "preset": "left_handed"
+    "preset": "left_handed",
+    "rebind": {
+      "item": "KeyE"
+    }
   },
   "revisions": [
     "Add more water to the lower floors and one more bookcase puzzle before the last vault."

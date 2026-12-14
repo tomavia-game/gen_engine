@@ -12,7 +12,10 @@
   },
   "controls": {
     "preset": "wasd",
-    "rebindNote": "interact on F if the sheet offers it"
+    "rebind": {
+      "item": "KeyN",
+      "interact": "KeyF"
+    }
   },
   "revisions": [
     "Add a stagecoach chase where I catch the rail baron's payroll coach before it reaches the station.",
