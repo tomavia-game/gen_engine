@@ -88,12 +88,14 @@ export class JobHost implements PipelineHost {
 
   /**
    * The reference cards of published games, loaded once per job (the names list and the reference
-   * check both ask); a storage failure gives a run without references.
+   * check both ask); a storage failure is logged and thrown: the run goes on without references and says so (ReuseNote.library).
    */
   loadReferences(): Promise<ReferenceCard[]> {
     return (this.references ??= loadReferenceCards(this.deps, this.env).catch((err) => {
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
-      return [];
+      // Thrown on, not turned into an empty list: the pipeline goes on without references either way,
+      // but only a thrown error lets it write "the library could not be read" in the job's record.
+      throw err;
     }));
   }
 

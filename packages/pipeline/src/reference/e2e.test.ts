@@ -7,21 +7,25 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { GameSpec, ReferenceCard } from "@gen/spec";
-import { runPipelineDetailed } from "../run";
+import { libraryUnreadNote, libraryUnreadReuse, type GameSpec, type ReferenceCard } from "@gen/spec";
+import { buildRecordOf, runPipelineDetailed } from "../run";
 import { intake } from "../stages/intake";
 import { CostMeter } from "../providers/cost";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { cardStrings, specNames } from "./card";
 
-async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null, mode: string | null = "all") {
+async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null | Error, mode: string | null = "all") {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, {});
   const h = fakeHost(mode === null ? {} : { env: { PIPELINE_REFERENCES: mode } });
   let loads = 0;
   if (library) {
-    h.host.loadReferences = async () => (loads++, library);
+    h.host.loadReferences = async () => {
+      loads++;
+      if (library instanceof Error) throw library;
+      return library;
+    };
     h.host.saveReference = async () => {};
   }
   const i = await intake("a test game", h.host, { models, meter, clock });
@@ -169,6 +173,19 @@ describe("the reference library, end to end", () => {
       expect(run.output.reuse!.combinations).toBe(0);
       expect(run.output.reuse!.sprites).toBeGreaterThan(0);
     }
+  });
+
+  it("a library that cannot be read: the game is still made, and its reuse note, report and build record say the library was not read", async () => {
+    const fault = Object.assign(new Error("not authorized: arn:aws:iam::000000000000:role/some-role"), { name: "AccessDeniedException" });
+    const r = await make(FIXTURES.side_emberwake!, "unread", fault);
+    expect(r.output.reuse).toEqual(libraryUnreadReuse());
+    const note = libraryUnreadNote("AccessDeniedException");
+    expect(r.output.report.issues.filter((i) => i.code === "pipeline.note").map((i) => i.message)).toContain(note);
+    const record = buildRecordOf(r.output, r.debug);
+    expect(record.notes).toContain(note);
+    expect(JSON.stringify(record) + JSON.stringify(r.output.report)).not.toMatch(/arn:|000000000000/);
+    // It still leaves its own card: the next game can use this one once the library reads again.
+    expect(r.output.reference).toBeTruthy();
   });
 
   it("a game of another kind reuses nothing", async () => {

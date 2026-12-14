@@ -107,3 +107,37 @@ describe("a library that does not answer", () => {
     expect(fetches).toBe(0);
   });
 });
+
+describe("a library that could not be read is told apart from one with nothing close", () => {
+  const input = FIXTURE_REQUESTS.side_emberwake!;
+  const noFetch = (async () => Promise.reject(new Error("no"))) as unknown as typeof fetch;
+
+  it("a host that throws: no pack, the caller is told the error's class name and never its message", async () => {
+    const err = Object.assign(new Error("User: arn:aws:sts::000000000000:assumed-role/some-role is not authorized to perform: dynamodb:Query"), { name: "AccessDeniedException" });
+    const logs: string[] = [];
+    const why: string[] = [];
+    const pack = await referenceCheck({ host: referenceHost(() => Promise.reject(err)), ...input, fetch: noFetch, log: (s) => logs.push(s), onUnread: (w) => why.push(w) });
+    expect(pack).toBeNull();
+    expect(why).toEqual(["AccessDeniedException"]);
+    expect(logs.join("\n")).not.toMatch(/arn:|000000000000|some-role/);
+  });
+
+  it("an error whose name is not a plain identifier is told as \"error\"", async () => {
+    const why: string[] = [];
+    await referenceCheck({ host: referenceHost(() => Promise.reject(Object.assign(new Error("x"), { name: "bad name: secret" }))), ...input, fetch: noFetch, onUnread: (w) => why.push(w) });
+    expect(why).toEqual(["error"]);
+  });
+
+  it("a host that does not answer in time", async () => {
+    const why: string[] = [];
+    await referenceCheck({ host: referenceHost(() => new Promise<ReferenceCard[]>(() => {})), ...input, loadTimeoutMs: 20, fetch: noFetch, onUnread: (w) => why.push(w) });
+    expect(why).toEqual(["no answer in time"]);
+  });
+
+  it("an empty library, or one with nothing close, is not a fault", async () => {
+    const why: string[] = [];
+    await referenceCheck({ host: referenceHost(async () => []), ...input, fetch: noFetch, onUnread: (w) => why.push(w) });
+    await referenceCheck({ host: referenceHost(async () => [fixtureCard("open_saltmarrow")]), ...input, fetch: noFetch, onUnread: (w) => why.push(w) });
+    expect(why).toEqual([]);
+  });
+});

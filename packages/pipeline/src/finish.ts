@@ -24,7 +24,7 @@ import { applyControls } from "./compile/controls";
 import { offeredCombinations } from "./reference/block";
 import { buildReferenceCard } from "./reference/card";
 import { withEmbedding } from "./reference/embed";
-import { reuseNote } from "./reference/reuse";
+import { reuseNote, unreadNote } from "./reference/reuse";
 import type { Run } from "./stages/context";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { actOnPlan, planReport } from "./visuals/act";
@@ -105,7 +105,9 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
   for (const n of run.notes) report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   await i.ready?.();
 
-  const reuse = i.assetJob
+  const reuse = run.libraryUnread
+    ? unreadNote()
+    : i.assetJob
     ? reuseNote(run.references, { ...i.assetJob.reference.counts(bundle.assets), combinations: offeredCombinations(run.references, run.open ? ["skeleton", "encounters", "open"] : ["skeleton", "encounters"]) })
     : undefined;
   // The game's own card, for the library: what it is and what it is made of, never its story (reference/card.ts).

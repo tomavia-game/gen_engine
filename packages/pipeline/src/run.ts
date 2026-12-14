@@ -9,7 +9,7 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type BuildRecord, type GameBundle, type GameSpec, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type VerifyReport } from "@gen/spec";
+import { libraryUnreadNote, parseSpec, type BuildRecord, type GameBundle, type GameSpec, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type VerifyReport } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
@@ -277,7 +277,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const hasLibrary = !!host.loadReferences || !!host.saveReference;
   // PIPELINE_REFERENCES (reference/mode.ts): "off" makes no check, "art" (the default) hides the set-ups from the stages.
   const refMode = referenceMode(host.env);
-  const referencesReady = refMode === "off" ? Promise.resolve(null) : referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log }).catch((err) => {
+  const referencesReady = refMode === "off" ? Promise.resolve(null) : referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log, onUnread: (why) => (run.libraryUnread = why) }).catch((err) => {
     run.log(`[references] check failed: ${String((err as Error).message).slice(0, 160)}`);
     return null;
   });
@@ -303,6 +303,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
 
   run.references = packForMode(await referencesReady, refMode);
+  // A library that could not be read is a fault and is written down; "nothing close enough" is not.
+  if (run.libraryUnread) run.notes.push(libraryUnreadNote(run.libraryUnread));
   if (run.references) run.notes.push(`references: ${run.references.sources.map((r) => `${r.gameId} ${r.score.toFixed(2)}`).join(", ")}`);
 
   const assets = new AssetJob(run);

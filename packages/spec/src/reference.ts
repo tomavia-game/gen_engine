@@ -259,6 +259,28 @@ export interface ReuseNote {
   art: number;
   sprites: number;
   combinations: number;
+  /**
+   * Set when the library of published games could not be read for this job (a storage fault or no
+   * answer in time), so nothing was checked. Distinct from "nothing was close enough", which has no
+   * note at all. `lines` then says so in plain words and every count is 0.
+   */
+  library?: "unreadable";
+}
+
+/** What the creator reads when the library could not be read. */
+export const LIBRARY_UNREAD_LINE = "The library of published games could not be read, so nothing from earlier games was used.";
+
+/** The reuse note of a job whose library could not be read: one true line, no counts. */
+export function libraryUnreadReuse(): ReuseNote {
+  return { lines: [LIBRARY_UNREAD_LINE], games: 0, art: 0, sprites: 0, combinations: 0, library: "unreadable" };
+}
+
+/**
+ * The line a run's notes (and so its report and build record) carry for an unread library.
+ * `why` is an error's class name or "no answer in time", never an error's message.
+ */
+export function libraryUnreadNote(why: string): string {
+  return `references: the library of published games could not be read (${why}); the game was made without references`;
 }
 
 /** The fields of a card that are allowed to hold free text (for the no-story-text tests). `taken` is exempt as a whole (see the header). */

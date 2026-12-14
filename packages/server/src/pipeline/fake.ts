@@ -2,6 +2,8 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
   PROFILE_FOR,
+  libraryUnreadNote,
+  libraryUnreadReuse,
   parseSpec,
   controlKind,
   controlsEmpty,
@@ -308,9 +310,16 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const issues: VerifyReport["issues"] = shots ? [] : [{ code: "pipeline.note", severity: "info", path: "", message: "visual check skipped: no screenshots" }];
   const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
-  const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
+  // As the real pipeline: a library that cannot be read does not stop the game, and the job says so.
+  let unread: string | undefined;
+  const library = await Promise.resolve(host.loadReferences?.() ?? []).catch((err) => {
+    unread = /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(String((err as Error)?.name)) ? (err as Error).name : "error";
+    return [] as ReferenceCard[];
+  });
+  const reuse = unread ? libraryUnreadReuse() : fakeReuse(reference, library);
+  if (unread) issues.push({ code: "pipeline.note", severity: "info", path: "", message: libraryUnreadNote(unread) });
   // A small build record, as the real pipeline's (run.ts buildRecordOf): what the server keeps for operators.
-  const record = { notes: ["fake pipeline: fixture game"], report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
+  const record = { notes: ["fake pipeline: fixture game", ...(unread ? [libraryUnreadNote(unread)] : [])], report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}), record };
   return out;
 };

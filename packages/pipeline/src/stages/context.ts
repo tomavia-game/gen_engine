@@ -55,6 +55,8 @@ export interface Run {
    * enough; then no prompt byte, asset pick or output field changes.
    */
   references?: ReferencePack | null;
+  /** Why the reference library could not be read for this run (an error's class name or "no answer in time"); unset when it was read. */
+  libraryUnread?: string;
   /**
    * Names published games close to this one already took (reference/names.ts, ruling 21), loaded
    * by prepareRun before the brief. Empty or absent: no stage request changes by a byte.

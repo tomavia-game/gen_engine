@@ -20,6 +20,12 @@ import { playIndex, withPeople } from "./people";
 /** How long the check waits for the library before going on without it. */
 export const LOAD_TIMEOUT_MS = 6_000;
 
+/** An error's class name when it is a plain identifier, else "error": safe to keep in a record. */
+export function errorName(err: unknown): string {
+  const name = (err as { name?: unknown } | null)?.name;
+  return typeof name === "string" && /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(name) ? name : "error";
+}
+
 export async function referenceCheck(input: {
   host: PipelineHost;
   axes: Record<string, string>;
@@ -32,6 +38,12 @@ export async function referenceCheck(input: {
   loadTimeoutMs?: number;
   /** Tests: the fetch the embedding call uses. */
   fetch?: typeof fetch;
+  /**
+   * Called when the library could not be read (the host threw, or did not answer in time). The check
+   * still returns null and the game goes on, but the caller can then say so in the job's record:
+   * an unread library is a fault, "nothing close enough" is not.
+   */
+  onUnread?: (why: string) => void;
 }): Promise<ReferencePack | null> {
   const log = input.log ?? (() => {});
   if (!input.host.loadReferences) return null;
@@ -43,11 +55,15 @@ export async function referenceCheck(input: {
     const loaded = await Promise.race([input.host.loadReferences(), late]).finally(() => clearTimeout(timer));
     if (loaded === null) {
       log("[references] the cards did not load in time; going on without references");
+      input.onUnread?.("no answer in time");
       return null;
     }
     cards = loaded ?? [];
   } catch (err) {
-    log(`[references] could not load cards: ${String((err as Error)?.message ?? err).slice(0, 160)}`);
+    // The class name only: a storage error's message can carry a role or an account id.
+    const name = errorName(err);
+    log(`[references] could not load cards: ${name}`);
+    input.onUnread?.(name);
     return null;
   }
   if (!Array.isArray(cards) || !cards.length) return null;
