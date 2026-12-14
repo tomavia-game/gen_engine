@@ -148,7 +148,7 @@ Code review 1 (who may change a game): item 1 `direct.test.ts` and flow step "co
 
 ### Spend
 
-Running total: $1.69 of $12: $0.24 for the pipeline worker's sanity revision, $0.87 for round 1 (eight revisions), $0.58 for round 2 (eight revisions and three reruns). All on OpenAI stand-ins.
+Running total: $1.72 of $12: $0.24 for the pipeline worker's sanity revision, $0.87 for round 1 (eight revisions), $0.58 for round 2 (eight revisions and three reruns), $0.03 for two revisions of an open world with the finale defect. All on OpenAI stand-ins. Not in this figure: the evals workflow's accidental run on this branch ($3.79, stream A's trigger, charged to stream A).
 
 ### Log
 
@@ -215,6 +215,9 @@ What round 2 shows: balance, text and look edits now cost one to two cents and 1
   Fault of the flow script, fixed after the hand-in: with `--serve fake` (the script starting its own dev server) the first step failed twice on this machine, because a cold dev server compiles each page on its first request and tells the open page to reload; the script now asks for the pages it uses once before the browser opens (15 of 15 in that mode again). Not run: `scripts/replay-gate.sh` (no change in sim, worldgen or verify; offered to the lead).
   An accident to know about: the evals workflow fires on any of the round's branches when a push changes `evals/request`, so a push of this branch that carried a merge of the integration branch started a Claude evals run and the bot committed 76 result files here (`d2b960d2`). They were merged, not rewritten away; the lead and stream A were told. That run is not in this stream's spend.
   A judgement call put to the lead: the content review of a revision applies only to the lines the revision wrote (`reviewOnlyEdits`).
+
+- 2026-12-14 09:30 UTC: after the hand-in, `2559b02c` named to the lead as the commit to merge. Stream K's question (a game published with `open.finale_open`, the last fight reachable before the story; twelve stored open worlds have it): tried on the gang-war city of `open-e` with real models. A text edit is published in 23 s: a direct edit compares blocking static problems before and after and refuses only new ones, so the old defect neither blocks nor spoils the edit (and stays, since a direct edit does not touch the map). An addition is answered unsupported at once, because that game's unedited rebuild differs from itself, not because of the finale. For a game with the defect that does take the rebuild path, verification's gate fix would have been refused by the confinement guard as a change outside the request; the guard now lets a connection's gate through when the published game had that defect (reasoned, not run end to end: no stored game with the defect takes the rebuild path).
+  `docs/OPERATIONS.md` says how to switch revisions off on the live site (the repository variable `REVISIONS`, then a line in `infra/deploy-request`; unset, the deploy passes no parameter and the default applies).
 
 ### What the next agent must know
 
