@@ -2,13 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { ARSENAL, Button, t5, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
-import { giveItem, takeItem } from "../../logic/items";
+import { giveItem } from "../../logic/items";
 import { bareSpec, game as testGame, OPEN_TOP, world } from "../../test-utils";
 import { input, run, stateHash, tap } from "../../testing";
 import { openTestWorld } from "../core/testworld";
 import { crime } from "./data";
 import { magSize } from "./arsenal";
-import { hintText } from "../../guide/hints";
 import { city, onRoad, put } from "./test-helpers";
 
 const attacks = (ev: SimEvent[], weapon: string) => ev.filter((e) => e.t === "attack" && e.weapon === weapon).length;
@@ -60,14 +59,13 @@ describe("the wheel", () => {
     expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol", "shotgun"]);
   });
 
-  it("a gun arrives loaded; a second copy is a magazine of its ammo", () => {
+  it("a second copy of a gun is a magazine of its ammo", () => {
     const g = city();
     giveItem(g, "pistol_item", 1);
     giveItem(g, "pistol_item", 1);
     run(g, 1);
     expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol"]);
-    expect(g.state.open!.arsenal!.mag).toBe(magSize(pistol(g)));
-    expect(g.state.open!.arsenal!.reserve.pistol).toBe(magSize(pistol(g)));
+    expect((g.state.open!.arsenal!.mag) + (g.state.open!.arsenal!.reserve.pistol ?? 0)).toBe(magSize(pistol(g)));
   });
 
   it("the wheel holds at most ARSENAL.maxWeapons", () => {
@@ -88,11 +86,6 @@ describe("ammo", () => {
     const g = city();
     onRoad(g, 120.5);
     giveItem(g, "pistol_item", 1);
-    run(g, 1);
-    // The gun arrives with a full magazine (#130); take those rounds away to test the dry gun.
-    expect(g.state.open!.arsenal!.mag).toBe(magSize(pistol(g)));
-    expect(g.state.player.weapons.primary).toBe("pistol");
-    takeItem(g, "pistol_ammo", magSize(pistol(g)));
     run(g, 1);
     // No rounds: the primary button swings the fists.
     expect(g.state.player.weapons.primary).toBe("fists");
@@ -286,70 +279,5 @@ describe("shared ammo", () => {
     g.step(input({ ui: { type: "select_weapon", weapon: "pistol" } }));
     run(g, 120, { ...AIM, buttons: Button.Reload });
     expect(sum()).toBe(0);
-  });
-});
-
-/** #130 (Fog and Rye): a story revolver in the secondary slot started empty, its reward copy added nothing, the tutorial said to fire it and a new gun stayed holstered. */
-describe("guns arrive loaded (#130)", () => {
-  // The game's shape: a gun in the secondary slot with no rounds among the starting items.
-  const fog = () => city((s) => (s.player.secondary = "pistol"));
-  const mag = (g: Game) => magSize(pistol(g));
-  const loaded = (g: Game) => crime(g).mags.pistol ?? 0;
-
-  it("a starting secondary gun has a full magazine", () => {
-    const g = fog();
-    run(g, 1);
-    expect(loaded(g)).toBe(mag(g));
-    expect(g.state.player.inventory.pistol_ammo).toBe(mag(g));
-  });
-
-  it("the story's copy of an owned gun loads it to full, joins the wheel and is drawn", () => {
-    const g = fog();
-    run(g, 1);
-    takeItem(g, "pistol_ammo", 99);
-    run(g, 1);
-    expect(loaded(g)).toBe(0);
-    giveItem(g, "pistol_item", 1);
-    run(g, 1);
-    expect(loaded(g)).toBe(mag(g));
-    expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol"]);
-    expect(g.state.open!.arsenal!.weapons[g.state.open!.arsenal!.current]).toBe("pistol");
-    expect(g.state.player.weapons.primary).toBe("pistol");
-    // Another copy with the magazine full: a magazine of reserve.
-    giveItem(g, "pistol_item", 1);
-    run(g, 1);
-    expect(g.state.open!.arsenal!.reserve.pistol).toBe(mag(g));
-  });
-
-  it("holding a gun with nothing left to fire, a new gun is drawn, loaded", () => {
-    const g = fog();
-    giveItem(g, "pistol_item", 1);
-    run(g, 1);
-    takeItem(g, "pistol_ammo", 99);
-    run(g, 1);
-    expect(g.state.player.weapons.primary).toBe("fists");
-    giveItem(g, "smg_item", 1);
-    run(g, 1);
-    const a = g.state.open!.arsenal!;
-    expect(a.weapons).toEqual(["fists", "pistol", "smg"]);
-    expect(a.weapons[a.current]).toBe("smg");
-    expect(a.mag).toBe(magSize(g.spec.weapons.find((w) => w.id === "smg")!));
-    expect(g.state.player.weapons.primary).toBe("smg");
-  });
-
-  it("thrown weapons keep counting what is carried: no free bombs", () => {
-    const g = city();
-    run(g, 1);
-    expect(g.state.player.inventory.firebombs).toBe(2);
-  });
-
-  it("the lesson for a gun with no rounds says where to get them instead of saying to fire it", () => {
-    const g = fog();
-    run(g, 1);
-    expect(hintText(g, "secondary")).toBe("Press {secondary} to fire the Pistol.");
-    takeItem(g, "pistol_ammo", 99);
-    run(g, 1);
-    expect(hintText(g, "secondary")).toBe("The Pistol has no rounds. Buy Pistol Rounds from Dix.");
-    expect(hintText(g, "weapon:pistol")).toBe("The Pistol has no rounds. Buy Pistol Rounds from Dix.");
   });
 });

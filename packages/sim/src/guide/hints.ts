@@ -23,25 +23,9 @@ export const HINT_GAP = 5;
 
 const NUMBER = ["", "once", "twice", "three times"];
 
-/**
- * #130: an arsenal gun with no rounds at all (the ammo item counts every round, loaded or not) cannot
- * fire, so its lesson says where to get rounds instead: from a shop that sells them, else to pick them up.
- */
-function noRoundsLesson(g: Game, w: Weapon): string {
-  if (!g.spec.open?.arsenal || !w.ammo || (g.d.state.player.inventory[w.ammo] ?? 0) > 0) return "";
-  const k = knowledge(g);
-  const name = capitalize(weaponName(k, w.id));
-  const shop = g.spec.npcs.find((n) => n.shop.some((x) => x.item === w.ammo));
-  return shop
-    ? `${name} has no rounds. Buy ${itemOne(k, w.ammo)} from ${npcName(k, shop.id)}.`
-    : `${name} has no rounds. Pick up ${itemOne(k, w.ammo)} to load it.`;
-}
-
 /** What pressing a weapon's button does, as a sentence with its control token. */
 function weaponLesson(g: Game, w: Weapon, token: string): string {
   const name = weaponName(knowledge(g), w.id);
-  const dry = noRoundsLesson(g, w);
-  if (dry) return dry;
   switch (w.kind) {
     case "melee_swing":
     case "melee_thrust":
