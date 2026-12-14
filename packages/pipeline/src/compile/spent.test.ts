@@ -5,6 +5,7 @@ import type { GameSpec } from "@gen/spec";
 import { staticCheck } from "@gen/verify";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
+import { dropSpentAdvances } from "./spent";
 
 const advance = { do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" } as GameSpec["dialogues"][number]["nodes"][number]["do"][number];
 
@@ -29,5 +30,54 @@ describe("spent conversation actions (#35)", () => {
     expect(adv(out, "fen_talk").length).toBe(1);
     expect(repairs.some((r) => /removed advance_quest the_route/.test(r))).toBe(true);
     expect(staticCheck(out).issues.filter((i) => i.code === "quest.action_spent")).toEqual([]);
+  });
+
+  /** the_route rewritten to `stages`, with a quest item no one gives (nothing in the world holds it). */
+  function shaped(stages: GameSpec["quests"][number]["stages"]): GameSpec {
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    const letter = s.items.find((i) => i.id === "letter_fen")!;
+    s.items.push({ ...structuredClone(letter), id: "stray_letter", name: "Stray Letter" });
+    s.quests.find((q) => q.id === "the_route")!.stages = stages;
+    return s;
+  }
+  const stage = (objective: Record<string, unknown>, text: string) => ({ text, objective, then: [] }) as unknown as GameSpec["quests"][number]["stages"][number];
+  const compiled = (spec: GameSpec) => {
+    const d = decompile(spec);
+    return compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;
+  };
+  const spent = (spec: GameSpec) => staticCheck(spec).issues.filter((i) => i.code === "quest.action_spent");
+  /** The compile step alone, on the spec as written (a full compile also places a needed quest item as treasure). */
+  const dropped = (spec: GameSpec) => {
+    const out = structuredClone(spec);
+    dropSpentAdvances(out, () => {});
+    return out;
+  };
+
+  it("[collect a letter nothing gives, talk to Ode]: Ode's greeting advance is the only way past stage 0, so it stays", () => {
+    const spec = shaped([stage({ type: "collect", ref: "stray_letter", n: 1 }, "Find the Stray Letter"), stage({ type: "talk", ref: "postmaster_ode" }, "Talk to Ode")]);
+    spec.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(advance);
+    expect(spent(spec)).toEqual([]);
+    expect(adv(dropped(spec), "ode_talk").length).toBe(1);
+  });
+
+  it("[talk to Ode, collect a letter nothing gives]: an advance in a later visit's node (a start gated on a flag) stays", () => {
+    const spec = shaped([stage({ type: "talk", ref: "postmaster_ode" }, "Talk to Ode"), stage({ type: "collect", ref: "stray_letter", n: 1 }, "Find the Stray Letter")]);
+    spec.dialogues.find((d) => d.id === "ode_talk")!.nodes.find((n) => n.id === "busy")!.do.push(advance);
+    expect(spent(spec)).toEqual([]);
+    expect(adv(compiled(spec), "ode_talk").length).toBe(1);
+  });
+
+  it("[talk to Ode, collect a letter nothing gives]: even the greeting's advance stays (it fires on a second visit, on the collect stage)", () => {
+    const spec = shaped([stage({ type: "talk", ref: "postmaster_ode" }, "Talk to Ode"), stage({ type: "collect", ref: "stray_letter", n: 1 }, "Find the Stray Letter")]);
+    spec.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(advance);
+    expect(spent(spec)).toEqual([]);
+    expect(adv(dropped(spec), "ode_talk").length).toBe(1);
+  });
+
+  it("[collect a letter Ode gives, talk to Ode]: every other stage passes by itself, so the greeting advance goes", () => {
+    const spec = shaped([stage({ type: "collect", ref: "letter_fen", n: 1 }, "Find Fen's letter"), stage({ type: "talk", ref: "postmaster_ode" }, "Talk to Ode")]);
+    spec.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(advance);
+    expect(spent(spec).length).toBe(1);
+    expect(adv(compiled(spec), "ode_talk")).toEqual([]);
   });
 });
