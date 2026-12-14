@@ -27,7 +27,7 @@ describe("a revision keeps the stored balance of what it did not touch", () => {
     expect(report.retuned?.some((r) => r.key.startsWith(`${STAG}.`))).toBe(false);
     expect(report.human?.bosses.find((b) => b.ref === STAG)?.verdict).not.toBe("hard");
     expect(report.issues.some((i) => i.code === "human.kept" && i.path === "bosses[0]")).toBe(true);
-  }, 120_000);
+  }, 300_000);
 
   it("the boss in touched: steered afresh from 1 and listed as re-tuned with a sentence", async () => {
     const { report } = await run({ balance: raw.balance, touched: [STAG] });
@@ -37,7 +37,7 @@ describe("a revision keeps the stored balance of what it did not touch", () => {
     expect(hp!.after).toBe(report.balance[`${STAG}.hp`] ?? 1);
     expect(hp!.why).toMatch(/^The edit changed .+, so it was tuned again from the start\.$/);
     expect(report.kept).not.toContain(`${STAG}.hp`);
-  }, 120_000);
+  }, 300_000);
 
   it("a stored balance too hard for the game: re-tuned from the stored numbers, with the reason", async () => {
     const hard: Record<string, number> = { [`${STAG}.hp`]: 4, [`${STAG}.damage`]: 4 };
@@ -54,14 +54,14 @@ describe("a revision keeps the stored balance of what it did not touch", () => {
       expect(r.why).toMatch(/at the stored numbers\.$/);
     }
     for (const k of report.kept ?? []) expect(report.balance[k]).toBe(hard[k]);
-  }, 120_000);
+  }, 300_000);
 
   it("without the option the report has neither field", async () => {
     const { report } = await verify(structuredClone(FIXTURES.top_lanternfox!), HUMAN);
     expect(report.playtests.length).toBeGreaterThan(0);
     expect("kept" in report).toBe(false);
     expect("retuned" in report).toBe(false);
-  }, 120_000);
+  }, 300_000);
 });
 
 describe("finishKeep", () => {

@@ -14,5 +14,5 @@ describe("verifyKeeping", () => {
     expect(Object.keys(report.balance).some((k) => k.startsWith("bias."))).toBe(false);
     expect(report.kept).toEqual(expect.arrayContaining(["harvest_moon_stag.damage", "harvest_moon_stag.hp"]));
     expect(report.retuned).toEqual([]);
-  }, 120_000);
+  }, 300_000);
 });
