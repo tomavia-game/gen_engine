@@ -24,11 +24,8 @@ describe("the detective case", () => {
     expect(r.repairs.some((x) => /npc (bea|wen): no dialogue arrived/.test(x))).toBe(false);
   });
 
-  it("a win action where the win quest finishes is dropped, and verify finds the game winnable", () => {
+  it("verify finds the game winnable (the solver settles the accusation's stage before the win action, W1's 3c36f8ed)", () => {
     const r = compile(authored());
-    const ret = r.spec.dialogues.find((d) => d.id === "ada")!.nodes.find((n) => n.id === "return_pearls")!;
-    expect(ret.do.map((a) => a.do)).not.toContain("win");
-    expect(ret.do.some((a) => a.do === "set_flag" && a.ref === "accusation_made")).toBe(true);
     const errors = runStatic(r.spec).issues.filter((i) => i.severity === "error" && !i.fixed).map((i) => i.code);
     expect(errors).not.toContain("win.unreachable");
     // The wrong names still lose.

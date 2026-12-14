@@ -769,7 +769,8 @@ export class Planner {
         const waves = waveRegions(this.g.spec);
         if (!waves.length) return { text: sentence(`Survive for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: null };
         const what = `Survive ${o.n} ${o.n === 1 ? "wave" : "waves"}`;
-        const here = waves.find((x) => x.id === c.region);
+        // The arena here while it still has waves to come; once it is done, a wave region that still has some.
+        const here = waves.find((x) => x.id === c.region && this.waveAreasLeft(x.id)) ?? (waves.some((x) => this.waveAreasLeft(x.id)) ? undefined : waves.find((x) => x.id === c.region));
         if (here) {
           const at = this.g.d.wave ? undefined : this.g.area.anchors.waves;
           const spot = at ? { area: c.area, x: at.x, y: at.y, label: here.layout.endsWith("arena") ? "the arena" : "the wave room" } : null;

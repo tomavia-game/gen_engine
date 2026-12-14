@@ -13,6 +13,7 @@
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
 import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
+import { calmPeace } from "./calm";
 import type { Fix } from "./fixes";
 import { keepPromised } from "./tidy";
 
@@ -207,6 +208,8 @@ export function peaceFix(addPromise: boolean): Fix {
         s.brief.checklist = [...s.brief.checklist.slice(0, 15), NO_FIGHTING];
         changes.push("the sheet's \"no fighting\" added to the brief's checklist");
       }
+      // No enemy in a regional game without fighting: every one can hurt the unarmed player (#127, stages/calm.ts).
+      calmPeace(s, (m) => changes.push(m));
       if (!fightsIn(s).length) return changes.length ? { spec: finish(s), changes } : { spec, changes };
 
       const held = playerWeaponIds(s);

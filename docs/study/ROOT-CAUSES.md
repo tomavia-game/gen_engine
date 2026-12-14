@@ -660,6 +660,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/compile/detective.test.ts` (pair conversations, the dropped win action, the bot winning by naming Nell; on the authored sections in `compile/fixtures/detective-pair.sections.json`), `packages/sim/src/objects/hidden-pickup.test.ts`, `packages/pipeline/src/stages/logic.test.ts`. The replay goes from `last_resort ... regions 2/4` to `first ... regions 4/4`, 7 people, the accusation kept.
 - **Round C:**
 
+### #127: [L] Pearls in the Snow (no fighting at all) puts a biting Bell Hound by the only way into the cellar
+- **Seen in:** hotel-heron, round A; severity major; area pipeline
+- **Symptom:** The unarmed inspector was bitten 14 times (84 of 100 hp) by the Bell Hound sitting four tiles from the Cold Cellar door every player must use.
+- **Root cause:** Every regional enemy, guards included, deals contact or attack damage (`contactDamage` in `packages/sim/src/combat/damage.ts`). The "no fighting" promise (`packages/verify/src/peace.ts`) counts weapons, bosses, fight beats and fight stages, and treats enemies to dodge as danger rather than fighting, so the story recipe's ambient enemy mix stayed in every region; the checklist line checked the player's weapon only and the bots dash past.
+- **Fix:** this commit (29c5a313): `calmPeace` (`packages/pipeline/src/stages/calm.ts`) empties every region's enemy mix and drops `spawn_enemy` actions in a regional game whose brief promises no fighting (an item a quest or gate needs that only those enemies dropped goes into a chest where they stood); compile runs it, and so does the ladder's `peaceFix` (one call in `stages/promises.ts`, before its early return). New verify error `peace.enemy_hurts` (`packages/verify/src/peace-enemies.ts`). Open worlds are not touched (#43).
+- **Check:** `packages/pipeline/src/stages/calm.test.ts` (the hotel-heron bundle is reported; after `peaceFix` no region has enemies, the built world spawns none, nothing dangles) and the `peace.enemy_hurts` case in `packages/verify/src/mutations.test.ts`.
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
@@ -749,6 +757,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a flag read anywhere the engine reads flags counts as read.
 - **Round C:** (to be replayed)
 
+### (no issue number: real-model detective runs) The solver calls a won game unwinnable when a rule's win ends it
+- **Seen in:** two detective games written by real models on stream L's branch, 2026-12-14 (the default Claude models' smoke run, and stream D's run); area verify
+- **Symptom:** The first full run failed on `win.unreachable` / `quest.stage_unreachable` while the bot's playtests won, and the ladder cut both games to the spine (places, people and the accusation lost).
+- **Root cause:** Two gaps in the progression solver (`packages/verify/src/solver/search.ts`) against the sim. (1) A `win` action set `won = 2` ("won by an action before the condition held") before the event's own quest stage was completed: the sim updates quests on an event before its rules run (`signal` in `packages/sim/src/logic/index.ts`), so the altar's flag completed the `choice` stage and the quest was done when the rule won. (2) The closure fired `enter_landmark` rules eagerly the moment a landmark was reachable; the Long Table's rules win or lose, and the sim fires them once on the first approach, so walking up early is the player's choice, not a forced step: the solver's only state was an early win by action. No check reported a won playtest against an unwinnable solver verdict.
+- **Fix:** this commit: the solver completes every met stage before deciding a `win`, and an `enter_landmark` whose rules can end the game (directly or through a flag a `flag_set` rule ends it on) is a branch instead of an eager step. New info issue `verify.solver_disagrees` when a playtest won and `win.unreachable` stands.
+- **Check:** `packages/verify/src/solver/ending-rules.test.ts` (both first-run specs, in `src/solver/fixtures/`: the win quest is reached and no unreachable error). Ladder replay: the Pearl case passes on its first code rung (all 6 regions kept), Stream D's passes `first`.
+- **Round C:**
+
 ## sim
 
 ### #37: Searching rooms before being asked softlocks: an early clue makes a find stage impossible
@@ -802,6 +818,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause:** the shared name helpers in `packages/spec/src/words.ts`, used by the sim's guide (`packages/sim/src/guide/names.ts`) and the pipeline's templates: `bossInSentence` gave "the" to any two-word name whose first word was not a known title and could not tell a person ("Victor Krall") from a title ("Iron Golem"); "governor" was not a title; `plural` added "s" to a trailing letter label; `placeInSentence` did not know "face" as a kind of place and treated "Warden's Vault" like "Bram's Dock". Guide tests had no boss with a personal name.
 - **Fix:** `bossInSentence(name, { person })` (optional, additive) and `bossIsPerson(boss, npcs)`: a boss who is also a character (same id or name) takes no article; the sim's `bossName` and the pipeline's templates (`bossSay`) pass it. More titles (governor, inspector, doc, ...); a possessive whose owner is an office takes "the" ("the Warden's Vault", "the Governor's Spire"); more kinds of place (face, floor, office, lobby, loft, ...); a name ending in a label ("Relay Mast A", "Pump 2") pluralises its noun ("Relay Masts"). Fixture strings that change: "in Keeper's Hut" -> "in the Keeper's Hut" (side_emberwake), "in Post Office" -> "in the Post Office" (top_lanternfox), "in Quay Loft" -> "in the Quay Loft" (open_saltmarrow). Commit "words: persons, offices, labels and more places in engine text (#92)" on l-w4.
 - **Check:** `packages/spec/src/words.test.ts` ("names from the study (#92)": Victor Krall with the person hint, Governor Calder, Clock Face, Warden's Vault, Relay Mast A) and `packages/sim/src/guide/guide.test.ts` (instruction "defeat a person": "Defeat Victor Krall on the Marsh Road. ..."). Both fail on the old helpers.
+- **Round C:**
+
+### #137: [L] Rules keyed to "wave N cleared" never fire when waves overlap
+- **Seen in:** pumpkin-watch, round A (live site); severity minor; area sim
+- **Symptom:** In Straw Sentinel only wave 1 was ever cleared in 317 s, so the Sickle Whirl (wave 3), Crow Charm (4), Ember Husk (6) and the darkening (5) never came.
+- **Root cause:** `updateWaves` (`packages/sim/src/logic/waves.ts`) kept one list of wave enemies, `startWave` appended each next wave (which starts on its timer) to it, and the list cleared only when empty, signalling the latest wave's number: an earlier N never cleared. `wave_cleared` rules match N exactly. The bots clear each wave before its timer, so no test saw overlapping waves.
+- **Fix:** this commit (89201ce9): the wave state keeps each wave's own enemies (`by`, optional for older saves); wave N clears, counts toward `wavesCleared` (the survive objective) and signals `wave_cleared` N once, in wave order, when its own enemies are down, whatever later waves are running.
+- **Check:** `packages/sim/src/logic/waves-overlap.test.ts` (wave 2 cleared while wave 1 still has enemies fires the wave-2 rule; wave 1 fires its own later; the count follows).
 - **Round C:**
 
 ## worldgen

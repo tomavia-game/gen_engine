@@ -41,11 +41,11 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { calmPeace } from "../stages/calm";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
 import { decideChoices } from "./deciding";
-import { dropShadowingWins } from "./shadow-win";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -1104,14 +1104,14 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   pruneDangling(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // A regional game that promises no fighting places no enemy: every one of them hurts (#127).
+  calmPeace(spec as unknown as GameSpec, fix);
   // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
   fillEmptyChests(spec as unknown as GameSpec, fix);
   // Regional games: a door the story opens is shut until it does (#66).
   if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
-  // A win action in the conversation that finishes the win quest would end the game before the quest completes.
-  if (!ow) dropShadowingWins(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }

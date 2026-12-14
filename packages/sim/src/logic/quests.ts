@@ -13,7 +13,7 @@ import { runActions } from "./index";
 import { takeItem } from "./items";
 import { stageInstruction } from "../guide";
 import { openSignal, openStage } from "../open/systems";
-import { waveRegions, wavesRemain } from "./waves";
+import { reachedWavesRemain, waveRegions } from "./waves";
 import { tickDefend } from "./defend";
 
 export interface ObjectiveImpl {
@@ -96,7 +96,7 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
     progress: (g, o, q) => {
       if (!waveRegions(g.spec).length) return Math.floor(q.timer);
       const cleared = g.d.wavesCleared - q.base;
-      return wavesRemain(g) ? cleared : Math.max(cleared, o.n);
+      return reachedWavesRemain(g) ? cleared : Math.max(cleared, o.n);
     },
   },
   choice: { progress: (g, o) => (g.d.state.flags[o.ref] ? 1 : 0), goal: () => 1 },
