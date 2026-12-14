@@ -222,3 +222,19 @@ K took two of its branches out before handing in its Milestone 2 tip, because th
 - **#94 reopened.** It was closed in group (a), but what is on main only tells the creator that a game is short; the game is not made longer or sent back. Round B Straw Sentinel is still about 3 to 4 minutes for "quick". Now (c), owner L. Closed: 28.
 - **#69 and #138 move from (b) to (c):** stream L says its Milestone 2 tip does not fix them.
 - **Stream L's Milestone 2 tip (`256ff435` on `-regional`)** has fixes for #36, #64, #97, #105, #106 (in part), #127, #133, #135, #136, #137, #145 and #155: all stay open, (b), until seen gone in round C or a replay.
+
+
+## Counts after the corrections (22:55 UTC)
+
+| Stream | Open before | Closed | On main, not yet seen | On a branch (b) | Not fixed (c) |
+|---|---|---|---|---|---|
+| K | 42 | 5 | 4 | 17 | 16 |
+| L | 41 | 12 | 8 | 14 | 7 |
+| F | 4 | 2 | 0 | 1 | 1 |
+| D | 8 | 1 | 1 | 5 | 1 |
+| G | 10 | 1 | 1 | 7 | 1 |
+| I | 14 | 5 | 1 | 2 | 6 |
+| B | 6 | 2 | 0 | 0 | 4 |
+| C | 11 | 0 | 1 | 7 | 3 |
+| E | 2 | 0 | 0 | 1 | 1 |
+| **All** | **138** | **28** | **16** | **54** | **40** |
