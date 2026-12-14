@@ -46,6 +46,9 @@ import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
+import { buildClueShowing } from "./clues";
+import { honestRescues } from "./rescue";
+import { stripBannerNames } from "./banners";
 import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
@@ -1127,6 +1130,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   fillEmptyChests(spec as unknown as GameSpec, fix);
   // Regional games: a door the story opens is shut until it does (#66).
   if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
+  // Regional games: a clue the text says to show to someone gets that moment in their conversation (#64).
+  if (!ow) buildClueShowing(spec as unknown as GameSpec, fix);
+  // Regional games: a "rescue" that is a conversation does not promise a return (#106).
+  if (!ow) honestRescues(spec as unknown as GameSpec, fix);
+  // A region banner that opens with the region's name, which the HUD already shows above it (#145).
+  stripBannerNames(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);

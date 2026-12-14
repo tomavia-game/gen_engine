@@ -17,7 +17,7 @@ import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
-import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
+import { coreFailureReason, coreLost, coreOf, hasCore, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
@@ -33,6 +33,11 @@ import { pruneDangling } from "../compile/prune";
 import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { logicFix, logicOnly } from "./logic";
 import { CALM_LINE, GUARD_LINE } from "./calm";
+import { STORY_DOOR_LINE } from "../compile/storydoors";
+import { CLUE_LINE } from "../compile/clues";
+
+/** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
+const CREATOR_LINES = [DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -409,6 +414,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const coreBase = peaceBase(authored);
     const core = coreOf(coreBase, run.axes);
     const coreRefused: string[] = [];
+    // Places of the last refused rung that lost the story (the reason names what it would have shipped).
+    let storyPlaces: number | null = null;
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
       ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
@@ -445,6 +452,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const lost = coreLost(core, clean.spec);
       if (lost.length) {
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
+        if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;
         ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
         continue;
       }
@@ -476,7 +484,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const left = blocking(v.report);
       const fb = finalBoss(v.spec);
       const bossOnly = left.length > 0 && left.every((i) => classify(i) === "boss");
-      const reason = coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
+      const reason = (storyPlaces !== null ? storyFailureReason(core, storyPlaces) : null)
+        ?? coreFailureReason(core, coreBase, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
       const e = new PipelineError(reason);
       e.detail = {
         spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],
@@ -903,7 +912,10 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   const changes = creatorChanges(authored, v.spec, { renamed: built.names });
   // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
   for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^(static|peace): /, ""))]) {
-    if ((line.startsWith(DECIDING_LINE) || line.startsWith(CALM_LINE) || line === GUARD_LINE) && !changes.includes(line)) changes.push(line);
+    if (!(CREATOR_LINES.some((p) => line.startsWith(p)) || line === GUARD_LINE) || changes.includes(line)) continue;
+    // A story door the ladder opened again ships without its gate: the compile line would contradict the ladder's.
+    if (line.startsWith(STORY_DOOR_LINE) && !v.spec.objects.some((o) => o.gate && line === `${STORY_DOOR_LINE}: ${o.name || o.id}.`)) continue;
+    changes.push(line);
   }
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests);

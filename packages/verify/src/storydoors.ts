@@ -21,7 +21,9 @@ type Action = GameSpec["rules"][number]["do"][number];
  * `open` actions on gateless doors, with the action list that holds each (first one per door).
  *
  * A door that is opened by its own use is not a story door: a rule triggered by `interact` on that
- * door, or a quest stage (or the rewards of a quest whose last stage is) `activate` of that door.
+ * door; a quest stage that uses the door (`activate` of it) or can only pass beyond it (`reach` of
+ * the landmark it stands at), with the actions that follow that stage: its own `then`, a rule on
+ * `quest_stage` for it, and, for a quest's last stage, the quest's rewards and a rule on `quest_done`.
  * Gating such a door would make it unusable (`OBJECT_IMPLS.door.canUse` is false for a gated door),
  * so the opener could never fire. A door with any such self-opener is left out, whatever else opens it.
  */
@@ -33,12 +35,24 @@ export function storyDoors(spec: GameSpec): StoryDoor[] {
       if (a.do !== "open" || !doors.has(a.ref)) return;
       found.push({ door: a.ref, list: path, index, self: self(a.ref) });
     });
-  const usedBy = (o: { type?: string; ref?: string } | undefined) => (door: string) => !!o && o.ref === door;
-  spec.rules.forEach((r, i) => scan(r.do, `rules[${i}].do`, (door) => r.on === "interact" && r.ref === door));
+  type Objective = GameSpec["quests"][number]["stages"][number]["objective"];
+  // A stage that needs the door used, or the place behind it reached, before it passes.
+  const through = (o: Objective | undefined) => (door: string) => {
+    if (!o) return false;
+    if (o.type === "activate") return o.ref === door;
+    const at = spec.objects.find((x) => x.id === door)?.at;
+    return o.type === "reach" && !!at && o.ref === at;
+  };
+  const stageOf = (quest: string, n: number) => spec.quests.find((q) => q.id === quest)?.stages?.[n - 1]?.objective;
+  const lastOf = (quest: string) => {
+    const st = spec.quests.find((q) => q.id === quest)?.stages ?? [];
+    return st[st.length - 1]?.objective;
+  };
+  spec.rules.forEach((r, i) => scan(r.do, `rules[${i}].do`, (door) =>
+    (r.on === "interact" && r.ref === door) || (r.on === "quest_stage" && through(stageOf(r.ref, r.n))(door)) || (r.on === "quest_done" && through(lastOf(r.ref))(door))));
   spec.quests.forEach((q, qi) => {
-    (q.stages ?? []).forEach((st, si) => scan(st.then, `quests[${qi}].stages[${si}].then`, (door) => st.objective.type === "activate" && usedBy(st.objective)(door)));
-    const last = q.stages?.[q.stages.length - 1]?.objective;
-    scan(q.rewards, `quests[${qi}].rewards`, (door) => last?.type === "activate" && usedBy(last)(door));
+    (q.stages ?? []).forEach((st, si) => scan(st.then, `quests[${qi}].stages[${si}].then`, through(st.objective)));
+    scan(q.rewards, `quests[${qi}].rewards`, through(q.stages?.[q.stages.length - 1]?.objective));
   });
   spec.dialogues.forEach((d, di) =>
     (d.nodes ?? []).forEach((n, ni) => {
