@@ -108,7 +108,9 @@ export interface HumanBossBalance {
    * of rounds, or a step that changed nothing (the same numbers again, or an easing every attempt shrugged off, with
    * no purse left to try the floors). Numbers past where it stopped were not tried.
    */
-  cut?: "purse" | "rounds" | "stall";
+  cut?: "purse" | "rounds" | "stall" | "idle";
+  /** Seeds of the result's measurement whose chain stopped at an attempt in which the boss was never fought (`HumanFight.cut` "idle"). */
+  idle?: number;
   /** Simulated seconds `SteerOptions.extend` added to the purse (at most once per boss). */
   extended?: number;
   /**
@@ -252,7 +254,10 @@ export function steerHumanBoss(
     if (x.verdict === "hard" || (x.verdict === "ok" && leanDir(x, pass) < 0)) hardAbove.push(d);
   };
   noteHard(m, dmg);
-  while (best.miss > 0 && !aborted && performance.now() < o.deadline) {
+  // Tries in which the boss was never fought (it slept, or waited behind waves past the attempt's cap) are no guide
+  // for a step: the search stops, and the result says how many seeds were left unknown.
+  if (fights.some((f) => f.cut === "idle")) why = "idle";
+  while (!why && best.miss > 0 && !aborted && performance.now() < o.deadline) {
     if (rounds >= maxRounds && !grow()) {
       why = "rounds";
       break;
@@ -320,7 +325,7 @@ export function steerHumanBoss(
     // The simulated-time purse ran out inside this round (after the extension): its measurement is incomplete (fewer
     // seeds, or none), the best so far stands.
     if (m.verdict === "unproven" || fights.some((f) => f.cut)) {
-      why = "purse";
+      why = fights.some((f) => f.cut === "idle") ? "idle" : "purse";
       break;
     }
     noteHard(m, dmg);
@@ -351,7 +356,8 @@ export function steerHumanBoss(
   }
   const floor = floorHard || (best.hp <= hpLo + eps && best.dmg <= dLo + eps);
   const clamped = best.hp <= hpLo + eps || best.dmg <= dLo + eps || (!!o.adds && best.adds <= HUMAN_ADDS.floor + eps);
-  const cut = !aborted && best.miss > 0 && !floor ? why : undefined;
+  const cut = !aborted && (best.miss > 0 || why === "idle") && !floor ? why : undefined;
+  const idle = best.fights.filter((f) => f.cut === "idle").length;
   let result = best.m;
   if (result.verdict === "hard" && cut) result = { ...result, verdict: "unproven" };
   // Too easy for a person is either a fight won at once on every seed losing little health (judgeBoss), or, where the
@@ -363,7 +369,7 @@ export function steerHumanBoss(
   if (result.verdict === "ok" && result.firstTryShare > pass.firstTry[1] && (best.dmg >= dHi - eps || harderInVain) && !hardAbove.some((d) => d > best.dmg + eps)) result = { ...result, verdict: "trivial" };
   return {
     result, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds, floor, clamped,
-    ...(aborted ? { aborted } : {}), ...(cut ? { cut } : {}), ...(extended > 0 ? { extended } : {}),
+    ...(aborted ? { aborted } : {}), ...(cut ? { cut } : {}), ...(extended > 0 ? { extended } : {}), ...(idle ? { idle } : {}),
     ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}),
   };
 }

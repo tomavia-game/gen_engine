@@ -95,3 +95,17 @@ describe("too easy (the trivial ruling)", () => {
     expect(steerHumanBoss("b", {}, stand(() => [won(5)], p2), HUMAN_PASS.standard, 4, { rounds: 5, deadline: Infinity, purse: p2, stopWhenSame: true }).result.verdict).toBe("trivial");
   });
 });
+
+describe("tries in which the boss was never fought (B1 follow-up: the scarecrow arena)", () => {
+  it("are cut, not lost: the boss is unproven, never hard, and steering does not step on them", () => {
+    // Every seed's first try runs out of time before the boss wakes; nothing was fought.
+    const purse = { seconds: 1e6 };
+    const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] =>
+      Array.from({ length: probe ? 1 : 3 }, () => ({ ref: "b", won: false, tries: 0, attempts: [], human: new Human(HUMAN.average, 1), cut: "idle" as const }));
+    const out = steerHumanBoss("b", {}, measure, HUMAN_PASS.standard, 4, { rounds: 5, deadline: Infinity, purse, stopWhenSame: true, extend: () => 1e6 });
+    expect(out.result.verdict).toBe("unproven");
+    expect(out.cut).toBe("idle");
+    expect(out.idle).toBe(3);
+    expect([out.hp, out.damage]).toEqual([1, 1]);
+  });
+});

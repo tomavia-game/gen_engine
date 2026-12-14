@@ -30,6 +30,11 @@ export interface HumanAttempt {
   byAttack?: Record<string, number>;
   /** With `FightOptions.label`: attack presses that reached the game. */
   presses?: number;
+  /**
+   * Set only when true: the attempt ran into its time cap (no win, no fall) with the boss never awake or never
+   * damaged. Nothing was fought, so it is not a lost attempt: the chain is cut there ("idle").
+   */
+  idle?: boolean;
 }
 
 export interface HumanFight {
@@ -45,7 +50,7 @@ export interface HumanFight {
    * the simulated-time purse ran out ("purse") or the outer clock did ("clock"). Such a chain says nothing about
    * whether the person would have won and is left out of the judgement.
    */
-  cut?: "purse" | "clock";
+  cut?: "purse" | "clock" | "idle";
 }
 
 export interface FightOptions {
@@ -97,16 +102,20 @@ export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, sta
   const deaths0 = sim.state.stats.deaths;
   let t0 = -1;
   let left = 100;
+  let awake = false;
   let shielded = 0;
   bot.runUntil(() => {
     const b = sim.state.boss;
     if (b && t0 < 0) t0 = sim.state.tick;
     if (b) left = (100 * b.hp) / Math.max(1, b.maxHp);
+    if (b && b.ref === ref) awake = true;
     if (b && sim.state.tick % 6 === 0 && sim.state.entities.some((e) => e.kind === "boss" && e.hp > 0 && (e.flags & Flag.Shielded) !== 0)) shielded += 0.1;
     return bot.bossesDown.has(ref) || sim.state.stats.deaths > deaths0;
   }, cap, { kind: "boss", area: pl.area, ref, x: pl.spawn.x, y: pl.spawn.y, why: `fight ${ref}` });
   const won = bot.bossesDown.has(ref);
-  return { won, seconds: t0 < 0 ? cap : (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left, hurt: tally.split, shieldSeconds: Math.round(shielded * 10) / 10, ...(lab ? { byAttack: lab.byAttack, presses } : {}) };
+  // Ran out of time without a fall and without ever touching the boss (it slept, or waited behind waves): no fight.
+  const idle = !won && sim.state.stats.deaths === deaths0 && (!awake || left >= 100);
+  return { ...(idle ? { idle } : {}), won, seconds: t0 < 0 ? cap : (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left, hurt: tally.split, shieldSeconds: Math.round(shielded * 10) / 10, ...(lab ? { byAttack: lab.byAttack, presses } : {}) };
 }
 
 export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, balance: Record<string, number>, profile: HumanProfile, seed: number, hints: PlanHints, o: FightOptions = {}): HumanFight {
@@ -129,6 +138,12 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
     }
     const a = humanAttempt(spec, world, ref, start, balance, human, seed * 131 + i, hints, o);
     if (o.purse) o.purse.seconds -= a.seconds;
+    // An attempt in which nothing was fought is not a loss (code review 5, B1 follow-up): the chain is cut there, so
+    // the judgement treats the seed as unknown (judgeBoss) instead of as lost.
+    if (a.idle) {
+      cut = "idle";
+      break;
+    }
     attempts.push(a);
     if (a.won) break;
     if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;

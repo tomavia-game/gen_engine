@@ -344,9 +344,14 @@ export const humanStage: VerifyStage = {
           // into a search the budget stopped. Not fully tested; the creator's line names it.
           unproven = true;
           const b = out.result;
-          const stop = out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that eased it changed nothing in how the fights went, and there was no budget left to try the floors" : `${budget} ended the search`;
+          const stop = out.cut === "idle" ? `on ${out.idle ?? 0} seeds a try ran out of time before ${s.ref} was ever fought` : out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that eased it changed nothing in how the fights went, and there was no budget left to try the floors" : `${budget} ended the search`;
           issues.push(issue("human.unproven", `bosses[${bi}]`,
             `${s.ref} was not proven too hard for the ${profile.id} profile: at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""} it won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), but ${stop}; easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]}) were not tried.`));
+        } else if (out.result.verdict === "unproven" && out.idle) {
+          // Tries that ran out of time before the boss was ever fought are not lost fights (B1 follow-up).
+          unproven = true;
+          issues.push(issue("human.unproven", `bosses[${bi}]`,
+            `${s.ref} was only partly tested for the ${profile.id} profile: on ${out.idle} of ${seeds} seeds a try ran out of time (${Math.round(pass.seconds[1] * 2)} s) before ${s.ref} was ever fought or hurt, so those seeds say nothing; ${out.result.judged ?? 0} finished their tries.`));
         } else if (out.result.verdict === "unproven") {
           // The fighting budget ran out before every seed's chain of attempts was complete: seeds that were cut had not
           // won, so nothing is known, and that is not "too hard" either.
