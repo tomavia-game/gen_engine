@@ -41,6 +41,7 @@ import { dropSpentAdvances } from "./spent";
 import { fillEmptyChests } from "./chests";
 import { gateStoryDoors } from "./storydoors";
 import { decideChoices } from "./deciding";
+import { dropShadowingWins } from "./shadow-win";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -537,14 +538,26 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   /* -------------------------------------------------------------- dialogues */
 
   const dialogues: Dialogue[] = [];
+  /** Who each conversation was written for, as authored ("bea_and_kit" for a pair). */
+  const writtenFor = new Map<string, string>();
   rawDialogues.forEach((d, i) => {
     const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText);
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
+    writtenFor.set(dlg.id, slug(str(d.npc) || owner || ""));
     const npc = npcs.find((x) => x.id === owner && !x.dialogue);
     if (npc) npc.dialogue = dlg.id;
   });
+  // A conversation written for a pair ("bea_and_kit") belongs to both people: the one the pair's id resolved to
+  // has it, and the other runs it too, instead of a one-line greeting that sets none of its flags.
+  for (const npc of npcs) {
+    if (npc.dialogue) continue;
+    const pair = dialogues.find((dl) => (writtenFor.get(dl.id) ?? "").split("_and_").includes(npc.id) && (writtenFor.get(dl.id) ?? "").includes("_and_"));
+    if (!pair) continue;
+    npc.dialogue = pair.id;
+    fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
+  }
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
@@ -1073,6 +1086,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
+  // A win action in the conversation that finishes the win quest would end the game before the quest completes.
+  if (!ow) dropShadowingWins(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
