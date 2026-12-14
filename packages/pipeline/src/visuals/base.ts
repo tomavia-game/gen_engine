@@ -21,6 +21,7 @@ import { kindContext, wrongKind, type KindContext } from "./kind";
 import { ineligible, ineligibleKind, onScreen } from "../assets/onscreen";
 import { cardHeroMismatch } from "../assets/cardhero";
 import { slotName } from "./names";
+import { tradeMismatch } from "./trade";
 
 /** As the asset job left the pick (resolve.ts `PickFit`): `wrong_kind` is the picker's own verdict. */
 export type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
@@ -88,11 +89,12 @@ export interface BaseResult extends VisualBaseCoverage {
 
 /**
  * The plan's class of one slot's pick, the classifier the sprite queue (assets/spend.ts) and the report share.
- * `wrong` is the judge of kind's reason (visuals/kind.ts asks the picker first), `cardHero` the title card's
- * refusal of the hero's pick (#63: the game's hero would differ from the card).
+ * `wrong` is the judge of kind's reason (visuals/kind.ts asks the picker first), `trade` a person of another trade
+ * than the look asks (trade.ts), `cardHero` the title card's refusal of the hero's pick (#63: the game's hero would
+ * differ from the card).
  */
 export function classifyPick(spec: GameSpec, n: SlotNeed, id: string | undefined, a: Asset | undefined, o: { ctx: KindContext; fit?: Fit; manifest: AssetManifest; slotAsset?: (k: string) => string | undefined }):
-  { how: VisualBaseHow; wrong?: string; cardHero?: string } {
+  { how: VisualBaseHow; wrong?: string; cardHero?: string; trade?: string } {
   if (!id) return { how: "none" };
   if (id.startsWith("gen:")) return { how: "generated" };
   if (id.startsWith("ref:")) return { how: "reused" };
@@ -102,6 +104,9 @@ export function classifyPick(spec: GameSpec, n: SlotNeed, id: string | undefined
   if (wrong) return { how: "wrong_kind", wrong };
   const poor = o.fit ? o.fit === "poor" || o.fit === "none" : offlinePoor(o.manifest, n, id);
   if (poor) return { how: "poor" };
+  // A person of another trade than the look asks (trade.ts): a fit, not a kind, so poor.
+  const trade = tradeMismatch(n.key, n.text, a);
+  if (trade) return { how: "poor", trade };
   const cardHero = n.key === "player" && a ? cardHeroMismatch(n.text, a) : undefined;
   return cardHero ? { how: "poor", cardHero } : { how: "matched" };
 }
@@ -129,7 +134,7 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
       continue;
     }
     const w = whyNoImage(spec, n, input);
-    const what = c.wrong ?? (c.cardHero ? `the title card refuses it as the hero (${c.cardHero})` : undefined);
+    const what = c.wrong ?? c.trade ?? (c.cardHero ? `the title card refuses it as the hero (${c.cardHero})` : undefined);
     all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}), why: what ? `${what}; ${w.why}` : w.why, outcome: w.outcome });
   }
   all.sort((a, b) => b.prominence - a.prominence || a.slot.localeCompare(b.slot));
