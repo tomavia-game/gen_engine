@@ -150,6 +150,8 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 
 7. **From the research note** (`docs/feedback/research/visual-states.md`; its sources are search summaries of named pages, because page fetches were blocked): smoke changes tint smoothly with health (light at `dented`, dark at `smoking`, never pure black, alpha blended); large flames are kept for `burning` so fire always means "the blast is coming" (`smoking` gets at most a small flicker); no hit-stop from the renderer; flames and smoke columns turn only around the vertical axis so they read from overhead; effects spawn on time, not per frame; caps: 24 scorch decals (12 at low quality), 6 to 10 debris pieces with one bounce, full fire on at most 4 vehicles at once; shake scaled per camera (chase 1, overhead 0.6, first person 0.5). The explosion flipbook's first frame is a flash and frames are held unevenly (about 560 ms in all); the smoke flipbook's base is a light grey (about 70% value) so a multiply tint keeps its shading.
 
+8. **State pictures stay off by default this round** (`PIPELINE_STATE_IMAGES`), and stay on the default image model when switched on. Reasons: the evidence is thin and mixed. One real job made three state pictures of which one was wrong (limbs on a legless jar; the f7 check now rejects that kind). Stream A's preliminary answer (one run per model, sprite sheets, not edits) favours `gpt-image-2.6-flare` for speed. One edit of one library sprite on each model at 13:05 UTC (`plan/edit-fast-vs-default.webp`: base, fast, default): the fast model took 13.5 s and drew an impact burst and debris, which the check rejected ("another body"); the default took 20.6 s and passed; both cost $0.047 and both kept the character. One sample each proves nothing about rates. A default that spends money and seconds in every job needs a pass rate, so the switch turns on when a ranked run of edits (not sheets) shows at least four of five poses passing `checkStateImage` inside the job's time; until then it is the creator-invisible option it is now and the runtime stand-ins cover every state. Asked of stream A: include sprite edits in the ranked image runs.
+
 ### Evidence (rows of `docs/feedback/ACCEPTANCE.md` this stream owns)
 
 | Row | What was run | Result | Files |
@@ -176,7 +178,8 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 | Date | What | Dollars |
 |---|---|---|
 | 2026-12-14 | P8: four real pipeline runs of one regional job with state images on (0.8642, 0.8688, 1.0410, 1.0590) | 3.83 |
-| | **Total of $15** | **3.83** |
+| 2026-12-14 | Two image edits of one library sprite, the fast model against the default (the decision on state pictures) | 0.09 |
+| | **Total of $15** | **3.92** |
 
 ### Log
 
