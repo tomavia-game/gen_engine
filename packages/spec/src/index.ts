@@ -11,3 +11,4 @@ export * from "./pipeline";
 export * from "./content";
 export * from "./words";
 export * from "./reference";
+export * from "./visuals";
