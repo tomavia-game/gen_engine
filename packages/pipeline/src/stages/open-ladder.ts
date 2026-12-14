@@ -79,9 +79,11 @@ const ROUTE = /no headway|no walkable path|cannot reach|no open way|exit toward|
 
 /**
  * A boss fight lost: by the bot (playtest.open_mission_lost), or by the difficulty's human profile even after its
- * balance, or not measured by it in time (stream G's errors). All three are softened the same way.
+ * balance (human.boss_hard). Both are softened the same way. NOT here: human.boss_unmeasured, a boss the wall
+ * clock cut before it could be fought. It is a warning and never leads to a repair, or what ships would depend on
+ * how loaded the machine was (code review 5).
  */
-const BOSS_LOST = new Set(["playtest.open_mission_lost", "human.boss_hard", "human.boss_unmeasured"]);
+const BOSS_LOST = new Set(["playtest.open_mission_lost", "human.boss_hard"]);
 
 /** Missions the open playtest issues blame (codes playtest.open_mission_*; a lost boss fight names its mission in the message). */
 export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFault[] {

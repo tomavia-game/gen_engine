@@ -272,7 +272,7 @@ export interface OpenHumanResult {
  * as a fast one: a purse of simulated seconds of fighting shared by the bosses (`fightSeconds`), fixed seeds and
  * steering rounds, and a replay only for a mission whose estimated length is under `HUMAN_OPEN.replaySeconds`.
  * `budgetMs` is the nominal wall-clock cost; the clock aborts only at `HUMAN_OPEN.abortFactor` times it, and a boss
- * it cuts is `human.boss_unmeasured` (an error: the game is not proven), anything else `human.unproven`.
+ * it cuts is `human.boss_unmeasured` (a warning: the game is unproven for its difficulty and nothing is repaired for it), anything else `human.unproven`.
  */
 export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResult {
   const t0 = performance.now();

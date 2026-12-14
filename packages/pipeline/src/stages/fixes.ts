@@ -162,11 +162,25 @@ export function bossFix(ids?: string[]): Fix {
   };
 }
 
-/** Enemies boss `ref` summons that no other region's mix and no other boss uses (softening them changes nothing else). */
+/**
+ * Enemies boss `ref` summons that nothing else in the game uses (softening them changes nothing else). "Else" is
+ * every way an enemy gets into play outside this fight: another region's mix, another boss's summons, the minion
+ * of a spawner or splitter that is itself in play elsewhere, a behaviour's spawn_minion step, an open world's faction members and law ranks.
+ */
 export function ownMinions(spec: GameSpec, ref: string): string[] {
   const summoned = (b?: GameSpec["bosses"][number]) => (b?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter((m) => !!m);
   const mine = new Set(summoned(spec.bosses.find((b) => b.id === ref)));
-  const other = new Set([...spec.regions.filter((r) => r.boss !== ref).flatMap((r) => r.enemies.map((e) => e.enemy)), ...spec.bosses.filter((b) => b.id !== ref).flatMap(summoned)]);
+  const other = new Set<string>([
+    ...spec.regions.filter((r) => r.boss !== ref).flatMap((r) => r.enemies.map((e) => e.enemy)),
+    ...spec.bosses.filter((b) => b.id !== ref).flatMap(summoned),
+    ...(spec.behaviors ?? []).flatMap((b) => b.states.flatMap((st) => [...st.enter, ...st.tick])).filter((x) => x.do === "spawn_minion" && !!x.ref).map((x) => x.ref),
+    ...(spec.factions ?? []).flatMap((f) => [...f.members, ...f.ranks.map((r) => r.enemy)]),
+  ]);
+  // What a spawner or splitter that is itself in play elsewhere brings along is in play elsewhere too (to any depth).
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const e of spec.enemies) if (e.minion && other.has(e.id) && !other.has(e.minion)) (other.add(e.minion), (grew = true));
+  }
   return [...mine].filter((id) => !other.has(id) && spec.enemies.some((e) => e.id === id));
 }
 
@@ -199,9 +213,15 @@ export function summonFix(ids?: string[]): Fix {
   };
 }
 
-/** Boss ids the boss-class issues point at. */
+/**
+ * Boss ids the boss-class issues point at: by path (bosses[i]), or, for an issue with another path or none
+ * (playtest.lost, balance.failed), a boss id its message names. Empty only when no issue names any boss.
+ */
 export function bossIds(spec: GameSpec, issues: readonly Issue[]): string[] {
-  return [...new Set(issues.filter((i) => classify(i) === "boss").map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x))];
+  const boss = issues.filter((i) => classify(i) === "boss");
+  const byPath = boss.map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x);
+  const byName = boss.filter((i) => !/bosses\[\d+\]/.test(i.path)).flatMap((i) => spec.bosses.filter((b) => new RegExp(`\\b${b.id}\\b`).test(i.message)).map((b) => b.id));
+  return [...new Set([...byPath, ...byName])];
 }
 
 /**
@@ -217,7 +237,10 @@ export function bossRound(spec: GameSpec, issues: readonly Issue[], applied: rea
   // step comes first, alone, and the boss's own tiers only if the game still fails after it.
   const floor = issues.some((i) => i.code === "human.boss_floor_hard");
   if ((floor || rounds >= 1) && !applied.some((f) => f.name.startsWith("summons"))) {
-    const f = summonFix(ids.length ? ids : undefined);
+    // Summons are only taken from bosses a finding names. With none named (a loss whose message names no boss)
+    // the last boss of the game is the one tried, never every boss: a boss that did not fail keeps its fight.
+    const last = finalBoss(spec);
+    const f = summonFix(ids.length ? ids : last ? [last] : undefined);
     if (f.apply(spec).changes.length) {
       if (floor) return [f];
       fixes.push(f);

@@ -119,6 +119,35 @@ describe("a lost or too-hard boss is answered at the fight", () => {
     expect(bossFix(["the_unread"]).apply(s).spec.enemies.find((e) => e.id === "ink_moth")!.power).toBe(3);
   });
 
+  it("a minion that a spawner elsewhere, a behaviour or a faction also brings into play is not the boss's own (review 5, m2)", () => {
+    // The fixture's own spawner (inkwell) stands only in the boss's region: its moths are still the boss's own.
+    const viaSpawner = summoner();
+    viaSpawner.regions.find((r) => r.boss !== "the_unread")!.enemies.push({ enemy: "inkwell", weight: 1 } as GameSpec["regions"][number]["enemies"][number]);
+    expect(ownMinions(viaSpawner, "the_unread")).toEqual([]);
+    const viaBehaviour = summoner();
+    viaBehaviour.behaviors.push({ id: "caller", states: [{ id: "a", enter: [], tick: [{ do: "spawn_minion", n: 1, ref: "ink_moth", text: "" }], every: 1, transitions: [] }] });
+    expect(ownMinions(viaBehaviour, "the_unread")).toEqual([]);
+    const viaFaction = summoner();
+    (viaFaction as GameSpec).factions = [{ id: "moths", name: "Moths", kind: "gang", color: "#8a8a8a", members: ["ink_moth"], vehicles: [], turf: [], attitude: "hostile", ranks: [], rivals: [] }] as unknown as GameSpec["factions"];
+    expect(ownMinions(viaFaction, "the_unread")).toEqual([]);
+    // Unshared, it is the boss's own.
+    expect(ownMinions(summoner(), "the_unread")).toEqual(["ink_moth"]);
+  });
+
+  it("a loss that names no boss by path takes summons from the boss its message names, or the last boss, never from every boss (m3)", () => {
+    const s = summoner();
+    const other: GameSpec["bosses"][number] = JSON.parse(JSON.stringify(s.bosses[0]!));
+    other.id = "second_boss";
+    s.bosses.push(other);
+    const lost = iss("playtest.lost", "", "The bot gave up on boss second_boss after 2 failed attempts.");
+    const applied = [bossFix(["second_boss"])];
+    expect(bossRound(s, [lost], applied).map((f) => f.name)).toContain("summons:second_boss");
+    const nameless = iss("balance.failed", "", "Neither player finished the game.");
+    const names = bossRound(s, [nameless], applied).map((f) => f.name);
+    expect(names.some((n) => n === "summons")).toBe(false);
+    expect(names).toContain("summons:the_unread");
+  });
+
   it("a second round also takes the summon out of a phase with other attacks", () => {
     const s = summoner();
     const first = bossRound(s, [hard], []);
