@@ -1267,6 +1267,366 @@
  ],
  "runs": [
   {
+   "id": "elements--claude-haiku-5-5--20261214-5428a42",
+   "file": "runs/elements/claude-haiku-5-5--20261214-5428a42.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-haiku-5-5"
+    }
+   },
+   "date": "2026-12-14T07:26:22.911Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.0165,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "controlVerified": {
+     "mean": 0.875,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.002065,
+     "min": 0.001378,
+     "max": 0.002634,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 11.64375,
+     "min": 8.99,
+     "max": 14.12,
+     "n": 8
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picks": {
+     "mean": 1.75,
+     "min": 1,
+     "max": 2,
+     "n": 8
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picksProven": {
+     "mean": 1.5,
+     "min": 0,
+     "max": 2,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 25.9925,
+     "min": 16.7,
+     "max": 35.44,
+     "n": 8
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.002064,
+     "min": 0.00138,
+     "max": 0.00263,
+     "n": 8
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "verified": {
+     "mean": 0.875,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    }
+   }
+  },
+  {
+   "id": "elements--claude-opus-5-5--20261214-5428a42",
+   "file": "runs/elements/claude-opus-5-5--20261214-5428a42.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T07:32:37.821Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.3897,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.048717,
+     "min": 0.029718,
+     "max": 0.075277,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 9.325,
+     "min": 7.72,
+     "max": 13.33,
+     "n": 8
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picks": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 8
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picksProven": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 26.05375,
+     "min": 16.9,
+     "max": 42.67,
+     "n": 8
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.048716,
+     "min": 0.02972,
+     "max": 0.07528,
+     "n": 8
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    }
+   }
+  },
+  {
+   "id": "elements--claude-sonnet-5-5--20261214-5428a42",
+   "file": "runs/elements/claude-sonnet-5-5--20261214-5428a42.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-sonnet-5-5"
+    }
+   },
+   "date": "2026-12-14T07:29:52.853Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.1999,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.02499,
+     "min": 0.013979,
+     "max": 0.038289,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 6.7025,
+     "min": 4.78,
+     "max": 9.67,
+     "n": 8
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picks": {
+     "mean": 1.75,
+     "min": 1,
+     "max": 2,
+     "n": 8
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picksProven": {
+     "mean": 1.75,
+     "min": 1,
+     "max": 2,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 20.36375,
+     "min": 10.69,
+     "max": 31.37,
+     "n": 8
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.02499,
+     "min": 0.01398,
+     "max": 0.03829,
+     "n": 8
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    }
+   }
+  },
+  {
    "id": "elements--gpt-6-luna--20261214-9d2ca06",
    "file": "runs/elements/gpt-6-luna--20261214-9d2ca06.json",
    "suite": "elements",
@@ -1283,106 +1643,106 @@
    "commit": "9d2ca068279691cd0773efc36b90e4a706825d8c",
    "runner": "workspace",
    "reps": 2,
-   "items": 3,
-   "okItems": 3,
-   "spendUsd": 0.003,
+   "items": 5,
+   "okItems": 5,
+   "spendUsd": 0.0051,
    "latest": false,
    "summary": {
     "archetypeFit": {
-     "mean": 1,
-     "min": 1,
+     "mean": 0.9,
+     "min": 0.5,
      "max": 1,
-     "n": 3
+     "n": 5
     },
     "controlVerified": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 3
+     "n": 5
     },
     "customBehaviors": {
      "mean": 0,
      "min": 0,
      "max": 0,
-     "n": 3
+     "n": 5
     },
     "dollars": {
-     "mean": 0.001001,
-     "min": 0.000958,
-     "max": 0.001061,
-     "n": 3
+     "mean": 0.001013,
+     "min": 0.000945,
+     "max": 0.001116,
+     "n": 5
     },
     "genSeconds": {
-     "mean": 4.97,
-     "min": 4.47,
+     "mean": 4.806,
+     "min": 3.89,
      "max": 5.82,
-     "n": 3
+     "n": 5
     },
     "offered": {
      "mean": 6,
      "min": 6,
      "max": 6,
-     "n": 3
+     "n": 5
     },
     "ok": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 3
+     "n": 5
     },
     "picks": {
-     "mean": 1.333333,
+     "mean": 1.6,
      "min": 1,
      "max": 2,
-     "n": 3
+     "n": 5
     },
     "picksKept": {
-     "mean": 1,
-     "min": 1,
+     "mean": 0.9,
+     "min": 0.5,
      "max": 1,
-     "n": 3
+     "n": 5
     },
     "picksProven": {
-     "mean": 1.333333,
+     "mean": 1.4,
      "min": 1,
      "max": 2,
-     "n": 3
+     "n": 5
     },
     "schemaValid": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 3
+     "n": 5
     },
     "seconds": {
-     "mean": 16.143333,
+     "mean": 17.966,
      "min": 14.71,
-     "max": 18.94,
-     "n": 3
+     "max": 21.91,
+     "n": 5
     },
     "unproven": {
      "mean": 0,
      "min": 0,
      "max": 0,
-     "n": 3
+     "n": 5
     },
     "usd": {
-     "mean": 0.001,
-     "min": 0.00096,
-     "max": 0.00106,
-     "n": 3
+     "mean": 0.001012,
+     "min": 0.00094,
+     "max": 0.00112,
+     "n": 5
     },
     "validPicks": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 3
+     "n": 5
     },
     "verified": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 3
+     "n": 5
     }
    }
   },
@@ -2924,6 +3284,348 @@
    }
   },
   {
+   "id": "match--claude-haiku-5-5--20261214-5428a42",
+   "file": "runs/match/claude-haiku-5-5--20261214-5428a42.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-haiku-5-5"
+    }
+   },
+   "date": "2026-12-14T07:23:06.830Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.0322,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 12,
+     "min": 6,
+     "max": 22,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.002682,
+     "min": 0.00117,
+     "max": 0.004273,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.919317,
+     "min": 0.8049,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 9.026,
+     "min": 3.341,
+     "max": 17.548,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 9.985833,
+     "min": 3.89,
+     "max": 18.31,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.165392,
+     "min": 0.0969,
+     "max": 0.2409,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.002682,
+     "min": 0.00117,
+     "max": 0.00427,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.951333,
+     "min": 0.8889,
+     "max": 1,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--claude-opus-5-5--20261214-5428a42",
+   "file": "runs/match/claude-opus-5-5--20261214-5428a42.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T07:25:08.883Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 1.0691,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 13.166667,
+     "min": 5,
+     "max": 24,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.089092,
+     "min": 0.046802,
+     "max": 0.132161,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 1.083333,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.957525,
+     "min": 0.8537,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 1.083333,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 10.735083,
+     "min": 5.315,
+     "max": 15.676,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 11.906667,
+     "min": 7.24,
+     "max": 17.08,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.16585,
+     "min": 0.0924,
+     "max": 0.2456,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.089093,
+     "min": 0.0468,
+     "max": 0.13216,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.94845,
+     "min": 0.8269,
+     "max": 1,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--claude-sonnet-5-5--20261214-5428a42",
+   "file": "runs/match/claude-sonnet-5-5--20261214-5428a42.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-sonnet-5-5"
+    }
+   },
+   "date": "2026-12-14T07:24:12.242Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.5344,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 14.083333,
+     "min": 6,
+     "max": 29,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.044534,
+     "min": 0.023391,
+     "max": 0.066081,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 1.166667,
+     "min": 0,
+     "max": 4,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.952067,
+     "min": 0.878,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 1.166667,
+     "min": 0,
+     "max": 4,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 7.841333,
+     "min": 4.335,
+     "max": 11.79,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 9.045,
+     "min": 5.16,
+     "max": 13.23,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.163783,
+     "min": 0.0969,
+     "max": 0.244,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.044533,
+     "min": 0.02339,
+     "max": 0.06608,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.944467,
+     "min": 0.8846,
+     "max": 1,
+     "n": 12
+    }
+   }
+  },
+  {
    "id": "match--gpt-6-luna--20261214-07a5f16",
    "file": "runs/match/gpt-6-luna--20261214-07a5f16.json",
    "suite": "match",
@@ -3606,6 +4308,474 @@
      "min": 0,
      "max": 1,
      "n": 12
+    }
+   }
+  },
+  {
+   "id": "vector--claude-haiku-5-5--20261214-5428a42",
+   "file": "runs/vector/claude-haiku-5-5--20261214-5428a42.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-haiku-5-5"
+    }
+   },
+   "date": "2026-12-14T07:21:40.706Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 16,
+   "okItems": 13,
+   "spendUsd": 0.0055,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 835.5625,
+     "min": 352,
+     "max": 1339,
+     "n": 16
+    },
+    "colours": {
+     "mean": 5.538462,
+     "min": 4,
+     "max": 7,
+     "n": 13
+    },
+    "complexity": {
+     "mean": 0.665162,
+     "min": 0.4851,
+     "max": 0.7668,
+     "n": 13
+    },
+    "dollars": {
+     "mean": 0.000343,
+     "min": 0.000142,
+     "max": 0.000604,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.563869,
+     "min": 0.1673,
+     "max": 0.801,
+     "n": 13
+    },
+    "elements": {
+     "mean": 12.076923,
+     "min": 5,
+     "max": 20,
+     "n": 13
+    },
+    "entropy": {
+     "mean": 4.652977,
+     "min": 3.9354,
+     "max": 5.8957,
+     "n": 13
+    },
+    "genSeconds": {
+     "mean": 3.300063,
+     "min": 2.074,
+     "max": 5.105,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.990946,
+     "min": 0.9443,
+     "max": 1,
+     "n": 13
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 13
+    },
+    "ok": {
+     "mean": 0.8125,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.3595,
+     "min": 0.1664,
+     "max": 0.5851,
+     "n": 13
+    },
+    "paletteDistance": {
+     "mean": 0.924654,
+     "min": 0,
+     "max": 12.0205,
+     "n": 13
+    },
+    "parses": {
+     "mean": 0.8125,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 22.846154,
+     "min": 0,
+     "max": 58,
+     "n": 13
+    },
+    "renderColours": {
+     "mean": 49,
+     "min": 25,
+     "max": 72,
+     "n": 13
+    },
+    "renders": {
+     "mean": 0.8125,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 3.315,
+     "min": 2.08,
+     "max": 5.12,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.000344,
+     "min": 0.00014,
+     "max": 0.0006,
+     "n": 16
+    },
+    "valid": {
+     "mean": 0.8125,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 0.8125,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    }
+   }
+  },
+  {
+   "id": "vector--claude-opus-5-5--20261214-5428a42",
+   "file": "runs/vector/claude-opus-5-5--20261214-5428a42.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T07:22:31.232Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.2413,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 933.4375,
+     "min": 540,
+     "max": 1405,
+     "n": 16
+    },
+    "colours": {
+     "mean": 5.125,
+     "min": 4,
+     "max": 6,
+     "n": 16
+    },
+    "complexity": {
+     "mean": 0.681069,
+     "min": 0.5327,
+     "max": 0.7973,
+     "n": 16
+    },
+    "dollars": {
+     "mean": 0.015083,
+     "min": 0.00871,
+     "max": 0.024281,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.629806,
+     "min": 0.316,
+     "max": 0.8497,
+     "n": 16
+    },
+    "elements": {
+     "mean": 14,
+     "min": 7,
+     "max": 27,
+     "n": 16
+    },
+    "entropy": {
+     "mean": 5.207069,
+     "min": 4.2567,
+     "max": 5.9689,
+     "n": 16
+    },
+    "genSeconds": {
+     "mean": 5.94225,
+     "min": 3.568,
+     "max": 8.466,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.997594,
+     "min": 0.9663,
+     "max": 1,
+     "n": 16
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.467106,
+     "min": 0.2132,
+     "max": 0.7456,
+     "n": 16
+    },
+    "paletteDistance": {
+     "mean": 0.589094,
+     "min": 0,
+     "max": 9.4255,
+     "n": 16
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 17.6875,
+     "min": 0,
+     "max": 34,
+     "n": 16
+    },
+    "renderColours": {
+     "mean": 59.1875,
+     "min": 35,
+     "max": 97,
+     "n": 16
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 5.958125,
+     "min": 3.58,
+     "max": 8.48,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.015083,
+     "min": 0.00871,
+     "max": 0.02428,
+     "n": 16
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    }
+   }
+  },
+  {
+   "id": "vector--claude-sonnet-5-5--20261214-5428a42",
+   "file": "runs/vector/claude-sonnet-5-5--20261214-5428a42.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "models": {
+     "model": "claude-sonnet-5-5"
+    }
+   },
+   "date": "2026-12-14T07:22:01.932Z",
+   "commit": "5428a42486c832f695ca3458365392b3130c6c2e",
+   "runner": "actions",
+   "reps": 2,
+   "items": 16,
+   "okItems": 15,
+   "spendUsd": 0.1225,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 957,
+     "min": 533,
+     "max": 1314,
+     "n": 16
+    },
+    "colours": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 15
+    },
+    "complexity": {
+     "mean": 0.696387,
+     "min": 0.5222,
+     "max": 0.8055,
+     "n": 15
+    },
+    "dollars": {
+     "mean": 0.007655,
+     "min": 0.004707,
+     "max": 0.011581,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.615667,
+     "min": 0.1214,
+     "max": 0.9024,
+     "n": 15
+    },
+    "elements": {
+     "mean": 14.4,
+     "min": 9,
+     "max": 25,
+     "n": 15
+    },
+    "entropy": {
+     "mean": 5.162547,
+     "min": 4.0429,
+     "max": 6.055,
+     "n": 15
+    },
+    "genSeconds": {
+     "mean": 4.857438,
+     "min": 2.809,
+     "max": 7.83,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.99896,
+     "min": 0.9844,
+     "max": 1,
+     "n": 15
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 15
+    },
+    "ok": {
+     "mean": 0.9375,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.500153,
+     "min": 0.2381,
+     "max": 0.7705,
+     "n": 15
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 15
+    },
+    "parses": {
+     "mean": 0.9375,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 18,
+     "min": 0,
+     "max": 38,
+     "n": 15
+    },
+    "renderColours": {
+     "mean": 67.8,
+     "min": 24,
+     "max": 107,
+     "n": 15
+    },
+    "renders": {
+     "mean": 0.9375,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 4.874375,
+     "min": 2.82,
+     "max": 7.85,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.007654,
+     "min": 0.00471,
+     "max": 0.01158,
+     "n": 16
+    },
+    "valid": {
+     "mean": 0.9375,
+     "min": 0,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 0.9375,
+     "min": 0,
+     "max": 1,
+     "n": 16
     }
    }
   },
@@ -4548,5 +5718,5 @@
    }
   }
  ],
- "totalSpendUsd": 7.5364
+ "totalSpendUsd": 10.1496
 }

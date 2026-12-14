@@ -27,8 +27,8 @@
   ]
  },
  "reps": 2,
- "spendUsd": 0.003,
- "seconds": 48.4,
+ "spendUsd": 0.0051,
+ "seconds": 89.8,
  "complete": false,
  "items": [
   {
@@ -114,104 +114,165 @@
     "playtests": "won,won"
    },
    "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked brood_husk on seal_golem (brute)\nverified: yes; control: yes"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 2,
+   "ok": true,
+   "seconds": 19.49,
+   "usd": 0.00094,
+   "metrics": {
+    "genSeconds": 3.89,
+    "dollars": 0.000945,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 1,
+    "picksKept": 1,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 2
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "excerpt": "offered: brood_husk, reload_rush, second_wind_run, final_fuse, swing_feint, ward\npicked swing_feint on reed_stalker (ambusher)\npicked brood_husk on seal_golem (brute)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 1,
+   "ok": true,
+   "seconds": 21.91,
+   "usd": 0.00112,
+   "metrics": {
+    "genSeconds": 5.23,
+    "dollars": 0.001116,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 0.5,
+    "picksKept": 0.5,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 1
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "tallies": {
+    "dropped": {
+     "library behaviour … is not proven on a shooter (…); dropped": 1
+    }
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked swing_feint on reed_lurker (ambusher)\npicked lantern_stalker on grave_lantern (shooter)\nverified: yes; control: yes"
   }
  ],
  "summary": {
   "archetypeFit": {
-   "mean": 1,
-   "min": 1,
+   "mean": 0.9,
+   "min": 0.5,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "controlVerified": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "customBehaviors": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "dollars": {
-   "mean": 0.001001,
-   "min": 0.000958,
-   "max": 0.001061,
-   "n": 3
+   "mean": 0.001013,
+   "min": 0.000945,
+   "max": 0.001116,
+   "n": 5
   },
   "genSeconds": {
-   "mean": 4.97,
-   "min": 4.47,
+   "mean": 4.806,
+   "min": 3.89,
    "max": 5.82,
-   "n": 3
+   "n": 5
   },
   "offered": {
    "mean": 6,
    "min": 6,
    "max": 6,
-   "n": 3
+   "n": 5
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "picks": {
-   "mean": 1.333333,
+   "mean": 1.6,
    "min": 1,
    "max": 2,
-   "n": 3
+   "n": 5
   },
   "picksKept": {
-   "mean": 1,
-   "min": 1,
+   "mean": 0.9,
+   "min": 0.5,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "picksProven": {
-   "mean": 1.333333,
+   "mean": 1.4,
    "min": 1,
    "max": 2,
-   "n": 3
+   "n": 5
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "seconds": {
-   "mean": 16.143333,
+   "mean": 17.966,
    "min": 14.71,
-   "max": 18.94,
-   "n": 3
+   "max": 21.91,
+   "n": 5
   },
   "unproven": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 3
+   "n": 5
   },
   "usd": {
-   "mean": 0.001,
-   "min": 0.00096,
-   "max": 0.00106,
-   "n": 3
+   "mean": 0.001012,
+   "min": 0.00094,
+   "max": 0.00112,
+   "n": 5
   },
   "validPicks": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   },
   "verified": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 3
+   "n": 5
   }
  },
  "notes": [],

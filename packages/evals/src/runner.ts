@@ -17,7 +17,7 @@ import { SCHEMA_VERSION, type EvalItem, type EvalRun } from "./record";
 import { summariseWith } from "./summary";
 import { metricsOf } from "./catalogue";
 import { REPO, readRun, roots, runFile, writeRun, type Roots } from "./store";
-import { priced, providersOf, type SubjectDef } from "./subjects";
+import { applyPriceStandIns, priced, providersOf, type SubjectDef } from "./subjects";
 import type { DryReplies, Suite, SuiteContext, SuiteItem } from "./suite";
 
 export interface RunOptions {
@@ -71,6 +71,7 @@ export function missingCredentials(subject: SubjectDef, env: Record<string, stri
 
 export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptions = {}): Promise<{ run: EvalRun; file: string }> {
   const dry = !!opts.dry;
+  applyPriceStandIns();
   const log = opts.log ?? (() => {});
   if (subject.kind !== suite.subjectKind) throw new Error(`suite "${suite.id}" measures ${suite.subjectKind} subjects; "${subject.id}" is a ${subject.kind}`);
   const baseEnv = opts.env ?? process.env;
@@ -99,7 +100,7 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
     reps, spendUsd: 0, seconds: 0, complete: false, items: [], summary: {}, notes: [], limits: [...suite.limits],
     ...(priced(subject) ? {} : { usdEstimated: true }),
   };
-  if (!priced(subject)) run.notes.push("A model in this run has no list price in the pipeline's table; its dollars use the price of its tier's most expensive known model.");
+  if (!priced(subject)) run.notes.push("A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model).");
   if (wanted.length < suite.items.length) run.limits.push(`A partial run: ${wanted.length} of the suite's ${suite.items.length} items.`);
 
   const file = path.join(r.results, runFile(run));

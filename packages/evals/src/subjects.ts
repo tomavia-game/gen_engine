@@ -56,9 +56,25 @@ export function billedRefs(s: SubjectDef): string[] {
   return [s.models.small!, s.models.mid!, s.models.top!];
 }
 
-/** True when every model of the subject has a list price in the pipeline's table; otherwise dollars are tier fallbacks. */
+/**
+ * Models with no list price in the pipeline's table, and the priced model of the same tier whose
+ * rates stand in. Without this the pipeline prices an unknown model by the ROLE a call ran in
+ * (a top model asked in the small role would be billed at the small tier's rates), which made
+ * estimated dollars depend on the suite. Runs of these models are marked `usdEstimated`.
+ */
+export const PRICE_STAND_INS: Record<string, string> = {
+  "openai:gpt-6.1-terra": "openai:gpt-6.2-sol",
+  "openai:gpt-6.3-astra": "openai:gpt-6.2-astra",
+};
+
+/** Puts the stand-in rates into the pipeline's table for this process. Safe to call more than once. */
+export function applyPriceStandIns(): void {
+  for (const [ref, like] of Object.entries(PRICE_STAND_INS)) TEXT_PRICES[ref] ??= TEXT_PRICES[like]!;
+}
+
+/** True when every model of the subject has a list price of its own; otherwise its dollars are estimates. */
 export function priced(s: SubjectDef): boolean {
-  return billedRefs(s).every((r) => (s.kind === "image" ? r in IMAGE_PRICES : r in TEXT_PRICES));
+  return billedRefs(s).every((r) => (s.kind === "image" ? r in IMAGE_PRICES : r in TEXT_PRICES && !(r in PRICE_STAND_INS)));
 }
 
 /** Providers whose credentials a run of this subject needs. */
