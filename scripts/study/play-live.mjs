@@ -145,7 +145,9 @@ const say = (m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0).padStar
 
 const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-  ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
+  // A local build (http://localhost:PORT/player.html, the runtime's dev player) is reached directly; the
+  // relay only tunnels HTTPS. The game's pictures still come from the CDN through the proxy.
+  ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } } : {}),
 });
 // Opened at the play size when there is one; the Sizer resizes to the shot size around each screenshot.
 let sizer = null;
