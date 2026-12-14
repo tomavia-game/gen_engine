@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { IndexEntry, MetricDef, Stat } from "@gen/evals/record";
 import { betterWords, rankText, spreadText } from "../../lib/evals/format";
 import { barFraction, isEstimated, type Leaderboard as Board, type LeaderboardBlock } from "../../lib/evals/rank";
-import { coverageText, resultsBehind, scopeName } from "../../lib/evals/suite";
+import { coverageText, resultsBehind, scopeName, singleSampleNote } from "../../lib/evals/suite";
 import { Bar, KindTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
 import styles from "./evals.module.css";
 
@@ -32,6 +32,8 @@ export function Leaderboard({ board }: { board: Board }) {
 function Block({ block }: { block: LeaderboardBlock }) {
   const { suite, metric, ranked, unranked, max } = block;
   const empty = ranked.length + unranked.length === 0;
+  // A board whose ranked numbers stand on one item says so beside them.
+  const single = singleSampleNote(ranked.length ? Math.max(...ranked.map((r) => r.stat.items ?? 2)) : undefined, suite.id === "games" ? "game" : "item");
   return (
     <div className={styles.panel} data-board={`${suite.id}:${metric.id}`} data-scope={metric.scope ?? ""} data-kind={metric.kind}>
       <div className={styles.panelHead}>
@@ -43,6 +45,7 @@ function Block({ block }: { block: LeaderboardBlock }) {
           {metric.label}
           <KindTag metric={metric} />, {betterWords(metric.better)}
         </p>
+        {single ? <p className={styles.panelMeta}>{single}</p> : null}
       </div>
       {empty ? (
         <p className={styles.empty}>No runs yet.</p>

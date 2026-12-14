@@ -54,7 +54,7 @@ export const RANKING_TEXT = [
 export function rankingText(f: Partial<Pick<MethodFacts, "commonGames">>): string[] {
   const games = f.commonGames ?? [];
   const names = games.length ? ` (on these runs ${games.length === 1 ? "one game" : `${numberWords(games.length)} games`}: ${list(games.map((g) => `“${g}”`))})` : "";
-  const sentence = `Columns of whole games that count shipped games only are ranked over the games every compared line-up shipped${names}, named on the suite page above that table; the same columns over every game a line-up shipped are still shown.`;
+  const sentence = `Columns of whole games that count shipped games only are ranked over the games every compared line-up shipped${names}, named on the suite page above that table; the same columns over every game a line-up shipped are still shown.${games.length === 1 ? " One game is a single sample, not a ranking to lean on, and the pages say so beside those numbers." : ""}`;
   return RANKING_TEXT.map((p, i) => (i === 4 ? `${p} ${sentence}` : p));
 }
 

@@ -7,7 +7,7 @@ import styles from "../../../../components/evals/evals.module.css";
 import { ALL_SUITE_IDS, loadEvals, loadRun, suiteInfo } from "../../../../lib/evals/data";
 import { bestPerColumn, latestRuns, reportedMetrics, unrankedRuns } from "../../../../lib/evals/rank";
 import { FLAG_LABELS, TALLY_LABELS } from "../../../../lib/evals/labels";
-import { blockEntries, chartPicks, commonItemLabels, coverageSentence, flagTables, hasItemScopes, hasScopes, humanize, itemCoverage, itemOrder, sampleGroups, scopeBlocks, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
+import { blockEntries, chartPicks, commonItemLabels, coverageSentence, flagTables, hasItemScopes, hasScopes, humanize, itemCoverage, itemOrder, sampleGroups, scopeBlocks, singleSampleNote, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
 import { COMMON_SCOPE } from "@gen/evals/common";
 
 type Props = { params: Promise<{ suite: string }> };
@@ -131,6 +131,12 @@ export default async function SuitePage({ params }: Props) {
                     <h3 id={hid} className={styles.scopeHead}>
                       {head}
                     </h3>
+                  ) : null}
+                  {b.scope && singleSampleNote(scopeItemCount(rows, b.metrics), id === "games" ? "game" : "item") ? (
+                    <p className={styles.sectionNote}>
+                      <strong>{singleSampleNote(scopeItemCount(rows, b.metrics), id === "games" ? "game" : "item")}</strong> The spread under each number is across three builds of that one game; where two
+                      spreads overlap the rows tie and neither is “best”.
+                    </p>
                   ) : null}
                   <ResultsTable
                     entries={rows}

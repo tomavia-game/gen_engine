@@ -261,3 +261,11 @@ export function coverageSentence(c: ReturnType<typeof itemCoverage>): string | n
   if (c.never.length) parts.push(`No run yet: ${c.never.join("; ")}.`);
   return parts.join(" ");
 }
+
+/**
+ * The warning shown beside numbers that stand on one item (one game every line-up shipped, say): repetitions of
+ * one item show how much that item varies, not how the models compare in general. Null for two items or more.
+ */
+export function singleSampleNote(items: number | undefined, noun = "item"): string | null {
+  return items === 1 ? `One ${noun}: a single sample, not a ranking you can lean on.` : null;
+}

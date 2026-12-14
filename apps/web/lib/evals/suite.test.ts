@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { itemView } from "@gen/evals/catalogue";
 import type { EvalItem, EvalRun, MetricDef } from "@gen/evals/record";
-import { blockEntries, chartPicks, commonItemLabels, coverageText, flagCellText, flagCount, flagTables, hasScopes, humanize, itemOrder, itemScope, numberWords, resultsBehind, sampleGroups, scopeBlocks, scopeHeading, scopeItemCount, shownRep, tallyTables } from "./suite";
+import { singleSampleNote, blockEntries, chartPicks, commonItemLabels, coverageText, flagCellText, flagCount, flagTables, hasScopes, humanize, itemOrder, itemScope, numberWords, resultsBehind, sampleGroups, scopeBlocks, scopeHeading, scopeItemCount, shownRep, tallyTables } from "./suite";
 
 const md = (id: string, extra: Partial<MetricDef> = {}): MetricDef => ({ id, label: id, about: "", unit: "count", better: "higher", kind: "measured", ...extra });
 
@@ -133,5 +133,11 @@ describe("suite page assembly", () => {
     // A scoped column is measured against its own scope, not against every item of the run.
     expect(resultsBehind(e, editJ, [edit, editJ])).toBe(18);
     expect(resultsBehind({ items: 7, summary: {} }, judged, [judged])).toBe(7);
+  });
+
+  it("warns beside numbers that stand on one item, and only then", () => {
+    expect(singleSampleNote(1, "game")).toBe("One game: a single sample, not a ranking you can lean on.");
+    expect(singleSampleNote(2, "game")).toBeNull();
+    expect(singleSampleNote(undefined)).toBeNull();
   });
 });
