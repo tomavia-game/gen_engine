@@ -107,7 +107,7 @@ describe("quest stages", () => {
     expect(of(ev, "stage").map((e) => [e.i, e.n])).toEqual([[0, 1], [1, 1], [1, 2], [0, 2]]);
     expect(of(ev, "stage_done").map((e) => [e.i, e.n, e.dt])).toEqual([[0, 1, 5]]);
     expect(of(ev, "mission").map((e) => [e.s, e.mk, e.i])).toEqual([
-      ["started", "story", 0], ["failed", "story", 1], ["retry", "story", 1], ["failed", "story", 1], ["abandoned", "story", 0], ["started", "story", 0],
+      ["started", "story", 0], ["failed", "story", 1], ["retry", "story", 1], ["failed", "story", 1], ["abandoned", "story", undefined], ["started", "story", 0],
     ]);
     expect(of(ev, "again").filter((e) => e.what === "mission").map((e) => e.n)).toEqual([2, 3]);
   });

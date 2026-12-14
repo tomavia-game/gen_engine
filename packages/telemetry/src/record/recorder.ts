@@ -130,6 +130,7 @@ export class SessionRecorder implements Recorder {
     const pid = state.player.entity;
     let questDirty = this.nextScan === 0;
     let progress = false;
+    let end: "won" | "lost" | "" = "";
 
     for (let k = 0; k < events.length; k++) {
       const ev = events[k]!;
@@ -175,18 +176,14 @@ export class SessionRecorder implements Recorder {
           this.boss.respawned();
           break;
         case "end":
-          if (!this.ended) {
-            if (ev.result === "lost" && !this.down) this.fall(state, this.pos.x, this.pos.y, false, t);
-            this.boss.leave(now, t, this.emitFn);
-            this.emit({ e: "end", t, r: ev.result, played: secs(now), falls: count(this.falls) });
-            this.ended = true;
-          }
+          // Sent after the quest scan below, so the last stage's finish comes before it.
+          if (!this.ended) end = ev.result;
           break;
         default:
           break;
       }
     }
-    // Knocked down without a death event of the player (a fall the recorder did not see happen).
+    // Knocked down without a death event of the player (a fall the recorder did not see happen, or a lost game).
     if ((state.mode === "dead" || (state.mode === "lost" && !this.ended)) && !this.down) this.fall(state, this.pos.x, this.pos.y, false, t);
 
     if (questDirty || now >= this.nextScan) {
@@ -197,7 +194,12 @@ export class SessionRecorder implements Recorder {
       if (key !== this.lastCur) (this.lastCur = key), (progress = true);
       if (this.quests.curProgress !== this.lastProgress) (this.lastProgress = this.quests.curProgress), (progress = true);
     }
-    if (this.boss.frame(state, now, t, this.emitFn) || state.boss) progress = true;
+    if (end) {
+      this.boss.leave(now, t, this.emitFn);
+      this.emit({ e: "end", t, r: end, played: secs(now), falls: count(this.falls) });
+      this.ended = true;
+    }
+    if (!this.ended && (this.boss.frame(state, now, t, this.emitFn) || state.boss)) progress = true;
     if (state.areaId !== this.lastArea) {
       this.lastArea = state.areaId;
       this.playerIdx = -1;
@@ -268,7 +270,7 @@ export class SessionRecorder implements Recorder {
 
   private mission(state: SimState, ev: Extract<SimEvent, { t: "mission" }>, now: number, t: number): void {
     const q = this.quests.view(state.quests, ev.quest);
-    this.emit({ e: "mission", t, q: safeId(ev.quest), ...(q ? { i: stageIx(q.stage) } : {}), s: ev.state, ...(q?.kind ? { mk: q.kind } : {}) });
+    this.emit({ e: "mission", t, q: safeId(ev.quest), ...(q?.state === "active" ? { i: stageIx(q.stage) } : {}), s: ev.state, ...(q?.kind ? { mk: q.kind } : {}) });
     if (ev.state === "started" || ev.state === "retry") {
       const n = (this.missionTries.get(ev.quest) ?? 0) + 1;
       this.missionTries.set(ev.quest, n);
