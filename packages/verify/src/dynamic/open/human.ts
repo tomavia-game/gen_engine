@@ -476,15 +476,28 @@ function pickReplay(runs: MissionRun[], timers: TimerCheck[], affordable: (r: Mi
 }
 
 /**
+ * Seconds from the start hour to the first nightfall: the deadline a person plays to in a survival game's first day.
+ *
+ * Nightfall, not the dusk warning (code review 5, h6). The warning is notice that night is coming, shown so a person
+ * can head home or light a fire; nothing hostile comes before night itself, so a light built after the warning and
+ * before nightfall is in time. The person's pace (the estimate) already carries their reading, lapses and detours, so
+ * taking the warning off as well counted a margin twice, and it tied this check to a number tuned for the HUD: when
+ * the warning was doubled from 30 to 60 s, every survival game lost 30 s here.
+ */
+export function secondsToNightfall(clock: { startHour: number; dayLength: number }): number {
+  const day = CLOCK.dayLength[Math.max(1, Math.min(5, clock.dayLength)) - 1]!;
+  return (((CLOCK.night - clock.startHour) % 24 + 24) % 24) / 24 * day;
+}
+
+/**
  * Survival nights: a game whose nights are dangerous must let the profile reach light or a bed before the first
  * night falls. The story chain's estimated seconds up to the first stage that builds a light or a bed are compared
- * with the seconds from the start hour to nightfall (less the dusk warning).
+ * with the seconds from the start hour to nightfall (secondsToNightfall).
  */
-function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageEstimate>, profile: HumanProfile): Issue[] {
+export function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageEstimate>, profile: HumanProfile): Issue[] {
   const clock = spec.open?.clock;
   if (!clock || !clock.nights || !spec.blocks?.length) return [];
-  const day = CLOCK.dayLength[Math.max(1, Math.min(5, clock.dayLength)) - 1]!;
-  const toNight = (((CLOCK.night - clock.startHour) % 24 + 24) % 24) / 24 * day - CLOCK.duskWarning;
+  const toNight = secondsToNightfall(clock);
   const safe = new Set(spec.blocks.filter((b) => b.light || b.object === "bed").map((b) => b.id));
   let t = 0;
   for (const r of chain) {
@@ -496,7 +509,7 @@ function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageE
         if (t <= toNight) return [];
         const qi = spec.quests.indexOf(q!);
         return [issue("human.timer_tight", `quests[${qi}].stages[${s.stage}]`,
-          `Night falls ${Math.round(toNight + CLOCK.duskWarning)} s into the game, but ${whoWords(profile.id)} would build the first light or bed ("${q!.title}", stage ${s.stage + 1}) only after about ${Math.round(t)} s.`,
+          `Night falls ${Math.round(toNight)} s into the game, but ${whoWords(profile.id)} would build the first light or bed ("${q!.title}", stage ${s.stage + 1}) only after about ${Math.round(t)} s.`,
           "Start the game earlier in the day (open.clock.startHour), lengthen the day (open.clock.dayLength), or ask for a campfire or torch in the first mission.")];
       }
     }
