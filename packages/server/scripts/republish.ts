@@ -39,7 +39,7 @@ const rows = await republishGames({ storage: createStorage(config), pipeline: se
 for (const r of rows) {
   const verdict = { unchanged: "passes", would_republish: "passes with new numbers", would_repair: "passes after a code repair", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
   const withConditions = r.conditions?.length && r.outcome !== "not_proved" && r.outcome !== "skipped";
-  console.log(`::notice title=${verdict}${withConditions ? ", with known conditions" : ""}::${r.id} "${r.title}": ${r.note}${withConditions ? `; ${r.conditions!.join(" ")}` : ""}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
+  console.log(`::notice title=${verdict}${withConditions ? ", with known conditions" : ""}::${r.id} "${r.title}": ${r.note}${withConditions ? `; ${r.conditions!.join("; ")}` : ""}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
   for (const n of r.repairs ?? []) console.log(`  repair: ${n}`);
   for (const n of r.notes) console.log(`  ${n}`);
 }
