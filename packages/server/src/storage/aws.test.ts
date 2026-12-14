@@ -48,6 +48,8 @@ function fakeDynamo() {
             if (!cur || cur.rev !== input.ExpressionAttributeValues[":r"]) fail();
           } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
             if (!cur || cur.rev !== undefined) fail();
+          } else if (input.ConditionExpression === "doc = :was") {
+            if (!cur || cur.doc !== input.ExpressionAttributeValues[":was"]) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
           return {};
@@ -194,6 +196,23 @@ describe("AwsStorage", () => {
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.id)).toEqual([done.gameId]);
+  });
+
+  it("writes a card conditionally: only over the card that was read, so a publish never loses to upkeep", async () => {
+    const { storage } = setup();
+    const card = { v: 1, gameId: "g1", version: 1, at: 1, what: { keywords: ["hair"], embedding: { model: "m", vector: [0.1234, -0.5] } } } as unknown as import("@gen/spec").ReferenceCard;
+    await storage.putReference(card);
+    const read = (await storage.getReference("g1"))!;
+    // A publish writes version 2 between the read and the write.
+    await storage.putReference({ ...card, version: 2 });
+    expect(await storage.putReferenceIf({ ...read, what: { ...read.what, subject: "text" } }, read)).toBe(false);
+    expect((await storage.getReference("g1"))!.version).toBe(2);
+    // Unchanged since it was read: written.
+    const again = (await storage.getReference("g1"))!;
+    expect(await storage.putReferenceIf({ ...again, what: { ...again.what, subject: "text" } }, again)).toBe(true);
+    expect((await storage.getReference("g1"))!.what.subject).toBe("text");
+    // No card at all: nothing to replace.
+    expect(await storage.putReferenceIf({ ...card, gameId: "none" }, card)).toBe(false);
   });
 
   it("lists published games newest first across query pages, and the games before a time", async () => {

@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_cargo_barge",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 432/403/249/422/455 differ too much"
+ ],
+ "assets": [
+  {
+   "id": "veh_fb_cargo_barge",
+   "kind": "vehicle",
+   "name": "Cargo Barge",
+   "tags": [
+    "cargo",
+    "barge",
+    "vehicle",
+    "boat",
+    "modern",
+    "harbor",
+    "water",
+    "long",
+    "flat",
+    "rusty",
+    "wheelhouse",
+    "directional"
+   ],
+   "desc": "Vehicle: long flat rusty cargo barge with a small wheelhouse at the stern, stacked wooden crates on its deck and rope fenders. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_cargo_barge.webp",
+   "w": 1608,
+   "h": 307,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 165,
+      "h": 291,
+      "px": 83,
+      "py": 291
+     },
+     {
+      "x": 167,
+      "y": 36,
+      "w": 247,
+      "h": 271,
+      "px": 124,
+      "py": 271
+     },
+     {
+      "x": 416,
+      "y": 140,
+      "w": 367,
+      "h": 167,
+      "px": 184,
+      "py": 167
+     },
+     {
+      "x": 785,
+      "y": 23,
+      "w": 259,
+      "h": 284,
+      "px": 130,
+      "py": 284
+     },
+     {
+      "x": 1046,
+      "y": 0,
+      "w": 176,
+      "h": 307,
+      "px": 88,
+      "py": 307
+     }
+    ],
+    "top": [
+     {
+      "x": 1224,
+      "y": 146,
+      "w": 384,
+      "h": 161,
+      "px": 192,
+      "py": 81
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 165,
+      "h": 291,
+      "px": 83,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.926,
+   "colors": [
+    "#573926",
+    "#885836",
+    "#a97447",
+    "#d69a66",
+    "#e6b987"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_cargo_barge#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T19:53:47.580Z"
+}

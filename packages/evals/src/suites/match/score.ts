@@ -149,7 +149,9 @@ export function scoreMatch(input: {
   const valid = asked.filter((a) => {
     const id = pickOf.get(a.key);
     const asset = id ? byId.get(id) : undefined;
-    return !!asset && asset.kind === a.kind && a.candidates.includes(asset.id);
+    // The shortlist is the job's own, and it may hold another kind on purpose (a gun item is drawn by the gun's
+    // weapon art, a thrown bomb is held as its item icon), so membership is the whole rule.
+    return !!asset && a.candidates.includes(asset.id);
   }).length;
   const tagScores = asked.map((a) => {
     const asset = byId.get(slots[a.key]?.asset ?? "");

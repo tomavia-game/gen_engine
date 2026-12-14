@@ -174,3 +174,52 @@ describe("keywords", () => {
     expect(cleanLook("FEN in a fen-green cloak", ["Fen"])).toBe("in a -green cloak");
   });
 });
+
+describe("where a card's subject comes from (so a republished game can be a reference)", () => {
+  const spec = FIXTURES.side_emberwake!;
+  const bundleOf = (s: GameSpec): GameBundle => ({ spec: s, assets: fakeAssets(s, "g"), balance: {} });
+
+  it("with the creator's request: the request's words", () => {
+    const card = buildReferenceCard({ bundle: bundleOf(spec), prompt: FIXTURE_REQUESTS.side_emberwake!.prompt });
+    expect(card.what.subject).toBe("request");
+  });
+
+  it("from a bundle alone: the game's own fantasy line, tagline and synopsis, never its look tags, and no name", () => {
+    const card = buildReferenceCard({ bundle: bundleOf(spec) });
+    expect(card.what.subject).toBe("text");
+    const brief = (spec as { brief?: { fantasy?: string; twist?: string } }).brief;
+    const text = `${brief?.fantasy ?? ""} ${spec.meta.tagline} ${spec.meta.synopsis ?? ""} ${brief?.twist ?? ""}`.toLowerCase();
+    // Every keyword is a word of the game's text.
+    for (const k of card.what.keywords) expect(text, `keyword ${k}`).toContain(k);
+    const names = nameTokens(spec);
+    for (const k of card.what.keywords) expect(names.has(stem(k)), `keyword ${k} is not a name`).toBe(false);
+    // And it is close to a request about the same game, which the look-tag form never was.
+    const asked = keywordsOf(FIXTURE_REQUESTS.side_emberwake!.prompt);
+    expect(asked.filter((k) => card.what.keywords.map(stem).includes(stem(k))).length).toBeGreaterThan(0);
+  });
+
+  it("a game whose text says too little falls back to its look, and says so", () => {
+    const bare = { ...spec, meta: { ...spec.meta, tagline: "Go.", synopsis: "" }, brief: undefined } as unknown as GameSpec;
+    expect(buildReferenceCard({ bundle: bundleOf(bare) }).what.subject).toBe("look");
+  });
+
+  it("a republish keeps what the replaced card says the game is when that came from the request", () => {
+    const written = { ...buildReferenceCard({ bundle: bundleOf(spec), prompt: "a lantern fox crossing a frozen marsh at night" }), gameId: "g", version: 1, at: 1 };
+    const kept = buildReferenceCard({ bundle: bundleOf(spec), previous: written });
+    expect(kept.what).toEqual({ ...written.what, subject: "request" });
+    // A card written before the field existed, by the job that made the game: still the request's.
+    const { subject: _s, ...old } = written.what;
+    expect(buildReferenceCard({ bundle: bundleOf(spec), previous: { ...written, what: old } }).what.keywords).toEqual(written.what.keywords);
+  });
+
+  it("a republish replaces a look-derived subject (a card rebuilt from the bundle before this change) with the game's text", () => {
+    const bare = { ...spec, meta: { ...spec.meta, tagline: "Go.", synopsis: "" }, brief: undefined } as unknown as GameSpec;
+    const look = buildReferenceCard({ bundle: bundleOf(bare) });
+    const { subject: _s, ...old } = look.what;
+    const rebuilt = buildReferenceCard({ bundle: bundleOf(spec), previous: { ...look, what: old, gameId: "g", version: 1, at: 1 } });
+    expect(rebuilt.what.subject).toBe("text");
+    expect(rebuilt.what.keywords).not.toEqual(look.what.keywords);
+    // The same for a card that says it is look-derived.
+    expect(buildReferenceCard({ bundle: bundleOf(spec), previous: { ...look, gameId: "g", version: 1, at: 1 } }).what.subject).toBe("text");
+  });
+});
