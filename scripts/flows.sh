@@ -53,8 +53,9 @@ if [ -z "${FLOWS_BASE:-}" ]; then
     cd "$root/apps/web"
     # The API in process with the fixture pipeline; SUBQ_API_KEY set so the model switch is shown
     # (the fixture pipeline calls no model whatever the choice).
+    # Every flow makes games from this one address: the daily limit per address is lifted for the run.
     exec env -u NEXT_PUBLIC_MOCK_API PIPELINE=fake FAKE_PIPELINE_STEP_MS="${FLOWS_STEP_MS:-400}" \
-      DATA_DIR="$data" PORT="$port" SUBQ_API_KEY=proxy-injected \
+      DATA_DIR="$data" PORT="$port" SUBQ_API_KEY=proxy-injected MAX_JOBS_PER_IP_PER_DAY=100 \
       setsid pnpm exec next dev -p "$port"
   ) > "$out/server.log" 2>&1 &
   server_pid=$!
