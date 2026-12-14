@@ -690,7 +690,12 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
 - Side view, against a player with neither a dash nor a double jump, the boss `fan` leaves one gap of the
   player's height plus `FAIR.sideFanGap` where its shots cross the player's locked spot, at a full jump's
   height (`fanGap`, `boss/patterns/fan.ts`); a tall grounded boss with `sweep_melee` or `shield_phase` that
-  stalks stops out of their reach plus `FAIR.sideStalkClear` (`stalkClear`, `boss/movement.ts`).
+  stalks stops out of their reach plus `FAIR.sideStalkClear` while the player is cornered (`stalkClear`,
+  `cornered`, `boss/movement.ts`).
+- These side-view floors are fairness fixes that change stored games: fights of published games that the
+  fixes touch get easier without being re-verified (the republish check re-measures them). Which games:
+  `packages/verify/scripts/floor-inventory.ts`, its table in `docs/feedback/streams/g-difficulty.md`. Only
+  the charge and dash_combo warnings show the harm band; nothing shows the harmful width yet.
 - Side-view `bomb_lob` marks only spots an arc under the shot-speed cap reaches (`lobReachX`), so every bomb
   lands on its mark (`boss/bomb-marks.test.ts`).
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.

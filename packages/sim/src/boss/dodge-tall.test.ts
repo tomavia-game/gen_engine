@@ -141,6 +141,21 @@ describe("boss dodge, tall boss, walk and one jump only", () => {
 });
 
 /**
+ * FAIR.sideStalkClear must not make a boss harmless: a tall stalking boss whose only attack is sweep_melee still
+ * reaches a player who stands still in the open (it keeps its distance only from a player with no room to step
+ * back). This is also the fixture for a boss that would be trivial if it did not.
+ */
+describe("a tall stalking boss with only a sweep", () => {
+  for (const scale of [2, 2.5]) {
+    it(`scale ${scale}: still hits a player standing in the open`, () => {
+      const f = minKit(scale, [atk("sweep_melee")], "stalk");
+      const r = play(f, () => NO_INPUT, 1500);
+      expect(r.hurts).toBeGreaterThan(0);
+    });
+  }
+});
+
+/**
  * Where the oracle's look-ahead is too short (a leap lands 0.6 s after its tell ends, beyond the plans it
  * compares), a plain rule a person would use proves the dodge instead.
  */
