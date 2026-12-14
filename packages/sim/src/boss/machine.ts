@@ -108,7 +108,8 @@ export function startFight(g: Game, e: Entity): void {
     b.arena = { x: Math.max(0, Math.min(g.area.w - w, e.x - w / 2)), y: Math.max(0, Math.min(g.area.h - h, e.y - h / 2)), w, h };
   }
   const s = g.d.state;
-  s.boss = { ref: e.ref, name: def.name, title: def.title, hp: e.hp, maxHp: e.maxHp, phase: 1, phases: def.phases.length };
+  // A boss that kept its damage across a fall (#125) wakes in the phase it was in.
+  s.boss = { ref: e.ref, name: def.name, title: def.title, hp: e.hp, maxHp: e.maxHp, phase: b.phase + 1, phases: def.phases.length };
   s.music = g.spec.look.music.boss;
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
   g.emit({ t: "boss", ref: e.ref, state: "intro", phase: 1, bark: def.intro });
@@ -298,11 +299,19 @@ export function bossDefeated(g: Game, e: Entity): void {
   g.signal("boss_defeated", e.ref, 0);
 }
 
-/** Player died mid-fight: put the boss back to sleep at full health. */
+/**
+ * Player died mid-fight: put the boss back to sleep at full health, for a clean retry. #125: when the boss's
+ * area is still running its waves (a survivor arena), the waves are not restarted by a fall, so the boss keeps
+ * the damage done (and its phase) too; resetting the boss alone made it one fight per life against waves
+ * that kept climbing.
+ */
 export function resetBoss(g: Game): void {
   const e = g.d.bossId ? g.get(g.d.bossId) : undefined;
   if (!e || !e.boss || !e.alive) return;
   const b = e.boss;
+  const keep = !!g.d.wave && g.d.wave.region === g.area.regionId;
+  const hp = e.hp;
+  const phase = b.phase;
   endAttack(g, e);
   clearBossShots(g, e);
   for (const id of b.minions as number[]) {
@@ -324,6 +333,10 @@ export function resetBoss(g: Game): void {
   e.x = b.homeX;
   e.y = b.homeY;
   e.vx = e.vy = 0;
+  if (keep) {
+    e.hp = hp;
+    b.phase = phase;
+  }
   g.d.bossId = 0;
   g.d.state.boss = null;
   g.d.state.music = g.spec.look.music.explore;

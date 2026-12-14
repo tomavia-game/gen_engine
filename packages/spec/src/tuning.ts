@@ -92,6 +92,15 @@ export const TOP = {
    */
   dashCooldown: 0.7,
   sprintMul: 1.45,
+  /**
+   * #139: while a conversation is open, the top-view player steps back to this distance (tiles, centre to
+   * centre) from the person they talk to, at `npcPush` tiles a second, so the two figures never merge. Walking
+   * is untouched (an NPC never blocks a door, a pickup or a bot's path). Regional games: 0 (off: they play
+   * exactly as before); open worlds: `npcSpaceOpen`.
+   */
+  npcSpace: 0,
+  npcSpaceOpen: 0.95,
+  npcPush: 4,
   hurtInvuln: 0.8,
   /**
    * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
@@ -431,6 +440,14 @@ export const CLOCK = {
 /** Vehicles and mounts (S2). Speeds in tiles per second. */
 export const VEHICLE = {
   topSpeed: [10, 13, 16, 20, 25],
+  /**
+   * #131: while the player drives it, a vehicle that drives on land tops out at least this multiple of the
+   * game's on-foot sprint speed (TOP.moveSpeed by the player's speed tier times TOP.sprintMul), so taking a
+   * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
+   * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
+   * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
+   */
+  minOverSprint: 1.6,
   /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
