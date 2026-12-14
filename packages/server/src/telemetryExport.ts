@@ -44,12 +44,16 @@ export function bundleAreas(spec: GameSpec): string[] {
   return [...ids].sort();
 }
 
-/** The spec of a published version, or null when its bundle is missing or does not parse. */
+/**
+ * The spec of a published version, or null when its bundle does not exist or is not a valid
+ * spec. A storage error is thrown, not turned into null: the export must fail before its cursor
+ * moves, or the game's batches would be skipped as unknown for good.
+ */
 export async function publishedSpec(storage: Pick<Storage, "getFile">, game: string, version: number): Promise<GameSpec | null> {
   if (!Number.isInteger(version) || version < 1) return null;
+  const bytes = await storage.getFile(versionKeys(game, version).bundle);
+  if (!bytes) return null;
   try {
-    const bytes = await storage.getFile(versionKeys(game, version).bundle);
-    if (!bytes) return null;
     const bundle = JSON.parse(new TextDecoder().decode(bytes)) as Partial<GameBundle>;
     return parseSpec(bundle.spec);
   } catch {
@@ -62,7 +66,8 @@ export type ClosedSetLike = object;
 
 /**
  * runExport's `closed` option: what a game version's own bundle allows, or null (its batches
- * are skipped) when the bundle is missing, does not parse or its world cannot be built.
+ * are skipped) when the bundle is missing, does not parse or its world cannot be built. A
+ * storage error propagates and fails the run before the cursor moves.
  */
 export function closedFromStorage<C extends ClosedSetLike>(
   storage: Pick<Storage, "getFile">,
@@ -79,12 +84,46 @@ export function closedFromStorage<C extends ClosedSetLike>(
   };
 }
 
-/** runExport's `epochs` option: the versions of a game that begin a content epoch; [1] for an unknown game. */
+/**
+ * runExport's `epochs` option: the versions of a game that begin a content epoch; [1] for an
+ * unknown game. A storage error propagates and fails the run.
+ */
 export function epochsFromStorage(storage: Pick<Storage, "getGame">): (game: string) => Promise<number[]> {
   return async (game) => {
-    const rec = await storage.getGame(game).catch(() => null);
+    const rec = await storage.getGame(game);
     if (!rec) return [1];
     return epochStarts(rec.history, (rec as StoredGame & { contentVersion?: unknown }).contentVersion);
+  };
+}
+
+/** The bot's side of the calibration for one game version, as runExport's `baselines` reads it. */
+export type BaselineLike = { stages: Record<string, number>; bosses: Record<string, { attempts: number; seconds: number }> };
+
+/**
+ * runExport's `baselines` option: the human profile's report stored on the game's bundle when
+ * it was verified (GameBundle.human, stream G). A missing bundle, or one without a usable
+ * report (games made before it existed), is null: left out of the people-against-bot ratios.
+ * A storage error propagates and fails the run.
+ */
+export function baselinesFromStorage(storage: Pick<Storage, "getFile">): (game: string, version: number) => Promise<BaselineLike | null> {
+  return async (game, version) => {
+    if (!Number.isInteger(version) || version < 1) return null;
+    const bytes = await storage.getFile(versionKeys(game, version).bundle);
+    if (!bytes) return null;
+    let human: { stages?: Record<string, unknown>; bosses?: { ref?: unknown; tries?: unknown; seconds?: unknown }[] } | undefined;
+    try {
+      human = (JSON.parse(new TextDecoder().decode(bytes)) as { human?: typeof human }).human;
+    } catch {
+      return null;
+    }
+    if (!human || typeof human !== "object") return null;
+    const stages: BaselineLike["stages"] = {};
+    for (const [k, v] of Object.entries(human.stages ?? {})) if (typeof v === "number" && v > 0) stages[k] = v;
+    const bosses: BaselineLike["bosses"] = {};
+    for (const b of Array.isArray(human.bosses) ? human.bosses : []) {
+      if (typeof b?.ref === "string" && typeof b.tries === "number" && typeof b.seconds === "number") bosses[b.ref] = { attempts: b.tries, seconds: b.seconds };
+    }
+    return Object.keys(stages).length || Object.keys(bosses).length ? { stages, bosses } : null;
   };
 }
 
