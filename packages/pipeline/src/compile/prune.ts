@@ -119,6 +119,9 @@ export function lightPylons(s: Pick<GameSpec, "quests" | "objects">, fix: (m: st
     for (const o of s.objects) {
       if (o.type !== "pylon" || !names(st.objective.ref, o.id) || [...defended].some((d) => names(d, o.id))) continue;
       o.type = "torch";
+      // A torch with no flag starts lit and can never be used (sim objects: `lit = !flag`): it gets one, so it
+      // starts unlit, a press lights it and the use counts (code review 5, e6).
+      if (!o.flag) o.flag = `${o.id}_lit`;
       fix(`object ${o.id}: quest ${q.id} asks to use it, and a pylon cannot be used; it is a torch now`);
     }
   }

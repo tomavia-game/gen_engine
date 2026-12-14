@@ -1,7 +1,7 @@
-# 2026-12-14, feedback round, stream L: round A's detective prompt (Pearls in the Snow, study issue #36) after the
-# deciding-choice work: the prompt sentence for choices (fe3a4937), the compile repair, choice.decides_nothing,
-# the conversation rule (#35), story doors (#66) and the core-keeping ladder (#38). One prompt, default models.
-@branch claude/dazzling-turing-xmvez6-regional
+# 2026-12-14, feedback round, stream A: the prompt that failed on the live site with the Savant switch
+# (job 9tzbaahgv9v6s92j), after the adaptive pace work (streamed calls, caps and deadline from the measured
+# pace, fewer calls open when slow, the decision against the 900 s wall). One prompt, Savant on every text role.
 @concurrency 1
-@out feedback-l-choice
-A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.
+@out savant-b
+@env MODEL_PRESET=savant
+a small top-down game about a lighthouse keeper's cat who relights three lamps

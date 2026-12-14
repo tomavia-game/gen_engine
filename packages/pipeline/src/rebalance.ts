@@ -27,7 +27,7 @@ import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanO
 import { runVerify } from "./adapters/verify";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
-import { gateFix, winFix } from "./stages/repair";
+import { gateFix, pylonFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
 
 export interface RebalanceOptions {
@@ -140,7 +140,8 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
     // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
     // verification reports as errors and does not apply by itself.
     const gated = gateFix.apply(bundle.spec);
-    const stored = winFix.apply(gated.spec).spec;
+    // Order as the open-world repair applies them: the gates, the win, then an activate stage that points at a pylon.
+    const stored = pylonFix.apply(winFix.apply(gated.spec).spec).spec;
     const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true });
     const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
     const notes: string[] = [];

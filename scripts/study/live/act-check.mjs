@@ -1,0 +1,103 @@
+// Node checks of the live player's decisions (live/act.mjs) on made-up states, no browser:
+//   node scripts/study/live/act-check.mjs
+// Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
+import { Player, escapeFrom } from "./act.mjs";
+import { routeTop } from "./nav.mjs";
+
+let bad = 0;
+const check = (ok, what) => {
+  if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
+};
+const fakeH = () => {
+  const run = { deaths: [], renderers: [] };
+  const shots = [];
+  return { run, shots, h: { run, log() {}, shot: async (n) => shots.push(n), record() {}, simSec: (s) => s.tick / 60, opts: {} } };
+};
+const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near: [], quests: [], guide: null, kind: "2d", o: null, boss: null };
+
+{
+  const { run, h } = fakeH();
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  P.prev = { ...base, tick: 0 };
+  await P.observe({ ...base, tick: 100, hp: 70 }, [{ t: "respawn", tick: 100, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 200, hp: 60 }, [{ t: "respawn", tick: 200, x: 3, y: 3 }]);
+  await P.observe({ ...base, tick: 300, hp: 0, mode: "dead", deathText: "The Stag knocked you down" }, [{ t: "death", kind: "player", tick: 300, x: 1, y: 1 }]);
+  await P.observe({ ...base, tick: 400, hp: 100 }, [{ t: "respawn", tick: 400, x: 2, y: 2 }]);
+  await P.observe({ ...base, tick: 1200, hp: 0 }, [{ t: "death", kind: "player", tick: 1200 }]);
+  await P.observe({ ...base, tick: 1210, hp: 0, mode: "dead", deathText: "Fell" }, []);
+  check(run.deaths.length === 2 && run.deaths[0].text === "The Stag knocked you down" && run.deaths[1].text === "Fell", `two hazard touches and two deaths count two deaths (got ${run.deaths.length})`);
+  check(run.hazards?.length === 2, `the two touches are listed as hazards (got ${run.hazards?.length})`);
+}
+
+// Walking: a marker behind a wall is reached round through the gap, and when the gap is shut, the
+// route goes to the reachable cell nearest it by the way round (skipping approaches that failed).
+// Map (# wall, . floor, N a notch beside the marker with a wall between, G the marker):
+{
+  const rows = [
+    "##########",
+    "#.....#..#",
+    "#.....#G.#",
+    "#....N#..#",
+    "#........#",
+    "##########",
+  ];
+  const W = 10, H = rows.length;
+  const tiles = rows.flatMap((r) => [...r].map((ch) => (ch === "#" ? 1 : 0)));
+  const area = { w: W, h: H, tiles, spawns: [] };
+  const sim = { solidAt: (x, y) => tiles[Math.floor(y) * W + Math.floor(x)] === 1 };
+  globalThis.document = { querySelector: () => ({ __genPlayer: { state: { areaId: "a", player: { abilities: [], inventory: {} } }, sim, builtWorld: { areas: { a: area } }, spec: { objects: [] } } }) };
+  const r = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, {}]);
+  check(!!r && !r[r.length - 1].partial && r.some((c) => Math.floor(c.y) === 4 && Math.floor(c.x) >= 7), `a reachable marker is routed round through the gap (${r?.length} cells)`);
+  // Shut the gap: now unreachable.
+  tiles[4 * W + 7] = 1;
+  tiles[4 * W + 8] = 1;
+  const n = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, { nearest: true }]);
+  const end = n?.[n.length - 1];
+  check(!!end?.partial, `an unreachable marker gives a route to an approach cell (ends at ${end && [Math.floor(end.x), Math.floor(end.y)]})`);
+  const again = routeTop([{ x: 1.5, y: 3.5 }, { x: 7.5, y: 2.5 }, 20, 1000, { nearest: true, skipEnds: [[Math.floor(end.x), Math.floor(end.y)]] }]);
+  const e2 = again?.[again.length - 1];
+  check(!!e2?.partial && (Math.floor(e2.x) !== Math.floor(end.x) || Math.floor(e2.y) !== Math.floor(end.y)), `a failed approach is skipped for the next nearest (${e2 && [Math.floor(e2.x), Math.floor(e2.y)]})`);
+  const av = routeTop([{ x: 1.5, y: 1.5 }, { x: 5.5, y: 1.5 }, 20, 1000, { avoid: [[3, 1]] }]);
+  check(!!av && !av.some((c) => Math.floor(c.x) === 3 && Math.floor(c.y) === 1), "a cell where the walker got blocked is routed round");
+}
+
+// Telegraphs: inside or outside each shape, and which way out.
+{
+  const c = escapeFrom({ shape: "circle", x: 0, y: 0, r: 2, w: 0, dir: 0, t: 0.5 }, 1, 0);
+  check(c && c.x > 0.9, "inside a circle: step away from its centre");
+  check(escapeFrom({ shape: "circle", x: 0, y: 0, r: 2, w: 0, dir: 0, t: 0.5 }, 4, 0) === null, "outside a circle: no threat");
+  const l = escapeFrom({ shape: "line", x: 0, y: 0, r: 8, w: 1, dir: 0, t: 0.5 }, 4, 0.3);
+  check(l && Math.abs(l.x) < 0.01 && l.y > 0.9, "on a charge line: step sideways off it (the side already leaned to)");
+  check(escapeFrom({ shape: "line", x: 0, y: 0, r: 8, w: 1, dir: 0, t: 0.5 }, -3, 0) === null, "behind a charge line: no threat");
+  const k = escapeFrom({ shape: "cone", x: 0, y: 0, r: 3, w: 0.5, dir: 0, t: 0.5 }, 2, 0.2);
+  check(k && Math.abs(k.y) > 0.5, "in a cone: sideways out of it");
+  check(escapeFrom({ shape: "ring", x: 0, y: 0, r: 4, w: 1, dir: 0, t: 0.5 }, 1, 0) === null, "inside a ring's hole: safe");
+}
+
+// Reaction delay, kiting and hunting, with a recording stand-in for the keyboard.
+{
+  const { h } = fakeH();
+  const held = [];
+  h.keys = { held: new Set(), hold: async (k) => held.push(k.join("+")), release: async () => {}, tap: async (k) => held.push(`tap ${k}`) };
+  h.waitTicks = async () => {};
+  h.opts = { react: 0.35, stuckSec: 40 };
+  h.page = { evaluate: async () => null };
+  const P = new Player(h);
+  const boss = { id: 9, kind: "boss", ref: "stag", x: 7, y: 5, d: 2, hp: 50, los: true, tels: [{ shape: "line", x: 9, y: 5, r: 8, w: 1.2, dir: Math.PI, t: 0.2 }] };
+  const st = (tick, extra = {}) => ({ ...base, tick, x: 5, y: 5.1, yaw: 0, near: [boss], seal: [], wpn: { auto: true, ranged: true, reach: 10 }, ...extra });
+  check(P.threat(st(1000)) === null, "a telegraph is not reacted to on the tick it appears");
+  check(P.threat(st(1010)) === null, "nor 10 ticks later (reaction delay 0.35 s = 21 ticks)");
+  const th = P.threat(st(1022));
+  check(!!th && Math.abs(th.out.y) > 0.9, `after the delay: step sideways out of the charge line (${th && JSON.stringify(th.out)})`);
+  held.length = 0;
+  await P.kite(st(1100, { near: [{ ...boss, tels: [] }] }), { ...boss, x: 6, d: 1 });
+  check(held[0]?.includes("KeyA"), `an auto-firing weapon backs off a foe that is too close (keys ${held[0]})`);
+  const seal = [{ id: 4, kind: "enemy", ref: "bat", x: 20, y: 5, z: 1, hp: 5, d: 15 }];
+  check(P.huntTarget(st(1200, { near: [], seal, sealed: true }))?.id === 4, "a shut room's last foe is hunted even out of sight and out of the near list");
+  check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
+}
+
+console.log(bad ? `${bad} check(s) failed` : "all checks passed");
+process.exit(bad ? 1 : 0);

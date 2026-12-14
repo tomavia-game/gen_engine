@@ -4,7 +4,7 @@ One entry per root cause behind the GitHub issues of the playthrough study that 
 
 An entry is complete only when all seven lines are filled. "Check" must be something a machine runs that **fails on the old behaviour**: a test (file and name), a verify code, or a compile repair with its test. A fix without one is not done; such entries say "Check: none named yet". "Rule" is the rule that keeps the same class of defect out of new games, as the stream stated it or as its fix enforces it.
 
-Branch names below are short: "integration" is `claude/dazzling-turing-xmvez6`, and `-regional`, `-openworld`, `-art` and the like are `claude/dazzling-turing-xmvez6-regional` and so on. As collected on 2026-12-14 at about 09:35 UTC and brought up to date at about 10:20 UTC, **no fix below is on `main` yet**; each Fix line says which branches hold it. The Milestone 1 merge is the integration branch at `d0c4776b`: it holds the fixes of streams A, B, C, D, E, F, K and G's Milestone 1 tip, and stream L's four blockers, but not L's later work on `-regional`, stream I's work on `-art` or G's later work on `-difficulty` (see [2026-12-14/CHECK-AFTER-DEPLOY.md](2026-12-14/CHECK-AFTER-DEPLOY.md), column "In Milestone 1").
+Branch names below are short: "integration" is `claude/dazzling-turing-xmvez6`, and `-regional`, `-openworld`, `-art` and the like are `claude/dazzling-turing-xmvez6-regional` and so on. As collected on 2026-12-14 at about 09:35 UTC and brought up to date at about 10:20 UTC, **no fix below is on `main` yet**; each Fix line says which branches hold it. Milestone 1 is what the integration branch holds when the lead pushes it to `main`; at 11:03 UTC its tip is `8857f0b1`. It holds the fixes of streams A, B, C, D, E, F, H, I, K's Milestone 1 tip (merge `fdcafe5e`), G's Milestone 1 tip and `d4549768`, and stream L's four blockers; not L's later work on `-regional`, G's later work on `-difficulty` (`fa5be1e4`), K's `42e5afb8` or K's Milestone 2 work (`aae9d3e9`) (see [2026-12-14/CHECK-AFTER-DEPLOY.md](2026-12-14/CHECK-AFTER-DEPLOY.md), column "In Milestone 1").
 
 ## Shape of an entry
 
@@ -117,11 +117,11 @@ Group entries under the area headings below, in issue order (an entry that cover
 ### #42: The ladder cuts chases to plain drives, including the hover-bike chase asked for in plan review
 - **Seen in:** ringside-couriers, round A; severity major; area pipeline
 - **Symptom:** Rain Courier's chases, one asked for in plan review, were cut to "Drive to X" and the creator was not told.
-- **Root cause (stream K's log, worker C's finding):** the chase target had no driver (compile's `spawn_vehicle` with no crew is never driven), ramming at matched speed did no damage, and the target ran before the player had a ride; the study's guess (the target outruns the player) was wrong. `simplify` then turned every failing chase into a drive, and `creatorChanges` named only the new stage lines.
-- **Fix:** in progress: finished on K worker C's local branch for Milestone 2 (with #72 and the change notices); not pushed, not in Milestone 1.
-- **Check:** none named yet.
-- **Rule:** (stream K's design) an asked-for mission kind survives the ladder, and when it must still be cut the creator is told in plain words what it became.
-- **Round C:** (to be replayed: round B config 01)
+- **Root cause (stream K, worker C's finding):** the chase target had no driver (compile's `spawn_vehicle` with no crew is never driven), ramming at matched speed did no damage, and the target ran before the player had a ride; the study's guess (the target outruns the player) was wrong. `simplify` then turned every failing chase into a drive, and `creatorChanges` named only the new stage lines.
+- **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `bbf90e5b` (sim: a chase target with no crew is driven; it waits until the player is in a vehicle or hurts it; a ram by the player's vehicle takes a fixed share of its health: `packages/sim/src/open/missions/ram.ts`, `MISSION.chaseRams`), `4e68c359` (bot: fetches a fast ride first, never boards the target), `af6f46fd` (compile starts a chase target a district away; the ladder's first rung for a chase, `fairChase`, before it softens or becomes a drive). On the ringside reconstruction the finale's chase stage passes in 31 s.
+- **Check:** `packages/verify/src/dynamic/open/chase.test.ts` (a crewless and a crewed fast car chased on the slowest hover-bikes, no gun: 3 of 3 fail on base code by time cap and softlock, pass now); sim tests for the driven target, the chase start and the ram rule; compile and ladder chase tests.
+- **Rule:** a chase is playable before the ladder touches it (the target is driven, waits for the player's ride, and can be rammed down), and the ladder tries a fairer chase before it softens it or makes it a drive.
+- **Round C:** (to be replayed: round B config 01, Milestone 2 build)
 
 ### #45: A build that cannot be proven spends ten minutes and the whole model budget before it fails
 - **Seen in:** ice-shelf, round A; severity major; area pipeline
@@ -145,7 +145,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, sky-shepherd, clockwork-mouse, drowned-archive, pumpkin-watch, round A; severity major; area pipeline
 - **Symptom:** the creator's change list was empty for The Drowned Archive although the ladder removed every lock and the puzzle, empty for Straw Sentinel although its boss was renamed, and silent in Tick Tock Climb about three characters, both beetles, every jump and hazard section and the boss's softening.
 - **Root cause:** `creatorChanges` (`packages/pipeline/src/stages/changes.ts`) compared only checklist results, regions, quests and mission stages between the game as written and the game that ships; it never looked at gates, locked doors, puzzles and other beats, layouts, characters, bosses, enemy behaviours, weapons or the steps of non-mission quests, so the ladder steps open, trim, plain, layouts, softer, bare and spine changed those without a line. The protected-names pass ran inside `build()` (`stages/repair.ts`) before the "authored" spec was taken, so the rename was invisible to the comparison and only counted as an info issue. `changes.ts` had tests only for the cases it named.
-- **Fix:** `a34e3a11` (`-gallery` and integration). `stages/changes-lost.ts` adds, from the two specs: each opened lock (one line per lock, door objects and key-door beats on the same way folded in, many locks as one line); per place, the parts it lost, a simpler layout and a smaller size; characters, bosses and enemies cut; a boss made easier; enemies that lost their own moves; a weapon added to a game written without fighting; hidden things shown; quest steps lost or counts lowered (non-mission quests). `build()` records the names the protected-names pass changed (`Built.names`, `namedRenames`), and the list says the boss was renamed without printing the protected name. Not changed here: the mission-stage sentence (what a mission lost rather than its new stages, and the "caught or grown" note on a collect-then-deliver mission) is stream K's (its design item 4, in progress).
+- **Fix:** `a34e3a11` (`-gallery` and integration). `stages/changes-lost.ts` adds, from the two specs: each opened lock (one line per lock, door objects and key-door beats on the same way folded in, many locks as one line); per place, the parts it lost, a simpler layout and a smaller size; characters, bosses and enemies cut; a boss made easier; enemies that lost their own moves; a weapon added to a game written without fighting; hidden things shown; quest steps lost or counts lowered (non-mission quests). `build()` records the names the protected-names pass changed (`Built.names`, `namedRenames`), and the list says the boss was renamed without printing the protected name. Not changed here: the mission-stage sentence (what a mission lost rather than its new stages, and the "caught or grown" note on a collect-then-deliver mission) is stream K's, done with #72 on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`).
 - **Check:** `packages/pipeline/src/stages/changes.test.ts`, "the creator's change list names what the ladder took (issue #48)": the open step's line per lock (regional key and ability gates, open-world tool and flag gates), many locks as one line, a rename line that does not repeat the protected name, trim and layouts per place, a softer boss, plain enemies and an added weapon, the spine's characters and lost quest steps, and no lines for an untouched game. Every case fails on the old `changes.ts` (no line).
 - **Rule:** the creator's change list is computed from what the game as written had and the shipped game lacks, for every kind of part a ladder step can change, after every rename.
 - **Round C:** (to be replayed)
@@ -275,6 +275,24 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/verify/src/waves-study.test.ts` ("quest.unguarded"), mutation case "a defend game with nothing to defend".
 - **Rule:** (part) a game whose text promises a defence of objects and has no defend stage on them is reported; the rule that such a game can be lost is not built yet.
 - **Round C:** (to be replayed)
+
+### #72, #48 (K's part): Text and the change list still describe stages the ladder removed: "Chase Roan's hauler and wreck it"
+- **Seen in:** ringside-couriers, sky-shepherd, round A; severity minor (#72), major (#48); area pipeline
+- **Symptom:** after the ladder turned Rain Courier's chases into drives, the mission text still said "Chase Roan's hauler and wreck it", and the creator's change list gave the mission's new stages, not what it lost.
+- **Root cause:** `creatorChanges` described a mission by its stages after the ladder and never compared each objective with the one it replaced (stream K's design item 4; F's #48 entry leaves this sentence to K).
+- **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `f31f86e1`, merged with stream D's and the gallery's changes in `4e6b9232` (`packages/pipeline/src/stages/changes-missions.ts`): one plain sentence per loss from the objective before and after ("The chase in X became a drive to Y: the playtest could not catch the Z.", "X lost its time limit.", "The stealth step in X was removed.", a lock replaced by a mission gate).
+- **Check:** `packages/pipeline/src/stages/changes.test.ts`, 18 cases with exact sentences.
+- **Rule:** every loss a ladder step makes to a mission is told to the creator in one plain sentence, from the objective before and after.
+- **Round C:** (to be replayed: round B config 01)
+
+### #73: The boss is fought under "Clear the guards"; his own stage passes at once, his taunt after death
+- **Seen in:** ringside-couriers, cannery-row, round A; severity minor; area pipeline (fixed in the sim)
+- **Symptom:** both finales' bosses were fought and killed under a "clear" stage; the boss's own stage then passed at once and his taunt played after his death.
+- **Root cause (stream K):** `regionCleared` (`packages/sim/src/logic/quests.ts`) and `districtCleared` (`open/core/district.ts`) count every enemy and boss, and the call queue treated only NPC entities as dead.
+- **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `c847f6f7`, `9347b152` (in a mission a clear stage spares a boss, and his summons, that a later stage of the same mission fights; a begin call queued in the tick its mission ends is dropped; a boss who is down does not call).
+- **Check:** `packages/sim/src/open/missions/finale.test.ts`, 8 tests, each fails with the source reverted.
+- **Rule:** a clear stage never takes the boss a later stage of the same mission fights, and a dead speaker never calls.
+- **Round C:** (to be replayed: round B configs 01, 02)
 
 ### #78: A mission opens with a timed "Drive to the Signal Tower" given at the Signal Tower
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
@@ -750,8 +768,27 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Root cause (stream K's design, "as read in the code"):** `OBJECTIVE_IMPLS.talk` reads `g.d.talked` and `reach` reads `g.d.landmarksSeen` (both whole-game memory; the district wrapper in `open/core/district.ts` does the same), and `beginStage` evaluates progress at once: right for a regional quest, wrong for missions that revisit givers and places. `escaped()` with a faction ref is only "not seen this tick", so an escape passes with stars on. Not caught: the bot counts a stage that passes by itself as passed; no check for a stage with zero playing ticks.
 - **Fix:** `56153c0` (`packages/sim/src/open/missions/acts.ts`: in a quest with `mission` in an open world, a talk counts a conversation during the stage and a reach holds while the player is there; a save from before the rule keeps the old rule for the stage in progress), `47e96ef` and `39747f7` (verify: `playtest.open_stage_unplayed`, error, for a story stage that passed in the moment it began; the acceptance run checks none did on both reference games), `389dcf6`, `10cfcfa`, `ee68769` (compile merges a stage that repeats the one before and drops a first stage that goes where the mission is taken; the ladder drops an unplayed stage and keeps its actions). Regional quests are unchanged. The table of what counts per objective kind is in `docs/OPENWORLD.md`, Missions. For #71: `56153c0`. In a mission, an escape from the law (the wanted system's faction, or a faction of kind law) also needs the stars under the stage's bound, and never passes in the tick it begins; an escape from a gang stays "out of its sight", as its line says.
 - **Check:** `packages/sim/src/open/missions/acts.test.ts` (nine tests; the six for talk, two talks in a row, an old save, reach of a place seen, standing there at the start and the law escape fail on the old code); `packages/verify/src/dynamic/open/unplayed.test.ts`; `packages/verify/src/dynamic/open/open.acceptance.test.ts` (no unplayed stage on either reference game, seeds 1 to 5); `packages/pipeline/src/compile/open.test.ts` "a stage that repeats the one before it (same objective and place) is merged into it" (fails on base code). On the shipped bundles: two_crews_one_route's talks and smoke_at_the_depot's talk with Tommy are now played; the stages that still cannot be acts are reported by name. For #71: `packages/sim/src/open/missions/acts.test.ts`, the law-escape test (fails on the old code).
+- **Milestone 1 note (stream K):** on the integration tip `playtest.open_stage_unplayed` is a WARNING (merge `fdcafe5e`): as an error it cost most jobs a second playtest; the sim rule is unchanged. The commit that makes the ladder drop unplayed stages only while the report is an error (`42e5afb8`) is on `-openworld` only, not on the integration tip. Compile-side drops are being added so it can be an error again. K's expectation for round B on the Milestone 1 build: talk and reach stages really played, the finale ending the game, the last place locked.
 - **Rule:** (stream K's design) a mission stage asks for its act after it begins, and a story stage with no playing tick is a build error, not something the sim papers over.
 - **Round C:** (to be replayed)
+
+### #74: After an escort the guide sends the player to the NPC's home district instead of where the NPC now stands
+- **Seen in:** ringside-couriers, round A; severity minor; area sim
+- **Symptom:** after an escort the guide named the NPC's home district while the NPC stood where the escort ended.
+- **Root cause (stream K):** `Planner.npcWhere` (`packages/sim/src/guide/plan.ts`) worded the place from the NPC's home landmark while the target followed the live entity.
+- **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `e640c58b`, `4a11be9f`.
+- **Check:** `packages/sim/src/guide/moved-npc.test.ts`, 3 tests.
+- **Rule:** the guide's words and its marker come from the same place: where the thing is now.
+- **Round C:** (to be replayed: round B config 01)
+
+### #75: Mission enemies spawn on top of the player and die in a second or two
+- **Seen in:** ringside-couriers, cannery-row, round A; severity minor; area sim
+- **Symptom:** enemies a mission spawned appeared on top of the player and died within a second or two.
+- **Root cause (stream K):** the core `spawn_enemy` places foes within 2.5 tiles of the named place; the open-world fairness floor covered ambient spawners only.
+- **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `460529db` (`packages/sim/src/open/missions/spawns.ts`; `OPEN_FAIR.missionSpawnReach`).
+- **Check:** `packages/sim/src/open/missions/spawns.test.ts`.
+- **Rule:** the open-world fairness floor (nothing hostile appears inside what the player can see) covers every spawn, a mission's included.
+- **Round C:** (to be replayed: round B configs 01, 02)
 
 ### #90: "Drive to" for a goat you ride: mounts are worded as cars
 - **Seen in:** sky-shepherd, round A; severity minor; area sim (with pipeline)
@@ -794,10 +831,10 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** sky-shepherd, round A; severity major; area worldgen
 - **Symptom:** "Floating islands joined by bridges" came out as continuous ground.
 - **Root cause (stream K's design):** `packages/worldgen/src/open/` has no layout in which districts are separate land: water exists only as coast, lake and river inside a district, and `sky_islands` is a texture set. Nothing compares asked geography with the built world.
-- **Fix:** in progress (stream K worker B, branch `openworld-k-islands`, not merged and not pushed at collection; "Milestone 2"): optional `spec.open.layout: "land" | "islands"`, a channel cut along district borders crossed by bridges; both golden hashes unchanged, `checkWorld` passes on seeds 1 to 20. Open: renderers draw a sky channel as water, a city tail mission fails on islands seed 2, the pipeline does not set the field yet.
-- **Check:** none named yet.
-- **Rule:** (stream K's design) a world asked for as islands is built as islands, every district entered only by its bridges.
-- **Round C:** (to be replayed)
+- **Fix:** part, on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `5887c89` (`spec.open.layout: "islands"`, additive; `packages/worldgen/src/open/islands.ts`: a channel along every district border and the map edge, one bridge per connection), `ae144c6` (car routes, the bot and traffic over bridges). Still open: the pipeline does not set the field yet, and the renderers draw a sky channel as water (stream B).
+- **Check:** `packages/worldgen/src/open/islands.test.ts` (14 tests; with the whole channel blocked no walkable component holds two districts' land, which fails on a land world; a golden hash for an islands probe; both land golden hashes unchanged) and `packages/verify/src/dynamic/open/islands.test.ts` (5 tests).
+- **Rule:** a world asked for as islands is built as islands, every district entered only by its bridges, and the generator proves it.
+- **Round C:** (to be replayed: round B config 04, once the pipeline sets the field)
 
 ### #68: In a wave arena the boss is live from the start instead of after the last wave
 - **Seen in:** pumpkin-watch, round A; severity major; area worldgen
@@ -812,6 +849,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a boss the quest names after survive stages is held until the last wave is cleared.
 
 ## runtime
+
+### #103: The open-world map legend calls every law faction "the police"
+- **Seen in:** ringside-couriers, round A; severity minor; area runtime
+- **Symptom:** Rain Courier's map legend called Spire Security "the police".
+- **Root cause (stream K):** constant names in `packages/runtime/src/ui/open/markers.ts`.
+- **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `96a88d5d` (`markerName(icon, law)`).
+- **Check:** `packages/runtime/src/ui/open/open.test.ts`.
+- **Rule:** HUD labels take the game's own names (the law faction's name), never a fixed word.
+- **Round C:** (to be replayed: round B config 01)
 
 ## assets
 

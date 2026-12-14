@@ -15,7 +15,7 @@
  * - job: start the side job where the sim offers it (then the guide leads, step by step).
  * - buy: buy the property at its door when the money is there, else start a side job.
  */
-import { NO_INPUT, type Objective } from "@gen/spec";
+import { Flag, NO_INPUT, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 import { fishable, tameGoal } from "./wild";
@@ -37,9 +37,29 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
     if (out) return { kind: "go", area: st.areaId, x: out.x, y: out.y, r: 0, why: `back outside to ${o.type} ${o.ref}`, exit: true };
   }
   switch (o.type) {
-    case "escape":
+    case "escape": {
       if ((st.open?.wanted?.level ?? 0) > 0) return { kind: "escape", why: "lose the wanted level" };
-      return null;
+      // Out of a gang's sight, with no stars to lose: someone hostile is near, so leave for the named place that
+      // puts the most ground between them and the player (the stage passes once none of them sees the player; it
+      // no longer passes in its first tick, so standing still in their sight is a softlock: flesh-f make_gta, ride_out).
+      if (!o.ref || !bot.area().open) return null;
+      const me = bot.me();
+      const foes = st.entities.filter((e) => e.kind === "enemy" && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && Math.hypot(e.x - me.x, e.y - me.y) < 60);
+      if (!foes.length) return null;
+      let best: { x: number; y: number } | null = null;
+      let bs = -Infinity;
+      for (const poi of bot.area().open?.pois ?? []) {
+        const d = poi.door ?? poi;
+        const mine = Math.hypot(d.x - me.x, d.y - me.y);
+        if (mine < 30 || mine > 140) continue;
+        const theirs = Math.min(...foes.map((e) => Math.hypot(d.x - e.x, d.y - e.y)));
+        // Far from them, and not past them: a place nearer to them than to the player is the wrong way.
+        const score = theirs - mine * 0.5 - (theirs < mine ? 100 : 0);
+        if (score > bs) (bs = score), (best = { x: d.x, y: d.y });
+      }
+      if (!best) return null;
+      return { kind: "go", area: st.areaId, x: best.x, y: best.y, r: 2, why: `get out of sight of ${o.ref}` };
+    }
     case "chase": {
       // The target the quest marks (its live entity), else the nearest one of that kind in sight.
       const t = qv?.target?.entity;
