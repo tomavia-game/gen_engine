@@ -96,7 +96,7 @@ interface Row {
   /** Head-on into a wall at top speed: share of hit points lost, speed just after. */
   wallDmgPct: number;
   wallSpeedAfter: number;
-  /** A 30 degree glance along a wall at top speed: share of speed kept after one second, hit points lost, heading change in degrees. */
+  /** A 30 degree glance along a wall at top speed with the stick held: share of speed kept a third of a second after the contact, hit points lost, heading change in degrees. */
   glanceKept: number;
   glanceDmgPct: number;
   glanceTurn: number;
@@ -214,11 +214,19 @@ function measure(ref: string): Row | null {
     const hp0 = v.hp;
     const h0 = v.dir;
     let after = -1;
-    for (let i = 0; i < 60; i++) {
+    let kept = -1;
+    let turn = 0;
+    let since = -1;
+    // The glance is read a third of a second after the first contact: later the car may meet the next building along the kerb.
+    for (let i = 0; i < 90 && kept < 0; i++) {
       step(g, ax, ay);
-      if (after < 0 && v.hits) after = speedOf(v);
+      if (after < 0 && v.hits) (after = speedOf(v)), (since = 0);
+      else if (since >= 0 && ++since >= 20) {
+        kept = speedOf(v) / top;
+        turn = (Math.abs(Math.atan2(Math.sin(v.dir - h0), Math.cos(v.dir - h0))) * 180) / Math.PI;
+      }
     }
-    return { dmg: ((hp0 - v.hp) / v.maxHp) * 100, after, kept: speedOf(v) / top, turn: (Math.abs(Math.atan2(Math.sin(v.dir - h0), Math.cos(v.dir - h0))) * 180) / Math.PI };
+    return { dmg: ((hp0 - v.hp) / v.maxHp) * 100, after, kept, turn };
   };
   const head = wall(90);
   const glance = wall(30);
@@ -250,8 +258,8 @@ function measure(ref: string): Row | null {
   let fuse = -1;
   const seen: string[] = [];
   const note = (e: SimEvent) => {
-    const k = e.t === "vehicle" ? `vehicle:${e.state}` : e.t === "destruct" ? `destruct:${(e as { stage: string }).stage}` : e.t;
-    if ((e.t === "vehicle" || e.t === "explosion" || (e.t as string) === "destruct" || e.t === "death") && !seen.includes(k)) seen.push(k);
+    const k = e.t === "vehicle" ? `vehicle:${e.state}` : e.t === "destruct" ? `destruct:${e.stage}` : e.t;
+    if ((e.t === "vehicle" || e.t === "explosion" || e.t === "destruct" || e.t === "death") && !seen.includes(k)) seen.push(k);
   };
   for (let i = 0; i < 60 * 12; i++) {
     step(g, 0, 0);
@@ -262,7 +270,7 @@ function measure(ref: string): Row | null {
     if (fuse >= 0 && i > (fuse + 2) * 60) break;
   }
   const left = (g.state.entities as Entity[]).find((e) => e.id === id && !e.gone);
-  const after = !left ? "nothing (entity removed)" : left.flags & (1 << 23) ? "burnt wreck (solid)" : `entity anim ${left.anim}${left.flags & Flag.Wrecking ? " burning" : ""}`;
+  const after = !left ? "nothing (entity removed)" : left.flags & Flag.Wrecked ? "burnt wreck (solid)" : `entity anim ${left.anim}${left.flags & Flag.Wrecking ? " burning" : ""}`;
   return {
     vehicle: ref, kind: st.kind, top: r2(top), t50: r2(t50), t90: r2(t90), t99: r2(t99),
     coastDist: r2(coast.d), coastTime: r2(coast.t), brakeDist: r2(brake.d), handbrakeDist: r2(hand.d),

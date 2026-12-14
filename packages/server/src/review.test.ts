@@ -9,7 +9,9 @@ import { PLAN_LIMITS, type GameRecord, type Job } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "./testing";
 import type { ApiHandler } from "./handler";
 import { parseAnswers } from "./validate";
-import { REVISE_FAILED } from "./jobs/run";
+import { PLAN_REVISING_NOTE, PLAN_WRITING_NOTE, REVISE_FAILED } from "./jobs/run";
+import { fakePipeline } from "./pipeline";
+import type { RunPlan } from "@gen/spec";
 import { spentTodayUsd } from "./guards";
 
 async function body<T>(res: Response): Promise<T> {
@@ -139,6 +141,33 @@ describe("plan review", () => {
     expect(await spentTodayUsd(deps.storage)).toBeGreaterThan(spentBefore);
     const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
     expect(game).toMatchObject({ open: true, title: "Saltmarrow After Dark" });
+  });
+
+  it("while the plan is written or revised the design stage runs with a note, even when the pipeline reports nothing (issue #113)", async () => {
+    // A plan writer that reports no progress and waits to be released, as the real one did before #113.
+    const opens: (() => void)[] = [];
+    const gates = [0, 1].map(() => new Promise<void>((r) => opens.push(r)));
+    let calls = 0;
+    const release = () => opens.shift()!();
+    const silent: RunPlan = async (input, host) => {
+      await gates[calls++];
+      return fakePipeline.runPlan(input, { ...host, progress: async () => {} });
+    };
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "0" }, { pipeline: { ...fakePipeline, runPlan: silent } });
+    const { id, token } = await startReview(handler, "a city where you drive stolen cars");
+    const writing = await pollJob(handler, id, (j) => j.stages.find((s) => s.id === "brief")?.status === "running");
+    expect(writing.status).toBe("running");
+    expect(writing.stages.find((s) => s.id === "brief")).toMatchObject({ status: "running", note: PLAN_WRITING_NOTE });
+    expect(writing.pct).toBeGreaterThan(5);
+    release();
+    await pollJob(handler, id, inReview);
+
+    expect((await approve(handler, id, token, { changes: "Make it rain all the time." })).status).toBe(200);
+    const revising = await pollJob(handler, id, (j) => j.stages.find((s) => s.id === "brief")?.note === PLAN_REVISING_NOTE);
+    expect(revising.stages.find((s) => s.id === "brief")!.status).toBe("running");
+    release();
+    const back = await pollJob(handler, id, (j) => inReview(j) && (j.planRound ?? 0) >= 1);
+    expect(back.status).toBe("review");
   });
 
   it("at most PLAN_LIMITS.rounds revisions; then only building is allowed", async () => {

@@ -234,11 +234,11 @@ describe("labels", () => {
     expect(inputLabel("keyboard", "KeyW")).toBe("W");
     expect(inputLabel("keyboard", "Digit3")).toBe("3");
     expect(inputLabel("keyboard", "Mouse2")).toBe("RMB");
-    expect(inputLabel("keyboard", "ArrowUp")).toBe("Up");
+    expect(inputLabel("keyboard", "ArrowUp")).toBe("Up arrow");
     expect(inputLabel("gamepad", "Left")).toBe("D-Left");
     expect(inputLabel("gamepad", "RB")).toBe("RB");
     expect(inputLabels("keyboard", ["ShiftLeft", "ShiftRight", "Space"])).toEqual(["Shift", "Space"]);
-    expect(inputLabels("keyboard", ["ShiftRight"])).toEqual(["R Shift"]);
+    expect(inputLabels("keyboard", ["ShiftRight"])).toEqual(["Right Shift"]);
   });
 });
 

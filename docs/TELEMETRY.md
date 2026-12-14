@@ -1,0 +1,54 @@
+# Play telemetry
+
+How people really play the games made with gen_engine, recorded anonymously and fed back into later games. This page is the short reference: the rules, the constants and where each lives. The design, its decisions and the evidence are in [feedback/streams/h-telemetry.md](feedback/streams/h-telemetry.md); what is collected, how long it is kept and how to switch it off is in [OPERATIONS.md](OPERATIONS.md) ("Play telemetry"); the package is described in [`packages/telemetry/README.md`](../packages/telemetry/README.md) and in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## The path
+
+```
+player shell (packages/runtime/src/telemetry) -> recorder (packages/telemetry/src/record)
+  -> POST /api/telemetry (packages/server/src/telemetry.ts) -> private table, 90 days
+  -> telemetry-export workflow (packages/server/scripts/telemetry-export.ts, packages/telemetry/src/aggregate)
+  -> telemetry/ in the repository, and a private live copy in the table
+  -> PipelineHost.playData -> the pipeline's design context, verification's human model, the reference ranking
+```
+
+## The rules
+
+1. **Anonymous.** A batch holds a random id made for one play, the game and version, and events built from ids of the game's own spec, fixed words and small numbers. No account, name, free text, address, user agent or cookie. The contract is `TelemetryBatch` in `packages/spec/src/telemetry.ts`; it is strict, so a field that is not listed is refused.
+2. **The player decides.** A line on the play page says play data is recorded; the pause menu switches it off; Do Not Track and Global Privacy Control count as off. Verification modes, drafts and games without an id are never recorded.
+3. **Nothing a client sends is trusted.** Objective kinds and action names must be in the engine's vocabulary at the route. At the export every id is checked against the game's own published bundle (`sanitizeBatch`); what the game does not have is dropped, and the build id never reaches a file. Lessons name only vocabulary ids and fixed words, are written by code from numbers, and are checked again before they enter a prompt.
+4. **One sender cannot move a game's numbers alone.** The route records at most two plays per sender per game per day as people; later ones are answered and not stored. A play exists only if its first batch was accepted. The only thing kept about a sender is a counter under a keyed hash of the address (the key: the address, the UTC day, a random secret made for that day and held only in the table, and `TELEMETRY_SALT` when set); it expires with the counter after two days and never reaches the export, a log or a file. The stored record of a sender's first play of a game that day carries one anonymous bit, and the export adds those up as `people`.
+5. **Scripted play is not people.** A browser driven by automation marks its batches `auto`. They are exported in their own section of a game's file and never count toward people, a floor or any number the pipeline reads. The mark is whatever the client says, which is why it can only ever lower what a play counts for.
+6. **Raw data is private and expires; the files are aggregates.** Raw batches live in the private table for 90 days, never in the bucket. The export is incremental (a cursor in `telemetry/state.json`) and keeps each game's mergeable accumulator in the game's own file.
+7. **Play data belongs to a content epoch**: the versions of a game since its last publish that was not a controls save.
+8. **Play data never starts a deploy.** The export commits under `telemetry/` only, with `[skip ci]`, and writes a private live copy that the running functions read through `PipelineHost.playData`. `PIPELINE_TELEMETRY=0` switches its use off; `TELEMETRY=0` switches collection off.
+
+## The floors
+
+All in `TELEMETRY_LIMITS` (`packages/spec/src/telemetry.ts`), and nowhere else:
+
+| Constant | Value | What it gates |
+|---|---|---|
+| `minSessionsForPositions` | 3 | A game's own numbers appear in its file only from this many plays that began (scripted plays: the same number, for the automated section) |
+| `minPeopleForGame` | 3 | and from this many distinct senders (counted once per day) |
+| `minSessionsForConfidence` | 10 | A game's numbers are "ok" (used by the index ranking, lessons and calibration) only from this many plays |
+| `minPeopleForConfidence` | 5 | and this many distinct senders |
+| `minGamesForConfidence` | 3 | A number that crosses games (a lesson, a calibration row, the blocks verification reads) is "ok" only from this many distinct games |
+
+With at most two recorded plays per sender per day and five senders needed, one sender is at most two of six plays, under half, so a median stays inside the range of the honest plays. The pipeline applies a second, stricter check where a lesson enters a prompt (`packages/pipeline/src/lessons.ts`).
+
+What stays possible, on purpose stated: a sender who returns on several days or uses several addresses counts as several; someone who knows a published game's ids can send false outcomes for it inside these caps.
+
+## The caps at the route
+
+Environment variables of the API function, with their defaults: `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 2, `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` 40, `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` 3000, `TELEMETRY_MAX_BATCHES_PER_DAY` 300000. A batch is at most 24 kB, a play at most 400 batches (`TELEMETRY_LIMITS`).
+
+## The files
+
+`telemetry/games/<id>.json` (one game: per stage reached, finished, median time, falls, retries, stuck; bosses by attempt; where people stop; a heat grid; scripted play apart), `telemetry/index.json` (one row per game), `telemetry/lessons.json` and `LESSONS.md` (findings across games), `telemetry/calibration.json` (people against the profile that proved each game), `telemetry/state.json` (the export's cursor). Formats: `GameSummary`, `TelemetryIndex`, `Lessons`, `Calibration` in `packages/spec/src/telemetry.ts`.
+
+## Checking it
+
+- `scripts/heavy.sh pnpm vitest run packages/telemetry packages/server/src/telemetry.test.ts packages/server/src/telemetry.path.test.ts packages/pipeline/src/lessons.test.ts packages/pipeline/src/lessons.seam.test.ts`
+- The browser flow: `scripts/flows.sh telemetry`, or the long form with the export: `scripts/heavy.sh --browser node apps/web/scripts/telemetry-e2e.mjs --full --out <dir>`.
+- The export by hand: `STORAGE=local pnpm --filter @gen/server telemetry:export`; on the live data: append a dated line to `telemetry/export-request` on `main`.

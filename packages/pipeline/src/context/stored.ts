@@ -36,7 +36,7 @@ export interface StoredSource {
 
 /**
  * Longest stored context of one request, in characters, all blocks and the blank lines between
- * them. Today's blocks are at most about 1,000 (the names block, 40 names) and 1,200 (references,
+ * them. Today's blocks are at most 900 (the names block, NAMES_BLOCK_MAX, cut to fit) and 1,200 (references,
  * REFERENCE_BLOCK_CAP); this leaves room for one more of that size.
  */
 export const STORED_CONTEXT_CAP = 2400;

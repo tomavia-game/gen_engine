@@ -53,4 +53,84 @@ Rows 4.6, 4.7 and 9.1 of [../ACCEPTANCE.md](../ACCEPTANCE.md) for every issue in
 
 ## Notes and log
 
-(the stream lead writes here)
+### Design (2026-12-14 08:40 UTC)
+
+Baseline, replayed from the bundles with `packages/pipeline/scripts/replay.ts` on the round's code: hotel-heron PASS (won at 82 s), drowned-archive PASS (76 s), pumpkin-watch PASS (35 s and 45 s), clockwork-mouse PASS (one flat arena). All four faults are invisible to verification today.
+
+#### The four blockers: cause as confirmed, and the change
+
+**#35, a greeting with `advance_quest` passes two stages.** Confirmed, and wider than the issue says: a survey of every stored generated game (`smoke-results`, the bundles) finds the pattern in 30 of 34 regional games with a talk stage, not three. The model writes `advance_quest` on a node of the conversation of the person its talk stage names, meaning "this is how the talk stage completes". The sim completes the talk stage when the conversation opens (`logic/dialogue.ts` adds to `talked`, `updateQuests` passes the stage) and then the node's action completes the next stage (`logic/index.ts`, `advance_quest -> completeStage`). The solver models the same, so the skip is a legal route. No open-world stored game uses `advance_quest` in a conversation.
+
+The rule (decision): **an `advance_quest` in a conversation belongs to the stage that was current when the conversation opened.**
+1. Sim (`logic/dialogue.ts`, `logic/quests.ts`): when a conversation opens, the stage index of every active quest is noted before the talk objective and hand-ins are processed. An `advance_quest` run by that conversation completes a stage only if that same stage is still current; once the objective itself or an earlier action advanced the quest, the action is spent. So a talk stage passes once per conversation.
+2. A conversation never completes a stage that must be played: `defeat`, `survive`, `defend`, `clear`. (Pumpkin-watch: talking to the mentor again during "Survive 5 waves" must not skip the waves.) Other kinds (collect, deliver, reach, activate, talk, choice) can still be completed by a conversation action when rule 1 allows, because published games exist whose only way past such a stage is the conversation; refusing would softlock them.
+3. Actions fired by rules and stage `then` lists are unchanged (no stored game uses them for `advance_quest`).
+4. Solver (`verify/src/solver/search.ts`) mirrors 1 and 2 exactly, so the shortcut stops being a route.
+5. Compile (`pipeline/src/compile/logic.ts`) removes an `advance_quest` that the rule makes dead: on a conversation of the person a talk stage of that quest names, or pointing at a played stage. New games carry no dead actions.
+6. Verify: warning `quest.action_spent` for stored specs that still carry one (the engine now ignores it); the playtest report names a quest boss never fought as an error (shared with G's #54; G owns the report, we only make the fight required).
+Why the sim and not only compile: published games are immutable JSON; only an engine rule fixes them, and the rule is the honest meaning of the vocabulary line. Applies to open worlds too (same code path, no stored open world affected); K is told before the push.
+
+**#37, an early hand-in makes a find stage impossible.** Confirmed: `tryDeliver` takes an item for any later deliver stage; `OBJECTIVE_IMPLS.collect` counts only what is held. Decision: earlier progress counts. A collect stage's progress = held + gained + what was already handed in for a later deliver stage of the same quest and item (`q.got[i]`, i after the stage). The alternative (refusing early hand-ins) would undo a behaviour players like and other games rely on. The solver gets the same rule; a sim test plays collect X, deliver X out of order.
+
+**#36, the accusation decides nothing.** Confirmed in the bundle: every option sets `accused`, stage 8 is `choice accused`, the win is the quest; `chose_finch` / `chose_wrong_guest` are read by nothing. Regional games have no ending system. Change, all in pipeline and verify, no new spec field:
+- Compile repair ("deciding choice"): when the last stage of the winning quest is a `choice` whose options set different outcome flags that nothing reads, the options whose own text/branch is written as the bad outcome (their node carries a `lose`, or, when no option is marked, every option but the one whose flag the win text or a `win` action reads) get a `lose` with the model's own wrong-ending line; the win requires the right flag. When compile cannot tell which option is right it does not guess: the verify error stands and the model repair is asked.
+- Verify error `choice.decides_nothing`: a `choice` stage whose options set different flags and all lead to the same result; warning `choice.label_spoils` when an option label states the outcome in brackets; compile strips the bracketed consequence from labels of a deciding choice.
+- Bot: on the final choice the playtest tries every option from a snapshot and reports the outcomes; fewer than two distinct outcomes when the checklist says the choice changes the ending is the error above.
+- Prompt: the regional narrative prompt says a deciding choice needs a `lose` on the wrong options (deliberate prompt change; identity hashes re-recorded in that commit, lead told).
+
+**#38, a climbing platformer shipped as one flat arena.** Confirmed in `stages/fixes.ts`: `ESSENTIAL` and `spineFix`/`bareRegionsFix` are genre-blind, and `verdict` accepts whatever the mid bot wins. Change:
+- "Core of the request" (`pipeline/src/stages/core.ts`, new): from the axes/recipe and the authored skeleton, the beats and layouts that make the genre (platformers: `platforming`, `hazards`, `vertical`, `moving_platforms`; wave games: `waves`; a `stages` structure: more than one region). Every rung keeps at least the core; `bare` and `spine` keep core beats, `single` is refused for a game whose core needs more than one region.
+- Verify error `structure.core_lost` (in the ladder's own verdict, not in stored-spec verification, because it compares with what was authored): the final spec has lost the genre's core beats or went from several regions to one.
+- When no rung that keeps the core passes, the job fails with the reason in `Job.failure` (F's shape), as open worlds do. Decision: failing honestly beats shipping a different game; the creator sees why and can revise.
+- Why the ladder got that far on this game (boss lost with minions; G's #53) is G's; we take their fix and add the ladder test on the stored authored sections if the bundle has them.
+
+#### Contract touches
+
+- `@gen/spec`: new verify codes only (`quest.action_spent`, `choice.decides_nothing`, `choice.label_spoils`, `structure.core_lost`) if codes are listed there; otherwise none. `QuestData` (sim save data, not spec) gains nothing: the conversation's stage snapshot lives in the transient dialogue state.
+- `packages/sim/src/logic/quests.ts` (shared with K): `OBJECTIVE_IMPLS.collect` (#37) and a guard in the `advance_quest` path. K is fixing `talk`/`reach` passing on history in the same file; we do not touch those two entries.
+- `packages/verify` solver and playtest (G works in `dynamic/`): we edit `solver/search.ts`, add static checks in new files, and add the final-choice probe as a new file under `dynamic/`; G is told.
+- Prompts: one deliberate change (deciding choice needs a lose); identity hashes re-recorded in that commit.
+
+#### Order and workers
+
+Milestone 1 (target 10:00 UTC): the four blockers, each with a test that fails on the old code, the four bundles replayed. Then the majors (#64 to #70), then minors, by package:
+
+| Worker | Package | First | Then |
+|---|---|---|---|
+| W1 quests | sim, solver, compile | #35, #37 | #98, #106, #97, #99 |
+| W2 choices and waves | compile, verify, dynamic | #36 | #68, #69, #108, #109, #64 |
+| W3 ladder and structure | pipeline stages | #38 | #67, #66, #96, #94, #105 |
+| W4 text and names | pipeline text, design, guide | #65, #92, #93, #107 | #70, #118, #120, #122, #95 |
+| (after one frees) intake | intake, sheet, plan | | #101, #102, #104, #117, #119, #121 |
+
+The lead reviews and merges each worker's branch, runs the replays and the gate, and keeps this doc.
+
+#### Spend
+
+$0.00 of $12 so far.
+
+#### Log
+
+- 08:15 started; 08:20 design written and pushed; four workers started.
+- 08:38 W2 handed in #36; 08:40 W1 handed in #35 and #37; 08:42 W3 handed in #38. Merged with the integration branch (stream K's first milestone and D's promises) at `c839852d`, pushed.
+- 08:57 replay gate on `c839852d` (below). Milestone 1 named to the lead.
+
+### Milestone 1 (`c839852d`, 2026-12-14 08:57 UTC): the four blockers
+
+| Issue | What changed | Test that fails on the old code | Stored game, before -> after |
+|---|---|---|---|
+| #35 | Sim: a conversation's `advance_quest` completes only the stage current when the conversation opened, never defeat/survive/defend/clear (`sim/src/logic/dialogue.ts`). Solver mirrors it. Compile drops the dead action (`compile/spent.ts`); verify warns `quest.action_spent`. | `sim/src/logic/conversation.test.ts`, `verify/src/solver/conversation.test.ts` (three bundles: the first talk advances exactly one stage), `pipeline/src/compile/spent.test.ts` | drowned-archive: won at 76 s without a boss -> the Golem and the Ink Warden are fought (first mid run loses to the Warden, balance softens it, PASS). pumpkin-watch: "Survive 5 waves" skipped -> played; the mid bot stalls in it (FAIL, see below). hotel-heron: "Find the Torn Glove" skipped -> played. |
+| #37 | A collect stage counts what was already handed in for a later deliver stage of the same quest (`quests.ts`, `handedInLater`); the guide stops asking for it. | `conversation.test.ts` (#37 cases); the hotel-heron reproduction in `verify/src/solver/conversation.test.ts` (stuck at stage 3 before, stage 5 now) | hotel-heron: the Fake Pearl handed over early no longer softlocks. |
+| #36 | Verify error `choice.decides_nothing`, warning `choice.label_spoils` (`verify/src/choices.ts`); compile repair and ladder rung `deciding` (`compile/deciding.ts`): wrong options lose with the game's own line, labels lose their bracketed result; a `choices` dynamic stage plays every option. | `verify/src/choices.test.ts`, `verify/src/dynamic/choices.test.ts`, `pipeline/src/compile/deciding.test.ts` (won, won, won before; won, lost, lost after) | hotel-heron: stored spec FAILs with `choice.decides_nothing`; `replay.ts --ladder` repairs it (5 of 5 regions kept) and passes. |
+| #38 | `stages/core.ts`: the genre's challenge beats and the place count the game was written with; trim, bare, spine and last resort keep one core beat per region; `single` is refused; a result that lost the core is not accepted; with no core-keeping pass the job fails with `structure.core_lost` and a sentence the creator reads (F shows it: `creatorReason`, gallery `f0e5ec4c`). | `pipeline/src/stages/core.test.ts` (bare, spine, single, the ladder with a fake verifier, Job.changes) | The study's four-room reconstruction (`data/clockwork-mouse/repro/recon-full.json`, `--ladder --genre precision_platformer`): shipped one arena before; now fails in 83 s with "We could not make the jumps, hazards, moving platforms and climbs in Pendulum Hall, Gear Works and Weight Shaft playable, so we stopped instead of giving you a single Clock Face. Try again, or ask for a shorter or easier game." Making that climb pass needs G's #53 (the boss lost with minions). |
+
+#### Replay gate on `c839852d` against `main-before.tsv`
+
+21 unchanged, 12 broken. Ten of the twelve are open worlds and come from stream K's new checks merged from the integration branch (`open.finale_open`, `open.key_opens_nothing`, `open.win_not_finale`, `playtest.open_finale_no_win`): K's lines, not ours. Ours:
+
+| Line | Now | Class | Reason |
+|---|---|---|---|
+| hotel-heron seed 110167165 | FAIL `choice.decides_nothing` | the game was wrong, the old code could not see it | Every accusation won (#36). The ladder's `deciding` rung repairs the stored spec and it passes. |
+| pumpkin-watch seed 1019838583 | FAIL `playtest.softlock` | (a) winnable; the bot stalls | "Survive 5 waves" is played for the first time. A bot run with default options clears it at 130 s and wins at 145 s; the gate's mid run reports no progress for 90 s. W1 is finding out why (wave pacing against the softlock window, or the boss standing live in the arena, #68). Not accepted until explained. |
+
+Every other stored regional game (20, of which 18 carried the #35 pattern) still passes with its second stage now really played; where the first mid run now loses a boss it used to skip (four seasons, drowned-archive), the balance pass softens it and the rerun wins, as it already did for clockwork-mouse. No stored game became unwinnable (class b): W1 is running the solver over every stored spec to confirm.

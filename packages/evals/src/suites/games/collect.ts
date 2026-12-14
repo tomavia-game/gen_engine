@@ -115,6 +115,18 @@ export function complexity(parts: { distinctAssets: number; distinctDecorSlots: 
   return parts.distinctAssets + parts.distinctDecorSlots + parts.entityKinds + Math.round(parts.decorPer1000Tiles);
 }
 
+/**
+ * World slots (ground and scenery) whose art came from similar games. The reuse note has no count for them, only
+ * its line ("Used the same ground and scenery art for 56 parts of the world.", reference/reuse.ts), so it is read from there.
+ */
+export function reusedWorld(lines: string[]): number {
+  for (const l of lines) {
+    const m = /for (\d+) parts? of the world/.exec(l);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
 export function collect(raw: GameRaw, m: Measured): ItemOutcome {
   const path = pathName(raw);
   const L = raw.repair?.ladder ?? raw.failure?.ladder;
@@ -230,6 +242,26 @@ export function collect(raw: GameRaw, m: Measured): ItemOutcome {
     if (s.open) flags.family = s.open.family;
   }
   if (typeof raw.axes?.genre === "string") flags.genre = raw.axes.genre;
+
+  // References: what the run was given and what the pipeline says it reused (refs.ts, output.reuse).
+  if (raw.references) {
+    flags.references = raw.references.mode;
+    metrics.refsLibrary = raw.references.library;
+    metrics.referencesOffered = raw.references.offered;
+    // A failed game returns no reuse note: it reports nothing here rather than a 0 that would read as "reused nothing".
+    const r = raw.references.reuse;
+    if (raw.ok) {
+      metrics.reuseGames = r?.games ?? 0;
+      metrics.reusedArt = r?.art ?? 0;
+      metrics.reusedWorldArt = reusedWorld(r?.lines ?? []);
+      metrics.reusedSprites = r?.sprites ?? 0;
+      metrics.setupsOffered = r?.combinations ?? 0;
+    }
+  }
+  if (raw.human) {
+    metrics.humanOk = raw.human.verdict === "ok" ? 1 : 0;
+    flags.humanVerdict = raw.human.verdict;
+  }
 
   const changes = notes.filter((n) => /^(changed|simplified to make it playable|changed to make every mission playable): /.test(n));
   const head = raw.ok && raw.spec

@@ -67,8 +67,13 @@ export function updateTopPlayer(g: Game): void {
   const ty = my * speed;
   const fx = tx !== 0 && (e.vx === 0 || sign(tx) === sign(e.vx)) && Math.abs(tx) >= Math.abs(e.vx);
   const fy = ty !== 0 && (e.vy === 0 || sign(ty) === sign(e.vy)) && Math.abs(ty) >= Math.abs(e.vy);
-  e.vx = approach(e.vx, tx, (fx ? accel : decel) * dt);
-  e.vy = approach(e.vy, ty, (fy ? accel : decel) * dt);
+  // A hit's knockback glides at full speed for its first moments (regional games only: the open
+  // world's movement and its recorded replays stay as they were), then stops as usual.
+  const knocked = !g.spec.open && P.hurtLock > FEEL.playerHurtLock - TOP.knockbackHold;
+  if (!knocked) {
+    e.vx = approach(e.vx, tx, (fx ? accel : decel) * dt);
+    e.vy = approach(e.vy, ty, (fy ? accel : decel) * dt);
+  }
   e.hits = moveBody(g.grid, null, e, e.vx * dt, e.vy * dt, 0);
   // #28: pushing straight into a corner the body only clips slides around it. Regional games
   // only: the open world's movement (and its recorded replays) stays as it was.

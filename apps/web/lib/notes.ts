@@ -78,7 +78,7 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
   {
     id: "changes",
     heading: "What we changed to make it playable",
-    lead: "The bots could not finish the game as planned, so the workshop changed it:",
+    lead: "The game differs from what you asked for in these ways:",
     tone: "changed",
     reads: "job.changes",
     more: (n) => `And ${n} more change${n === 1 ? "" : "s"} like these.`,
@@ -99,14 +99,14 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     from: (job) => job.reuse?.lines,
   },
   {
-    // Stream G: one plain line from the human playtest for the chosen difficulty (HumanReport.line).
-    // Not on Job yet; the report lives on the bundle (`GameBundle.human`).
+    // Stream G: one plain sentence from the human playtest for the chosen difficulty (Job.playtest.line,
+    // which the job runner takes from VerifyReport.human). Shown as written.
     id: "playtest",
     heading: "How it plays",
-    reads: "job.human.line (pending: stream G)",
+    reads: "job.playtest.line",
     from: (job) => {
-      const h = pending(job, "human") as { line?: unknown } | undefined;
-      return typeof h?.line === "string" ? [h.line] : undefined;
+      const line = job.playtest?.line?.trim();
+      return line ? [line] : undefined;
     },
   },
   {

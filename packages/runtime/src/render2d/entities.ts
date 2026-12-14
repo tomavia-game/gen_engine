@@ -21,6 +21,7 @@ import type { Camera } from "./camera";
 import type { TelegraphLayer } from "./telegraphs";
 import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
+import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -254,10 +255,12 @@ export class EntityLayer {
       g.e = e;
       if (tick !== g.tick) {
         // New sim tick: shift current to previous. Large jumps (teleports, respawns) snap.
-        const jump = Math.hypot(e.x - g.cx, e.y - g.cy) > 3;
-        g.px = jump ? e.x : g.cx;
-        g.py = jump ? e.y : g.cy;
-        g.pz = jump ? e.z : g.cz;
+        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
+        const n = ticksSince(g.tick, tick);
+        const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n, 3);
+        g.px = jump ? e.x : prevPose(g.cx, e.x, n);
+        g.py = jump ? e.y : prevPose(g.cy, e.y, n);
+        g.pz = jump ? e.z : prevPose(g.cz, e.z, n);
         g.cx = e.x;
         g.cy = e.y;
         g.cz = e.z;

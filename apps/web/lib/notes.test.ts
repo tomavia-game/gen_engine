@@ -10,7 +10,7 @@ const everything = {
   changes: ["A place was cut to make the game playable: Harbor Town."],
   revision: { gameId: "g1", n: 1, outcome: "published" as const, changes: ["The boss has a third phase now."] },
   reuse: { lines: ["Used art that worked in 2 similar games for 5 characters."], games: 2, art: 5, sprites: 0, combinations: 0 },
-  human: { line: "Playtested for a balanced game: the final boss took our average player 2 tries." },
+  playtest: { difficulty: "standard" as const, line: "Playtested for a balanced game: our average player beat Metastable on the second try." },
   visuals: { reachable: 87, matched: 61, derived: 26, generated: 0, missing: 0, items: [] },
   model: "savant" as const,
   cost: { usd: 0, tokensIn: 0, tokensOut: 0, images: 0, notes: ["No ANTHROPIC_API_KEY: plan role ran on x instead of y."] },
@@ -28,7 +28,7 @@ describe("jobNotes", () => {
     expect(groups.map((g) => g.id)).toEqual(NOTE_SOURCES.map((s) => s.id));
     expect(groups[0]).toMatchObject({ heading: "What we changed to make it playable", tone: "changed", lines: everything.changes });
     expect(groups[2]).toMatchObject({ heading: "Built on games like it", tone: "info" });
-    expect(groups[3]!.lines).toEqual([everything.human.line]);
+    expect(groups[3]!.lines).toEqual([everything.playtest.line]);
     expect(groups[5]!.lines).toHaveLength(2);
     expect(groups[5]!.lines.join(" ")).not.toMatch(/ANTHROPIC|role ran/);
   });
@@ -83,6 +83,6 @@ describe("jobNotes", () => {
   });
 
   it("ignores announced fields that are not in the expected shape", () => {
-    expect(jobNotes(job({ human: { line: 3 }, visuals: { reachable: 0, matched: 0, derived: 0, generated: 0, missing: 0, items: [] } }))).toEqual([]);
+    expect(jobNotes(job({ playtest: { difficulty: "standard", line: "  " }, visuals: { reachable: 0, matched: 0, derived: 0, generated: 0, missing: 0, items: [] } }))).toEqual([]);
   });
 });

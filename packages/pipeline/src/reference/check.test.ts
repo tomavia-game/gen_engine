@@ -97,3 +97,13 @@ describe("embedText", () => {
     expect(await withEmbedding(card, {}, { fetch: fakeFetch(() => ({}), 500).fetch })).toBe(card);
   });
 });
+
+describe("a library that does not answer", () => {
+  it("is treated as empty after the timeout: no pack, no embedding call", async () => {
+    let fetches = 0;
+    const host = referenceHost(() => new Promise<ReferenceCard[]>(() => {}));
+    const pack = await referenceCheck({ host, ...FIXTURE_REQUESTS.side_emberwake!, loadTimeoutMs: 20, fetch: (async () => (fetches++, Promise.reject(new Error("no")))) as unknown as typeof fetch });
+    expect(pack).toBeNull();
+    expect(fetches).toBe(0);
+  });
+});

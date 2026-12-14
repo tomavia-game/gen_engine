@@ -35,6 +35,18 @@ function repeatedActivate(g: Game, q: QuestData, ref: string): boolean {
   return false;
 }
 
+/** Items of `item` already handed in for deliver stages of this quest after the current one. */
+export function handedInLater(g: Game, q: QuestData, item: string): number {
+  if (!q.got) return 0;
+  const stages = def(g, q.id)?.stages ?? [];
+  let n = 0;
+  for (let i = q.stage + 1; i < stages.length; i++) {
+    const o = stages[i]!.objective;
+    if (o.type === "deliver" && o.ref === item) n += q.got[i] ?? 0;
+  }
+  return n;
+}
+
 function regionCleared(g: Game, region: string): boolean {
   let any = false;
   for (const id in g.world.areas) {
@@ -65,8 +77,9 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
       return (g.d.killsBy[o.ref] ?? 0) - q.base;
     },
   },
-  // What is held, plus what was gained and used up on the spot (armour, a heart, a blueprint: GameData.gained).
-  collect: { progress: (g, o) => (g.d.state.player.inventory[o.ref] ?? 0) + (g.d.gained?.[o.ref] ?? 0) },
+  // What is held, plus what was gained and used up on the spot (armour, a heart, a blueprint: GameData.gained),
+  // plus what was already handed in for a later deliver stage of this quest (tryDeliver takes early hand-ins).
+  collect: { progress: (g, o, q) => (g.d.state.player.inventory[o.ref] ?? 0) + (g.d.gained?.[o.ref] ?? 0) + handedInLater(g, q, o.ref) },
   talk: { progress: (g, o) => (g.d.talked.includes(o.ref) ? 1 : 0), goal: () => 1 },
   // Each deliver stage counts its own hand-ins (tryDeliver), so a second "bring one more" needs a second item.
   deliver: { progress: (_g, _o, q) => q.got?.[q.stage] ?? 0 },

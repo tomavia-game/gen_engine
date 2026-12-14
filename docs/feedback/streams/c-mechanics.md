@@ -89,13 +89,98 @@ The owner calls the mechanics of the live open-world game "Heat Run" janky and a
 
 ### Spend
 
-$0.00 of $5 (research uses the session's own web search; no paid model calls planned).
+$0.00 of $5. No paid model or image call was made: research used the session's own web search, everything else ran locally.
+
+### Evidence (rows of docs/feedback/ACCEPTANCE.md)
+
+- **2.2** (with B): sim side proven by `packages/sim/src/parity/destruction.test.ts` (11 tests: stages and their events, slower when smoking, fuse, blast falloff, push, chain reaction, the wreck that stays, removal out of sight, the cap, saves) and by `handling.ts` on Heat Run's bundle: after the blast the vehicle is "burnt wreck (solid)" with events `vehicle:wreck destruct:burning explosion destruct:wreck` (before: "nothing (entity removed)"). The browser replay after the deploy is B's and J's.
+- **2.3**: the table below (Heat Run) and `packages/sim/src/parity/driving.test.ts` (26 assertions; the value before and now for each is in "Parity results" below).
+- **2.4**: `docs/feedback/research/mechanics-reference.md`; each parity file cites the section its thresholds come from.
+
+### Parity results (what each family's tests found and what changed)
+
+Tests are in `packages/sim/src/parity/` (its README says which thresholds are measured reference values and which are chosen here). Totals on this branch: 8 files; every assertion passes, 1 is skipped and 13 are kept as todos with their measured value and the reason.
+
+**Driving** (`driving.test.ts`; sedan unless said; all bands chosen here, no measured source exists):
+
+| Behaviour | Band | Before | Now |
+|---|---|---|---|
+| Time to 50% of top speed as a share of time to 99% | 0.2 to 0.35 | 0.51 | 0.29 |
+| Time to 90% as a share of the kind's `accel` seconds | 0.6 to 1.2 | passes | 0.92 |
+| Coasting from top speed to a stop | 4 to 6 s | 2.4 s | 4.5 s |
+| Coast time against footbrake time | at least 3 times | 2.9 (distance) | 5.3 |
+| Footbrake against the time to reach 99% | at least 2.5 times faster | passes | 3.1 |
+| 30 degree glance at top speed: speed kept, heading | at least 0.6, within 10 degrees of the wall | 0.40, nose-in | about 0.85, 1.5 degrees |
+| 20 degree glance: damage, speed kept | none, at least 0.8 | not asserted | passes |
+| Yaw rate at top speed against its peak | 0.45 to 0.6 | 0.71 | 0.55 |
+| Handbrake turn from 60% of top speed: 45 degrees | within 1 s, losing at most 30% | not asserted | 0.25 s, 26% |
+| Tap on the rear quarter: the struck car turns | 60 to 120 degrees | 0 | about 64 |
+| A van turns from the same tap | under 0.6 of a car | 0 | about 0.4 |
+| Centred hit | under 5 degrees | 0 | 0 |
+| Ramming a parked twin at top speed: own damage | at least 5% of hit points | 0 | about 13% |
+| Traffic driving into a still player | no damage, no spin | passes | passes |
+| A scooter into a van: the van's speed change | under 25% | not asserted | about 18% |
+
+**Destruction** (`destruction.test.ts`): 11 tests, listed under Evidence 2.2.
+
+**Side view** (`side.test.ts`; measured sources for most bands): already inside the bands before this round: run to top speed 6 frames, stop 5, coyote time 6 frames, jump buffer 7, shortest hop 0.27 of a full jump, apex hang gravity 0.55, fall gravity 1.6 times rise, head corner correction, wall-jump lock 9 frames, dash 4.1 tiles in 11 frames. Changed: a dash that clips a ledge's lip pops onto it (`SIDE.dashLedgeSnap`); a wall jump works with the wall up to 0.2 tiles away (`SIDE.wallJumpReach`; reach 0.07 to 0.27 body widths). Built but off (`SIDE.ledgeSnap: 0`): catching a ledge the player falls just short of, because the guide-following bot then climbs somewhere it never leaves. Todos: the hang band is narrower than the reference (0.12 against 0.25 to 0.5; widening it raises the jump past `sideEnvelope`), terminal fall speed against jump speed (1.33 against 1.5 to 2.3; worldgen reads it).
+
+**Top view** (`top.test.ts`): already inside: walk to top speed 5 frames, stop 4, diagonals normalised, dodge 13 frames and invulnerable throughout, presses buffered 10 frames, 0.9 s of invulnerability after a hit. Changed: in regional games a hit now pushes the player clear (0.27 to 1.27 body widths, `TOP.knockbackHold`). Tried and taken back: the dodge cooldown at 0.55 s (convention 0.2 to 0.6): with the combat changes the open-world bot lost the survival reference game's finale on seed 4, so it is 0.7 as before and a todo. Todos: dodge length (5.7 body widths, longer than the reference, must not shrink), a vulnerable tail on the roll.
+
+**Combat** (`combat.test.ts`): changed: top-view guns with `facing` or `twin_stick` aim soft-lock within 20 degrees of the aim when the line of fire is clear (`FEEL.aimAssistDeg`; before, a shot 12 degrees off missed). Already inside: no gun startup, 5 to 13 shots a second, reloads 0.8 to 1.8 s that can start early, 2 to 4 pistol hits on an ordinary enemy, hit-stop 3 to 9 frames, melee startup 1 frame and whole swing 11 to 20, combo presses buffered, stagger 0.25 s.
+
+**Wanted level** (`wanted.test.ts`): changed: five stars clear in 90 s out of sight (was 92; `WANTED.escape[5]`). Already inside: heat only from seen crimes, arrest and no shooting at one star, more responders per star, pursuers spawn past every camera, the search circle, the garage. Todos, each would make the chase harder: three stars at once for hitting an officer, roadblocks, a car switch moving the search.
+
+**Bosses** (`boss.test.ts`): changed: a boss does no contact damage during its intro and its phase change (it hurt a player standing in it). Already inside: every telegraph at least 0.4 s at every speed tier, 1.0 s recovery, no pattern twice running, at most four minions, a telegraph-reading bot takes no hits. Skipped, for stream G: 0.8 s minimum on area warnings (0.425 s today at speed 5); every version made the bot miss the Emberwake boss's time budget.
+
+**Survival** (`survival.test.ts`): changed: each tool tier is at least 1.5 times faster than the one below (`BLOCKS.power` tiers 3 to 5), hunger lasts 8 to 20 minutes from full (was 5 to 15; `NEEDS.hungerSeconds`), dusk is announced 60 s ahead (was 30; `CLOCK.duskWarning`). Already inside: the right tool is 3.2 times faster than a bare hand, wrong-tier blocks never break, first tool in about 12 s, starving never kills, night is 37.5% of the cycle, no hostile spawns in light or near home.
+
+### Replay gate
+
+`scripts/replay-gate.sh` against `docs/feedback/replay/main-before.tsv`; verdicts in `docs/feedback/streams/c-mechanics/replay-after.tsv`. The compare output is in the Log below (latest run). What the runs taught:
+
+- The bots' paths are sensitive to any timing change: a stored game can flip between pass and fail with no fault in the change. Three such flips were traced to faults that exist on the round's opening code and show only on some paths:
+  1. A sealed room with a non-objective enemy left alive in it: the hunt goal reports "no walkable path" instead of clearing the room (flesh-b and flesh-c "make GTA", seed 9153). Reproduced on the opening code by playing the finale on its own. Stream K has it.
+  2. A hunt that walks into another region's entrance and then stands inside it (flesh-d "make minecraft", seed 9153, `gloom_den`). Stream K has it.
+  3. A vehicle boarded inside a lot ringed by posts: the bot drove at the same post, reversed straight back and repeated. Fixed here in the bot (`verify/src/dynamic/open/drive.ts`: from the second reverse in a row it comes forward to one side, and headway is not judged meanwhile). This was the one case where the handling change itself (more thrust off the line, less yaw) removed the luck the old path depended on.
+
+### Evidence for the design review's items (docs/feedback/reviews/design-review-1.md)
+
+- **Design review 14, motion in the browser**: `packages/runtime/scripts/motion-check.mjs` drives the real player in a headless browser (virtual 60 Hz, real key events) on Heat Run's bundle and the city fixture in the three cameras and the 2D fallback. Before and after tables: `c-mechanics/motion-before.md`, `motion-after.md`. Headline numbers on Heat Run: camera lag behind the car's heading in a full-lock turn, chase 98.6 to 12.6 degrees mean and first person 98.6 to 5.4; on a 50 Hz display 20 of 49 cruising frames repeated or skipped a sim step, now 0; frames per second in the slalom where the car's picture stepped by more than 10 degrees, chase 2.51 to 0; input reaches the sim and the drawn car in the same frame, before and after (no input fault found). Blind judging: `c-mechanics/motion-judging.md` (three judges: chase and first person 3 of 3 for the new build; overhead 0 of 3, two preferred the old fixed view with low confidence; 2D no visible difference). The pass or fail flow for the combined browser run: `scripts/heavy.sh --browser node packages/runtime/scripts/motion-check.mjs --flow --out DIR` (14 steps, about 30 s; 14 of 14 pass on this branch, and the 50 Hz and camera-lag steps fail on the code before it).
+- **Design review 9, stored games**: see "Replay gate".
+- **Design review 34, sources**: `packages/sim/src/parity/README.md` and the head of each parity file say which thresholds are measured and which are chosen here; the blocked pages were sent to the lead and are listed at the top of the research note.
 
 ### Measurements
 
-(Filled in from `handling.ts`: before on the round's opening commit, after on this branch.)
+Heat Run (`arhg8c3druvcv2ef`, its own spec, world and seed), `packages/verify/scripts/handling.ts`. Before is the round's opening code; after is this branch. Each cell is before → after.
+
+| Measure | rust_scooter | street_sedan | neon_viper | cargo_van | police_cruiser |
+|---|---|---|---|---|---|
+| time to 50% of top speed (s) | 0.8 → 0.55 | 1.12 → 0.77 | 0.92 → 0.62 | 1.7 → 1.17 | 1.1 → 0.77 |
+| time to 99% of top speed (s) | 1.6 → 1.92 | 2.18 → 2.63 | 1.78 → 2.15 | 3.37 → 4.08 | 2.18 → 2.63 |
+| coasting from top speed to a stop (s) | 1.75 → 3.27 | 2.4 → 4.5 | 2.23 → 4.22 | 3.3 → 6.12 | 2.42 → 4.53 |
+| coasting distance (tiles) | 12.59 → 19.34 | 19.42 → 29.83 | 34.9 → 53.62 | 16.48 → 25.3 | 24.28 → 37.3 |
+| stopping distance, footbrake (tiles) | 4.28 (same) | 6.64 (same) | 5.76 (same) | 6.29 (same) | 8.29 (same) |
+| turning circle radius at full throttle, 60 degree steer (tiles) | 3.03 → 3.44 | 5.61 → 6.41 | 11.24 → 12.79 | 5.48 → 6.29 | 7.08 → 8.02 |
+| head-on into a wall at top speed: hit points lost (%) | 27.5 (same) | 13.33 (same) | 50.5 (same) | 2.14 (same) | 18.67 (same) |
+| 30 degree glance along a wall, stick held: share of speed kept | 0.03 → 0.76 | 0.06 → 0.82 | 0 → 0.12 | 0.39 → 0.8 | 0.06 → 0.82 |
+| ... heading swung along the wall (degrees) | 0 → 27.28 | 0 → 28.41 | 0 → 23.3 | 0 → 28.99 | 0 → 28.41 |
+| ramming a parked twin at top speed: own hit points lost (%) | 0 → 27.5 | 0 → 13.33 | 0 → 50.5 | 0 → 2.14 | 0 → 18.67 |
+| fatal damage to blast (s) | 3.02 (same) | 3.02 (same) | 3.02 (same) | 3.02 (same) | 3.02 (same) |
+| what is left after the blast | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) | nothing (entity removed) → burnt wreck (solid) |
+
+Reading it: a car now gets off the line faster and takes longer over the last tenth (the reference shape: half the top speed in the first 20 to 35% of the time), rolls when the throttle is released instead of stopping in two seconds, turns less sharply at speed, slides along a wall it brushes instead of sticking nose-in, is damaged by the crashes its driver causes, and leaves a burnt wreck. Stopping distance, head-on damage and the fuse were already inside the reference ranges and are unchanged. The fast car (speed tier 5) still loses most of its speed and half its hit points on a 30 degree glance at its top speed: at 31 tiles per second the speed into the wall is itself a hard crash.
+
 
 ### Log
 
 - 2026-12-14: design written; research worker started.
+- Contract agreed with stream B and the lead: one derivation (`damageStage` in `destruction.ts`, thresholds in `VEHICLE.stage`), stages `intact, dented, smoking, burning, wreck`, `gone` only as an event value. B dropped its own thresholds.
+- Research note written (48 sources; its limits are stated at its top: most vehicle numbers are conventions, the platformer numbers are measured from source code).
+- Destruction landed (`12f3ef1`): stages, the `destruct` event, blast falloff, push and chain reaction, the wreck that stays. Sim, open-world bot, runtime tests and the acceptance run passed on it.
+- Driving landed (worker D, merged): `thrustAt` (front-loaded), rolling coast for the player's vehicle only (AI traffic keeps its engine braking so junction timing is unchanged), `turnRateAt` falling to `turnAtTop` of its peak, glancing wall hits (`glanceAngle`), spin from off-centre hits (`ai.spin`), and the player's car paying for the share of a crash its own motion brought. The bot needed no change. One recorded hash (`combat/look.test.ts`, city) was re-recorded on purpose: traffic drives with the new model.
+- Movement and combat workers merged (see "Parity results"). The top-view dodge cooldown was tried at 0.55 s and put back to 0.7: with the combat changes the bot lost the survival reference finale on seed 4.
+- Browser motion merged (worker P): `render3d/open/smooth.ts`, camera follow in `rig.ts` and `orbitCam.ts`, interpolation from the pose one tick back. Open question from the blind judging: from above, two of three judges preferred the old view that turns later; the overhead follow (`MOTION.follow.overhead`, 0.15 s) is the knob.
+- Two faults handed to stream B's `draw()`: the view hysteresis hook (`dirFrame(c.dir, camYaw, c.view)`; C adds the line once B's drawing work is on the integration branch) and the wreck's apparent heading (B fixed it: the burnt body uses the car's own directional frames).
+- Decisions after review: the driven vehicle takes `VEHICLE.spinPlayer` (0.4) of a spin, so the player's tap turns the other car more than their own; smoking AI vehicles are slower too (`damageTop`); the crash event carries `other`, `dmg` and, for vehicle pairs, `nx, ny` (a wall hit has no direction yet).
 

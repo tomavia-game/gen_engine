@@ -27,6 +27,7 @@ import type { LightLayer } from "../lighting";
 import { vehiclePaint, vehicleTrim } from "./looks";
 import type { VehInfo, VehSink } from "./vehfx";
 import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, emitOnTime, fullFxSet, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
+import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -65,6 +66,8 @@ interface Gfx {
   /** Fading out after the sim took the husk away (seconds left), or -1. */
   fade: number;
   acc: { smoke: number; flame: number; spark: number };
+  /** The heading drawn last frame; undefined snaps (a new vehicle, a teleport). */
+  hd?: number;
 }
 
 export interface VehicleArt {
@@ -111,10 +114,13 @@ export class VehicleLayer {
       }
       g.seen = true;
       if (tick !== g.tick) {
-        const jump = Math.hypot(e.x - g.cx, e.y - g.cy) > 4;
-        g.px = jump ? e.x : g.cx;
-        g.py = jump ? e.y : g.cy;
-        g.pd = jump ? e.dir : g.cd;
+        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
+        const n = g.tick < 0 ? 1 : ticksSince(g.tick, tick);
+        const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n);
+        g.px = jump ? e.x : prevPose(g.cx, e.x, n);
+        g.py = jump ? e.y : prevPose(g.cy, e.y, n);
+        g.pd = jump ? e.dir : prevAngle(g.cd, e.dir, n);
+        if (jump) g.hd = undefined;
         g.cx = e.x;
         g.cy = e.y;
         g.cd = e.dir;
@@ -125,7 +131,8 @@ export class VehicleLayer {
       if (key !== g.key) this.applyArt(g, e);
       const x = g.px + (g.cx - g.px) * alpha;
       const y = g.py + (g.cy - g.py) * alpha;
-      const d = g.pd + angleDelta(g.pd, g.cd) * alpha;
+      // The drawn heading turns no faster than MOTION.maxDrawnTurn: a wall glance swings, never snaps.
+      const d = (g.hd = limitTurn(g.hd, g.pd + angleDelta(g.pd, g.cd) * alpha, ((MOTION.maxDrawnTurn * Math.PI) / 180) * dt));
       g.root.position.set(x * T, y * T);
       g.root.zIndex = y * T + 1;
       g.body.rotation = g.upright ? 0 : d;
@@ -364,6 +371,12 @@ export class VehicleLayer {
     const sp = emitOnTime(g.acc.spark, s.sparks * k, dt);
     g.acc.spark = sp.acc;
     for (let i = 0; i < sp.n; i++) out.sparks(x + fx * half * 0.6, y + fy * half * 0.6, 0xffb050, 3, 4);
+  }
+
+  /** Where a vehicle was drawn last frame (tiles, radians), or null. */
+  pose(id: number): { x: number; y: number; dir: number } | null {
+    const g = this.gfx.get(id);
+    return g ? { x: g.root.position.x / T, y: g.root.position.y / T, dir: g.body.rotation } : null;
   }
 
   get count(): number {

@@ -78,6 +78,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
 | Open world | `open/systems.ts` (seam), `open/impls.ts`, `open/register.ts`, `open/core/*` (S1: streaming, districts, clock, ambient, map, respawn, saves); other systems in `open/<system>/` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
+| Parity | `parity/*.test.ts`: the reference behaviours of shipped games (docs/feedback/research/mechanics-reference.md) as assertions, one file per mechanic family, each with its thresholds in an exported table at the top |
 
 Every vocabulary id is implemented through a table keyed by id, which the
 coverage test (`coverage.test.ts`) checks against `vocab.ts`:
@@ -181,15 +182,30 @@ already rotated them by the camera yaw), so keyboard, stick and touch all drive 
 no separate throttle; Dash is the handbrake (a gallop on mounts), Jump the horn
 (toggles the siren on vehicles with one), Interact gets out. `steer(g, v, input)`
 turns the heading toward the direction at `turnRateAt(stats, speedShare)` (a pivot
-share at a standstill, peaking at low speed, about 0.75 at top speed, so the turning
-radius grows with speed), accelerates toward `top * magnitude`, slows by itself for
-stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then reverses
-(`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
+share at a standstill, peaking at `VEHICLE.turnPeakShare` of top speed, then falling
+to `turnAtTop` of the peak at top speed, so a car is nimble in town and calm at
+speed; the handbrake skips that fall-off and turns `handbrakeYaw` times faster),
+accelerates toward `top * magnitude` with front-loaded thrust (`thrustAt`: strong off
+the line, tapering near the top, `thrustPeak`/`thrustExp`/`thrustFloor`), slows by
+itself for stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then
+reverses (`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
 behind, and removes `grip` (handling tier times the kind's `slide`) of the sideways
-velocity per second, a quarter of it with the handbrake. `integrate(g, v)` sweeps
-the collider against the tiles the kind may not enter (`kinds.ts`: wheels stop at
-water, Low tiles, pits and hazards; mounts hop Low; boats need water; hover crosses
-water) and returns the wall impact speed.
+velocity per second, a quarter of it with the handbrake or while spinning. With the
+stick let go the player's vehicle rolls (`DriveInput.roll`: drag `rollDrag` of the
+kind's `coast`, strong at speed and `rollFloor` of it near a stop, about 4.5 s from a
+car's top speed); easing off with the stick still pushed, AI drivers and driverless
+vehicles keep the full `coast`, so traffic and route timing are unchanged.
+`integrate(g, v)` sweeps the collider against the tiles the kind may not enter
+(`kinds.ts`: wheels stop at water, Low tiles, pits and hazards; mounts hop Low; boats
+need water; hover crosses water) and returns the wall impact speed (the speed into the
+wall). A contact on one axis under `VEHICLE.glanceAngle` between the velocity and the
+wall is a glance: the speed into the wall is removed, the speed along it loses only
+`glanceFriction` times that, and the heading swings `glanceAlign` of the way along the
+wall each tick of contact (when it points within 60 degrees of the wall's line), so a
+car scraping a wall slides along it instead of grinding nose-in. Steeper hits and
+corners stop the car with a 0.2 bounce as before. A spin (`v.ai.spin`, rad/s, saved)
+from an off-centre vehicle hit turns the heading each tick and decays by `spinDamp`
+per second; AI drivers steer out of it with their normal steering.
 
 Per kind (sedan-like tiers 3/3/3 unless noted; numbers from `VEHICLE`):
 
@@ -221,7 +237,15 @@ an explosion or a position injection gets the player out at once.
 
 **Contacts** (`collide.ts`, in the `world` hook after everyone moved). Vehicle pairs
 separate and exchange momentum by mass; each takes `crashDamage` per tile/s of
-closing speed over `crashSpeed`, scaled by the other's mass. Walkers are shoved out
+closing speed over `crashSpeed`, scaled by the other's mass. The impulse also spins
+each vehicle by its lever about the centre: the contact point (between the faces,
+mid-overlap across them) measured along the vehicle's drawn length and width, over
+the moment of inertia of its drawn box, times `VEHICLE.spinGain` (capped at
+`spinMax`): a side tap on a car's rear quarter turns it round, a centred hit turns no
+one, a van turns far less than a car. The player's vehicle takes damage and spin only
+from the part of the closing speed its own motion brought, unless the other vehicle
+is the player's or inside an armed ram window: ramming a parked car hurts the
+player's car, traffic driving into a still player does nothing to them. Walkers are shoved out
 (a wedged walker stops the vehicle instead); above `ramSpeed` they take `ramDamage`
 per tile/s. Fairness in code: an AI vehicle hurts the player (on foot or the
 vehicle they drive) only inside the `e.armedT` window that a completed ram telegraph
@@ -597,9 +621,30 @@ Numbers from `tuning.ts` are used as is (`SIDE`, `TOP`, tier tables, `FAIR`).
 Everything else lives in `feel.ts` (`FEEL`): buffers, combo window, lunge,
 arcs, hit-stop and shake amounts, spawn grace, stagger, perfect block window.
 `g.hitstop(ticks)`, `g.shake(tiles)`, `g.slowMo(scale, seconds)` emit the
-matching events. In the top view (regional games only) a body pushing straight
+matching events. Top-view aim in the `facing` and `twin_stick` modes has a soft
+lock (`softLock` in `combat/aim.ts`): an attack aimed within `FEEL.aimAssistDeg`
+of a hostile in sight and in range goes to the one nearest the aim line, unless
+the aim line already meets something the attack can hit (an enemy, a hittable
+object such as a pylon, a vehicle, a passer-by). Side view keeps its eight-way
+aim, `auto` already locks, and the chase and first-person cameras use
+`CAMERA.assist` (`lookAim`). In the top view (regional games only) a body pushing straight
 into a corner it only clips, by up to `FEEL.cornerSlide`, slides round it
 instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum camera displacement.
+
+Movement forgiveness, side view (`player/side.ts`, numbers in `SIDE`): coyote time and the jump
+buffer; apex hang (lower gravity near the top while jump is held) and a heavier fall; a ceiling
+corner the head clips by up to `cornerCorrection` is slid round; a dash that clips a ledge's lip by up
+to `dashLedgeSnap` pops onto it (`snapOntoLedge`); the same step-up for a fall a few pixels short of a
+ledge (`ledgeSnap`) is implemented but set to 0 until the verify bot drops through one-way platforms to
+reach a boss below it; a wall jump fires up to `wallJumpReach` off the wall. None
+of these change `sideEnvelope`: they only add reach on top of what the generator assumes. Top view
+(`player/top.ts`, `TOP`): dodge cooldown `TOP.dashCooldown`; in regional games a hit's knockback keeps
+its speed for `TOP.knockbackHold` so it carries the player about a body width clear.
+
+Parity tests (`src/parity/`) drive the controllers with scripted input and hold each measured
+behaviour to a range in `parity/reference.ts`, taken from
+`docs/feedback/research/mechanics-reference.md`; behaviours that would change `sideEnvelope`, shorten
+the dodge or move what the bots plan with are `it.todo`s that state the measured value.
 
 ## Fairness (enforced in code)
 
@@ -612,7 +657,8 @@ instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum cam
   warning per archetype). So an attack cannot exist without a completed tell.
 - Enemy projectile speed is capped by `fairShotSpeed` (`FAIR.maxProjectileSpeedRatio`).
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
-  via `spawnMinion`, phase transitions clear the boss's projectiles.
+  via `spawnMinion`, phase transitions clear the boss's projectiles, and during
+  the intro and a phase transition the boss's body does no contact damage.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype
@@ -747,8 +793,16 @@ phase 1 when the fight starts.
   is already satisfied completes as soon as it becomes active. `collect`
   counts what is held when evaluated, plus what was gained and used up on the
   spot (armour that is worn, a heart, a blueprint: `GameData.gained`, written by
-  `giveItem` for items that never enter the inventory); once a stage completes
-  it never reverts. `activate` counts uses by object id and by type
+  `giveItem` for items that never enter the inventory), plus copies already
+  handed in for a later `deliver` stage of the same quest and item (a player
+  may hand over early what a later stage asks for: `tryDeliver`); once a stage
+  completes it never reverts. A conversation's `advance_quest` (a node's or a
+  choice's `do`) completes only the stage that was current when the
+  conversation opened (noted in `GameData.dialogue.at` before talking and
+  hand-ins run; a quest started in the conversation counts from stage 0), so a
+  greeting from the person a talk stage names passes that stage once, and it
+  never completes a `defeat`, `survive`, `defend` or `clear` stage. Rules,
+  stage `then` lists and rewards run `advance_quest` unchanged. `activate` counts uses by object id and by type
   (`g.d.used`). Every object the player can use counts: a switch, plate or
   torch as before, and also a chest opened, a sign read, a door unlocked with
   its key, a portal taken, a campfire rested at, a checkpoint touched (it has

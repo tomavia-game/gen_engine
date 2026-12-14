@@ -17,7 +17,7 @@
  * lessons; or PIPELINE_TELEMETRY=0) the block is "" and every request is byte-identical to
  * before; `elements/identity.test.ts` and `lessons.seam.test.ts` hold that.
  */
-import { LESSON_CAUSES, LESSON_LENGTHS, isLessonSubject, parseLessons, type Lesson, type PipelineHost, type TelemetryKind } from "@gen/spec";
+import { LESSON_CAUSES, LESSON_LENGTHS, TELEMETRY_LIMITS, isLessonSubject, parseLessons, type Lesson, type PipelineHost, type TelemetryKind } from "@gen/spec";
 
 /** Lessons shown to one game's design stages. */
 export const LESSONS_PER_GAME = 6;
@@ -27,7 +27,7 @@ export const LESSONS_PER_GAME = 6;
  */
 export const LESSONS_MAX_CHARS = 1600;
 /** A lesson needs at least this many sessions and games behind it. */
-export const LESSON_FLOORS = { sessions: 30, games: 3 } as const;
+export const LESSON_FLOORS = { sessions: 30, games: TELEMETRY_LIMITS.minGamesForConfidence } as const;
 export const LESSON_TEXT_MAX = 240;
 /** Letters, digits, space and a few punctuation marks: no newline, no markup, no quotes that open a block. */
 export const LESSON_TEXT_RE = /^[A-Za-z0-9 ,.%()\-:;']+$/;

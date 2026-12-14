@@ -25,6 +25,7 @@ import { damage, hurtPlayer } from "../../combat/damage";
 import { startTell, clearTells } from "../../ai/helpers";
 import { memory } from "../../area";
 import { moveBody } from "../../world/collide";
+import { clamp } from "../../math";
 import { cache as coreCache } from "../core/data";
 import { moveVehicle } from "./drive";
 import { statsOf, wrecked, wrecking } from "./entity";
@@ -244,11 +245,12 @@ export function removeVehicle(g: Game, v: Entity): void {
  * A vehicle hit a wall (other null) or another vehicle at `speed` (the closing speed
  * along the contact normal). Damages it above VEHICLE.crashSpeed.
  */
-export function onImpact(g: Game, v: Entity, other: Entity | null, speed: number, hurt = true): void {
+export function onImpact(g: Game, v: Entity, other: Entity | null, speed: number, hurt = true, nx?: number, ny?: number): void {
   if (speed <= VEHICLE.crashSpeed * 0.5) return;
   const mine = vdata(g).drive === v.id;
   if (speed > VEHICLE.crashSpeed) {
-    crashEvent(g, v, speed);
+    const dmg = hurt && v.alive && !v.gone && !wrecking(v) ? Math.max(1, Math.round(VEHICLE.crashDamage * (speed - VEHICLE.crashSpeed))) : 0;
+    crashEvent(g, v, speed, other?.id ?? 0, dmg, nx, ny);
     if (mine) g.shake(Math.min(0.6, 0.1 + (speed - VEHICLE.crashSpeed) * 0.03));
     if (hurt) damageVehicle(g, v, VEHICLE.crashDamage * (speed - VEHICLE.crashSpeed), other?.id ?? 0, "crash");
     if (mine && statsOf(g, v).impl.throws && speed > VEHICLE.throwSpeed && !v.gone) throwRider(g, v, speed);
@@ -310,19 +312,75 @@ function vehiclePair(g: Game, a: Entity, b: Entity): void {
   shove(g, a, -pen.nx * ka, -pen.ny * ka);
   shove(g, b, pen.nx * kb, pen.ny * kb);
   // Closing speed along the normal.
-  const vn = (a.vx - b.vx) * pen.nx + (a.vy - b.vy) * pen.ny;
+  const va = a.vx * pen.nx + a.vy * pen.ny;
+  const vb = -(b.vx * pen.nx + b.vy * pen.ny);
+  const vn = va + vb;
   if (vn <= 0) return;
   const j = (1.25 * vn) / inv;
   a.vx -= (j / ma) * pen.nx;
   a.vy -= (j / ma) * pen.ny;
   b.vx += (j / mb) * pen.nx;
   b.vy += (j / mb) * pen.ny;
-  // Damage: each takes the crash in proportion to the other's mass; an unarmed AI cannot hurt the player's vehicle.
+  // Damage: each takes the crash in proportion to the other's mass. An unarmed AI (or a parked vehicle) cannot
+  // hurt the player's vehicle: the player's car takes only the part of the closing speed its own motion brought.
   const drive = vdata(g).drive;
   const fa = (2 * mb) / (ma + mb);
   const fb = (2 * ma) / (ma + mb);
-  onImpact(g, a, b, vn * fa, !(a.id === drive && aiCannotHurt(b)));
-  onImpact(g, b, a, vn * fb, !(b.id === drive && aiCannotHurt(a)));
+  const ownA = clamp(va, 0, vn) / vn;
+  const ownB = clamp(vb, 0, vn) / vn;
+  const shareA = a.id === drive && aiCannotHurt(b) ? ownA : 1;
+  const shareB = b.id === drive && aiCannotHurt(a) ? ownB : 1;
+  // Spin: the impulse at the contact point turns each vehicle by its lever about the centre.
+  const c = contactPoint(a, b, pen);
+  spinFrom(g, a, c, -pen.nx * j * shareA, -pen.ny * j * shareA);
+  spinFrom(g, b, c, pen.nx * j * shareB, pen.ny * j * shareB);
+  impactShare(g, a, b, vn * fa, shareA, pen.nx, pen.ny);
+  impactShare(g, b, a, vn * fb, shareB, -pen.nx, -pen.ny);
+}
+
+/** Crash damage for `share` of the impact speed: a share below 1 means the rest of the impact may not hurt `v`. */
+function impactShare(g: Game, v: Entity, other: Entity, speed: number, share: number, nx: number, ny: number): void {
+  if (share >= 1) onImpact(g, v, other, speed, true, nx, ny);
+  else if (speed * share > VEHICLE.crashSpeed) onImpact(g, v, other, speed * share, true, nx, ny);
+  else onImpact(g, v, other, speed, false, nx, ny);
+}
+
+/** Where two overlapping squares touch: between their faces along the normal, mid-overlap across it. */
+function contactPoint(a: Entity, b: Entity, pen: { nx: number; ny: number }): { x: number; y: number } {
+  if (pen.nx !== 0) {
+    const y0 = Math.max(a.y - a.h / 2, b.y - b.h / 2);
+    const y1 = Math.min(a.y + a.h / 2, b.y + b.h / 2);
+    return { x: (a.x + (pen.nx * a.w) / 2 + b.x - (pen.nx * b.w) / 2) / 2, y: (y0 + y1) / 2 };
+  }
+  const x0 = Math.max(a.x - a.w / 2, b.x - b.w / 2);
+  const x1 = Math.min(a.x + a.w / 2, b.x + b.w / 2);
+  return { x: (x0 + x1) / 2, y: (a.y + (pen.ny * a.h) / 2 + b.y - (pen.ny * b.h) / 2) / 2 };
+}
+
+/**
+ * Add the spin of impulse (jx, jy) applied at point c to vehicle v: the lever is the contact's offset from the
+ * centre, measured along the vehicle's drawn length and width (so a hit near the tail of a long car turns it
+ * more than one near its middle), over the moment of inertia of its drawn box. Kept on `v.ai.spin` (rad/s,
+ * saved), turned and damped in steer().
+ */
+function spinFrom(g: Game, v: Entity, c: { x: number; y: number }, jx: number, jy: number): void {
+  if (jx === 0 && jy === 0) return;
+  const st = statsOf(g, v);
+  const hx = Math.cos(v.dir);
+  const hy = Math.sin(v.dir);
+  const rx = c.x - v.x;
+  const ry = c.y - v.y;
+  const ra = clamp(rx * hx + ry * hy, -st.len / 2, st.len / 2);
+  const rc = clamp(-rx * hy + ry * hx, -st.wid / 2, st.wid / 2);
+  const lx = ra * hx - rc * hy;
+  const ly = ra * hy + rc * hx;
+  const torque = lx * jy - ly * jx;
+  const inertia = (st.mass * (st.len * st.len + st.wid * st.wid)) / 12;
+  // The vehicle the player drives is turned less: a tap should spin the other car, not cost the player the road.
+  const gain = VEHICLE.spinGain * (vdata(g).drive === v.id ? VEHICLE.spinPlayer : 1);
+  const w = ((v.ai.spin as number | undefined) ?? 0) + (gain * torque) / inertia;
+  if (Math.abs(w) < 0.05) return;
+  v.ai.spin = clamp(w, -VEHICLE.spinMax, VEHICLE.spinMax);
 }
 
 /** An AI vehicle outside a ram window (or any traffic) may not hurt the player or their vehicle. */
