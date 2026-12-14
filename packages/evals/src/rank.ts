@@ -12,15 +12,18 @@
  * 3. Inside the set, a run is left unranked, with the reason, when the metric's unit is dollars and its price is an
  *    estimate (`usdEstimated`); when its subject is in the metric's `notRankedFor` (the reason is `notRankedWhy`);
  *    or when it was measured on another set of items than the reference (below).
- *    Items: the metric's reference item set is that of the newest run in the set that reports the metric and has
- *    none of the two reasons before (the reference run of step 2 when it qualifies). A run whose `Stat.itemsKey` differs is not ranked; a Stat without an
- *    `itemsKey` (a file written before it) is an unknown item set, ranked only beside other Stats without one.
+ *    Items: among the runs in the set that report the metric and have none of the two reasons before, the reference
+ *    item set is the one most runs share, then the one with more items, then the one of the newest run. A run whose
+ *    `Stat.itemsKey` differs is not ranked; a Stat without an `itemsKey` (a file written before it) is an unknown
+ *    item set, ranked only beside other Stats without one.
  * 4. A run is ranked on the metric only when at least three repetitions reported it
  *    (`Stat.reps >= 3`): one or two repetitions say too little about how much a model varies.
  * 5. Ranked runs are ordered by mean in the metric's direction. A row ties with the row above it when
  *    their spreads across repetitions ([repMin, repMax]) overlap, and then shares its rank. Ties chain
  *    down the list in this simple way: if B ties A and C ties B, all three share A's rank even when the
  *    spreads of A and C do not overlap. The next untied row takes its position ("1, =1, 3").
+ * 6. A rank needs something to be ranked against: when only one run is left after steps 2 to 4, it is listed as
+ *    not ranked ("nothing to rank it against on the same items") and no value is "best".
  */
 import type { MetricDef, Stat } from "./record";
 
@@ -36,6 +39,7 @@ export const UNRANKED = {
   direction: "this measure is shown, not ranked",
   items: "measured on a different set of items",
   estimate: "its price is an estimate",
+  alone: "nothing to rank it against on the same items",
 } as const;
 /** One of `UNRANKED`, or a metric's own `notRankedWhy`. */
 export type UnrankedReason = (typeof UNRANKED)[keyof typeof UNRANKED] | (string & {});
@@ -153,6 +157,7 @@ export function rankMetric<T extends RankEntry>(entries: T[], metric: RankMetric
     if (reason) unranked.push({ entry, stat, reason });
     else inSet.push({ entry, stat });
   }
+  if (inSet.length === 1) unranked.push({ ...inSet.pop()!, reason: UNRANKED.alone });
   inSet.sort(order);
   unranked.sort(order);
   const ranked: Ranked<T>[] = [];

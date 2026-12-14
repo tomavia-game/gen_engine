@@ -37,7 +37,13 @@ function worldHash(json: string): string {
   return h.toString(16).padStart(8, "0");
 }
 
-/** A deliberate change to the islands generator updates this; an accidental one fails here. */
+/**
+ * A deliberate change to the islands generator updates this; an accidental one fails here.
+ * a2e2b733 -> 7b7da699 (2026-12-14, Milestone 2 review, islands M1): a boat or hover vehicle could sail round every
+ * gate, so locked islands always get shore walls (before: only when the player can swim), channel tiles beside a
+ * crossing's road on a locked island are rock, river and lake mouths of a locked island are walled, and a gate
+ * covers every row of the gated half of its bridge. Land worlds are not touched (their two golden hashes did not move).
+ */
 const GOLDEN = { spec: "open_sundered_vale", seed: 1, hash: "7b7da699" };
 
 /** Components of walkable tiles, 4-connected, through tiles `pass` allows; component id per tile (-1 none). */

@@ -2,6 +2,8 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
   PROFILE_FOR,
+  TEST_PLAYER,
+  TEST_PLAYER_NOTE,
   libraryUnreadReuse,
   referenceCheckNote,
   type ReferenceCheckSummary,
@@ -86,7 +88,8 @@ const FAKE_EASY = /\b(easy|relaxing|cosy|cozy|for (a |my )?(kid|child))\b/i;
 
 const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
 const LEVEL_WORD: Record<Difficulty, string> = { relaxed: "relaxed", standard: "balanced", tough: "tough" };
-const PLAYER_WORD: Record<Difficulty, string> = { relaxed: "our newcomer", standard: "our average player", tough: "our practised player" };
+/** Who played, in the engine's own words (TEST_PLAYER in @gen/spec, one source for the engine's line and this stand-in), with what a test player is said once. */
+const playerWord = (d: Difficulty) => `our ${TEST_PLAYER[PROFILE_FOR[d]]}, ${TEST_PLAYER_NOTE},`;
 
 /**
  * A stand-in for what the human stage of verification reports (VerifyReport.human), so the bundle, the
@@ -97,8 +100,8 @@ export function fakeHumanReport(spec: GameSpec): HumanReport {
   const boss = spec.bosses[spec.bosses.length - 1];
   const tries = difficulty === "relaxed" ? 1 : difficulty === "standard" ? 2 : 3;
   const line = boss
-    ? `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} beat ${boss.name} on the ${["first", "second", "third"][tries - 1]} try and finished in about ${spec.meta.minutes} minutes.`
-    : `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} finished in about ${spec.meta.minutes} minutes.`;
+    ? `Playtested for a ${LEVEL_WORD[difficulty]} game: ${playerWord(difficulty)} beat ${boss.name} on the ${["first", "second", "third"][tries - 1]} try and finished in about ${spec.meta.minutes} minutes.`
+    : `Playtested for a ${LEVEL_WORD[difficulty]} game: ${playerWord(difficulty)} finished in about ${spec.meta.minutes} minutes.`;
   return {
     version: 1, difficulty, profile: PROFILE_FOR[difficulty], seeds: 3,
     bosses: boss ? [{ ref: boss.id, tries, wonShare: 1, firstTryShare: tries === 1 ? 1 : 0, seconds: 60, hpLostPct: 50, verdict: "ok" }] : [],

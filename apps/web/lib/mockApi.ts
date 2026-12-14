@@ -38,7 +38,7 @@
  * (409 `revision_running`), REVISION_LIMITS.attemptsPerDay requests a day (429). GET /games/:id
  * returns `revisions` only with the edit token in `x-edit-token`.
  */
-import { PLAN_LIMITS, REVISION_LIMITS, revisionCounts, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec, type Difficulty } from "@gen/spec";
+import { PLAN_LIMITS, PROFILE_FOR, REVISION_LIMITS, TEST_PLAYER, TEST_PLAYER_NOTE, revisionCounts, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec, type Difficulty } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -274,7 +274,8 @@ const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
 /** What the human stage of verification would say, as the server's fixture pipeline words it. */
 export function mockPlaytestLine(difficulty: Difficulty, boss: string | undefined): string {
   const level = { relaxed: "relaxed", standard: "balanced", tough: "tough" }[difficulty];
-  const who = { relaxed: "our newcomer", standard: "our average player", tough: "our practised player" }[difficulty];
+  // The engine's own words for who played (TEST_PLAYER in @gen/spec), with what a test player is said once.
+  const who = `our ${TEST_PLAYER[PROFILE_FOR[difficulty]]}, ${TEST_PLAYER_NOTE},`;
   const tries = { relaxed: "first", standard: "second", tough: "third" }[difficulty];
   return boss ? `Playtested for a ${level} game: ${who} beat ${boss} on the ${tries} try.` : `Playtested for a ${level} game: ${who} finished it.`;
 }

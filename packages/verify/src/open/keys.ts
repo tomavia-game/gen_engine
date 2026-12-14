@@ -71,9 +71,18 @@ export function checkKeys(ctx: Ctx): void {
       ctx.add("open.key_early", `objects[${i}].item`, `${spec.objects[i]!.name || spec.objects[i]!.id} holds ${k.item}, which mission ${k.quest} hands out; it can be had before that mission and opens its way early.`,
         `Shut the object until ${k.quest} is done (gate { kind: "quest", ref: "${k.quest}" }), or give it something else.`);
     }
-    const others = [...k.shops.map((s) => `the shop of ${s}`), ...k.drops.map((d) => `${d}'s drop`)];
-    if (others.length) {
-      ctx.add("open.key_early", "", `${k.item}, which mission ${k.quest} hands out, can also be had from ${others.join(", ")}, before that mission.`, `Leave the mission as its only source.`);
+    // One issue per source, each with a path that names it: a path of "" would let one known entry of a stored
+    // game (VerifyOptions.known, keys code|path) cover every such issue of that game.
+    for (const id of k.shops) {
+      const ni = spec.npcs.findIndex((n) => n.id === id);
+      const si = spec.npcs[ni]!.shop.findIndex((x) => x.item === k.item);
+      ctx.add("open.key_early", `npcs[${ni}].shop[${si}].item`, `${k.item}, which mission ${k.quest} hands out, can also be bought from ${id}, before that mission.`, `Leave the mission as its only source.`);
+    }
+    for (const id of k.drops) {
+      const ei = spec.enemies.findIndex((e) => e.id === id);
+      const bi = spec.bosses.findIndex((e) => e.id === id);
+      const path = ei >= 0 ? `enemies[${ei}].drops` : `bosses[${bi}].drops`;
+      ctx.add("open.key_early", path, `${k.item}, which mission ${k.quest} hands out, also drops from ${id}, before that mission.`, `Leave the mission as its only source.`);
     }
   }
 }
