@@ -4,6 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
+import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
@@ -75,6 +76,11 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
   const job = await storage.getJob(jobId);
   if (!job) {
     console.error(`[gen/server] runJob: job ${jobId} not found`);
+    return;
+  }
+  // A revision of a finished game (jobs/revise.ts); every other job goes on exactly as before.
+  if (job.status === "running" && job.revision) {
+    await runRevisionJob(job, deps);
     return;
   }
   if (job.status !== "running" || !job.gameId || !job.editTokenHash) {

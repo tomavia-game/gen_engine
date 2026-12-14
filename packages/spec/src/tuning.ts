@@ -139,6 +139,26 @@ export const DIFFICULTY_SETTING = {
   tough: { enemyHp: 1.2, enemyDamage: 1.3, playerHp: 0.9 },
 } as const;
 
+/**
+ * Revising a game (revision.ts): "make the boss easier" and the like. Auto-balance pulls
+ * every boss fight back into its target window whatever its tiers, so a boss made easier
+ * or harder by a revision keeps a bias on top of the multipliers auto-balance found:
+ * per step, boss health and damage are scaled by these factors, and the product stays
+ * inside the bounds auto-balance itself steers within. The revision pipeline confirms
+ * with one more playtest that the bot still wins, and backs a harder bias off when not.
+ */
+export const REVISION_BALANCE = {
+  /** Per step easier: boss health and damage multipliers. */
+  easier: { hp: 0.8, damage: 0.75 },
+  /** Per step harder. */
+  harder: { hp: 1.2, damage: 1.25 },
+  /** Bounds of a boss's final multipliers (auto-balance times the bias), as steerBoss clamps them. */
+  hp: [0.15, 6],
+  damage: [0.1, 4],
+  /** Region difficulty (1..10) moved per step. */
+  regionStep: 1,
+} as const;
+
 /* ------------------------------------------------------------ human model */
 
 /**
