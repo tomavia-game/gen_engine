@@ -16,7 +16,8 @@ import { playthrough } from "../playtest";
 import { planHints } from "../shared";
 import { humanFight } from "./fight";
 
-const raw = JSON.parse(readFileSync(new URL("./fixtures/scarecrow-arena.json", import.meta.url), "utf8")) as { spec: unknown };
+// The fixture is stream L's (held-boss.test.ts): the spec itself.
+const raw = { spec: JSON.parse(readFileSync(new URL("./fixtures/scarecrow-arena.json", import.meta.url), "utf8")) as unknown };
 const REF = "harvest_moon_stag";
 
 describe("a boss that wakes only after its arena's waves (the scarecrow arena)", () => {
