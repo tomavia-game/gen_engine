@@ -355,6 +355,8 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   if (/\boldfault\b/i.test(p)) {
     return {
       outcome: "unsupported", areas: ["places"], changes: [], cost: cost(usd), worked: true, preexisting: true, stats: { ms: 1, editCalls: 1, ladder: "repair" },
+      // As the real pipeline's record of a revision (revise/run.ts revisionRecord), which the server keeps for operators.
+      record: { notes: ["fake pipeline: oldfault"], revision: { outcome: "unsupported", path: "sections", outside: [{ path: "quests{q}.stages" }] } },
       reason: "The engine's checks would also change parts of this game you did not ask about, because of a fault it already had, so we did not make the change. Your game is unchanged.",
       suggestions: ["Change a name or a line of dialogue."],
     };

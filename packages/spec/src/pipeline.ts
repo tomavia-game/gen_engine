@@ -183,6 +183,12 @@ export interface BuildRecord {
   /** A failed run: the blocking issues ("code path: message") and the last game it played. */
   issues?: string[];
   spec?: unknown;
+  /**
+   * A revision job (RevisionOutput.record): how the request was read, which path it took, the paths where the
+   * unedited rebuild differed from the stored game and whether keeping the stored values made it exact, what
+   * strayed outside the request, the edit calls and the boss bias. Operator-only, like the rest of the record.
+   */
+  revision?: unknown;
 }
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;

@@ -30,6 +30,8 @@ export interface StoredBuildRecord {
   changes?: string[];
   /** The pipeline's record: from PipelineOutput.record, or from a failed run's error detail. */
   pipeline?: BuildRecord;
+  /** A revision job: which edit of the game it was and how it ended (the detail is in pipeline.revision). */
+  revision?: { n: number; outcome: string; counted?: boolean; superseded?: boolean };
   /** The parts left out to keep the record under RECORD_MAX_BYTES, largest first, with their size. */
   dropped?: string[];
 }

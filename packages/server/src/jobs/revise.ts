@@ -13,6 +13,8 @@
  * that uses the edit adds a history entry. Never throws, like runJob: an async Lambda
  * invoke must not be retried into a second paid run.
  */
+import type { BuildRecord } from "@gen/spec";
+import { failureDetail, saveBuildRecord } from "./record";
 import {
   REVISION_LIMITS,
   type GameBundle,
@@ -177,6 +179,8 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     (host.job.stages.find((s) => s.status === "running") ?? [...host.job.stages].reverse().find((s) => s.status === "done"))?.id ?? "intake";
 
   let result: Result;
+  let record: BuildRecord | undefined;
+  let thrown: BuildRecord | undefined;
   try {
     // A job ended before it ran (a launch reported failed that ran anyway, a stale check) does nothing,
     // and so does a job the route has not finished writing (reserved: its edit is not taken yet).
@@ -201,6 +205,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
       host,
     );
     await host.setPipelineCost(out.cost);
+    record = out.record;
 
     if (out.outcome === "published" && out.bundle) {
       await host.update((j) => {
@@ -233,9 +238,19 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     console.error(`[gen/server] revision job ${job.id} failed after ${Date.now() - started} ms`, err);
     // Set only when the job threw: an engine or provider fault, as opposed to an ending the pipeline chose.
     result = { outcome: "failed", error: REVISION_FAILED, failure: classifyFailure(err, runningStage(), started) };
+    thrown = failureDetail(err);
   }
 
   const { outcome, error, changes, failure, superseded, refund } = result;
+  // How the revision went, for operators, as build jobs have (jobs/record.ts): never public, never fails the job.
+  await saveBuildRecord(storage, {
+    v: 1, jobId: job.id, gameId: rev.gameId, outcome: outcome === "published" ? "done" : "failed", at: new Date().toISOString(),
+    seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
+    revision: { n: rev.n, outcome, counted: !(refund ?? refundable(outcome)), ...(superseded ? { superseded: true } : {}) },
+    ...(failure ? { failure } : {}),
+    ...(changes?.length ? { changes } : {}),
+    ...(record ?? thrown ? { pipeline: record ?? thrown } : {}),
+  });
   const extra = superseded ? { ...result.extra, superseded: true as const } : result.extra;
   try {
     await endRevisionJob(deps, host.job, {

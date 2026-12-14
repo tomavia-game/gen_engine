@@ -583,5 +583,38 @@ function proofLines(spec: GameSpec, report: { human?: { line?: string } } | unde
 }
 
 export async function runRevision(input: RevisionInput, host: PipelineHost): Promise<RevisionOutput> {
-  return (await runRevisionDetailed(input, host)).output;
+  const { output, debug } = await runRevisionDetailed(input, host);
+  return { ...output, record: revisionRecord(output, debug) };
+}
+
+/**
+ * The operator's record of a revision (the server keeps it with the job's build record): how the request was
+ * read, the path taken, where the unedited rebuild differed, what strayed, the edit calls and the bias. It never
+ * holds the bundle (the game is stored as the game) and is never shown to the creator.
+ */
+export function revisionRecord(output: RevisionOutput, debug: RevisionDebug): NonNullable<RevisionOutput["record"]> {
+  return {
+    notes: debug.notes,
+    timings: debug.timings,
+    totalMs: debug.totalMs,
+    breakdown: debug.breakdown,
+    ...(output.report ? { report: output.report } : {}),
+    ...(debug.ladder ? { repair: { ladder: debug.ladder } } : {}),
+    revision: {
+      outcome: output.outcome,
+      ...(output.reason ? { reason: output.reason } : {}),
+      areas: output.areas,
+      worked: output.worked ?? false,
+      ...(output.preexisting ? { preexisting: true } : {}),
+      ...(debug.path ? { path: debug.path } : {}),
+      ...(debug.triage ? { triage: debug.triage } : {}),
+      ...(debug.keep ? { keep: debug.keep } : {}),
+      ...(debug.engine ? { rebuildDiffers: debug.engine } : {}),
+      ...(debug.outside ? { outside: debug.outside } : {}),
+      ...(debug.playtest ? { playtest: debug.playtest } : {}),
+      ...(debug.edit ? { edit: debug.edit } : {}),
+      ...(debug.direct ? { direct: debug.direct } : {}),
+      balance: debug.balance,
+    },
+  };
 }

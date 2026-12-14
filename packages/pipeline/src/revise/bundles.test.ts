@@ -33,7 +33,7 @@ const passes = async (run: Parameters<typeof build>[0], sections: Parameters<typ
     spec: out, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [],
     report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won", seconds: 60, kills: 0, damageTaken: 0, questsDone: out.quests.map((x) => x.id), regionsVisited: out.regions.map((r) => r.id), bossFights: {} } as never], balance: {}, checklist: [], ms: 0 },
     ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: out.regions.length },
-  } as RepairResult;
+  } as unknown as RepairResult;
 };
 
 const wolf: Record<string, EditAnswer> = {

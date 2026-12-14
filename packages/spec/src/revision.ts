@@ -14,7 +14,7 @@
  */
 import type { GameBundle, JobCost } from "./api";
 import type { MatureTheme } from "./vocab";
-import type { PipelineHost } from "./pipeline";
+import type { BuildRecord, PipelineHost } from "./pipeline";
 import type { VerifyReport } from "./verify";
 
 /** Limits of revising, shared by the server and the web app. */
@@ -202,6 +202,11 @@ export interface RevisionOutput {
    * edits, even when work was done.
    */
   preexisting?: boolean;
+  /**
+   * How the revision went, for operators (the server stores it with the job's build record, never in public
+   * files): the reading of the request, the path taken, what differed, what strayed. Not for the creator.
+   */
+  record?: BuildRecord;
   cost: JobCost;
   /** How the revision went, for logs and evals. */
   stats?: {

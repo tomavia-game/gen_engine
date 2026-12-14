@@ -196,6 +196,12 @@ describe("revise a game", () => {
         expect(j.revision!.suggestions).toEqual(["Ask for a smaller change."]);
       }
       if (word === "impossible") expect(j.revision!.suggestions!.length).toBeGreaterThan(0);
+      // Every revision job leaves an operator's record, as build jobs do: which edit, how it ended, and what the
+      // pipeline recorded (the paths that strayed, for one). It is stored with the jobs, never in public files.
+      const kept = JSON.parse((await deps.storage.getBuildRecord(j.id))!) as { gameId: string; revision: { n: number; outcome: string; counted: boolean }; pipeline?: { revision?: { outside?: unknown[] } } };
+      expect(kept.gameId).toBe(gameId);
+      expect(kept.revision).toMatchObject({ outcome, counted: counts });
+      if (word === "oldfault") expect(kept.pipeline!.revision!.outside).toEqual([{ path: "quests{q}.stages" }]);
       // Only a job that threw (an engine or provider fault) carries a failure record; an ending the pipeline chose does not.
       if (word === "explode") {
         expect(j.failure).toMatchObject({ kind: "internal", error: "Error", seconds: expect.any(Number) });
