@@ -523,10 +523,10 @@ export const humanStage: VerifyStage = {
             }
             // Shop prices against what this person earned (shops.ts): goods the way needs after any playthrough, the
             // rest after a won one; then the cheapest-item check of the playtest stage with this person's wallet.
-            const fixed = structuredClone(spec);
-            const prices = shopPriceIssues(fixed, bot.wallet, { difficulty, who: profile.id, fix: true, won: r.outcome === "won" });
-            const shops = r.outcome === "won" ? shopIssues(fixed, bot.wallet, { fix: true }) : [];
-            if (prices.some((i) => i.fixed) || shops.some((i) => i.fixed)) ctx.spec = fixed;
+            // Reported only: this playthrough runs only when the clock allows, so nothing it finds may edit the spec
+            // verify returns (code review 5, N1); a repair acts on the findings.
+            const prices = shopPriceIssues(spec, bot.wallet, { difficulty, who: profile.id, fix: false, won: r.outcome === "won" });
+            const shops = r.outcome === "won" ? shopIssues(spec, bot.wallet, { fix: false }) : [];
             issues.push(...prices, ...shops.map((i) => ({ ...i, message: i.message.replace("the mid-skill bot", `the ${profile.id} profile`) })));
             if (r.outcome === "won") {
               const stated = spec.meta.minutes * profile.timeFactor;

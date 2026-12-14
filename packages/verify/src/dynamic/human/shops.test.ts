@@ -50,14 +50,33 @@ describe("a shop good the way needs (#86)", () => {
     expect(shopIssues(s, keyWallet(), { fix: true })).toEqual([]);
   });
 
-  it.each([["relaxed", 7], ["standard", 8], ["tough", 10]] as const)("is an error when it costs more than the profile held, lowered to the %s share (%i)", (difficulty, price) => {
+  it.each(ALL)("is a warning with the numbers when it costs more than the profile held at the first need (%s); the price is the spec's (code review 5, M3)", (difficulty) => {
     const s = keyInShop(11);
     const out = shopPriceIssues(s, keyWallet(), { difficulty, who: "test", fix: true, won: true });
     expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ code: "human.shop_unaffordable", severity: "error", fixed: true, path: "npcs[1].shop[2].price" });
-    expect(fen(s).shop[2]!.price).toBe(price);
-    // The rest of the catalogue is left alone.
-    expect(fen(s).shop.slice(0, 2).map((e) => e.price)).toEqual([5, 20]);
+    expect(out[0]).toMatchObject({ code: "human.shop_unaffordable", severity: "warn", path: "npcs[1].shop[2].price" });
+    expect(out[0]!.fixed).toBeUndefined();
+    expect(out[0]!.message).toMatch(/held 10 glim and cellar_key costs 11/);
+    expect(fen(s).shop.map((e) => e.price)).toEqual([5, 20, 11]);
+  });
+
+  it("a key at 50 with 5 in hand at the first need: a warning, the price unchanged (the ordinary save-up-then-buy loop)", () => {
+    const s = keyInShop(50);
+    const out = shopPriceIssues(s, keyWallet(5), { difficulty: "standard", who: "test", fix: true, won: true });
+    expect(out.map((i) => [i.code, i.severity, i.fixed])).toEqual([["human.shop_unaffordable", "warn", undefined]]);
+    expect(fen(s).shop.find((e) => e.item === "cellar_key")!.price).toBe(50);
+    expect(s.player.items.some((i) => i.item === "glim")).toBe(false);
+  });
+
+  it("is monotonic: holding more never adds a finding", () => {
+    const rank = (held: number) => {
+      const c = shopPriceIssues(keyInShop(11), keyWallet(held), { difficulty: "standard", who: "test", fix: false, won: true })[0]?.code;
+      return c === "human.shop_unaffordable" ? 2 : c === "human.shop_tight" ? 1 : 0;
+    };
+    const ranks = Array.from({ length: 30 }, (_, h) => rank(h));
+    for (let h = 1; h < ranks.length; h++) expect(ranks[h]).toBeLessThanOrEqual(ranks[h - 1]!);
+    expect(ranks[0]).toBe(2);
+    expect(ranks[29]).toBe(0);
   });
 
   it("only just affordable is tight for relaxed and standard and fine for tough", () => {
@@ -65,23 +84,22 @@ describe("a shop good the way needs (#86)", () => {
     expect(tight).toEqual([["human.shop_tight:warn"], ["human.shop_tight:warn"], []]);
   });
 
-  it("gives a start purse when nothing was held", () => {
+  it("gives no start purse when nothing was held", () => {
     const s = keyInShop(11);
     const out = shopPriceIssues(s, keyWallet(0), { difficulty: "standard", who: "test", fix: true, won: true });
-    expect(out[0]).toMatchObject({ code: "human.shop_unaffordable", fixed: true });
-    expect(s.player.items.find((i) => i.item === "glim")?.n).toBe(11);
+    expect(out[0]).toMatchObject({ code: "human.shop_unaffordable", severity: "warn" });
+    expect(s.player.items.find((i) => i.item === "glim")).toBeUndefined();
   });
 
-  it("found in verification: the profile's run needs the key, the price is lowered in the spec verify returns", async () => {
-    for (const [difficulty, price] of [["standard", 8], ["tough", 10]] as const) {
+  it("found in verification: the profile's run needs the key; reported, and the spec verify returns is the one it was given (N1)", async () => {
+    for (const difficulty of ["standard", "tough"] as const) {
       const s = keyInShop(11);
       s.meta.difficulty = difficulty;
       const { report, spec } = await verify(s);
       const found = report.issues.filter((i) => i.code === "human.shop_unaffordable");
       expect(found, report.issues.filter((i) => i.severity === "error").map((i) => `${i.code}: ${i.message}`).join("\n")).toHaveLength(1);
-      expect(found[0]).toMatchObject({ severity: "error", fixed: true });
-      expect(fen(spec).shop.find((e) => e.item === "cellar_key")!.price).toBe(price);
-      expect(report.issues.some((i) => i.code === "playtest.shop_unaffordable")).toBe(false);
+      for (const f of found) expect(f).toMatchObject({ severity: "warn" });
+      expect(fen(spec).shop.find((e) => e.item === "cellar_key")!.price).toBe(11);
     }
   }, 120_000);
 });
@@ -108,15 +126,14 @@ describe("a shop good the brief names (#86, The Drowned Archive's Steel Quill)",
     expect(shopPriceIssues(drowned(), drownedWallet, { difficulty: "standard", who: "test", fix: true, won: false })).toEqual([]);
   });
 
-  it("found in verification of the study bundle (relaxed)", async () => {
+  it("found in verification of the study bundle (relaxed): reported, the price left to a repair (N1)", async () => {
     const s = drowned();
     s.meta.difficulty = "relaxed";
     const { report, spec } = await verify(s);
     const named = report.issues.filter((i) => i.code === "human.shop_named");
     expect(named.map((i) => i.path)).toEqual(["npcs[1].shop[1].price"]);
-    const quill = spec.npcs.find((n) => n.id === "tobb")!.shop.find((e) => e.item === "steel_quill")!.price;
-    expect(quill).toBeGreaterThanOrEqual(1);
-    expect(quill).toBeLessThan(10);
+    expect(named[0]!.fixed).toBeUndefined();
+    expect(spec.npcs.find((n) => n.id === "tobb")!.shop).toEqual(s.npcs.find((n) => n.id === "tobb")!.shop);
   }, 120_000);
 });
 
