@@ -39,6 +39,8 @@ import { because, keepOf } from "../keep";
 
 // (Not imported from ../../pipeline: a value import from there would make this file part of an import cycle.)
 const hasErrors = (issues: readonly Issue[]) => issues.some((i) => i.severity === "error" && !i.fixed);
+/** A boss proven too hard for the profile: nothing after it is worth confirming with these numbers. */
+const tooHard = (i: Issue) => i.code === "human.boss_hard" || i.code === "human.boss_floor_hard";
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -79,15 +81,21 @@ export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string,
 }
 
 /**
- * A boss steering left at a floor of its multipliers (HUMAN_STEER, HUMAN_ADDS.floor), or where easing it further
- * changed nothing (study issue #52, follow-up). Inside the difficulty's first-try range it is a warning
- * (`human.boss_floor`): the fight fits, but only with the boss shrunk. Short of that range on the hard side it is an
- * error (`human.boss_floor_hard`): multipliers cannot make this the fight the difficulty promises, so the game must
- * not ship as a different one; the ladder answers it at the fight (summons, then the boss's tiers). A fight judged
- * hard already has human.boss_hard.
+ * A boss steering left at a floor of its multipliers (study issue #52, follow-up; code review 5, M5).
+ *
+ * - `human.boss_floor_hard` (error): the boss's own health AND damage are at their floors (HUMAN_STEER) and the fight
+ *   is still too hard (or short of the difficulty's first-try range): multipliers cannot make this the fight the
+ *   difficulty promises, so the game must not ship as a different one; the ladder answers it at the fight (summons,
+ *   then the boss's tiers). Only then: adds at their floor alone, or a search that stopped, prove nothing (a cut search
+ *   is `human.unproven`).
+ * - `human.boss_floor` (warning): the fight is inside the window only with some multiplier (its health, its damage or
+ *   its adds') at its floor.
  */
 export function bossFloorIssue(spec: GameSpec, ref: string, out: HumanBossBalance, bi: number, pass: HumanPass, difficulty: Difficulty): Issue | null {
-  if (!out.floor || out.result.verdict === "unproven" || out.result.verdict === "hard") return null;
+  const v = out.result.verdict;
+  if (v === "unproven") return null;
+  const short = v === "hard" || out.result.firstTryShare < pass.firstTry[0];
+  if (!(out.floor && short) && !(out.clamped && v !== "hard")) return null;
   const a = bossAdds(spec, ref);
   const share = Math.round(100 * shareOf(out.split, "summons", "arena"));
   const top = Object.entries(out.split.refs).sort((x, y) => y[1] - x[1]).map(([k]) => k);
@@ -97,11 +105,19 @@ export function bossFloorIssue(spec: GameSpec, ref: string, out: HumanBossBalanc
     ? `${share}% of the damage in this fight came from ${what || "what fights beside the boss"}: take the summon out of ${ref}'s phases (or give its shield pylons instead of minions), then lower ${ref}'s toughness and attack tiers.`
     : `Lower ${ref}'s toughness or its attacks' power and speed, or give its phases fewer attacks.`;
   const at = `health x${out.hp}, damage x${out.damage}${out.adds !== 1 ? `, its summons and arena enemies x${out.adds}` : ""}`;
-  if (out.result.firstTryShare < pass.firstTry[0]) {
+  if (out.floor && short) {
+    const b = out.result;
+    const how = v === "hard"
+      ? b.wonShare < pass.winShare
+        ? `the profile won ${Math.round(b.wonShare * 100)}% of seeds (the difficulty asks for ${Math.round(pass.winShare * 100)}%)`
+        : b.tries > pass.tries[1]
+          ? `the profile usually won only at try ${b.tries} (the target is try ${pass.tries[0]} to ${pass.tries[1]})`
+          : `the profile's winning fights took about ${Math.round(b.seconds)} seconds, too long for the difficulty`
+      : `${Math.round(b.firstTryShare * 100)}% of seeds won at the first try, the range is ${Math.round(pass.firstTry[0] * 100)} to ${Math.round(pass.firstTry[1] * 100)}%`;
     return issue("human.boss_floor_hard", `bosses[${bi}]`,
-      `${ref} is still too hard for ${LABEL[difficulty]} game with its multipliers at their floor (${at}): ${Math.round(out.result.firstTryShare * 100)}% of seeds won at the first try, the range is ${Math.round(pass.firstTry[0] * 100)} to ${Math.round(pass.firstTry[1] * 100)}%. Multipliers cannot ease it further: what decides it is in the fight itself.`, hint);
+      `${ref} is still too hard for ${LABEL[difficulty]} game with its own health and damage at their floors (${at}): ${how}. Multipliers cannot ease it further: what decides it is in the fight itself.`, hint);
   }
-  return issue("human.boss_floor", `bosses[${bi}]`, `The fight with ${ref} is inside the window only with its multipliers at their floor (${at}): what else in the arena does the damage?`, hint);
+  return issue("human.boss_floor", `bosses[${bi}]`, `The fight with ${ref} is inside the window only with a multiplier at its floor (${at}): what else in the arena does the damage?`, hint);
 }
 
 /** Write a steered boss into the balance (its health, damage and adds' keys); true when anything changed. */
@@ -248,6 +264,11 @@ export const humanStage: VerifyStage = {
       // The purse of simulated fighting time grows with the bosses to fight (code review 5): four bosses sharing the
       // one-boss purse stopped steering after two measurements, well above the multipliers' floor.
       let fightSeconds = ctx.options.human?.fightSeconds ?? humanPurse(fightList.length);
+      // What a boss whose search the purse would end off its window may still draw on, once (code review 5, B1): the
+      // default purse grows up to HUMAN_FIGHT_CAP; a purse the caller set is its own ceiling.
+      const ceiling = ctx.options.human?.fightSeconds ?? HUMAN_FIGHT_CAP;
+      /** Simulated seconds the bosses before this one cost (overshoots and extensions included). */
+      let spent = 0;
       fightList.forEach((s, k) => {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
@@ -276,6 +297,7 @@ export const humanStage: VerifyStage = {
             }));
             const at = judgeBoss(s.ref, fights, pass, limit);
             if (at.verdict !== "hard") {
+              spent += share - purse.seconds;
               fightSeconds += purse.seconds;
               if (s.injected) at.from = "injected";
               bosses.push(at);
@@ -291,11 +313,18 @@ export const humanStage: VerifyStage = {
             because(keep, bossKeys(spec, s.ref), hardWhy(name, who, at, seeds, limit, pass));
           }
         }
+        // The bosses after this one keep what they would get (at most HUMAN_BOSS_SECONDS each); the rest of the ceiling
+        // is this boss's extension.
+        const later = fightList.length - k - 1;
+        const extend = () => Math.max(0, ceiling - spent - share - Math.min(Math.max(0, fightSeconds), later * HUMAN_BOSS_SECONDS));
         const out = balanceHumanBoss(spec, world, s.ref, s.at, balance, profile, pass, main.seed, d.hints, {
-          seeds, rounds: 5, purse, deadline: hardEnd, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6,
+          seeds, rounds: 5, purse, deadline: hardEnd, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6, extend,
         });
-        // What was not used goes back; an overshoot (the one attempt that crossed the purse) is charged to the bosses after.
-        fightSeconds += purse.seconds;
+        // What was not used goes back (never the extension: it was drawn from above the game's purse); an overshoot
+        // (the one attempt that crossed the purse) is charged to the bosses after.
+        const extended = out.extended ?? 0;
+        spent += share + extended - purse.seconds;
+        fightSeconds += Math.min(purse.seconds, Math.max(0, purse.seconds - extended));
         if (out.aborted && out.result.verdict === "ok") {
           // A complete measurement inside the window stands; only the search for a better one was cut.
           issues.push(issue("human.unproven", `bosses[${bi}]`, `The clock cut the balancing of ${s.ref} short after ${out.rounds} rounds; the last complete measurement (inside the window) was kept.`));
@@ -309,14 +338,23 @@ export const humanStage: VerifyStage = {
         // Said plainly on the report: the fight as written was beyond this player and was made easier.
         if (out.before.verdict === "hard" && out.result.verdict !== "unproven" && (out.hp < (balance0[`${s.ref}.hp`] ?? 1) || out.damage < (balance0[`${s.ref}.damage`] ?? 1))) out.result.eased = true;
         bosses.push(out.result);
-        if (out.result.verdict === "unproven") {
+        const budget = `the budget of simulated fighting time (${Math.round(share)} s for this boss${extended ? `, extended once by ${Math.round(extended)} s` : ""})`;
+        if (out.result.verdict === "unproven" && out.measuredHard) {
+          // Measured too hard, but the search ended before the floor (code review 5, B1): nobody may read "too hard"
+          // into a search the budget stopped. Not fully tested; the creator's line names it.
+          unproven = true;
+          const b = out.result;
+          const stop = out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that eased it changed nothing in how the fights went, and there was no budget left to try the floors" : `${budget} ended the search`;
+          issues.push(issue("human.unproven", `bosses[${bi}]`,
+            `${s.ref} was not proven too hard for the ${profile.id} profile: at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""} it won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), but ${stop}; easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]}) were not tried.`));
+        } else if (out.result.verdict === "unproven") {
           // The fighting budget ran out before every seed's chain of attempts was complete: seeds that were cut had not
           // won, so nothing is known, and that is not "too hard" either.
           unproven = true;
           const k = out.result.judged ?? 0;
           issues.push(issue("human.unproven", `bosses[${bi}]`, k
-            ? `${s.ref} was only partly tested for the ${profile.id} profile: ${k} of ${seeds} seeds finished their tries; the budget of simulated fighting time (${Math.round(share)} s for this boss) cut the rest before they had won.`
-            : `${s.ref} could not be judged for the ${profile.id} profile: the budget of simulated fighting time (${Math.round(share)} s for this boss) ran out before any of the ${seeds} seeds finished its tries.`));
+            ? `${s.ref} was only partly tested for the ${profile.id} profile: ${k} of ${seeds} seeds finished their tries; ${budget} cut the rest before they had won.`
+            : `${s.ref} could not be judged for the ${profile.id} profile: ${budget} ran out before any of the ${seeds} seeds finished its tries.`));
         }
         if (s.injected) out.result.from = "injected";
         if (applyBoss(balance, spec, s.ref, out)) {
@@ -328,19 +366,23 @@ export const humanStage: VerifyStage = {
         const floor = bossFloorIssue(spec, s.ref, out, bi, pass, difficulty);
         if (floor) issues.push(floor);
         const b = out.result;
-        // "even at" only when the search got to the end of what it could try. A search the purse ended says where it
-        // stopped: the numbers measured are the ones the boss would ship with, so a hard result there is still the
-        // ladder's to answer (it softens the boss), but no one may read it as "multipliers cannot ease this".
-        const at = out.purseCut
-          ? `at health x${out.hp} and damage x${out.damage}, where the budget of simulated fighting time (${Math.round(share)} s for this boss) ended the search; ${b.verdict === "hard" ? `easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]})` : "harder numbers"} were not tried`
+        // A hard result is a proof (judge.ts: the boss's own multipliers at their floors, human.boss_floor_hard above);
+        // a trivial one a search cut short says where it stopped.
+        const at = out.cut
+          ? `at health x${out.hp} and damage x${out.damage}, where ${out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that changed nothing ended the search" : `${budget} ended the search`}; harder numbers were not tried`
           : `even at health x${out.hp} and damage x${out.damage}`;
-        if (b.verdict === "hard") {
+        if (b.verdict === "hard" && floor?.code !== "human.boss_floor_hard") {
           issues.push(issue("human.boss_hard", `bosses[${bi}]`,
             `${s.ref} is too hard for ${LABEL[difficulty]} game: over ${seeds} seeds the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of the time within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), ${at}.`,
             `Lower ${s.ref}'s toughness or its attacks' power and speed, give its phases fewer attacks, or put a heal before the fight.`));
         } else if (b.verdict === "trivial") {
+          // Two ways to be too easy (judge.ts): won at once everywhere barely touched, or (tough) won at the first try
+          // on more seeds than the window allows with steering unable to make it harder.
+          const why = b.firstTryShare === 1 && b.hpLostPct < pass.trivialHpLost
+            ? `the ${profile.id} profile won at the first try on every seed losing ${b.hpLostPct}% of its health`
+            : `the ${profile.id} profile won at the first try on ${Math.round(b.firstTryShare * 100)}% of seeds (${LABEL[difficulty]} game asks for at most ${Math.round(pass.firstTry[1] * 100)}%) and harder numbers changed nothing`;
           issues.push(issue("human.boss_trivial", `bosses[${bi}]`,
-            `${s.ref} is too easy for ${LABEL[difficulty]} game: the ${profile.id} profile usually won at try ${b.tries} (the target is try ${pass.tries[0]} to ${pass.tries[1]}; ${Math.round(b.firstTryShare * 100)}% of seeds at the first try) losing ${b.hpLostPct}% of its health, ${at}.`,
+            `${s.ref} is too easy for ${LABEL[difficulty]} game: ${why}, ${at}.`,
             `Raise ${s.ref}'s toughness or its attacks' power, or add an attack to a phase.`));
         }
         // Short of the difficulty's range with nothing left to ease: not an "ok" fight on the report either.
@@ -366,7 +408,7 @@ export const humanStage: VerifyStage = {
       let midNote = "";
       /** The clock left no time to confirm with the mid bot that the game still ends: reported, never judged. */
       let unconfirmed = false;
-      if (!ended && starts[0] && !unmeasured && !issues.some((i) => i.code === "human.boss_hard")) {
+      if (!ended && starts[0] && !unmeasured && !issues.some(tooHard)) {
         // Clock-gated like the playthrough below: started only when the main run's own cost fits, and stopped at the end.
         if (performance.now() + main.run.ms > hardEnd) unconfirmed = true;
         else {
@@ -402,7 +444,7 @@ export const humanStage: VerifyStage = {
       let easedNote = "";
       let wavesHard = false;
       const cost = main.run.ms * profile.timeFactor * 2.5;
-      if (!unmeasured && !issues.some((i) => i.code === "human.boss_hard")) {
+      if (!unmeasured && !issues.some(tooHard)) {
         if (performance.now() + cost > hardEnd) {
           // Clock-gated in every case. (Region easing and the shop check below only happen when the playthrough ran.)
           unproven = true;
@@ -508,7 +550,7 @@ export const humanStage: VerifyStage = {
       }
 
       // The mid bot's confirmation did not run for want of time: unproven (said above), not a game that does not end.
-      if (!ended && !unmeasured && !unconfirmed && !issues.some((i) => i.code === "human.boss_hard")) {
+      if (!ended && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
         issues.push(issue("balance.failed", "", `With the multipliers found for the ${profile.id} profile (${JSON.stringify(balance)}) neither the mid-skill bot (${midNote || "not run"}) nor the ${profile.id} profile finished the game.`, "Lower the bosses' toughness or attack power, or give the player a heal before the fight."));
       }
       const worst = (xs: HumanVerdict[]): HumanVerdict => (xs.includes("hard") ? "hard" : unproven ? "unproven" : xs.includes("trivial") ? "trivial" : "ok");

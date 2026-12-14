@@ -55,8 +55,18 @@ describe("sharing a damage step between the boss and its adds", () => {
     expect(s.dmgMul).toBeLessThan(1);
   });
 
-  it("a fight the boss decides is steered as before, apart from the gentler cut in health", () => {
+  it("a fight the boss decides is steered as before, health included (code review 5, B1)", () => {
     expect(splitStep(split(90, 10), { hpMul: 1, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 1, dmgMul: 0.6, addsMul: 1 });
+    // Adds that are there but deal little of the damage do not hold the boss's health back.
+    expect(splitStep(split(90, 10), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 0.4, dmgMul: 0.6, addsMul: 1 });
+  });
+
+  it("the gentler cut in health holds only while the adds can still be softened", () => {
+    expect(splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard").hpMul).toBe(HUMAN_ADDS.hpStep);
+    // Adds at their floor already: the boss's health takes the whole step.
+    const s = splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, HUMAN_ADDS.floor, "hard");
+    expect(s.hpMul).toBe(0.4);
+    expect(s.addsMul).toBe(1);
   });
 
   it("a rise in damage restores the adds first", () => {

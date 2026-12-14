@@ -41,8 +41,11 @@ describe("a boss the main playthrough never met (study issue #54)", () => {
     expect(unmet[0]!.message).toContain("injected situation");
     const boss = report.human!.bosses.find((b) => b.ref === REF)!;
     expect(boss.from).toBe("injected");
-    expect(boss.verdict).not.toBe("unproven");
+    // Fought on every seed. (Its verdict may be "unproven": lost on every seed at numbers the purse let steering reach,
+    // which is not proven too hard, code review 5, B1.)
+    expect(boss.judged).toBeGreaterThan(0);
     expect(boss.tries).toBeGreaterThan(0);
+    if (boss.verdict === "unproven") expect(report.issues.some((i) => i.code === "human.unproven" && i.path === unmet[0]!.path)).toBe(true);
   }, 300_000);
 
   it("is not reported when the run met it", async () => {
