@@ -145,7 +145,10 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
     let pick = null;
     while (((await L()).tick - t0) / 60 < 90 && h.left() > 60000) {
       const s = await L();
-      if (s.driving) return true;
+      if (s.driving) {
+        h.log({ kind: "wreck-getcar", ok: true, riding: s.car, sim: (s.tick - t0) / 60 });
+        return true;
+      }
       const free = s.near.filter((v) => !(v.flags & FLAG.Driving));
       // A car within 25 tiles if there is one (the near list puts cars first), else the nearest of any kind.
       const car = (pick && free.find((v) => v.id === pick)) ?? free.find((v) => /car/.test(v.vk) && v.d < 25) ?? [...free].sort((a, b) => a.d - b.d)[0];
@@ -213,10 +216,26 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
       result.by = "could not get into a vehicle";
       continue;
     }
+    // The target: a second vehicle still there when the view has been brought to it. A target that leaves
+    // the world before the first hit (taken away by the world's own traffic or streaming) is logged and
+    // replaced, up to three times.
     let s = await L();
-    const tgt = s.near.find((v) => !(v.flags & FLAG.Driving)) ?? s.near[0];
+    let tgt = null;
+    const skip = new Set();
+    for (let k = 0; k < 4 && !tgt; k++) {
+      s = await L();
+      const c = s.near.find((v) => !(v.flags & FLAG.Driving) && !skip.has(v.id)) ?? s.near.find((v) => !skip.has(v.id));
+      if (!c) break;
+      const f = await frameAt(c.id);
+      if (f.target) tgt = c;
+      else {
+        skip.add(c.id);
+        result.vanished = [...(result.vanished ?? []), `${c.ref} #${c.id} (was ${c.d} tiles away)`];
+        h.log({ kind: "wreck-target-vanished", target: c, tick: f.tick });
+      }
+    }
     if (!tgt) {
-      result.by = "no second vehicle within 40 tiles";
+      result.by = result.vanished ? `every target left the world before the first hit: ${result.vanished.join(", ")}` : "no second vehicle within 40 tiles";
       continue;
     }
     const id = tgt.id;
@@ -387,7 +406,7 @@ function writeMd(out, rows, results, startHp, h) {
   L.push("", "Blast frames: the player's own frame loop was held and the script stepped the sim one tick and drew the renderer one tick (1/60 s) at a time, so each frame is at an exact sim time after the explosion event (under software rendering one frame of the normal loop spans up to 250 sim ms). The loop was released after the last blast frame.", "");
   L.push("State shots are framed from 4 to 8 tiles, the view facing the target (in the car: reversed straight back from the ram; on foot: turned to face it).", "");
   for (const r of results) {
-    L.push(`## ${r.cam}`, "", `Target ${r.target ?? "-"}, rammed with ${r.rammer ?? "-"}: ${r.by}. Blast: ${r.blast || "not reached"}.`, "");
+    L.push(`## ${r.cam}`, "", `Target ${r.target ?? "-"}, rammed with ${r.rammer ?? "-"}: ${r.by}. Blast: ${r.blast || "not reached"}.${r.vanished ? ` Targets that left the world before the first hit: ${r.vanished.join(", ")}.` : ""}`, "");
     L.push("| State | Seen | Sim s | Full frame | Close-up (2x) | Reads at default zoom (yes/no) | Note |", "|---|---|---|---|---|---|---|");
     for (const w of [...WANTED, "gone"]) {
       const v = r.seen[w];
