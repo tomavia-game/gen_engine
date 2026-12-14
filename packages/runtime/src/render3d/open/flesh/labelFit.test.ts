@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { applyFit, fitLabels, fitWorldLabels, projectLabel, SCREEN_H, type Fit, type LabelBox } from "./labelFit";
+import { SIGN_DRAW, applyFit, approach, fitLabels, fitWorldLabels, hudReserved, occlusion, projectLabel, signDraw, SCREEN_H, type Fit, type LabelBox, type NormRect } from "./labelFit";
 
 const VIEW = { width: 1280, height: 720, margin: 16 };
 /** A sign card 200 x 60 hung by its bottom centre, as city.ts hangs them. */
@@ -133,5 +133,120 @@ describe("projectLabel and fitWorldLabels with a real camera", () => {
     const sprite = new THREE.Sprite();
     applyFit(sprite, { visible: false, dx: 0, dy: 0, k: 1 }, sign(0, 0), 1, 1);
     expect(sprite.visible).toBe(false);
+  });
+});
+
+describe("reserved screen rectangles (#193: the HUD's panels)", () => {
+  /** The wanted panel and minimap's corner, bottom left, and the mission panel, top right, on VIEW. */
+  const RES: NormRect[] = [{ x0: 0, y0: 0.45, x1: 0.25, y1: 1 }, { x0: 0.7, y0: 0, x1: 1, y1: 0.3 }];
+  const px = (r: NormRect) => ({ left: r.x0 * VIEW.width, right: r.x1 * VIEW.width, top: r.y0 * VIEW.height, bottom: r.y1 * VIEW.height });
+
+  it("leaves a label clear of every reserved rectangle where it is", () => {
+    const [f] = fitLabels([sign(640, 400)], { ...VIEW, reserved: RES });
+    expect(f).toEqual({ visible: true, dx: 0, dy: 0, k: 1 });
+  });
+
+  it("moves a label off the wanted panel's corner, whole and inside the view, by the shortest step", () => {
+    for (const [x, y] of [[100, 600], [300, 500], [20, 340], [0, 700], [200, 720]] as const) {
+      const l = sign(x, y);
+      const [f] = fitLabels([l], { ...VIEW, reserved: RES });
+      expectInside(l, f!);
+      const b = boxOf(l, f!);
+      for (const r of RES) expect(overlap(b, px(r))).toBe(false);
+    }
+    // Just inside the corner's right edge: it steps right, not all the way above it.
+    const l = sign(300, 600);
+    const b = boxOf(l, fitLabels([l], { ...VIEW, reserved: RES })[0]!);
+    expect(b.left).toBeGreaterThanOrEqual(0.25 * 1280);
+    expect(b.bottom).toBe(600);
+  });
+
+  it("keeps labels off the mission panel too, and stacked labels clear of both", () => {
+    const ls = [sign(1100, 150), sign(1105, 152), sign(1110, 154)];
+    const fs = fitLabels(ls, { ...VIEW, reserved: RES });
+    const shown = fs.map((f, i) => (f.visible ? boxOf(ls[i]!, f) : null)).filter((b) => b !== null);
+    expect(shown.length).toBeGreaterThan(0);
+    for (const b of shown) for (const r of RES) expect(overlap(b!, px(r))).toBe(false);
+    for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) expect(overlap(shown[i]!, shown[j]!)).toBe(false);
+  });
+
+  it("hides a label that has nowhere to go", () => {
+    const [f] = fitLabels([sign(640, 400)], { ...VIEW, reserved: [{ x0: 0, y0: 0, x1: 1, y1: 1 }] });
+    expect(f!.visible).toBe(false);
+  });
+
+  it("hudReserved: the minimap cluster bottom left and the mission panel top right, scaled by the screen's shape", () => {
+    const [mini, panel] = hudReserved(16 / 9);
+    expect(mini!.x0).toBe(0);
+    expect(mini!.y1).toBe(1);
+    expect(mini!.y0).toBeGreaterThan(0.3);
+    expect(mini!.x1).toBeGreaterThan(0.2);
+    expect(mini!.x1).toBeLessThan(0.3);
+    expect(panel!.x1).toBe(1);
+    expect(panel!.y0).toBe(0);
+    // A narrower screen gives the same panels a larger share of its width.
+    expect(hudReserved(4 / 3)[0]!.x1).toBeGreaterThan(mini!.x1);
+  });
+
+  it("fitWorldLabels keeps the HUD's corners by default and takes an explicit list", () => {
+    const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 200);
+    cam.position.set(0, 2, 10);
+    cam.lookAt(0, 2, 0);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    // An anchor low on the left, under the minimap cluster.
+    const halfW = 10 * Math.tan((25 * Math.PI) / 180) * 16 / 9, halfH = 10 * Math.tan((25 * Math.PI) / 180);
+    const pos: [number, number, number] = [-halfW * 0.6, 2 - halfH * 0.7, 0];
+    const sprite = new THREE.Sprite();
+    const [f] = fitWorldLabels(cam, [{ sprite, pos, sx: 3, sy: 1, cx: 0.5, cy: 0 }]);
+    const box = projectLabel(cam, pos, 3, 1, 0.5, 0, 16 / 9);
+    const b = boxOf(box, f!);
+    const W = SCREEN_H * 16 / 9;
+    for (const r of hudReserved(16 / 9)) expect(overlap(b, { left: r.x0 * W, right: r.x1 * W, top: r.y0 * SCREEN_H, bottom: r.y1 * SCREEN_H })).toBe(false);
+    const [g] = fitWorldLabels(cam, [{ sprite, pos, sx: 3, sy: 1, cx: 0.5, cy: 0 }], []);
+    expect(g).toEqual({ visible: true, dx: 0, dy: 0, k: 1 });
+  });
+});
+
+describe("signs against the world (#193: half hidden behind the next building)", () => {
+  it("near signs are drawn over the world; an occluded one is dimmed from above and fades out from the street", () => {
+    expect(signDraw("overhead", 5, 0, false)).toEqual({ over: true, alpha: 1 });
+    expect(signDraw("overhead", 5, 1, false)).toEqual({ over: true, alpha: SIGN_DRAW.dim });
+    expect(signDraw("overhead", 5, 1 / 3, false).alpha).toBeCloseTo(1 - (1 - SIGN_DRAW.dim) / 3);
+    expect(signDraw("chase", 5, 1, false)).toEqual({ over: true, alpha: 0 });
+    expect(signDraw("first", 5, 0.5, false)).toEqual({ over: true, alpha: 0.5 });
+  });
+
+  it("far signs keep depth testing, so the city's signs do not all show through walls", () => {
+    for (const mode of ["overhead", "chase", "first"] as const) expect(signDraw(mode, SIGN_DRAW.read + 1, 1, false)).toEqual({ over: false, alpha: 1 });
+  });
+
+  it("a sign the fit moved is drawn over the world at any distance", () => {
+    expect(signDraw("overhead", 40, 0, true)).toEqual({ over: true, alpha: 1 });
+    expect(signDraw("overhead", 40, 1, true).alpha).toBe(SIGN_DRAW.dim);
+  });
+
+  it("occlusion: the share of sightlines a solid box blocks, ignoring the sign's own wall", () => {
+    // A wall 2 tiles thick at x 4..6, 5 tiles high; the eye at x 0, the sign at x 10.
+    const wall = (x: number, h: number) => x >= 4 && x < 6 && h < 5;
+    const eye = [0, 3, 0] as const;
+    expect(occlusion(eye, [[10, 3, 0], [10, 4, 0], [10, 8, 0]], wall)).toBeCloseTo(2 / 3);
+    expect(occlusion(eye, [[10, 9, 0]], wall)).toBe(0);
+    // The sign hangs against its own building: the last tile before it is not sampled.
+    const own = (x: number) => x >= 9.3;
+    expect(occlusion(eye, [[10, 3, 0]], own)).toBe(0);
+    expect(occlusion(eye, [], wall)).toBe(0);
+  });
+
+  it("approach eases toward the target without overshoot", () => {
+    let a = 1;
+    for (let i = 0; i < 60; i++) {
+      const n = approach(a, 0.4, 1 / 60, SIGN_DRAW.rate);
+      expect(n).toBeLessThanOrEqual(a);
+      expect(n).toBeGreaterThanOrEqual(0.4);
+      a = n;
+    }
+    expect(a).toBeLessThan(0.41);
+    expect(approach(0.7, 0.2, 0, 8)).toBe(0.7);
   });
 });
