@@ -26,7 +26,7 @@ import { rebalanceBosses, updateBoss } from "./boss/machine";
 import { updateObject, updatePlatform } from "./objects";
 import { updateRooms, updateCamera } from "./rooms";
 import { logicTick, signal as logicSignal, type Trigger } from "./logic";
-import { enteredRegion, handleModes } from "./modes";
+import { END_HOLD_TICKS, enteredRegion, handleModes, releaseEnd } from "./modes";
 import { startQuestsAtStart, syncQuestViews } from "./logic/quests";
 import { interactPass } from "./objects";
 import { doInject } from "./inject";
@@ -310,6 +310,8 @@ export class Game implements Sim {
     s.tick++;
     openModes(this);
     handleModes(this);
+    // A held ending (#155) never waits longer than END_HOLD_TICKS.
+    if (d.pendingEnd && s.tick - d.pendingEnd.tick >= END_HOLD_TICKS) releaseEnd(this, true);
     if (s.mode === "playing") this.worldTick();
     else s.timeScale = s.mode === "transition" ? 1 : 0;
     d.prevButtons = input.buttons;

@@ -5,7 +5,7 @@ import type { GameSpec } from "@gen/spec";
 import { staticCheck } from "@gen/verify";
 import { compile } from "./compile";
 import { decompile } from "./decompile";
-import { dropSpentAdvances } from "./spent";
+import { SPENT_LINE, dropSpentAdvances } from "./spent";
 
 const advance = { do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" } as GameSpec["dialogues"][number]["nodes"][number]["do"][number];
 
@@ -28,7 +28,8 @@ describe("spent conversation actions (#35)", () => {
     expect(out.quests.find((q) => q.id === "the_route")!.stages[0]!.objective).toMatchObject({ type: "talk", ref: "postmaster_ode" });
     expect(adv(out, "ode_talk")).toEqual([]);
     expect(adv(out, "fen_talk").length).toBe(1);
-    expect(repairs.some((r) => /removed advance_quest the_route/.test(r))).toBe(true);
+    // A plain build note, never a creator line (it is not in CREATOR_LINES).
+    expect(repairs).toContain(`${SPENT_LINE}: postmaster_ode's greeting in ode_talk no longer advances the_route; talking to postmaster_ode already passes that stage, and the engine ignored the action.`);
     expect(staticCheck(out).issues.filter((i) => i.code === "quest.action_spent")).toEqual([]);
   });
 

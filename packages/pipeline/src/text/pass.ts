@@ -19,6 +19,7 @@ import { plainTextIssues, stepsGivenBy, type PlainIssue } from "@gen/verify";
 import { S } from "../schema/builder";
 import { TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
+import { keepStrongLanguage } from "./language";
 import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
@@ -91,7 +92,7 @@ export interface Candidate {
  * Plain-text codes that never send a line to the paid model repair: `text.cut_off` is repaired in
  * code for the goal and quest titles (templates) and stays a warning on other lines.
  */
-const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off"]);
+const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise"]);
 
 /** The plain-text issues worth a paid model repair. */
 export function paidIssues(issues: readonly PlainIssue[]): PlainIssue[] {
@@ -257,6 +258,15 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
         final = build(run, sections).spec;
         const last = run.deadline.has(MIN_MS_FOR_REPAIR - 25_000) ? await comprehend(run, final) : null;
         if (last) res.comprehension.push(record("after_fallback", last));
+      }
+    }
+    // Confirmed strong language survives the rewrites above (#95): a dialogue line that lost its swear word gets that sentence back.
+    if (run.themes?.includes("language")) {
+      const kept = keepStrongLanguage(raw, final);
+      if (Object.keys(kept).length) {
+        sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...kept } };
+        final = build(run, sections).spec;
+        run.notes.push(`mature: ${Object.keys(kept).length} lines keep the strong language the creator asked for`);
       }
     }
     res.issuesAfter = plainTextIssues(final).map(describe);

@@ -42,9 +42,19 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { settleUnspentCurrency } from "./currency";
+import { settleGenVersion } from "./gen";
+import { dropDoubleTakes } from "./handovers";
+import { buildAccusation } from "./accusation";
+import { questionBeforeAccusing } from "./questioning";
+import { calmPeace } from "../stages/calm";
+import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
+import { buildClueShowing } from "./clues";
+import { honestRescues } from "./rescue";
+import { stripBannerNames } from "./banners";
 import { decideChoices } from "./deciding";
 import { settleEndingChoices } from "./open/endings";
 import { elementUse } from "./elements";
@@ -99,6 +109,12 @@ const MAX_BEATS = 16;
  * to twelve named characters, and conversations that follow the story through more
  * conditional openings. Regional games keep their caps.
  */
+/**
+ * Stages a model may write for one quest: more are cut here, as before. `QUEST_STAGES_MAX` in @gen/spec is
+ * higher only for stages compile adds itself (compile/questioning.ts); the authoring schemas set no count.
+ */
+export const AUTHORED_STAGES_MAX = 8;
+
 export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 6 } as const;
 
 export function compile(a: Authoring): CompileResult {
@@ -536,7 +552,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
-      .slice(0, 8);
+      .slice(0, AUTHORED_STAGES_MAX);
     if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
@@ -549,14 +565,26 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   /* -------------------------------------------------------------- dialogues */
 
   const dialogues: Dialogue[] = [];
+  /** Who each conversation was written for, as authored ("bea_and_kit" for a pair). */
+  const writtenFor = new Map<string, string>();
   rawDialogues.forEach((d, i) => {
     const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText);
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
+    writtenFor.set(dlg.id, slug(str(d.npc) || owner || ""));
     const npc = npcs.find((x) => x.id === owner && !x.dialogue);
     if (npc) npc.dialogue = dlg.id;
   });
+  // A conversation written for a pair ("bea_and_kit") belongs to both people: the one the pair's id resolved to
+  // has it, and the other runs it too, instead of a one-line greeting that sets none of its flags.
+  for (const npc of npcs) {
+    if (npc.dialogue) continue;
+    const pair = dialogues.find((dl) => (writtenFor.get(dl.id) ?? "").split("_and_").includes(npc.id) && (writtenFor.get(dl.id) ?? "").includes("_and_"));
+    if (!pair) continue;
+    npc.dialogue = pair.id;
+    fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
+  }
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
@@ -942,8 +970,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
+      // The world generator fills a secret with the game's bonus pickup and ignores its ref
+      // (worldgen content.secretItem), so an item a quest or gate needs, written as a secret, would
+      // never be placed: it becomes a treasure in the same place (the smoke detective's Pawn Ticket).
+      for (const r of regions) for (const b of r.beats) if (b.beat === "secret" && b.ref === item) {
+        b.beat = "treasure";
+        fix(`region ${r.id}: secret ${item} is needed by a quest or a gate; now a treasure there, which the world places`);
+      }
       let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
-      have += regions.reduce((s, r) => s + r.beats.filter((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === item).length, 0);
+      have += regions.reduce((s, r) => s + r.beats.filter((b) => b.beat === "treasure" && b.ref === item).length, 0);
       have += objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length;
       have += acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
       if (have >= n) continue;
@@ -1114,15 +1149,42 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // A currency nothing spends is a collectible, not money (round B, Straw Sentinel).
+  if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // Regional games: a conversation does not take an item a deliver stage hands to the same person (round B hotel).
+  if (!ow) dropDoubleTakes(spec as unknown as GameSpec, fix);
+  // A regional game that promises no fighting places no enemy: every one of them hurts (#127). A stealth
+  // puzzle is built on guards to get past: its brief carries that, and its guards stay (guardsKept).
+  {
+    const g = spec as unknown as GameSpec;
+    const guarded = g.enemies.some((e) => e.archetype === "guard") && !g.brief.checklist.some((c) => c.check === "uses_archetype" && c.ref === "guard");
+    if (!g.open && a.axes.genre === "stealth_puzzle" && guarded && promisesPeace(g) && g.brief.checklist.length < 16) {
+      g.brief.checklist.push({ id: "c_uses_archetype_guard", text: "Guards to sneak past.", check: "uses_archetype", ref: "guard", n: 0 });
+      fix("a stealth puzzle without fighting keeps its guards: checklist line uses_archetype guard added");
+    }
+  }
+  calmPeace(spec as unknown as GameSpec, fix);
   // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
   fillEmptyChests(spec as unknown as GameSpec, fix);
   // Regional games: a door the story opens is shut until it does (#66).
   if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
+  // Regional games: a clue the text says to show to someone gets that moment in their conversation (#64).
+  if (!ow) buildClueShowing(spec as unknown as GameSpec, fix);
+  // Regional games: a "rescue" that is a conversation does not promise a return (#106).
+  if (!ow) honestRescues(spec as unknown as GameSpec, fix);
+  // A region banner that opens with the region's name, which the HUD already shows above it (#145).
+  stripBannerNames(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
+  if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
+  // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
+  if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
+  // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
+  if (!ow) settleGenVersion(spec as unknown as GameSpec);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 
