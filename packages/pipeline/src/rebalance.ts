@@ -111,6 +111,12 @@ export interface ReverifyResult {
   bundle?: GameBundle;
   /** Plain lines: why it failed, or the profile's result and each boss's multipliers before and after. */
   notes: string[];
+  /**
+   * When not ok: the blocking verification issue codes, most frequent first, at most 8 (the shape of
+   * Job.failure.codes), e.g. "human.boss_hard"; "rebalance.spec_changed" when verify's own fixes would
+   * change the stored spec.
+   */
+  codes?: string[];
 }
 
 /**
@@ -133,8 +139,16 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
     return { ok: true, bundle: out.bundle, notes };
   } catch (err) {
     if (!(err instanceof RebalanceError)) throw err;
-    return { ok: false, notes: [err.message] };
+    return { ok: false, notes: [err.message], codes: failureCodes(err) };
   }
+}
+
+/** The blocking issue codes behind a refusal, most frequent first; the refusal's own code when verification named none. */
+function failureCodes(err: RebalanceError): string[] {
+  const count = new Map<string, number>();
+  for (const i of err.report?.issues ?? []) if (i.severity === "error" && !i.fixed && i.code !== "checklist.fail") count.set(i.code, (count.get(i.code) ?? 0) + 1);
+  const codes = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  return (codes.length ? codes : [`rebalance.${err.code}`]).slice(0, 8);
 }
 
 function bossRefs(a: GameBundle, b: GameBundle): string[] {

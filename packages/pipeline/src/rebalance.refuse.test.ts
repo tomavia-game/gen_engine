@@ -86,6 +86,11 @@ describe("rebalanceBundle refuses", () => {
     expect(hard.ok).toBe(false);
     expect(hard.bundle).toBeUndefined();
     expect(hard.notes[0]).toMatch(/still finds boss too hard/);
+    // Codes for the republish report: verification's own blocking codes, or the refusal's when it named none.
+    expect(hard.codes!.length).toBeGreaterThan(0);
+    expect(hard.codes!.every((c) => /^[a-z_]+\.[a-z_.]+$/.test(c))).toBe(true);
+    next.report = report({ human: human("hard"), issues: [{ code: "human.boss_hard", severity: "error", path: "bosses[0]", message: "too hard" }] });
+    expect((await reverify(bundle, {})).codes).toEqual(["human.boss_hard"]);
     next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
     expect((await reverify(bundle, {})).ok).toBe(false);
   });
