@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { REVISION_LIMITS, revisionCounts, type GameBundle, type GameRecord, type Job } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "./testing";
-import type { ApiHandler } from "./handler";
+import { ATTEMPTS_USED, type ApiHandler } from "./handler";
 import { fakePipeline, type PipelineImpl } from "./pipeline";
 import { fakeRunRevision } from "./pipeline/fake";
 import { REVISION_NOT_STARTED, REVISION_REASONS, REVISION_SUPERSEDED, revisedCard } from "./jobs/revise";
@@ -61,7 +61,7 @@ describe("revise a game", () => {
     const before = await getGame(handler, gameId);
     expect(before.published).toBe(true);
     expect("revisions" in before).toBe(false);
-    expect((await getGame(handler, gameId, token)).revisions).toEqual({ used: 0, limit: REVISION_LIMITS.perGame, history: [] });
+    expect((await getGame(handler, gameId, token)).revisions).toEqual({ used: 0, limit: REVISION_LIMITS.perGame, history: [], attempts: 0, attemptLimit: REVISION_LIMITS.jobsPerGame });
 
     const res = await revise(handler, gameId, token, "Make the hero's lines funnier.");
     expect(res.status).toBe(200);
@@ -163,16 +163,16 @@ describe("revise a game", () => {
     expect(res.status).toBe(422);
     expect(await body(res)).toEqual({ code: "refused", error: expect.stringMatching(/can't add that/) });
     expect(await deps.storage.getCounter(`revtry#${gameId}#${dayKey()}`)).toBe(1);
-    expect((await getGame(handler, gameId, token)).revisions).toEqual({ used: 0, limit: 3, history: [] });
+    expect((await getGame(handler, gameId, token)).revisions).toEqual({ used: 0, limit: 3, history: [], attempts: 0, attemptLimit: 9 });
     const ok = await reviseAndWait(handler, gameId, token, "Now a fine change.");
     expect(ok.revision).toMatchObject({ n: 1, outcome: "published" });
   });
 
-  // Design-review-1 ruling 17: the work was done for "unproven" and "unchanged", so they use an edit; faults are refunded and "unsupported" was turned away before any work.
-  // Code review 5, finding 1: a refusal that comes after the rewrite and the playtest ("latelimit") uses one; an ending caused by a fault the game already had ("oldfault") never does.
+  // The one rule (2026-12-14, replacing design-review-1 ruling 17 and code review 5 finding 1): only a published
+  // revision uses an edit. Every other ending gives it back, also after paid work ("latelimit", "unproven").
   for (const [word, outcome, counts] of [
-    ["impossible", "unsupported", false], ["unproven", "unproven", true], ["nothing", "unchanged", true], ["explode", "failed", false],
-    ["latelimit", "refused", true], ["oldfault", "unsupported", false], ["untrue", "unsupported", false],
+    ["impossible", "unsupported", false], ["unproven", "unproven", false], ["nothing", "unchanged", false], ["explode", "failed", false],
+    ["latelimit", "refused", false], ["oldfault", "unsupported", false], ["untrue", "unsupported", false],
   ] as const) {
     it(`"${word}" ends ${outcome}, leaves the game untouched and ${counts ? "uses" : "uses no"} edit`, async () => {
       const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
@@ -191,7 +191,7 @@ describe("revise a game", () => {
       expect(j.revision!.outcome).toBe(outcome);
       // The job says whether it used an edit (JobRevision.counted); the drawer reads it.
       expect(j.revision!.counted).toBe(counts);
-      if (outcome !== "refused" && outcome !== "unsupported") expect(revisionCounts(outcome)).toBe(counts);
+      expect(revisionCounts(outcome)).toBe(counts);
       expect(j.error).toBeTruthy();
       if (word === "unproven") {
         expect(j.error).toBe(REVISION_REASONS.unproven);
@@ -217,34 +217,26 @@ describe("revise a game", () => {
       expect(after.draftKey).toBe(before.draftKey);
       expect(after.revisingJobId).toBeUndefined();
       expect(await storedBundleBytes(deps, gameId)).toBe(bytes);
-      if (counts) {
-        // Listed in the history at the game's unchanged version, with how it ended and why.
-        expect(after.revisions).toEqual({
-          history: [{ n: 1, at: expect.any(Number), prompt: `make it ${word} please`, version: before.version, changes: [], areas: ["text"], outcome, reason: j.error, jobId: j.id }],
-        });
-        // The job id on the stored entry is server-only.
-        expect((await getGame(handler, gameId, token)).revisions!.history[0]).not.toHaveProperty("jobId");
-        expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 1, limit: 3 });
-      } else {
-        expect(after.revisions).toBeUndefined();
-      }
+      // Using no edit, it is not in the history (the history lists published edits only); it is one attempt.
+      expect(after.revisions).toBeUndefined();
+      expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 0, limit: 3, history: [], attempts: 1, attemptLimit: 9 });
       // The lock was given back: the next request runs, as the next counted edit.
       const next = await reviseAndWait(handler, gameId, token, "A plain change.");
       expect(next.revision).toMatchObject({ n: counts ? 2 : 1, outcome: "published" });
     });
   }
 
-  it("three counted prompts of any outcome use all three edits; faults in between are free", async () => {
+  it("only published edits use the three; endings that publish nothing in between are free and unlisted", async () => {
     const { handler } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
     const orig = console.error;
     console.error = () => {};
     try {
       const outcomes: string[] = [];
-      for (const p of ["make it unproven", "it explode now", "make it impossible", "change nothing", "A real change."]) {
+      for (const p of ["make it unproven", "it explode now", "make it impossible", "change nothing", "A real change.", "Another change.", "A third change."]) {
         outcomes.push((await reviseAndWait(handler, gameId, token, p)).revision!.outcome!);
       }
-      expect(outcomes).toEqual(["unproven", "failed", "unsupported", "unchanged", "published"]);
+      expect(outcomes).toEqual(["unproven", "failed", "unsupported", "unchanged", "published", "published", "published"]);
     } finally {
       console.error = orig;
     }
@@ -252,8 +244,8 @@ describe("revise a game", () => {
     expect(fourth.status).toBe(409);
     expect((await body<{ code: string }>(fourth)).code).toBe("revision_limit");
     const g = await getGame(handler, gameId, token);
-    expect(g.revisions!.used).toBe(3);
-    expect(g.revisions!.history.map((h) => [h.n, h.outcome ?? "published"])).toEqual([[1, "unproven"], [2, "unchanged"], [3, "published"]]);
+    expect(g.revisions).toMatchObject({ used: 3, attempts: 7, attemptLimit: 9 });
+    expect(g.revisions!.history.map((h) => [h.n, h.outcome ?? "published"])).toEqual([[1, "published"], [2, "published"], [3, "published"]]);
   });
 
   it("two requests at once: exactly one runs, the other is revision_running", async () => {
@@ -304,25 +296,26 @@ describe("revise a game", () => {
     expect((await getGame(handler, gameId, token)).revisions!.history.map((h) => h.n)).toEqual([1, 2, 3]);
   });
 
-  it("nine revision jobs, then editing is reported broken", async () => {
+  // Code review 6, item 6: attempts are bounded apart from edits, and the creator is told so plainly.
+  it("nine attempts of which two published: the tenth is refused with the attempts sentence, and GET shows 9 of 9", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0", FAKE_PIPELINE_STEP_MS: "1" });
     const { gameId, token } = await makeGame(handler);
-    const orig = console.error;
-    console.error = () => {};
-    try {
-      // Faults give their edit back but each one is a job.
+    await quietly(async () => {
       for (let i = 0; i < REVISION_LIMITS.jobsPerGame; i++) {
         await deps.storage.addToCounter(`revtry#${gameId}#${dayKey()}`, -1, 3600); // keep under the daily cap
-        expect((await reviseAndWait(handler, gameId, token, `explode ${i}`)).revision!.outcome).toBe("failed");
+        const p = i < 2 ? `A real change ${i}.` : i % 2 ? `make it unproven ${i}` : `change nothing ${i}`;
+        const want = i < 2 ? "published" : i % 2 ? "unproven" : "unchanged";
+        expect((await reviseAndWait(handler, gameId, token, p)).revision!.outcome).toBe(want);
       }
-    } finally {
-      console.error = orig;
-    }
-    expect(await usedOf(deps, gameId)).toBe(0);
+    });
+    expect(await usedOf(deps, gameId)).toBe(2);
     expect(await deps.storage.getCounter(jobsCounter(gameId))).toBe(REVISION_LIMITS.jobsPerGame);
+    const g = await getGame(handler, gameId, token);
+    expect(g.revisions).toMatchObject({ used: 2, limit: 3, attempts: 9, attemptLimit: 9 });
     const res = await revise(handler, gameId, token, "A fine change.");
     expect(res.status).toBe(409);
-    expect(await body(res)).toEqual({ code: "revision_broken", error: "Editing this game is not working. Please make a new game." });
+    expect(await body(res)).toEqual({ code: "revision_broken", error: ATTEMPTS_USED });
+    expect(ATTEMPTS_USED).toBe("This game has had the most edit attempts it allows. Edits that were not published did not use your 3 edits, but every attempt counts toward this limit.");
   });
 
   it("gives an edit back exactly once for each ending that does not count", async () => {
@@ -332,7 +325,7 @@ describe("revise a game", () => {
     console.error = () => {};
     try {
       for (const [p, outcome, refunded] of [
-        ["make it impossible", "unsupported", true], ["explode now", "failed", true], ["make it unproven", "unproven", false],
+        ["make it impossible", "unsupported", true], ["explode now", "failed", true], ["make it unproven", "unproven", true], ["A real change.", "published", false],
       ] as const) {
         const before = await usedOf(deps, gameId);
         const j = await reviseAndWait(handler, gameId, token, p);
@@ -688,7 +681,7 @@ describe("the REVISIONS switch", () => {
 });
 
 describe("what counts (REVISION_COUNTED and refundable)", () => {
-  const expected = { published: true, unproven: true, unchanged: true, failed: false, unsupported: false, refused: false } as const;
+  const expected = { published: true, unproven: false, unchanged: false, failed: false, unsupported: false, refused: false } as const;
   for (const [outcome, counts] of Object.entries(expected) as [keyof typeof expected, boolean][]) {
     it(`${outcome} ${counts ? "keeps" : "gives back"} the edit when no work was done`, () => {
       expect(revisionCounts(outcome)).toBe(counts);
@@ -697,17 +690,12 @@ describe("what counts (REVISION_COUNTED and refundable)", () => {
     });
   }
 
-  // Code review 5, finding 1.
-  it("refused and unsupported after paid work keep the edit; faults never do; a fault the game had before the edit never costs one", () => {
-    for (const outcome of ["refused", "unsupported"] as const) {
-      expect(refundable(outcome, { worked: true })).toBe(false);
-      expect(refundable(outcome, { worked: true, preexisting: true })).toBe(true);
-      // A request this engine could not make as asked (revise/truth.ts) never costs one either.
-      expect(refundable(outcome, { worked: true, uncounted: true })).toBe(true);
+  // The one rule is the server's own: the pipeline's flags are kept for the record and change nothing.
+  it("only published keeps the edit, whatever worked, preexisting or uncounted say", () => {
+    for (const o of [{}, { worked: true }, { worked: true, preexisting: true }, { worked: true, uncounted: true }, { uncounted: false, worked: true }]) {
+      for (const outcome of ["refused", "unsupported", "unproven", "unchanged", "failed"] as const) expect(refundable(outcome, o)).toBe(true);
+      expect(refundable("published", o)).toBe(false);
     }
-    expect(refundable("failed", { worked: true })).toBe(true);
-    expect(refundable("unproven", { worked: true, preexisting: true })).toBe(true);
-    expect(refundable("published", { worked: true, preexisting: true })).toBe(false);
   });
 
   it("work done: the pipeline's own `worked` wins, else rewrite calls or a ladder", () => {

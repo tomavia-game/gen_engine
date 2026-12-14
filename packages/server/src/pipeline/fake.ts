@@ -50,10 +50,11 @@ import {
  *
  * A revision request (fakeRunRevision) with "impossible" is unsupported, "unproven" cannot
  * be proved, "nothing" changes nothing and "explode" throws; "latelimit" is refused by the
- * whole-game limits check after the rewrite and the playtest (`worked`: it uses an edit, code
- * review 5 finding 1) and "oldfault" ends unsupported after that work because of a fault the game
- * already had (`preexisting`: it uses none) and "untrue" ends unsupported after that work because the edited game
- * would promise something it does not do (`uncounted`: it uses none); any other request publishes the game with
+ * whole-game limits check after the rewrite and the playtest (`worked`), "oldfault" ends unsupported
+ * after that work because of a fault the game already had (`preexisting`) and "untrue" ends unsupported
+ * after that work because the edited game would promise something it does not do. As the real pipeline,
+ * every ending but "published" carries `uncounted: true`; none of them uses an edit (only a published
+ * revision does, revise/end.ts `refundable`). Any other request publishes the game with
  * " (edit <n>)" on its tagline. Refusal of the request itself is checkNotes' job ("refuse"), before the job.
  */
 
@@ -357,13 +358,13 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   if (/\bimpossible\b/i.test(p)) {
     await host.progress({ stage: "intake", status: "done", pct: 15, cost: cost(0.001) });
     return {
-      outcome: "unsupported", areas: [], changes: [], cost: cost(0.001),
+      outcome: "unsupported", areas: [], changes: [], cost: cost(0.001), uncounted: true,
       reason: "This engine can't make that kind of change. Your game is unchanged.",
       suggestions: ["Ask for easier or harder fights.", "Ask to rename a character or rewrite a line."],
     };
   }
   await host.progress({ stage: "intake", status: "done", pct: 15, cost: cost(0.001) });
-  if (/\bnothing\b/i.test(p)) return { outcome: "unchanged", areas: ["text"], changes: [], cost: cost(0.001) };
+  if (/\bnothing\b/i.test(p)) return { outcome: "unchanged", areas: ["text"], changes: [], cost: cost(0.001), uncounted: true };
 
   let usd = 0.001;
   for (const [stage, pct] of [["fill", 45], ["assets", 60], ["verify", 85]] as const) {
@@ -374,7 +375,7 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   }
   if (/\blatelimit\b/i.test(p)) {
     return {
-      outcome: "refused", areas: ["text"], changes: [], cost: cost(usd), worked: true, stats: { ms: 1, editCalls: 1, ladder: "first" },
+      outcome: "refused", areas: ["text"], changes: [], cost: cost(usd), worked: true, uncounted: true, stats: { ms: 1, editCalls: 1, ladder: "first" },
       reason: "The new version would have text that breaks the content rules that hold for every game, so we did not make it. Your game is unchanged.",
     };
   }
@@ -387,7 +388,7 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   }
   if (/\boldfault\b/i.test(p)) {
     return {
-      outcome: "unsupported", areas: ["places"], changes: [], cost: cost(usd), worked: true, preexisting: true, stats: { ms: 1, editCalls: 1, ladder: "repair" },
+      outcome: "unsupported", areas: ["places"], changes: [], cost: cost(usd), worked: true, preexisting: true, uncounted: true, stats: { ms: 1, editCalls: 1, ladder: "repair" },
       // As the real pipeline's record of a revision (revise/run.ts revisionRecord), which the server keeps for operators.
       record: { notes: ["fake pipeline: oldfault"], revision: { outcome: "unsupported", path: "sections", outside: [{ path: "quests{q}.stages" }] } },
       reason: "The engine's checks would also change parts of this game you did not ask about, because of a fault it already had, so we did not make the change. Your game is unchanged.",
@@ -396,7 +397,7 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   }
   if (/\bunproven\b/i.test(p)) {
     // No reason on purpose: the server's default for "unproven" is what the creator sees.
-    return { outcome: "unproven", areas: ["text"], changes: [], cost: cost(usd), suggestions: ["Ask for a smaller change."] };
+    return { outcome: "unproven", areas: ["text"], changes: [], cost: cost(usd), uncounted: true, suggestions: ["Ask for a smaller change."] };
   }
   const marker = ` (edit ${input.n})`;
   const old = input.bundle.spec;

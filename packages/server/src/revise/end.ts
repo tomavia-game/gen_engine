@@ -115,20 +115,14 @@ export function revisionPreexisting(out: Pick<RevisionOutput, "preexisting" | "r
 }
 
 /**
- * Whether a job that ended this way gives its edit back (design-review-1 ruling 17,
- * code-review-1 Major 5, code review 5 finding 1):
- *   published                       never
- *   failed (a fault, superseded)    always
- *   preexisting                     always: a fault the game had before the edit costs no edit
- *   uncounted                       always: the engine could not make the request as asked (RevisionOutput.uncounted)
- *   unproven, unchanged             never (REVISION_COUNTED in @gen/spec)
- *   refused, unsupported            only when no edit work was done before it (`worked` false)
+ * Whether a job that ended this way gives its edit back. The one rule (the round lead's reading of
+ * the owner's "max 3 edit prompts per game", 2026-12-14, replacing design-review-1 ruling 17 and
+ * code review 5 finding 1): only a published revision uses an edit, so every other ending gives it
+ * back. The rule is the server's own: `worked`, `preexisting` and `uncounted` from the pipeline are
+ * accepted for the record and do not change the answer.
  */
-export function refundable(outcome: RevisionOutcome, o: { worked?: boolean; preexisting?: boolean; uncounted?: boolean } = {}): boolean {
-  if (outcome === "published") return false;
-  if (outcome === "failed" || o.preexisting || o.uncounted) return true;
-  if (revisionCounts(outcome)) return false;
-  return !o.worked;
+export function refundable(outcome: RevisionOutcome, _o: { worked?: boolean; preexisting?: boolean; uncounted?: boolean } = {}): boolean {
+  return !revisionCounts(outcome);
 }
 
 export interface RevisionEnd {

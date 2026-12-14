@@ -4,13 +4,11 @@
  * publishes it as the game's next version through stream F's `publishVersion`, onto the
  * version it was built from (`expectedVersion`).
  *
- * The edit was already counted by the route (revise/end.ts). The job gives it back once,
- * when it ends in a way that does not count (`refundable`): a fault, a revision dropped
- * because the game moved on, a request the pipeline turned away before any paid work, or an
- * ending caused by a fault the game had before the edit. The job
+ * The edit was already taken by the route (revise/end.ts). Only a published revision keeps
+ * it; the job gives it back once when it ends any other way (`refundable`). The job
  * is ended by exactly one writer (`endRevisionJob`): this worker, or the stale check when the
- * worker took too long. Only "published" changes the game's version or files; every ending
- * that uses the edit adds a history entry. Never throws, like runJob: an async Lambda
+ * worker took too long. Only "published" changes the game's version or files; only a published
+ * revision adds a history entry. Never throws, like runJob: an async Lambda
  * invoke must not be retried into a second paid run.
  */
 import type { BuildRecord } from "@gen/spec";
@@ -29,7 +27,7 @@ import {
 } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
-import { endRevisionJob, refundable, revisionEnded, revisionPreexisting, revisionWorked } from "../revise/end";
+import { endRevisionJob, refundable, revisionEnded } from "../revise/end";
 import { releaseRevisionLock } from "../revise/lock";
 import { updateGame } from "../games";
 import type { StoredGame, StoredJob, StoredRevisionEntry } from "../storage/types";
@@ -234,16 +232,9 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     } else {
       const outcome = out.outcome === "published" ? "failed" : out.outcome;
       const error = out.reason || REVISION_REASONS[outcome];
-      // Code review 5, finding 1: a refusal or an unsupported request that came after paid work uses the edit.
-      const refund = refundable(outcome, { worked: revisionWorked(out), preexisting: revisionPreexisting(out), uncounted: out.uncounted === true });
-      result = { outcome, error, refund, extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
-      if (!refund && !(await revisionEnded(storage, job.id))) {
-        // The work was done, so the edit stays used; the history lists it at the game's unchanged version.
-        await appendEntry(deps, rev.gameId, job.id, (g) => ({
-          n: rev.n, at: Date.now(), prompt: job.prompt, version: g.version, changes: capChanges(out.changes),
-          ...(out.areas.length ? { areas: out.areas } : {}), outcome, reason: error.slice(0, REVISION_LIMITS.changeChars),
-        }));
-      }
+      // Only a published revision uses an edit (revise/end.ts `refundable`): this one gives it back and, using none,
+      // is not listed in the history. The pipeline's `worked`, `preexisting` and `uncounted` stay in its record.
+      result = { outcome, error, refund: refundable(outcome), extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
     }
     console.log(`[gen/server] revision job ${job.id} (game ${rev.gameId} #${rev.n}) ${result.outcome} in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}`);
   } catch (err) {
