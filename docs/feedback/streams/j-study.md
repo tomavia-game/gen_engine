@@ -46,4 +46,52 @@ One worker per game for playthroughs (Opus), briefed with the harness and the st
 
 ## Notes and log
 
-(The lead of this stream writes here.)
+### Design (2026-12-14, written in the first hour)
+
+**What the stream builds.** A harness in `scripts/study/` with four steps, each a script that reads and writes one folder per game (`study-runs/<round>/<slug>/`, not committed: it holds bundles, screenshots and the edit token), and a doc per game written from what the steps recorded.
+
+| Step | Script | What it does | What it writes |
+|---|---|---|---|
+| Make | `make.mjs`, `make-round.sh` | Creates the job through the site's HTTP API exactly as the web app does (intake, the sheet's answers on top of intake's defaults, optional plan review with change requests, polling), then fetches the game record and bundle. A rerun resumes and never spends a second daily slot. | `intake.json` (the sheet as offered), `plan-N.json`, `timeline.jsonl` (every status and stage change with times), `job.json`, `state.json` (answers sent, answers the sheet did not offer, cost, `changes`), `bundle.json`, `assets.json`, the title card |
+| Read | `inspect.ts` | Static reading of the shipped bundle: `verify()` on the stored spec, `plainTextIssues`, a readable text dump, the asset table (which slot got which picture, which fell back), the mission and stage list. | `inspect.md`, `inspect.json` |
+| Bot play | `botplay.ts` | Plays the whole game in Node. Regional games: the playtest bot at low, mid and high skill on several seeds, with time, falls and stuck points per region and per boss. Open worlds: every mission in story order as one chain, then each side mission, saving the sim state at the start of every mission and stage for the browser step. | `botplay.json`, `botplay.md`, `states/<mission>-<stage>.json` |
+| Real player | `play-live.mjs` | Headless Chromium on the live play page (`/g/<id>`, the creator's token put in the browser's storage as the site does). Follows the on-screen guide with keyboard input like a person: reads `guide`, the tracker and the waypoint from the player's own state, walks, jumps, fights, talks, drives. A screenshot at every beat (title, briefing, each new stage or mission, each fight, each fall, each card, the ending), console errors, failed requests, and a DOM pass for HUD boxes that overlap or text that overflows its box. For open worlds it also starts each mission from the state the Node run saved (through the player's own `sim.inject`), plays its opening and key moments, so every mission has been seen in the real renderer. | `live/NNN-<beat>.png`, `live/log.jsonl`, `live/report.md` |
+
+Measured before designing: the live play page loads in headless Chromium through the workspace proxy in about five seconds, and the production player exposes its controller on `[data-gen-player].__genPlayer` (state, world, sim), so no site change is needed to drive or inspect it.
+
+**Contract touches.** None. The harness reads `@gen/spec`, `@gen/verify`, `@gen/worldgen` and `@gen/pipeline` (text dump) and changes no package. If the bots or the player need a hook, it is asked of the stream that owns the file, through the lead.
+
+**Round A games** (configs in `scripts/study/rounds/a/`; eight is the site's daily limit per IP, and a slot is spent at intake whatever happens after):
+
+| # | Slug | Kind | What it varies |
+|---|---|---|---|
+| 1 | `ringside-couriers` | City open world on an orbital station, hover-bikes | Sci-fi city, chase camera, roomy, plan review with one change request, mature themes found but not confirmed |
+| 2 | `cannery-row` | City open world, 1930s harbour crime | 18+ confirmed, overhead camera, compact, tough |
+| 3 | `ice-shelf` | Survival open world, arctic | First person, hunger, animals, fishing, plan review |
+| 4 | `sky-shepherd` | Open adventure, floating islands, mounts | Relaxed, sprawling, chase camera, taming and riding, no guns |
+| 5 | `clockwork-mouse` | Side-view precision platformer | Quick, tough, abilities, a boss |
+| 6 | `drowned-archive` | Top-view town and dungeon | Push blocks, keys, a shop, rescues, a boss |
+| 7 | `pumpkin-watch` | Wave arena, automatic attacks | Level-up choices, quick, a last-wave boss |
+| 8 | `hotel-heron` | Edge: a detective mystery with no fighting | Clues, lies, an accusation that decides the ending; plan review |
+
+**Order and staffing.**
+1. Games are made two at a time from the first minutes (generation needs nothing from the harness).
+2. Two Opus workers build the harness in parallel, each in its own worktree: one the Node side (`inspect.ts`, `botplay.ts`), one the browser side (`play-live.mjs`). The stream lead wrote `make.mjs` and reviews and merges both.
+3. One Opus worker per game runs the playthrough with the harness and writes `docs/study/2026-12-14/<slug>.md`, up to four at a time; the browser gate (`scripts/heavy.sh --browser`) keeps headless browsers to what the machine holds. The lead looks at the screenshots again, deduplicates across games, files the issues (labels `study-2026-12-14` and `area:<package>`) and the round's tracking issue, and sends the lead session the list grouped by area.
+4. While waiting for milestone 1: harness improvements found in round A, round B's prompts and configs (difficulty, controls, model choice, edit prompts), `docs/study/README.md`.
+
+**Decisions.**
+- The games are made through the HTTP API, not by driving the make page in a browser. Reason: it is the documented contract, it is exact about times and answers, and it leaves the one headless browser free for play. Consequence: no screenshots are uploaded for the build's visual check, so that check is skipped for round A games (the server skips, never fails). The make page itself is walked once by hand-script in round B, where the new sheet sections need a look anyway.
+- An answer the sheet does not offer for a prompt keeps the sheet's default and is recorded, because a person could not have picked it either.
+- Round A games stay unpublished unless a doc needs a public link; the gallery is stream F's subject and automatic publishing arrives with milestone 1.
+- The raw run folders are not committed. Each game's doc carries the ids (job, game, seed), the cost, the timeline and small WebP evidence, which is enough to reproduce from the CDN bundle.
+
+### Spend
+
+| When | What | USD |
+|---|---|---|
+| 2026-12-14 | Round A, eight games on the live site | (filled as jobs finish) |
+
+### Log
+
+- 06:49 UTC: first two round A jobs started on the live site.
