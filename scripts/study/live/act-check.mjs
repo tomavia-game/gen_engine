@@ -103,6 +103,27 @@ const base = { mode: "playing", area: "a", x: 5, y: 5, hp: 80, maxHp: 100, near:
   check(P.huntTarget(st(1200, { near: [], seal: [], sealed: false })) === null, "nothing to hunt in an open room with the step moving");
 }
 
+// Boss touch: walk into the boss after its intro; "hurt" when a hit landed or health fell while touching.
+for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did NOT hurt"]]) {
+  const { run, h } = fakeH();
+  h.keys = { held: new Set(), hold: async () => {}, release: async () => {}, tap: async () => {} };
+  h.waitTicks = async () => {};
+  h.opts = { react: 0.35, stuckSec: 40 };
+  const P = new Player(h);
+  P.seen.help = P.seen.pause = true;
+  const boss = { id: 7, kind: "boss", ref: "owl", x: 5.3, y: 5, d: 0.3, w: 3, h: 3, hp: 100, los: true, tel: 0 };
+  const st = (tick, hp) => ({ ...base, tick, hp, near: [boss], boss: { phase: 0, phases: 2, hp: 100, maxHp: 100 } });
+  P.prev = st(0, 100);
+  await P.observe(st(60, 100), [{ t: "boss", ref: "owl", state: "intro", phase: 0, bark: "", tick: 60 }]);
+  check(P.touch?.phase === "approach", "a boss intro starts the touch probe");
+  await P.touchBoss(st(70, 100));
+  if (hurt) await P.observe(st(80, 90), [{ t: "player_hurt", dmg: 10, x: 5, y: 5, tick: 80 }]);
+  h.S = async () => st(170, hurt ? 90 : 100);
+  await P.touchBoss(st(170, hurt ? 90 : 100));
+  const r = run.bossTouches?.[0];
+  check(r?.result === want && r.hpBefore === 100 && r.hpAfter === (hurt ? 90 : 100), `${want}: health ${r?.hpBefore} -> ${r?.hpAfter}, ${r?.hits} hit(s), ${r?.sinceIntro} s after the intro`);
+}
+
 // The report of a run over several saved states sums their sim time and lists each; a stop from outside
 // is not called a crash.
 {

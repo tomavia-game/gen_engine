@@ -34,6 +34,8 @@
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
 //                      --wreck-cameras chase,overhead,first  --wreck-start-hp 0.35 (weakened after the intact shot)
 //                      --wreck-2d (a frame of the husk with the graphics set to 2D at the end)
+//   --no-boss-touch    skip the boss-touch probe (on by default: at each boss's intro the player walks into
+//                      its body for 1.5 s before fighting and the report says whether touching it hurt)
 //   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
@@ -342,7 +344,7 @@ const keys = {
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
   inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")) },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") },
 };
 
 // ---------------------------------------------------------------- the run

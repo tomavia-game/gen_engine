@@ -85,7 +85,7 @@ export function snapshot() {
         const py = top ? pe.y : pe.y - pe.h / 2, ey = top ? e.y : e.y - e.h / 2;
         for (let k = 1; k < n && los; k++) if (c.sim.solidAt(pe.x + ((e.x - pe.x) * k) / n, py + ((ey - py) * k) / n)) los = false;
       }
-      if (d < 14) near.push({ los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0, tels: (e.telegraphs || []).map((t) => ({ shape: t.shape, x: t.x, y: t.y, r: t.r, w: t.w, dir: t.dir, t: t.t })) });
+      if (d < 14) near.push({ w: e.w, h: e.h, los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0, tels: (e.telegraphs || []).map((t) => ({ shape: t.shape, x: t.x, y: t.y, r: t.r, w: t.w, dir: t.dir, t: t.t })) });
     }
     near.sort((a, b) => a.d - b.d);
   }
