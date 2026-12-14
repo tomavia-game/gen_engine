@@ -9,7 +9,7 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId } from "@gen/spec";
+import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type BuildRecord } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
@@ -356,5 +356,17 @@ async function required<T extends BriefOut | SkeletonOut>(run: Run, label: strin
 }
 
 export async function runPipeline(input: PipelineInput, host: PipelineHost): Promise<PipelineOutput> {
-  return (await runPipelineDetailed(input, host)).output;
+  const { output, debug } = await runPipelineDetailed(input, host);
+  return { ...output, record: buildRecordOf(output, debug) };
+}
+
+/**
+ * The build record the host keeps for operators (issue #47): the report, the ladder, the notes and the
+ * game as written. Built from what the run already returns; the routing and world-slot strings stay in debug.
+ */
+export function buildRecordOf(output: PipelineOutput, debug: PipelineDebug): BuildRecord {
+  return {
+    notes: debug.notes, timings: debug.timings, totalMs: debug.totalMs, report: output.report,
+    repair: debug.repair, breakdown: debug.breakdown, text: debug.text, sections: debug.sections,
+  };
 }

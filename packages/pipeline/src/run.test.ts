@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec, type PipelineInput } from "@gen/spec";
-import { runPipelineDetailed, type RunDeps } from "./run";
+import { buildRecordOf, runPipelineDetailed, type RunDeps } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
 import { FakeModels, VirtualClock, fakeActs, fakeHost, fakeIntake, fakeStory, type FakeOptions } from "./testing/fake";
@@ -70,6 +70,20 @@ describe("runPipeline with a fake model layer", () => {
     const publishStart = seq.indexOf("publish:running");
     expect(seq.lastIndexOf("verify:done")).toBeLessThan(publishStart);
     if (seq.includes("repair:running")) expect(seq.lastIndexOf("repair:done")).toBeLessThan(publishStart);
+  });
+
+  it("hands the host a build record: the report, the ladder, the notes and the game as written (issue #47)", async () => {
+    const { output, debug } = await runWith(FIXTURES.side_emberwake!, { answers: { narrative: () => ({ dialogues: [] }) } });
+    const rec = buildRecordOf(output, debug);
+    expect(rec.report).toBe(output.report);
+    expect(rec.repair?.rounds).toBe(1);
+    expect(rec.repair?.ladder).toMatchObject({ path: expect.any(String), runs: expect.any(Array) });
+    expect(rec.sections).toMatchObject({ brief: expect.any(Object), skeleton: expect.any(Object) });
+    expect(rec.notes).toBe(debug.notes);
+    // Plain JSON, with nothing from the environment in it.
+    const json = JSON.stringify(rec);
+    expect(JSON.parse(json).repair.rounds).toBe(1);
+    expect(json).not.toMatch(/routing|PIPELINE_|API_KEY/);
   });
 
   it("writes the design sheet's controls to the final spec, fitted to the kind built", async () => {

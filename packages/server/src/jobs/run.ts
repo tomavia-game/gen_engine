@@ -5,6 +5,7 @@ import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
 import { classifyFailure } from "./failure";
+import { failureDetail, saveBuildRecord } from "./record";
 import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
@@ -148,6 +149,12 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
         if (s.status === "running") s.status = "done";
       }
     });
+    // How the game was made, for operators (jobs/record.ts): never public, never fails the job.
+    await saveBuildRecord(storage, {
+      v: 1, jobId, gameId, outcome: "done", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
+      ...(out.changes?.length ? { changes: out.changes } : {}),
+      pipeline: out.record ?? { report: out.report },
+    });
     console.log(`${visualLogLine(out.report.issues)} (job ${jobId})`);
     console.log(`[gen/server] job ${jobId} done in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}, report ok=${out.report.ok}`);
   } catch (err) {
@@ -166,5 +173,12 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     } catch (writeErr) {
       console.error(`[gen/server] job ${jobId}: could not record failure`, writeErr);
     }
+    // What the failed run carried (the ladder, the blocking issues, the game as written), for operators.
+    const detail = failureDetail(err);
+    await saveBuildRecord(storage, {
+      v: 1, jobId, gameId, outcome: "failed", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
+      ...(host.job.failure ? { failure: host.job.failure } : {}),
+      ...(detail ? { pipeline: detail } : {}),
+    });
   }
 }
