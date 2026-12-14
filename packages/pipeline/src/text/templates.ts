@@ -22,7 +22,9 @@ const at = (spec: Spec, place: string, self = "") =>
   !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` ${inPlace(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
-const many = (n: number, name: string) => `${n} ${plural(name)}`;
+/** "3 Lost Pages"; a lettered name pluralises by its noun only when the game has its siblings ("3 Relay Masts"). */
+const many = (n: number, name: string, spec?: Spec) => `${n} ${plural(name, spec ? thingNames(spec) : [])}`;
+const thingNames = (spec: Spec) => [...spec.items.map((i) => i.name), ...spec.enemies.map((e) => e.name), ...spec.objects.map((o) => o.name ?? "")];
 /** A boss's name in a sentence: "the Brass Owl", but "Victor Krall" when the boss is also a character. */
 export const bossSay = (spec: Spec, b: { id: string; name: string }) => bossInSentence(b.name, { person: bossIsPerson(b, spec.npcs) });
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -35,14 +37,14 @@ export function stepPhrase(spec: Spec, o: Objective): string {
   switch (o.type) {
     case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : "Talk to the townsfolk";
     case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${placeInSentence(t.name)}`) : "Reach the exit";
-    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
+    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
     case "deliver": {
       const r = recipientOf(spec, o);
-      return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
+      return t.name ? `Bring ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
     }
     case "defeat":
       if (t.kind === "boss") return `Defeat ${bossSay(spec, { id: t.id, name: t.name })}${at(spec, t.place, t.name)}`;
-      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
+      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
     // The count of an activate objective counts uses of objects sharing a tag; the named object is still one thing.
     case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
     case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";

@@ -405,7 +405,7 @@ export class Planner {
       }
     }
     const verb = verbText || USE_VERB[p.type] || "Use";
-    const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name)}` : label;
+    const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name, [...this.k.objects.values()].map((o) => o.name ?? ""))}` : label;
     const key = p.type === "breakable" || p.type === "pylon" ? "step:break" : "step:use";
     return this.go(this.withHow({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) }, key, label));
   }
