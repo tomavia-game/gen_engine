@@ -27,7 +27,7 @@ import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanO
 import { runVerify } from "./adapters/verify";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
-import { gateFix, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
+import { gateFix, KNOWN_IN_STORED, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
 
 export interface RebalanceOptions {
@@ -128,15 +128,6 @@ export interface ReverifyResult {
    */
   repaired?: string[];
 }
-
-/**
- * Static checks added after games were published (an ending whose choice is never offered, a companion who joins
- * before the story meets them, an enemy kind two factions list, a story key reachable early, a job stage that names
- * no job). `reverify` repairs them forward with the compile settle that owns each (STORED_FIXES); this list is only
- * for what that settle could not repair: errors for a game being made, conditions it already had for a published
- * one. The content limits and every other error still refuse.
- */
-const KNOWN_IN_STORED: ReadonlySet<string> = new Set(["open.ending_unreachable", "open.companion_early", "open.faction_shared_member", "open.key_early", "city.job_unnamed"]);
 
 /**
  * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored

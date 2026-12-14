@@ -1258,6 +1258,13 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
 ];
 
 /**
+ * The codes of STORED_SETTLES: conditions a stored game may already have. Verifying a stored game (or an edit of one)
+ * passes the game's own errors with these codes as known (VerifyOptions.known), so they are warnings there and the
+ * playtests still run; every other error, and these same errors in a game being made, still block.
+ */
+export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((x) => x.code));
+
+/**
  * The model-free code fixes a stored open world is brought forward with before it is verified again (rebalance.ts
  * `reverify`), in this order: the finale's seal and idle keys, the win, activate stages on pylons, then the compile
  * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.

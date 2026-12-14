@@ -31,6 +31,7 @@ import { reviseLookSystem, reviseLookUser, reviseTextSystem, reviseTextUser } fr
 import { S, type Infer } from "../schema/builder";
 import { timed, type Run } from "../stages/context";
 import { blocking } from "../stages/fixes";
+import { KNOWN_IN_STORED } from "../stages/repair";
 import { getText, keyForPath, pathForKey, setText } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { RefusalError } from "../util/retry";
@@ -387,6 +388,12 @@ export async function proveDirect(
     timed(run, "verify_static", () => runVerify(after, { staticOnly: true })),
   ]);
   const had = new Set(blocking(was.report).map(issueKey));
+  // A condition the published open world already had that the newer checks report (KNOWN_IN_STORED, stream K) is
+  // carried as known into its full verification, the edited game's and the stored game's: a warning there, so the
+  // playtests run and decide, as the republish action verifies a stored game (rebalance.ts reverify). The keys are
+  // the stored game's own; a direct edit keeps every id and path, so they name the same things in the edited game.
+  const known = before.open ? blocking(was.report).filter((i) => KNOWN_IN_STORED.has(i.code)).map(issueKey) : [];
+  const fullOpts = known.length ? { known } : {};
   const fresh = blocking(now.report).filter((i) => !had.has(issueKey(i)));
   if (fresh.length) {
     run.log(`[revise] new blocking issues: ${fresh.slice(0, 3).map((i) => `${i.code} ${i.path}`).join(" | ")}`);
@@ -398,7 +405,7 @@ export async function proveDirect(
   let verified = false;
   if (o.balanced) {
     await run.progress("verify", "running", 60, { note: "Playtesting the new difficulty" });
-    const full = await timed(run, "verify_full", () => runVerify(after, {}));
+    const full = await timed(run, "verify_full", () => runVerify(after, fullOpts));
     report = full.report;
     base = full.report.balance ?? {};
     const hard = blocking(full.report).find((i) => i.code.startsWith("human."));
@@ -408,7 +415,7 @@ export async function proveDirect(
     // not the edit's doing and never costs the creator one.
     const found = blocking(full.report).filter((i) => !had.has(issueKey(i)));
     if (found.length) {
-      const wasFull = await timed(run, "verify_full_before", () => runVerify(before, {}));
+      const wasFull = await timed(run, "verify_full_before", () => runVerify(before, fullOpts));
       const hadFull = new Set(blocking(wasFull.report).map(issueKey));
       const mine = found.filter((i) => !hadFull.has(issueKey(i)));
       if (mine.length) {
