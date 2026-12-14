@@ -53,11 +53,7 @@ describe("a revision that changes nothing changes nothing", () => {
     it(`${name}: a built game builds to itself and nothing is reported`, () => {
       const once = rebuild(fixture);
       const twice = rebuild(once);
-      // One known exception: the text pass shortens one engine-written line it wrote itself (reported, not fixed here).
-      const drift = (a: GameSpec, b: GameSpec) => a.quests.flatMap((q, i) => q.stages.map((s, j) => [i, j, s.text, b.quests[i]?.stages[j]?.text] as const)).filter(([, , x, y]) => x !== y);
-      const settled = clone(twice);
-      for (const [i, j, x] of drift(once, twice)) if (/ in$/.test(settled.quests[i]!.stages[j]!.text) && x.startsWith(settled.quests[i]!.stages[j]!.text)) settled.quests[i]!.stages[j]!.text = x;
-      expect(settled).toEqual(once);
+      expect(twice).toEqual(once);
       expect(diffSpecs(once, twice)).toEqual([]);
     });
   }
