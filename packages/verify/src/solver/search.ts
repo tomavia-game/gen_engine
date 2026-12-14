@@ -23,6 +23,7 @@
  */
 import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
 import { INF, type Model } from "./model";
+import { freshFrom } from "@gen/sim/open/missions/fresh";
 import { GIVING_OBJECTS } from "../supply";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
@@ -482,7 +483,7 @@ export class Engine {
   /* ------------------------------------------------------- objectives */
 
   /** Objectives satisfied by the state itself (not by an action at a place). */
-  stateMet(o: Objective, s: S, P: Map<string, number>): boolean {
+  stateMet(o: Objective, s: S, P: Map<string, number>, q = ""): boolean {
     switch (o.type) {
       case "reach": {
         if (s.regions.has(o.ref)) return true;
@@ -492,7 +493,9 @@ export class Engine {
       case "defeat":
         if (this.m.ix.bosses.has(o.ref)) return s.bosses.has(o.ref);
         return this.canDamage(s) && this.enemies(s, P).has(o.ref);
-      case "collect": return s.count(o.ref) >= o.n;
+      // A mission's collect of something spent counts copies gained after it began (sim open/missions/fresh.ts):
+      // when the world supplies them, what is held does not do; the source must be in reach (it never runs out).
+      case "collect": return q && this.o && this.freshWorld(q, s) ? s.count(o.ref) >= INF / 2 : s.count(o.ref) >= o.n;
       case "survive": return true;
       case "choice": return s.flags.has(o.ref);
       case "clear": {
@@ -502,6 +505,12 @@ export class Engine {
       case "defend": return this.objectReady(s, P, o.ref);
       default: return !!this.o && this.openMet(o, s, P);
     }
+  }
+
+  /** Does quest `q`'s current stage ask for fresh copies the world (not its own begin actions) supplies? */
+  private freshWorld(q: string, s: S): boolean {
+    const k = s.quests.get(q);
+    return k !== undefined && freshFrom(this.m.spec, q, k) === "world";
   }
 
   /* ------------------------------------------------------- open world */
@@ -825,13 +834,13 @@ export class Engine {
     // In an open world the finale mission's last stage completes on the same blow that wins (its rewards and "Mission passed").
     if (this.o && s.won === 0) {
       const P = this.positions(s);
-      for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return (x) => this.completeStage(x, q);
+      for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
     }
     if (s.won === 0 && m.spec.win.kind !== "survive" && this.winCondition(s)) return (x) => { x.won = 1; return [x]; };
     if (s.won === 0 && m.spec.win.kind === "survive") return (x) => { x.won = 1; return [x]; };
     const P = this.positions(s);
 
-    for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return (x) => this.completeStage(x, q);
+    for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return (x) => this.completeStage(x, q);
     if (this.o) { const step = this.eagerOpen(s); if (step) return step; }
 
     for (const c of m.conns) {
