@@ -337,6 +337,29 @@ export const layoutFix: Fix = {
 const ESSENTIAL = new Set(["intro", "npc", "shop", "landmark", "treasure", "boss", "exit", "rest", "waves"]);
 
 /**
+ * Ease before cutting (stream A's clock tower): the regions where the bot got stuck are built one difficulty
+ * tier lower. The side and top generators read the region's difficulty for gap widths, climb heights, hazard
+ * density and enemy counts, so the same beats come out in a gentler form; nothing is cut. Tier 1 is the floor.
+ * Applied twice in the ladder (two tiers) before `bare` cuts a beat. Deterministic: the world is built from the
+ * spec, so the eased game is the one that ships.
+ */
+export function easeFix(ids: string[]): Fix {
+  return {
+    name: `ease:${ids.join(",")}`,
+    apply(spec) {
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const r of s.regions) {
+        if (!ids.includes(r.id) || r.difficulty <= 1) continue;
+        changes.push(`region ${r.id}: difficulty ${r.difficulty} -> ${r.difficulty - 1}`);
+        r.difficulty -= 1;
+      }
+      return { spec: changes.length ? finish(s) : spec, changes };
+    },
+  };
+}
+
+/**
  * Step 5: the regions where the bot got stuck keep only their essential beats. With a core
  * (stages/core.ts, #38) a region written with core beats keeps the simplest one of them and
  * loses the rest: those beats are what the bot fails on, but without any the genre is gone.
