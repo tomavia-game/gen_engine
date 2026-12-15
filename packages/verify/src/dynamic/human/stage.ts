@@ -137,6 +137,87 @@ export function applyBoss(balance: Record<string, number>, spec: GameSpec, ref: 
   return JSON.stringify(balance) !== before;
 }
 
+/**
+ * A boss left without a complete answer ships no harder than written (integration review, A2): its health and damage
+ * multipliers at most 1, whatever an earlier balance or a stored game held, and whatever the search had already eased
+ * (`eased`, lower numbers only) kept. Writes the balance.
+ */
+export function noHarderThan(balance: Record<string, number>, ref: string, eased?: { hp: number; damage: number }): void {
+  for (const [k, v] of [["hp", eased?.hp], ["damage", eased?.damage]] as const) {
+    const key = `${ref}.${k}`;
+    const next = Math.min(balance[key] ?? 1, v ?? 1, 1);
+    if (next >= 1) delete balance[key];
+    else balance[key] = next;
+  }
+}
+
+/**
+ * Numbers nobody proved (the next easier step after a cut search, a too-hard measurement a cut left above the
+ * floors, or any other unproven result, such as a probe's step whose measurement the purse cut: second read, B-1)
+ * never ship harder than written on either axis: a hard probe on a short loss can raise health to x2.5.
+ */
+export function unprovenNoHarder(out: HumanBossBalance): void {
+  if (!out.untested && !out.measuredHard && out.result.verdict !== "unproven") return;
+  out.hp = Math.min(out.hp, 1);
+  out.damage = Math.min(out.damage, 1);
+}
+
+/** One easing step after a lost playthrough: damage x EASE_STEP, or health with the damage at its floor; null when both are at their floors. */
+function easeStep(hp0: number, dmg0: number): { hp: number; dmg: number } | null {
+  const atFloor = dmg0 <= HUMAN_STEER.damage[0] + 1e-9;
+  const hp = atFloor ? Math.max(HUMAN_STEER.hp[0], r2(hp0 * EASE_STEP)) : hp0;
+  const dmg = atFloor ? dmg0 : Math.max(HUMAN_STEER.damage[0], r2(dmg0 * EASE_STEP));
+  return hp === hp0 && dmg === dmg0 ? null : { hp, dmg };
+}
+
+const setKey = (balance: Record<string, number>, key: string, v: number) => {
+  if (v === 1) delete balance[key];
+  else balance[key] = v;
+};
+
+/**
+ * A boss a whole playthrough lost to (integration review, A3): eased one step and measured again (`measure`, which
+ * returns undefined when there is no time). Re-measured inside the window or easier ("ok"): those tested numbers ship.
+ * Re-measured too hard ("hard"): the measured numbers never ship; one more easier step does, untested. Not re-measured,
+ * or unproven ("untested"): the eased step ships, untested. Every untested exit is no harder than written on both axes.
+ * Writes the balance; `shipped` is what it now holds for the boss. Exported for tests.
+ */
+export function easeBossAfterLoss(balance: Record<string, number>, ref: string, measure: () => HumanBossResult | undefined):
+  { outcome: "floor" | "ok" | "hard" | "untested"; hp: number; dmg: number; again?: HumanBossResult; shipped: { hp: number; dmg: number } } {
+  const kh = `${ref}.hp`;
+  const kd = `${ref}.damage`;
+  const hp0 = balance[kh] ?? 1;
+  const dmg0 = balance[kd] ?? 1;
+  const first = easeStep(hp0, dmg0);
+  if (!first) return { outcome: "floor", hp: hp0, dmg: dmg0, shipped: { hp: hp0, dmg: dmg0 } };
+  setKey(balance, kh, first.hp);
+  setKey(balance, kd, first.dmg);
+  const again = measure();
+  if (again && (again.verdict === "ok" || again.verdict === "trivial")) return { outcome: "ok", ...first, again, shipped: { ...first } };
+  let next = first;
+  if (again?.verdict === "hard") next = easeStep(first.hp, first.dmg) ?? first;
+  const shipped = { hp: Math.min(next.hp, 1), dmg: Math.min(next.dmg, 1) };
+  setKey(balance, kh, shipped.hp);
+  setKey(balance, kd, shipped.dmg);
+  return { outcome: again?.verdict === "hard" ? "hard" : "untested", ...first, ...(again ? { again } : {}), shipped };
+}
+
+/**
+ * Where a boss search stopped, for the too-hard and too-easy sentences. A result eased from numbers a complete
+ * measurement found too hard (second read, M-1) says both, and that nothing between the two was tried.
+ */
+export function whereStopped(out: HumanBossBalance, budget: string): string {
+  const stopped = out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that changed nothing ended the search" : `${budget} ended the search`;
+  if (out.hardFrom) return `at health x${out.hp} and damage x${out.damage}, eased from health x${out.hardFrom.hp} and damage x${out.hardFrom.damage}, which was too hard${out.cut ? `; ${stopped}` : ""}; numbers between the two were not tried`;
+  return out.cut ? `at health x${out.hp} and damage x${out.damage}, where ${stopped}; harder numbers were not tried` : `even at health x${out.hp} and damage x${out.damage}`;
+}
+
+/** Takes a boss's untested sentence off the list: a later re-measure says what holds instead (one sentence per boss, second read m-2). */
+export function dropUntested(list: EasedUntested[], ref: string): void {
+  const j = list.findIndex((e) => (typeof e === "string" ? e : e.ref) === ref);
+  if (j >= 0) list.splice(j, 1);
+}
+
 /** The default purse of simulated boss fighting for a game with `bosses` fights to measure (HUMAN_FIGHT_CAP). */
 export const humanPurse = (bosses: number): number => Math.min(HUMAN_FIGHT_CAP, Math.max(HUMAN_FIGHT_SECONDS, bosses * HUMAN_BOSS_SECONDS));
 
@@ -160,16 +241,44 @@ const ordinal = (n: number) => (n <= 1 ? "first" : n === 2 ? "second" : n === 3 
  */
 const tries = (n: number) => `${n} ${n === 1 ? "try" : "tries"}`;
 
-export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly string[] = [], firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = []): string {
-  let line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), easedUntested, hardRegions);
-  // A never-measured boss shipped below as written, at the balance stage's numbers (integration review A2).
-  if (firstEased.length) line = `${line.replace(/\.$/, "")}; ${firstEased.map((r) => spec.bosses.find((b) => b.id === r)?.name ?? r).join(" and ")} eased from the first playthrough.`;
+/**
+ * Why a boss ships at numbers nobody tested after a search found only too-hard ones: the clock, the purse or the rounds
+ * ("time"), a following round in which the test player never reached the fight on some seeds ("idle"), a step that
+ * changed nothing ("stall"), or a re-measure after a lost playthrough that was still too hard ("lossHard").
+ */
+export type UntestedWhy = { kind: "time" } | { kind: "idle"; seeds: number } | { kind: "stall" } | { kind: "lossHard" };
+/** A boss shipped untested: its ref alone (said as "time"), or with the true reason. */
+export type EasedUntested = string | { ref: string; why: UntestedWhy };
+
+/** The creator's sentence for a boss shipped at the next easier step, untested; it names what really happened. */
+export function untestedSaid(name: string, why: UntestedWhy = { kind: "time" }): string {
+  switch (why.kind) {
+    case "idle":
+      return `${name} was too hard in our last complete test; in the next one the test player never reached the fight on ${why.seeds} ${why.seeds === 1 ? "seed" : "seeds"}, so we made it easier and did not test that version.`;
+    case "stall":
+      return `${name} was too hard in our last test, and a step that eased it changed nothing in how the fights went, so we made it easier and did not test that version.`;
+    case "lossHard":
+      return `${name} was too hard in our last test, and still too hard when we tested it again made easier, so we made it easier once more and did not test that version.`;
+    default:
+      return `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version.`;
+  }
+}
+
+/**
+ * `_firstEased` is kept for the call shape only: the "eased from the first playthrough" sentence was taken out (no
+ * caller can reach it: with the human stage on the balance stage writes no boss keys, and a stored balance comes only
+ * through VerifyOptions.keep, which nothing outside tests passes). `notAsWritten`: eased bosses whose lost measurement
+ * was not at the numbers as written (a stored balance, or the steered numbers a whole playthrough lost to).
+ */
+export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly EasedUntested[] = [], _firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = [], notAsWritten: readonly string[] = []): string {
+  const refs = easedUntested.map((e) => (typeof e === "string" ? e : e.ref));
+  const line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), refs, hardRegions, notAsWritten);
   // A boss shipped at the next easier step after a cut search (integration ruling): said in the creator's words.
-  const said = easedUntested.map((ref) => `${spec.bosses.find((b) => b.id === ref)?.name ?? ref} was too hard in our last test, so we made it easier again; we ran out of time to test that version.`);
+  const said = easedUntested.map((e) => (typeof e === "string" ? untestedSaid(spec.bosses.find((b) => b.id === e)?.name ?? e) : untestedSaid(spec.bosses.find((b) => b.id === e.ref)?.name ?? e.ref, e.why)));
   return said.length ? `${line} ${said.join(" ")}` : line;
 }
 
-function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished: string, untested: readonly string[], skip: readonly string[], hardRegions: readonly HumanRegionResult[] = []): string {
+function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished: string, untested: readonly string[], skip: readonly string[], hardRegions: readonly HumanRegionResult[] = [], notAsWritten: readonly string[] = []): string {
   bosses = bosses.filter((b) => !skip.includes(b.ref));
   const head = `Playtested for ${LABEL[difficulty]} game`;
   // Says what kind of test player it was, once; never a claim about people (integration review, wording).
@@ -216,9 +325,13 @@ function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanPro
     return `${head}: ${parts.length ? `${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}, but ` : ""}${said.join(", and ")}${tail}.`;
   }
   if (!parts.length) return verdict === "unproven" ? `${head}: there was no time to play it through with ${who(true)}.` : `${head}.`;
-  // An honest label: a fight that had to be made easier than written is said to be so.
-  const eased = judged.filter((b) => b.eased && b.verdict !== "hard").map((b) => name(b.ref));
-  const tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because that player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
+  // An honest label: a fight that had to be made easier than written is said to be so; "as written" only when the
+  // measurement that was lost was at the numbers as written.
+  const easedAll = judged.filter((b) => b.eased && b.verdict !== "hard");
+  const eased = easedAll.filter((b) => !notAsWritten.includes(b.ref)).map((b) => name(b.ref));
+  const easedLater = easedAll.filter((b) => notAsWritten.includes(b.ref)).map((b) => name(b.ref));
+  let tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because that player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
+  if (easedLater.length) tail += ` ${easedLater.join(" and ")} ${easedLater.length > 1 ? "were" : "was"} made easier, because that player could not beat ${easedLater.length > 1 ? "them" : "it"} at the numbers first tried.`;
   return `${head}: ${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}.${tail}`;
 }
 
@@ -259,9 +372,9 @@ export const humanStage: VerifyStage = {
       /** Bosses the clock cut before or during their test fights: the creator's line names them. */
       const untested: string[] = [];
       /** Bosses shipped at the next easier step after a cut search found only too-hard numbers (never tested). */
-      const easedUntested: string[] = [];
-      /** Never-measured bosses shipped at the balance stage's (lower) numbers: "eased from the first playthrough". */
-      const firstEased: string[] = [];
+      const easedUntested: EasedUntested[] = [];
+      /** Eased bosses whose lost measurement was not at the numbers as written (humanLine's `notAsWritten`). */
+      const notAsWritten: string[] = [];
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -313,21 +426,13 @@ export const humanStage: VerifyStage = {
        * health and damage multipliers at most 1, whatever an earlier balance or a stored game held, and whatever the
        * search had already eased (`eased`, lower numbers only) kept.
        */
-      const noHarderThanWritten = (ref: string, eased?: { hp: number; damage: number }) => {
-        for (const [k, v] of [["hp", eased?.hp], ["damage", eased?.damage]] as const) {
-          const key = `${ref}.${k}`;
-          const next = Math.min(balance[key] ?? 1, v ?? 1, 1);
-          if (next >= 1) delete balance[key];
-          else balance[key] = next;
-        }
-      };
+      const noHarderThanWritten = (ref: string, eased?: { hp: number; damage: number }) => noHarderThan(balance, ref, eased);
       fightList.forEach((s, k) => {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
         if (performance.now() > hardEnd) {
           // Only when the machine is several times slower than the stage allows for: a boss nobody measured is not a proven game.
           noHarderThanWritten(s.ref);
-          if ((balance0[`${s.ref}.hp`] ?? 1) < 1 || (balance0[`${s.ref}.damage`] ?? 1) < 1) firstEased.push(s.ref);
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
@@ -379,6 +484,9 @@ export const humanStage: VerifyStage = {
         const extended = out.extended ?? 0;
         spent += share + extended - purse.seconds;
         fightSeconds += Math.min(purse.seconds, Math.max(0, purse.seconds - extended));
+        // Numbers nobody proved (the next easier step after a cut search, or a too-hard measurement a cut left above the
+        // floors) never ship harder than written on either axis (a hard probe on a short loss can raise health to x2.5).
+        unprovenNoHarder(out);
         if (out.aborted && out.untested) {
           // The clock cut a search that had found only too-hard numbers: the next easier step ships, untested (below).
         } else if (out.aborted && out.result.verdict === "ok") {
@@ -387,7 +495,6 @@ export const humanStage: VerifyStage = {
         } else if (out.aborted) {
           // Nothing the search had already eased is lost, and nothing ships harder than written.
           noHarderThanWritten(s.ref, out);
-          if ((balance0[`${s.ref}.hp`] ?? 1) < 1 || (balance0[`${s.ref}.damage`] ?? 1) < 1) firstEased.push(s.ref);
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
@@ -395,7 +502,11 @@ export const humanStage: VerifyStage = {
           return;
         }
         // Said plainly on the report: the fight as written was beyond this player and was made easier.
-        if (out.before.verdict === "hard" && out.result.verdict !== "unproven" && (out.hp < (balance0[`${s.ref}.hp`] ?? 1) || out.damage < (balance0[`${s.ref}.damage`] ?? 1))) out.result.eased = true;
+        if (out.before.verdict === "hard" && out.result.verdict !== "unproven" && (out.hp < (balance0[`${s.ref}.hp`] ?? 1) || out.damage < (balance0[`${s.ref}.damage`] ?? 1))) {
+          out.result.eased = true;
+          // The fight lost first was at a stored balance, not at the numbers as written.
+          if ((balance0[`${s.ref}.hp`] ?? 1) !== 1 || (balance0[`${s.ref}.damage`] ?? 1) !== 1) notAsWritten.push(s.ref);
+        }
         bosses.push(out.result);
         const budget = `the budget of simulated fighting time (${Math.round(share)} s for this boss${extended ? `, extended once by ${Math.round(extended)} s` : ""})`;
         if (out.result.verdict === "unproven" && (out.measuredHard || out.untested)) {
@@ -404,9 +515,10 @@ export const humanStage: VerifyStage = {
           unproven = true;
           const b = out.result;
           const stop = out.aborted ? "the clock ended the search" : out.cut === "idle" ? `on ${out.idle ?? 0} seeds a try ran out of time before ${s.ref} was ever fought` : out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that eased it changed nothing in how the fights went, and there was no budget left to try the floors" : `${budget} ended the search`;
-          if (out.untested) easedUntested.push(s.ref);
+          const why: UntestedWhy = out.aborted || out.cut === "purse" || out.cut === "rounds" ? { kind: "time" } : out.cut === "idle" ? { kind: "idle", seeds: out.idle ?? 0 } : out.cut === "stall" ? { kind: "stall" } : { kind: "time" };
+          if (out.untested) easedUntested.push(why.kind === "time" ? s.ref : { ref: s.ref, why });
           issues.push(issue("human.unproven", `bosses[${bi}]`, out.untested
-            ? `${spec.bosses[bi]!.name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. Last test: the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}), and ${stop}; it now ships at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""}, the next easier step the search would have tried.`
+            ? `${untestedSaid(spec.bosses[bi]!.name, why)} Last test: the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}), and ${stop}; it now ships at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""}, the next easier step the search would have tried.`
             : `${s.ref} was not proven too hard for the ${profile.id} profile: at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""} it won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), but ${stop}; easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]}) were not tried.`));
         } else if (out.result.verdict === "unproven" && out.idle) {
           // Tries that ran out of time before the boss was ever fought are not lost fights (B1 follow-up).
@@ -434,9 +546,7 @@ export const humanStage: VerifyStage = {
         const b = out.result;
         // A hard result is a proof (judge.ts: the boss's own multipliers at their floors, human.boss_floor_hard above);
         // a trivial one a search cut short says where it stopped.
-        const at = out.cut
-          ? `at health x${out.hp} and damage x${out.damage}, where ${out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that changed nothing ended the search" : `${budget} ended the search`}; harder numbers were not tried`
-          : `even at health x${out.hp} and damage x${out.damage}`;
+        const at = whereStopped(out, budget);
         if (b.verdict === "hard" && floor?.code !== "human.boss_floor_hard") {
           issues.push(issue("human.boss_hard", `bosses[${bi}]`,
             `${s.ref} is too hard for ${LABEL[difficulty]} game: over ${seeds} seeds the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of the time within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), ${at}.`,
@@ -498,38 +608,36 @@ export const humanStage: VerifyStage = {
 
       /** A boss the person's whole playthrough lost to: eased one step, then measured again when there is time (A3). */
       const easeAfterLoss = (ref: string, bi: number) => {
-        const kh = `${ref}.hp`;
-        const kd = `${ref}.damage`;
-        const hp0 = balance[kh] ?? 1;
-        const dmg0 = balance[kd] ?? 1;
-        const atFloor = dmg0 <= HUMAN_STEER.damage[0] + 1e-9;
-        const hp = atFloor ? Math.max(HUMAN_STEER.hp[0], r2(hp0 * EASE_STEP)) : hp0;
-        const dmg = atFloor ? dmg0 : Math.max(HUMAN_STEER.damage[0], r2(dmg0 * EASE_STEP));
-        if (hp === hp0 && dmg === dmg0) return; // both at their floors: nothing left to ease (the stuck finding stands)
-        if (hp === 1) delete balance[kh];
-        else balance[kh] = hp;
-        if (dmg === 1) delete balance[kd];
-        else balance[kd] = dmg;
         const at = fightList.find((f) => f.ref === ref);
         const limit = triesToMeasure(profile, pass);
-        let again: HumanBossResult | undefined;
-        if (at && performance.now() < hardEnd && fightSeconds > 0) {
+        const out = easeBossAfterLoss(balance, ref, () => {
+          if (!(at && performance.now() < hardEnd && fightSeconds > 0)) return undefined;
           const purse = { seconds: Math.min(HUMAN_BOSS_SECONDS, fightSeconds) };
           const fights = Array.from({ length: seeds }, (_, i) => humanFight(spec, world, ref, at.at, balance, profile, main.seed * 31 + i, d.hints, {
             tries: limit, minutesPlayed: (at.seconds / 60) * profile.timeFactor * 0.6, cap: pass.seconds[1] * 2, hopeless: 40, deadline: hardEnd, purse,
           }));
           fightSeconds -= Math.max(0, Math.min(HUMAN_BOSS_SECONDS, fightSeconds) - purse.seconds);
-          again = judgeBoss(ref, fights, pass, limit);
-        }
+          return judgeBoss(ref, fights, pass, limit);
+        });
+        if (out.outcome === "floor") return; // both at their floors: nothing left to ease (the stuck finding stands)
+        const { hp, dmg, again } = out;
         const name = spec.bosses[bi]!.name;
         const k = bosses.findIndex((b) => b.ref === ref);
-        if (again && (again.verdict === "ok" || again.verdict === "trivial")) {
+        // One sentence per boss: whatever this re-measure decides replaces what the search said (second read, m-2).
+        dropUntested(easedUntested, ref);
+        if (again && out.outcome === "ok") {
+          // Lost at the steered numbers, not as written, unless that boss was already eased from a loss as written.
+          if (!(k >= 0 && bosses[k]!.eased) && !notAsWritten.includes(ref)) notAsWritten.push(ref);
           if (k >= 0) bosses[k] = { ...again, eased: true, ...(bosses[k]!.from ? { from: bosses[k]!.from } : {}) };
           issues.push(issue("human.balanced", `bosses[${bi}]`, `The ${profile.id} profile's whole playthrough lost to ${ref}; it was made easier one step (health x${hp}, damage x${dmg}) and measured again: won by ${Math.round(again.wonShare * 100)}%, usual try ${again.tries}.`));
+        } else if (again && out.outcome === "hard") {
+          if (k >= 0) bosses[k] = { ...bosses[k]!, verdict: "unproven" };
+          easedUntested.push({ ref, why: { kind: "lossHard" } });
+          issues.push(issue("human.unproven", `bosses[${bi}]`, `${untestedSaid(name, { kind: "lossHard" })} (The ${profile.id} profile's whole playthrough lost to it; made easier one step and measured again it was still too hard (won ${Math.round(again.wonShare * 100)}%, usual try ${again.tries}); it now ships at health x${out.shipped.hp} and damage x${out.shipped.dmg}, no harder than written.)`));
         } else {
           if (k >= 0) bosses[k] = { ...bosses[k]!, verdict: "unproven" };
           easedUntested.push(ref);
-          issues.push(issue("human.unproven", `bosses[${bi}]`, `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (The ${profile.id} profile's whole playthrough lost to it; it now ships at health x${hp} and damage x${dmg}${again ? `, and a measure at those numbers was not inside the window either (won ${Math.round(again.wonShare * 100)}%)` : ""}.)`));
+          issues.push(issue("human.unproven", `bosses[${bi}]`, `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (The ${profile.id} profile's whole playthrough lost to it; it now ships at health x${out.shipped.hp} and damage x${out.shipped.dmg}${again ? `, and a measure at those numbers was not inside the window either (won ${Math.round(again.wonShare * 100)}%)` : ""}.)`));
         }
       };
 
@@ -669,7 +777,7 @@ export const humanStage: VerifyStage = {
       const verdict = worst(bosses.map((b) => b.verdict));
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
-        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, firstEased, regions), ms: Math.round(performance.now() - t0),
+        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, [], regions, notAsWritten), ms: Math.round(performance.now() - t0),
       };
       ctx.report.human = report;
       ctx.report.issues.push(...issues);

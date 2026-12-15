@@ -3,7 +3,7 @@
  * the boss's own health AND damage at their floors; adds at their floor alone, or a search that stalled, are not; the
  * search never measures the same numbers twice; "too easy" at tough is a first-try share steering could not bring down.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HUMAN, HUMAN_ADDS, HUMAN_PASS, HUMAN_STEER } from "@gen/spec";
 import type { HumanAttempt, HumanFight } from "./fight";
 import { Human } from "./human";
@@ -113,16 +113,27 @@ describe("tries in which the boss was never fought (B1 follow-up: the scarecrow 
 describe("a search the clock leaves (integration review, A4)", () => {
   it("is aborted, never too hard, and ships the next easier step", () => {
     const purse = { seconds: 1e6 };
-    const o = { rounds: 5, deadline: Infinity, purse, stopWhenSame: true };
+    const o = { rounds: 5, deadline: 0.5, purse, stopWhenSame: true };
+    // The clock passes the deadline between the check after round 1's measurement and the loop's head, so the loop's
+    // own deadline exit is what ends the search (not the check after the first measurement, nor the one after a round).
+    // Clock reads: after measurement 0, loop head 1, after measurement 1 (all before the deadline), loop head 2 (past it).
     let calls = 0;
-    const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
-      if (!probe && ++calls === 1) o.deadline = 0;
-      return Array.from({ length: probe ? 1 : 3 }, () => chain([lost(20), lost(20), lost(20), lost(20)]));
-    };
-    const out = steerHumanBoss("b", {}, measure, HUMAN_PASS.standard, 4, o);
-    expect(out.aborted).toBe(true);
-    expect(out.result.verdict).not.toBe("hard");
-    expect(out.untested).toBe(true);
-    expect(out.damage).toBeLessThan(1);
+    let reads = 0;
+    const spy = vi.spyOn(performance, "now").mockImplementation(() => (calls >= 2 && ++reads > 1 ? 1 : 0));
+    try {
+      const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
+        if (!probe) calls++;
+        return Array.from({ length: probe ? 1 : 3 }, () => chain([lost(20), lost(20), lost(20), lost(20)]));
+      };
+      const out = steerHumanBoss("b", {}, measure, HUMAN_PASS.standard, 4, o);
+      expect(calls).toBe(2);
+      expect(out.rounds).toBe(1);
+      expect(out.aborted).toBe(true);
+      expect(out.result.verdict).not.toBe("hard");
+      expect(out.untested).toBe(true);
+      expect(out.damage).toBeLessThan(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

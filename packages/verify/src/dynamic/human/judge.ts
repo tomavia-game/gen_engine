@@ -118,8 +118,10 @@ export interface HumanBossBalance {
    * verdict is "unproven" (code review 5, B1) and its numbers are those of the last complete measurement.
    */
   measuredHard?: boolean;
+  /** The result was eased from these numbers, which a complete measurement found too hard; nothing between the two was tried (M-1). */
+  hardFrom?: { hp: number; damage: number };
   /**
-   * Set when the search was cut (rounds, purse or clock) with every complete measurement too hard: hp, damage and adds
+   * Set when the search was cut (rounds, purse, clock, an idle round or a stall) with every complete measurement too hard: hp, damage and adds
    * are then NOT the measured numbers but the next easier step the search would have tried from its last complete
    * measurement (the same step a round takes), or the floors when that step moves nothing. Never shipped as tested:
    * the verdict is unproven (integration ruling, code review 5).
@@ -379,16 +381,26 @@ export function steerHumanBoss(
       toFloor = true;
     }
   }
+  // A later complete measurement that came out inside the window or too easy beats a too-hard best, whatever ended the
+  // search (second read, M-1): the shipped numbers are never ones a complete measurement found too hard. The too-hard
+  // numbers it was eased from are kept for the creator's sentence (nothing between the two was tried).
+  let hardFrom: { hp: number; damage: number } | undefined;
+  if (best.m.verdict === "hard" && !floorHard && (last.m.verdict === "ok" || last.m.verdict === "trivial")) {
+    hardFrom = { hp: r2(best.hp), damage: r2(best.dmg) };
+    best = { ...last, miss: miss(last.m, pass, last.fights) };
+  }
   const floor = floorHard || (best.hp <= hpLo + eps && best.dmg <= dLo + eps);
   const clamped = best.hp <= hpLo + eps || best.dmg <= dLo + eps || (!!o.adds && best.adds <= HUMAN_ADDS.floor + eps);
   const cut = !aborted && (best.miss > 0 || why === "idle") && !floor ? why : undefined;
-  const idle = best.fights.filter((f) => f.cut === "idle").length;
+  // Idle seeds are counted over the round that was cut (the last one measured), not over the best measurement: the
+  // creator reads how many seeds of the cut round never reached the fight.
+  const idle = (why === "idle" ? fights : best.fights).filter((f) => f.cut === "idle").length;
   let result = best.m;
   if (result.verdict === "hard" && cut) result = { ...result, verdict: "unproven" };
-  // Cut by the rounds, the purse or the clock with nothing but too-hard measurements: never ship numbers a complete
-  // measurement found too hard. Ship the step the search would have taken next from its last complete measurement
-  // (or the floors if that step moves nothing), and say it is untested. A stall keeps its numbers (nothing moved them).
-  const nextUp = best.m.verdict === "hard" && !floor && (aborted || cut === "purse" || cut === "rounds") && last.m.verdict === "hard";
+  // Cut by anything (the rounds, the purse, the clock, an idle round, a stall) with nothing but too-hard measurements:
+  // never ship numbers a complete measurement found too hard. Ship the step the search would have taken next from its
+  // last complete measurement (or the floors if that step moves nothing), and say it is untested.
+  const nextUp = best.m.verdict === "hard" && !floor && (aborted || !!cut) && last.m.verdict === "hard";
   if (nextUp) {
     adds = last.adds;
     const s = step(last.fights, "hard", leanDir(last.m, pass));
@@ -397,10 +409,11 @@ export function steerHumanBoss(
     let nd = clamp(last.dmg * Math.min(1, s.dmgMul), dLo, dHi);
     let na = clamp(last.adds * Math.min(1, s.addsMul), HUMAN_ADDS.floor, 1);
     nh = Math.min(nh, last.hp);
+    // A step that moves nothing (the adds at their floor and none of the damage the boss's own): one easing step on an
+    // axis that can still move, not the floors (second read, m-3).
     if (nh === last.hp && nd === last.dmg && na === last.adds) {
-      nh = hpLo;
-      nd = dLo;
-      if (o.adds) na = HUMAN_ADDS.floor;
+      nd = clamp(last.dmg * HARD_STEP, dLo, dHi);
+      if (nd === last.dmg) nh = clamp(last.hp * HARD_STEP, hpLo, hpHi);
     }
     best = { ...best, hp: nh, dmg: nd, adds: na };
     result = { ...result, verdict: "unproven" };
@@ -415,7 +428,7 @@ export function steerHumanBoss(
   return {
     result, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds, floor, clamped,
     ...(aborted ? { aborted } : {}), ...(cut ? { cut } : {}), ...(extended > 0 ? { extended } : {}), ...(idle ? { idle } : {}),
-    ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}), ...(nextUp ? { untested: true } : {}),
+    ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}), ...(nextUp ? { untested: true } : {}), ...(hardFrom ? { hardFrom } : {}),
   };
 }
 
