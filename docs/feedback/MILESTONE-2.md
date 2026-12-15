@@ -136,4 +136,44 @@ Rulings made at the resume:
 Written as each gate finishes.
 
 - **Replay gate** (20:18 to 20:42 UTC, table `docs/feedback/replay/m2-final-678b154a.tsv`): 14 lines pass and 27 fail, the same split as on `b00393eb`. Against that table: 39 unchanged, 0 fixed, 0 broken, 0 missing, and two changed lines, which are the two stored open worlds that had lost a bot mission, now without the playtest failure (the frozen island game, seed 24991, loses `playtest.open_mission_stuck`; round A's courier city, seed 1321390350, loses `playtest.open_mission_failed`). Both still fail on static conditions they had before (`open.ending_unreachable`, `open.finale_open`, and for the courier city `city.job_unnamed`, `open.win_not_finale`, `open.faction_shared_member`), which a republish check repairs or passes as known. No injection check was skipped for time on any line (the new "inject skipped" count reads 0 of N throughout). Against `main-before.tsv` the count is 10 unchanged, 1 fixed, 17 broken: those are the stricter static checks of this milestone on stored games, each explained in the earlier tables of this folder.
+- **Typecheck, the whole suite, the acceptance run** (20:42 to 21:15 UTC): typecheck exit 0; 634 test files, 7,239 tests passed, 0 failed (122 skipped, 15 to-do); the open-world acceptance run 2 of 2.
+- **The eight browser flows** (gallery, revise, evals, state, telemetry, difficulty, model, controls; 21:16 to 21:39 UTC): exit 0, 193 steps passed, 0 failed.
+- **CI:** green on `678b154a` and on the docs commit after it.
+- **Lines lost in a merge** (`scripts/lost-lines.py . HEAD --since b00393eb`): none. 34 lines of the visuals tip differ only because the worker's four musts changed them afterwards.
+- **Library:** unchanged since `b00393eb`, so the hero-look pass was not needed again. Against `main`: 28 files added, 5 changed (`library/_jobs/chr_chef.json`, `fb_tex_road_haunted_trail.json`, `fb_veh_war_horse.json`, `ledger.jsonl`, `manifest.json`), all named in the Milestone 1 and art notes.
+- **Identity hashes of the default path:** two `requests` hashes re-recorded by three deliberate prompt commits (`c80691fb`, `ff5da439`, `5cab4481`); no `spec` hash changed.
+- **The published-games check** (21:39 to 21:52 UTC): seven of the eight published games replay and re-verify as expected. The eighth, a city game, did not: see the next section.
 - **On the tree before the difficulty fix (`9849a5c7`):** typecheck 0; the whole suite 7,196 passed with one failure, `human.identity.test.ts` on `q4_iron` (the recording the difficulty fix then re-recorded); the open-world acceptance run 2 of 2.
+
+### What the published-games check found: the bot in a shut room (tree that ships: `c3a2f3cc`)
+
+**Found.** On `678b154a` one published city game (the one this round's task 2 names) replayed with a failed finale, and its re-verify ended `playtest.open_mission_stuck`: in the finale's tower, at "reach the penthouse", the bot stood still until the run was called a softlock ("no walkable path" toward the penthouse). Every other mission of that game was won, and the other seven published games were as expected.
+
+**Narrowed down** (the lead, by replaying the stored game on eight trees and with one constant changed at a time):
+
+- The finale is won on the live build `5a3f79c2`, on `03835a71`, `b00393eb` and `1f67d29f`, and lost on `76a8244d` (the merge of stream C's `9f125ad8`, which ships the two vehicle rules off) and on every tree after it.
+- With the vehicle speed floor on alone (`VEHICLE.minOverSprint` 1.5), this game is won, and the frozen-island game loses "The Starglass Key" again. With doorway parking on alone, this game still loses, and round A's courier city loses a mission. So no setting of the two constants satisfied all three games.
+
+**Cause** (a worker of the lead, with a probe that printed the state at the stall; read and checked by the lead):
+
+- The tower is a dungeon of combat rooms. A combat room shuts its doors until its foes are down (`SimState.sealFoes`). The way to the penthouse runs through one.
+- With the floor off, the chained run reaches the tower 37 seconds later and wounded (64 of 100 health, against 100). The fight in that room leaves one guard alive at 53 of 131 health. A guard holds a post and fights only who comes within its zone; it walked back to its post and stayed.
+- The bot's goal was the penthouse. It stood at the reachable cell nearest the goal, 6.3 tiles from the guard and outside its zone, fought only what was near its path, and gave up on the guard after eight seconds without a hit, again and again. The room stayed shut; the run was called a softlock.
+- The vehicle floor plays no part in the tower. It only changed the state the chained run arrived in. Any change that makes the bot arrive weaker could have shown the same fault, which is why the fix is in the bot and the two constants stay off.
+
+**Can a person be stuck there?** No. The guard can be walked to and killed, and the doors then open (with the fix, the bot does exactly that and wins the finale). The HUD marks the foes that keep a room shut. What a person does not get is the instruction: in an open world the tracker and marker still point at the goal beyond the shut door. That is issue #135, fixed for regional games only; the open-world half is written up on that issue and is planned for the push after this one (the step was held back because the acceptance drill pass failed with it while the bot leaned on the guide in a shut room; the bot no longer does).
+
+**Fix, first form** (the worker's `a40e26e5`, merged as `acf46a30`, with one type annotation put right in `e3ed744e`): shut in a room, the open-world bot hunted the room's foes wherever they stood, as the regional bot does when it is shut in. On that tree the published city game won its finale (177.5 s), all eight published games re-verified OK, the whole suite passed (7,240 tests) and the acceptance run was 2 of 2.
+
+**What the replay gate then found.** One line of the 41 changed for the worse: a stored neon courier city (seed 9153), all missions won before, now had its finale called a softlock. The last foe of a shut room there is a riot officer, a shield-bearer: it blocks from the front, turns with the player, and opens only after a charge that it starts from a distance. Hunting has no rule of giving up, so the bot circled it one tile away for a minute and never landed a hit. The bot before the fix had fought it for eight seconds without a hit, given up on it for twenty, walked on toward its goal, been charged, and killed it. So the first form traded one softlock for another.
+
+**Fix as shipped** (the lead's `c3a2f3cc`; `packages/verify/src/dynamic/open/bot.ts`, `packages/verify/src/dynamic/combat.ts`): the bot only changes where it walks. While the player is shut in a room until its foes are down (not a boss fight), `travel` goes to the nearest of those foes that the bot has not just given up on (`Combat.gaveUpOn`, a read of the existing eight-second rule) and has not found unreachable. The fight itself is the ordinary one. When the bot has given up on every such foe, it goes on toward its goal as before, which is the distance a shield-bearer charges from. The walk to a foe is not counted as headway toward the goal or against it.
+
+Tests (`packages/verify/src/dynamic/open/shut.test.ts`): a clone of the city reference game with post-holding guards, the goal beyond the room's shut door and the bot placed out of every guard's zone (fails without any fix: "time cap of 60s reached … no walkable path"); and the stored neon city played in story order on seed 9153 (fails on the first form: "no progress for 60s"). No constant, golden hash or recording changed.
+
+**What this adds to the release checks:**
+
+- The published-games check runs on every final tree, not only on the tree before the last fix. The first fault was invisible to the replay gate over the 41 stored study games, to the whole suite and to the acceptance run; only the eight games people actually have showed it.
+- A fix to a bot is gated like a change to the simulation: the replay gate runs on it before anything else is concluded. The second fault was invisible to the suite, the acceptance run and the published games; only the stored games showed it.
+- A worker's "the typecheck passes" is checked by the lead (the whole-repo typecheck failed on the worker's new test).
+
