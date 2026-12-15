@@ -45,7 +45,7 @@ Added for this milestone:
 
 ## Release rules
 
-1. The API before the site. The new player sends a field the old API refuses, and a refused batch ends that session's reporting: the AWS deploy has finished and `/api/health` has been read before the site is deployed, and the same order holds for a rollback.
+1. The API before the site. The new player sends a field the old API refuses, and a refused batch ends that session's reporting: the AWS deploy has finished and `/api/health` has been read before the site is deployed. A rollback goes the other way round: the site goes back first, then the API (`docs/OPERATIONS.md`, "Release order"), so that the site is never newer than the API.
 2. A request file goes in a small push of its own (a path filter reads only the first 300 changed files of a push).
 3. Every published game is checked on the new build before the site carries the new simulation to players. Three streams changed rules of the simulation or the generator that reach published games with no switch (open-world mission rules, six regional changes, five side-view fight changes), and a stream's own tests and the acceptance run do not show what that does to a stored game (two open-world branches were taken out again tonight for exactly that). The order is: push to `main`; the AWS deploy finishes and `/api/health` is read; `infra/ops-request.json` asks for `"republish": "all"` with `"republishMark": false` in a push of its own (a check, it publishes nothing; it runs the pushed code against the live games in about a minute a game at most, inside the workflow's 20 minutes); the lead reads every line of its annotations; only then is the site deployed. A published game that fails there holds the site back until the cause is known. A game that passes only "with new numbers" or "after a code repair" still plays for everyone as it is stored; it is listed for a republish, which the lead applies only for the two games the owner named.
 4. After the site is out: the `references (` log lines of the first jobs, one telemetry export line, every `/evals` page read by the lead, the worker's image allowance read from a log request.
@@ -102,3 +102,28 @@ What this showed, and who has it:
 | A key holder inside the district its key opens | `open.key_early` skips it, which is wrong when the district has another way in that the key does not gate | stream K, after round C |
 | The Brass Owl of Tick Tock Climb in the real player | the study's scripted player never beat it in 150 s from each of three saved states on the live site, at numbers already eased; the owl's body was the largest cause of hits (39 of 4 damage). The test player of the difficulty stage reports a win on the second try at harder numbers | the boss body rule (stream C) with a scripted real-player fight on this boss beside Bit Bounce's; the non-planning fighter as a gate, first after round C |
 | Survival worlds in the real player | the study's scripted player cannot craft, so its run ended at the first recipe after 216 s | stream J teaches it the survival verbs before round C's playthroughs |
+
+## After the pause (2026-12-15)
+
+The owner said resume on 2026-12-15, with the rule that the round uses at most 75% of the week's allowance. So the lead merges and checks, and wakes a stream only for a fix it owes. `docs/feedback/PAUSE-2026-12-14.md` is the state the work stopped in.
+
+Merged on the integration branch from 19:30 UTC (head `9849a5c7`, in this order):
+
+| Stream | Commit | What |
+|---|---|---|
+| C mechanics | `9f125ad8` | the vehicle speed floor and the doorway parking ship off (the regression the replay gate found on `b00393eb`); the body dash's warning covers the whole strike, behind the body rule, which stays off |
+| K open world | `ef282843` | a kind the law names in its ranks stays with the law; a gang is never left with nobody |
+| B visuals | `2deb2622` | cover fade and pin, the ghost always drawn again, hit flash by size (#142), the open world kept while indoors (#132), fog as distance haze (#143) |
+| E edits | `eff96d61` | only a published edit uses an edit; an unproven edit says its true reason; a "harder" request never puts back a number the playtest lowered |
+| L regional | `2910cee1` | the inject stage says how many checks its wall-clock budget left unrun (info only) |
+| J study | `249aed62` | round B's documents and data, round C's eight configs |
+
+Checked by the lead on `b63afcee` (C and K merged): both stored open worlds that had lost a mission win every mission again; `human.identity.test.ts` fails only on `q4_iron` (the companion to-do line's text, to be re-recorded by stream G).
+
+Rulings made at the resume:
+
+- **The runtime half of #146 (authored night and rain, stream B's `a03fc4cc`) is not in Milestone 2.** It changes how a reference city looks at noon, nobody has read it, and it exists only as a patch file on the visuals branch. It goes in after round C with before and after pictures in all three cameras.
+- **Stream B's husk look (the wreck after the fire)** was half done at the pause and is not in Milestone 2 either; the wreck itself (frames, fire, smoke) is.
+- **Stream J's folder `docs/study/sky-shepherd/`** was a second copy of round A's data under a game's name. The merge leaves it out and keeps its five files that existed nowhere else under `docs/study/2026-12-14/data/`.
+- **The contract audit** is in `docs/feedback/CONTRACT.md` ("Fourth pass") with the rulings on its three findings.
+- **Owed before the push:** stream G's second round (an unproven boss never ships above x1; a later complete measurement ships instead of the hard best; the open pass caps every unproven result; a fought boss is never said to have had no time), then every gate on the final tree.
