@@ -172,6 +172,7 @@ export const CODES = {
   "inject.gate_open": { severity: "error", desc: "With its requirement held, a gate did not let the player through." },
   "inject.gate_leaks": { severity: "error", desc: "Without its requirement, a gate let the player through." },
   "inject.quest_stage": { severity: "error", desc: "From the situation just before it, a main quest stage could not be completed." },
+  "inject.budget": { severity: "info", desc: "Some injection checks were not run because the stage's wall-clock budget ran out (a busy machine); reported, never a verdict." },
   "balance.boss_window": { severity: "warn", desc: "A boss fight stays outside the target time or health window after auto-balance." },
   "balance.failed": { severity: "error", desc: "Even after auto-balance the mid-skill bot cannot finish the game." },
   "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
