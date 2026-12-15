@@ -9,7 +9,8 @@ import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix, mul } from "../assets/color";
-import { flashMemo, flashStep, ghostLook as foeGhost, hitFlash, sizeK, tintedLuma, TICK } from "../assets/hitFlash";
+import { flashMemo, flashStep, ghostLook as foeGhost, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
+import { tellWave } from "../assets/tellPulse";
 import { spriteLuma } from "../assets/spriteLuma";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
@@ -523,7 +524,7 @@ export class EntityLayer {
     if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
-    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * tellWave(this.time));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     g.sprite.tint = tint;
     // Hurt flash (assets/hitFlash.ts, #142): capped and shortened for a body that fills much of
@@ -533,12 +534,12 @@ export class EntityLayer {
     const share = (wTiles * ((f.tex.height * sy * tl.scale) / T)) / Math.max(1, env.cam.viewW * env.cam.viewH);
     g.share = share;
     const luma = this.lumaOf(g, f.tex, tint);
-    const hf = hitFlash({ share, since: e.hurtT * TICK, luma, peak: flashStep(g.memo, e.hurtT, this.time, share) });
+    const hf = hitFlash({ share, luma, ...flashStep(g.memo, e.hurtT, this.time, share) });
     let fl = hf.strength;
     let flashTint = hf.mode === "tint" ? mul(hf.color, tint) : 0xffffff;
     let flashAdd = hf.mode === "add";
     const lit = so ? so.lit : 0;
-    const tellFl = e.anim === "tell" ? 0.18 + 0.18 * Math.sin(this.time * 24) : 0;
+    const tellFl = e.anim === "tell" ? 0.18 + 0.18 * tellWave(this.time) : 0;
     if (Math.max(lit, tellFl) > fl) {
       fl = Math.max(lit, tellFl) * 0.9;
       flashTint = 0xffffff;

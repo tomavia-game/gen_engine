@@ -11,6 +11,10 @@
  *   warm red-orange multiplied over its art, so hurt always differs from calm.
  * - Under rapid hits the flash does not stay saturated: a hit inside the refractory time
  *   of the last full flash re-arms only to a fraction of the peak (`flashPeak`).
+ * - Photosensitivity (WCAG 2.3.1, three flashes a second): on a body at or above `smallShare`
+ *   the flash rises at most once per `minRise`, whatever the hit rate. Every rise counts, a
+ *   partial re-arm as much as a full flash; a hit inside `minRise` of the last rise holds the
+ *   current flash (it keeps fading) instead of re-arming it (`flashStep`).
  */
 import { luma as lumaOf, rgb } from "./color";
 
@@ -34,6 +38,11 @@ export const HIT_FLASH = {
   refrSmall: 0.1,
   refrLarge: 0.32,
   rearm: 0.45,
+  /**
+   * Seconds between two rises of the flash of a body at or above `smallShare`. Over 1/3 s, so
+   * any one-second window holds at most three rises.
+   */
+  minRise: 0.34,
 } as const;
 
 /** Seconds per sim tick (`hurtT` counts ticks). */
@@ -107,29 +116,46 @@ export function flashPeak(fullAt: number, now: number, share: number): { peak: n
 
 /**
  * Per-body flash memory for a renderer: feed it `hurtT` each frame; it tells a new hit
- * (hurtT fell back, or was negative and is now not) from the same hit seen again, and keeps
- * the peak that hit was given.
+ * (hurtT fell back, or was negative and is now not) from the same hit seen again, keeps
+ * the peak that hit was given and, for a body under the rise cap, which hit the flash on
+ * screen started from.
  */
 export interface FlashMemo {
   lastHurt: number;
   fullAt: number;
   peak: number;
+  /** Renderer time of the hit the current flash rose at (-Infinity: none yet). */
+  roseAt: number;
+  /** Seconds from that hit to the latest hit the sim reports (0 unless a hit was held). */
+  held: number;
 }
 
 export function flashMemo(): FlashMemo {
-  return { lastHurt: -1, fullAt: -Infinity, peak: 1 };
+  return { lastHurt: -1, fullAt: -Infinity, peak: 1, roseAt: -Infinity, held: 0 };
 }
 
-/** Update the memo for this frame's `hurtT` (ticks) at renderer time `now` (seconds); returns the peak to draw. */
-export function flashStep(m: FlashMemo, hurtT: number, now: number, share: number): number {
+/**
+ * Update the memo for this frame's `hurtT` (ticks) at renderer time `now` (seconds). Returns
+ * the peak to draw and the seconds since the hit the flash rose at (negative: never hit), both
+ * for `hitFlash`. Time since a hit is counted from `hurtT`, so a frozen hurt state keeps its flash.
+ */
+export function flashStep(m: FlashMemo, hurtT: number, now: number, share: number): { peak: number; since: number } {
   const hit = hurtT >= 0 && (m.lastHurt < 0 || hurtT < m.lastHurt);
   if (hit) {
-    const p = flashPeak(m.fullAt, now - hurtT * TICK, share);
-    m.peak = p.peak;
-    m.fullAt = p.fullAt;
+    const at = now - hurtT * TICK;
+    if (share >= HIT_FLASH.smallShare && at - m.roseAt < HIT_FLASH.minRise) {
+      // Too soon after the last rise: the flash on screen goes on fading from that hit.
+      m.held = at - m.roseAt;
+    } else {
+      const p = flashPeak(m.fullAt, at, share);
+      m.peak = p.peak;
+      m.fullAt = p.fullAt;
+      m.roseAt = at;
+      m.held = 0;
+    }
   }
   m.lastHurt = hurtT;
-  return m.peak;
+  return { peak: m.peak, since: hurtT < 0 ? -1 : m.held + hurtT * TICK };
 }
 
 /** Mean luminance of a colour multiplied by a tint (the renderers' tint is a multiply). */

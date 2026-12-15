@@ -26,7 +26,8 @@ import { fadeAlpha } from "./billboard";
 import { viewFacing } from "./facing";
 import { isStunned, itemIconRef, objectStandIn } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "./open/smooth";
-import { flashMemo, flashStep, hitFlash, sizeK, tintedLuma, TICK } from "../assets/hitFlash";
+import { flashMemo, flashStep, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
+import { tellWave } from "../assets/tellPulse";
 import { uvLuma } from "../assets/spriteLuma";
 
 /**
@@ -558,7 +559,7 @@ export class Entities3 {
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
     if (sneak) tint = mix(tint, 0x2a2c3a, 0.35);
-    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * tellWave(this.time));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     const lm = g.mat as THREE.MeshLambertMaterial;
     lm.color.set(tint);
@@ -571,21 +572,25 @@ export class Entities3 {
       const m = uvLuma(f.tex.image, f.uv);
       if (m !== null) (g.luma = tintedLuma(m, tint)), (g.lumaKey = lk);
     }
-    const hf = hitFlash({ share, since: e.hurtT * TICK, luma: g.luma, peak: flashStep(g.memo, e.hurtT, this.time, share) });
-    let fl = hf.strength;
+    const hf = hitFlash({ share, luma: g.luma, ...flashStep(g.memo, e.hurtT, this.time, share) });
+    // The hurt flash is drawn at 0.95 of its strength (#142); the telegraph pulse and a lit
+    // object's glow keep the 0.85 they had before it, so the whole-body pulse got no stronger.
+    let fl = hf.strength, scale = 0.95;
     g.u.uFlashColor.value.set(hf.color);
     if (e.anim === "tell") {
-      const tf = 0.18 + 0.18 * Math.sin(this.time * 24);
+      const tf = 0.18 + 0.18 * tellWave(this.time);
       if (tf > fl) {
         fl = tf;
+        scale = 0.85;
         g.u.uFlashColor.value.set(lighten(hex(env.palette.accent), 0.4));
       }
     }
     if (so && so.lit > fl) {
       fl = so.lit;
+      scale = 0.85;
       g.u.uFlashColor.value.set(0xffffff);
     }
-    g.u.uFlash.value = fl * 0.95;
+    g.u.uFlash.value = fl * scale;
     let a = 1;
     if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
