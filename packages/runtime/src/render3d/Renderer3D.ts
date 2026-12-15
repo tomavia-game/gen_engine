@@ -76,8 +76,9 @@ export class Renderer3D implements Renderer {
    * Issue #132: the open world kept, out of the scene and not updated, while the player is inside one
    * of its buildings (open/park.ts), with the texture generation its art is tagged with. Walking out
    * puts it back on the next frame; rebuilding it took seconds of black view while the sim ran on.
+   * `inUse`: the bridge's textures the street held when it was parked, kept on the way out.
    */
-  private parked: { open: OpenWorld3D; scene: AreaScene; gen: number } | null = null;
+  private parked: { open: OpenWorld3D; scene: AreaScene; gen: number; inUse: Set<unknown> } | null = null;
   /** The texture generation the open world on screen was built at (its art carries it). */
   private openGen = 0;
   /** Bumped by every setArea: an older call still loading gives way to a newer one. */
@@ -322,9 +323,10 @@ export class Renderer3D implements Renderer {
     const p = this.parked!;
     this.parked = null;
     this.teardownArea();
-    // The street's art is tagged with the world's generation; what only the room used is let go.
+    // The street's art is tagged with the world's generation; what only the room used is let go
+    // (art the street held when parked stays, even if the room used it too).
     this.tex.gen = p.gen;
-    this.tex.sweepAbove(p.gen);
+    this.tex.sweepAbove(p.gen, p.inUse);
     this.openGen = p.gen;
     p.open.resume();
     this.attachOpen(p.open, p.scene);
@@ -423,7 +425,7 @@ export class Renderer3D implements Renderer {
       if (next && parkOnLeave(c.area, next)) {
         this.dropParked();
         this.open.park();
-        this.parked = { open: this.open, scene: c, gen: this.openGen };
+        this.parked = { open: this.open, scene: c, gen: this.openGen, inUse: this.tex.keysAt(this.openGen) };
         kept = true;
       } else this.open.dispose();
       this.open = null;
