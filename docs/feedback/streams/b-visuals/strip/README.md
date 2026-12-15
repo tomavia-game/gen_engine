@@ -148,3 +148,56 @@ drawn every frame (one instanced draw each). Reasoned from the code, not measure
 - The husk at 30 s is measured, not shown: the strip keeps the seven frames asked for.
 - 2D night is on a lamp-lit spot; a dark 2D street was not found by the script.
 - The smoulder's draw-call cost is reasoned, not measured.
+
+## The husk 30 s after the blast, looked at (`--husk30`)
+
+```bash
+scripts/heavy.sh --browser node packages/runtime/scripts/wreck-strip.mjs --cameras overhead,chase \
+  --light night,lamp --no-strip --husk30 --json husk30.json [--diag DIR]
+```
+
+Same harness and run as the strips; the renderer is unchanged. The option saves the frame 30 s after the
+blast at the capture size (640 by 360) as `husk30_<camera>_<light>.webp` and a 3x crop around where the car
+is drawn then (`_crop3x`), and records in `husk30.json` (key `husk30`) the car's screen position at the spawn
+and at 30 s, how many pixels of the crop the vehicle layer changes, and what else is within 6 tiles.
+`--diag DIR` also writes the crop drawn with and without the vehicle layer. The checks all passed again.
+
+What each frame shows, as a picture (my reading):
+
+- **overhead, night, away from lamps**: no, not as a car. In the full frame there is a black scorch star to
+  the right of the player with a small grey-blue lump on it and two orange embers; in the crop the lump has
+  a rounded roof-like top. It reads as "something burnt here", not as a burnt-out car: at this camera
+  height the husk is a few dozen pixels and its outline is lost against the dark star.
+- **chase, night, away from lamps**: yes, just. Down the street ahead of the player there is a low grey
+  car-shaped body (bonnet, roof, boot) with one small flame on it and a faint wisp. The flame is what says
+  "burnt"; without it the shape would pass for a dark parked car.
+- **overhead, under a lamp**: no. The scorch star sits by the lamp where the car blew up, but the husk is not
+  on it: a dark lump with one ember lies about three tiles south-east of the star on the screen, away from
+  the light, and reads as debris.
+- **chase, under a lamp**: no: there is no husk in the picture. Where the car is at 30 s, the frame shows a
+  building's lit facade (the crop is all brick and windows); the street by the lamp holds only the dark
+  scorch.
+
+### Why the lamp case found no silhouette: the husk is not where it blew up
+
+At the spawn both lamp runs put the car at (60.75, 184.5), 0.45 of a lamp radius beside the post at
+(63, 184.5). At 30 s the sim has the husk at (60.54, 181.21) in the overhead run and at (60.42, 177.96) in
+the chase run: 3.3 and 6.5 tiles north of where it was spawned and burnt (the scorch mark stays at the blast
+point). The player has not moved and the camera is the same, so on the screen the husk is somewhere else:
+overhead from (444.7, 195.3) to (501.9, 259.8), chase from (304.8, 204.4) to (441.5, 188.3). The strip's
+husk mask is clipped to the box of the whole car at the spawn, so in overhead it held nothing (no
+silhouette) and in chase it measured whatever lies at the old spot (the 31.5 / 96.1 of the table above is
+not the husk, which is why it did not move with the lift). In the chase run the husk ends up behind a
+building: the vehicle layer changes 0 pixels around its projected position. In the night runs, away from
+lamps, the car never moves (same position at the spawn, at 30 s and at the end).
+
+Ruled out: the removal (the husk is in the sim and drawn as `dead` at 30 s, removed at 45 s as before); the
+mask threshold (at the husk's real position the vehicle layer changes 147 / 359 / 457 pixels of the crop at
+thresholds 40 / 20 / 10 in overhead); a passing vehicle (no other entity within 6 tiles of the husk at 30 s);
+the light itself (the husk is not under the lamp any more).
+
+Not found in the time: why the sim moves it. Likely, not verified: the lamp spot is 2.25 tiles from the
+post, inside a car's length, so the car is spawned overlapping the post's collider and the sim pushes the
+husk out over the following seconds (when exactly it moves was not recorded). That is the harness's spot
+choice meeting the sim (stream C), not the renderer: the lamp-lit husk at 30 s is still not measured, and
+`dev/strip.ts` should pick a lamp spot that keeps the car's whole length clear of the post.

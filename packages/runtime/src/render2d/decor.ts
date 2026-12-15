@@ -12,6 +12,7 @@ import { T, type SceneCtx } from "./context";
 import type { TerrainLight } from "./terrain/side";
 import { planDecor, type DecorPlanStats } from "./decorPlan";
 import { usesNaturalWalls } from "./terrain/top";
+import { spriteBox, type CoverItem } from "./cover";
 
 export interface DecorItem {
   sprite: Sprite;
@@ -36,6 +37,10 @@ export interface DecorBuild {
   front: Container;
   items: DecorItem[];
   lights: TerrainLight[];
+  /** Top view: the mid sprites sorted with entities, for the cover fade (render2d/cover.ts). */
+  cover?: CoverItem[];
+  /** True while the cover fade drives the alpha of `cover`; this layer's own point test then leaves them alone. */
+  coverManaged?: boolean;
   update(t: number, view: { x0: number; y0: number; x1: number; y1: number }, player: { x: number; y: number } | null): void;
   destroy(): void;
 }
@@ -117,7 +122,9 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
       sorted.push(s);
     } else mid.addChild(s);
   }
-  return {
+  const cover: CoverItem[] = items.filter((it) => top && it.d.layer === "mid").map((it) => ({ sprite: it.sprite, box: spriteBox(it.sprite, T), base: it.baseAlpha }));
+  const coverSet = new Set(cover.map((c) => c.sprite));
+  const out: DecorBuild = {
     far,
     back,
     mid,
@@ -125,13 +132,15 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
     front,
     items,
     lights,
+    cover,
+    coverManaged: false,
     update(t, view, player) {
       for (const it of items) {
         const vis = it.x1 > view.x0 && it.x0 < view.x1 && it.y1 > view.y0 && it.y0 < view.y1;
         it.sprite.visible = vis;
         if (!vis) continue;
         if (it.sway) it.sprite.skew.x = Math.sin(t * 1.4 + it.phase) * it.sway + Math.sin(t * 2.9 + it.phase * 2) * it.sway * 0.3;
-        if (it.front && player) {
+        if (it.front && player && !(out.coverManaged && coverSet.has(it.sprite))) {
           // Foreground props fade when they would cover the player.
           const over = player.x > it.x0 - 0.3 && player.x < it.x1 + 0.3 && player.y > it.y0 && player.y < it.y1 + (top ? -0.05 : 1.5) && player.y - 1.6 < it.y1;
           const want = over ? 0.4 : it.baseAlpha;
@@ -144,4 +153,5 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
       for (const s of sorted) s.destroy();
     },
   };
+  return out;
 }

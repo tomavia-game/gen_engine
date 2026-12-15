@@ -15,13 +15,14 @@ import { paletteById } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
 import { AssetLibrary } from "../assets/library";
 import { biomeLook } from "../assets/biomes";
-import { hex, mix } from "../assets/color";
+import { hex, luma, mix } from "../assets/color";
 import { Camera } from "./camera";
 import { T, makeSceneCtx, makeSharedTextures, tileAt, type SceneCtx, type SharedTextures, type ViewRect } from "./context";
 import { SkyLayer } from "./sky";
 import { buildSideTerrain, type TerrainLight } from "./terrain/side";
 import { buildTopTerrain } from "./terrain/top";
 import { buildDecor, type DecorBuild } from "./decor";
+import { CoverFader, type CoverBox } from "./cover";
 import { EntityLayer, type EntityEnv } from "./entities";
 import { Particles } from "./particles";
 import { Fx } from "./fx";
@@ -43,6 +44,8 @@ interface AreaScene {
   containers: Container[];
   /** Open world (render2d/open): chunked terrain, streamed props, vehicles, clock lighting. */
   open?: OpenScene;
+  /** Regional top view: the fade of scenery over the player, threats and marked people (render2d/cover.ts, #209). */
+  cover?: { fader: CoverFader; wall(b: CoverBox): number };
 }
 
 /** Slot keys an area needs, so textures load before the area is shown. */
@@ -258,6 +261,7 @@ export class Renderer2D implements Renderer {
     this.entities.setEnv(this.entityEnv(ctx.palette, ctx.look, area));
     let terrain: AreaScene["terrain"];
     let open: OpenScene | undefined;
+    let cover: AreaScene["cover"];
     if (area.open) {
       open = buildOpenScene(ctx, this.world, this.entities.layer, { fx: this.fx, overlay: this.entities.overlay });
       terrain = open;
@@ -273,9 +277,12 @@ export class Renderer2D implements Renderer {
       for (const s of t.sorted) this.entities.layer.addChild(s);
       for (const s of decor.sorted) this.entities.layer.addChild(s);
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
+      cover = { fader: new CoverFader([...t.cover, ...(decor.cover ?? [])]), wall: (b) => t.wallCover(b) };
+      // From the first frame: decor's own point fade must not touch a sprite the fader manages (it left one at 0.91 for the whole area).
+      decor.coverManaged = !this.debugOff.has("cover");
     }
     for (const c of containers) this.worldRoot.addChild(c);
-    this.cur = { area, ctx, sky, terrain, decor, containers, open };
+    this.cur = { area, ctx, sky, terrain, decor, containers, open, cover };
     this.fx.setScene(ctx.palette, ctx.look, view);
     this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
     // Rebuild lighting for the palette; the id may change later through ambience.
@@ -334,8 +341,12 @@ export class Renderer2D implements Renderer {
       await load;
       if (this.destroyed) return;
       this.build(area);
-      // Only this area's textures (and the player's) stay resident.
-      this.lib.retainOnly(areaSlotKeys(this.spec, area));
+      // Only this area's textures (and the player's) stay resident; inside a building, the open
+      // world's too, so walking out does not wait for the street's art to load again (#132).
+      const keep = areaSlotKeys(this.spec, area);
+      const parent = area.parent ? this.world.areas[area.parent] : undefined;
+      if (parent?.open) for (const k of areaSlotKeys(this.spec, parent)) keep.add(k);
+      this.lib.retainOnly(keep);
       this.fadeTarget = 0;
     })();
     this.loading = job;
@@ -436,6 +447,7 @@ export class Renderer2D implements Renderer {
     view.y1 = this.cam.top + this.cam.viewH + 6;
     this.cur.decor.update(this.time, view, pe ? pp : null);
     this.cur.terrain.update(this.time, view);
+    this.updateCover(state, dt);
 
     // Lights: player lantern, decor, terrain glow, transient flashes.
     const preset = this.lights.preset;
@@ -499,6 +511,33 @@ export class Renderer2D implements Renderer {
     this.skyDim.height = this.cssH;
   }
 
+  private coverSubjects: CoverBox[] = [];
+
+  /**
+   * Regional top view (#209): scenery drawn over the player, a threat on screen or a person a marker
+   * points at eases see-through (cover.ts); then the player's ghost is styled for what still hides them.
+   * `debugOff` "cover" switches it off for before shots (the ghost goes back to its old look).
+   */
+  private updateCover(state: SimState, dt: number): void {
+    const c = this.cur?.cover;
+    if (!c) return this.entities.setGhostCover(null);
+    const on = !this.debugOff.has("cover");
+    this.cur!.decor.coverManaged = on;
+    const subjects = this.entities.coverSubjects(state.guide?.target?.entity, this.coverSubjects);
+    c.fader.update(dt, subjects, on);
+    if (!on || !subjects.length) return this.entities.setGhostCover(on ? { wall: 0, faded: 0, under: 0 } : null);
+    const wall = c.wall(subjects[0]!);
+    const look = this.cur!.ctx.look;
+    // How bright what covers the player is once lit: foliage for planted cover, the wall top for strips.
+    const under = luma(wall > c.fader.playerCover ? look.wallTop : look.foliage) * this.lights.preset.level;
+    this.entities.setGhostCover({ wall, faded: c.fader.playerCover, under });
+  }
+
+  /** World y (tiles) of the top of what is drawn for an entity (sprite, or its marker), for the HUD's pin. */
+  drawnTop(entity: number): number | null {
+    return this.entities?.drawnTop(entity) ?? null;
+  }
+
   screenToWorld(sx: number, sy: number): { x: number; y: number } {
     return { x: this.cam.left + sx / this.cam.ppt, y: this.cam.top + sy / this.cam.ppt };
   }
@@ -525,7 +564,7 @@ export class Renderer2D implements Renderer {
     return { particles: this.particles.count, area: this.cur?.area.id ?? "", ppt: this.cam.ppt, open: this.cur?.open?.stats };
   }
 
-  /** Features switched off for debugging (dev harness): "post", "bloom", "lights". */
+  /** Features switched off for debugging (dev harness): "post", "bloom", "lights", "cover" (the scenery fade of #209). */
   debugOff = new Set<string>();
 
   /** Override the treatment (dev harness). */

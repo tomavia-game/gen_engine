@@ -89,6 +89,7 @@ export function GamePlayer(props: GamePlayerProps) {
           onVolume={ctrl.setVolume}
           onSound={ctrl.sound}
           project={ctrl.project}
+          drawnTop={ctrl.drawnTop}
           world={props.spec.open ? ctrl.builtWorld ?? undefined : undefined}
           view={ctrl.view}
           saves={ctrl.saves ?? undefined}

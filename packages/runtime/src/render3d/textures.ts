@@ -198,6 +198,23 @@ export class TexBridge {
     this.epoch++;
   }
 
+  /**
+   * Issue #132: dispose GPU copies last used after `gen`: leaving a building for the open world kept
+   * while indoors drops the room's art and keeps the street's (used at the world's own generation).
+   * Anything shared that the room touched again (the player) is made anew on its next use.
+   */
+  sweepAbove(gen: number): void {
+    for (const [k, e] of this.bySource) if (e.gen > gen) {
+      e.tex.dispose();
+      this.bySource.delete(k);
+    }
+    for (const [k, e] of this.recolored) if (e.gen > gen) {
+      e.tex.dispose();
+      this.recolored.delete(k);
+    }
+    this.epoch++;
+  }
+
   get count(): number {
     return this.bySource.size + this.recolored.size;
   }

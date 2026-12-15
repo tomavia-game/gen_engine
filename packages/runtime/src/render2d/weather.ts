@@ -60,7 +60,9 @@ function defs(id: string, p: Palette, look: BiomeLook): WeatherDef | null {
     case "dust":
       return { tex: "dot", count: 90, glow: false, vx: [-0.01, 0.02], vy: [-0.01, 0.01], size: [0.003, 0.006], alpha: [0.25, 0.55], sway: 0.02, spin: 0, colors: [lighten(hex(p.key), 0.4)] };
     case "fog":
-      return { tex: "smoke", count: 16, glow: false, vx: [0.01, 0.03], vy: [-0.003, 0.003], size: [0.4, 0.7], alpha: [0.22, 0.36], sway: 0, spin: 0, colors: [lighten(haze, 0.3)], band: [0.55, 1.05] };
+      // #143: thin, faint, grey banks along the bottom edge, clear of the player at the centre of the
+      // view (the 2D top view has no distance to haze); the lighting layer darkens them at night.
+      return { tex: "smoke", count: 12, glow: false, vx: [0.006, 0.016], vy: [-0.002, 0.002], size: [0.18, 0.3], alpha: [0.1, 0.18], sway: 0, spin: 0, colors: [mix(lighten(haze, 0.3), 0xd0d4da, 0.7)], band: [0.94, 1.1] };
     case "spores":
       return { tex: "dot", count: 60, glow: true, vx: [-0.015, 0.015], vy: [-0.05, -0.015], size: [0.006, 0.012], alpha: [0.4, 0.9], sway: 0.03, spin: 0, colors: [hex(p.accent), lighten(hex(p.accent), 0.4)], pulse: true };
     case "bubbles":
