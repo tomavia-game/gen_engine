@@ -1296,6 +1296,18 @@ export class OpenBot {
     this.track(d);
   }
 
+  /** The room the player is shut in until its foes are down (not a boss arena), with those foes; null when not. */
+  private shutIn(): { rect: { x: number; y: number; w: number; h: number }; ids: number[]; refs: string[] } | null {
+    const st = this.state;
+    const ids = st.sealFoes;
+    if (!ids?.length || !st.roomId) return null;
+    const room = this.area().rooms.find((x) => x.id === st.roomId);
+    if (!room) return null;
+    const foes = st.entities.filter((e) => ids.includes(e.id) && e.hp > 0);
+    if (!foes.length) return null;
+    return { rect: room.rect, ids: foes.map((e) => e.id), refs: [...new Set(foes.map((e) => e.ref))] };
+  }
+
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
@@ -1323,6 +1335,23 @@ export class OpenBot {
    * else on foot, fighting what gets in the way.
    */
   travel(x: number, y: number, r: number, why: string, feet: boolean, fight?: CombatOut): string | null {
+    if (!fight) {
+      // Shut in a room until its foes are down (`sealFoes`, the foes the HUD marks): every way on stays shut
+      // until they are, so they are fought first wherever they stand in the room, as the regional bot does.
+      // A guard back at its post fights only who comes near it, so waiting at the shut door for it to come
+      // never ends (a published city game's finale: a wounded guard at its post kept the room shut).
+      const shut = this.shutIn();
+      if (shut) {
+        fight = this.body.combat.update(null, { huntRefs: shut.refs, engageR: 60, within: shut.rect });
+        const foe = this.body.combat.target;
+        if (foe && foe.hp > 0 && shut.ids.includes(foe.id)) {
+          x = foe.x;
+          y = foe.y;
+          r = 1.2;
+          feet = true;
+        }
+      }
+    }
     const p = this.me();
     this.track(Math.hypot(p.x - x, p.y - y));
     const g = this.goal;
