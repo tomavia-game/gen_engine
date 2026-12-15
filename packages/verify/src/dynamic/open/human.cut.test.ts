@@ -109,7 +109,11 @@ describe("a boss the clock or the search leaves untested ships no harder than wr
     const r = openHumanPass({ ...args, hardEnd: performance.now() + 30 }, HUMAN_OPEN.budgetMs);
     steer.spin = false;
     expect(r.bosses[0]!.verdict).toBe("unproven");
-    expect(r.issues.some((i) => i.code === "human.boss_unmeasured")).toBe(true);
+    // It was fought and measured too hard: not "unmeasured", and the line never says there was no time to fight it (M-3).
+    expect(r.issues.some((i) => i.code === "human.boss_unmeasured")).toBe(false);
+    expect(r.line).not.toMatch(/no time to fight/);
+    expect(r.line).toContain(`found ${boss.name} too hard, so we made ${boss.name} easier; that easier version was not tested`);
+    expect(r.issues.find((i) => i.code === "human.unproven")!.message).toContain("the clock ended the search");
     expect(r.balance[`${boss.id}.hp`]).toBe(0.8);
     expect(r.balance[`${boss.id}.damage`]).toBe(0.5);
     expect(r.steered[`${boss.id}.damage`]).toBe(0.5);
@@ -148,5 +152,55 @@ describe("a boss the clock or the search leaves untested ships no harder than wr
     const said = r.issues.find((i) => i.code === "human.unproven" && i.path.startsWith("bosses["))!.message;
     expect(said).not.toContain("budget of simulated fighting time");
     expect(said).toContain(`before ${boss.name} was ever fought`);
+  });
+});
+
+describe("second read on stream G's hand-in (M-2, M-3)", () => {
+  const high = { [`${boss.id}.hp`]: 1.4, [`${boss.id}.damage`]: 1.25 };
+  it("M-2: a result the purse left unproven ships at most x1 on both axes, above a mid-bot balance over x1", () => {
+    steer.out = {
+      result: { ...hardResult, verdict: "unproven", judged: 1 }, before: { ...hardResult, verdict: "hard" },
+      hp: 1.4, damage: 0.88, rounds: 2, adds: 1, floor: false, clamped: false, split: {}, cut: "purse",
+    } as unknown as HumanBossBalance;
+    const r = openHumanPass({ ...args, balance: { ...high } }, HUMAN_OPEN.budgetMs);
+    expect(r.bosses[0]!.verdict).toBe("unproven");
+    expect(r.balance[`${boss.id}.hp`]).toBe(1);
+    expect(r.balance[`${boss.id}.damage`]).toBe(0.88);
+    expect(r.steered[`${boss.id}.hp`]).toBe(1);
+  });
+  it("M-2: a hard probe's raised health ships at most x1 when the result is unproven", () => {
+    steer.out = {
+      result: { ...hardResult, verdict: "unproven", judged: 0 }, before: { ...hardResult, verdict: "hard" },
+      hp: 2.5, damage: 0.7, rounds: 0, adds: 1, floor: false, clamped: false, split: {}, cut: "purse",
+    } as unknown as HumanBossBalance;
+    const r = openHumanPass({ ...args }, HUMAN_OPEN.budgetMs);
+    expect(r.balance[`${boss.id}.hp`] ?? 1).toBeLessThanOrEqual(1);
+    expect(r.balance[`${boss.id}.damage`]).toBe(0.7);
+  });
+  it("M-3: an in-window complete measurement stands when the clock passes later, numbers kept", () => {
+    steer.out = {
+      result: { ...hardResult, tries: 2, wonShare: 1, firstTryShare: 0.3, verdict: "ok" }, before: { ...hardResult, verdict: "ok" },
+      hp: 1.3, damage: 1, rounds: 2, adds: 1, floor: false, clamped: false, split: {}, aborted: true,
+    } as unknown as HumanBossBalance;
+    steer.spin = true;
+    const r = openHumanPass({ ...args, hardEnd: performance.now() + 30 }, HUMAN_OPEN.budgetMs);
+    steer.spin = false;
+    expect(r.bosses[0]!.verdict).toBe("ok");
+    expect(r.issues.some((i) => i.code === "human.boss_unmeasured")).toBe(false);
+    expect(r.balance[`${boss.id}.hp`]).toBe(1.3);
+    expect(r.line).not.toMatch(/no time to fight/);
+    expect(r.line).toContain(`beat ${boss.name} on try 2`);
+  });
+  it("M-3: a boss the clock stopped mid-fight with no seed finished is said to have been fought", () => {
+    steer.out = {
+      result: { ...hardResult, verdict: "unproven", judged: 0 }, before: { ...hardResult, verdict: "hard" },
+      hp: 0.8, damage: 0.5, rounds: 1, adds: 1, floor: false, clamped: false, split: {}, aborted: true,
+    } as unknown as HumanBossBalance;
+    steer.spin = true;
+    const r = openHumanPass({ ...args, hardEnd: performance.now() + 30 }, HUMAN_OPEN.budgetMs);
+    steer.spin = false;
+    expect(r.issues.some((i) => i.code === "human.boss_unmeasured")).toBe(true);
+    expect(r.line).not.toMatch(/no time to fight/);
+    expect(r.line).toContain(`fought ${boss.name} but ran out of time`);
   });
 });

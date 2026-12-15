@@ -152,11 +152,12 @@ export function noHarderThan(balance: Record<string, number>, ref: string, eased
 }
 
 /**
- * Numbers nobody proved (the next easier step after a cut search, or a too-hard measurement a cut left above the
- * floors) never ship harder than written on either axis: a hard probe on a short loss can raise health to x2.5.
+ * Numbers nobody proved (the next easier step after a cut search, a too-hard measurement a cut left above the
+ * floors, or any other unproven result, such as a probe's step whose measurement the purse cut: second read, B-1)
+ * never ship harder than written on either axis: a hard probe on a short loss can raise health to x2.5.
  */
 export function unprovenNoHarder(out: HumanBossBalance): void {
-  if (!out.untested && !out.measuredHard) return;
+  if (!out.untested && !out.measuredHard && out.result.verdict !== "unproven") return;
   out.hp = Math.min(out.hp, 1);
   out.damage = Math.min(out.damage, 1);
 }
@@ -199,6 +200,22 @@ export function easeBossAfterLoss(balance: Record<string, number>, ref: string, 
   setKey(balance, kh, shipped.hp);
   setKey(balance, kd, shipped.dmg);
   return { outcome: again?.verdict === "hard" ? "hard" : "untested", ...first, ...(again ? { again } : {}), shipped };
+}
+
+/**
+ * Where a boss search stopped, for the too-hard and too-easy sentences. A result eased from numbers a complete
+ * measurement found too hard (second read, M-1) says both, and that nothing between the two was tried.
+ */
+export function whereStopped(out: HumanBossBalance, budget: string): string {
+  const stopped = out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that changed nothing ended the search" : `${budget} ended the search`;
+  if (out.hardFrom) return `at health x${out.hp} and damage x${out.damage}, eased from health x${out.hardFrom.hp} and damage x${out.hardFrom.damage}, which was too hard${out.cut ? `; ${stopped}` : ""}; numbers between the two were not tried`;
+  return out.cut ? `at health x${out.hp} and damage x${out.damage}, where ${stopped}; harder numbers were not tried` : `even at health x${out.hp} and damage x${out.damage}`;
+}
+
+/** Takes a boss's untested sentence off the list: a later re-measure says what holds instead (one sentence per boss, second read m-2). */
+export function dropUntested(list: EasedUntested[], ref: string): void {
+  const j = list.findIndex((e) => (typeof e === "string" ? e : e.ref) === ref);
+  if (j >= 0) list.splice(j, 1);
 }
 
 /** The default purse of simulated boss fighting for a game with `bosses` fights to measure (HUMAN_FIGHT_CAP). */
@@ -529,9 +546,7 @@ export const humanStage: VerifyStage = {
         const b = out.result;
         // A hard result is a proof (judge.ts: the boss's own multipliers at their floors, human.boss_floor_hard above);
         // a trivial one a search cut short says where it stopped.
-        const at = out.cut
-          ? `at health x${out.hp} and damage x${out.damage}, where ${out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that changed nothing ended the search" : `${budget} ended the search`}; harder numbers were not tried`
-          : `even at health x${out.hp} and damage x${out.damage}`;
+        const at = whereStopped(out, budget);
         if (b.verdict === "hard" && floor?.code !== "human.boss_floor_hard") {
           issues.push(issue("human.boss_hard", `bosses[${bi}]`,
             `${s.ref} is too hard for ${LABEL[difficulty]} game: over ${seeds} seeds the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of the time within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), ${at}.`,
@@ -608,6 +623,8 @@ export const humanStage: VerifyStage = {
         const { hp, dmg, again } = out;
         const name = spec.bosses[bi]!.name;
         const k = bosses.findIndex((b) => b.ref === ref);
+        // One sentence per boss: whatever this re-measure decides replaces what the search said (second read, m-2).
+        dropUntested(easedUntested, ref);
         if (again && out.outcome === "ok") {
           // Lost at the steered numbers, not as written, unless that boss was already eased from a loss as written.
           if (!(k >= 0 && bosses[k]!.eased) && !notAsWritten.includes(ref)) notAsWritten.push(ref);

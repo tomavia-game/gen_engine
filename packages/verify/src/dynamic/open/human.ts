@@ -349,6 +349,8 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   const bosses: HumanBossResult[] = [];
   /** Bosses found too hard whose easier numbers ship untested (the line names them). */
   const easedUntested: string[] = [];
+  /** Bosses the clock stopped while they were being fought, before any seed finished its tries. */
+  const fought: string[] = [];
   const starts: { start: BossStart; minutes: number }[] = [];
   let played = 0;
   for (const r of runs) {
@@ -441,10 +443,21 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       // A boss made harder than the mid bot's balance (a tough game leaning easy) need not fall to the mid bot: the
       // profile's own wins at these numbers are the proof a person can finish it, as in the regional stage.
     }
+    // Every unproven result ships no harder than written on either axis, keeping what was eased (second read, M-2): the
+    // mid bot's balance can be above x1, and a hard probe's step can raise health.
+    if (res.verdict === "unproven") {
+      hp = Math.min(hp, 1);
+      dmg = Math.min(dmg, 1);
+    }
     timing.fightSeconds += spent0 - purse.seconds;
     fightSeconds += Math.max(0, purse.seconds);
     if (steeredOut?.untested || (steeredOut?.measuredHard && res.verdict === "unproven")) easedUntested.push(start.ref);
-    if (performance.now() > deadline) return unmeasured({ hp, damage: dmg });
+    // The clock passing after a complete measurement does not undo it (second read, M-3): a result that rests on one
+    // stands (inside the window, or the next step after one found too hard); only a boss with none is unmeasured.
+    if (performance.now() > deadline && !(res.judged ?? 0)) {
+      fought.push(start.ref);
+      return unmeasured({ hp, damage: dmg });
+    }
     if (hp !== base.hp) steered[`${start.ref}.hp`] = balance[`${start.ref}.hp`] = hp;
     if (dmg !== base.dmg) steered[`${start.ref}.damage`] = balance[`${start.ref}.damage`] = dmg;
     const last = tested?.fights ?? seen.get(key(hp, dmg)) ?? [];
@@ -465,11 +478,11 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       const idleWhy = `on ${idle} seed${idle === 1 ? "" : "s"} a try ran out of time before ${name} was ever fought`;
       // The numbers the win share was measured at: the search's own when it shipped the next step untested.
       const at = steeredOut?.untested ? (tested ? { hp: r2(tested.hp), damage: r2(tested.dmg) } : undefined) : steeredOut && { hp: steeredOut.hp, damage: steeredOut.damage };
-      issues.push(issue("human.unproven", path, steeredOut?.measuredHard
-        ? `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (${at ? `At health x${at.hp} and damage x${at.damage} it` : "In that test it"} won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries; ${steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : steeredOut.cut === "idle" ? idleWhy : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; it ships at health x${hp} and damage x${dmg}, untested.)`
+      issues.push(issue("human.unproven", path, steeredOut?.measuredHard || steeredOut?.untested
+        ? `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (${at ? `At health x${at.hp} and damage x${at.damage} it` : "In that test it"} won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries; ${steeredOut.aborted ? "the clock ended the search" : steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : steeredOut.cut === "idle" ? idleWhy : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; it ships at health x${hp} and damage x${dmg}, untested.)`
         : idle > 0
           ? `${name} was only partly tested for ${who}: ${idleWhy}, so those seeds say nothing; ${res.judged ?? 0} of ${nSeeds} seeds finished their tries.`
-          : `${name} was only partly tested for ${who}: ${res.judged ?? 0} of ${nSeeds} seeds finished their tries; the budget of simulated fighting time (${share} s for this boss) cut the rest before they had won.`));
+          : `${name} was only partly tested for ${who}: ${res.judged ?? 0} of ${nSeeds} seeds finished their tries; ${steeredOut?.aborted ? "the clock" : `the budget of simulated fighting time (${share} s for this boss)`} cut the rest before they had won.`));
     } else if (res.verdict === "hard") {
       issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${said}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
     } else if (res.verdict === "trivial") {
@@ -548,7 +561,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   return {
     difficulty: d, profile: profile.id, seeds: bosses.length ? measured : nSeeds, bosses, fights, stages, minutes, timers, pace, ...(replay ? { replay } : {}),
     balance, steered, issues, verdict, line: humanLine(spec, d, profile.id, bosses, timers, {
-      easedUntested,
+      easedUntested, fought,
       ...(replay ? { replay: { title: spec.quests.find((q) => q.id === replay!.quest)?.title ?? replay.quest, finished: replay.outcome === "done" } } : {}),
     }), ms,
     timing: { ...timing, fightSeconds: Math.round(timing.fightSeconds) },
@@ -637,6 +650,8 @@ const DIFFICULTY_WORDS: Record<Difficulty, string> = { relaxed: "a relaxed game"
 export interface HumanLineContext {
   /** Bosses the test player found too hard that ship at easier numbers nobody tested. */
   easedUntested?: readonly string[];
+  /** Bosses fought before the clock ran out with no seed's tries complete: never said to have had no time to fight (M-3). */
+  fought?: readonly string[];
   /** The story mission our test player replayed itself, and whether it finished it. */
   replay?: { title: string; finished: boolean };
 }
@@ -654,7 +669,7 @@ export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"],
     const name = spec.bosses.find((b) => b.id === last.ref)?.name ?? last.ref;
     const tries = triesToMeasure(HUMAN[id], HUMAN_PASS[d]);
     if (last.verdict === "unproven" && ctx.easedUntested?.includes(last.ref)) parts.push(`${first} found ${name} too hard, so we made ${name} easier; that easier version was not tested`);
-    else if (last.verdict === "unproven" && (last.judged ?? 0) > 0) parts.push(`${first} fought ${name} but ran out of time before every try was done`);
+    else if (last.verdict === "unproven" && ((last.judged ?? 0) > 0 || ctx.fought?.includes(last.ref))) parts.push(`${first} fought ${name} but ran out of time before every try was done`);
     else if (last.verdict === "unproven") parts.push(`${first} had no time to fight ${name}`);
     else if (last.wonShare === 0) parts.push(`${first} could not beat ${name} within ${tries} tries`);
     else if (last.verdict === "hard") parts.push(`${first} found ${name} too hard (it won ${Math.round(last.wonShare * 100)}% of its runs within ${tries} tries, usually on try ${Math.max(1, Math.round(last.tries))})`);
