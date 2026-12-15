@@ -13,6 +13,8 @@ import {
   checkLine,
   editsLeft,
   editsLeftText,
+  attemptsLeftText,
+  canAsk,
   freshStartText,
   historyNewestFirst,
   historyOutcomeText,
@@ -31,6 +33,9 @@ import styles from "./creator.module.css";
 export function RevisePanel({ revision }: { revision: RevisionState }) {
   const { info, running, ended } = revision;
   const left = editsLeft(info);
+  // The server refuses once the game's attempts are used, whatever edits are left (code review 6, item 6).
+  const askable = canAsk(info);
+  const attemptsLine = attemptsLeftText(info);
   const [text, setText] = useState("");
   const [notify, setNotify] = useState(false);
   const [permission, setPermission] = useState<NotifyPermission>("default");
@@ -42,7 +47,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
 
   const problem = promptProblem(text);
   const over = text.trim().length > REVISION_LIMITS.promptChars;
-  const blocked = !!running || left === 0 || revision.submitting || revision.broken;
+  const blocked = !!running || !askable || revision.submitting || revision.broken;
   const help = notifyHelp(permission);
 
   async function toggleNotify(want: boolean) {
@@ -82,6 +87,11 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
       <p className={styles.count} data-testid="revise-count" aria-live="polite">
         {editsLeftText(info)}
       </p>
+      {attemptsLine && askable ? (
+        <p className={styles.small} data-testid="revise-attempts" aria-live="polite">
+          {attemptsLine}
+        </p>
+      ) : null}
 
       {running ? <Running revision={revision} /> : null}
 
@@ -96,7 +106,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
               <ul className={styles.suggestions}>
                 {ended.notice.suggestions.map((s) => (
                   <li key={s}>
-                    <button type="button" className={styles.example} onClick={() => setText(s)} disabled={left === 0}>
+                    <button type="button" className={styles.example} onClick={() => setText(s)} disabled={!askable}>
                       {s}
                     </button>
                   </li>
@@ -120,7 +130,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
         </div>
       ) : null}
 
-      {left > 0 && !running ? (
+      {askable && !running ? (
         <form className={styles.form} onSubmit={(e) => void send(e)} noValidate>
           <label htmlFor={ids.box} className={styles.label}>
             What should change?
@@ -195,6 +205,11 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
         </form>
       ) : null}
 
+      {left > 0 && !askable && !running ? (
+        <p className={styles.small} data-testid="revise-attempts">
+          {attemptsLine} You can always make a new game from the home page.
+        </p>
+      ) : null}
       {left === 0 && !running ? (
         <p className={styles.small}>Every edit is used, so this game can't be changed any more. You can always make a new game from the home page.</p>
       ) : null}

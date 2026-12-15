@@ -15,7 +15,7 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
@@ -33,19 +33,26 @@ import { openWorldsEnabled } from "../stages/open";
 import { PipelineError } from "../errors";
 import { Deadline, realClock } from "../util/clock";
 import { budgetOf } from "../util/budget";
-import { clip } from "../util/text";
 import type { RunDeps } from "../run";
 import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
-import { areasOfPath, confineCheck, diffById } from "./confine";
+import { changesOf, coverParts } from "./cover";
+import { foldNeverCut, keptLine } from "./fold";
+import { holdDirection, wrongWay } from "./direction";
+import { alreadyLines } from "./already";
+import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
+import { keepsOf, type Keep } from "./keep";
+import { settleStored } from "./settle";
 import { getText, pathForKey, setText } from "../text/keys";
-import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BossBias } from "./balance";
+import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, resolveOps, type BossBias } from "./balance";
 import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
 import { COULD_NOT_FINISH, NO_FIT, OUT_OF_TIME, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
+import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
+import { requestLines, trueSuggestions } from "./answer";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -54,6 +61,10 @@ export interface RevisionDeps extends RunDeps {
   confirm?: typeof confirmBalance;
   /** Replace the judgement of a biased boss for the game's players (tests). */
   check?: CheckBossFight;
+  /** Replace "does the stored game itself fail today's full verification?" (tests). */
+  storedFails?: (stored: GameSpec) => Promise<boolean>;
+  /** Replace MAX_KEEPS (tests: 0 closes the rebuild path for a game whose rebuild differs). */
+  maxKeeps?: number;
 }
 
 export interface RevisionDebug {
@@ -66,6 +77,10 @@ export interface RevisionDebug {
   direct?: { rewritten: string[]; renamed: [string, string][]; look: string[] };
   /** Where rebuilding the unedited game differs from it (an older game: no section path), when it does. */
   engine?: string[];
+  /** When the edited game could not be finished: what the first full playtests found (the ladder's own lines). */
+  playtest?: string[];
+  /** The paths where the unedited rebuild differed from the stored game, and whether keeping the stored values made it exact (keep.ts). */
+  keep?: { paths: string[]; ok: boolean };
   /** Changes outside the request's areas that stopped a publish (confine.ts). */
   outside?: { path: string; areas: RevisionArea[] }[];
   balance: { notes: string[]; bias: BossBias; confirm?: string[] };
@@ -126,10 +141,46 @@ export function sectionsOf(spec: GameSpec): Sections {
   return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
 }
 
-/** Lines of "what changed", capped as the history keeps them. */
-function capLines(lines: string[]): string[] {
-  const seen = new Set<string>();
-  return lines.map((l) => clip(l, REVISION_LIMITS.changeChars)).filter((l) => l && !seen.has(l) && (seen.add(l), true)).slice(0, REVISION_LIMITS.changeLines);
+/** Lines of "what changed", capped once as the history keeps them: `always` lines first and never folded (capChangeLines). */
+function capLines(ordinary: string[], always: string[] = []): string[] {
+  return capChangeLines(ordinary, { always });
+}
+
+/** proofLines's line for things kept at their stored strength: never folded. */
+const KEPT_LINE = /kept at (its|their) earlier strength/;
+/** diff.ts's line for a map laid out again: never folded. */
+const MAP_LINE = /laid out again|new seed|rebuilt/i;
+
+/** The value at a path written as confine.ts diffById writes them (`quests{id}.stages[0].objective.n`). */
+function valueAtPath(root: unknown, path: string): unknown {
+  let cur: unknown = root;
+  for (const seg of path.split(".")) {
+    const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[(\d+)\]|\{([a-z0-9_]+)\})?$/.exec(seg);
+    if (!m || cur === null || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[m[1]!];
+    if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
+    else if (m[3] !== undefined) cur = Array.isArray(cur) ? cur.find((x) => (x as { id?: string } | undefined)?.id === m[3]) : undefined;
+  }
+  return cur;
+}
+
+/**
+ * The change list (cover.ts, answer.ts, already.ts, truth.ts, settle.ts), capped once (review of round C, B2 and M1).
+ * Lines that say what was not done or what the game lacks, the truth gate's corrections, re-balances, balance that
+ * moved, a map laid out again and settles come first and are never folded; diff.ts's other lines, the other cover
+ * lines and the proof fill what is left. Empty when nothing in the game changed: the request's own lines (`said`)
+ * and the settles alone are not a change.
+ */
+function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; always: string[]; own: string[]; tail: string[]; settled?: string[] }, balance: { before: Record<string, number>; after: Record<string, number> }): { changes: string[] } {
+  const cover = coverParts(before, after, [...l.said, ...l.always, ...l.own, ...l.tail], { balanceBefore: balance.before, balanceAfter: balance.after });
+  const map = l.own.filter((x) => MAP_LINE.test(x));
+  // The kept-strength line comes with the proof (proofLines) but is never folded.
+  const kept = l.tail.filter((x) => KEPT_LINE.test(x));
+  const ordinary = [...l.own.filter((x) => !MAP_LINE.test(x)), ...cover.other, ...l.tail.filter((x) => !KEPT_LINE.test(x))];
+  const always = [...l.always, ...map, ...kept];
+  if (!ordinary.length && !always.length && !cover.balance.length) return { changes: [] };
+  // Each never-folded kind folded beyond its bound (fold.ts), so the list stays within REVISION_LIMITS.changeLinesMax.
+  return { changes: capLines(ordinary, foldNeverCut([...l.said, ...always, ...(l.settled ?? [])], cover.balance)) };
 }
 
 const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
@@ -188,27 +239,63 @@ function bossFeel(bias: BossBias, before: BossBias): NonNullable<DiffOptions["bo
  * game would come back changed by today's engine in ways the creator never asked for (design review 1,
  * ruling 16).
  */
-export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections): Promise<{ ok: boolean; paths: string[]; had?: string[] }> {
+export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections): Promise<{ ok: boolean; paths: string[]; had?: string[]; diffs?: DiffEntry[] }> {
   try {
     const first = build(run, original).spec;
     const baseline = carryOver(before, build(run, pinText(before, original, first)).spec);
-    const paths = diffById(before, baseline).map((d) => d.path).filter((p) => areasOfPath(p) !== "any");
+    const diffs = diffById(before, baseline).filter((d) => areasOfPath(d.path) !== "any");
+    const paths = diffs.map((d) => d.path);
     // A rebuild with blocking problems the game did not have would be repaired, and the repair changes the game too.
     const [was, now] = await Promise.all([runVerify(before, { staticOnly: true }), runVerify(baseline, { staticOnly: true })]);
     const had = new Set(blocking(was.report).map((i) => `${i.code}|${i.path}`));
     const broken = blocking(now.report).filter((i) => !had.has(`${i.code}|${i.path}`)).map((i) => `static ${i.code} ${i.path}`);
-    return { ok: !paths.length && !broken.length, paths: [...paths, ...broken], had: [...new Set(blocking(was.report).map((i) => i.code))] };
+    return { ok: !paths.length && !broken.length, paths: [...paths, ...broken], had: [...new Set(blocking(was.report).map((i) => i.code))], ...(broken.length ? {} : { diffs }) };
   } catch (err) {
     return { ok: false, paths: [`build: ${String((err as Error).message).slice(0, 120)}`] };
   }
 }
 
-const OLDER_GAME = "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.";
+/**
+ * The gate of the path that rebuilds a game. What the stored game has that its sections cannot give back (the
+ * repair ladder's earlier softenings, an id compile numbers differently) is kept through every build of the run
+ * (keep.ts), and the gate stays exact: the unedited rebuild, with those keeps applied, has to be the stored game.
+ * `keep` is set when keeps were tried; the caller puts it on the sections when `ok`.
+ */
+export async function rebuildGate(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections, maxKeeps = MAX_KEEPS): Promise<{ ok: boolean; paths: string[]; had?: string[]; keep?: Keep[] }> {
+  const plain = await rebuildsToItself(run, before, original);
+  if (plain.ok || !plain.diffs?.length || plain.diffs.length > maxKeeps) return plain;
+  const keep = keepsOf(before, plain.diffs);
+  const kept = await rebuildsToItself(run, before, { ...original, keep });
+  return kept.ok ? { ...kept, keep } : { ...plain, keep };
+}
+
+/**
+ * The plain reason when a stored game cannot be rebuilt as itself. It used to speak of "an older version of the
+ * engine", which nothing in a stored game can show and which was untrue of games made the same day.
+ */
+const OLDER_GAME = "We can't add or remove things in this game yet. You can still change its text, its difficulty and how it looks.";
+
+/** The line a creator reads when only the difficulty part of a request could be done. */
+const NOT_REBUILT = "Only the difficulty was changed: adding, removing or reworking things can't be done in this game yet.";
+
+/**
+ * What the creator reads when the rewrite made no change. It does not claim the game "already works that way":
+ * nothing proved that (review of the tip, M5). Where a detector does prove it (a rename to the name a thing already
+ * has), that sentence is used instead.
+ */
+const NOTHING_TO_CHANGE = "We did not find a change to make for that request, so nothing was changed.";
+
+/** A stored game with more differences than this after an unedited rebuild is not rebuilt at all. */
+const MAX_KEEPS = 80;
 
 
 export async function runRevisionDetailed(input: RevisionInput, host: PipelineHost, deps: RevisionDeps = {}): Promise<{ output: RevisionOutput; debug: RevisionDebug }> {
   const { run, meter, deadline, policy, asked } = prepare(input, host, deps);
-  const before = input.bundle.spec;
+  // The stored game read the way the edited one will be (review of the tip, M7): a stored bundle is raw JSON from the
+  // day it was made, and the edited game goes through parseSpec, so a default the spec gained since would read as a
+  // change outside the request. Both sides are parsed; the caller's bundle is not touched.
+  const before = parseSpec(structuredClone(input.bundle.spec));
+  input = { ...input, bundle: { ...input.bundle, spec: before } };
   // Lines the content review rewrote or removed for the four limits (stages/review.ts), wherever they are: the
   // limits hold for the whole revised game, so such a line stays rewritten, is named in what changed, and is not
   // taken for the edit straying outside what was asked.
@@ -221,9 +308,20 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const debug: RevisionDebug = { timings: run.timings, notes: run.notes, balance: { notes: [], bias: {} }, breakdown: [] as unknown as RevisionDebug["breakdown"], totalMs: 0 };
   let editCalls = 0;
   let areas: RevisionArea[] = [];
+  let tri: Triage | undefined;
   const done = async (o: Omit<RevisionOutput, "cost" | "areas" | "changes"> & { changes?: string[] }, extra: { ladder?: string; newSlots?: number } = {}) => {
+    // An answer that turns the request away never suggests a kind of change the same request asked for (answer.ts),
+    // and names the settings it asked for that the game does not have.
+    if (tri && (o.outcome === "unsupported" || o.outcome === "refused")) o = { ...o, suggestions: trueSuggestions(o.suggestions ?? [], tri) };
+    const told = tri && o.outcome !== "published" ? requestLines(tri) : undefined;
+    if (told && o.reason) for (const l of [...told.first, ...told.last]) if (!o.reason!.includes(l)) o = { ...o, reason: `${o.reason} ${l}` };
     const out: RevisionOutput = {
       ...o, areas, changes: o.changes ?? [], cost: meter.total(),
+      // Paid work is a rewrite call or a build and playtest; the server counts a refusal that comes after it.
+      worked: editCalls > 0 || extra.ladder !== undefined,
+      // Only a published new version uses one of the creator's edits (the round lead's reading of the owner's rule of
+      // three edit prompts a game, 2026-12-14): every other ending gives the edit back, whatever work was done.
+      ...(o.outcome !== "published" ? { uncounted: true } : {}),
       ...(asked.length ? { mature: asked } : {}),
       stats: { ms: deadline.elapsed(), editCalls, ...(extra.ladder ? { ladder: extra.ladder } : {}), ...(extra.newSlots !== undefined ? { newSlots: extra.newSlots } : {}) },
     };
@@ -233,9 +331,29 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return { output: out, debug };
   };
 
+  /**
+   * A game ships only when it was proven, and numbers the test player found too hard never ship (reviews of the
+   * tip, second and third reading). On a "harder" request the playtest may have LOWERED a number of the thing below
+   * its stored value, because the test player could not finish at that strength. The direction rule must not put
+   * such a number back up: nobody proved it. So the request could not be met, the edit is not published, and the
+   * creator reads that, naming a thing the request asked to make harder. (On "easier" a put-back only lowers a
+   * number below the proven fight, and stands.) Returns the creator's reason when the edit must stop.
+   */
+  const confirmHeld = async (stored: GameSpec, edited: GameSpec, proven: Record<string, number>): Promise<string | undefined> => {
+    const harder = resolveOps(stored, tri?.balance ?? []).filter((o) => o.direction === "harder" && o.aspect !== "speed");
+    if (!harder.length) return undefined;
+    const miss = wrongWay(stored, edited, harder, input.bundle.balance ?? {}, proven).filter((m) => m.paths.some((p) => p.startsWith("balance.")));
+    if (!miss.length) return undefined;
+    debug.balance.confirm = [...(debug.balance.confirm ?? []), `not harder than stored after the playtest: ${miss.map((m) => `${m.name} (${m.paths.join(", ")})`).join("; ")}`];
+    const whole = harder.some((o) => o.target === "game");
+    const m = miss[0]!;
+    const who = whole ? "the game" : bossInSentence(m.name, { person: edited.npcs.some((n) => n.name.trim() === m.name.trim()) });
+    return `We could not make ${who} harder: our test player could not get through it any stronger than it is now, so we did not publish it. Your game is unchanged.`;
+  };
+
   /* ------------------------------------------------------------ read */
   await run.progress("intake", "running", 5, { note: "Reading your change" });
-  const tri = await triage(run, before, input.prompt, input.earlier ?? []);
+  tri = await triage(run, before, input.prompt, input.earlier ?? []);
   debug.triage = tri;
   areas = tri.areas;
   if (tri.refused) return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
@@ -243,6 +361,16 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // verification runs at creation). A game whose stored text breaks one is not edited and nothing is published.
   if (limitHits(before).length) return done({ outcome: "refused", reason: LIMITS_BEFORE, suggestions: [] });
   if (!tri.supported) return done({ outcome: "unsupported", reason: tri.reason, suggestions: tri.suggestions });
+  // The request asked only for settings this game has no tier for: said plainly, nothing else to do (not counted).
+  if (!tri.areas.length && tri.missing.length) return done({ outcome: "unsupported", reason: `${requestLines(tri).last.join(" ")} Your game is unchanged.`, suggestions: ["Make the game or a boss easier or harder.", "Change a name or a line of dialogue.", "Change how a character or a place looks."] });
+  const told = requestLines(tri);
+  /** Only the request's own lines: nothing in the game changed. */
+  const nothing = (changes: string[]) => changes.every((l) => told.first.includes(l) || told.last.includes(l));
+  // A rename to the name a thing already has: the reader says so (requestLines); the request text is read too, for
+  // the case the reader dropped it, and is used only when the reader named none.
+  const already = told.first.length ? [] : alreadyLines(before, input.prompt, tri.renames);
+  /** What is said when nothing changed: the already-named sentence when there is one. */
+  const nothingChanged = [...told.first, ...already].join(" ") || NOTHING_TO_CHANGE;
   await run.progress("intake", "done", 10);
 
   /* ------------------------------------ removing the way to win: answered at once */
@@ -251,52 +379,87 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (hit) return done(cannotRemoveWin(nameOf(before, hit)));
 
   /* ------------------------------- no structure changes: edit the spec in place */
-  if (isDirect(tri)) {
+  const direct = async (tri: Triage, also: string[] = []) => {
     debug.path = "direct";
-    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)) });
+    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)), limits: (s) => limitHits(s).length > 0 });
     editCalls = d.editCalls;
     debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
     debug.balance.bias = d.bias;
     debug.balance.confirm = d.confirm;
+    if (d.outcome === "refused" && d.limits) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
     if (d.outcome === "refused") return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
-    if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] });
+    if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
     if (d.outcome === "unproven") return done({ outcome: "unproven", reason: d.reason ?? COULD_NOT_FINISH, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     await run.progress("assets", "running", 90, { note: "Finding art for anything new" });
     const art = await reviseAssets(run, input.bundle, d.spec);
     await run.progress("assets", "done", 95);
-    const after = parseSpec(art.spec);
-    if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
-    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...reviewLine()]);
-    if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
-    const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path));
+    const edited = parseSpec(art.spec);
+    if (limitHits(edited).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
+    // The truth gate (truth.ts): counts carried, and nothing published that tells the creator something false.
+    const truth = await tellsTruth(before, edited);
+    if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: "direct" });
+    const after = truth.spec;
+    const fixedByTruth = carriedPaths(edited, after);
+    const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
+    if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
+    const heldDirect = await confirmHeld(before, after, d.balance);
+    if (heldDirect) return done({ outcome: "unproven", reason: heldDirect, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
+    const { changes } = changeList(before, after, {
+      said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
+      own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored, { before, balanceBefore: input.bundle.balance ?? {}, balanceAfter: held.balance }) : [],
+    }, { before: input.bundle.balance ?? {}, after: held.balance });
+    if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
+    const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
       debug.outside = outside.slice(0, 20);
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
     }
     // A text or look edit changes nothing a fight depends on and runs no human stage: the previous report stands.
-    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, d.report!, d.balance, tri.balance.length === 0);
+    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, shippedReport(d.report!, held.restored), held.balance, tri.balance.length === 0);
     return done({ outcome: "published", bundle: fin.bundle, report: d.report!, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: "direct", newSlots: art.newSlots });
-  }
+  };
+  if (isDirect(tri)) return direct(tri);
   debug.path = "sections";
 
   /* --------------------------------------------- balance in code, then sections */
-  const carried = carriedBias(input.bundle.balance, before);
-  let spec = before;
+  // The stored game's own compile-settled conditions (stream K), settled first: `base` is the baseline of everything
+  // below, the stored game itself when it has none (settle.ts says why this order).
+  const settled = await settleStored(before);
+  const base = settled.spec;
+  if (settled.codes.length) run.notes.push(`revise: settled the stored game's own ${settled.codes.join(", ")} (${settled.paths.length} paths)`);
+  const carried = carriedBias(input.bundle.balance, base);
+  let spec = base;
   let bias = carried;
   if (tri.balance.length) {
-    const b = applyBalanceOps(before, tri.balance);
+    const b = applyBalanceOps(base, tri.balance);
     spec = b.spec;
     debug.balance.notes = b.notes;
-    bias = combineBias(carried, biasFor(before, tri.balance));
+    bias = combineBias(carried, biasFor(base, tri.balance));
   }
   debug.balance.bias = bias;
-  const original = sectionsOf(before);
-  let sections = spec === before ? structuredClone(original) : sectionsOf(spec);
+  const original = sectionsOf(base);
+  let sections = spec === base ? structuredClone(original) : sectionsOf(spec);
   // An older game rebuilt by today's engine changes by itself: it does not take this path at all.
-  const same = await rebuildsToItself(run, before, original);
+  const same = await rebuildGate(run, base, original, deps.maxKeeps);
+  if (same.keep) {
+    debug.keep = { paths: same.keep.map((k) => k.path).slice(0, 40), ok: same.ok };
+    if (same.ok) {
+      original.keep = same.keep;
+      sections.keep = structuredClone(same.keep);
+      run.notes.push(`revise: ${same.keep.length} values of the stored game kept through the rebuild`);
+    }
+  }
   if (!same.ok) {
     debug.engine = same.paths.slice(0, 20);
-    return done({ outcome: "unsupported", reason: OLDER_GAME, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] });
+    // The part of the request that needs no rebuild is still done (the study's second live revision: "tougher
+    // and quicker to notice me" was read as difficulty plus a change to the enemies, and ended here with a
+    // sentence that itself said difficulty can be changed). The creator reads what was left out.
+    const rest: Triage = { ...tri, areas: tri.areas.filter((a) => isDirect({ areas: [a], renameOnly: false })), adds: false };
+    if (tri.balance.length && rest.areas.includes("balance")) {
+      areas = rest.areas;
+      return direct(rest, [NOT_REBUILT]);
+    }
+    return done({ outcome: "unsupported", preexisting: true, reason: OLDER_GAME, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] });
   }
 
   /* -------------------------------------------------- rewrite what is touched */
@@ -316,12 +479,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const win = winTarget(before);
     const gone = win ? edit.removed.find((id) => win.ids.includes(id)) : undefined;
     if (gone) return done(cannotRemoveWin(nameOf(before, gone)));
-    sections = edit.sections;
+    sections = original.keep ? { ...edit.sections, keep: structuredClone(original.keep) } : edit.sections;
     await run.progress("fill", "done", 40);
   }
   const biasChanged = JSON.stringify(bias) !== JSON.stringify(carried);
   if (JSON.stringify(sections) === JSON.stringify(original) && !biasChanged) {
-    return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] });
+    return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
   }
 
   /* ------------------------------------------------------ compile and prove */
@@ -338,22 +501,37 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (cameBack(written).length) return notRemoved(cameBack(written));
   await run.progress("verify", "running", 45, { note: "Playtesting the new version" });
   // Every line of the published game the request did not reach keeps its published wording (pin.ts).
-  const pinned = pinText(before, sections, written);
+  const pinned = pinText(base, sections, written);
   let rr: RepairResult;
   try {
     rr = await (deps.verify ?? verifyAndRepair)(run, pinned);
   } catch (err) {
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
+    if (settled.codes.length) return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST] }, { ladder: "failed" });
     return done({ outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }
   debug.ladder = rr.ladder.path;
+  // The settles were for the stored game's own faults: a settled game the ladder had to repair is not published with
+  // them (stream K saw a faction settle move traffic enough to stall a mission), and that never costs an edit.
+  const ladderWorked = rr.ladder.steps.length > 0 || !["first", "code"].includes(rr.ladder.path);
+  if (settled.codes.length && ladderWorked) {
+    run.notes.push(`revise: the settled game needed the ladder (${rr.ladder.path}); not published`);
+    // What the ladder had to cut was the very thing the request added (a new mission the playtest could not finish):
+    // that is said as what it is, not as the engine's repair of an old fault.
+    const hadIds = new Set([...base.quests, ...base.regions, ...base.enemies, ...base.bosses, ...base.npcs, ...base.items].map((x) => x.id));
+    const cutIds = rr.ladder.cut.flatMap((c) => c.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) ?? []);
+    if (cutIds.length && cutIds.every((id) => !hadIds.has(id))) {
+      return done({ outcome: "unproven", reason: NEW_NOT_FINISHED, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+    }
+    return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST], report: rr.report }, { ladder: rr.ladder.path });
+  }
   if (cameBack(rr.spec).length) return notRemoved(cameBack(rr.spec));
 
   /* ------------------------------------- content limits (mature games, M1) */
   // The mature notice of the published game first (a rebuild cannot know it), then the review and markMature,
   // which add the themes this request brought when the creator confirmed 18+.
-  rr.spec = carryOver(before, rr.spec);
+  rr.spec = carryOver(base, rr.spec);
   const review = await contentReview(run, rr.spec, policy);
   rr.spec = noteReview(rr.spec, markMature(review.spec, policy));
 
@@ -410,7 +588,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   }
 
   /* ------------------------------------------------------------ never worse */
-  const verdict = acceptRevision({ before, written, after: rr.spec, report: rr.report, ladder: rr.ladder, areas });
+  const verdict = acceptRevision({ before: base, written, after: rr.spec, report: rr.report, ladder: rr.ladder, areas });
   if (!verdict.ok) return done({ outcome: "unproven", reason: verdict.reason, suggestions: verdict.suggestions, report: rr.report }, { ladder: rr.ladder.path });
 
   /* -------------------------------------------------------------------- art */
@@ -420,14 +598,26 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const after = parseSpec(art.spec);
   // A line of text the rebuild worded differently in a part the request did not touch goes back to its published
   // wording (text cannot break a game); only what is still outside the request's areas after that stops the publish.
-  const restored = restoreStrayText(before, after, areas);
+  const restored = restoreStrayText(base, after, areas);
   if (restored) run.notes.push(`revise: ${restored} stray text lines put back to their published wording`);
 
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
   if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: rr.ladder.path });
-  const changes = capLines([...diffSpecs(before, after, feel), ...reviewLine()]);
-  if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
+  // The truth gate (truth.ts), after the stray text went back: counts carried, nothing false published. It compares
+  // with the settled game, as everything on this path does, so a settle's own text is not taken for the edit's.
+  const truth = await tellsTruth(base, after);
+  if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: rr.ladder.path });
+  const fixedByTruth = carriedPaths(after, truth.spec);
+  Object.assign(after, truth.spec);
+  const held = holdDirection(base, after, tri.balance, input.bundle.balance ?? {}, balance);
+  if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  const heldRebuilt = await confirmHeld(base, after, balance);
+  if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
+  const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
+  const own = listed.changes;
+  if (!own.length || nothing(own)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
   // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.
@@ -441,20 +631,34 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     [["quest.activate_invalid"], /^objects\{[^}]+\}\.type$/],
   ];
   const engineFix = (path: string) => ENGINE_FIXES.some(([codes, re]) => codes.some((c) => had.has(c)) && re.test(path));
-  const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path));
+  const changes = own;
+  // A wave count the request changed is also the number in the step that says "survive N waves": that step follows
+  // the count and is not the edit straying into the missions (the replay of "make it nine waves" was refused for it).
+  const waveCounts = new Set(after.regions.filter((r) => r.waves && r.waves.count !== base.regions.find((x) => x.id === r.id)?.waves?.count).map((r) => r.waves!.count));
+  const followsWaves = (o: { path: string; after?: unknown }) => /^quests\{[^}]+\}\.stages\[\d+\]\.objective\.n$/.test(o.path) && waveCounts.has(valueAtPath(after, o.path) as number);
+  const outside = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
     // What strayed is the repair ladder's own work on the rebuilt game (a stage it dropped, a mission it made simpler):
     // a fault the engine finds in the game today, not in what the creator asked for. That never costs the creator an
     // edit: the outcome is one that is not counted, and the reason says what still works.
     if (rr.ladder.steps.length || !["first", "code"].includes(rr.ladder.path)) {
-      return done({ outcome: "unsupported", reason: ENGINE_REPAIR, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."], report: rr.report }, { ladder: rr.ladder.path });
+      // Whose fault: the stored game is verified in full (only here, where it decides). When it passes, the unedited
+      // game is fine and it was the change that the playtest could not finish (the study's third live revision: a new
+      // puzzle the bot could not get past, then the ladder's cuts all over the game). The creator is told that.
+      const storedFails = deps.storedFails ?? (async (g: GameSpec) => blocking((await timed(run, "verify_full_before", () => runVerify(g, {}))).report).length > 0);
+      const old = (same.had?.length ?? 0) > 0 || !run.deadline.has(budgetOf(run).fullVerifyMs) || (await storedFails(base));
+      if (!old) {
+        debug.playtest = rr.ladder.runs.slice(0, 4);
+        return done({ outcome: "unproven", reason: `${PLAYTEST_STRAY} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+      }
+      return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST], report: rr.report }, { ladder: rr.ladder.path });
     }
     return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   }
   // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
   // one only when balance was not touched.
-  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, balance, !areas.includes("balance"));
+  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, shippedReport(rr.report, held.restored), held.balance, !areas.includes("balance") && !held.restored.length);
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
 }
 
@@ -486,7 +690,12 @@ export function restoreStrayText(before: GameSpec, after: GameSpec, areas: reado
 }
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */
-const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. Your game is unchanged, and this did not use an edit. You can still change its text, its difficulty and how it looks.";
+const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. This did not use an edit. Your game is unchanged. You can still change its text, its difficulty and how it looks.";
+/** The playtest could not finish what the request added, and nothing else was wrong. */
+const NEW_NOT_FINISHED = "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.";
+/** The edited game could not be finished and the ladder's repairs strayed: said as what it is. */
+const PLAYTEST_STRAY = "Our playtest could not finish the game with that change, and the repairs it needed would have changed parts of your game you did not ask about, so we did not make it.";
+const ENGINE_SUGGEST = ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] as const;
 const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
 
 /**
@@ -502,16 +711,76 @@ async function finishRevision(run: Run, input: RevisionInput, assets: { spec: Ga
   return fin;
 }
 
+/** The report that goes into the bundle: without the test player's findings when a number they were measured with was put back. */
+function shippedReport(report: VerifyReport, restored: readonly string[]): VerifyReport {
+  if (!restored.length || !report.human) return report;
+  const { human: _measuredWithOtherNumbers, ...rest } = report;
+  return rest as VerifyReport;
+}
+
 /** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
-function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined): string[] {
+/** One line for each boss the playtest had to re-balance though the edit did not ask for it. */
+function retunedLines(spec: GameSpec, ids: readonly string[] | undefined): string[] {
+  return (ids ?? []).map((id) => `Our playtest also re-balanced ${spec.bosses.find((b) => b.id === id)?.name ?? id}, so the game can still be finished.`);
+}
+
+export function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined, restored: readonly string[] = [], was?: { before: GameSpec; balanceBefore: Record<string, number>; balanceAfter: Record<string, number> }): string[] {
+  // A multiplier put back to the stored one after the playtest (direction.ts): the fight that was judged is not the
+  // one that ships, so no line describes it; the creator reads what is true of the thing instead. "Kept at its
+  // earlier strength" is said only of a thing of which nothing changed (no tier, no attack, no multiplier after the
+  // put-back); of one that changed, its own diff and cover lines say what is true. One line for all of them (fold.ts).
+  if (restored.length) {
+    const ids = [...new Set(restored.map((k) => k.replace(/\.(hp|damage)$/, "")))];
+    const moved = was ? new Set(changesOf(was.before, spec, { balanceBefore: was.balanceBefore, balanceAfter: was.balanceAfter }).map((c) => c.thing.replace(/^(bosses|enemies):/, ""))) : new Set(ids);
+    const say = (id: string) => {
+      const b = spec.bosses.find((x) => x.id === id);
+      const n = b?.name ?? spec.enemies.find((x) => x.id === id)?.name ?? id;
+      return bossInSentence(n, { person: spec.npcs.some((p) => p.name.trim() === n.trim()) });
+    };
+    return keptLine(ids.filter((id) => !moved.has(id)).map(say));
+  }
   if (report?.human?.line) return [report.human.line];
   return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
     const name = spec.bosses.find((b) => b.id === id)?.name ?? id;
     const t = Math.max(1, Math.round(c.result!.tries));
-    return `Checked for this game's players: ${name} is beaten in about ${t} ${t === 1 ? "try" : "tries"}.`;
+    // The words for the test player come from @gen/spec (TEST_PLAYER), as the engine's own line does.
+    return `Our ${TEST_PLAYER[c.profile]} beat ${name} in about ${t} ${t === 1 ? "try" : "tries"}.`;
   });
 }
 
 export async function runRevision(input: RevisionInput, host: PipelineHost): Promise<RevisionOutput> {
-  return (await runRevisionDetailed(input, host)).output;
+  const { output, debug } = await runRevisionDetailed(input, host);
+  return { ...output, record: revisionRecord(output, debug) };
+}
+
+/**
+ * The operator's record of a revision (the server keeps it with the job's build record): how the request was
+ * read, the path taken, where the unedited rebuild differed, what strayed, the edit calls and the bias. It never
+ * holds the bundle (the game is stored as the game) and is never shown to the creator.
+ */
+export function revisionRecord(output: RevisionOutput, debug: RevisionDebug): NonNullable<RevisionOutput["record"]> {
+  return {
+    notes: debug.notes,
+    timings: debug.timings,
+    totalMs: debug.totalMs,
+    breakdown: debug.breakdown,
+    ...(output.report ? { report: output.report } : {}),
+    ...(debug.ladder ? { repair: { ladder: debug.ladder } } : {}),
+    revision: {
+      outcome: output.outcome,
+      ...(output.reason ? { reason: output.reason } : {}),
+      areas: output.areas,
+      worked: output.worked ?? false,
+      ...(output.preexisting ? { preexisting: true } : {}),
+      ...(debug.path ? { path: debug.path } : {}),
+      ...(debug.triage ? { triage: debug.triage } : {}),
+      ...(debug.keep ? { keep: debug.keep } : {}),
+      ...(debug.engine ? { rebuildDiffers: debug.engine } : {}),
+      ...(debug.outside ? { outside: debug.outside } : {}),
+      ...(debug.playtest ? { playtest: debug.playtest } : {}),
+      ...(debug.edit ? { edit: debug.edit } : {}),
+      ...(debug.direct ? { direct: debug.direct } : {}),
+      balance: debug.balance,
+    },
+  };
 }

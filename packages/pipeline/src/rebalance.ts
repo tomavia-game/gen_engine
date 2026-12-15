@@ -33,7 +33,7 @@ import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
-import { gateFix, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
+import { gateFix, KNOWN_IN_STORED, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
 import { biasBalance, carriedBias } from "./revise/balance";
 import { changedPlaces, storedRepairLines } from "./stored-lines";
@@ -205,9 +205,9 @@ export interface ReverifyResult {
  * before the story meets them, an enemy kind two factions list, a story key reachable early, a job stage that names
  * no job). `reverify` repairs them forward with the compile settle that owns each (STORED_FIXES); this list is only
  * for what that settle could not repair: errors for a game being made, conditions it already had for a published
- * one. The content limits and every other error still refuse.
+ * one. The content limits and every other error still refuse. The list is KNOWN_IN_STORED in stages/repair.ts,
+ * built from the settles' own codes (a revision's direct path uses it too).
  */
-const KNOWN_IN_STORED: ReadonlySet<string> = new Set(["open.ending_unreachable", "open.companion_early", "open.faction_shared_member", "open.key_early", "city.job_unnamed"]);
 
 /**
  * The human stage's clock on a republish check, which has no job deadline: what a build's full verification has when

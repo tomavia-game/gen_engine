@@ -16,6 +16,12 @@ export interface Sections {
   tables: TablesOut | null;
   /** Rewrites of player-facing strings by stable key (text/keys.ts), applied after compile. */
   textFixes?: Record<string, string>;
+  /**
+   * Revisions only (revise/keep.ts): values of the stored game that a rebuild from these sections cannot give
+   * back (the repair ladder's earlier softenings, for one), put back by build wherever it still gives the value
+   * the unedited rebuild gave. Absent for a new game.
+   */
+  keep?: { path: string; stored?: unknown; rebuilt?: unknown; at?: number }[];
   /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
   open?: OpenSections;
 }

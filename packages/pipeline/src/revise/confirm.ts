@@ -42,8 +42,14 @@ const confirmStage = (balance: Record<string, number>): VerifyStage => ({
       return;
     }
     const d = dyn(ctx);
-    const { run } = playthrough(spec, worldFor(ctx, seed), { seed, balance, hints: d.hints });
-    RESULT.set(ctx, { won: run.result.outcome === "won", note: `playthrough ${run.result.outcome} in ${Math.round(run.result.seconds)}s` });
+    // The world that ships (the game's own seed), played up to twice: a loss on the first run is tried once more
+    // with another simulation seed on the same world before the answer is "not won", so one unlucky fight does not
+    // decide an edit. (An open world's seed builds its world, so it has no such second run: see the stream doc.)
+    const world = worldFor(ctx, seed);
+    const first = playthrough(spec, world, { seed, balance, hints: d.hints }).run.result;
+    if (first.outcome === "won") return void RESULT.set(ctx, { won: true, note: `playthrough won in ${Math.round(first.seconds)}s` });
+    const second = playthrough(spec, world, { seed: seed + 1, balance, hints: d.hints }).run.result;
+    RESULT.set(ctx, { won: second.outcome === "won", note: `playthrough ${first.outcome} first, then ${second.outcome} in ${Math.round(second.seconds)}s on a second run` });
   },
 });
 
