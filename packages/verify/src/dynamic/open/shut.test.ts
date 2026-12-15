@@ -27,7 +27,7 @@ function towerOfGuards(): GameSpec {
   // One combat room of two guards (the lowest difficulty), then the penthouse and the boss.
   tower.enemies = [{ enemy: "tower_guard", weight: 1 }];
   tower.difficulty = 1;
-  tower.beats = [{ beat: "intro" }, { beat: "combat_room" }, { beat: "landmark", ref: "queen_office" }, { beat: "boss" }];
+  tower.beats = [{ beat: "intro", ref: "" }, { beat: "combat_room", ref: "" }, { beat: "landmark", ref: "queen_office" }, { beat: "boss", ref: "" }];
   const finale = raw.quests.find((q) => q.id === "m6_finale")!;
   finale.stages.splice(1, 0, { text: "Reach the Penthouse", objective: { type: "reach", ref: "queen_office" } } as GameSpec["quests"][number]["stages"][number]);
   return parseSpec(raw);
