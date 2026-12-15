@@ -23,7 +23,12 @@ export class Weather3 {
   /** The haze colour the fog banks take (the open world's scene fog); null: a grey from the palette. */
   tint: number | null = null;
 
-  constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high") {}
+  /**
+   * `open`: the game is an open world (`spec.open`). Only fog differs: an open world draws its fog as
+   * distance haze (open/fogHaze.ts) and gets #143's faint ground banks in a ring; the regional diorama
+   * has no haze, so it keeps the rolling fog through the view.
+   */
+  constructor(private ps: Particles, private palette: Palette, private look: BiomeLook, private quality: "low" | "high", private open: boolean) {}
 
   set(id: string, palette?: Palette, look?: BiomeLook): void {
     this.id = id || "none";
@@ -43,7 +48,7 @@ export class Weather3 {
       case "leaves": return 14;
       case "petals": return 18;
       case "dust": return 30;
-      case "fog": return 5;
+      case "fog": return this.open ? 5 : 9;
       case "spores": return 20;
       case "bubbles": return 16;
       default: return 0;
@@ -96,6 +101,11 @@ export class Weather3 {
           this.ps.emit(o);
           break;
         case "fog": {
+          if (!this.open) {
+            Object.assign(o, { cell: PCELL.smoke, x, y, z: 0.3 + r() * 0.6, vx: 0.4 + r() * 0.3, vy: (r() - 0.5) * 0.2, vz: 0, max: 8, size: 3 + r() * 3, size1: 5, color: hex(this.palette.haze), alpha: 0.13, alpha1: 0, rot: r() * 6, vr: (r() - 0.5) * 0.1, add: false, flat: false, drag: 0, gravity: 0, smoke: true });
+            this.ps.emit(o);
+            break;
+          }
           // #143: the haze itself is the scene fog (open/fogHaze.ts). These are thin banks lying on the
           // ground, faint and slow, in a ring away from the player: never a sprite over the lens.
           const ang = r() * Math.PI * 2, rad = FOG_BANK_RING[0] + r() * (FOG_BANK_RING[1] - FOG_BANK_RING[0]);

@@ -37,7 +37,7 @@ describe("viewShare", () => {
 describe("fog weather (#143)", () => {
   const run = (seconds: number) => {
     const ps = new Particles(new THREE.Texture(), 1400, shared());
-    const w = new Weather3(ps, PALETTES[0]!, biomeLook("downtown"), "high");
+    const w = new Weather3(ps, PALETTES[0]!, biomeLook("downtown"), "high", true);
     w.tint = 0xc9ced4;
     w.set("fog");
     for (let i = 0; i < seconds * 60; i++) w.update(1 / 60, 50, 50);

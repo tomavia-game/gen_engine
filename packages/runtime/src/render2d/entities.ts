@@ -9,7 +9,8 @@ import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix, mul } from "../assets/color";
-import { flashMemo, flashStep, ghostLook as foeGhost, hitFlash, sizeK, tintedLuma, TICK } from "../assets/hitFlash";
+import { flashMemo, flashStep, ghostLook as foeGhost, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
+import { tellWave } from "../assets/tellPulse";
 import { spriteLuma } from "../assets/spriteLuma";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
@@ -25,6 +26,7 @@ import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
 import { GHOST_PLAIN, ghostStyle, type CoverBox } from "./cover";
+import { drawnBody, mayCover, type DrawnBody } from "./drawn";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -523,7 +525,7 @@ export class EntityLayer {
     if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
-    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * tellWave(this.time));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     g.sprite.tint = tint;
     // Hurt flash (assets/hitFlash.ts, #142): capped and shortened for a body that fills much of
@@ -533,12 +535,12 @@ export class EntityLayer {
     const share = (wTiles * ((f.tex.height * sy * tl.scale) / T)) / Math.max(1, env.cam.viewW * env.cam.viewH);
     g.share = share;
     const luma = this.lumaOf(g, f.tex, tint);
-    const hf = hitFlash({ share, since: e.hurtT * TICK, luma, peak: flashStep(g.memo, e.hurtT, this.time, share) });
+    const hf = hitFlash({ share, luma, ...flashStep(g.memo, e.hurtT, this.time, share) });
     let fl = hf.strength;
     let flashTint = hf.mode === "tint" ? mul(hf.color, tint) : 0xffffff;
     let flashAdd = hf.mode === "add";
     const lit = so ? so.lit : 0;
-    const tellFl = e.anim === "tell" ? 0.18 + 0.18 * Math.sin(this.time * 24) : 0;
+    const tellFl = e.anim === "tell" ? 0.18 + 0.18 * tellWave(this.time) : 0;
     if (Math.max(lit, tellFl) > fl) {
       fl = Math.max(lit, tellFl) * 0.9;
       flashTint = 0xffffff;
@@ -758,11 +760,9 @@ export class EntityLayer {
     const pb = pg.body.getBounds();
     if (pb.width <= 0) return null;
     let best: EntityGfx | null = null, area = 0;
+    const p = drawnOf(pg);
     for (const g of this.gfx.values()) {
-      const k = g.e?.kind;
-      if (g === pg || !g.seen || !g.root.visible || (k !== "boss" && k !== "enemy" && k !== "creature" && k !== "npc") || g.root.zIndex <= pg.root.zIndex) continue;
-      // Only bodies standing near and below the player can cover it (cheap test before bounds).
-      if (Math.abs(g.cx - pg.cx) > 8 || g.cy < pg.cy || g.cy - pg.cy > 6) continue;
+      if (g === pg || !mayCover(drawnOf(g), p)) continue;
       const b = g.body.getBounds();
       const ix = Math.min(b.maxX, pb.maxX) - Math.max(b.minX, pb.minX), iy = Math.min(b.maxY, pb.maxY) - Math.max(b.minY, pb.minY);
       // Covers at least a third of the player's box.
@@ -850,9 +850,9 @@ export class EntityLayer {
     else return out;
     for (const g of this.gfx.values()) {
       const e = g.e;
-      if (!e || g === pg || !g.seen || g.dieT >= 0 || !g.root.visible) continue;
-      // A foe that is not drawn (a hidden ambusher: `apply` gives it alpha 0) is no subject: fading the bush in front of it would give it away.
-      if (e.anim === "hidden" || (e.flags & Flag.Hidden) !== 0) continue;
+      if (!e || g === pg || !g.seen || !g.root.visible) continue;
+      // A foe that is not drawn (a hidden ambusher: `apply` gives it alpha 0; a dying one) is no subject: fading the bush in front of it would give it away.
+      if (!drawnBody(e, g.dieT, g.body.alpha)) continue;
       const threat = e.kind === "boss" || (e.kind === "enemy" && (e.flags & Flag.Hostile) !== 0);
       const markedOne = e.id === marked || (!!g.marker?.visible && (e.kind === "npc" || e.kind === "ped"));
       if (!threat && !markedOne) continue;
@@ -1061,3 +1061,7 @@ function markerCanvas(accent: number): HTMLCanvasElement {
   return c;
 }
 
+/** The part of an entity's view `mayCover` reads (render2d/drawn.ts). */
+function drawnOf(g: EntityGfx): DrawnBody {
+  return { e: g.e, seen: g.seen, dieT: g.dieT, visible: g.root.visible, z: g.root.zIndex, alpha: g.body.alpha, cx: g.cx, cy: g.cy };
+}
