@@ -121,6 +121,11 @@ export class Combat {
     }
   }
 
+  /** Has the bot given up on this foe for now (eight seconds of fighting it without a new low in its health)? */
+  gaveUpOn(id: number): boolean {
+    return (this.ignored.get(id) ?? -1) > this.bot.tick;
+  }
+
   private bodyY(e: EntityView): number {
     return this.bot.side ? e.y - e.h / 2 : e.y;
   }

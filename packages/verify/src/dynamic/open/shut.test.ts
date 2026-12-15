@@ -10,14 +10,17 @@
  * "reach the penthouse" stage added before the boss, and the bot dropped inside the combat room's door on the
  * penthouse side, out of both guards' reach: neither comes, and the door opens only when both are down.
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseSpec, type GameSpec } from "@gen/spec";
+import { parseSpec, type GameSpec, type Sim } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { OpenBot } from "./bot";
 import { missionDirector } from "./director";
+import { playMission, runOrder, type MissionRun } from "./playtest";
 import { startInjection } from "./start";
 
 function towerOfGuards(): GameSpec {
@@ -57,4 +60,29 @@ describe("shut in a room with the goal beyond its door", () => {
     const run = bot.run(() => quest().stage >= 2, 60);
     expect(run.outcome, `${JSON.stringify(run.stuck)} seal ${JSON.stringify(sim.state.sealFoes ?? null)}`).toBe("done");
   }, 60_000);
+
+  // The other half of the same rule: going to those foes must not mean hugging one that cannot be hurt up close.
+  // A shield-bearer blocks from the front, turns with the player and opens only after its charge, which it starts
+  // from a distance. A first form of the fix hunted the room's foes with no giving up: in this stored game the bot
+  // circled the last one, a riot officer, a tile away for a minute and the run was called a softlock, where the
+  // bot before it had stepped away after eight seconds without a hit, been charged, and won.
+  it("steps away from a foe it cannot hurt up close, so a shield-bearer charges and opens (stored neon courier city, seed 9153)", () => {
+    const file = fileURLToPath(new URL("../../../../pipeline/smoke-results/flesh-c/a_neon_city_where_you_are_a_courier_who_climbs_r.json", import.meta.url));
+    const j = JSON.parse(readFileSync(file, "utf8"));
+    const spec = parseSpec(j.spec ?? j.bundle?.spec ?? j);
+    const seed = 9153;
+    const world = buildWorld(spec, seed);
+    // The story in order on one simulation, as the playtest plays it: the state the bot reaches the tower in
+    // (its health, what it carries) is what leaves the riot officer standing last.
+    let from: Sim | undefined;
+    let last: MissionRun | undefined;
+    for (const m of runOrder(missionPlan(spec))) {
+      if (m.kind !== "story" && m.kind !== "finale") continue;
+      const { run, sim } = playMission(spec, world, seed, m, {}, from);
+      expect(run.outcome, `${m.quest}: ${JSON.stringify(run.stuck)}`).toBe("done");
+      from = sim;
+      last = run;
+    }
+    expect(last).toBeDefined();
+  }, 240_000);
 });
