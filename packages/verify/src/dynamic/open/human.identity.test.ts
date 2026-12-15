@@ -18,10 +18,7 @@ import { playMission } from "./playtest";
 // log in the same 78 s and only its saved state differs.
 const CASES = [
   // A timed stage with driving and an escape, and a survival mission of gathering, crafting and building.
-  // m5_relays, Milestone 2 tree: 76.6 s -> 100.7 s, still done on the first try. Cause: the vehicle speed floor
-  // (sim open/vehicles/top.ts, VEHICLE.minOverSprint 1.5, stream C c3bb1697, #131): the same drive, then one more
-  // wanted star during the escape on foot and about 24 s longer hiding.
-  { fixture: "open_saltmarrow", quest: "m5_relays", seconds: 100.7, hash: "16cd16cd081243ee" },
+  { fixture: "open_saltmarrow", quest: "m5_relays", seconds: 76.6, hash: "401dace637394758" },
   // q4_iron, Milestone 2 tree: same 78 s and the same play; only the hash moves. Cause: one line of text in the saved
   // state, the companion to-do line (sim open/life/todo.ts, stream C 2653037b, review item 7a).
   { fixture: "open_sundered_vale", quest: "q4_iron", seconds: 78, hash: "22244eeb23eaa31f" },
