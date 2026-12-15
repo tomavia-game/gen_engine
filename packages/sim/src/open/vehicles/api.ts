@@ -233,6 +233,8 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
 
 /** Is a vehicle parked at (x, y) within VEHICLE.doorClear tiles (edge to edge) of a doorway of the area? */
 export function byDoor(a: Area, st: VehStats, x: number, y: number): boolean {
+  // Off (0): no spot counts as by a door, and the nearest free lane spot is taken as before the rule.
+  if (VEHICLE.doorClear <= 0) return false;
   const r = st.size / 2 + VEHICLE.doorClear;
   for (const ex of a.exits) {
     const q = ex.rect;

@@ -705,9 +705,15 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
   harmless and passable; `updateBoss` zeroes `e.dmg` after every tick outside a
   body strike. Off: the old rule (contact damage in every state but dormant and
   intro). Harmless also in a body attack's wind-up (until its tell has run)
-  and in its stun and slow-down; the strike's reach is the line its tell drew
-  (`dash_combo` exactly; `charge` draws to where the body's centre stops, so its
-  front half runs past the drawn end). Ordinary enemies and minions keep their
+  and in its stun and slow-down. With the rule on, the warning covers every
+  place the strike can hurt (`dashLine` in `boss/helpers.ts`): the line runs
+  from the body's rear edge (the body is armed at rest on the tick the tell
+  ends) to where its front stops (for `charge` the line's length plus the extra
+  tile its dash runs, or the wall ahead, `chargeTravel`), as wide as the body
+  across it (side view: the harm band). The dash itself is unchanged. With the
+  rule off the old line is drawn bit for bit (from the centre; `charge` to where
+  the centre is aimed, so its front half and the extra tile run past the drawn
+  end), so stored games and recorded runs do not move. Ordinary enemies and minions keep their
   contact damage: a boss is fought at close range for a minute or more, an enemy
   for seconds, so an untelegraphed body costs far more in a boss fight. The body
   was never solid (contact damage does not block or push) and is not now.
@@ -817,7 +823,8 @@ Rules the machine enforces around your pattern (`boss/machine.ts`):
 - Phase changes interrupt you (call `end`, clear telegraphs and boss shots).
 - If the body itself is your attack, mark the module `body: true`, raise the
   body's damage with `bodyStrike(g, b, atk)` only after `tellReady`, make the
-  tell cover the body's path, and return it to `restContact(b)` when the strike
+  tell cover the body's whole path from its rear edge to where its front stops
+  (`dashLine`), and return it to `restContact(b)` when the strike
   ends. Any other pattern hurts through `strike`, shots and zones only.
 - Optional `canStart(b, atk, g)` to veto (e.g. summon at the minion cap).
 - `passive: true` patterns (like `enrage`) implement `apply(b, atk, g)` and are

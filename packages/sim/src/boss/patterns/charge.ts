@@ -6,7 +6,8 @@
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, centerY, endTell, halt, sense, tellReady } from "../../ai/helpers";
-import { bodyStrike, bossTellStart, chargeBand, restContact } from "../helpers";
+import { bodyStrike, bossTellStart, chargeBand, chargeTravel, dashLine, restContact, type DashLine } from "../helpers";
+import { FEEL } from "../../feel";
 import { HIT_L, HIT_R, HIT_D, HIT_U } from "../../world/collide";
 
 function lineDir(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2]): number {
@@ -18,6 +19,20 @@ function lineLen(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<Bos
   return Math.max(2, g.grid.castDist(b.x, centerY(g, b), dir, 16, b.mask) - b.w * 0.5);
 }
 
+/** The dash runs this far past the line's length (the centre's travel, walls aside). */
+const OVERRUN = 1;
+
+/**
+ * The drawn line. With FEEL.bossBodyInAttackOnly: from the body's rear edge to where its front stops after the
+ * dash (the line's length + OVERRUN, or the wall ahead), so the warning covers every place the strike can hurt.
+ * With the rule off: the old line, from the body's centre to where the centre is aimed (dashLine).
+ */
+function line(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2], dir: number, len: number, oldW: number): DashLine {
+  const cy = centerY(g, b);
+  const travel = FEEL.bossBodyInAttackOnly ? chargeTravel(g, b, dir, cy, len + OVERRUN) : 0;
+  return dashLine(g, b, dir, cy, travel, len, oldW);
+}
+
 export const charge: BossPatternModule = {
   // The body is the attack: the dash along the line telegraph.
   body: true,
@@ -26,8 +41,8 @@ export const charge: BossPatternModule = {
     const dir = lineDir(b, g);
     const len = lineLen(b, g, dir);
     b.boss!.pat = { dir, len, st: "tell", dist: 0, t: 0 };
-    const band = chargeBand(g, b, centerY(g, b));
-    bossTellStart(g, b, atk, "line", b.x, band.y, len, band.w, dir);
+    const ln = line(b, g, dir, len, chargeBand(g, b, centerY(g, b)).w);
+    bossTellStart(g, b, atk, "line", ln.x, ln.y, ln.r, ln.w, dir);
     halt(b, g);
   },
   update(b, atk, g) {
@@ -41,10 +56,12 @@ export const charge: BossPatternModule = {
         p.dir = lineDir(b, g);
         p.len = lineLen(b, g, p.dir);
       }
-      tg.x = b.x;
-      tg.y = chargeBand(g, b, centerY(g, b)).y;
+      const ln = line(b, g, p.dir, p.len, tg.w);
+      tg.x = ln.x;
+      tg.y = ln.y;
       tg.dir = p.dir;
-      tg.r = p.len;
+      tg.r = ln.r;
+      tg.w = ln.w;
       b.facing = Math.cos(p.dir) >= 0 ? 1 : -1;
       if (!tellReady(tg)) return false;
       endTell(b, tg, 3);
@@ -69,7 +86,7 @@ export const charge: BossPatternModule = {
         setAnim(b, "stun");
         return false;
       }
-      if (p.dist >= p.len + 1) {
+      if (p.dist >= p.len + OVERRUN) {
         p.st = "slow";
         p.t = 0.25;
         b.dmg = restContact(b);
