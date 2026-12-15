@@ -26,6 +26,7 @@ import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
 import { GHOST_PLAIN, ghostStyle, type CoverBox } from "./cover";
+import { drawnBody, mayCover, type DrawnBody } from "./drawn";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -759,11 +760,9 @@ export class EntityLayer {
     const pb = pg.body.getBounds();
     if (pb.width <= 0) return null;
     let best: EntityGfx | null = null, area = 0;
+    const p = drawnOf(pg);
     for (const g of this.gfx.values()) {
-      const k = g.e?.kind;
-      if (g === pg || !g.seen || !g.root.visible || (k !== "boss" && k !== "enemy" && k !== "creature" && k !== "npc") || g.root.zIndex <= pg.root.zIndex) continue;
-      // Only bodies standing near and below the player can cover it (cheap test before bounds).
-      if (Math.abs(g.cx - pg.cx) > 8 || g.cy < pg.cy || g.cy - pg.cy > 6) continue;
+      if (g === pg || !mayCover(drawnOf(g), p)) continue;
       const b = g.body.getBounds();
       const ix = Math.min(b.maxX, pb.maxX) - Math.max(b.minX, pb.minX), iy = Math.min(b.maxY, pb.maxY) - Math.max(b.minY, pb.minY);
       // Covers at least a third of the player's box.
@@ -851,9 +850,9 @@ export class EntityLayer {
     else return out;
     for (const g of this.gfx.values()) {
       const e = g.e;
-      if (!e || g === pg || !g.seen || g.dieT >= 0 || !g.root.visible) continue;
-      // A foe that is not drawn (a hidden ambusher: `apply` gives it alpha 0) is no subject: fading the bush in front of it would give it away.
-      if (e.anim === "hidden" || (e.flags & Flag.Hidden) !== 0) continue;
+      if (!e || g === pg || !g.seen || !g.root.visible) continue;
+      // A foe that is not drawn (a hidden ambusher: `apply` gives it alpha 0; a dying one) is no subject: fading the bush in front of it would give it away.
+      if (!drawnBody(e, g.dieT, g.body.alpha)) continue;
       const threat = e.kind === "boss" || (e.kind === "enemy" && (e.flags & Flag.Hostile) !== 0);
       const markedOne = e.id === marked || (!!g.marker?.visible && (e.kind === "npc" || e.kind === "ped"));
       if (!threat && !markedOne) continue;
@@ -1062,3 +1061,7 @@ function markerCanvas(accent: number): HTMLCanvasElement {
   return c;
 }
 
+/** The part of an entity's view `mayCover` reads (render2d/drawn.ts). */
+function drawnOf(g: EntityGfx): DrawnBody {
+  return { e: g.e, seen: g.seen, dieT: g.dieT, visible: g.root.visible, z: g.root.zIndex, alpha: g.body.alpha, cx: g.cx, cy: g.cy };
+}
