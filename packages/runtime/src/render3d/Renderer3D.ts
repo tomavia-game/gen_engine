@@ -176,7 +176,7 @@ export class Renderer3D implements Renderer {
     this.particles = new Particles(atlas, high ? 1600 : 500, this.shared);
     this.weatherPs = new Particles(atlas, high ? 1400 : 500, this.shared);
     this.fx = new Fx3(this.particles, palette, look, this.quality);
-    this.weather = new Weather3(this.weatherPs, palette, look, this.quality);
+    this.weather = new Weather3(this.weatherPs, palette, look, this.quality, !!this.spec.open);
     this.weather.onLightning = () => {
       this.fx.flash(0xeef6ff, 0.55, 6);
       this.fx.addTrauma(0.15);
