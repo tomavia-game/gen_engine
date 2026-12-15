@@ -123,3 +123,44 @@ export const restContact = (b: Entity): number => (FEEL.bossBodyInAttackOnly ? 0
 export function bodyStrike(g: Game, b: Entity, atk: BossAttack): void {
   b.dmg = atkDamage(g, b, atk);
 }
+
+/** A body dash's line telegraph: where it starts, how long and how wide it is. */
+export interface DashLine {
+  x: number;
+  y: number;
+  r: number;
+  w: number;
+}
+
+/** How far the body reaches from its centre along `dir`: its box's half extent in that direction. */
+const bodyReach = (b: Entity, c: number, s: number) => (b.w / 2) * Math.abs(c) + (b.h / 2) * Math.abs(s);
+
+/**
+ * The line telegraph of a body dash (charge, dash_combo) whose centre will travel `travel` tiles along `dir`.
+ * With FEEL.bossBodyInAttackOnly the body is the strike and is armed at rest on the tick the tell ends, so the
+ * warning covers every place it can hurt: from the body's rear edge to where its front stops, as wide as the body
+ * across the line (side view: the harm band, chargeBand). With the rule off: the old line, from the body's centre,
+ * `oldR` long, and `oldW` wide (the width the tell started with), so stored games play exactly as before.
+ */
+export function dashLine(g: Game, b: Entity, dir: number, cy: number, travel: number, oldR: number, oldW: number): DashLine {
+  const band = chargeBand(g, b, cy);
+  if (!FEEL.bossBodyInAttackOnly) return { x: b.x, y: band.y, r: oldR, w: oldW };
+  const c = Math.cos(dir);
+  const s = Math.sin(dir);
+  const back = bodyReach(b, c, s);
+  const across = g.side ? band.w : 2 * ((b.w / 2) * Math.abs(s) + (b.h / 2) * Math.abs(c));
+  return { x: b.x - c * back, y: band.y - s * back, r: travel + 2 * back, w: across };
+}
+
+/**
+ * How far a charge's centre can travel along `dir` when its dash runs to `run` tiles: no further than the wall
+ * ahead lets the body go. castDist stops a quarter tile short of the wall; the body is blocked once the part of it
+ * on the line (`ray`, no more than its reach) meets the wall.
+ */
+export function chargeTravel(g: Game, b: Entity, dir: number, cy: number, run: number): number {
+  const c = Math.cos(dir);
+  const s = Math.sin(dir);
+  const ray = Math.min(c ? b.w / 2 / Math.abs(c) : Infinity, s ? b.h / 2 / Math.abs(s) : Infinity);
+  const wall = g.grid.castDist(b.x, cy, dir, run + ray + 0.5, b.mask) + 0.25;
+  return Math.max(0, Math.min(run, wall - ray));
+}

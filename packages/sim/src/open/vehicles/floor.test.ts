@@ -3,13 +3,24 @@
  * gets there in a few seconds, without heavy vehicles turning into sports cars. In "Fog and Rye" a speed
  * tier 2 heavy (the Beer Truck) topped out at 9.75 tiles/s against an 8.7 tiles/s sprint.
  */
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Button, TOP, VEHICLE, VEHICLE_KINDS, type GameSpec, type Vehicle } from "@gen/spec";
 import { forwardSpeed, statsOf, vehicleStats } from "./index";
 import { ROAD_Y, cityVehicleSpec, hold, rideAt, vehicleGame } from "./testkit";
 import { derive } from "./stats";
 import { sprintSpeed, vehicleTop } from "./top";
 import { vehicleSpeed } from "../missions/deps";
+
+// The floor ships off (VEHICLE.minOverSprint 0: two stored open worlds lost a bot mission with it on, see the
+// comment at the constant); this file states the rule at its built value.
+const V = VEHICLE as { minOverSprint: number };
+const SHIPPED = VEHICLE.minOverSprint;
+beforeAll(() => {
+  V.minOverSprint = 1.5;
+});
+afterAll(() => {
+  V.minOverSprint = SHIPPED;
+});
 
 const KINDS = Object.keys(VEHICLE_KINDS);
 const LANDKINDS = KINDS.filter((k) => k !== "boat");
