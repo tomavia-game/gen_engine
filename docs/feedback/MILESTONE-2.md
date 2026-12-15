@@ -107,7 +107,7 @@ What this showed, and who has it:
 
 The owner said resume on 2026-12-15, with the rule that the round uses at most 75% of the week's allowance. So the lead merges and checks, and wakes a stream only for a fix it owes. `docs/feedback/PAUSE-2026-12-14.md` is the state the work stopped in.
 
-Merged on the integration branch from 19:30 UTC (head `9849a5c7`, in this order):
+Merged on the integration branch from 19:30 UTC (final tree `678b154a`, in this order):
 
 | Stream | Commit | What |
 |---|---|---|
@@ -117,6 +117,8 @@ Merged on the integration branch from 19:30 UTC (head `9849a5c7`, in this order)
 | E edits | `eff96d61` | only a published edit uses an edit; an unproven edit says its true reason; a "harder" request never puts back a number the playtest lowered |
 | L regional | `2910cee1` | the inject stage says how many checks its wall-clock budget left unrun (info only) |
 | J study | `249aed62` | round B's documents and data, round C's eight configs |
+| G difficulty | `b51abd78` | the second read's blocker and three majors: an unproven boss never ships harder than written (clamped where the numbers are written, both passes); a later complete measurement beats a too-hard best; a fought boss is never said to have had no time. Read by the lead before the merge |
+| the lead's worker | `ce06252c` | the four musts from the independent read of the visuals delta (`docs/feedback/reviews/m2-visuals-delta-2deb2622.md`): regional fog back, a large body's flash at most three rises a second and the boss pulse at 2.5 Hz, a hidden ambusher does not change the ghost, leaving a building keeps the street's textures |
 
 Checked by the lead on `b63afcee` (C and K merged): both stored open worlds that had lost a mission win every mission again; `human.identity.test.ts` fails only on `q4_iron` (the companion to-do line's text, to be re-recorded by stream G).
 
@@ -126,4 +128,5 @@ Rulings made at the resume:
 - **Stream B's husk look (the wreck after the fire)** was half done at the pause and is not in Milestone 2 either; the wreck itself (frames, fire, smoke) is.
 - **Stream J's folder `docs/study/sky-shepherd/`** was a second copy of round A's data under a game's name. The merge leaves it out and keeps its five files that existed nowhere else under `docs/study/2026-12-14/data/`.
 - **The contract audit** is in `docs/feedback/CONTRACT.md` ("Fourth pass") with the rulings on its three findings.
-- **Owed before the push:** stream G's second round (an unproven boss never ships above x1; a later complete measurement ships instead of the hard best; the open pass caps every unproven result; a fought boss is never said to have had no time), then every gate on the final tree.
+- **Stream B's session did not resume.** Its permission check refused the lead's resume message: the pause was the owner's word, and a resume that arrives from another session is not. The stream did not work round it, and neither did the lead. The four musts from the read of its delta were made by a worker of the lead on the integration tree instead. The stream resumes when the owner says so in that session; it holds the #146 patch and the husk look.
+- **Owed before the push:** every gate on the final tree `678b154a` (typecheck, the whole suite, the acceptance run, the replay gate with every changed line explained, the eight browser flows, the published-games check).
