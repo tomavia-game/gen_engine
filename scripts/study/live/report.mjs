@@ -1,6 +1,7 @@
 // report.md (and report.json) for play-live.mjs: the run in order, the findings, the totals.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { sizeLines } from "./size.mjs";
 
 const cell = (t) => String(t ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 
@@ -22,12 +23,19 @@ export function writeReport(run, out) {
   L.push(`# Live playthrough: ${run.gameTitle || run.title || run.gameId}`);
   L.push("");
   L.push(`- Page: ${run.url.replace(/\?.*$/, "")} (game ${run.gameId})`);
-  L.push(`- View: ${run.view}${run.open ? `, open world (${run.family})` : ""}; renderer ${run.renderers.map((r) => r.kind + (r.fallback ? " (fallback)" : "")).join(" -> ") || "?"}; camera ${run.camera}; size ${run.size}${run.touch ? " (touch)" : ""}`);
+  L.push(`- View: ${run.view}${run.open ? `, open world (${run.family})` : ""}; renderer ${run.renderers.map((r) => r.kind + (r.fallback ? " (fallback)" : "")).join(" -> ") || "?"}; camera ${run.camera}; size ${run.size}${run.playSize ? ` (played at ${run.playSize})` : ""}${run.touch ? " (touch)" : ""}`);
   if (run.bindings) L.push(`- Key bindings (${run.bindings.source}): ${Object.keys(run.bindings.changed).length ? Object.entries(run.bindings.changed).map(([a, c]) => `${a} pressed as ${c || "(unbound)"}`).join(", ") : "the defaults"}`);
   L.push(`- Mode: ${run.mode}${run.fromState ? `; started from ${run.fromState}` : ""}; started ${run.startedAt}`);
+  if (run.passive?.length) L.push(`- Passive: never attacked; waited at ${run.passive.map((p) => `${p.area} ${p.x},${p.y} (away from ${p.from.join(", ") || "?"})`).join("; ")}`);
   L.push(`- Played ${simSec.toFixed(0)} sim seconds in ${(wall / 60).toFixed(1)} wall minutes (${wall ? (simSec / wall).toFixed(2) : "?"} sim s per wall s)${segs.length ? ` over ${segs.length} saved state(s)` : ""}${run.budgetHit ? "; stopped by the budget" : ""}${run.stopped ? `; stopped from outside (${run.stopped})` : ""}${run.crash ? "; the script crashed (see below)" : ""}`);
+  L.push(...sizeLines(run.sizes));
   const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);
-  if (fps.length) L.push(`- Frame rate on this machine: median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
+  if (fps.length) L.push(`- Frame rate at the beats (the page's 2 s window, mixed sizes when playing smaller): median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
+  // A quest counts as done only when its last stage is; the stages passed and where each open quest stands
+  // say how far play got inside one (Last Light Ice's live run: 0 done, at step 2 of 3 of the first).
+  const stagesPassed = run.beats.filter((b) => b.beat === "quest_advanced" || b.beat === "quest_done").length;
+  const open = (s?.quests ?? []).filter((q) => q.state === "active").map((q) => `${q.id} at step ${q.stage + 1}${q.steps ? ` of ${q.steps}` : ""} (${q.progress}/${q.goal}: ${cell(q.instruction).slice(0, 80)})`);
+  L.push(`- Quest stages passed: ${stagesPassed}${open.length ? `; open: ${open.join("; ")}` : ""}`);
   L.push(`- Quests done: ${questsDone}; ${firstInjection ? `first injected jump at sim ${firstInjection.sim}s (${firstInjection.stuckAt ?? ""})` : "no injected jump"}`);
   L.push(`- Ending: ${ending ? `${ending.beat.replace("ending_", "")} at sim ${ending.sim}s${run.injected.length ? ` (with ${run.injected.length} injected jump(s))` : " (played through without injection)"}` : "not reached"}`);
   if (end) L.push(`- End card (${end.result}, sim ${end.sim}s): "${cell(end.card).slice(0, 300)}"${end.endText ? `; the game's end text: "${cell(end.endText).slice(0, 200)}"` : ""}`);
@@ -54,6 +62,15 @@ export function writeReport(run, out) {
     L.push(`| ${b.shot ? `[${b.shot}](${b.shot})` : ""} | ${b.sim ?? ""} | ${cell(b.beat)} | ${cell(b.area)}${b.region && b.region !== b.area ? ` / ${cell(b.region)}` : ""} | ${cell(b.note || b.guide?.text).slice(0, 220)} |`);
   }
   L.push("");
+  if (run.trips?.length) {
+    // The handling record (stream C): every marker travelled to, how, how long, and the knocks taken.
+    L.push("## Travel");
+    L.push("");
+    L.push("| From | To | Tiles by route | How | Sim s | Ridden s | On foot s | Tiles/s | Crashes | Skids | Condition | Reached |");
+    L.push("|---|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const t of run.trips) L.push(`| ${t.from.x},${t.from.y} | ${cell(t.label) || `${t.to.x},${t.to.y}`} | ${t.routeTiles} | ${t.how} | ${t.sim} | ${t.rodeSec} | ${t.footSec} | ${t.sim ? (t.routeTiles / t.sim).toFixed(1) : ""} | ${t.crashes} | ${t.skids} | ${t.condition} | ${t.reached ? "yes" : "no"} |`);
+    L.push("");
+  }
   L.push("## Findings");
   L.push("");
   const rows = [];

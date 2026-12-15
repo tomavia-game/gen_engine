@@ -21,6 +21,8 @@ export const KEY_DEFAULTS = {
     jump: ["KeyG", "Space"], special: ["KeyL", "Mouse1"], dash: ["ShiftLeft", "ShiftRight", "Space"],
     reload: ["KeyR"], next: ["KeyV"], prev: [], sneak: ["KeyQ"], option: ["KeyT"], option2: ["KeyU"], map: ["KeyM"],
     craft: ["KeyC"], inventory: ["KeyI"], build: ["KeyB"], view: ["KeyY"], camera_left: ["KeyZ"], camera_right: ["KeyX"],
+    // Driving and building rows with their own bindings (Get out, Handbrake, Horn, Place, Mine).
+    exit: ["KeyE"], handbrake: ["ShiftLeft", "ShiftRight", "Space"], horn: ["KeyG"], place: ["KeyJ", "Mouse0"], mine: ["KeyK", "Mouse2"],
   },
 };
 
@@ -76,6 +78,11 @@ export function makeTranslator(kind, keyboard) {
     const to = first(action);
     // An action the game leaves unbound: press nothing rather than a key that may now do something else.
     if (to !== key) map[key] = to ?? "";
+  }
+  // Actions the script names directly (no default key of their own to translate from): "@exit" is the
+  // game's Get out key, falling back to interact in builds and games without that row.
+  for (const [pseudo, action, fallback] of [["@exit", "exit", "interact"], ["@handbrake", "handbrake", "dash"], ["@horn", "horn", "jump"]]) {
+    map[pseudo] = first(action) ?? first(fallback) ?? "";
   }
   const translate = (key) => map[key] ?? key;
   translate.map = map;

@@ -28,11 +28,12 @@ export function initScript(o) {
   }
   // Events too frequent to log one by one are counted instead.
   const NOISY = new Set(["move_fx", "shake", "hitstop", "flash", "attack", "shoot", "tell", "spawn", "hit", "blocked", "ambience", "crash", "block", "weapon", "say", "save", "clock_tick"]);
-  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0 });
+  const st = (window.__study = { events: [], counts: {}, taps: 0, fps: 0, frames: 0, fight: !!o.fight });
   // Frames per second of the page (the renderer draws once per animation frame).
   let frames = 0, since = performance.now();
   const count = (t) => {
     frames++;
+    st.frames++; // every frame drawn since the page opened: the --play-size clock (live/size.mjs)
     if (t - since >= 2000) {
       st.fps = +((frames * 1000) / (t - since)).toFixed(1);
       frames = 0;
@@ -46,10 +47,21 @@ export function initScript(o) {
     const sim = c?.sim;
     if (!sim || sim.__studyTap) return;
     const orig = sim.drainEvents.bind(sim);
+    // The wreck scenario's blast hold (live/wreck.mjs): armed with a vehicle id (st.wreckArm), the tick its
+    // destruct event says "wreck" freezes the sim right there (st.hold): the player's frame loop is held
+    // (switching) and further steps of the loop's batch do nothing, so the script finds the sim at the blast
+    // tick however late it looks, and steps on from there itself with __realStep.
+    const realStep = sim.step.bind(sim);
+    sim.__realStep = realStep;
+    sim.step = (f) => (st.hold ? undefined : realStep(f));
     sim.drainEvents = () => {
       const ev = orig();
       for (const e of ev) {
         st.counts[e.t] = (st.counts[e.t] || 0) + 1;
+        if (e.t === "destruct" && e.stage === "wreck" && st.wreckArm && !st.hold && (st.wreckArm.id < 0 || e.id === st.wreckArm.id)) {
+          st.hold = { tick: sim.state.tick, id: e.id, ref: e.ref, x: e.x, y: e.y, dir: e.dir, cause: e.cause };
+          c.switching = true;
+        }
         // The game ended: from this moment no key or click of the script reaches the page, so nothing can
         // land on the end card's focused "Play again" (the run records the card and stops).
         if (e.t === "end" && !st.ended) {
@@ -61,8 +73,20 @@ export function initScript(o) {
           };
           for (const type of ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "pointerdown", "pointerup"]) window.addEventListener(type, stop, true);
         }
-        if (NOISY.has(e.t) && !(e.t === "hit" && e.killed)) continue;
-        if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e });
+        // Fight log: who was attacking when the player was hurt (the sim's hurt event carries no source).
+        let extra = null;
+        if (e.t === "player_hurt" && st.fight) {
+          try {
+            const vs = c.state, pl = vs?.entities?.find((x) => x.id === vs.player.entity);
+            extra = { hpAfter: vs?.player?.hp, bossHp: vs?.boss ? `${vs.boss.hp}/${vs.boss.maxHp}` : undefined };
+            extra.near = (vs?.entities ?? []).filter((x) => x.hp > 0 && pl && x.id !== pl.id && (x.kind === "boss" || x.kind === "enemy" || x.kind === "projectile" || x.kind === "zone") && Math.hypot(x.x - pl.x, x.y - pl.y) < 6)
+              .sort((x, y) => Math.hypot(x.x - pl.x, x.y - pl.y) - Math.hypot(y.x - pl.x, y.y - pl.y)).slice(0, 4)
+              .map((x) => ({ ref: x.ref, kind: x.kind, d: Math.round(Math.hypot(x.x - pl.x, x.y - pl.y) * 100) / 100, anim: x.anim, animT: x.animT, tels: (x.telegraphs ?? []).map((t) => t.kind ?? t.shape ?? "tel") }));
+          } catch (err) { extra = { nearErr: String(err).slice(0, 80) }; }
+        }
+        const foeAct = (e.t === "tell" || e.t === "attack" || e.t === "shoot") && e.id !== c.state?.player?.entity;
+        if (NOISY.has(e.t) && !(e.t === "hit" && e.killed) && !(foeAct && st.fight)) continue;
+        if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e, ...(extra ?? {}) });
       }
       return ev;
     };
@@ -109,10 +133,13 @@ export function snapshot() {
     hp: s.player.hp, maxHp: s.player.maxHp, level: s.player.level, abilities: s.player.abilities, inv: s.player.inventory,
     weapons: s.player.weapons,
     guide: s.guide ? { text: s.guide.instruction, why: s.guide.reason, how: s.guide.how ?? "", t: s.guide.target, progress: s.guide.progress ?? null } : null,
-    quests: s.quests.filter((q) => q.state !== "inactive").map((q) => ({ id: q.id, title: q.title, state: q.state, stage: q.stage, progress: q.progress, goal: q.goal, main: q.main, kind: q.kind ?? "", instruction: q.instruction, t: q.target, timeLeft: q.timeLeft ?? -1 })),
+    quests: s.quests.filter((q) => q.state !== "inactive").map((q) => ({ id: q.id, title: q.title, state: q.state, stage: q.stage, progress: q.progress, goal: q.goal, main: q.main, kind: q.kind ?? "", instruction: q.instruction, t: q.target, timeLeft: q.timeLeft ?? -1, steps: c.spec.quests?.find((x) => x.id === q.id)?.stages?.length ?? 0 })),
     dialogue: s.dialogue ? { id: s.dialogue.id, name: s.dialogue.name, text: s.dialogue.text, choices: s.dialogue.choices } : null,
     draft: s.draft, shop: s.shop, boss: s.boss, wave: s.wave, timeLeft: s.timeLeft, deathText: s.deathText ?? "", stats: s.stats,
     near: near.slice(0, 12),
+    // Vehicles and mounts within reach of a walk (live/travel.mjs pickRide), with their kind.
+    rides: o && pe ? s.entities.filter((e) => e.kind === "vehicle" && e.id !== o.vehicle?.entity && Math.hypot(e.x - pe.x, e.y - pe.y) < 32)
+      .map((e) => ({ id: e.id, kind: "vehicle", ref: e.ref, vk: c.spec.vehicles?.find((v) => v.id === e.ref)?.kind ?? "", x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2), hp: e.hp, flags: e.flags })) : [],
     // Foes keeping a shut room shut (SimState.sealFoes) and the wave's foes, wherever they are.
     seal: (s.sealFoes || s.wave?.ids || []).map((id) => s.entities.find((e) => e.id === id)).filter((e) => e && e.hp > 0)
       .map((e) => ({ id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), z: e.z ?? 0, hp: e.hp, d: pe ? +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2) : 99 })),
@@ -131,11 +158,11 @@ export function snapshot() {
     })(),
     o: o ? {
       region: o.region, search: o.wanted?.search ?? null, hour: o.clock.hour, phase: o.clock.phase, day: o.clock.day, wanted: o.wanted?.level ?? 0, searching: !!o.wanted?.searching,
-      vehicle: o.vehicle ? { ref: o.vehicle.ref, name: o.vehicle.name, kind: o.vehicle.kind, speed: o.vehicle.speed ?? 0, hp: o.vehicle.hp } : null,
+      vehicle: o.vehicle ? { entity: o.vehicle.entity, ref: o.vehicle.ref, name: o.vehicle.name, kind: o.vehicle.kind, speed: o.vehicle.speed ?? 0, maxSpeed: o.vehicle.maxSpeed ?? 10, hp: o.vehicle.hp, maxHp: o.vehicle.maxHp } : null,
       vx: veh?.x, vy: veh?.y, vdir: veh?.dir ?? 0,
       menu: o.menu ?? "", offer: o.offer ? { quest: o.offer.quest, title: o.offer.title, first: o.offer.first } : null, failed: o.failed,
       money: o.money, act: o.act ? { n: o.act.n, title: o.act.title } : null, tutorial: o.tutorial ? { about: o.tutorial.about, text: o.tutorial.text } : null,
-      build: o.build ? { ok: o.build.ok, why: o.build.why } : null, nearby: o.nearby ?? null, needs: o.needs ?? null, job: o.job ?? null,
+      build: o.build ? { ok: o.build.ok, why: o.build.why, item: o.build.item, x: o.build.x, y: o.build.y } : null, nearby: o.nearby ?? null, needs: o.needs ?? null, job: o.job ?? null,
       call: o.call ? { name: o.call.name, text: o.call.text } : null, waypoint: o.waypoint,
     } : null,
     fallback: !!document.querySelector("[data-gen-fallback]"), fps: window.__study?.fps ?? 0,

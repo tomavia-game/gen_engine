@@ -1,0 +1,28 @@
+{
+  "gameId": "k292gzkv8j4x2zzn",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Make the crows a little slower.",
+      "via": "api",
+      "startedAt": 1797252891362,
+      "httpStatus": 200,
+      "jobId": "kjkzz44npksdvp33",
+      "finishedAt": 1797252926869,
+      "seconds": 35.5,
+      "outcome": "published",
+      "cost": 0.0011,
+      "changes": [
+        "The Night Crow is easier to fight.",
+        "Playtested for a balanced game: our average player beat Thiadoth Vetreir Stag on the second try and finished in about 4 minutes."
+      ],
+      "gameVersion": 0,
+      "published": false,
+      "bundle": "bundle-v0.json"
+    }
+  ],
+  "revisions": {
+    "used": 1,
+    "limit": 3
+  }
+}

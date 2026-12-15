@@ -18,7 +18,7 @@
 # Then one line per game: status, build seconds, cost, changes count, model asked and offered,
 # screenshots uploaded for the visual check, published and version, revisions.
 #
-# The round stops, leaving the rest for another machine or day, when the site answers 429 (this
+# The round stops, leaving the rest for another day, when the site answers 429 (this
 # IP's games for today are spent) or 503 (the day's budget is spent), or when the site's security
 # checkpoint answers a page load instead of the app (never retried). Games are paced: at least
 # STUDY_GAP seconds (default 20) between two games that touched the site. The scripts' own API
@@ -118,7 +118,7 @@ for cfg in "${cfgs[@]}"; do
     ].join("  "));' "$out" "$STUDY_DOCS_DIR/$date/data/$slug")
   lines+=("$line")
   echo "$line"
-  if [ -n "$stop" ]; then echo "STOP: $stop. Rerun the same command on another machine or after 00:00 UTC to make the rest." >&2; break; fi
+  if [ -n "$stop" ]; then echo "STOP: $stop. Rerun the same command after 00:00 UTC to make the rest." >&2; break; fi
 done
 echo
 echo "== round $round ($site), results"

@@ -5,6 +5,9 @@
 // records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
 import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
+import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER, footSteer, turnMs } from "./travel.mjs";
+import { Walker } from "./walker.mjs";
+import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, approachPoint, solidAround, PLACE_NEAR, WARM_ENOUGH, STATION_REACH, AT_SIDE } from "./survive.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
 const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
@@ -53,15 +56,102 @@ export function escapeFrom(t, px, py, pad = 0.6) {
   }
 }
 
+/** --mode passive: foes closer than this (tiles) are run from. */
+export const PASSIVE_KEEP = 4;
+
+/**
+ * --mode passive: the spot to wait at, worked out in the page from the built world (like nav.mjs routeTop):
+ * the floor cell reachable from the player inside an open 5x5 patch (a room, not a corridor or a doorway),
+ * farthest from what the game asks the player to look after: the targets of active defend steps, else the
+ * guide's marker, else where the player stands. `fixed` ({x, y}, --passive-spot) is used as given.
+ * Returns { x, y, from } or null when the area is not known.
+ */
+export function hideSpot(args) {
+  const [px, py, fixed] = args ?? [];
+  const c = document.querySelector("[data-gen-player]")?.__genPlayer;
+  const s = c?.state;
+  const area = c?.builtWorld?.areas?.[s?.areaId];
+  if (!area) return null;
+  if (fixed) return { x: fixed.x, y: fixed.y, from: [] };
+  const W = area.w, H = area.h;
+  const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || (c.sim?.solidAt ? c.sim.solidAt(x + 0.5, y + 0.5) : area.tiles[y * W + x] !== 0);
+  const from = [];
+  for (const q of s.quests ?? []) {
+    if (q.state !== "active") continue;
+    const o = c.spec?.quests?.find((x) => x.id === q.id)?.stages?.[q.stage]?.objective;
+    if (o?.type !== "defend") continue;
+    const e = (s.entities ?? []).find((x) => x.kind === "object" && x.ref === o.ref);
+    if (e) from.push({ x: e.x, y: e.y, ref: o.ref });
+  }
+  const g = s.guide?.target;
+  if (!from.length && g && g.area === s.areaId) from.push({ x: g.x, y: g.y, ref: "guide marker" });
+  if (!from.length) from.push({ x: px, y: py, ref: "start" });
+  const sx = Math.floor(px), sy = Math.floor(py);
+  if (solid(sx, sy)) return null;
+  const seen = new Uint8Array(W * H);
+  const queue = [sx + sy * W];
+  seen[sx + sy * W] = 1;
+  let best = null, bestD = -1;
+  for (let i = 0; i < queue.length; i++) {
+    const x = queue[i] % W, y = Math.floor(queue[i] / W);
+    let open = true;
+    for (let dy = -2; dy <= 2 && open; dy++) for (let dx = -2; dx <= 2 && open; dx++) if (solid(x + dx, y + dy)) open = false;
+    if (open) {
+      const d = Math.min(...from.map((f) => Math.hypot(x + 0.5 - f.x, y + 0.5 - f.y)));
+      if (d > bestD) {
+        bestD = d;
+        best = { x: x + 0.5, y: y + 0.5 };
+      }
+    }
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[nx + ny * W] || solid(nx, ny)) continue;
+      seen[nx + ny * W] = 1;
+      queue.push(nx + ny * W);
+    }
+  }
+  return best ? { ...best, from } : null;
+}
+
+/**
+ * --mode passive: which way to run from the foes close by: away from each, the nearest counting most,
+ * with a pull toward the waiting spot when that does not lead back toward them. A unit vector.
+ */
+export function fleeVector(px, py, foes, spot) {
+  let vx = 0, vy = 0;
+  for (const f of foes) {
+    const dx = px - f.x, dy = py - f.y, d = Math.max(0.3, Math.hypot(dx, dy));
+    vx += dx / (d * d * d);
+    vy += dy / (d * d * d);
+  }
+  let n = Math.hypot(vx, vy);
+  if (n < 1e-9) return { x: 1, y: 0 };
+  vx /= n;
+  vy /= n;
+  if (spot) {
+    const hx = spot.x - px, hy = spot.y - py, hd = Math.hypot(hx, hy);
+    if (hd > 0.5 && (hx * vx + hy * vy) / hd > 0) {
+      vx += (0.4 * hx) / hd;
+      vy += (0.4 * hy) / hd;
+      n = Math.hypot(vx, vy);
+      vx /= n;
+      vy /= n;
+    }
+  }
+  return { x: vx, y: vy };
+}
+
 export class Player {
   constructor(h) {
     this.h = h;
     this.prev = null;
+    this.lights = []; // torches and fires this player placed: places to warm up at (survive.mjs)
+    this.warming = false;
     this.seen = { area: new Set(), region: new Set(), wave: new Set(), boss: new Set(), vehicle: new Set(), dialogue: new Set(), building: 0, night: 0, shop: new Set(), menu: new Set(), help: false, map: false, pause: false };
     this.lastGuideBeat = -1e9;
     this.lastPeriodic = 0;
     this.progress = { sig: "", tick: 0, best: Infinity, episodes: 0, tried: [] };
     this.route = null;
+    if (this.walker) this.walker.route = null;
     this.routeFor = "";
     this.choiceN = 0;
     this.ended = false;
@@ -120,6 +210,7 @@ export class Player {
   reset() {
     this.ended = false;
     this.route = null;
+    if (this.walker) this.walker.route = null;
     this.droute = null;
     this.prev = null;
     this.progress = { sig: "", tick: 0, best: Infinity, episodes: 0, tried: [] };
@@ -140,7 +231,7 @@ export class Player {
     this.progress.tick = startTick;
     for (;;) {
       if (h.left() <= 0) throw new h.Budget();
-      const s = await h.S();
+      let s = await h.S();
       if (!s) {
         await h.page.waitForTimeout(1000);
         continue;
@@ -151,6 +242,9 @@ export class Player {
       });
       await this.observe(s, tap);
       if (this.ended) return s.mode === "won" || s.mode === "lost" ? s.mode : "gave up";
+      // A beat's screenshot can take wall seconds: act on what the screen shows now, not before the shot
+      // (the live run crafted from where it had stood before a shot and was told no Workbench was near).
+      s = (await h.S()) ?? s;
       if (limitSec && (s.tick - startTick) / 60 >= limitSec) return "time";
       if (limitSec && mission && s.quests.find((q) => q.id === mission)?.state === "done") {
         await h.waitTicks(60);
@@ -169,7 +263,8 @@ export class Player {
       switch (s.mode) {
         case "playing":
         case "transition":
-          await this.act(s);
+          if (h.opts.mode === "passive") await this.passive(s);
+          else await this.act(s);
           break;
         case "dialogue":
           await this.dialogue(s);
@@ -216,7 +311,8 @@ export class Player {
         default:
           await h.page.waitForTimeout(500);
       }
-      await this.checkStuck(await h.S());
+      // Passive play makes no progress on purpose: it waits for the game to end or the budget to run out.
+      if (h.opts.mode !== "passive") await this.checkStuck(await h.S());
       await this.periodic();
     }
   }
@@ -270,12 +366,6 @@ export class Player {
             add(`area_${e.to}`, `from ${e.from}`);
           }
           break;
-        case "vehicle":
-          if (e.state === "enter" && !this.seen.vehicle.has(e.ref)) {
-            this.seen.vehicle.add(e.ref);
-            add(`vehicle_${e.ref}`, "got in");
-          } else if (e.state === "wreck") add("vehicle_wrecked", e.ref);
-          break;
         case "clock":
           if (e.phase === "night" && this.seen.night < 3) {
             this.seen.night++;
@@ -310,6 +400,16 @@ export class Player {
             this.lastDeathTick = e.tick;
             this.death(s.mode === "dead" ? s : p);
           }
+          break;
+        case "crash":
+          if (this.trip && s.o?.vehicle && e.id === s.o.vehicle.entity) this.trip.crashes++;
+          break;
+        case "vehicle":
+          if (e.state === "skid" && this.trip && s.o?.vehicle && e.id === s.o.vehicle.entity) this.trip.skids++;
+          if (e.state === "enter" && !this.seen.vehicle.has(e.ref)) {
+            this.seen.vehicle.add(e.ref);
+            add(`vehicle_${e.ref}`, "got in");
+          } else if (e.state === "wreck") add("vehicle_wrecked", e.ref);
           break;
         case "player_hurt":
           if (this.touch?.phase === "touching") {
@@ -590,11 +690,66 @@ export class Player {
     if (hunt && !(foe && foe.d < 2.4)) return this.hunt(s, hunt);
     if (foe && !fleeing && !s.o?.vehicle && (foe.d < (s.view === "side" ? 2.6 : 2.4) || (foe.kind === "boss" && foe.d < 8))) return this.fight(s, foe);
     if (s.o?.vehicle) return this.drive(s, tgt);
-    if (tgt && !tgt.escape && dist < this.reachFor(s)) return this.interact(s, tgt);
-    if (tgt) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, tgt);
+    // Survival: a red Food or Warmth bar first, then a step to craft or place (often with no marker:
+    // "Make 4 Planks." is done from the crafting screen wherever the player stands).
+    if (s.open && s.o?.needs && (await this.tend(s))) return;
+    const sv = s.open ? survivalStep(s.guide, (await this.specInfo()).items) : null;
+    // A marker on a solid cell (a placed Workbench, a block to hit or use): walk to the free cell beside it,
+    // nearest first, and count arriving there as being at the marker.
+    const ap = tgt && !tgt.escape && s.view !== "side" && dist < 40 ? await this.approachFor(s, tgt) : null;
+    const walkTo = ap ? { ...tgt, x: ap.x, y: ap.y } : tgt;
+    // Within a tile of that free cell and at most two of the marker (the walker's last steps are coarse).
+    const atSide = !!ap && Math.hypot(ap.x - s.x, ap.y - s.y) < AT_SIDE && dist < 2;
+    if (sv && this.survivalOk(s)) {
+      // A station's recipes work within its reach (BLOCKS.stationReach), not only beside it.
+      if (sv.verb === "craft" && (!tgt || dist < Math.max(this.reachFor(s), STATION_REACH) || atSide)) return this.craft(s, sv);
+      if (sv.verb === "place" && (!tgt || sv.here || dist < PLACE_NEAR)) return this.build(s, tgt, sv);
+    }
+    if (tgt && !tgt.escape && (dist < this.reachFor(s) || atSide)) return this.interact(s, tgt);
+    this.travel(s, tgt);
+    if (tgt && s.open && (await this.maybeRide(s, tgt))) return;
+    if (tgt) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, walkTo);
     // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
     return this.wander(s);
+  }
+
+  /**
+   * --mode passive: a player who never attacks. Wait at the spot farthest from what the game asks to look
+   * after (hideSpot), step out of telegraphs as in guide mode, and run from any foe within PASSIVE_KEEP
+   * tiles (turning along the wall when pinned). No attack key is ever pressed; a weapon that fires by
+   * itself still fires, as it would for a person standing still.
+   */
+  async passive(s) {
+    const { h } = this;
+    if (s.x === undefined) return h.waitTicks(SLICE);
+    if (!this.spot || this.spot.area !== s.area) {
+      const spot = await h.page.evaluate(hideSpot, [s.x, s.y, h.opts.passiveSpot ?? null]);
+      this.spot = spot ? { ...spot, area: s.area } : { area: s.area, x: s.x, y: s.y, from: [] };
+      h.log({ kind: "passive-spot", ...this.spot, tick: s.tick });
+      h.run.passive ??= [];
+      h.run.passive.push({ area: s.area, x: +this.spot.x.toFixed(1), y: +this.spot.y.toFixed(1), from: this.spot.from.map((f) => f.ref), tick: s.tick });
+    }
+    const th = this.threat(s);
+    if (th) return this.evade(s, th);
+    const foes = s.near.filter((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0 && n.d < PASSIVE_KEEP);
+    if (foes.length) {
+      let v = fleeVector(s.x, s.y, foes, this.spot);
+      // Pinned against a wall since the last look: run along it instead, alternating the side.
+      if (this.lastFlee && Math.hypot(this.lastFlee.x - s.x, this.lastFlee.y - s.y) < 0.05) {
+        this.fleeTurn = -(this.fleeTurn ?? 1);
+        v = { x: -v.y * this.fleeTurn, y: v.x * this.fleeTurn };
+      }
+      this.lastFlee = { x: s.x, y: s.y };
+      if (h.opts.trace) h.log({ kind: "flee", from: foes.map((f) => `${f.ref}@${f.d}`), dir: [+v.x.toFixed(2), +v.y.toFixed(2)], tick: s.tick });
+      await h.keys.hold(s.view === "side" ? [v.x > 0 ? "KeyD" : "KeyA"] : this.dirKeys(s, v.x, v.y));
+      return h.waitTicks(WALK_SLICE);
+    }
+    this.lastFlee = null;
+    const tgt = { area: s.area, x: this.spot.x, y: this.spot.y };
+    if (Math.hypot(tgt.x - s.x, tgt.y - s.y) > 1) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, tgt);
+    await h.keys.release();
+    return h.waitTicks(SLICE);
   }
 
   /**
@@ -730,6 +885,89 @@ export class Player {
     }
   }
 
+  /**
+   * Open worlds: get on a vehicle or mount when the marker is far by route and one is at hand (owned first,
+   * then parked: live/travel.mjs pickRide). Walks to it and presses the interact key; when a dialogue opens
+   * instead (a person standing at the vehicle), the dialogue is closed by the play loop and the next try
+   * comes from the vehicle's other side. Returns true when it acted this slice.
+   */
+  async maybeRide(s, tgt) {
+    const { h } = this;
+    // Already riding, or a step that wants the player on foot and quiet.
+    if (s.o?.vehicle || (!tgt.escape && /sneak|quiet|unseen|tail|follow|on foot/i.test(`${s.guide?.how} ${s.guide?.text}`))) return false;
+    const key = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
+    this.rideSkip ??= [];
+    let F = this.fetchRide;
+    if (F && F.for !== key) F = this.fetchRide = null;
+    if (!F) {
+      if ((this.noRideFor ?? "") === key) return false;
+      const left = this.routeFor?.startsWith(`${s.area}:`) && this.route ? routeLength({ x: s.x, y: s.y }, this.route) : Math.hypot(tgt.x - s.x, tgt.y - s.y) * 1.2;
+      if (left <= RIDE_OVER) return false;
+      const ride = pickRide(s.rides ?? [], { routeLeft: left, skip: this.rideSkip });
+      if (!ride) {
+        this.noRideFor = key;
+        return false;
+      }
+      F = this.fetchRide = { id: ride.id, ref: ride.ref, for: key, tries: 0, side: 1, since: s.tick };
+      h.log({ kind: "ride-fetch", ride: ride.ref, vk: ride.vk, owned: !!(ride.flags & (1 << 17)), d: ride.d, routeLeft: +left.toFixed(1), tick: s.tick });
+    }
+    const ride = (s.rides ?? []).find((r) => r.id === F.id);
+    if (!ride || (s.tick - F.since) / 60 > 45 || F.tries >= 3) {
+      this.rideSkip.push(F.id);
+      h.log({ kind: "ride-gave-up", ride: F.ref, why: !ride ? "gone" : F.tries >= 3 ? "three presses did not get on" : "45 s without reaching it", tick: s.tick });
+      this.fetchRide = null;
+      return false;
+    }
+    if (ride.d > 1.8) {
+      // Approach from the side chosen (the other side after a dialogue got in the way).
+      const ax = ride.x - s.x, ay = ride.y - s.y, l = Math.hypot(ax, ay) || 1;
+      const off = F.side < 0 ? { x: (-ay / l) * 1.4, y: (ax / l) * 1.4 } : { x: 0, y: 0 };
+      await this.walk(s, { area: s.area, x: ride.x + off.x, y: ride.y + off.y });
+      return true;
+    }
+    await h.keys.release();
+    await h.keys.tap("KeyE", 3);
+    await h.waitTicks(15);
+    F.tries++;
+    const n = await h.S();
+    if (n?.o?.vehicle) {
+      h.log({ kind: "ride-on", ride: F.ref, sim: +((n.tick - F.since) / 60).toFixed(1), tick: n.tick });
+      this.fetchRide = null;
+    } else if (n?.mode === "dialogue") {
+      h.log({ kind: "ride-blocked-by-dialogue", ride: F.ref, who: n.dialogue?.name ?? "", tick: n.tick });
+      F.side = -F.side;
+    }
+    return true;
+  }
+
+  /** The trip log: one record per marker the player travelled to (from, to, tiles by route, how, sim s, crashes). */
+  travel(s, tgt) {
+    const h = this.h;
+    const key = tgt ? `${s.area}:${Math.round(tgt.x / 2)}:${Math.round(tgt.y / 2)}` : "";
+    const T = this.trip;
+    const here = { x: +(s.o?.vx ?? s.x).toFixed(1), y: +(s.o?.vy ?? s.y).toFixed(1) };
+    if (T && T.key !== key) {
+      const dt = (s.tick - T.start) / 60;
+      const rec = { from: T.from, to: T.to, label: T.label, routeTiles: T.routeTiles, how: T.rode && T.foot ? `on foot + ${T.how}` : T.rode ? T.how : "on foot", sim: +dt.toFixed(1), rodeSec: +(T.rode / 60).toFixed(1), footSec: +(T.foot / 60).toFixed(1), crashes: T.crashes, skids: T.skids, condition: T.cond ?? "", reached: Math.hypot(here.x - T.to.x, here.y - T.to.y) < 4, tick: s.tick };
+      if (rec.sim > 0.5) {
+        (h.run.trips ??= []).push(rec);
+        h.log({ kind: "trip", ...rec });
+      }
+      this.trip = null;
+    }
+    if (!tgt || s.mode !== "playing") return;
+    if (!this.trip) this.trip = { key, from: here, to: { x: +tgt.x.toFixed(1), y: +tgt.y.toFixed(1) }, label: tgt.label ?? "", start: s.tick, last: s.tick, routeTiles: +Math.hypot(tgt.x - here.x, tgt.y - here.y).toFixed(0), rode: 0, foot: 0, crashes: 0, skids: 0, how: "" };
+    const t = this.trip;
+    if (this.routeLeft && t.foot === 0 && t.rode === 0) t.routeTiles = +this.routeLeft.toFixed(0);
+    const d = s.tick - t.last;
+    t.last = s.tick;
+    if (s.o?.vehicle) {
+      t.rode += d;
+      t.how = /mount/.test(s.o.vehicle.kind) ? "ridden" : "driven";
+      t.cond = `${Math.round(s.o.vehicle.hp)}/${s.o.vehicle.maxHp}`;
+    } else t.foot += d;
+  }
+
   /** What the player is about to do, kept for the stuck report (and logged each slice with --trace). */
   note(s, foe, tgt) {
     const r = { tick: s.tick, pos: [+s.x.toFixed(2), +s.y.toFixed(2)], keys: [...this.h.keys.held].join("+"), foe: foe ? `${foe.ref}@${foe.d}${foe.los ? "" : " (hidden)"}` : "", to: tgt ? [+tgt.x.toFixed(1), +tgt.y.toFixed(1)] : null, next: this.route?.[0] ? [this.route[0].x, this.route[0].y] : null };
@@ -747,6 +985,18 @@ export class Player {
     const k = (c.r + 45) / (Math.hypot(dx, dy) || 1);
     const x = Math.max(4, Math.min(s.areaW - 4, c.x + dx * k)), y = Math.max(4, Math.min(s.areaH - 4, c.y + dy * k));
     return { area: s.area, x, y, label: "away from the search circle", escape: true };
+  }
+
+  /** The free cell beside a marker on a solid cell (survive.mjs approachPoint), looked up every two sim seconds. */
+  async approachFor(s, tgt) {
+    const key = `${s.area}:${Math.floor(tgt.x)}:${Math.floor(tgt.y)}`;
+    const c = this.apCache;
+    if (c && c.key === key && s.tick - c.tick < 120) return c.ap;
+    const solid = await this.h.page.evaluate(solidAround, [tgt.x, tgt.y]).catch(() => null);
+    const ap = approachPoint(solid, tgt, s, c?.key === key ? c.ap : null);
+    this.apCache = { key, tick: s.tick, solid, ap };
+    if (ap && c?.key !== key) this.h.log({ kind: "approach", target: tgt.label ?? "", marker: [tgt.x, tgt.y], stand: [ap.x, ap.y], tick: s.tick });
+    return ap;
   }
 
   reachFor(s) {
@@ -777,54 +1027,46 @@ export class Player {
   async walk(s, tgt) {
     const { h } = this;
     const key = `${s.area}:${Math.round(tgt.x)}:${Math.round(tgt.y)}`;
-    // Blocked in place (a person in the doorway, a corner): keep out of the next cells of the route, or if
-    // this was the end of a route to the nearest reachable cell, out of that approach; then route again.
-    const moved = this.lastWalk ? Math.hypot(s.x - this.lastWalk.x, s.y - this.lastWalk.y) : 1;
-    this.blocked = moved < 0.04 ? (this.blocked ?? 0) + 1 : 0;
-    this.lastWalk = { x: s.x, y: s.y };
-    if (this.routeFor !== key) this.avoid = { cells: [], ends: [] };
-    if (this.blocked >= 6) {
-      const last = this.route?.[this.route.length - 1];
-      if (last?.partial && Math.hypot(last.x - s.x, last.y - s.y) < 1.5) this.avoid.ends.push([Math.floor(last.x), Math.floor(last.y)]);
-      else for (const c of (this.route ?? []).slice(0, 2)) if (!c.partial && Math.hypot(c.x - tgt.x, c.y - tgt.y) > 1) this.avoid.cells.push([Math.floor(c.x), Math.floor(c.y)]);
-      this.avoid.cells = this.avoid.cells.slice(-20);
-      this.route = null;
-      this.blocked = 0;
-      h.log({ kind: "reroute", at: [+s.x.toFixed(2), +s.y.toFixed(2)], avoid: this.avoid, tick: s.tick });
-    }
-    if (!this.route || this.routeFor !== key || this.routeAge++ > 12) {
-      const d = Math.hypot(tgt.x - s.x, tgt.y - s.y);
-      const opts = { avoid: this.avoid.cells, skipEnds: this.avoid.ends };
-      // Always A* to the marker; a small window first (cheap in a big open world), then wider. When the
-      // marker cannot be reached, to the reachable cell nearest it by the way round (nav.mjs routeTop).
-      this.route = null;
-      for (const m of [d > 60 ? 24 : 14, 48, 140]) {
-        this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, m, 260000, opts]);
-        if (this.route) break;
-      }
-      if (!this.route) this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, Math.max(48, d + 10), 260000, { ...opts, nearest: true }]);
-      this.routeFor = key;
-      this.routeAge = 0;
-      this.noRoute = !this.route || !!this.route[this.route.length - 1]?.partial;
-      if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];
-    }
-    const st = stepAlong({ x: s.x, y: s.y }, this.route, this.blocked);
+    // The shared walker (walker.mjs): A* to the marker, re-route round what blocks, back off when pinned,
+    // the road route when no walkable route exists.
+    this.walker ??= new Walker(
+      (a) => h.page.evaluate(routeTop, a),
+      (a) => (s.open ? h.page.evaluate(roadRoute, a) : Promise.resolve(null)),
+      (r) => h.log(r),
+    );
+    const st = await this.walker.next({ x: s.x, y: s.y, tick: s.tick }, tgt, s.area);
+    this.route = this.walker.route;
+    this.routeFor = key;
+    this.noRoute = this.walker.noRoute;
+    this.blocked = this.walker.blocked;
     const p = st.q;
+    this.routeLeft = routeLength({ x: s.x, y: s.y }, this.route);
     // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
-    // (Z and X) and walk forward, as a person steers with those cameras (open-shell.mjs, steer).
-    const keys = s.open && s.cam && s.cam !== "overhead" ? this.steerKeys(s, p) : this.axisDirKeys(s, st.dx, st.dy);
-    // Run on long stretches in open worlds (Space is sprint there), as a person would.
-    if (s.open && Math.hypot(tgt.x - s.x, tgt.y - s.y) > 25 && !/sneak|quiet|unseen|tail/i.test(s.guide?.how ?? "")) keys.push("Space");
-    // A long way on foot in a city: take a car, as the how line suggests.
-    if (s.open && s.family === "city" && Math.hypot(tgt.x - s.x, tgt.y - s.y) > 90) {
-      const car = s.near.find((n) => n.kind === "vehicle" && n.d < 5);
-      if (car) {
+    // (Z and X) first, then walk forward (travel.mjs footSteer), as a person steers with those cameras.
+    const looking = s.open && s.cam && s.cam !== "overhead";
+    if (looking) {
+      // Chase and first person (travel.mjs footSteer): a timed turn toward the way, let go, then forward
+      // only when facing it; close to the marker forward is let go after the slice too, so nothing keeps
+      // moving while the script reads the screen.
+      await h.keys.release();
+      const fs = footSteer(s, p);
+      if (fs.turn) {
+        await h.keys.hold([fs.turnKey]);
+        await h.page.waitForTimeout(turnMs(fs.turn));
         await h.keys.release();
-        await this.press("KeyE");
-        await h.waitTicks(15);
-        return;
       }
+      if (!fs.forward) return;
+      const quiet = /sneak|quiet|unseen|tail|follow/i.test(`${s.guide?.how} ${s.guide?.text}`);
+      const keys = ["KeyW"];
+      if (this.routeLeft > Math.max(RUN_OVER, 6) && !quiet) keys.push("Space");
+      await h.keys.hold(keys);
+      await h.waitTicks(WALK_SLICE);
+      if (this.routeLeft < 6) await h.keys.release();
+      return;
     }
+    const keys = this.axisDirKeys(s, st.dx, st.dy);
+    // Run on foot for anything over a few tiles in open worlds (the run key), unless the step wants quiet.
+    if (s.open && this.routeLeft > RUN_OVER && !/sneak|quiet|unseen|tail|follow/i.test(`${s.guide?.how} ${s.guide?.text}`)) keys.push("Space");
     await h.keys.hold(keys);
     await h.waitTicks(WALK_SLICE);
   }
@@ -836,16 +1078,6 @@ export class Player {
     const f = dx * Math.sin(yaw) - dy * Math.cos(yaw);
     const r = dx * Math.cos(yaw) + dy * Math.sin(yaw);
     return axisKeys(Math.abs(r) > 0.2 ? r : 0, Math.abs(f) > 0.2 ? -f : 0);
-  }
-
-  /** Forward plus a turn key toward p (camera-relative steering for the chase and first-person views). */
-  steerKeys(s, p) {
-    const bx = p.x - s.x, by = p.y - s.y;
-    const fx = Math.sin(s.yaw), fy = -Math.cos(s.yaw);
-    const ang = Math.atan2(fx * by - fy * bx, fx * bx + fy * by);
-    const keys = Math.abs(ang) > 1.6 ? [] : ["KeyW"];
-    if (Math.abs(ang) > 0.25) keys.push(ang > 0 ? "KeyX" : "KeyZ");
-    return keys;
   }
 
   /** Turn the view to face p (chase and first person), so an attack or a use goes where the person looks. */
@@ -879,13 +1111,22 @@ export class Player {
     const text = s.guide?.text ?? "";
     // Breaking, mining and fighting are the attack button; the rest is interact.
     if (/\{attack\}/.test(how) && !/\{interact\}/.test(how)) {
+      // A short step toward it first: in games that aim by facing, a swing goes where the player faces, and
+      // the block in front wins over the one under the mouse (Last Light Ice: the axe kept hitting the Wreck
+      // Scrap beside the Driftwood Pile it was sent to).
+      if (s.open && s.view !== "side") {
+        await h.keys.hold(this.dirKeys(s, tgt.x - s.x, tgt.y - s.y));
+        await h.waitTicks(3);
+        await h.keys.release();
+      }
       await this.aim(s, tgt);
       await h.keys.tap("KeyJ", 4);
       await h.waitTicks(10);
       return;
     }
-    if (/\{craft\}/.test(how)) return this.craft(s);
-    if (/\{build\}/.test(how)) return this.build(s, tgt);
+    const sv = survivalStep(s.guide, (await this.specInfo()).items);
+    if (sv?.verb === "craft") return this.craft(s, sv);
+    if (sv?.verb === "place") return this.build(s, tgt, sv);
     if (/\{item\}/.test(how)) {
       await h.keys.tap("KeyF", 4);
       await h.waitTicks(10);
@@ -908,54 +1149,233 @@ export class Player {
     }
   }
 
-  async craft(s) {
-    const { h } = this;
-    await this.press("KeyC");
-    await h.page.waitForTimeout(1000);
-    if (!this.seen.menu.has("craft-shot")) {
-      this.seen.menu.add("craft-shot");
-      await h.shot("craft_menu", await this.text(), { raw: true });
-    }
-    const made = await h.page.evaluate(() => {
-      const b = [...document.querySelectorAll(".gx-ui button")].find((x) => /^\s*Make\b/i.test(x.textContent || "") && !x.disabled);
-      if (b) b.click();
-      return b ? b.textContent.trim().slice(0, 60) : "";
+  /** The spec's items and blocks, as the survival verbs need them (read once). */
+  async specInfo() {
+    this.specCache ??= await this.h.page.evaluate(() => {
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      return {
+        items: c.spec.items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, n: i.n })),
+        blocks: (c.spec.blocks ?? []).map((b) => ({ id: b.id, name: b.name, kind: b.kind, item: b.item ?? "" })),
+      };
     });
-    await h.page.waitForTimeout(600);
-    h.log({ kind: "craft", made, tick: s.tick });
-    await this.press("Escape");
-    await h.page.waitForTimeout(600);
+    return this.specCache;
   }
 
-  /** Build mode: pick the block the step names from the hotbar, aim beside the marker and place it. */
-  async build(s, tgt) {
-    const { h } = this;
-    await this.press("KeyB");
-    await h.page.waitForTimeout(800);
-    const picked = await h.page.evaluate((text) => {
-      const c = document.querySelector("[data-gen-player]").__genPlayer;
-      const item = c.spec.items.filter((i) => i.name && text.includes(i.name)).sort((a, b) => b.name.length - a.name.length)[0];
-      const b = item && [...document.querySelectorAll(".gx-ow-hot")].find((x) => (x.getAttribute("aria-label") || "").startsWith(`${item.name},`));
-      if (b) b.click();
-      return b ? item.name : "";
-    }, s.guide?.text ?? "");
-    if (!this.seen.menu.has("build-shot")) {
-      this.seen.menu.add("build-shot");
-      await h.shot("build_mode", `${picked || "(no block picked)"}: ${s.guide?.text}`);
+  /**
+   * Whether to try the survival step again: after three tries at the same step that changed nothing, leave
+   * it to the stuck rules (a stuck beat says what the crafting screen or the build bar said).
+   */
+  survivalOk(s) {
+    const sig = norm(s.guide?.text);
+    if (this.svTry?.sig !== sig) this.svTry = { sig, n: 0 };
+    return this.svTry.n < 3;
+  }
+
+  svResult(s, ok, what) {
+    if (ok) {
+      this.svTry = null;
+      return;
     }
-    // A free spot next to the player, toward the marker.
-    const dx = tgt.x - s.x, dy = tgt.y - s.y, l = Math.hypot(dx, dy) || 1;
-    const spot = { x: Math.floor(s.x + (dx / l) * 1.6) + 0.5, y: Math.floor(s.y + (dy / l) * 1.6) + 0.5 };
-    await this.aim(s, spot);
+    this.svTry ??= { sig: norm(s.guide?.text), n: 0 };
+    this.svTry.n++;
+    if (this.svTry.n === 3) {
+      this.h.log({ kind: "survival-failed", step: s.guide?.text, what, tick: s.tick });
+      this.progress.tried.push(`${what} (3 times)`);
+    }
+  }
+
+  /** Wait (wall time; menus freeze the sim's clock) until `test` holds for the live state. */
+  async until(test, ms = 6000) {
+    const t0 = Date.now();
+    for (;;) {
+      const n = await this.h.S();
+      if (n && test(n)) return n;
+      if (Date.now() - t0 > ms) return n;
+      await this.h.page.waitForTimeout(250);
+    }
+  }
+
+  /**
+   * The crafting screen as a person uses it: {craft} opens it, the row for the step's item is found by its
+   * name, its Make button is clicked as often as the step asks ("Make 4 Planks" and "Plank ×2": twice),
+   * the screen is closed. When the row is not ready its status line ("You need 2 more Plank Fibre", "Needs
+   * a Workbench nearby") is logged as what stopped it.
+   */
+  async craft(s, step) {
+    const { h } = this;
+    await h.keys.release();
+    const io = {
+      menu: async () => (await h.S())?.o?.menu ?? "",
+      open: async () => {
+        await this.press("KeyC");
+        await this.until((n) => n.o?.menu === "craft", 4000);
+        if (!this.seen.menu.has("craft-shot")) {
+          this.seen.menu.add("craft-shot");
+          await h.shot("craft_menu", `${step.name} x${step.count}: ${await this.text()}`, { raw: true });
+        }
+      },
+      settle: () => h.page.waitForTimeout(400),
+      rows: () => h.page.evaluate(() => [...document.querySelectorAll(".gx-ow-recipe")].map((row) => {
+        const nm = row.querySelector(".gx-shop-name");
+        const small = nm?.querySelector("small");
+        const btns = [...row.querySelectorAll("button.gx-ow-mk")];
+        return {
+          name: (nm?.childNodes[0]?.textContent ?? "").trim(),
+          per: small ? Number(small.textContent.replace(/[^0-9]/g, "")) || 1 : 1,
+          ready: row.classList.contains("is-ready"),
+          status: row.querySelector(".gx-ow-rstatus")?.textContent?.trim() ?? "",
+          five: btns[1]?.getAttribute("aria-disabled") === "false",
+        };
+      })),
+      make: async (row, five) => {
+        const label = `Make ${five ? 5 : 1} ${row.name}`;
+        const before = (await h.S())?.inv?.[step.item] ?? 0;
+        try {
+          await h.page.locator(`.gx-ow-recipe button[aria-label=${JSON.stringify(label)}]`).first().click({ timeout: 8000 });
+        } catch (e) {
+          h.log({ kind: "craft-click-failed", label, why: e.message.slice(0, 160) });
+          return false;
+        }
+        await this.until((n) => (n.inv?.[step.item] ?? 0) > before, 8000);
+        return true;
+      },
+      have: async (id) => (await h.S())?.inv?.[id] ?? 0,
+      close: async () => {
+        if ((await h.S())?.o?.menu) await this.press("Escape");
+        await this.until((n) => !n.o?.menu, 3000);
+      },
+      log: (r) => h.log({ ...r, tick: s.tick }),
+    };
+    const r = await craftWith(io, step);
+    this.svResult(s, r.made > 0, `crafting ${step.name}: ${r.why || "made none"}`);
     await h.waitTicks(6);
-    await h.page.mouse.down();
+  }
+
+  /**
+   * Build mode as a person uses it: {build}, the block picked on the hotbar, the mouse moved over a cell
+   * next to the player while the status line is read ("Place the Torch" / "Can't place here: ..."), a click
+   * where it says yes, a few steps aside when nothing in reach takes it (a road, a doorway), {build} again
+   * to leave. Torches and fires placed are remembered as places to warm up at.
+   */
+  async build(s, tgt, step) {
+    const { h } = this;
+    await h.keys.release();
+    const info = await this.specInfo();
+    const io = {
+      build: async () => (await h.S())?.o?.build ?? null,
+      enter: async () => {
+        await this.press("KeyB");
+        await this.until((n) => !!n.o?.build, 4000);
+      },
+      select: async (item, name) => {
+        await h.page.locator(`.gx-ow-hot[aria-label^=${JSON.stringify(`${name},`)}]`).first().click({ timeout: 5000 }).catch(() => {});
+        await this.until((n) => n.o?.build?.item === item, 3000);
+        if (!this.seen.menu.has("build-shot")) {
+          this.seen.menu.add("build-shot");
+          await h.shot("build_mode", `${name}: ${s.guide?.text}`);
+        }
+      },
+      aim: async (cell) => {
+        const n = (await h.S()) ?? s;
+        await this.aim(n, { x: cell.x + 0.5, y: cell.y + 0.5 });
+        await h.waitTicks(3);
+      },
+      click: async () => {
+        await h.page.mouse.down();
+        await h.waitTicks(4);
+        await h.page.mouse.up();
+        await h.waitTicks(6);
+      },
+      have: async (id) => (await h.S())?.inv?.[id] ?? 0,
+      player: async () => {
+        const n = (await h.S()) ?? s;
+        return { x: n.x, y: n.y };
+      },
+      move: async (dx, dy) => {
+        const n = (await h.S()) ?? s;
+        await h.keys.hold(this.dirKeys(n, dx, dy));
+        await h.waitTicks(Math.round((Math.hypot(dx, dy) / 4) * 60));
+        await h.keys.release();
+        await h.waitTicks(4);
+      },
+      leave: async () => {
+        if ((await h.S())?.o?.build) await this.press("KeyB");
+        await this.until((n) => !n.o?.build, 3000);
+      },
+      log: (r) => h.log({ ...r, tick: s.tick }),
+    };
+    const r = await placeWith(io, step, tgt && tgt.area === s.area ? tgt : null);
+    if (info.blocks.some((b) => b.kind === "light" && b.item === step.item)) for (const c of r.cells) this.lights.push({ ...c, area: s.area });
+    this.svResult(s, r.placed > 0, `placing ${step.name}: ${r.why || "placed none"}`);
     await h.waitTicks(6);
-    await h.page.mouse.up();
-    await h.waitTicks(10);
-    const n = await h.S();
-    h.log({ kind: "build", picked, spot, ok: n?.o?.build?.ok, why: n?.o?.build?.why, tick: s.tick });
-    if (n?.o?.build) await this.press("KeyB");
-    await h.waitTicks(6);
+  }
+
+  /**
+   * Needs as a person sees them on the HUD (the Food and Warmth bars, red below a third): eat from the food
+   * row's Eat button; when cold, stand by a light placed earlier, else place a carried torch and stand by
+   * it, else walk to the nearest light remembered. Returns true when it acted this slice.
+   */
+  async tend(s) {
+    const { h } = this;
+    const hud = await h.page.evaluate(() => {
+      const bars = {};
+      for (const m of document.querySelectorAll(".gx-ow-wild [role=meter]")) bars[m.getAttribute("aria-label")] = Number(m.getAttribute("aria-valuenow")) / 100;
+      return { bars, eat: [...document.querySelectorAll(".gx-fl-eat")].map((b) => b.getAttribute("aria-label") || "") };
+    });
+    // The bars when the HUD shows them (hidden under a card: the same numbers from the state).
+    const hunger = hud.bars.Food ?? s.o.needs.hunger, warmth = hud.bars.Warmth ?? s.o.needs.warmth;
+    const want = needAction({ hunger, warmth, foods: hud.eat.length, warming: this.warming });
+    if (!want) {
+      this.warming = false;
+      return false;
+    }
+    if (want === "eat") {
+      await h.keys.release();
+      h.log({ kind: "need", what: "eat", button: hud.eat[0], hunger, tick: s.tick });
+      await h.page.locator(".gx-fl-eat").first().click({ timeout: 5000 }).catch(() => {});
+      await h.waitTicks(10);
+      if (!this.seen.menu.has("eat-shot")) {
+        this.seen.menu.add("eat-shot");
+        await h.shot("eat", hud.eat[0]);
+      }
+      return true;
+    }
+    if (!this.warming) h.log({ kind: "need", what: "cold", warmth, tick: s.tick });
+    this.warming = true;
+    const here = this.lights.filter((l) => l.area === s.area);
+    if (nearestLight(here, s.x, s.y, 4)) {
+      await h.keys.release();
+      await h.waitTicks(30);
+      return true;
+    }
+    const info = await this.specInfo();
+    const light = carriedLight(info.items, info.blocks, s.inv);
+    if (light) {
+      await this.build(s, null, { verb: "place", item: light.item, name: light.name, count: 1 });
+      return true;
+    }
+    // None in the bag: make one on the crafting screen if a light can be made here (at most once a minute).
+    if (!this.lightTry || s.tick - this.lightTry > 3600) {
+      this.lightTry = s.tick;
+      for (const l of lightItems(info.items, info.blocks)) {
+        await this.craft(s, { verb: "craft", item: l.item, name: l.name, count: 1 });
+        if (((await h.S())?.inv?.[l.item] ?? 0) > 0) {
+          h.log({ kind: "need", what: `cold: made a ${l.name} to stand by`, tick: s.tick });
+          return true;
+        }
+      }
+    }
+    const far = nearestLight(here, s.x, s.y, 30);
+    if (far && warmth < WARM_ENOUGH) {
+      await this.walk(s, { area: s.area, x: far.x + 0.5, y: far.y + 0.5 });
+      return true;
+    }
+    if (!this.coldNoted) {
+      this.coldNoted = true;
+      h.log({ kind: "need", what: "cold, nothing to warm up by (no torch in the bag, no light placed nearby)", warmth, tick: s.tick });
+    }
+    this.warming = false;
+    return false;
   }
 
   /** Aim the mouse at a world point (open worlds and twin-stick games aim with it). */
@@ -1074,27 +1494,43 @@ export class Player {
       this.drouteFor = key;
       this.drouteAge = 0;
     }
-    const pts = this.droute;
-    while (pts.length > 1 && Math.hypot(pts[0].x - x, pts[0].y - y) < 5) pts.shift();
-    const p = pts[0];
     const d = Math.hypot(tgt.x - x, tgt.y - y);
-    if (d < 4 && Math.abs(s.o.vehicle.speed) < 2 && /get out|on foot|walk|talk|\{interact\}/i.test(`${s.guide?.how} ${s.guide?.text}`) && !/steer|drive/i.test(s.guide?.how ?? "")) {
-      // Arrived: get out to do the step on foot.
+    const speed = Math.abs(s.o.vehicle.speed);
+    // Get off near a target that needs feet (a person, a creature, a thing to use; the how line says walk,
+    // feed, talk or press interact): brake to a stop, then the exit key (interact, through the game's
+    // bindings). A Woolwind pass sat mounted 7 to 16 tiles from a sheep to tame for 80 s under the old
+    // rule, which also waited for the speed to drop on its own.
+    this.approach ??= new Approach();
+    const stalled = this.approach.stalled(`${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`, d, s.tick);
+    if (!tgt.escape && dismountNow({ dist: d, feet: needsFeet(s.guide, tgt), stalled })) {
+      for (let k = 0; k < 8; k++) {
+        const n = await h.S();
+        if (!n?.o?.vehicle || Math.abs(n.o.vehicle.speed) < 1.2) break;
+        await h.keys.hold(["KeyS"]);
+        await h.waitTicks(6);
+      }
       await h.keys.release();
-      await h.keys.tap("KeyE", 3);
+      // The game's own Get out key (keys.mjs "@exit": the exit row of the bindings, else interact).
+      await h.keys.tap("@exit", 3);
       await h.waitTicks(15);
+      const n = await h.S();
+      h.log({ kind: n?.o?.vehicle ? "dismount-failed" : "dismount", at: [+x.toFixed(1), +y.toFixed(1)], dist: +d.toFixed(1), step: s.guide?.text ?? "", tick: s.tick });
+      // Once off for this target, walk the rest: never fetch a ride for it again. Without this a stall
+      // dismount 14.6 tiles from Granny Wren was followed by a ride fetch (the route left was over
+      // RIDE_OVER) and 76 mount/dismount pairs in Woolwind's live3 run.
+      if (!n?.o?.vehicle) {
+        this.noRideFor = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
+        this.fetchRide = null;
+      }
       return;
     }
-    const want = Math.atan2(p.y - y, p.x - x);
-    const da = angDiff(want - (s.o.vdir ?? 0));
-    const keys = [];
-    const speed = Math.abs(s.o.vehicle.speed);
-    if ((Math.abs(da) > 1.4 && speed > 6) || (d < 8 && speed > 8)) keys.push("KeyS");
-    else keys.push("KeyW");
-    if (da > 0.12) keys.push("KeyD");
-    else if (da < -0.12) keys.push("KeyA");
-    await h.keys.hold(keys);
-    await h.waitTicks(12);
+    // Route-following with proportional steering and slowing before turns (live/travel.mjs steerPlan).
+    const plan = steerPlan({ x, y, dir: s.o.vdir ?? 0, speed: s.o.vehicle.speed, maxSpeed: s.o.vehicle.maxSpeed }, this.droute, 12);
+    for (const ph of plan.phases) {
+      await h.keys.hold(ph.keys);
+      await h.waitTicks(ph.ticks);
+    }
+    const da = plan.err;
     // Against a wall: reverse and re-route.
     if (this.lastV && Math.hypot(this.lastV.x - x, this.lastV.y - y) < 0.3) this.vStuck = (this.vStuck ?? 0) + 1;
     else this.vStuck = 0;
@@ -1157,6 +1593,7 @@ export class Player {
       await h.waitTicks(30);
       await h.keys.release();
       this.route = null;
+      if (this.walker) this.walker.route = null;
       this.droute = null;
       return;
     }
@@ -1169,6 +1606,7 @@ export class Player {
       P.tried.push("wander and come back");
       for (let i = 0; i < 4; i++) await this.wander(s);
       this.route = null;
+      if (this.walker) this.walker.route = null;
     }
   }
 
@@ -1203,6 +1641,7 @@ export class Player {
     await h.waitTicks(20);
     await h.shot("injected_jump", what);
     this.route = null;
+    if (this.walker) this.walker.route = null;
     this.droute = null;
     if (this.progress.episodes > 6) this.progress.episodes = 1;
   }

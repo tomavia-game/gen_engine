@@ -13,7 +13,13 @@
 //   --url URL          play this page instead (a published game needs no token); --game-id ID with --site
 //   --out DIR          where to write (default <run-dir>/live)
 //   --budget MIN       wall-clock minutes for the whole run (default 40); the report is written when it ends
-//   --size WxH         viewport (default 1280x720, deviceScaleFactor 1)
+//   --fight-log        log every foe tell, attack and shot, and with each hurt the foes, shots and zones within
+//                      6 tiles (their anim and telegraphs): what hit the player (scripts/study/live/fights.mjs reads it)
+//   --size WxH         viewport (default 1280x720, deviceScaleFactor 1): every screenshot and DOM pass is at it
+//   --play-size WxH    play at this smaller viewport (e.g. 640x360: software WebGL draws more frames a second,
+//                      and the sim advances a few steps per drawn frame) and resize to --size only to take
+//                      each screenshot and its DOM pass (live/size.mjs); the report gives frames per second
+//                      and sim seconds per wall minute for the time spent at each size
 //   --camera overhead|chase|first   the open-world camera, as the player's remembered choice
 //   --renderer 3d|2d|auto           open worlds: the renderer choice (default 3d: what a person with a GPU
 //                      sees; auto lets the slow-frame watch fall back to 2D as it would on a slow device)
@@ -22,8 +28,13 @@
 //                      order botplay wrote them), a comma list, or names under <run-dir>/states/ ("hot_crates",
 //                      "missions" for every mission start, "all"). With several, each is played for
 //                      --per-state SEC sim seconds (default 90) or until its mission passes, then the next.
-//   --mode guide|tour  guide: play like a person and stop where stuck; tour: when stuck, jump ahead by
-//                      injection (logged as an injected jump) so every part of the game gets seen
+//   --mode guide|tour|passive  guide: play like a person and stop where stuck; tour: when stuck, jump ahead by
+//                      injection (logged as an injected jump) so every part of the game gets seen; passive: a
+//                      player who never attacks: pass the intro, dialogue and cards as guide mode does, then
+//                      wait at the spot farthest from what the game asks to look after (defend targets, else
+//                      the marker), step out of telegraphs and run from foes, until the game ends or the
+//                      budget runs out (no stuck beats). A weapon that fires by itself still fires.
+//   --passive-spot X,Y passive mode: wait here (tiles, in the area play starts in) instead of the computed spot
 //   --touch            a phone: touch emulated (the HUD's touch layout); input is still keys
 //   --shot-every SEC   a periodic screenshot every SEC sim seconds (default 30)
 //   --max-shots N      cap on screenshots (default 300)
@@ -34,6 +45,8 @@
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
 //                      --wreck-cameras chase,overhead,first  --wreck-start-hp 0.35 (weakened after the intact shot)
 //                      --wreck-2d (a frame of the husk with the graphics set to 2D at the end)
+//                      --wreck-time day|night: first bring the game clock there as a player can (wait, up to
+//                      --wreck-wait-max sim seconds, default 900; for day also sleep at a safehouse or bed nearby)
 //   --title-only       load the page, take the content notice and the title at --size with the DOM pass
 //                      (anything drawn over the start or Continue button), and stop
 //   --with-save        first play a minute (--with-save-sec) so a browser save exists, reload, then go on
@@ -42,6 +55,12 @@
 //                      its body for 1.5 s before fighting and the report says whether touching it hurt)
 //   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
+//
+// Survival open worlds (live/survive.mjs): steps to craft are done on the crafting screen ({craft}, the row the
+// guide names, its Make button as often as asked), steps to place in build mode ({build}, the block on the
+// hotbar, the mouse over a free cell next to the player while the status line says yes, a click); a red Food
+// bar is answered with the food row's Eat button and a red Warmth bar by standing at a torch (placing one
+// from the bag). Beds are slept in when the guide says so, like any other {interact} step.
 //
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
 import { createRequire } from "node:module";
@@ -53,6 +72,7 @@ import { loadState } from "./live/state.mjs";
 import { writeReport } from "./live/report.mjs";
 import { wreckScenario } from "./live/wreck.mjs";
 import { pageBindings, makeTranslator, resolveKeyboard } from "./live/keys.mjs";
+import { Sizer, parseSize } from "./live/size.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -63,7 +83,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "play-size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "wreck-time", "wreck-wait-max", "react", "with-save-sec", "passive-spot"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -83,11 +103,23 @@ if (!url) {
 gameId ||= /\/g\/([^/?#]+)/.exec(url)?.[1] ?? "";
 const out = resolve(arg("out", runDir ? join(runDir, "live") : "study-live"));
 const budgetMs = Number(arg("budget", "40")) * 60000;
-const [W, H] = arg("size", "1280x720").split("x").map(Number);
+const shotSize = parseSize(arg("size", "1280x720"));
+const [W, H] = [shotSize.w, shotSize.h];
+const playSize = parseSize(arg("play-size", ""));
 const camera = arg("camera", "");
 const renderer = arg("renderer", "3d");
 const fromState = arg("from-state", "");
 const mode = arg("mode", "guide");
+if (!["guide", "tour", "passive"].includes(mode)) {
+  console.error(`unknown --mode ${mode} (guide, tour or passive)`);
+  process.exit(2);
+}
+const passiveSpot = (() => {
+  const v = arg("passive-spot", "");
+  if (!v) return null;
+  const [x, y] = v.split(",").map(Number);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+})();
 const touch = flag("touch");
 const shotEvery = Number(arg("shot-every", "30"));
 const maxShots = Number(arg("max-shots", "300"));
@@ -102,7 +134,7 @@ writeFileSync(logFile, "");
 const t0 = Date.now();
 const deadline = t0 + budgetMs;
 const run = {
-  url, gameId, out, size: `${W}x${H}`, camera: camera || "game default", renderer, mode, touch, fromState, startedAt: new Date(t0).toISOString(),
+  url, gameId, out, size: `${W}x${H}`, playSize: playSize ? `${playSize.w}x${playSize.h}` : "", camera: camera || "game default", renderer, mode, touch, fromState, startedAt: new Date(t0).toISOString(),
   beats: [], findings: [], errors: [], failedRequests: [], stuck: [], injected: [], deaths: [], dom: new Map(), shots: 0,
   title: "", view: "", open: false, family: "", ending: null, lastSnap: null, firstTick: null, simStart: 0, budgetHit: false, renderers: [],
   counts: {}, speed: [],
@@ -115,14 +147,19 @@ const say = (m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0).padStar
 
 const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-  ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}),
+  // A local build (http://localhost:PORT/player.html, the runtime's dev player) is reached directly; the
+  // relay only tunnels HTTPS. The game's pictures still come from the CDN through the proxy.
+  ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } } : {}),
 });
+// Opened at the play size when there is one; the Sizer resizes to the shot size around each screenshot.
+let sizer = null;
 const context = await browser.newContext({
-  viewport: { width: W, height: H }, deviceScaleFactor: 1, ignoreHTTPSErrors: true,
+  viewport: playSize ? { width: playSize.w, height: playSize.h } : { width: W, height: H }, deviceScaleFactor: 1, ignoreHTTPSErrors: true,
   ...(touch ? { hasTouch: true, isMobile: true } : {}),
 });
-await context.addInitScript(initScript, { gameId, token, renderer: renderer === "auto" ? "" : renderer, camera });
+await context.addInitScript(initScript, { gameId, token, renderer: renderer === "auto" ? "" : renderer, camera, fight: flag("fight-log") });
 const page = await context.newPage();
+sizer = new Sizer(page, { shot: shotSize, play: playSize, log: (r) => log(r) });
 
 // ---------------------------------------------------------------- what the page reports
 let lastTick = 0;
@@ -203,8 +240,9 @@ async function waitTicks(n, wallCap = 180000) {
         const c = document.querySelector("[data-gen-player]")?.__genPlayer;
         const s = c?.state;
         if (!s) return false;
-        // Frozen worlds do not tick: menus, offers, the failed card, dialogue in open worlds, pause.
-        if (c.paused || !["playing", "transition", "sleep"].includes(s.mode)) return true;
+        // Frozen worlds do not tick: menus, offers, the failed card, dialogue in open worlds, pause, and the
+        // wreck scenario's blast hold (page.mjs) until the script releases it.
+        if (c.paused || window.__study?.hold || !["playing", "transition", "sleep"].includes(s.mode)) return true;
         return s.tick >= t;
       },
       target,
@@ -253,6 +291,17 @@ async function shot(beat, note = "", opts = {}) {
     record(beat, note, "", s);
     return "";
   }
+  // Let go of the keys first: a shot takes wall seconds, and keys held through it keep the player walking
+  // (and a chase or first-person view turning, by the page's clock) with nobody looking. The next slice
+  // presses what it needs again.
+  if (!opts.raw) await keys.release();
+  const file = await sizer.atShot(() => shootNow(beat, s, opts));
+  record(beat, note, file, s);
+  return file;
+}
+
+/** Settle, shoot and run the DOM pass, at the shot size (shot() puts the page there first). */
+async function shootNow(beat, s, opts) {
   if (!opts.raw) await settle(opts.settle ?? (s?.open ? 20000 : 8000));
   // On a phone the keys the script plays with switch the HUD to its keyboard layout; a touch on an empty
   // spot of the world brings back the touch layout a player would see (as open-shell.mjs does).
@@ -284,7 +333,6 @@ async function shot(beat, note = "", opts = {}) {
     run.dom.set(f.key, { ...f, first: file, count: 1, tick: s?.tick });
     log({ kind: "dom", finding: f, shot: file, tick: s?.tick });
   }
-  record(beat, note, file, s);
   return file;
 }
 
@@ -306,7 +354,8 @@ function record(beat, note, file, s) {
 const MOUSE = { Mouse0: "left", Mouse1: "middle", Mouse2: "right" };
 const keys = {
   held: new Set(),
-  tr: (k) => k,
+  // Until the game's bindings are read: the defaults, with the named actions keys.mjs adds.
+  tr: (k) => ({ "@exit": "KeyE", "@handbrake": "ShiftLeft", "@horn": "KeyG" })[k] ?? k,
   async down(k) {
     const t = this.tr(k);
     if (!t) return;
@@ -341,15 +390,24 @@ const keys = {
   async press(k) {
     const t = this.tr(k);
     if (!t) return;
-    if (MOUSE[t]) await page.mouse.click(W / 2, H / 2, { button: MOUSE[t] });
+    const vw = page.viewportSize() ?? { width: W, height: H };
+    if (MOUSE[t]) await page.mouse.click(vw.width / 2, vw.height / 2, { button: MOUSE[t] });
     else await page.keyboard.press(t);
   },
 };
 
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
-  inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") },
+  // Screenshots taken outside shot() (the wreck scenario) go through this so they are at the shot size too.
+  atShotSize: (fn) => sizer.atShot(fn),
+  inject: async (inj) => {
+    // A jump moves the sim's clock without play: close the time played so far, and do not count the jump.
+    await sizer.mark();
+    const r = await page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj);
+    await sizer.mark({ ticks: false });
+    return r;
+  },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") && mode !== "passive", passiveSpot },
 };
 
 // ---------------------------------------------------------------- the run
@@ -367,6 +425,8 @@ async function finish() {
   if (finished) return;
   finished = true;
   run.wallMs = Date.now() - t0;
+  await sizer?.mark().catch(() => {});
+  if (sizer) run.sizes = sizer.summary();
   try {
     const tap = await page.evaluate(drainTap);
     run.counts = tap.counts;
@@ -384,6 +444,7 @@ async function finish() {
 
 /** Load the page (or reload it), pass the content notice as a person does, and wait for the player. */
 async function enterPage(reload = false, tag = "") {
+  await sizer.mark();
   if (reload) await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
   else await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
   await page.waitForTimeout(2500);
@@ -410,6 +471,7 @@ async function enterPage(reload = false, tag = "") {
 
 try {
   say(`opening ${url.replace(/\?.*$/, "")}${token ? " (with the creator's token)" : ""}`);
+  if (playSize) say(`playing at ${run.playSize}, screenshots and the DOM pass at ${run.size}`);
   await enterPage();
   ids = await page.evaluate(specIds);
   // The game's bindings: from the player when it exposes them, else the kind's defaults with spec.controls on top.
@@ -428,7 +490,7 @@ try {
   run.gameTitle = await page.evaluate(() => document.querySelector("[data-gen-player]").__genPlayer.spec.meta?.title ?? "");
   say(`game "${run.gameTitle}": view ${s.view}${s.open ? ` open world (${s.family})` : ""}, renderer ${s.kind}`);
   await page.waitForTimeout(1500);
-  if (touch) await page.touchscreen.tap(W / 2, H / 2);
+  if (touch) await page.touchscreen.tap((playSize?.w ?? W) / 2, (playSize?.h ?? H) / 2);
   else await page.focus("[data-gen-player]").catch(() => {});
 
   if (flag("with-save")) {
@@ -466,7 +528,7 @@ try {
   run.firstTick = 0;
   const scenario = arg("scenario", "");
   if (scenario === "wreck") {
-    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "chase,overhead,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out, also2d: flag("wreck-2d") });
+    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "chase,overhead,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out, also2d: flag("wreck-2d"), time: arg("wreck-time", ""), waitMax: Number(arg("wreck-wait-max", "900")) });
   } else if (scenario) throw new Error(`unknown --scenario ${scenario}`);
   const states = scenario ? [] : resolveStates(fromState, runDir);
   if (states.length) run.segments = [];
@@ -474,7 +536,9 @@ try {
   for (const [i, file] of states.entries()) {
     // Each saved state is played for --per-state sim seconds (or until its mission passes), then the next.
     s = await S();
+    await sizer.mark();
     const what = await loadState(page, file, h);
+    await sizer.mark({ ticks: false });
     run.injected.push({ tick: s.tick, sim: simSec(s), what: `start from ${file.replace(/^.*\//, "")}: ${what}`, state: true });
     log({ kind: "injected", what: `start from state ${file}: ${what}`, tick: s.tick });
     await waitTicks(10);
