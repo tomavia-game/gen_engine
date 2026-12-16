@@ -16,6 +16,7 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import type { BalanceOp } from "./balance";
 import { cannotLines, cannotMake } from "./capabilities";
+import { PART_KINDS, cleanParts, wholeRequest, type AskPart } from "./asked";
 import { WORLD_DIALS, canonicalMissing, dialSummary, hasDial, DIALS, readDials, type WorldDial } from "./dials";
 import { guardUnsupported } from "./guard";
 
@@ -46,6 +47,7 @@ export const triageSchema = () =>
       amount: S.en(["a_little", "a_lot"]),
     }), "World settings the request turns, only from the game's list of world settings; [] for none."),
     missing: S.arr(S.str(), "Settings the request asks to change that the game's list of world settings does not have, each in a few plain words (\"how quickly guards notice you\"); [] for none."),
+    parts: S.arr(S.obj({ ask: S.str("This part in the creator's own words, short."), kind: S.en(PART_KINDS), ref: S.str("The id from the summary of the thing it is about; \"\" for none.") }), "The request split into its separate asks, at most six."),
   });
 export type TriageOut = Infer<ReturnType<typeof triageSchema>>;
 
@@ -74,6 +76,8 @@ export interface Triage {
   by: "model" | "keywords";
   /** The provider refused the request: nothing is tried. */
   refused?: boolean;
+  /** The request split into its parts (asked.ts judges each against the built change); absent or [] for none. */
+  parts?: AskPart[];
 }
 
 const TRIAGE_MS = 25_000;
@@ -145,6 +149,7 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
     suggestions: supported ? [] : (out.suggestions ?? []).map((s) => clip(s, 120)).filter(Boolean).slice(0, 3),
     missing: [...new Set(missing)],
     alreadyNamed: alreadyNamed(spec, [...(out.renames ?? []).map((r) => [r.from ?? "", r.to ?? ""] as [string, string]), ...rawRenamesIn(request)]),
+    parts: cleanParts(spec, out.parts ?? []),
   };
   // A model that found nothing to touch: fall back to the keywords so a plain request is not wasted.
   if (t.supported && !t.areas.length) {
@@ -352,7 +357,7 @@ function rawRenamesIn(request: string): [string, string][] {
 /** The request read by keywords alone (the fallback when the triage call fails). */
 export function keywordTriage(spec: GameSpec, request: string): Triage {
   const dials = readDials(spec, request);
-  const base = { rename: false, renames: [] as [string, string][], renameOnly: false, concerns: namedIds(spec, request), adds: /\b(add|adds|new|another|more|extra|create|put in)\b/i.test(request), balance: [] as BalanceOp[], by: "keywords" as const, missing: dials.missing, alreadyNamed: alreadyNamed(spec, rawRenamesIn(request)) };
+  const base = { rename: false, renames: [] as [string, string][], renameOnly: false, concerns: namedIds(spec, request), adds: /\b(add|adds|new|another|more|extra|create|put in)\b/i.test(request), balance: [] as BalanceOp[], by: "keywords" as const, missing: dials.missing, alreadyNamed: alreadyNamed(spec, rawRenamesIn(request)), parts: wholeRequest(request) };
   for (const [re, reason] of UNSUPPORTED) {
     if (re.test(request)) return { ...base, areas: [], supported: false, reason, suggestions: [...NOT_SUPPORTED_TIPS] };
   }

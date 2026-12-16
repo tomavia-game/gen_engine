@@ -56,6 +56,7 @@ import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
 import { requestLines, trueSuggestions } from "./answer";
 import { GUARD_UNPROVEN, guardLines, wantsGuard } from "./guard";
+import { askedAgainstMade } from "./asked";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -176,7 +177,7 @@ function valueAtPath(root: unknown, path: string): unknown {
  * lines and the proof fill what is left. Empty when nothing in the game changed: the request's own lines (`said`)
  * and the settles alone are not a change.
  */
-function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; always: string[]; own: string[]; tail: string[]; settled?: string[] }, balance: { before: Record<string, number>; after: Record<string, number> }): { changes: string[] } {
+function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; always: string[]; own: string[]; tail: string[]; settled?: string[]; notDone?: string[] }, balance: { before: Record<string, number>; after: Record<string, number> }): { changes: string[] } {
   const cover = coverParts(before, after, [...l.said, ...l.always, ...l.own, ...l.tail], { balanceBefore: balance.before, balanceAfter: balance.after });
   const map = l.own.filter((x) => MAP_LINE.test(x));
   // The kept-strength line comes with the proof (proofLines) but is never folded.
@@ -185,7 +186,7 @@ function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; alwa
   const always = [...l.always, ...map, ...kept];
   if (!ordinary.length && !always.length && !cover.balance.length) return { changes: [] };
   // Each never-folded kind folded beyond its bound (fold.ts), so the list stays within REVISION_LIMITS.changeLinesMax.
-  return { changes: capLines(ordinary, foldNeverCut([...l.said, ...always, ...(l.settled ?? [])], cover.balance)) };
+  return { changes: capLines(ordinary, foldNeverCut([...(l.notDone ?? []), ...l.said, ...always, ...(l.settled ?? [])], cover.balance)) };
 }
 
 /**
@@ -398,7 +399,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (!tri.areas.length && tri.missing.length) return done({ outcome: "unsupported", reason: `${requestLines(tri).last.join(" ")} Your game is unchanged.`, suggestions: [...(tri.offers ?? []), ...tri.suggestions] });
   const told = requestLines(tri);
   /** Only the request's own lines: nothing in the game changed. */
-  const nothing = (changes: string[]) => changes.every((l) => told.first.includes(l) || told.last.includes(l));
+  const nothing = (changes: string[]) => changes.every((l) => told.first.includes(l) || told.last.includes(l) || l.startsWith("Not done: "));
   // A rename to the name a thing already has: the reader says so (requestLines); the request text is read too, for
   // the case the reader dropped it, and is used only when the reader named none.
   const already = told.first.length ? [] : alreadyLines(before, input.prompt, tri.renames);
@@ -428,6 +429,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     await run.progress("assets", "done", 95);
     const edited = parseSpec(art.spec);
     if (limitHits(edited).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
+    const made = await askedAgainstMade(run, tri, input.prompt, before, edited, { before: input.bundle.balance ?? {}, after: d.balance });
+    if (made.none) return done({ outcome: "unsupported", reason: made.none, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
     // The truth gate (truth.ts): counts carried, and nothing published that tells the creator something false.
     const truth = await tellsTruth(before, edited);
     if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: "direct" });
@@ -438,7 +441,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const heldDirect = await confirmHeld(before, after, d.balance);
     if (heldDirect) return done({ outcome: "unproven", reason: heldDirect, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     const { changes } = changeList(before, after, {
-      said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
+      said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
       own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored, { before, balanceBefore: input.bundle.balance ?? {}, balanceAfter: held.balance }) : [],
     }, { before: input.bundle.balance ?? {}, after: held.balance });
     if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
@@ -682,6 +685,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // wording (text cannot break a game); only what is still outside the request's areas after that stops the publish.
   const restored = restoreStrayText(base, after, areas);
   if (restored) run.notes.push(`revise: ${restored} stray text lines put back to their published wording`);
+  const made = await askedAgainstMade(run, tri, input.prompt, base, after, { before: input.bundle.balance ?? {}, after: balance });
+  if (made.none) return done({ outcome: "unsupported", reason: made.none, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
 
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
@@ -697,7 +702,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const heldRebuilt = await confirmHeld(base, after, balance);
   if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
-  const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...guardLines(base, after), ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
+  const listed = changeList(base, after, { said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...guardLines(base, after), ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
   if (!own.length || nothing(own)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the

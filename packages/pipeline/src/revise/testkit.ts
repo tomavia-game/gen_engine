@@ -35,7 +35,7 @@ type BalanceOut = TriageOut["balance"][number];
 /** A triage answer; a balance entry without `aspect` is the ordinary kind ("strength"). */
 export function triageOut(o: Partial<Omit<TriageOut, "balance">> & { balance?: (Omit<BalanceOut, "aspect"> & { aspect?: BalanceOut["aspect"] })[] }): TriageOut {
   const { balance, ...rest } = o;
-  return { areas: [], supported: true, reason: "", suggestions: [], rename: false, renames: [], renameOnly: false, concerns: [], adds: false, dials: [], missing: [], ...rest, balance: (balance ?? []).map((b) => ({ aspect: "strength", ...b })) };
+  return { areas: [], supported: true, reason: "", suggestions: [], rename: false, renames: [], renameOnly: false, concerns: [], adds: false, dials: [], missing: [], parts: [], ...rest, balance: (balance ?? []).map((b) => ({ aspect: "strength", ...b })) };
 }
 
 export class ReviseModels extends FakeModels {
