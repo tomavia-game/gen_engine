@@ -89,6 +89,13 @@ describe("guard repair (#69)", () => {
     }
   });
 
+  it("a game compiled for an older simulation version gets no defence: the bots were never shown to win it under those rules", () => {
+    const d = decompile(pumpkin());
+    const { spec } = compile({ seed: 1, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, sim: SIM_DEFEND - 1 });
+    const main = spec.quests.find((q) => q.main)!;
+    expect(main.stages.some((st) => st.objective.type === "defend")).toBe(false);
+  });
+
   it("the bots prove the recompiled field game: verify passes with whole won runs at mid skill", async () => {
     const { spec } = recompile(pumpkin());
     const { report } = await runVerify(spec);
