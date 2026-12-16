@@ -8,6 +8,13 @@ const known: Known = {
 };
 
 describe("evals request file", () => {
+  it("reads fixed jobs by name only and rejects any other", () => {
+    const { runs, jobs, errors } = parseRequest(["@job gold-second", "@job refs-all", "@job gold-second", "@job rm -rf", "@job other"].join("\n"), known);
+    expect(runs).toEqual([]);
+    expect(jobs).toEqual(["gold-second", "refs-all"]);
+    expect(errors).toHaveLength(2);
+  });
+
   it("skips the line that names the request's branch", () => {
     const { runs, errors } = parseRequest(["@branch claude/some-branch", "vector claude-opus-5-5", "@branch"].join("\n"), known);
     expect(runs).toEqual([{ line: 2, suite: "vector", subject: "claude-opus-5-5" }]);
@@ -31,7 +38,7 @@ describe("evals request file", () => {
   });
 
   it("finds nothing to run in a file of comments", () => {
-    expect(parseRequest("# only comments\n\n# vector claude-opus-5-5\n", known)).toEqual({ runs: [], errors: [] });
+    expect(parseRequest("# only comments\n\n# vector claude-opus-5-5\n", known)).toEqual({ runs: [], jobs: [], errors: [] });
   });
 
   it("rejects unknown suites, models, items and options", () => {
