@@ -12,7 +12,8 @@ Written by the lead on 16 December 2026. Milestone 2b went live at 07:01 UTC tha
 | Evals: no rank on one item | stream A, `e20cb7ab` | A column that stands on a single item is shown with its spread and never ranked. The columns that exist only for shipped games are ranked over the games every compared line-up shipped. A run's newest record is chosen by its date. The evals request file runs only on the branch it names (`@branch <name>`), like the smoke request |
 | The study's records | stream J, `aad60edf` | The edits on the 2b build in the three games' documents, issues #263 to #266, and Bit Bounce version 3 played live from the saved boss state: no hit from the body at rest (version 2: 185 of 216 hits) |
 | Repo instructions | lead | `CLAUDE.md` and `AGENTS.md` from the reviewed closing draft: simulation versions, the guide rule, the edit rules, the checks before a release, the request files |
-| Edits are judged on what they changed (#263 to #265) | stream E | pending: see "Waiting for" |
+| Edits are judged on what they changed (#263 to #265) | stream E, `10d68c91` | A line the edit did not write, which the edited game makes untrue, is rewritten by the text pass and listed in the change list ("Rewrote ..., which the change had made untrue"), or stays as published; it never stops the edit. A fault in the edit's own new line is corrected by the text pass first ("Corrected ... so it says what the game does"); only a promise the game cannot keep at all still stops it. A request about how a place looks, which adds, removes or reworks nothing, is a look edit on the stored game. In an open world the points of interest that compile places from the missions follow a request about missions |
+| A race over within seconds has a rung (#248) | stream K, `70b6975e` | `settleShortRaces` in the open-world ladder answers `playtest.open_race_short`: the stage becomes a drive to its finish with no clock, or is dropped like an unplayed stage when the finish is not on the open map |
 
 ## Contract
 
@@ -34,14 +35,18 @@ A published game can now fail the plain check on `open.race_not_raced` while the
 | Reverify of the eight older published games | `bf088dee` | 8 of 8; every boss and balance line identical to the 2b run |
 | Replay gate against `m2b-62ce821a.tsv` | `bf088dee` | 46 unchanged, 0 fixed, 1 broken, 0 missing, 1 changed (`docs/feedback/replay/m3-bf088dee.tsv`). Broken: the racing game on `open.race_not_raced`, the static check #248 asks to fail on that bundle; no playtest is lost and the republish check repairs the words. Changed: a stored frontier game that already failed gains `playtest.open_race_short` |
 | CI (the whole suite and every typecheck) | `bf088dee` | green |
-| Open-world acceptance run | the tree that ships | to run |
-| CI | the tree that ships | to run again if code changes after `bf088dee` |
+| Stream E's edit fix | `4bd69952` | pipeline typecheck clean; the revise suites 28 files, 252 tests pass (6 skipped); the identity test and the server's tests 27 files, 301 tests pass. The browser flow for edits was not run again: nothing in the site or the server changed |
+| Stream K's ladder rung | `589f108a` | pipeline typecheck clean; the stage suites 40 files, 306 tests pass, among them `short-race.test.ts`, which plays the stored frontier game's mission to its end after the rung |
+| What changed after `bf088dee` | `589f108a` | `packages/pipeline/src/revise/`, `packages/pipeline/src/stages/open-ladder.ts`, their tests and documents. Nothing in the simulation, the generator, verification, the contract, the player, the server or the site, so the published replay, the reverify and the replay gate above stand for the tree that ships |
+| Open-world acceptance run | `589f108a` | 2 of 2 pass (202 s) |
+| CI | the tree that ships | see the release log |
 
-## Waiting for
+## What is not proven
 
-Stream K: a rung in the open-world ladder for `playtest.open_race_short`. The code is an error and nothing answers it yet, so a new game with such a race would end as a job that cannot be proved. If that is not small, the check ships as a warning.
-
-Stream E's fix for what the edits on the 2b build showed (`docs/feedback/MILESTONE-2B.md`, "Edits on the live build"): an edit that rebuilds a game on a newer build must be judged only on what it changed. Until then the racing game cannot take a content edit (#263).
+- The Patrol Spotter loss that stopped both edits of the racing game could not be reproduced with the stand-in models (their rewrite kept the enemy). The test builds that state by hand from the stored bundle. The live proof is a content edit on the racing game after the release, when the day's edit allowance is back.
+- The two Tide Knight edits were not replayed after the fix; the same live proof covers the shop edit.
+- A whole build that reaches the ladder from a short race and ends proved: the test proves the ladder step and the mission after it, not the build loop from start to end.
+- Left as seen: the change list of an edit can say "beats changed" for a district, which is not a creator's word. Why the simulation's lengthening of short races leaves the frontier game's route at 19 tiles was not looked into.
 
 ## Not in this release
 
