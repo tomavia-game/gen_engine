@@ -403,3 +403,16 @@ All games (as before): the game's setting `meta.difficulty`; an enemy's `toughne
 - A request for a system the game has switched off (hunger, cold, night danger in a game where it is 0; the wanted level in a game without a law faction).
 
 The suggestions under a refusal or an unsupported answer leave out every kind of change the same request asked for (`answer.ts trueSuggestions`), and a rename to the name a thing already has is said ("Silas Crane already has that name, so nothing needed renaming."), first in the change list. The live cannery-row request had no rename line because the boss was already called Silas Crane: the reader dropped the pair, and nothing said so.
+
+### A second attempt, plain field words, refusals before the rewrite (2026-12-16, worker W14)
+
+- **Second attempt** (#192, `revise/again.ts`, run.ts): an edit the playtest could not finish gets one more rewrite of the changed sections, told what the playtest found, then is proved again; if that fails too the creator reads the first failure's sentence. Tests: `revise/again.test.ts`.
+- **Field words** (`FIELD_WORDS` in `revise/cover.ts`): the generic change line never says an engine field name ("beats changed" was published); an unknown field is "something about it". Tests at the end of `revise/cover.test.ts`.
+- **Cheap refusals** (#266, `revise/capabilities.ts`): the list of what the engine cannot make goes into the reader's prompt; words that make the need certain for the game are refused in code; a rebuild on a job with no time for a rewrite and a full verification is answered before the rewrite. Tests: `revise/capabilities.test.ts` (a refusal makes only the reader's call).
+- **The three requests of #192 with the stand-in models, once each** (`scripts/revise.ts`, no prompt tuning):
+
+| Game, request | Outcome | Second attempt | Time, cost |
+|---|---|---|---|
+| The Drowned Archive, "Add more water to the lower floors and one more bookcase puzzle before the last vault." | published (ladder `first`) | not needed | 37 s, $0.12 |
+| Tick Tock Climb (v1), "Add two more rooms to climb before the owl, with pendulums and moving gears to jump across." | unproven, "Our playtest could not finish the game with that change, and the repairs it needed would have changed parts...": the first build timed out in Gear Works on every seed and the ladder strayed; the second build would have needed a last resort | ran (4 calls), failed | 197 s, $0.30 |
+| Fog and Rye (v2), "Add a mission where I burn the rival gang's liquor stash at their depot." | published, the mission "Burn the Depot Stash" and the Crane Depot added, 9 story missions and the finale won | not needed | 118 s, $0.36 |

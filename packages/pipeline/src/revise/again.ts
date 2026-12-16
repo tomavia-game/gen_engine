@@ -36,7 +36,10 @@ export interface SecondAttempt {
 function plain(line: string): string {
   return line
     .replace(/:\s*\d+(\.\d+)?s,/g, ":")
-    .replace(/\b\d+\.\d+\b/g, "")
+    .replace(/\s*\(seed -?\d+\)/g, "")
+    .replace(/\s+at x -?\d+(\.\d+)?, y -?\d+(\.\d+)?/g, "")
+    .replace(/\s+after \d+(\.\d+)?s of play/g, "")
+    .replace(/\b\d+\.\d+s?\b|\b\d+(\.\d+)?s\b/g, "")
     .replace(/\s{2,}/g, " ")
     .trim()
     .slice(0, LINE_MAX);

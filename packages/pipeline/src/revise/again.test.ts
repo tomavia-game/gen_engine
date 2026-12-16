@@ -153,6 +153,9 @@ describe("the finding", () => {
   it("is the engine's own lines without times or decimal measurements, and the paragraph asks to change only what was added", () => {
     const lines = playtestFinding({ error: Object.assign(new PipelineError("x"), { detail: { ladder: { runs: ["first: 3.5s, playtests lost, fail: geo.jump gap of 6.25 tiles"], steps: [], cut: [] }, issues: [] } }) });
     expect(lines).toEqual(["Playtest run first: playtests lost, fail: geo.jump gap of tiles"]);
+    // A playtest's timeout line, as the real Tick Tock Climb run wrote it: no seed, place figures or seconds.
+    const t = playtestFinding({ error: Object.assign(new PipelineError("x"), { detail: { ladder: { runs: ["first: 120.4s, playtests timeout, fail: playtest.timeout Playtest (seed 651536832) ran out of time after 720.3s of play, at region gear_works at x 41.5, y 12, while working on: climb_the_clock"], steps: [], cut: [] }, issues: [] } }) });
+    expect(t).toEqual(["Playtest run first: playtests timeout, fail: playtest.timeout Playtest ran out of time, at region gear_works, while working on: climb_the_clock"]);
     const p = feedbackParagraph(lines);
     expect(p).toContain("- Playtest run first");
     expect(p).toMatch(/Change only what this request added/);
