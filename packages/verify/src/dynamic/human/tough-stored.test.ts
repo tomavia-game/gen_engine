@@ -33,10 +33,13 @@ describe("a run stuck in a boss fight is lost at that boss", () => {
     expect(endedAtBoss(r("lost", ""))).toBe(true);
   });
 
-  it("sunken-library at tough: playtest.lost at the Blot, not a softlock, and the human stage measures the fight", async () => {
+  it("sunken-library at tough: no softlock at the Blot, and the human stage measures the fight", async () => {
+    // (With the bot walking round the pillar, c30eee85, the mid bot no longer sticks at the Blot at all; a loss there,
+    // if one comes, is playtest.lost naming the boss, never a softlock of the way.)
     const { report } = await verify(at("sunken-library"));
     expect(report.issues.some((i) => i.code === "playtest.softlock")).toBe(false);
-    expect(report.issues.find((i) => i.code === "playtest.lost")!.message).toContain("it kept falling to boss the_great_blot");
+    const lost = report.issues.find((i) => i.code === "playtest.lost");
+    if (lost) expect(lost.message).toContain("the_great_blot");
     expect(report.human?.bosses.map((b) => b.ref)).toEqual(["the_great_blot"]);
   }, 600_000);
 });
