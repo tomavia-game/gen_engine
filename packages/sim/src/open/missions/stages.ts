@@ -214,6 +214,19 @@ export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: numb
     // A target inside a building is reached at its door on the open map.
     const goal = t ? (t.area ? worldPoint(g, t.area, t.x, t.y) : null) ?? t : null;
     if (goal) len = roadDistance(a, from, goal);
+    // A theft with a drop-off is two legs: on foot to the vehicle, then the ride. The clock was measured from the
+    // player straight to the drop-off at the vehicle's speed, so a horse to bring back to the door the stage
+    // began at got the floor however far away it stood (issue #240). The leg on foot is counted at walking
+    // speed, expressed as the length the vehicle covers in the same time.
+    if (o.type === "steal" && dest && goal && !s.c.got) {
+      const v = stageInstruction(g, q && q.stage === s.stage && q.state === "active" ? q : { id: s.quest, state: "active", stage: s.stage, progress: 0, timer: 0, base: 0 }).target;
+      const vp = v && v.entity !== undefined ? ((v.area ? worldPoint(g, v.area, v.x, v.y) : null) ?? v) : null;
+      if (vp) {
+        const ride = expectedSpeed(g, s, st);
+        const walk = tierOf(TOP.moveSpeed, g.spec.player.speed);
+        len = roadDistance(a, vp, goal) + roadDistance(a, from, vp) * (ride / Math.max(0.1, walk));
+      }
+    }
   }
   return missionTimer(Math.max(1, len), expectedSpeed(g, s, st), st.timer ?? 0);
 }

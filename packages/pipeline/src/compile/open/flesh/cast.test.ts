@@ -84,6 +84,44 @@ describe("companions and crews against the story (issue #80)", () => {
     });
   });
 
+  describe("a fighter on the wrong side (round C, #219 and #241)", () => {
+    it("a crew that lists a foe the districts spawn loses it: the foe is hostile again", () => {
+      const s = city();
+      const foe = s.regions.flatMap((r) => r.enemies)[0]!.enemy;
+      for (const f of s.factions!) f.members = f.members.filter((m) => m !== foe);
+      s.factions!.push({ ...s.factions![0]!, id: "ferry_crew", name: "Ferry Crew", kind: "crew", attitude: "friendly", members: [foe], turf: [], ranks: [], rivals: [] });
+      const fixes: string[] = [];
+      settleFactionMembers(s, (m) => fixes.push(m));
+      expect(s.factions!.find((f) => f.id === "ferry_crew")!.members).toEqual([]);
+      expect(fixes.join(" ")).toMatch(new RegExp(`faction ferry_crew: ${foe} is a foe the districts spawn`));
+    });
+
+    it("a law member named for a rival group moves to it, and the law's rank answers with the rank below", () => {
+      const s = city();
+      const law = s.factions!.find((f) => f.kind === "law")!;
+      const gang = s.factions!.find((f) => f.kind === "gang")!;
+      gang.name = "Iron Road Company";
+      const guard = { ...structuredClone(s.enemies[0]!), id: "iron_guard", name: "Iron Guard" };
+      s.enemies.push(guard);
+      law.members = [...law.members.slice(0, 5), "iron_guard"];
+      const top = [...law.ranks].sort((a, b) => b.stars - a.stars)[0]!;
+      const below = [...law.ranks].sort((a, b) => a.stars - b.stars).filter((r) => r.stars < top.stars).pop()!.enemy;
+      top.enemy = "iron_guard";
+      settleFactionMembers(s, () => {});
+      expect(law.members).not.toContain("iron_guard");
+      expect(gang.members).toContain("iron_guard");
+      expect(law.ranks.find((r) => r.stars === top.stars)!.enemy).toBe(below);
+    });
+
+    it("a lawman whose name ties it to nobody else stays with the law", () => {
+      const s = city();
+      const law = s.factions!.find((f) => f.kind === "law")!;
+      const before = [...law.members];
+      settleFactionMembers(s, () => {});
+      expect(law.members).toEqual(before);
+    });
+  });
+
   it("the reference games are left as they are", () => {
     for (const f of Object.values(OPEN_FIXTURES)) {
       const s = parseSpec(structuredClone(f));

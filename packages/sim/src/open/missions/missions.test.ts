@@ -5,7 +5,7 @@
  * level (S3) are faked through `setMissionDeps` and two stand-in actions.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Button, ECONOMY, Flag, MISSION, STORY, type Action, type GameSpec, type SimEvent } from "@gen/spec";
+import { Button, ECONOMY, Flag, MISSION, STORY, TOP, type Action, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { ACTION_IMPLS } from "../../logic";
@@ -13,7 +13,9 @@ import { spawnEnemy } from "../../spawn";
 import { run, stateHash } from "../../testing";
 import { core } from "../core";
 import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
-import { missions } from "./data";
+import { missions, stageDef, stageOf } from "./data";
+import { stageTimer } from "./stages";
+import { tierOf } from "./deps";
 import { setMissionDeps, vehicleSpeed } from "./deps";
 import { chaseShare } from "./objectives";
 import { survivalData } from "../survival/api";
@@ -216,6 +218,25 @@ describe("steal", () => {
     expect(mev(ev).find((e) => e.state === "passed")).toMatchObject({ reward: ECONOMY.reward[1], text: `Mission passed. You earned ${ECONOMY.reward[1]} Chits.` });
     expect(g.state.player.inventory.chits).toBe(money + ECONOMY.reward[1]!);
     expect(ev.some((e) => e.t === "save")).toBe(true);
+  });
+
+  it("a timed theft counts the walk to the vehicle and the ride to the drop-off, not the line from the player to the drop-off (#240)", () => {
+    // The drop-off is where the player stands when the stage begins; the vehicle is across the map.
+    const home = "rooks_garage";
+    const timed = () => mission("m", [{ text: "x", objective: { type: "steal", ref: "courier_van", to: home }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "pier_four" }], timer: 3, fail: [{ kind: "time_out", ref: "" }] }]);
+    const g = game(CITY, [timed()]);
+    const drop = lm(g, home);
+    place(g, drop.x, drop.y);
+    start(g, "m");
+    run(g, 2);
+    const van = vehicles(g, "courier_van")[0]!;
+    // Measured from a point far from the vehicle (as when the stage begins across the map), the drop-off near it:
+    // the clock must cover the walk to the vehicle at the player's own speed. Measured to the drop-off at the
+    // vehicle's speed, as before, it did not.
+    const from = { x: van.x + 600, y: van.y };
+    const walk = tierOf(TOP.moveSpeed, g.spec.player.speed);
+    const clock = stageTimer(g, stageOf(g, "m")!, stageDef(g, "m", 0)!, from);
+    expect(clock).toBeGreaterThanOrEqual(Math.floor(600 / walk));
   });
 
   it("the offer's first step names where the stage puts the vehicle, not a parked one of the same kind nearer the player", () => {

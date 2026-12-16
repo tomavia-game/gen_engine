@@ -49,7 +49,57 @@ export function settleCompanionTiming(spec: GameSpec, fix: Fix): void {
 
 const HOSTILE_FIRST: Record<string, number> = { gang: 0, law: 1 };
 
+/** Words too common in a fighter's or a group's name to tie one to the other. */
+const PLAIN_WORDS = new Set(["guard", "guards", "gang", "crew", "company", "gunner", "gunners", "soldier", "soldiers", "patrol", "squad", "boys", "band", "clan", "order", "city", "town"]);
+const nameWords = (s: string) => new Set(s.toLowerCase().replace(/'s\b/g, "").split(/[^a-z]+/).filter((w) => w.length >= 4 && !PLAIN_WORDS.has(w)));
+const shares = (a: Set<string>, b: Set<string>) => [...a].some((w) => b.has(w));
+
+/**
+ * Who a fighter belongs to, where the member lists put them on the wrong side (round C):
+ * - A crew is the player's allies and is never hostile, so a kind a district spawns as a foe is not one of its
+ *   members: every Shambler of a zombie city stood neutral because the friendly ferry crew listed it (#219). The
+ *   kind leaves the crew (a crew may have no members) and is hostile again.
+ * - The law holds lawmen. A member whose name ties it to a rival group and not to the law ("Iron Guard", the
+ *   Iron Road Company's men, listed under the Sheriff's Posse) made every fight the story asks for a crime
+ *   against the law (#241). It moves to that group; a law rank that named it answers with the rank below.
+ * Runs before the shared-member settle, on the same three paths.
+ */
+export function settleFactionSides(spec: GameSpec, fix: Fix): void {
+  const factions = spec.factions ?? [];
+  const spawned = new Set(spec.regions.flatMap((r) => r.enemies.map((e) => e.enemy)));
+  const kind = (id: string) => spec.enemies.find((e) => e.id === id);
+  for (const f of factions) {
+    if (f.kind !== "crew") continue;
+    const foes = f.members.filter((m) => spawned.has(m));
+    if (!foes.length) continue;
+    f.members = f.members.filter((m) => !foes.includes(m));
+    fix(`faction ${f.id}: ${foes.join(", ")} ${foes.length === 1 ? "is a foe the districts spawn" : "are foes the districts spawn"}, not the player's allies; removed from its members`);
+  }
+  const rivals = factions.filter((f) => f.kind === "gang" || f.kind === "raiders");
+  for (const law of factions.filter((f) => f.kind === "law")) {
+    const lawWords = nameWords(law.name);
+    for (const m of [...law.members]) {
+      const words = nameWords(kind(m)?.name ?? "");
+      if (!words.size || shares(words, lawWords)) continue;
+      const to = rivals.filter((r) => shares(words, nameWords(r.name)));
+      if (to.length !== 1) continue;
+      law.members = law.members.filter((x) => x !== m);
+      if (!to[0]!.members.includes(m) && to[0]!.members.length < 6) to[0]!.members.push(m);
+      // A rank that sent this kind sends the kind of the rank below (the first rank: the law's weakest member).
+      const ranks = [...law.ranks].sort((a, b) => a.stars - b.stars);
+      for (const r of ranks) {
+        if (r.enemy !== m) continue;
+        const below = ranks.filter((x) => x.stars < r.stars && x.enemy !== m).pop()?.enemy ?? law.members[0] ?? "";
+        r.enemy = below;
+      }
+      law.ranks = law.ranks.filter((r) => r.enemy);
+      fix(`faction ${law.id}: ${m} is named for ${to[0]!.id}, not for the law; it belongs to ${to[0]!.id}${ranks.some((r) => r.enemy !== m) ? ", and the law's ranks no longer send it" : ""}`);
+    }
+  }
+}
+
 export function settleFactionMembers(spec: GameSpec, fix: Fix): void {
+  settleFactionSides(spec, fix);
   const factions = spec.factions ?? [];
   const rank = (k: string) => HOSTILE_FIRST[k] ?? 2;
   // A kind only one group lists stays there. A kind the law names in its ranks stays with the law. Any other kind
