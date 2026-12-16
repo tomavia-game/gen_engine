@@ -616,7 +616,9 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
       out.push({
         id: "difficulty", kind: "one", ...SHEET_PLACE.difficulty, text: axis.question,
         options: DIFFICULTY_SHEET.map((d) => ({ id: d.id, label: d.label, hint: d.hint })),
-        default: sheetDifficulty(choice.difficulty), advanced: false,
+        // The prompt's reading when it is one (known, or a reading other than the fallback); else what the other answers
+        // imply (#100: "No fighting" or a cosy tone start on relaxed, a tense one on tough); else standard.
+        default: sheetDifficulty(known.difficulty ?? (choice.difficulty && choice.difficulty !== "standard" ? choice.difficulty : impliedBy({ ...choice, difficulty: undefined }).difficulty ?? choice.difficulty)), advanced: false,
       });
       continue;
     }

@@ -277,3 +277,14 @@ describe("design sheet", () => {
     expect(sheetFamily({ genre: "action_platformer", structure: "stages" })).toBe("");
   });
 });
+
+describe("the sheet's difficulty starts where the other answers point (#100)", () => {
+  const diff = (sheet: ReturnType<typeof designSheet>) => sheet.find((q) => q.id === "difficulty")!.default;
+  it("a story with no fighting starts on relaxed; a tense one on tough; the prompt's own reading wins", () => {
+    expect(diff(designSheet({ known: {}, choice: choiceOf({ genre: "story_adventure", combat: "none" }) }))).toBe("relaxed");
+    expect(diff(designSheet({ known: {}, choice: choiceOf({ genre: "top_down_adventure", tone: "intense" }) }))).toBe("tough");
+    expect(diff(designSheet({ known: { difficulty: "tough" }, choice: choiceOf({ genre: "story_adventure", combat: "none", difficulty: "tough" }) }))).toBe("tough");
+    // Nothing points anywhere: the default stays as it was.
+    expect(diff(designSheet({ known: {}, choice: choiceOf({ genre: "action_platformer", combat: "close", tone: "heroic" }) }))).toBe("standard");
+  });
+});
