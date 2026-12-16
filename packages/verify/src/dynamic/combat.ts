@@ -16,6 +16,12 @@ import { PlainDodge } from "./human/plain";
 export interface CombatOut {
   /** Movement the fight needs instead of the route (dodging, closing in, backing off). */
   move: { x: number; y: number } | null;
+  /**
+   * Top view: the fight wants to close in, but a wall stands on the straight line to the target. Walking that line
+   * pushes into the wall for ever (sunken-library at tough: a pillar between the bot and a boss waiting at home), so
+   * the bot walks its planned path to the target instead, unless it is dodging.
+   */
+  detour?: boolean;
   buttons: number;
   aim: { x: number; y: number } | null;
   /** Side view: press jump this tick. */
@@ -450,7 +456,10 @@ export class Combat {
           want = { x: dx, y: 0 };
         // Regional games only (the wave field this was written for): in an open world's boss rooms the same step
         // walks the bot into the boss (open_saltmarrow seed 5, the Nightjar Tower), so open worlds keep their distance as before.
-        } else if (dist > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) want = { x: dx, y: side ? 0 : dy };
+        } else if (dist > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) {
+          want = { x: dx, y: side ? 0 : dy };
+          if (!side && !bot.spec.open && !this.lineClear(px, py, tx, ty)) out.detour = true;
+        }
         else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };

@@ -7,8 +7,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSpec } from "@gen/spec";
+import { HUMAN } from "@gen/spec";
+import { buildWorld } from "@gen/worldgen";
 import { verify } from "../../pipeline";
-import { endedAtBoss } from "../playtest";
+import { runStatic } from "../../static";
+import { endedAtBoss, playthrough } from "../playtest";
+import { planHints, playCap } from "../shared";
+import { Human } from "./human";
+import { TEMPER } from "./fight";
 
 const at = (g: string) => {
   const spec = parseSpec(JSON.parse(readFileSync(new URL(`../../../../../docs/study/2026-12-16/bundles/${g}.json`, import.meta.url), "utf8")).spec);
@@ -33,5 +39,21 @@ describe("a run stuck in a boss fight is lost at that boss", () => {
     expect(report.issues.find((i) => i.code === "playtest.lost")!.message).toContain("it kept falling to boss the_great_blot");
     expect(report.human?.bosses.map((b) => b.ref)).toEqual(["the_great_blot"]);
   }, 600_000);
+});
+
+describe("a pillar between the bot and a boss that waits at home (sunken-library at tough)", () => {
+  // The practised player's whole run stuck beside the Great Blot for 90 s in its second phase: the boss idled at home,
+  // a pillar stood on the straight line between them, and the fight's steering walked into the pillar for ever (the
+  // "blocked by flag blot_cellar_seal_2, key black_key" note was stale: every gate was open). Now a fight whose straight
+  // line to the target is walled walks the planned path instead (CombatOut.detour).
+  it("the practised player finishes the whole game", async () => {
+    const { spec, report } = await verify(at("sunken-library"));
+    const st = runStatic(spec, {});
+    const seed = st.spec.meta.seed;
+    const p = HUMAN.practised;
+    const { run } = playthrough(st.spec, buildWorld(st.spec, seed), { seed, skill: TEMPER[p.id], balance: report.balance, hints: planHints({ static: st }), human: new Human(p, seed), maxSeconds: playCap(st.spec) * p.timeFactor, maxBossAttempts: p.bossTries });
+    expect(run.result.outcome, JSON.stringify(run.result.stuck ?? {})).toBe("won");
+    expect(run.result.bossFights.the_great_blot?.won).toBe(true);
+  }, 900_000);
 });
 
