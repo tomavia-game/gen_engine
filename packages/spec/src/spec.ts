@@ -866,6 +866,17 @@ export const GEN_ARENA_PYLONS = 2;
 /** The first generator version whose wave and defend attackers go for a defend target nearer than the player (#69 c). */
 export const GEN_SIEGE = 2;
 
+/**
+ * The current simulation version (meta.sim), the twin of GEN_VERSION for the rules a game is played by.
+ * Absent means 1: the rules every game stored before it was verified with. A rule that would change how a
+ * stored game plays is switched on by this number, never by a global switch, so a published game keeps
+ * playing exactly as the bots verified it. 2: the boss body rule (a boss's body hurts only while a body
+ * attack strikes, after its tell; SIM_BOSS_BODY).
+ */
+export const SIM_VERSION = 2;
+/** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
+export const SIM_BOSS_BODY = 2;
+
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
   meta: z.object({
@@ -888,6 +899,13 @@ export const GameSpec = z.object({
      * pipeline writes it only when a newer feature applies, so other specs are unchanged.
      */
     gen: z.number().int().min(1).optional(),
+    /**
+     * Simulation version the game is played with (SIM_VERSION). A sim rule that would change how a stored
+     * game plays is switched on by this number: absent means 1, the rules every game stored before it was
+     * verified with. The pipeline writes the current version into every new game it compiles; a revision or
+     * a reverify keeps the stored game's version (absent stays absent).
+     */
+    sim: z.number().int().min(1).optional(),
     /**
      * The creator confirmed they are 18 or older for a prompt with mature themes, so the
      * game may depict them plainly. Four limits hold regardless (docs/OPENWORLD.md).

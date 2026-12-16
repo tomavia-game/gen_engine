@@ -424,7 +424,7 @@ const FLAG_ROWS: Row[] = [
 
 const ANIMS = ["idle", "move", "jump", "fall", "dash", "wall", "climb", "attack", "cast", "tell", "hurt", "stun", "dead", "hidden", "open", "closed", "on", "off", "spawn"] as const;
 const ANIM_NOTES: Partial<Record<(typeof ANIMS)[number], string>> = {
-  tell: "frame plus an accent flash and tint", hurt: "frame plus a white flash and a lean", stun: "frame plus a wobble", dead: "frame, then fade",
+  tell: "frame plus an accent flash and tint", hurt: "frame plus a hit flash (white, or warm on pale art; partial with an outline on a large body) and a lean", stun: "frame plus a wobble", dead: "frame, then fade",
   hidden: "not drawn", spawn: "pop-in", attack: "frame plus a lunge", move: "frames or a bob",
 };
 const ANIM_ROWS: Row[] = [
@@ -459,7 +459,7 @@ const WIDGETS = "ui/play/Widgets.tsx";
 const FIRST_PERSON_EDGE = (what: string) => S(VM, /statusEdge\(pe\.flags, isStunned\(pe\)/, `${what} on the body in the overhead and chase cameras; in first person, where the body is hidden, a soft tint at the screen edge (viewmodel.ts statusEdge)`);
 /** A status look on a body: the same site in both entity layers. */
 const STATUS = (flag: "Burning" | "Chilled" | "Poisoned" | "Enraged", note: string) => ENT(new RegExp(`if \\(e\\.flags & Flag\\.${flag}\\) tint = mix\\(`), note);
-const HURT_FLASH = ENT(/let fl = e\.hurtT >= 0 && e\.hurtT < 9/, "a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event");
+const HURT_FLASH = ENT(/hitFlash\(\{ share, luma[^)]*flashStep\(g\.memo, e\.hurtT/, "a flash after a hit (assets/hitFlash.ts: full and white on a small body, a brief partial tint and an outline on a large one, warm on pale art, not re-armed to full by rapid hits, at most three rises a second on a body above the small share) and a squash (onHit); sparks come from the hit event");
 const TELL_LOOK = ENT(/if \(e\.anim === "tell"\) tint = mix\(/, "the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs");
 const STUN_LOOK = ENT(/const stunned = \w+ && isStunned\(e\)/, "the body wobbles under circling stars (assets/stateLook.ts isStunned)");
 const OBJ_STANDIN = (note: string) => ENT(/objectStandIn\(objType, e\.anim/, note);

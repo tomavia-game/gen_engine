@@ -781,6 +781,21 @@ On 8069f0dc (the stream's work merged with the Milestone 1 tree 065061ef):
 
 Where the acceptance stands: the regression test and write-up (Bit Bounce) are there; the per-fixture table and verify time are in "Measured" and "The hard floor and the steering's cost"; the acceptance run passes. **Row 6.2 (a recorded real-player win on the fixed Bit Bounce) is not met**: 0 wins in 46 scripted tries on the build with the charge fix, measured before the body-width, fan-gap and stalk-distance floors; not run again since. The live republish and a person's session after the deploy are the next evidence.
 
+### After the second independent read of the Milestone 2 tip (22:38 UTC): what waits for after round C
+
+Fixed tonight (see the commits after 49173a4b): every cut path ships no numbers a complete measure found too hard and nothing harder than written; easeAfterLoss when its re-measure is still hard; the open-world pass's unmeasured and aborted bosses; the open-world line's four false sentences; the clause "made easier than written" when the loss was at the steered numbers.
+
+On the list after round C, with the reader's numbers in docs/feedback/reviews/m2-difficulty-tip2.md:
+- the creator's line repeats a clause when the playthrough was skipped and a boss was only partly tested, and can carry two "but"s;
+- the web mock's line (apps/web/lib/mockApi.ts) drops "and finished in about M minutes" and says "finished it.", which the engine never writes; the stand-ins have no open-world line;
+- neverHarder (pipeline rebalance.ts) treats lower as easier for every key: restrict it to the keys it knows (`<boss>.hp`, `.damage`, `.minions`, `<enemy>.damage`) and keep the published value for any other, with tests for a key absent from the published game and above x1 in the fresh one, a rising enemy or region key, and an open world;
+- the idle rule should also cover an awake boss the player never hurt for the whole cap (human/fight.ts);
+- the open-world replay is not bounded by the job clock, and its skip message;
+- the regional stage keeps an aborted search's last measurement labelled "ok";
+- floor_hard and the tries window (queen_munch at relaxed): a question for the integration lead.
+
+Callers that run the open-world pass with no job clock, so it stops only at its own 200 s limit: packages/evals/src/suites/elements/index.ts:149 (stream A told), pipeline scripts elements.ts:393, replay.ts:117, ladder-debug.ts:28 and 33, and verify scripts acceptance.ts, econ-probe.ts, human-cost.ts, human-table.ts. Scripts are run by hand; the eval suite should pass `human: { open: false }` or a clock.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
@@ -1056,8 +1071,21 @@ Test: `human/arena.test.ts` (fixture `human/fixtures/scarecrow-arena.json`). It 
 - Each multiplier is then clamped to `HUMAN_STEER`. With the damage already at its floor, the health step is x0.7.
 - If the step moves nothing, the floors are written.
 
-The verdict stays unproven, and the issue and the creator's line say "<Boss> was too hard in our last test, so we made it easier again; we ran out of time to test that version." A stall (an easing that changed nothing) keeps its numbers and is named as not fully tested. The open pass gets the same numbers through `steerHumanBoss`. Its issue text and line are unchanged here, because open/human.ts belongs to another worker now. Test: `human/purse.test.ts`.
+The verdict stays unproven, and the issue and the creator's line say "<Boss> was too hard in our last test, so we made it easier again; we ran out of time to test that version." Since r6 this holds after any cut, an idle round and a stall included: the next easier step ships untested, no harder than written on either axis, and the sentence gives the true reason (an idle cut names the cut round's count of seeds that never reached the fight; a stall says the easing changed nothing). A whole playthrough lost at a boss whose re-measure is still too hard ships one more easier step, untested, and says so (`human/cuts.test.ts`). The open pass gets the same numbers through `steerHumanBoss`; open/human.ts was changed too (it caps and words its untested results; see the second-read section below). Test: `human/purse.test.ts`.
 
 **A region the test player found too hard (integration ruling 4).** The creator's line now names such a region next to the boss sentence ("that player fell 4 times in the Pendulum Shaft"). Only the line part is done. The bot's per-region record (`run.regions`: seconds, damage, deaths) counts deaths without their cause. Telling a fall from a jump apart from a fall to an enemy would mean a new field in that record. The record is part of `run.result`, which `human/legacy.test.ts` hashes, so it is not a few lines.
 
 What "eased" does and does not address: `human.region_hard` lowers the damage of the region's enemies (`<enemy>.damage`, not below 0.35, once per run, not played again). That addresses falls to enemies only. Falls from jumps are not addressed, and the issue says so. The jump the person keeps missing has its own finding, `human.jump_tight`.
+
+The "eased from the first playthrough" sentence was taken out of the creator's line in r6: no caller reaches it (with the human stage on the balance stage writes no boss keys, and a stored balance comes only through `VerifyOptions.keep`, whose one caller `verifyKeeping` nothing outside tests calls).
+
+### Second read on the hand-in (docs/feedback/reviews/m2-difficulty-tip3.md)
+
+- **B-1.** `unprovenNoHarder` (human/stage.ts) now clamps every unproven result to at most x1 on both axes, keeping lower numbers, not only `untested` and `measuredHard` ones: a hard probe's step to health x2.5 whose measurement the purse cut no longer ships.
+- **M-1.** `steerHumanBoss` (human/judge.ts) ships the last complete measurement when it came out ok or trivial and the best so far was too hard, whatever ended the search; `hardFrom` keeps the too-hard numbers, and the stage's sentence (`whereStopped`) says the shipped numbers were eased from them and that nothing between the two was tried.
+- **M-2.** The open pass caps every unproven result at x1 on both axes (the mid bot's balance can be above x1, and a hard probe can raise health), keeping what was eased.
+- **M-3.** In the open pass the clock passing after a complete measurement no longer makes the boss "unmeasured": an in-window result keeps its numbers, and the next step after a too-hard one ships untested and is said so ("the clock ended the search"). A boss the clock stopped mid-fight before any seed finished is said to have been fought (`HumanLineContext.fought`), never "had no time to fight".
+- **m-2.** A re-measure after a lost playthrough replaces the search's untested sentence for that boss (`dropUntested`): one sentence per boss.
+- **m-3.** When the next easier step moves nothing (adds at their floor, no damage of the boss's own), one easing step on damage (else health) ships, not the floors.
+- Not done, with reasons: m-1 (a loss re-measure still too hard at both floors) changes how a floor proof is reported, which is the floor_hard work the lead deferred; m-4 is latent (`keep` has no production caller). Also seen and left: a search whose step moves nothing ends with no cut and can return "hard" above the floors (judge.ts, the `s.hpMul === 1 && s.dmgMul === 1 && s.addsMul === 1` break); reported, not changed in this round.
+- Tests (each fails without its fix): `human/cuts.test.ts` (B-1, M-1 twice, m-2, m-3) and `open/human.cut.test.ts` (M-2 twice, M-3 twice, and the clock-abort test updated for M-3).

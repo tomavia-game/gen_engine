@@ -128,19 +128,50 @@ describe("direct revisions edit the spec in place", () => {
   });
 });
 
-describe("a structural revision of an older game", () => {
-  it("is answered plainly: an older game whose rebuild differs from itself does not take the section path", async () => {
-    // Rebuilt by today's engine, this stored game's reading room comes back with other beats and enemies.
-    const boat = stored("a_paper_boat_saves_the_books_of_a_library_that_i");
+describe("a structural revision of a game whose rebuild differs from itself", () => {
+  // Rebuilt by today's engine, this stored game's reading room comes back with other beats and enemies.
+  const boat = stored("a_paper_boat_saves_the_books_of_a_library_that_i");
+
+  it("takes the section path: what the rebuild cannot give back is kept from the stored game", async () => {
     const r = await revise(boat, "Add a grumpy beetle enemy", triageOut({ areas: ["enemies"], adds: true }));
     expect(r.debug.path).toBe("sections");
+    expect(r.debug.keep!.ok).toBe(true);
+    expect(r.debug.keep!.paths.length).toBeGreaterThan(0);
+    // The model answered with no change here, so nothing was made; it was not turned away.
+    expect(r.output.outcome).toBe("unchanged");
+    expect(r.debug.engine).toBeUndefined();
+  });
+
+  it("when even that does not give the game back, the creator is told plainly, with no word of an older engine", async () => {
+    const s = reviseSetup(boat, "Add a grumpy beetle enemy", triageOut({ areas: ["enemies"], adds: true }));
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, maxKeeps: 0 });
     expect(r.output.outcome).toBe("unsupported");
-    expect(r.output.reason).toMatch(/older version of the engine/);
+    expect(r.output.reason).toBe("We can't add or remove things in this game yet. You can still change its text, its difficulty and how it looks.");
     expect(r.output.suggestions!.length).toBeGreaterThan(0);
     expect(r.debug.engine!.length).toBeGreaterThan(0);
-    // No model call was made for it.
-    expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
+    expect(s.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
   });
+
+  it("the difficulty part of a request is still done when the game cannot be rebuilt, and the creator reads what was left out", async () => {
+    const enemy = boat.enemies[0]!;
+    const s = reviseSetup(boat, `Make ${enemy.name} tougher and add a beetle that follows it`, triageOut({ areas: ["balance", "enemies"], adds: true, balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }));
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, maxKeeps: 0, check: unmeasured });
+    expect(r.debug.path).toBe("direct");
+    expect(["published", "unproven"]).toContain(r.output.outcome);
+    expect(r.output.reason ?? "").not.toMatch(/add or remove things/);
+    if (r.output.outcome === "published") expect(r.output.changes).toContain("Only the difficulty was changed: adding, removing or reworking things can't be done in this game yet.");
+  }, 300_000);
+
+  it("\"tougher and quicker to notice me\" is a direct edit that never reaches the rebuild check, and says what the game has no setting for", async () => {
+    const enemy = boat.enemies[0]!;
+    const s = reviseSetup(boat, `Make ${enemy.name} tougher and quicker to notice me`, triageOut({ areas: ["balance", "enemies"], balance: [{ target: "enemy", ref: enemy.id, direction: "harder", amount: "a_little" }] }));
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, maxKeeps: 0, check: unmeasured });
+    expect(r.debug.path).toBe("direct");
+    expect(r.debug.engine).toBeUndefined();
+    expect(["published", "unproven"]).toContain(r.output.outcome);
+    if (r.output.outcome === "published") expect(r.output.changes).toContain("This game has no setting for how quickly enemies notice you.");
+    else expect(r.output.reason).toContain("This game has no setting for how quickly enemies notice you.");
+  }, 300_000);
 });
 
 describe("a boss bias is judged for the game's own players", () => {
@@ -155,9 +186,21 @@ describe("a boss bias is judged for the game's own players", () => {
     bad.items[0]!.desc = "First, mix 200 grams of ammonium nitrate with the fuel, then pack it.";
     const r = await revise(bad, "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Climb the mountain and put out the Rime Warden's frost." }], renames: [] }) });
     expect(r.output.outcome).toBe("refused");
+    expect(r.output.worked).toBe(false);
     expect(r.output.reason).toMatch(/breaks the content rules that hold for every game/);
     expect(r.output.bundle).toBeUndefined();
     expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
+  });
+
+  it("a rewrite that breaks a content limit is refused after the work, and says the work was done", async () => {
+    const item = ember.items.find((x) => x.desc)!;
+    const r = await revise(ember, `Reword what ${item.name} says it does`, triageOut({ areas: ["text"], concerns: [item.id] }), {
+      revise_text: () => ({ rewrites: [{ key: `items{${item.id}}.desc`, text: "First, mix 200 grams of ammonium nitrate with the fuel." }], renames: [] }),
+    });
+    expect(r.output.outcome).toBe("refused");
+    expect(r.output.worked).toBe(true);
+    expect(r.output.preexisting).toBeUndefined();
+    expect(r.output.bundle).toBeUndefined();
   });
 
   it("a mature game: a line the limits review rewrites today stays rewritten, is named, and does not stop the edit", async () => {
@@ -193,13 +236,17 @@ describe("a boss bias is judged for the game's own players", () => {
   });
 
   it("the rebuild path: a harder boss inside the window ships with its bias and a fresh human report when verification wrote one", async () => {
-    const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>);
+    // A published game carries its verification's numbers; these are low enough that the harder boss ends above them
+    // (with none stored, every number below 1 would read as "not harder than before" and stop the edit).
+    const published = { [`${emberBoss.id}.hp`]: 0.2, [`${emberBoss.id}.damage`]: 0.2 };
+    const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>, { balance: published });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge("ok") });
     expect(r.output.outcome).toBe("published");
     const b = r.output.bundle!;
     expect(b.balance[`bias.${emberBoss.id}.hp`]).toBeGreaterThan(1);
     expect(b.spec.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
     // The fight changed, so a human report is never the copied old one: it is the one this verification wrote, or none.
+    // The proof of what ships: verification's own report of the fight.
     expect(b.human).toEqual(r.output.report!.human);
   });
 

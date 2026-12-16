@@ -272,7 +272,7 @@ export function Hud(props: HudProps): ReactElement {
 
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
-    sound, store, project: props.project, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
+    sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
     controls: props.controls,
   };

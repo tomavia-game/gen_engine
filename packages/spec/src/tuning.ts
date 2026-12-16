@@ -92,6 +92,15 @@ export const TOP = {
    */
   dashCooldown: 0.7,
   sprintMul: 1.45,
+  /**
+   * #139: while a conversation is open, the top-view player steps back to this distance (tiles, centre to
+   * centre) from the person they talk to, at `npcPush` tiles a second, so the two figures never merge. Walking
+   * is untouched (an NPC never blocks a door, a pickup or a bot's path). Regional games: 0 (off: they play
+   * exactly as before); open worlds: `npcSpaceOpen`.
+   */
+  npcSpace: 0,
+  npcSpaceOpen: 0.95,
+  npcPush: 4,
   hurtInvuln: 0.8,
   /**
    * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
@@ -526,6 +535,26 @@ export const CLOCK = {
 /** Vehicles and mounts (S2). Speeds in tiles per second. */
 export const VEHICLE = {
   topSpeed: [10, 13, 16, 20, 25],
+  /**
+   * #131: while the player drives it, a vehicle that drives on land tops out at least this multiple of the
+   * game's on-foot sprint speed (TOP.moveSpeed by the player's speed tier times TOP.sprintMul), so taking a
+   * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
+   * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
+   * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
+   * Built at 1.5 and tested (sim open/vehicles/floor.test.ts) but shipped OFF (0, no floor, as before the rule):
+   * with it on the stored game flesh-b "frozen island" (seed 24991) loses the story mission "The Starglass Key"
+   * in the bot's chained run (riding the tamed husky it makes no headway at 47.3,81.4). Switch on only with the
+   * replay gate's compare line.
+   */
+  minOverSprint: 0,
+  /**
+   * A vehicle a mission or a job gives is parked at least this many tiles (edge to edge) from a doorway when the
+   * lanes near offer such a spot, so the player can walk up to it and get in without being taken indoors.
+   * Built at 2 and tested (sim open/vehicles/doorpark.test.ts) but shipped OFF (0: the nearest free lane spot, as
+   * before the rule): with it on the stored round A courier city (seed 1321390350) loses the stealth escort
+   * "Nell's Way Out" (seen by security after a retry). Switch on only with the replay gate's compare line.
+   */
+  doorClear: 0,
   /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
@@ -1232,3 +1261,9 @@ export function blockHits(hardness: number, blockTier: number, toolTier: number,
   const power = BLOCKS.power[Math.max(0, Math.min(5, Math.round(toolTier)))]! * (rightTool ? 1 : BLOCKS.wrongTool);
   return Math.max(1, Math.ceil(tier(BLOCKS.hits, hardness) / power));
 }
+
+/**
+ * Weapon kinds that are thrown: their ammo is the things carried (bottles, bombs), one a throw, with no magazine.
+ * The one list for the simulation (open/crime/arsenal.ts) and the HUD's ammo line (runtime ui/open/ammo.ts).
+ */
+export const THROWN_WEAPON_KINDS: readonly string[] = ["thrown_bomb", "boomerang"];

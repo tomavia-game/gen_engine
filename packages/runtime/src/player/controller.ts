@@ -485,6 +485,9 @@ export class PlayerController {
     return { x: ok ? x : 0, y: ok ? y : 0, visible: ok && x >= 0 && x <= w && y >= 0 && y <= h };
   };
 
+  /** The drawn top of an entity through the active renderer (`HudProps.drawnTop`), null when it does not say. */
+  drawnTop = (entity: number): number | null => this.renderer?.drawnTop?.(entity) ?? null;
+
   private applySize = (): void => {
     const r = this.host.getBoundingClientRect();
     const c = this.canvas.getBoundingClientRect();

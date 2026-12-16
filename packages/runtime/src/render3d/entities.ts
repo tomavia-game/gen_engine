@@ -26,6 +26,16 @@ import { fadeAlpha } from "./billboard";
 import { viewFacing } from "./facing";
 import { isStunned, itemIconRef, objectStandIn } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "./open/smooth";
+import { flashMemo, flashStep, hitFlash, sizeK, tintedLuma } from "../assets/hitFlash";
+import { tellWave } from "../assets/tellPulse";
+import { uvLuma } from "../assets/spriteLuma";
+
+/**
+ * #142: the view area (tiles) a body's card is measured against for the hurt flash's size rule:
+ * the overhead diorama shows about 24 by 13.5 tiles. Chase and first person bring a body much
+ * closer, so the same card fills more of the screen there.
+ */
+const VIEW_TILES2 = 24 * 13.5;
 
 /**
  * F1: how the camera sees the entities this frame. Overhead (R1) is the default; chase
@@ -167,6 +177,11 @@ class Ent {
   e: EntityView | null = null;
   /** Last drawn height in tiles (for bars, markers, hit sparks). */
   hT = 1.4;
+  /** Hurt flash memory and the art's mean luminance (assets/hitFlash.ts). */
+  memo = flashMemo();
+  luma = 0.5;
+  lumaKey = "";
+  share = 0;
   x = 0; y = 0; z = 0;
 
   constructor(readonly id: number, geo: THREE.BufferGeometry, env: EntEnv, readonly group: THREE.Group) {
@@ -544,18 +559,38 @@ export class Entities3 {
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
     if (sneak) tint = mix(tint, 0x2a2c3a, 0.35);
-    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * tellWave(this.time));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     const lm = g.mat as THREE.MeshLambertMaterial;
     lm.color.set(tint);
-    let fl = e.hurtT >= 0 && e.hurtT < 9 ? 1 - e.hurtT / 9 : 0;
-    g.u.uFlashColor.value.set(0xffffff);
-    if (e.anim === "tell") {
-      fl = Math.max(fl, 0.18 + 0.18 * Math.sin(this.time * 24));
-      if (e.hurtT < 0 || e.hurtT >= 9) g.u.uFlashColor.value.set(lighten(hex(env.palette.accent), 0.4));
+    // Hurt flash (assets/hitFlash.ts, #142): the card mixes toward the flash colour, capped and
+    // shortened for a body that fills much of the view, warm instead of white on pale art.
+    const share = ((hh * ww) / VIEW_TILES2) * (this.view.mode === "overhead" ? 1 : 3);
+    g.share = share;
+    const lk = `${f.tex.uuid}|${f.uv.x},${f.uv.y}|${tint}`;
+    if (g.lumaKey !== lk) {
+      const m = uvLuma(f.tex.image, f.uv);
+      if (m !== null) (g.luma = tintedLuma(m, tint)), (g.lumaKey = lk);
     }
-    if (so) fl = Math.max(fl, so.lit);
-    g.u.uFlash.value = fl * 0.85;
+    const hf = hitFlash({ share, luma: g.luma, ...flashStep(g.memo, e.hurtT, this.time, share) });
+    // The hurt flash is drawn at 0.95 of its strength (#142); the telegraph pulse and a lit
+    // object's glow keep the 0.85 they had before it, so the whole-body pulse got no stronger.
+    let fl = hf.strength, scale = 0.95;
+    g.u.uFlashColor.value.set(hf.color);
+    if (e.anim === "tell") {
+      const tf = 0.18 + 0.18 * tellWave(this.time);
+      if (tf > fl) {
+        fl = tf;
+        scale = 0.85;
+        g.u.uFlashColor.value.set(lighten(hex(env.palette.accent), 0.4));
+      }
+    }
+    if (so && so.lit > fl) {
+      fl = so.lit;
+      scale = 0.85;
+      g.u.uFlashColor.value.set(0xffffff);
+    }
+    g.u.uFlash.value = fl * scale;
     let a = 1;
     if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
@@ -786,7 +821,9 @@ export class Entities3 {
     const k = t < 0.25 ? 1.012 : 0.93;
     g.mesh.scale.set(g.mesh.scale.x * k, g.mesh.scale.y * k, 1);
     this.setAlpha(g, 1 - t);
-    g.u.uFlash.value = t < 0.3 ? 1 : 1 - t;
+    g.u.uFlashColor.value.set(0xffffff);
+    // A large body's death pop stays a partial flash too (#142).
+    g.u.uFlash.value = (t < 0.3 ? 1 : 1 - t) * (1 - 0.55 * sizeK(g.share));
     if (g.aura) g.aura.visible = false;
     if (g.bar) g.bar.mesh.visible = false;
     if (g.marker) g.marker.mesh.visible = false;

@@ -19,6 +19,8 @@ export function decompile(spec: GameSpec): {
   axes: Axes; brief: BriefOut; skeleton: SkeletonOut; narrative: NarrativeOut; encounters: EncountersOut; tables: TablesOut;
   /** Open-world sections; absent for every other game. */
   open?: OpenSections;
+  /** The game's simulation version (meta.sim, 1 when absent): compile rebuilds it with this one (compile/sim.ts). */
+  sim: number;
 } {
   const open = decompileOpen(spec);
   const axes: Axes = {
@@ -102,7 +104,7 @@ export function decompile(spec: GameSpec): {
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
-  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}) };
+  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}), sim: spec.meta.sim ?? 1 };
 }
 
 /**

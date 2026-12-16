@@ -1,0 +1,562 @@
+[
+  {
+    "number": 35,
+    "seen_add": "drowned-archive-b (fixed)",
+    "comment": "Round B, `drowned-archive` (game `ecdsffnywgtx937j`, same prompt as round A): fixed for this game. No conversation carries `advance_quest`; in the real player talking to Mara moves the main quest one stage, to Pell (`docs/study/2026-12-14-b/data/drowned-archive/live/009-quest_advanced.webp`), and every winning bot run fights the Ink Warden (`botplay.md`).",
+    "posted": true
+  },
+  {
+    "number": 54,
+    "seen_add": "drowned-archive-b (fixed)",
+    "comment": "Round B, `drowned-archive`: the build played the Ink Warden (its playtest sentence: \"our average player beat Ink Warden on the first try\") and the study's bots fight it in every run: first try at high skill on all three seeds, a second try at mid on two of three, the low bot loses on two. Fixed for this game.",
+    "posted": true
+  },
+  {
+    "number": 67,
+    "seen_add": "drowned-archive-b (fixed)",
+    "comment": "Round B, `drowned-archive`: no ladder step ran (only `seed+1`), and the locks are in the world: brass-key doors `hall_door` and `raft_door`, the Vault Key door, a plate-held door and a switch-held door, and ability gates for light and swim. The keys open things. Fixed for this game.",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive` (`botplay.md`): every death in the Deep Vault shows the game's lose text \"The Ink Warden overwhelmed you. Bomb the inkwell pylons when its shield is up...\", also when a Seal Knight or an Ink Lurker in an ordinary combat room did it (5 such deaths over 9 runs, e.g. play seed, low, 3:03, Seal Knight, combat room at 86.2,5.9). In the Drowned Stacks the same kind of death gets the right card (\"An Ink Lurker knocked you down in the Drowned Stacks...\").",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: Lantern Oil \"Bought at Tolly's Lamp Shop after Pell returns\" and Cork Boots \"Bought at Tolly's Lamp Shop after Ivo returns\", toasts \"Pell is safe. Tolly now sells Lantern Oil\" and \"Ivo is safe. Tolly now sells Cork Boots\", Pell and Ivo say to buy them from Tolly: both are given straight to the player by rules (`pell_home_stock`, `ivo_home_stock`), and Tolly's stock never changes (Tea Cake, Inkpot Bomb). Choosing the Steel Quill gives it twice (the choice's `give_item` and rule `choice_steel_quill`). Six `flag.unused` warnings shipped (pell_home, ivo_home, dara_home, chose_heart_page, torch_a_lit, torch_b_lit).",
+    "posted": true
+  },
+  {
+    "number": 86,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: the 60-penny sword is gone, but so is the purchase the prompt asked for (\"buy lantern oil and a better quill-sword from the shop in town\"): Tolly sells Tea Cakes (4) and Inkpot Bombs (40); the oil is handed over by a rule and the Steel Quill is one of Pell's two thank-you gifts. Nothing checks that the shop sells what the prompt said to buy.",
+    "posted": true
+  },
+  {
+    "number": 105,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive` (v1, before the creator's edit \"Add more water to the lower floors\" was applied): still 13 water tiles in the Upper Stacks and none in the Drowned Stacks or the Deep Vault (`buildWorld` on seed 361983706). Swimming is a door (`drowned_stacks_door_o1`, gate `ability swim`). The Drowned Stacks banner says \"Ink Lurkers hide in the water\".",
+    "posted": true
+  },
+  {
+    "number": 106,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: the rescues are still `talk` stages. The scribes now say they are going home and set `pell_home`, `ivo_home`, `dara_home`, but nothing reads those flags (shipped `flag.unused` warnings), so nobody appears in Inkwell Town.",
+    "posted": true
+  },
+  {
+    "number": 92,
+    "seen_add": "drowned-archive-b",
+    "comment": "Round B, `drowned-archive`: the build's playtest sentence drops the article: \"our average player beat Ink Warden on the first try\"; the model's stage line \"Defeat the Ink Warden in Warden's Vault\" still drops it before a place name.",
+    "posted": true
+  },
+  {
+    "number": 176,
+    "seen_add": [
+      "drowned-archive-b-06"
+    ],
+    "comment": "**Same defect, measured on the stored game (study worker, drowned-archive-b-06):** the spec itself names the right picture for the hero, `player.look.asset: chr_archive_librarian` (tags \"young human librarian, green cardigan, ink-stained apron, brass lantern...\"), and the title card and dialogue portrait use it; the asset table then gives the play sprite `chr_chef` (Chef Hero), with the librarian only as the third alternate. So the resolver overrode the spec's own named asset for the player slot. In play the hero is a cook in a tall white hat swinging a frying pan.\n\n- Spec `player.look`: tags \"young human librarian, green cardigan, ink-stained apron, brass lantern in one hand, long quill-shaped sword\", `asset: chr_archive_librarian`.\n- `docs/study/2026-12-14-b/data/drowned-archive/assets.json`: `player` = `chr_chef` (Chef Hero), alts `chr_ranger_girl`, `chr_young_mage`, `chr_archive_librarian`; `portrait:player` = `chr_archive_librarian`. Both library assets are playable heroes with idle, walk, jump, attack and hurt frames; the librarian is tagged `caster`, the chef `melee`, and the player's primary weapon is a sword.\n- Frames `live/016-guide.webp`, `live/018-guide.webp` (the chef in the Upper Stacks), `live/002-title.webp` (the librarian on the title card).",
+    "posted": true
+  },
+  {
+    "number": 39,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Pick Your Crew stages 1 and 2 both begin at 36.4 s and stage 3 at 36.8 s; Witness Run stage 1 to 2 in 0.1 s; Bring 3 Med Cases stage 1 to 2 in 0.2 s (`data/ringside-couriers/botplay.md`).",
+    "posted": true
+  },
+  {
+    "number": 40,
+    "seen_add": "ringside-couriers-b (improved)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): improved. The crew choice is reached: a replay of `pick_your_crew.json` ends with `chose_rook` set, and the two endings read it. \"That leader joins you for the finale\" is still only words: both leaders are companions after mission 2 whatever the choice (#50).",
+    "posted": true
+  },
+  {
+    "number": 41,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. `glass_mile -> governors_spire` has `gate: key spire_keycard`, `-> coil_yards` has `gate: flag coil_yards_open`; reach 34,530 tiles closed, 42,224 opened; the map shows \"Locked crossing (opens later)\".",
+    "posted": true
+  },
+  {
+    "number": 42,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The same change request; plan 1 promised \"With your crew companion, you chase the Lockdown Skimmer on hover-bikes across Glass Mile to the Spire Gate\". The shipped Lockdown Run stage 1 is `drive -> spire_gate` with `begin: []`, `fail: []`. Data Car Chase kept its chase.",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The done page lists four missions \"made simpler to be playable\" with their new stage lines; none says the finale's hover-bike chase was removed.",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. \"That leader joins you for the finale\" (no recruit; both leaders follow anyway); the Koi Charm Hunt says \"Find 5 hidden stashes\" and counts 3; Doc Juno's first line says \"Reach Dex's Armory ... Dex gives you a Stun Pistol\", while the mission is to steal a bike at Nix's Loft and the Stun Pistol is Juno's own reward.",
+    "posted": true
+  },
+  {
+    "number": 62,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. The generated Warden Kessler is used for the boss, the NPC and the portrait (flagged \"kind: boss asset for a character slot\", which is the intended reuse).",
+    "posted": true
+  },
+  {
+    "number": 70,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Kessler: \"Warden Kessler waits here at the Governor's Spire. Be ready. Dock Brawlers rush in a line...\"; Doc Juno: \"Talk to Doc Juno at the Night Clinic. That is me, so you are in the right place.\"; Ivo, the antagonist: \"Head on to the Coil Yards next. That is the protocol for couriers like you.\"",
+    "posted": true
+  },
+  {
+    "number": 72,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Doc Juno before and during the finale: \"Catch the Lockdown Skimmer before it reaches the Spire Gate in the Glass Mile\", for a stage that is now a plain drive.",
+    "posted": true
+  },
+  {
+    "number": 74,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Witness Run stage 4: \"Talk to Pell at Skybridge Plaza in the Glass Mile\" after Pell was taken to the Tide Crew Den (bot log at 51.5 s; `inspect.md`).",
+    "posted": true
+  },
+  {
+    "number": 76,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Captain Rook's offer line: \"Defeat 3 Dock Brawlers at the Governor's Spire\", for brawlers at Pier Nine.",
+    "posted": true
+  },
+  {
+    "number": 87,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. Rain Skimmer `veh_hover_bike`, Viper `veh_fb_racing_hover_bike`, Cab Pod `veh_taxi`, Cargo Hauler `veh_delivery_van`, Patrol Cruiser `veh_fb_highway_patrol_car`, Dock Barge `veh_fb_harbour_ferry`; on screen the Rain Skimmer is a hover-bike and the Cab Pod a taxi (`live/009`, `029`, `033`).",
+    "posted": true
+  },
+  {
+    "number": 92,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): a new form. Hauler at Pier Nine stage 4 (`drive heavy -> night_clinic`) reads \"Drive to Night Clinic in Lantern Row. Get in a heavy first.\": the vehicle kind is used as a noun.",
+    "posted": true
+  },
+  {
+    "number": 113,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed. During the plan the timeline shows \"Writing the plan\", \"Writing the story\", \"Revising the plan with your change\", \"Revising the story\" at 8 to 15%.",
+    "posted": true
+  },
+  {
+    "number": 117,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still, larger: `meta.minutes: 40` for `length: standard` (\"about ten to fifteen minutes\"); round A's game had 30.",
+    "posted": true
+  },
+  {
+    "number": 132,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Out of the Night Clinic at 65 s the 3D view is black, HUD only, at 65.0 s and 68.9 s (`live/022`, `023`; doc image `img/ringside-couriers-05-black-after-clinic.webp`).",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Two arrests (160.5 s, 189.8 s), each with \"Busted. You kept your gear.\" and \"You went down. You woke up at ...\" and no card (`live/035`, `045`).",
+    "posted": true
+  },
+  {
+    "number": 140,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The \"Act 1 of 3\" chip over What now (5 times); the title synopsis cut with an ellipsis (`live/002`); \"Rain Skimmer\" cut in the vehicle card (`live/009`).",
+    "posted": true
+  },
+  {
+    "number": 146,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Lantern Row's facades are `tex_fb_facade_old_town_brick`: brick terraces, cobbles and gas lamps by night and by day (`live/007`, `094`). The new title card shows a sci-fi ring with a spire, so the card and the world now differ more.",
+    "posted": true
+  },
+  {
+    "number": 148,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. In the Night Clinic the chase camera shows brick walls and the back of Nix's head for 45 s at a time (`live/052`, `057`–`059`).",
+    "posted": true
+  },
+  {
+    "number": 130,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still, in part. The story's Revolver now comes with a magazine (\"REVOLVER 10/10 | 0\" after Borrowed Truck, `live/037-mission_passed.webp`), but the starting gun is empty (\"0/10 | 0\", `live/005-briefing.webp`). In a ranged game the 10 rounds are gone in the first fight mission (Rye to Pier Six), and the rest is fought with fists: three of the four knockouts in stream C's run (198, 262, 320 s), all by Crane Torpedoes.",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still. Being shot reads \"You fell\" (`live/045-death.webp`: \"You fell / A Crane Torpedo shot you down...\"). The fourth knockout (490.6 s, five hits of 19 at Pier Six) has no cause: only the toast \"You went down. You woke up at Lamp Tavern. You lost 25 Dollars.\"",
+    "posted": true
+  },
+  {
+    "number": 162,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): the same class in a city game. At Pier Six, Knox Varga (the gang's lieutenant) stands beside Nell Vance; the prompts read \"E Talk to Knox Varga / T Talk to Nell Vance\" while the guide's HOW says \"Walk up to Nell Vance and press E\". E opened Knox's dialogue 68 times in 97 s, and the player was knocked out meanwhile (`live/066-periodic.webp`; stream C reports a fix on its branch, e6e3bcfd).",
+    "posted": true
+  },
+  {
+    "number": 51,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still. Tough game; auto-balance shipped `silas_crane.hp x0.68, damage x0.5`; the bots finish all 13 missions with 0 deaths. The real player's 4 knockouts in the first fight come from an empty gun (#130), not from the balance. The three edit prompts (one asks for harder gunmen and boss) were not applied: the game is version 1.",
+    "posted": true
+  },
+  {
+    "number": 73,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still. The finale is \"Clear the Cannery Guards on the Gutting Floor\" then \"Defeat Silas Crane in Crane's Office\"; the bot never sees stage 2 active. Verify now warns `playtest.open_stage_unplayed` for it, and the game ships anyway (#49 class).",
+    "posted": true
+  },
+  {
+    "number": 55,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): the cast is fixed for this game (Patrol Officer, Gang Shooter, Riot Officer, Police Marksman, White Suit Boss). Items and weapons still miss: `item:revolver_item` and `item:submachine_gun_item` = Ray Gun; `weapon:submachine_gun` = the Revolver picture; `weapon:molotov` = Seed Bomb; `item:hunting_rifle_item` = Sniper Rounds (`inspect.md` asset table).",
+    "posted": true
+  },
+  {
+    "number": 140,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still, and a new kind: the \"Act 1 of 3\" chip is drawn over the open dialogue box (`live/011-dialogue.webp`, seen 7 times). Also cut: \"Rusty C...\" in the vehicle card, \"INSIDE LAMP TAVE...\", the tracker's THEN line.",
+    "posted": true
+  },
+  {
+    "number": 143,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still: brown discs over the street at night and in the fog (`live/005-briefing.webp` to `008`, `043` to `055`).",
+    "posted": true
+  },
+  {
+    "number": 163,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): the same in a city: a whole brick row house stands inside the Lamp Tavern's room (`object:safehouse_tallow` = `prop_poi_brick_row_house`, `live/009-building.webp`), and a whole warehouse building inside the Harlan Warehouse, on a lawn floor (`live/058-building.webp`).",
+    "posted": true
+  },
+  {
+    "number": 128,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): still in Bottle Cap Hunt: the HUD chip counts \"Brass Bottle Caps 0 / 6\" while the item text says \"Find all 10\".",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): \"Rye to Pier Six\" says \"Haul 3 Liquor Crates to Pier Six in Gull Wharf\", but it has no delivery stage: the crates are picked up at the tavern door and never delivered (collect, defeat 2 Torpedoes, escape). Nell's tower line says \"Defeat 2 Crane Bruisers in Crane Cannery\" for a fight on the Gull Wharf.",
+    "posted": true
+  },
+  {
+    "number": 95,
+    "seen_add": "cannery-row-b",
+    "comment": "Round B, `cannery-row` (Fog and Rye, game `rpcrzhsdpczbrktn`, round A's prompt again): mostly still: one \"Damn Crane.\" in the whole game; nothing stronger, although 18+ was confirmed and the prompt asks for strong language.",
+    "posted": true
+  },
+  {
+    "number": 35,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch` (game `jxkh2ypzuwx9u2r3`, same prompt): fixed for this game. No talk stage; the first stage is \"Survive 8 waves in Pumpkin Patch\", and stream D's real player played all eight (1 of 8 to 8 of 8) before the boss.",
+    "posted": true
+  },
+  {
+    "number": 68,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: the Stag now has its own region, Stag Hill, reached after wave 8 (\"Reach Stag Hill\", then \"Defeat the Autumn Moon Stag\"); it is no longer live during the waves. It comes after the last wave rather than in it, which the creator's revision asks for.",
+    "posted": true
+  },
+  {
+    "number": 107,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: the boss is now the \"Autumn Moon Stag\", readable and in keeping, and `Job.changes` tells the creator: \"The boss now called \\\"Autumn Moon Stag\\\" was renamed, because the name first written for it belongs to an existing game.\" Fixed for this game (also the rename part of #48).",
+    "posted": true
+  },
+  {
+    "number": 108,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: 8 waves everywhere (tagline, intro, sign, tracker \"Survive 8 waves (n of 8)\", HUD \"WAVE n / 8\"). Fixed for this game.",
+    "posted": true
+  },
+  {
+    "number": 109,
+    "seen_add": "pumpkin-watch-b (fixed)",
+    "comment": "Round B, `pumpkin-watch`: the Sickle Ring comes only from wave 3's rule (banner at 65 s in the real run); no reward chest by the start. Fixed for this game. The Crow Feather Charm, \"Earned at wave 5\", now has no source at all (see #50).",
+    "posted": true
+  },
+  {
+    "number": 69,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: still nothing to defend: no defend objective, nothing attacks the pumpkins, a fall just respawns. The false text is gone (the lose text no longer says the pumpkins went dark; no fake \"smashed a pumpkin\" toast). The creator's second revision asks for exactly this: \"Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.\"",
+    "posted": true
+  },
+  {
+    "number": 125,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch` (stream D's real run): the Stag still goes back to full health on each fall (intro again at 217.0 s and 241.9 s; won on the third life: 15.8, 20.6, 23.7 s). Less harm now: the waves are over before the Stag, so only the boss fight restarts.",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch` (stream D's real run, `docs/study/2026-12-14-b/data/pumpkin-watch/`live/): both falls on Stag Hill end on spike touches (fall 1: the Stag to 12 health, then two spikes; fall 2: the Stag twice, then seven spike touches of 9 in 8 s, each putting the player back at 22.9,32.9 one tile above the spikes), and both cards say \"The Autumn Moon Stag overran you on Stag Hill. Keep moving to dodge its charges, and try again.\"",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: \"Each wave you survive lights a jack-o'-lantern\" (intro, sign, toast after every wave): the eight torch objects in the yard never light; their flags `lantern_1_lit` to `lantern_8_lit` are read by nothing (shipped `flag.unused`, and `stag_portal` is gated on `lantern_8_lit`); the rule only adds a variable and hands over a \"Moon Pumpkin\". The Crow Feather Charm, \"Earned at wave 5 in Pumpkin Patch\", has no source (`item.unobtainable`).",
+    "posted": true
+  },
+  {
+    "number": 116,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: 41 enemies over 8 waves (about 5 a wave); verify `playtest.region_trivial` (the mid bot lost 0% health in 130 s); stream D's real player cleared all eight waves without a fall. At \"standard\" the waves play like \"relaxed\".",
+    "posted": true
+  },
+  {
+    "number": 88,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: Corn Kernel Shot fires `prj_fireball`, the Sickle Ring's projectile is `prj_coin_shot`, the Stag throws `prj_rock`; the Sickle Ring item icon is a soup ladle; the Seed Spitter is an Acorn Beetle and the Rat Burrow a Plague Rat (flagged poor; the library has `enm_burrow_mound`).",
+    "posted": true
+  },
+  {
+    "number": 94,
+    "seen_add": "pumpkin-watch-b",
+    "comment": "Round B, `pumpkin-watch`: \"quick\" (five to eight minutes) asked; the bots finish in 2:29 to 3:02, stream D's real player in 3:57 by the victory card; the build's own sentence says \"about 3 minutes\".",
+    "posted": true
+  },
+  {
+    "number": 52,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still, in a new shape. Shipped balance: the Brass Owl's damage x0.2, every ordinary enemy's damage x1.25 (Tick Beetle, Bolt Turret, Brass Moth, Gear Mite). Every bot death in the boss room (15 over the default and the eight-attempt runs on the play seed) is a Brass Moth or the owl's spike zone, never the owl's own hit. With two boss attempts no skill wins on the play seed; with eight, high wins on the 3rd try and mid on the 6th. The balancer makes the boss softer and the adds that kill harder. Details: `docs/study/2026-12-14-b/clockwork-mouse.md`, section 1.",
+    "posted": true
+  },
+  {
+    "number": 97,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still on other seeds, with a sharper cause. Seed 1 (chimney x 29-31, rows 133-149, the right wall one tile thicker at rows 138-140) and seed 2 (chimney x 2-4, rows 81-92, wall tiles at x 2 on rows 86, 90, 91; the bot stands on that bump, \"the ledge at x 2-3, y 90\") stop every skill with \"no jump route\"; the play seed's chimney has a smooth wall and every bot climbs it. Round A's reconstruction had the same bumps (left wall, rows 44, 45, 47). `checkWorld` passes all three. The shipped world is not affected. `docs/study/2026-12-14-b/clockwork-mouse.md`, section 7.",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): every boss-room death shows the lose text \"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher ...\" although a Brass Moth or the spike zone did it (and there are no Tick Beetles in that room). In the real run one Clock Base death (166.4 s) showed no card at all: the respawn came 5 ticks after the death, which only the page's respawn command does, so most likely the script's key press (not confirmed).",
+    "posted": true
+  },
+  {
+    "number": 55,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): mostly fixed for this game (clockwork hero, brass owl, Throwing Gear, Gear Shot). Still: the Brass Moth is drawn with the Tick Beetle's picture (`enm_windup_beetle` for both, flagged \"shared\"), so two different enemies look the same; Pip, \"a shy cricket\" in the plan, is the Moth Peddler.",
+    "posted": true
+  },
+  {
+    "number": 140,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still. The title screen cuts the synopsis with an ellipsis: \"... defeat the Brass Owl in the Clock Face with…\" (`docs/study/2026-12-14-b/img/clockwork-mouse-01-title.webp`).",
+    "posted": true
+  },
+  {
+    "number": 145,
+    "seen_add": "clockwork-mouse-b",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): still: \"Clock Base: Tick Beetles patrol here. Stomp them.\", \"Gear Works: Bolt Turrets fire on the tick. Find Pip.\" as banner lines under the region name.",
+    "posted": true
+  },
+  {
+    "number": 38,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game. Four places as planned (Clock Base, Gear Works, a 176-tile `side_vertical` Pendulum Shaft with a wall-jump chimney and a ladder, the Clock Face), spikes, saws and lifts; `Job.changes` empty, no ladder step.",
+    "posted": true
+  },
+  {
+    "number": 53,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: nothing was cut. The boss fight is still lost to the minions (see the comment on #52).",
+    "posted": true
+  },
+  {
+    "number": 49,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: static verify 0 errors and 0 warnings, the checklist is met.",
+    "posted": true
+  },
+  {
+    "number": 96,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: the Tick Beetles are placed in Clock Base and the Gear Works, no unused enemy or unobtainable item. A different problem with the collectible is filed as a new finding (the cog quest done by walking).",
+    "posted": true
+  },
+  {
+    "number": 59,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: the `factory` set in every place, with a giant clock face, a great pendulum and gears (`docs/study/2026-12-14-b/img/clockwork-mouse-02-clock-base.webp`, `clockwork-mouse-06-gear-works-clock.webp`).",
+    "posted": true
+  },
+  {
+    "number": 58,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): the library now has what this game lacked in round A: Clockwork Mouse, Brass Clockwork Owl, Clockwork Owlet, Wind-Up Beetle and a clock prop set; the game uses all but the owlet.",
+    "posted": true
+  },
+  {
+    "number": 88,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: the Coil Spring throws the Gear Shot projectile, the weapon icon is the Throwing Gear.",
+    "posted": true
+  },
+  {
+    "number": 118,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed: three different intro lines (the goal, \"Start in Clock Base. Talk to Old Tinker at Tinker's Nook.\", \"Every pendulum and weight moves to the clock's tick ...\").",
+    "posted": true
+  },
+  {
+    "number": 119,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed: the sheet asked no camera, size or feature question for this side-view platformer.",
+    "posted": true
+  },
+  {
+    "number": 124,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed, now hard: the real player fell three times in 286 s before the end of the Gear Works; the bots need the 3rd (high) and 6th (mid) try at the boss.",
+    "posted": true
+  },
+  {
+    "number": 94,
+    "seen_add": "clockwork-mouse-b (fixed)",
+    "comment": "Round B, `clockwork-mouse` (Tick Tock Climb, game `pkui4nxjqzkerj8t`, round A's prompt again): fixed for this game: \"quick\" asked, `meta.minutes` 8, the bots finish in 7:51 to 10:29 with retries, the build says about 7 minutes.",
+    "posted": true
+  },
+  {
+    "number": 34,
+    "seen_add": "ice-shelf-b (fixed, new gap)",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the fix holds for the build. The same prompt and answers built on the first try on Milestone 1 in 365 s for $1.42 (round A: failed after 583 s, $2.12). Pick tiers 1, 2 and 3 are all on the blocks, the mast mission and all ten story missions ship, the bot plays the story in one chain with no death. New gap, filed as study key b-14: the ladder that compiled has no tier-1 tool, and the tier-2 Salvage Pick that opens the Ice Wall is made from 3 Planks + 2 Plant Fibre (`r_wood_pick`), so the act-2 seal is open 14 s into the game; `alignToolLadder` is satisfied by reachability alone.",
+    "posted": true
+  },
+  {
+    "number": 39,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Into Coil Cave stage 1 \"Talk to Gus\" passes 0.2 s after Gus gives the mission; Stalker Watch's \"Talk to Sela\" passes 0.1 s after the stalkers die beside her.",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still for missions. The three \"made simpler\" lines are exactly the shipped stage lists and say nothing of what went. Into Coil Cave lost an escape stage (Mika still says \"Now the serious part: Escape the pursuit, then come find me at my map marker\", the engine's phrase for an escape stage). New: both \"opened\" ways are still shut for the player. Mast Ridge's crossing now has a quest gate on Forge a New Coil (built as a solid door), Storm Peak's exit a quest gate on Raise the Mast; the only real opening is an ungated portal into Storm Peak (study key b-15).",
+    "posted": true
+  },
+  {
+    "number": 49,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): `playtest.open_stage_unplayed` on The Frozen Wreck stage 3 (\"Collect 2 Seal Meat\", met the tick it begins) shipped as a warning; `dropUnplayed` acts only on the error form.",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. \"Pip then follows you\" (Pip is an NPC who never follows; the tame stage picks a Musk Ox); \"Each night gets longer and colder\" (intro and the designer's notebook; nights are fixed, study key b-16); a Coil Crate at Coil Cave holds a Mast Coil while the story says Brann took the parts and a new coil must be forged; Brann's \"You beat me at the mast\" with no fight with Brann; \"cook Seal Meat at camp\" with no cooking step; the Mast Coil is never fitted to the mast; the defeat line says \"Light the Beacon\" and nothing lights one.",
+    "posted": true
+  },
+  {
+    "number": 57,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): Pip, \"small white arctic fox\", is drawn as the Origami Fox (an orange paper fox with a sword) while `crt_arctic_fox` is in the library and used for the arctic fox creature; the Tusk Charger, \"huge brown walrus with long ivory tusks\", is the Rime Boar; the Wild Reindeer mount is the Grey Horse (`veh_grey_horse`, flagged `wrong_kind` by the build's own audit) while the reindeer creature is `crt_reindeer`. Image: `docs/study/2026-12-14-b/img/ice-shelf-02-cast-picks.webp`.",
+    "posted": true
+  },
+  {
+    "number": 61,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): with `43b344bd` live, the one sprite went to the boss (a good generated Night Bear) while the hero stayed the Space Cadet that the job's own audit marks `wrong_kind` (\"a space or alien figure in a game with no space in it\") and the audit's reason line says the hero is first in priority (`job.visuals.base`: needsNewArt 11, madeNewArt 1). See #176, #179.",
+    "posted": true
+  },
+  {
+    "number": 72,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Mika (Into Coil Cave active): \"Escape the pursuit, then come find me at my map marker\" and \"Once we are safe, I will ask you to Take Mika to Camp Clearing\", for an escape stage the ladder dropped; Mika (Forge a New Coil active): \"Defeat 2 Ice Stalkers in the Drift Fields. Current step: Take Mika to Camp Clearing...\" for no such stage.",
+    "posted": true
+  },
+  {
+    "number": 74,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Forge a New Coil stage 5, after Mika is escorted to Camp Clearing: \"Talk to Mika at Coil Cave in the Crevasse Hills\" (`botplay.md` 174 s; the stage text says Camp Clearing).",
+    "posted": true
+  },
+  {
+    "number": 75,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still, three times. Stalker Watch: 3 Ice Stalkers spawn at the Fishing Holes where Sela gives the job and die at 1.1, 1.3 and 1.4 s, so the activity is done in 1.5 s; Holes in the Ice: 2 stalkers in 1 s; Into Coil Cave stage 5: 2 stalkers at Coil Cave, on the player, in 1.1 s.",
+    "posted": true
+  },
+  {
+    "number": 76,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Holes in the Ice's description \"find 3 Seal Meat at Tomas's Sled Shop\" (spawned at the Fishing Holes); Brann \"Find 2 Seal Meat at Tomas's Sled Shop\" (spawned at the Frozen Wreck); Radio Voice \"defeat 3 Ice Spitters at Storm Peak\" (the stage is on Mast Ridge); Sela \"Pip is at the Frozen Wreck\" (Pip stands at the Fishing Holes); the journal page text says Drift Fields for a Wreck Shore hunt.",
+    "posted": true
+  },
+  {
+    "number": 82,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): same shape. A Friend for Fish (\"feed fish to Pip the fox... Pip then follows you\"): the stage is \"Tame an animal\" with an empty ref and the engine picks \"Tame a Musk Ox in the Drift Fields: feed it Snow Berries 2 times\". The creature that fits exists: `arctic_fox`, kind pet, food Raw Arctic Char, in the Drift Fields. Pip is an NPC and never follows.",
+    "posted": true
+  },
+  {
+    "number": 83,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the same with an item the story hands out. The Frozen Wreck stage 3 \"Collect 2 Seal Meat near the Frozen Wreck\" is met the tick it begins: the player still holds the 3 Seal Meat collected for Holes in the Ice (its last stage is a talk that takes nothing) plus more from hunting, 7 at stage 2 (`states/the_frozen_wreck-2.json`); the 2 spawned at the wreck are never needed.",
+    "posted": true
+  },
+  {
+    "number": 102,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. \"I am alone\" became a cast of eight: a shopkeeper and guide, an ice fisher, an informant, a mechanic, a rival, a fox, and Radio Voice, the voice on the radio, standing at the mast as a Goblin Merchant; a monster bear boss ends it.",
+    "posted": true
+  },
+  {
+    "number": 115,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): three false alarms. `world.shop_unaffordable` x9: \"the player never holds more than 0 credits\" while the bot holds 220 credits by mission 4 and 961 in act 3 (mission rewards pay credits); `text.no_verb` on \"Tame an animal\" again; `world.check` seal \"mast_ridge reachable with its gates closed at 111,194\" while the crossing's door at x 113, y 194 to 197 is solid in the sim and neither a flood over the sim's walls nor the bot gets through before Forge a New Coil.",
+    "posted": true
+  },
+  {
+    "number": 117,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. `meta.minutes: 30` for `length: standard` (\"about ten to fifteen minutes\"); the bot's story chain is 14.3 simulated minutes.",
+    "posted": true
+  },
+  {
+    "number": 138,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): same shape. Tomas Hale's `scrap_active`, `walls_offer`, `walls_active` and `holes_offer` are unreachable (verify `dialogue.unreachable_node`): during his first three missions he repeats his first line (\"Gather 4 Driftwoods on Wreck Shore, then 2 more for a Workbench...\").",
+    "posted": true
+  },
+  {
+    "number": 176,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the hero, \"woman in red parka with fur hood, goggles, orange gloves, holding an ice axe\", is drawn in play as the Space Cadet (`chr_space_cadet`, an astronaut with a ray gun; inspect: poor match, the library has `chr_snow_scout` at 15.1 against 1.7), with the Little Viking as her portrait and a red-parka researcher on the title card: three looks for one person. The build's audit marked the sprite `wrong_kind`. Image: `docs/study/2026-12-14-b/img/ice-shelf-01-hero-three-looks.webp`.",
+    "posted": true
+  },
+  {
+    "number": 179,
+    "seen_add": "ice-shelf-b",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): likely the same split. The audit (`job.visuals.base`) marks the hero `wrong_kind`, and the reindeer mount too, but the live asset job kept the Space Cadet and spent its one sprite on the boss.",
+    "posted": true
+  },
+  {
+    "number": 185,
+    "seen_add": "ice-shelf-b (ran)",
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the visual check ran here. `needs_shots` at 13:08:49, upload started 0.7 s later and finished 35.5 s after the ask, status 200; the job was done 5 s later. The done page reports 73 things checked, 26 painted, 47 drawn by the engine.",
+    "posted": true
+  },
+  {
+    "number": 190,
+    "seen_add": "cannery-row-rev1, cannery-row-rev3",
+    "comment": "Round B, Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`, made the same day; doc `docs/study/2026-12-14-b/cannery-row.md`, section Edits): edits 1 and 3 both got \"This game was made with an older version of the engine, so we can't add or remove things in it.\" Edit 1 (job `3eeh8uuyysr9kpwa`, 16.6 s) asked for harder gunmen and boss; edit 3 (job `xt3jwh8vp65m4yza`, 13.8 s, after a published edit made version 2) asked to add a mission burning the gang's stash. Edit 2 between them was made, so the game is not too old to edit. Edit 3 is also close to the game's own Burn the Stills mission, which the page did not mention. Data: `data/cannery-row/revisions.json`, `web/rev1-after.webp`, `web/rev3-after.webp`.",
+    "posted": true
+  },
+  {
+    "number": 191,
+    "seen_add": "cannery-row-rev1",
+    "comment": "Round B, Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`): \"The fights are too easy for a tough game. Make the gang gunmen and the boss hit harder.\" was refused (job `3eeh8uuyysr9kpwa`), and the refusal itself says \"You can still change its text, its difficulty and how it looks\" and suggests \"Make the game or a boss easier or harder.\" The edit panel's examples include \"Make the last boss easier\". The boss's balance stays hp x0.68, damage x0.5 on a game asked to be tough (#51). Data: `data/cannery-row/revisions.json`, `web/rev1-after.webp`.",
+    "posted": true
+  }
+]

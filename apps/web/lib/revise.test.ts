@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { REVISION_LIMITS, type Job } from "@gen/spec";
+import { REVISION_LIMITS, capChangeLines, type Job } from "@gen/spec";
 import { ApiError } from "./api";
 import { clearRunningRevision, getRunningRevision, saveRunningRevision } from "./creator";
 import {
+  attemptsLeft,
+  attemptsLeftText,
+  canAsk,
+  ATTEMPTS_USED_TEXT,
   charCount,
   creatorAreaShown,
   FORM_CLOSED_CODES,
@@ -88,35 +92,67 @@ describe("revise panel: how a revision ends", () => {
     expect(revisionOutcome(job({ status: "failed", revision: { gameId: "g", n: 1 } }))).toBe("failed");
   });
 
-  it("says whether it used one of the edits (design-review-1 ruling 17)", () => {
+  it("says whether it used one of the edits: only a published edit does", () => {
     expect(USED_ONE).toBe("That used one of your edits. Your game is unchanged.");
-
-    for (const outcome of ["unproven", "unchanged"] as const) {
-      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: true, countLine: USED_ONE });
-    }
-    for (const outcome of ["failed", "unsupported", "refused"] as const) {
+    for (const outcome of ["unproven", "unchanged", "failed", "unsupported", "refused"] as const) {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.counted).toBe(false);
     }
+    // The job's own answer wins (an older job that ended under the earlier rule may say it used one).
+    expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome: "unproven", counted: true } }))).toMatchObject({ counted: true, countLine: USED_ONE });
     // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
-    const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven" } }))!;
+    const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } }))!;
     expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
-    expect(unchangedLine(u)).toBe(USED_ONE);
+    expect(unchangedLine(u)).toBe("Your game is unchanged. That edit was not counted: the new version was not published.");
     const f = revisionNotice(job({ status: "failed", error: "The engine can't make that change yet. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unsupported" } }))!;
     expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That edit was not counted: we could not do that kind of change.");
-    // The lead's wording, one reason per way an edit is not counted.
-    const end = (outcome: "unsupported" | "refused" | "failed", superseded = false) =>
-      notCountedLine({ revision: { gameId: "g", n: 1, outcome, ...(superseded ? { superseded: true } : {}) } }, outcome);
-    expect(end("unsupported")).toBe("That edit was not counted: we could not do that kind of change.");
-    expect(end("refused")).toBe("That edit was not counted: it was turned away by the content rules.");
-    expect(end("failed")).toBe("That edit was not counted: something went wrong on our side.");
+  });
+
+  // One true reason per way an edit ends without publishing (code review 6, item 2).
+  const end = (outcome: "unsupported" | "refused" | "failed" | "unchanged" | "unproven", superseded = false) =>
+    notCountedLine({ revision: { gameId: "g", n: 1, outcome, ...(superseded ? { superseded: true } : {}) } }, outcome);
+  for (const [outcome, line] of [
+    ["unsupported", "That edit was not counted: we could not do that kind of change."],
+    ["refused", "That edit was not counted: it was turned away by the content rules."],
+    ["unchanged", "That edit was not counted: we did not find a change to make for that request."],
+    ["unproven", "That edit was not counted: the new version was not published."],
+    ["failed", "That edit was not counted: something went wrong on our side."],
+  ] as const) {
+    it(`a ${outcome} ending says why it was not counted`, () => {
+      expect(end(outcome)).toBe(line);
+      expect(unchangedLine(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))!)).toBe(`Your game is unchanged. ${line}`);
+    });
+  }
+  it("a superseded ending says the game changed meanwhile", () => {
     expect(end("failed", true)).toBe("That edit was not counted: the game was changed somewhere else meanwhile.");
   });
 });
 
 describe("revise panel: what is said before sending", () => {
-  it("says an edit is used, from the shared limit", () => {
-    expect(USES_ONE_EDIT).toBe(`This uses one of your ${REVISION_LIMITS.perGame} edits.`);
-    expect(USES_ONE_EDIT).toBe("This uses one of your 3 edits.");
+  it("says an edit is used only if it is published, from the shared limit", () => {
+    expect(USES_ONE_EDIT).toBe(`If this edit is published it uses one of your ${REVISION_LIMITS.perGame} edits.`);
+    expect(USES_ONE_EDIT).toBe("If this edit is published it uses one of your 3 edits.");
+  });
+
+  // Code review 6, item 6: the page never offers an attempt the server will refuse.
+  it("shows the attempts left once three or fewer remain, and closes the box when none do", () => {
+    const info = (attempts?: number, used = 1) => ({ used, limit: 3, ...(attempts !== undefined ? { attempts, attemptLimit: 9 } : {}) });
+    expect(attemptsLeft(info())).toBeUndefined();
+    expect(attemptsLeftText(info())).toBeUndefined();
+    expect(canAsk(info())).toBe(true);
+    expect(attemptsLeftText(info(5))).toBeUndefined();
+    expect(attemptsLeftText(info(6))).toBe("3 attempts left for this game");
+    expect(attemptsLeftText(info(7))).toBe("2 attempts left for this game");
+    expect(attemptsLeftText(info(8))).toBe("1 attempt left for this game");
+    expect(canAsk(info(8))).toBe(true);
+    expect(attemptsLeft(info(9))).toBe(0);
+    expect(attemptsLeftText(info(9))).toBe(ATTEMPTS_USED_TEXT);
+    expect(ATTEMPTS_USED_TEXT).toBe("This game has had the most edit attempts it allows. Edits that were not published did not use your 3 edits, but every attempt counts toward this limit.");
+    expect(canAsk(info(9))).toBe(false);
+    expect(editsTag(info(9))).toBe("none left");
+    expect(editsTag(info(8))).toBe("2 left");
+    // With every edit used the edits line says it all.
+    expect(attemptsLeftText(info(9, 3))).toBeUndefined();
+    expect(canAsk(info(2, 3))).toBe(false);
   });
 
   it("warns about saved progress only for open worlds, which keep saves", () => {
@@ -151,8 +187,12 @@ describe("revise panel: title and notification", () => {
 describe("revise panel: history", () => {
   it("says how each counted edit ended; an entry without an outcome was published", () => {
     expect(historyOutcomeText({ version: 3 })).toBe("Made version 3.");
+    // An old private draft: the edit changed it, nothing went to the gallery.
+    expect(historyOutcomeText({ version: 0, outcome: "published" })).toBe("Changed your private draft. It is not in the gallery.");
+    expect(revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 0, changes: [] } } as never)!.title).toMatch(/^Your edit is done\. Your draft was changed\. It is still private/);
     expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
-    expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\.$/);
+    // Older entries of unpublished attempts say they did not use an edit (only a published edit does).
+    expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\. This did not use an edit\.$/);
     expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);
   });
 
@@ -235,4 +275,43 @@ describe("checkLine", () => {
     for (const verdict of ["passes", "new_numbers", "repair"]) expect(checkLine({ verdict })).toBeUndefined();
     expect(checkLine(undefined)).toBeUndefined();
   });
+});
+
+describe("the done card's list keeps the longest list the pipeline can make (second review of round C, item 4)", () => {
+  it("nothing of a list of changeLinesMax lines is lost", () => {
+    const always = Array.from({ length: REVISION_LIMITS.changeLinesMax - 1 }, (_, i) => `Never folded ${i}.`);
+    const changes = capChangeLines(Array.from({ length: 30 }, (_, i) => `Ordinary ${i}.`), { always });
+    const n = revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 2, changes } } as never);
+    expect(n!.changes).toEqual(changes);
+    expect(n!.changes[n!.changes.length - 1]).toBe("And 30 more changes.");
+  });
+});
+
+// Third reading of the tip, MUST 3: an edit ends "unproven" for many causes, and the page must name the real one.
+// The reason shown is the pipeline's own sentence for the cause; "our playtest could not finish" is read only
+// when the pipeline says a playtest was lost.
+describe("an unproven edit names its cause", () => {
+  const causes: [string, string, boolean][] = [
+    ["a change outside the request", "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.", false],
+    ["the direction rule", "We could not make the Brass Owl harder: our test player could not get through it any stronger than it is now, so we did not publish it. Your game is unchanged.", false],
+    ["a rewrite that failed", "We could not finish rewriting the game this time. Your game is unchanged. Please try again.", false],
+    ["a compile failure", "That change didn't fit together into a working game, so your game is unchanged.", false],
+    ["a removal the game cannot do without", "We could not remove the Vault Key: the rest of the game needs it to hold together. Your game is unchanged.", false],
+    ["too hard for the game's difficulty", "That would make the fight too hard for the difficulty this game was made for. Ask to change the game's difficulty instead. Your game is unchanged.", false],
+    ["no fit", "We could not make that fight fit the difficulty this game was made for. Your game is unchanged.", false],
+    ["out of time", "We ran out of time checking the new difficulty, so we did not make the change. Your game is unchanged. Please try again.", false],
+    ["a lost playtest", "The new version could not be finished by our playtest: it could not beat the Brass Owl. Your game is unchanged.", true],
+    ["a playtest lost to what was added", "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.", true],
+  ];
+  for (const [cause, reason, playtest] of causes) {
+    it(`${cause}: the pipeline's own sentence is shown, and nothing else claims a playtest`, () => {
+      const n = revisionNotice({ status: "failed", error: reason, revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } } as never)!;
+      const shown = `${n.title} ${n.reason ?? ""} ${unchangedLine(n)}`;
+      // The cause's own words reach the creator (the notice says "Your game is unchanged." once itself).
+      const core = reason.replace(/\s*Your game is unchanged[.;,]?\s*/gi, " ").replace(/\s+/g, " ").trim();
+      expect(shown).toContain(core);
+      expect(/playtest/i.test(shown)).toBe(playtest);
+      expect(unchangedLine(n)).toBe("Your game is unchanged. That edit was not counted: the new version was not published.");
+    });
+  }
 });

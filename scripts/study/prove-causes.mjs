@@ -69,7 +69,9 @@ function parseEntries(text) {
   let fenced = false;
   let area = "";
   let cur = null;
+  let lineNo = 0;
   for (const line of text.split("\n")) {
+    lineNo++;
     if (line.startsWith("```")) fenced = !fenced;
     if (fenced) continue;
     if (line.startsWith("## ")) {
@@ -87,7 +89,10 @@ function parseEntries(text) {
       else if (n) [id, title] = [`(${n[1]})`, n[2]];
       else [id, title] = [h, h];
       const issues = [...id.matchAll(/#(\d+)/g)].map((x) => Number(x[1]));
-      cur = { id, title, area, issues, fields: {}, text: line + "\n" };
+      // The file can hold two entries for one issue (a stream's own copy beside the collected one):
+      // each is proven on its own, the second keyed by its line.
+      if (entries.some((e) => e.id === id)) id = `${id} (line ${lineNo})`;
+      cur = { id, title, area, issues, line: lineNo, fields: {}, text: line + "\n" };
       entries.push(cur);
       continue;
     }
@@ -99,11 +104,11 @@ function parseEntries(text) {
   return entries;
 }
 
-function branchHints(entry) {
+function branchHints(entry, first = "") {
   const found = [];
   // Only the dash form (`-regional`) or the full branch name count, never the bare word.
   const re2 = new RegExp(`(?:claude/dazzling-turing-xmvez6-|(?<=[\\s\`(,;])-)(${STREAMS.join("|")})\\b`, "g");
-  for (const src of [entry.fields.Fix || "", entry.fields.Check || "", entry.text]) {
+  for (const src of [first, entry.fields.Fix || "", entry.fields.Check || "", entry.text]) {
     for (const m of src.matchAll(re2)) if (!found.includes(m[1])) found.push(m[1]);
   }
   return found;
@@ -155,8 +160,8 @@ function testTree(ref) {
 const existsAt = (ref, path) => gitOk(["cat-file", "-e", `${ref}:${path}`]);
 const showAt = (ref, path) => git(["show", `${ref}:${path}`], { encoding: "buffer" });
 
-function refsFor(entry) {
-  const hinted = branchHints(entry).map((s) => STREAM_PREFIX + s);
+function refsFor(entry, first = "") {
+  const hinted = branchHints(entry, first).map((s) => STREAM_PREFIX + s);
   const others = STREAMS.map((s) => STREAM_PREFIX + s).filter((r) => !hinted.includes(r));
   return { hinted, ordered: [REF, ...hinted, ...others].filter((r) => gitOk(["rev-parse", "--verify", "-q", r])) };
 }
@@ -186,11 +191,16 @@ function resolveFile(mention, entry, docPaths, refs, contextBefore) {
 // ---------------------------------------------------------------------------------------------
 // Copying a test onto the base
 
+// A file the harness may copy onto the base: a test file, a file under a testing/, fixtures/ or
+// __fixtures__/ folder, one named testkit or fixture(s), or a data file. A name that merely contains
+// "test" (playtest.ts) is source. Only a test-only file the base lacks is copied; a file the base has
+// keeps the base's copy, and a source file the base lacks is never copied (that is the "needs new
+// code" class: it is recorded as missing).
 const TEST_ONLY = (p) =>
   /\.test\.ts$/.test(p) ||
-  /(^|\/)(fixtures?|__fixtures__|testkit|test|tests|__tests__|testdata)\//.test(p) ||
-  /(^|\/)[^/]*(test|fixture|testkit|testing|mock|fake)[^/]*\.(ts|mjs|js|json)$/i.test(p) ||
-  (/\.(json|jsonl)$/.test(p) && /^docs\//.test(p));
+  /(^|\/)(testing|fixtures|__fixtures__)\//.test(p) ||
+  /(^|\/)(testkit|fixtures?)\.(ts|mts|js|mjs)$/.test(p) ||
+  /\.(json|jsonl|csv|txt|svg|png)$/.test(p);
 
 function importsOf(src) {
   const out = new Set();
@@ -210,8 +220,9 @@ function resolveImport(ref, fromFile, spec) {
   return null;
 }
 
-// Copy `file` from `ref` into the scratch tree, then the test-only files it imports that the base
-// lacks (recursively). Returns what was copied and the source files that are missing on the base.
+// Copy `file` from `ref` into the scratch tree (over the base's copy when it has one), then,
+// recursively, the test-only files it imports that the base lacks. Returns what was copied and the
+// source files the test needs that are missing on the base.
 function stage(scratch, ref, file) {
   const copied = [];
   const missingSource = [];
@@ -227,18 +238,29 @@ function stage(scratch, ref, file) {
     if (!/\.(ts|tsx|mts|js|mjs)$/.test(path)) return;
     for (const spec of importsOf(buf.toString("utf8"))) {
       const onRef = resolveImport(ref, path, spec);
-      const onBase = resolveImport(BASE, path, spec);
-      if (onBase && !(onRef && onRef !== onBase && TEST_ONLY(onRef))) {
-        // Exists on the base: keep the base's version, except a test-only helper, which follows the ref.
-        if (onRef && TEST_ONLY(onRef) && onRef === onBase) visit(onRef);
-        continue;
-      }
+      if (resolveImport(BASE, path, spec)) continue; // the base has it: the base's copy is used
       if (!onRef) continue;
       if (TEST_ONLY(onRef)) visit(onRef);
-      else if (!onBase) missingSource.push(onRef);
+      else missingSource.push(onRef);
     }
   };
   visit(file);
+  // Fixtures read from disk rather than imported: what the ref added under a fixtures/ folder of
+  // the test's package.
+  const pkg = /^(packages\/[^/]+|apps\/[^/]+)\//.exec(file);
+  if (pkg) {
+    let added = [];
+    try {
+      added = git(["diff", "--name-only", "--diff-filter=A", BASE, ref, "--", pkg[1]])
+        .split("\n")
+        .filter((p) => {
+          // Only a fixtures folder beside the test or above it (dynamic/fixtures/ for dynamic/x.test.ts).
+          const m = /^(.*)\/(?:fixtures|__fixtures__)\//.exec(p);
+          return m && !seen.has(p) && (posix.dirname(file) + "/").startsWith(m[1] + "/");
+        });
+    } catch {}
+    for (const p of added) visit(p);
+  }
   return { copied, missingSource: [...new Set(missingSource)] };
 }
 
@@ -391,7 +413,7 @@ async function proveFile(scratch, item) {
   }
   resetWorktree(scratch, BASE);
   const st = stage(scratch, ref, path);
-  stageStudyData(scratch, ref);
+  out.studyData = stageStudyData(scratch, ref);
   out.copied = st.copied;
   out.missingSource = st.missingSource;
   out.onBase = existsAt(BASE, path) ? "modified" : "new";
@@ -400,7 +422,7 @@ async function proveFile(scratch, item) {
   const src = readFileSync(join(scratch, path), "utf8");
   const pats = [];
   for (const n of names) {
-    if (n.kind === "quote") pats.push(n);
+    if (n.kind === "quote" || n.kind === "issue") pats.push(n);
     else if (/^[a-z_]+\.[a-z_]+$/.test(n.text) && !/mutations/.test(path)) continue;
     else if (src.includes(`"${n.text}"`) || src.includes(`'${n.text}'`) || src.includes(n.text + '"') || src.includes(`"${n.text}`)) {
       if (/^[a-z_]+\.[a-z_]+$/.test(n.text) && /mutations/.test(path)) {
@@ -507,10 +529,28 @@ const selected = (json) =>
 // ---------------------------------------------------------------------------------------------
 // Entry plan and verdict
 
-function planEntry(entry, docPaths) {
-  const check = entry.fields.Check || "";
-  const { hinted, ordered } = refsFor(entry);
-  const toks = tokenize(check);
+// A Check line holds the original check and, where a stream added one, a "Base-seam check": a test
+// written to run on the base through code that existed there. The two are proven separately.
+const SEAM = /Base-seam check/;
+const checkPart = (entry, part) => {
+  const c = entry.fields.Check || "";
+  const i = c.search(SEAM);
+  if (part === "check") return i >= 0 ? c.slice(0, i) : c;
+  return i >= 0 ? c.slice(i) : "";
+};
+
+function planEntry(entry, docPaths, part = "check") {
+  const seam = part === "seam";
+  // In a base-seam sentence, parentheses carry what the test showed (error text, counts), not names,
+  // and only full paths name its files (a bare name there points back at the original check).
+  const check = seam ? checkPart(entry, part).replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, "") : checkPart(entry, part);
+  const raw = checkPart(entry, part);
+  const { hinted, ordered } = refsFor(entry, seam ? raw : "");
+  const toks = tokenize(check).filter(
+    (t) =>
+      !seam ||
+      (t.kind === "file" ? t.value.startsWith("packages/") : t.kind !== "mutation" && !(t.kind === "quote" && (/:$/.test(t.value) || /^expected /.test(t.value)))),
+  );
   entry.fullPaths = toks.filter((t) => t.kind === "file" && t.value.startsWith("packages/")).map((t) => t.value);
   const problems = [];
   const files = []; // { path, ref, names: [] }
@@ -521,7 +561,9 @@ function planEntry(entry, docPaths) {
     if (t.kind !== "file") continue;
     const before = check.slice(Math.max(0, t.at - 12), t.at).replace(/`/g, "");
     const res = resolveFile(t.value, entry, docPaths, ordered, before);
-    if (res.note) problems.push(res.note);
+    // A full path on no ref is still a file of the check (reported as missing or not pushed yet).
+    if (!res.paths.length && t.value.startsWith("packages/")) res.paths = [t.value];
+    else if (res.note) problems.push(res.note);
     fileAt[i] = [];
     for (const p of res.paths) {
       const ref = ordered.find((r) => existsAt(r, p));
@@ -562,10 +604,15 @@ function planEntry(entry, docPaths) {
     f.hinted = hinted.includes(best) || best === REF;
     if (best && !f.hinted) problems.push(`\`${f.path}\` taken from ${best.replace(/^origin\//, "")}, which the entry does not name`);
   }
+  // A base-seam test that the sentence names no test of: its tests that carry the entry's issue numbers.
+  if (seam) for (const f of files) if (!f.names.some((n) => n.kind === "quote")) for (const n of entry.issues) f.names.push({ kind: "issue", text: `#${n}` });
+  for (const f of files) if (!f.ref) f.pushed = /to be pushed|when (?:they are )?pushed/.test(raw) ? "not pushed yet" : "on no ref";
   return { files, problems, hinted };
 }
 
-function verdict(files, problems) {
+function verdict(files, problems, part = "check") {
+  if (part === "seam" && !files.length) return "none";
+  if (files.length && files.every((f) => f.result === "not pushed yet")) return "not pushed yet";
   if (!files.length) return problems.some((p) => /no file/.test(p)) ? "named test not found on any ref" : "no test named";
   const runnable = files.filter((f) => f.result !== "skipped");
   const has = (r) => runnable.some((f) => f.result === r);
@@ -584,66 +631,101 @@ function verdict(files, problems) {
 function writeReport(all) {
   const meta = { base: BASE, ref: REF, capSec: CAP, writtenBy: "scripts/study/prove-causes.mjs" };
   writeFileSync(OUT_JSON, JSON.stringify({ ...meta, entries: all }, null, 2) + "\n");
-  const count = {};
-  for (const e of all) count[e.verdict] = (count[e.verdict] || 0) + 1;
+  const tally = (key) => {
+    const c = {};
+    for (const e of all) if (e[key] && e[key] !== "none") c[e[key]] = (c[e[key]] || 0) + 1;
+    return c;
+  };
+  const count = tally("verdict");
+  const seamCount = tally("seamVerdict");
   const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+  const short = (p) => p.replace(/^packages\//, "");
   const L = [];
   L.push("# Proof that the root causes are caught");
   L.push("");
   L.push(
-    `For every entry of [ROOT-CAUSES.md](ROOT-CAUSES.md), the test files its "Check:" line names were taken from the ref that holds the fix (the integration branch \`${REF.replace(/^origin\//, "")}\` when the file is there, else the stream branch), copied alone (with the test-only helpers and the study data under \`docs/study\` they read) onto a clean checkout of the round's base commit \`${BASE}\`, and run there with \`scripts/heavy.sh pnpm vitest run <file> -t <the named tests>\` (cap ${CAP} s per file). Written by \`node scripts/study/prove-causes.mjs\`; the raw results are in [proof.json](proof.json).`,
+    `For every entry of [ROOT-CAUSES.md](ROOT-CAUSES.md), the test files its "Check:" line names were taken from the ref that holds the fix (the integration branch \`${REF.replace(/^origin\//, "")}\` when the file is there with the named tests, else the stream branch), copied onto a clean checkout of the round's base commit \`${BASE}\`, and run there with \`scripts/heavy.sh pnpm vitest run <file> -t <the named tests>\` (cap ${CAP} s per file). Only test files are copied: the test itself, the test-only files it imports that the base lacks (a \`*.test.ts\`, a file under \`testing/\`, \`fixtures/\` or \`__fixtures__/\`, one named testkit or fixture(s), a data file), the files its package added under \`fixtures/\`, and the study's data under \`docs/study\`. A source file the base has keeps the base's copy; a source file the base lacks is never copied and is named as missing. Each row lists what was copied. Where an entry also names a **base-seam check** (a test written to run on the base through code that existed there), it is run the same way and reported in its own column. Written by \`node scripts/study/prove-causes.mjs\`; the raw results are in [proof.json](proof.json).`,
   );
   L.push("");
   L.push("- **fails on the base**: a named test fails there, so the check catches the cause (by assertion unless the row says \"error\").");
   L.push("- **passes on the base**: every named test passes on the old code, so it does not prove the cause.");
   L.push("- **cannot run there**: the test needs code the base lacks (the missing file or symbol is named): weaker proof than a failing assertion.");
-  L.push("- **timed out on the base**, **no test named**, **named test not found on any ref**: as they say.");
+  L.push("- **timed out on the base**, **no test named**, **named test not found on any ref**, **not pushed yet**: as they say.");
   L.push("");
-  L.push("| Result | Entries |");
-  L.push("|---|---|");
-  for (const [k, v] of Object.entries(count).sort((a, b) => b[1] - a[1])) L.push(`| ${k} | ${v} |`);
+  L.push(
+    "The middle class is reported as its own class, not as proof (the lead's ruling, 11:58 UTC): such a test exercises the fixed path; it does not show that the old code had the fault. For the blockers and majors in it, the owning stream adds for Milestone 2 one check through a seam that existed on the base (the cheapest: a verify code on a stored bundle of the study); minors and polish stay in the class. An entry that passes on the base goes back to its stream as not proved. A test that exists only on a stream branch is marked so until it is merged.",
+  );
   L.push("");
+  const proved = all.filter((e) => e.verdict === "fails on the base" || e.seamVerdict === "fails on the base").length;
+  L.push("| Result | Original checks | Base-seam checks |");
+  L.push("|---|---|---|");
+  for (const k of [...new Set([...Object.keys(count), ...Object.keys(seamCount)])].sort((a, b) => (count[b] || 0) - (count[a] || 0)))
+    L.push(`| ${k} | ${count[k] || 0} | ${seamCount[k] || 0} |`);
+  L.push(`| **entries proved by either check** | ${proved} of ${all.length} | |`);
+  L.push("");
+  const twice = all.filter((e) => / \(line \d+\)$/.test(e.id));
+  if (twice.length) {
+    L.push(`**ROOT-CAUSES.md holds two entries for ${twice.length} issues** (each is proven on its own; the second is keyed by its line): ${twice.map((e) => e.id).join(", ")}. The counts above include both.`);
+    L.push("");
+  }
   const pick = (v) => all.filter((e) => e.verdict === v);
   if (pick("passes on the base").length) {
-    L.push("**Passes on the base** (the check does not prove the cause; back to the stream): " + pick("passes on the base").map((e) => e.id).join(", ") + ".");
+    L.push("**Original check passes on the base** (does not prove the cause; back to the stream): " + pick("passes on the base").map((e) => e.id).join(", ") + ".");
+    L.push("");
+  }
+  const seamPasses = all.filter((e) => e.seamVerdict === "passes on the base");
+  if (seamPasses.length) {
+    L.push("**Base-seam check passes on the base**: " + seamPasses.map((e) => e.id).join(", ") + ".");
     L.push("");
   }
   if (pick("cannot run there").length) {
-    L.push("**Cannot run there** (what the base lacks):");
+    L.push("**Original check cannot run there** (what the base lacks; the base-seam result follows where there is one):");
     L.push("");
     for (const e of pick("cannot run there"))
-      L.push(`- ${e.id}: ${[...new Set(e.files.filter((f) => f.result === "cannot run").map((f) => (f.detail || "").replace(/ \(source files missing on the base:.*$/, "")))].join("; ")}`);
+      L.push(
+        `- ${e.id}: ${[...new Set(e.files.filter((f) => f.result === "cannot run").map((f) => (f.detail || "").replace(/ \(source files missing on the base:.*$/, "")))].join("; ")}${e.seamVerdict && e.seamVerdict !== "none" ? `; base-seam check: ${e.seamVerdict}` : ""}`,
+      );
     L.push("");
   }
-  const odd = all.filter((e) => (e.problems || []).length || e.files.some((f) => (f.notFound || []).length || /no named test matched/.test(f.ran || "")));
+  const odd = all.filter((e) => [...(e.files || []), ...(e.seamFiles || [])].some((f) => (f.notFound || []).length || /no named test matched/.test(f.ran || "")) || (e.problems || []).length || (e.seamProblems || []).length);
   if (odd.length) {
     L.push("**Check lines that do not match the tests** (a name not found, an ambiguous or unnamed file, a ref the entry does not name):");
     L.push("");
     for (const e of odd) {
-      const n = [...(e.problems || []), ...e.files.flatMap((f) => (f.notFound || []).map((x) => `no test "${x}" in \`${f.file}\` (${f.ref})`))];
-      L.push(`- ${e.id}: ${n.join("; ")}`);
+      const n = [
+        ...(e.problems || []),
+        ...(e.seamProblems || []).map((x) => `base-seam: ${x}`),
+        ...[...(e.files || []), ...(e.seamFiles || [])].flatMap((f) => (f.notFound || []).map((x) => `no test "${x}" in \`${f.file}\` (${f.ref})`)),
+        ...[...(e.files || []), ...(e.seamFiles || [])].filter((f) => /no named test matched/.test(f.ran || "")).map((f) => `\`${f.file}\` ran whole: no named test matched`),
+      ];
+      L.push(`- ${e.id}: ${[...new Set(n)].join("; ")}`);
     }
     L.push("");
   }
-  L.push("| Entry | Issues | Tests | Result on the base | First failing assertion, or the missing symbol | Tests from |");
-  L.push("|---|---|---|---|---|---|");
-  for (const e of all) {
-    const tests = e.files
+  const testsCell = (files) =>
+    files
       .map((f) => {
         const n = f.result === "skipped" ? "not run (acceptance)" : f.tests ? `${f.failed || 0} failed, ${f.passed || 0} passed` : f.result;
-        return `\`${f.file.replace(/^packages\//, "")}\` (${f.ran === "named" ? "named" : f.ran || ""}; ${n})`;
+        return `\`${short(f.file)}\` (${f.ran === "named" ? "named" : f.ran || ""}${f.ran ? "; " : ""}${n})`;
       })
       .join("<br>");
-    const details = e.files
+  const detailCell = (files) =>
+    files
       .filter((f) => f.result && f.result !== "passes" && f.result !== "skipped")
       .map((f) => {
         const codes = (f.asserted || []).flatMap((a) => a.newCodes || []).filter(isCode);
         return `${f.file.split("/").pop()}: ${f.result}: ${f.detail || ""}${codes.length ? ` [code new to the fix: ${[...new Set(codes)].join(", ")}]` : ""}`;
       })
       .join("<br>");
-    const notes = [...(e.problems || []), ...e.files.flatMap((f) => (f.notFound || []).map((n) => `named test not found in ${f.file.split("/").pop()}: "${n}"`))];
+  L.push("| Entry | Issues | Check: tests | Result on the base | Base-seam check: tests | Base-seam result | First failing assertion, or the missing symbol | Tests from | Copied onto the base |");
+  L.push("|---|---|---|---|---|---|---|---|---|");
+  for (const e of all) {
+    const sf = e.seamFiles || [];
+    const details = [detailCell(e.files), sf.length ? detailCell(sf).split("<br>").filter(Boolean).map((x) => `base-seam ${x}`).join("<br>") : ""].filter(Boolean).join("<br>");
+    const refs = [...new Set([...e.files, ...sf].map((f) => f.ref).filter(Boolean))].join(", ");
+    const copied = (e.copied || []).map(short).join(", ");
     L.push(
-      `| ${cell(e.id)} | ${cell(e.issues.map((n) => "#" + n).join(", "))} | ${tests || "none"} | ${cell(e.verdict)} | ${cell(details)}${notes.length ? `<br>*Check line:* ${cell(notes.join("; "))}` : ""} | ${cell([...new Set(e.files.map((f) => f.ref))].join(", "))} |`,
+      `| ${cell(e.id)} | ${cell(e.issues.map((n) => "#" + n).join(", "))} | ${testsCell(e.files) || "none"} | ${cell(e.verdict)} | ${sf.length ? testsCell(sf) : ""} | ${e.seamVerdict && e.seamVerdict !== "none" ? cell(e.seamVerdict) : ""} | ${cell(details)} | ${cell(refs)} | ${cell(copied)} |`,
     );
   }
   L.push("");
@@ -668,10 +750,14 @@ async function main() {
   }
   if (flag("--plan")) {
     for (const entry of todo) {
-      const { files, problems } = planEntry(entry, docPaths);
       log(`\n${entry.id}: ${entry.title.slice(0, 70)}`);
-      for (const f of files) log(`  ${f.path} @ ${f.ref || "(none)"}${f.names.length ? "\n    " + f.names.map((n) => `${n.kind}:${n.text}`).join("\n    ") : ""}`);
-      for (const p of problems) log(`  ! ${p}`);
+      for (const part of ["check", "seam"]) {
+        if (!checkPart(entry, part)) continue;
+        const { files, problems } = planEntry(entry, docPaths, part);
+        log(` ${part}:`);
+        for (const f of files) log(`  ${f.path} @ ${f.ref || f.pushed}${f.names.length ? "\n    " + f.names.map((n) => `${n.kind}:${n.text}`).join("\n    ") : ""}`);
+        for (const p of problems) log(`  ! ${p}`);
+      }
     }
     return;
   }
@@ -689,26 +775,56 @@ async function main() {
   const order = entries.map((e) => e.id);
   const flush = () => writeReport(order.filter((id) => results.has(id)).map((id) => results.get(id)));
 
-  for (const entry of todo) {
-    log(`\n${entry.id}: ${entry.title.slice(0, 80)}`);
-    const { files, problems } = planEntry(entry, docPaths);
+  const provePart = async (entry, part) => {
+    const { files, problems } = planEntry(entry, docPaths, part);
     const outFiles = [];
     for (const f of files) {
       if (!f.ref) {
-        outFiles.push({ file: f.path, ref: "", result: "not found", detail: "on no ref" });
-        continue;
-      }
-      try {
-        outFiles.push(await proveFile(baseDir, f));
-      } catch (err) {
-        outFiles.push({ file: f.path, ref: f.ref.replace(/^origin\//, ""), result: "cannot run", detail: `script error: ${firstLine(String(err && err.message))}` });
+        outFiles.push({ file: f.path, ref: "", result: f.pushed, detail: f.pushed === "not pushed yet" ? "the entry says it is to be pushed; on no remote branch yet" : "on no ref" });
+      } else {
+        try {
+          outFiles.push(await proveFile(baseDir, f));
+        } catch (err) {
+          outFiles.push({ file: f.path, ref: f.ref.replace(/^origin\//, ""), result: "cannot run", detail: `script error: ${firstLine(String(err && err.message))}` });
+        }
       }
       const last = outFiles[outFiles.length - 1];
       log(`  -> ${last.result}${last.detail ? ": " + last.detail.slice(0, 160) : ""}`);
+      if (last.copied) log(`     copied onto the base: ${last.copied.join(", ")}${last.studyData ? ` (+ ${last.studyData} study data files under docs/study)` : ""}`);
+      if (last.missingSource && last.missingSource.length) log(`     source the base lacks (not copied): ${last.missingSource.join(", ")}`);
     }
-    const v = verdict(outFiles, problems);
-    log(`  = ${v}`);
-    results.set(entry.id, { id: entry.id, issues: entry.issues, title: entry.title, area: entry.area, check: entry.fields.Check || "", verdict: v, problems, files: outFiles, checkedAt: new Date().toISOString() });
+    return { files: outFiles, problems, verdict: verdict(outFiles, problems, part) };
+  };
+
+  for (const entry of todo) {
+    log(`\n${entry.id}: ${entry.title.slice(0, 80)}`);
+    log(` check:`);
+    const orig = await provePart(entry, "check");
+    log(`  = ${orig.verdict}`);
+    let seam = { files: [], problems: [], verdict: "none" };
+    if (checkPart(entry, "seam")) {
+      log(` base-seam check:`);
+      seam = await provePart(entry, "seam");
+      log(`  = base-seam: ${seam.verdict}`);
+    }
+    const copied = [...new Set([...orig.files, ...seam.files].flatMap((f) => f.copied || []))];
+    results.set(entry.id, {
+      id: entry.id,
+      line: entry.line,
+      issues: entry.issues,
+      title: entry.title,
+      area: entry.area,
+      check: checkPart(entry, "check"),
+      seamCheck: checkPart(entry, "seam"),
+      verdict: orig.verdict,
+      seamVerdict: seam.verdict,
+      problems: orig.problems,
+      seamProblems: seam.problems,
+      files: orig.files,
+      seamFiles: seam.files,
+      copied,
+      checkedAt: new Date().toISOString(),
+    });
     flush();
   }
   resetWorktree(baseDir, BASE);
@@ -718,7 +834,7 @@ async function main() {
     ensureWorktree(refDir, REF);
     for (const entry of todo) {
       const e = results.get(entry.id);
-      for (const f of e.files) {
+      for (const f of [...e.files, ...(e.seamFiles || [])]) {
         if (f.ref !== REF.replace(/^origin\//, "") || f.result === "skipped" || !(f.wallSec < 90)) continue;
         const pattern = f.pattern || null;
         log(`fix-check ${f.file}`);

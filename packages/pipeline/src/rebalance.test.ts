@@ -42,6 +42,9 @@ describe("rebalanceBundle", () => {
   it("reverify: ok with the new bundle, the profile's line and the boss's multipliers before and after; creator bias kept", async () => {
     const out = await reverify({ ...shipped(), balance: { ...raw.balance, "bias.metastable.hp": 0.9 } }, {});
     expect(out.ok).toBe(true);
+    // A stored game without a simulation version keeps none: reverify never raises it (compile/sim.ts).
+    expect(raw.spec.meta.sim).toBeUndefined();
+    expect(out.bundle!.spec.meta.sim).toBeUndefined();
     // The fresh numbers carry no health multiplier; the creator's x0.9 goes back on them (rebalance.ts withCreatorBias).
     expect(out.bundle!.balance["metastable.hp"]).toBe(0.9);
     expect(out.bundle!.balance["bias.metastable.hp"]).toBe(0.9);

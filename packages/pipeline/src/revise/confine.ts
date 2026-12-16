@@ -52,7 +52,7 @@ const TEXT_LEAF = /\.(name|title|desc|text|intro|defeat|bark|tagline|synopsis|go
 /** How things look and sound. */
 const LOOK_LEAF = /\.look(\.|$)|\.palette$|^look\.|\.lookTags$|\.tags$/;
 /** Tiers balance moves (balance.ts applyBalanceOps). */
-const BALANCE_LEAF = /^meta\.difficulty$|^(bosses|enemies)\{[^}]+\}\.(toughness|power|aggression)$|^bosses\{[^}]+\}\.phases\[\d+\]\.attacks\[\d+\]\.power$|^regions\{[^}]+\}\.difficulty$/;
+const BALANCE_LEAF = /^meta\.difficulty$|^(bosses|enemies)\{[^}]+\}\.(toughness|power|aggression|speed)$|^bosses\{[^}]+\}\.phases\[\d+\]\.attacks\[\d+\]\.power$|^regions\{[^}]+\}\.difficulty$|^open\.clock\.(dayLength|nights)$|^open\.needs\.(hunger|warmth)$|^open\.wanted\.heat$|^open\.deathCost$/;
 /** Art the asset stage writes, bookkeeping, and a new world seed: never outside a request. */
 const ANY = /\.look\.(asset|hue|tint|scale)$|^look\.titleCard$|^brief(\.|$)|^meta\.seed$|^meta\.(mature|themes)$|^controls(\.|$)/;
 
@@ -81,7 +81,30 @@ export function areasOfPath(path: string): RevisionArea[] | "any" {
   if (/^meta\.(title|tagline|synopsis)$/.test(path)) out.add("text");
   // Auto-balance settles a region's difficulty again when what fights there changed.
   if (/^regions\{[^}]+\}\.difficulty$/.test(path)) out.add("enemies");
+  // The waves of a place are part of that place as much as of what fights there ("make it nine waves" was read as
+  // a change to the place, and refused for touching the enemies).
+  if (/^regions\{[^}]+\}\.waves(\.|$)/.test(path)) out.add("places");
+  // So is the list of who fights in a place: a mission added at a depot puts its guards there (the replay of "add a
+  // mission where I burn the stash at their depot" was refused for it). New kinds of enemy stay under "enemies".
+  if (/^regions\{[^}]+\}\.enemies(\[|\.|$)/.test(path)) out.add("places");
   return out.size ? [...out] : ["places"];
+}
+
+/**
+ * Whether two games play the same: every differing path is a string the simulation only shows (a name, a line
+ * of text, a title) or one only the renderer and the art resolver read (look tags, palettes, the treatment,
+ * music). Nothing a bot's playthrough depends on differs, so the playtests of the game before stand for the
+ * game after. Art fields that follow from the look (`ANY`) are ignored as everywhere in this file.
+ */
+export function playsTheSame(before: GameSpec, after: GameSpec): boolean {
+  return diffById(before, after).every((d) => {
+    // The seed builds the world and a sprite's scale sizes its body: both are read by the simulation.
+    if (/^meta\.seed$|\.look\.scale$/.test(d.path)) return false;
+    if (ANY.test(d.path)) return true;
+    if (BALANCE_LEAF.test(d.path)) return false;
+    const shown = TEXT_LEAF.test(d.path) || LOOK_LEAF.test(d.path) || /^meta\.(title|tagline|synopsis)$/.test(d.path);
+    return shown && (typeof d.before === "string" || d.before === undefined) && (typeof d.after === "string" || d.after === undefined);
+  });
 }
 
 /** Ids the revision added or removed, and names of what it added, removed or renamed (top-level tables, quests by title). */

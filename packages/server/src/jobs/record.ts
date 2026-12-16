@@ -31,6 +31,8 @@ export interface StoredBuildRecord {
   changes?: string[];
   /** The pipeline's record: from PipelineOutput.record, or from a failed run's error detail. */
   pipeline?: BuildRecord;
+  /** A revision job: which edit of the game it was and how it ended (the detail is in pipeline.revision). */
+  revision?: { n: number; outcome: string; counted?: boolean; superseded?: boolean };
   /**
    * The reference library as this job's host saw it (references.ts LibraryLoad: cards stored, handed
    * over, written by this job, published games still without one), or `unread` with an error's class

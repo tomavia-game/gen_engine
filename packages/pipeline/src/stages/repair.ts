@@ -44,6 +44,7 @@ const CREATOR_LINES = [ACCUSATION_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
+import { applyKeep } from "../revise/keep";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
@@ -79,11 +80,14 @@ export interface Built {
  */
 export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode" | "host">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
   const elements = !!run.host && elementsOn(run.host.env);
-  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
+  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}), ...(s.sim !== undefined ? { sim: s.sim } : {}) });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);
   const r = renameProtected(parsed);
+  // A revision's keep list (revise/keep.ts), last: the stored game's values stand against everything a build writes,
+  // the text pass included, wherever the build still gives what the unedited rebuild gave. A new game has no list.
+  if (s.keep?.length) applyKeep(r.spec, s.keep);
   return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
@@ -1308,6 +1312,13 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
 ];
+
+/**
+ * The codes of STORED_SETTLES: conditions a stored game may already have. Verifying a stored game (or an edit of one)
+ * passes the game's own errors with these codes as known (VerifyOptions.known), so they are warnings there and the
+ * playtests still run; every other error, and these same errors in a game being made, still block.
+ */
+export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((x) => x.code));
 
 /**
  * The model-free code fixes a stored open world is brought forward with before it is verified again (rebalance.ts

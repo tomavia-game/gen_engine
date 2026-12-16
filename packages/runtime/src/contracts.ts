@@ -35,6 +35,12 @@ export interface Renderer {
   /** World position under a screen point, for mouse aiming. */
   screenToWorld(sx: number, sy: number): { x: number; y: number };
   worldToScreen(wx: number, wy: number): { x: number; y: number };
+  /**
+   * World y (tiles) of the top of what is drawn for an entity now (its sprite, and its interact marker
+   * when one floats above it), so the HUD's objective pin floats clear of the head whatever the sprite's
+   * height (#209). Null when it is not drawn. Absent on renderers that do not report it.
+   */
+  drawnTop?(entity: number): number | null;
   /** PNG or WebP of the current frame, for the visual check and thumbnails. */
   capture(maxWidth?: number): Promise<Blob>;
   destroy(): void;
@@ -130,6 +136,8 @@ export interface HudProps {
    * either renderer. Absent in harnesses that have no renderer.
    */
   project?(worldX: number, worldY: number): { x: number; y: number; visible: boolean };
+  /** The renderer's `drawnTop`: where the drawn top of a target entity is, for the pin above it. Absent falls back to the collider height. */
+  drawnTop?(entity: number): number | null;
   /** Open world (U1, docs/OPENWORLD.md): the built world, for drawing the minimap and the map screen. */
   world?: BuiltWorld;
   /** Open world: the renderer's camera heading, so the minimap can turn with it (F1: and the mode). */

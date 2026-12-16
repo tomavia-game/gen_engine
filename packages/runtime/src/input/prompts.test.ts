@@ -62,6 +62,21 @@ describe("prompt stack", () => {
     expect(poor.padOptions).toBe(0);
   });
 
+  it("keeps T for the place the guide says to buy with T while a companion stands beside the player (#153)", () => {
+    const moss: NearbyView = { entity: 7, name: "Moss", acts: [{ id: "talk", label: "Talk to Moss" }, { id: "wait", label: "Tell Moss to wait here" }, { id: "dismiss", label: "Part ways with Moss" }] };
+    const loft = { id: "drip_loft", name: "Drip Loft", owned: false, price: 400, income: 0, safehouse: true, x: 0, y: 0, here: true };
+    const s = promptStack(
+      { ...st({ nearby: moss, money: 663, properties: [loft] }, [ent(7, "npc")]), guide: { instruction: "Buy Drip Loft in Lantern Ring for 400 credits.", reason: "", target: null, how: "Stand at its door and press {option} to buy it." } } as unknown as SimState,
+      city,
+    );
+    // The guide's {option} is T: T must buy, and no companion order may sit on it.
+    expect(optionCommand(s, 1)).toEqual({ type: "buy_property", property: "drip_loft" });
+    expect(ctrl(s)).toEqual([["life:talk", "interact"], ["city:buy:drip_loft", "option"], ["life:wait", "option2"], ["life:dismiss", null]]);
+    // A running job's stop ("press {option} on foot to stop the job") keeps T the same way.
+    const job = { job: "cab", name: "Cab Shift", kind: "taxi", instruction: "", target: null, done: 0, earned: 0, timeLeft: -1, state: "running" };
+    expect(optionCommand(promptStack(st({ nearby: moss, job }, [ent(7, "npc")]), city), 1)).toEqual({ type: "job", job: "cab" });
+  });
+
   it("leaves X and Y to the vehicle while driving", () => {
     const job = { job: "cab", name: "Cab Shift", kind: "taxi", instruction: "", target: null, done: 0, earned: 0, timeLeft: -1, state: "running" };
     const s = promptStack(st({ vehicle: { id: 1 }, job, nearby: ped }, [ent(7, "ped")]), city);

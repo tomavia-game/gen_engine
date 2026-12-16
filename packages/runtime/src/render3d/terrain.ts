@@ -239,7 +239,9 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     disposables.push(mask);
   }
   // Ground covers the area plus a skirt beyond it, so the edges of the map never show the void.
-  const M = 14;
+  // A room of an open world (it names a parent) stops at its walls: outside them is the dark
+  // surround the renderer clears to, not floor running to the edge of the screen (stream K).
+  const M = area.parent ? 0 : 14;
   const gx0 = -M, gy0 = -M, GW = W + 2 * M, GH = H + 2 * M;
   const vw = GW + 1;
   const pos = new Float32Array((GW + 1) * (GH + 1) * 3);
@@ -396,8 +398,11 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
   disposables.push(topMat, sideMat);
   if (!natural) {
     const geo = new Geo();
-    // Beyond the area edge the masonry continues, so the map never ends in a cliff of void.
-    extrude(geo, [-SKIRT, -SKIRT, W + SKIRT, H + SKIRT], (x, y) => at(x, y) === Tile.Solid, wallH, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
+    // Beyond the area edge the masonry continues, so the map never ends in a cliff of void; a room
+    // of an open world stops at its own walls instead (seen from above, that plateau read as floor
+    // running on to the screen's edge): outside them is the dark surround (stream K).
+    const S = area.parent ? 0 : SKIRT;
+    extrude(geo, [-S, -S, W + S, H + S], (x, y) => at(x, y) === Tile.Solid, wallH, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
     const g = geo.build();
     const mesh = new THREE.Mesh(g, [topMat, sideMat]);
     mesh.castShadow = mesh.receiveShadow = true;

@@ -14,23 +14,37 @@
  */
 import type { GameBundle, JobCost } from "./api";
 import type { MatureTheme } from "./vocab";
-import type { PipelineHost } from "./pipeline";
+import type { BuildRecord, PipelineHost } from "./pipeline";
 import type { VerifyReport } from "./verify";
+
+/**
+ * The most lines of each never-folded kind a revision's change list can carry (capChangeLines `always`): the
+ * pipeline folds each kind beyond its bound into one line (pipeline revise/fold.ts). Their sum, plus the one fold
+ * line of the ordinary lines, is the longest list the pipeline can produce: REVISION_LIMITS.changeLinesMax.
+ */
+export const REVISION_NEVER_CUT = {
+  alreadyNamed: 3, missing: 3, truth: 3, retuned: 3, balance: 4, keptStrength: 1, settles: 5, notRebuilt: 1, review: 1, map: 1,
+} as const;
+const NEVER_CUT_MAX = Object.values(REVISION_NEVER_CUT).reduce((a, b) => a + b, 0);
 
 /** Limits of revising, shared by the server and the web app. */
 export const REVISION_LIMITS = {
   /**
-   * Edit prompts per game (design-review-1 ruling 17: "max 3 edit prompts per game"). Every
-   * prompt that starts a revision job counts, whatever its outcome (see REVISION_COUNTED),
-   * except one that ends by an engine or provider fault ("failed": refunded) and one the
-   * pipeline turns away before any work ("unsupported", "refused"). A request turned away in
-   * the route (validation, the content check, a revision already running, this limit) never
-   * counts. The count is taken in the route when the job is created (an atomic counter, not
-   * the game record, code-review-1 Major 3 and 5) and given back once when the job ends in a
-   * way that does not count.
+   * Published edits per game. The one rule (the round lead's reading of the owner's "max 3 edit
+   * prompts per game", 2026-12-14, replacing design-review-1 ruling 17): only a revision that ends
+   * "published" uses one of these. Every other ending (refused, unsupported, unchanged, unproven,
+   * failed, superseded) gives its edit back, whatever RevisionOutput.worked, .preexisting or
+   * .uncounted say. A request turned away in the route never takes one. The edit is taken in the
+   * route when the job is created (atomic counters, not the game record, code-review-1 Major 3
+   * and 5) and given back once when the job ends any other way; JobRevision.counted says which.
+   * Attempts are bounded separately by `jobsPerGame` and `attemptsPerDay`.
    */
   perGame: 3,
-  /** Revision jobs that may ever start for one game: three counted and six given back. Then editing the game is reported broken. */
+  /**
+   * Revision jobs (attempts) that may ever start for one game, published or not. Then the route
+   * refuses with `revision_broken`; GET reports them as RevisionInfo.attempts / attemptLimit so the
+   * page never offers an attempt the server will refuse.
+   */
   jobsPerGame: 9,
   /** Longest revision request, in characters. */
   promptChars: 400,
@@ -38,8 +52,42 @@ export const REVISION_LIMITS = {
   attemptsPerDay: 8,
   /** Lines of "what changed" kept per history entry, and their length. */
   changeLines: 8,
+  /**
+   * Hard safety bound on a stored list, which the pipeline's output can never reach past: its never-folded lines
+   * (at most the sum of REVISION_NEVER_CUT, 25) and one "And N more changes." line, or `changeLines` when they are
+   * fewer. The server and the web keep a list up to this; only the pipeline's cap decides what is folded.
+   */
+  changeLinesMax: Math.max(8, NEVER_CUT_MAX + 1) as number,
   changeChars: 200,
 } as const;
+
+/**
+ * Lines of "what changed" as the history keeps them (study 2026-12-14-b, issue #203 and the review of round C, B2).
+ * Two classes of line:
+ * - `always`: what was not done, what the game lacks, the truth gate's corrections, re-balances and balance that
+ *   moved, a map laid out again, settles. They come first and are never folded, even past `changeLines`.
+ * - the ordinary lines (`lines`): fill what is left of `changeLines`; when they do not fit, the last slot says how
+ *   many were left out ("And 3 more changes."), counting ordinary lines only.
+ * Duplicates are dropped and each line is clipped to `changeChars`. The server and the web keep such a list as it
+ * is, up to `changeLinesMax`.
+ */
+export function capChangeLines(lines: readonly string[], o: { always?: readonly string[]; max?: number; chars?: number } = {}): string[] {
+  const max = o.max ?? REVISION_LIMITS.changeLines;
+  const chars = o.chars ?? REVISION_LIMITS.changeChars;
+  const seen = new Set<string>();
+  const clean = (xs: readonly string[]) => xs
+    .map((l) => l.trim())
+    .map((l) => (l.length <= chars ? l : `${l.slice(0, chars - 1).replace(/[\s,;:]+\S*$/, "")}…`))
+    .filter((l) => l && !seen.has(l) && (seen.add(l), true));
+  const always = clean(o.always ?? []);
+  const ordinary = clean(lines);
+  const room = max - always.length;
+  if (ordinary.length <= Math.max(0, room)) return [...always, ...ordinary];
+  const kept = Math.max(0, room - 1);
+  const more = ordinary.length - kept;
+  return [...always, ...ordinary.slice(0, kept), `And ${more} more ${more === 1 ? "change" : "changes"}.`];
+}
+
 
 /**
  * What a request touches. One request usually touches several.
@@ -58,22 +106,22 @@ export type RevisionArea = (typeof REVISION_AREAS)[number];
  * How a revision ended.
  *   published    the changed game was proved and is the game's new version
  *   refused      the request, or the game it would make, breaks the content limits. Usually decided before
- *                any work; the whole-game limits check can also end a run after the rewrite.
+ *                any work; the whole-game limits check can also end a run after the rewrite (then `worked`).
  *   unsupported  the request asks for something the engine cannot do. Usually decided at the first step;
- *                a few cases (removing what the game is won by) are only seen once the rewrite is in.
+ *                a few cases (removing what the game is won by) are only seen once the rewrite is in (then `worked`).
  *   unchanged    the request changed nothing in the game (it already is that way)
  *   unproven     the changed game could not be proved playable; the current version stays
  *   failed       something went wrong on our side (engine or provider); the current version stays
- * "published", "unproven" and "unchanged" use one of the game's REVISION_LIMITS.perGame
- * edits (the work was done); "failed" is refunded and "refused" and "unsupported" were turned
- * away before any work, so those three use none (design-review-1 ruling 17).
+ * Only "published" uses one of the game's REVISION_LIMITS.perGame edits; every other outcome gives
+ * it back (the round lead's rule of 2026-12-14, replacing design-review-1 ruling 17 and code review
+ * 5 finding 1). The server applies it and writes the answer on the job as JobRevision.counted.
  */
 export type RevisionOutcome = "published" | "refused" | "unsupported" | "unchanged" | "unproven" | "failed";
 
-/** The outcomes that use one of a game's edits. */
-export const REVISION_COUNTED: readonly RevisionOutcome[] = ["published", "unproven", "unchanged"];
+/** The outcomes that use one of a game's edits: only "published" (the one rule, see REVISION_LIMITS.perGame). */
+export const REVISION_COUNTED: readonly RevisionOutcome[] = ["published"];
 
-/** Whether a revision that ended this way used one of the game's edits. */
+/** Whether a revision that ended this way used one of the game's edits: only when it was published. */
 export const revisionCounts = (outcome: RevisionOutcome): boolean => REVISION_COUNTED.includes(outcome);
 
 /** Body of POST /api/games/:id/revise. */
@@ -107,14 +155,21 @@ export interface RevisionEntry {
  * edit token: players who are not the creator see none of it.
  */
 export interface RevisionInfo {
-  /** Edit prompts used so far (counted outcomes only, see REVISION_COUNTED). */
+  /** Edits used so far: published revisions only (see REVISION_COUNTED). */
   used: number;
   /** REVISION_LIMITS.perGame at the time of the answer. */
   limit: number;
-  /** Counted edit prompts, oldest first: published ones and those that ended unproven or unchanged. */
+  /**
+   * Published edits, oldest first. Entries stored before 2026-12-14 may also hold attempts that
+   * ended unproven or unchanged (their `outcome` says so); those did not use an edit under today's rule.
+   */
   history: RevisionEntry[];
   /** The job of a revision that is running now, if any; poll GET /api/jobs/:id. */
   activeJobId?: string;
+  /** Revision jobs started for this game so far, published or not (the server's attempt count). */
+  attempts?: number;
+  /** REVISION_LIMITS.jobsPerGame: no attempt starts once `attempts` reaches it, whatever edits are left. */
+  attemptLimit?: number;
 }
 
 /** On Job.revision: this job revises an existing game instead of making a new one. */
@@ -132,6 +187,11 @@ export interface JobRevision {
   superseded?: boolean;
   /** When the outcome is not "published": what the creator could ask for instead, in plain words. */
   suggestions?: string[];
+  /**
+   * Set when the job has ended: whether it used one of the game's edits, true exactly when it was
+   * published. Absent on jobs that ended before it existed: read revisionCounts(outcome) then.
+   */
+  counted?: boolean;
 }
 
 /** What the host gives runRevision. */
@@ -175,6 +235,29 @@ export interface RevisionOutput {
   reference?: import("./reference").ReferenceCard;
   /** Mature themes the request added (as intake reports them). */
   mature?: MatureTheme[];
+  /**
+   * Edit work was done before this outcome: rewrite calls or playtests ran. Kept for the record and
+   * the evals; it does not decide the count (only "published" uses an edit, REVISION_LIMITS.perGame).
+   */
+  worked?: boolean;
+  /**
+   * The ending was caused by a fault the game had before the edit (the engine's own repairs of
+   * an old defect strayed outside the request, for one). Kept for the record; it does not decide the
+   * count (only "published" uses an edit).
+   */
+  preexisting?: boolean;
+  /**
+   * The request could not be done as asked by this engine: the edited game would have told the creator something
+   * false (a lose condition the rules do not have, a count the text quotes wrong), so nothing was published
+   * (revise/truth.ts in @gen/pipeline). The pipeline sets it on every ending that is not "published". Kept for
+   * the record; the server does not need it: only a "published" ending uses one of a game's edits, whatever it says.
+   */
+  uncounted?: boolean;
+  /**
+   * How the revision went, for operators (the server stores it with the job's build record, never in public
+   * files): the reading of the request, the path taken, what differed, what strayed. Not for the creator.
+   */
+  record?: BuildRecord;
   cost: JobCost;
   /** How the revision went, for logs and evals. */
   stats?: {

@@ -935,7 +935,10 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
   evt(g, e, "break");
   if (o.item) spawnPickup(g, o.item, e.x, e.y - (g.side ? 0.3 : 0), 1);
   g.remove(e);
-  g.signal("object_destroyed", e.ref, 0);
+  // Regional games only: in an open world the extra signal (a quest pass in the tick an object breaks) shifted
+  // how published worlds play (round B's ringside couriers, mission valve_locks); missions there read a
+  // broken object by polling (open/missions/fails.ts).
+  if (!g.spec.open) g.signal("object_destroyed", e.ref, 0);
 }
 
 /** Force a door or object open or closed (rule actions). */
@@ -1072,13 +1075,14 @@ function updatePickup(g: Game, e: Entity): void {
 
 /** Choose what the player could use now (Flag.Interactable) and use it on a buffered Interact. */
 /**
- * Open worlds (#16): what the player is sent to wins the E press, then people, then
- * objects, with signs last. Weights on the squared distance, so something much nearer
- * still wins: a sign beside a giver no longer takes the press meant for the giver.
+ * Open worlds (#16): what the player is sent to wins the E press whenever it is in reach (the guide's
+ * line says "walk up to her and press E", so E must be hers even with someone else standing nearer: in
+ * a round B game another person a step closer took E for two minutes). Then people, then objects, with
+ * signs last, as weights on the squared distance, so among those something much nearer still wins.
  * Regional games keep the plain nearest-first choice.
  */
 function openPull(e: Entity, goal: number): number {
-  if (e.id === goal) return 0.25;
+  if (e.id === goal) return 0;
   if (e.kind === "npc") return 0.5;
   return e.variant === "sign" ? 3 : 1;
 }

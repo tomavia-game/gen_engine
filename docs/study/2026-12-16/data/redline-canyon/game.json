@@ -1,0 +1,17 @@
+{
+  "id": "jcmhmwi48p4qmgms",
+  "title": "Canyon Heat",
+  "tagline": "Win street races across a desert city, lose the Highway Patrol, and take the Canyon Cup.",
+  "synopsis": "You are Remy Sol, a broke new driver in Saltpan Quarter with one rusty car. Win street races for Cash, buy the Dune Dart, and hit every checkpoint in order. When the Highway Patrol joins a race, escape them before the finish counts. Then beat Rook Calloway in the Cup Canyon.",
+  "view": "top",
+  "render": "3d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jcmhmwi48p4qmgms/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jcmhmwi48p4qmgms/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jcmhmwi48p4qmgms/a/c7cd187253-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797391724472,
+  "open": true,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

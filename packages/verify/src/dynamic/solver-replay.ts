@@ -11,8 +11,8 @@
  */
 import type { BuiltWorld, GameSpec, Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
-import { buildModel, INF } from "../solver/model";
-import { Engine, search, type Node } from "../solver/search";
+import { buildModel, INF, type Model } from "../solver/model";
+import { Engine, initialStates, search, type Node } from "../solver/search";
 import type { S } from "../solver/state";
 import { DEFAULT_MAX_STATES, softlockNode } from "../progress";
 import { Bot } from "./bot";
@@ -54,7 +54,12 @@ export function replaySoftlock(spec: GameSpec, world: BuiltWorld, seed: number, 
   // What the solver's closure picked up is handed over here and its pickups taken out of the world.
   const grant = new Grant(sim, know, spec);
   grant.apply(path[0]!.s.items, new Map());
-  const engine = new Engine(buildModel(spec));
+  const model = buildModel(spec);
+  // The start's own closure is held to the same rule (only when the path is the solver's own).
+  if (!given) {
+    const beyond = closureBeyond(model, (e) => initialStates(model, e), path[0]!.s);
+    if (beyond) return fail(`at the start ${beyond}, which the sim is not made to do`, steps, secs());
+  }
   for (let i = 1; i < path.length; i++) {
     const node = path[i]!;
     const m = /^talk to (\w+)$/.exec(node.label);
@@ -63,8 +68,8 @@ export function replaySoftlock(spec: GameSpec, world: BuiltWorld, seed: number, 
     // Only the talk is played here. Anything the solver's closure did on the way after it (a landmark
     // walked onto whose rule takes an item, a rule that fires) the bot may never do, so a path whose
     // closure took something from the bag cannot be played: the claim stands.
-    const took = closureTook(engine, path[i - 1]!.s, node.s, npc);
-    if (took) return fail(`after "${node.label}" the solver's path loses ${took} on the way, which the sim is not made to do`, steps, secs());
+    const beyond = closureBeyond(model, (e) => e.talk(path[i - 1]!.s.clone(), npc), node.s);
+    if (beyond) return fail(`after "${node.label}" ${beyond}, which the sim is not made to do`, steps, secs());
     // A conversation with a choice is a branch of the solver's; the bot's pick may differ, so it is not this path.
     const dlg = spec.npcs.find((x) => x.id === npc)?.dialogue;
     if (spec.dialogues.some((d) => d.id === dlg && d.nodes.some((n) => n.choices.length))) return fail(`${npc}'s conversation has choices`, steps, secs());
@@ -92,23 +97,40 @@ export function replaySoftlock(spec: GameSpec, world: BuiltWorld, seed: number, 
 }
 
 /**
- * An item the solver's state after a step holds less of than the talk alone leaves (so an event the
- * closure took on the way consumed it), or "". The talk may branch (conversation variants): only when
- * every variant leaves more than the path holds is the loss the closure's.
+ * Why a step's closure did more than the step itself, or "" when it did not. The replay plays only
+ * the step (a talk) and hands over pickups; anything else the solver's eager closure did after it
+ * (a landmark walked onto whose rule closes a gate or takes an item, a rule on an enemy defeated or
+ * a wave cleared, a gate opened, a stage passed) the bot may never do, so such a path cannot be
+ * played and the claim stands. The step is run alone on a fresh engine, then its closure on another:
+ * some variant's closure must reach the path's own state, fire no rule, and change nothing but the
+ * items, each held at least as much as the step alone left (an item gained and lost again in the
+ * closure fires a rule or opens a gate, both refused).
  */
-function closureTook(engine: Engine, before: S, after: S, npc: string): string {
-  const variants = engine.talk(before.clone(), npc);
-  let first = "";
-  for (const v of variants) {
-    let lost = "";
-    for (const [item, n] of v.items) {
-      if (n >= INF / 2) continue;
-      if (after.count(item) < n) { lost = item; break; }
+function closureBeyond(model: Model, step: (e: Engine) => S[], target: S): string {
+  const want = target.key();
+  let why = "its closure reaches no state the path holds";
+  for (const v of step(new Engine(model))) {
+    const e = new Engine(model);
+    for (const c of e.closure(v.clone())) {
+      if (c.key() !== want) continue;
+      if (e.union.rules.size) { why = `its closure fires ${[...e.union.rules].map((i) => model.spec.rules[i]?.id ?? i).join(", ")}`; continue; }
+      const extra = beyondItems(v, c);
+      if (extra) { why = extra; continue; }
+      return "";
     }
-    if (!lost) return "";
-    first ||= lost;
   }
-  return first;
+  return why;
+}
+
+/** What differs between two states apart from items gained, or "". */
+function beyondItems(before: S, after: S): string {
+  const a = before.clone();
+  const b = after.clone();
+  a.items = new Map();
+  b.items = new Map();
+  if (a.key() !== b.key()) return "its closure changes more than the items held";
+  for (const [item, n] of before.items) if (n < INF / 2 && after.count(item) < n) return `its closure takes ${item}`;
+  return "";
 }
 
 /** The solver's path from the start to the state progress.softlock reports, or null. */

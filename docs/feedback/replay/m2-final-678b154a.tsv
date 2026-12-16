@@ -1,0 +1,41 @@
+a_boss_rush_against_the_four_seasons.json seed 1234 #1	PASS	inject.quest_stage
+a_cosy_story_adventure_about_a_mole_who_runs_a_t.json seed 1234 #1	PASS	
+a_fox_courier_delivers_the_last_letters_through.json seed 1234 #1	PASS	
+a_game_about_being_a_lighthouse_keepers_cat.json seed 1234 #1	FAIL	playtest.softlock,inject.gate_leaks,inject.gate_open,inject.quest_stage
+a_peaceful_game_about_tending_a_moonlit_garden_w.json seed 9153 #1	PASS	
+an_open_world_crime_city_where_you_start_as_a_ge.json seed 9153 #1	FAIL	open.key_early,open.ammo_split
+an_open_world_fantasy_kingdom_where_you_ride_a_h.json seed 9153 #1	FAIL	open.key_early
+make_gta.json seed 24991 #1	FAIL	open.finale_open,open.ammo_split
+make_minecraft.json seed 48748 #1	PASS	
+a_neon_city_where_you_are_a_courier_who_climbs_r.json seed 24991 #1	FAIL	city.job_unnamed,open.ending_unreachable,open.companion_early,open.key_opens_nothing,playtest.open_mission_stuck,playtest.open_mission_timeout
+a_side_scrolling_platformer_about_a_fox_who_coll.json seed 48748 #1	PASS	
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 24991 #1	FAIL	open.ending_unreachable,open.finale_open
+make_gta.json seed 9153 #1	FAIL	open.ending_unreachable,open.faction_shared_member
+make_minecraft.json seed 9153 #1	FAIL	open.ending_unreachable
+a_frontier_valley_where_you_are_a_bounty_hunter.json seed 9153 #1	FAIL	open.companion_early,open.faction_shared_member,open.finale_open,open.ammo_split
+a_neon_city_where_you_are_a_courier_who_climbs_r.json seed 9153 #1	FAIL	city.job_unnamed,open.companion_early,open.finale_open
+a_rainy_harbour_city_where_you_are_a_smuggler_wi.json seed 48748 #1	PASS	
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 24991 #2	FAIL	open.finale_open,open.key_opens_nothing
+make_gta.json seed 9153 #2	FAIL	city.job_unnamed,open.finale_open
+make_minecraft.json seed 9153 #2	FAIL	open.ending_unreachable,open.finale_open
+a_rainy_harbour_city_where_you_are_a_smuggler_wi.json seed 9153 #1	FAIL	city.job_unnamed,open.faction_shared_member,open.finale_open,open.key_opens_nothing
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 9153 #1	FAIL	open.finale_open
+make_minecraft.json seed 9153 #3	FAIL	open.ending_unreachable,open.finale_open,open.key_opens_nothing
+a_survival_game_on_a_frozen_island_where_you_hun.json seed 9153 #2	PASS	
+make_gta.json seed 9153 #3	FAIL	open.faction_shared_member,open.ammo_split
+make_minecraft.json seed 9153 #4	FAIL	open.finale_open
+make_gta.json seed 1234 #1	FAIL	open.companion_early,open.faction_shared_member,open.ammo_split
+make_minecraft.json seed 1234 #1	FAIL	open.ending_unreachable
+cannery-row.json seed 1511842571 #1	FAIL	open.companion_early,open.faction_shared_member
+clockwork-mouse.json seed 651536832 #1	PASS	
+drowned-archive.json seed 361983706 #1	PASS	
+ice-shelf.json seed 744819327 #1	FAIL	open.ending_unreachable,open.finale_open
+pumpkin-watch.json seed 884243080 #1	PASS	
+ringside-couriers.json seed 1542599689 #1	FAIL	open.companion_early,open.faction_shared_member,open.key_early
+cannery-row.json seed 735423814 #1	FAIL	open.ending_unreachable,open.companion_early,open.faction_shared_member,open.key_early,open.finale_open
+clockwork-mouse.json seed 1257617179 #1	PASS	
+drowned-archive.json seed 549841249 #1	PASS	inject.quest_stage
+hotel-heron.json seed 110167165 #1	FAIL	choice.decides_nothing
+pumpkin-watch.json seed 1019838583 #1	PASS	
+ringside-couriers.json seed 1321390350 #1	FAIL	city.job_unnamed,open.win_not_finale,open.faction_shared_member,open.finale_open
+sky-shepherd.json seed 1719460051 #1	FAIL	open.win_not_finale,open.ending_unreachable,playtest.open_finale_no_win

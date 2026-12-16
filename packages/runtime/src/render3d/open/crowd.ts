@@ -19,6 +19,8 @@ import type { BlobLayer } from "../blobs";
 import type { Frame3, TexBridge } from "../textures";
 import { viewFacing } from "../facing";
 import { isJump, prevPose, ticksSince } from "./smooth";
+import { cardFlash } from "../../assets/hitFlash";
+import { uvLuma } from "../../assets/spriteLuma";
 
 /** One card of a dynamic batch. `z` is the foot height in world units. */
 export interface DynCard {
@@ -234,13 +236,14 @@ export class Peds3 {
       // Procedural bob when the art has no walk cycle of its own.
       const bob = moving ? Math.abs(Math.sin(p.walk * Math.PI)) * (walk?.length ? 0.03 : 0.08) : 0;
       const z = ground(x, y);
-      const flash = e.hurtT >= 0 && e.hurtT < 9 ? 1 + (1 - e.hurtT / 9) * 1.2 : 1;
+      // Hurt flash (assets/hitFlash.ts, #142): capped by size, warm on pale art.
+      const [fr, fg, fb] = cardFlash(e.hurtT, hh * ww, e.hurtT >= 0 ? uvLuma(f.tex.image, f.uv) : null);
       const fade = e.anim === "dead" ? Math.max(0.25, 1 - e.animT / 40) : 1;
       const t = v.tint;
-      const tr = ((t >> 16) & 255) / 255, tg = ((t >> 8) & 255) / 255, tb = (t & 255) / 255;
+      const tr = (((t >> 16) & 255) / 255) * fr, tg = (((t >> 8) & 255) / 255) * fg, tb = ((t & 255) / 255) * fb;
       this.cards.add(f.tex, {
         x, y, z: z + bob, w: ww, h: dead ? hh * 0.9 : hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: v.facing === "right" && (this.horizonYaw === null ? e.facing < 0 : viewFacing(e.dir, this.horizonYaw, e.facing).flip),
-        r: tr * flash * fade, g: tg * flash * fade, b: tb * flash * fade,
+        r: tr * fade, g: tg * fade, b: tb * fade,
       });
       const bw = Math.max(0.3, ww * 0.4);
       blobs.add(x, y, bw, bw * 0.55, 0.6);

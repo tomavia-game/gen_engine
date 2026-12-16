@@ -115,6 +115,21 @@ export function dodge(p: Point, ext: Extent, avoid: readonly Rect[], bounds: Rec
   return hits(cur) ? p : cur;
 }
 
+/** Gap in tiles between the drawn top of a target and the point the pin stands on (the CSS adds 0.4 em more). */
+export const PIN_CLEAR = 0.15;
+
+/**
+ * World y of the point the objective pin stands on. With the renderer's drawn top of a live target
+ * (`HudProps.drawnTop`) it is clear above the head, whatever the sprite's height (#209: on a top-view
+ * person the collider is under a tile while the sprite is one and a half, so half the collider put the
+ * pin on the face). Without it, above the collider as before: side view positions are at the feet.
+ */
+export function pinAnchorY(ty: number, th: number, view: "side" | "top", drawnTop: number | null | undefined): number {
+  const fallback = ty - (view === "side" ? th : th * 0.5);
+  if (drawnTop == null || !Number.isFinite(drawnTop)) return fallback;
+  return Math.min(fallback, drawnTop - PIN_CLEAR);
+}
+
 /** Marker opacity by the player's distance to the target in tiles: gone when standing on it. */
 export function nearFade(tiles: number, near = 1.5, far = 3.5): number {
   if (tiles <= near) return 0;

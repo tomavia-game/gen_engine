@@ -30,9 +30,12 @@
  * the edit token starts a revision job of a few simulated stages (about 12 seconds at
  * speed 1; MOCK_API_REVISE_SECONDS changes it). Request hooks, as the fixture pipeline's:
  * "refuse" -> 422 at once; "impossible" -> unsupported with suggestions; "unproven";
- * "nothing" -> unchanged; "explode" -> failed; anything else publishes the next version (a history entry, `used` + 1). At most
- * REVISION_LIMITS.perGame counted edits (409 `revision_limit`; published, unproven and unchanged
- * count, failed and unsupported do not, as on the server), one running at a time
+ * "nothing" -> unchanged; "explode" -> failed; "latelimit" -> refused after the rewrite and the
+ * playtest; anything else publishes the next version (a history entry, `used` + 1). As on the server,
+ * only a published edit uses one of the REVISION_LIMITS.perGame edits (409 `revision_limit`); every
+ * other ending uses none and is not listed (an ended job says which in `revision.counted`). At most
+ * REVISION_LIMITS.jobsPerGame attempts of any outcome (409 `revision_broken`; GET reports
+ * `attempts` and `attemptLimit`), one running at a time
  * (409 `revision_running`), REVISION_LIMITS.attemptsPerDay requests a day (429). GET /games/:id
  * returns `revisions` only with the edit token in `x-edit-token`.
  */
@@ -89,6 +92,8 @@ interface MockGame {
   history?: RevisionEntry[];
   activeRevision?: string;
   attempts?: number[];
+  /** Revision jobs started for this game, any outcome (the server's `revjobs#<gameId>`). */
+  jobs?: number;
   /** The game's own controls (POST /games/:id/controls); the fake CDN serves them in the bundle. */
   controls?: ControlsSpec;
 }
@@ -100,13 +105,16 @@ interface MockRevision {
   n: number;
   prompt: string;
   startedAt: number;
-  ends: "published" | "unsupported" | "unproven" | "unchanged" | "failed";
+  /** "refused" here is the late kind: the whole-game limits check after the rewrite and the playtest, which uses an edit (code review 5, finding 1). */
+  ends: "published" | "unsupported" | "unproven" | "unchanged" | "failed" | "refused";
   /** Set once its result was applied to the game (published) or the game was released. */
   settled?: boolean;
   version?: number;
   changes?: string[];
-  /** It took one of the game's edits when it ended (revisionCounts, and no other edit counted first). */
+  /** It took one of the game's edits when it ended (published, and no other edit counted first). */
   counted?: boolean;
+  /** A published result dropped because another edit was counted first. */
+  superseded?: boolean;
 }
 
 interface MockDb {
@@ -773,7 +781,11 @@ const REV_STAGES: { id: StageId; label: string; span: [number, number]; note: st
 function revisionInfo(g: MockGame): RevisionInfo {
   const history = g.history ?? [];
   // As the server: the running edit is counted from the moment it starts (and given back if it ends in a way that does not count).
-  return { used: history.length + (g.activeRevision ? 1 : 0), limit: REVISION_LIMITS.perGame, history, ...(g.activeRevision ? { activeJobId: g.activeRevision } : {}) };
+  return {
+    used: history.length + (g.activeRevision ? 1 : 0), limit: REVISION_LIMITS.perGame, history,
+    attempts: g.jobs ?? 0, attemptLimit: REVISION_LIMITS.jobsPerGame,
+    ...(g.activeRevision ? { activeJobId: g.activeRevision } : {}),
+  };
 }
 
 /** Apply ended revisions of a game (publish, or release the lock) before anyone reads it. */
@@ -794,6 +806,8 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
   const frac = Math.max(0, ((now - r.startedAt) / 1000) * SPEED) / revSeconds();
   // An unsupported request stops after reading it; an unproven one at the playtest.
   const stopAt = r.ends === "unsupported" ? REV_STAGES[0].span[1] : r.ends === "unchanged" ? REV_STAGES[1].span[1] : r.ends === "published" ? Infinity : REV_STAGES[2].span[1];
+  // As the server: what the job says about the count once it has ended (JobRevision.counted).
+  const uses = revisionCounts(r.ends);
   const ended = frac >= Math.min(1, stopAt);
   const stages: StageStatus[] = REV_STAGES.map((st) => {
     const [a, b] = st.span;
@@ -810,29 +824,26 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
   }
   const reasons: Record<Exclude<MockRevision["ends"], "published">, string> = {
     unsupported: "We can't make that change: the engine has no way to do it in this kind of game. Your game is unchanged.",
-    unchanged: "The game already works that way, so nothing was changed.",
+    unchanged: "We did not find a change to make for that request, so nothing was changed.",
     unproven: "Our playtest bots could not finish the changed game, so we kept the version you have.",
     failed: "Something went wrong on our side while making the edit. Your game is unchanged; please try again.",
+    refused: "The new version would have text that breaks the content rules that hold for every game, so we did not make it. Your game is unchanged.",
   };
   if (!r.settled && g) {
     r.settled = true;
     if (g.activeRevision === r.id) delete g.activeRevision;
     // As the server: count (and publish) only when no other edit was counted first.
-    if (revisionCounts(r.ends) && (g.history?.length ?? 0) === r.n - 1) {
+    if (uses && (g.history?.length ?? 0) === r.n - 1) {
       r.counted = true;
-      if (r.ends === "published") {
-        const version = g.record.version + 1;
-        r.version = version;
-        r.changes = mockChanges(r.prompt);
-        g.record = { ...g.record, version, specUrl: `/api/mock-cdn/bundles/${g.fixture}.json?v=${version}` };
-        g.history = [...(g.history ?? []), { n: r.n, at: now, prompt: r.prompt, version, changes: r.changes }];
-      } else {
-        g.history = [...(g.history ?? []), { n: r.n, at: now, prompt: r.prompt, version: g.record.version, changes: [], areas: ["text"], outcome: r.ends, reason: reasons[r.ends as "unproven" | "unchanged"] }];
-      }
-    }
+      const version = g.record.version + 1;
+      r.version = version;
+      r.changes = mockChanges(r.prompt);
+      g.record = { ...g.record, version, specUrl: `/api/mock-cdn/bundles/${g.fixture}.json?v=${version}` };
+      g.history = [...(g.history ?? []), { n: r.n, at: now, prompt: r.prompt, version, changes: r.changes }];
+    } else if (uses) r.superseded = true;
   }
   if (r.ends === "published" && r.version !== undefined) {
-    return { ...base, status: "done", pct: 100, revision: { gameId: r.gameId, n: r.n, outcome: "published", changes: r.changes, version: r.version } };
+    return { ...base, status: "done", pct: 100, revision: { gameId: r.gameId, n: r.n, outcome: "published", changes: r.changes, version: r.version, counted: true } };
   }
   if (r.ends === "unsupported") {
     return {
@@ -840,19 +851,22 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
       status: "failed",
       pct: 15,
       error: reasons.unsupported,
-      revision: { gameId: r.gameId, n: r.n, outcome: "unsupported", suggestions: ["Make the enemies in one place harder or easier", "Rename a character or a place", "Change what a character says"] },
+      revision: { gameId: r.gameId, n: r.n, outcome: "unsupported", counted: false, suggestions: ["Make the enemies in one place harder or easier", "Rename a character or a place", "Change what a character says"] },
     };
   }
   if (r.ends === "failed") {
-    return { ...base, status: "failed", pct: 88, error: reasons.failed, revision: { gameId: r.gameId, n: r.n, outcome: "failed" } };
+    return { ...base, status: "failed", pct: 88, error: reasons.failed, revision: { gameId: r.gameId, n: r.n, outcome: "failed", counted: false } };
   }
-  if (!r.counted) {
-    return { ...base, status: "failed", pct: 88, error: "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.", revision: { gameId: r.gameId, n: r.n, outcome: "failed" } };
+  if (r.superseded) {
+    return { ...base, status: "failed", pct: 88, error: "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.", revision: { gameId: r.gameId, n: r.n, outcome: "failed", counted: false, superseded: true } };
   }
   if (r.ends === "unchanged") {
-    return { ...base, status: "failed", pct: 55, error: reasons.unchanged, revision: { gameId: r.gameId, n: r.n, outcome: "unchanged" } };
+    return { ...base, status: "failed", pct: 55, error: reasons.unchanged, revision: { gameId: r.gameId, n: r.n, outcome: "unchanged", counted: false } };
   }
-  return { ...base, status: "failed", pct: 88, error: reasons.unproven, revision: { gameId: r.gameId, n: r.n, outcome: "unproven", suggestions: ["Ask for a smaller change", "Change one place at a time"] } };
+  if (r.ends === "refused") {
+    return { ...base, status: "failed", pct: 88, error: reasons.refused, revision: { gameId: r.gameId, n: r.n, outcome: "refused", counted: false } };
+  }
+  return { ...base, status: "failed", pct: 88, error: reasons.unproven, revision: { gameId: r.gameId, n: r.n, outcome: "unproven", counted: false, suggestions: ["Ask for a smaller change", "Change one place at a time"] } };
 }
 
 function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>, now: number, games: Map<string, MockGame>): Response {
@@ -868,6 +882,9 @@ function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>
   g.attempts = (g.attempts ?? []).filter((t) => t > dayAgo);
   if (g.attempts.length >= REVISION_LIMITS.attemptsPerDay) {
     return json({ error: "You have asked for a lot of edits to this game today. Try again tomorrow.", code: "rate_limited" }, 429);
+  }
+  if ((g.jobs ?? 0) >= REVISION_LIMITS.jobsPerGame) {
+    return json({ error: `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`, code: "revision_broken" }, 409);
   }
   if (g.activeRevision) return json({ error: "An edit of this game is already being made. Wait for it to finish.", code: "revision_running" }, 409);
   g.attempts.push(now);
@@ -886,10 +903,13 @@ function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>
           ? "unchanged"
           : /\bexplode\b/i.test(prompt)
             ? "failed"
-            : "published",
+            : /\blatelimit\b/i.test(prompt)
+              ? "refused"
+              : "published",
   };
   db().revisions.set(r.id, r);
   g.activeRevision = r.id;
+  g.jobs = (g.jobs ?? 0) + 1;
   return json({ job: computeRevision(r, now, games), game: { ...g.record, revisions: revisionInfo(g) } });
 }
 

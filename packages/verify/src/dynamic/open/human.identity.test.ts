@@ -19,7 +19,9 @@ import { playMission } from "./playtest";
 const CASES = [
   // A timed stage with driving and an escape, and a survival mission of gathering, crafting and building.
   { fixture: "open_saltmarrow", quest: "m5_relays", seconds: 76.6, hash: "401dace637394758" },
-  { fixture: "open_sundered_vale", quest: "q4_iron", seconds: 78, hash: "ceeee98e857a2232" },
+  // q4_iron, Milestone 2 tree: same 78 s and the same play; only the hash moves. Cause: one line of text in the saved
+  // state, the companion to-do line (sim open/life/todo.ts, stream C 2653037b, review item 7a).
+  { fixture: "open_sundered_vale", quest: "q4_iron", seconds: 78, hash: "22244eeb23eaa31f" },
 ] as const;
 
 describe("the open-world bot with no human", () => {
