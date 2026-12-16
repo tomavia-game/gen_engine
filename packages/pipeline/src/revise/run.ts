@@ -499,6 +499,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // The first rewrite's input and how long it took: a second attempt makes the same calls (again.ts).
   let editInput: EditInput | undefined;
   let rewriteMs = 0;
+  // A rebuild needs a rewrite and a full verification: a job whose deadline cannot hold both is answered now, before
+  // any rewrite is paid for (GitHub #266).
+  if (editAreas.length && !run.deadline.has(budgetOf(run).repairMs + budgetOf(run).fullVerifyMs)) {
+    run.notes.push("revise: no time left for a rewrite and a full verification; nothing rewritten");
+    return done({ outcome: "unproven", reason: NO_TIME_TO_REBUILD, suggestions: ["Try the same request again.", ...SUGGEST.smaller.slice(0, 1)] });
+  }
   if (editAreas.length) {
     await run.progress("fill", "running", 15, { note: "Rewriting the parts you asked about" });
     editInput = { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec, concerns: tri.concerns, adds: tri.adds };
@@ -809,6 +815,9 @@ export function restoreStrayText(before: GameSpec, after: GameSpec, areas: reado
   }
   return n;
 }
+
+/** The job has no time left to rewrite and playtest a change that rebuilds the game. */
+const NO_TIME_TO_REBUILD = "There was not enough time left to rebuild and playtest your game with that change, so nothing was changed. This did not use an edit. Your game is unchanged.";
 
 /** acceptRevision's ending when the bot could not finish the new version (accept.ts regret). */
 const COULD_NOT_PLAY = "The new version could not be finished by our playtest";

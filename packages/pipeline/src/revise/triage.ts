@@ -15,6 +15,7 @@ import { digest, timed, type Run } from "../stages/context";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import type { BalanceOp } from "./balance";
+import { cannotLines, cannotMake } from "./capabilities";
 import { WORLD_DIALS, canonicalMissing, dialSummary, hasDial, DIALS, readDials, type WorldDial } from "./dials";
 
 export const triageSchema = () =>
@@ -84,7 +85,7 @@ export async function triage(run: Run, spec: GameSpec, request: string, earlier:
   try {
     const out = await timed(run, "revise_triage", () =>
       run.models.json<TriageOut>({
-        role: "small", label: "revise_triage", system: TRIAGE_SYSTEM, user: triageUser(request, `${digest(spec)}\n${dialSummary(spec)}`, earlier),
+        role: "small", label: "revise_triage", system: TRIAGE_SYSTEM, user: triageUser(request, `${digest(spec)}\n${dialSummary(spec)}`, earlier, cannotLines(spec)),
         schema: triageSchema().json, schemaName: "revise_triage", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(TRIAGE_MS),
       }),
     );
@@ -206,6 +207,10 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
   // as not supported with those settings named, instead of running a rewrite that has nothing to do.
   if (t.missing.length && !(out.areas ?? []).length && !t.balance.length && !t.renames.length && !t.alreadyNamed.length) t.areas = [];
   if (t.renameOnly && t.areas.some((a) => a !== "text")) t.renameOnly = false;
+  // What the request's own words show this game cannot have (capabilities.ts): not supported, whatever the reader said,
+  // so no rewrite is paid for (GitHub #266).
+  const cannot = cannotMake(spec, request);
+  if (cannot) Object.assign(t, { supported: false, reason: cannot.line, suggestions: [...NOT_SUPPORTED_TIPS], areas: [], balance: [] });
   // A request that is turned away is offered the nearest change the engine can make, or nothing: never a stock list
   // of things that have nothing to do with it.
   return t;
@@ -347,6 +352,8 @@ export function keywordTriage(spec: GameSpec, request: string): Triage {
   for (const [re, reason] of UNSUPPORTED) {
     if (re.test(request)) return { ...base, areas: [], supported: false, reason, suggestions: [...NOT_SUPPORTED_TIPS] };
   }
+  const cannot = cannotMake(spec, request);
+  if (cannot) return { ...base, areas: [], supported: false, reason: cannot.line, suggestions: [...NOT_SUPPORTED_TIPS] };
   // The request without the phrases of settings the game has no tier for ("quicker to notice me" is not speed).
   const rest = dials.rest;
   const areas = AREA_WORDS.filter(([, re]) => re.test(rest)).map(([a]) => a);
