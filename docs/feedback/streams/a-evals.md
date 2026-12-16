@@ -250,6 +250,13 @@ Checked: evals and web typecheck; 294 tests in 33 files; the web build on the re
 - **Note from stream G (22:38 UTC), nothing changed:** since Milestone 2 every open-world verify runs the human pass (up to 200 s) unless a job clock or `human: { open: false }` is passed, and the elements suite calls the product's verifier with neither (`packages/evals/src/suites/elements/index.ts`). Its four games are regional, so the pass does not run there today. An open-world item added to that suite later must pass one of the two, or its seconds will include that pass.
 - Last sha safe to merge before round C ends: `eadf8747`.
 
+### Round C, #233: a Savant open world made as a side-view platformer (2026-12-16)
+
+- **Root cause.** Intake runs inside the API request (30 s). On Savant the full intake answer needs 65 to 85 s, so the call was cut at 24 s on every Savant job and the plain-words fallback chose the kind of game. The fallback read an open world only from "open world", "sandbox" or "free roam", and the sheet for a side-view guess offered side-view kinds only.
+- **Fix.** (1) On provider `subq` only, intake asks for a short form (`packages/pipeline/src/stages/intake-savant.ts`), once, cut at 25 s; the default models' prompt and schema are untouched (`identity.test.ts` holds). (2) A from-words sheet's kind-of-game question offers the other family of games too, whenever open worlds are on (`offerOpen` in `packages/design/src/onboarding.ts`, set by `stages/intake.ts`); the notice now says every kind is offered there. (3) `openFamilyFromWords` in `authoring/axes.ts` reads survival and city open worlds from what the player does; `axes.words.test.ts` runs it on every prompt of rounds A, B and C: the seven open-world prompts read as open worlds of the right family, the eight regional ones do not. A described open world is the default, not settled. (4) #236: a stage timed in an earlier invocation keeps that time (`packages/server/src/jobs/host.ts`).
+- **Not measured.** The lead allowed ten timing calls against SubQ (up to $1). The session's permission check refused the call from the workspace, so none was made and nothing was spent: whether the short form answers inside 25 s is not known. If it does not, the creator waits the same 25 s as before and gets the improved from-words sheet.
+- **The visual check on the Savant path.** `stages/visual.ts` skips it when fewer than 25 s are left on the run's deadline ("behind schedule"); both round C Savant games were there. It is written as a note in the verify report and a `[visual] skipped` log line; the creator is not told (#185, not changed here).
+
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 | Row | What was run | Result | Where |
