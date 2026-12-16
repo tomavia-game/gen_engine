@@ -32,12 +32,13 @@ import { S, type Infer } from "../schema/builder";
 import { timed, type Run } from "../stages/context";
 import { blocking } from "../stages/fixes";
 import { KNOWN_IN_STORED } from "../stages/repair";
+import { holdPublished } from "./never-harder";
 import { fullVerifyOptions } from "../stages/verify-options";
 import { getText, keyForPath, pathForKey, setText } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
-import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BossBias } from "./balance";
+import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BalanceOp, type BossBias } from "./balance";
 import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
 import type { Triage } from "./triage";
 
@@ -380,7 +381,7 @@ async function keepStoredBosses(
  */
 export async function proveDirect(
   run: Run, before: GameSpec, after: GameSpec,
-  o: { balance: Record<string, number>; bias: BossBias; carried: BossBias; balanced: boolean; allBosses?: boolean; confirm?: typeof confirmBalance; check?: CheckBossFight },
+  o: { balance: Record<string, number>; bias: BossBias; carried: BossBias; balanced: boolean; allBosses?: boolean; ops?: readonly BalanceOp[]; confirm?: typeof confirmBalance; check?: CheckBossFight },
 ): Promise<DirectProof> {
   const confirm = o.confirm ?? confirmBalance;
   const check = o.check ?? checkBossFight;
@@ -449,6 +450,14 @@ export async function proveDirect(
     });
     base = k.balance;
     retuned = k.retuned;
+  }
+  // Verification measured the fights again: unless the request asked for harder, no number ships above the published
+  // one (never-harder.ts). A boss whose fresh numbers were held back was not re-tuned after all.
+  if (verified) {
+    const held = holdPublished(base, o.balance, after, o.ops ?? []);
+    base = held.balance;
+    if (held.kept.length) lines.push(`kept as published, not raised by the new measurement: ${held.kept.join(", ")}`);
+    retuned = retuned.filter((id) => !held.kept.some((k) => k.startsWith(`${id}.`)));
   }
   let b = o.bias;
   const moved = (x: BossBias) => Object.keys({ ...x, ...o.carried }).filter((id) => JSON.stringify(x[id]) !== JSON.stringify(o.carried[id]));
@@ -626,7 +635,7 @@ export async function reviseDirect(
   if (o.limits?.(spec)) return res({ outcome: "refused", limits: true, rewritten, renamed, look });
   if (o.prove === false) return res({ outcome: "edited", rewritten, renamed, look });
 
-  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, allBosses: tri.balance.some((op) => op.target === "game" && op.aspect !== "speed"), ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
+  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, allBosses: tri.balance.some((op) => op.target === "game" && op.aspect !== "speed"), ops: tri.balance, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
   if (proof.failed) {
     const reason = proof.failed === OUT_OF_TIME_REASON ? OUT_OF_TIME : proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
     return res({ outcome: "unproven", report: proof.report, reason, rewritten, renamed, look, confirm: proof.confirm });
