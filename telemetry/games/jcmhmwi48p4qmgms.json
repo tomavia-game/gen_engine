@@ -1,0 +1,1988 @@
+{
+  "v": 1,
+  "game": "jcmhmwi48p4qmgms",
+  "generatedAt": "2026-12-16",
+  "confidence": "none",
+  "fared": {
+    "game": "jcmhmwi48p4qmgms",
+    "version": 1,
+    "epoch": 1,
+    "kind": "open_city",
+    "difficulty": "standard",
+    "sessions": 0,
+    "wins": 0,
+    "winRate": 0,
+    "minutes": 0,
+    "minutesToWin": null,
+    "fallsPer": 0,
+    "stuckPer": 0,
+    "helpPer": 0,
+    "pastFirst": 0,
+    "quitAt": null,
+    "quitShare": 0,
+    "people": 0,
+    "confidence": "none"
+  },
+  "all": {
+    "versions": [],
+    "sessions": 0,
+    "wins": 0,
+    "minutes": 0
+  },
+  "notes": [
+    "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
+    "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
+    "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
+    "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
+    "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
+    "Each session counts its first finish of a stage, also when it came only after failing the stage; its time, and its reading time, are those of the attempt that finished it, not the total over every attempt.",
+    "Positions are left out under 3 sessions.",
+    "Mission counts (offered, started, passed, failed, retried, abandoned) count events, not sessions: a mission offered or failed several times in one session counts each time, and a mission given up after a fail counts as both failed and abandoned."
+  ],
+  "stages": [],
+  "bosses": [],
+  "quits": [],
+  "missions": [
+    {
+      "quest": "first_heat",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "hill_tour",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "sirens_on_the_hill",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a1_hood_ornament_hunt",
+      "kind": "side",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "discover",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "night_lights",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "lot_day",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "follow_fitz",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "mill_run",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a2_night_cab",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "job",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "rim_scout",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "collect",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "deliver",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "switchback",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "drive",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "the_proof",
+      "kind": "story",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "a3_juniper_loop",
+      "kind": "activity",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "race",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    },
+    {
+      "quest": "the_canyon_cup",
+      "kind": "finale",
+      "offered": 0,
+      "started": 0,
+      "passed": 0,
+      "failed": 0,
+      "retried": 0,
+      "abandoned": 0,
+      "stages": [
+        {
+          "stage": 0,
+          "objective": "talk",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 1,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 2,
+          "objective": "escape",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        },
+        {
+          "stage": 3,
+          "objective": "reach",
+          "reached": 0,
+          "finished": 0,
+          "failed": 0,
+          "abandoned": 0,
+          "stuck": 0,
+          "medianS": null
+        }
+      ]
+    }
+  ],
+  "replayed": [],
+  "hotspots": [],
+  "heat": [],
+  "devices": {
+    "device": {},
+    "input": {},
+    "renderer": {},
+    "camera": {},
+    "fps": {},
+    "actions": {},
+    "rebound": {}
+  },
+  "cursor": { "day": "2026-12-16", "key": "" },
+  "releases": 1,
+  "automated": {
+    "sessions": 3,
+    "wins": 0,
+    "stages": [
+      {
+        "quest": "first_heat",
+        "stage": 0,
+        "objective": "drive",
+        "main": true,
+        "reached": 2,
+        "finished": 2,
+        "medianS": 27.6,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 1,
+        "quits": 0
+      },
+      {
+        "quest": "first_heat",
+        "stage": 1,
+        "objective": "race",
+        "main": true,
+        "reached": 2,
+        "finished": 2,
+        "medianS": 11.1,
+        "falls": 0,
+        "retries": 2,
+        "abandons": 0,
+        "fails": 2,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "first_heat",
+        "stage": 2,
+        "objective": "talk",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 43.5,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "hill_tour",
+        "stage": 0,
+        "objective": "drive",
+        "main": true,
+        "reached": 2,
+        "finished": 2,
+        "medianS": 68.7,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 1,
+        "stuckBy": { "wander": 1 },
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "hill_tour",
+        "stage": 1,
+        "objective": "talk",
+        "main": true,
+        "reached": 2,
+        "finished": 1,
+        "medianS": 17.5,
+        "falls": 1,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 11,
+        "stuckBy": { "idle": 5, "wander": 6 },
+        "help": 0,
+        "quits": 1
+      },
+      {
+        "quest": "a2_night_cab",
+        "stage": 0,
+        "objective": "job",
+        "main": false,
+        "reached": 1,
+        "finished": 0,
+        "medianS": null,
+        "falls": 0,
+        "retries": 1,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 1,
+        "stuckBy": { "wander": 1 },
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "a3_juniper_loop",
+        "stage": 0,
+        "objective": "race",
+        "main": false,
+        "reached": 1,
+        "finished": 0,
+        "medianS": null,
+        "falls": 0,
+        "retries": 2,
+        "abandons": 0,
+        "fails": 2,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 1
+      },
+      {
+        "quest": "sirens_on_the_hill",
+        "stage": 0,
+        "objective": "race",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 3.39,
+        "falls": 0,
+        "retries": 2,
+        "abandons": 1,
+        "fails": 2,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "the_canyon_cup",
+        "stage": 0,
+        "objective": "talk",
+        "main": true,
+        "reached": 1,
+        "finished": 1,
+        "medianS": 12.2,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      },
+      {
+        "quest": "the_canyon_cup",
+        "stage": 1,
+        "objective": "reach",
+        "main": true,
+        "reached": 1,
+        "finished": 0,
+        "medianS": null,
+        "falls": 0,
+        "retries": 0,
+        "abandons": 0,
+        "fails": 0,
+        "stuck": 0,
+        "stuckBy": {},
+        "help": 0,
+        "quits": 0
+      }
+    ],
+    "bosses": [],
+    "quits": [
+      { "quest": "hill_tour", "stage": 1, "count": 1, "share": 0.333 },
+      { "quest": "a3_juniper_loop", "stage": 0, "count": 1, "share": 0.333 }
+    ],
+    "missions": [
+      {
+        "quest": "first_heat",
+        "kind": "story",
+        "offered": 2,
+        "started": 2,
+        "passed": 2,
+        "failed": 2,
+        "retried": 2,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "drive",
+            "reached": 2,
+            "finished": 2,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 27.6
+          },
+          {
+            "stage": 1,
+            "objective": "race",
+            "reached": 2,
+            "finished": 2,
+            "failed": 2,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 11.1
+          },
+          {
+            "stage": 2,
+            "objective": "talk",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 43.5
+          }
+        ]
+      },
+      {
+        "quest": "hill_tour",
+        "kind": "story",
+        "offered": 2,
+        "started": 2,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "drive",
+            "reached": 2,
+            "finished": 2,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 1,
+            "medianS": 68.7
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 2,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 11,
+            "medianS": 17.5
+          },
+          {
+            "stage": 2,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "sirens_on_the_hill",
+        "kind": "story",
+        "offered": 2,
+        "started": 2,
+        "passed": 1,
+        "failed": 2,
+        "retried": 1,
+        "abandoned": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "race",
+            "reached": 1,
+            "finished": 1,
+            "failed": 2,
+            "abandoned": 1,
+            "stuck": 0,
+            "medianS": 3.39
+          },
+          {
+            "stage": 1,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "drive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a1_hood_ornament_hunt",
+        "kind": "side",
+        "offered": 0,
+        "started": 0,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "discover",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "night_lights",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "race",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "drive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "lot_day",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "collect",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "follow_fitz",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "mill_run",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "race",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "drive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a2_night_cab",
+        "kind": "activity",
+        "offered": 1,
+        "started": 1,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "job",
+            "reached": 1,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 1,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "drive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "rim_scout",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "collect",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "deliver",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "switchback",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "race",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "drive",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "the_proof",
+        "kind": "story",
+        "offered": 0,
+        "started": 0,
+        "passed": 1,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "talk",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 1,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "a3_juniper_loop",
+        "kind": "activity",
+        "offered": 1,
+        "started": 1,
+        "passed": 0,
+        "failed": 2,
+        "retried": 2,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "race",
+            "reached": 1,
+            "finished": 0,
+            "failed": 2,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      },
+      {
+        "quest": "the_canyon_cup",
+        "kind": "finale",
+        "offered": 1,
+        "started": 1,
+        "passed": 0,
+        "failed": 0,
+        "retried": 0,
+        "abandoned": 0,
+        "stages": [
+          {
+            "stage": 0,
+            "objective": "talk",
+            "reached": 1,
+            "finished": 1,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": 12.2
+          },
+          {
+            "stage": 1,
+            "objective": "reach",
+            "reached": 1,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 2,
+            "objective": "escape",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          },
+          {
+            "stage": 3,
+            "objective": "reach",
+            "reached": 0,
+            "finished": 0,
+            "failed": 0,
+            "abandoned": 0,
+            "stuck": 0,
+            "medianS": null
+          }
+        ]
+      }
+    ]
+  },
+  "acc": {
+    "auto": {
+      "1": {
+        "acts": { "attack": 5, "dash": 127, "interact": 704, "jump": 4 },
+        "again": {
+          "area:cup_canyon": { "n": 1, "s": 1 },
+          "area:int_dees_garage": { "n": 4, "s": 2 },
+          "area:int_rooks_workshop": { "n": 1, "s": 1 },
+          "area:juniper_heights": { "n": 12, "s": 2 },
+          "area:neon_strip": { "n": 12, "s": 1 },
+          "area:red_rock_rim": { "n": 1, "s": 1 },
+          "area:saltpan_quarter": { "n": 14, "s": 2 },
+          "area:slag_mill_yards": { "n": 4, "s": 1 },
+          "mission:a2_night_cab": { "n": 1, "s": 1 },
+          "mission:a3_juniper_loop": { "n": 2, "s": 1 },
+          "mission:first_heat": { "n": 2, "s": 2 },
+          "mission:sirens_on_the_hill": { "n": 2, "s": 1 }
+        },
+        "batches": 161,
+        "began": 3,
+        "bosses": {},
+        "cam": { "chase": 3 },
+        "dev": { "desktop": 3 },
+        "diff": { "standard": 3 },
+        "endLost": {},
+        "endWon": {},
+        "fallArea": { "open": 3 },
+        "fallBy": { "hazard": 1, "law": 2 },
+        "falls": 3,
+        "fallsBoss": 0,
+        "fps": [4372, 57, 40, 0, 38],
+        "grid": {
+          "cup_canyon": {
+            "c": { "1239": 19, "1314": 1, "1350": 3 },
+            "cs": 2,
+            "h": 37,
+            "n": 3,
+            "w": 37
+          },
+          "int_dees_garage": {
+            "c": { "8": 8, "15": 22, "16": 15, "23": 2, "24": 14, "31": 14 },
+            "cs": 2,
+            "h": 5,
+            "n": 8,
+            "w": 7
+          },
+          "int_rooks_workshop": {
+            "c": {
+              "2": 1,
+              "5": 1,
+              "6": 1,
+              "7": 30,
+              "9": 1,
+              "14": 1,
+              "15": 3,
+              "21": 1,
+              "22": 1,
+              "23": 5,
+              "28": 3,
+              "31": 1,
+              "32": 1,
+              "33": 2,
+              "36": 3,
+              "37": 1,
+              "38": 1,
+              "39": 1,
+              "40": 1,
+              "43": 1,
+              "44": 1,
+              "46": 2,
+              "47": 3
+            },
+            "cs": 2,
+            "h": 6,
+            "n": 3,
+            "w": 8
+          },
+          "open": {
+            "c": {
+              "296": 1,
+              "341": 3,
+              "342": 3,
+              "388": 4,
+              "432": 2,
+              "433": 3,
+              "434": 17,
+              "435": 11,
+              "436": 1,
+              "479": 1,
+              "480": 5,
+              "481": 4,
+              "482": 1,
+              "483": 3,
+              "526": 1,
+              "530": 1,
+              "621": 1,
+              "622": 1,
+              "623": 4,
+              "624": 1,
+              "625": 1,
+              "627": 1,
+              "628": 4,
+              "630": 1,
+              "667": 6,
+              "668": 5,
+              "669": 1,
+              "670": 4,
+              "671": 9,
+              "672": 1,
+              "673": 5,
+              "674": 1,
+              "677": 1,
+              "713": 2,
+              "714": 1,
+              "723": 1,
+              "759": 4,
+              "769": 1,
+              "805": 4,
+              "806": 4,
+              "815": 2,
+              "850": 1,
+              "851": 17,
+              "861": 1,
+              "862": 1,
+              "892": 1,
+              "893": 10,
+              "894": 3,
+              "895": 5,
+              "908": 1,
+              "909": 1,
+              "937": 1,
+              "938": 1,
+              "939": 2,
+              "940": 3,
+              "941": 8,
+              "942": 2,
+              "943": 2,
+              "956": 1,
+              "957": 1,
+              "958": 3,
+              "983": 1,
+              "984": 7,
+              "985": 8,
+              "986": 3,
+              "989": 3,
+              "1001": 7,
+              "1002": 3,
+              "1003": 5,
+              "1004": 7,
+              "1005": 4,
+              "1006": 1,
+              "1029": 1,
+              "1030": 43,
+              "1031": 15,
+              "1032": 3,
+              "1034": 2,
+              "1035": 6,
+              "1047": 5,
+              "1049": 1,
+              "1050": 7,
+              "1051": 1,
+              "1073": 37,
+              "1074": 38,
+              "1075": 14,
+              "1077": 1,
+              "1080": 4,
+              "1081": 9,
+              "1082": 11,
+              "1083": 9,
+              "1084": 2,
+              "1090": 8,
+              "1091": 29,
+              "1092": 1,
+              "1120": 3,
+              "1126": 3,
+              "1127": 13,
+              "1128": 6,
+              "1129": 3,
+              "1130": 1,
+              "1131": 6,
+              "1165": 9,
+              "1166": 34,
+              "1174": 1,
+              "1175": 1,
+              "1176": 4,
+              "1177": 6,
+              "1178": 4,
+              "1210": 7,
+              "1211": 4,
+              "1219": 3,
+              "1220": 2,
+              "1221": 5,
+              "1222": 4,
+              "1223": 15,
+              "1224": 3,
+              "1255": 4,
+              "1256": 17,
+              "1257": 8,
+              "1258": 7,
+              "1262": 1,
+              "1265": 6,
+              "1266": 4,
+              "1267": 17,
+              "1268": 28,
+              "1269": 13,
+              "1270": 47,
+              "1271": 7,
+              "1301": 6,
+              "1302": 58,
+              "1303": 8,
+              "1304": 4,
+              "1305": 1,
+              "1306": 1,
+              "1307": 1,
+              "1308": 4,
+              "1309": 1,
+              "1310": 1,
+              "1311": 10,
+              "1312": 4,
+              "1313": 125,
+              "1314": 24,
+              "1315": 10,
+              "1316": 12,
+              "1317": 1,
+              "1347": 1,
+              "1348": 1,
+              "1349": 2,
+              "1350": 1,
+              "1357": 3,
+              "1394": 5,
+              "1395": 2,
+              "1403": 5,
+              "1404": 1,
+              "1414": 5,
+              "1439": 1,
+              "1440": 4,
+              "1449": 2,
+              "1486": 9,
+              "1487": 1,
+              "1488": 1643,
+              "1489": 3,
+              "1490": 9,
+              "1491": 6,
+              "1492": 2,
+              "1494": 1,
+              "1495": 3,
+              "1497": 1,
+              "1532": 3,
+              "1533": 1,
+              "1534": 1,
+              "1535": 4,
+              "1536": 5,
+              "1540": 3,
+              "1541": 12,
+              "1542": 9,
+              "1577": 5,
+              "1578": 1,
+              "1579": 4,
+              "1580": 2,
+              "1586": 3,
+              "1587": 5,
+              "1588": 1,
+              "1623": 14,
+              "1624": 10,
+              "1625": 4,
+              "1626": 12,
+              "1627": 7,
+              "1628": 5,
+              "1629": 3,
+              "1633": 10,
+              "1669": 3,
+              "1670": 2,
+              "1671": 49,
+              "1672": 100,
+              "1673": 68,
+              "1674": 24,
+              "1675": 5,
+              "1676": 3,
+              "1678": 2,
+              "1679": 8,
+              "1716": 2,
+              "1717": 6,
+              "1718": 17,
+              "1719": 32,
+              "1720": 13,
+              "1721": 13,
+              "1722": 10,
+              "1723": 3,
+              "1724": 5,
+              "1725": 4,
+              "1762": 1,
+              "1763": 1,
+              "1770": 1
+            },
+            "cs": 7,
+            "h": 46,
+            "n": 158,
+            "w": 46
+          }
+        },
+        "gridDrop": 0,
+        "help": 2,
+        "helpEarly": 2,
+        "hot": {
+          "open": {
+            "13,31": {
+              "dt10": 451,
+              "g": { "14,31": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "14,28": {
+              "dt10": 13976,
+              "g": { "14,28": 6 },
+              "how": { "idle": 5, "wander": 1 },
+              "n": 6
+            },
+            "14,31": {
+              "dt10": 454,
+              "g": { "14,31": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "14,32": {
+              "dt10": 905,
+              "g": { "14,31": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "15,31": {
+              "dt10": 459,
+              "g": { "14,31": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "16,19": {
+              "dt10": 456,
+              "g": { "13,20": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "20,29": {
+              "dt10": 455,
+              "g": { "15,31": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            },
+            "20,31": {
+              "dt10": 459,
+              "g": { "15,31": 1 },
+              "how": { "wander": 1 },
+              "n": 1
+            }
+          }
+        },
+        "inp": { "keyboard": 3 },
+        "kind": { "open_city": 3 },
+        "lost": 0,
+        "people": 0,
+        "played10": 36429,
+        "posHeld": 0,
+        "quests": {
+          "a2_night_cab": {
+            "done": 0,
+            "dt": {},
+            "mk": "activity",
+            "ms": { "offered": 1, "started": 1 }
+          },
+          "a3_juniper_loop": {
+            "done": 0,
+            "dt": {},
+            "mk": "activity",
+            "ms": { "failed": 2, "offered": 1, "retry": 2, "started": 1 }
+          },
+          "first_heat": {
+            "done": 2,
+            "dt": { "28": 1, "31": 1 },
+            "mk": "story",
+            "ms": { "failed": 2, "offered": 2, "passed": 2, "retry": 2, "started": 2 }
+          },
+          "follow_fitz": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "hill_tour": {
+            "done": 1,
+            "dt": { "29": 1 },
+            "mk": "story",
+            "ms": { "offered": 2, "passed": 1, "started": 2 }
+          },
+          "lot_day": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "mill_run": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "night_lights": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "rim_scout": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "sirens_on_the_hill": {
+            "done": 1,
+            "dt": { "24": 1 },
+            "mk": "story",
+            "ms": { "abandoned": 1, "failed": 2, "offered": 2, "passed": 1, "retry": 1, "started": 2 }
+          },
+          "switchback": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          },
+          "the_canyon_cup": {
+            "done": 0,
+            "dt": {},
+            "mk": "finale",
+            "ms": { "offered": 1, "started": 1 }
+          },
+          "the_proof": {
+            "done": 0,
+            "dt": {},
+            "mk": "story",
+            "ms": { "passed": 1 }
+          }
+        },
+        "quitHist": { "15": 1, "44": 1, "47": 1 },
+        "quits": 3,
+        "r": { "3d": 3 },
+        "rebound": {},
+        "restarts": 0,
+        "resumes": 0,
+        "resumesBare": 0,
+        "ses": 3,
+        "stages": {
+          "a2_night_cab#0": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "job",
+            "main": false,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 2,
+            "stuck": { "wander": 1 },
+            "tDone": {}
+          },
+          "a3_juniper_loop#0": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 2,
+            "falls": 0,
+            "help": 0,
+            "k": "race",
+            "main": false,
+            "quits": 1,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 2,
+            "starts": 3,
+            "stuck": {},
+            "tDone": {}
+          },
+          "first_heat#0": {
+            "abandon": 0,
+            "done": 2,
+            "dones": 2,
+            "dt": { "22": 1, "24": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 1,
+            "k": "drive",
+            "main": true,
+            "quits": 0,
+            "reach": 2,
+            "read": { "13": 1, "14": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 2,
+            "stuck": {},
+            "tDone": { "30": 2 }
+          },
+          "first_heat#1": {
+            "abandon": 0,
+            "done": 2,
+            "dones": 2,
+            "dt": { "17": 1, "22": 1 },
+            "fail": 2,
+            "falls": 0,
+            "help": 0,
+            "k": "race",
+            "main": true,
+            "quits": 0,
+            "reach": 2,
+            "read": { "11": 2 },
+            "restarts": 0,
+            "retry": 2,
+            "starts": 4,
+            "stuck": {},
+            "tDone": { "32": 1, "34": 1 }
+          },
+          "first_heat#2": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "25": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "0": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "35": 1 }
+          },
+          "hill_tour#0": {
+            "abandon": 0,
+            "done": 2,
+            "dones": 2,
+            "dt": { "27": 1, "28": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "drive",
+            "main": true,
+            "quits": 0,
+            "reach": 2,
+            "read": { "13": 1, "14": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 2,
+            "stuck": { "wander": 1 },
+            "tDone": { "35": 1, "37": 1 }
+          },
+          "hill_tour#1": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "20": 1 },
+            "fail": 0,
+            "falls": 1,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 1,
+            "reach": 2,
+            "read": { "0": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 2,
+            "stuck": { "idle": 5, "wander": 6 },
+            "tDone": { "35": 1 }
+          },
+          "sirens_on_the_hill#0": {
+            "abandon": 1,
+            "done": 1,
+            "dones": 1,
+            "dt": { "11": 1 },
+            "fail": 2,
+            "falls": 0,
+            "help": 0,
+            "k": "race",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "11": 1 },
+            "restarts": 0,
+            "retry": 1,
+            "starts": 3,
+            "stuck": {},
+            "tDone": { "44": 1 }
+          },
+          "the_canyon_cup#0": {
+            "abandon": 0,
+            "done": 1,
+            "dones": 1,
+            "dt": { "18": 1 },
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "talk",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "read": { "15": 1 },
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": { "44": 1 }
+          },
+          "the_canyon_cup#1": {
+            "abandon": 0,
+            "done": 0,
+            "dones": 0,
+            "dt": {},
+            "fail": 0,
+            "falls": 0,
+            "help": 0,
+            "k": "reach",
+            "main": true,
+            "quits": 0,
+            "reach": 1,
+            "restarts": 0,
+            "retry": 0,
+            "starts": 1,
+            "stuck": {},
+            "tDone": {}
+          }
+        },
+        "stuck": 13,
+        "stuckBy": { "idle": 5, "wander": 8 },
+        "wall10": 47787,
+        "won": 0
+      }
+    },
+    "game": "jcmhmwi48p4qmgms",
+    "v": 1,
+    "versions": {}
+  }
+}

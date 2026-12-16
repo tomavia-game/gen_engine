@@ -1,6 +1,7 @@
 {
   "v": 1,
-  "generatedAt": "2026-12-16T01:08:27.781Z",
+  "generatedAt": "2026-12-16",
   "sessions": 0,
-  "games": []
+  "games": [],
+  "automatedLeftOut": { "sessions": 27, "games": 7 }
 }
