@@ -49,6 +49,8 @@ export interface Core {
   minRegions: number;
   /** The request names keys or locks and the game was written with key gates: at least one stays (#67). Absent: false. */
   locks?: boolean;
+  /** An abilities game written with ability gates: at least one way still needs an ability (#243). Absent: false. */
+  abilities?: boolean;
   /** Story games (gen-detective-1): the shape the writing promised. Absent: no story core. */
   story?: StoryCore;
 }
@@ -97,7 +99,7 @@ export function storyCoreOf(authored: GameSpec): StoryCore | undefined {
 
 export const NO_CORE: Core = { genre: "", beats: [], regions: {}, names: {}, minRegions: 1 };
 
-export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: string } | null): Core {
+export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: string; progression?: string } | null): Core {
   if (authored.open || !axes?.genre) return NO_CORE;
   const recipe = recipeFor(axes.genre);
   if (!recipe) return NO_CORE;
@@ -120,10 +122,22 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const minRegions = authored.regions.length >= 2 && !singleArena ? 2 : 1;
   // Locks are the core when the request promised them (stages/promises.ts, `lockPromised`) and the game has them.
   const locks = lockPromised(authored) && keyGates(authored) > 0;
-  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(story ? { story } : {}) };
+  // Ability gates are the core of an abilities game (a metroidvania, or the sheet's "new moves"), as locks are of
+  // a game that promised keys (#243, tide-knight). A checklist line about an ability is not enough: platformers
+  // list their starting moves that way, and their last rungs must stay as they were.
+  const abilitiesGame = axes.progression === "abilities" || recipe.id === "metroidvania_lite";
+  const abilities = abilitiesGame && abilityGates(authored) > 0;
+  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}), ...(abilities ? { abilities } : {}), ...(story ? { story } : {}) };
 }
 
-export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks || !!core.story;
+export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks || !!core.abilities || !!core.story;
+
+/** Ability gates on connections and objects. */
+export const abilityGates = (spec: GameSpec): number =>
+  spec.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.kind === "ability").length, 0) + spec.objects.filter((o) => o.gate?.kind === "ability").length;
+
+/** The core line for an abilities game whose ability gates are all gone (#243). */
+export const ABILITIES_GONE = "no way needs an ability any more";
 
 /** Key gates on connections and objects. */
 export const keyGates = (spec: GameSpec): number =>
@@ -166,6 +180,7 @@ export const LOCKS_GONE = "no locked door is left for its keys";
 export function coreLost(core: Core, spec: GameSpec): string[] {
   const out: string[] = [];
   if (core.locks && keyGates(spec) === 0) out.push(LOCKS_GONE);
+  if (core.abilities && abilityGates(spec) === 0) out.push(ABILITIES_GONE);
   if (core.story) {
     const st = core.story;
     const q = winQuest(spec);

@@ -10,7 +10,7 @@
  * Deterministic: built from the two specs only.
  */
 import type { GameSpec } from "@gen/spec";
-import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
+import { abilityLines, castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
 import { beatNouns, CHALLENGE } from "./core";
 import { missionLines } from "./changes-missions";
 import { peaceBase, promiseNotes, unmet } from "./promises";
@@ -48,6 +48,7 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
   out.push(...m.steps);
   // What the ladder took from what ships (issue #48): locks, the parts of a place, fights, quest steps.
   const locks = lockLines(authored, spec);
+  out.push(...abilityLines(authored, spec));
   out.push(...locks.lines, ...placeLines(authored, spec, locks.regions), ...m.ways, ...m.soft, ...m.counts, ...fightLines(authored, spec), ...questStepLines(authored, spec));
   return out.slice(0, MAX);
 }
