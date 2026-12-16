@@ -29,6 +29,8 @@ export interface Sections {
    * which every build of the run keeps (compile/sim.ts). Absent for a new game, built with SIM_VERSION.
    */
   sim?: number;
+  /** Revisions only: the stored game's run worlds (0 for none), which every build keeps (#220). Absent for a new game. */
+  runs?: number;
 }
 
 export interface Run {
