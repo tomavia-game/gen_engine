@@ -295,6 +295,8 @@ export const CODES = {
   "human.waves_thin": { severity: "warn", desc: "A waves region's late waves took the human profile less of their time to clear and less health than the difficulty's window (HUMAN_WAVES): the waves do not grow into a threat. Not steered: no balance key changes a wave's size." },
   "human.waves_hard": { severity: "warn", desc: "A waves region cost the human profile more falls than the difficulty allows or more health per late wave than its window (HUMAN_WAVES); the wave enemies' damage was lowered once (not played again with it)." },
   "human.over_budget": { severity: "warn", desc: "The human profile needed much longer than the game's stated length." },
+  "human.run_lost": { severity: "error", desc: "One life (permadeath): the human profile lost the whole run in a place outside a boss fight, and with that place's enemies eased it still did not finish (or there was no time to play it again). The game is not shipped as proven for the chosen difficulty." },
+  "human.run_eased": { severity: "info", desc: "One life (permadeath): the human profile lost the run in a place outside a boss fight; that place's enemies were eased and the whole run played again, and it finished." },
   "human.stuck": { severity: "warn", desc: "The human profile's whole playthrough did not finish although the mid-skill bot's did." },
   "human.unproven": { severity: "info", desc: "Part of the human stage did not run for lack of time; what ran is in report.human." },
   "human.calibrated": { severity: "info", desc: "The difficulty's human profile was adjusted to real play (telemetry/calibration.json); the message lists which parameters moved and by what factor." },

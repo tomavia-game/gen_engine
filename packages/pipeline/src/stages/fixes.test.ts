@@ -196,3 +196,16 @@ describe("verdict after the sim outranks the solver (round B's detective hotel)"
     expect(verdict(real).pass).toBe(false);
   });
 });
+
+describe("a run lost in a place is a place's fault, not a boss's (#222, #235)", () => {
+  const at = (code: string, path: string, message: string): Issue => ({ code, path, message, severity: "error" });
+  it("the one-life run lost outside a fight and a lost run whose note names no boss go to the place", () => {
+    expect(classify(at("human.run_lost", "regions[1]", "One life: the average profile lost the whole run in Ink Study."))).toBe("room");
+    expect(classify(at("balance.failed", "regions[1]", "After auto-balance: The mid-skill bot lost (seed 2) at region ink_study (room 4) at x 3, y 4: fell with 0 health."))).toBe("room");
+  });
+  it("a run lost at a boss, or a failure with no place, stays a boss's", () => {
+    expect(classify(at("balance.failed", "regions[2]", "After auto-balance: The mid-skill bot lost (seed 2) at region shred_hall (boss beat) at x 3, y 4: gave up on boss the_shredder after 2 failed attempts."))).toBe("boss");
+    expect(classify(at("balance.failed", "", "With the multipliers found ... neither the mid-skill bot nor the average profile finished the game."))).toBe("boss");
+    expect(classify(at("human.boss_hard", "bosses[0]", "x"))).toBe("boss");
+  });
+});

@@ -1,0 +1,51 @@
+/**
+ * One life (#222, study 2026-12-16, paper-fox): in a permadeath game the human verdict is about the whole run. The
+ * stored game shipped although its average profile lost the run in the Ink Study (one fall, which the "balanced"
+ * region limit of one fall let pass) and the ladder softened a boss nobody struggled with. Now a single fall outside
+ * a boss fight is too many: that place's enemies are eased, the whole run is played again, and a run that still does
+ * not finish is not shipped as proven (human.run_lost, an error). Also #235 (oasis-keepers): the waves of a boss's
+ * arena that are too hard for the relaxed newcomer are eased, not only the boss.
+ */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { parseSpec, type VerifyReport } from "@gen/spec";
+import { verify } from "../../pipeline";
+
+const stored = (name: string) => JSON.parse(readFileSync(new URL(`../../../../../docs/study/2026-12-16/data/${name}/bundle.json`, import.meta.url), "utf8")) as { spec: unknown; balance: Record<string, number> };
+const codes = (r: VerifyReport) => r.issues.map((i) => i.code);
+
+describe("one life: the run, not the boss (#222)", () => {
+  it("paper-fox: the run lost in the Ink Study eases the Ink Study's enemies, is played again and finishes; the boss is untouched", async () => {
+    const raw = stored("paper-fox");
+    const spec = parseSpec(raw.spec);
+    expect(spec.lose.death).toBe("permadeath");
+    const { report } = await verify(spec);
+    const ink = report.human!.regions.find((r) => r.id === "ink_study")!;
+    // One fall in one life is too many.
+    expect(ink.falls).toBe(1);
+    expect(ink.verdict).toBe("hard");
+    expect(codes(report)).toContain("human.run_eased");
+    expect(codes(report)).not.toContain("human.run_lost");
+    expect(codes(report)).not.toContain("human.stuck");
+    for (const e of spec.regions.find((r) => r.id === "ink_study")!.enemies) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
+    // The Shredder, beaten on the first try, keeps its numbers.
+    expect(Object.keys(report.balance).filter((k) => k.startsWith("the_shredder."))).toEqual([]);
+    expect(report.human!.verdict).toBe("ok");
+    expect(report.human!.line).not.toMatch(/lost the game/);
+  }, 600_000);
+});
+
+describe("waves in a boss's arena (#235)", () => {
+  it("oasis-keepers: waves too hard for the relaxed newcomer are eased in the boss's arena too", async () => {
+    const raw = stored("oasis-keepers");
+    const spec = parseSpec(raw.spec);
+    const { report } = await verify(spec);
+    const waves = report.issues.find((i) => i.code === "human.waves_hard")!;
+    expect(waves.message).toContain("Its enemies' damage is now");
+    const region = spec.regions.find((r) => r.id === "signal_tower_dunes")!;
+    expect(region.boss).toBeTruthy();
+    for (const e of region.enemies) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
+    // Never harder: no key above what the stored game shipped, the boss's own included.
+    for (const [k, v] of Object.entries(report.balance)) if (k in raw.balance) expect(v, k).toBeLessThanOrEqual(raw.balance[k]!);
+  }, 600_000);
+});
