@@ -26,8 +26,8 @@ import { hasDefendedObject } from "../compile/gen";
 import { setText } from "../text/keys";
 import { collectText } from "@gen/verify";
 
-/** Words that end the game (not "lose a heart", "lose 5 coins"). */
-const LOSS_WORDS = /\b(?:i|we|you|the player)\s+(?:should\s+|will\s+|would\s+|'ll\s+|can\s+)?lose\b(?!\s+(?:a|an|one|some|my|your|\d+|health|hp|hearts?|lives?|life|points?|coins?|money|gold|items?)\b)|\bgame over\b|\b(?:game|run|night|day|battle) (?:is|would be|will be) (?:lost|over)\b|\blose the (?:game|run|night)\b/i;
+/** Words that end the game (not "lose a heart", "lose 5 coins", "lose the mission"). */
+const LOSS_WORDS = /\b(?:i|we|you|the player)\s+(?:should\s+|will\s+|would\s+|'ll\s+|can\s+)?lose(?=\s+(?:if|when|once|unless|as soon as|the (?:game|run|night))\b|\s*[.!,;]|\s*$)|\bgame over\b|\b(?:game|run|night|day|battle) (?:is|would be|will be) (?:lost|over)\b|\blose the (?:game|run|night)\b/i;
 /** Words of a thing falling or being guarded. */
 const FALL_WORDS = /\b(?:smash(?:ed|es)?|destroy(?:ed|s)?|break(?:s)?|broken|fall(?:s|en)?|fell|wreck(?:ed|s)?|burn(?:s|ed|t)? down|eaten|guard|defend|protect|keep\b[^.]{0,40}\bsafe)\b/i;
 

@@ -66,6 +66,9 @@ describe("the request's words", () => {
     expect(asksGuardedLoss("Game over if the beetles destroy the barn.")).toBe(true);
     expect(asksGuardedLoss("I lose a heart when a beetle hits me.")).toBe(false);
     expect(asksGuardedLoss("Let the beetles attack the pumpkins.")).toBe(false);
+    // A mission that fails is not the game lost: an open world can have that, and it is not turned away here.
+    expect(asksGuardedLoss("I lose the mission if the depot is destroyed.")).toBe(false);
+    expect(guardUnsupported(FIXTURES.open_saltmarrow!, "I lose the mission if the depot is destroyed.")).toBeUndefined();
   });
 });
 
