@@ -17,12 +17,13 @@ One row per issue: fixed before (commit on main), fixed now (commit on `claude/d
 
 ## #170 in full
 
-The record of the failed live job (round B, Milestone 1 site) replays on today's tree to a shipped game on the first run, four of four places, with its accusation. To see whether the prompt builds today I built it eight times locally with the stand-in models (no Anthropic key on this machine), $0.50 to $0.56 each.
+The record of the failed live job (round B, Milestone 1 site) replays on today's tree to a shipped game on the first run, four of four places, with its accusation. To see whether the prompt builds today I built it eleven times locally with the stand-in models (no Anthropic key on this machine), $0.50 to $0.56 each.
 
 | Builds | Tree | Shipped | Refused, and why |
 |---|---|---|---|
 | 1 to 5 | main + the bot fix `0be01870` | 2 | 3: a quest stage waiting on a "choice" nothing sets (twice); conversations nobody owns, one of them the accusation, another the only giver of a needed item (once); in one of these the narrative call had timed out and left six one-line greetings |
 | 6 to 8 | + the compile repairs `7096f834` | 2 | 1: the playtests stood in a conversation that leads back to its own list of questions |
+| 9 to 11 | the tip (all four fixes, and the rest of wave 4 merged) | 3 | 0: each shipped on the first full run with four places, checklist 9 of 9 |
 
 Causes found and fixed, each with a test on the stored sections of the build it was seen in:
 
@@ -33,4 +34,12 @@ Causes found and fixed, each with a test on the stored sections of the build it 
 
 Replayed through the ladder without a model: build "a" of the refused three now ships with five of five places; the build refused for the circling conversation is won by every playtest on its seed. Not fixed: a build whose narrative call times out has no conversations, and a mystery cannot be made of greetings; it is refused honestly. That needs a retry of the narrative call inside the job's clock (the provider layer), and it is the stand-in models' timeout on this machine, not seen in the live job's record.
 
-What this does not show: a build with the live site's models. The eight builds are the stand-in models' writing, which is where the ownerless conversations came from.
+What this does not show: a build with the live site's models. The eleven builds are the stand-in models' writing, which is where the ownerless conversations came from.
+
+## What was run on the tip
+
+Workspace typecheck clean. `packages/sim` + `packages/verify`: 255 files, 2642 tests passed, 0 failed. `packages/pipeline`, `design`, `spec`, `worldgen`, `runtime`: 348 files, 4041 passed, 0 failed. Open-world acceptance: 2 of 2. Replay gate against `docs/feedback/replay/m3-bf088dee.tsv`: 48 unchanged, 0 fixed, 0 broken, 0 missing. `identity.test.ts` holds (no re-record). Model spend: about $5.70 of the $9 (eleven local builds of one prompt, no images).
+
+Additive in `@gen/spec`: `meta.runs` with `runSeed`, `runCount`, `runWorldSeed`, `RUNS_DEFAULT`, `RUNS_MAX`; `PlaytestResult.run`; `SIM_DEFEND = 3` and `SIM_ROOM_CLEARED = 3` (next to `SIM_BOSS_BODY`; `SIM_VERSION` not changed); the tuning table `DEFEND_TARGET_HP`; the trigger `room_cleared` (`prompt: false`); the verify note `verify.runs_skipped`.
+
+Shared bot code changed (regional behaviour, proven by the acceptance run and the gate above): the nearest push block for a plate; the least-given equal choice after two repeats at a conversation node; while defending, the bot fights inside a square round the target (regional games only).
