@@ -17,6 +17,7 @@ Branch `claude/dazzling-turing-xmvez6-art`. Each row: checked against main first
 |---|---|---|
 | #173 a burning hover-bike drawn as a burnt car | **fixed now** | The renderers already look up `vehicle:_wreck_hover`, `_wreck_boat` and `_wreck_cart`; the picker never resolved them. It does now when the game has such vehicles. Test `study-c.test.ts` "#173". |
 | #195 grass tufts on an ice shelf | **fixed before**, on main | `fb9596ba` (six cold gathering blocks). |
+| Round C records (stream B's note): a horse to buy shown by car keys; a car badge read as a car | **fixed now** | `df051c6d`: four travel-token icons and the rule that an item of kind vehicle asks for its vehicle kind's token; a `badge` group in the kind lexicon. Test `study-c.test.ts` "round C, two items". |
 | #163 a safehouse bed inside a cottage drawn as a whole log cabin | **not fixed** | The safehouse object takes building art, which is right on a street and wrong inside an interior; the picker cannot tell where the object stands. It needs the generator or the renderer to mark an indoor safehouse (then the slot can ask for a bed). |
 | #165 a village district's open ground is indoor floorboards | **not fixed** | The open-world generator paints open ground with the biome's `floor` material and the same key is the floor of interiors; swapping the picture would put grass indoors. It needs an outdoor-ground slot from the generator. |
 
@@ -24,15 +25,30 @@ Branch `claude/dazzling-turing-xmvez6-art`. Each row: checked against main first
 
 The list: every slot the seven documents under `docs/study/2026-12-16/` call the wrong picture, 107 slots with a key (compiled by a sub-agent from the documents and checked against each bundle; `docs/feedback/streams/i-art/roundc-wrong.json`; the eighth game, last-ferry, failed to build and has no art findings). Before = the stored game (all 107 wrong, none of them reported by the picker except where noted in the file). After = today's picker on the stored specs (`i-art/roundc-after.json`).
 
-MEASURE_TABLE
+| Game | Listed wrong | Picture changed | Changed, still reported | Same picture, now reported | Same picture, unreported |
+|---|---|---|---|---|---|
+| kitchen-titans | 44 | 40 | 4 | 0 | 0 |
+| redline-canyon | 23 | 9 | 1 | 2 | 11 |
+| oasis-keepers | 19 | 16 | 1 | 1 | 1 |
+| dry-gulch | 11 | 7 | 1 | 1 | 2 |
+| paper-fox | 4 | 0 | 2 | 0 | 2 |
+| sunken-library | 3 | 2 | 0 | 1 | 0 |
+| tide-knight | 3 | 0 | 1 | 2 | 0 |
+| **all seven** | **107** | **74** | **10** | **7** | **16** |
+
+**Before: 107 wrong, unreported. After: 16 keep their wrong picture unreported; 17 more are reported as a poor or wrong-kind fit (which puts an entity in the picture queue); 74 have another picture.** "Changed" is not "right" for every one: reading the 74 by name, about six are still doubtful (Cornelius Vane the rail baron is now the Iron Sheriff, Kit Arno the race driver a fur trapper, the Patrol Spotter a frontier deputy, Rafa a wizard elder: a person, not a well-digger). The count is of resolved assets on stored specs, not of frames seen in a player.
 
 ## What I ran
 
-RAN
+- Built on the integration head by merge (last merged before the gate; no conflicts).
+- `packages/pipeline` (whole), `packages/assets` and the evals match suite on the final tree: 207 files, 1,714 tests pass, 8 skipped, 0 fail. That includes `identity.test.ts` (holds; no prompt or schema was changed, nothing re-recorded) and the library lock test (3,223 files; no library file changed in place).
+- Typecheck of `@gen/pipeline` and `@gen/assets`: 0 errors. `@gen/spec` was not touched.
+- No game, edit or page load on the live site. No headless browser. One read-only sub-agent (compiling the list of wrong slots from the documents); no worker wrote code.
+- Pictures: 3 station vehicles and 4 travel-token icons, 4 requests, $0.17, all in `library/ledger.jsonl`, looked at and locked; no request was declined. Spend $28.17 of $50 (ledger $69.44); this wave $0.17 of its $15.
 
 ## Left
 
-- The 17 slots that keep their wrong picture unreported (listed in the measure's test output): three of Canyon Heat's cars (a sedan drawn by a pickup, a coupe by a dune buggy, a dump truck by a pickup: the library's kinds are close but not these), its two shared sprites, "Stagecoach Road" as a train depot, the Swift Mustang's car-keys icon, the Crumple Pup (a paper dog drawn by a real hound: the look's material is not read), the Rubber Stamp (a clerk holding a stamp carries the word).
+- The 16 slots that keep their wrong picture unreported (listed in `i-art/roundc-after.json`): three of Canyon Heat's cars (a sedan drawn by a pickup, a coupe by a dune buggy, a dump truck by a pickup: the library's kinds are close but not these), its two shared sprites, "Stagecoach Road" as a train depot, the Swift Mustang's car-keys icon, the Crumple Pup (a paper dog drawn by a real hound: the look's material is not read), the Rubber Stamp (a clerk holding a stamp carries the word).
 - Reported but with no picture path: landmarks.
 - #163 and #165 (above).
 - None of this was looked at in a player today; the checks are on resolved assets of stored specs.
