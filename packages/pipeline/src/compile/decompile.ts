@@ -21,6 +21,8 @@ export function decompile(spec: GameSpec): {
   open?: OpenSections;
   /** The game's simulation version (meta.sim, 1 when absent): compile rebuilds it with this one (compile/sim.ts). */
   sim: number;
+  /** #220: the game's run worlds (meta.runs, 0 when absent): compile keeps them on a rebuild. */
+  runs: number;
 } {
   const open = decompileOpen(spec);
   const axes: Axes = {
@@ -104,7 +106,7 @@ export function decompile(spec: GameSpec): {
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
-  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}), sim: spec.meta.sim ?? 1 };
+  return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}), sim: spec.meta.sim ?? 1, runs: spec.meta.runs ?? 0 };
 }
 
 /**

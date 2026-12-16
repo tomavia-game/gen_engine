@@ -148,6 +148,8 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
 
 /** Said on the down card of a game with one life, in place of "Try again". */
 export const PERMADEATH_DOWN = "You had one life. The run ends here.";
+/** #220: a game with run worlds (meta.runs): Play again starts the next run in another world. */
+export const RUNS_DOWN = "You had one life. The run ends here; the next one starts in rebuilt rooms.";
 
 export function DeadScreen({ active }: { active: boolean }): ReactElement {
   const { spec, state, send, sound } = useHud();
@@ -171,7 +173,7 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
       {/* Round C, #224: with one life there is nothing to try again from here (the sim ends the run and the end card
           offers the restart), so the card offers no button that does nothing; it says what happens next. */}
       {spec.lose.death === "permadeath" ? (
-        <p className="gx-dead-sub" data-gx-permadeath-down="">{PERMADEATH_DOWN}</p>
+        <p className="gx-dead-sub" data-gx-permadeath-down="">{spec.meta.runs ? RUNS_DOWN : PERMADEATH_DOWN}</p>
       ) : (
         <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
           <Icon name="restart" /> Try again

@@ -8,7 +8,7 @@ import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
 import type { HudStore, InputSource } from "../../contracts";
 import { HudContext, type HudCtx } from "../context";
-import { DeadScreen, PERMADEATH_DOWN } from "./Menus";
+import { DeadScreen, PERMADEATH_DOWN, RUNS_DOWN } from "./Menus";
 
 function html(spec: GameSpec): string {
   const sim = createSim({ spec, world: buildWorld(spec, 1), seed: 1, autostart: true });
@@ -34,5 +34,14 @@ describe("the down card", () => {
     expect(h).not.toContain("Try again");
     expect(h).not.toContain("<button");
     expect(h).toContain(PERMADEATH_DOWN);
+  });
+
+  it("#220: with run worlds it says the next run starts in rebuilt rooms", () => {
+    const s = parseSpec(FIXTURES.side_emberwake!);
+    s.lose.death = "permadeath";
+    s.meta.runs = 3;
+    const h = html(s);
+    expect(h).toContain(RUNS_DOWN);
+    expect(h).not.toContain("<button");
   });
 });

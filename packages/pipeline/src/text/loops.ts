@@ -24,7 +24,8 @@ export function draftLine(spec: GameSpec): string {
 export function loopLines(prompt: string, authored: GameSpec, shipped: GameSpec): string[] {
   const asked = plainTextIssues(authored);
   const out: string[] = [];
-  if (runPromiseSentences(prompt).length || asked.some((i) => i.code === "text.run_promise")) out.push(RUN_LINE);
+  // #220: a game shipped with run worlds rebuilds the rooms for a new run, so nothing is missing.
+  if (!shipped.meta.runs && (runPromiseSentences(prompt).length || asked.some((i) => i.code === "text.run_promise"))) out.push(RUN_LINE);
   if (shipped.progression.xp && (draftPromiseSentences(shipped, prompt).length || asked.some((i) => i.code === "text.draft_promise"))) out.push(draftLine(shipped));
   return out;
 }

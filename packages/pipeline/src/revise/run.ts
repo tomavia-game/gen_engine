@@ -139,7 +139,7 @@ function prepare(input: RevisionInput, host: PipelineHost, deps: RunDeps) {
 /** The authoring sections of a spec, as a revision edits them, with its simulation version (every rebuild keeps it). */
 export function sectionsOf(spec: GameSpec): Sections {
   const d = decompile(spec);
-  return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), sim: d.sim };
+  return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}), sim: d.sim, runs: d.runs };
 }
 
 /** Lines of "what changed", capped once as the history keeps them: `always` lines first and never folded (capChangeLines). */

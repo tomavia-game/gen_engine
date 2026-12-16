@@ -19,7 +19,7 @@ import {
 } from "@gen/spec";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
+import { RUNS_DEFAULT, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -98,6 +98,11 @@ export interface Authoring {
    * meta.sim). Absent for a new game, which is compiled with SIM_VERSION (compile/sim.ts).
    */
   sim?: number;
+  /**
+   * #220: the run worlds of the stored game this rebuilds (decompile writes it: 0 for a game stored without
+   * meta.runs), kept as stored. Absent for a new game, which gets them when it is built in runs (runWorlds).
+   */
+  runs?: number;
 }
 
 export interface CompileResult {
@@ -1154,6 +1159,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       hints: list(tab.hints).map((h) => ({ about: slug(h.about, "move"), text: clip(h.text, 120) })).filter((h) => h.text).slice(0, 8),
     },
   };
+  // #220: a new regional game built in runs gets a small fixed set of run worlds, each proven by the bots.
+  const runs = a.runs !== undefined ? a.runs : runWorlds(a.axes, !!oc, spec as unknown as GameSpec);
+  if (runs >= 2) {
+    (spec.meta as GameSpec["meta"]).runs = runs;
+    if (a.runs === undefined) fix(`meta: ${runs} run worlds: after a fall the next run starts in rebuilt rooms`);
+  }
   // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
   // A job stage that names no job runs the one its words name (issue #77).
   if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
@@ -1243,6 +1254,19 @@ export function upgradePercent(stat: string, amount: number): number {
  * the model asking for it alone is not enough: a first-time player who falls in wave 1
  * should not lose the whole run (issue #10). Open worlds always respawn.
  */
+/**
+ * #220: how many run worlds a new game gets (0: one world, as before). Only a regional game built in runs
+ * (the structure or genre of runs, one life) whose every region is top_chambers: another seed rebuilds a
+ * chambers floor (room sizes and walls, the foes in each room: their kinds, number and places) while the
+ * order of the rooms, the chests and the people stay. Other layouts are not claimed.
+ */
+export function runWorlds(axes: Authoring["axes"], open: boolean, spec: Pick<GameSpec, "lose" | "regions">): number {
+  if (open || spec.lose.death !== "permadeath") return 0;
+  const inRuns = axes.structure === "runs" || axes.genre === "roguelite_chambers" || axes.secondaryGenre === "roguelite_chambers";
+  if (!inRuns || !spec.regions.length || !spec.regions.every((r) => r.layout === "top_chambers")) return 0;
+  return RUNS_DEFAULT;
+}
+
 export function deathRule(axes: Authoring["axes"], open: boolean, asked: unknown, fix: (msg: string) => void): GameSpec["lose"]["death"] {
   if (open) return "respawn";
   const chosen = !!axes.permadeath || axes.structure === "runs" || axes.genre === "roguelite_chambers" || axes.secondaryGenre === "roguelite_chambers";

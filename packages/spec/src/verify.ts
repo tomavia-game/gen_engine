@@ -41,6 +41,8 @@ export interface PlaytestResult {
    * fights can be won with the final numbers, not that the game was played through.
    */
   from?: "boss";
+  /** #220: the run world played (runs.ts), on a game with meta.runs; absent for run 0's world. */
+  run?: number;
   /** The human profile at the controls, when the run was played as a person of the chosen difficulty (human.ts). */
   profile?: import("./human").HumanProfileId;
 }

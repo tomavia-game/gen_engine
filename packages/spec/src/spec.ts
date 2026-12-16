@@ -12,6 +12,7 @@
  * - A "tier" is an integer 1..5. Code maps tiers to numbers (tuning.ts).
  * - Text is player-facing and short. No markup.
  */
+import { RUNS_MAX } from "./runs";
 import { z } from "zod";
 import { ControlsSpec } from "./controls";
 import {
@@ -939,6 +940,13 @@ export const GameSpec = z.object({
      * player can switch in the pause menu; the choice is theirs, the spec only sets the default.
      */
     camera: enumOf(CAMERA_MODES).optional(),
+    /**
+     * #220: a run-based regional game (one life) with a small fixed set of run worlds, every one played
+     * by the bots before the game ships. Run r is built and played from runSeed(meta.seed, r % runs)
+     * (runs.ts); run 0 is meta.seed's world, so absent (one world, every stored game) plays as before.
+     * After a fall, "Play again" starts the next run world.
+     */
+    runs: z.number().int().min(2).max(RUNS_MAX).optional(),
   }),
   /** The design brief's core, kept for repair prompts and the share page. */
   brief: z.object({

@@ -642,7 +642,8 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   ];
   for (const [path, text] of loopLines) {
     if (!text) continue;
-    if (runPromiseSentences(text).length) add("text.run_promise", path, `"${text}" says the rooms differ on a new run; every run is the same world.`, "Say that a run starts over from the beginning, in the same rooms.");
+    // #220: a game with run worlds does rebuild the rooms for a new run (meta.runs), so the promise is true.
+    if (!spec.meta.runs && runPromiseSentences(text).length) add("text.run_promise", path, `"${text}" says the rooms differ on a new run; every run is the same world.`, "Say that a run starts over from the beginning, in the same rooms.");
     if (draftPromiseSentences(spec, text).length) add("text.draft_promise", path, `"${text}" promises a choice after every room or fight; the draft of three opens on a level-up.`, "Say that the player picks one when they level up.");
   }
 
