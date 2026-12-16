@@ -1069,7 +1069,7 @@ export class Bot {
         // Close enough to strike from the body's edge: a goal inside a large boss's body (a scale-2 boss is 3.6 tiles
         // wide) is a place the player can never stand, so the plan found no way and the bot stood still beside a boss
         // that waited at home (sunken-library at tough).
-        if (b) return { area: task.area, x: b.x, y: b.y, r: Math.max(1.2, Math.max(b.w, b.h) / 2 + 0.6), interact: false, exit: false };
+        if (b) return { area: task.area, x: b.x, y: b.y, r: 1.2, interact: false, exit: false };
         return { area: task.area, x: task.x, y: task.y, r: 1.5, interact: false, exit: false };
       }
       case "hunt": {
