@@ -148,10 +148,41 @@ export class Ctx {
     return !!this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked;
   }
 
+  /**
+   * The plates of this area that set `flag`, with the area's push blocks, when both exist: a plate a block is
+   * meant to hold (#181). Null for any other flag, and for a plate in another area (nothing stands on it).
+   */
+  plateBlocks(flag: string): { plates: Entity[]; blocks: Entity[]; held: boolean } | null {
+    const plates: Entity[] = [];
+    const blocks: Entity[] = [];
+    for (const e of this.g.d.state.entities as Entity[]) {
+      if (e.kind !== "object" || !e.alive || e.gone) continue;
+      if (e.variant === "pressure_plate" && e.obj?.flag === flag) plates.push(e);
+      else if (e.variant === "push_block") blocks.push(e);
+    }
+    if (!plates.length || !blocks.length) return null;
+    return { plates, blocks, held: blocks.some((b) => this.onPlate(b, plates)) };
+  }
+
+  onPlate(b: Entity, plates: readonly Entity[]): boolean {
+    return plates.some((pl) => Math.abs(b.x - pl.x) < 0.8 && Math.abs(b.y - pl.y) < 0.8);
+  }
+
+  /**
+   * A flag gate that is open only because the player (or a passing enemy) stands on a plate a block is meant to
+   * hold: it shuts again when they step off, so the guide does not count it as open (#181).
+   */
+  weightOnly(gate: GateSpec | null | undefined): boolean {
+    if (!gate || gate.kind !== "flag" || !this.g.d.state.flags[gate.ref]) return false;
+    const h = this.plateBlocks(gate.ref);
+    return !!h && !h.held;
+  }
+
   exitOpen(area: string, ex: Exit): boolean {
     if (!ex.gate) return true;
     if (this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked) return true;
     if (ex.gate.kind === "clear") return true;
+    if (this.weightOnly(ex.gate as GateSpec)) return false;
     return gateOpen(this.g, ex.gate as GateSpec);
   }
 
@@ -233,6 +264,9 @@ export class Ctx {
       ent = this.live.get(p.spawn.uid);
       if (!ent) return null;
       o = ent.obj!;
+      // Open only while the player stands on the plate a block should hold: still a gate to deal with (#181).
+      const held = (o.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
+      if (o.open && this.weightOnly(held)) return held!;
       if (o.open) return null;
     } else o = this.memObj(p.area, p.spawn.uid) ?? {};
     if (o.forced === "open" || o.unlocked) return null;

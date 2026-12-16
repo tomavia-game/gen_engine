@@ -349,7 +349,7 @@ describe("guide", () => {
     items: () => ({ g: setup({ objective: talkThere, there: [SEDGE], gate: { kind: "items", ref: "lost_page", n: 2 }, here: [sp("p1", "pickup", "lost_page", 6, 2), sp("p2", "pickup", "lost_page", 9, 2)] }), text: "Collect 2 more Lost Pages in Lowmarsh Village.", reason: "The way to the Marsh Road needs 2 Lost Pages. You have 0.", label: "the Lost Page" }),
     ability: () => ({ g: setup({ objective: talkThere, there: [SEDGE], gate: { kind: "ability", ref: "swim", n: 1 }, here: [ob("c", "chest", 9, 3, { item: "snorkel" })] }), text: "Open the chest in Lowmarsh Village to get the Reed Snorkel.", reason: "The way to the Marsh Road needs the ability to swim.", label: "the chest" }),
     "flag (switch)": () => ({ g: setup({ objective: talkThere, there: [SEDGE], gate: { kind: "flag", ref: "sluice", n: 1 }, here: [ob("s", "switch", 9, 3, { flag: "sluice" })] }), text: "Use the switch in Lowmarsh Village.", reason: "The way to the Marsh Road opens with a switch.", label: "the switch" }),
-    "flag (plate and block)": () => ({ g: setup({ objective: talkThere, there: [SEDGE], gate: { kind: "flag", ref: "sluice", n: 1 }, here: [ob("pl", "pressure_plate", 9, 3, { flag: "sluice" }), ob("pb", "push_block", 12, 4)] }), text: "Push the block onto the pressure plate in Lowmarsh Village.", reason: "The way to the Marsh Road opens while its pressure plate is held down.", label: "the pressure plate" }),
+    "flag (plate and block)": () => ({ g: setup({ objective: talkThere, there: [SEDGE], gate: { kind: "flag", ref: "sluice", n: 1 }, here: [ob("pl", "pressure_plate", 9, 3, { flag: "sluice" }), ob("pb", "push_block", 12, 4)] }), text: "Push the block onto the pressure plate in Lowmarsh Village.", reason: "The way to the Marsh Road opens while its pressure plate is held down.", label: "the block" }),
     "flag (dialogue)": () => ({ g: setup({ objective: talkThere, there: [SEDGE], gate: { kind: "flag", ref: "fen_delivered", n: 1 }, here: [FEN] }), text: "Talk to Fen in Lowmarsh Village.", reason: "The way to the Marsh Road opens after you talk to Fen.", label: "Fen" }),
     quest: () => ({
       g: setup({
@@ -372,6 +372,41 @@ describe("guide", () => {
       expect(quest(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");
     });
   }
+
+  it("a plate a block must hold: standing on it is not the step done; the guide still says to push the block and marks the block (#181)", () => {
+    const g = setup({ objective: talkThere, there: [SEDGE], gate: { kind: "flag", ref: "sluice", n: 1 }, here: [ob("pl", "pressure_plate", 9, 3, { flag: "sluice" }), ob("pb", "push_block", 12, 4)] });
+    const ents = () => g.state.entities as Entity[];
+    const plate = ents().find((e) => e.variant === "pressure_plate")!;
+    const block = ents().find((e) => e.variant === "push_block")!;
+    const push = "Push the block onto the pressure plate in Lowmarsh Village.";
+    expect(guide(g)).toMatchObject({ instruction: push, target: { label: "the block", entity: block.id } });
+    // The player steps onto the plate: the flag is set and the door opens, but only while they stand there.
+    g.player.x = plate.x;
+    g.player.y = plate.y;
+    run(g, 3);
+    expect(g.state.flags.sluice).toBe(true);
+    expect(guide(g)).toMatchObject({ instruction: push, target: { label: "the block", entity: block.id } });
+    // The block is pushed onto the plate and the player walks off: now the step is done and the guide moves on.
+    g.player.x = plate.x + 3;
+    run(g, 3);
+    expect(g.state.flags.sluice).toBeFalsy();
+    expect(guide(g)).toMatchObject({ instruction: push, target: { label: "the block", entity: block.id } });
+    block.x = plate.x;
+    block.y = plate.y;
+    run(g, 3);
+    expect(g.state.flags.sluice).toBe(true);
+    expect(guide(g).instruction).not.toBe(push);
+  });
+
+  it("a plate with no block in its place is still a plate to stand on, done while the player stands there", () => {
+    const g = setup({ objective: talkThere, there: [SEDGE], gate: { kind: "flag", ref: "sluice", n: 1 }, here: [ob("pl", "pressure_plate", 9, 3, { flag: "sluice" })] });
+    const plate = (g.state.entities as Entity[]).find((e) => e.variant === "pressure_plate")!;
+    expect(guide(g)).toMatchObject({ instruction: "Stand on the pressure plate in Lowmarsh Village.", target: { label: "the pressure plate" } });
+    g.player.x = plate.x;
+    g.player.y = plate.y;
+    run(g, 3);
+    expect(guide(g).instruction).not.toBe("Stand on the pressure plate in Lowmarsh Village.");
+  });
 
   it("works back through a tool gate on an open world's district crossing", () => {
     const spec = openSpec("open_sundered_vale", true, (s) => {
