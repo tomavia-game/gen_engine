@@ -451,11 +451,14 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d, 
       if (!t.target) break;
       if (!t.car) continue;
       const d = Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y);
-      if (d < 7) for (let i = 0; i < 10 && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) (await steer(t.target, true, 10)), (t = await L(id));
+      // The rider can be thrown or the rammer wrecked between two reads: then there is no car to steer, and the
+      // outer loop fetches another one.
+      if (d < 7) for (let i = 0; i < 10 && t.target && t.car && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) (await steer(t.target, true, 10)), (t = await L(id));
+      if (!t.target || !t.car) continue;
       rams++;
       for (let i = 0; i < 30; i++) {
         t = await L(id);
-        if (!t.target || Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 2.6) break;
+        if (!t.target || !t.car || Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 2.6) break;
         await steer(t.target, false, 8);
       }
       await h.waitTicks(8);
