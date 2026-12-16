@@ -102,6 +102,7 @@ The five games that pass after a code repair are Dust and Iron, Fox Fold, Last L
 | 19:44 to 19:46 | The evals stream's check of those results (`e090fbff`, merged 19:46): the numbers match the result files; three wordings corrected | `errorsShipped: 3` on one shipped game counts three checklist lines of its brief that the game does not meet (told to the creator as changes), not a blocking fault. The models' picking agreement (93% to 95%) is still scored against the labels of 14 December: a number against the fresh labels needs one new paid run per model, which nobody has approved |
 | 20:37 to 20:40 | CI green on `e090fbff` on the integration branch (20:37), pushed to `main` 20:38, deployed 20:40 | API healthy; the evals workflow on `main` ran nothing (no run lines in `evals/request`) |
 | 20:41 to 20:46 | Site redeployed from `e090fbff` (20:42); live look in a headless browser (20:46) | home, the gallery (15 cards), `/evals` and its 23 linked pages each answer 200 with no console error and no failed request; the page on combining existing visuals shows the 201 slots and says its ranked runs are scored against the labels of 14 December |
+| 21:06 | CI on `main` for `e090fbff` | green |
 
 **The version move, game by game.** A stored game keeps the rules it was verified with, so 14 of the 15 published games (Heat Run among them) did not get the driving, escape, doorway and boss rules by the release itself; only Bit Bounce is at version 2. What the dry run says of each at version 3:
 
