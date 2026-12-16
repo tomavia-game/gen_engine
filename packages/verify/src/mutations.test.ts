@@ -888,6 +888,16 @@ const cases: Case[] = [
     ],
   },
 
+  {
+    name: "a choice after every room is no promise when a rule offers it on each cleared room (#221)", fixture: L,
+    mutate: (s) => {
+      s.progression.xp = true;
+      s.text.intro[1] = "Pick an upgrade after every room.";
+      s.rules.push({ id: "upgrade_after_room", on: "room_cleared" as never, ref: "", n: 0, if: [], once: false, do: [{ do: "offer_upgrade" as never, ref: "", n: 0, at: "", text: "" }] });
+    },
+    want: [],
+  },
+
   /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,

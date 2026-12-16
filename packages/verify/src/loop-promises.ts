@@ -36,16 +36,26 @@ export function upgradeNoun(spec: GameSpec): string {
 /** Whether a rule offers the draft after each boss (the pipeline's boss-rush repair). */
 export const offersAfterBoss = (spec: GameSpec) => spec.rules.some((r) => r.on === "boss_defeated" && r.do.some((a) => (a.do as string) === "offer_upgrade"));
 
+/**
+ * Whether a rule offers the draft after every cleared room (`offer_upgrade` on `room_cleared`, compile/rooms.ts in
+ * the pipeline; games played at SIM_ROOM_CLEARED or later, #221). Such a game keeps "after every room" promises.
+ */
+export const offersAfterRoom = (spec: GameSpec) => spec.rules.some((r) => (r.on as string) === "room_cleared" && !r.once && r.do.some((a) => (a.do as string) === "offer_upgrade"));
+
+/** What a cleared room is: a room, its fight, a clear (and a floor, which a chain of rooms calls its rooms). Waves and kills are not rooms. */
+const ROOMY = /\b(rooms?|fights?|battles?|floors?|clears?)\b/i;
+
 /** Sentences that promise a draft after every room/fight when the draft opens only on a level-up. */
 export function draftPromiseSentences(spec: GameSpec, text: string): string[] {
   if (!spec.progression.xp) return [];
   const noun = upgradeNoun(spec);
   const nounRe = new RegExp(`\\b${noun}s?\\b`, "i");
   const bossOk = offersAfterBoss(spec);
+  const roomOk = offersAfterRoom(spec);
   return splitSentences(text).filter((s) => {
     const m = EVERY.exec(s);
     if (!m || !(UPGRADE_WORDS.test(s) || nounRe.test(s))) return false;
-    return !(bossOk && BOSSY.test(m[0]));
+    return !(bossOk && BOSSY.test(m[0])) && !(roomOk && ROOMY.test(m[0]));
   });
 }
 

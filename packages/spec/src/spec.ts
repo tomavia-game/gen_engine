@@ -905,6 +905,12 @@ export const SIM_STEP_VEHICLE = 3;
  * so new games get this only once SIM_VERSION is 3.
  */
 export const SIM_DEFEND = 3;
+/**
+ * The first simulation version that signals `room_cleared` when the player clears a room that shut its doors
+ * (@gen/sim rooms.ts; regional games only). A signal runs a quest pass in its tick, so a stored game played at
+ * an older version never gets it (#221: a roguelite's choice of upgrades after every cleared room).
+ */
+export const SIM_ROOM_CLEARED = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

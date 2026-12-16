@@ -361,6 +361,7 @@ export const TRIGGERS = v({
   wave_cleared: { desc: "A wave ends. n = wave number (0 = any)." },
   var_reached: { desc: "A variable reaches a value. ref = variable name, n = value." },
   dialogue_ended: { desc: "A conversation closes. ref = dialogue id." },
+  /** #221 */ room_cleared: { desc: "The player clears a room that shut its doors, once per room in a game (regional games played at SIM_ROOM_CLEARED or later). ref = room id. Written by compile only.", prompt: false },
   /** #69 */ object_destroyed: { desc: "An object with health falls: it breaks, or the target of an active defend stage is worn down (the stage starts again). ref = object id.", prompt: false },
   // Open world triggers; the comment names the work package that fires each.
   /** S2 */ vehicle_entered: { desc: "The player gets into a vehicle. ref = vehicle id (empty = any).", views: ["top"] },

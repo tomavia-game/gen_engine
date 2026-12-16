@@ -1,10 +1,11 @@
 /**
  * Loops the engine does not run (round C, Fox Fold): the rooms do not change between runs, and the draft of
  * three opens on a level-up, not after every room. The text pass says what is true (templates.ts); the creator
- * reads one line when their prompt or the game's text asked for the loop (stages/repair.ts).
+ * reads one line when their prompt or the game's text asked for the loop (stages/repair.ts). From SIM_ROOM_CLEARED a
+ * game of runs offers the choice after every cleared room (compile/rooms.ts), and its promise stands.
  */
 import { plainTextIssues } from "@gen/verify";
-import { draftPromiseSentences, runPromiseSentences, upgradeNoun } from "@gen/verify";
+import { draftPromiseSentences, offersAfterRoom, runPromiseSentences, upgradeNoun } from "@gen/verify";
 import type { GameSpec } from "@gen/spec";
 
 /** What a line that only promised new rooms becomes. */
@@ -26,6 +27,7 @@ export function loopLines(prompt: string, authored: GameSpec, shipped: GameSpec)
   const out: string[] = [];
   // #220: a game shipped with run worlds rebuilds the rooms for a new run, so nothing is missing.
   if (!shipped.meta.runs && (runPromiseSentences(prompt).length || asked.some((i) => i.code === "text.run_promise"))) out.push(RUN_LINE);
-  if (shipped.progression.xp && (draftPromiseSentences(shipped, prompt).length || asked.some((i) => i.code === "text.draft_promise"))) out.push(draftLine(shipped));
+  // A game that offers the choice after every cleared room (#221) runs the loop: no line.
+  if (shipped.progression.xp && !offersAfterRoom(shipped) && (draftPromiseSentences(shipped, prompt).length || asked.some((i) => i.code === "text.draft_promise"))) out.push(draftLine(shipped));
   return out;
 }
