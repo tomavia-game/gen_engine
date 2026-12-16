@@ -2,7 +2,7 @@
 
 Written by the lead on 16 December 2026. Milestone 3 went live at 09:22 UTC that day (`docs/feedback/MILESTONE-3.md`). After it the owner said the round continues ("You can continue I still have 50% weekly usage left allocated for you and yes close issues"), and a fourth wave took the open blockers and majors of the tracker (`docs/study/TRACKER.md`). The plan, each stream's list and one row per hand-in are in `docs/feedback/WAVE-4.md`; each stream's own table is `docs/feedback/streams/<x>-wave4.md`.
 
-**State of this page:** every gate passed on the final tree `b5c5338c` (fourteen hand-ins from ten streams); the release log below is filled in as the steps happen.
+**State of this page:** released on 16 December 2026 at 16:14 UTC (`main` `acb0da72`); the site followed at 16:27. Every gate passed on the final tree `b5c5338c` (fourteen hand-ins from ten streams).
 
 ## What it holds
 
@@ -69,9 +69,19 @@ On `b5c5338c`, the final tree with all fourteen hand-ins (the tree that is relea
 - A tough game's one-life main run that falls is still not measured before its boss is judged.
 - The hotel mystery (#170) and the run worlds have been built with the stand-in models only; a new roguelite's boss came out at damage x2.74 after the choice-after-every-room rule, which nobody has played as a person.
 
-## Release log
+## Release log (16 December 2026, times in UTC)
 
-Filled in at the release.
+| Time | Step | Result |
+|---|---|---|
+| 16:13 | `main` had moved: the play-data export of the day (`07164e65`, files under `telemetry/` only) | merged; the telemetry, calibration and identity tests pass on the merged tree (21 files, 188 tests). The export holds no human session yet (27 automated sessions of 7 games are left out by design), so calibration is unchanged |
+| 16:14 | Push to `main` (`acb0da72`, 183 commits after `07164e65`; ancestry checked) | accepted |
+| 16:14 to 16:16 | AWS deploy | success; the API's health: storage aws, pipeline real, access code on, models `savant`, telemetry on |
+| 16:17 to 16:23 | Check of every published game, in a push of its own (`1d258947`), read from the job's log | 15 games: 1 passes as it is, 9 pass with new numbers, 5 pass after a code repair, 0 fail, 0 skipped; 1 of those passes with known conditions (Rain Ring Courier, now with `open.district_waves` among them). Nothing was published |
+| 16:24 to 16:27 | Site deployed from `1d258947` | done |
+| 16:28 | Live look | home, gallery (15 cards), `/evals` and its 23 linked pages answer 200 with no console error and no failed request |
+| 16:29 to 16:31 | Live play | Heat Run and Straw Sentinel start and play; the play-data request is accepted (204) |
+
+The five games that pass after a code repair are Dust and Iron, Fox Fold, Last Light Ice, Fog and Rye and Heat Run. None was republished: a stored game keeps playing as it was published, and a republish is asked for by name when a repair is worth giving its players.
 
 ## Not in this release
 

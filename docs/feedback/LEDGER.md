@@ -10,16 +10,16 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | B visuals | $15 | $3.83 | Pipeline runs that generate state visuals |
 | C mechanics | $5 | $0 | |
 | D controls | $2 | $5.14 | $1.08 of its own work and $4.06 for two open worlds a restored smoke request started by accident (see the log, 09:25 UTC) |
-| E revise | $16 | $8.10 | Real-model revision rounds: the reruns of the study's edit requests against the stored games after each fix (the stream's own count on 16 Dec 08:00 UTC; the row stood at $1.72 from 14 Dec until then) |
-| F gallery | $10 | $8.83 | Real-model reuse runs, embeddings; A's measurement of reuse ($5.84) is counted here |
+| E revise | $16 | $12.77 | Real-model revision rounds: the reruns of the study's edit requests against the stored games after each fix (the stream's own count on 16 Dec 08:00 UTC; the row stood at $1.72 from 14 Dec until then). Wave 4: $4.67 for the workers' real runs and the replay of the round's refused requests, all on the stand-in models |
+| F gallery | $10 | $8.86 | Real-model reuse runs, embeddings; A's measurement of reuse ($5.84) is counted here |
 | G difficulty | $8 | $0.63 | |
 | H telemetry | $1 | $0 | |
-| I art | $50 | $27.66 | Images; each one is also in `library/ledger.jsonl`. $10 moved to the evals at 09:37 UTC. The second batch (75 new and 14 redrawn assets for the kinds round A's games lacked, and the redrawn cook hero) cost $4.64 |
+| I art | $50 | $28.17 | Images; each one is also in `library/ledger.jsonl`. $10 moved to the evals at 09:37 UTC. The second batch (75 new and 14 redrawn assets for the kinds round A's games lacked, and the redrawn cook hero) cost $4.64. Wave 4: seven pictures, $0.17; the figure is the stream's own count, which stands $0.34 above this row's earlier one |
 | J study | $80 | $38.92 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC). Round B's eight jobs were made by the lead's machine and cost $11.84 |
-| K open worlds | $10 | $0 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
-| L regional games | $12 | $2.79 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes ($1.69 local, $1.10 for one smoke run with the default models) |
+| K open worlds | $10 | $0.41 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
+| L regional games | $12 | $8.49 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes ($1.69 local, $1.10 for one smoke run with the default models). Wave 4: about $5.70, mostly eleven local builds of the hotel mystery's prompt with the stand-in models |
 | Reserve | $6 | $0 | Held by the lead session |
-| **Total** | **$300** | **$176.42** | As of 2026-12-16 08:45 UTC. Read again from the streams that worked on 16 Dec: A $80.52, E $8.10, G and K no paid run, J $38.92. Streams B, C, D, F, H, I and L have not run since 14 Dec |
+| **Total** | **$300** | **$187.74** | As of 2026-12-16 16:35 UTC, after wave 4 and the release of Milestone 4. Wave 4 as the streams reported it with their hand-ins: E $4.67, L about $5.70, K $0.41, I $0.17, F about $0.03; A, B, C, D, G and H made no paid call. The release itself (the check of every published game, the live look and play) makes no model call |
 
 ## Log
 
@@ -42,3 +42,4 @@ Newest last: date, stream, what, dollars.
 - 2026-12-16 07:24 to 07:34 UTC, lead: six edits of four round C games on the Milestone 2b build, $1.84 (two published at a tenth of a cent each; four refused or not published at $0.22, $0.34, $0.42 and $0.86: a refused edit that rebuilt the game first costs as much as a third of making it). The two republishes and the checks of every published game call no model. Total $170.04.
 - 2026-12-16 08:45 UTC, as reported with the last hand-ins: E $8.10 in all ($1.36 on 16 Dec for the replays of the racing game's and Tide Knight's edits with the stand-in models), K $0, G $0. Total $176.42. Still to come inside the ceiling: the confirming games and edits on the live site on 17 Dec (about $12).
 - 2026-12-16 10:55 UTC, lead: wave 4 (docs/feedback/WAVE-4.md). $4 moved from the study's share to the edits (reruns of the refused requests after each fix) and $4 to the evals (the gold relabel and the reference check's `all` arm). No spend yet.
+- 2026-12-16 16:35 UTC, as reported with wave 4's hand-ins: E $12.77 in all (+$4.67), L $8.49 (+ about $5.70), K $0.41, I $28.17 (+$0.17 this wave), F $8.86 (+ about $0.03); A, B, C, D, G, H $0 in the wave. Total $187.74. Still to come inside the ceiling: the confirming round on the live site on 17 Dec (about $17), and, if the owner says yes, two evals runs (about $4.20).
