@@ -1,0 +1,16 @@
+{
+  "id": "x4xz2hjzcj79wbbg",
+  "title": "Shellbound",
+  "tagline": "Pinch, toss and swap shells to reach far islands and wake the sleeping Lighthouse Whale.",
+  "synopsis": "You are Sir Pinch, a tiny hermit crab knight who promised to wake the Lighthouse Whale. Swap shells to gain dash, double jump and swim, then open old paths through the village, caves and reef. Defeat Old Clacker, place 3 Pearl Lanterns and beat the Tangle Eel on Lighthouse Rock.",
+  "view": "side",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/x4xz2hjzcj79wbbg/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/x4xz2hjzcj79wbbg/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/x4xz2hjzcj79wbbg/a/384b4b409c-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797390365090,
+  "difficulty": "relaxed",
+  "contentVersion": 1
+}

@@ -1,0 +1,26 @@
+{
+  "order": 5,
+  "round_a": false,
+  "slug": "tide-knight",
+  "kind": "side view, one connected world with new moves (metroidvania-lite), relaxed, long",
+  "prompt": "A side-view adventure in one connected world of tide pools and sea caves. I am a hermit crab knight who finds new shells that give new moves: a spiral shell to dash, a conch to double jump, a nautilus to swim against currents. Old paths open as I find each shell. Help the tide-pool villagers, find the three Pearl Lanterns and wake the sleeping Lighthouse Whale at the end.",
+  "answers": {
+    "structure": "connected",
+    "progression": "abilities",
+    "length": "long",
+    "difficulty": "relaxed",
+    "tone": "heroic"
+  },
+  "controls": {
+    "preset": "wasd",
+    "rebind": {
+      "interact": "KeyR"
+    }
+  },
+  "revisions": [
+    "Add a shop in the first village that sells a stronger claw.",
+    "Make the caves darker and more mysterious."
+  ],
+  "round": "c",
+  "round_b_config": "09-tide-knight.json"
+}

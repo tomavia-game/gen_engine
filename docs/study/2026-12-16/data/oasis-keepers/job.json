@@ -1,0 +1,670 @@
+{
+  "id": "624kdyrfa2dcy72v",
+  "status": "done",
+  "prompt": "A survival game in a desert. My caravan is gone and I have found a small oasis. Gather palm wood, clay and stone, craft tools, dig a well and plant date palms and melons, tame a camel to carry more, build mud-brick walls against sandstorms and night jackals, and finally cross the dunes to light the old signal tower.",
+  "model": "savant",
+  "summary": "A survival game in a desert. My caravan is gone and I have found a small oasis. Gather palm wood, clay and stone, craft tools, dig a well and plant date palms and melons",
+  "notice": "We could not read your idea in detail in time, so these choices start from its plain words. Check the kind of game and the view before you start.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        },
+        {
+          "id": "run_and_gun",
+          "label": "Blast your way forward",
+          "hint": "Non-stop shooting through stages that end in huge bosses."
+        }
+      ],
+      "default": "action_platformer",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+    },
+    {
+      "id": "structure",
+      "text": "How should the world be laid out?",
+      "options": [
+        {
+          "id": "stages",
+          "label": "A journey of stages",
+          "hint": "One place after another, each with its own look and challenge."
+        },
+        {
+          "id": "connected",
+          "label": "One connected world",
+          "hint": "Places link together and new powers open old paths."
+        },
+        {
+          "id": "town_and_dungeons",
+          "label": "A town and dungeons",
+          "hint": "A home base with people to meet, and dangerous places nearby."
+        },
+        {
+          "id": "runs",
+          "label": "Short runs",
+          "hint": "A fresh run every time through chains of rooms."
+        },
+        {
+          "id": "arena",
+          "label": "One big arena",
+          "hint": "Hold out in one place as things get wilder."
+        },
+        {
+          "id": "bosses",
+          "label": "Just the bosses",
+          "hint": "Skip the walking: fight one big boss after another."
+        }
+      ],
+      "default": "stages",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides how the places connect and how many there are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        }
+      ],
+      "default": "close",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them."
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "abilities",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        }
+      ],
+      "default": "heroic",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 24057
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 18
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 301034
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 227733
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 759974
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 262192
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 247969
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 20
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Sunward Dunes",
+    "tagline": "Gather, build and climb your oasis, then cross the dunes to light the Signal Tower.",
+    "cast": [
+      "Kessa",
+      "Rafa",
+      "Tilla",
+      "Sori",
+      "Tub"
+    ],
+    "regions": [
+      "Oasis of the Seven Palms",
+      "Claypan Gully",
+      "Mudbrick Rise",
+      "Signal Tower Dunes"
+    ],
+    "notes": [
+      "Your finds build the oasis that opens the next stage.",
+      "Dash through beetle spit; jump the brute's slam.",
+      "Tame Tub the camel and your finds fly to you."
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/spimq53fjhxww3kh/a/3e4ed14947-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 0.2534,
+    "tokensIn": 176925,
+    "tokensOut": 66952,
+    "images": 5
+  },
+  "createdAt": 1797388781728,
+  "updatedAt": 1797390132600,
+  "answers": {
+    "genre": "action_platformer",
+    "structure": "stages",
+    "combat": "close",
+    "progression": "abilities",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "heroic",
+    "notes": ""
+  },
+  "review": true,
+  "gameId": "spimq53fjhxww3kh",
+  "plan": {
+    "title": "Sunward Dunes",
+    "pitch": "Gather, build and climb your oasis, then cross the dunes to light the Signal Tower. You are the caravan scout the storm left behind, and you turn a lonely oasis into a home base before daring the dunes.",
+    "loop": "Every ten seconds you hop ledges, swat jackals and pocket palm wood, clay or stone. Every few minutes you spend those finds at an altar to build what opens the next way.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Oasis of the Seven Palms",
+        "about": "Teaches running, jumping and saber fights while you gather palm wood for the Old Well."
+      },
+      {
+        "name": "Claypan Gully",
+        "about": "A vertical climb through clay shelves that teaches dashing past gaps and spitting beetles."
+      },
+      {
+        "name": "Mudbrick Rise",
+        "about": "Builds the mud-brick wall under storm pressure; jackal packs and camel taming test your double jump."
+      },
+      {
+        "name": "Signal Tower Dunes",
+        "about": "The finale: a storm-swept arena where Simoom tests every move before you light the tower."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Kessa",
+        "role": "You",
+        "about": "A young caravan scout left behind by the storm, quick with a saber and stubborn about staying lost."
+      },
+      {
+        "name": "Rafa",
+        "role": "mentor",
+        "about": "A patient old well-digger who believes the oasis can thrive again, and hides that he lost his caravan too."
+      },
+      {
+        "name": "Tilla",
+        "role": "shopkeeper",
+        "about": "A cheerful seed-keeper who sells melons and heart charms, and fusses that Rafa never rests."
+      },
+      {
+        "name": "Sori",
+        "role": "rival scout",
+        "about": "A fast scout who ran from the storm with the Sand Stride Boots, and is ashamed of it."
+      },
+      {
+        "name": "Tub",
+        "role": "camel companion",
+        "about": "A grumpy, loyal camel tamed with a melon, who carries your finds and secretly hates the dark."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The storm scatters your caravan and leaves you at a small oasis."
+      },
+      {
+        "title": "Part 2",
+        "about": "Rafa asks you to dig the Old Well so the palms survive."
+      },
+      {
+        "title": "Part 3",
+        "about": "Sori, who fled the storm, has the Sand Stride Boots."
+      },
+      {
+        "title": "Part 4",
+        "about": "You tame Tub the camel and raise the mud-brick wall."
+      },
+      {
+        "title": "Part 5",
+        "about": "Simoom roosts in the Signal Tower, hoarding the light."
+      },
+      {
+        "title": "Part 6",
+        "about": "You light the tower, and the caravan finds its way home."
+      }
+    ],
+    "systems": [],
+    "minutes": 12,
+    "caveats": [
+      "intake: the model gave no answer in time, so the design choices started from the prompt's plain words"
+    ]
+  },
+  "planRound": 0,
+  "changes": [
+    "You asked for \"Four regions carry you from the oasis to the Signal Tower\"; the game has two places: Oasis of the Seven Palms and Signal Tower Dunes, because the playtest could not finish the game with it.",
+    "Places were cut to make the game playable: Claypan Gully and Mudbrick Rise.",
+    "Quests were cut to make the game playable: \"Gather Sun Shards for Tilla\" and \"Bring a Melon to Tub the Camel\".",
+    "The characters \"Sori\" and \"Tub\" were cut to make the game playable.",
+    "The boss \"Gritjaw\" was cut to make the game playable.",
+    "The enemy \"Spitting Beetle\" was cut to make the game playable.",
+    "\"Oasis of the Seven Palms\" was made simpler to make the game playable: it lost its gauntlet.",
+    "\"Signal Tower Dunes\" was made simpler to make the game playable: it lost its hazard section and is easier to get through.",
+    "The boss \"Simoom\" was made easier to make the game playable: its attacks are softer.",
+    "\"Burrow Jackal\" fights the plain way now: its own moves were removed to make the game playable.",
+    "\"Light the Signal Tower\" lost 5 steps to make the game playable: \"Dig the Old Well with 2 Palm Wood\", \"Talk to Sori at Sori's Camp\", \"Build the Mudbrick Wall with 2 Red Clay\", \"Defeat Gritjaw in Mudbrick Rise\", \"Use the Tower Altar at the Signal Tower\".",
+    "The game is shorter than asked: about 6 minutes for a first play, against the 12 minutes you chose."
+  ],
+  "visuals": {
+    "reachable": 24,
+    "matched": 10,
+    "derived": 14,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Kessa"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "burrow_jackal",
+        "how": "matched",
+        "slot": "enemy:burrow_jackal",
+        "name": "Burrow Jackal"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "mudback_brute",
+        "how": "derived",
+        "name": "Mudback Brute"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "sand_jackal",
+        "how": "matched",
+        "slot": "enemy:sand_jackal",
+        "name": "Sand Jackal"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "storm_wisp",
+        "how": "matched",
+        "slot": "enemy:storm_wisp",
+        "name": "Storm Wisp"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "thorn_vulture",
+        "how": "matched",
+        "slot": "enemy:thorn_vulture",
+        "name": "Thorn Vulture"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "burrow_jackal",
+        "how": "derived",
+        "name": "Burrow Jackal"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "mudback_brute",
+        "how": "derived",
+        "name": "Mudback Brute"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "sand_jackal",
+        "how": "derived",
+        "name": "Sand Jackal"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "storm_wisp",
+        "how": "derived",
+        "name": "Storm Wisp"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "thorn_vulture",
+        "how": "derived",
+        "name": "Thorn Vulture"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "burrow_jackal",
+        "how": "matched",
+        "slot": "enemy:burrow_jackal",
+        "name": "Burrow Jackal"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "mudback_brute",
+        "how": "derived",
+        "name": "Mudback Brute"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "storm_wisp",
+        "how": "matched",
+        "slot": "enemy:storm_wisp",
+        "name": "Storm Wisp"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "thorn_vulture",
+        "how": "matched",
+        "slot": "enemy:thorn_vulture",
+        "name": "Thorn Vulture"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "simoom",
+        "how": "matched",
+        "slot": "boss:simoom",
+        "name": "Simoom"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "simoom",
+        "how": "matched",
+        "slot": "boss:simoom",
+        "name": "Simoom"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Kessa"
+      },
+      {
+        "state": "object.broken",
+        "subject": "palm_crate",
+        "how": "derived",
+        "name": "Palm Crate"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "simoom",
+        "how": "derived",
+        "name": "Simoom"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "simoom",
+        "how": "derived",
+        "name": "Simoom"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "simoom",
+        "how": "derived",
+        "name": "Simoom"
+      },
+      {
+        "state": "player.shocked",
+        "subject": "player",
+        "how": "derived",
+        "name": "Kessa"
+      }
+    ],
+    "ms": 1.04,
+    "base": {
+      "matched": 19,
+      "poor": 0,
+      "wrong_kind": 0,
+      "generated": 1,
+      "reused": 0,
+      "none": 0,
+      "items": [],
+      "judged": {
+        "passed": 1,
+        "notJudged": 0,
+        "rejected": 0
+      },
+      "made": [
+        {
+          "slot": "enemy:mudback_brute",
+          "how": "generated",
+          "look": "Heavy grey lizard with a cracked mud-plate shell and a club tail",
+          "asset": "gen:enemy:mudback_brute",
+          "name": "Mudback Brute",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "mudback_brute",
+        "slot": "enemy:mudback_brute",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "mudback_brute",
+        "slot": "enemy:mudback_brute",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 2,
+    "madeNewArt": 1
+  },
+  "playtest": {
+    "difficulty": "relaxed",
+    "line": "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Simoom on the first try and finished in about 6 minutes. Simoom was made easier than written, because that player could not beat it as written."
+  }
+}

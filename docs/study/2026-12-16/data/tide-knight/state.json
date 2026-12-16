@@ -1,0 +1,189 @@
+{
+  "slug": "tide-knight",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797390177265,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "wxiaghbqqydwg9r4",
+  "intakeMs": 5697,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd",
+      "rebind": {
+        "interact": "KeyR"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      },
+      {
+        "did": "rebind interact[0] to KeyR",
+        "before": "E",
+        "after": "R",
+        "status": "Talk and use is now R. Undo"
+      }
+    ],
+    "kind": "side",
+    "summary": "WASD, 1 change",
+    "status": "Talk and use is now R. Undo",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\"",
+    "question \"tone\" has no option heroic"
+  ],
+  "answers": {
+    "combat": "mixed",
+    "length": "long",
+    "difficulty": "relaxed",
+    "tone": "cozy",
+    "genre": "metroidvania_lite",
+    "progression": "abilities",
+    "narrative": "some"
+  },
+  "buildStartedAt": 1797390189549,
+  "startBody": {
+    "answers": {
+      "genre": "metroidvania_lite",
+      "combat": "mixed",
+      "progression": "abilities",
+      "length": "long",
+      "difficulty": "relaxed",
+      "narrative": "some",
+      "tone": "cozy"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "interact": [
+          "KeyR"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "interact": [
+        "KeyR"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nYou asked for \"You collect 3 Pearl Lanterns and bring them to the Lantern Altar\"; no quest asks you to deliver something, because the playtest could not finish the game with it.\nA quest was cut to make the game playable: \"Find 5 Tide Stars for Granny Kelpie\".\nThe way to \"Echo Caves\" no longer needs the dash: it was opened to make the game playable.\nThe way to \"Sunken Reef\" no longer needs the swim: it was opened to make the game playable.\n\"Tidewhistle Village\" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub.\nAnd 3 more changes like these.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 354,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797390381681,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797390328778,
+    "started": {
+      "status": 200,
+      "afterAskMs": 420
+    }
+  },
+  "status": "done",
+  "gameId": "x4xz2hjzcj79wbbg",
+  "cost": {
+    "usd": 1.117,
+    "tokensIn": 287685,
+    "tokensOut": 23905,
+    "images": 5
+  },
+  "changes": [
+    "You asked for \"You collect 3 Pearl Lanterns and bring them to the Lantern Altar\"; no quest asks you to deliver something, because the playtest could not finish the game with it.",
+    "A quest was cut to make the game playable: \"Find 5 Tide Stars for Granny Kelpie\".",
+    "The way to \"Echo Caves\" no longer needs the dash: it was opened to make the game playable.",
+    "The way to \"Sunken Reef\" no longer needs the swim: it was opened to make the game playable.",
+    "\"Tidewhistle Village\" was made simpler to make the game playable: it is now one straight run instead of paths that branch from a hub.",
+    "\"Spiral Shallows\" was made simpler to make the game playable: it lost 2 treasures.",
+    "\"Echo Caves\" was made simpler to make the game playable: it lost a treasure and is now one straight run instead of a climb.",
+    "\"Sunken Reef\" was made simpler to make the game playable: it lost its ambush and its treasure and is easier to get through."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4755
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 9
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 17498
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 17114
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 76458
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 58743
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 49990
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 36775
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 192132
+}
