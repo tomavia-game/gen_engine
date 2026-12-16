@@ -403,3 +403,33 @@ describe("no fighting through the regional ladder (dungeon_crawler)", () => {
     }
   }, 240_000);
 });
+
+describe("a promised step that changed kind is told as kept in another form (issue #48, round C)", () => {
+  // Round C, tide-knight: the request's "collect 3 Pearl Lanterns and bring them to the Lantern Altar" was told as
+  // "no quest asks you to deliver something", while the game still had the player find the lanterns and use the altar.
+  const fox = () => structuredClone(FIXTURES.top_lanternfox!);
+  const deliveries = (s: ReturnType<typeof fox>) => s.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "deliver");
+
+  it("every delivery became a talk with the person it went to: the note names each step as it is now", () => {
+    const before = fox();
+    const after = fox();
+    for (const st of deliveries(after)) {
+      st.text = `Talk to ${after.npcs.find((n) => n.id === st.objective.to)?.name ?? "them"}`;
+      st.objective = { ...st.objective, type: "talk", ref: st.objective.to, to: "" };
+    }
+    const note = promiseNotes(before, after).find((l) => l.startsWith('You asked for "Deliver letters'))!;
+    expect(note).toBeDefined();
+    expect(note).not.toMatch(/no quest asks you to deliver/);
+    expect(note).toMatch(/the game keeps those steps in another form: "Deliver Fen's letter" is now "Talk to [^"]+"/);
+    expect(note).toMatch(/because the playtest could not finish the game the first way\.$/);
+  });
+
+  it("deliveries that were removed outright are still told as gone", () => {
+    const before = fox();
+    const after = fox();
+    for (const q of after.quests) q.stages = q.stages.filter((st) => st.objective.type !== "deliver");
+    const note = promiseNotes(before, after).find((l) => l.startsWith('You asked for "Deliver letters'))!;
+    expect(note).toMatch(/no quest asks you to deliver something, because the playtest could not finish the game with it\.$/);
+  });
+});
+

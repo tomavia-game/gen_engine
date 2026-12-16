@@ -269,3 +269,18 @@ export function coverageSentence(c: ReturnType<typeof itemCoverage>): string | n
 export function singleSampleNote(items: number | undefined, noun = "item"): string | null {
   return items === 1 ? `One ${noun}: a single sample, not a ranking you can lean on. The rows are shown with their spreads and none is ranked.` : null;
 }
+
+/**
+ * Who judged, for the columns that are not measured in code alone: one line per judge, naming its columns.
+ * Shown under every table and board that has such a column, so "judged" never stands without its judge.
+ */
+export function judgeLines(metrics: Pick<MetricDef, "kind" | "label" | "judgedBy">[]): string[] {
+  const by = new Map<string, string[]>();
+  for (const m of metrics) {
+    if (m.kind === "measured") continue;
+    const who = m.judgedBy ?? (m.kind === "labelled" ? "labels written by models" : "a judge the run does not name");
+    const labels = by.get(who) ?? by.set(who, []).get(who)!;
+    if (!labels.includes(m.label)) labels.push(m.label);
+  }
+  return [...by.entries()].map(([who, labels]) => `${labels.join(", ")}: ${who}.`);
+}

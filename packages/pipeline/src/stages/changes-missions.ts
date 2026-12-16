@@ -284,11 +284,21 @@ function questLines(authored: GameSpec, nm: Names, before: Quest, after: Quest, 
     // Lost: a time limit, fail conditions (the time-out goes with the time limit).
     const lostTimer = !!b.timer && !a.timer;
     const now = new Set((a.fail ?? []).map((f) => `${f.kind}:${f.ref}`));
-    const lostFails = (b.fail ?? []).filter((f) => f.kind !== "time_out" && !now.has(`${f.kind}:${f.ref}`)).map((f) => failPhrase(nm, f, x)).filter(Boolean);
+    const lost = (b.fail ?? []).filter((f) => f.kind !== "time_out" && !now.has(`${f.kind}:${f.ref}`));
+    const lostFails = lost.map((f) => failPhrase(nm, f, x)).filter(Boolean);
     const parts: string[] = [];
     if (lostTimer) parts.push("lost its time limit");
     if (lostFails.length) parts.push(`no longer fails ${list([...new Set(lostFails)], "or")}`);
-    if (parts.length) out.soft.push(`${title} ${parts.join(" and ")}.`);
+    // Said of the whole mission only when it is true of the whole mission (issue #48, round C: "no longer fails if
+    // you are seen" was told of a mission whose next step still fails when you are seen). When another step of the
+    // shipped mission keeps the same limit or the same way to fail, the line names the step that lost it.
+    const others = after.stages.filter((_, k) => k !== j);
+    const stillSomewhere = (lostTimer && others.some((s) => !!s.timer)) || lost.some((f) => others.some((s) => (s.fail ?? []).some((g) => g.kind === f.kind)));
+    const who = stillSomewhere && a.text ? `The step "${a.text}" in ${title}` : title;
+    const tail = !(stillSomewhere && a.text) ? "" : lostTimer && lostFails.length ? "; other steps of the mission keep theirs" : lostTimer ? "; another step of the mission still has one" : "; another step of the mission still does";
+    const soft = `${who} ${parts.join(" and ")}${tail}.`;
+    // Two steps of a mission that lost the same thing make one line, not the same line twice.
+    if (parts.length && !out.soft.includes(soft)) out.soft.push(soft);
     if (COUNTED.has(x.type) && y.n < x.n && x.n > 1) out.counts.push(`You now need ${counted(nm, y.ref, Math.max(1, y.n))}, not ${x.n}, in ${title}.`);
   }
   for (let i = 0; i < before.stages.length; i++) {
