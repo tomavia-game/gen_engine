@@ -442,13 +442,22 @@ async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasEleme
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (sim.solidAt(x + i * 1.1, y + j * 1.1)) return false;
     return true;
   };
-  const d0 = num("dist", 3);
+  // Far enough from the player that the blast does not throw the player into the husk (it shoved a husk 1.4 tiles
+  // at 3), and the car's whole body clear of solids (a lamp post), as in 3D.
+  const d0 = num("dist", 4.5);
+  const kindSize = VEHICLE.kind[(spec.vehicles ?? []).find((d) => d.id === q.get("veh"))?.kind as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
+  const reach = Math.max(kindSize.w, kindSize.h) / 2 + 0.6;
+  const carClear = (x: number, y: number) => {
+    for (let i = -reach; i <= reach + 1e-6; i += 0.3)
+      for (let j = -reach; j <= reach + 1e-6; j += 0.3) if (i * i + j * j <= reach * reach && sim.solidAt(x + i, y + j)) return false;
+    return true;
+  };
   let at: { x: number; y: number } | null = null;
-  search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 3]) {
+  search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 3, d0 + 5]) {
     for (let k = 0; k < 16; k++) {
       const a = (k * Math.PI) / 8;
       const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
-      if (clear(c.x, c.y)) {
+      if (clear(c.x, c.y) && carClear(c.x, c.y)) {
         at = c;
         break search;
       }
