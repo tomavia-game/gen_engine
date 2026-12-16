@@ -288,7 +288,7 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 
 **Shape: additive.** Nothing was renamed or removed. A stored game parses, builds and plays as before.
 
-- `spec.ts`: `SIM_VERSION` is now 3. Four named constants beside `SIM_BOSS_BODY`: `SIM_DRIVE_FLOOR` (3), `SIM_BOSS_CALM` (3), `SIM_STEP_VEHICLE` (3) and `SIM_DOOR_CLEAR` (4, one above the current version on purpose).
+- `spec.ts`: `SIM_VERSION` is now 3. Five named constants beside `SIM_BOSS_BODY`: `SIM_DRIVE_FLOOR` (3), `SIM_BOSS_CALM` (3), `SIM_STEP_VEHICLE` (3), `SIM_ESCAPE_ALIVE` (3: an open-world escape stage is passed only alive and free) and `SIM_DOOR_CLEAR` (4, one above the current version on purpose).
 - `tuning.ts`: `VEHICLE.minOverSprint` (1.5) and `VEHICLE.doorClear` (2) hold their real values; the version a game holds decides whether they are read. `FEEL.bossCalm` is gone from `@gen/sim` (it was a switch inside the simulation, not part of the contract). `BALANCE_WINDOW`, by difficulty: the time and health windows the balance pass aims a boss at, and the share of a run a region may take. The standard row is the window every game had before.
 - `api.ts`: `Job.visualCheck?: { ran: boolean; skipped?: "late" | "none" | "behind" | "model" }`, so a finished job can say whether its pictures were checked and, when not, why.
 - Outside `@gen/spec`: the evals record's metric definition gained an optional `judgedBy` (`packages/evals/src/record.ts`).
@@ -302,3 +302,7 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 **The identity hashes of the default path.** Both compiled-spec hashes were re-recorded for the version number alone: with `meta.sim` removed the compiled specs give the first recorded values, and the prompt and schema hashes did not move.
 
 **The balance window and stored games.** `BALANCE_WINDOW.standard` equals the old constants, so a stored standard game balances as before. A stored relaxed or tough game is balanced against its own row the next time it is checked; the republish check never ships a harder number (`neverHarder`), and four re-targeted versions that failed verification in the difficulty stream's table are being traced before the release (`docs/feedback/streams/g-wave4.md`).
+
+**New verification codes of this wave (outside `@gen/spec`).** `open.district_waves` (an error with a stored repair: a district whose region waves would start in every building; 13 stored games carry it and pass with the repair, which the republish check applies), `open.tool_tier_skipped` (a warning: a tool ladder that skips a tier; mended for new games only), `open.vehicle_given_before_sale` (a warning). A run stuck in a boss fight it keeps losing is `playtest.lost` at that boss and no longer `playtest.softlock`. The mechanics detectors gained three kinds (`set`, `absent`, `dead`); six kinds now repair the text of the game that ships.
+
+**The escape rule and stored games.** A stored game plays escapes as before (a knockout or an arrest still ends the pursuit and passes the stage, the fault of #211). A new game has the rule; a stored game gets it only through the named republish option, and its note then says so, also when the game has a wanted level and no vehicles.
