@@ -291,3 +291,14 @@ export function questStepLines(authored: Spec, spec: Spec): string[] {
   }
   return out;
 }
+
+/**
+ * An ability no way needs any more (#243): every gate that asked for it was opened. One line per ability,
+ * beside the per-way lines, so the creator reads that the move itself lost its purpose.
+ */
+export function abilityLines(authored: Spec, spec: Spec): string[] {
+  const asked = (s: Spec) => new Set([...s.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...s.objects.map((o) => o.gate)]
+    .filter((g): g is Gate => !!g && g.kind === "ability" && !!g.ref).map((g) => g.ref));
+  const now = asked(spec);
+  return [...asked(authored)].filter((a) => !now.has(a)).map((a) => `The ${words(a)} no longer opens any way: every place it led to is open from the start.`);
+}
