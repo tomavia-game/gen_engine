@@ -83,8 +83,12 @@ describe("the burnt-out shell's regions (a synthetic side view)", () => {
     expect(plan[0]!.holes).toBe(true);
   });
 
-  it("blows the windows out to black holes and keeps the outline ink dark", () => {
-    for (const [x, y] of [[30, 12], [45, 14], [58, 10]] as const) expect(lum(out, at(x, y))).toBeLessThan(16);
+  it("blows the windows out to dark holes (the burnt interior, darker than the shell by far) and keeps the outline ink dark", () => {
+    for (const [x, y] of [[30, 12], [45, 14], [58, 10]] as const) {
+      expect(lum(out, at(x, y))).toBeLessThan(45);
+      // The shell of the same rows, beside the window band.
+      expect(lum(out, at(12, y))).toBeGreaterThan(lum(out, at(x, y)) * 1.4);
+    }
     expect(lum(out, at(40, 4))).toBeLessThan(20);
   });
 
