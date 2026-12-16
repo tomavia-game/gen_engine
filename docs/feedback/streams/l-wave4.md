@@ -38,7 +38,9 @@ What this does not show: a build with the live site's models. The eleven builds 
 
 ## What was run on the tip
 
-Workspace typecheck clean. `packages/sim` + `packages/verify`: 255 files, 2642 tests passed, 0 failed. `packages/pipeline`, `design`, `spec`, `worldgen`, `runtime`: 348 files, 4041 passed, 0 failed. Open-world acceptance: 2 of 2. Replay gate against `docs/feedback/replay/m3-bf088dee.tsv`: 48 unchanged, 0 fixed, 0 broken, 0 missing. `identity.test.ts` holds (no re-record). Model spend: about $5.70 of the $9 (eleven local builds of one prompt, no images).
+On the tip (`6c6f9aae` plus this document), which holds the integration head `ae54c815`: workspace typecheck clean. `packages/sim` + `packages/verify`: 258 files, 2659 tests passed, 0 failed. `packages/pipeline`, `design`, `spec`, `worldgen`, `runtime`: 357 files, 4110 passed, 0 failed. Open-world acceptance: 2 of 2. `identity.test.ts` holds (no re-record). Replay gate against `docs/feedback/replay/m3-bf088dee.tsv`: 44 unchanged, 0 fixed, 1 broken, 3 changed, 0 missing; all four lines that differ are open worlds that now carry `open.district_waves` (dry-gulch seed 135083790 is the broken one), a check that came with the open-world stream's `9bf6ec93` on the integration branch. On the tree before that merge (this stream's work on main `d0205c09` with the gallery stream's tip) the same gate read 48 unchanged, 0 broken. Model spend: about $5.70 of the $9 (eleven local builds of one prompt, no images).
+
+Met in the merge: the revise stream's #199 changed `compile/guard.ts` too; the wave 4 rewrite keeps its two steps and takes that stream's `asked` option, and that stream's test `revise/guard.test.ts` now counts two report lines (the stage added, the loss on its fall).
 
 Additive in `@gen/spec`: `meta.runs` with `runSeed`, `runCount`, `runWorldSeed`, `RUNS_DEFAULT`, `RUNS_MAX`; `PlaytestResult.run`; `SIM_DEFEND = 3` and `SIM_ROOM_CLEARED = 3` (next to `SIM_BOSS_BODY`; `SIM_VERSION` not changed); the tuning table `DEFEND_TARGET_HP`; the trigger `room_cleared` (`prompt: false`); the verify note `verify.runs_skipped`.
 
