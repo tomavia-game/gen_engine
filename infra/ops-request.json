@@ -1,7 +1,8 @@
 {
-  "note": "2026-12-16 after Milestone 4: Ladle and Lid, which failed the move to simulation version 3 by a fault of the test bot (issue 230, fixed), is checked by name at version 3 (a dry run: nothing is published by this push)",
+  "note": "2026-12-16 after Milestone 4, on the owner's word: the fourteen published games that still play by simulation version 1, each proved at version 3 by a dry run on the live build (17:33 and 18:17 UTC), are republished at that version as their next version",
   "deleteGames": ["8tbip5hc2yvqnfwm"],
-  "republish": ["8wt9e8n4v6ucvmqg"],
+  "republish": ["arhg8c3druvcv2ef", "jcmhmwi48p4qmgms", "rm3y3y9rpufpfi6p", "rpcrzhsdpczbrktn", "aga5muf6ksydf9gb", "py2vam2ki6zbnduu", "3pfqqjq8su849r2u", "jxkh2ypzuwx9u2r3", "pkui4nxjqzkerj8t", "ecdsffnywgtx937j", "spimq53fjhxww3kh", "x4xz2hjzcj79wbbg", "qvjzuvrpgpvj3tvi", "8wt9e8n4v6ucvmqg"],
   "republishSim": true,
+  "republishApply": true,
   "republishMark": false
 }
