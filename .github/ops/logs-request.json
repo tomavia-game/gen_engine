@@ -1,8 +1,4 @@
 {
-  "note": "2026-12-16 round C, first job on the Milestone 2 build: the references line and the image allowance (release rule 4)",
-  "group": "worker",
-  "pattern": "uxny8i9ys24c2xh8",
-  "minutes": 30,
-  "context": true,
-  "limit": 400
+  "note": "2026-12-16 nothing asked for: round C's first job has been read (the references line; the image allowance is in the job's own record)",
+  "skip": true
 }

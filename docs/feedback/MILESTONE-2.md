@@ -231,7 +231,13 @@ The push of the request file touches `infra/`, so the AWS deploy ran a second ti
 - A regional game started from its title card and played for twenty seconds: no error, the HUD shows the objective, and the player's batch is accepted (`POST /api/telemetry` 204). That is the check release rule 1 exists for: the new player sends a field the old API refused.
 - The published city game: its content notice, then the title card, then the world in first person with the next step, the how-to line, the route on the minimap and the first tutorial tip. No error, the batch accepted (204).
 
-**Still owed from release rule 4**, each with the first job made on this build (round C): the `references (` lines of the worker's log, the worker's image allowance from a log request, and one line of the next telemetry export read against the telemetry stream's prediction. The `/evals` pages load cleanly; reading every figure on them against the eval stream's description is with the close.
+**Release rule 4, read on the first job made on this build** (round C's first game, an origami roguelite, 02:08 to 02:10 UTC, 103 seconds in the worker, $1.11):
+
+- The worker's log line: "references (done): library published 8, stored 8, handed over 8, written 0, missing 0, brought up to date 4; check: mode art; 8 cards read, 2 compared; closest … 0.17 (bar 0.62); nothing was close enough". The library is read on a live job, every published game has a card, and a game unlike all of them takes nothing. This is the positive proof that was owed since the reference fault of Milestone 1. The other side (a game close to a published one finds it) is round C's eighth game.
+- The image allowance is 8: the job's own record says "the game's image allowance (8) went to slots ranked above it" for the slots that got no picture, and its cost line counts 8 images. No log request is needed for this; the record carries it.
+- One judge call failed on that job (a small model call for one generated enemy; the log says only "error=error"). The picture was kept on the measured checks alone and the record says so. That the log does not carry the provider's reason is on round C's issue list.
+
+**Still owed from release rule 4:** one line of the next telemetry export read against the telemetry stream's prediction. The `/evals` pages load cleanly; reading every figure on them against the eval stream's description is with the close.
 
 **For the next lead:**
 
