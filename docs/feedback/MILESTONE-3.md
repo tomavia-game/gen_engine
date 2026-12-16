@@ -39,7 +39,7 @@ A published game can now fail the plain check on `open.race_not_raced` while the
 | Stream K's ladder rung | `589f108a` | pipeline typecheck clean; the stage suites 40 files, 306 tests pass, among them `short-race.test.ts`, which plays the stored frontier game's mission to its end after the rung |
 | What changed after `bf088dee` | `589f108a` | `packages/pipeline/src/revise/`, `packages/pipeline/src/stages/open-ladder.ts`, their tests and documents. Nothing in the simulation, the generator, verification, the contract, the player, the server or the site, so the published replay, the reverify and the replay gate above stand for the tree that ships |
 | Open-world acceptance run | `589f108a` | 2 of 2 pass (202 s) |
-| CI | the tree that ships | see the release log |
+| CI (the whole suite and every typecheck) | `13a8c6ea` | green: 665 test files, 7,413 tests pass. The commits after it change documents, the ledger, the request files of the confirming round (`scripts/study/rounds/d/`) and the test that reads them (24 tests pass) |
 
 ## What is not proven
 

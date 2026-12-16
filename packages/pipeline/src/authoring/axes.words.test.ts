@@ -33,10 +33,11 @@ const OPEN: Record<string, string> = {
   "dry-gulch": "city_sandbox",
   "oasis-keepers": "survival_sandbox",
   "last-ferry": "survival_sandbox",
+  "moon-rover": "city_sandbox",
 };
-/** A street racing game: a kind the engine does not make, handled by its own notice (stages/unsupported.ts), not read here. */
-const OTHER = ["redline-canyon"];
-const REGIONAL = ["clockwork-mouse", "drowned-archive", "pumpkin-watch", "hotel-heron", "tide-knight", "kitchen-titans", "paper-fox", "sunken-library"];
+/** Racing games (cars, boats): a kind the engine does not make, handled by its own notice (stages/unsupported.ts), not read here. */
+const OTHER = ["redline-canyon", "lagoon-cup"];
+const REGIONAL = ["clockwork-mouse", "drowned-archive", "pumpkin-watch", "hotel-heron", "tide-knight", "kitchen-titans", "paper-fox", "sunken-library", "hive-wardens", "flooded-mine"];
 
 describe("the plain-words reading on the study rounds' prompts", () => {
   it("covers every round prompt", () => {
