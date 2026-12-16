@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { EvalItem, EvalRun } from "@gen/evals/record";
 import { FLAG_LABELS, TALLY_LABELS } from "./labels";
-import { coverageSentence, flagTables, itemCoverage, tallyTables } from "./suite";
+import { coverageSentence, flagTables, itemCoverage, judgeLines, tallyTables } from "./suite";
 
 const RUNS = path.resolve(__dirname, "../../../../evals/runs");
 const committed = (): EvalRun[] =>
@@ -50,5 +50,25 @@ describe("which items the ranked runs cover", () => {
     expect(itemCoverage(listed.slice(0, 2), [run("a", [item("side"), item("top")])], [])).toBeNull();
     expect(itemCoverage(listed, [], [run("old", [item("city")])])).toBeNull();
     expect(coverageSentence(null)).toBeNull();
+  });
+});
+
+describe("who judged", () => {
+  it("names the judge of every column that is not measured in code alone, in the committed index", () => {
+    const index = JSON.parse(readFileSync(path.resolve(RUNS, "../index.json"), "utf8")) as { suites: { id: string; metrics: { id: string; kind: string; label: string; judgedBy?: string }[] }[] };
+    const soft = index.suites.flatMap((s) => s.metrics.filter((m) => m.kind !== "measured").map((m) => ({ ...m, suite: s.id })));
+    expect(soft.length).toBeGreaterThan(10);
+    expect(soft.filter((m) => !m.judgedBy).map((m) => `${m.suite}:${m.id}`)).toEqual([]);
+    expect(index.suites.flatMap((s) => s.metrics).filter((m) => m.kind === "measured" && m.judgedBy)).toEqual([]);
+  });
+
+  it("writes one line per judge with its columns", () => {
+    expect(judgeLines([
+      { kind: "measured", label: "Seconds" },
+      { kind: "judged", label: "Style", judgedBy: "two blind judges" },
+      { kind: "judged", label: "Readability", judgedBy: "two blind judges" },
+      { kind: "labelled", label: "Agreement", judgedBy: "labels by a model" },
+    ])).toEqual(["Style, Readability: two blind judges.", "Agreement: labels by a model."]);
+    expect(judgeLines([{ kind: "measured", label: "Seconds" }])).toEqual([]);
   });
 });
