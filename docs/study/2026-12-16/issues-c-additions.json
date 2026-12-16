@@ -1,0 +1,30 @@
+[
+ {
+  "number": 196,
+  "seen_add": [
+   "last-ferry-05"
+  ],
+  "comment": "Seen again in round C, `last-ferry` (job `t65v5989pa3daffv`, build record via `scripts/ops/read-build-record.sh`; doc `docs/study/2026-12-16/last-ferry.md`), and the guess here now has its mechanism. The crafting part came back with an empty `tools` list, and four recipes named for tools make materials: `r_pick1` and `r_axe1` turn 2 Planks into Scrap at the Workbench, `r_pick2` turns 2 Planks into Steel at the Forge Barrel, `r_pick3` makes Alloy. Tried locally: `IdTable.resolve` (`packages/pipeline/src/compile/ids.ts`) maps \"Scrap Pick\", `scrap_axe`, `steel_pick`, `alloy_pick` and even `wooden_pick` to `scrap`, `steel`, `alloy` and `wood`, also at the 0.8 threshold `registerOpen` (`compile/open/context.ts`) uses to decide a written tool \"already exists\"; `recipeOutput` (`compile/open/tables.ts`) then resolves the recipe's output to the material. A tool named after its material is swallowed twice: never added, and its recipe makes the material. Here it also made a Workbench print the game's currency out of planks, and it is what sent the playtest bot into its loop (the bot's planner takes `r_pick1` first for Scrap; c-lf-02). The exact names the model wrote are not stored (the record keeps the crafting part after compile). Check to add: a compile test where a crafting part writes tools named \"Scrap Pick\" and \"Steel Pick\" with recipes for them: the tools exist and the recipes make them (fails today)."
+ },
+ {
+  "number": 171,
+  "seen_add": [
+   "last-ferry-06"
+  ],
+  "comment": "Round C, `last-ferry` (job `t65v5989pa3daffv`, failed open world, 2026-12-16): fixed in its main part. `failure.told` is true and the creator read: \"We could not make \"Scrap for the Windows\" playable: the test player could not finish \"Find the Scrap in Ferry Terminal\", so we stopped instead of publishing a game that cannot be finished.\" (`openFailureReason`, `packages/pipeline/src/stages/open-ladder.ts`, commit `b011e8c68`). Still open: (1) the quoted stage names the wrong place (Scrap is not in the Ferry Terminal, the finale's locked arena; c-lf-03), so the sentence tells the creator something false; (2) nothing says what to change, and the fault was the first mission's crafting, which no change to the prompt the creator could guess would fix; (3) the work order marks \"Choosing the art\", \"Playtesting\" and \"Fixing what the playtest found\" as failed, because `failure.stage` is `assets`, the stage that was still running in parallel (screenshot `docs/study/2026-12-16/data/last-ferry/web/07-failed.webp`). Doc: `docs/study/2026-12-16/last-ferry.md`."
+ },
+ {
+  "number": 169,
+  "seen_add": [
+   "last-ferry-06"
+  ],
+  "comment": "Seen again in round C, on the Milestone 2 build: `last-ferry` (job `t65v5989pa3daffv`) failed after 485 s in the worker, $2.75 (more than this issue's $2.13), seven full runs of the open-world ladder (359 s after the last model call). Different cause from sky-shepherd: a static circle in the first mission's crafting hidden by a later mission's reward (c-lf-01), which no ladder rung can mend, so the ladder cut two story missions, the companions and hunger before failing on the first mission anyway. The circle was visible in milliseconds on the spec after the skeleton and crafting stages, before most of the $2.19 spent after the plan. Doc: `docs/study/2026-12-16/last-ferry.md`."
+ },
+ {
+  "number": 45,
+  "seen_add": [
+   "last-ferry-06"
+  ],
+  "comment": "Round C, `last-ferry` (job `t65v5989pa3daffv`): the partial fix's note said \"tool ladder before the fill: whole (wooden_pick 1, stone_pick 2, iron_pick 3)\" on a game whose first mission could not be done, because `toolLadder` counts an act-2 mission's Scrap reward as held from the start (c-lf-01). Without that reward the same note would have read every pick as out of reach for lack of Scrap, at no model cost, before $2.19 was spent; the job failed six minutes after the last model call. Doc: `docs/study/2026-12-16/last-ferry.md`."
+ }
+]
