@@ -134,3 +134,12 @@ The lesson for the next bisect: when a line breaks at a commit that only switche
 |---|---|---|---|
 | `redline-canyon`, seed 554479978 | BROKEN, `open.race_not_raced` | The new static error of issue #248, which is meant to fail on this game: its finale's stage line and description tell the player to race and no stage of it is a race (compile had turned the race into "reach the canyon"). No playtest is lost. The republish check rewrites the two lines (`raceWordsFix`, a stored-game settle) and passes | K |
 | `flesh-c/a_frontier_valley_where_you_are_a_bounty_hunter`, seed 9153 (already failing) | CHANGED: gains `playtest.open_race_short` | A true case, not a misreading: the activity "Red Mesa Race" runs 19 tiles from the Race Post to Bone Arch in one district, and the bot passes its five checkpoints in about three seconds on a horse. A game being made gets the ladder's rung for it (`settleShortRaces`: the stage becomes a drive; `stages/short-race.test.ts` plays this game's mission to its end after it) | K |
+
+## Wave 4, stream K (`c2cc2715`, against `m3-bf088dee.tsv`): 44 unchanged, 1 broken, 3 changed
+
+| Line | Result | Cause | Owner |
+|---|---|---|---|
+| `dry-gulch`, seed 135083790 | BROKEN, `open.district_waves` | The new static error of issue #212: the district Railhead Yards has region waves, so walking into any building there starts waves of its enemies. No playtest is lost. The gate repairs nothing; with the stored settle applied (`wavesFix`, what a republish does) the game verifies PASS on its seed | K |
+| `flesh-c` neon courier city seed 9153, `ringside-couriers` seeds 1542599689 and 1321390350 (all already failing) | CHANGED: gain `open.district_waves` | The same condition in three games that already fail on older static codes | K |
+
+`open.tool_tier_skipped` (#196) and `open.vehicle_given_before_sale` (#250) are warnings and change no line.

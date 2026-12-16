@@ -16,10 +16,17 @@ One row per issue: fixed before (commit), fixed now (commit, test) or not fixed 
 | #45 a build that cannot be proven spends ten minutes | fixed in part, the rest is a wish | `61c434d` (the ladder is checked and mended at the preview compile, with a job note), `483e7bbb` (#216: the note no longer says "whole" for a ladder closed at its first stage; the stage rung hands over what a closed stage needs before any mission is cut). **Not fixed:** failing early, or asking the crafting stage again, when the preview finds no win. It needs a new prompt path and a measured saving first (about a quarter of the spend on the one game measured); it does not change what a player gets, so it is on the after-round list. |
 | #250 the faster car handed over free | fixed now (this branch) | Root cause: compile gives the fastest vehicle at every race's start line and prices what only a shop sells at the lowest tier, with no notion that the story asks the player to buy that vehicle. Fix: `packages/pipeline/src/compile/open/bought.ts` (`settleBoughtVehicles`): a vehicle a shop sells and a mission stage asks for is not handed over by the buying mission or any mission playable before it, and costs one price tier above the first story prize, never more than the story has paid by then. Check: `open.vehicle_given_before_sale` (warning; `packages/verify/src/open/bought.ts`), 4 findings on the shipped bundle. Tests: `compile/open/bought.test.ts` (the stored racing game; the city reference game, whose sold racer is lent for an activity and never asked to be bought, is untouched), a mutation case. Proof by play: the settled racing game, every story mission and the finale, chained on its seed, all won by the bot (the early races in the starting car, the Dune Dart bought for 150). A sold vehicle lent for a race when no mission asks to buy it stays as it is: that is the reference game's own pattern. Not done: more than one car for sale (the plan writes one). |
 
-## Worker rows
-
-(filled as the workers hand back)
-
 ## What was run
 
-(filled at hand-in)
+On the merged tree (`dc53965d`, then `c2cc2715` for the last change):
+
+- Typecheck of spec, sim, verify and pipeline: clean.
+- `vitest run packages/spec packages/sim packages/verify packages/pipeline` on `dc53965d`: 4393 passed, 3 failed. All three were the published ice-shelf game no longer rebuilding to itself once the tool-tier settle ran as a stored fix (`revise/bundles.test.ts` twice, `revise/settle.test.ts`). Answered by making `open.tool_tier_skipped` a warning (`c2cc2715`); the revise, compile, stages and verify open tests then pass (913).
+- Open-world acceptance run on `dc53965d`: 2 of 2.
+- Replay gate on `c2cc2715` against `m3-bf088dee.tsv`: 44 unchanged, 1 broken (`dry-gulch`, `open.district_waves`, a static error by design; with the stored settle applied the game verifies PASS), 3 already failing games gain the same code. Lines and reasons are in `docs/feedback/replay/README.md`.
+- Stored games with `open.district_waves` (13): `flesh-c` neon courier city; `open-c` both crime cities; `open-d` crime city and desert border town; `open-e` and `open-f` desert border town; `open-f` taxi city; `savant-a` crime city; both `ringside-couriers` bundles; `dry-gulch`; the published courier city.
+- Not run: the whole suite of every package; the browser flows (no change to runtime, server or web); a game on the live site.
+
+Contract: one additive constant in `@gen/spec`, `SIM_ESCAPE_ALIVE = 3` (`SIM_VERSION` untouched). New verify codes: `open.district_waves` (error, with a stored settle), `open.tool_tier_skipped` (warning), `open.vehicle_given_before_sale` (warning).
+
+Spend in this wave: $0.41. Stream total: $0.41.
