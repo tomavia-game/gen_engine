@@ -28,7 +28,7 @@ import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
 import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
-import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
+import { breakStageCycles, carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
 import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
 import { settleMetStages } from "./open/met";
@@ -825,6 +825,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
     // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
+    // A story stage whose item only a later mission gives or that needs itself first, at that stage (issue #216).
+    if (blocks.length) for (const m of breakStageCycles({ items, npcs, quests, player, start, regions, blocks, recipes, objects } as Parameters<typeof breakStageCycles>[0])) fix(m);
     // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
     splitSiblingActivates(quests, objects, fix, rules);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.

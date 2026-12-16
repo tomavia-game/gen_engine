@@ -885,7 +885,7 @@ const softerFix: Fix = {
   },
 };
 
-export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
+export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.source_loop", "open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
 
 /** Lines of the ladder written for the creator as they are (the creator's list of changes repeats them). */
 export const TOLD = /^The (ending "|islands were joined)/;

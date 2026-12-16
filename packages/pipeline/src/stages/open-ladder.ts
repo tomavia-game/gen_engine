@@ -23,7 +23,7 @@ import { settleFinale } from "../compile/open/seals";
 import { finaleRegion } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
-import { breakToolCycles } from "../compile/open/closure";
+import { breakStageCycles, breakToolCycles } from "../compile/open/closure";
 import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
 import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
 import { dropStage, stageRemoved } from "../compile/open/stagedrop";
@@ -679,7 +679,7 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
   const loops = blocking(report).filter((i) => i.code === "progress.circular" || i.code === "win.unreachable");
   if (loops.length && s.blocks?.length) {
     const code = loops[0]!.code;
-    const c = [...breakToolCycles(s), ...alignToolLadder(s, code)];
+    const c = [...breakToolCycles(s), ...alignToolLadder(s, code), ...breakStageCycles(s)];
     changes.push(...c);
     const natural = s.blocks.filter((b) => ["tree", "plant", "rock", "ore", "soil"].includes(b.kind) && (b.tier ?? 0) > 0);
     const need = neededTools(s);
@@ -939,7 +939,8 @@ export function openFailureReason(spec: GameSpec, report: VerifyReport, unproven
   for (const n of namedStages(spec, report)) {
     if (why.has(n.quest)) continue;
     const o = spec.quests.find((q) => q.id === n.quest)!.stages[n.stage]!.objective;
-    if (o.type === "collect" || o.type === "deliver" || o.type === "gather") why.set(n.quest, `nothing in the game gives ${o.n > 1 ? `enough of the ${itemName(o.ref)}` : `the ${itemName(o.ref)}`}`);
+    if (n.code === "open.source_loop") why.set(n.quest, `what it needs (${o.type === "build" ? "the " + itemName(spec.blocks?.find((b) => b.id === o.ref)?.item ?? o.ref) : `the ${itemName(o.ref)}`}) cannot be had yet at that point of the story`);
+    else if (o.type === "collect" || o.type === "deliver" || o.type === "gather") why.set(n.quest, `nothing in the game gives ${o.n > 1 ? `enough of the ${itemName(o.ref)}` : `the ${itemName(o.ref)}`}`);
     else if (o.type === "craft") why.set(n.quest, `nothing in the game makes the ${itemName(o.ref)}`);
     else why.set(n.quest, `its step "${spec.quests.find((q) => q.id === n.quest)!.stages[n.stage]!.text || o.type}" can never be done`);
   }
