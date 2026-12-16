@@ -201,3 +201,43 @@ Tests (`packages/verify/src/dynamic/open/shut.test.ts`): a clone of the city ref
 - **CI:** green on `e3ed744e` (the first form). The run on the commit that carries `c3a2f3cc` passed its typecheck and was then cut off by the job's own 40-minute limit with the tests 38 minutes in on a slow runner (green runs this week took 27 to 32 minutes). The limit is raised to 60 in the release commit (`.github/workflows/ci.yml`), and CI on that commit is read before the push to `main`.
 
 **The machine restarted once during these checks** (23:36 UTC, with the replay gate and the whole suite running side by side, which the same machine had carried an hour before). Nothing was lost except the two runs; the unpushed fix was pushed first, and the gate and the suite were then run one after the other. For the next lead: push a fix before starting a long check on it, and do not run the replay gate beside the whole suite.
+
+## The release (2026-12-16)
+
+Done in the order of the release rules. Times are UTC.
+
+| When | What | Result |
+|---|---|---|
+| 00:55 to 01:45 | CI on the release commit `caf8d941`, then on `4ce7c910` | green both times (31.5 and 35 minutes) |
+| 01:10 | First push to `main` | refused by the lead's own check: `main` had moved. The scheduled telemetry export had committed `696438d9` ("telemetry: export of 2026-12-16") at 01:08. Nothing was pushed |
+| 01:12 | `main` merged into the integration branch (`4ce7c910`) | only files under `telemetry/` came in. The telemetry package's typecheck and its 158 tests pass, and so do the four test files elsewhere that read the committed telemetry files (34 tests) |
+| 01:46 | Push to `main` at `4ce7c910`, a fast-forward | accepted |
+| 01:47 to 01:50 | AWS deploy (run 49695830506) | success. Annotations: health ok, the savant model choice on, the SubQ key present |
+| 01:50 | `/api/health` read | `ok`, storage `aws`, pipeline `real`, access code on, models `savant`, telemetry on |
+| 01:51 | `infra/ops-request.json` in a push of its own (`aa5b0cde`): `"republish": "all"`, `"republishMark": false` | the plan step read it as a check: apply false, mark false, nothing deleted |
+| 01:51 to 01:55 | The republish check on the live build (run 49696354989) | "8 games: 0 pass as they are, 5 pass with new numbers, 3 pass after a code repair, 0 fail, 0 skipped; of those that pass, 1 pass with known conditions". Nothing was published |
+| 01:55 to 01:57 | The site, from `aa5b0cde` | deployed to production, no error line |
+| 01:58 to 02:04 | Live checks (below) | no error found |
+
+**The republish check agrees with the local one line for line.** Each game's result, its repairs and each boss number in the workflow's log are the ones in the table under "Gates on the tree that ships", which were measured in the lead's worktree. That also shows the live API runs the pushed code. The three open worlds that "pass after a code repair" and the city with known conditions play for everyone as they are stored; no republish was applied (release rule 5).
+
+One wording fault in the summary line, for streams K and G: a game whose numbers did not change is counted under "pass with new numbers" (the four regional games and the city with known conditions make the five). The per-game lines are right.
+
+The push of the request file touches `infra/`, so the AWS deploy ran a second time on the same code (run 49696354930, success). Known and harmless.
+
+**Live checks after the site was out** (a headless browser on the public site, one at a time):
+
+- Home, the gallery (eight cards), `/evals` (23 links), `/evals/method`, the five suite pages and sixteen model pages: every one answers 200, with no console error and no failed request.
+- A regional game started from its title card and played for twenty seconds: no error, the HUD shows the objective, and the player's batch is accepted (`POST /api/telemetry` 204). That is the check release rule 1 exists for: the new player sends a field the old API refused.
+- The published city game: its content notice, then the title card, then the world in first person with the next step, the how-to line, the route on the minimap and the first tutorial tip. No error, the batch accepted (204).
+
+**Still owed from release rule 4**, each with the first job made on this build (round C): the `references (` lines of the worker's log, the worker's image allowance from a log request, and one line of the next telemetry export read against the telemetry stream's prediction. The `/evals` pages load cleanly; reading every figure on them against the eval stream's description is with the close.
+
+**For the next lead:**
+
+- Fetch `main` and check that it is an ancestor of what you push, every time. The export workflow commits to `main` once a day (05:17 UTC by its schedule; GitHub ran it at 01:08 this day), and a merge of it needs CI again before the push.
+- CI's job limit was 40 minutes and one run was cut at 38 with its tests passing. It is 60 now.
+
+### The shut-room guide step in open worlds (issue #135), tried on a side branch
+
+With the bot no longer leaning on the guide in a shut room, the open-world half of #135 was tried again (`sealedRoomGuide` without its open-world exclusion, the lead's local commit `14b4353b`, not pushed and not in this release). On that tree: the acceptance run is 2 of 2 with the drill pass; the kernel, guide, shut-room, sweep and recorded-run tests pass (12 files, 129 tests, no recorded run changed); the replay gate against this release's table is 41 unchanged, 0 broken, 0 missing; the eight published games replayed as stored give the same outcome on every playtest and the same thirteen condition lines. It goes into Milestone 2b with a test of its own; the whole suite and the re-verify of the published games are still to run on it there.
