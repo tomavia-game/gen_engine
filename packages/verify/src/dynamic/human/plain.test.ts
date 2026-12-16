@@ -44,12 +44,16 @@ describe("a player who cannot plan", () => {
     // And again after the stalk rule that applies only while the player is cornered (review 5, n3): a tall stalking
     // boss now walks up to a player in the open, which changes these fights; plain.ts and combat.ts unchanged.
     // A sim change that touches this fight moves these; re-record them only with plain.ts and combat.ts unchanged.
+    // And again for the body rule (FEEL.bossBodyInAttackOnly, on; stream C), plain.ts and combat.ts unchanged: with
+    // the body harmless outside its body attacks, the fight as written is won in 27.6 s at 33% of the health (was
+    // 31 s, 38%; digest 12bd3d48dd4406a0), and as shipped the first try is lost at 74 s with the boss at 32% and the
+    // second won in 86.9 s (was one try won in 90.5 s at 98% of the health; digest 1f25084c13028fb5).
     const written = fight(false, {}, 0, 2);
     const shipped = fight(false, raw.balance, 0, 2);
     expect(written.human.plain).toBe(false);
-    expect(digest(written)).toBe("12bd3d48dd4406a0");
-    expect(digest(shipped)).toBe("1f25084c13028fb5");
-    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[true, 90.5, 0]]);
+    expect(digest(written)).toBe("15efa61d1c623211");
+    expect(digest(shipped)).toBe("cf4bdf8a83f7f40b");
+    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[false, 74, 32], [true, 86.9, 0]]);
   }, 60_000);
 
   it("never tries inputs on a copy of the game, and does worse against the shipped Bit Bounce boss than the planner", () => {

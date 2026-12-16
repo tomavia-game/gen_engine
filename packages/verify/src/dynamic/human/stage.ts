@@ -22,7 +22,8 @@ import {
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import type { VerifyStage } from "../../pipeline";
-import { playFrom } from "../balance";
+import { playFrom, stepBack } from "../balance";
+import type { PlaytestRun } from "../bot";
 import type { PlanHints } from "../brain";
 import { playthrough, shopIssues } from "../playtest";
 import { dyn, issue, placePath, playCap, timed, worldFor } from "../shared";
@@ -582,6 +583,8 @@ export const humanStage: VerifyStage = {
       // where it cannot (a tough game can be beyond it), the person's own playthrough below is the proof.
       let ended = !changed && !lostAtBoss;
       let midNote = "";
+      /** The mid bot's confirming run, when it ran to an end. */
+      let midRun: PlaytestRun | undefined;
       /** The clock left no time to confirm with the mid bot that the game still ends: reported, never judged. */
       let unconfirmed = false;
       if (!ended && starts[0] && !unmeasured && !issues.some(tooHard)) {
@@ -594,6 +597,7 @@ export const humanStage: VerifyStage = {
           if (again.clockCut) unconfirmed = true;
           else {
             ctx.report.playtests.push(again.result);
+            midRun = again;
             ended = again.result.outcome === "won";
             midNote = again.result.outcome;
             if (ended) hollow(again.result.bossFights);
@@ -767,6 +771,19 @@ export const humanStage: VerifyStage = {
         }
       }
 
+      // The overshoot (feedback round, stream G): the main run won the game at the numbers this stage started from
+      // (balance0, which the balance stage confirmed), so a game neither confirming run finished after this stage made
+      // a fight harder is stepped back toward them (balance.ts, stepBack), never failed. The test player was not
+      // measured at the numbers that ship then: unproven, said in the note.
+      if (!ended && won && midRun && starts[0] && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
+        const at = starts[0].at;
+        const back = stepBack(spec, midRun, balance0, balance, () => playFrom(spec, world, main.seed, balance, d.hints, at, ctx.options.maxSeconds, hardEnd), "the human stage");
+        if (back.run) ctx.report.playtests.push(back.run.result);
+        ended = true;
+        unproven = true;
+        ctx.report.balance = balance;
+        issues.push(issue("balance.stepped_back", "", `${back.note} The ${profile.id} profile was not measured again at these numbers.`));
+      }
       // The mid bot's confirmation did not run for want of time: unproven (said above), not a game that does not end.
       if (!ended && !unmeasured && !unconfirmed && !issues.some(tooHard)) {
         issues.push(issue("balance.failed", "", `With the multipliers found for the ${profile.id} profile (${JSON.stringify(balance)}) neither the mid-skill bot (${midNote || "not run"}) nor the ${profile.id} profile finished the game.`, "Lower the bosses' toughness or attack power, or give the player a heal before the fight."));

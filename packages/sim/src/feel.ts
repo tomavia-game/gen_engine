@@ -40,11 +40,10 @@ export const FEEL = {
    * untelegraphed body that steps onto a melee player in its idle, wind-up, stun or recovery turned the fight into
    * a test of standing 0.2 s further away. Harmless also in a body attack's wind-up (until its tell has run) and
    * in its stun and slow-down. Solidity is unchanged: a boss's body never blocked or pushed the player, and does not now.
-   * Built and tested (boss/body.test.ts) but shipped off: with it on, auto-balance tunes a stored game's boss (Clockwork
-   * Mouse, seed 651536832) until the mid bot loses, and twelve recorded human-model runs in @gen/verify move. Switch it
-   * on together with those.
+   * On since Milestone 2b, together with the balancer's step-back (@gen/verify dynamic/balance.ts) that keeps
+   * auto-balance from tuning a boss until the mid bot loses, and the recorded human-model runs it moved.
    */
-  bossBodyInAttackOnly: false as boolean,
+  bossBodyInAttackOnly: true as boolean,
   /** Full arc of melee swings in degrees (top view must be at least 100). */
   sideArcDeg: 160,
   topArcDeg: 130,

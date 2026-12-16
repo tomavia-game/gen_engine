@@ -48,14 +48,19 @@ describe("a person against the Bit Bounce boss", () => {
   });
 
   it("gives up after the profile's patience (bossTries), or the tries asked for, or the deadline", () => {
-    // As shipped, the newcomer never wins (Finding 1): every attempt is spent.
-    const f = fight(HUMAN.newcomer, 1000, shipped);
+    // Premise, the body rule (FEEL.bossBodyInAttackOnly, on): with the body harmless outside its body attacks, the
+    // newcomer beats the boss as shipped on this seed at its last try (before the rule it never won: Finding 1). So
+    // patience is shown on a fight it cannot win, the shipped boss hitting four times as hard (damage x2 for x0.5):
+    // every attempt is spent.
+    expect(fight(HUMAN.newcomer, 1000, shipped).won).toBe(true);
+    const unwinnable = { ...shipped, "metastable.damage": 2 };
+    const f = fight(HUMAN.newcomer, 1000, unwinnable);
     expect(f.won).toBe(false);
     expect(f.tries).toBe(HUMAN.newcomer.bossTries);
     expect(f.attempts).toHaveLength(HUMAN.newcomer.bossTries);
-    expect(fight(HUMAN.newcomer, 1000, shipped, { tries: 2 }).tries).toBe(2);
+    expect(fight(HUMAN.newcomer, 1000, unwinnable, { tries: 2 }).tries).toBe(2);
     // A deadline already past starts no attempt, a seed's first included (code review 5, e13): the chain is cut, not lost.
-    const late = fight(HUMAN.newcomer, 1000, shipped, { deadline: -1 });
+    const late = fight(HUMAN.newcomer, 1000, unwinnable, { deadline: -1 });
     expect(late.tries).toBe(0);
     expect(late.cut).toBe("clock");
   });
