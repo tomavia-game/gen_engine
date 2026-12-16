@@ -173,14 +173,26 @@ describe("a boss nobody asked about keeps its stored numbers (study finding on a
     expect(r.output.bundle!.spec.enemies.find((e) => e.id === enemy.id)!.speed).toBe(enemy.speed - 1);
   }, 240_000);
 
-  it("a boss whose stored numbers no longer pass is re-tuned, and the creator is told which", async () => {
-    const s = reviseSetup(spec, `Make ${enemy.name} slower`, slower, {}, { balance: stored });
+  it("a boss whose stored numbers no longer pass is re-tuned to easier ones, and the creator is told which", async () => {
+    // Stored far above what verification finds today: the fight does not pass with them, the fresh numbers are lower.
+    const high = Object.fromEntries(spec.bosses.map((b) => [`${b.id}.hp`, 3]));
+    const s = reviseSetup(spec, `Make ${enemy.name} slower`, slower, {}, { balance: high });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge(false) });
     expect(r.output.outcome).toBe("published");
     for (const b of spec.bosses) {
-      expect(r.output.bundle!.balance[`${b.id}.hp`]).not.toBe(0.777);
+      expect(r.output.bundle!.balance[`${b.id}.hp`] ?? 1).toBeLessThan(3);
       expect(r.output.changes).toContain(`Our playtest also re-balanced ${b.name}, so the game can still be finished.`);
     }
+  }, 240_000);
+
+  it("but never to harder ones: an edit that did not ask for harder keeps the published number (never-harder.ts)", async () => {
+    // Stored below what verification finds today, and the judge does not pass them: the fresh numbers would be
+    // harder, so the published ones stand and nothing is said to have been re-balanced.
+    const s = reviseSetup(spec, `Make ${enemy.name} slower`, slower, {}, { balance: stored });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge(false) });
+    expect(r.output.outcome).toBe("published");
+    for (const b of spec.bosses) expect(r.output.bundle!.balance[`${b.id}.hp`]).toBe(0.777);
+    expect(r.output.changes.join(" ")).not.toMatch(/re-balanced/);
   }, 240_000);
 
   it("the whole game made easier is every boss's business: fresh numbers, and no re-tune to report", async () => {

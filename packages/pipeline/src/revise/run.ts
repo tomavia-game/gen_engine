@@ -43,6 +43,7 @@ import { holdDirection, wrongWay } from "./direction";
 import { alreadyLines } from "./already";
 import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
 import { keepsOf, type Keep } from "./keep";
+import { holdPublished } from "./never-harder";
 import { settleStored } from "./settle";
 import { getText, pathForKey, setText } from "../text/keys";
 import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, resolveOps, type BossBias } from "./balance";
@@ -83,7 +84,7 @@ export interface RevisionDebug {
   keep?: { paths: string[]; ok: boolean };
   /** Changes outside the request's areas that stopped a publish (confine.ts). */
   outside?: { path: string; areas: RevisionArea[] }[];
-  balance: { notes: string[]; bias: BossBias; confirm?: string[] };
+  balance: { notes: string[]; bias: BossBias; confirm?: string[]; /** Keys held at the published number, not raised by a fresh measurement (never-harder.ts). */ keptAsPublished?: string[] };
   ladder?: string;
   breakdown: ReturnType<CostMeter["breakdown"]>;
   totalMs: number;
@@ -183,6 +184,30 @@ function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; alwa
   return { changes: capLines(ordinary, foldNeverCut([...l.said, ...always, ...(l.settled ?? [])], cover.balance)) };
 }
 
+/**
+ * The gates of the stored game that the edited game no longer has: a way between two places that both still exist
+ * and was gated, and an object (a door, a portal) that still exists and was gated. Named as the place they lead to.
+ */
+export function cutGates(stored: GameSpec, edited: GameSpec): string[] {
+  const out: string[] = [];
+  for (const r of stored.regions) {
+    const now = edited.regions.find((x) => x.id === r.id);
+    if (!now) continue;
+    for (const c of r.connections) {
+      if (!c.gate || !edited.regions.some((x) => x.id === c.to)) continue;
+      const still = now.connections.find((x) => x.to === c.to);
+      if (still && !still.gate) out.push(`regions{${r.id}}.connections{${c.to}}.gate`);
+    }
+  }
+  for (const o of stored.objects) {
+    const now = edited.objects.find((x) => x.id === o.id);
+    if (o.gate && now && !now.gate) out.push(`objects{${o.id}}.gate`);
+  }
+  return out;
+}
+
+/** Words by which a request asks for a locked way to be opened. */
+const OPEN_WORDS = /\b(open|opened|unlock|unlocked|unlocks|no gate|without (a |the )?(gate|lock|key)|remove (the |a )?(gate|lock))\b/i;
 const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
 
 /** What the game is won by (the final boss and its arena, the final quest or the finale mission), by id, and its name. */
@@ -312,7 +337,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const done = async (o: Omit<RevisionOutput, "cost" | "areas" | "changes"> & { changes?: string[] }, extra: { ladder?: string; newSlots?: number } = {}) => {
     // An answer that turns the request away never suggests a kind of change the same request asked for (answer.ts),
     // and names the settings it asked for that the game does not have.
-    if (tri && (o.outcome === "unsupported" || o.outcome === "refused")) o = { ...o, suggestions: trueSuggestions(o.suggestions ?? [], tri) };
+    // What the reader would have done in place of a missing setting (tri.offers) is offered first, as it is.
+    if (tri && (o.outcome === "unsupported" || o.outcome === "refused")) {
+      const offers = tri.offers ?? [];
+      o = { ...o, suggestions: [...offers, ...trueSuggestions((o.suggestions ?? []).filter((x) => !offers.includes(x)), tri)] };
+    }
     const told = tri && o.outcome !== "published" ? requestLines(tri) : undefined;
     if (told && o.reason) for (const l of [...told.first, ...told.last]) if (!o.reason!.includes(l)) o = { ...o, reason: `${o.reason} ${l}` };
     const out: RevisionOutput = {
@@ -362,7 +391,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (limitHits(before).length) return done({ outcome: "refused", reason: LIMITS_BEFORE, suggestions: [] });
   if (!tri.supported) return done({ outcome: "unsupported", reason: tri.reason, suggestions: tri.suggestions });
   // The request asked only for settings this game has no tier for: said plainly, nothing else to do (not counted).
-  if (!tri.areas.length && tri.missing.length) return done({ outcome: "unsupported", reason: `${requestLines(tri).last.join(" ")} Your game is unchanged.`, suggestions: ["Make the game or a boss easier or harder.", "Change a name or a line of dialogue.", "Change how a character or a place looks."] });
+  if (!tri.areas.length && tri.missing.length) return done({ outcome: "unsupported", reason: `${requestLines(tri).last.join(" ")} Your game is unchanged.`, suggestions: [...(tri.offers ?? []), ...tri.suggestions] });
   const told = requestLines(tri);
   /** Only the request's own lines: nothing in the game changed. */
   const nothing = (changes: string[]) => changes.every((l) => told.first.includes(l) || told.last.includes(l));
@@ -540,7 +569,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // boss whose bias moved is judged with the human profile of the game's difficulty (confirm.ts checkBossFight and
   // fits), a harder one ships only inside the window, and the whole game is then played with the numbers that ship,
   // an open world in either direction. A bias that does not fit backs off a step; one that fits at no step is refused.
-  let balance = rr.report.balance ?? {};
+  // The rebuild measured every fight again. Unless the request asked for harder, no number ships above the published
+  // one (never-harder.ts): the lower of published and fresh, per key. What is kept is no change, so it has no line.
+  const heldPublished = holdPublished(rr.report.balance ?? {}, input.bundle.balance, rr.spec, tri.balance);
+  if (heldPublished.kept.length) run.notes.push(`revise: kept as published, not raised by the new measurement: ${heldPublished.kept.join(", ")}`);
+  debug.balance.keptAsPublished = heldPublished.kept;
+  let balance = heldPublished.balance;
   if (Object.keys(bias).length) {
     const confirm = deps.confirm ?? confirmBalance;
     const check = deps.check ?? checkBossFight;
@@ -636,7 +670,13 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // the count and is not the edit straying into the missions (the replay of "make it nine waves" was refused for it).
   const waveCounts = new Set(after.regions.filter((r) => r.waves && r.waves.count !== base.regions.find((x) => x.id === r.id)?.waves?.count).map((r) => r.waves!.count));
   const followsWaves = (o: { path: string; after?: unknown }) => /^quests\{[^}]+\}\.stages\[\d+\]\.objective\.n$/.test(o.path) && waveCounts.has(valueAtPath(after, o.path) as number);
-  const outside = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o));
+  const outside: { path: string; areas: RevisionArea[] }[] = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o));
+  // A gate of the published game is never cut by an edit that did not ask for it, whatever areas the request touched
+  // (a live edit, 2026-12-16: "add a merchant between rooms" was read as a change to places, the repair ladder then
+  // opened the first room's gate, and "places" let it through). It counts as a change outside the request.
+  if (!OPEN_WORDS.test(input.prompt)) {
+    for (const path of cutGates(base, after)) if (!outside.some((o) => o.path === path)) outside.push({ path, areas: ["places"] });
+  }
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
     // What strayed is the repair ladder's own work on the rebuilt game (a stage it dropped, a mission it made simpler):

@@ -62,6 +62,8 @@ export interface Triage {
   /** The request adds something new. */
   adds: boolean;
   balance: BalanceOp[];
+  /** Changes the reader would have made in place of a setting the game does not have: offered to the creator, never made unasked. */
+  offers?: string[];
   /** Settings the request asks to change that this game has no tier for, in plain words (dials.ts): named back, never faked. */
   missing: string[];
   /** Names the request asks a thing to take that it already has ("rename the rival boss to Silas Crane" when he is Silas Crane). */
@@ -181,9 +183,32 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
       if (!t.balance.length) t.areas = t.areas.filter((a) => a !== "balance");
     }
   }
+  // A substitute is not what was asked (a live edit, 2026-12-16: "Give me one more life per run" was answered "this
+  // game has no setting for lives", then the whole game was made easier and one of the three edits spent). When the
+  // request names a setting the game does not have and its own words ask for no difficulty change, the difficulty
+  // operations the reader wrote are its substitute: they are not made. They are offered, in words, and the creator
+  // decides. (Where the creator's words do ask for difficulty, as in "tougher and quicker to notice me", it is made.)
+  if (t.missing.length && t.balance.length && !k.balance.length) {
+    t.offers = [...new Set(t.balance.map((o) => offerOf(spec, o)).filter((x): x is string => !!x))];
+    t.balance = [];
+    t.areas = t.areas.filter((a) => a !== "balance");
+  }
+  // Nothing but settings the game does not have: no area is left to edit (the reader named none), so the request ends
+  // as not supported with those settings named, instead of running a rewrite that has nothing to do.
+  if (t.missing.length && !(out.areas ?? []).length && !t.balance.length && !t.renames.length && !t.alreadyNamed.length) t.areas = [];
   if (t.renameOnly && t.areas.some((a) => a !== "text")) t.renameOnly = false;
-  if (!t.supported && !t.suggestions.length) t.suggestions = ["Change a name or a line of dialogue.", "Make the game easier or harder.", "Add or remove an enemy or an item."];
+  // A request that is turned away is offered the nearest change the engine can make, or nothing: never a stock list
+  // of things that have nothing to do with it.
   return t;
+}
+
+/** A difficulty operation said as something the creator could ask for. */
+function offerOf(spec: GameSpec, o: BalanceOp): string | undefined {
+  const way = o.direction === "harder" ? "harder" : "easier";
+  if (o.target === "game") return `Make the whole game a little ${way}.`;
+  if (o.target === "world") return undefined;
+  const name = [...spec.bosses, ...spec.enemies, ...spec.regions, ...(spec.factions ?? [])].find((x) => x.id === o.ref)?.name;
+  return name ? `Make ${name} ${way}.` : undefined;
 }
 
 /** Words that make a request more than a difficulty change: it adds, removes or reworks things. */

@@ -210,9 +210,10 @@ describe("the suggestions under a refusal are true for the request", () => {
     expect(r.debug.path).toBeUndefined();
   });
 
-  it("strikes each asked kind and falls back to other kinds", () => {
+  it("strikes each asked kind, and offers nothing rather than a stock list", () => {
     const t = { areas: ["balance", "text"] as Triage["areas"], adds: false, balance: [], missing: [] };
-    expect(trueSuggestions(["Make the game or a boss easier or harder.", "Change a name or a line of dialogue."], t)).toEqual(["Change how a character or a place looks.", "Add or remove an enemy or an item."]);
+    expect(trueSuggestions(["Make the game or a boss easier or harder.", "Change a name or a line of dialogue."], t)).toEqual([]);
+    expect(trueSuggestions(["Make the game or a boss easier or harder.", "Change how a character or a place looks."], t)).toEqual(["Change how a character or a place looks."]);
   });
 });
 

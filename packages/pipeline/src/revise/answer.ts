@@ -32,7 +32,6 @@ const KINDS: [RegExp, RevisionArea | "structure"][] = [
 const STRUCTURE_AREAS: RevisionArea[] = ["enemies", "items", "missions", "places"];
 
 /** Suggestions to offer when every one given was struck, one per kind of change. */
-const FALLBACK = ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks.", "Add or remove an enemy or an item."];
 
 /**
  * The suggestions under an answer that turned the request away, without any kind of change the request
@@ -44,7 +43,7 @@ export function trueSuggestions(suggestions: readonly string[], tri: Pick<Triage
   if (tri.balance.length || tri.missing.length) asked.add("balance");
   if (tri.adds || tri.areas.some((a) => STRUCTURE_AREAS.includes(a))) asked.add("structure");
   const ok = (s: string) => !KINDS.some(([re, k]) => asked.has(k) && re.test(s));
-  const kept = suggestions.filter(ok);
-  if (kept.length) return kept;
-  return FALLBACK.filter(ok).slice(0, 3);
+  // The nearest change the engine can make, or nothing (a live edit about sandstorms was offered "Change a name or a
+  // line of dialogue": a stock list has nothing to do with the request).
+  return suggestions.filter(ok);
 }
