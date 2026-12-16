@@ -61,6 +61,7 @@ import { honestRescues } from "./rescue";
 import { stripBannerNames } from "./banners";
 import { decideChoices } from "./deciding";
 import { settleEndingChoices } from "./open/endings";
+import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -840,6 +841,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (story) open.story = story;
     // The choice an ending reads is put to the player by a story mission before the end (issue #40).
     if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
+    // A rule reading a choice flag nothing sets runs on the option that names it; an option gives an item once (#40).
+    settleChoiceEffects({ quests, npcs, dialogues, rules, objects }, fix);
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }

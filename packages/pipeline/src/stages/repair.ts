@@ -54,6 +54,7 @@ import { openRepair } from "./open-repair";
 import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, OPEN_UNPROVEN, openFailureReason, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stageStep, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { settleSources } from "../compile/open/sources";
 import { dropUnreachableEndings, settleEndingChoices } from "../compile/open/endings";
+import { settleChoiceEffects } from "../compile/open/choicefx";
 import { settleCompanionTiming, settleFactionMembers } from "../compile/open/flesh/cast";
 import { settleKeySources } from "../compile/open/keysource";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
@@ -1050,10 +1051,13 @@ function settleFix(name: string, settle: (s: GameSpec, fix: (m: string) => void)
 /**
  * open.ending_unreachable: an ending's choice is put to the player in a story mission (compile/open/endings.ts,
  * settleEndingChoices); one that has no mission with room for it is dropped, and the creator is told (dropUnreachableEndings).
+ * Then what the options do is what they say (compile/open/choicefx.ts: a rule's choice flag set by the option naming
+ * it, an item given once).
  */
 export const endingFix: Fix = settleFix("endings", (s, fix) => {
   settleEndingChoices(s as unknown as Parameters<typeof settleEndingChoices>[0], fix);
   for (const m of dropUnreachableEndings(s)) fix(m);
+  settleChoiceEffects(s, fix);
 });
 /** open.companion_early: a companion joins once the story has met them (compile/open/flesh/cast.ts). */
 export const companionFix: Fix = settleFix("companions", settleCompanionTiming);
