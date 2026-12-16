@@ -398,5 +398,7 @@ describe("the husk at rest: night rim and debris", () => {
     expect(huskTint(1, 30, 3)).toBeCloseTo(3);
     expect(huskTint(0, 30)).toBe(1);
     expect(huskTint(1, 0)).toBe(1);
+    // A derived husk's darker bare metal takes more lift by night than painted wreck art.
+    expect(NIGHT_READ.huskLiftDerived).toBeGreaterThan(NIGHT_READ.huskLift);
   });
 });

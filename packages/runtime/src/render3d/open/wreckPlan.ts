@@ -187,6 +187,12 @@ export const NIGHT_READ = {
    * the scene, so a charred body would sink into the dark street (overhead it matched the scorch under it).
    */
   huskLift: 5,
+  /**
+   * The same for a husk derived from the vehicle's own art (assets/derive.ts): its bare metal is kept darker than
+   * a grey street by day (a shell the street's value lost its outline against the cobbles and failed the state
+   * flow's heading check), so by night it takes more lift to read as grey metal off a black scorch.
+   */
+  huskLiftDerived: 6.5,
 } as const;
 
 /** The smoke colour by night (`night` 0 at day to 1): lighter toward the floor, warm over a fire. Identity by day. */

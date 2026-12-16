@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { HUSK_RIM, INSIDE_FX, WRECK_DEBRIS, bakeAhead, burntHold, debrisLayout, emitOnTime, farFlames, flamePlan, fullFxSet, groundLight, insideFlames, lampLight, mountDown, huskTint, nightSmoke, rimStrength, rimTint, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type DebrisBit, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { HUSK_RIM, INSIDE_FX, NIGHT_READ, WRECK_DEBRIS, bakeAhead, burntHold, debrisLayout, emitOnTime, farFlames, flamePlan, fullFxSet, groundLight, insideFlames, lampLight, mountDown, huskTint, nightSmoke, rimStrength, rimTint, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type DebrisBit, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -505,7 +505,7 @@ export class Vehicles3 {
       // Dented and smoking dull the body's own picture toward soot (wreckPlan.ts `soot`); a hit still flashes over it.
       // A husk keeps a floor of light by night (wreckPlan.huskTint): lit by the scene, it would sink into the dark street.
       const derived = burnt?.source === "derived" && !!burnt.frames;
-      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge) : 1;
+      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge, derived ? NIGHT_READ.huskLiftDerived : NIGHT_READ.huskLift) : 1;
       const k2 = (dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1)) * lift;
       // A derived husk's tyres burnt away: it sinks by them and sits on its belly (the ground hides what is below it).
       const belly = derived && stage === "wreck" && dirSet ? hh * (crumple?.belly ?? 0) : 0;

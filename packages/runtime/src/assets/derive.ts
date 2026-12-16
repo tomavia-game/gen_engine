@@ -71,7 +71,7 @@ export interface CharOptions {
 
 /** Colours of the burnt shell (0..255): burnt bare metal, pale ash where the paint burnt white, rust, soot, the hole a window leaves. */
 export const CHAR_LOOK = {
-  burnt: [112, 102, 92],
+  burnt: [84, 76, 68],
   ash: [196, 190, 180],
   rust: [138, 70, 38],
   soot: [22, 19, 18],
