@@ -20,7 +20,8 @@
  },
  "revisions": [
   "Make the rival drivers faster in the last two races.",
-  "Add a night race with headlights."
+  "Add a night race with headlights.",
+  "Add one more street race at night, through the town, before the Canyon Cup."
  ],
  "round": "c",
  "round_b_config": "14-redline-canyon.json",

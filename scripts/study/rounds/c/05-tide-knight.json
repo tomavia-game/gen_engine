@@ -19,7 +19,9 @@
  },
  "revisions": [
   "Add a shop in the first village that sells a stronger claw.",
-  "Make the caves darker and more mysterious."
+  "Make the caves darker and more mysterious.",
+  "Add a shopkeeper in the first village who sells a stronger claw.",
+  "Make the caves look darker and more mysterious."
  ],
  "round": "c",
  "round_b_config": "09-tide-knight.json"
