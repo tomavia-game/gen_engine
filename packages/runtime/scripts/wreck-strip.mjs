@@ -69,10 +69,10 @@ const MASK_THR = 40; // as state-flow.mjs
 const AXIS_TOL_DEG = 20; // as state-flow.mjs
 const STAY_TILES = 1;
 /**
- * The husk at rest. Derived from the daylight values of the wave 4 runs (README "Bounds"): the weakest daylight
- * outline of the whole car is about 30 (Heat Run first person) and of the husk about 45; EDGE_MIN is a third of the
- * whole car's weakest, the least contrast at which an outline still reads at this size. The weakest daylight
- * husk-against-whole difference inside the silhouette is about 40; PARKED_MIN is half of it.
+ * The husk at rest, from the daylight values of the wave 4 runs (wave4/README.md, "Checks and bounds"): by day the
+ * whole car's own outline in Heat Run is 22.7 to 31.6, and EDGE_MIN is a little under half the weakest; by day the
+ * husk differs from the whole car by 36 to 45 luminance inside its silhouette, and PARKED_MIN is a little over half
+ * the weakest. Noise floors were at most about 2 (one smoke-crossed outline 9.6).
  */
 const EDGE_MIN = 10;
 const PARKED_MIN = 20;

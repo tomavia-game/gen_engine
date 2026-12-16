@@ -30,7 +30,7 @@ import { hash2 } from "./hash";
  * `belly`: the share of a directional frame's height a derived husk sinks below the ground on top of `sink`,
  * so its burnt-away tyres are under the road and the shell sits on its belly.
  */
-export const WRECK_CRUMPLE = { squash: 0.88, lean: 0.05, sink: 0.04, belly: 0.05 } as const;
+export const WRECK_CRUMPLE = { squash: 0.88, lean: 0.025, sink: 0.04, belly: 0.03 } as const;
 
 /** A frame of the image to bake, in its pixels; `wheels`: a side or three-quarter view whose lowest band holds the tyres (not a top view). */
 export interface CharFrame {
@@ -73,9 +73,9 @@ export interface CharOptions {
 export const CHAR_LOOK = {
   burnt: [84, 76, 68],
   ash: [196, 190, 180],
-  rust: [138, 70, 38],
+  rust: [124, 62, 34],
   soot: [22, 19, 18],
-  hole: [10, 9, 9],
+  hole: [40, 35, 32],
   /** The rim's colour, pale ash grey. */
   rim: [226, 220, 210],
   /** Share of the silhouette's lowest rows that hold the tyres in a side or three-quarter view. */
@@ -252,7 +252,12 @@ export function charPixels(d: Uint8ClampedArray, w: number, h: number, o: CharOp
         const v = 0.8 + 0.4 * grain;
         (o0 = C.hole[0] * v), (o1 = C.hole[1] * v), (o2 = C.hole[2] * v);
       } else if (k === TYRE) {
-        (o0 = C.soot[0] * 0.55), (o1 = C.soot[1] * 0.55), (o2 = C.soot[2] * 0.55);
+        // The rubber burnt away: the bare wheel and the arch's burnt metal, dark but never the scorch's black
+        // (the husk stands on a black scorch, and a lower body as black as it lost its outline there).
+        const m = 0.25 * grain;
+        o0 = C.burnt[0] * 0.55 + (C.rust[0] * 0.55 - C.burnt[0] * 0.55) * m;
+        o1 = C.burnt[1] * 0.55 + (C.rust[1] * 0.55 - C.burnt[1] * 0.55) * m;
+        o2 = C.burnt[2] * 0.55 + (C.rust[2] * 0.55 - C.burnt[2] * 0.55) * m;
       } else if (k === HUB) {
         const m = 0.35 * grain;
         o0 = C.burnt[0] * 0.5 + (C.rust[0] - C.burnt[0] * 0.5) * m;
@@ -271,15 +276,15 @@ export function charPixels(d: Uint8ClampedArray, w: number, h: number, o: CharOp
         // Pale ash where the paint burnt white, on the upper panels (roof, bonnet, boot) the fire passed over.
         if (t < 0.62) {
           const an = ashN.at(x, y);
-          if (an > 0.5) {
-            const m = Math.min(0.85, (an - 0.5) * 3.5) * Math.min(1, (0.62 - t) * 6);
+          if (an > 0.56) {
+            const m = Math.min(0.4, (an - 0.56) * 3) * Math.min(1, (0.62 - t) * 6);
             (o0 += (C.ash[0] * v - o0) * m), (o1 += (C.ash[1] * v - o1) * m), (o2 += (C.ash[2] * v - o2) * m);
           }
         }
         // Soot: the sills and the lower body where the fire licked, and blotches (never the roof's edge: the outline
         // must stay lighter than a dark street, or the night rim floats off the body).
         let soot = 0;
-        if (p.wheels && t > 0.55) soot = Math.min(0.6, ((t - 0.55) / 0.3) * 0.6);
+        if (p.wheels && t > 0.55) soot = Math.min(0.35, ((t - 0.55) / 0.3) * 0.35);
         const sn = sootN.at(x, y);
         if (sn > 0.52) soot = Math.max(soot, (sn - 0.52) * 2.4);
         if (soot > 0) {

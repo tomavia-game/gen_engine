@@ -88,8 +88,11 @@ describe("the burnt-out shell's regions (a synthetic side view)", () => {
     expect(lum(out, at(40, 4))).toBeLessThan(20);
   });
 
-  it("burns the tyres away to black and dulls the hubs, in the lowest band only", () => {
-    for (const [x, y] of [[14, 35], [66, 38]] as const) expect(lum(out, at(x, y))).toBeLessThan(16);
+  it("burns the tyres away to a dark bare wheel (never the scorch's black) and dulls the hubs, in the lowest band only", () => {
+    for (const [x, y] of [[14, 35], [66, 38]] as const) {
+      expect(lum(out, at(x, y))).toBeLessThan(55);
+      expect(lum(out, at(x, y))).toBeGreaterThan(25);
+    }
     expect(lum(out, at(19, 34))).toBeLessThan(70);
     // The same grey high on the body is glass, not a tyre.
     expect(charClass(70 / 255, 78 / 255, 88 / 255, 0.3, plan[0]!)).toBe("hole");
