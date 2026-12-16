@@ -91,5 +91,9 @@ describe("stored games: hidden pickups and their reveals", () => {
  * twin-stick shooter's magnet pickup in regional-check, its compost key in reliability-c, the mole's return
  * stamp in reliability-a); the rest lie in the open. The cannery-row bundle is stored twice (bundles/ and data/), which a
  * by-game count takes once.
+ *
+ * Re-counted on 2026-12-16 with round C's seven games stored under docs/study/2026-12-16: 26 hidden pickups in 19
+ * stored specs, still 3 named by a reveal (none of round C's eight new hidden pickups is revealed by anything: they
+ * lie in the open, and the second test holds for them).
  */
-const RECORDED = { pickups: 18, games: 15, revealed: 3 };
+const RECORDED = { pickups: 26, games: 19, revealed: 3 };

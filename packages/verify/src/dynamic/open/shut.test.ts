@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Sim } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { createSim } from "@gen/sim";
+import { createSim, SEALED_ROOM_LINE } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { OpenBot } from "./bot";
@@ -57,8 +57,14 @@ describe("shut in a room with the goal beyond its door", () => {
     const room = world.areas.nightjar_tower!.rooms.find((r) => r.id === sim.state.roomId)!;
     const t = quest().target!;
     expect(t.x >= room.rect.x && t.x <= room.rect.x + room.rect.w && t.y >= room.rect.y && t.y <= room.rect.y + room.rect.h).toBe(false);
+    // What a person is told there (#135, now in open worlds too): the room itself is the step, and the marker is
+    // on a foe that keeps it shut, not on the goal beyond the shut door.
+    expect(sim.state.guide?.instruction).toBe(SEALED_ROOM_LINE);
+    expect(sim.state.sealFoes).toContain(sim.state.guide?.target?.entity);
     const run = bot.run(() => quest().stage >= 2, 60);
     expect(run.outcome, `${JSON.stringify(run.stuck)} seal ${JSON.stringify(sim.state.sealFoes ?? null)}`).toBe("done");
+    // The doors are open: the guide is the mission's own step again.
+    expect(sim.state.guide?.instruction ?? "").not.toBe(SEALED_ROOM_LINE);
   }, 60_000);
 
   // The other half of the same rule: going to those foes must not mean hugging one that cannot be hurt up close.
