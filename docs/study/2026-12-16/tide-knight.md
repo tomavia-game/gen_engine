@@ -250,3 +250,12 @@ Not re-filed: the boss body rule (off on this build), #135, #146, the husk look.
 | Real player: Old Clacker | won at the 18th try; 209 of 325 hits from its body |
 | Console errors / failed requests / HUD findings | 0 / 0 / 0 |
 | Issues | 0 blocker, 1 major, 3 minor, 1 polish new (c-tk-01 to c-tk-05); additions to #48, #230, #232, #236, #61 |
+
+## Edits on Milestone 2b (the lead's machine, 16 Dec 07:24 to 07:31 UTC)
+
+Records: `data/tide-knight/revisions.json`, pictures `data/tide-knight/web/rev*.webp`.
+
+| # | Request | Outcome | Time, cost | What the page said | Issue |
+|---|---|---|---|---|---|
+| 1 | "Add a shop in the first village that sells a stronger claw." | unsupported, not counted | 41 s, $0.42 | the new text "Buy it from Pip at Pip's Stall" names Pip where the seller is Clink: refused for one line the text pass could repair | [#264](https://github.com/tomavia-game/gen_engine/issues/264) |
+| 2 | "Make the caves darker and more mysterious." | unproven, not counted | 51 s, $0.22 | "The new version also changed parts of the game you did not ask about" (which parts: not said) | [#265](https://github.com/tomavia-game/gen_engine/issues/265) |

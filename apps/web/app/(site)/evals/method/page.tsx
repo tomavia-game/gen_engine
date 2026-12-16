@@ -6,7 +6,7 @@ import styles from "../../../../components/evals/evals.module.css";
 import { expectedSubjects, loadAgreement, loadEvals, loadRun } from "../../../../lib/evals/data";
 import { methodFacts } from "../../../../lib/evals/facts";
 import { betterWords, formatDate, shortCommit, UNIT_WORDS } from "../../../../lib/evals/format";
-import { findingsText, judgingText, LIVE_CONTEXT_TEXT, methodIntro, PRICES_TEXT, RANKING_TEXT } from "../../../../lib/evals/method-text";
+import { findingsText, judgingText, LIVE_CONTEXT_TEXT, methodIntro, PRICES_TEXT, rankingText } from "../../../../lib/evals/method-text";
 import { coverage, unrankedRuns } from "../../../../lib/evals/rank";
 import { scopeName } from "../../../../lib/evals/suite";
 
@@ -48,7 +48,7 @@ export default function MethodPage() {
       <section className={styles.section} aria-labelledby="ranking">
         <h2 id="ranking">How models are ranked</h2>
         <div className={styles.prose}>
-          {RANKING_TEXT.map((p) => (
+          {rankingText(facts).map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>

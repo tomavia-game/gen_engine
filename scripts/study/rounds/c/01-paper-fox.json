@@ -20,7 +20,8 @@
  },
  "revisions": [
   "Give me one more life per run.",
-  "Add a friendly paper crane merchant between rooms who sells healing."
+  "Add a friendly paper crane merchant between rooms who sells healing.",
+  "Make the first rooms easier. I keep dying in the Ink Study."
  ],
  "round": "c",
  "round_b_config": "13-paper-fox.json"

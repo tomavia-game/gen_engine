@@ -892,6 +892,30 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** stream L's test (its stream doc).
 - **Round D:**
 
+### #263, #265 (and #192): an edit is judged against the stored game, so a rebuild's drift on a newer build is blamed on the edit
+
+- **Seen in:** round C's held edits on Milestone 2b (16 Dec): redline-canyon's two content edits refused for "Watch for Patrol Spotters." (true in the published version 1; the rebuild drops the enemy) (#263); tide-knight's "darker caves" unproven for changing parts not asked about (#265); round B's The Drowned Archive water edit (#192).
+- **Symptom:** a game cannot take a content edit, and the creator is told it is their change.
+- **Root cause (reading):** the revise step rebuilds the game on the current build and compares the result with the stored game; whatever the newer build does differently counts as the edit's doing.
+- **Fix:** owed (stream E has the task and the records).
+- **Check:** with these records: a rebuild of the stored game on the same build is the baseline; only what differs from it is the edit's.
+- **Rule:** an edit is answered for what it changed, never for what the build changed underneath it.
+- **Round D:**
+
+### #264: a new line naming the wrong seller refuses the whole edit
+
+- **Seen in:** round C, tide-knight's shop edit (16 Dec).
+- **Root cause (reading):** the truth gate refuses on a wrong name the text pass could rewrite from the spec.
+- **Fix:** owed (stream E).
+- **Rule:** a wrong name of a seller, giver or place in new text is repaired before the gate, not refused.
+
+### #266: a refused edit costs real money
+
+- **Seen in:** round C's four refused or unproven held edits: $0.22 to $0.86 each.
+- **Root cause (reading):** the checks that refuse run after the costly rebuild.
+- **Fix:** owed (stream E).
+- **Rule:** cheap refusals run first.
+
 ## verify
 
 ### Detective case (stream D, Hotel Heron re-made): the ladder cut a talk-and-search game to two rooms
@@ -1506,3 +1530,19 @@ Causes that sit in how the work is done rather than in one package: written by s
 - **Fix:** stream K. Verify `open/held.ts` (`givenAt`, `reachAt`, `sourceLoops`) and the error `open.source_loop`; compile and the ladder read the same "held" (`tiers.ts`, `closure.ts` `breakToolCycles` and `breakStageCycles`); `handOverClosed` (`compile/open/sources.ts`) hands the stage what it needs at its begin (in compile, `sourceFix` before any model round, and the stage rung), and the creator reads who now hands over what. The bot (`dynamic/open/survival.ts` `need`, `otherSource`) tries the item's other recipes, blocks, a drop in sight, the enemies that drop it and a shop before it calls the stage stuck, and the note names every closed source.
 - **Check:** `packages/verify/src/open/held.test.ts` and the mutation case "the first pick is made at a furnace of the stone it mines"; `packages/pipeline/src/stages/source-loop.test.ts` (compile mends the reduced fixture; the rung hands over 3 Rivets at the first stage and cuts nothing); `packages/verify/src/dynamic/open/loop.test.ts` (the bot hunts the start district's dropping enemy and wins; with no other source the note names every closed source). The reduced fixture is `packages/verify/src/open/loop.fixture.ts`. On the record's spec the ladder ships with every district (4 full runs, the first story mission won on every run).
 - **Rule:** what the player holds at a point of the story is what the story has given by then; a later mission's reward is never a source for an earlier stage.
+
+### #248: the racing game's last race had no race in it
+
+- **Seen in:** round C, `redline-canyon` (Canyon Heat): "Race Rook through 8 gates in Cup Canyon" passed on stepping through the canyon's door.
+- **Root cause:** compile turned every `race` whose finish lies in a region off the roads (an arena or a dungeon) into `reach <region>`, dropped its timer and kept the model's words; a `reach` line that names its place passes the text check, and every bot passes a reach stage.
+- **Fix:** stream K. Compile (`compile/open/missions.ts`) keeps such a race a race: it finishes at the open district's place beside that region, keeps its timer and gets its line from the objective. The pipeline rewrites race words a mission no longer earns (`stages/consistency.ts` `raceWords`, also a stored-game settle).
+- **Check:** `open.race_not_raced` (`packages/verify/src/open/raceline.ts`): a stage line or a description that tells the player to race in a mission with no `race` stage is an error (fails on this bundle; `raceline.test.ts`). `playtest.open_race_short` (`dynamic/open/unplayed.ts` `brief`): a race stage the bot finishes within 5 seconds of its start is an error. Compile test "a race to a place off the roads stays a race".
+- **Rule:** a mission says race only when a stage of it is a race, and a race has a start and a finish on the roads.
+
+### #251: in a game with no fighting, the patrol ran at the car and died under it
+
+- **Seen in:** round C, `redline-canyon`: 38 patrolmen killed in one drive, none of whom hurt the player.
+- **Root cause:** the sim's ram damage and the law's foot pursuit read nothing of the sheet's "no fighting": a car over `VEHICLE.ramSpeed` hurt every walker, and each star level sent its rank on foot at a driver, whose car killed them.
+- **Fix:** stream K, sim. A peaceful open world (no weapon of any kind but `none`; `open/core/peace.ts`) is one where the player's vehicle shoves whoever it meets and hurts nobody (`vehicles/collide.ts`), and the law sends only its cars at a driving player (`crime/pursuit.ts`). Not done: law ranks written as vehicles by the plan, and speeding as a crime (the sim has no such crime kind).
+- **Check:** `packages/sim/src/open/vehicles/collide.test.ts`, "in a world without fighting the player's car at speed shoves a law walker and kills nobody" (the same drive in a game with weapons still hurts).
+- **Rule:** what the sheet says about fighting holds for vehicles too.

@@ -59,7 +59,7 @@ import { settleKeySources } from "../compile/open/keysource";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
-import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
+import { codeConsistency, consistencyFix, raceWords, settleConsistency } from "./consistency";
 import { textRepair } from "../text/pass";
 import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured } from "./promises";
 
@@ -1073,6 +1073,9 @@ export const islandsFix: Fix = settleFix("islands", (s, fix) => {
   fix("The islands were joined into one stretch of land: the world could not be built with every district on its own island.");
 });
 
+/** open.race_not_raced: a mission with no race stage left stops saying "race" (stages/consistency.ts). */
+export const raceWordsFix: Fix = { name: "race-words", apply: (spec) => raceWords(spec) };
+
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
@@ -1080,6 +1083,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.faction_shared_member", factionFix],
   ["open.key_early", keySourceFix],
   ["city.job_unnamed", jobRefFix],
+  ["open.race_not_raced", raceWordsFix],
 ];
 
 /** The compile settles the errors of a report call for, applied in order on one spec. */
@@ -1348,6 +1352,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.faction_shared_member", fix: factionFix, line: "Fighters that two groups shared now belong to one group only." },
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
+  { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
 ];
 
 /**
@@ -1363,5 +1368,5 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, raceWordsFix, sourceFix];
 

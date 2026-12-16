@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { UNRANKED } from "@gen/evals/rank";
 import type { IndexEntry, MetricDef, Stat } from "@gen/evals/record";
 import { betterWords, rankText, spreadText } from "../../lib/evals/format";
 import { barFraction, isEstimated, type Leaderboard as Board, type LeaderboardBlock } from "../../lib/evals/rank";
-import { coverageText, resultsBehind, scopeName } from "../../lib/evals/suite";
+import { coverageText, resultsBehind, scopeName, singleSampleNote } from "../../lib/evals/suite";
 import { Bar, KindTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
 import styles from "./evals.module.css";
 
@@ -32,6 +33,9 @@ export function Leaderboard({ board }: { board: Board }) {
 function Block({ block }: { block: LeaderboardBlock }) {
   const { suite, metric, ranked, unranked, max } = block;
   const empty = ranked.length + unranked.length === 0;
+  // A board whose ranked numbers stand on one item says so beside them.
+  const isSingle = unranked.some((r) => r.reason === UNRANKED.single);
+  const single = isSingle ? singleSampleNote(1, suite.id === "games" ? "game" : "item") : null;
   return (
     <div className={styles.panel} data-board={`${suite.id}:${metric.id}`} data-scope={metric.scope ?? ""} data-kind={metric.kind}>
       <div className={styles.panelHead}>
@@ -43,6 +47,7 @@ function Block({ block }: { block: LeaderboardBlock }) {
           {metric.label}
           <KindTag metric={metric} />, {betterWords(metric.better)}
         </p>
+        {single ? <p className={styles.panelMeta}>{single}</p> : null}
       </div>
       {empty ? (
         <p className={styles.empty}>No runs yet.</p>
@@ -69,7 +74,9 @@ function Block({ block }: { block: LeaderboardBlock }) {
             {ranked.length === 0 ? (
               <tr>
                 <td colSpan={4} className={styles.noneRanked}>
-                  Nothing ranked yet: no run meets the rule (three repetitions, on the newest code and art library).
+                  {isSingle
+                    ? "Nothing is ranked here: the numbers stand on one item, which is a single sample."
+                    : "Nothing ranked yet: no run meets the rule (three repetitions, on the newest code and art library, at least two runs on the same items)."}
                 </td>
               </tr>
             ) : null}

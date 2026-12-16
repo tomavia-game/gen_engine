@@ -212,6 +212,7 @@ export const CODES = {
   "open.recipe_input": { severity: "error", desc: "A recipe input that no block, drop, recipe or other source provides." },
   "open.station_invalid": { severity: "error", desc: "A recipe's station is not a station block the player can obtain and place." },
   "open.tool_uncraftable": { severity: "error", desc: "A tool gate's tier is not reached by the tool ladder: no tool of that kind and tier can be made from what lower tiers mine." },
+  "open.race_not_raced": { severity: "error", desc: "A mission's stage line or description tells the player to race, but none of its stages is a race (a race that became a drive or a walk kept its words)." },
   "open.source_loop": { severity: "error", desc: "A story stage needs an item whose every source is closed at that point of the story: it is mined or made only with itself, or handed out only by a later mission." },
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
@@ -272,6 +273,7 @@ export const CODES = {
   // A warning for now: the sim asks for the act (the fix for stages passing on history); a stage left that is
   // already true when it begins passes harmlessly. It becomes an error again when compile drops the common
   // shapes itself, so that it does not cost most jobs a second full playtest.
+  "playtest.open_race_short": { severity: "error", desc: "A race stage passed within a few seconds of beginning in the playtest: the player never drives a race." },
   "playtest.open_stage_unplayed": { severity: "warn", desc: "A stage of a story mission or the finale began and passed within one step of the simulation, so the player never played it (a talk to someone already talked to, an escape with nothing in pursuit)." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },

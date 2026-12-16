@@ -75,10 +75,42 @@
       "bundle": "bundle-v3.json",
       "historyShown": "Edit 2\njust now\n\n“Add a friendly paper crane merchant between rooms who sells healing.”\n\nMade version 3.\n\nThe map was laid out again.\nThe Shredder: damage lower and health lower.\nInk Study is open from the start now.\nAdded a character: Flap.\nAdded an item: the Sticky Tape Roll.\nRewrote 2 other lines of text.\nFolded Foyer: 2 objects added, beats beat changed, beats ref changed and ways in and out changed.\nAnd 2 more changes.",
       "countAfter": "1 of 3 edits left"
+    },
+    {
+      "i": 3,
+      "prompt": "Make the first rooms easier. I keep dying in the Ink Study.",
+      "via": "web",
+      "countBefore": "1 of 3 edits left",
+      "startedAt": 1797406411480,
+      "httpStatus": 200,
+      "jobId": "nujch83ur8f2hsai",
+      "finishedAt": 1797406432870,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "Folded Foyer got easier.",
+        "Ink Study got easier.",
+        "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Shredder on the first try…"
+      ],
+      "pageText": "Your edit is done.\n\nFolded Foyer got easier.\nInk Study got easier.\nPlaytested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Shredder on the first try…\nPlay the new version\nNot now",
+      "seconds": 21.4,
+      "outcome": "published",
+      "cost": 0.0011,
+      "changes": [
+        "Folded Foyer got easier.",
+        "Ink Study got easier.",
+        "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Shredder on the first try…"
+      ],
+      "version": 4,
+      "gameVersion": 4,
+      "published": true,
+      "bundle": "bundle-v4.json",
+      "historyShown": "Edit 3\njust now\n\n“Make the first rooms easier. I keep dying in the Ink Study.”\n\nMade version 4.\n\nFolded Foyer got easier.\nInk Study got easier.\nPlaytested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Shredder on the first try…",
+      "countAfter": "You have used all 3 edits for this game."
     }
   ],
   "revisions": {
-    "used": 2,
+    "used": 3,
     "limit": 3
   }
 }

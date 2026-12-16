@@ -520,7 +520,7 @@
     "State-picture edits: three base sprites (a knight hero, an inkpot enemy with almost no legs, a wolf), each in the two poses the product makes (hurt and wind-up), one picture per repetition. Results may not hold for other bodies or poses.",
     "Sheets and edits are separate blocks: every sheet column (checksPassed, complexity, dollars and seconds, the judged columns) is computed over the nine sheet briefs only, so models that cannot edit are compared on the same nine items; the edit columns (ids starting with edit.) cover the six edits only, for the models that can edit.",
     "The edit measures are proxies, not a likeness judgement: size, shape and foot line against the base, colour histograms, and the share of changed pixels (edit.keptBase). Whether the edit is still the same character is the judges' verdict (edit.judgedSameCharacter), and an edit counts as usable only when both hold (edit.usable). The limb proxies (solidityRatio, limbGain, flag limbSuspect at two or more thin parts gained) are a noisy hint and decide nothing: in the ranked runs the flag fired on 9 of 18 Flare edits and 6 of 18 Sunburst edits, heroes and wolves included; what told the limb-growing inkpots apart was the judges.",
-    "Edits in this run were scored by the suite's independent checks (flag stateCheck: independent): the product's checkStateImage was not in the tree when it ran.",
+    "Edits in this run were scored by the product's own state-picture check (checkStateImage, flag stateCheck: product); an edit that hands the input back unchanged fails as well.",
     "Edits are sent exactly as the product sends them (transparent background asked for); a model that refuses a transparent background fails the edit items instead of being asked again without it."
    ]
   },
@@ -1250,8 +1250,7 @@
      "about": "Errors plus warnings left in the shipped game's report and not fixed by code (errors shipped + warnings shipped). A game that failed ships nothing and reports no value here, so this mean covers shipped games only and n says how many; whether a game shipped at all is the \"Verified game shipped\" column.",
      "unit": "count",
      "better": "lower",
-     "kind": "measured",
-     "category": "bugs"
+     "kind": "measured"
     },
     {
      "id": "worldComplexity",
@@ -1259,8 +1258,7 @@
      "about": "Distinct library assets the bundle uses (alternates included) + distinct decor slots in the built world + entity kinds (enemy, person and boss types and distinct object types) + decor pieces per 1000 tiles, rounded; shipped games only.",
      "unit": "score",
      "better": "higher",
-     "kind": "measured",
-     "category": "complexity"
+     "kind": "measured"
     },
     {
      "id": "pipelineSeconds",
@@ -1621,6 +1619,161 @@
      "unit": "share",
      "better": "higher",
      "kind": "measured"
+    },
+    {
+     "id": "common.issuesShipped",
+     "label": "Bugs left in what ships",
+     "about": "Errors plus warnings left in the shipped game's report and not fixed by code (errors shipped + warnings shipped). A game that failed ships nothing and reports no value here, so this mean covers shipped games only and n says how many; whether a game shipped at all is the \"Verified game shipped\" column. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "category": "bugs",
+     "scope": "common"
+    },
+    {
+     "id": "common.worldComplexity",
+     "label": "Visual complexity",
+     "about": "Distinct library assets the bundle uses (alternates included) + distinct decor slots in the built world + entity kinds (enemy, person and boss types and distinct object types) + decor pieces per 1000 tiles, rounded; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "measured",
+     "category": "complexity",
+     "scope": "common"
+    },
+    {
+     "id": "common.pipelineSeconds",
+     "label": "Pipeline seconds",
+     "about": "Seconds on the pipeline's own deadline clock, from the brief to the bundle (no intake); shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.errorsShipped",
+     "label": "Errors shipped",
+     "about": "Blocking errors left in the shipped game's report, not fixed by code; shipped games only (should be 0). Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.warnsShipped",
+     "label": "Warnings shipped",
+     "about": "Warnings left in the shipped game's report and not fixed by code; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.changesTold",
+     "label": "Changes the creator is told",
+     "about": "Lines the build told the creator it changed from the game as written (the job's list of changes: places, missions or steps cut, missions made simpler, gates opened, a game shorter than asked, an open world made regional); 0 when there were none; shipped games only, since a failed game ships nothing. The column was added after some runs and backfilled from their raw records; an empty cell means that run's raw records were not available for the backfill, not that nothing changed. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.regionsKept",
+     "label": "Regions shipped",
+     "about": "Regions of the shipped game; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.regionsKeptShare",
+     "label": "Regions kept",
+     "about": "Regions shipped divided by regions written; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.slotsResolved",
+     "label": "Art slots filled",
+     "about": "Art slots in the shipped bundle that have an asset; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.slotsGenerated",
+     "label": "Art slots generated",
+     "about": "Art slots filled by an image generated for this game (0 here: images are off); shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.slotsMissing",
+     "label": "Art slots missing",
+     "about": "Slots the shipped game needs art for (the pipeline's own slot list) with no asset in the bundle; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "lower",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.distinctAssets",
+     "label": "Distinct assets",
+     "about": "Different library assets the bundle uses, alternates included; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.decorCount",
+     "label": "Decor pieces",
+     "about": "Decor placed in the shipped game's built world (every area, on the spec's own seed); shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.decorPer1000Tiles",
+     "label": "Decor density",
+     "about": "Decor pieces per 1000 tiles of the built world's areas; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "ratio",
+     "better": "higher",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.distinctDecorSlots",
+     "label": "Decor kinds",
+     "about": "Distinct decor slot keys in the built world; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.entityKinds",
+     "label": "Entity kinds",
+     "about": "Enemy, person and boss types plus distinct object types in the shipped spec; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured",
+     "scope": "common"
+    },
+    {
+     "id": "common.checklistPassed",
+     "label": "Design checklist",
+     "about": "Share of the brief's design checklist items the shipped game meets; shipped games only. Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "scope": "common"
     }
    ],
    "limits": [
@@ -5438,6 +5591,182 @@
      "repMax": 345.5,
      "items": 2,
      "itemsKey": "903947bcd15a"
+    },
+    "common.checklistPassed": {
+     "mean": 0.963,
+     "min": 0.889,
+     "max": 1,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0.889,
+     "repMax": 1,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.decorCount": {
+     "mean": 581.666667,
+     "min": 529,
+     "max": 673,
+     "n": 3,
+     "reps": 3,
+     "repMin": 529,
+     "repMax": 673,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.decorPer1000Tiles": {
+     "mean": 26.638333,
+     "min": 23.45,
+     "max": 31.491,
+     "n": 3,
+     "reps": 3,
+     "repMin": 23.45,
+     "repMax": 31.491,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.distinctAssets": {
+     "mean": 287.666667,
+     "min": 276,
+     "max": 303,
+     "n": 3,
+     "reps": 3,
+     "repMin": 276,
+     "repMax": 303,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.distinctDecorSlots": {
+     "mean": 50.666667,
+     "min": 47,
+     "max": 56,
+     "n": 3,
+     "reps": 3,
+     "repMin": 47,
+     "repMax": 56,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.entityKinds": {
+     "mean": 17.333333,
+     "min": 17,
+     "max": 18,
+     "n": 3,
+     "reps": 3,
+     "repMin": 17,
+     "repMax": 18,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.errorsShipped": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.issuesShipped": {
+     "mean": 5.666667,
+     "min": 4,
+     "max": 8,
+     "n": 3,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 8,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.pipelineSeconds": {
+     "mean": 86.966667,
+     "min": 72.5,
+     "max": 100.6,
+     "n": 3,
+     "reps": 3,
+     "repMin": 72.5,
+     "repMax": 100.6,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.regionsKept": {
+     "mean": 4.333333,
+     "min": 4,
+     "max": 5,
+     "n": 3,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 5,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.regionsKeptShare": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.slotsGenerated": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.slotsMissing": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.slotsResolved": {
+     "mean": 139,
+     "min": 136,
+     "max": 144,
+     "n": 3,
+     "reps": 3,
+     "repMin": 136,
+     "repMax": 144,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.warnsShipped": {
+     "mean": 5.666667,
+     "min": 4,
+     "max": 8,
+     "n": 3,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 8,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.worldComplexity": {
+     "mean": 382,
+     "min": 365,
+     "max": 399,
+     "n": 3,
+     "reps": 3,
+     "repMin": 365,
+     "repMax": 399,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
     }
    }
   },
@@ -7027,6 +7356,193 @@
      "itemsKey": "28720365c5e7"
     },
     "worldComplexity": {
+     "mean": 289.666667,
+     "min": 257,
+     "max": 306,
+     "n": 3,
+     "reps": 3,
+     "repMin": 257,
+     "repMax": 306,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.changesTold": {
+     "mean": 4.333333,
+     "min": 0,
+     "max": 12,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 12,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.checklistPassed": {
+     "mean": 0.926,
+     "min": 0.778,
+     "max": 1,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0.778,
+     "repMax": 1,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.decorCount": {
+     "mean": 340.666667,
+     "min": 221,
+     "max": 417,
+     "n": 3,
+     "reps": 3,
+     "repMin": 221,
+     "repMax": 417,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.decorPer1000Tiles": {
+     "mean": 28.258,
+     "min": 26.071,
+     "max": 29.605,
+     "n": 3,
+     "reps": 3,
+     "repMin": 26.071,
+     "repMax": 29.605,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.distinctAssets": {
+     "mean": 216,
+     "min": 193,
+     "max": 232,
+     "n": 3,
+     "reps": 3,
+     "repMin": 193,
+     "repMax": 232,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.distinctDecorSlots": {
+     "mean": 32.666667,
+     "min": 25,
+     "max": 39,
+     "n": 3,
+     "reps": 3,
+     "repMin": 25,
+     "repMax": 39,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.entityKinds": {
+     "mean": 12.666667,
+     "min": 10,
+     "max": 14,
+     "n": 3,
+     "reps": 3,
+     "repMin": 10,
+     "repMax": 14,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.errorsShipped": {
+     "mean": 0.666667,
+     "min": 0,
+     "max": 2,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 2,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.issuesShipped": {
+     "mean": 8,
+     "min": 4,
+     "max": 14,
+     "n": 3,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 14,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.pipelineSeconds": {
+     "mean": 112.933333,
+     "min": 110.3,
+     "max": 114.4,
+     "n": 3,
+     "reps": 3,
+     "repMin": 110.3,
+     "repMax": 114.4,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.regionsKept": {
+     "mean": 2.666667,
+     "min": 2,
+     "max": 3,
+     "n": 3,
+     "reps": 3,
+     "repMin": 2,
+     "repMax": 3,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.regionsKeptShare": {
+     "mean": 0.889,
+     "min": 0.667,
+     "max": 1,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0.667,
+     "repMax": 1,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.slotsGenerated": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.slotsMissing": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.slotsResolved": {
+     "mean": 93.333333,
+     "min": 72,
+     "max": 107,
+     "n": 3,
+     "reps": 3,
+     "repMin": 72,
+     "repMax": 107,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.warnsShipped": {
+     "mean": 7.333333,
+     "min": 4,
+     "max": 12,
+     "n": 3,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 12,
+     "items": 1,
+     "itemsKey": "28720365c5e7"
+    },
+    "common.worldComplexity": {
      "mean": 289.666667,
      "min": 257,
      "max": 306,

@@ -706,5 +706,70 @@
     ],
     "body": "**Severity:** minor · **Area:** worldgen (engine text) · **Owner:** stream L · **Seen in:** round C, `sunken-library` (Saltbound), game `qvjzuvrpgpvj3tvi`, job `h6wphp3yy2ges5bh` (2026-12-16, live site on the Milestone 2 build)\n\n## What the player sees\nIn the plate room of the Salt Reading Rooms a sign reads \"The way on answers to something in this room.\" It is the one in-world help at the puzzle where the guide marks the plate and not the block (#181), and it says nothing a player can act on. ![plate room](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/sunken-library-03-plate-and-block.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-16/data/sunken-library/` (`config.json`: the prompt and the answers: `dungeon_crawler`, close, gear, standard, standard, some, mysterious; `bundle.json`, seed `spec.meta.seed` = 371268831, balance `{\"blot_crawler.damage\":1.25,\"quill_spitter.damage\":1.25,\"the_great_blot.damage\":0.77}`; `job.json`; `timeline.jsonl`; `inspect.md`, `botplay.md`; `live/`: the real player's `report.md` and `log.jsonl`). Doc: `docs/study/2026-12-16/sunken-library.md`.\n\n1. `buildWorld(spec, 371268831)`, area `salt_reading_rooms`: sign `salt_reading_rooms_sign_o2` at 26.5,23.5.\n\n## Cause\nConfirmed in code: the engine's fallback in `packages/worldgen/src/top/beats.ts` (`c.hint(\"puzzle\") ?? \"The way on answers to something in this room.\"`) when the model gave no puzzle hint. The repo's rule: \"Never add mood-only or cryptic lines where the player needs an instruction.\"\n\n## Why the build did not catch it\n`plainTextIssues` reads the model's text; the engine's own fallback lines are not checked.\n\n## Expected\nThe fallback says what to do with what is in the room, for a block puzzle \"Push the block onto the plate to open the door.\"\n\n## Check to add\n- Worldgen test: a puzzle beat's sign names its block and plate when the model gave no hint (fails today).\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on this game's bundle today.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
     "number": 262
+  },
+  {
+    "key": "c-edit-05",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "blocker",
+    "seen": [
+      "redline-canyon-rev1",
+      "redline-canyon-rev2"
+    ],
+    "games": [
+      "redline-canyon"
+    ],
+    "title": "[E] Round C: redline-canyon cannot take any content edit: the rebuild on the new build drops the Patrol Spotters and the truth gate blames the edit for the published text that names them",
+    "body": "**Severity:** blocker (for edits) · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** round C, redline-canyon (`jcmhmwi48p4qmgms`)\n\n## What happened\nGame `redline-canyon`, edit 1 (07:24 to 07:31 UTC, 16 Dec, the lead's machine, Milestone 2b), job `fqvja5pzxxatybfj`, outcome `unsupported`, 58.8 s, $0.34, not counted. Request: \"Make the rival drivers faster in the last two races.\". The page: \"Your edit could not be made. Your change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed. Your game is unchanged. That edit was not counted: we could not do that kind of change.\" Record: `docs/study/2026-12-16/data/redline-canyon/revisions.json`, pictures `web/rev1-*.webp`.\n\nGame `redline-canyon`, edit 2 (07:24 to 07:31 UTC, 16 Dec, the lead's machine, Milestone 2b), job `6yidgwd7sq4vhrdt`, outcome `unsupported`, 62.3 s, $0.86, not counted. Request: \"Add a night race with headlights.\". The page: \"Your edit could not be made. Your change would make the game say something it does not do: \"Watch for Patrol Spotters.\" names Patrol Spotter, but no Patrol Spotter appears anywhere in the game. Nothing was changed. Your game is unchanged. That edit was not counted: we could not do that kind of change.\" Record: `docs/study/2026-12-16/data/redline-canyon/revisions.json`, pictures `web/rev2-*.webp`.\n\nTwo unrelated requests get the same refusal. \"Watch for Patrol Spotters.\" is in the published version 1 and true there; the rebuild on the new build drops the Patrol Spotter enemy (drift of the build, not the request), and the truth gate then reads the old line as a promise the edit broke. So this game cannot take a content edit at all, and the creator is told it is their change.\n\n## Expected\nThe gate compares the edit's result with a rebuild of the stored game on the same build, not with the stored game, and blames only what the request changed; drift of the build is repaired (the line rewritten) or reported as the build's, never refused as the creator's.\n\n## Done when\n- [ ] Fix (stream E has the task and the records) and a check that fails on today's behaviour with this record.\n- [ ] The same kind of request on the live site gets the right answer.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 263
+  },
+  {
+    "key": "c-edit-06",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "tide-knight-rev1"
+    ],
+    "games": [
+      "tide-knight"
+    ],
+    "title": "[E] Round C: \"Add a shop that sells a stronger claw\" is refused because the new text names the wrong seller, a line the text pass could repair",
+    "body": "**Severity:** major · **Area:** pipeline (revise, text) · **Owner:** stream E · **Seen in:** round C, tide-knight (`x4xz2hjzcj79wbbg`)\n\n## What happened\nGame `tide-knight`, edit 1 (07:24 to 07:31 UTC, 16 Dec, the lead's machine, Milestone 2b), job `mpn8i5vrkwawc65a`, outcome `unsupported`, 41.2 s, $0.42, not counted. Request: \"Add a shop in the first village that sells a stronger claw.\". The page: \"Your edit could not be made. Your change would make the game say something it does not do: \"Buy it from Pip at Pip's Stall in Tidewhistle Village for Sea Glass.\" names \"Pip\" as where Sharp Claw comes from, but buy it from Clink in Tidewhistle Village. Nothing was changed. Your game is unchanged. That edit was not counted: we could not do that kind of change.\" Record: `docs/study/2026-12-16/data/tide-knight/revisions.json`, pictures `web/rev1-*.webp`.\n\nThe shop was made; only the item text named Pip's Stall where the seller is Clink. The truth gate refuses the whole edit for one line the text pass could rewrite from the spec (the seller is known).\n\n## Expected\nA wrong name of a seller, giver or place in a new line is repaired from the spec before the gate, and the edit is published.\n\n## Done when\n- [ ] Fix (stream E has the task and the records) and a check that fails on today's behaviour with this record.\n- [ ] The same kind of request on the live site gets the right answer.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 264
+  },
+  {
+    "key": "c-edit-07",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "tide-knight-rev2"
+    ],
+    "games": [
+      "tide-knight"
+    ],
+    "title": "[E] Round C: \"Make the caves darker and more mysterious\" is unproven: \"the new version also changed parts you did not ask about\"",
+    "body": "**Severity:** major · **Area:** pipeline (revise) · **Owner:** stream E · **Seen in:** round C, tide-knight\n\n## What happened\nGame `tide-knight`, edit 2 (07:24 to 07:31 UTC, 16 Dec, the lead's machine, Milestone 2b), job `svfnv6twa9fz726y`, outcome `unproven`, 51.2 s, $0.22, not counted. Request: \"Make the caves darker and more mysterious.\". The page: \"Your edit could not be made. The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged. That edit was not counted: the new version was not published.\" Record: `docs/study/2026-12-16/data/tide-knight/revisions.json`, pictures `web/rev2-*.webp`.\n\nA look request (lighting, mood) should touch the caves' look only. The rebuild changed other parts and the edit was thrown away; the page does not say which parts. Same class as #192 (round B, The Drowned Archive) and likely the same drift as the Patrol Spotters issue: a rebuild on a newer build differs from the stored game before the request is applied.\n\n## Expected\nA look-only request is made as a look change without a rebuild of the world, or the drift is not counted against it; the page names what else changed.\n\n## Done when\n- [ ] Fix (stream E has the task and the records) and a check that fails on today's behaviour with this record.\n- [ ] The same kind of request on the live site gets the right answer.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 265
+  },
+  {
+    "key": "c-edit-08",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "tide-knight-rev1",
+      "tide-knight-rev2",
+      "redline-canyon-rev1",
+      "redline-canyon-rev2"
+    ],
+    "games": [
+      "tide-knight",
+      "redline-canyon"
+    ],
+    "title": "[E] Round C: a refused edit costs $0.22 to $0.86 of model work before the refusal",
+    "body": "**Severity:** minor · **Area:** pipeline (revise, cost) · **Owner:** stream E · **Seen in:** round C's held edits, 16 Dec 07:24 to 07:31 UTC\n\n## What happened\nFour edits refused or unproven, none counted against the creator's three, cost $0.42, $0.22, $0.34 and $0.86 (redline-canyon's night race) of model work each. The refusals rest on checks that could run before the costly rebuild (a name the published text already carries; a request the engine cannot express).\n\n## Expected\nThe cheap checks (can the engine express this; does the stored game pass the gate on this build at all) run before the rebuild, so a refusal costs cents, as the \"unsupported\" answers did in round B ($0.0014 to $0.0029).\n\n## Done when\n- [ ] Fix (stream E has the task and the records) and a check that fails on today's behaviour with this record.\n- [ ] The same kind of request on the live site gets the right answer.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 266
   }
 ]
