@@ -162,6 +162,7 @@ The first minute is the script's: it walks into the same pit six times (its walk
 Severity and area as in the template. Keys in `issues-c.json` (new, `c-sl-NN`) and `issues-c-additions.json` (existing issues).
 
 ### c-sl-01: the intro says to talk to Sable first; the goal card's first step and the marker skip her
+- **GitHub:** [#259](https://github.com/tomavia-game/gen_engine/issues/259)
 - **Severity / area:** minor / pipeline (with the sim's guide). Owner L.
 - **Evidence:** intro line 2 "Start in Gull Landing: talk to Sable at Sable's Lamp. Then reach Fenn's Cell in the Salt Reading Rooms."; banner "Gull Landing: talk to Sable at Sable's Lamp. Odo sells gear."; goal card "FIRST Push the block onto the pressure plate in the Salt Reading Rooms. Take the north exit from Gull Landing." and the only marker "the way to the Salt Reading Rooms" (`img/sunken-library-02-first-frame.webp`). `quests`: `meet_sable` is a side quest that starts by itself; the main quest `free_archivists` starts at "reach fenns_cell". The real player never met Sable in 2,667 s; Sable's reward (a Tea Flask) and her tip "Back up and stab Blot Crawlers" were never had.
 - **Reproduce:** game `qvjzuvrpgpvj3tvi`, seed 371268831; start and read the goal card.
@@ -170,6 +171,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-sl-NN`) a
 - **Why the build did not catch it:** the comprehension tester reads the intro and the first conversation, not the first marker; the bots go straight to the main quest's target.
 
 ### c-sl-02: the human check never judges the boss's region: the Blot Cellar's guarded rooms kill the mid and high bots five or six times and ship as "balanced"
+- **GitHub:** [#260](https://github.com/tomavia-game/gen_engine/issues/260)
 - **Severity / area:** major / verify. Owner G. Related: #222 (a "balanced" game ships with a region its own bots nearly die in; the ladder softened the boss instead).
 - **Evidence:** `botplay.md`: 55 of 57 deaths over nine runs are in the Blot Cellar, 50 of them in its combat and miniboss rooms (Spine Guards: shielded, toughness 4, power 4); on the play seed mid 6 and high 5 deaths before the boss. `bundle.human.regions` lists Gull Landing, Salt Reading Rooms and Sunken Shelves only; the Blot Cellar, which holds the boss, has no verdict. In `packages/verify/src/dynamic/human/stage.ts` the region pass reads `if (!reg || reg.boss) continue;` (confirmed in code): a region with a boss is judged only by its boss fight. The creator was told "beat The Great Blot on the first try and finished in about 11 minutes"; the build eased the boss (toughness 1, damage x0.77) and left the Spine Guards as written.
 - **Reproduce:** `docs/study/2026-12-16/data/sunken-library/bundle.json`, seed 371268831; `scripts/study/botplay.ts` on the run folder, or the human stage on the bundle.
@@ -177,6 +179,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-sl-NN`) a
 - **Why the build did not catch it:** the skip above; the mid bot's six falls are not an error for verify (`verdict` counts a won run).
 
 ### c-sl-03: two Brass Key puzzles on one floor: the generated block-and-plate room comes first, so the model's "push the shelf" puzzle is never needed, and its shelf is a mushroom stump
+- **GitHub:** [#261](https://github.com/tomavia-game/gen_engine/issues/261)
 - **Severity / area:** minor / worldgen (with compile). Owner L.
 - **Evidence:** world of seed 371268831, Salt Reading Rooms: the `puzzle` beat's own push block `o4` (28.5,22.5), plate `o3` (21.5,18.5, flag `salt_reading_rooms_seal_4`), door `o13` and chest `o5` (41.5,20.5, item `brass_key`); behind that door, the model's `heavy_shelf` (41.5,22.5), `brass_key_chest` (44.5,22.5, item `brass_key`, gated by flag `shelf_plate_held`) and `shelf_plate` (50.5,22.5), with the chest on the straight line between the shelf and its plate. The mid bot takes the key from `o5` and never touches the shelf (trace above). `assets.json`: `object:heavy_shelf` is `prop_autumn_woods_mushroom_stump` (round B's named bookcase was a Heavy Bookcase). The prompt's "pushes shelves and blocks to open the way" is thereby one block; the brief's checklist "push shelves onto plates to open doors" passes.
 - **Expected:** a region whose model objects already make a push puzzle for an item gets no second generated puzzle that hands out the same item; or the generated puzzle uses the model's block, plate and chest. The named shelf is drawn as a shelf or bookcase.
@@ -184,6 +187,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-sl-NN`) a
 - **Why the build did not catch it:** the solver needs one way to the key; a second, never-needed puzzle is not an error; no check asks whether a named object is ever used.
 
 ### c-sl-04: the puzzle room's sign says "The way on answers to something in this room."
+- **GitHub:** [#262](https://github.com/tomavia-game/gen_engine/issues/262)
 - **Severity / area:** minor / worldgen (text). Owner L.
 - **Evidence:** sign `salt_reading_rooms_sign_o2` (26.5,23.5) in the plate room (`img/sunken-library-03-plate-and-block.webp`); the text is the engine's fallback in `packages/worldgen/src/top/beats.ts` (`c.hint("puzzle") ?? "The way on answers to something in this room."`). It is the one in-world help at the puzzle where the guide marks the wrong object (#181), and it says nothing a player can do. The repo's rule: "Never add mood-only or cryptic lines where the player needs an instruction."
 - **Expected:** the fallback says what to do with what is in the room: "Push the block onto the plate to open the door."

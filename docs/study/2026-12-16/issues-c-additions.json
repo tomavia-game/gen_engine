@@ -364,55 +364,63 @@
     "seen_add": [
       "sunken-library-181"
     ],
-    "comment": "Seen again in round C on the Milestone 2 site, `sunken-library` (Saltbound, game `qvjzuvrpgpvj3tvi`, play seed 371268831; The Drowned Archive asked for in other words; doc `docs/study/2026-12-16/sunken-library.md`): the same loop in the same tile set, three times as long. One continuous guide-mode run of 2,667 sim s never left the Salt Reading Rooms: 1,521 on/off pairs of `salt_reading_rooms_pressure_plate_o3` and of `salt_reading_rooms_door_o13`, 481 trips to \"the pressure plate\" (21.5,18.5), 234 toward \"the chest\" (41.5,20.5, none reached), none toward the block (28.5,22.5). Standing on the plate turns the guide to \"Open the chest in the Salt Reading Rooms to get the Brass Key.\" ![on the plate](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/sunken-library-04-on-plate-guide-moves-on.webp) The mid bot solves it in 33 s. Data: `docs/study/2026-12-16/data/sunken-library/live/log.jsonl`."
+    "comment": "Seen again in round C on the Milestone 2 site, `sunken-library` (Saltbound, game `qvjzuvrpgpvj3tvi`, play seed 371268831; The Drowned Archive asked for in other words; doc `docs/study/2026-12-16/sunken-library.md`): the same loop in the same tile set, three times as long. One continuous guide-mode run of 2,667 sim s never left the Salt Reading Rooms: 1,521 on/off pairs of `salt_reading_rooms_pressure_plate_o3` and of `salt_reading_rooms_door_o13`, 481 trips to \"the pressure plate\" (21.5,18.5), 234 toward \"the chest\" (41.5,20.5, none reached), none toward the block (28.5,22.5). Standing on the plate turns the guide to \"Open the chest in the Salt Reading Rooms to get the Brass Key.\" ![on the plate](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/sunken-library-04-on-plate-guide-moves-on.webp) The mid bot solves it in 33 s. Data: `docs/study/2026-12-16/data/sunken-library/live/log.jsonl`.",
+    "posted": true
   },
   {
     "number": 185,
     "seen_add": [
       "sunken-library-185"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, job `h6wphp3yy2ges5bh`; doc `docs/study/2026-12-16/sunken-library.md`): a third way the visual check is skipped without a word. The page posted `/shots/started` at +316 ms (status 200), so the server's wait became 90 s; but `visualCheck` (`packages/pipeline/src/stages/visual.ts`) races `requestShots` against `visualWaitMs(run.deadline.remaining())`, and with 129.9 s of the regional 170 s gone at the ask (art took 109.5 s, two model repair rounds) the race was 25.1 s. At +25.9 s the job went from `needs_shots` straight to `done`; `ShotTaker` is rendered only while the job is `needs_shots` (`apps/web/components/make/JobFlow.tsx`), so it unmounted mid-render and sent nothing: no upload, no 409, no console line. `state.json` `shots: {asked: 1, uploaded: 0, status: []}`. The same harness rendered drafts in 23.4 to 39.6 s today (paper-fox, tide-knight, dry-gulch). Expected as before, plus: when the client has said it started, the pipeline's race is not shorter than the server's slow wait, or the skip is told."
+    "comment": "Round C, `sunken-library` (Saltbound, job `h6wphp3yy2ges5bh`; doc `docs/study/2026-12-16/sunken-library.md`): a third way the visual check is skipped without a word. The page posted `/shots/started` at +316 ms (status 200), so the server's wait became 90 s; but `visualCheck` (`packages/pipeline/src/stages/visual.ts`) races `requestShots` against `visualWaitMs(run.deadline.remaining())`, and with 129.9 s of the regional 170 s gone at the ask (art took 109.5 s, two model repair rounds) the race was 25.1 s. At +25.9 s the job went from `needs_shots` straight to `done`; `ShotTaker` is rendered only while the job is `needs_shots` (`apps/web/components/make/JobFlow.tsx`), so it unmounted mid-render and sent nothing: no upload, no 409, no console line. `state.json` `shots: {asked: 1, uploaded: 0, status: []}`. The same harness rendered drafts in 23.4 to 39.6 s today (paper-fox, tide-knight, dry-gulch). Expected as before, plus: when the client has said it started, the pipeline's race is not shorter than the server's slow wait, or the skip is told.",
+    "posted": true
   },
   {
     "number": 176,
     "seen_add": [
       "sunken-library-176"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, game `qvjzuvrpgpvj3tvi`; doc `docs/study/2026-12-16/sunken-library.md`), the same subject asked again: the cook is gone, but the young bookbinder (\"young girl, leather apron, rolled sleeves, teal scarf, brass lantern on belt, long silver binding needle\") is the library's Sky Pilot, an aviator girl with cap, goggles and a wrench (text score 2.6); `chr_chef` is still the third alternate; the Archive Librarian (apron, brass lantern; round B's portrait) is not among the alternates. The title card copies the aviator. ![title](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/sunken-library-01-title.webp) The reference check did not bring round B's chef (its proven pick stays behind a good offline pick, as designed)."
+    "comment": "Round C, `sunken-library` (Saltbound, game `qvjzuvrpgpvj3tvi`; doc `docs/study/2026-12-16/sunken-library.md`), the same subject asked again: the cook is gone, but the young bookbinder (\"young girl, leather apron, rolled sleeves, teal scarf, brass lantern on belt, long silver binding needle\") is the library's Sky Pilot, an aviator girl with cap, goggles and a wrench (text score 2.6); `chr_chef` is still the third alternate; the Archive Librarian (apron, brass lantern; round B's portrait) is not among the alternates. The title card copies the aviator. ![title](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/sunken-library-01-title.webp) The reference check did not bring round B's chef (its proven pick stays behind a good offline pick, as designed).",
+    "posted": true
   },
   {
     "number": 105,
     "seen_add": [
       "sunken-library-105"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, the same subject asked again; doc `docs/study/2026-12-16/sunken-library.md`): better, not fixed. `buildWorld(spec, 371268831)`: 13 water tiles in the Salt Reading Rooms, 13 in the Sunken Shelves (with a real swim gate to the Blot Cellar, so Lune's Cork Vest is needed), 14 in the Blot Cellar, of about 1,000 to 1,300 floor tiles each (round B: 13 / 0 / 0). The prompt's \"half-flooded reading rooms\" is about 1%; the intro \"Each archivist you free lights a lamp and drains the water.\", Fenn's toast \"The water drains.\" and the win \"... are dry again.\" change no tile (the rule only sets the lighting to day)."
+    "comment": "Round C, `sunken-library` (Saltbound, the same subject asked again; doc `docs/study/2026-12-16/sunken-library.md`): better, not fixed. `buildWorld(spec, 371268831)`: 13 water tiles in the Salt Reading Rooms, 13 in the Sunken Shelves (with a real swim gate to the Blot Cellar, so Lune's Cork Vest is needed), 14 in the Blot Cellar, of about 1,000 to 1,300 floor tiles each (round B: 13 / 0 / 0). The prompt's \"half-flooded reading rooms\" is about 1%; the intro \"Each archivist you free lights a lamp and drains the water.\", Fenn's toast \"The water drains.\" and the win \"... are dry again.\" change no tile (the rule only sets the lighting to day).",
+    "posted": true
   },
   {
     "number": 106,
     "seen_add": [
       "sunken-library-106"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, doc `docs/study/2026-12-16/sunken-library.md`): a new form. \"Free Fenn in Fenn's Cell\" is a `reach` of the cell's landmark (27.5,6.5, behind the Brass Key door), then \"Talk to Fenn\"; Fenn stands by the floor's entrance (9.5,47.5, the `npc` beat) from the start and can be talked to before the cell is opened (the real player got \"Press E to talk to Fenn.\" at 37 s), so the cell the player frees is empty and the mid bot walks about 40 tiles back to talk to him. Lune likewise. Nobody moves afterwards."
+    "comment": "Round C, `sunken-library` (Saltbound, doc `docs/study/2026-12-16/sunken-library.md`): a new form. \"Free Fenn in Fenn's Cell\" is a `reach` of the cell's landmark (27.5,6.5, behind the Brass Key door), then \"Talk to Fenn\"; Fenn stands by the floor's entrance (9.5,47.5, the `npc` beat) from the start and can be talked to before the cell is opened (the real player got \"Press E to talk to Fenn.\" at 37 s), so the cell the player frees is empty and the mid bot walks about 40 tiles back to talk to him. Lune likewise. Nobody moves afterwards.",
+    "posted": true
   },
   {
     "number": 50,
     "seen_add": [
       "sunken-library-50"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, game `qvjzuvrpgpvj3tvi`; doc `docs/study/2026-12-16/sunken-library.md`): Corvin's choice. \"Forgive Corvin\" sets `chose_forgive_corvin`, but the rule that keeps his promise \"In the fight with the Great Blot, I will heal you once.\" (`forgive_corvin_heal`) reads `chose_forgive`, which nothing sets; and `blame_corvin_leaf` fires on the end of his talk whenever `chose_forgive` is not set, that is always, so forgiving him also takes his 10 Gilt Leaf with the toast \"You take Corvin's Gilt Leaf. Go to Blot Pool.\" Verify warned (`flag.never_set` chose_forgive, `rule.never_fires` forgive_corvin_heal, three `flag.unused`) and the game shipped. Also: \"Fenn's Reading Lamp is lit. The water drains.\" and the win \"The Salt Reading Rooms, Sunken Shelves and Gull Landing are dry again.\" with no water drained (#105)."
+    "comment": "Round C, `sunken-library` (Saltbound, game `qvjzuvrpgpvj3tvi`; doc `docs/study/2026-12-16/sunken-library.md`): Corvin's choice. \"Forgive Corvin\" sets `chose_forgive_corvin`, but the rule that keeps his promise \"In the fight with the Great Blot, I will heal you once.\" (`forgive_corvin_heal`) reads `chose_forgive`, which nothing sets; and `blame_corvin_leaf` fires on the end of his talk whenever `chose_forgive` is not set, that is always, so forgiving him also takes his 10 Gilt Leaf with the toast \"You take Corvin's Gilt Leaf. Go to Blot Pool.\" Verify warned (`flag.never_set` chose_forgive, `rule.never_fires` forgive_corvin_heal, three `flag.unused`) and the game shipped. Also: \"Fenn's Reading Lamp is lit. The water drains.\" and the win \"The Salt Reading Rooms, Sunken Shelves and Gull Landing are dry again.\" with no water drained (#105).",
+    "posted": true
   },
   {
     "number": 48,
     "seen_add": [
       "sunken-library-48"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, job `h6wphp3yy2ges5bh`; doc `docs/study/2026-12-16/sunken-library.md`): the one change line (the Great Blot made easier) is true, but auto-balance's `blot_crawler.damage` x1.25 and `quill_spitter.damage` x1.25 (from `playtest.region_trivial` on the Salt Reading Rooms) are not told; a spitter shot or a crawler touch is now 12 of 100, and four of them ended the real player's life."
+    "comment": "Round C, `sunken-library` (Saltbound, job `h6wphp3yy2ges5bh`; doc `docs/study/2026-12-16/sunken-library.md`): the one change line (the Great Blot made easier) is true, but auto-balance's `blot_crawler.damage` x1.25 and `quill_spitter.damage` x1.25 (from `playtest.region_trivial` on the Salt Reading Rooms) are not told; a spitter shot or a crawler touch is now 12 of 100, and four of them ended the real player's life.",
+    "posted": true
   },
   {
     "number": 134,
     "seen_add": [
       "sunken-library-134"
     ],
-    "comment": "Round C, `sunken-library` (Saltbound, the same subject as round B's comment here; doc `docs/study/2026-12-16/sunken-library.md`): 50 of the bots' 57 deaths are in the Blot Cellar's combat and miniboss rooms, nearly all to Spine Guards, and every one shows the game's lose text \"The Great Blot overwhelmed you in the Blot Cellar. Block its sweep with the Cover Board and stab its back when it stops, then try again.\" with no boss near (`botplay.md`). The real player's one death: 60 of its 100 health went to a pit, the card names only the Quill Spitter."
+    "comment": "Round C, `sunken-library` (Saltbound, the same subject as round B's comment here; doc `docs/study/2026-12-16/sunken-library.md`): 50 of the bots' 57 deaths are in the Blot Cellar's combat and miniboss rooms, nearly all to Spine Guards, and every one shows the game's lose text \"The Great Blot overwhelmed you in the Blot Cellar. Block its sweep with the Cover Board and stab its back when it stops, then try again.\" with no boss near (`botplay.md`). The real player's one death: 60 of its 100 health went to a pit, the card names only the Quill Spitter.",
+    "posted": true
   }
 ]

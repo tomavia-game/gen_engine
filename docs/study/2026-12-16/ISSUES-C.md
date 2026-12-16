@@ -1,6 +1,6 @@
 # Round C issues
 
-43 GitHub issues; tracking issue [#215](https://github.com/tomavia-game/gen_engine/issues/215). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-c.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-c-additions.json` (45). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+47 GitHub issues; tracking issue [#215](https://github.com/tomavia-game/gen_engine/issues/215). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-c.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-c-additions.json` (53). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -10,11 +10,11 @@
 | D | 0 | 1 | 0 | 2 | 3 |
 | E | 0 | 2 | 1 | 1 | 4 |
 | F | 0 | 0 | 0 | 1 | 1 |
-| G | 0 | 1 | 1 | 0 | 2 |
+| G | 0 | 2 | 1 | 0 | 3 |
 | I | 0 | 1 | 2 | 0 | 3 |
 | K | 2 | 5 | 4 | 0 | 11 |
-| L | 0 | 5 | 9 | 0 | 14 |
-| **All** | 3 | 15 | 20 | 5 | 43 |
+| L | 0 | 5 | 12 | 0 | 17 |
+| **All** | 3 | 16 | 23 | 5 | 47 |
 
 ## Stream A
 
@@ -65,6 +65,7 @@
 |---|---|---|---|---|
 | [#222](https://github.com/tomavia-game/gen_engine/issues/222) | major | pipeline | Round C: a "balanced" one-life roguelite ships although the build's own average player lost it and the mid bot took 95 of 100 damage in the Ink Study; the ladder softened a boss nobody struggled with | c-pf-03 |
 | [#235](https://github.com/tomavia-game/gen_engine/issues/235) | minor | verify | Round C: a relaxed game ships with waves its own newcomer profile calls too hard (a fall and 44% health lost against 0.5 and 30%); the ladder eased the boss and left the waves, and the real player died there | oasis-keepers-04 |
+| [#260](https://github.com/tomavia-game/gen_engine/issues/260) | major | verify | Round C: the human check never judges the boss's region: the Blot Cellar's guarded rooms kill the mid and high bots five or six times each and ship as "balanced" | c-sl-02 |
 
 ## Stream I
 
@@ -108,3 +109,6 @@
 | [#244](https://github.com/tomavia-game/gen_engine/issues/244) | minor | worldgen | Round C: a move that comes from a chest does not count as the region's ability, so the dash, double-jump and swim lessons are built as plain ground | c-tk-02 |
 | [#245](https://github.com/tomavia-game/gen_engine/issues/245) | minor | pipeline | Round C: cuts leave dead parts: Tide Stars with a reward nobody gives, a Driftwood Wall that is a plain door, a Conch for ledges that are not there | c-tk-03 |
 | [#246](https://github.com/tomavia-game/gen_engine/issues/246) | minor | worldgen | Round C: in a side hub two ways out share one doorway: the Sunken Reef's way to the Echo Caves can never be taken, and the guide's exit leads to the village | c-tk-04 |
+| [#259](https://github.com/tomavia-game/gen_engine/issues/259) | minor | pipeline | Round C: the intro says to talk to Sable first; the goal card's first step and the only marker skip her and send the player to a block on the next floor | c-sl-01 |
+| [#261](https://github.com/tomavia-game/gen_engine/issues/261) | minor | worldgen | Round C: two Brass Key puzzles on one floor: the generated block-and-plate room comes first, so the model's "push the shelf" puzzle is never needed (and the shelf is a mushroom stump) | c-sl-03 |
+| [#262](https://github.com/tomavia-game/gen_engine/issues/262) | minor | worldgen | Round C: the puzzle room's sign says "The way on answers to something in this room." where the player needs "push the block onto the plate" | c-sl-04 |
