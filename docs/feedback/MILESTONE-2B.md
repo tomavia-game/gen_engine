@@ -49,10 +49,40 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 
 The same as Milestone 2: main after a fetch and an ancestry check, the AWS deploy, `/api/health`, the republish check in a push of its own (all games, nothing marked), every annotation read, then the site. A rollback goes site first (`docs/feedback/CONTRACT.md`, fifth pass, says why this one matters more than usual).
 
-## After the release
+## Release log (16 December 2026, times in UTC)
 
-1. Bring Bit Bounce onto simulation version 2 with the named republish option, only if the build proves it with numbers no higher than the published ones.
-2. Play its boss on the live site with the scripted player and read `meta.sim` in a newly made game.
+| Time | Step | Result |
+|---|---|---|
+| 07:01 | Push to `main` (`ec72516e`), after a fetch and an ancestry check; the ops request file at rest | the ops workflow ran and asked for nothing |
+| 07:04 | AWS deploy | green; `/api/health` ok, storage aws, pipeline real, the Savant choice offered, telemetry on |
+| 07:04 | The check of every published game, in a push of its own (`a7dfa8f9`) | 15 games: 2 pass as they are, 9 pass with new numbers, 3 pass after a code repair, 1 fails, 0 skipped. Nothing was published or marked |
+| 07:15 | Site deployed from `a7dfa8f9` | home, the gallery (15 games) and all 23 evals pages answer 200 with no console error and no failed request; Bit Bounce and the western start and run, play data is accepted (204) |
+| 07:19 | Bit Bounce, dry run at simulation version 2 (`9f6631f2`) | passes on the live build: the test player beat the boss on the first try, no number changed |
+| 07:20 | Bit Bounce republished (`b4b5fa13`) | version 3; its live bundle carries `meta.sim: 2`, so its boss hurts by touch only while a body attack strikes |
+| 07:22 | The western republished (`5eba06be`) | version 3; its last boss is back at hp x0.63, damage x0.12 (an edit had put it at full strength, #255) |
+
+The one failing game is the roguelite at version 3 (`human.run_lost`, see "A fault caught before the release"); the check changes nothing, so it plays as before.
+
+GitHub shows at most ten result lines of a workflow step as annotations. With fifteen games the check's annotations are not the whole result: read the job's log (`gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`), whose last notice is the tally.
+
+Still to read: a newly made game's `meta.sim` (the first game made after 00:00 UTC on 17 December, when the day's allowance returns), and the boss of Bit Bounce version 3 played by the study's scripted player (asked of the study stream).
+
+## Edits on the live build (07:24 to 07:40)
+
+Five edits held for this release went to three round C games through the site, then the roguelite's third:
+
+| Game | Request | Result |
+|---|---|---|
+| The library game | make the last boss a little easier | published as version 2 in 54 s |
+| The crab game | add a shop that sells a stronger claw | refused, not counted: the new text named the old shopkeeper as the seller of the new shop |
+| The crab game | make the caves darker | not published, not counted: "changed parts of the game you did not ask about" |
+| The racing game | faster rivals in the last two races | refused, not counted: blamed for an intro line about an enemy that the published game has and the rebuild lost |
+| The racing game | add a night race | refused, not counted: the same line |
+| The roguelite (third and last edit) | make the first rooms easier | published as version 4 in 21 s: two rooms eased, the newcomer finishes the one-life run. The page says all three edits are used |
+
+With version 4 the roguelite passes verification again, so all fifteen published games pass on this build (version 4 reverified on the integration tree: OK).
+
+So the fixes for #255 and #256 hold (nothing was counted that changed nothing, no fight rose), and a new fault shows: an edit that rebuilds the game on a newer build is held responsible for what the rebuild itself changed, and for the racing game that blocks every content edit. The records are in `docs/study/2026-12-16/data/`; the edits stream has the task.
 
 ## Measured: the two published side-view games at simulation version 2
 
