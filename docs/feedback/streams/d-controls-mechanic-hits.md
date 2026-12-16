@@ -4,21 +4,21 @@ Written by `pnpm --filter @gen/pipeline exec tsx scripts/mechanic-hits.ts` (do n
 
 The verdict column is for that reader: `true` (the sentence is false as the reason says, and the repair is right), `false` (the hit is wrong: the sentence is true or means something else), or `true, bad repair` (the sentence is false but the repair loses something the player needs).
 
-Specs read: 141 (128 from packages/pipeline/smoke-results, 7 shipped specs of the study's round A, round B: 6 bundles read). Duplicates counted once.
+Specs read: 158 (128 from packages/pipeline/smoke-results, 7 shipped specs of the study's round A, round B on the study ref: 6 bundles read; committed study data: 2026-12-14-b: 11 bundles, 2026-12-16: 12 bundles). Duplicates counted once.
 
 ## Totals per detector
 
 | detector | hits | certain | games |
 |---|---|---|---|
 | gift | 12 | 5 | 11 |
-| source | 22 | 7 | 19 |
+| source | 25 | 8 | 22 |
 | kill | 7 | 2 | 5 |
-| ability | 4 | 2 | 4 |
-| guard | 13 | 9 | 2 |
-| enemy | 39 | 7 | 20 |
-| effect | 18 | 10 | 10 |
+| ability | 6 | 4 | 6 |
+| guard | 15 | 11 | 3 |
+| enemy | 43 | 7 | 22 |
+| effect | 34 | 24 | 24 |
 | buy | 17 | 11 | 12 |
-| all | 132 | 53 | 62 |
+| all | 159 | 72 | 77 |
 
 ## Round A with every detector switched on
 
@@ -29,7 +29,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | ringside-couriers | 3 | 1 | 2 | 0 | 1 |
 | cannery-row | 4 | 1 | 3 | 0 | 1 |
 | sky-shepherd | 5 | 3 | 2 | 0 | 3 |
-| hotel-heron | 4 | 0 | 4 | 0 | 0 |
+| hotel-heron | 5 | 1 | 4 | 0 | 1 |
 | drowned-archive | 5 | 4 | 1 | 0 | 4 |
 | pumpkin-watch | 10 | 7 | 3 | 0 | 6 |
 
@@ -72,6 +72,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/open-d/an_open_world_crime_city_where_you_start_as_a_ge | source | no | items[8].desc | Found in Crane Nine Warehouse. | names "Crane Nine Warehouse" as where Pipe Bomb comes from, but vic Moreno gives it to you in Lantern Row | nothing (not certain) |  |
 | smoke/open-d/an_open_world_fantasy_kingdom_where_you_ride_a_h | gift | yes | dialogues[1].nodes[0].text | I will give you the Gallop Horseshoe. | Wilma hands over Gallop Horseshoe, but nothing of Wilma's gives it (find it in a chest in Meadowbrook) | drop |  |
 | smoke/open-d/an_open_world_fantasy_kingdom_where_you_ride_a_h | enemy | yes | dialogues[1].nodes[2].text | Bandit Archers shoot from ledges, so dash across to dodge arrows. | names Bandit Archer, but no Bandit Archer appears anywhere in the game | nothing: the only instruction in the text |  |
+| smoke/open-d/an_open_world_fantasy_kingdom_where_you_ride_a_h | effect | yes | items[7].desc | Find 5 Royal Banners to earn a Heart Charm, which gives you an extra heart. | promises a reward for collecting Royal Banner, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/open-e/an_open_world_frozen_island_where_you_gather_woo | source | no | items[9].desc | Ingrid gives them to you for the Heat Core. | says Ingrid gives Frost Bombs, which is true, but the player already starts with it | nothing (not certain) |  |
 | smoke/open-e/an_open_world_survival_game_in_a_haunted_forest | gift | no | dialogues[2].nodes[2].text | For the torches I can give you the Bone Boomerang recipe or a Heartroot. | Tamsin hands over Bone Boomerang, but nothing of Tamsin's gives it | nothing (not certain) |  |
 | smoke/open-f/a_rowing_adventure_across_foggy_islands_to_reach | enemy | no | regions[2].intro | Sunken Grotto: Reef Eels lurk in the dark. | names Reef Eel, but no Reef Eel appears anywhere in the game | nothing (not certain) |  |
@@ -81,6 +82,8 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/regional-check/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | regions[1].intro | Hop Toads jump here. | names Hop Toad, but no Hop Toad appears in Sunny Hillside | nothing (not certain) |  |
 | smoke/regional-check/a_dungeon_crawler_where_you_are_a_goblin_account | gift | no | dialogues[3].nodes[1].text | Take this Bribe Purse of 50 Gold Coins and write a nicer total. | Emberhoard hands over Bribe Purse, but nothing of Emberhoard's gives it | nothing (not certain) |  |
 | smoke/regional-check/a_dungeon_crawler_where_you_are_a_goblin_account | source | no | items[11].desc | Sold at Pip's Shop. | names "Pip's Shop" as where Sharp Quill comes from, but it does not come from there | nothing (not certain) |  |
+| smoke/regional-check/a_hard_precision_platformer_about_a_paper_bird_e | effect | yes | items[2].desc | Find all 5 for a shorter dash cooldown. | promises a reward for collecting Ink Drop, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
+| smoke/regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city | effect | yes | items[6].desc | Find 5 hidden in secret spots to earn a Heart Plate. | promises a reward for collecting Lost Gear, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city | buy | yes | items[4].desc | Buy it from Pip for Brass Cogs. | says to buy Oil Flask, but nobody sells it | drop |  |
 | smoke/regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city | buy | yes | items[5].desc | Buy it from Pip for Brass Cogs. | says to buy Heart Plate, but nobody sells it | replace with "The Regulator drops it." |  |
 | smoke/regional-check/a_paper_boat_saves_the_books_of_a_library_that_i | gift | yes | dialogues[1].nodes[3].text | Take this Paper Patch. | Hazel hands over Paper Patch, but nothing of Hazel's gives it | drop |  |
@@ -95,6 +98,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/reliability-a/a_dungeon_crawler_where_you_are_a_goblin_account | source | no | items[9].desc | Buy it from Pip's Stall in Coinwick. | names "Coinwick", "Pip's Stall" as where Ink Bomb comes from, but the player starts with it | nothing (not certain) |  |
 | smoke/reliability-a/a_dungeon_crawler_where_you_are_a_goblin_account | enemy | no | regions[2].intro | Gem Cellars: Gem Mimics hide in the dark. | names Gem Mimic, but no Gem Mimic appears anywhere in the game | nothing (not certain) |  |
 | smoke/reliability-a/a_hard_precision_platformer_about_a_paper_bird_e | enemy | no | regions[1].intro | Coal Chutes lob hot coals. | names Coal Chute, but no Coal Chute appears anywhere in the game | nothing (not certain) |  |
+| smoke/reliability-a/a_hard_precision_platformer_about_a_paper_bird_e | effect | yes | items[3].desc | Find all 4 for a bonus line at the end. | promises a reward for collecting Lost Quill, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | buy | yes | items[5].desc | Buy it from Old Quill in Drowned Stacks. | says to buy Tea Biscuit, but nobody sells it | drop |  |
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | buy | yes | items[6].desc | Buy it from Old Quill in Drowned Stacks. | says to buy Wax Coat, but nobody sells it | drop |  |
 | smoke/reliability-a/a_small_ember_spirit_carries_fire_up_a_frozen_mo | source | yes | items[2].desc | Captain Sleet gives it to you in Frost Keep. | names "Captain Sleet" as where Frost Key comes from, but find it in a chest in Frost Keep | replace with "Find it in a chest in Frost Keep." |  |
@@ -105,6 +109,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | no | meta.synopsis | Aim and fire the Seed Shooter, dash away from danger, and grab Dew Drops to level up and pick power-ups. | says Dew Drop levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
 | smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | no | dialogues[0].nodes[2].text | Grab Dew Drops to level up. | says Dew Drop levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
 | smoke/reliability-b/a_boss_rush_against_the_four_seasons | gift | yes | dialogues[0].nodes[4].text | Take this Heart Charm. | Keeper Mira hands over Heart Charm, but nothing of Keeper Mira's gives it | drop |  |
+| smoke/reliability-b/a_boss_rush_against_the_four_seasons | effect | yes | items[4].desc | Bring 5 to Keeper Mira in Blossom Vale for an extra heart. | promises a reward for collecting Sunseed, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/reliability-b/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | regions[2].intro | Root Snappers hide in the walls. | names Root Snapper, but no Root Snapper appears anywhere in the game | nothing (not certain) |  |
 | smoke/reliability-b/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | dialogues[1].nodes[2].text | Root Snappers in Glowworm Deep bite hard. | names Root Snapper, but no Root Snapper appears anywhere in the game | nothing (not certain) |  |
 | smoke/reliability-b/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | dialogues[2].nodes[1].text | Root Snappers hide in the walls, so step back when the soil twitches. | names Root Snapper, but no Root Snapper appears anywhere in the game | nothing (not certain) |  |
@@ -122,6 +127,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/reliability-b/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | yes | items[0].desc | Collect them to fill your level bar and pick an upgrade. | says Seed gives experience, but experience comes only from defeating enemies | drop |  |
 | smoke/reliability-c/a_cosy_story_adventure_about_a_mole_who_runs_a_t | source | yes | items[2].desc | Fen gives them to you for her Seed Letter. | names "Fen" as where Pond Flippers comes from, but find it in a chest in Glowpond Cavern | replace with "Find it in a chest in Glowpond Cavern." |  |
 | smoke/reliability-c/a_dungeon_crawler_where_you_are_a_goblin_account | enemy | no | regions[1].intro | Upper Vaults: Kobold Porters rush you. | names Kobold Porter, but no Kobold Porter appears in Upper Vaults | nothing (not certain) |  |
+| smoke/reliability-c/a_metroidvania_lite_in_a_sunken_clockwork_city | effect | yes | items[6].desc | Find 5 Pearl Cogs to earn an extra heart. | promises a reward for collecting Pearl Cog, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/reliability-c/a_rowing_adventure_across_foggy_islands_to_reach | gift | no | dialogues[1].nodes[1].text | Bring me 5 Sea Glass and I give you a Heart Charm for an extra heart. | Old Bram hands over Heart Charm, but nothing of Old Bram's gives it | nothing (not certain) |  |
 | smoke/reliability-c/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | no | meta.synopsis | Survive 10 bug waves around the Mother Sunflower in the Sunny Glasshouse, collect Pollen to level up and pick power-ups. | says Pollen levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
 | smoke/reliability-c/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | no | objects[7].text | Pollen levels you up and she heals you each wave. | says Pollen levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
@@ -134,6 +140,8 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/text-after/a_metroidvania_lite_in_a_sunken_clockwork_city | enemy | no | dialogues[1].nodes[1].text | Shell Guards in Gear Spire block hits from the front. | names Shell Guard, but no Shell Guard appears anywhere in the game | nothing (not certain) |  |
 | smoke/text-after/a_paper_boat_saves_the_books_of_a_library_that_i | enemy | no | dialogues[2].nodes[0].text | Little sailor, Drip Spouts fire on a beat. | names Drip Spout, but no Drip Spout appears anywhere in the game | nothing (not certain) |  |
 | smoke/text-after/a_paper_boat_saves_the_books_of_a_library_that_i | enemy | no | lose.text | Wait for the Drip Spout beat in Bell Tower before you climb, and try again. | names Drip Spout, but no Drip Spout appears anywhere in the game | nothing (not certain) |  |
+| smoke/text-after/a_small_ember_spirit_carries_fire_up_a_frozen_mo | effect | yes | items[3].desc | Bring 5 to Grandma Tallow for more health. | promises a reward for collecting Sun Coal, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
+| smoke/text-check/a_small_ember_spirit_carries_fire_up_a_frozen_mo | effect | yes | items[4].desc | Find 5 and bring them to Gran Hearth for an extra heart. | promises a reward for collecting Ember Shard, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | study-a/cannery-row | source | no | items[8].desc | Maggie gives it to you. | says Maggie Doyle gives Revolver, which is true, but the player already starts with it | nothing (not certain) |  |
 | study-a/cannery-row | kill | no | quests[10].desc | Climb the Smokestack Ladder in the Tar Yards and kill Lou Gatto to take the Cannery Key. | asks to kill Lou Gatto, but Lou Gatto is never fought: no boss or enemy is Lou Gatto | nothing (not certain) |  |
 | study-a/cannery-row | ability | yes | quests[8].desc | You get the sneak skill and Tommy's thanks. | promises sneak, but the player starts with it | drop |  |
@@ -147,6 +155,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | study-a/hotel-heron | enemy | no | regions[3].intro | Cold Cellar: Steam Valves and Cellar Mice guard the Ice Room. | names Steam Valve, but no Steam Valve appears anywhere in the game | nothing (not certain) |  |
 | study-a/hotel-heron | enemy | no | dialogues[1].nodes[1].text | Slip past the Night Porter when his back is turned. | names Night Porter, but no Night Porter appears anywhere in the game | nothing (not certain) |  |
 | study-a/hotel-heron | enemy | no | dialogues[3].nodes[1].text | In this wing the Night Porter walks his hall, so wait for his lamp to turn. | names Night Porter, but no Night Porter appears anywhere in the game | nothing (not certain) |  |
+| study-a/hotel-heron | effect | yes | items[6].desc | Find all 5 Snow Globes for a bonus line at the end. | promises a reward for collecting Snow Globe, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | study-a/pumpkin-watch | guard | yes | meta.synopsis | Guard the Lantern Pumpkins through nine waves of crows, rats and beetles, and pick upgrades each time you level up from Moon Seeds. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
 | study-a/pumpkin-watch | guard | yes | objects[3].text | Guard the 3 Lantern Pumpkins. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
 | study-a/pumpkin-watch | guard | yes | dialogues[0].nodes[0].text | Guard the 3 Lantern Pumpkins in the Pumpkin Field until dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
@@ -169,3 +178,21 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | study-b/drowned-archive | buy | yes | dialogues[2].nodes[4].text | Buy Lantern Oil at Tolly's first, Librarian Wren. | says to buy Lantern Oil, but nobody sells it | drop |  |
 | study-b/pumpkin-watch | effect | yes | items[0].desc | Collect them to fill your level bar and pick an upgrade. | says Harvest Seed gives experience, but experience comes only from defeating enemies | drop |  |
 | study-b/pumpkin-watch | effect | no | meta.synopsis | Survive 8 waves of crows, beetles and rats in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. | says Harvest Seed levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
+| study-b/clockwork-mouse-v2 | enemy | no | regions[2].intro | Pendulum Shaft: Brass Moths and Gear Mites guard the climb. | names Gear Mite, but no Gear Mite appears in Pendulum Shaft | nothing (not certain) |  |
+| study-b/clockwork-mouse-v2 | enemy | no | regions[5].intro | Mainspring Loft: climb the moving gears and dodge Brass Moths. | names Brass Moth, but no Brass Moth appears in Mainspring Loft | nothing (not certain) |  |
+| study-b/clockwork-mouse-v3 | enemy | no | regions[2].intro | Pendulum Shaft: Brass Moths and Gear Mites guard the climb. | names Gear Mite, but no Gear Mite appears in Pendulum Shaft | nothing (not certain) |  |
+| study-b/clockwork-mouse-v3 | enemy | no | regions[5].intro | Mainspring Loft: climb the moving gears and dodge Brass Moths. | names Brass Moth, but no Brass Moth appears in Mainspring Loft | nothing (not certain) |  |
+| study-b/pumpkin-watch-v2 | effect | yes | items[0].desc | Collect them to fill your level bar and pick an upgrade. | says Harvest Seed gives experience, but experience comes only from defeating enemies | drop |  |
+| study-b/pumpkin-watch-v2 | effect | no | meta.synopsis | Survive 8 waves of crows, beetles and rats in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. | says Harvest Seed levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
+| study-b/pumpkin-watch-v3 | guard | yes | quests[1].desc | If every pumpkin is smashed, the night is lost. | says the game is lost when the Pumpkin falls, but nothing ends the game on it: no rule makes the player lose, and a defended Pumpkin that would fall is restored and its stage starts again | drop |  |
+| study-b/pumpkin-watch-v3 | guard | yes | text.intro[2] | If all the pumpkins are smashed, you lose. | says the game is lost when the Pumpkin falls, but nothing ends the game on it: no rule makes the player lose, and a defended Pumpkin that would fall is restored and its stage starts again | drop |  |
+| study-b/pumpkin-watch-v3 | effect | yes | items[0].desc | Collect them to fill your level bar and pick an upgrade. | says Harvest Seed gives experience, but experience comes only from defeating enemies | drop |  |
+| study-b/pumpkin-watch-v3 | effect | no | meta.synopsis | Survive 9 waves of crows, beetles and rats in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. | says Harvest Seed levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
+| study-c/dry-gulch-v2 | ability | yes | quests[3].desc | You learn to sneak. | promises sneak, but the player starts with it | drop |  |
+| study-c/dry-gulch | ability | yes | quests[3].desc | You learn to sneak. | promises sneak, but the player starts with it | drop |  |
+| study-c/kitchen-titans | source | yes | items[3].desc | Chef Gristle gives them to you after you beat the Dough Golem. | names "Chef Gristle" as where Whisk Boots comes from, but find it in a chest in the Pantry Pit | replace with "Find it in a chest in the Pantry Pit." |  |
+| study-c/kitchen-titans | effect | yes | items[2].desc | Find all 3, one per arena, and Odd trades the set for a heart. | promises a reward for collecting Recipe Card, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
+| study-c/oasis-keepers | effect | yes | items[5].desc | Collect all 5 Sun Shards to earn an extra heart from Tilla. | promises a reward for collecting Sun Shard, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
+| study-c/paper-fox-v3 | source | no | items[1].desc | Buy it from the paper crane merchant or Crease's Stall, or find it. | names "Paper Crane" as where Tape Patch comes from, but it does not come from there | nothing (not certain) |  |
+| study-c/paper-fox-v4 | source | no | items[1].desc | Buy it from the paper crane merchant or Crease's Stall, or find it. | names "Paper Crane" as where Tape Patch comes from, but it does not come from there | nothing (not certain) |  |
+| study-c/tide-knight | effect | yes | items[6].desc | Find all 8 Tide Stars and bring them to Granny Kelpie for a reward. | promises a reward for collecting Tide Star, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |

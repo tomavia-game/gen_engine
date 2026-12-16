@@ -38,6 +38,7 @@ import { splitSentences, type BuiltWorld, type GameSpec, type Item } from "@gen/
 import { nameForms } from "./promises";
 import { namesPhrase, readableText, startsWithVerb } from "./text";
 import { forEachActionList } from "./view";
+import { itemRead } from "./uses";
 import { openEnemies } from "./open/presence";
 
 type Spec = GameSpec;
@@ -697,6 +698,9 @@ const XP_FROM_KILLS = /\b(?:kills?|defeat(?:ed|ing|s)?|enem(?:y|ies)|foes?|monst
 /** "Cook it": the item itself is cooked (a campfire's own "cook food on it" is a station, not a claim). */
 const COOK = /\bcook (?:it|them|this|these)\b/i;
 
+/** An item's text promising a reward for a set of it: "Collect all 5 ... to earn", "Find all 3 ... and Odd trades the set for a heart". */
+const SET_REWARD = /\b(?:collect|find|gather|bring|get|hold) (?:all|every|the (?:whole )?set|\d+|two|three|four|five|six|seven|eight|nine|ten)\b[^.!?]*\b(?:to (?:earn|get|win|unlock|receive|trade|buy)|trades?\b|rewards?\b|in exchange|for (?:a|an|the|extra|more) )/i;
+
 function effectHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
   const cooked = new Set((spec.recipes ?? []).flatMap((r) => [r.item, ...r.inputs.map((i) => i.item)]));
@@ -706,6 +710,10 @@ function effectHits(spec: Spec): MechanicHit[] {
       if (NEG.test(sent)) continue;
       // The engine grants experience for kills only (sim logic/progression.ts); no item fills the level bar.
       if (XP_CLAIM.test(sent) && !xpUpgrade(it) && !XP_FROM_KILLS.test(sent)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} gives experience, but experience comes only from defeating enemies` });
+      // "Collect all 5 Sun Shards to earn an extra heart from Tilla" for an item nothing in the game reads (round C:
+      // the quest that counted them was cut and the chests and the text stayed). Regional games: an open world's
+      // collectible is counted and paid by the engine itself (open/explore).
+      else if (!spec.open && SET_REWARD.test(sent) && !itemRead(spec, it.id)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `promises a reward for collecting ${it.name}, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it` });
       else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
     }
   });
