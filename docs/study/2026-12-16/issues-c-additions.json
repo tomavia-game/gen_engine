@@ -145,5 +145,75 @@
    "oasis-keepers-61"
   ],
   "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`): the game's one generated sprite went to the Mudback Brute, a minor enemy of the last stage (`job.json` `visuals.base.made`), while the only boss, Simoom, \"the living dust devil\", is the library's Letter Swarm (`bos_letter_swarm`, a heap of envelopes and scrolls with one eye; text relevance 5.2, not flagged; alternatives living flame, mist serpent, owl king). The library has a Dust Devil enemy sprite (`enm_dust_devil`), used here for the Storm Wisp. ![Simoom](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-07-simoom-letter-swarm.webp)"
+ },
+ {
+  "number": 48,
+  "seen_add": [
+   "dry-gulch-48"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`, job `cfevradhvvsdzv5c`, 2026-12-16, Milestone 2 site; doc `docs/study/2026-12-16/dry-gulch.md`). Five lines were shown. Line 2, \"The way to \\\"Trestle Bridge\\\" no longer needs the Trestle Key: it was opened to make the game playable.\", is half true: both ways onto the bridge (the street exit at 171.5,109.6 and a `bridge_portal` inside the Powder Shed) are gated `{kind: quest, ref: get_sam_out}`, the mission that still hands out the Trestle Key, which now opens nothing (a second Trestle Key lies in a chest at 112.5,48.5). Line 1 (the Courier's Trail stealth step became a walk) leaves out that Jody Reed still asks three times to follow Hank Moss unseen (#72). Not told: auto-balance made Cornelius Vane's health x0.51 and damage x0.25."
+ },
+ {
+  "number": 72,
+  "seen_add": [
+   "dry-gulch-72"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`). The ladder turned The Courier's Trail's stealth step into `reach rattler_camp`; Jody Reed, its giver, still says \"Then follow Hank Moss to Rattler Camp in the Red Canyons without being seen.\", \"Stay behind him, not too close.\" and \"Follow Hank Moss to Rattler Camp ... without being seen. Stay behind him, Boss.\", and the quest text ends \"You learn to sneak.\" The gate change left Mabel's \"Free Sam there, and I'll give you the Trestle Key\" for a key that opens nothing, and the plan's \"open the Trestle Bridge gate with the Trestle Key\"."
+ },
+ {
+  "number": 187,
+  "seen_add": [
+   "dry-gulch-187"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the Trestle Key's item text is \"Opens the trestle_gate so you can ride to the Trestle Bridge.\" (`items[3].desc`). Same shape as round B's \"Opens the face_door\"."
+ },
+ {
+  "number": 128,
+  "seen_add": [
+   "dry-gulch-128"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`). The Tin Star Hunt's counts disagree four ways: stage 2 asks `collect tin_star_badges` n 6, its line says \"Collect 8 Tin Star Badges\" and the item text \"Hidden set of 8\", the world holds 6 badges (one pickup at Bone Arch, five chests), the HUD's collectible chip counts 10 hidden spots from the first frame (\"Tin Star Badges 0 / 10\", live frame `005`), and a second chip under the hearts shows \"0/6\". Stage 1 is `discover collectible` (any stash), lowered from 3 to 1 by the ladder."
+ },
+ {
+  "number": 92,
+  "seen_add": [
+   "dry-gulch-92"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): \"Collect 6 Tin Star Badgess (1 of 6).\", \"Find a Tin Star Badges\", \"Pick up the Tin Star Badges in Dry Gulch.\" (an item named in the plural)."
+ },
+ {
+  "number": 90,
+  "seen_add": [
+   "dry-gulch-90"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, a first-person western, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`). On a horse the vehicle card shows a km/h speedometer and a \"Condition\" bar (live frames `034`, `253`), the first-person view holds a steering wheel (filed as c-dg-03), the garage toast for clearing stars is \"New plates, new paint: nobody is looking for you.\" (`useGarage`), and the plan page's chips for this western were the city family's fixed \"Cars and bikes to steal and drive\" and \"Police and a wanted level\" (`packages/pipeline/src/plan.ts`, `city`). The stage lines themselves say \"Ride\" and \"Get on a mount first\", as fixed."
+ },
+ {
+  "number": 184,
+  "seen_add": [
+   "dry-gulch-184"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the first mission's Ranch Horse (211.5,70.3) stands 3 tiles from building b149's door (208.5,71.6), and b61's door (204.5,63) lies on the straight way from the saloon door (195.5,64.5) to it. The real-player script was taken inside 15 times (b61 11, b149 4) during the 30-second steal step. `VEHICLE.doorClear` still ships at 0."
+ },
+ {
+  "number": 162,
+  "seen_add": [
+   "dry-gulch-162"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`), with an object instead of a person: the Old Stable's garage (`old_stable_garage` at 211.5,68.5, \"Ride in to clear your bounty.\") is 1.8 tiles from the mission's Ranch Horse. 12 times the real-player script's first F at the horse gave the garage's \"Nothing to fix and nobody looking for you.\" and only the second, half a second later, got on (`live/log.jsonl`)."
+ },
+ {
+  "number": 131,
+  "seen_add": [
+   "dry-gulch-131"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the player's starting mount, the Dusty Mare (speed tier 2, kind mount), tops out at 9.1 tiles/s against an on-foot sprint of 8.7 (11.8 at a gallop); `VEHICLE.minOverSprint` still ships at 0."
+ },
+ {
+  "number": 50,
+  "seen_add": [
+   "dry-gulch-50"
+  ],
+  "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the wanted rule's hint \"Ride into Red Canyons and break line of sight, or ride to your Old Stable to clear your stars.\" fires in the first mission, when the stable is not the player's and its garage costs 60 silver against 0 held; the Red Canyons sign \"Hide in the narrow passes to lose the posse. Hold sneak to stay hidden.\" (sneaking changes nothing for the law's sight, `sees` in `packages/sim/src/open/crime/wanted.ts`); Stagecoach Road Job's \"Mesa Ranches and the Red Canyons open up\" (nothing was shut: the flags `red_canyons_open` and `railhead_open` are read by nothing, verify `flag.unused`)."
  }
 ]
