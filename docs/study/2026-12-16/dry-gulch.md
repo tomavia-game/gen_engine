@@ -211,6 +211,7 @@ The stitched pass over every mission start (`study-runs/c/live/dry-gulch-tour`) 
 Severity and area as in the template. Keys in `issues-c.json` (new, `c-dg-NN`) and `issues-c-additions.json` (existing issues).
 
 ### c-dg-01: the Railhead Yards' waves, started inside a building, freeze when the player leaves and lock the finale's "Defeat every enemy on the Trestle Bridge" for good
+- **GitHub:** [#237](https://github.com/tomavia-game/gen_engine/issues/237)
 - **Severity / area:** blocker / sim (with pipeline: a `waves` beat on a `top_open` district). Owner K.
 - **Evidence:** the bot's chained run on the play seed softlocks at the finale's stage 2; the replay of `showdown_at_the_high_span-2.json` ends with all seven bridge foes in `gone`, the boss spared, and `d.wave = {n: 2, of: 3, t: 37.2, active: true, region: "railhead_yards"}`, the same object in every saved state from `wagon_fire-3.json` (area `int_b197`) on. The plan replay, which never entered a Railhead Yards building, passes.
 - **Reproduce:** game `rm3y3y9rpufpfi6p`, seed 135083790. In Wagon Fire (or any time in act 3) lose the posse by walking into a Railhead Yards building (b197, the Powder Shed, ...), leave it, play on to the finale, clear the bridge: the stage stays.
@@ -219,6 +220,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-dg-NN`) a
 - **Why the build did not catch it:** the build's playtest starts each mission at the giver with a fresh injection; only a chained run carries a wave from act 3 into the finale, and the verify bot never fights the yards' waves. The study's chained bot found it; the shipped verdict counted the finale as proven.
 
 ### c-dg-02: the Stagecoach is drawn as a modern red box truck although the library has a red stagecoach with yellow wheels; the player's own horse is a pack mule
+- **GitHub:** [#238](https://github.com/tomavia-game/gen_engine/issues/238)
 - **Severity / area:** major / pipeline (asset choice). Owner I. Related to #87 (closed: "the right kind comes before the setting filter").
 - **Evidence:** `assets.json`: `vehicle:stagecoach` -> `veh_box_truck` (tags modern, city, cargo, red; alts fuel tanker, tow truck, pickup) for the look "deep red coach, yellow wheels, iron-banded roof box"; the library's `veh_fb_stagecoach` ("dark red body, yellow wheels and luggage on the roof, pulled by two brown horses", roles `cart`, frontier) was offered only as an alt for the Supply Wagon. On screen: a red-cab box truck driving down Dry Gulch's street (`img/dry-gulch-04-stagecoach-box-truck.webp`, also `020`, `222`), and it wrecks as a Burnt Truck Hulk. `vehicle:dusty_mare` -> `veh_fb_pack_mule` (text 1.6, flagged poor) while `veh_brown_horse` was an alt (`img/dry-gulch-05-dusty-mare-mule.webp`). Also: Stagecoach Road is a Train Depot (`landmark:stagecoach_road`), the Swift Mustang's shop icon is "Car Keys Red".
 - **Expected:** the head noun of the name ("Stagecoach") finds the stagecoach across the mount, cart and heavy kinds when the kind's own pool has nothing of that name, or the compile gives the stagecoach the kind its picture has; a western never draws a modern truck. A "mare" is a horse.
@@ -226,18 +228,21 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-dg-NN`) a
 - **Why the build did not catch it:** the asset table flags poor text matches, not a modern asset in a frontier game; the stagecoach's 5.0 passed.
 
 ### c-dg-03: in first person every horse is ridden with a car's steering wheel
+- **GitHub:** [#239](https://github.com/tomavia-game/gen_engine/issues/239)
 - **Severity / area:** minor / runtime (3D viewmodel). Owner B.
 - **Evidence:** `img/dry-gulch-03-horse-steering-wheel.webp` (`034`, on the Ranch Horse), `041` (Dusty Mare), `253` to `257`: both hands on a black steering wheel, no horse anywhere in view. `heldKind` in `packages/runtime/src/render3d/viewmodel.ts`: `if (state.open?.vehicle) return "wheel"` for every vehicle kind.
 - **Expected:** on a mount the first-person view shows the reins and the horse's neck and ears (or at least no wheel), and the vehicle card speaks of a horse (no km/h dial or "Condition", addition to #90).
 - **Why the build did not catch it:** the visual check photographs states, not the first-person viewmodel on a mount.
 
 ### c-dg-04: a steal stage's clock is measured from the door to the drop-off, not through the vehicle: the first mission's horse theft gets the 30-second floor
+- **GitHub:** [#240](https://github.com/tomavia-game/gen_engine/issues/240)
 - **Severity / area:** minor / sim. Owner K.
 - **Evidence:** Borrowed Horse stage 1 `steal ranch_horse -> rosas_saloon`, `timer: 3`, `fail: time_out`. `stageTimer` (`packages/sim/src/open/missions/stages.ts`) measures the road route from the player (the saloon's door when the clock arms on the way out) to `destination(o)` (`places.ts`: the `to` landmark, Rosa's Saloon itself), about 1 tile, at the horse's speed, so `missionTimer` gives `MISSION.minTimer`: 30 s (HUD 0:29 on the first frame outside, `020`). The leg to the horse (19 tiles on foot) is not counted. The real-player script timed out 36 times (mostly its own slowness, above).
 - **Expected:** a steal stage with a drop-off times the walk to the vehicle plus the ride to the drop-off; and the very first step of the first mission, where the game teaches riding, has no clock (the onboarding skill: one new system at a time).
 - **Why the build did not catch it:** the bot needs 7.2 s; on this world the floor covers it. Placed farther, the horse would make the stage impossible with no check failing.
 
 ### c-dg-05: Vane's Iron Guards are members of the Sheriff's Posse: every guard the story sends you to beat is "attacking the law"
+- **GitHub:** [#241](https://github.com/tomavia-game/gen_engine/issues/241)
 - **Severity / area:** minor / pipeline (open-world compile). Owner K. The same family as c-lf-04 (a district's monster in the friendly crew).
 - **Evidence:** `factions[0]` Sheriff's Posse (`kind: law`) lists `members: [posse_deputy, posse_rifleman, iron_guard]` and ranks 5 stars as `iron_guard`; the Iron Road Company (Vane's) holds only `dynamite_tosser`. The story: "Hank Moss and the Iron Guards" guard Sam at the Powder Shed, "Clear the Iron Guards on the Trestle Bridge", Vane: "My Iron Guards will enjoy it". On the bridge the bot's wanted level went 0 -> 1 -> 2 while it fought them (`botplay.md`); Wagon Fire's "Lose the Iron Road guards near the Water Tower" is shown as "Lose Sheriff's Posse: ...".
 - **Expected:** a faction's members follow who they work for in the story; the rail baron's guards belong to his company, and a law faction holds only lawmen.

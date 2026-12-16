@@ -158,6 +158,7 @@ What would show whether a person passes the Foyer is the same run with a script 
 Severity and area as in the template. Keys in `issues-c.json` (new, `c-pf-NN`) and `issues-c-additions.json` (existing issues).
 
 ### c-pf-01: every run is the same chain of rooms; nothing differs after a fall
+- **GitHub:** [#220](https://github.com/tomavia-game/gen_engine/issues/220)
 - **Severity / area:** major / runtime (with verify: the extra worlds must be proven). Owner L.
 - **Evidence:** the prompt "If I fall I start a new run with a different chain of rooms"; the sheet's own genre "dying starts a fresh run", onboarding "A fresh run every time through chains of rooms" (`packages/design/src/onboarding.ts`); the four live runs start in the same world (start 12.5,56.5, the same 11 foes at the same spots). `restart` in `packages/runtime/src/player/controller.ts` creates the new sim on the same `this.world` and `this.seed` (confirmed in code).
 - **Reproduce:** game `3pfqqjq8su849r2u`; die, press "Play again"; the Foyer is the same.
@@ -165,30 +166,35 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-pf-NN`) a
 - **Why the build did not catch it:** nothing compares the genre's promise with what a restart does; verify proves one seed for play.
 
 ### c-pf-02: the text promises a Fold after every room; Folds come with levels, five in a whole run
+- **GitHub:** [#221](https://github.com/tomavia-game/gen_engine/issues/221)
 - **Severity / area:** major / pipeline (with sim). Owner L.
 - **Evidence:** synopsis "refolds stronger after every cleared room"; intro "Clear each room to pick a Fold that makes you stronger."; Old Pleat "Each cleared room lets you pick a new Fold." (`img/paper-fox-03-pleat-fold-line.webp`); the region sign "Pick a Fold after every fight."; the brief's twist "After every room you refold yourself" and checklist line "After rooms you pick from three Folds". The engine opens the draft on a level-up (`packages/sim/src/logic/progression.ts`, `grantXp` and `openDraft`); the mid bot reached level 2 after the Foyer's 11 rooms and had 5 Folds at the boss after about 33 rooms and 70 kills.
 - **Expected:** either a draft when a chamber's doors open (a `room_cleared` draft for `top_chambers`, the loop the genre card sells), or text that says "Level up to pick a Fold".
 - **Why the build did not catch it:** `has_upgrades` passes on any upgrade; no check compares a promise of "after each room" with how drafts are triggered. Pattern card `chamber_run_rhythm` (`packages/design/src/cards/runs.ts`) asks for `xp: true` with a draft, which gives level-ups, while the genre's own words say "pick a power-up after each".
 
 ### c-pf-03: a "balanced" permadeath game ships although the build's own average player lost it and the mid bot nearly died in the Ink Study
+- **GitHub:** [#222](https://github.com/tomavia-game/gen_engine/issues/222)
 - **Severity / area:** major / pipeline (repair ladder), with verify. Owner G.
 - **Evidence:** the playtest sentence shown to the creator ("... but lost the game when playing it through"); verify's re-run on the shipped spec: `playtest.permadeath_harsh` (mid bot 86% of its health lost in the Ink Study), `human.stuck` ("the average profile gave up"), both warnings; the study's bots: the mid bot takes 95 damage of 100 in the Ink Study, every low-skill run dies there on all three seeds. The ladder's answer was to soften the Shredder (beaten at 0% health lost by every skill) and to drop a tracker step that does not open anything (c-pf-04), and auto-balance made the Foyer, which nobody found hard, 25% harsher.
 - **Expected:** for "standard" ("A fair challenge most players finish") with one life, the build eases the place where its average player and the mid bot nearly die (the Ink Study: its Inkwells, Rubber Stamps, poison) before it ships, or fails the "standard" promise loudly; softening a boss nobody struggled with is not an answer to a region fault.
 - **Why the build did not catch it:** `permadeath_harsh` and `human.stuck` are warnings; `verdict` counts any won mid-bot run; the ladder's fight rungs went to the boss (the human profile "beat The Shredder on the first try in a test fight").
 
 ### c-pf-04: the change line says "Clear the Ink Study rooms" was dropped, but the way on still opens only when the Ink Study is cleared
+- **GitHub:** [#223](https://github.com/tomavia-game/gen_engine/issues/223)
 - **Severity / area:** minor / pipeline. Owner L.
 - **Evidence:** change line 2; quest `stop_the_shredder` has no `clear` stage for the Ink Study; `regions[1].connections[0]` is `{to: "shred_hall", gate: {kind: "clear"}}`; the next tracker step "Reach the Shredder Pit in Shred Hall. Take the north exit from Ink Study." points at the shut exit; the low bot stalls there (174 s, 199 s) and dies.
 - **First guess at the cause:** the model repair round ("Reworking what the playtest found") removed the stage; `changes-lost.ts` reports it as lost; nothing removed or reported the gate that still asks for it. A stage dropped while its region's gate stays should either stay or have its line moved into the next stage ("Clear the Ink Study, then reach the Shredder Pit").
 - **Why the build did not catch it:** the bots clear rooms on their own; no check compares a `clear` gate with the tracker's steps.
 
 ### c-pf-05: in a permadeath game the down card offers "Try again", which does nothing
+- **GitHub:** [#224](https://github.com/tomavia-game/gen_engine/issues/224)
 - **Severity / area:** minor / runtime. Owner C.
 - **Evidence:** `img/paper-fox-06-poison-card.webp`: "Try again" and "Knocked down 1 time" under the death line; 1.5 s later the GAME OVER card. `DeadScreen` (`packages/runtime/src/ui/screens/Menus.tsx`) always renders the respawn button; `modes.ts` ignores the respawn message when `lose.death` is `permadeath` and ends the game after 1.5 s (confirmed in code).
 - **Expected:** with permadeath the down card says the run is over (or goes straight to the end card) and offers no respawn.
 - **Check to add:** runtime test: the dead screen of a permadeath spec has no "Try again".
 
 ### c-pf-06: Old Pleat stands on the player's start: the first frame shows one fox-and-crane tangle
+- **GitHub:** [#225](https://github.com/tomavia-game/gen_engine/issues/225)
 - **Severity / area:** minor / worldgen. Owner L. Related to #139 (sprites merge when walking into a person) and #209 (the first frame).
 - **Evidence:** `img/paper-fox-02-first-frame.webp`; the play seed's world: start anchor and `old_pleat` spawn both at 12.5,56.5 (on seed 2 one tile apart, 12.5,57.5).
 - **First guess at the cause (guess, not confirmed):** `buildTopChambers` (`packages/worldgen/src/top/chambers.ts`) sets the arrival at the first room's centre plus (0.5, 1.5) after the beats are placed; the `npc` beat's host is placed with `freeNear` on the same room centre, and `kit.safe` is pushed only after, so nothing keeps the arrival spot free.
@@ -196,6 +202,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-pf-NN`) a
 - **Why the build did not catch it:** `checkWorld` checks reachability, not spawns that overlap the arrival.
 
 ### c-pf-07: Gold Foil Fold "You get more max health" adds 1% (100 to 101)
+- **GitHub:** [#226](https://github.com/tomavia-game/gen_engine/issues/226)
 - **Severity / area:** minor / pipeline (compile). Owner L.
 - **Evidence:** `upgrades[9]`: `{stat: "max_hp", amount: 1}`; `max_hp` is a percent stat (`UPGRADE_STAT_IMPLS`, `packages/sim/src/logic/progression.ts`); the mid bot's saved state at the boss: `maxHp` 101 after taking it. Compile clamps a percent amount to 1..100 (`compile.ts`), so 1 passes. The other Folds are 10 to 15%.
 - **Expected:** upgrade strength is a tier the model writes and compile turns into a number (the repo's rule "tiers, not numbers"), or compile lifts a percent amount below a floor (5%) to it.

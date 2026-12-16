@@ -130,6 +130,7 @@ They reached the spec. The tone line is "Grim, rain-soaked survival horror with 
 Severity and area as in the template. Keys in `issues-c.json` (new) and `issues-c-additions.json` (existing issues).
 
 ### last-ferry-01: the first mission needs Scrap, and the only early Scrap is behind a Workbench made of Scrap; the build fails after 485 s and $2.75
+- **GitHub:** [#216](https://github.com/tomavia-game/gen_engine/issues/216)
 - **Severity / area:** blocker / pipeline (owner K). Key `c-lf-01`.
 - **Evidence:** the circle and the local run in "Why the build did not see the circle"; `job.failure` `unproven`, code `playtest.open_mission_stuck`, seven full runs.
 - **Reproduce:** read the build record (`scripts/ops/read-build-record.sh t65v5989pa3daffv`), take `.pipeline.spec`, call `toolLadder` and `breakToolCycles` on it, then again with the `give_item scrap` reward of `a2_glasshill_dash` removed.
@@ -138,17 +139,20 @@ Severity and area as in the template. Keys in `issues-c.json` (new) and `issues-
 - **Why the build did not catch it:** the ladder note said "whole"; static verify raised nothing; the ladder has no rung that changes an item's source for a playtest fault, and never cuts the first story mission.
 
 ### last-ferry-02: the bot's crafting planner follows a recipe that loops back on itself and never tries the other sources
+- **GitHub:** [#217](https://github.com/tomavia-game/gen_engine/issues/217)
 - **Severity / area:** major / verify (owner K). Key `c-lf-02`.
 - **Evidence:** the stuck note; `recipeFor` returns the first known recipe (`r_pick1`), `need` reports "stuck" on the loop, `bot.ts` ends the run after 8 s stuck; the Wrecked Car (a block source) and the drops of seven enemy kinds are never tried.
 - **Expected:** a loop in one recipe branch makes the planner try the item's other sources (another recipe, a block, enemy drops, loot, a shop) before it calls a stage stuck, the way a person would; the stuck note then names a real dead end.
 - **First guess:** `need`/`make` in `packages/verify/src/dynamic/open/survival.ts` and the `collect` case in `skills.ts` (which goes to `need` whenever any recipe or block makes the item).
 
 ### last-ferry-03: "Find the Scrap in Ferry Terminal": a stage line, Gully's lines and the failure sentence send the player to the locked finale district for the game's money
+- **GitHub:** [#218](https://github.com/tomavia-game/gen_engine/issues/218)
 - **Severity / area:** major / pipeline, text (owner D). Key `c-lf-03`.
 - **Evidence:** the model wrote "Find 6 Scrap in Chandler Row". The text pass rewrote Gully's lines to "Find 6 Scraps in Ferry Terminal, mechanic." and the quest description to "Find 6 Scraps in Ferry Terminal and 2 Canned Foods at Gully's Pawn" before the ladder, and the stage line became "Find the Scrap in Ferry Terminal" when the count was lowered to 1. The comprehension check had flagged the first mission's place ("not: scrap_for_the_windows place") and passed it after the rewrite.
 - **First guess:** `itemPlace` (`packages/verify/src/text.ts`), used by `targetOf` and the templates' `stepPhrase` (`packages/pipeline/src/text/templates.ts`), checks treasure beats, objects, shops, dialogue and then **a boss's drops before ordinary enemies'**, and never blocks: Rook Malley drops Scrap at 100%, so Scrap "is" in the Ferry Terminal. A currency or an item many things drop has no single place; the line should name the nearest source in reach (here the Wrecked Cars or the Runners in Chandler Row) or none.
 
 ### last-ferry-04: the Shambler, the start district's zombie, is a member of Okafor's Crew, a friendly faction, so it does not fight
+- **GitHub:** [#219](https://github.com/tomavia-game/gen_engine/issues/219)
 - **Severity / area:** major / pipeline (owner K). Key `c-lf-04`.
 - **Evidence:** the sandbox part wrote faction `okafors_crew` (kind `crew`, attitude `friendly`, allies Captain Okafor and Juno) with `members: ["shambler"]`; compile gave the Shambler that faction (`closeSandbox`, `compile/open/closure.ts`); the sim's `crew` kind is never hostile (`FACTION_KINDS_IMPL`, `packages/sim/src/open/crime/factions.ts`), so `classify` makes every Shambler neutral and idle. In Chandler Row the only hostile infected would be the Runners at night. Did not ship here; it would have in a game that passed.
 - **Expected:** a monster enemy is never a member of a friendly or crew faction; a crew that fights nobody has no enemy members. A verify check (beside `open.faction_shared_member`, `packages/verify/src/open/cast.ts`) warns when a friendly or crew faction's members spawn as a district's enemies.
