@@ -22,7 +22,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     # The suite took 13 to 17 minutes before the feedback round added its tests; 20 was too close.
-    timeout-minutes: 40
+    # By the round's second milestone a green run took 27 to 32 minutes, and one on a slow runner was cut
+    # at 40 with its tests still passing; 60 leaves the same margin the first rise did.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 

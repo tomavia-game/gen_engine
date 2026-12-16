@@ -177,3 +177,27 @@ Tests (`packages/verify/src/dynamic/open/shut.test.ts`): a clone of the city ref
 - A fix to a bot is gated like a change to the simulation: the replay gate runs on it before anything else is concluded. The second fault was invisible to the suite, the acceptance run and the published games; only the stored games showed it.
 - A worker's "the typecheck passes" is checked by the lead (the whole-repo typecheck failed on the worker's new test).
 
+**Gates on the tree that ships (`c3a2f3cc`):**
+
+- **Published games replayed as stored** (23:14 to 23:18 UTC): the four regional games pass (one of them still loses some playtests to its boss, as on every tree; that is the body rule's task, Milestone 2b). The four open worlds win every mission, 13 of 13 each, the city game's finale included (287.2 s of a 420 s cap; the tower's shut room is cleared in eight seconds, the rest is the boss fight). Their lines read FAIL only for static conditions the newer checks name, which the re-verify repairs or lists as known.
+- **Published games re-verified** (23:18 to 23:27 UTC): all eight end OK. No boss number rises under the never-harder rule:
+
+  | Game | Boss numbers, before to after | Repairs named |
+  |---|---|---|
+  | side-view, two regions (seed 1633945616) | none to none | none |
+  | side-view, six regions (seed 651536832) | kept as published (damage x0.18, hp x0.8) | none |
+  | top-down arena (seed 884243080) | none, measured at x1, kept | none |
+  | top-down dungeon (seed 361983706) | none to damage x0.54 (easier) | none |
+  | city (seed 2100714861) | hp x1.17, damage x0.37 to hp x0.59, damage x0.14 (easier) | the tower entrance stays shut until the mission that opens it; the companion joins after the mission in which the player meets them; one job step names its job |
+  | survival (seed 744819327) | hp x1.5 to hp x1.44, damage x0.71 (easier) | one path locked until the story opens it; two steps of one mission become choices |
+  | city (seed 1542599689) | measured at x1, kept as published | none kept: three known conditions listed and not repaired, because with the code repairs the playtest failed |
+  | city (seed 1511842571) | hp x0.68 to x0.4, damage kept x0.5 (easier) | the companion joins later; one enemy kind belongs to one gang only; the other gang is left with no fighters |
+
+  The release's republish check runs with `republishMark` false: it reads the same results on the live build and publishes nothing. No republish is applied to an open world or to a game whose numbers would rise.
+- **Replay gate** (23:37 to 23:59 UTC, table `docs/feedback/replay/m2-final-c3a2f3cc.tsv`): 14 lines pass and 27 fail, as before. Against the table of `678b154a`: 40 unchanged, 0 broken, 0 missing, and one line changed for the better: the older stored copy of the neon courier city (seed 24991) no longer has its first mission stuck in a shut room ("no walkable path … in halcyon_spire"); it wins that mission in 77 s. Its finale still runs out of time against riot officers, as before. The line that the first form broke (seed 9153) is unchanged from `678b154a`: every mission won. No injection check was skipped for time.
+- **The verify package and the acceptance run** (23:14 to 23:25 UTC, in the lead's worktree): 124 test files, 925 tests passed, 0 failed; the open-world acceptance run 2 of 2.
+- **Typecheck, the whole suite, the acceptance run** (the day after, 00:00 to 00:36 UTC, run alone after the gate): typecheck exit 0; 635 test files, 7,241 tests passed, 0 failed (122 skipped, 15 to-do); the open-world acceptance run 2 of 2.
+- **The eight browser flows** were not run again. They passed on `678b154a` (193 steps), and everything since is inside `packages/verify` (the open-world bot's walk in a shut room, one read-only method on the shared fight routine, one test file) and documents; no flow reaches that code.
+- **CI:** green on `e3ed744e` (the first form). The run on the commit that carries `c3a2f3cc` passed its typecheck and was then cut off by the job's own 40-minute limit with the tests 38 minutes in on a slow runner (green runs this week took 27 to 32 minutes). The limit is raised to 60 in the release commit (`.github/workflows/ci.yml`), and CI on that commit is read before the push to `main`.
+
+**The machine restarted once during these checks** (23:36 UTC, with the replay gate and the whole suite running side by side, which the same machine had carried an hour before). Nothing was lost except the two runs; the unpushed fix was pushed first, and the gate and the suite were then run one after the other. For the next lead: push a fix before starting a long check on it, and do not run the replay gate beside the whole suite.
