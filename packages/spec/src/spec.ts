@@ -871,21 +871,29 @@ export const GEN_SIEGE = 2;
  * Absent means 1: the rules every game stored before it was verified with. A rule that would change how a
  * stored game plays is switched on by this number, never by a global switch, so a published game keeps
  * playing exactly as the bots verified it. 2: the boss body rule (a boss's body hurts only while a body
- * attack strikes, after its tell; SIM_BOSS_BODY).
+ * attack strikes, after its tell; SIM_BOSS_BODY). 3: a land vehicle the player drives is never slower than
+ * VEHICLE.minOverSprint times the sprint (SIM_DRIVE_FLOOR), a boss is calm through a phase change
+ * (SIM_BOSS_CALM), and the vehicle the guide's step points at takes the Interact press (SIM_STEP_VEHICLE).
  */
-export const SIM_VERSION = 2;
+export const SIM_VERSION = 3;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
 /**
- * Three rules built in the feedback round and held back because a stored game played differently with them: from
- * simulation version 3 a game plays by them, and a game stored at 1 or 2 plays as it was verified.
+ * Three rules built in the feedback round and held back because a stored game played differently with them: a
+ * game plays by each from the version its constant names, and a game stored at an earlier version plays as it was
+ * verified.
  * SIM_DRIVE_FLOOR: a land vehicle the player drives tops out at least VEHICLE.minOverSprint times the sprint speed.
  * SIM_DOOR_CLEAR: a vehicle a mission or a job gives is parked VEHICLE.doorClear tiles clear of doorways.
  * SIM_BOSS_CALM: a boss's body does no contact damage during a phase change (the body rule of version 2 already
  * gives this; the constant keeps the rule its own name where the machine applies it).
  */
 export const SIM_DRIVE_FLOOR = 3;
-export const SIM_DOOR_CLEAR = 3;
+/**
+ * Held one version back on purpose: with doorway parking a stored city game's stealth escort was no longer
+ * finished by the bot (docs/feedback/streams/c-wave4.md), so no game plays by it until that mission is understood.
+ * Raise SIM_VERSION to this number only together with the fix and a replay that loses no mission.
+ */
+export const SIM_DOOR_CLEAR = 4;
 export const SIM_BOSS_CALM = 3;
 /** The first simulation version in which the vehicle the guide's step points at takes the Interact press over a person standing nearer (#162). */
 export const SIM_STEP_VEHICLE = 3;

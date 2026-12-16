@@ -570,8 +570,9 @@ export const VEHICLE = {
   /**
    * A vehicle a mission or a job gives is parked at least this many tiles (edge to edge) from a doorway when the
    * lanes near offer such a spot, so the player can walk up to it and get in without being taken indoors.
-   * Played from simulation version 3 (spec.meta.sim >= SIM_DOOR_CLEAR; sim open/vehicles/api.ts): a game stored
-   * before it takes the nearest free lane spot, as it was verified (with the rule a stored city lost a stealth escort).
+   * Played from the version SIM_DOOR_CLEAR names (spec.meta.sim >= SIM_DOOR_CLEAR; sim open/vehicles/api.ts), which
+   * is one above SIM_VERSION today, so no game plays by it yet: a game takes the nearest free lane spot, as it was
+   * verified (with the rule a stored city lost a stealth escort).
    */
   doorClear: 2,
   /**
