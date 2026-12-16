@@ -271,3 +271,22 @@ Outside `@gen/spec`, verification gained four codes: `human.run_lost` (an error:
 Verification gained one code, `open.source_loop` (an error, `packages/verify/src/open/held.ts`): a story stage asks for an item whose every source is closed at that point of the story, because it is mined or made only with itself, or is handed out only by a later mission. Compile closes such a loop before the bots play (`packages/pipeline/src/compile/open/closure.ts`), and the ladder can hand the item over when the stage begins.
 
 **Meaning for stored games.** The two simulation changes are read by every game, so they went through the replay gate: every stored game plays to the same result, and the western's finale, which stuck on the frozen wave, now finishes. The new error holds for a stored game only when it is checked again (a republish check or an edit); none of the fifteen published games trips it.
+
+## Wave 4 (16 December 2026): simulation version 3, balance windows by difficulty, a job's visual check
+
+**Shape: additive.** Nothing was renamed or removed. A stored game parses, builds and plays as before.
+
+- `spec.ts`: `SIM_VERSION` is now 3. Four named constants beside `SIM_BOSS_BODY`: `SIM_DRIVE_FLOOR` (3), `SIM_BOSS_CALM` (3), `SIM_STEP_VEHICLE` (3) and `SIM_DOOR_CLEAR` (4, one above the current version on purpose).
+- `tuning.ts`: `VEHICLE.minOverSprint` (1.5) and `VEHICLE.doorClear` (2) hold their real values; the version a game holds decides whether they are read. `FEEL.bossCalm` is gone from `@gen/sim` (it was a switch inside the simulation, not part of the contract). `BALANCE_WINDOW`, by difficulty: the time and health windows the balance pass aims a boss at, and the share of a run a region may take. The standard row is the window every game had before.
+- `api.ts`: `Job.visualCheck?: { ran: boolean; skipped?: "late" | "none" | "behind" | "model" }`, so a finished job can say whether its pictures were checked and, when not, why.
+- Outside `@gen/spec`: the evals record's metric definition gained an optional `judgedBy` (`packages/evals/src/record.ts`).
+
+**Meaning for stored games.** A stored game has `meta.sim` absent, 1 or 2 and plays by those rules: no floor on vehicle speed, the nearest thing takes the Interact press, and the boss rules it was proved with. A new game is compiled with `meta.sim: 3`. An edit keeps the version its game holds. A stored game moves to version 3 only through the named republish option, which proves it first; its note then says "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes", and only when the game has vehicles.
+
+**Why doorway parking waits.** Twenty stored study games were replayed at version 2 and at version 3 (`packages/pipeline/scripts/replay.ts --sim N`). No game that passes at 2 fails at 3. One game that fails at both also loses a stealth escort when its given vehicle parks clear of the doorway. A rule that can cost a mission does not ship until the cause is known, so its constant sits one version up and no game reads it.
+
+**A rollback of this part.** The Milestone 3 build knows versions 1 and 2. A game made at version 3 and played on that build has no speed floor and the old Interact rule: slower vehicles than the bots drove, which can make a timed drive harder than the one proved. As with version 2, a rollback after new games exist is a last resort, and the site goes back first.
+
+**The identity hashes of the default path.** Both compiled-spec hashes were re-recorded for the version number alone: with `meta.sim` removed the compiled specs give the first recorded values, and the prompt and schema hashes did not move.
+
+**The balance window and stored games.** `BALANCE_WINDOW.standard` equals the old constants, so a stored standard game balances as before. A stored relaxed or tough game is balanced against its own row the next time it is checked; the republish check never ships a harder number (`neverHarder`), and four re-targeted versions that failed verification in the difficulty stream's table are being traced before the release (`docs/feedback/streams/g-wave4.md`).

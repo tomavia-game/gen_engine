@@ -41,7 +41,7 @@ export const METRICS: MetricDef[] = [
   // Text.
   m("textIssuesBefore", "Text problems before", "count", "lower", "Plain-text check problems (no verb, too wordy, cryptic) in the models' game text before the text pass repaired it."),
   m("textIssuesAfter", "Text problems after", "count", "lower", "Plain-text check problems left after the text pass's rewrites and templates."),
-  { ...m("comprehensionPassed", "Comprehension passed", "share", "higher", "A small model's verdict, not a measurement: share of the text pass's comprehension checks that passed, where a small model reads the game's opening cold and answers three questions (the goal, the first step, the place). It is the pipeline's own check, not a blind judge; usually a first look and, after a repair, a second."), kind: "judged" },
+  { ...m("comprehensionPassed", "Comprehension passed", "share", "higher", "A small model's verdict, not a measurement: share of the text pass's comprehension checks that passed, where a small model reads the game's opening cold and answers three questions (the goal, the first step, the place). It is the pipeline's own check, not a blind judge; usually a first look and, after a repair, a second."), kind: "judged", judgedBy: "the line-up's own small model, inside the pipeline's text pass (not a blind judge)" },
 
   // Model calls.
   m("calls", "Model calls", "count", "none", "Text, vision and moderation calls the intake and the pipeline made, retries included."),

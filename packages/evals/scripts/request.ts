@@ -23,14 +23,15 @@ async function main() {
   const file = args.find((a) => !a.startsWith("--"));
   if (!file) throw new Error("usage: request.ts <request file> [--run]");
   const suites = Object.fromEntries((await loadAllSuites()).map((s) => [s.id, s.items.map((i) => i.id)]));
-  const { runs, errors } = parseRequest(readFileSync(path.resolve(file), "utf8"), { suites, subjects: SUBJECTS.map((s) => s.id) });
+  const { runs, jobs, errors } = parseRequest(readFileSync(path.resolve(file), "utf8"), { suites, subjects: SUBJECTS.map((s) => s.id) });
   for (const e of errors) say("error", `rejected ${e}`);
-  if (!runs.length) {
+  if (!runs.length && !jobs.length) {
     say("notice", "no run lines in the request file; nothing to do");
     process.exit(errors.length ? 1 : 0);
   }
   if (!args.includes("--run")) {
     for (const r of runs) console.log(`line ${r.line}: eval ${argsOf(r).join(" ")}`);
+    for (const j of jobs) console.log(`job ${j}`);
     process.exit(errors.length ? 1 : 0);
   }
   let failed = 0;
@@ -40,6 +41,15 @@ async function main() {
     if (res.status !== 0) {
       failed++;
       say("error", `line ${r.line} (${r.suite} ${r.subject}) exited with ${res.status ?? res.signal}`);
+    }
+  }
+  // Fixed jobs after the run lines: each is a set sequence in scripts/job.ts, started with its name only.
+  for (const j of jobs) {
+    say("notice", `job ${j}`);
+    const res = spawnSync("pnpm", ["--filter", "@gen/evals", "exec", "tsx", "scripts/job.ts", j], { cwd: REPO, stdio: "inherit", shell: false });
+    if (res.status !== 0) {
+      failed++;
+      say("error", `job ${j} exited with ${res.status ?? res.signal}`);
     }
   }
   process.exit(failed || errors.length ? 1 : 0);

@@ -113,8 +113,7 @@ describe("a boss after the waves", () => {
     return boss!;
   }
 
-  it("with bossCalm off and the old body rule, its touch hurts again right after the intro, before any attack has ended (review B1)", () => oldRule(() => {
-    expect(FEEL.bossCalm).toBe(false);
+  it("below simulation version 3 and under the old body rule, its touch hurts again right after the intro, before any attack has ended (review B1)", () => oldRule(() => {
     const g = setup();
     const boss = afterIntro(g);
     expect(boss.boss!.atk).toBe(-1);

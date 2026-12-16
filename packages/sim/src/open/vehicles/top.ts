@@ -3,7 +3,7 @@
  * a vehicle that drives on land tops out at least VEHICLE.minOverSprint times the game's sprint speed.
  * Pure and spec-only; stats.ts applies it to the player's vehicle.
  */
-import { TOP, VEHICLE, type GameSpec, type Vehicle } from "@gen/spec";
+import { SIM_DRIVE_FLOOR, TOP, VEHICLE, type GameSpec, type Vehicle } from "@gen/spec";
 
 const tier = <T>(table: readonly T[], t: number): T => table[Math.max(1, Math.min(5, Math.round(t))) - 1]!;
 
@@ -23,6 +23,8 @@ export function sprintSpeed(spec: GameSpec): number {
 
 /** The least top speed a vehicle of `kind` has in this game: 0 for boats. */
 export function driveFloor(spec: GameSpec, kind: string): number {
+  // A rule of simulation version 3: a game stored before it has no floor, as it was verified.
+  if (((spec.meta as GameSpec["meta"] | undefined)?.sim ?? 1) < SIM_DRIVE_FLOOR) return 0;
   return kind === "boat" ? 0 : VEHICLE.minOverSprint * sprintSpeed(spec);
 }
 

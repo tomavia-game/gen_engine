@@ -302,3 +302,49 @@ export function abilityLines(authored: Spec, spec: Spec): string[] {
   const now = asked(spec);
   return [...asked(authored)].filter((a) => !now.has(a)).map((a) => `The ${words(a)} no longer opens any way: every place it led to is open from the start.`);
 }
+
+/* ------------------------------------------------------------ balance after the playtests */
+
+/** A multiplier closer to 1 than this is not worth a line. */
+const BALANCE_TOLD = 0.08;
+
+/**
+ * What auto-balance changed after the playtests (issue #48, round C: enemies hitting a quarter harder were
+ * never told, and four of their hits ended a player's life). The spec does not show it: the multipliers
+ * live beside it (`VerifyReport.balance`, `<enemy or boss id>.damage|hp|minions`) and the game applies
+ * them when it runs. One line per direction and stat, naming who, by about how much and why.
+ */
+export function balanceLines(spec: Spec, balance: Record<string, number> | undefined): string[] {
+  type Group = { names: string[]; by: number };
+  const groups = new Map<string, Group>();
+  for (const [key, m] of Object.entries(balance ?? {})) {
+    const dot = key.lastIndexOf(".");
+    if (dot < 1 || typeof m !== "number" || !Number.isFinite(m) || Math.abs(m - 1) < BALANCE_TOLD) continue;
+    const id = key.slice(0, dot);
+    const stat = key.slice(dot + 1);
+    if (stat !== "damage" && stat !== "hp" && stat !== "minions") continue;
+    const who = spec.bosses.find((b) => b.id === id) ?? spec.enemies.find((e) => e.id === id);
+    if (!who) continue;
+    const g = groups.get(`${stat}:${m > 1 ? "up" : "down"}`) ?? { names: [], by: 0 };
+    g.names.push(q(who.name));
+    g.by = Math.max(g.by, Math.abs(m - 1));
+    groups.set(`${stat}:${m > 1 ? "up" : "down"}`, g);
+  }
+  // "about a quarter", "about half": a creator reads a size, not a multiplier.
+  const size = (by: number) => (by < 0.15 ? "a little" : by < 0.2 ? "about a sixth" : by < 0.3 ? "about a quarter" : by < 0.42 ? "about a third" : by < 0.65 ? "about half" : "much");
+  const PHRASE: Record<string, (one: boolean, by: string) => string> = {
+    "damage:up": (one, by) => `${one ? "hits" : "hit"} harder than written (${by} more damage each hit): the playtest found ${one ? "it" : "them"} too easy for the difficulty you chose`,
+    "damage:down": (one, by) => `${one ? "hits" : "hit"} softer than written (${by} less damage each hit): the playtest found ${one ? "it" : "them"} too hard for the difficulty you chose`,
+    "hp:up": (one, by) => `${one ? "takes" : "take"} more hits to beat than written (${by} more health): the playtest found ${one ? "it" : "them"} too easy for the difficulty you chose`,
+    "hp:down": (one, by) => `${one ? "takes" : "take"} fewer hits to beat than written (${by} less health): the playtest found ${one ? "it" : "them"} too hard for the difficulty you chose`,
+    "minions:up": (one) => `${one ? "calls" : "call"} more helpers into the fight than written: the playtest found ${one ? "it" : "them"} too easy for the difficulty you chose`,
+    "minions:down": (one) => `${one ? "calls" : "call"} fewer helpers into the fight than written: the playtest found ${one ? "it" : "them"} too hard for the difficulty you chose`,
+  };
+  const out: string[] = [];
+  for (const key of ["damage:up", "damage:down", "hp:up", "hp:down", "minions:up", "minions:down"]) {
+    const g = groups.get(key);
+    if (g) out.push(`${list(g.names)} ${PHRASE[key]!(g.names.length === 1, size(g.by))}.`);
+  }
+  return out;
+}
+

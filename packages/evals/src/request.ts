@@ -3,6 +3,10 @@
  *
  *   <suite> <model or line-up> [--reps N] [--items a,b]
  *
+ * or one of the fixed jobs (`JOBS`), each a set sequence of commands with no arguments of its own,
+ *
+ *   @job <name>
+ *
  * with `#` comments and blank lines ignored. Each line becomes an argument list for the eval
  * command; it is checked word by word against the known suites, subjects and item ids, and
  * anything else is rejected, because the line comes from a pushed file and ends up on a command
@@ -25,10 +29,19 @@ export interface Known {
 }
 
 export const MAX_REPS = 5;
+
+/**
+ * Fixed jobs a request may name with "@job <name>" (scripts/job.ts runs them; nothing of the line reaches a command):
+ * gold-second: the match gold set's second labeller on the slots of the newest list in evals/gold-relabel/.
+ * refs-all: the references measurement's library pass and, when a card has an ok human verdict, its `all` arm.
+ */
+export const JOBS = ["gold-second", "refs-all"] as const;
+export type JobName = (typeof JOBS)[number];
 const WORD = /^[a-z0-9][a-z0-9.-]*$/;
 
-export function parseRequest(text: string, known: Known): { runs: RunLine[]; errors: string[] } {
+export function parseRequest(text: string, known: Known): { runs: RunLine[]; jobs: JobName[]; errors: string[] } {
   const runs: RunLine[] = [];
+  const jobs: JobName[] = [];
   const errors: string[] = [];
   text.split("\n").forEach((raw, i) => {
     const n = i + 1;
@@ -37,6 +50,12 @@ export function parseRequest(text: string, known: Known): { runs: RunLine[]; err
     // "@branch <name>" says which branch the request is for; the workflow reads it, and it is not a run.
     if (/^@branch\s+\S+$/.test(line)) return;
     const bad = (why: string) => void errors.push(`line ${n}: ${why}`);
+    const job = /^@job\s+(\S+)$/.exec(line)?.[1];
+    if (job !== undefined) {
+      if (!(JOBS as readonly string[]).includes(job)) return bad(`unknown job "${job.slice(0, 40)}"; known: ${JOBS.join(", ")}`);
+      if (!jobs.includes(job as JobName)) jobs.push(job as JobName);
+      return;
+    }
     const words = line.split(/\s+/);
     // Every word is plain lower-case text, a flag, or a number list: no quotes, semicolons, pipes or dollar signs.
     const odd = words.find((w) => !WORD.test(w) && !/^--(reps|items)$/.test(w) && !/^[a-z0-9-]+(,[a-z0-9-]+)*$/.test(w));
@@ -63,7 +82,7 @@ export function parseRequest(text: string, known: Known): { runs: RunLine[]; err
     }
     runs.push(run);
   });
-  return { runs, errors };
+  return { runs, jobs, errors };
 }
 
 /** The eval command's arguments for one run line (after `eval`). */
