@@ -76,10 +76,15 @@ describe("code fixes", () => {
     expect(out.phases.map((p) => p.untilHpPct)).toEqual([67, 33, 0]);
   });
 
-  it("simplifies a stubborn region and opens its soft gates", () => {
+  it("simplifies a stubborn region and opens its soft gates, keeping key and ability gates (#243)", () => {
     const out = regionFix(["pinewood", "frozen_stair"]).apply(side).spec;
-    expect(out.regions[0]!.connections[0]!.gate).toBeUndefined();
+    // Pinewood's way to the Frozen Stair needs the dash: a flat stage still builds the dash's gap, so it stays.
+    expect(out.regions[0]!.connections[0]!.gate?.kind).toBe("ability");
     expect(out.regions[1]!.connections[0]!.gate?.kind).toBe("key");
+    // A soft gate (a flag) still opens.
+    const s = JSON.parse(JSON.stringify(side));
+    s.regions[0].connections[0].gate = { kind: "flag", ref: "met_tamsin", n: 1 };
+    expect(regionFix(["pinewood"]).apply(s).spec.regions[0]!.connections[0]!.gate).toBeUndefined();
   });
 
   it("last resort keeps the main path and opens every gate", () => {

@@ -292,8 +292,11 @@ export function regionFix(ids: string[]): Fix {
         if (r.layout === "side_hub" || r.layout === "side_vertical") r.layout = "side_linear";
         const before = r.beats.length;
         r.beats = r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref);
-        for (const c of r.connections) if (c.gate && c.gate.kind !== "key" && c.gate.kind !== "boss") delete c.gate;
-        for (const other of s.regions) for (const c of other.connections) if (c.to === r.id && c.gate && c.gate.kind !== "key" && c.gate.kind !== "boss") delete c.gate;
+        // Key, boss and ability gates stay: a flat stage still builds an ability's obstacle (worldgen side/linear.ts
+        // exitGateFor, side/obstacles.ts abilityObstacle), and an ability gate is what an abilities game is (#243).
+        const soft = (g: { kind: string } | undefined) => !!g && g.kind !== "key" && g.kind !== "boss" && g.kind !== "ability";
+        for (const c of r.connections) if (soft(c.gate)) delete c.gate;
+        for (const other of s.regions) for (const c of other.connections) if (c.to === r.id && soft(c.gate)) delete c.gate;
         changes.push(`region ${r.id}: ${r.layout}, ${before - r.beats.length} optional beats dropped, soft gates opened`);
       }
       return { spec: finish(s), changes };
