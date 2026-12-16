@@ -66,8 +66,8 @@ describe("jobNotes", () => {
   it("caps a group, summing up the rest when the source can", () => {
     const many = Array.from({ length: NOTE_GROUP_CAP + 3 }, (_, i) => `Line ${i + 1}.`);
     const [changes, reuse] = jobNotes(job({ changes: many, reuse: { lines: many, games: 1, art: 0, sprites: 0, combinations: 0 } }));
-    expect(changes!.lines).toHaveLength(NOTE_GROUP_CAP);
-    expect(changes!.lines.at(-1)).toBe("And 4 more changes like these.");
+    // What the build changed is never capped or summed up: every cut is listed (issue #48).
+    expect(changes!.lines).toEqual(many);
     expect(reuse!.lines).toEqual(many.slice(0, NOTE_GROUP_CAP));
   });
 
@@ -82,9 +82,10 @@ describe("jobNotes", () => {
       }),
     );
     const total = groups.reduce((n, g) => n + g.lines.length, 0);
+    // The build's changes are all shown (they are outside the caps); the later groups share what is left of the total.
     expect(total).toBe(NOTE_TOTAL_CAP);
-    expect(groups.map((g) => g.id)).toEqual(["changes", "revision", "reuse"]);
-    expect(groups.map((g) => g.lines.length)).toEqual([NOTE_GROUP_CAP, NOTE_GROUP_CAP, NOTE_TOTAL_CAP - 2 * NOTE_GROUP_CAP]);
+    expect(groups.map((g) => g.id)).toEqual(["changes", "revision"]);
+    expect(groups.map((g) => g.lines.length)).toEqual([10, NOTE_GROUP_CAP]);
   });
 
   it("shows a revision's changes only once it is published", () => {

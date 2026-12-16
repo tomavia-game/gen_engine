@@ -226,8 +226,11 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     lead: "The game differs from what you asked for in these ways:",
     tone: "changed",
     reads: "job.changes",
-    more: (n) => `And ${n} more change${n === 1 ? "" : "s"} like these.`,
-    from: (job) => job.changes,
+    // Every line is shown (issue #48): each one is something the creator asked for or was shown and did not
+    // get, and "and 3 more like these" hid exactly the cuts they had to find out in play. The build caps its
+    // own list (pipeline stages/changes.ts), so this cannot run away.
+    must: (job) => job.changes ?? [],
+    from: () => undefined,
   },
   {
     id: "revision",

@@ -109,11 +109,9 @@ describe("what the build changed (#3)", () => {
     expect(buildChanges({ status: "done" })).toEqual([]);
     expect(buildChanges({ status: "done", changes: ["  ", cut[0]!, cut[0]!] })).toEqual([cut[0]]);
   });
-  it("sums up a long list in one last line", () => {
+  it("lists every change of a long list: none is hidden behind a summing-up line (issue #48)", () => {
     const many = Array.from({ length: CHANGES_SHOWN + 3 }, (_, i) => `Change ${i + 1}.`);
-    const shown = buildChanges({ status: "done", changes: many });
-    expect(shown).toHaveLength(CHANGES_SHOWN + 1);
-    expect(shown.at(-1)).toBe("And 3 more changes like these.");
+    expect(buildChanges({ status: "done", changes: many })).toEqual(many);
   });
   it("opens the game by itself only when nothing was cut, so the creator reads what changed", () => {
     expect(opensGameItself({ status: "done", gameId: "g1" })).toBe(true);
