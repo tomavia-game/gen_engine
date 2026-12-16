@@ -97,7 +97,11 @@ export function judgeLook(spec: GameSpec, need: SlotNeed, look: SpriteLook): str
   if (look.figures === "several" && oneBody(need)) return "the picture shows several things where the slot is one figure";
   const name = need.key.startsWith("item:") ? spec.items.find((i) => `item:${i.id}` === need.key)?.name ?? "" : need.key.startsWith("weapon:") ? spec.weapons.find((w) => `weapon:${w.id}` === need.key)?.name ?? "" : "";
   const seen = seenAsset(look, need);
-  const wrong = wrongKindBy(need, seen, kindContext(spec), name);
+  // The description named no body and no kind of object the vocabulary has (object "other"): the judge has seen
+  // something it has no word for, which is no evidence that it is the wrong kind (round C: a heart-shaped shell
+  // was thrown away as "a shell drawn by Thing"). Only the limb rule below still speaks.
+  const unnamed = seen.name === "Thing";
+  const wrong = unnamed ? undefined : wrongKindBy(need, seen, kindContext(spec), name);
   // Law, setting and one look read catalogue roles and tags a description does not carry: only the kind counts here.
   if (wrong && (wrong.by === "picker" || wrong.by === "lexicon")) return wrong.why;
   // An object (the picker reads a kind of thing and no body) drawn with arms or legs its look does not name: the

@@ -40,6 +40,7 @@ import { parkOnLeave, parkedFate } from "./open/park";
 import { CameraRig } from "./open/rig";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
+import { orderBodies, setHudView } from "./open/flesh/labelFit";
 import { itemArt } from "../assets/placeholders";
 
 interface AreaScene {
@@ -566,6 +567,8 @@ export class Renderer3D implements Renderer {
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
     this.cam.update(dt, pp.x, pp.y, pe?.vx ?? 0, pe?.vy ?? 0, bounds, locked);
+    // #193: bodies draw after the world's signs, which write their depth (flesh/labelFit.ts BODY_GROUP_ORDER).
+    if (open) orderBodies(this.entities.group);
     if (open) {
       open.finish(state, dt);
       this.scene.background = open.fogObj.color;
@@ -625,7 +628,7 @@ export class Renderer3D implements Renderer {
   /** First-person hands: built on first use, lit like the world, hidden in other modes. */
   private updateHands(state: SimState, events: readonly SimEvent[], mode: CameraMode, vx: number, vy: number, dt: number): void {
     if (mode !== "first" || !this.cur || !this.spec.open) return;
-    if (!this.vm) this.vm = new ViewModel(this.spec, this.cur.ctx.palette, (id) => this.handArt(id));
+    if (!this.vm) this.vm = new ViewModel(this.spec, this.cur.ctx.palette, (id) => this.handArt(id), (ref) => this.mountArt(ref));
     const L = this.lighting;
     this.vm.setLight(L.hemi.color, L.hemi.groundColor, L.hemi.intensity, L.key.color, L.key.intensity);
     this.vm.resize(this.cam.cam.aspect, 60);
@@ -643,6 +646,19 @@ export class Renderer3D implements Renderer {
     const v = this.lib.visual(key, `ph:${key}`, () => itemArt(id, 0xffffff));
     if (v.placeholder) return null;
     const f = this.tex.frames(v, key).idle?.[0];
+    return f ? { tex: f.tex, uv: f.uv, w: f.w, h: f.h } : null;
+  }
+
+  /**
+   * #239: a mount's rear-facing frame (its directional art's "away" view, `frames.dir[4]`) for the
+   * rider's view over its neck; null for a mount without directional art or before it has loaded.
+   */
+  private mountArt(ref: string): { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null {
+    const key = `vehicle:${ref}`;
+    if (!this.lib.has(key)) return null;
+    const v = this.lib.visual(key, `ph:mountview:${ref}`, () => itemArt(ref, 0xffffff));
+    if (v.placeholder || (v.frames.dir?.length ?? 0) < 5) return null;
+    const f = this.tex.frames(v, key).dir?.[4];
     return f ? { tex: f.tex, uv: f.uv, w: f.w, h: f.h } : null;
   }
 
@@ -667,6 +683,8 @@ export class Renderer3D implements Renderer {
     this.r.setPixelRatio(this.dpr);
     this.r.setSize(this.cssW, this.cssH, false);
     this.cam.resize(this.cssW, this.cssH);
+    // #193: world labels keep clear of the HUD's panels, sized from the play area in CSS px.
+    setHudView(this.cssW, this.cssH);
     if (this.cur) this.applyAtmosphere(this.cur.ctx);
     this.post.resize(Math.round(this.cssW * this.dpr), Math.round(this.cssH * this.dpr));
   }

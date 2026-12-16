@@ -1,0 +1,1565 @@
+diff --git a/packages/runtime/dev/strip.ts b/packages/runtime/dev/strip.ts
+index 24842b0a..6f9a2a8a 100644
+--- a/packages/runtime/dev/strip.ts
++++ b/packages/runtime/dev/strip.ts
+@@ -5,15 +5,16 @@
+  * blast, the husk and its removal are the sim's own, with the sim's own `destruct` events.
+  *
+  *   bundle=<path under dev/>   veh=<vehicle id>   camera=overhead|chase|first   quality=low|high
+- *   hour=<0..24>   dist=<tiles from the player>   spot=any|dark|lamp (dark: away from every street
+- *   lamp's light; lamp: in the pool of light under one; the player is moved next to the spot)
++ *   hour=<0..24>   dist=<tiles from the player>   spot=any|dark|lamp|lampold (dark: away from every street
++ *   lamp's light; lamp: in the pool of light under one, the car's whole body clear of solids and of the post;
++ *   lampold: the pool's middle as picked before, for the record of why that husk moved; the player is moved next to the spot)
+  *   r2d=1   the 2D fallback renderer (Renderer2D) instead: no camera to turn, no lamps to look for (spot=any),
+  *           no pair (the script takes the car's mask against `ground()`, the canvas before the car was spawned)
+  *
+  * window.__strip = { hit(stage), blast(maxFrames, after), advance(steps, every), run(n), freeze(on),
+  *   shot(), pair(), screen(), info(), near() }. Images are the whole canvas as RGBA base64 copied right after a render.
+  */
+-import { NO_INPUT, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent } from "@gen/spec";
++import { NO_INPUT, VEHICLE, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent } from "@gen/spec";
+ import type { Game } from "@gen/sim";
+ import { damageVehicle, spawnVehicle } from "@gen/sim/open/vehicles/index";
+ import { Renderer3D } from "../src/render3d";
+@@ -88,11 +89,55 @@ async function main(): Promise<void> {
+   const d0 = num("dist", over ? 5 : camera === "first" ? 6.5 : 6);
+   let pe = player();
+   let at: { x: number; y: number } | null = null;
++  let lampPost: { x: number; y: number } | null = null;
+   const lightAt = (x: number, y: number) => lamps().reduce((m, l) => Math.max(m, 1 - Math.hypot(l.x - l.r * 0.45 - x, l.y - y) / (l.r * 1.5)), 0);
+-  if (spot === "lamp") {
++  // The car's whole body must be clear of solids (a lamp post, a wall, a parked prop) and of the post itself,
++  // or the sim shoves it out after the spawn and the husk is measured where it is not (docs/feedback/streams/
++  // b-visuals/strip/README.md, "the husk is not where it blew up"). `carClear` samples a disc of the car's
++  // half length plus a margin on a 0.3-tile grid with the sim's own solid test.
++  const kindSize = VEHICLE.kind.car;
++  const reach = Math.max(kindSize.w, kindSize.h) / 2 + 0.6;
++  const carClear = (x: number, y: number) => {
++    for (let i = -reach; i <= reach + 1e-6; i += 0.3)
++      for (let j = -reach; j <= reach + 1e-6; j += 0.3) if (i * i + j * j <= reach * reach && sim.solidAt(x + i, y + j)) return false;
++    return true;
++  };
++  // Off the carriageway: traffic shoves a husk that lies in its lane (the earlier lamp spot's husk was rammed by a passing
++  // sedan 11 s after the blast and pushed 3.3 tiles; a day spot's at 34 s, 1.5 tiles), so the car's centre stays
++  // `kerb` tiles beyond the edge of every street and avenue the sim's traffic drives.
++  const roads = (sim as unknown as { area: { open?: { roads: { nodes: { x: number; y: number }[]; edges: { a: number; b: number; kind: string; w: number }[] } } } }).area.open?.roads;
++  const kerb = 1.2;
++  const offRoad = (x: number, y: number) => {
++    for (const e of roads?.edges ?? []) {
++      if (e.kind !== "street" && e.kind !== "avenue") continue;
++      const p = roads!.nodes[e.a], q = roads!.nodes[e.b];
++      if (!p || !q) continue;
++      const vx = q.x - p.x, vy = q.y - p.y, t = Math.max(0, Math.min(1, ((x - p.x) * vx + (y - p.y) * vy) / Math.max(1e-6, vx * vx + vy * vy)));
++      if (Math.hypot(x - p.x - vx * t, y - p.y - vy * t) < e.w / 2 + kerb) return false;
++    }
++    return true;
++  };
++  if (spot === "lampold") {
++    // The spot this harness picked before (kept to show why its husk moved): the pool's middle, its square clear only.
+     const ls = lamps().filter((l) => clear(l.x - l.r * 0.45, l.y)).sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y));
+     const l = ls[0];
+-    if (l) at = { x: l.x - l.r * 0.45, y: l.y };
++    if (l) (at = { x: l.x - l.r * 0.45, y: l.y }), (lampPost = { x: l.x, y: l.y });
++  }
++  if (spot === "lamp") {
++    const ls = lamps().sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y));
++    search: for (const l of ls) {
++      // In the pool OpenWorld3D draws (0.45 r beside the post), nearest its middle first, never within the car's reach of the post.
++      const cx = l.x - l.r * 0.45;
++      for (const rad of [0, 0.5, 1, 1.5, 2, 2.5, 3])
++        for (let k = 0; k < (rad ? 16 : 1); k++) {
++          const a = (k * Math.PI) / 8;
++          const c = { x: cx + Math.cos(a) * rad, y: l.y + Math.sin(a) * rad };
++          if (Math.hypot(c.x - l.x, c.y - l.y) < reach + 0.4 || lightAt(c.x, c.y) < 0.5 || !carClear(c.x, c.y) || !clear(c.x, c.y) || !offRoad(c.x, c.y)) continue;
++          at = c;
++          lampPost = { x: l.x, y: l.y };
++          break search;
++        }
++    }
+   }
+   if (!at) {
+     // The nearest clear spot; `dark`: the least lit clear spot within about 25 tiles (a lit city has few unlit ones).
+@@ -101,7 +146,7 @@ async function main(): Promise<void> {
+       for (let k = 0; k < 16; k++) {
+         const a = (k * Math.PI) / 8;
+         const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
+-        if (!clear(c.x, c.y)) continue;
++        if (!clear(c.x, c.y) || !offRoad(c.x, c.y)) continue;
+         const score = spot === "dark" ? lightAt(c.x, c.y) * 100 + rad * 0.01 : rad;
+         if (score < best) (best = score), (at = c);
+       }
+@@ -165,6 +210,20 @@ async function main(): Promise<void> {
+     return { w: cv.width, h: cv.height, data: btoa(bin) };
+   };
+   const mine = (e: SimEvent) => e.t === "destruct" && e.id === v.id;
++  /** Where the sim had the car when it fired its "wreck" (the blast point), and every move of the car after it. */
++  let blastAt: { x: number; y: number } | null = null;
++  const moves: { s: number; x: number; y: number; vx: number; vy: number; near: { id: number; ref: string; kind: string; d: number; speed: number }[] }[] = [];
++  let lastPos = { x: v.x, y: v.y };
++  let simS = 0;
++  const track = () => {
++    simS += 1 / 60;
++    if (!blastAt || Math.hypot(v.x - lastPos.x, v.y - lastPos.y) < 0.02) return;
++    lastPos = { x: v.x, y: v.y };
++    if (moves.length >= 60) return;
++    const near = sim.state.entities.filter((e) => e.id !== v.id && Math.hypot(e.x - v.x, e.y - v.y) < 3.5).map((e) => ({ id: e.id, ref: e.ref, kind: e.kind, d: +Math.hypot(e.x - v.x, e.y - v.y).toFixed(2), speed: +Math.hypot(e.vx, e.vy).toFixed(2) }));
++    moves.push({ s: +simS.toFixed(2), x: +v.x.toFixed(2), y: +v.y.toFixed(2), vx: +v.vx.toFixed(2), vy: +v.vy.toFixed(2), near });
++  };
++  const veh3 = (open as unknown as { vehicles: { showDebris: boolean } }).vehicles;
+   window.__strip = {
+     /** The sim's damage, down to a stage's share of hp (dented 0.5, smoking 0.2, burning 0); the destruct events it fired. */
+     hit: ((stage: "dented" | "smoking" | "burning") => {
+@@ -186,17 +245,23 @@ async function main(): Promise<void> {
+         const d = ev.find((e) => mine(e) && (e as { stage: string }).stage === "wreck");
+         if (!d) continue;
+         const ex = ev.find((e) => e.t === "explosion" && (e as { source?: number }).source === v.id);
++        blastAt = { x: v.x, y: v.y };
++        lastPos = { ...blastAt };
++        simS = 0;
+         const shots = [copy()];
+         for (let k = 0; k < after; k++) {
+           frame();
++          track();
+           shots.push(copy());
+         }
+         frozen = true;
+-        return { frame: i, tick: sim.state.tick, event: d, explosion: !!ex, shots };
++        return { frame: i, tick: sim.state.tick, event: d, explosion: !!ex, at: blastAt, shots };
+       }
+       frozen = true;
+       return null;
+     }) as never,
++    /** Where the husk is now against the blast point (tiles), and every move the sim made of it since, with what was near. */
++    where: (() => ({ x: v.x, y: v.y, blast: blastAt, d: blastAt ? +Math.hypot(v.x - blastAt.x, v.y - blastAt.y).toFixed(3) : null, moves, lampPost, solidAtSpawn: carClear(v.x, v.y) ? "clear" : "touches a solid" })) as never,
+     /** The sim advanced `steps` ticks (1/60 s each), the renderer drawn every `every` of them with their time and events; this car's destruct events on the way, with the seconds into the advance. */
+     advance: ((steps: number, every: number) => {
+       frozen = false;
+@@ -204,6 +269,7 @@ async function main(): Promise<void> {
+       const got: { stage: string; s: number }[] = [];
+       for (let i = 1; i <= steps; i++) {
+         sim.step(NO_INPUT);
++        track();
+         const e = sim.drainEvents();
+         seen.push(...e);
+         ev.push(...e);
+@@ -222,6 +288,23 @@ async function main(): Promise<void> {
+     freeze: ((on: boolean) => {
+       frozen = on;
+     }) as never,
++    /**
++     * The husk's body alone against the same instant without the vehicle layer (dt 0), debris hidden when the
++     * layer draws any (`Vehicles3.showDebris`), for the outline measure: the debris lies outside the body.
++     */
++    body: (() => {
++      const had = veh3.showDebris;
++      veh3.showDebris = false;
++      r.frame(state(), [], 1, 0);
++      const a = copy();
++      cards.visible = false;
++      r.frame(state(), [], 1, 0);
++      const b = copy();
++      cards.visible = true;
++      veh3.showDebris = had;
++      r.frame(state(), [], 1, 0);
++      return { with: a, without: b };
++    }) as never,
+     /** One frame (frozen: the world holds still, the renderer's effects run on), then the canvas. */
+     shot: (() => {
+       frame();
+@@ -250,6 +333,8 @@ async function main(): Promise<void> {
+       veh: ref, kind: spec.vehicles?.find((d) => d.id === ref)?.kind, id: v.id, at: { x: v.x, y: v.y }, heading, hp: v.hp, maxHp: v.maxHp, alive: v.alive && !v.gone,
+       inSim: !!sim.byId.get(v.id), hour: sim.state.open?.clock?.hour, spot, light: +lightAt(v.x, v.y).toFixed(2), lampsLoaded: lamps().length,
+       calls: r.info.calls, tick: sim.state.tick,
++      // The charred bake as the renderer did it (assets/derive.ts CharStats): its work time, the longest slice one frame paid.
++      bake: { ...(r as unknown as { tex: { charStats: object } }).tex.charStats },
+     })) as never,
+     /** What else is at the car (scripts/wreck-strip.mjs --husk30): vehicles and other entities within 6 tiles, the car's own view, the lamps within 8. */
+     near: (() => {
+@@ -326,6 +411,20 @@ async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasEleme
+   sim.syncViews();
+   for (let i = 0; i < 30; i++) frame();
+   const mine = (e: SimEvent) => e.t === "destruct" && e.id === v.id;
++  /** Where the sim had the car when it fired its "wreck" (the blast point), and every move of the car after it. */
++  let blastAt: { x: number; y: number } | null = null;
++  const moves: { s: number; x: number; y: number; vx: number; vy: number; near: { id: number; ref: string; kind: string; d: number; speed: number }[] }[] = [];
++  let lastPos = { x: v.x, y: v.y };
++  let simS = 0;
++  const track = () => {
++    simS += 1 / 60;
++    if (!blastAt || Math.hypot(v.x - lastPos.x, v.y - lastPos.y) < 0.02) return;
++    lastPos = { x: v.x, y: v.y };
++    if (moves.length >= 60) return;
++    const near = sim.state.entities.filter((e) => e.id !== v.id && Math.hypot(e.x - v.x, e.y - v.y) < 3.5).map((e) => ({ id: e.id, ref: e.ref, kind: e.kind, d: +Math.hypot(e.x - v.x, e.y - v.y).toFixed(2), speed: +Math.hypot(e.vx, e.vy).toFixed(2) }));
++    moves.push({ s: +simS.toFixed(2), x: +v.x.toFixed(2), y: +v.y.toFixed(2), vx: +v.vx.toFixed(2), vy: +v.vy.toFixed(2), near });
++  };
++  const veh3 = (open as unknown as { vehicles: { showDebris: boolean } }).vehicles;
+   window.__strip = {
+     hit: ((stage: "dented" | "smoking" | "burning") => {
+       const share = stage === "dented" ? 0.5 : stage === "smoking" ? 0.2 : 0;
+diff --git a/packages/runtime/scripts/strip-metrics.d.mts b/packages/runtime/scripts/strip-metrics.d.mts
+index aa553607..ab93b340 100644
+--- a/packages/runtime/scripts/strip-metrics.d.mts
++++ b/packages/runtime/scripts/strip-metrics.d.mts
+@@ -2,3 +2,7 @@ import type { Img } from "./pixels.d.mts";
+ export function ringAround(mask: Uint8Array, w: number, h: number, pad?: number): Uint8Array;
+ export function contrastIn(img: Img, mask: Uint8Array, ring: Uint8Array): { body: number; ground: number; contrast: number; px: number };
+ export function lumaQuantileDiff(img: Img, bg: Img, region: Uint8Array): { mean: number; p90: number };
++export function solidShape(mask: Uint8Array, w: number, h: number): Uint8Array;
++export function edgeBands(mask: Uint8Array, w: number, h: number, px?: number): { inside: Uint8Array; outside: Uint8Array };
++export function edgeContrast(img: Img, mask: Uint8Array, w: number, h: number, px?: number): { inside: number; outside: number; contrast: number; px: number };
++export function diffInside(a: Img, b: Img, mask: Uint8Array): { luma: number; rgb: number; px: number };
+diff --git a/packages/runtime/scripts/strip-metrics.mjs b/packages/runtime/scripts/strip-metrics.mjs
+index 585eecc0..c2eff985 100644
+--- a/packages/runtime/scripts/strip-metrics.mjs
++++ b/packages/runtime/scripts/strip-metrics.mjs
+@@ -47,3 +47,103 @@ export function lumaQuantileDiff(img, bg, region) {
+   const mean = ds.reduce((t, v) => t + v, 0) / ds.length;
+   return { mean: +mean.toFixed(1), p90: +ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.9))].toFixed(1) };
+ }
++
++/**
++ * A shape mask cleaned to one solid body: its largest 8-connected part, with the holes inside it filled (a
++ * husk's pixels that happen to match the ground behind them would otherwise count as outline).
++ */
++export function solidShape(mask, w, h) {
++  const lab = new Int32Array(mask.length).fill(-1);
++  let best = -1, bestN = 0, n = 0;
++  const stack = [];
++  for (let p = 0; p < mask.length; p++) {
++    if (!mask[p] || lab[p] >= 0) continue;
++    let c = 0;
++    lab[p] = n;
++    stack.push(p);
++    while (stack.length) {
++      const q = stack.pop();
++      c++;
++      const x = q % w, y = (q - x) / w;
++      for (let dy = -1; dy <= 1; dy++)
++        for (let dx = -1; dx <= 1; dx++) {
++          const X = x + dx, Y = y + dy;
++          if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
++          const r = Y * w + X;
++          if (mask[r] && lab[r] < 0) (lab[r] = n), stack.push(r);
++        }
++    }
++    if (c > bestN) (bestN = c), (best = n);
++    n++;
++  }
++  const out = new Uint8Array(mask.length);
++  if (best < 0) return out;
++  // Outside: flood from the border over everything that is not the kept part; the rest is the solid shape.
++  const outside = new Uint8Array(mask.length);
++  for (let x = 0; x < w; x++) for (const y of [0, h - 1]) if (lab[y * w + x] !== best && !outside[y * w + x]) (outside[y * w + x] = 1), stack.push(y * w + x);
++  for (let y = 0; y < h; y++) for (const x of [0, w - 1]) if (lab[y * w + x] !== best && !outside[y * w + x]) (outside[y * w + x] = 1), stack.push(y * w + x);
++  while (stack.length) {
++    const q = stack.pop();
++    const x = q % w, y = (q - x) / w;
++    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
++      const X = x + dx, Y = y + dy;
++      if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
++      const r = Y * w + X;
++      if (!outside[r] && lab[r] !== best) (outside[r] = 1), stack.push(r);
++    }
++  }
++  for (let p = 0; p < out.length; p++) out[p] = outside[p] ? 0 : 1;
++  return out;
++}
++
++/** The bands either side of a mask's outline: mask pixels within `px` of the outside, and outside pixels within `px` of the mask (square distance). */
++export function edgeBands(mask, w, h, px = 2) {
++  const inside = new Uint8Array(mask.length), outside = new Uint8Array(mask.length);
++  for (let y = 0; y < h; y++)
++    for (let x = 0; x < w; x++) {
++      const p = y * w + x;
++      let other = false;
++      for (let dy = -px; dy <= px && !other; dy++)
++        for (let dx = -px; dx <= px; dx++) {
++          const X = x + dx, Y = y + dy;
++          // Off the image counts as outside for a mask pixel, never as mask for an outside one.
++          const m = X >= 0 && Y >= 0 && X < w && Y < h ? mask[Y * w + X] : 0;
++          if (m !== mask[p]) {
++            other = true;
++            break;
++          }
++        }
++      if (other) (mask[p] ? inside : outside)[p] = 1;
++    }
++  return { inside, outside };
++}
++
++/**
++ * Contrast across a shape's outline: mean luminance (0 to 255) in the band `px` wide just inside it and in the band
++ * just outside it, and their absolute difference (how crisply the outline stands from the ground at its edge).
++ */
++export function edgeContrast(img, mask, w, h, px = 2) {
++  const d = bytes(img);
++  const { inside, outside } = edgeBands(mask, w, h, px);
++  let a = 0, na = 0, b = 0, nb = 0;
++  for (let p = 0; p < mask.length; p++) {
++    if (inside[p]) (a += lumAt(d, p * 4)), na++;
++    else if (outside[p]) (b += lumAt(d, p * 4)), nb++;
++  }
++  const i = na ? a / na : 0, o = nb ? b / nb : 0;
++  return { inside: +i.toFixed(1), outside: +o.toFixed(1), contrast: +Math.abs(i - o).toFixed(1), px: na };
++}
++
++/** How far two images differ inside a mask: mean absolute luminance difference and mean summed RGB difference (0 to 765). */
++export function diffInside(a, b, mask) {
++  const x = bytes(a), y = bytes(b);
++  let l = 0, c = 0, n = 0;
++  for (let p = 0; p < mask.length; p++) {
++    if (!mask[p]) continue;
++    const i = p * 4;
++    l += Math.abs(lumAt(x, i) - lumAt(y, i));
++    c += Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]);
++    n++;
++  }
++  return { luma: n ? +(l / n).toFixed(1) : 0, rgb: n ? +(c / n).toFixed(1) : 0, px: n };
++}
+diff --git a/packages/runtime/scripts/wreck-strip.mjs b/packages/runtime/scripts/wreck-strip.mjs
+index 3b1b1812..d13d6f0c 100644
+--- a/packages/runtime/scripts/wreck-strip.mjs
++++ b/packages/runtime/scripts/wreck-strip.mjs
+@@ -13,6 +13,16 @@
+ //   --out DIR   strips and numbers (default docs/feedback/streams/b-visuals/strip)   --json NAME   the numbers file (default strip-<tag>.json)
+ //   --husk30    also save the single frame 30 s after the blast as husk30_<camera>_<light>.webp (the capture size)
+ //               and a 3x crop around the car (_crop3x), and print what is at the car then (the README's lamp case)
++//   --lamp-old  the lamp spot as picked before the husk-at-rest fix (the pool's middle), to show why that husk moved
++//   --sheet     only compose husk_before_after.webp from crops already saved (no browser): rows overhead night,
++//               chase night, overhead lamp, chase lamp, overhead day, chase day; columns whole car, husk before, husk after
++//               (`--before TAG` and `--after TAG` name the crops, default before and after; `--at 30|44` the husk's age)
++//   Every run also saves, per camera and light, 3x crops round the husk where the sim has it: whole_<key>_<tag>,
++//   husk30_<key>_<tag> and husk44_<key>_<tag> (_crop3x.webp), and measures the husk at rest at 30 s and 44 s:
++//   stays       the husk is within a tile of the blast point (the sim moves a husk that is shoved); FAIL otherwise
++//   outline     edge contrast: mean luminance in a 2 px band inside the husk's outline against a 2 px band outside
++//   not parked  mean luminance and RGB difference, inside the husk's silhouette, between the husk and the same car
++//               whole at the same spot and light (the whole-car frame of the same run)
+ //   camera "2d": the 2D fallback renderer (dev/strip.ts r2d=1); its silhouettes are the frame against the ground
+ //   before the car was spawned, so the husk's also holds its scorch mark (the share check is weaker there)
+ //
+@@ -34,7 +44,7 @@ import { execFileSync } from "node:child_process";
+ import { build } from "esbuild";
+ import { serve } from "./serve.mjs";
+ import { axisDeltaDeg, bytes, clipMask, diffMask, luminance, maskBox, meanAbsDiffIn, principalAxis, smokeRegion } from "./pixels.mjs";
+-import { contrastIn, ringAround, lumaQuantileDiff } from "./strip-metrics.mjs";
++import { contrastIn, diffInside, edgeContrast, ringAround, lumaQuantileDiff, solidShape } from "./strip-metrics.mjs";
+ 
+ const require = createRequire(import.meta.url);
+ const { chromium } = require("playwright");
+@@ -57,7 +67,7 @@ const MASK_THR = 40; // as state-flow.mjs
+ const HUSK_AREA = 0.5; // the husk's silhouette keeps at least half the whole car's pixels
+ const AXIS_TOL_DEG = 20; // as state-flow.mjs
+ const HOURS = { day: 13, night: 1, lamp: 1 };
+-const SPOT = { day: "any", night: "dark", lamp: "lamp" };
++const SPOT = { day: "any", night: "dark", lamp: process.argv.includes("--lamp-old") ? "lampold" : "lamp" };
+ const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
+ const t0 = Date.now();
+ 
+@@ -70,6 +80,37 @@ const f1 = (n) => n.toFixed(1);
+ 
+ await mkdir(join(root, "dev/dist/wreck"), { recursive: true });
+ await mkdir(out, { recursive: true });
++if (process.argv.includes("--sheet")) {
++  await sheet();
++  process.exit(0);
++}
++
++/** The contact sheet of the husk at rest: whole car, husk before, husk after, one row per camera and light. */
++async function sheet() {
++  const before = arg("before", "before"), after = arg("after", "after"), at = arg("at", "30");
++  const rows = [["overhead_night", "overhead, night, away from lamps"], ["chase_night", "chase, night, away from lamps"], ["overhead_lamp", "overhead, night, under a lamp"], ["chase_lamp", "chase, night, under a lamp"], ["overhead_day", "overhead, day 13:00"], ["chase_day", "chase, day 13:00"]];
++  const cols = [["whole", after, "whole car"], [`husk${at}`, before, `husk ${at} s, before`], [`husk${at}`, after, `husk ${at} s, after`]];
++  const S = 210, CAP = 18, HEAD = 22, GAP = 4;
++  const comps = [];
++  for (const [r, [key]] of rows.entries())
++    for (const [c, [name, t]] of cols.entries()) {
++      const f = join(out, `${name}_${key}_${t}_crop3x.webp`);
++      try {
++        comps.push({ input: await sharp(readFileSync(f)).resize(S, S, { kernel: "nearest" }).png().toBuffer(), left: c * (S + GAP), top: HEAD + r * (S + CAP + GAP) + CAP });
++      } catch {
++        console.log(`   no ${f}`);
++      }
++    }
++  const Wd = cols.length * (S + GAP), Hd = HEAD + rows.length * (S + CAP + GAP);
++  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
++  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Hd}"><rect width="100%" height="100%" fill="#111"/>
++<text x="4" y="15" font-family="DejaVu Sans" font-size="11" fill="#ddd">${esc(`Heat Run sedan at rest; columns: ${cols.map((c) => c[2]).join(" | ")}`)}</text>
++${rows.map(([, label], r) => `<text x="4" y="${HEAD + r * (S + CAP + GAP) + 13}" font-family="DejaVu Sans" font-size="11" fill="#fff">${esc(label)}</text>`).join(" ")}
++</svg>`;
++  const file = join(out, arg("sheet-name", "husk_before_after.webp"));
++  await sharp(Buffer.from(svg)).composite(comps).webp({ quality: 72 }).toFile(file);
++  console.log(`   wrote ${file}`);
++}
+ const bundle = JSON.parse(readFileSync(join(root, "scripts/fixtures/heat-run.bundle.json"), "utf8"));
+ bundle.assets.base = "/library/";
+ const lib = JSON.parse(readFileSync(join(repo, "library/manifest.json"), "utf8"));
+@@ -169,6 +210,32 @@ try {
+       const ground2d = r2d ? await E(() => window.__strip.ground()) : null;
+       const pairOf = async (img) => (r2d ? { with: img, without: ground2d } : await E(() => window.__strip.pair()));
+       const pairWhole = await pairOf(F.whole[0]);
++      /**
++       * The husk at rest (3D): where the sim has it against the blast point (FAIL beyond a tile), a tile-sized box round
++       * where it is drawn now, its body's silhouette (debris hidden, every pixel the vehicle layer changes, one solid
++       * shape), the outline's edge contrast in the frame as seen, and the difference from the whole car in that box.
++       */
++      const atRest = async (k, name, img) => {
++        const where = await E(() => window.__strip.where());
++        const sNow = await E(() => window.__strip.screen());
++        const stays = where.d !== null && where.d <= 1;
++        result(stays, `${name.replace("husk", "husk ")} s stays ${k}`, `the sim has the husk ${where.d} tiles from the blast point (at most 1)${stays ? "" : `; moves: ${JSON.stringify(where.moves.slice(0, 8))}`}`);
++        const box = clampBox(sNow.x - half * 1.6, sNow.y - half * 2.6, tile.w, tile.h);
++        const Cb = (im) => crop(im, box);
++        const body2 = await E(() => window.__strip.body());
++        const mask = solidShape(diffMask(Cb(body2.with), Cb(body2.without), 12), box.w, box.h);
++        const wholeMask = solidShape(diffMask(Cb(pairWhole.with), Cb(pairWhole.without), 12), box.w, box.h);
++        const edge = edgeContrast(Cb(img), mask, box.w, box.h, 2);
++        const edgeWhole = edgeContrast(Cb(F.whole[0]), wholeMask, box.w, box.h, 2);
++        const notParked = diffInside(Cb(F.whole[0]), Cb(img), mask);
++        // Crops round the husk where it is now, the whole car in the same box.
++        const side = Math.round(Math.max(48, s.half * 2.6));
++        const cb = { x: Math.max(0, Math.min(W - side, Math.round(sNow.x - side / 2))), y: Math.max(0, Math.min(H - side, Math.round(sNow.y - side * 0.6))), w: side, h: side };
++        await webp(img, join(out, `${name}_${k}_${tag}_crop3x.webp`), cb, 3);
++        await webp(F.whole[0], join(out, `whole_${k}_${tag}_crop3x.webp`), cb, 3);
++        console.log(`   ${k} ${name}: ${where.d} tiles from the blast; outline ${JSON.stringify(edge)} (whole car ${JSON.stringify(edgeWhole)}); not parked ${JSON.stringify(notParked)}`);
++        return { where: { d: where.d, at: { x: +where.x.toFixed(2), y: +where.y.toFixed(2) }, blast: where.blast, moves: where.moves.slice(0, 20), lampPost: where.lampPost, solidAtSpawn: where.solidAtSpawn }, screen: { x: +f1(sNow.x), y: +f1(sNow.y) }, edge, edgeWhole, notParked };
++      };
+       const ev = {};
+       ev.dented = await E(() => window.__strip.hit("dented"));
+       await E(() => window.__strip.run(120));
+@@ -189,14 +256,19 @@ try {
+       const gone1 = await E(() => window.__strip.advance(90, 1));
+       F.husk = await two(30);
+       const pairHusk = await pairOf(F.husk[0]);
+-      // 30 s after: measured (not in the strip), the husk smouldering after its fresh fire; then 60 s.
+-      // Frozen captures do not advance the sim: the blast frame and the 3 after it, then 90, 1707 and 1800 ticks.
++      // 30 s and 44 s after (just before the sim removes it at 45 s): measured, not in the strip; then 60 s.
++      // Frozen captures do not advance the sim: the blast frame and the 3 after it, then 90, 1707, 840 and 960 ticks.
+       const gone15 = await E(() => window.__strip.advance(1800 - 93, 4));
+       F.husk30 = await two(30);
+       const pairHusk30 = await pairOf(F.husk30[0]);
++      const rest = {};
++      if (!r2d) rest.h30 = await atRest(key, "husk30", F.husk30[0]);
+       if (process.argv.includes("--husk30")) await saveHusk30(key, F.husk30[0], pairHusk30, s, await E(() => window.__strip.screen()), await E(() => window.__strip.near()), await E(() => window.__strip.info()));
+-      const gone30 = await E(() => window.__strip.advance(1800, 4));
+-      const gone2 = [...gone15.map((e) => ({ ...e })), ...gone30.map((e) => ({ ...e, s: e.s + (1800 - 93) / 60 }))];
++      const gone44 = await E(() => window.__strip.advance(840, 4));
++      F.husk44 = await two(30);
++      if (!r2d) rest.h44 = await atRest(key, "husk44", F.husk44[0]);
++      const gone30 = await E(() => window.__strip.advance(1800 - 840, 4));
++      const gone2 = [...gone15.map((e) => ({ ...e })), ...gone44.map((e) => ({ ...e, s: e.s + (1800 - 93) / 60 })), ...gone30.map((e) => ({ ...e, s: e.s + (1800 - 93 + 840) / 60 }))];
+       F.minute = await two(30);
+       const pairMinute = await pairOf(F.minute[0]);
+       const info1 = await E(() => window.__strip.info());
+@@ -253,7 +325,7 @@ try {
+       console.log(`   ${key} readability: whole body ${JSON.stringify(cWhole)}; husk body ${JSON.stringify(cHusk)}; husk 30 s ${JSON.stringify(cHusk30)} smoke ${JSON.stringify(readability.smokeHusk30)}; minute ${JSON.stringify(cMinute)}; smoke smoking ${JSON.stringify(readability.smokeSmoking)}, burning ${JSON.stringify(readability.smokeBurning)}, husk ${JSON.stringify(readability.smokeHusk)}, minute ${JSON.stringify(readability.smokeMinute)}; noise above ${JSON.stringify(readability.noiseAbove)}`);
+       numbers.runs[key] = {
+         info0, info1, tile, events: { dented: ev.dented.map((e) => e.stage), smoking: ev.smoking.map((e) => e.stage), burning: ev.burning.map((e) => e.stage), afterBlast: [...gone1, ...gone2.map((e) => ({ ...e, s: +(e.s + 1.5).toFixed(2) }))], huskGoneAt: goneAt },
+-        blast: { frame: blast.frame, tick: blast.tick, lum: lum.map((v) => +f1(v)), kept: pick, burning: +f1(burnL) }, seq, husk: { diff: +f1(hb), share: +share.toFixed(2), axisDelta: +f1(dAx) }, readability,
++        blast: { frame: blast.frame, tick: blast.tick, at: blast.at, lum: lum.map((v) => +f1(v)), kept: pick, burning: +f1(burnL) }, seq, husk: { diff: +f1(hb), share: +share.toFixed(2), axisDelta: +f1(dAx) }, readability, rest,
+         seconds: Math.round((Date.now() - tc) / 1000),
+       };
+ 
+diff --git a/packages/runtime/src/assets/derive.test.ts b/packages/runtime/src/assets/derive.test.ts
+index 890c9654..96965047 100644
+--- a/packages/runtime/src/assets/derive.test.ts
++++ b/packages/runtime/src/assets/derive.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { CharCache, charKey, charPixels, crumpleOf, seedOf, WRECK_CRUMPLE } from "./derive";
++import { CharCache, charClass, charKey, charPixels, crumpleOf, planFrames, rimPixels, scanSize, seedOf, WRECK_CRUMPLE } from "./derive";
+ 
+ /** A w x h image filled with one colour, with a transparent border column. */
+ function image(w: number, h: number, rgb: [number, number, number], a = 255): Uint8ClampedArray {
+@@ -18,11 +18,11 @@ const sat = (d: Uint8ClampedArray, i: number) => {
+ };
+ 
+ describe("charPixels", () => {
+-  it("darkens and desaturates paint and keeps alpha exactly", () => {
++  it("burns paint off to a burnt-metal and rust shell, never as saturated as the paint, and keeps alpha exactly", () => {
+     const w = 64, h = 32;
+     const src = image(w, h, [210, 40, 30], 200);
+     const out = charPixels(src.slice(), w, h, { seed: 7 });
+-    let darker = 0, n = 0;
++    let sum = 0, n = 0;
+     for (let i = 0; i < w * h * 4; i += 4) {
+       expect(out[i + 3]).toBe(src[i + 3]);
+       if (src[i + 3] === 0) {
+@@ -30,33 +30,138 @@ describe("charPixels", () => {
+         continue;
+       }
+       n++;
+-      if (lum(out, i) < lum(src, i) * 0.6) darker++;
+-      // Rust flecks keep a little warmth, but nothing stays as saturated as red paint.
++      sum += lum(out, i);
+       expect(sat(out, i)).toBeLessThan(sat(src, i));
+     }
+-    expect(darker / n).toBeGreaterThan(0.75);
++    // Burnt metal, not a black blot: the old char put red paint near 25.
++    expect(sum / n).toBeGreaterThan(40);
+   });
+ 
+-  it("burns bright glass out to near black", () => {
+-    const d = image(8, 8, [200, 225, 245]);
+-    charPixels(d, 8, 8);
+-    for (let i = 4; i < d.length; i += 4) if (d[i + 3]) expect(lum(d, i)).toBeLessThan(25);
+-  });
+-
+-  it("leaves rust flecks across a large area, from the position hash only", () => {
++  it("leaves rust patches across a large area, from the position hash only", () => {
+     const w = 200, h = 100;
+     const a = charPixels(image(w, h, [120, 120, 130]), w, h, { seed: 3 });
+     const b = charPixels(image(w, h, [120, 120, 130]), w, h, { seed: 3 });
+     expect(a).toEqual(b);
+     let warm = 0;
+     for (let i = 0; i < a.length; i += 4) if (a[i + 3] && a[i]! > a[i + 2]! * 1.5) warm++;
+-    expect(warm).toBeGreaterThan(w * h * 0.03);
+-    expect(warm).toBeLessThan(w * h * 0.3);
++    expect(warm).toBeGreaterThan(w * h * 0.05);
++    expect(warm).toBeLessThan(w * h * 0.6);
+     const c = charPixels(image(w, h, [120, 120, 130]), w, h, { seed: 4 });
+     expect(c).not.toEqual(a);
+   });
+ });
+ 
++/**
++ * A small side view of a blue car: transparent margin, blue paint, a grey window band above, two grey tyres with
++ * light hubs in the lowest band, a black outline row on top.
++ */
++function sideCar(w = 80, h = 40): Uint8ClampedArray {
++  const d = new Uint8ClampedArray(w * h * 4);
++  for (let y = 4; y < h; y++)
++    for (let x = 4; x < w - 4; x++) {
++      let c: [number, number, number] = [60, 100, 200];
++      if (y === 4) c = [10, 10, 12];
++      else if (y >= 9 && y < 17 && x > 20 && x < 60) c = [70, 78, 88];
++      else if (y >= 32 && ((x > 12 && x < 26) || (x > 54 && x < 68))) c = (x > 17 && x < 21) || (x > 59 && x < 63) ? [150, 150, 152] : [36, 36, 40];
++      d.set([...c, 255], (y * w + x) * 4);
++    }
++  return d;
++}
++
++describe("the burnt-out shell's regions (a synthetic side view)", () => {
++  const w = 80, h = 40;
++  const frames = [{ x: 0, y: 0, w, h, wheels: true }];
++  const plan = planFrames(sideCar(w, h), w, h, 1, frames);
++  const out = charPixels(sideCar(w, h), w, h, { seed: 5, cell: 2, frames, plan });
++  const at = (x: number, y: number) => (y * w + x) * 4;
++
++  it("plans the body's rows and the paint from the frame's own pixels", () => {
++    expect(plan[0]!.top).toBe(4);
++    expect(plan[0]!.bottom).toBe(h - 1);
++    expect(plan[0]!.colourful).toBe(true);
++    expect(plan[0]!.paintLum).toBeGreaterThan(0.3);
++    expect(plan[0]!.holes).toBe(true);
++  });
++
++  it("blows the windows out to black holes and keeps the outline ink dark", () => {
++    for (const [x, y] of [[30, 12], [45, 14], [58, 10]] as const) expect(lum(out, at(x, y))).toBeLessThan(16);
++    expect(lum(out, at(40, 4))).toBeLessThan(20);
++  });
++
++  it("burns the tyres away to black and dulls the hubs, in the lowest band only", () => {
++    for (const [x, y] of [[14, 35], [66, 38]] as const) expect(lum(out, at(x, y))).toBeLessThan(16);
++    expect(lum(out, at(19, 34))).toBeLessThan(70);
++    // The same grey high on the body is glass, not a tyre.
++    expect(charClass(70 / 255, 78 / 255, 88 / 255, 0.3, plan[0]!)).toBe("hole");
++    expect(charClass(70 / 255, 78 / 255, 88 / 255, 0.9, plan[0]!)).toBe("tyre");
++  });
++
++  it("turns the blue paint to a burnt shell, lighter than the holes by far", () => {
++    let s = 0, n = 0;
++    for (let y = 18; y < 28; y++) for (let x = 8; x < 72; x++) (s += lum(out, at(x, y))), n++;
++    expect(s / n).toBeGreaterThan(40);
++    // Blue paint is 0.7 saturated; over a large panel, ash with rust patches is far less on the whole.
++    const W2 = 300, H2 = 150;
++    const big = charPixels(image(W2, H2, [60, 100, 200]), W2, H2, { seed: 5, cell: 2 });
++    let st = 0, m = 0;
++    for (let i = 0; i < big.length; i += 4) if (big[i + 3]) (st += sat(big, i)), m++;
++    expect(st / m).toBeLessThan(0.45);
++  });
++
++  it("keeps a white car's paint as shell and a black car's windows (no holes it cannot tell from paint)", () => {
++    const white = { wheels: true, paintLum: 0.88, colourful: false, holes: true };
++    expect(charClass(0.9, 0.9, 0.9, 0.4, white)).toBe("shell");
++    expect(charClass(0.3, 0.32, 0.34, 0.3, white)).toBe("hole");
++    const black = planFrames(image(20, 20, [40, 40, 44]), 20, 20, 1, [{ x: 0, y: 0, w: 20, h: 20, wheels: false }])[0]!;
++    expect(black.holes).toBe(false);
++    expect(charClass(0.17, 0.17, 0.18, 0.3, black)).toBe("shell");
++  });
++
++  it("bakes the same pixels in bands as in one pass", () => {
++    const whole = charPixels(sideCar(w, h), w, h, { seed: 5, cell: 2, frames, plan });
++    const banded = sideCar(w, h);
++    for (let y = 0; y < h; y += 7) {
++      const n = Math.min(7, h - y);
++      const band = banded.slice(y * w * 4, (y + n) * w * 4);
++      charPixels(band, w, n, { seed: 5, cell: 2, frames, plan }, y);
++      banded.set(band, y * w * 4);
++    }
++    expect(banded).toEqual(whole);
++  });
++});
++
++describe("rimPixels (the night rim)", () => {
++  it("lays a pale band just inside the silhouette, fading inward, and nothing outside or deep inside", () => {
++    const w = 40, h = 20;
++    const d = new Uint8ClampedArray(w * h * 4);
++    for (let y = 3; y < 17; y++) for (let x = 3; x < 37; x++) d.set([50, 60, 70, 255], (y * w + x) * 4);
++    const r = rimPixels(d, w, h, 1, [{ x: 0, y: 0, w, h, wheels: false }]);
++    const a = (x: number, y: number) => r[(y * w + x) * 4 + 3]!;
++    expect(a(3, 10)).toBe(255);
++    expect(a(20, 3)).toBe(255);
++    expect(a(4, 10)).toBeGreaterThan(0);
++    expect(a(4, 10)).toBeLessThan(255);
++    expect(a(20, 10)).toBe(0);
++    expect(a(1, 10)).toBe(0);
++    expect(r[(3 * w + 20) * 4]).toBeGreaterThan(200);
++  });
++
++  it("keeps each frame's rim inside its own rectangle on a packed sheet", () => {
++    const w = 40, h = 10;
++    const d = new Uint8ClampedArray(w * h * 4).fill(255);
++    const r = rimPixels(d, w, h, 1, [{ x: 0, y: 0, w: 20, h, wheels: false }, { x: 20, y: 0, w: 20, h, wheels: false }]);
++    // The two frames touch: each one's edge at the seam is an outline of its own.
++    expect(r[(5 * w + 19) * 4 + 3]).toBe(255);
++    expect(r[(5 * w + 20) * 4 + 3]).toBe(255);
++    expect(r[(5 * w + 10) * 4 + 3]).toBe(0);
++  });
++
++  it("scans a big sheet at most SCAN_W wide", () => {
++    expect(scanSize(1760, 270)).toEqual({ w: 512, h: 79, scale: 512 / 1760 });
++    expect(scanSize(385, 216).scale).toBe(1);
++  });
++});
++
+ describe("CharCache", () => {
+   it("keys by asset and frame and returns null without a DOM, once", () => {
+     let wraps = 0;
+@@ -137,7 +242,10 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
+     // And the same as the pure pass over the whole image at once.
+     const whole = new Uint8ClampedArray(512 * 256 * 4);
+     for (let i = 0; i < whole.length; i += 4) whole.set([(i * 7) % 256, 140, (i * 3) % 256, (i / 4) % 9 === 0 ? 0 : 255], i);
+-    charPixels(whole, 512, 256, { seed: seedOf("veh_van"), cell: 2 });
++    // The bake plans from its small copy (512 wide: the fake draws the same pattern into it) as one frame seen from above.
++    const small = whole.slice();
++    const plan = planFrames(small, 512, 256, 1, [{ x: 0, y: 0, w: 512, h: 256, wheels: false }]);
++    charPixels(whole, 512, 256, { seed: seedOf("veh_van"), cell: 2, plan });
+     expect(a[0]).toEqual(whole);
+   });
+ 
+@@ -165,6 +273,7 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
+ describe("crumple", () => {
+   it("squashes about 12 percent and leans either way by id", () => {
+     expect(WRECK_CRUMPLE.squash).toBeCloseTo(0.88);
++    expect(crumpleOf(3).belly).toBe(WRECK_CRUMPLE.belly);
+     expect(crumpleOf(1).lean).toBe(-crumpleOf(2).lean);
+   });
+ });
+diff --git a/packages/runtime/src/assets/derive.ts b/packages/runtime/src/assets/derive.ts
+index 105bbd63..20e4a898 100644
+--- a/packages/runtime/src/assets/derive.ts
++++ b/packages/runtime/src/assets/derive.ts
+@@ -2,10 +2,18 @@
+  * Derived stand-ins (docs/feedback/streams/b-visuals.md, Design 3 and Decision 1): when a
+  * bundle has no art for a vehicle's wreck, the renderer bakes one from the vehicle's own
+  * sheet, so every game, including the ones published before state art existed, shows a
+- * burnt hulk in the vehicle's own heading instead of swapping to a single-view picture.
++ * burnt-out shell in the vehicle's own heading instead of swapping to a single-view picture.
+  *
+- * Three parts, shared by every renderer:
+- * - `charPixels`: the pure pixel pass on RGBA bytes (no DOM; tested in Node);
++ * Parts, shared by every renderer:
++ * - `planFrames`: what the bake knows about each frame of the sheet, read from a small copy of
++ *   it (pure; tested in Node): where the body is, its paint's value and colourfulness, so the
++ *   pass can tell glass from paint on a blue car and on a white one;
++ * - `charPixels`: the pure pixel pass on RGBA bytes (no DOM; tested in Node): the paint burnt
++ *   off to dark bare metal with rust patches and pale ash on the upper panels, the windows blown out to black holes, the
++ *   tyres burnt away, soot where the fire licked (docs/feedback/streams/b-visuals/strip/README.md,
++ *   "the husk at rest": a dark char on a dark street read as a parked car, or as nothing);
++ * - `rimPixels`: a thin pale band just inside the silhouette, at the small copy's size, that the
++ *   3D renderer lays over a husk at night so its outline stays crisp on a black scorch;
+  * - `charCanvas` / `CharCache`: the bake of a whole image (a sheet: every directional frame
+  *   and the `top` frame at once, so frame rectangles stay valid) on a canvas, cached by
+  *   asset (and optionally frame) so it runs once per look. The renderers ask for it ahead
+@@ -17,8 +25,33 @@
+  */
+ import { hash2 } from "./hash";
+ 
+-/** Draw-time crumple of a derived wreck: height factor, lean (card shear per unit height) and sink in tiles. */
+-export const WRECK_CRUMPLE = { squash: 0.88, lean: 0.05, sink: 0.04 } as const;
++/**
++ * Draw-time crumple of a derived wreck: height factor, lean (card shear per unit height), sink in tiles, and
++ * `belly`: the share of a directional frame's height a derived husk sinks below the ground on top of `sink`,
++ * so its burnt-away tyres are under the road and the shell sits on its belly.
++ */
++export const WRECK_CRUMPLE = { squash: 0.88, lean: 0.05, sink: 0.04, belly: 0.09 } as const;
++
++/** A frame of the image to bake, in its pixels; `wheels`: a side or three-quarter view whose lowest band holds the tyres (not a top view). */
++export interface CharFrame {
++  x: number;
++  y: number;
++  w: number;
++  h: number;
++  wheels: boolean;
++}
++
++/** What the bake knows of one frame (`planFrames`): its rectangle, the rows its body spans, its paint. */
++export interface FramePlan extends CharFrame {
++  /** First and last opaque rows of the body, in the image's pixels. */
++  top: number;
++  bottom: number;
++  /** Typical value (0..1) of the paint, and whether the paint is colourful (a blue car, not a white or grey one). */
++  paintLum: number;
++  colourful: boolean;
++  /** Windows may be blown out: off for a very dark car, whose glass and paint cannot be told apart. */
++  holes: boolean;
++}
+ 
+ /** Look of the char pass; the defaults are the stand-in's look. */
+ export interface CharOptions {
+@@ -26,70 +59,304 @@ export interface CharOptions {
+   seed?: number;
+   /** Pixel size of a fleck cell; larger for big sheets so flecks keep their size on screen. */
+   cell?: number;
++  /** The frames of the image (default: the whole image is one frame, seen from above). */
++  frames?: readonly CharFrame[];
++  /** Plans of those frames (`planFrames`); without them every frame gets the default plan. */
++  plan?: readonly FramePlan[];
++  /** Also make the night rim (`rimPixels`) at the small copy's size (3D only). */
++  rim?: boolean;
++}
++
++/** Colours of the burnt shell (0..255): burnt bare metal, pale ash where the paint burnt white, rust, soot, the hole a window leaves. */
++export const CHAR_LOOK = {
++  burnt: [88, 78, 70],
++  ash: [196, 190, 180],
++  rust: [116, 58, 32],
++  soot: [22, 19, 18],
++  hole: [10, 9, 9],
++  /** The rim's colour, pale ash grey. */
++  rim: [226, 220, 210],
++  /** Share of the silhouette's lowest rows that hold the tyres in a side or three-quarter view. */
++  wheelBand: 0.26,
++  /** Glass sits above this share of the body's height in a view with wheels (below it: bumpers, sills). */
++  glassBelow: 0.7,
++  /** Rim width as a share of a frame's width (about 2 px on screen for a car seen 40 px long). */
++  rimShare: 0.05,
++} as const;
++
++const lum3 = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
++const sat3 = (r: number, g: number, b: number) => {
++  const max = Math.max(r, g, b);
++  return max > 0 ? (max - Math.min(r, g, b)) / max : 0;
++};
++
++/** The default plan of a frame whose pixels were not read: its rectangle is its body, a colourful paint of middling value. */
++export function defaultPlan(f: CharFrame): FramePlan {
++  return { ...f, top: f.y, bottom: f.y + f.h - 1, paintLum: 0.45, colourful: true, holes: true };
++}
++
++/**
++ * Plan each frame from a small copy of the image (`d`, `sw` by `sh`, `scale` small pixels per image pixel): the
++ * rows its body spans, the paint's typical value and whether it is colourful. Paint is what most of the body is:
++ * the median value of the colourful pixels when at least a third are colourful, else of every pixel that is not
++ * outline ink. A car darker than `holes` allows keeps its windows (they cannot be told from the paint).
++ */
++export function planFrames(d: Uint8ClampedArray | Uint8Array, sw: number, sh: number, scale: number, frames: readonly CharFrame[]): FramePlan[] {
++  return frames.map((f) => {
++    const x0 = Math.max(0, Math.floor(f.x * scale)), x1 = Math.min(sw, Math.ceil((f.x + f.w) * scale));
++    const y0 = Math.max(0, Math.floor(f.y * scale)), y1 = Math.min(sh, Math.ceil((f.y + f.h) * scale));
++    let top = -1, bottom = -1;
++    // Value histograms (64 bins) of the colourful pixels and of every pixel that is not ink: their medians.
++    const col = new Uint32Array(64), all = new Uint32Array(64);
++    let nc = 0, na = 0;
++    for (let y = y0; y < y1; y++)
++      for (let x = x0; x < x1; x++) {
++        const i = (y * sw + x) * 4;
++        if (d[i + 3]! < 128) continue;
++        if (top < 0) top = y;
++        bottom = y;
++        const r = d[i]! / 255, g = d[i + 1]! / 255, b = d[i + 2]! / 255;
++        const l = lum3(r, g, b);
++        if (l < 0.1) continue;
++        const bin = Math.min(63, Math.floor(l * 64));
++        all[bin]!++;
++        na++;
++        if (sat3(r, g, b) >= 0.28) col[bin]!++, nc++;
++      }
++    if (top < 0) return defaultPlan(f);
++    const colourful = nc >= na / 3;
++    const hist = colourful ? col : all, n = colourful ? nc : na;
++    let paintLum = 0.45;
++    if (n) {
++      let acc = 0, k = 0;
++      while (k < 63 && acc + hist[k]! <= n / 2) acc += hist[k++]!;
++      paintLum = (k + 0.5) / 64;
++    }
++    return {
++      ...f,
++      top: Math.max(f.y, Math.floor(top / scale)),
++      bottom: Math.min(f.y + f.h - 1, Math.ceil((bottom + 1) / scale) - 1),
++      paintLum,
++      colourful,
++      holes: paintLum >= 0.22,
++    };
++  });
++}
++
++/**
++ * Bilinear value noise in 0..1 over cells of `size` pixels, smoothed, from a position hash: the same at a
++ * position whatever band or order it is asked in. It keeps the four corners of the last cell it used, so a
++ * row of pixels costs a hash per cell, not four per pixel (the bake's cost, review 5 f8).
++ */
++class Noise {
++  private cx = NaN;
++  private cy = NaN;
++  private a = 0;
++  private b = 0;
++  private c = 0;
++  private e = 0;
++  private inv: number;
++  constructor(size: number, private seed: number) {
++    this.inv = 1 / size;
++  }
++  private h(x: number, y: number): number {
++    return (hash2(x, y, this.seed) & 1023) / 1023;
++  }
++  at(x: number, y: number): number {
++    const fx = x * this.inv, fy = y * this.inv;
++    const cx = Math.floor(fx), cy = Math.floor(fy);
++    if (cx !== this.cx || cy !== this.cy) {
++      this.cx = cx;
++      this.cy = cy;
++      this.a = this.h(cx, cy);
++      this.b = this.h(cx + 1, cy);
++      this.c = this.h(cx, cy + 1);
++      this.e = this.h(cx + 1, cy + 1);
++    }
++    const tx = fx - cx, ty = fy - cy;
++    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
++    return this.a + (this.b - this.a) * sx + (this.c - this.a) * sy + (this.a - this.b - this.c + this.e) * sx * sy;
++  }
+ }
+ 
+-const SOOT = [24, 21, 20] as const;
+-const RUST = [112, 58, 30] as const;
++/** Which class the char pass puts a pixel in (`charClass`; exported for the tests). */
++export type CharClass = "ink" | "hole" | "tyre" | "hub" | "shell";
++const INK = 0, HOLE = 1, TYRE = 2, HUB = 3, SHELL = 4;
++const CLASS_NAMES: readonly CharClass[] = ["ink", "hole", "tyre", "hub", "shell"];
++
++type ClassPlan = Pick<FramePlan, "paintLum" | "colourful" | "holes" | "wheels">;
++
++function classOf(r: number, g: number, b: number, l: number, t: number, p: ClassPlan): number {
++  if (l < 0.1) return INK;
++  const max = r > g ? (r > b ? r : b) : g > b ? g : b, min = r < g ? (r < b ? r : b) : g < b ? g : b;
++  const s = max > 0 ? (max - min) / max : 0;
++  if (p.wheels && t > 1 - CHAR_LOOK.wheelBand && s < 0.3) return l < 0.38 ? TYRE : HUB;
++  if (p.holes && (!p.wheels || t < CHAR_LOOK.glassBelow) && s < 0.28 && l < 0.72 && l < p.paintLum - (p.colourful ? 0.04 : 0.18)) return HOLE;
++  return SHELL;
++}
++
++/**
++ * The region rule of one pixel (0..1 colour) at height share `t` of its frame's body (0 top, 1 bottom):
++ * outline ink stays ink; glass (greyer and darker than the paint, above the sills) is blown out to a hole (a
++ * pale glint on the glass cannot be told from a highlight on the paint, so it burns like the shell); in a view
++ * with wheels the lowest band's grey pixels are tyres (dark) or hubs (light); everything else is the shell.
++ */
++export function charClass(r: number, g: number, b: number, t: number, p: ClassPlan): CharClass {
++  return CLASS_NAMES[classOf(r, g, b, lum3(r, g, b), t, p)]!;
++}
+ 
+ /**
+- * Char an RGBA image in place: desaturate, darken toward soot in blotches, warm rust flecks
+- * from a position hash, the brightest glassy regions (windows, chrome, highlights) burnt out
+- * to black. Alpha is kept exactly, so the silhouette and every frame's pivot stay where they were.
++ * Char an RGBA image in place into a burnt-out shell: paint burnt off to dark bare metal with large rust patches
++ * and pale ash on the upper panels, soot thick along the sills, on the roof's crown and in blotches; the windows blown out to black
++ * holes; in a view with wheels the tyres burnt away to black (the renderer sinks the husk by them, so it sits
++ * on its belly). Alpha is kept exactly, so the silhouette and every frame's pivot stay where they were.
++ * `d` may be a band of a larger image whose first row is row `oy` of it: every pixel depends on its own
++ * position and the plan alone, so a bake split into bands gives the same pixels as one pass.
+  */
+ export function charPixels(d: Uint8ClampedArray, w: number, h: number, o: CharOptions = {}, oy = 0): Uint8ClampedArray {
+   const seed = o.seed ?? 0;
+   const cell = Math.max(1, Math.round(o.cell ?? 3));
+-  // `d` may be a band of a larger image whose first row is row `oy` of it: every pixel depends on
+-  // its own position alone, so a bake split into bands gives the same pixels as one pass.
++  const plans = o.plan ?? (o.frames ?? []).map(defaultPlan);
++  // Pixels outside every frame (or an image given without frames) are a top view of a middling colourful paint.
++  const loose = defaultPlan({ x: 0, y: 0, w, h: Number.MAX_SAFE_INTEGER, wheels: false });
++  const C = CHAR_LOOK;
++  // Rust in large patches, pale ash on the upper panels, soot blotches: three smooth noises of different sizes.
++  const rustN = new Noise(cell * 14, seed), ashN = new Noise(cell * 10, seed + 7), sootN = new Noise(cell * 9, seed + 5);
++  let last: FramePlan = loose;
+   for (let row = 0; row < h; row++) {
+     const y = row + oy;
+     for (let x = 0; x < w; x++) {
+       const i = (row * w + x) * 4;
+       if (d[i + 3]! < 3) continue;
++      let p = last;
++      if (p === loose || !(x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)) {
++        p = loose;
++        for (const q of plans)
++          if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) {
++            p = q;
++            break;
++          }
++        last = p;
++      }
+       const r = d[i]! / 255, g = d[i + 1]! / 255, b = d[i + 2]! / 255;
+-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+-      const sat = max > 0 ? (max - min) / max : 0;
+-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+-      // Large soot blotches (a coarse cell) and fine grain.
+-      const cx = Math.floor(x / (cell * 6)), cy = Math.floor(y / (cell * 6));
+-      const blotch = (hash2(cx, cy, seed) & 1023) / 1023;
++      const l = 0.299 * r + 0.587 * g + 0.114 * b;
++      const t = p === loose ? 0.5 : Math.max(0, Math.min(1, (y - p.top) / Math.max(1, p.bottom - p.top)));
+       const grain = (hash2(x, y, seed + 1) & 255) / 255;
+-      let k = 0.36 + 0.18 * blotch + 0.06 * grain;
+-      let nr: number, ng: number, nb: number;
+-      const glass = lum > 0.7 && (sat < 0.22 || b >= r);
+-      if (glass) {
+-        // Burnt out: an empty dark frame where the glass was.
+-        nr = SOOT[0] * 0.7;
+-        ng = SOOT[1] * 0.7;
+-        nb = SOOT[2] * 0.7;
++      const k = classOf(r, g, b, l, t, p);
++      let o0: number, o1: number, o2: number;
++      if (k === INK) {
++        (o0 = C.soot[0] * 0.7), (o1 = C.soot[1] * 0.7), (o2 = C.soot[2] * 0.7);
++      } else if (k === HOLE) {
++        const v = 0.8 + 0.4 * grain;
++        (o0 = C.hole[0] * v), (o1 = C.hole[1] * v), (o2 = C.hole[2] * v);
++      } else if (k === TYRE) {
++        (o0 = C.soot[0] * 0.55), (o1 = C.soot[1] * 0.55), (o2 = C.soot[2] * 0.55);
++      } else if (k === HUB) {
++        const m = 0.35 * grain;
++        o0 = C.burnt[0] * 0.5 + (C.rust[0] - C.burnt[0] * 0.5) * m;
++        o1 = C.burnt[1] * 0.5 + (C.rust[1] - C.burnt[1] * 0.5) * m;
++        o2 = C.burnt[2] * 0.5 + (C.rust[2] - C.burnt[2] * 0.5) * m;
+       } else {
+-        const v = Math.min(1, lum * k + 0.035) * 255;
+-        nr = v * 1.06;
+-        ng = v * 0.97;
+-        nb = v * 0.9;
+-        // Rust: fleck cells where the paint burnt through to metal.
+-        const f = (hash2(Math.floor(x / cell), Math.floor(y / cell), seed + 2) & 1023) / 1023;
+-        if (f > 0.84) {
+-          const t = Math.min(1, (f - 0.84) * 6) * (0.6 + 0.4 * lum);
+-          nr += (RUST[0] - nr) * t;
+-          ng += (RUST[1] - ng) * t;
+-          nb += (RUST[2] - nb) * t;
+-        } else if (blotch > 0.7) {
+-          // Thick soot over the hottest patches.
+-          k = (blotch - 0.7) * 1.6;
+-          nr += (SOOT[0] - nr) * k;
+-          ng += (SOOT[1] - ng) * k;
+-          nb += (SOOT[2] - nb) * k;
++        // The shell keeps the art's own shading (panels, creases) round burnt metal's value.
++        const shade = Math.max(0.45, Math.min(1.25, 0.55 + 0.45 * (l / Math.max(0.12, p.paintLum))));
++        const v = shade * (0.9 + 0.15 * grain);
++        (o0 = C.burnt[0] * v), (o1 = C.burnt[1] * v), (o2 = C.burnt[2] * v);
++        const rn = rustN.at(x, y);
++        if (rn > 0.5) {
++          const m = Math.min(0.9, (rn - 0.5) * 4);
++          (o0 += (C.rust[0] * v - o0) * m), (o1 += (C.rust[1] * v - o1) * m), (o2 += (C.rust[2] * v - o2) * m);
+         }
++        // Pale ash where the paint burnt white, on the upper panels (roof, bonnet, boot) the fire passed over.
++        if (t < 0.62) {
++          const an = ashN.at(x, y);
++          if (an > 0.58) {
++            const m = Math.min(0.85, (an - 0.58) * 4) * Math.min(1, (0.62 - t) * 6);
++            (o0 += (C.ash[0] * v - o0) * m), (o1 += (C.ash[1] * v - o1) * m), (o2 += (C.ash[2] * v - o2) * m);
++          }
++        }
++        // Soot: the sills and the lower body where the fire licked, the roof's crown, and blotches.
++        let soot = 0;
++        if (p.wheels && t > 0.45) soot = Math.min(0.85, ((t - 0.45) / 0.4) * 0.85);
++        if (p !== loose && t < 0.12) soot = Math.max(soot, ((0.12 - t) / 0.12) * 0.55);
++        const sn = sootN.at(x, y);
++        if (sn > 0.52) soot = Math.max(soot, (sn - 0.52) * 2.4);
++        if (soot > 0) {
++          const m = Math.min(0.9, soot);
++          (o0 += (C.soot[0] - o0) * m), (o1 += (C.soot[1] - o1) * m), (o2 += (C.soot[2] - o2) * m);
++        }
++        // Fine rust flecks where the paint burnt through.
++        if (grain > 0.94) (o0 += (C.rust[0] - o0) * 0.6), (o1 += (C.rust[1] - o1) * 0.6), (o2 += (C.rust[2] - o2) * 0.6);
+       }
+-      d[i] = nr;
+-      d[i + 1] = ng;
+-      d[i + 2] = nb;
++      d[i] = o0;
++      d[i + 1] = o1;
++      d[i + 2] = o2;
+     }
+   }
+   return d;
+ }
+ 
++/**
++ * The night rim of a small copy of the image (`d`, `sw` by `sh`, `scale` small pixels per image pixel): a pale band
++ * just inside each frame's silhouette, `CHAR_LOOK.rimShare` of the frame's width wide (at least 1.5 px), opaque at the
++ * outline and fading inward, transparent elsewhere. Distance is counted inside each frame alone (its rectangle's edge
++ * counts as outside), so a frame's rim never runs into its neighbour's on a packed sheet.
++ */
++export function rimPixels(d: Uint8ClampedArray | Uint8Array, sw: number, sh: number, scale: number, frames: readonly CharFrame[]): Uint8ClampedArray {
++  const out = new Uint8ClampedArray(sw * sh * 4);
++  const C = CHAR_LOOK.rim;
++  for (const f of frames.length ? frames : [{ x: 0, y: 0, w: sw / scale, h: sh / scale, wheels: false }]) {
++    const x0 = Math.max(0, Math.floor(f.x * scale)), x1 = Math.min(sw, Math.ceil((f.x + f.w) * scale));
++    const y0 = Math.max(0, Math.floor(f.y * scale)), y1 = Math.min(sh, Math.ceil((f.y + f.h) * scale));
++    const fw = x1 - x0, fh = y1 - y0;
++    if (fw <= 0 || fh <= 0) continue;
++    const R = Math.max(1.5, f.w * scale * CHAR_LOOK.rimShare);
++    const lim = Math.ceil(R) + 1;
++    // Multi-source breadth-first distance (8-neighbour steps) from everything outside the silhouette.
++    const dist = new Uint8Array(fw * fh).fill(255);
++    const q: number[] = [];
++    for (let y = 0; y < fh; y++)
++      for (let x = 0; x < fw; x++) {
++        const opaque = d[((y + y0) * sw + x + x0) * 4 + 3]! >= 128;
++        if (!opaque) continue;
++        let edge = x === 0 || y === 0 || x === fw - 1 || y === fh - 1;
++        for (let dy = -1; dy <= 1 && !edge; dy++)
++          for (let dx = -1; dx <= 1; dx++) if (d[((y + y0 + dy) * sw + x + x0 + dx) * 4 + 3]! < 128) edge = true;
++        if (edge) {
++          dist[y * fw + x] = 1;
++          q.push(y * fw + x);
++        }
++      }
++    for (let qi = 0; qi < q.length; qi++) {
++      const p = q[qi]!;
++      const dv = dist[p]!;
++      if (dv >= lim) continue;
++      const x = p % fw, y = (p - x) / fw;
++      for (let dy = -1; dy <= 1; dy++)
++        for (let dx = -1; dx <= 1; dx++) {
++          const X = x + dx, Y = y + dy;
++          if (X < 0 || Y < 0 || X >= fw || Y >= fh) continue;
++          const n = Y * fw + X;
++          if (dist[n] !== 255 || d[((Y + y0) * sw + X + x0) * 4 + 3]! < 128) continue;
++          dist[n] = dv + 1;
++          q.push(n);
++        }
++    }
++    for (let y = 0; y < fh; y++)
++      for (let x = 0; x < fw; x++) {
++        const dv = dist[y * fw + x]!;
++        if (dv === 255) continue;
++        const a = dv - 0.5 <= R * 0.5 ? 1 : Math.max(0, 1 - (dv - 0.5 - R * 0.5) / (R * 0.5));
++        if (a <= 0) continue;
++        const i = ((y + y0) * sw + x + x0) * 4;
++        out[i] = C[0];
++        out[i + 1] = C[1];
++        out[i + 2] = C[2];
++        out[i + 3] = Math.round(255 * a * Math.min(1, d[i + 3]! / 255));
++      }
++  }
++  return out;
++}
++
+ type ImageLike = CanvasImageSource & { width: number; height: number };
+ 
+ /** A frame rectangle in source pixels. */
+@@ -105,7 +372,14 @@ function charLook(w: number, o: CharOptions): CharOptions {
+   return { cell: Math.max(2, Math.round(w / 500)), ...o };
+ }
+ 
+-/** Bake a charred copy of an image (or of one rectangle of it) on a new canvas, all at once. Browser only. */
++/** Size of the small copy the bake plans from (and the rim's size): at most SCAN_W wide, never larger than the image. */
++export const SCAN_W = 512;
++export function scanSize(w: number, h: number): { w: number; h: number; scale: number } {
++  const scale = Math.min(1, SCAN_W / Math.max(1, w));
++  return { w: Math.max(1, Math.round(w * scale)), h: Math.max(1, Math.round(h * scale)), scale };
++}
++
++/** Bake a charred copy of an image (or of one rectangle of it) on a new canvas, all at once (no plan read: default plans). Browser only. */
+ export function charCanvas(img: ImageLike, o: CharOptions = {}, rect?: CharRect): HTMLCanvasElement {
+   const r = rect ?? { x: 0, y: 0, w: img.width, h: img.height };
+   const c = document.createElement("canvas");
+@@ -147,6 +421,10 @@ interface CharJob {
+   o: CharOptions;
+   c?: HTMLCanvasElement;
+   g?: CanvasRenderingContext2D;
++  /** The plan was read (the second slice reads the small copy). */
++  planned?: boolean;
++  /** The night rim at the small copy's size, when asked for. */
++  rim?: HTMLCanvasElement | null;
+   /** Next row to char. */
+   y: number;
+   /** Milliseconds spent on this bake so far, over every frame it took. */
+@@ -174,7 +452,8 @@ export interface CharStats {
+  * undefined while it is pending); `pump`, once a frame, bakes queued work in row bands until its
+  * time budget is spent. `get` bakes on the spot (tools and tests). `version` moves when a bake
+  * finishes, so a drawer waiting on one knows to look again; `epoch` moves on `clear`, so anything
+- * holding a texture from before knows it is gone.
++ * holding a texture from before knows it is gone. A bake asked for with `rim` also leaves its night
++ * rim (`rim`), finished with it.
+  */
+ export class CharCache<T = HTMLCanvasElement> {
+   private map = new Map<string, T | null>();
+@@ -210,6 +489,13 @@ export class CharCache<T = HTMLCanvasElement> {
+     return undefined;
+   }
+ 
++  /** The night rim of a finished bake asked for with `rim` (null: none or it failed), else undefined while the bake is pending. */
++  rim(assetId: string, frame?: CharRect): T | null | undefined {
++    const k = charKey(assetId, frame);
++    if (!this.map.has(k)) return undefined;
++    return this.map.get(`rim|${k}`) ?? null;
++  }
++
+   /** Bake queued work for at most about `budgetMs`; returns how many bakes finished. */
+   pump(budgetMs = CHAR_BUDGET_MS): number {
+     if (!this.queue.length) return 0;
+@@ -239,8 +525,10 @@ export class CharCache<T = HTMLCanvasElement> {
+ 
+   /**
+    * One slice of a bake, until `until` on this cache's clock; true when the bake is settled (done or
+-   * failed). The first slice copies the sheet onto the bake's canvas; each later one reads back a band
+-   * of rows, chars it and writes it back, so no single piece is the whole sheet.
++   * failed). The first slice copies the sheet onto the bake's canvas; the second reads a small copy
++   * of it (at most SCAN_W wide) to plan each frame and, when asked, makes the night rim from it;
++   * each later one reads back a band of rows, chars it and writes it back, so no single piece is the
++   * whole sheet.
+    */
+   private step(j: CharJob, until: number): boolean {
+     const t0 = this.now();
+@@ -258,6 +546,26 @@ export class CharCache<T = HTMLCanvasElement> {
+         return false;
+       }
+       const { width: w, height: h } = j.c!;
++      if (!j.planned) {
++        j.planned = true;
++        const frames = j.o.frames?.length ? j.o.frames : [{ x: 0, y: 0, w, h, wheels: false }];
++        const s = scanSize(w, h);
++        const sc = this.canvasOf(s.w, s.h);
++        const sg = sc?.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | null | undefined;
++        if (sc && sg) {
++          sg.drawImage(j.c!, 0, 0, w, h, 0, 0, s.w, s.h);
++          const small = sg.getImageData(0, 0, s.w, s.h);
++          j.o = { ...j.o, plan: planFrames(small.data, s.w, s.h, s.scale, frames) };
++          if (j.o.rim) {
++            const rim = rimPixels(small.data, s.w, s.h, s.scale, frames);
++            small.data.set(rim);
++            sg.putImageData(small, 0, 0);
++            j.rim = sc;
++          }
++        }
++        j.ms += this.now() - t0;
++        return false;
++      }
+       const band = Math.max(1, Math.floor(CHAR_BAND_PX / w));
+       do {
+         const n = Math.min(band, h - j.y);
+@@ -270,6 +578,7 @@ export class CharCache<T = HTMLCanvasElement> {
+         j.ms += this.now() - t0;
+         return false;
+       }
++      if (j.rim) this.map.set(`rim|${j.key}`, this.wrap(j.rim));
+       return this.settle(j, this.wrap(j.c!), t0);
+     } catch {
+       return this.settle(j, null, t0);
+@@ -291,8 +600,11 @@ export class CharCache<T = HTMLCanvasElement> {
+     return this.map.has(charKey(assetId, frame));
+   }
+ 
++  /** Bakes held (a bake and its rim count once). */
+   get size(): number {
+-    return this.map.size;
++    let n = 0;
++    for (const k of this.map.keys()) if (!k.startsWith("rim|")) n++;
++    return n;
+   }
+ 
+   clear(): void {
+@@ -311,7 +623,7 @@ export function seedOf(id: string): number {
+   return h >>> 0;
+ }
+ 
+-/** Crumple of one hulk: the shared squash and sink, the lean's side from the entity id so hulks differ. */
+-export function crumpleOf(id: number): { squash: number; lean: number; sink: number } {
+-  return { squash: WRECK_CRUMPLE.squash, lean: id % 2 ? WRECK_CRUMPLE.lean : -WRECK_CRUMPLE.lean, sink: WRECK_CRUMPLE.sink };
++/** Crumple of one hulk: the shared squash, sink and belly, the lean's side from the entity id so hulks differ. */
++export function crumpleOf(id: number): { squash: number; lean: number; sink: number; belly: number } {
++  return { squash: WRECK_CRUMPLE.squash, lean: id % 2 ? WRECK_CRUMPLE.lean : -WRECK_CRUMPLE.lean, sink: WRECK_CRUMPLE.sink, belly: WRECK_CRUMPLE.belly };
+ }
+diff --git a/packages/runtime/src/render3d/open/OpenWorld3D.ts b/packages/runtime/src/render3d/open/OpenWorld3D.ts
+index fa59a8ba..556125f2 100644
+--- a/packages/runtime/src/render3d/open/OpenWorld3D.ts
++++ b/packages/runtime/src/render3d/open/OpenWorld3D.ts
+@@ -250,6 +250,7 @@ export class OpenWorld3D {
+     });
+     if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
+     this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
++    this.vehicles.lampsAt = () => this.chunks.values();
+     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
+     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
+     this.peds = new Peds3({ spec, lib: o.lib, tex: o.tex, blobs: o.blobs, ground: (x, y) => this.heights.at(x, y) }, this.pedCards);
+diff --git a/packages/runtime/src/render3d/open/vehicles.ts b/packages/runtime/src/render3d/open/vehicles.ts
+index 3b79fb6c..9b35bac7 100644
+--- a/packages/runtime/src/render3d/open/vehicles.ts
++++ b/packages/runtime/src/render3d/open/vehicles.ts
+@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
+ import type { Decals3 } from "./decals";
+ import { crumpleOf } from "../../assets/derive";
+ import { rng } from "../../assets/hash";
+-import { INSIDE_FX, bakeAhead, burntHold, emitOnTime, farFlames, flamePlan, fullFxSet, insideFlames, mountDown, huskTint, nightSmoke, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
++import { HUSK_RIM, INSIDE_FX, NIGHT_READ, WRECK_DEBRIS, bakeAhead, burntHold, debrisLayout, emitOnTime, farFlames, flamePlan, fullFxSet, groundLight, insideFlames, lampLight, mountDown, huskTint, nightSmoke, rimStrength, rimTint, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type DebrisBit, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+ import type { DynCard } from "./crowd";
+ import { OWN_PULSE_S, ownMarked } from "./feedback";
+ import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
+@@ -114,6 +114,8 @@ interface Car {
+   snapped: boolean;
+   /** The direction view drawn last frame, for the hysteresis of `dirFrame`. */
+   view: DirView | null;
++  /** The husk's debris (wreckPlan.debrisLayout) with its pieces' UVs on the side view `src`. */
++  debris?: { src: THREE.Vector4; bits: { b: DebrisBit; uv: THREE.Vector4 }[] };
+ }
+ 
+ /** A hulk the sim removed (stream C's "gone"), sinking out of sight for GHOST_S seconds. */
+@@ -392,6 +394,10 @@ export class Vehicles3 {
+   night = 0;
+   /** F1: first person in a vehicle sits inside it, so the player's own vehicle is not drawn. */
+   hideOwn = false;
++  /** The street lamps of the loaded chunks (OpenWorld3D), for how dark the ground under a husk is (wreckPlan.lampLight); none: unlit. */
++  lampsAt: (() => Iterable<{ readonly lamps: readonly { x: number; y: number; r: number }[] }>) | null = null;
++  /** Debris round husks (wreckPlan.debrisLayout); a harness turns it off to take a husk's body alone (dev/strip.ts). */
++  showDebris = true;
+   /**
+    * F1: the fade band of a horizon camera (cards dither through the shared uniform; the
+    * low-poly fallback models are hidden beyond it), or null for the overhead camera.
+@@ -498,11 +504,16 @@ export class Vehicles3 {
+       const painted = burnt?.frames && (burnt.source === "own" || burnt.source === "class") ? (stage === "burning" ? 0.5 : 0.5 + 0.35 * Math.min(1, c.wreckAge / 20)) : 1;
+       // Dented and smoking dull the body's own picture toward soot (wreckPlan.ts `soot`); a hit still flashes over it.
+       // A husk keeps a floor of light by night (wreckPlan.huskTint): lit by the scene, it would sink into the dark street.
+-      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge) : 1;
++      // A derived husk's shell is pale ash (assets/derive.ts) and needs less of it.
++      const derived = burnt?.source === "derived" && !!burnt.frames;
++      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge, derived ? NIGHT_READ.huskLiftAsh : NIGHT_READ.huskLift) : 1;
+       const k2 = (dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1)) * lift;
+-      const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0), w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
++      // A derived husk's tyres burnt away: it sinks by them and sits on its belly (the ground hides what is below it).
++      const belly = derived && stage === "wreck" && dirSet ? hh * (crumple?.belly ?? 0) : 0;
++      const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0) - belly, w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
+       this.cards.add(f.tex, card);
+       c.last = { tex: f.tex, card };
++      if (stage === "wreck" && burnt?.frames && dirSet) this.husk(c, card, pick.i, frames, camYaw, k2, derived);
+     } else {
+       c.last = null;
+       if (!c.mesh) {
+@@ -563,6 +574,40 @@ export class Vehicles3 {
+     if (sfx.lamps) this.near.push({ d: 0, x: c.x, y: c.y, dir: c.dir, siren, pl: isPlayer });
+   }
+ 
++  /**
++   * The husk at rest (wreckPlan.ts, "the husk at rest"): by night its pale rim over the body, as strong as the ground
++   * under it is dark (never by day, never under a lamp), and its debris, pieces of its own burnt side view lying
++   * round it on the scorch. Both use textures the husk already draws with (the bake's rim sheet is one more card
++   * batch, at night only), and both stay where the vehicle id puts them.
++   */
++  private husk(c: Car, body: DynCard, view: number, frames: Frame3[], camYaw: number, k2: number, derived: boolean): void {
++    const env = this.env;
++    // Toward the camera on the ground (a chase or overhead camera looks along (sin yaw, -cos yaw)): the rim lies just in front of the body.
++    const tx = -Math.sin(camYaw), ty = Math.cos(camYaw);
++    if (derived && c.frames) {
++      const s = rimStrength(groundLight(this.night, lampLight(this.lampsAt?.() ?? [], c.x, c.y, this.lampsOn)));
++      const rim = s > 0.03 ? env.tex.rimmed(c.frames, c.assetId || c.ref) : null;
++      const f = rim?.[Math.min(rim.length - 1, view)];
++      if (f) {
++        const k = k2 * rimTint(s);
++        this.cards.add(f.tex, { ...body, x: body.x + tx * HUSK_RIM.toward, y: body.y + ty * HUSK_RIM.toward, uv: f.uv, r: k * HUSK_RIM.warm[0], g: k * HUSK_RIM.warm[1], b: k * HUSK_RIM.warm[2] });
++      }
++    }
++    if (!this.showDebris) return;
++    const side = frames[Math.min(frames.length - 1, 2)]!;
++    const [L, W] = vehicleSize(c.kind);
++    // The pieces' UVs are cut once per side view (a new texture or bake gives a new one).
++    if (c.debris?.src !== side.uv) c.debris = { src: side.uv, bits: debrisLayout(c.id, L, W).map((b) => ({ b, uv: new THREE.Vector4(side.uv.x + side.uv.z * b.u, side.uv.y + side.uv.w * b.v, side.uv.z * b.du, side.uv.w * b.dv) })) };
++    const hx = Math.cos(c.dir), hy = Math.sin(c.dir);
++    for (const { b, uv } of c.debris.bits) {
++      const px = c.x + hx * b.along - hy * b.across, py = c.y + hy * b.along + hx * b.across;
++      // The piece's own aspect, flattened: it lies on the scorch, half sunk into the ash.
++      const h = ((b.size * b.dv * side.h) / Math.max(1e-6, b.du * side.w)) * 0.6;
++      const ka = k2 * WRECK_DEBRIS.ash;
++      this.cards.add(side.tex, { x: px, y: py, z: env.ground(px, py) - h * 0.25, w: b.size, h, uv, ax: 0.5, ay: 1, flip: b.flip, r: ka, g: ka, b: ka * 0.94 });
++    }
++  }
++
+   /**
+    * Smoke, flames, sparks and the fire light of damaged vehicles, on time (rates per second, so
+    * frame rate does not change how much shows). The nearest FULL_FX_VEHICLES get the full effect,
+diff --git a/packages/runtime/src/render3d/open/wreck.test.ts b/packages/runtime/src/render3d/open/wreck.test.ts
+index e88699de..476dd479 100644
+--- a/packages/runtime/src/render3d/open/wreck.test.ts
++++ b/packages/runtime/src/render3d/open/wreck.test.ts
+@@ -5,7 +5,7 @@ import { damageVehicle } from "@gen/sim/open/vehicles/index";
+ import { ROAD_Y, cityVehicleSpec, rideAt, vehicleGame } from "@gen/sim/open/vehicles/testkit";
+ import { BlastClaims, vehLook } from "../../render2d/open/wreck2d";
+ import { vehEvent, type VehSink } from "../../render2d/open/vehfx";
+-import { bakeAhead, burns, burntHold, mountDown, smoulder, stageOf } from "./wreckPlan";
++import { HUSK_RIM, NIGHT_READ, WRECK_DEBRIS, bakeAhead, burns, burntHold, debrisLayout, groundLight, huskTint, lampLight, mountDown, rimStrength, rimTint, smoulder, stageOf } from "./wreckPlan";
+ import { Flag } from "@gen/spec";
+ import { FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S, emitOnTime, fullFxSet, smokeTint, stageDepth, stageFx, vehicleStage, wreckArt, type SlotLayout } from "./wreckPlan";
+ import { SCORCH_AGE_FADE_S, SCORCH_CAP, SCORCH_FADE_S, SCORCH_HOLD_S, ScorchPool } from "./decals";
+@@ -342,3 +342,60 @@ describe("the burnt body held across frames (review 5 f8)", () => {
+     expect(bakeAhead("mount", "smoking")).toBe(false);
+   });
+ });
++
++describe("the husk at rest: night rim and debris", () => {
++  it("draws the rim as strongly as the ground under the husk is dark: none by day or under a lamp, whole on a dark street", () => {
++    expect(rimStrength(groundLight(0, 0))).toBe(0);
++    expect(rimStrength(groundLight(0, 1))).toBe(0);
++    expect(rimStrength(groundLight(1, 0))).toBe(1);
++    expect(rimStrength(groundLight(1, 1))).toBe(0);
++    // Darker ground, stronger rim, all the way.
++    let prev = -1;
++    for (let lamp = 1; lamp >= 0; lamp -= 0.1) {
++      const s = rimStrength(groundLight(1, lamp));
++      expect(s).toBeGreaterThanOrEqual(prev);
++      prev = s;
++    }
++    // Dusk (half night): no rim yet; deeper into the night, part of one.
++    expect(rimStrength(groundLight(0.5, 0))).toBe(0);
++    expect(rimStrength(groundLight(0.7, 0))).toBeGreaterThan(0);
++    expect(rimStrength(groundLight(0.7, 0))).toBeLessThan(1);
++    expect(rimTint(0)).toBe(HUSK_RIM.base);
++    expect(rimTint(1)).toBe(HUSK_RIM.gain);
++  });
++
++  it("reads the lamps' light at a point from the loaded chunks, scaled by how far the lamps are on", () => {
++    const chunks = [{ lamps: [{ x: 10, y: 10, r: 4 }] }, { lamps: [{ x: 30, y: 10, r: 4 }] }];
++    expect(lampLight(chunks, 10, 10, 1)).toBe(1);
++    expect(lampLight(chunks, 12.5, 10, 1)).toBeCloseTo(0.5, 5);
++    expect(lampLight(chunks, 20, 10, 1)).toBe(0);
++    expect(lampLight(chunks, 10, 10, 0)).toBe(0);
++    expect(lampLight([], 10, 10, 1)).toBe(0);
++  });
++
++  it("lays the debris from the vehicle id alone, inside the scorch and clear of the body", () => {
++    const L = 1.9, W = 1.0, R = Math.max(L, W) * 0.6;
++    const a = debrisLayout(7, L, W), b = debrisLayout(7, L, W), c = debrisLayout(8, L, W);
++    expect(a).toEqual(b);
++    expect(c).not.toEqual(a);
++    expect(a).toHaveLength(WRECK_DEBRIS.pieces);
++    for (const d of a) {
++      expect(Math.abs(d.along)).toBeLessThanOrEqual(R + 1e-9);
++      expect(Math.abs(d.across)).toBeLessThanOrEqual(R + 1e-9);
++      // Outside the body's footprint (half length by half width).
++      expect(Math.abs(d.along) > L / 2 || Math.abs(d.across) > W / 2).toBe(true);
++      expect(d.size).toBeGreaterThanOrEqual(WRECK_DEBRIS.min);
++      expect(d.size).toBeLessThanOrEqual(WRECK_DEBRIS.max);
++      // A piece of the side view's middle: never its ends or its wheel band.
++      expect(d.u).toBeGreaterThanOrEqual(0.2);
++      expect(d.u + d.du).toBeLessThanOrEqual(0.9);
++      expect(d.v + d.dv).toBeLessThanOrEqual(0.8);
++    }
++  });
++
++  it("lifts a derived ash husk less by night than a dark painted one", () => {
++    expect(huskTint(1, 30, NIGHT_READ.huskLiftAsh)).toBeCloseTo(NIGHT_READ.huskLiftAsh);
++    expect(huskTint(0, 30, NIGHT_READ.huskLiftAsh)).toBe(1);
++    expect(NIGHT_READ.huskLiftAsh).toBeLessThan(NIGHT_READ.huskLift);
++  });
++});
+diff --git a/packages/runtime/src/render3d/open/wreckPlan.ts b/packages/runtime/src/render3d/open/wreckPlan.ts
+index 4d80a01a..6fd6ece7 100644
+--- a/packages/runtime/src/render3d/open/wreckPlan.ts
++++ b/packages/runtime/src/render3d/open/wreckPlan.ts
+@@ -187,6 +187,12 @@ export const NIGHT_READ = {
+    * the scene, so a charred body would sink into the dark street (overhead it matched the scorch under it).
+    */
+   huskLift: 5,
++  /**
++   * The same for a husk derived from the vehicle's own art (assets/derive.ts): its shell (burnt metal, rust, pale ash on
++   * the upper panels) is about 1.7 times the old char's value, so it needs less lift to stand off a black scorch
++   * without glowing; the night rim keeps its outline.
++   */
++  huskLiftAsh: 3,
+ } as const;
+ 
+ /** The smoke colour by night (`night` 0 at day to 1): lighter toward the floor, warm over a fire. Identity by day. */
+@@ -200,9 +206,102 @@ export function nightSmoke(color: number, night: number, fire: boolean): number
+   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+ }
+ 
+-/** The tint factor of a husk `age` seconds old at `night`: 1 by day, rising to NIGHT_READ.huskLift at full night as its fresh embers die (4 s). */
+-export function huskTint(night: number, age = 4): number {
+-  return 1 + (NIGHT_READ.huskLift - 1) * Math.max(0, Math.min(1, night)) * Math.max(0, Math.min(1, age / 4));
++/** The tint factor of a husk `age` seconds old at `night`: 1 by day, rising to `lift` (NIGHT_READ.huskLift) at full night as its fresh embers die (4 s). */
++export function huskTint(night: number, age = 4, lift: number = NIGHT_READ.huskLift): number {
++  return 1 + (lift - 1) * Math.max(0, Math.min(1, night)) * Math.max(0, Math.min(1, age / 4));
++}
++
++/*
++ * The husk at rest (docs/feedback/streams/b-visuals/strip/README.md, "the husk at rest"): 30 s after the blast,
++ * once its fresh fire is out, a husk must still say "burnt-out car" without a flame. The shell (assets/derive.ts)
++ * says "burnt out"; the night rim keeps its outline, which says "car", off a black scorch on a dark street; the
++ * debris round it says "something blew up here".
++ */
++
++/**
++ * The night rim: a pale ash-grey band just inside the husk's silhouette (assets/derive.ts `rimPixels`), drawn over
++ * the body as strongly as the ground under the husk is dark. `floor`: the ground's light at full night away from
++ * lamps as a share of noon (the scene's ground falls to about a quarter); the rim starts below `from` and is whole at
++ * `full`; `gain`: how much brighter than the shell's lit value the rim is drawn at full strength; `warm`: per-channel
++ * factors that keep it ash grey under the night's blue light (it read as a cold neon line without them); `toward`:
++ * tiles it is drawn toward the camera, in front of the body card.
++ */
++export const HUSK_RIM = { floor: 0.25, from: 0.6, full: 0.32, gain: 1, base: 0.45, toward: 0.04, warm: [1.08, 1, 0.86] } as const;
++
++/** Light on the ground at a point as a share of noon (0..1): the day, and by night the moon floor and the street lamps' light there (`lamp`, 0..1). */
++export function groundLight(night: number, lamp: number): number {
++  const n = Math.max(0, Math.min(1, night)), l = Math.max(0, Math.min(1, lamp));
++  return 1 - n + n * (HUSK_RIM.floor + (1 - HUSK_RIM.floor) * l);
++}
++
++/** How strongly the rim shows (0..1) on ground lit at `ground` (`groundLight`): none in daylight or under a lamp, whole on a dark street. */
++export function rimStrength(ground: number): number {
++  return Math.max(0, Math.min(1, (HUSK_RIM.from - ground) / (HUSK_RIM.from - HUSK_RIM.full)));
++}
++
++/** The rim card's tint over its lift: about the shell's own value at no strength (so it never draws darker), `gain` times it at full. */
++export function rimTint(strength: number): number {
++  return HUSK_RIM.base + (HUSK_RIM.gain - HUSK_RIM.base) * Math.max(0, Math.min(1, strength));
++}
++
++/** Street lamps' light on the ground at (x, y), 0..1: the nearest lamp's linear falloff to 1.25 of its radius (as Lighting draws a lamp), times how far the lamps are on. */
++export function lampLight(lamps: Iterable<{ readonly lamps: readonly { x: number; y: number; r: number }[] }>, x: number, y: number, on: number): number {
++  if (on <= 0) return 0;
++  let best = 0;
++  for (const c of lamps)
++    for (const l of c.lamps) {
++      const R = l.r * 1.25;
++      const dx = l.x - x, dy = l.y - y;
++      if (dx * dx + dy * dy >= R * R) continue;
++      best = Math.max(best, 1 - Math.sqrt(dx * dx + dy * dy) / R);
++    }
++  return Math.min(1, best * on);
++}
++
++/**
++ * Debris round a husk: a few pieces of its own burnt shell lying on the scorch (`WRECK_DEBRIS.pieces` of them), cut
++ * from its side view. Each has its place round the husk (`along` and `across` in tiles, in the husk's frame), its
++ * size (tiles, the piece's width), and the piece of the side view it shows (`u`, `v`, `du`, `dv`: shares of that
++ * frame). All from the vehicle id alone, so a husk's debris never moves between frames, sessions or renderers.
++ */
++export interface DebrisBit {
++  along: number;
++  across: number;
++  size: number;
++  u: number;
++  v: number;
++  du: number;
++  dv: number;
++  flip: boolean;
++}
++
++/**
++ * Debris: how many pieces, their size range (tiles), the ring they lie in as shares of the scorch's radius
++ * (`max(len, wid) * 0.6`), and `ash`: how much lighter than the husk's body they are drawn (ash-covered scraps on a
++ * black scorch; at the husk's own value they vanished into it).
++ */
++export const WRECK_DEBRIS = { pieces: 6, min: 0.22, max: 0.4, inner: 0.62, outer: 0.95, ash: 1.5 } as const;
++
++/** The debris of the husk of vehicle `id`, `len` by `wid` tiles (`DebrisBit`): deterministic, inside the scorch, outside the body. */
++export function debrisLayout(id: number, len: number, wid: number): DebrisBit[] {
++  const out: DebrisBit[] = [];
++  const R = Math.max(len, wid) * 0.6;
++  const n = WRECK_DEBRIS.pieces;
++  for (let i = 0; i < n; i++) {
++    const a = ((i + h01(id * 97 + i * 13) * 0.7) / n) * Math.PI * 2;
++    const rr = R * (WRECK_DEBRIS.inner + (WRECK_DEBRIS.outer - WRECK_DEBRIS.inner) * h01(id * 61 + i * 7));
++    // An ellipse round the body: along its length the ring is pushed out to clear the ends.
++    let along = Math.cos(a) * Math.max(rr, len * 0.56 + 0.1), across = Math.sin(a) * Math.max(rr * 0.8, wid * 0.62 + 0.1);
++    along = Math.max(-R, Math.min(R, along));
++    across = Math.max(-R, Math.min(R, across));
++    // A piece that would lie under the body slides out to its side.
++    if (Math.abs(along) <= len / 2 && Math.abs(across) <= wid / 2) across = (across < 0 ? -1 : 1) * Math.min(R, wid / 2 + 0.12);
++    const size = WRECK_DEBRIS.min + (WRECK_DEBRIS.max - WRECK_DEBRIS.min) * h01(id * 29 + i * 3);
++    // Pieces of the side view's shell (door, wing, roof line), never its ends or its wheels.
++    const u = 0.22 + 0.42 * h01(id * 41 + i * 17), v = 0.32 + 0.22 * h01(id * 43 + i * 19);
++    out.push({ along, across, size, u, v, du: 0.12 + 0.08 * h01(id * 47 + i), dv: 0.16 + 0.1 * h01(id * 53 + i), flip: h01(id * 59 + i) > 0.5 });
++  }
++  return out;
+ }
+ 
+ /** Where a burnt body's picture comes from, best first (Design 3). */
+diff --git a/packages/runtime/src/render3d/textures.ts b/packages/runtime/src/render3d/textures.ts
+index a031b6d2..2fb09de1 100644
+--- a/packages/runtime/src/render3d/textures.ts
++++ b/packages/runtime/src/render3d/textures.ts
+@@ -143,7 +143,22 @@ export class TexBridge {
+     const f0 = frames[0];
+     const img = f0?.tex.image as (CanvasImageSource & { width: number; height: number }) | null | undefined;
+     if (!f0 || !img || typeof img.width !== "number") return null;
+-    const t = this.chars.want(`${assetId}#${f0.tex.id}`, img);
++    // The bake plans each directional frame (where its glass, tyres and paint are) and leaves the night rim.
++    const W = img.width, H = img.height;
++    const cf = frames.map((f) => ({ x: Math.round(f.uv.x * W), y: Math.round(f.uv.y * H), w: Math.round(f.uv.z * W), h: Math.round(f.uv.w * H), wheels: frames.length >= 5 }));
++    const t = this.chars.want(`${assetId}#${f0.tex.id}`, img, undefined, { frames: cf, rim: true });
++    return t ? frames.map((f) => ({ ...f, tex: t })) : t;
++  }
++
++  /**
++   * The night rim of the same frames' charred bake (assets/derive.ts `rimPixels`): a pale band inside each
++   * silhouette on a small sheet with the same layout, so the frames' UVs hold. Undefined while the bake is
++   * pending, null when there is none.
++   */
++  rimmed(frames: readonly Frame3[], assetId: string): Frame3[] | null | undefined {
++    const f0 = frames[0];
++    if (!f0) return null;
++    const t = this.chars.rim(`${assetId}#${f0.tex.id}`);
+     return t ? frames.map((f) => ({ ...f, tex: t })) : t;
+   }
+ 
+diff --git a/packages/runtime/test/strip-metrics.test.ts b/packages/runtime/test/strip-metrics.test.ts
+index 79c13c20..bf46fc45 100644
+--- a/packages/runtime/test/strip-metrics.test.ts
++++ b/packages/runtime/test/strip-metrics.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { contrastIn, lumaQuantileDiff, ringAround } from "../scripts/strip-metrics.mjs";
++import { contrastIn, diffInside, edgeBands, edgeContrast, lumaQuantileDiff, ringAround, solidShape } from "../scripts/strip-metrics.mjs";
+ 
+ const img = (w: number, h: number, f: (x: number, y: number) => number) => {
+   const data = new Uint8Array(w * h * 4);
+@@ -39,3 +39,34 @@ describe("strip metrics", () => {
+     expect(lumaQuantileDiff(bg, bg, new Uint8Array(100))).toEqual({ mean: 0, p90: 0 });
+   });
+ });
++
++describe("outline metrics (husk at rest)", () => {
++  it("keeps the largest part of a mask and fills its holes", () => {
++    const w = 20;
++    const m = square(w, 4, 14);
++    m[8 * w + 8] = 0; // a hole
++    m[1 * w + 18] = 1; // a speck
++    const s = solidShape(m, w, w);
++    expect(s[8 * w + 8]).toBe(1);
++    expect(s[1 * w + 18]).toBe(0);
++    expect(s.reduce((t, v) => t + v, 0)).toBe(100);
++  });
++  it("measures contrast across the outline in 2 px bands", () => {
++    const w = 30;
++    const m = square(w, 10, 20);
++    const im = img(w, w, (x, y) => (m[y * w + x] ? (x < 12 || x >= 18 || y < 12 || y >= 18 ? 200 : 40) : 50));
++    const e = edgeContrast(im, m, w, w, 2);
++    expect(e.inside).toBeCloseTo(200, 0);
++    expect(e.outside).toBeCloseTo(50, 0);
++    expect(e.contrast).toBeCloseTo(150, 0);
++    const { inside, outside } = edgeBands(m, w, w, 2);
++    expect(inside.reduce((t, v) => t + v, 0)).toBe(100 - 36);
++    expect(outside.reduce((t, v) => t + v, 0)).toBe(14 * 14 - 100);
++  });
++  it("differs two images inside a mask only", () => {
++    const w = 10;
++    const m = square(w, 2, 4);
++    const a = img(w, w, () => 100), b = img(w, w, (x, y) => (m[y * w + x] ? 130 : 0));
++    expect(diffInside(a, b, m)).toEqual({ luma: 30, rgb: 90, px: 4 });
++  });
++});

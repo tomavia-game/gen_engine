@@ -39,6 +39,7 @@ import { BuildFx } from "./build";
 import { blockHeight, buildChunk, CUBE_KINDS, FLOOR_H, facadeVariant, roadDecals, roofRise, type ChunkEnv, type Decal } from "./chunk";
 import { Cutaway, focusSamples, occluders, type CutBox, type P3 } from "./cutaway";
 import { DynCards, Peds3 } from "./crowd";
+import { orderBodies } from "./flesh/labelFit";
 import { PoiFronts, planFronts } from "./poiFronts";
 import { dayLight, type DayLight } from "./daynight";
 import { FACADE_W, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
@@ -253,6 +254,7 @@ export class OpenWorld3D {
     });
     if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
     this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
+    this.vehicles.lampsAt = () => this.chunks.values();
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
     this.peds = new Peds3({ spec, lib: o.lib, tex: o.tex, blobs: o.blobs, ground: (x, y) => this.heights.at(x, y) }, this.pedCards);
@@ -933,6 +935,9 @@ export class OpenWorld3D {
   /** Per frame, after the camera moved: streaming, cutaway, lamps, build ghost, sky. `px, py` is the player (or the vehicle driven). */
   finish(state: SimState, dt: number, px = this.cam.fx, py = this.cam.fy): void {
     const fx = this.cam.fx, fy = this.cam.fy;
+    // #193: vehicles and passers-by draw after the city's signs (flesh/labelFit.ts BODY_GROUP_ORDER).
+    orderBodies(this.vehicles.group);
+    orderBodies(this.pedCards.group);
     this.updateCutaway(dt, px, py);
     // Gates: a bridge that opened or closed rebuilds the chunks around its gap.
     const W = this.o.area.w, C = this.o.area.open!.chunk, cols = this.streamer.cols;

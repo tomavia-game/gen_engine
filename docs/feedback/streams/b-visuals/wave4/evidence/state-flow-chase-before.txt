@@ -1,0 +1,10 @@
+PASS painted fire mirror chase: 3 painted flames, 1 drawn mirrored; light the fire layer adds over 8 instants: unmirrored 17465, normal 17468, ratio 1.000 (tolerance 0.04; one instant's ratio 0.986 to 1.016); pixels 21295 and 21468 (1.008)
+PASS stages chase: body mask 2410 px, fire region 7280 px; noise body intact 0.00, dented 0.13, smoking 0.52, burning 5.08, wreck 16.16; noise fire % intact 46.81, dented 3.50, smoking 16.52, burning 16.18, wreck 11.41
+PASS bake off the hot frame: sheet 1760x270: whole bake at once 25.5 ms (what the frame a vehicle first burnt paid before); now the longest slice on one frame 3.6 ms (budget 3), the bake 18.8 ms over 6 frames, 1 bake(s); burning drew derived with 5 frames
+PASS blast flash: burning 110.62, peak 172.72 at frame 2 (+62.10, at least 25), last 104.38; luminance 173 154 135 119 116 116 114 113 111 110 107 104
+PASS blast debris and smoke: crop 0.5 s after the blast differs from burning in 47.16% of pixels (threshold 23.37)
+PASS scorch decal: pool {"n":3,"visible":true,"a":[0.36,0.75,0.85]}; ground under the wreck 103.07 before, 22.52 after (darker by 80.55, at least 4)
+PASS heading chase h1: intact art frame 1/5 flip false, wreck derived frame 1/5 flip false; long axis 36.59 vs 27.32 deg (delta 9.27, tolerance 20; 2410 and 1777 px)
+PASS heading chase h2: intact art frame 0/5 flip false, wreck derived frame 0/5 flip false; long axis 89.40 vs 71.10 deg (delta 18.30, tolerance 20; 2018 and 1655 px)
+PASS negative control: legacy single-view wreck: heading check fails as it must; intact art frame 0/5 flip false, wreck single frame 0/1 flip false; long axis 89.21 vs 35.24 deg (delta 53.97, tolerance 20; 2005 and 2433 px)
+PASS state visuals: 0 failed, 189 s (numbers in /tmp/claude-0/s/041572463619/scratchpad/stateflow-before/state-flow.json)

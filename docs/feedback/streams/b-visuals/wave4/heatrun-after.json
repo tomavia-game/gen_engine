@@ -1,0 +1,1261 @@
+{
+ "commit": "ef858949",
+ "game": "heatrun",
+ "title": "Heat Run",
+ "bundle": "packages/runtime/scripts/fixtures/heat-run.bundle.json",
+ "veh": "street_sedan",
+ "kind": "car",
+ "role": "a traffic car",
+ "art": "veh_sedan",
+ "wreckFrom": "derived from its own art",
+ "carried": {
+  "fire": false,
+  "smoke": false,
+  "explosion": false,
+  "scorch": false,
+  "debris": false,
+  "wreck": [
+   "vehicle:_wreck_bike=veh_wreck_bike",
+   "vehicle:_wreck_car=veh_wreck_car",
+   "vehicle:_wreck_heavy=veh_wreck_truck"
+  ]
+ },
+ "fireArtAdded": false,
+ "trafficOff": true,
+ "tag": "after",
+ "bounds": {
+  "NOISE_MARGIN": 2,
+  "FLASH_MIN": 25,
+  "EDGE_MIN": 10,
+  "PARKED_MIN": 20,
+  "AXIS_TOL_DEG": 20,
+  "STAY_TILES": 1
+ },
+ "runs": {
+  "chase_night": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 96.52086784529345,
+     "y": 201.44976924149233
+    },
+    "heading": 1.285398163397447,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.383,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 129,
+    "calls": 61,
+    "tick": 574,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0,
+     "maxStepMs": {
+      "copy": 0,
+      "scan": 0,
+      "plan": 0,
+      "band": 0
+     }
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 96.52086784529345,
+     "y": 201.44976924149233
+    },
+    "heading": 1.285398163397447,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 2.703,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 129,
+    "calls": 64,
+    "tick": 2555,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 83.80000000074506,
+     "maxPumpMs": 11.699999999254942,
+     "lastBakeFrames": 22,
+     "maxStepMs": {
+      "copy": 1.5,
+      "scan": 1.199999999254942,
+      "plan": 8.799999998882413,
+      "band": 7.900000000372529
+     }
+    }
+   },
+   "tile": {
+    "x": 178,
+    "y": 19,
+    "w": 240,
+    "h": 255
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 758,
+    "at": {
+     "x": 96.52086784529345,
+     "y": 201.44976924149233
+    },
+    "explosion": true,
+    "lum": [
+     193.2,
+     171.3,
+     160.5,
+     151.3
+    ],
+    "burning": 87
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 23.4,
+     "bodyX": 7.63,
+     "above": 16.8,
+     "aboveX": 4.43,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 10.4,
+     "bodyX": 2.86,
+     "above": 13.7,
+     "aboveX": 3.62,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 102.4,
+     "bodyX": 3.25,
+     "above": 42.1,
+     "aboveX": 2.77,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 88.2,
+     "bodyX": 2.8,
+     "above": 151,
+     "aboveX": 9.93,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 148.3,
+     "bodyX": 11.9,
+     "above": 195.1,
+     "aboveX": 22.01,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 37.7,
+     "bodyX": 3.02,
+     "above": 18,
+     "aboveX": 2.03,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 0,
+     "at": {
+      "x": 96.52,
+      "y": 201.45
+     },
+     "spawn": {
+      "x": 96.52086784529345,
+      "y": 201.44976924149233
+     },
+     "blast": {
+      "x": 96.52086784529345,
+      "y": 201.44976924149233
+     },
+     "moves": [],
+     "lampPost": null,
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 298.2,
+     "y": 214.2
+    },
+    "edge": {
+     "inside": 78.7,
+     "outside": 18.1,
+     "contrast": 60.6,
+     "px": 514
+    },
+    "edgeNoise": 1,
+    "edgeWhole": {
+     "inside": 52,
+     "outside": 50.4,
+     "contrast": 1.6,
+     "px": 469
+    },
+    "parked": {
+     "luma": 41.7,
+     "rgb": 131.1,
+     "px": 1767
+    },
+    "parkedNoise": {
+     "luma": 0.9,
+     "rgb": 2.7,
+     "px": 1767
+    },
+    "axis": {
+     "whole": 3.8,
+     "husk": 2.6,
+     "delta": 1.2,
+     "share": 0.82
+    }
+   },
+   "seconds": 140
+  },
+  "overhead_night": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 96.521,
+     "y": 201.45
+    },
+    "heading": -0.28539816339744783,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.383,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 129,
+    "calls": 60,
+    "tick": 574,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0,
+     "maxStepMs": {
+      "copy": 0,
+      "scan": 0,
+      "plan": 0,
+      "band": 0
+     }
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 96.521,
+     "y": 201.45
+    },
+    "heading": -0.28539816339744783,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 2.703,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 129,
+    "calls": 63,
+    "tick": 2555,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 66.80000000074506,
+     "maxPumpMs": 6.800000000745058,
+     "lastBakeFrames": 18,
+     "maxStepMs": {
+      "copy": 1.5,
+      "scan": 1.300000000745058,
+      "plan": 5.400000000372529,
+      "band": 6.299999998882413
+     }
+    }
+   },
+   "tile": {
+    "x": 363,
+    "y": 62,
+    "w": 163,
+    "h": 173
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 758,
+    "at": {
+     "x": 96.521,
+     "y": 201.45
+    },
+    "explosion": true,
+    "lum": [
+     213.8,
+     194.4,
+     184.4,
+     176
+    ],
+    "burning": 103.3
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 27.2,
+     "bodyX": 13.79,
+     "above": 11.5,
+     "aboveX": 3.65,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 12.2,
+     "bodyX": 5.63,
+     "above": 7.6,
+     "aboveX": 2.4,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 109,
+     "bodyX": 4.63,
+     "above": 59.9,
+     "aboveX": 4.91,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 92.2,
+     "bodyX": 3.92,
+     "above": 140.5,
+     "aboveX": 11.51,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 175,
+     "bodyX": 12.24,
+     "above": 201.9,
+     "aboveX": 19.3,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 41.8,
+     "bodyX": 2.92,
+     "above": 25.1,
+     "aboveX": 2.4,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 0,
+     "at": {
+      "x": 96.52,
+      "y": 201.45
+     },
+     "spawn": {
+      "x": 96.521,
+      "y": 201.45
+     },
+     "blast": {
+      "x": 96.521,
+      "y": 201.45
+     },
+     "moves": [],
+     "lampPost": null,
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 444.8,
+     "y": 195
+    },
+    "edge": {
+     "inside": 66.4,
+     "outside": 9,
+     "contrast": 57.4,
+     "px": 249
+    },
+    "edgeNoise": 0.6,
+    "edgeWhole": {
+     "inside": 37.9,
+     "outside": 39.1,
+     "contrast": 1.2,
+     "px": 270
+    },
+    "parked": {
+     "luma": 27.1,
+     "rgb": 92.7,
+     "px": 534
+    },
+    "parkedNoise": {
+     "luma": 1.6,
+     "rgb": 4.7,
+     "px": 534
+    },
+    "axis": {
+     "whole": 0.3,
+     "husk": 0.2,
+     "delta": 0.1,
+     "share": 0.79
+    }
+   },
+   "seconds": 183
+  },
+  "first_night": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 96.521,
+     "y": 201.45
+    },
+    "heading": -0.678097245096176,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.383,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 129,
+    "calls": 74,
+    "tick": 574,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0,
+     "maxStepMs": {
+      "copy": 0,
+      "scan": 0,
+      "plan": 0,
+      "band": 0
+     }
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 96.521,
+     "y": 201.45
+    },
+    "heading": -0.678097245096176,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 2.703,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 129,
+    "calls": 78,
+    "tick": 2555,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 75.20000000298023,
+     "maxPumpMs": 8.400000000372529,
+     "lastBakeFrames": 19,
+     "maxStepMs": {
+      "copy": 1.099999999627471,
+      "scan": 1.099999999627471,
+      "plan": 5.400000000372529,
+      "band": 8.400000000372529
+     }
+    }
+   },
+   "tile": {
+    "x": 187,
+    "y": 0,
+    "w": 266,
+    "h": 282
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 758,
+    "at": {
+     "x": 96.521,
+     "y": 201.45
+    },
+    "explosion": true,
+    "lum": [
+     195.7,
+     175.4,
+     167,
+     159.5
+    ],
+    "burning": 98.5
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 21,
+     "bodyX": 7.03,
+     "above": 9.3,
+     "aboveX": 4.09,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 10.5,
+     "bodyX": 1.84,
+     "above": 13.7,
+     "aboveX": 4.33,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 129,
+     "bodyX": 4.6,
+     "above": 43,
+     "aboveX": 3.69,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 62.4,
+     "bodyX": 2.22,
+     "above": 124.6,
+     "aboveX": 10.68,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 139.9,
+     "bodyX": 11.12,
+     "above": 179,
+     "aboveX": 11.49,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 43.1,
+     "bodyX": 3.42,
+     "above": 35.9,
+     "aboveX": 2.3,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 0,
+     "at": {
+      "x": 96.52,
+      "y": 201.45
+     },
+     "spawn": {
+      "x": 96.521,
+      "y": 201.45
+     },
+     "blast": {
+      "x": 96.521,
+      "y": 201.45
+     },
+     "moves": [],
+     "lampPost": null,
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 320,
+     "y": 208.8
+    },
+    "edge": {
+     "inside": 68,
+     "outside": 34.4,
+     "contrast": 33.6,
+     "px": 432
+    },
+    "edgeNoise": 0.1,
+    "edgeWhole": {
+     "inside": 49.9,
+     "outside": 104.2,
+     "contrast": 54.3,
+     "px": 442
+    },
+    "parked": {
+     "luma": 34,
+     "rgb": 110.2,
+     "px": 1659
+    },
+    "parkedNoise": {
+     "luma": 1,
+     "rgb": 3,
+     "px": 1659
+    },
+    "axis": {
+     "whole": 3.9,
+     "husk": 2.7,
+     "delta": 1.2,
+     "share": 0.84
+    }
+   },
+   "seconds": 154
+  },
+  "chase_day": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 77.47488462074617,
+     "y": 179.4895660773533
+    },
+    "heading": 4.426990816987241,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 13.193,
+    "spot": "any",
+    "light": 0.32,
+    "lampsLoaded": 127,
+    "calls": 52,
+    "tick": 290,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0,
+     "maxStepMs": {
+      "copy": 0,
+      "scan": 0,
+      "plan": 0,
+      "band": 0
+     }
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 77.47488462074617,
+     "y": 179.4895660773533
+    },
+    "heading": 4.426990816987241,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 14.514,
+    "spot": "any",
+    "light": 0.32,
+    "lampsLoaded": 127,
+    "calls": 54,
+    "tick": 2271,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 79.60000000149012,
+     "maxPumpMs": 8.5,
+     "lastBakeFrames": 20,
+     "maxStepMs": {
+      "copy": 1.099999999627471,
+      "scan": 1,
+      "plan": 6.900000000372529,
+      "band": 8.5
+     }
+    }
+   },
+   "tile": {
+    "x": 141,
+    "y": 0,
+    "w": 304,
+    "h": 323
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 474,
+    "at": {
+     "x": 77.47488462074617,
+     "y": 179.4895660773533
+    },
+    "explosion": true,
+    "lum": [
+     211.8,
+     192.4,
+     184.7,
+     178.3
+    ],
+    "burning": 122.6
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 25.8,
+     "bodyX": 29.12,
+     "above": 3.8,
+     "aboveX": 1.72,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 20.9,
+     "bodyX": 3.27,
+     "above": 5.8,
+     "aboveX": 2.6,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 94.6,
+     "bodyX": 3.96,
+     "above": 12.3,
+     "aboveX": 2.16,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 66.5,
+     "bodyX": 2.78,
+     "above": 100.9,
+     "aboveX": 17.79,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 152.6,
+     "bodyX": 30.71,
+     "above": 116.9,
+     "aboveX": 27.71,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 23.6,
+     "bodyX": 4.75,
+     "above": 7.7,
+     "aboveX": 1.83,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 0,
+     "at": {
+      "x": 77.47,
+      "y": 179.49
+     },
+     "spawn": {
+      "x": 77.47488462074617,
+      "y": 179.4895660773533
+     },
+     "blast": {
+      "x": 77.47488462074617,
+      "y": 179.4895660773533
+     },
+     "moves": [],
+     "lampPost": null,
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 293,
+     "y": 223.6
+    },
+    "edge": {
+     "inside": 33.6,
+     "outside": 63.1,
+     "contrast": 29.5,
+     "px": 507
+    },
+    "edgeNoise": 8.2,
+    "edgeWhole": {
+     "inside": 74.4,
+     "outside": 97.1,
+     "contrast": 22.7,
+     "px": 550
+    },
+    "parked": {
+     "luma": 45.6,
+     "rgb": 159.5,
+     "px": 2671
+    },
+    "parkedNoise": {
+     "luma": 1.4,
+     "rgb": 4.2,
+     "px": 2671
+    },
+    "axis": {
+     "whole": 37.4,
+     "husk": 26.4,
+     "delta": 11,
+     "share": 0.83
+    }
+   },
+   "seconds": 124
+  },
+  "overhead_day": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 77.475,
+     "y": 179.49
+    },
+    "heading": 3.2488935718910668,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 13.207,
+    "spot": "any",
+    "light": 0.33,
+    "lampsLoaded": 124,
+    "calls": 57,
+    "tick": 310,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0,
+     "maxStepMs": {
+      "copy": 0,
+      "scan": 0,
+      "plan": 0,
+      "band": 0
+     }
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 77.475,
+     "y": 179.49
+    },
+    "heading": 3.2488935718910668,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 14.527,
+    "spot": "any",
+    "light": 0.33,
+    "lampsLoaded": 124,
+    "calls": 59,
+    "tick": 2291,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 99.29999999515712,
+     "maxPumpMs": 8.900000000372529,
+     "lastBakeFrames": 25,
+     "maxStepMs": {
+      "copy": 1.400000000372529,
+      "scan": 1.300000000745058,
+      "plan": 5.599999999627471,
+      "band": 7.899999998509884
+     }
+    }
+   },
+   "tile": {
+    "x": 352,
+    "y": 44,
+    "w": 186,
+    "h": 197
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 494,
+    "at": {
+     "x": 77.475,
+     "y": 179.49
+    },
+    "explosion": true,
+    "lum": [
+     221.3,
+     202.7,
+     192.4,
+     184.9
+    ],
+    "burning": 138.9
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 20.9,
+     "bodyX": 16.94,
+     "above": 1.8,
+     "aboveX": 1.03,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 18,
+     "bodyX": 5.46,
+     "above": 4.9,
+     "aboveX": 1.96,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 59.6,
+     "bodyX": 1.44,
+     "above": 10.7,
+     "aboveX": 1.9,
+     "ok": false
+    },
+    {
+     "pair": "burning/blast",
+     "body": 108.1,
+     "bodyX": 2.61,
+     "above": 76.4,
+     "aboveX": 13.51,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 161.2,
+     "bodyX": 30.67,
+     "above": 95.2,
+     "aboveX": 14.98,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 15.8,
+     "bodyX": 3,
+     "above": 11.5,
+     "aboveX": 1.81,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 0,
+     "at": {
+      "x": 77.47,
+      "y": 179.49
+     },
+     "spawn": {
+      "x": 77.475,
+      "y": 179.49
+     },
+     "blast": {
+      "x": 77.475,
+      "y": 179.49
+     },
+     "moves": [],
+     "lampPost": null,
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 444.7,
+     "y": 195.2
+    },
+    "edge": {
+     "inside": 45,
+     "outside": 24,
+     "contrast": 21,
+     "px": 202
+    },
+    "edgeNoise": 0.6,
+    "edgeWhole": {
+     "inside": 77.6,
+     "outside": 109.2,
+     "contrast": 31.6,
+     "px": 234
+    },
+    "parked": {
+     "luma": 39,
+     "rgb": 147,
+     "px": 521
+    },
+    "parkedNoise": {
+     "luma": 1.6,
+     "rgb": 5,
+     "px": 521
+    },
+    "axis": {
+     "whole": 19.6,
+     "husk": 9.9,
+     "delta": 9.7,
+     "share": 0.79
+    }
+   },
+   "seconds": 175
+  },
+  "first_day": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 77.475,
+     "y": 179.49
+    },
+    "heading": 0.4999999999999998,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 13.236,
+    "spot": "any",
+    "light": 0.33,
+    "lampsLoaded": 132,
+    "calls": 71,
+    "tick": 354,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0,
+     "maxStepMs": {
+      "copy": 0,
+      "scan": 0,
+      "plan": 0,
+      "band": 0
+     }
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 11,
+    "at": {
+     "x": 77.475,
+     "y": 179.49
+    },
+    "heading": 0.4999999999999998,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 14.557,
+    "spot": "any",
+    "light": 0.33,
+    "lampsLoaded": 132,
+    "calls": 73,
+    "tick": 2335,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 76.60000000335276,
+     "maxPumpMs": 10.099999999627471,
+     "lastBakeFrames": 19,
+     "maxStepMs": {
+      "copy": 1.400000000372529,
+      "scan": 1.400000000372529,
+      "plan": 10.099999999627471,
+      "band": 8.800000000745058
+     }
+    }
+   },
+   "tile": {
+    "x": 189,
+    "y": 0,
+    "w": 262,
+    "h": 279
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 538,
+    "at": {
+     "x": 77.475,
+     "y": 179.49
+    },
+    "explosion": true,
+    "lum": [
+     214.8,
+     192.5,
+     182.2,
+     176
+    ],
+    "burning": 125.6
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 27.1,
+     "bodyX": 28.94,
+     "above": 3.9,
+     "aboveX": 3.17,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 22.6,
+     "bodyX": 5.35,
+     "above": 27.9,
+     "aboveX": 5.52,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 91.5,
+     "bodyX": 2.61,
+     "above": 28.6,
+     "aboveX": 1.49,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 66.5,
+     "bodyX": 1.9,
+     "above": 151.6,
+     "aboveX": 7.87,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 152.1,
+     "bodyX": 44.36,
+     "above": 166.7,
+     "aboveX": 16.83,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 16.4,
+     "bodyX": 4.77,
+     "above": 25.4,
+     "aboveX": 2.56,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 0,
+     "at": {
+      "x": 77.47,
+      "y": 179.49
+     },
+     "spawn": {
+      "x": 77.475,
+      "y": 179.49
+     },
+     "blast": {
+      "x": 77.475,
+      "y": 179.49
+     },
+     "moves": [],
+     "lampPost": null,
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 320,
+     "y": 205.4
+    },
+    "edge": {
+     "inside": 41.8,
+     "outside": 74.5,
+     "contrast": 32.7,
+     "px": 400
+    },
+    "edgeNoise": 1,
+    "edgeWhole": {
+     "inside": 88.3,
+     "outside": 118,
+     "contrast": 29.6,
+     "px": 442
+    },
+    "parked": {
+     "luma": 44.4,
+     "rgb": 161.9,
+     "px": 1698
+    },
+    "parkedNoise": {
+     "luma": 0.2,
+     "rgb": 0.6,
+     "px": 1698
+    },
+    "axis": {
+     "whole": 3.9,
+     "husk": 3.1,
+     "delta": 0.8,
+     "share": 0.85
+    }
+   },
+   "seconds": 126
+  }
+ },
+ "seconds": 905
+}

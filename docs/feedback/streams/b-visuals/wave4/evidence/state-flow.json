@@ -1,0 +1,565 @@
+{
+ "fireMirror_chase": {
+  "flat": [
+   [
+    2270,
+    1809
+   ],
+   [
+    2657,
+    2018
+   ],
+   [
+    2861,
+    2177
+   ],
+   [
+    2734,
+    2132
+   ],
+   [
+    2610,
+    2107
+   ],
+   [
+    2765,
+    2299
+   ],
+   [
+    2360,
+    1831
+   ],
+   [
+    2593,
+    1923
+   ]
+  ],
+  "mirrored": [
+   [
+    2279,
+    1790
+   ],
+   [
+    2688,
+    2033
+   ],
+   [
+    2907,
+    2215
+   ],
+   [
+    2754,
+    2142
+   ],
+   [
+    2618,
+    2100
+   ],
+   [
+    2784,
+    2281
+   ],
+   [
+    2373,
+    1804
+   ],
+   [
+    2620,
+    1934
+   ]
+  ],
+  "ratio": 1,
+  "each": [
+   0.989,
+   1.007,
+   1.017,
+   1.005,
+   0.997,
+   0.992,
+   0.985,
+   1.006
+  ],
+  "flames": 3,
+  "mirroredFlames": 1
+ },
+ "chase": {
+  "box": {
+   "x": 201,
+   "y": 70,
+   "w": 190,
+   "h": 228
+  },
+  "bodyPx": 2410,
+  "firePx": 7280,
+  "rule": "pass when body (a, mean colour difference in the body mask) or fire (b, in the region above: % changed by more than 45, or the mean colour difference, which does not saturate) is over 2 x its noise floor; smoking/burning needs both",
+  "noiseBody": {
+   "intact": 0,
+   "dented": 0.13,
+   "smoking": 0.52,
+   "burning": 4.74,
+   "wreck": 17.47
+  },
+  "noiseFire": {
+   "intact": 46.81,
+   "dented": 3.5,
+   "smoking": 16.52,
+   "burning": 16.14,
+   "wreck": 11.41
+  },
+  "noiseBox": {
+   "intact": 25.06,
+   "dented": 4.71,
+   "smoking": 11.65,
+   "burning": 12.35,
+   "wreck": 11.8
+  },
+  "pairs": {
+   "intact/dented": {
+    "body": 10.74,
+    "bodyX": 80.5,
+    "fire": 63.39,
+    "fireX": 1.35,
+    "pass": true,
+    "fireMeanAbs": 30.19,
+    "fireMeanAbsX": 1.65,
+    "boxPct": 30.28,
+    "boxMeanAbs": 14.7
+   },
+   "intact/smoking": {
+    "body": 25.55,
+    "bodyX": 48.73,
+    "fire": 46.62,
+    "fireX": 1,
+    "pass": true,
+    "fireMeanAbs": 24.32,
+    "fireMeanAbsX": 1.33,
+    "boxPct": 28.71,
+    "boxMeanAbs": 13.36
+   },
+   "intact/burning": {
+    "body": 100.53,
+    "bodyX": 21.19,
+    "fire": 70.54,
+    "fireX": 1.51,
+    "pass": true,
+    "fireMeanAbs": 31.68,
+    "fireMeanAbsX": 1.73,
+    "boxPct": 43.24,
+    "boxMeanAbs": 21.23
+   },
+   "intact/wreck": {
+    "body": 54.34,
+    "bodyX": 3.11,
+    "fire": 52.39,
+    "fireX": 1.12,
+    "pass": true,
+    "fireMeanAbs": 22.24,
+    "fireMeanAbsX": 1.21,
+    "boxPct": 44.78,
+    "boxMeanAbs": 22.15
+   },
+   "dented/smoking": {
+    "body": 16.09,
+    "bodyX": 30.68,
+    "fire": 57.54,
+    "fireX": 3.48,
+    "pass": true,
+    "fireMeanAbs": 35.5,
+    "fireMeanAbsX": 5.23,
+    "boxPct": 21.8,
+    "boxMeanAbs": 11.66
+   },
+   "dented/burning": {
+    "body": 101.54,
+    "bodyX": 21.4,
+    "fire": 92.28,
+    "fireX": 5.72,
+    "pass": true,
+    "fireMeanAbs": 56.93,
+    "fireMeanAbsX": 7.63,
+    "boxPct": 48.48,
+    "boxMeanAbs": 26.71
+   },
+   "dented/wreck": {
+    "body": 50.49,
+    "bodyX": 2.89,
+    "fire": 67.32,
+    "fireX": 5.9,
+    "pass": true,
+    "fireMeanAbs": 30.56,
+    "fireMeanAbsX": 5.04,
+    "boxPct": 41.84,
+    "boxMeanAbs": 20.28
+   },
+   "smoking/burning": {
+    "body": 100.81,
+    "bodyX": 21.25,
+    "fire": 72.88,
+    "fireX": 4.41,
+    "pass": true,
+    "fireMeanAbs": 33.04,
+    "fireMeanAbsX": 4.43,
+    "boxPct": 42.79,
+    "boxMeanAbs": 20.29
+   },
+   "smoking/wreck": {
+    "body": 52.01,
+    "bodyX": 2.98,
+    "fire": 67.31,
+    "fireX": 4.07,
+    "pass": true,
+    "fireMeanAbs": 31.71,
+    "fireMeanAbsX": 4.68,
+    "boxPct": 40.95,
+    "boxMeanAbs": 20.65
+   },
+   "burning/wreck": {
+    "body": 82.19,
+    "bodyX": 4.71,
+    "fire": 91.66,
+    "fireX": 5.68,
+    "pass": true,
+    "fireMeanAbs": 46.63,
+    "fireMeanAbsX": 6.25,
+    "boxPct": 52.59,
+    "boxMeanAbs": 31.06
+   }
+  }
+ },
+ "bake": {
+  "sheet": "1760x270",
+  "syncMs": 24.6,
+  "stats": {
+   "bakes": 1,
+   "lastBakeMs": 80.4,
+   "maxPumpMs": 10.9,
+   "lastBakeFrames": 22,
+   "maxStepMs": {
+    "copy": 1.300000000745058,
+    "scan": 1.199999999254942,
+    "plan": 8.400000000372529,
+    "band": 4.400000000372529
+   }
+  },
+  "budgetMs": 3
+ },
+ "blast": {
+  "burning": 110.93,
+  "flash": [
+   175.23,
+   154.1,
+   138.05,
+   122.13,
+   115.96,
+   114.74,
+   114.27,
+   113.94,
+   112.46,
+   110,
+   108.05,
+   104.76
+  ],
+  "debrisVsBurning": 47.03,
+  "groundBefore": 103.07,
+  "groundAfter": 22.52,
+  "scorch": {
+   "n": 3,
+   "visible": true,
+   "a": [
+    0.36,
+    0.75,
+    0.85
+   ]
+  }
+ },
+ "fireMirror_overhead": {
+  "flat": [
+   [
+    574,
+    432
+   ],
+   [
+    679,
+    482
+   ],
+   [
+    730,
+    520
+   ],
+   [
+    684,
+    473
+   ],
+   [
+    635,
+    494
+   ],
+   [
+    687,
+    529
+   ],
+   [
+    596,
+    448
+   ],
+   [
+    657,
+    459
+   ]
+  ],
+  "mirrored": [
+   [
+    579,
+    429
+   ],
+   [
+    683,
+    482
+   ],
+   [
+    737,
+    522
+   ],
+   [
+    688,
+    475
+   ],
+   [
+    640,
+    492
+   ],
+   [
+    684,
+    521
+   ],
+   [
+    602,
+    444
+   ],
+   [
+    665,
+    460
+   ]
+  ],
+  "ratio": 0.997,
+  "each": [
+   0.993,
+   1,
+   1.004,
+   1.004,
+   0.996,
+   0.985,
+   0.991,
+   1.002
+  ],
+  "flames": 3,
+  "mirroredFlames": 1
+ },
+ "overhead": {
+  "box": {
+   "x": 359,
+   "y": 118,
+   "w": 96,
+   "h": 115
+  },
+  "bodyPx": 609,
+  "firePx": 1841,
+  "rule": "pass when body (a, mean colour difference in the body mask) or fire (b, in the region above: % changed by more than 45, or the mean colour difference, which does not saturate) is over 2 x its noise floor; smoking/burning needs both",
+  "noiseBody": {
+   "intact": 0.24,
+   "burning": 6.86,
+   "wreck": 5.27
+  },
+  "noiseFire": {
+   "intact": 53.56,
+   "burning": 27.32,
+   "wreck": 1.2
+  },
+  "noiseBox": {
+   "intact": 20.05,
+   "burning": 29.26,
+   "wreck": 9.59
+  },
+  "pairs": {
+   "intact/burning": {
+    "body": 94.75,
+    "bodyX": 13.81,
+    "fire": 73.33,
+    "fireX": 1.37,
+    "pass": true,
+    "fireMeanAbs": 37.41,
+    "fireMeanAbsX": 1.27,
+    "boxPct": 87.71,
+    "boxMeanAbs": 40.68
+   },
+   "intact/wreck": {
+    "body": 55.87,
+    "bodyX": 10.6,
+    "fire": 90.82,
+    "fireX": 1.7,
+    "pass": true,
+    "fireMeanAbs": 53.58,
+    "fireMeanAbsX": 1.82,
+    "boxPct": 84.78,
+    "boxMeanAbs": 50.69
+   },
+   "burning/wreck": {
+    "body": 88.33,
+    "bodyX": 12.87,
+    "fire": 83.6,
+    "fireX": 3.06,
+    "pass": true,
+    "fireMeanAbs": 56.85,
+    "fireMeanAbsX": 4.56,
+    "boxPct": 87.14,
+    "boxMeanAbs": 57
+   }
+  }
+ },
+ "fireMirror_first": {
+  "flat": [
+   [
+    2000,
+    1707
+   ],
+   [
+    2360,
+    1932
+   ],
+   [
+    2566,
+    2164
+   ],
+   [
+    2459,
+    2114
+   ],
+   [
+    2325,
+    2029
+   ],
+   [
+    2432,
+    2209
+   ],
+   [
+    2092,
+    1810
+   ],
+   [
+    2321,
+    1923
+   ]
+  ],
+  "mirrored": [
+   [
+    2013,
+    1695
+   ],
+   [
+    2393,
+    1950
+   ],
+   [
+    2610,
+    2208
+   ],
+   [
+    2476,
+    2128
+   ],
+   [
+    2338,
+    2017
+   ],
+   [
+    2453,
+    2189
+   ],
+   [
+    2101,
+    1786
+   ],
+   [
+    2343,
+    1932
+   ]
+  ],
+  "ratio": 1.001,
+  "each": [
+   0.993,
+   1.009,
+   1.02,
+   1.007,
+   0.994,
+   0.991,
+   0.987,
+   1.005
+  ],
+  "flames": 3,
+  "mirroredFlames": 1
+ },
+ "first": {
+  "box": {
+   "x": 229,
+   "y": 62,
+   "w": 182,
+   "h": 218
+  },
+  "bodyPx": 2134,
+  "firePx": 6290,
+  "rule": "pass when body (a, mean colour difference in the body mask) or fire (b, in the region above: % changed by more than 45, or the mean colour difference, which does not saturate) is over 2 x its noise floor; smoking/burning needs both",
+  "noiseBody": {
+   "intact": 0,
+   "burning": 4.68,
+   "wreck": 7.66
+  },
+  "noiseFire": {
+   "intact": 42.53,
+   "burning": 19.86,
+   "wreck": 3.74
+  },
+  "noiseBox": {
+   "intact": 17.92,
+   "burning": 16.4,
+   "wreck": 2.33
+  },
+  "pairs": {
+   "intact/burning": {
+    "body": 99.73,
+    "bodyX": 21.3,
+    "fire": 52.1,
+    "fireX": 1.23,
+    "pass": true,
+    "fireMeanAbs": 26.16,
+    "fireMeanAbsX": 1.35,
+    "boxPct": 40.34,
+    "boxMeanAbs": 25
+   },
+   "intact/wreck": {
+    "body": 56.69,
+    "bodyX": 7.4,
+    "fire": 59.57,
+    "fireX": 1.4,
+    "pass": true,
+    "fireMeanAbs": 30.55,
+    "fireMeanAbsX": 1.57,
+    "boxPct": 39.78,
+    "boxMeanAbs": 23.92
+   },
+   "burning/wreck": {
+    "body": 78,
+    "bodyX": 10.19,
+    "fire": 85.83,
+    "fireX": 4.32,
+    "pass": true,
+    "fireMeanAbs": 44.06,
+    "fireMeanAbsX": 4.42,
+    "boxPct": 40.84,
+    "boxMeanAbs": 25.5
+   }
+  }
+ },
+ "regionalSeconds": 29,
+ "seconds": 334
+}

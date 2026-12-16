@@ -208,6 +208,9 @@ const vshape = (w: string[]): string[] => {
   return [...out];
 };
 
+/** Vehicle kinds that are an animal or drawn by one: no era and no police paint applies to them. */
+export const isBeastVehicle = (kind: string | undefined): boolean => kind === "mount" || kind === "cart";
+
 /** The law's part of a vehicle check, which the picker does not judge: a siren vehicle needs police markings. */
 function lawVehicleMismatch(need: KindNeed, a: Asset, ctx: KindContext): string | undefined {
   const v = ctx.vehicles.get(need.key.slice("vehicle:".length));
@@ -217,7 +220,7 @@ function lawVehicleMismatch(need: KindNeed, a: Asset, ctx: KindContext): string 
 function vehicleMismatch(need: KindNeed, a: Asset, ctx: KindContext): string | undefined {
   const id = need.key.slice("vehicle:".length);
   const v = ctx.vehicles.get(id);
-  if (v?.siren && !(a.roles.includes("police") || a.roles.includes("siren") || a.roles.includes("law"))) return "a law vehicle drawn without police markings";
+  if (v?.siren && !isBeastVehicle(v.kind) && !(a.roles.includes("police") || a.roles.includes("siren") || a.roles.includes("law"))) return "a law vehicle drawn without police markings";
   const want = vshape(words(need.text));
   const got = new Set(vshape([...words(a.name), ...a.tags.flatMap(words), ...a.roles]));
   // The asset's own body: a pickup carries "truck" too, but it is not a cargo truck.
@@ -329,7 +332,13 @@ export function wrongKindBy(need: KindNeed, a: Asset | undefined, ctx: KindConte
   // never says otherwise. It adds only what the picker does not judge: the setting, the law, one look for one character.
   const picker = pickerVerdict(need, a);
   if (picker.judged && picker.why) return { why: picker.why, by: "picker" };
-  if (head === "vehicle") return hit(picker.judged ? undefined : vehicleMismatch(need, a, ctx), "lexicon") ?? hit(lawVehicleMismatch(need, a, ctx), "law") ?? hit(settingMismatch(a, ctx), "setting");
+  if (head === "vehicle") {
+    // A ridden animal or a cart is the same thing in every era: a horse in a frontier town is no "fantasy figure in
+    // a modern setting", and a posse's horse carries no police markings (round C, Dust and Iron: five mounts and a
+    // wagon were called the wrong kind for those two reasons). The law and the setting speak of motor vehicles.
+    const beast = isBeastVehicle(ctx.vehicles.get(need.key.slice("vehicle:".length))?.kind);
+    return hit(picker.judged ? undefined : vehicleMismatch(need, a, ctx), "lexicon") ?? (beast ? undefined : hit(lawVehicleMismatch(need, a, ctx), "law") ?? hit(settingMismatch(a, ctx), "setting"));
+  }
   if (head === "item" || head === "weapon") return hit(picker.judged ? undefined : objectMismatch(need, name, a), "lexicon");
   if (head === "projectile" || head === "portrait") return undefined;
   if (["player", "enemy", "boss", "npc", "ped", "creature"].includes(head)) {

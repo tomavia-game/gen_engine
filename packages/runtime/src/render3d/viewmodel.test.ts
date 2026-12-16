@@ -1,11 +1,11 @@
 /** F1 first-person hands: what the player holds is read from the state. */
 import { describe, expect, it } from "vitest";
-import { Flag, type OpenView, type SimState } from "@gen/spec";
+import { Flag, VEHICLE_KINDS, type OpenView, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { testState } from "../audio/testkit";
 import * as THREE from "three";
 import { PALETTES } from "@gen/design";
-import { ViewModel, actPose, heldKind, twoHanded } from "./viewmodel";
+import { ViewModel, actPose, heldKind, seatView, twoHanded, type SeatView } from "./viewmodel";
 
 const city = OPEN_FIXTURES.open_saltmarrow!;
 const vale = OPEN_FIXTURES.open_sundered_vale!;
@@ -19,6 +19,71 @@ const withOpen = (open: Partial<OpenView>, inv: Record<string, number> = {}): Si
 describe("heldKind", () => {
   it("holds the wheel while driving", () => {
     expect(heldKind(city, withOpen({ vehicle: { entity: 9 } as OpenView["vehicle"] }), null)).toBe("wheel");
+  });
+
+  // #239: a horse is never ridden with a car's steering wheel.
+  const inVehicle = (kind: string, ref = "v") => withOpen({ vehicle: { entity: 9, ref, kind, speed: 0 } as OpenView["vehicle"] });
+
+  it("first person shows what each vehicle kind gives the rider, a wheel only in cars (#239)", () => {
+    const want: Record<string, SeatView> = { car: "wheel", fast_car: "wheel", heavy: "wheel", bike: "bars", hover: "bars", mount: "reins", boat: "none", cart: "none" };
+    // Every kind in the vocabulary has a decided view: a new kind must be added here on purpose.
+    expect(Object.keys(VEHICLE_KINDS).sort()).toEqual(Object.keys(want).sort());
+    for (const k of Object.keys(VEHICLE_KINDS)) expect(seatView(k)).toBe(want[k]);
+    expect(seatView("submarine")).toBe("none");
+    expect(seatView(undefined)).toBe("wheel");
+    expect(heldKind(city, inVehicle("mount"), null)).toBe("reins");
+    expect(heldKind(city, inVehicle("bike"), null)).toBe("bars");
+    expect(heldKind(city, inVehicle("boat"), null)).toBe("seat");
+    expect(heldKind(city, inVehicle("car"), null)).toBe("wheel");
+    for (const k of Object.keys(VEHICLE_KINDS)) if (k !== "car" && k !== "fast_car" && k !== "heavy") expect(heldKind(city, inVehicle(k), null)).not.toBe("wheel");
+  });
+
+  it("on a mount the rider sees the animal's neck from its rear-facing art, bobbing with the gait, and no wheel (#239)", () => {
+    const tex = new THREE.Texture();
+    const asked: string[] = [];
+    const vm = new ViewModel(city, PALETTES[0]!, () => null, (ref) => (asked.push(ref), { tex, uv: new THREE.Vector4(0.6, 0, 0.1, 1), w: 140, h: 372 }));
+    const inner = vm as unknown as { neck: THREE.Mesh | null; wheel: THREE.Object3D | null; held: THREE.Group; scene: THREE.Scene };
+    const s = inVehicle("mount", "dusty_mare");
+    vm.update(1 / 60, s, [], 0, 0);
+    expect(asked).toContain("dusty_mare");
+    expect(inner.wheel).toBeNull();
+    expect(inner.neck).not.toBeNull();
+    expect(inner.neck!.parent).toBe(inner.scene);
+    // The neck card samples the top of the frame (ears and mane), upright.
+    const map = (inner.neck!.material as THREE.MeshLambertMaterial).map!;
+    expect(map.repeat.y).toBeLessThan(0);
+    // It stands low in the view: its top under the middle of the screen.
+    inner.neck!.updateMatrixWorld();
+    const top = new THREE.Box3().setFromObject(inner.neck!).max.clone().project(vm.camera);
+    expect(top.y).toBeLessThan(0);
+    // Riding: the head nods; parked: it holds still.
+    (s.open!.vehicle as { speed: number }).speed = 6;
+    const ys: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      vm.update(1 / 60, s, [], 0, 0);
+      ys.push(inner.neck!.position.y);
+    }
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.02);
+    // Getting into a car swaps the neck for the wheel and takes the neck out of the scene.
+    const neck = inner.neck!;
+    vm.update(1 / 60, inVehicle("car"), [], 0, 0);
+    expect(inner.wheel).not.toBeNull();
+    expect(inner.neck).toBeNull();
+    expect(neck.parent).toBeNull();
+    vm.dispose();
+  });
+
+  it("a mount without directional art still shows reins and no wheel; a boat shows no hands (#239)", () => {
+    const vm = new ViewModel(city, PALETTES[0]!);
+    const inner = vm as unknown as { neck: THREE.Mesh | null; wheel: THREE.Object3D | null; right: THREE.Group; held: THREE.Group };
+    vm.update(1 / 60, inVehicle("mount"), [], 0, 0);
+    expect(inner.wheel).toBeNull();
+    expect(inner.neck).toBeNull();
+    expect(inner.held.children[0]!.children.length).toBe(2);
+    vm.update(1 / 60, inVehicle("boat"), [], 0, 0);
+    expect(inner.right.children.length).toBe(0);
+    expect(inner.held.children[0]!.children.length).toBe(0);
+    vm.dispose();
   });
 
   const holding = (id: string, spec = city) => heldKind(spec, withOpen({ arsenal: { weapons: [id], current: 0 } as unknown as OpenView["arsenal"] }), null);

@@ -187,6 +187,12 @@ export const NIGHT_READ = {
    * the scene, so a charred body would sink into the dark street (overhead it matched the scorch under it).
    */
   huskLift: 5,
+  /**
+   * The same for a husk derived from the vehicle's own art (assets/derive.ts): its bare metal is kept darker than
+   * a grey street by day (a shell the street's value lost its outline against the cobbles and failed the state
+   * flow's heading check), so by night it takes more lift to read as grey metal off a black scorch.
+   */
+  huskLiftDerived: 6.5,
 } as const;
 
 /** The smoke colour by night (`night` 0 at day to 1): lighter toward the floor, warm over a fire. Identity by day. */
@@ -200,9 +206,102 @@ export function nightSmoke(color: number, night: number, fire: boolean): number 
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
-/** The tint factor of a husk `age` seconds old at `night`: 1 by day, rising to NIGHT_READ.huskLift at full night as its fresh embers die (4 s). */
-export function huskTint(night: number, age = 4): number {
-  return 1 + (NIGHT_READ.huskLift - 1) * Math.max(0, Math.min(1, night)) * Math.max(0, Math.min(1, age / 4));
+/** The tint factor of a husk `age` seconds old at `night`: 1 by day, rising to `lift` (NIGHT_READ.huskLift) at full night as its fresh embers die (4 s). */
+export function huskTint(night: number, age = 4, lift: number = NIGHT_READ.huskLift): number {
+  return 1 + (lift - 1) * Math.max(0, Math.min(1, night)) * Math.max(0, Math.min(1, age / 4));
+}
+
+/*
+ * The husk at rest (docs/feedback/streams/b-visuals/strip/README.md, "the husk at rest"): 30 s after the blast,
+ * once its fresh fire is out, a husk must still say "burnt-out car" without a flame. The shell (assets/derive.ts)
+ * says "burnt out"; the night rim keeps its outline, which says "car", off a black scorch on a dark street; the
+ * debris round it says "something blew up here".
+ */
+
+/**
+ * The night rim: a pale ash-grey band just inside the husk's silhouette (assets/derive.ts `rimPixels`), drawn over
+ * the body as strongly as the ground under the husk is dark. `floor`: the ground's light at full night away from
+ * lamps as a share of noon (the scene's ground falls to about a quarter); the rim starts below `from` and is whole at
+ * `full`; `gain`: how much brighter than the shell's lit value the rim is drawn at full strength; `warm`: per-channel
+ * factors that keep it ash grey under the night's blue light (it read as a cold neon line without them); `toward`:
+ * tiles it is drawn toward the camera, in front of the body card.
+ */
+export const HUSK_RIM = { floor: 0.25, from: 0.6, full: 0.32, gain: 0.75, base: 0.45, toward: 0.04, warm: [1.45, 1.08, 0.66] } as const;
+
+/** Light on the ground at a point as a share of noon (0..1): the day, and by night the moon floor and the street lamps' light there (`lamp`, 0..1). */
+export function groundLight(night: number, lamp: number): number {
+  const n = Math.max(0, Math.min(1, night)), l = Math.max(0, Math.min(1, lamp));
+  return 1 - n + n * (HUSK_RIM.floor + (1 - HUSK_RIM.floor) * l);
+}
+
+/** How strongly the rim shows (0..1) on ground lit at `ground` (`groundLight`): none in daylight or under a lamp, whole on a dark street. */
+export function rimStrength(ground: number): number {
+  return Math.max(0, Math.min(1, (HUSK_RIM.from - ground) / (HUSK_RIM.from - HUSK_RIM.full)));
+}
+
+/** The rim card's tint over its lift: about the shell's own value at no strength (so it never draws darker), `gain` times it at full. */
+export function rimTint(strength: number): number {
+  return HUSK_RIM.base + (HUSK_RIM.gain - HUSK_RIM.base) * Math.max(0, Math.min(1, strength));
+}
+
+/** Street lamps' light on the ground at (x, y), 0..1: the nearest lamp's linear falloff to 1.25 of its radius (as Lighting draws a lamp), times how far the lamps are on. */
+export function lampLight(lamps: Iterable<{ readonly lamps: readonly { x: number; y: number; r: number }[] }>, x: number, y: number, on: number): number {
+  if (on <= 0) return 0;
+  let best = 0;
+  for (const c of lamps)
+    for (const l of c.lamps) {
+      const R = l.r * 1.25;
+      const dx = l.x - x, dy = l.y - y;
+      if (dx * dx + dy * dy >= R * R) continue;
+      best = Math.max(best, 1 - Math.sqrt(dx * dx + dy * dy) / R);
+    }
+  return Math.min(1, best * on);
+}
+
+/**
+ * Debris round a husk: a few pieces of its own burnt shell lying on the scorch (`WRECK_DEBRIS.pieces` of them), cut
+ * from its side view. Each has its place round the husk (`along` and `across` in tiles, in the husk's frame), its
+ * size (tiles, the piece's width), and the piece of the side view it shows (`u`, `v`, `du`, `dv`: shares of that
+ * frame). All from the vehicle id alone, so a husk's debris never moves between frames, sessions or renderers.
+ */
+export interface DebrisBit {
+  along: number;
+  across: number;
+  size: number;
+  u: number;
+  v: number;
+  du: number;
+  dv: number;
+  flip: boolean;
+}
+
+/**
+ * Debris: how many pieces, their size range (tiles), the ring they lie in as shares of the scorch's radius
+ * (`max(len, wid) * 0.6`), and `ash`: how much lighter than the husk's body they are drawn (ash-covered scraps on a
+ * black scorch; at the husk's own value they vanished into it).
+ */
+export const WRECK_DEBRIS = { pieces: 6, min: 0.22, max: 0.4, inner: 0.62, outer: 0.95, ash: 2 } as const;
+
+/** The debris of the husk of vehicle `id`, `len` by `wid` tiles (`DebrisBit`): deterministic, inside the scorch, outside the body. */
+export function debrisLayout(id: number, len: number, wid: number): DebrisBit[] {
+  const out: DebrisBit[] = [];
+  const R = Math.max(len, wid) * 0.6;
+  const n = WRECK_DEBRIS.pieces;
+  for (let i = 0; i < n; i++) {
+    const a = ((i + h01(id * 97 + i * 13) * 0.7) / n) * Math.PI * 2;
+    const rr = R * (WRECK_DEBRIS.inner + (WRECK_DEBRIS.outer - WRECK_DEBRIS.inner) * h01(id * 61 + i * 7));
+    // An ellipse round the body: along its length the ring is pushed out to clear the ends.
+    let along = Math.cos(a) * Math.max(rr, len * 0.56 + 0.1), across = Math.sin(a) * Math.max(rr * 0.8, wid * 0.62 + 0.1);
+    along = Math.max(-R, Math.min(R, along));
+    across = Math.max(-R, Math.min(R, across));
+    // A piece that would lie under the body slides out to its side.
+    if (Math.abs(along) <= len / 2 && Math.abs(across) <= wid / 2) across = (across < 0 ? -1 : 1) * Math.min(R, wid / 2 + 0.12);
+    const size = WRECK_DEBRIS.min + (WRECK_DEBRIS.max - WRECK_DEBRIS.min) * h01(id * 29 + i * 3);
+    // Pieces of the side view's shell below the windows (doors, wings), never its ends, glass or wheels.
+    const u = 0.22 + 0.42 * h01(id * 41 + i * 17), v = 0.44 + 0.18 * h01(id * 43 + i * 19);
+    out.push({ along, across, size, u, v, du: 0.12 + 0.08 * h01(id * 47 + i), dv: 0.1 + 0.06 * h01(id * 53 + i), flip: h01(id * 59 + i) > 0.5 });
+  }
+  return out;
 }
 
 /** Where a burnt body's picture comes from, best first (Design 3). */

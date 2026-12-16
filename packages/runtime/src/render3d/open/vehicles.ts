@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { INSIDE_FX, bakeAhead, burntHold, emitOnTime, farFlames, flamePlan, fullFxSet, insideFlames, mountDown, huskTint, nightSmoke, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { HUSK_RIM, INSIDE_FX, NIGHT_READ, WRECK_DEBRIS, bakeAhead, burntHold, debrisLayout, emitOnTime, farFlames, flamePlan, fullFxSet, groundLight, insideFlames, lampLight, mountDown, huskTint, nightSmoke, rimStrength, rimTint, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type DebrisBit, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -97,7 +97,7 @@ interface Car {
   /** The blast was drawn for it (fx.ts asked through `blastAt`). */
   blasted: boolean;
   /** Burnt body: where its picture comes from, decided once its art has loaded. */
-  burnt: { source: WreckSource; frames: Frame3[] | null; len: number; wait?: boolean } | null;
+  burnt: { source: WreckSource; frames: Frame3[] | null; len: number; wait?: boolean; key?: string } | null;
   burntCheck: number;
   /** `TexBridge.epoch` and `charVersion` when `burnt` was chosen (wreckPlan.burntHold). */
   burntEpoch: number;
@@ -114,6 +114,8 @@ interface Car {
   snapped: boolean;
   /** The direction view drawn last frame, for the hysteresis of `dirFrame`. */
   view: DirView | null;
+  /** The husk's debris (wreckPlan.debrisLayout) with its pieces' UVs on the side view `src`. */
+  debris?: { src: THREE.Vector4; bits: { b: DebrisBit; uv: THREE.Vector4 }[] };
 }
 
 /** A hulk the sim removed (stream C's "gone"), sinking out of sight for GHOST_S seconds. */
@@ -274,7 +276,7 @@ export class Vehicles3 {
     let out: NonNullable<Car["burnt"]> | null = null;
     if ((pick.source === "own" || pick.source === "class" || pick.source === "single") && pick.key) {
       const f = this.slotFrames(pick.key, pick.source !== "single");
-      if (f) out = { source: pick.source, frames: f.frames, len: f.len };
+      if (f) out = { source: pick.source, frames: f.frames, len: f.len, key: pick.key };
     }
     const loaded = !!out;
     if (!out && c.art && c.frames) {
@@ -392,6 +394,10 @@ export class Vehicles3 {
   night = 0;
   /** F1: first person in a vehicle sits inside it, so the player's own vehicle is not drawn. */
   hideOwn = false;
+  /** The street lamps of the loaded chunks (OpenWorld3D), for how dark the ground under a husk is (wreckPlan.lampLight); none: unlit. */
+  lampsAt: (() => Iterable<{ readonly lamps: readonly { x: number; y: number; r: number }[] }>) | null = null;
+  /** Debris round husks (wreckPlan.debrisLayout); a harness turns it off to take a husk's body alone (dev/strip.ts). */
+  showDebris = true;
   /**
    * F1: the fade band of a horizon camera (cards dither through the shared uniform; the
    * low-poly fallback models are hidden beyond it), or null for the overhead camera.
@@ -498,11 +504,15 @@ export class Vehicles3 {
       const painted = burnt?.frames && (burnt.source === "own" || burnt.source === "class") ? (stage === "burning" ? 0.5 : 0.5 + 0.35 * Math.min(1, c.wreckAge / 20)) : 1;
       // Dented and smoking dull the body's own picture toward soot (wreckPlan.ts `soot`); a hit still flashes over it.
       // A husk keeps a floor of light by night (wreckPlan.huskTint): lit by the scene, it would sink into the dark street.
-      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge) : 1;
+      const derived = burnt?.source === "derived" && !!burnt.frames;
+      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge, derived ? NIGHT_READ.huskLiftDerived : NIGHT_READ.huskLift) : 1;
       const k2 = (dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1)) * lift;
-      const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0), w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
+      // A derived husk's tyres burnt away: it sinks by them and sits on its belly (the ground hides what is below it).
+      const belly = derived && stage === "wreck" && dirSet ? hh * (crumple?.belly ?? 0) : 0;
+      const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0) - belly, w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
       this.cards.add(f.tex, card);
       c.last = { tex: f.tex, card };
+      if (stage === "wreck" && burnt?.frames && dirSet) this.husk(c, card, pick.i, frames, camYaw, k2, derived);
     } else {
       c.last = null;
       if (!c.mesh) {
@@ -561,6 +571,41 @@ export class Vehicles3 {
     if (sfx.smoke > 0 || sfx.flames > 0 || sfx.sparks > 0 || sfx.light > 0) this.fxq.push({ c, fx: sfx, d: Math.hypot(c.x - this.focus.x, c.y - this.focus.y) });
     // Queue for a real light: within the pool's reach of the focus is decided by Lighting.
     if (sfx.lamps) this.near.push({ d: 0, x: c.x, y: c.y, dir: c.dir, siren, pl: isPlayer });
+  }
+
+  /**
+   * The husk at rest (wreckPlan.ts, "the husk at rest"): by night its pale rim over the body, as strong as the ground
+   * under it is dark (never by day, never under a lamp), and its debris, pieces of its own burnt side view lying
+   * round it on the scorch. Both use textures the husk already draws with (the bake's rim sheet is one more card
+   * batch, at night only), and both stay where the vehicle id puts them.
+   */
+  private husk(c: Car, body: DynCard, view: number, frames: Frame3[], camYaw: number, k2: number, derived: boolean): void {
+    const env = this.env;
+    // Toward the camera on the ground (a chase or overhead camera looks along (sin yaw, -cos yaw)): the rim lies just in front of the body.
+    const tx = -Math.sin(camYaw), ty = Math.cos(camYaw);
+    // The rim of the body as drawn: the charred bake's (derived), or the painted wreck art's own (by its slot).
+    const s = rimStrength(groundLight(this.night, lampLight(this.lampsAt?.() ?? [], c.x, c.y, this.lampsOn)));
+    if (s > 0.03 && (derived ? !!c.frames : !!c.burnt?.key)) {
+      const rim = derived ? env.tex.rimmed(c.frames!, c.assetId || c.ref) : env.tex.rimOf(frames, c.burnt!.key!);
+      const f = rim?.[Math.min(rim.length - 1, view)];
+      if (f) {
+        const k = k2 * rimTint(s);
+        this.cards.add(f.tex, { ...body, x: body.x + tx * HUSK_RIM.toward, y: body.y + ty * HUSK_RIM.toward, uv: f.uv, r: k * HUSK_RIM.warm[0], g: k * HUSK_RIM.warm[1], b: k * HUSK_RIM.warm[2] });
+      }
+    }
+    if (!this.showDebris) return;
+    const side = frames[Math.min(frames.length - 1, 2)]!;
+    const [L, W] = vehicleSize(c.kind);
+    // The pieces' UVs are cut once per side view (a new texture or bake gives a new one).
+    if (c.debris?.src !== side.uv) c.debris = { src: side.uv, bits: debrisLayout(c.id, L, W).map((b) => ({ b, uv: new THREE.Vector4(side.uv.x + side.uv.z * b.u, side.uv.y + side.uv.w * b.v, side.uv.z * b.du, side.uv.w * b.dv) })) };
+    const hx = Math.cos(c.dir), hy = Math.sin(c.dir);
+    for (const { b, uv } of c.debris.bits) {
+      const px = c.x + hx * b.along - hy * b.across, py = c.y + hy * b.along + hx * b.across;
+      // The piece's own aspect, flattened: it lies on the scorch, half sunk into the ash.
+      const h = ((b.size * b.dv * side.h) / Math.max(1e-6, b.du * side.w)) * 0.6;
+      const ka = k2 * WRECK_DEBRIS.ash;
+      this.cards.add(side.tex, { x: px, y: py, z: env.ground(px, py) - h * 0.25, w: b.size, h, uv, ax: 0.5, ay: 1, flip: b.flip, r: ka, g: ka, b: ka * 0.94 });
+    }
   }
 
   /**

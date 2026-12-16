@@ -14,13 +14,16 @@
  * - A sign within reading distance (SIGN_DRAW.read) is drawn over the world, so the next
  *   building never cuts it in half; when a building blocks its sightline it is dimmed (overhead)
  *   or faded out (from the street), gradually. Signs further away are depth tested as before.
+ * - It stays behind the bodies nearer the camera (the player, people, vehicles): signs are drawn
+ *   after the buildings and before the bodies, and a whole sign writes its depth (labelFit.ts
+ *   `BODY_GROUP_ORDER`, `signWritesDepth`).
  * - A bobbing marker over the running job's target (the fare, the door, the criminal),
  *   following it when it moves, with a ring on the ground under it.
  */
 import * as THREE from "three";
 import type { SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
-import { SIGN_DRAW, SIGN_OVER, approach, fitWorldLabels, movedBy, occlusion, signDraw, type WorldLabel } from "./labelFit";
+import { SIGN_BODY, SIGN_DRAW, SIGN_OVER, approach, fitWorldLabels, movedBy, occlusion, signDraw, signWritesDepth, type WorldLabel } from "./labelFit";
 import { screenSize, withinFar } from "./view3";
 
 /** Sign and marker heights over the ground: high for the overhead camera, at about two and a half tiles from the street (D2). */
@@ -103,7 +106,16 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
     const tex = new THREE.CanvasTexture(signCanvas(kicker, title, accent));
     tex.colorSpace = THREE.SRGBColorSpace;
     // Fogged like the street it hangs in: a sign far down the road does not float clear of the haze.
-    const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, fog: true });
+    // Blended by hand in three's opaque list (labelFit.ts BODY_GROUP_ORDER): drawn after the buildings, before the bodies.
+    // alphaTest keeps the card's clear corners out of the depth it writes.
+    const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: !SIGN_BODY.on, fog: true, alphaTest: 0.05 });
+    if (SIGN_BODY.on) {
+      mat.blending = THREE.CustomBlending;
+      mat.blendSrc = THREE.SrcAlphaFactor;
+      mat.blendDst = THREE.OneMinusSrcAlphaFactor;
+      mat.blendSrcAlpha = THREE.OneFactor;
+      mat.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+    }
     const sprite = new THREE.Sprite(mat);
     sprite.scale.set(4.8, 1.5, 1);
     sprite.center.set(0.5, 0);
@@ -219,6 +231,7 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
       s.alpha = s.seen && dt > 0 ? approach(s.alpha, want.alpha, dt, SIGN_DRAW.rate) : want.alpha;
       s.seen = s.sprite.visible;
       m.opacity = s.alpha;
+      m.depthWrite = signWritesDepth(s.alpha);
     });
   };
 
