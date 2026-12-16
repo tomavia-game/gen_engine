@@ -154,9 +154,26 @@ export function balanceRegions(spec: GameSpec, run: PlaytestRun, t = TARGETS, wh
   const out: Record<string, number> = {};
   for (const [id, r] of Object.entries(run.regions)) {
     const reg = spec.regions.find((x) => x.id === id);
-    if (!reg || reg.boss || !reg.enemies.length) continue;
-    const share = r.damage / Math.max(1, r.maxHp);
+    if (!reg || !reg.enemies.length) continue;
     let mul = 1;
+    if (reg.boss) {
+      // A boss's region (#260): its rooms on the way to the fight are eased when the bot fell there outside the fight
+      // (each lost attempt at the boss is the fight's). Never on the health share (it holds the fight's damage) and
+      // never made harder; the boss's keys and what it summons are left to its own fight.
+      const f = run.result.bossFights[reg.boss];
+      const rooms = Math.max(0, r.deaths - (f ? (f.won ? f.attempts - 1 : f.attempts) : 0));
+      if (rooms > 0) mul = clamp(1 / (1 + rooms), 0.35, 0.9);
+      if (mul === 1) continue;
+      const summons = new Set((spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean));
+      for (const e of reg.enemies) {
+        if (summons.has(e.enemy)) continue;
+        const k = `${e.enemy}.damage`;
+        if (why && !why.has(k)) why.set(k, `the playtest bot fell ${rooms} ${rooms === 1 ? "time" : "times"} in ${reg.name} before its boss fight at the stored numbers`);
+        out[k] = out[k] === undefined ? mul : Math.min(out[k]!, mul);
+      }
+      continue;
+    }
+    const share = r.damage / Math.max(1, r.maxHp);
     if (r.deaths > 0 || share > t.regionMaxShare) mul = clamp(t.regionMaxShare / Math.max(share, t.regionMaxShare * (1 + r.deaths)), 0.35, 0.9);
     else if (share < t.regionMinShare && r.seconds > 20) mul = 1.25;
     if (mul === 1) continue;
