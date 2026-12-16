@@ -22,7 +22,6 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { guardPylons } from "../compile/guard";
-import { hasDefendedObject } from "../compile/gen";
 import { setText } from "../text/keys";
 import { collectText } from "@gen/verify";
 
@@ -47,9 +46,13 @@ export function guardUnsupported(spec: GameSpec, request: string): string | unde
   return undefined;
 }
 
-/** Whether this revision makes every build guard a pylon (the request asks for it and the stored game defended nothing). */
+/**
+ * Whether this revision makes every build guard a pylon: the request asks for it and the stored game has no such
+ * lose rule yet. A game whose side quest already defends a pylon (Straw Sentinel version 3, the game round B's
+ * request was sent to) counts: its fall only restarts that step, which is not what was asked.
+ */
 export function wantsGuard(stored: GameSpec, request: string): boolean {
-  return !stored.open && asksGuardedLoss(request) && !hasDefendedObject(stored) && waveRegions(stored).length > 0 && holdsWaves(stored);
+  return !stored.open && asksGuardedLoss(request) && !guardRule(stored) && waveRegions(stored).length > 0 && holdsWaves(stored);
 }
 
 /** Words that say the game is lost (as truth.ts reads them), sentence by sentence. */

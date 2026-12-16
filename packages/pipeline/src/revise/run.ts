@@ -422,6 +422,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     debug.balance.confirm = d.confirm;
     if (d.outcome === "refused" && d.limits) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
     if (d.outcome === "refused") return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
+    // A difficulty request the reader pinned on named things, and no number of theirs moved (round C's rival drivers):
+    // said with their names, not as a request we could not read.
+    if (d.outcome === "unchanged" && tri.balance.length && nothingChanged === NOTHING_TO_CHANGE) {
+      const names = [...new Set(tri.balance.map((b) => (b.ref ? nameOf(before, b.ref) : "")).filter(Boolean))];
+      if (names.length) return done({ outcome: "unchanged", reason: `This game has no setting we could move to make that change to ${names.slice(0, 3).join(" and ")}, or the setting is already as far as it goes. Nothing was changed.`, suggestions: [...SUGGEST.unchanged] });
+    }
     if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
     if (d.outcome === "unproven") return done({ outcome: "unproven", reason: d.reason ?? COULD_NOT_FINISH, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     await run.progress("assets", "running", 90, { note: "Finding art for anything new" });
@@ -531,7 +537,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     await run.progress("fill", "done", 40);
   }
   const biasChanged = JSON.stringify(bias) !== JSON.stringify(carried);
-  if (JSON.stringify(sections) === JSON.stringify(original) && !biasChanged) {
+  // A guarded-loss request changes every build by itself (revise/guard.ts), whatever the rewrite wrote.
+  if (JSON.stringify(sections) === JSON.stringify(original) && !biasChanged && !wantsGuard(base, input.prompt)) {
     return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
   }
 
@@ -712,7 +719,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
   const listed = changeList(base, after, { said: [...told.first, ...already], notDone: made.lines, always: [...truth.lines, ...guardLines(base, after), ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
-  if (!own.length || nothing(own)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
+  if ((!own.length || nothing(own)) && !guardLines(base, after).length) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
   // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.

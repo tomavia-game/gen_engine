@@ -45,7 +45,11 @@ export const CAPABILITIES: readonly Capability[] = [
     id: "clock", line: "Time does not pass in this game: each place has its own fixed light (day, dusk, night, dark and the like), so there is no day-and-night cycle and night never falls.", applies: (s) => !open(s),
     words: /\b(day[- ]?(?:and[- ]?|\/)?night\s+(cycle|clock)|day\/night|night\s*falls|nightfall|time of day (?:passes|changes)|night comes)\b/i,
   },
-  { id: "weather", line: "Weather is a look: each place has its own (rain, snow, fog, storm and the like) and an event can change it, but weather never changes how the game plays.", applies: always },
+  {
+    id: "weather", line: "Weather is a look: each place has its own (rain, snow, fog, storm and the like) and an event can change it, but weather never changes how the game plays.", applies: always,
+    // How often weather comes, how long it stays and what it does to the player: none of it is a setting (round C's sandstorms).
+    words: /\b(?:sand|snow|rain|thunder|dust)?storms?\b[^.]{0,40}\b(?:more often|less often|more frequent|oftener|last(?:s|ing)? (?:longer|shorter)|hurt|damage|slow (?:me|you|the player))|\bweather\b[^.]{0,40}\b(?:more often|change(?:s)? (?:more|over time)|hurt|damage|affect(?:s)? (?:play|me|the player))/i,
+  },
   { id: "lives", line: "There is no count of lives: when the hero falls the game either returns them to a checkpoint or ends the run.", applies: always },
   { id: "losing", line: "A game is lost only when the hero falls or an overall time limit runs out (in an open world a mission can also fail by its own conditions). A guarded thing that falls starts its step again, except that a game with waves to survive can be made to end when the thing guarded there falls.", applies: always },
   { id: "physics", line: "There is no physics simulation: things do not tumble, stack or ragdoll.", applies: always },

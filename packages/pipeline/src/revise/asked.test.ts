@@ -103,6 +103,18 @@ describe("Straw Sentinel: nine waves, with the Stag only in the last one (issue 
     expect(r.calls.filter((c) => c === "revise_check")).toHaveLength(1);
   }, 240_000);
 
+  it("the check call alone saying that nothing was made of a game that changed refuses nothing and writes no line", async () => {
+    // Both parts left to the model (kind "other", no count for code to read), the game did change, the model says no.
+    const s = reviseSetup(v1, STAG, triageOut({ areas: ["places", "enemies", "text", "missions"], concerns: ["pumpkin_patch", "stag_hill"], parts: [{ ask: "make the patch feel busier", kind: "other", ref: "" }, { ask: "make the hill feel emptier", kind: "other", ref: "" }] }),
+      { ...stagEdits(), revise_check: () => ({ verdicts: [{ part: 1, verdict: "not_done", reason: "no facts show it" }, { part: 2, verdict: "not_done", reason: "no facts show it" }] }) },
+      { balance: load("pumpkin-watch", "bundle.json").balance ?? {} });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: passes as never, check: unmeasured, storedFails: async () => false });
+    expect(s.models.calls).toContain("revise_check");
+    expect(r.output.outcome).toBe("published");
+    expect(r.output.changes.filter((l) => l.startsWith("Not done:"))).toEqual([]);
+    expect(r.output.reason ?? "").not.toMatch(/no facts/);
+  }, 240_000);
+
   it("ends unsupported and uncounted when no part of the request was made", async () => {
     const r = await stagRun({ ...stagEdits({ waves: false }), ...stagNotDone });
     expect(r.output.outcome).toBe("unsupported");

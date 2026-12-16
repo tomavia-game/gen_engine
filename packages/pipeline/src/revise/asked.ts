@@ -388,6 +388,13 @@ export async function askedAgainstMade(run: Run, tri: Triage, request: string, b
       if (g) verdicts[i] = { part: parts[i]!, verdict: g.verdict, reason: g.reason, by: "model" };
     }
   }
+  // The check call alone, with nothing code could see, saying that no part was made of a game that did change: its
+  // facts are kinds and directions only, and a new puzzle or more water in a place can be beyond them. Such a verdict
+  // refuses nothing and writes no line (round B's bookcase puzzle was turned away this way).
+  if (changes.length && verdicts.every((v) => v.by === "model" && v.verdict === "not_done")) {
+    run.notes.push("revise: the check found no part made, but the game changed and no part was decided by code: its verdicts are not used");
+    for (const i of open) verdicts[i] = { part: parts[i]!, reason: "" };
+  }
   run.notes.push(`revise: parts ${verdicts.map((v) => `${v.verdict ?? "unknown"}${v.by ? `/${v.by}` : ""}`).join(", ")}`);
   for (const v of verdicts) if (v.reason) run.notes.push(`revise: part "${v.part.ask}" ${v.verdict}: ${v.reason}`);
   const missed = verdicts.filter((v) => v.verdict === "not_done" || v.verdict === "partly");

@@ -219,7 +219,9 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
   // What the request's own words show this game cannot have (capabilities.ts): not supported, whatever the reader said,
   // so no rewrite is paid for (GitHub #266).
   const cannot = cannotMake(spec, request);
-  if (cannot) Object.assign(t, { supported: false, reason: cannot.line, suggestions: [...NOT_SUPPORTED_TIPS], areas: [], balance: [] });
+  // A request already answered as a setting the game lacks keeps that answer (substitute.test.ts); weather is turned
+  // away with no stock list of other things to try (#256).
+  if (cannot && !t.missing.length) Object.assign(t, { supported: false, reason: cannot.line, suggestions: cannot.id === "weather" ? [] : [...NOT_SUPPORTED_TIPS], areas: [], balance: [] });
   // A request that is turned away is offered the nearest change the engine can make, or nothing: never a stock list
   // of things that have nothing to do with it.
   return t;
@@ -364,7 +366,7 @@ export function keywordTriage(spec: GameSpec, request: string): Triage {
   const guardNo = guardUnsupported(spec, request);
   if (guardNo) return { ...base, areas: [], supported: false, reason: guardNo, suggestions: [...NOT_SUPPORTED_TIPS] };
   const cannot = cannotMake(spec, request);
-  if (cannot) return { ...base, areas: [], supported: false, reason: cannot.line, suggestions: [...NOT_SUPPORTED_TIPS] };
+  if (cannot) return { ...base, areas: [], supported: false, reason: cannot.line, suggestions: cannot.id === "weather" ? [] : [...NOT_SUPPORTED_TIPS] };
   // The request without the phrases of settings the game has no tier for ("quicker to notice me" is not speed).
   const rest = dials.rest;
   const areas = AREA_WORDS.filter(([, re]) => re.test(rest)).map(([a]) => a);

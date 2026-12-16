@@ -184,3 +184,14 @@ describe("the finding", () => {
     expect(p).toMatch(/Change only what this request added/);
   });
 });
+
+describe("a difficulty request on named things that moved nothing", () => {
+  it("is answered with their names, not as a request we could not read", async () => {
+    const npc = ember.npcs[0]!;
+    const s = reviseSetup(ember, `Make ${npc.name} faster.`, triageOut({ areas: ["balance"], balance: [{ target: "enemy", ref: npc.id, direction: "harder", amount: "a little", aspect: "speed" }] }), {});
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, storedFails: async () => false });
+    expect(r.output.outcome).toBe("unchanged");
+    expect(r.output.reason).toBe(`This game has no setting we could move to make that change to ${npc.name}, or the setting is already as far as it goes. Nothing was changed.`);
+    expect(r.output.uncounted).toBe(true);
+  });
+});

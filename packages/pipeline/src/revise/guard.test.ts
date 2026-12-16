@@ -89,8 +89,8 @@ describe("the cheap path: a game that cannot have the loss is told so before any
     expect(guardUnsupported(v2, REQUEST)).toBeUndefined();
     expect(normalise(triageOut({ areas: ["enemies", "missions"], adds: true }), v2, REQUEST).supported).toBe(true);
     expect(wantsGuard(v2, REQUEST)).toBe(true);
-    // A game that already defends an object keeps its own defence: nothing is forced onto it.
-    expect(wantsGuard(v3, REQUEST)).toBe(false);
+    // Version 3's side quest defends a pumpkin, and its fall only restarts that step: the request still asks for the loss.
+    expect(wantsGuard(v3, REQUEST)).toBe(true);
   });
 });
 
@@ -134,6 +134,15 @@ describe("the section path on the stored version 2", () => {
     expect(v2.meta.gen).toBeUndefined();
     expect(after.meta.gen).toBe(2);
     expect(r.output.changes).toContain("You now lose if the Garden Pumpkin 1 falls while you defend it in the Pumpkin Patch: the enemies of the waves go for it.");
+  }, 240_000);
+
+  it("a rewrite that wrote nothing still builds the rule: the request is never answered as nothing to change", async () => {
+    // Version 3 has the three pumpkins already (the live game the request was sent to in round B).
+    const s = reviseSetup(v3, REQUEST, triageOut({ areas: ["missions"], concerns: ["garden_pumpkin_1"] }), {}, { balance: v2b.balance ?? {} });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured, storedFails: async () => false, verify: passes as never });
+    expect(r.output.reason).toBeUndefined();
+    expect(r.output.outcome).toBe("published");
+    expect(r.output.bundle!.spec.rules.some((x) => x.on === "object_destroyed" && x.do.some((a) => a.do === "lose"))).toBe(true);
   }, 240_000);
 
   it("ends unproven with the true sentence when the bots cannot finish it, and gives the edit back", async () => {

@@ -30,6 +30,9 @@ describe("the list of what the engine cannot make", () => {
     expect(cannotMake(ember, "Add a night race with headlights.")?.id).toBe("vehicles");
     expect(cannotMake(ember, "Add a day and night cycle where night falls over the forest.")?.id).toBe("clock");
     expect(cannotMake(salt, "Let me fly a helicopter over the harbour.")?.id).toBe("aircraft");
+    // How often weather comes and how long it stays is not a setting (round C); how a place looks in a storm is.
+    expect(cannotMake(salt, "Make sandstorms come more often and last longer.")?.id).toBe("weather");
+    expect(cannotMake(ember, "Make the storm over the keep look darker.")).toBeUndefined();
     // What the game can have: an open world's night race, a place lit as night, a boss that is a helicopter.
     expect(cannotMake(salt, "Add a night race with headlights.")).toBeUndefined();
     expect(cannotMake(salt, "Let me drive a boat across the bay.")).toBeUndefined();
