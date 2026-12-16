@@ -41,7 +41,7 @@ The table in `docs/feedback/WAVE-4.md` ("Checks on the merged tree") has every r
 | Open-world acceptance at the stored version and at version 3 | 2 of 2 and 2 of 2 |
 | The 20 stored study games at version 2 and at version 3 | every verdict line the same |
 | Replay gate against the Milestone 3 verdicts | 44 unchanged, 1 broken, 3 changed, all four the new error `open.district_waves` on stored games, by design (the gate runs no repair); the broken western passes the republish check after its repair |
-| CI | green on `b7ad9414` (before the difficulty stream's bot hand-in) |
+| CI (the whole suite and every type check) | green on `0ccc4cfb` (14:22 to about 15:08) |
 
 Still to run before the push to `main`: the regional hand-in's merge and its tests, CI on the final tree, the combined browser flows, the replay gate and the acceptance runs once more if that hand-in touches the simulation, the generator, verification or the bots.
 
