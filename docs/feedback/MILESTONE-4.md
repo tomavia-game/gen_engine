@@ -83,6 +83,34 @@ On `b5c5338c`, the final tree with all fourteen hand-ins (the tree that is relea
 
 The five games that pass after a code repair are Dust and Iron, Fox Fold, Last Light Ice, Fog and Rye and Heat Run. None was republished: a stored game keeps playing as it was published, and a republish is asked for by name when a repair is worth giving its players.
 
+## After the release (16 December, UTC)
+
+| Time | Step | Result |
+|---|---|---|
+| 16:47 | CI on `main` for the released commit (`1d258947`) | green |
+| 16:41 | The study stream's tracker reconciled against Milestone 4 (`4c56e92a`, merged) | 233 issues: 41 to close, 114 open (6 blockers, 19 majors), 78 closed earlier |
+| 16:43 to 16:45 | The 41 issues closed by the lead, each with a comment naming its fix | 41 closed, 0 failed; 119 of 233 are closed |
+| 16:38 to 16:45 | Dry run on the released tree: each of the 14 published games that still play by simulation version 1, verified at version 3 (`reverify` with `sim: "current"`; nothing published) | 13 pass, 1 fails (below) |
+
+**The version move, game by game.** A stored game keeps the rules it was verified with, so 14 of the 15 published games (Heat Run among them) did not get the driving, escape, doorway and boss rules by the release itself; only Bit Bounce is at version 2. What the dry run says of each at version 3:
+
+| Game | Result at version 3 | Repairs the check keeps |
+|---|---|---|
+| Heat Run | passes | the tower entrance stays shut until its mission; the companion joins after the mission in which you meet them; one side job's step names its job |
+| Canyon Heat | passes | none |
+| Dust and Iron | passes | one district's buildings no longer start wave fights |
+| Fog and Rye | passes | the companion's mission; a gang's fighters belong to one group only |
+| Last Light Ice | passes | a path locked until its mission; two steps of one mission name who to tell |
+| Rain Ring Courier | passes, with one known condition (`open.faction_shared_member`) | at version 3 the repairs are kept (at its stored version the playtest failed with them): the strongbox, the companion, the gunners of one group |
+| Fox Fold, Straw Sentinel, Tick Tock Climb, The Drowned Archive, Sunward Dunes, Shellbound, Saltbound | pass | Fox Fold: one hall got easier; the others none |
+| Ladle and Lid | **fails** (`playtest.unreachable`, `inject.quest_stage`), at version 2 already | none |
+
+Numbers are never made harder by a move: every boss is kept as published or comes out easier.
+
+**Why Ladle and Lid fails.** The test bot, not the game: with the boss body rule the mid-skill bot walks past a chest, then decides the last boss needs the dash in it and finds no way back over a flat floor (issue #230, the study's finding c-kt-05 of round C, a minor then). The game stays as published, at version 1. The regional stream has the bot fault as one narrow task, because the same fault can cost a new side-view arena game a playtest.
+
+**Two faults found by the dry run, fixed in `5c6adafb`:** a game was moved only when a report line was true for it (a regional game at version 2 asked to move to 3 stayed at 2 while the report read as a check); and version 3's one line was 261 characters where the report keeps 200. A move now goes by the stored version, each rule has a line of its own for the games it is true for, and a district's dropped wave fights get a sentence.
+
 ## Not in this release
 
 - Five kinds of false promise stay warnings; about fifteen of round C's twenty are of kinds no detector reads yet (`docs/feedback/streams/d-wave4.md`).

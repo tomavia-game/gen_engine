@@ -6,6 +6,8 @@ An issue is put to close when a wave 4 table says its fix is on main (fixed befo
 
 #265 is on the lead's confirming list but was closed on the first pass (Milestone 3, `10d68c91`); it is shown as closed.
 
+**Closed on 16 December, 16:43 to 16:45 UTC, by the lead session on the owner's word ("yes close issues"):** all 41 issues marked "to close" below, each with a comment naming its fix and Milestone 4 (the four rules of simulation version 3 with a sentence saying a stored game gets them when it is republished at that version). Every one of the 41 commits was checked again as an ancestor of `origin/main`, and each number against its stream's table, before the close. After it: 119 closed, 114 open.
+
 ## Totals
 
 | | Count |
