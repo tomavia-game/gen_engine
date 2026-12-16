@@ -9,7 +9,7 @@
  * Moving and falling platforms are one-way-from-above solids handled by the
  * collision code through `g.platforms`.
  */
-import { FAIR, Flag, Tile, type Spawn, type WorldObject } from "@gen/spec";
+import { DEFEND_TARGET_HP, FAIR, Flag, SIM_DEFEND, t5, Tile, type Spawn, type WorldObject } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -17,7 +17,7 @@ import type { Game } from "../game";
 import { memory } from "../area";
 import { HIT_D, HIT_U, moveBody } from "../world/collide";
 import { damage, hurtPlayer, kill, overlap } from "../combat/damage";
-import { spawnPickup } from "../spawn";
+import { regionDifficulty, spawnPickup } from "../spawn";
 import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
@@ -636,7 +636,9 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const o = e.obj!;
       o.hittable = !!o.hostile;
       o.always = true;
-      e.hp = e.maxHp = o.hp ?? 40;
+      // A guarded pylon is as sturdy as its region's tier (SIM_DEFEND; a stored game keeps the 40 it was verified with).
+      const sturdy = !o.hostile && (g.spec.meta.sim ?? 1) >= SIM_DEFEND;
+      e.hp = e.maxHp = o.hp ?? (sturdy ? t5(DEFEND_TARGET_HP, regionDifficulty(g)) : 40);
       e.light = 2;
       e.team = o.hostile ? Team.Hostile : Team.Neutral;
       setAnim(e, "on");

@@ -876,6 +876,13 @@ export const GEN_SIEGE = 2;
 export const SIM_VERSION = 2;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
+/**
+ * The first simulation version with the defend rules of #69: a pylon a defend stage guards is as sturdy as its
+ * region's difficulty tier says (DEFEND_TARGET_HP), and wave and defend attackers head for a guarded target until
+ * the player is within their reach (sim logic/defend.ts siegeTarget). SIM_VERSION stays 2 until the lead's merge,
+ * so new games get this only once SIM_VERSION is 3.
+ */
+export const SIM_DEFEND = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

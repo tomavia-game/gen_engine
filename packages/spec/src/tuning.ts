@@ -417,6 +417,13 @@ export const XP = {
   perKill: [2, 4, 7, 11, 18],
 } as const;
 
+/**
+ * Hit points of a pylon a defend stage guards, by its region's difficulty tier (meta.sim >= SIM_DEFEND; before,
+ * every pylon had 40). Hostile bodies touching it take at most one bite every 0.6 s, so these hold for about
+ * fifteen bites of an enemy of the same tier: a few attackers that slip past cost it, a whole wave left alone fells it.
+ */
+export const DEFEND_TARGET_HP = [120, 180, 240, 320, 400];
+
 /* -------------------------------------------------------- derived helpers */
 
 export const t5 = tier;
