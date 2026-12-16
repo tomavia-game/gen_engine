@@ -37,4 +37,9 @@ Written by the lead on 16 December 2026, 10:55 UTC. Milestone 3 went live at 09:
 
 ## Results
 
-Filled in at the merge.
+One row per hand-in, in the order they were merged. Each stream's own table is `docs/feedback/streams/<x>-wave4.md`.
+
+| Stream | Sha, merged (UTC) | What it brings | What the lead ran | Left |
+|---|---|---|---|---|
+| A evals | `e4cacd39`, 11:09 and 11:14 | Every judged or labelled column names its judge on the pages, with a test; two fixed jobs the evals workflow can run by name (`@job gold-second`, `@job refs-all`), not requested; the first labeller's relabel kept as a patch; the summary for the owner | evals and site typechecks; 24 files, 194 tests | The two paid measurements (about $4.20): the stream's permission check refused the push that starts them, the lead did not start them another way, and the owner has been asked |
+| F gallery and messages | `3fa3e895`, 11:17 | #171: an unproven game always tells its creator so, with what to try. #48: every change line is shown, balance changes are told, a lost fail condition names its step, a step that changed kind is told as kept. Reference subjects taken from a game's own text leave out the words every game uses (a western and a harbour crime game had matched at 0.89; now 0.60, and the one right pair of the 15 published games is at 0.85). #185: whether the visual check ran is on the job and the creator's page | spec, server, pipeline and site typechecks; 63 files, 711 tests, the identity hashes unchanged | In #48: what compile converted before the ladder ran, and three kinds of loss that need a stored written game. Contract: `Job.visualCheck` (additive) |
