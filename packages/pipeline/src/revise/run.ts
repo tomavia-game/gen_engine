@@ -573,7 +573,11 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
     if (guard) return done({ outcome: "unproven", reason: GUARD_UNPROVEN, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
-    if (settled.codes.length) return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST] }, { ladder: "failed" });
+    // A settled game whose rebuild added nothing fails on its own old faults. One that added something failed with the
+    // addition in it: the creator reads that the test player could not finish it, which is what happened, and the
+    // second attempt is told (the courier chase of round B read as the engine's repair before).
+    if (settled.codes.length && !addedIds(base, written).length) return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST] }, { ladder: "failed" });
+    if (settled.codes.length) return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: NOT_FINISHED_WITH_IT, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
     return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }
   debug.ladder = rr.ladder.path;
@@ -849,6 +853,8 @@ const COULD_NOT_PLAY = "The new version could not be finished by our playtest";
 const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. This did not use an edit. Your game is unchanged. You can still change its text, its difficulty and how it looks.";
 /** The playtest could not finish what the request added, and nothing else was wrong. */
 const NEW_NOT_FINISHED = "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.";
+/** The test player could not finish the game once the request's additions were in it. */
+const NOT_FINISHED_WITH_IT = "Our test player could not finish the game with that change in it, so we did not make it. Your game is unchanged.";
 /** The edited game could not be finished and the ladder's repairs strayed: said as what it is. */
 const PLAYTEST_STRAY = "Our playtest could not finish the game with that change, and the repairs it needed would have changed parts of your game you did not ask about, so we did not make it.";
 const ENGINE_SUGGEST = ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] as const;

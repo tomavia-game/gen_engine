@@ -20,6 +20,7 @@ import { settleStored } from "./settle";
 import { keyEarlyVale } from "./known.fixture";
 import { reviseSetup, settle, triageOut } from "./testkit";
 import type { CheckBossFight } from "./confirm";
+import { PipelineError } from "../errors";
 
 const KEY_LINE = STORED_SETTLES.find((x) => x.code === "open.key_early")!.line;
 const LINES = new Set(STORED_SETTLES.map((x) => x.line));
@@ -80,6 +81,23 @@ describe("a stored open world with a key handed out early, on the section path",
     expect(r.output.outcome).toBe("unsupported");
     expect(r.output.preexisting).toBe(true);
     expect(r.output.bundle).toBeUndefined();
+  }, 240_000);
+
+  it("verification that threw: old faults when nothing was added, the test player's failure when something was", async () => {
+    const throws = async () => { throw new PipelineError("We could not make the story playable: the test player could not finish it."); };
+    const plain = await renameBramble(stored, throws as never);
+    expect(plain.output.outcome).toBe("unsupported");
+    expect(plain.output.preexisting).toBe(true);
+    // The same game, and the rewrite adds an enemy: the sentence is about the test player, not the engine's repair.
+    const s = reviseSetup(stored, "Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), {
+      revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }),
+    });
+    const added = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: throws as never, check: unmeasured, storedFails: async () => false });
+    expect(added.output.outcome).toBe("unproven");
+    expect(added.output.reason).toMatch(/^Our test player could not finish the game with that change in it/);
+    expect(added.output.reason).not.toMatch(/engine's checks/);
+    expect(added.output.uncounted).toBe(true);
+    expect(added.output.bundle).toBeUndefined();
   }, 240_000);
 
   async function runRevision(spec: GameSpec) {
