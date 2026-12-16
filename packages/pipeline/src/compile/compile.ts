@@ -44,6 +44,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
@@ -1213,6 +1214,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
+  // Regional games: a defend game gets the defence it promised, and the fall of what it defends loses (#69).
+  if (!ow) guardPylons(spec as unknown as GameSpec, fix);
   // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
