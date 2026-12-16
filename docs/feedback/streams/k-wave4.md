@@ -32,3 +32,9 @@ On the merged tree (`dc53965d`, then `c2cc2715` for the last change):
 Contract: one additive constant in `@gen/spec`, `SIM_ESCAPE_ALIVE = 3` (`SIM_VERSION` untouched by this stream; the lead raised it to 3, so a new game has the escape rule). New verify codes: `open.district_waves` (error, with a stored settle), `open.tool_tier_skipped` (warning), `open.vehicle_given_before_sale` (warning).
 
 Spend in this wave: $0.41. Stream total: $0.41.
+
+## Added after the hand-in: the bot waits out a patrol on a stealth stage
+
+Asked by the lead at 13:12 UTC (stream C's trace of "Nell's Way Out", `docs/feedback/streams/c-wave4.md`, section 3). `packages/verify/src/dynamic/open/lookout.ts` (`6155d688`), test `lookout.test.ts` (`ea37aaa3`): on a stage that fails when the player is seen (escorts included, tails not), the bot stands still while one of the next 5 tiles of its step lies in a watcher's sight and it is not yet seen itself; at most 12 seconds per stage attempt, then it walks on as before; never in a vehicle. It only waits; it does not step round.
+
+Run on the worker's tree (`11079620` plus the change): verify typecheck clean; `packages/verify/src/dynamic/open` 164 passed; the acceptance run 2 of 2 at the stored version and 2 of 2 with `GEN_ACCEPT_SIM=3`; the replay gate against this wave's own result (`c2cc2715`): 48 unchanged, 0 fixed, 0 broken. "Nell's Way Out" in the stored courier city (seed 1321390350) with `meta.sim` 4 in a copy: the old bot fails it at the stealth escort after one retry, the new bot wins it in 62.7 s with no retry (and at version 3 in 62.6 s); tried on that seed only. `SIM_DOOR_CLEAR` stays at 4: releasing it is the lead's call.
