@@ -43,7 +43,7 @@ import { openEnemies } from "./open/presence";
 
 type Spec = GameSpec;
 
-export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy";
+export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set";
 
 export interface MechanicHit {
   kind: MechanicKind;
@@ -722,6 +722,24 @@ const COOK = /\bcook (?:it|them|this|these)\b/i;
 /** An item's text promising a reward for a set of it: "Collect all 5 ... to earn", "Find all 3 ... and Odd trades the set for a heart". */
 const SET_REWARD = /\b(?:collect|find|gather|bring|get|hold) (?:all|every|the (?:whole )?set|\d+|two|three|four|five|six|seven|eight|nine|ten)\b[^.!?]*\b(?:to (?:earn|get|win|unlock|receive|trade|buy)|trades?\b|rewards?\b|in exchange|for (?:a|an|the|extra|more) )/i;
 
+/**
+ * "Collect all 5 Sun Shards to earn an extra heart from Tilla" for an item nothing in the game reads (round C: the
+ * quest that counted them was cut; the chests and the text stayed). Its own kind, so it is switched on by itself.
+ * Regional games only: an open world's collectible is counted and paid by the engine itself (open/explore).
+ */
+function setHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  if (spec.open) return out;
+  spec.items.forEach((it, ii) => {
+    if (itemRead(spec, it.id)) return;
+    for (const sent of splitSentences(it.desc)) {
+      if (NEG.test(sent) || !SET_REWARD.test(sent)) continue;
+      out.push({ kind: "set", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `promises a reward for collecting ${it.name}, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it` });
+    }
+  });
+  return out;
+}
+
 function effectHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
   const cooked = new Set((spec.recipes ?? []).flatMap((r) => [r.item, ...r.inputs.map((i) => i.item)]));
@@ -731,10 +749,6 @@ function effectHits(spec: Spec): MechanicHit[] {
       if (NEG.test(sent)) continue;
       // The engine grants experience for kills only (sim logic/progression.ts); no item fills the level bar.
       if (XP_CLAIM.test(sent) && !xpUpgrade(it) && !XP_FROM_KILLS.test(sent)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} gives experience, but experience comes only from defeating enemies` });
-      // "Collect all 5 Sun Shards to earn an extra heart from Tilla" for an item nothing in the game reads (round C:
-      // the quest that counted them was cut and the chests and the text stayed). Regional games: an open world's
-      // collectible is counted and paid by the engine itself (open/explore).
-      else if (!spec.open && SET_REWARD.test(sent) && !itemRead(spec, it.id)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `promises a reward for collecting ${it.name}, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it` });
       // Certain when the sentence is about this item. On a notebook page it is not unless it names the page ("Cook it"
       // after "Raw food fills you a little." is about the food).
       else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", certain: it.kind !== "note" || nameForms(it.name).some((f) => namesPhrase(sent, f)), path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
@@ -801,7 +815,7 @@ export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
 
 /** Every mechanic promise the game does not keep. `world`: a built regional world, for enemies placed per region. */
 export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
-  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...effectHits(spec), ...buyHits(spec)];
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...effectHits(spec), ...buyHits(spec)];
   // One hit per sentence: the first detector to read it says why.
   const seen = new Set<string>();
   return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });

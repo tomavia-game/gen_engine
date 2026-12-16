@@ -5,6 +5,8 @@
  * docs/study/2026-12-14/data/<slug>/bundle.json on the study branch), the four fixtures, and the
  * review's sentences (findings 1 to 12) on the Saltmarrow fixture.
  */
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
@@ -225,5 +227,31 @@ describe("the review's sentences through the repair (findings 1, 2, 5, 9, 10; co
     const t = s.dialogues.find((d) => d.id === "marrow_talk")!.nodes[0]!.text;
     expect(t).not.toMatch(/Take this Moon Key/);
     expect(t).toMatch(/It opens the Cinder Gate, so go there next\.$/);
+  });
+});
+
+describe("a reward promised for a set of an item nothing reads (round C), repaired", () => {
+  const data = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "docs", "study", "2026-12-16", "data");
+  const bundle = (slug: string): GameSpec => parseSpec(JSON.parse(readFileSync(join(data, slug, "bundle.json"), "utf8")).spec);
+  const withSet = (s: GameSpec) => {
+    const out = structuredClone(s);
+    const was = MECHANIC_REPAIR.kinds;
+    MECHANIC_REPAIR.kinds = new Set<MechanicKind>(["set"]);
+    try { refreshText(out, structuredClone(s)); } finally { MECHANIC_REPAIR.kinds = was; }
+    return out;
+  };
+  const desc = (s: GameSpec, name: string) => s.items.find((i) => i.name === name)!.desc;
+
+  it("the false sentence goes and the rest of the text stays", () => {
+    const k = bundle("kitchen-titans");
+    expect(desc(k, "Recipe Card")).toMatch(/Odd trades the set/);
+    expect(desc(withSet(k), "Recipe Card")).toBe("Collectible.");
+    expect(desc(withSet(bundle("tide-knight")), "Tide Star")).toBe("Some hide behind shell paths.");
+  });
+
+  it("a text that was only the promise is rebuilt from what the item does, never left empty", () => {
+    const o = withSet(bundle("oasis-keepers"));
+    expect(desc(o, "Sun Shard")).toBe("The Sun Shard counts toward your collection. Enemies drop it.");
+    expect(hits(o).filter((h) => h.kind === "set")).toEqual([]);
   });
 });

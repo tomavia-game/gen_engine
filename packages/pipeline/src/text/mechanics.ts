@@ -28,6 +28,7 @@ import { inPlace, splitSentences, type BuiltWorld, type GameSpec, type Issue } f
 import { collectText, mechanicMessage, mechanicPromiseHits, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { buildWorld } from "@gen/worldgen";
 import { clip } from "../util/text";
+import { honestItemText } from "./templates";
 import { getText, limits, setText } from "./keys";
 import { questSummary } from "./final";
 import { finalBoss } from "../stages/fixes";
@@ -35,7 +36,7 @@ import { finalBoss } from "../stages/fixes";
 type Spec = GameSpec;
 
 /** Every detector, in the order verify runs them. */
-export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy"];
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set"];
 
 /**
  * Switched on (2026-12-16, wave 4): the three detectors whose every certain hit on the 158 stored specs an independent
@@ -223,6 +224,10 @@ export function repairMechanicPromises(
         const lead = loseLead(spec);
         text = text.startsWith(lead) ? text : `${lead}${text ? ` ${text}` : ""}`;
       }
+      // An item's text that lost every sentence says what the item does, by its kind ("The Sun Shard counts toward
+      // your collection."): rebuilt from what the game does, never left empty.
+      const im = /^items\[(\d+)\]\.desc$/.exec(path);
+      if (!text && dropped && im && spec.items[Number(im[1])]) text = honestItemText(spec, spec.items[Number(im[1])]!);
       // A required text is never left empty: rebuilt from the final game, else the original stays.
       if (!text && required(spec, path)) {
         text = fallback(spec, path);
