@@ -59,7 +59,7 @@ import { settleKeySources } from "../compile/open/keysource";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
-import { codeConsistency, consistencyFix, raceWords, settleConsistency } from "./consistency";
+import { codeConsistency, consistencyFix, raceWords, settleConsistency, toolTiers } from "./consistency";
 import { textRepair } from "../text/pass";
 import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceBase, peaceFix, promisedNoFighting, restructured } from "./promises";
 
@@ -1076,6 +1076,9 @@ export const islandsFix: Fix = settleFix("islands", (s, fix) => {
 /** open.race_not_raced: a mission with no race stage left stops saying "race" (stages/consistency.ts). */
 export const raceWordsFix: Fix = { name: "race-words", apply: (spec) => raceWords(spec) };
 
+/** open.tool_tier_skipped (#196): every tool tier is a step; a tool made without what the tier below mines is mended (compile/open/rungs.ts). */
+export const toolTierFix: Fix = { name: "tool-tiers", apply: (spec) => toolTiers(spec) };
+
 /** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
 const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
@@ -1084,6 +1087,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.key_early", keySourceFix],
   ["city.job_unnamed", jobRefFix],
   ["open.race_not_raced", raceWordsFix],
+  ["open.tool_tier_skipped", toolTierFix],
 ];
 
 /** The compile settles the errors of a report call for, applied in order on one spec. */
@@ -1353,6 +1357,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
+  { code: "open.tool_tier_skipped", fix: toolTierFix, line: "Each tool is now made from what the tool before it mines, so the tools come one tier at a time." },
 ];
 
 /**
@@ -1365,8 +1370,9 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
 /**
  * The model-free code fixes a stored open world is brought forward with before it is verified again (rebalance.ts
  * `reverify`), in this order: the finale's seal and idle keys, the win, activate stages on pylons, then the compile
- * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.
+ * settles of the checks added after games were published (endings, companions, factions, keys, jobs, race words, tool
+ * tiers), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, raceWordsFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, raceWordsFix, toolTierFix, sourceFix];
 
