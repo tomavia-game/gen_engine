@@ -134,7 +134,11 @@ if (job.status === "questions") {
   }
   state.answers = answers;
   state.sheetDefaults = Object.fromEntries((job.questions ?? []).map((q) => [q.id, q.default]));
-  const r = await api("POST", `/api/jobs/${state.jobId}/start`, { answers, ...(cfg.mature ? { mature: true } : {}), ...(cfg.notes ? { notes: cfg.notes } : {}), ...(cfg.review ? { review: true } : {}) });
+  // The page asks for plan review by default; a config that lists plan changes needs the review even when it
+  // does not say so (round C's redline-canyon, resumed through this script, lost its review change).
+  const wantReview = cfg.review ?? (cfg.changes?.length > 0);
+  if (cfg.controls) log("note: this API script does not send `controls` (the sheet's key layout); they apply only through make-web.mjs");
+  const r = await api("POST", `/api/jobs/${state.jobId}/start`, { answers, ...(cfg.mature ? { mature: true } : {}), ...(cfg.notes ? { notes: cfg.notes } : {}), ...(wantReview ? { review: true } : {}) });
   if (r.status !== 200) { state.error = r.data; await save(); log(`start refused: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`); process.exit(1); }
   job = r.data.job;
   secret.editToken = job.editToken;
@@ -143,7 +147,7 @@ if (job.status === "questions") {
   state.changesSent = 0;
   await save();
   await record(job, "start");
-  log(`started${cfg.review ? " with plan review" : ""}; game id ${job.gameId}`);
+  log(`started${wantReview ? " with plan review" : ""}; game id ${job.gameId}`);
 }
 
 // 3. Poll to the end, answering the plan review on the way.
