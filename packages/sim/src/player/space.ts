@@ -8,7 +8,7 @@
  * Off in regional games by default (TOP.npcSpace 0: they play exactly as before); open worlds use
  * TOP.npcSpaceOpen.
  */
-import { DT, Tile, TOP } from "@gen/spec";
+import { DT, SIM_TALK_SPACE, Tile, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { moveBody, overlapsTile } from "../world/collide";
@@ -21,7 +21,8 @@ function unsafe(g: Game, p: Entity): boolean {
 }
 
 export function npcSpace(g: Game): number {
-  return g.spec.open ? TOP.npcSpaceOpen : TOP.npcSpace;
+  // Regional games get the open worlds' distance from simulation version 3 (#139); stored ones play as verified.
+  return g.spec.open || (g.spec.meta.sim ?? 1) >= SIM_TALK_SPACE ? TOP.npcSpaceOpen : TOP.npcSpace;
 }
 
 /** The entity of the NPC the open conversation is with (the nearest of that ref), or null. */

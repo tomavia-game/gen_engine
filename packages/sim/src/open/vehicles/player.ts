@@ -15,7 +15,7 @@
  * centre with Flag.Driving (renderers draw the vehicle instead) and a small body so
  * walkers shoved off the vehicle do not touch it.
  */
-import { Button, Flag, TOP, VEHICLE } from "@gen/spec";
+import { Button, Flag, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setAnim, setFlag } from "../../entity";
 import type { Game } from "../../game";
@@ -73,11 +73,23 @@ export function enterable(g: Game): Entity | null {
   return best;
 }
 
+/** Is `v` what the guide's current step points at: its target entity, or a target spot on the vehicle itself? */
+export function stepWantsVehicle(g: Game, v: Entity): boolean {
+  const t = g.d.state.guide?.target;
+  if (!t || t.area !== g.area.id) return false;
+  if (t.entity !== undefined) return t.entity === v.id;
+  const reach = Math.max(v.w, v.h) / 2 + 0.5;
+  return (t.x - v.x) ** 2 + (t.y - v.y) ** 2 <= reach * reach;
+}
+
 /**
  * Is an NPC or object closer than the vehicle and offered for interaction already? Then Interact is theirs.
  * The prompt follows the same rule (system.ts): it moves to the vehicle when the vehicle would take the press.
  */
 export function otherInteractCloser(g: Game, v: Entity): boolean {
+  // From simulation version 3 (#162): the vehicle the current step sends the player to takes the press whenever it
+  // is in reach, whoever stands nearer ("Get on the Bramble" opened the lines of the person beside it).
+  if ((g.spec.meta.sim ?? 1) >= SIM_STEP_VEHICLE && stepWantsVehicle(g, v)) return false;
   const p = g.player;
   const dv = edgeDist(g, v);
   for (const e of g.d.state.entities as Entity[]) {

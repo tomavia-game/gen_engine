@@ -2,7 +2,7 @@
  * Replays verification on the specs stored in smoke results (failed runs
  * included) or bundles, with no model calls.
  *
- *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--genre ID] [--budget MS]
+ *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--genre ID] [--budget MS] [--sim N]
  *
  * Default: full verification per seed, printing the verdict, the playtests and
  * every blocking issue. --ladder runs the pipeline's whole repair ladder
@@ -37,13 +37,14 @@ const ladderMode = args.includes("--ladder");
 // --genre ID: the genre the ladder reads the core of the request from (stages/core.ts), for a spec stored without its axes.
 const genreArg = args.includes("--genre") ? args[args.indexOf("--genre") + 1] : undefined;
 const budget = Number(opt("budget") ?? 100_000);
+const simOverride = opt("sim") ? Number(opt("sim")) : undefined;
 // --dump DIR: write each ladder's final spec (passed or failed) to DIR/<result name>.spec.json, for open-playtest.ts.
 const dumpDir = opt("dump");
 // --wide: print each ladder run's whole line (every failing mission), not its first 260 characters.
 const width = args.includes("--wide") ? 4000 : 260;
 let current = "";
 const files: string[] = [];
-for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump", "--genre"].includes(args[i - 1] ?? ""))) {
+for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump", "--genre", "--sim"].includes(args[i - 1] ?? ""))) {
   if (!statSync(a).isDirectory()) {
     files.push(a);
     continue;
@@ -105,6 +106,8 @@ for (const f of files) {
   const raw = j.spec ?? j.bundle?.spec ?? j;
   if (!raw?.meta) continue;
   const spec: GameSpec = parseSpec(raw);
+  // --sim N: play the stored game by simulation version N (spec.meta.sim), to compare versions on stored games.
+  if (simOverride !== undefined) spec.meta.sim = simOverride;
   console.log(`\n### ${path.basename(f)} (${spec.meta.view}, ${spec.regions.map((r) => r.layout).join(" ")}, seed ${spec.meta.seed}, stored ok ${j.ok})`);
   current = path.basename(f, ".json");
   if (ladderMode) {

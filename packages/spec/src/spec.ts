@@ -876,6 +876,21 @@ export const GEN_SIEGE = 2;
 export const SIM_VERSION = 2;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
+/**
+ * Three rules built in the feedback round and held back because a stored game played differently with them: from
+ * simulation version 3 a game plays by them, and a game stored at 1 or 2 plays as it was verified.
+ * SIM_DRIVE_FLOOR: a land vehicle the player drives tops out at least VEHICLE.minOverSprint times the sprint speed.
+ * SIM_DOOR_CLEAR: a vehicle a mission or a job gives is parked VEHICLE.doorClear tiles clear of doorways.
+ * SIM_BOSS_CALM: a boss's body does no contact damage during a phase change (the body rule of version 2 already
+ * gives this; the constant keeps the rule its own name where the machine applies it).
+ */
+export const SIM_DRIVE_FLOOR = 3;
+export const SIM_DOOR_CLEAR = 3;
+export const SIM_BOSS_CALM = 3;
+/** The first simulation version in which the vehicle the guide's step points at takes the Interact press over a person standing nearer (#162). */
+export const SIM_STEP_VEHICLE = 3;
+/** The first simulation version in which a regional top-view player steps back from the person they talk to, as open worlds do (#139). */
+export const SIM_TALK_SPACE = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
