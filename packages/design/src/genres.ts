@@ -463,7 +463,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     name: "Roguelite chambers",
     view: "top",
     summary:
-      "A run through chained combat chambers, choosing an upgrade after each, building toward a style. Death ends the run; runs are short so the next one starts with a grin.",
+      "A run through chained combat chambers, choosing an upgrade on each level-up, building toward a style. Death ends the run and the next starts from the beginning in the same rooms; runs are short so the next one starts with a grin.",
     player: {
       start: ["dash"],
       earned: [],

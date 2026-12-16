@@ -92,7 +92,7 @@ export interface Candidate {
  * Plain-text codes that never send a line to the paid model repair: `text.cut_off` is repaired in
  * code for the goal and quest titles (templates) and stays a warning on other lines.
  */
-const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise"]);
+const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off", "text.xp_promise", "text.run_promise", "text.draft_promise"]);
 
 /** The plain-text issues worth a paid model repair. */
 export function paidIssues(issues: readonly PlainIssue[]): PlainIssue[] {

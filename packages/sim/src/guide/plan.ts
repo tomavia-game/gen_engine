@@ -239,6 +239,18 @@ export class Planner {
         }
         return plan;
       }
+      // The first exit is shut until the enemies around it are down (a `clear` gate, round C c-pf-04): say so
+      // first, instead of sending the player to a shut exit. Only the area the player is in, whose foes are loaded.
+      const first = open[0];
+      if (first?.gate?.kind === "clear" && !c.exitUnlocked(c.area, first)) {
+        // The sim checks the room the player stands in when they step into the exit. The guide does not guess which
+        // room that is: while any foe of this area is up, clearing them is the step that surely opens the way.
+        const foes = (this.g.d.state.entities as Entity[]).some((e) => e.alive && !e.gone && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss"));
+        if (foes) {
+          const fix = this.need(first.gate as GateSpec, `the way to ${this.k.regionName(this.k.regionOf(first.toArea)).replace(/^The /, "the ")}`);
+          if (fix) return fix;
+        }
+      }
       // Doors along an open route: here to the first exit, through each area, to the spot.
       let area = c.area;
       let at = { x: c.px, y: c.py };
