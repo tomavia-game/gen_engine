@@ -10,7 +10,7 @@ import { pruneDangling } from "../compile/prune";
 import { deadLocks } from "./locks";
 import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
-export type IssueClass = "nav" | "count" | "boss" | "other";
+export type IssueClass = "nav" | "count" | "boss" | "room" | "other";
 
 /** Geometry and navigation: usually a fault of one generated world. */
 const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "playtest.bot_error", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "verify.stage_failed", "playtest.push_stuck"]);
@@ -21,7 +21,18 @@ const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.
 // human.boss_floor_hard: still short of the difficulty's range with the multipliers at their floor; answered summons first (bossRound).
 const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard", "human.boss_floor_hard"]);
 
+/**
+ * A run lost in a place, not at a boss (#222, #235): the one-life run the test player lost outside a fight
+ * (human.run_lost), or the mid bot's lost run whose note names no boss it gave up on. Answered by easing that place
+ * (easeFix), never by softening a boss nobody struggled with.
+ */
+const ROOM = new Set(["human.run_lost"]);
+const LOST_RUN = new Set(["balance.failed", "playtest.lost"]);
+
 export function classify(i: Issue): IssueClass {
+  if (ROOM.has(i.code)) return "room";
+  // The bot's run note says "gave up on boss <id>" when a fight ended it; a run lost anywhere else is a place's doing.
+  if (LOST_RUN.has(i.code) && /^regions\[\d+\]/.test(i.path) && !/gave up on boss|boss beat/.test(i.message)) return "room";
   if (BOSS.has(i.code)) return "boss";
   if (NAV.has(i.code)) return "nav";
   if (COUNT.test(i.code)) return "count";
