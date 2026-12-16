@@ -90,8 +90,33 @@ describe("names from the study (#92)", () => {
   });
 
   it("plurals a name ending in a label by its noun", () => {
-    expect(plural("Relay Mast A")).toBe("Relay Masts");
-    expect(plural("Pump 2")).toBe("Pumps");
+    expect(plural("Relay Mast A", ["Relay Mast A", "Relay Mast B", "Relay Mast C"])).toBe("Relay Masts");
+    expect(plural("Pump 2", ["Pump 1", "Pump 2"])).toBe("Pumps");
     expect(plural("Letter for Fen")).toBe("Letters for Fen");
   });
 });
+
+describe("the reader's word cases (code review B6)", () => {
+  it("a lettered name pluralises by its noun only with siblings; alone it is pluralised as written", () => {
+    expect(plural("Vitamin C")).toBe("Vitamin Cs");
+    expect(plural("Plan B")).toBe("Plan Bs");
+    expect(plural("Exhibit A")).toBe("Exhibit As");
+    expect(plural("Exhibit A", ["Exhibit A", "Lost Page"])).toBe("Exhibit As");
+    expect(plural("Relay Mast A", ["Relay Mast B"])).toBe("Relay Masts");
+  });
+
+  it("a descriptive title keeps its article even when a character carries it; a personal name does not", () => {
+    const npcs = [{ id: "hollow_king", name: "Hollow King" }, { id: "victor_krall", name: "Victor Krall" }, { id: "orrin", name: "Madame Orrin" }];
+    expect(bossIsPerson({ id: "hollow_king", name: "Hollow King" }, npcs)).toBe(false);
+    expect(bossInSentence("Hollow King", { person: bossIsPerson({ id: "hollow_king", name: "Hollow King" }, npcs) })).toBe("the Hollow King");
+    expect(bossIsPerson({ id: "victor_krall", name: "Victor Krall" }, npcs)).toBe(true);
+    expect(bossIsPerson({ id: "orrin", name: "Madame Orrin" }, npcs)).toBe(true);
+  });
+
+  it("Hold is a proper name after a proper word, a place with an adjective", () => {
+    expect(placeInSentence("Frostfang Hold")).toBe("Frostfang Hold");
+    expect(placeInSentence("Iron Hold")).toBe("Iron Hold");
+    expect(placeInSentence("Frozen Hold")).toBe("the Frozen Hold");
+  });
+});
+

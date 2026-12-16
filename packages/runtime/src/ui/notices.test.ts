@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { LANES, Notices } from "./notices";
+import { LANES, Notices, cardRank, cardsWait } from "./notices";
+import type { OpenView } from "@gen/spec";
 import { cropCss, portraitCrop, resolveSlot } from "./assets";
 
 function clock() {
@@ -19,6 +20,44 @@ describe("notices", () => {
     c.advance(LANES.major.min + 1);
     n.tick();
     expect(n.visible("major").map((x) => x.title)).toEqual(["Two"]);
+  });
+
+  it("a full card queue drops its least important card, not the mission-passed card that came first", () => {
+    const c = clock();
+    const n = new Notices(c.now);
+    n.push("major", { title: "Showing" });
+    n.push("major", { key: "mission:m1", title: "Dock Run", sub: "Mission passed", tone: "good", body: "+$400" });
+    for (const t of ["Harbor Row", "Old Quarter", "Wave 2", "The Heights"]) n.push("major", { title: t });
+    expect(n.queuedCount("major")).toBe(LANES.major.queue);
+    const order: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      c.advance(LANES.major.max + 1);
+      n.tick();
+      const v = n.visible("major")[0];
+      if (v && order[order.length - 1] !== v.title) order.push(v.title);
+    }
+    // The oldest plain banner went; the reward card is shown in its turn.
+    expect(order).toEqual(["Dock Run", "Old Quarter", "Wave 2", "The Heights"]);
+  });
+
+  it("with only cards of one rank the oldest goes, as before", () => {
+    const n = new Notices(clock().now);
+    for (const t of ["A", "B", "C", "D", "E", "F"]) n.push("major", { title: t });
+    expect(n.queuedCount("major")).toBe(LANES.major.queue);
+    expect(cardRank({ key: "x", tone: "good" })).toBeGreaterThan(cardRank({ key: "x", kind: "objective" }));
+    expect(cardRank({ key: "x", kind: "objective" })).toBeGreaterThan(cardRank({ key: "x" }));
+  });
+
+  it("a briefing hidden behind a panel does not take the key; on screen it does", () => {
+    const n = new Notices(clock().now);
+    n.brief();
+    n.setHeld(true);
+    expect(n.dismissSeenBriefing()).toBe(false);
+    expect(n.visible("major").some((x) => x.kind === "briefing")).toBe(true);
+    n.setHeld(false);
+    expect(n.dismissSeenBriefing()).toBe(true);
+    expect(n.visible("major").some((x) => x.kind === "briefing")).toBe(false);
+    expect(n.dismissSeenBriefing()).toBe(false);
   });
 
   it("merges repeated toasts instead of stacking them", () => {
@@ -119,5 +158,35 @@ describe("asset slots", () => {
     const css = cropCss(img, { x: 200, y: 0, w: 100, h: 200 });
     expect(css.backgroundSize).toBe("400% 100%");
     expect(css.backgroundPosition).toBe("66.667% 0%");
+  });
+});
+
+describe("cards queue behind an open world's call (#140)", () => {
+  const call = { from: "rook", name: "Rook", text: "Come by the garage.", t: 6 };
+  const open = (c: typeof call | null) => ({ call: c }) as unknown as OpenView;
+
+  it("cardsWait: panels and a call on screen hold the card lane; play without one does not", () => {
+    expect(cardsWait({ mode: "playing" })).toBe(false);
+    expect(cardsWait({ mode: "playing", open: open(null) })).toBe(false);
+    expect(cardsWait({ mode: "playing", open: open(call) })).toBe(true);
+    for (const mode of ["dialogue", "shop", "levelup"] as const) expect(cardsWait({ mode })).toBe(true);
+  });
+
+  it("an Objective complete card that comes during a call shows when the call ends, for its full time", () => {
+    const c = clock();
+    const n = new Notices(c.now);
+    n.observe({ mode: "playing", open: open(call) });
+    n.push("major", { title: "Hot Crates", sub: "Objective complete", kind: "objective" });
+    // Held: the card is queued or hidden, and its clock does not run.
+    expect(n.held).toBe(true);
+    c.advance(LANES.major.max * 2);
+    n.tick();
+    n.observe({ mode: "playing", open: open(null) });
+    expect(n.held).toBe(false);
+    n.tick();
+    expect(n.visible("major").map((x) => x.title)).toEqual(["Hot Crates"]);
+    c.advance(LANES.major.min);
+    n.tick();
+    expect(n.visible("major")).toHaveLength(1);
   });
 });

@@ -336,6 +336,26 @@ describe("telemetry pending store (local)", () => {
     await storage.deleteTelemetryPending("abcdefgh");
     expect(await storage.getTelemetryPending("abcdefgh")).toBeNull();
   });
+
+  it("keeps the export's session guard under its own name, apart from every game's pending entry (code review 5)", async () => {
+    const { mkdtemp, readdir } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { LocalStorage } = await import("./storage/local");
+    const dir = await mkdtemp(join(tmpdir(), "gen-telguard-"));
+    const storage = new LocalStorage(dir, join(dir, "lib"), "http://localhost");
+    expect(await storage.getTelemetryGuard()).toBeNull();
+    const state = { v: 1, s: { "sessionguard0|h|abc": { at: 1, q: [[0, 3]], o: ["begin"], n: {} } } };
+    await storage.putTelemetryGuard(state);
+    // A game whose id is the old reserved one has its own pending entry; neither touches the other.
+    await storage.putTelemetryPending("sessionguard0", { v: 1, game: "sessionguard0" });
+    expect(await storage.getTelemetryGuard()).toEqual(state);
+    expect(await storage.getTelemetryPending("sessionguard0")).toEqual({ v: 1, game: "sessionguard0" });
+    await storage.putTelemetryGuard({ v: 1, s: {} });
+    expect(await storage.getTelemetryGuard()).toEqual({ v: 1, s: {} });
+    expect((await readdir(join(dir, "db"))).sort()).toContain("telguard.json");
+    expect(await storage.readPublic("../db/telguard.json")).toBeNull();
+  });
 });
 
 describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () => {
@@ -587,6 +607,44 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
     expect(rows.sort()).toEqual(
       [`${sid(1)}:0:h`, `${sid(1)}:1:h`, `${sid(2)}:0:h`, `${sid(2)}:1:h`, `${sid(11)}:0:a`, `${sid(12)}:0:a`, `${sid(13)}:0:a`].sort(),
     );
+  });
+
+  it("spends no per-game counter on a batch its own sender or session refused: one address cannot blank a game (code review 5, finding 3)", async () => {
+    const { handler, deps } = await setup();
+    const day = dayKey();
+    const counter = (k: string) => deps.storage.getCounter(`telg#${GAME}#${day}#${k}`);
+    const A = "198.51.100.40";
+    // 1,000 first batches with fresh session ids from one address: its own two are counted, nothing more.
+    for (let n = 1; n <= 1_000; n++) expect((await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await counter("h")).toBe(2);
+    expect(await counter("b")).toBe(2);
+    expect(await deps.storage.getCounter(`telall#${day}`)).toBe(2);
+    // Later batches of the dropped sessions and of sessions that never began spend nothing either.
+    for (const n of [3, 500, 5_000]) expect((await handler(post(sampleTelemetryBatch({ s: sid(n), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await counter("b")).toBe(2);
+    // A repeated first batch and a repeated seq of an accepted session move no per-game counter.
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await counter("b")).toBe(3);
+    for (let i = 0; i < 5; i++) {
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": A }))).status).toBe(204);
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    }
+    expect(await counter("h")).toBe(2);
+    expect(await counter("b")).toBe(3);
+    expect(await deps.storage.getCounter(`telall#${day}`)).toBe(3);
+    // Another address still starts sessions of that game.
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(2_001) }), { "x-forwarded-for": "198.51.100.41" }))).status).toBe(204);
+    expect(await counter("h")).toBe(3);
+    const stored = (await deps.storage.listTelemetry(day, null, 2_000)).map((t) => `${t.batch.s}:${t.batch.seq}`).sort();
+    expect(stored).toEqual([`${sid(1)}:0`, `${sid(1)}:1`, `${sid(2)}:0`, `${sid(2_001)}:0`].sort());
+  }, 120_000);
+
+  it("leaves no session mark for a first batch the per-game cap dropped, so its later batches are not stored", async () => {
+    const { handler, deps } = await setup({ TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY: "1" });
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": "198.51.100.42" }))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(2) }), { "x-forwarded-for": "198.51.100.43" }))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(2), seq: 1 }), { "x-forwarded-for": "198.51.100.43" }))).status).toBe(204);
+    expect((await deps.storage.listTelemetry(dayKey(), null, 10)).map((t) => `${t.batch.s}:${t.batch.seq}`)).toEqual([`${sid(1)}:0`]);
   });
 
   it("lowers the global daily cap to 20,000 stored batches and sets the per-game defaults", () => {

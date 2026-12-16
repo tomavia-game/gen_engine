@@ -162,3 +162,40 @@ $5.14, over this stream's share of $2, and $4.06 of it was a mistake of mine:
 - #49, the prompt half (`0185d05f`): a game whose sheet says no fighting gets one more line in its design axes (`NO_FIGHTING` in `packages/pipeline/src/prompts/stages.ts`) telling every stage what that rules out. Added only when combat is none, so every other game's prompts are byte-identical and `identity.test.ts` stands as recorded.
 - One real-model game after the change (`smoke-results/feedback-d-peace/`, the Hotel Heron prompt of round A with combat none; 126 s, $1.08): the game has no fighting (the only weapon is of kind none, no boss, no enemies placed, won by its quest), and the no-fighting line of the checklist is met. But the regional ladder went to its last resort and kept the spine only: two of five rooms, two of seven people, no accusation choice. The four broken promises are each told to the creator in a plain sentence ("You asked for ...; the game has two people to meet, because the playtest could not finish the game with it."). So the peace promise holds and nothing is hidden; that a detective story of rooms and talk cannot be proved by the bot beyond its spine is the regional ladder's problem (stream L, #38 and the like), not fixed here. Before: round A's game from the same prompt shipped banners about a Night Porter patrolling and a balanced enemy that was never placed.
 - #114 (`098fa631`): `flagUses` in `packages/verify/src/dialogue.ts` now counts reads in `npcs[].barks[].if` and `open.story.endings[].if`; test `packages/verify/src/flags.test.ts`.
+
+## Milestone 1, as handed in (2026-12-14, 09:10 to 11:35 UTC)
+
+Everything below is on the integration branch (the lead's merges of `fa888f89`, `306062de` and `7feb10a7`).
+
+- Hand-in 3 (`c7b7c09e`): the site flow `apps/web/scripts/controls-flow.mjs` (in `scripts/flows.sh` as `controls`), 18 of 18 steps; the sheet fixes from stream J's drive (the summary names the nearest preset, the status line says what the other action ended with and offers Undo, plain key names, a rebind that would leave a needed action without a key is refused, a retry carries the sheet's controls, 44 px tap targets).
+- Second tip (`306062de`), design review 15 and 31, code review 5: leaving a vehicle, handbrake, horn, place and remove are rows of their own (`ControlAction.contexts`: foot, vehicle, build; a clash is two actions of one context on one input; the defaults are today's keys, held to the old tables by `compiled.test.ts`); accelerate, brake and steering still follow the move rows. Undo in the in-game Controls screen. A test that pins `[data-gen-player].__genPlayer` (source and types; the live handle is step 0 of the player check). The controls route takes the edit token from the `x-edit-token` header only; a page that still sends it in the body is told "This page is out of date. Reload it, then save the controls again." Checked on that tip: the site flow 18 of 18 (247 s); the player check 19 of 19 on the open world, with a real vehicle (after Get out is rebound to O, E no longer gets out and O does), and 18 of 18 on the side view.
+- The controls route asks stream E's `activeRevision()` whether a revision is really running (E made that edit in `save.ts` with my agreement).
+- No fighting, after the reviews of the merged tree: where a regional game's boss stood, hazards and jumps stand instead (`53a658a1`); an item a quest or gate needs that only an enemy dropped goes into a chest (`ce2b9c20`); the request's core and the "cut to make the game playable" lines are measured from `peaceBase(authored)`, the written game without the fights the promise removes, so no rung is refused for lost fights and playability is not blamed for what peace took out (`7feb10a7`).
+- Found by the flow and not mine: stream H's play-data notice card covered the title screen's Continue button (step i1 of the flow failed on the merged tree until H fixed it).
+
+## Milestone 2 list
+
+- Study #50 (text promises what the game lacks) and #115 (two verify false alarms), and the ladder-level test of a no-fighting game reaching the third rung: one worker, started 11:35 UTC.
+- Routed from the real-player passes: #126 (in a side-view boss fight the boss bar and caption cover the floor), #140 (open-world HUD boxes overlap or cut their text), #141 (the tracker cuts long quest titles). They need screenshot tests at 1280x800 and phone size; started after the worker above, when the browser pool is free of round B's plays.
+- Still as listed under "What is left": building rows unchecked in a browser (the open-world fixture used has no blocks), the open world's touch top row is not mirrored, per-device reset.
+
+## Milestone 2 tip (2026-12-14, 19:50 to 23:00 UTC)
+
+What is in it, beside Milestone 1 and the two earlier hand-ins of Milestone 2 (the promise checks with the repair off, the HUD work):
+
+- **Stage lines** (the step 1 reader's MAJOR 1): one rule, `stageLineFits` in verify, used by the check and by the text pass. Detail and what changes in default games: `d-controls-promises.md`.
+- **Mechanic promises, step 2** (worker R, merged with the repair off for every detector): each finding says whether it is certain; `MECHANIC_REPAIR.kinds` is empty and a test holds it; the hits file lists every finding on every stored spec for judging. Not judged yet: that is the next milestone's work, and nothing is switched on.
+- **The lost-game case** (for the edit gate, at the lead's request): `lostGameHits`. Table and findings on round B's edited games: `d-controls-edit-hits.md`.
+- **The review of the HUD hand-in**: `d-controls-hud.md`, "After the review of hand-in 2" (A1 fixed and checked at three more sizes; what is not fixed is listed there with sizes).
+- **Live sheet**: the Controls section clears the sticky top bar; Reset reads as a button on the paper sheet (site flow step a5, desktop and phone).
+- **Level-up draft**: names the confirm input. **Vehicle card**: the name wraps. **Act chip**: not drawn over an open dialogue.
+- "Our average player" or a promise that people can beat a game: none in this stream's pages (checked by search: the sheet's Controls section, the in-game Controls screen, the controls contract and route). The phrase is still in `packages/server/src/pipeline/fake.ts` and `apps/web/lib/mockApi.ts`, which are not this stream's.
+
+Contract changes in `@gen/spec` in this tip: none.
+
+The order of steps on this tree (asked by the lead, to compare the five streams that touch `stages/repair.ts`):
+
+- `build()`: compile, the stored text fixes (`applyTextFixes`), the plain-text pass (`enforcePlainText`, which ends with the stage-line rule; skipped in measure mode), `parseSpec`, protected names renamed.
+- The ladder: static phase (the peace repair `peaceFix` when no fighting was promised, re-applied after every model round; the code fixes of `staticCodeFix`; promised abilities kept), first full verification, fix rounds and the model repair, then the rungs, each refused or played against the core of the game after peace (`coreOf(peaceBase(authored))`) with a kept promise it would break logged; then `finishResult`: shop rows deduped, `refreshText` (stale names, final mission text, the mechanic repair which is off, unkept promises dropped, the plain-text pass again, leftovers as warnings), the creator's change list (`creatorChanges`, with the promise notes), the pace note, the leftovers added once (`notReported`), and last `coreFailures`, which fails the job when the no-fighting promise is broken.
+
+Leftovers, unchanged from before unless listed in the HUD doc: building rows unchecked in a browser; the open-world touch top row not mirrored; no per-device reset; companion orders still in the centre prompt stack; `Camera.hudBottom` (stream B's field) not yet set by the HUD; the hits of rounds A and B not yet marked true or false.

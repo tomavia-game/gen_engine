@@ -20,6 +20,7 @@ import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
 import { inFight, scriptedInput } from "../src/player/shots";
 import { NO_INPUT, type SimEvent, type SimState } from "@gen/spec";
 import { FLOOR_FIX } from "../src/render2d/camera";
+import { PIN_CLEAR, pinAnchorY } from "../src/ui/waypoint";
 
 /** What the harness steps: the scripted stand-in or the real sim with scripted input. */
 interface Driver {
@@ -108,7 +109,8 @@ async function main(): Promise<void> {
     if (q.get("god")) s.inject({ godMode: true });
     const pos = q.get("pos")?.split(",").map(Number);
     if (pos) s.inject({ pos: { x: pos[0]!, y: pos[1]! } });
-    Object.assign(window, { __sim: s, __noInput: NO_INPUT });
+    // The HUD's pin anchor, for scripts that check where the objective pin goes (scripts/cover-shots.mjs).
+    Object.assign(window, { __sim: s, __noInput: NO_INPUT, __pin: { pinAnchorY, PIN_CLEAR } });
     let tick = 0;
     const side = area.view === "side";
     sim = { get state() { return s.state; }, step: () => s.step(scriptedInput(tick++, s.state, side)), drainEvents: () => s.drainEvents() };

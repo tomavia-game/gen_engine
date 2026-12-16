@@ -99,3 +99,15 @@ describe("endsCutOff on finished sentences (code review B5)", () => {
   });
 });
 
+describe("a capital before a full stop (code review B6)", () => {
+  it("is a label after a capitalised word of a name, so the sentence ends there", () => {
+    expect(splitSentences("Light Beacon A. Then return to Ode.")).toEqual(["Light Beacon A.", "Then return to Ode."]);
+    expect(splitSentences("Smash Relay Mast B. The patrol is coming.")).toEqual(["Smash Relay Mast B.", "The patrol is coming."]);
+  });
+  it("is an initial at the start, after a verb that starts the sentence, a lower-case word, a title or another initial", () => {
+    expect(splitSentences("J. Finch did it. Ask him.")).toEqual(["J. Finch did it.", "Ask him."]);
+    expect(splitSentences("Find J. Finch in the lobby. Go now.")).toEqual(["Find J. Finch in the lobby.", "Go now."]);
+    expect(splitSentences("Ask for J. R. Finch at the desk. Then go.")).toEqual(["Ask for J. R. Finch at the desk.", "Then go."]);
+  });
+});
+

@@ -220,7 +220,11 @@ export function createApiClient(opts: ApiClientOptions = {}) {
      * is an ApiError with the server's plain message, shown next to the request box.
      */
     async reviseGame(id: string, body: ReviseGameRequest): Promise<{ job: Job; game: GameRecord }> {
-      return request<{ job: Job; game: GameRecord }>(path(`/games/${enc(id)}/revise`), json("POST", body), "none");
+      // The token goes in the x-edit-token header as well as the body, so the server can later read it from the
+      // header only (as the controls route does) without breaking pages already open (docs/feedback/streams/e-revise.md).
+      const init = json("POST", body);
+      init.headers = { ...(init.headers as Record<string, string>), "x-edit-token": body.editToken };
+      return request<{ job: Job; game: GameRecord }>(path(`/games/${enc(id)}/revise`), init, "none");
     },
     /** Only for a draft made before every finished game was published automatically (version 0). */
     async publishGame(id: string, editToken: string): Promise<GameRecord> {

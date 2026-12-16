@@ -1,0 +1,894 @@
+{"wall":2670,"kind":"console-warning","text":"[.WebGL-0x65400efb800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":3300,"kind":"beat","beat":"page","note":"Tick Tock Climb · gen_engine","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":20.4,"renderer":"2d","guide":null,"stage":""}
+{"wall":4358,"kind":"console-warning","text":"[.WebGL-0x65400efb800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4413,"kind":"console-warning","text":"[.WebGL-0x65400efb800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4448,"kind":"console-warning","text":"[.WebGL-0x65400efb800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":4475,"kind":"side","source":"player","game":{"move_up":["ArrowUp"],"move_down":["ArrowDown"],"move_left":["ArrowLeft"],"move_right":["ArrowRight"],"jump":["KeyZ"],"attack":["KeyA","Mouse0"],"secondary":["KeyS","Mouse2"],"special":["KeyD","KeyQ"],"dash":["KeyX","ShiftRight"]},"changed":{"KeyW":"ArrowUp","KeyS":"ArrowDown","KeyA":"ArrowLeft","KeyD":"ArrowRight","Space":"KeyZ","KeyJ":"KeyA","KeyK":"KeyS","KeyL":"KeyD","KeyQ":"KeyD","ShiftLeft":"KeyX","ShiftRight":"KeyX","@exit":"KeyE","@handbrake":"KeyX","@horn":"KeyZ"}}
+{"wall":7471,"kind":"beat","beat":"title","note":"Tick Tock Climb | Wall jump and dash up a giant clock, then knock down the Brass Owl at the top. | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | Press | Enter | to begin","shot":"002-title.png","tick":119,"sim":2,"mode":"title","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":28,"renderer":"2d","guide":null,"stage":""}
+{"wall":9647,"kind":"beat","beat":"intro_1","note":"Start in Clock Base. Talk to Old Tinker at Tinker's Nook. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":231,"sim":3.9,"mode":"intro","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":34.6,"renderer":"2d","guide":null,"stage":""}
+{"wall":10702,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":354}
+{"wall":11302,"kind":"beat","beat":"intro_2","note":"Every pendulum and weight moves to the clock's tick, so watch the rhythm. | Press | Enter | to start | Skip | Esc","shot":"004-intro_2.png","tick":354,"sim":5.9,"mode":"intro","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":22.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":14349,"kind":"beat","beat":"briefing","note":"Old Tinker | 80 m | 0/3 | CLIMB TO THE CLOCK FACE | Talk to Old Tinker in Clock Base. | FIND 3 BRASS COGS | Collect 3 Brass Cogs in Clock Base (0 of 3). | 0/3 | H | Use | Arrows | to run and | Z | to jump. Hold | Z | to jump higher. | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | FIRST | Talk to Old Tinker in Clock Base. | Enter | close · | H | what now? | X","shot":"005-briefing.png","tick":456,"sim":7.6,"mode":"playing","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":23.1,"renderer":"2d","guide":{"text":"Talk to Old Tinker in Clock Base.","how":"","why":"","target":{"area":"clock_base","x":81.5,"y":11.25,"label":"Old Tinker","entity":5}},"stage":"climb_the_clock#0 0/1, find_cogs#0 0/3"}
+{"wall":14499,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":456}
+{"wall":16978,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":16978,"kind":"beat","beat":"first_play","note":"Talk to Old Tinker in Clock Base.","shot":"006-first_play.png","tick":615,"sim":10.3,"mode":"playing","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":16.4,"renderer":"2d","guide":{"text":"Talk to Old Tinker in Clock Base.","how":"","why":"","target":{"area":"clock_base","x":81.5,"y":11.25,"label":"Old Tinker","entity":5}},"stage":"climb_the_clock#0 0/1, find_cogs#0 0/3"}
+{"wall":17151,"kind":"state","file":"docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/area-escapement_hall.json","shape":"study","label":"entered escapement_hall","quest":"","stage":0,"loaded":{"seed":651536832,"tick":12482,"area":"escapement_hall"}}
+{"wall":17180,"kind":"injected","what":"start from state docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/area-escapement_hall.json: loaded \"entered escapement_hall\" (play, tick 12482, escapement_hall)","tick":725}
+{"wall":17625,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":12503}
+{"wall":17631,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":12503}
+{"wall":19136,"kind":"beat","beat":"state_area-escapement_hall","note":"loaded \"entered escapement_hall\" (play, tick 12482, escapement_hall)","shot":"007-state_area-escapement_hall.png","tick":12503,"sim":208.4,"mode":"playing","area":"escapement_hall","pos":[3.5,28],"hp":"54/54","fps":18.8,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":19219,"kind":"event","tick":183,"t":"dialogue","state":"open","id":"intro"}
+{"wall":19219,"kind":"event","tick":402,"t":"quest","quest":"climb_the_clock","state":"started","text":"Talk to Old Tinker in Clock Base."}
+{"wall":19219,"kind":"event","tick":402,"t":"quest","quest":"find_cogs","state":"started","text":"Collect 3 Brass Cogs in Clock Base (0 of 3)."}
+{"wall":19219,"kind":"event","tick":402,"t":"banner","text":"Clock Base","sub":"Clock Base: Tick Beetles patrol here. Stomp them."}
+{"wall":19219,"kind":"event","tick":402,"t":"hint","about":"move","text":"Use {move} to run and {jump} to jump. Hold {jump} to jump higher."}
+{"wall":19219,"kind":"event","tick":702,"t":"hint","about":"wall_jump","text":"Jump into a wall to slide down it, then press {jump} to kick off it."}
+{"wall":20788,"kind":"beat","beat":"quest_started","note":"climb_the_clock: Talk to Old Tinker in Clock Base.","shot":"008-quest_started.png","tick":12595,"sim":209.9,"mode":"playing","area":"escapement_hall","pos":[3.5,28],"hp":"54/54","fps":18.2,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":22878,"kind":"beat","beat":"quest_started","note":"find_cogs: Collect 3 Brass Cogs in Clock Base (0 of 3).","shot":"009-quest_started.png","tick":12681,"sim":211.3,"mode":"playing","area":"escapement_hall","pos":[3.5,28],"hp":"54/54","fps":13.8,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":25562,"kind":"beat","beat":"what_now","note":"the way to the Clock Face | 160 m | 23/3 | The clock chimes. | CLIMB TO THE CLOCK FACE | Reach Clock Face. Take the exit at the right end of Escapement Hall. | H | Jump into a wall to slide down it, then press | Z | to kick off it. | X | What now? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | NEXT | Reach Clock Face. Take the exit at the right end of Escapement Hall. | KEYBOARD AND MOUSE | Move | Arrows | Jump | Z | Coil Spring | A | LMB | Dash | X | Right Shift | Interact | E | Pause | Esc | Back to the game","shot":"010-what_now.png","tick":12793,"sim":213.2,"mode":"playing","area":"escapement_hall","pos":[3.5,28],"hp":"54/54","fps":13.4,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":28445,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12833}
+{"wall":28722,"kind":"beat","beat":"pause_menu","note":"the way to the Clock Face | 160 m | 23/3 | The clock chimes. | CLIMB TO THE CLOCK FACE | Reach Clock Face. Take the exit at the right end of Escapement Hall. | H | Jump into a wall to slide down it, then press | Z | to kick off it. | X | Paused | Esc | resume | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | NEXT | Reach Clock Face. Take the exit at the right end of Escapement Hall. | Resume | Restart | MUSIC | 80 | EFFECTS | 80 | Controls | (change keys and buttons) | Share anonymous play data: On | (switch off) | Helps improve future games. No accoun","shot":"011-pause_menu.png","tick":12833,"sim":213.9,"mode":"playing","area":"escapement_hall","pos":[3.5,28],"hp":"54/54","fps":27.8,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":30370,"kind":"event","tick":12775,"t":"toast","text":"The clock chimes."}
+{"wall":30370,"kind":"event","tick":12902,"t":"tell","id":143,"pattern":"crusher","x":24.5,"y":25.5}
+{"wall":31046,"kind":"event","tick":12924,"t":"object","id":143,"ref":"escapement_hall_crusher_o1","type":"crusher","state":"on","x":24.5,"y":26.452991456916152}
+{"wall":31593,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12990}
+{"wall":32993,"kind":"event","tick":13049,"t":"tell","id":143,"pattern":"crusher","x":24.5,"y":25.5}
+{"wall":33574,"kind":"event","tick":13080,"t":"object","id":143,"ref":"escapement_hall_crusher_o1","type":"crusher","state":"on","x":24.5,"y":26.452991457048768}
+{"wall":33574,"kind":"event","tick":13094,"t":"tell","id":144,"pattern":"crusher","x":29.5,"y":25.5}
+{"wall":34279,"kind":"event","tick":13125,"t":"object","id":144,"ref":"escapement_hall_crusher_o2","type":"crusher","state":"on","x":29.5,"y":26.452991457086664}
+{"wall":34876,"kind":"event","tick":13164,"t":"tell","id":145,"pattern":"swoop","x":29.984611497000213,"y":23.322834253203606}
+{"wall":36041,"kind":"swoop","tick":13200,"t":"attack","id":145,"weapon":"brass_moth","x":29.984611497000213,"y":23.322834253203606,"dir":2.2444923440079343,"combo":0}
+{"wall":36041,"kind":"event","tick":13205,"t":"tell","id":143,"pattern":"crusher","x":24.5,"y":25.5}
+{"wall":36041,"kind":"event","tick":13206,"t":"player_hurt","dmg":29,"x":29.399603174603076,"y":24.70625,"hpAfter":25,"near":[{"ref":"brass_moth","kind":"enemy","d":1,"anim":"dash","animT":6,"tels":[]}]}
+{"wall":36041,"kind":"event","tick":13242,"t":"object","id":143,"ref":"escapement_hall_crusher_o1","type":"crusher","state":"on","x":24.5,"y":26.4529914571814}
+{"wall":36893,"kind":"event","tick":13256,"t":"tell","id":144,"pattern":"crusher","x":29.5,"y":25.5}
+{"wall":36893,"kind":"event","tick":13284,"t":"player_hurt","dmg":5,"x":28.595238095238017,"y":24.6825,"hpAfter":20,"near":[{"ref":"brass_moth","kind":"enemy","d":2.63,"anim":"move","animT":6,"tels":[]}]}
+{"wall":36893,"kind":"event","tick":13293,"t":"object","id":144,"ref":"escapement_hall_crusher_o2","type":"crusher","state":"on","x":29.5,"y":26.452991457219298}
+{"wall":36928,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13292}
+{"wall":37575,"kind":"event","tick":13303,"t":"shoot","id":158,"variant":"coil_spring","x":27.686904761904685,"y":24.715416666666666,"dir":3.141592653589793}
+{"wall":38438,"kind":"event","tick":13376,"t":"tell","id":143,"pattern":"crusher","x":24.5,"y":25.5}
+{"wall":39287,"kind":"event","tick":13407,"t":"object","id":143,"ref":"escapement_hall_crusher_o1","type":"crusher","state":"on","x":24.5,"y":26.452991457314038}
+{"wall":39288,"kind":"event","tick":13421,"t":"tell","id":144,"pattern":"crusher","x":29.5,"y":25.5}
+{"wall":40095,"kind":"event","tick":13452,"t":"object","id":144,"ref":"escapement_hall_crusher_o2","type":"crusher","state":"on","x":29.5,"y":26.45299145735193}
+{"wall":42056,"kind":"event","tick":13577,"t":"tell","id":144,"pattern":"crusher","x":29.5,"y":25.5}
+{"wall":42596,"kind":"event","tick":13608,"t":"object","id":144,"ref":"escapement_hall_crusher_o2","type":"crusher","state":"on","x":29.5,"y":26.45299145748455}
+{"wall":43838,"kind":"event","tick":13690,"t":"toast","text":"The clock chimes."}
+{"wall":44484,"kind":"event","tick":13733,"t":"tell","id":144,"pattern":"crusher","x":29.5,"y":25.5}
+{"wall":45082,"kind":"event","tick":13764,"t":"object","id":144,"ref":"escapement_hall_crusher_o2","type":"crusher","state":"on","x":29.5,"y":26.452991457617184}
+{"wall":47701,"kind":"event","tick":13923,"t":"checkpoint","x":57.5,"y":23}
+{"wall":47701,"kind":"event","tick":13923,"t":"object","id":147,"ref":"escapement_hall_checkpoint_o4","type":"checkpoint","state":"on","x":57.5,"y":22.5}
+{"wall":50464,"kind":"event","tick":14072,"t":"tell","id":148,"pattern":"turret","x":76.5,"y":18.55}
+{"wall":50464,"kind":"event","tick":14108,"t":"shoot","id":159,"variant":"bolt_turret","x":76.1420854628763,"y":18.579020097604626,"dir":3.0339027827569724}
+{"wall":51287,"kind":"event","tick":14126,"t":"player_hurt","dmg":20,"x":73.10000000000002,"y":18.151166666666658,"hpAfter":34,"near":[{"ref":"bolt_turret","kind":"enemy","d":3.4,"anim":"idle","animT":18,"tels":[]}]}
+{"wall":52109,"kind":"event","tick":14200,"t":"player_hurt","dmg":20,"x":75.90277777777787,"y":18.25,"hpAfter":14,"near":[{"ref":"bolt_turret","kind":"enemy","d":0.6,"anim":"idle","animT":86,"tels":[]}]}
+{"wall":52867,"kind":"event","tick":14219,"t":"shoot","id":160,"variant":"coil_spring","x":76.21111111111121,"y":18.175,"dir":0}
+{"wall":52867,"kind":"event","tick":14238,"t":"tell","id":148,"pattern":"turret","x":76.5,"y":18.55}
+{"wall":53683,"kind":"event","tick":14274,"t":"shoot","id":161,"variant":"bolt_turret","x":76.85403748129622,"y":18.50106307852391,"dir":-0.18225517635160918}
+{"wall":53683,"kind":"event","tick":14282,"t":"pickup","item":"brass_cog","n":1,"x":83.63597936306034,"y":14.705702098986572}
+{"wall":55044,"kind":"event","tick":14350,"t":"shoot","id":162,"variant":"coil_spring","x":87.13333333333333,"y":23.097083333333313,"dir":3.141592653589793}
+{"wall":55484,"kind":"event","tick":14401,"t":"player_hurt","dmg":29,"x":84.72936507936498,"y":24.25,"hpAfter":0,"near":[{"ref":"gear_mite","kind":"enemy","d":1.35,"anim":"fall","animT":5,"tels":[]}]}
+{"wall":55484,"kind":"player","tick":14401,"t":"death","id":1,"ref":"player","x":84.72936507936498,"y":24.25}
+{"wall":57069,"kind":"beat","beat":"death","note":"A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.","shot":"012-death.png","tick":14413,"sim":240.2,"mode":"dead","area":"escapement_hall","pos":[84.7,25],"hp":"0/54","fps":34.1,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":61031,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14627}
+{"wall":61121,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"013-periodic.png","tick":14627,"sim":243.8,"mode":"playing","area":"escapement_hall","pos":[57.5,23],"hp":"54/54","fps":33.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":61185,"kind":"event","tick":14549,"t":"respawn","x":57.5,"y":23}
+{"wall":61805,"kind":"event","tick":14761,"t":"toast","text":"The clock chimes."}
+{"wall":64357,"kind":"event","tick":14888,"t":"tell","id":148,"pattern":"turret","x":76.5,"y":18.55}
+{"wall":64928,"kind":"event","tick":14924,"t":"shoot","id":163,"variant":"bolt_turret","x":76.14542978772946,"y":18.596717021211322,"dir":2.9676914644519066}
+{"wall":65512,"kind":"event","tick":14956,"t":"player_hurt","dmg":20,"x":75.90277777777787,"y":18.25,"hpAfter":34,"near":[{"ref":"bolt_turret","kind":"enemy","d":0.6,"anim":"idle","animT":32,"tels":[]}]}
+{"wall":65512,"kind":"event","tick":14970,"t":"shoot","id":164,"variant":"coil_spring","x":76.08611111111121,"y":17.91208333333333,"dir":0}
+{"wall":66129,"kind":"event","tick":14995,"t":"shoot","id":165,"variant":"coil_spring","x":76.39563492063505,"y":18.175,"dir":3.141592653589793}
+{"wall":66817,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15058}
+{"wall":67696,"kind":"event","tick":15080,"t":"tell","id":148,"pattern":"turret","x":76.5,"y":18.55}
+{"wall":67696,"kind":"event","tick":15116,"t":"shoot","id":166,"variant":"bolt_turret","x":76.14837810519853,"y":18.607910700579637,"dir":2.925429071121012}
+{"wall":68389,"kind":"event","tick":15158,"t":"player_hurt","dmg":20,"x":75.90277777777787,"y":18.25,"hpAfter":14,"near":[{"ref":"bolt_turret","kind":"enemy","d":0.6,"anim":"idle","animT":42,"tels":[]}]}
+{"wall":69067,"kind":"event","tick":15172,"t":"shoot","id":167,"variant":"coil_spring","x":76.08611111111121,"y":17.91208333333333,"dir":0}
+{"wall":69705,"kind":"event","tick":15207,"t":"shoot","id":168,"variant":"coil_spring","x":78.27896825396844,"y":18.175,"dir":3.141592653589793}
+{"wall":69705,"kind":"event","tick":15227,"t":"player_hurt","dmg":20,"x":76.24563492063504,"y":18.25,"hpAfter":0,"near":[{"ref":"bolt_turret","kind":"enemy","d":0.25,"anim":"idle","animT":102,"tels":[]}]}
+{"wall":69705,"kind":"player","tick":15227,"t":"death","id":1,"ref":"player","x":76.24563492063504,"y":18.25}
+{"wall":71272,"kind":"beat","beat":"death","note":"A Bolt Turret knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.","shot":"014-death.png","tick":15240,"sim":254,"mode":"dead","area":"escapement_hall","pos":[76.2,19],"hp":"0/54","fps":34.2,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":73442,"kind":"event","tick":15374,"t":"respawn","x":57.5,"y":23}
+{"wall":75179,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15556}
+{"wall":76745,"kind":"event","tick":15608,"t":"tell","id":148,"pattern":"turret","x":76.5,"y":18.55}
+{"wall":76745,"kind":"event","tick":15644,"t":"shoot","id":169,"variant":"bolt_turret","x":76.15128873768711,"y":18.617083949191176,"dir":2.8905035368222696}
+{"wall":78928,"kind":"event","tick":15740,"t":"player_hurt","dmg":20,"x":75.90277777777787,"y":18.25,"hpAfter":34,"near":[{"ref":"bolt_turret","kind":"enemy","d":0.6,"anim":"idle","animT":96,"tels":[]}]}
+{"wall":78928,"kind":"event","tick":15754,"t":"shoot","id":170,"variant":"coil_spring","x":76.08611111111121,"y":17.91208333333333,"dir":0}
+{"wall":78928,"kind":"event","tick":15765,"t":"tell","id":148,"pattern":"turret","x":76.5,"y":18.55}
+{"wall":79669,"kind":"event","tick":15790,"t":"shoot","id":171,"variant":"coil_spring","x":78.19563492063511,"y":18.175,"dir":3.141592653589793}
+{"wall":79669,"kind":"event","tick":15794,"t":"hit","target":148,"source":1,"dmg":32,"x":76.5,"y":18.55,"crit":true,"element":"none","killed":true}
+{"wall":79669,"kind":"enemy","tick":15794,"t":"death","id":148,"ref":"bolt_turret","x":76.5,"y":18.55}
+{"wall":80415,"kind":"event","tick":15846,"t":"toast","text":"The clock chimes."}
+{"wall":85734,"kind":"event","tick":16182,"t":"player_hurt","dmg":29,"x":120.20000000000086,"y":23.25,"hpAfter":5,"near":[{"ref":"gear_mite","kind":"enemy","d":0.56,"anim":"idle","animT":0,"tels":[]}]}
+{"wall":86417,"kind":"event","tick":16203,"t":"shoot","id":172,"variant":"coil_spring","x":120.64722222222308,"y":23.175,"dir":0}
+{"wall":87045,"kind":"event","tick":16241,"t":"shoot","id":173,"variant":"coil_spring","x":122.4539682539692,"y":23.175,"dir":3.141592653589793}
+{"wall":87046,"kind":"event","tick":16255,"t":"player_hurt","dmg":29,"x":121.25396825396915,"y":23.25,"hpAfter":0,"near":[{"ref":"gear_mite","kind":"enemy","d":0.5,"anim":"hurt","animT":6,"tels":[]}]}
+{"wall":87046,"kind":"player","tick":16255,"t":"death","id":1,"ref":"player","x":121.25396825396915,"y":23.25}
+{"wall":88841,"kind":"beat","beat":"death","note":"A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.","shot":"015-death.png","tick":16271,"sim":271.2,"mode":"dead","area":"escapement_hall","pos":[121.3,24],"hp":"0/54","fps":31.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":92689,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"016-periodic.png","tick":16490,"sim":274.8,"mode":"playing","area":"escapement_hall","pos":[57.5,23],"hp":"54/54","fps":17.2,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":92745,"kind":"event","tick":16410,"t":"respawn","x":57.5,"y":23}
+{"wall":92773,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16580}
+{"wall":96818,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16810}
+{"wall":98581,"kind":"event","tick":16918,"t":"toast","text":"The clock chimes."}
+{"wall":101090,"kind":"event","tick":17040,"t":"shoot","id":174,"variant":"coil_spring","x":113.91666666666666,"y":23.175,"dir":0}
+{"wall":101090,"kind":"event","tick":17052,"t":"player_hurt","dmg":29,"x":114.81666666666669,"y":23.25,"hpAfter":25,"near":[{"ref":"gear_mite","kind":"enemy","d":0.53,"anim":"hurt","animT":5,"tels":[]}]}
+{"wall":101872,"kind":"event","tick":17092,"t":"shoot","id":175,"variant":"coil_spring","x":115.40952380952385,"y":23.175,"dir":0}
+{"wall":101872,"kind":"event","tick":17124,"t":"player_hurt","dmg":29,"x":119.25238095238112,"y":23.25,"hpAfter":0,"near":[{"ref":"gear_mite","kind":"enemy","d":0.79,"anim":"fall","animT":9,"tels":[]},{"ref":"coil_spring","kind":"projectile","d":3.91,"anim":"idle","animT":33,"tels":[]},{"ref":"gear_mite","kind":"enemy","d":4.41,"anim":"idle","animT":10,"tels":[]}]}
+{"wall":101872,"kind":"player","tick":17124,"t":"death","id":1,"ref":"player","x":119.25238095238112,"y":23.25}
+{"wall":103236,"kind":"beat","beat":"death","note":"A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.","shot":"017-death.png","tick":17131,"sim":285.5,"mode":"dead","area":"escapement_hall","pos":[119.3,24],"hp":"0/54","fps":23.6,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":105358,"kind":"event","tick":17243,"t":"respawn","x":57.5,"y":23}
+{"wall":107107,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17423}
+{"wall":110808,"kind":"event","tick":17616,"t":"shoot","id":176,"variant":"coil_spring","x":87.19166666666666,"y":21.945208333333326,"dir":3.141592653589793}
+{"wall":112096,"kind":"event","tick":17707,"t":"player_hurt","dmg":29,"x":85.13333333333327,"y":24.25,"hpAfter":25,"near":[{"ref":"gear_mite","kind":"enemy","d":0.53,"anim":"idle","animT":18,"tels":[]}]}
+{"wall":112744,"kind":"event","tick":17732,"t":"shoot","id":177,"variant":"coil_spring","x":84.00476190476182,"y":24.175,"dir":3.141592653589793}
+{"wall":113287,"kind":"event","tick":17769,"t":"shoot","id":178,"variant":"coil_spring","x":83.91666666666666,"y":24.175,"dir":0}
+{"wall":113287,"kind":"event","tick":17776,"t":"player_hurt","dmg":29,"x":84.06666666666666,"y":24.25,"hpAfter":0,"near":[{"ref":"gear_mite","kind":"enemy","d":0.11,"anim":"hurt","animT":3,"tels":[]}]}
+{"wall":113287,"kind":"player","tick":17776,"t":"death","id":1,"ref":"player","x":84.06666666666666,"y":24.25}
+{"wall":114852,"kind":"beat","beat":"death","note":"A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.","shot":"018-death.png","tick":17797,"sim":296.6,"mode":"dead","area":"escapement_hall","pos":[84.1,25],"hp":"0/54","fps":36.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":117052,"kind":"event","tick":17923,"t":"respawn","x":57.5,"y":23}
+{"wall":118788,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18107}
+{"wall":119301,"kind":"event","tick":18115,"t":"toast","text":"The clock chimes."}
+{"wall":123863,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"019-periodic.png","tick":18303,"sim":305.1,"mode":"playing","area":"escapement_hall","pos":[71.9,21],"hp":"54/54","fps":35,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":127088,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18570}
+{"wall":127830,"kind":"hunt-ranged","foe":"gear_mite","d":13.69,"tick":18613}
+{"wall":127948,"kind":"event","tick":18621,"t":"shoot","id":179,"variant":"coil_spring","x":75.05000000000001,"y":20.12416666666666,"dir":0}
+{"wall":128473,"kind":"hunt-ranged","foe":"gear_mite","d":12.95,"tick":18650}
+{"wall":128584,"kind":"event","tick":18657,"t":"shoot","id":180,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":129064,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":18688}
+{"wall":129174,"kind":"event","tick":18695,"t":"shoot","id":181,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":129666,"kind":"hunt-ranged","foe":"gear_mite","d":12.92,"tick":18723}
+{"wall":129780,"kind":"event","tick":18730,"t":"shoot","id":182,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":130266,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":18759}
+{"wall":130394,"kind":"event","tick":18767,"t":"shoot","id":183,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":130802,"kind":"hunt-ranged","foe":"gear_mite","d":12.91,"tick":18795}
+{"wall":130901,"kind":"event","tick":18804,"t":"shoot","id":184,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":131373,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":18827}
+{"wall":131473,"kind":"event","tick":18834,"t":"shoot","id":185,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":131843,"kind":"hunt-ranged","foe":"gear_mite","d":12.92,"tick":18861}
+{"wall":131946,"kind":"event","tick":18867,"t":"shoot","id":186,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":132387,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":18889}
+{"wall":132526,"kind":"event","tick":18897,"t":"shoot","id":187,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":133055,"kind":"hunt-ranged","foe":"gear_mite","d":13,"tick":18923}
+{"wall":133176,"kind":"event","tick":18932,"t":"shoot","id":188,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":133676,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":18963}
+{"wall":133775,"kind":"event","tick":18970,"t":"shoot","id":189,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":134274,"kind":"hunt-ranged","foe":"gear_mite","d":12.92,"tick":18999}
+{"wall":134382,"kind":"event","tick":19006,"t":"shoot","id":190,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":134382,"kind":"event","tick":19015,"t":"toast","text":"The clock chimes."}
+{"wall":134875,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19036}
+{"wall":134986,"kind":"event","tick":19043,"t":"shoot","id":191,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":135428,"kind":"hunt-ranged","foe":"gear_mite","d":12.91,"tick":19072}
+{"wall":135529,"kind":"event","tick":19079,"t":"shoot","id":192,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":135990,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19105}
+{"wall":136087,"kind":"event","tick":19111,"t":"shoot","id":193,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":136564,"kind":"hunt-ranged","foe":"gear_mite","d":12.91,"tick":19138}
+{"wall":136664,"kind":"event","tick":19145,"t":"shoot","id":194,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":137145,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19173}
+{"wall":137243,"kind":"event","tick":19180,"t":"shoot","id":195,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":137710,"kind":"hunt-ranged","foe":"gear_mite","d":12.91,"tick":19207}
+{"wall":137821,"kind":"event","tick":19214,"t":"shoot","id":196,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":138279,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19242}
+{"wall":138375,"kind":"event","tick":19249,"t":"shoot","id":197,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":138804,"kind":"hunt-ranged","foe":"gear_mite","d":12.91,"tick":19276}
+{"wall":140750,"kind":"beat","beat":"stuck_1","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall. | 86.2 tiles from the marker","shot":"020-stuck_1.png","tick":19306,"sim":321.8,"mode":"playing","area":"escapement_hall","pos":[74.7,23],"hp":"54/54","fps":40.5,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":140750,"kind":"stuck","area":"escapement_hall","pos":[74.7,23],"guide":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"},"dist":86.2,"quests":["climb_the_clock#4 Reach Clock Face. Take the exit at the right end of Escapement Hall. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":321.7,"vehicle":"","recent":[{"tick":19036,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19072,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19105,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19138,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19173,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19207,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19242,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":19276,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null}],"shot":"020-stuck_1.png","tick":19304}
+{"wall":142473,"kind":"event","tick":19282,"t":"shoot","id":198,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":142473,"kind":"event","tick":19385,"t":"hint","about":"guide","text":"Reach Clock Face. Take the exit at the right end of Escapement Hall."}
+{"wall":143949,"kind":"hunt-ranged","foe":"gear_mite","d":13.12,"tick":19572}
+{"wall":144054,"kind":"event","tick":19580,"t":"shoot","id":199,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":144516,"kind":"hunt-ranged","foe":"gear_mite","d":12.94,"tick":19609}
+{"wall":144614,"kind":"event","tick":19616,"t":"shoot","id":200,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":145076,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19643}
+{"wall":145186,"kind":"event","tick":19650,"t":"shoot","id":201,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":145665,"kind":"hunt-ranged","foe":"gear_mite","d":12.95,"tick":19677}
+{"wall":145788,"kind":"event","tick":19684,"t":"shoot","id":202,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":146251,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19712}
+{"wall":146359,"kind":"event","tick":19721,"t":"shoot","id":203,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":146824,"kind":"hunt-ranged","foe":"gear_mite","d":12.94,"tick":19747}
+{"wall":146921,"kind":"event","tick":19755,"t":"shoot","id":204,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":147358,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19781}
+{"wall":147458,"kind":"event","tick":19788,"t":"shoot","id":205,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":147912,"kind":"hunt-ranged","foe":"gear_mite","d":12.98,"tick":19813}
+{"wall":148012,"kind":"event","tick":19820,"t":"shoot","id":206,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":148464,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19847}
+{"wall":148572,"kind":"event","tick":19853,"t":"shoot","id":207,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":149053,"kind":"hunt-ranged","foe":"gear_mite","d":13.03,"tick":19880}
+{"wall":149163,"kind":"event","tick":19887,"t":"shoot","id":208,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":149163,"kind":"event","tick":19915,"t":"toast","text":"The clock chimes."}
+{"wall":149644,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19915}
+{"wall":149742,"kind":"event","tick":19923,"t":"shoot","id":209,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":150233,"kind":"hunt-ranged","foe":"gear_mite","d":13,"tick":19950}
+{"wall":150333,"kind":"event","tick":19957,"t":"shoot","id":210,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":150749,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":19986}
+{"wall":150853,"kind":"event","tick":19993,"t":"shoot","id":211,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":151294,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20017}
+{"wall":151370,"kind":"event","tick":20024,"t":"shoot","id":212,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":151817,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20048}
+{"wall":151899,"kind":"event","tick":20054,"t":"shoot","id":213,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":152326,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20080}
+{"wall":153609,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"021-periodic.png","tick":20111,"sim":335.2,"mode":"playing","area":"escapement_hall","pos":[74.7,23],"hp":"54/54","fps":37.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":153660,"kind":"event","tick":20087,"t":"shoot","id":214,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":154079,"kind":"hunt-ranged","foe":"gear_mite","d":12.96,"tick":20181}
+{"wall":154174,"kind":"event","tick":20188,"t":"shoot","id":215,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":154701,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20212}
+{"wall":154837,"kind":"event","tick":20220,"t":"shoot","id":216,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":155309,"kind":"hunt-ranged","foe":"gear_mite","d":12.98,"tick":20251}
+{"wall":155406,"kind":"event","tick":20259,"t":"shoot","id":217,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":155886,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20286}
+{"wall":156007,"kind":"event","tick":20293,"t":"shoot","id":218,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":156516,"kind":"hunt-ranged","foe":"gear_mite","d":13.04,"tick":20322}
+{"wall":156631,"kind":"event","tick":20330,"t":"shoot","id":219,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":157097,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20359}
+{"wall":157124,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20391}
+{"wall":157222,"kind":"event","tick":20367,"t":"shoot","id":220,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":157785,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20394}
+{"wall":157888,"kind":"event","tick":20404,"t":"shoot","id":221,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":158330,"kind":"hunt-ranged","foe":"gear_mite","d":12.96,"tick":20435}
+{"wall":158431,"kind":"event","tick":20442,"t":"shoot","id":222,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":158933,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20468}
+{"wall":159086,"kind":"event","tick":20475,"t":"shoot","id":223,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":159557,"kind":"hunt-ranged","foe":"gear_mite","d":12.94,"tick":20506}
+{"wall":159675,"kind":"event","tick":20515,"t":"shoot","id":224,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":160129,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20541}
+{"wall":160233,"kind":"event","tick":20550,"t":"shoot","id":225,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":160660,"kind":"hunt-ranged","foe":"gear_mite","d":12.93,"tick":20576}
+{"wall":160766,"kind":"event","tick":20583,"t":"shoot","id":226,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":161237,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20608}
+{"wall":161338,"kind":"event","tick":20615,"t":"shoot","id":227,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":161809,"kind":"hunt-ranged","foe":"gear_mite","d":12.96,"tick":20642}
+{"wall":161913,"kind":"event","tick":20649,"t":"shoot","id":228,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":162393,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20677}
+{"wall":162496,"kind":"event","tick":20684,"t":"shoot","id":229,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":162926,"kind":"hunt-ranged","foe":"gear_mite","d":12.95,"tick":20712}
+{"wall":163031,"kind":"event","tick":20719,"t":"shoot","id":230,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":163470,"kind":"hunt-ranged","foe":"gear_mite","d":13.05,"tick":20744}
+{"wall":163594,"kind":"event","tick":20751,"t":"shoot","id":231,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":164073,"kind":"hunt-ranged","foe":"gear_mite","d":13.03,"tick":20777}
+{"wall":165193,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":166351,"kind":"beat","beat":"stuck_2","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall. | 86.2 tiles from the marker","shot":"022-stuck_2.png","tick":20810,"sim":346.8,"mode":"playing","area":"escapement_hall","pos":[74.7,23],"hp":"54/54","fps":39.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":166351,"kind":"stuck","area":"escapement_hall","pos":[74.7,23],"guide":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"},"dist":86.2,"quests":["climb_the_clock#4 Reach Clock Face. Take the exit at the right end of Escapement Hall. (0/1)"],"noRoute":false,"tried":["follow the guide marker","jump","back off","re-path"],"episode":2,"sim":346.8,"vehicle":"","recent":[{"tick":20541,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20576,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20608,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20642,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20677,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20712,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20744,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null},{"tick":20777,"pos":[74.65,23],"keys":"","foe":"","to":[160.5,15],"next":null}],"shot":"022-stuck_2.png","tick":20809}
+{"wall":166427,"kind":"injected","what":"moved to the marker (the way to the Clock Face) at 160.5,15.0","inj":{"pos":{"x":160.5,"y":14.9}},"tick":20809}
+{"wall":167877,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":168541,"kind":"beat","beat":"injected_jump","note":"moved to the marker (the way to the Clock Face) at 160.5,15.0","shot":"023-injected_jump.png","tick":20967,"sim":349.4,"mode":"playing","area":"escapement_hall","pos":[160.5,17],"hp":"54/54","fps":13.8,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":168614,"kind":"event","tick":20785,"t":"shoot","id":232,"variant":"coil_spring","x":75.05000000000001,"y":22.175,"dir":0}
+{"wall":168614,"kind":"event","tick":20815,"t":"toast","text":"The clock chimes."}
+{"wall":172068,"kind":"event","tick":21246,"t":"tell","id":156,"pattern":"turret","x":124.5,"y":15.55}
+{"wall":172717,"kind":"event","tick":21282,"t":"shoot","id":233,"variant":"bolt_turret","x":124.84982984878238,"y":15.486276136677425,"dir":-0.2382622322952353}
+{"wall":173313,"kind":"event","tick":21321,"t":"pickup","item":"brass_cog","n":1,"x":121.4190163801386,"y":15.331931157361218}
+{"wall":174697,"kind":"event","tick":21397,"t":"tell","id":156,"pattern":"turret","x":124.5,"y":15.55}
+{"wall":174697,"kind":"event","tick":21433,"t":"shoot","id":234,"variant":"bolt_turret","x":124.83663472111519,"y":15.454313800349377,"dir":-0.3622652116292753}
+{"wall":176546,"kind":"event","tick":21532,"t":"pickup","item":"brass_cog","n":1,"x":124.78938360522963,"y":15.47695136726444}
+{"wall":176546,"kind":"event","tick":21534,"t":"player_hurt","dmg":20,"x":125.11666666666675,"y":15.25,"hpAfter":34,"near":[{"ref":"bolt_turret","kind":"enemy","d":0.62,"anim":"idle","animT":101,"tels":[]}]}
+{"wall":177211,"kind":"event","tick":21553,"t":"shoot","id":235,"variant":"coil_spring","x":124.78888888888896,"y":15.175,"dir":3.141592653589793}
+{"wall":177211,"kind":"event","tick":21557,"t":"tell","id":156,"pattern":"turret","x":124.5,"y":15.55}
+{"wall":177803,"kind":"event","tick":21591,"t":"shoot","id":236,"variant":"coil_spring","x":124.83333333333333,"y":15.175,"dir":0}
+{"wall":177804,"kind":"event","tick":21596,"t":"shoot","id":237,"variant":"bolt_turret","x":124.82139081673749,"y":15.428352074038628,"dir":-0.46737893496741495}
+{"wall":177907,"kind":"state","file":"docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/area-mainspring_loft.json","shape":"study","label":"entered mainspring_loft","quest":"","stage":0,"loaded":{"seed":651536832,"tick":15678,"area":"mainspring_loft"}}
+{"wall":177947,"kind":"injected","what":"start from state docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/area-mainspring_loft.json: loaded \"entered mainspring_loft\" (play, tick 15678, mainspring_loft)","tick":21623}
+{"wall":178353,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":15702}
+{"wall":178357,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":15702}
+{"wall":179517,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":180857,"kind":"beat","beat":"state_area-mainspring_loft","note":"loaded \"entered mainspring_loft\" (play, tick 15678, mainspring_loft)","shot":"024-state_area-mainspring_loft.png","tick":15702,"sim":261.7,"mode":"playing","area":"mainspring_loft","pos":[4.5,114],"hp":"54/54","fps":40.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":180941,"kind":"trip","from":{"x":3.5,"y":28},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":158,"how":"on foot","sim":54.3,"rodeSec":0,"footSec":143.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":15847}
+{"wall":183494,"kind":"event","tick":15961,"t":"pickup","item":"brass_cog","n":1,"x":3.7999650599997046,"y":109.90779772608097}
+{"wall":187125,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":16216}
+{"wall":188644,"kind":"event","tick":16289,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":188723,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":16313}
+{"wall":189789,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":16313}
+{"wall":190669,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":190669,"kind":"beat","beat":"area_escapement_hall","note":"from mainspring_loft","shot":"025-area_escapement_hall.png","tick":16313,"sim":271.9,"mode":"playing","area":"escapement_hall","pos":[158.6,17],"hp":"54/54","fps":35.9,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":191842,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":193162,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"026-guide.png","tick":16411,"sim":273.5,"mode":"playing","area":"mainspring_loft","pos":[12.9,114],"hp":"54/54","fps":32.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":193162,"kind":"trip","from":{"x":4.5,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":102,"how":"on foot","sim":7.7,"rodeSec":0,"footSec":7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":16308}
+{"wall":193874,"kind":"event","tick":16339,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":193874,"kind":"event","tick":16534,"t":"toast","text":"The clock chimes."}
+{"wall":195116,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":196358,"kind":"beat","beat":"area_mainspring_loft","note":"from escapement_hall","shot":"027-area_mainspring_loft.png","tick":16591,"sim":276.5,"mode":"playing","area":"mainspring_loft","pos":[26.7,114],"hp":"54/54","fps":11.4,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":198154,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":16722}
+{"wall":198311,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"028-guide.png","tick":16722,"sim":278.7,"mode":"playing","area":"mainspring_loft","pos":[7.1,114],"hp":"54/54","fps":21.6,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":198311,"kind":"trip","from":{"x":157.9,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":3,"how":"on foot","sim":4.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":16587}
+{"wall":199042,"kind":"event","tick":16779,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":200234,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":16862}
+{"wall":200831,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":200831,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"029-guide.png","tick":16862,"sim":281,"mode":"playing","area":"escapement_hall","pos":[158,17],"hp":"54/54","fps":17.4,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":200831,"kind":"trip","from":{"x":27.3,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":105,"how":"on foot","sim":4.5,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":16858}
+{"wall":201643,"kind":"event","tick":16892,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":201643,"kind":"trip","from":{"x":157.4,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":4,"how":"on foot","sim":2.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":17004}
+{"wall":209818,"kind":"event","tick":17481,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":210061,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":17498}
+{"wall":210946,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":17498}
+{"wall":212560,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":212560,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"030-guide.png","tick":17498,"sim":291.6,"mode":"playing","area":"escapement_hall","pos":[157.6,17],"hp":"54/54","fps":36.9,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":212561,"kind":"trip","from":{"x":8.2,"y":112.6},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":101,"how":"on foot","sim":8.2,"rodeSec":0,"footSec":7.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":17495}
+{"wall":214197,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":215225,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"031-periodic.png","tick":17690,"sim":294.8,"mode":"playing","area":"mainspring_loft","pos":[18.4,114],"hp":"54/54","fps":21.8,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":215279,"kind":"event","tick":17531,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":215279,"kind":"event","tick":17554,"t":"toast","text":"The clock chimes."}
+{"wall":215929,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":17816}
+{"wall":217279,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17816}
+{"wall":217453,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"032-guide.png","tick":17816,"sim":296.9,"mode":"transition","area":"mainspring_loft","pos":[1,114],"hp":"54/54","fps":13.8,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":218202,"kind":"event","tick":17822,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":225266,"kind":"event","tick":18391,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":225602,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":18407}
+{"wall":226565,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":227927,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":227928,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"033-guide.png","tick":18407,"sim":306.8,"mode":"playing","area":"mainspring_loft","pos":[4.6,114],"hp":"54/54","fps":36.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":227928,"kind":"trip","from":{"x":146.2,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":14,"how":"on foot","sim":7.1,"rodeSec":0,"footSec":6.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":18404}
+{"wall":228572,"kind":"event","tick":18514,"t":"toast","text":"The clock chimes."}
+{"wall":233891,"kind":"event","tick":18891,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":234166,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":18907}
+{"wall":235136,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":18907}
+{"wall":237081,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":237081,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"034-guide.png","tick":18907,"sim":315.1,"mode":"playing","area":"escapement_hall","pos":[157.6,17],"hp":"54/54","fps":38.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":237081,"kind":"trip","from":{"x":31,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":106,"how":"on foot","sim":5.3,"rodeSec":0,"footSec":4.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":18903}
+{"wall":237758,"kind":"event","tick":18941,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":244978,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19490}
+{"wall":245539,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"035-periodic.png","tick":19490,"sim":324.8,"mode":"playing","area":"mainspring_loft","pos":[1.9,112],"hp":"54/54","fps":36.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":245592,"kind":"event","tick":19474,"t":"toast","text":"The clock chimes."}
+{"wall":245592,"kind":"event","tick":19512,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":246590,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":247080,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19574}
+{"wall":247877,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":247877,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"036-guide.png","tick":19574,"sim":326.2,"mode":"playing","area":"escapement_hall","pos":[150.7,17],"hp":"54/54","fps":19.2,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":247877,"kind":"trip","from":{"x":19.7,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":104,"how":"on foot","sim":7.7,"rodeSec":0,"footSec":5.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":19570}
+{"wall":257153,"kind":"event","tick":20239,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":257183,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":20260}
+{"wall":258405,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":259601,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"037-guide.png","tick":20263,"sim":337.7,"mode":"playing","area":"mainspring_loft","pos":[5.6,114],"hp":"54/54","fps":43,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":259602,"kind":"trip","from":{"x":151.3,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":9,"how":"on foot","sim":11.5,"rodeSec":0,"footSec":10.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20260}
+{"wall":260813,"kind":"event","tick":20434,"t":"toast","text":"The clock chimes."}
+{"wall":264304,"kind":"event","tick":20663,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":264468,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":20681}
+{"wall":265427,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":20681}
+{"wall":267225,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":267225,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"038-guide.png","tick":20681,"sim":344.7,"mode":"playing","area":"escapement_hall","pos":[157.7,17],"hp":"54/54","fps":36.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":267226,"kind":"trip","from":{"x":5.2,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":102,"how":"on foot","sim":7,"rodeSec":0,"footSec":6.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20678}
+{"wall":267886,"kind":"event","tick":20713,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":267886,"kind":"trip","from":{"x":157.5,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":4,"how":"on foot","sim":3.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20883}
+{"wall":276186,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":277071,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":21319}
+{"wall":277098,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"039-periodic.png","tick":21319,"sim":355.3,"mode":"playing","area":"mainspring_loft","pos":[19.7,114],"hp":"54/54","fps":36.4,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":277149,"kind":"event","tick":21394,"t":"toast","text":"The clock chimes."}
+{"wall":282348,"kind":"event","tick":21723,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":282412,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21747}
+{"wall":283401,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":21747}
+{"wall":285511,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":285511,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"040-guide.png","tick":21747,"sim":362.4,"mode":"playing","area":"escapement_hall","pos":[158.6,17],"hp":"54/54","fps":36.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":285511,"kind":"trip","from":{"x":19.4,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":104,"how":"on foot","sim":14.3,"rodeSec":0,"footSec":13.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21744}
+{"wall":286188,"kind":"event","tick":21773,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":286188,"kind":"trip","from":{"x":158.2,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":3,"how":"on foot","sim":3.6,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21959}
+{"wall":292927,"kind":"event","tick":22354,"t":"toast","text":"The clock chimes."}
+{"wall":295309,"kind":"event","tick":22492,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":295469,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":22510}
+{"wall":296440,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":22510}
+{"wall":298303,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":298304,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"041-guide.png","tick":22510,"sim":375.2,"mode":"playing","area":"escapement_hall","pos":[157.7,17],"hp":"54/54","fps":35.5,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":298304,"kind":"trip","from":{"x":21.5,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":104,"how":"on foot","sim":9.1,"rodeSec":0,"footSec":8.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22506}
+{"wall":299027,"kind":"event","tick":22542,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":301455,"kind":"event","tick":22839,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":301609,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":22859}
+{"wall":302615,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":22859}
+{"wall":304663,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":304663,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"042-guide.png","tick":22859,"sim":381,"mode":"playing","area":"escapement_hall","pos":[158,17],"hp":"54/54","fps":31.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":304664,"kind":"trip","from":{"x":18.1,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":104,"how":"on foot","sim":2.4,"rodeSec":0,"footSec":1.9,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22855}
+{"wall":305452,"kind":"event","tick":22889,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":305452,"kind":"trip","from":{"x":157.6,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":4,"how":"on foot","sim":3.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23077}
+{"wall":307931,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":309287,"kind":"beat","beat":"periodic","note":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","shot":"043-periodic.png","tick":23156,"sim":385.9,"mode":"playing","area":"mainspring_loft","pos":[16.9,114],"hp":"54/54","fps":30.5,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the top left of the Mainspring Loft.","how":"","why":"","target":{"area":"mainspring_loft","x":0.5,"y":12,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":310251,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":23341}
+{"wall":311103,"kind":"event","tick":23374,"t":"toast","text":"The clock chimes."}
+{"wall":313545,"kind":"event","tick":23532,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":313608,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":23555}
+{"wall":314665,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":23555}
+{"wall":316426,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":316426,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"044-guide.png","tick":23555,"sim":392.6,"mode":"playing","area":"escapement_hall","pos":[158.5,17],"hp":"54/54","fps":36.7,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":316427,"kind":"trip","from":{"x":20.3,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":104,"how":"on foot","sim":7.9,"rodeSec":0,"footSec":7.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23552}
+{"wall":317153,"kind":"event","tick":23582,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":317153,"kind":"trip","from":{"x":158,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":3,"how":"on foot","sim":3.4,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23758}
+{"wall":322265,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24064}
+{"wall":322313,"kind":"event","tick":24042,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":323356,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24071}
+{"wall":324186,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":324186,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"045-guide.png","tick":24071,"sim":401.2,"mode":"playing","area":"escapement_hall","pos":[159.4,17],"hp":"54/54","fps":37,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":324186,"kind":"trip","from":{"x":19.1,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":104,"how":"on foot","sim":5.1,"rodeSec":0,"footSec":4.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24066}
+{"wall":324981,"kind":"event","tick":24092,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":324981,"kind":"trip","from":{"x":158.6,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":3,"how":"on foot","sim":2.5,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24213}
+{"wall":326593,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24309}
+{"wall":326668,"kind":"event","tick":24287,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":327533,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24317}
+{"wall":328468,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"046-guide.png","tick":24317,"sim":405.3,"mode":"playing","area":"escapement_hall","pos":[159.5,17],"hp":"54/54","fps":33.5,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":328468,"kind":"trip","from":{"x":9.6,"y":112.6},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":101,"how":"on foot","sim":1.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24313}
+{"wall":329409,"kind":"event","tick":24337,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":329409,"kind":"event","tick":24454,"t":"toast","text":"The clock chimes."}
+{"wall":329409,"kind":"trip","from":{"x":158.9,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":3,"how":"on foot","sim":2.6,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24467}
+{"wall":331180,"kind":"event","tick":24553,"t":"area","from":"mainspring_loft","to":"escapement_hall"}
+{"wall":331182,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24575}
+{"wall":332276,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":24578}
+{"wall":332745,"kind":"beat","beat":"guide","note":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","shot":"047-guide.png","tick":24578,"sim":409.6,"mode":"playing","area":"escapement_hall","pos":[158.8,17],"hp":"54/54","fps":31.2,"renderer":"2d","guide":{"text":"Reach Clock Face. Take the exit at the right end of Escapement Hall.","how":"","why":"","target":{"area":"escapement_hall","x":160.5,"y":15,"label":"the way to the Clock Face"}},"stage":"climb_the_clock#4 0/1"}
+{"wall":332745,"kind":"trip","from":{"x":8.5,"y":114},"to":{"x":0.5,"y":12},"label":"the way to the Clock Face","routeTiles":102,"how":"on foot","sim":1.8,"rodeSec":0,"footSec":1.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24575}
+{"wall":333565,"kind":"event","tick":24603,"t":"area","from":"escapement_hall","to":"mainspring_loft"}
+{"wall":333565,"kind":"trip","from":{"x":158.3,"y":17},"to":{"x":160.5,"y":15},"label":"the way to the Clock Face","routeTiles":3,"how":"on foot","sim":2.2,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24706}
+{"wall":336745,"kind":"state","file":"docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json","shape":"study","label":"brass_owl appears","quest":"","stage":0,"loaded":{"seed":651536832,"tick":19169,"area":"clock_face"}}
+{"wall":336783,"kind":"injected","what":"start from state docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json: loaded \"brass_owl appears\" (play, tick 19169, clock_face)","tick":24894}
+{"wall":337053,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":19173}
+{"wall":337384,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19193}
+{"wall":337385,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19193}
+{"wall":338238,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":339301,"kind":"beat","beat":"state_boss-brass_owl","note":"loaded \"brass_owl appears\" (play, tick 19169, clock_face)","shot":"048-state_boss-brass_owl.png","tick":19193,"sim":319.9,"mode":"playing","area":"clock_face","pos":[55.9,22],"hp":"54/54","fps":34.4,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":339397,"kind":"event","tick":19184,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":339398,"kind":"event","tick":19204,"t":"toast","text":"The clock chimes."}
+{"wall":339398,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":339398,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":339398,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":340181,"kind":"event","tick":19368,"t":"shoot","id":229,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":340181,"kind":"event","tick":19368,"t":"shoot","id":230,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":341442,"kind":"event","tick":19413,"t":"player_hurt","dmg":4,"x":79.14444444444487,"y":18.387499999999996,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":3.26,"anim":"move","animT":44,"tels":[]}]}
+{"wall":341442,"kind":"event","tick":19427,"t":"shoot","id":231,"variant":"coil_spring","x":79.32777777777821,"y":18.049583333333327,"dir":0}
+{"wall":341442,"kind":"event","tick":19437,"t":"tell","id":228,"pattern":"aimed_burst","x":80.21000000000032,"y":19.66}
+{"wall":342084,"kind":"event","tick":19450,"t":"shoot","id":232,"variant":"coil_spring","x":80.17777777777822,"y":21.175,"dir":0}
+{"wall":342688,"kind":"event","tick":19485,"t":"player_hurt","dmg":4,"x":79.77777777777821,"y":21.25,"hpAfter":46,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":0.43,"anim":"tell","animT":45,"tels":["line"]}]}
+{"wall":342688,"kind":"event","tick":19499,"t":"shoot","id":233,"variant":"coil_spring","x":79.96111111111155,"y":20.91208333333333,"dir":0}
+{"wall":342688,"kind":"event","tick":19503,"t":"shoot","id":234,"variant":"brass_owl","x":79.83226138680931,"y":21.01483382156701,"dir":1.83622036572571}
+{"wall":342688,"kind":"event","tick":19507,"t":"shoot","id":235,"variant":"brass_owl","x":79.83226138680931,"y":21.01483382156701,"dir":1.83622036572571}
+{"wall":342688,"kind":"event","tick":19511,"t":"shoot","id":236,"variant":"brass_owl","x":79.83226138680931,"y":21.01483382156701,"dir":1.83622036572571}
+{"wall":343291,"kind":"event","tick":19526,"t":"shoot","id":237,"variant":"coil_spring","x":80.27063492063539,"y":21.175,"dir":3.141592653589793}
+{"wall":343926,"kind":"event","tick":19557,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":42,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.51,"anim":"move","animT":42,"tels":[]}]}
+{"wall":343926,"kind":"event","tick":19571,"t":"shoot","id":238,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":343927,"kind":"event","tick":19580,"t":"tell","id":228,"pattern":"charge","x":79.86000000000035,"y":19.66}
+{"wall":344584,"kind":"event","tick":19601,"t":"shoot","id":239,"variant":"coil_spring","x":79.95952380952387,"y":21.175,"dir":3.141592653589793}
+{"wall":344584,"kind":"event","tick":19626,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":38,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.51,"anim":"tell","animT":43,"tels":["line"]}]}
+{"wall":345212,"kind":"event","tick":19640,"t":"shoot","id":240,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":345880,"kind":"event","tick":19678,"t":"shoot","id":241,"variant":"coil_spring","x":81.15952380952392,"y":21.175,"dir":3.141592653589793}
+{"wall":345880,"kind":"event","tick":19695,"t":"player_hurt","dmg":4,"x":79.50952380952386,"y":21.25,"hpAfter":34,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":0.29,"anim":"move","animT":4,"tels":[]}]}
+{"wall":346483,"kind":"event","tick":19718,"t":"shoot","id":242,"variant":"coil_spring","x":79.85952380952385,"y":21.175,"dir":0}
+{"wall":347142,"kind":"event","tick":19754,"t":"shoot","id":243,"variant":"coil_spring","x":81.86904761904773,"y":21.175,"dir":3.141592653589793}
+{"wall":347142,"kind":"event","tick":19764,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":347142,"kind":"event","tick":19764,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":347142,"kind":"event","tick":19764,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":347142,"kind":"event","tick":19769,"t":"player_hurt","dmg":4,"x":80.58571428571436,"y":21.25,"hpAfter":30,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"boss","d":0.79,"anim":"tell","animT":5,"tels":["circle","line","line"]}]}
+{"wall":347780,"kind":"event","tick":19794,"t":"shoot","id":244,"variant":"coil_spring","x":80.23571428571437,"y":21.175,"dir":3.141592653589793}
+{"wall":347780,"kind":"evade","foe":"brass_owl","shape":"circle","at":[78.35,22],"to":{"x":-0.8755776840267946,"y":0.4830773429113344},"tick":19823}
+{"wall":348279,"kind":"event","tick":19839,"t":"player_hurt","dmg":3,"x":77.80555555555554,"y":18.70625,"hpAfter":27,"bossHp":"470/630","near":[{"ref":"shockwave","kind":"projectile","d":3,"anim":"idle","animT":0,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.23,"anim":"attack","animT":0,"tels":[]},{"ref":"shockwave","kind":"projectile","d":3.49,"anim":"idle","animT":0,"tels":[]}]}
+{"wall":348279,"kind":"event","tick":19839,"t":"shoot","id":245,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":348279,"kind":"event","tick":19839,"t":"shoot","id":246,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":348855,"kind":"event","tick":19862,"t":"shoot","id":247,"variant":"coil_spring","x":78.10555555555555,"y":19.913750000000004,"dir":0}
+{"wall":349442,"kind":"event","tick":19896,"t":"shoot","id":248,"variant":"coil_spring","x":80.18174603174612,"y":21.175,"dir":3.141592653589793}
+{"wall":349442,"kind":"event","tick":19910,"t":"player_hurt","dmg":4,"x":79.04841269841275,"y":21.25,"hpAfter":23,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":0.75,"anim":"move","animT":58,"tels":[]}]}
+{"wall":349442,"kind":"event","tick":19917,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":350047,"kind":"event","tick":19932,"t":"shoot","id":249,"variant":"coil_spring","x":79.39841269841274,"y":21.175,"dir":0}
+{"wall":350631,"kind":"event","tick":19968,"t":"shoot","id":250,"variant":"coil_spring","x":81.62460317460331,"y":21.175,"dir":3.141592653589793}
+{"wall":350631,"kind":"event","tick":19968,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":352495,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"049-boss_phase.png","tick":19997,"sim":333.3,"mode":"playing","area":"clock_face","pos":[81.4,22],"hp":"19/54","fps":36.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":353084,"kind":"event","tick":19997,"t":"player_hurt","dmg":4,"x":81.38174603174618,"y":21.25,"hpAfter":19,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.58,"anim":"hurt","animT":10,"tels":[]}]}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":353084,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":353085,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":353085,"kind":"event","tick":20095,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":353085,"kind":"event","tick":20107,"t":"shoot","id":251,"variant":"coil_spring","x":81.11507936507951,"y":21.175,"dir":3.141592653589793}
+{"wall":353085,"kind":"event","tick":20107,"t":"player_hurt","dmg":4,"x":81.51507936507952,"y":21.25,"hpAfter":15,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"cast","animT":12,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":353762,"kind":"event","tick":20144,"t":"shoot","id":252,"variant":"coil_spring","x":80.03888888888902,"y":21.175,"dir":3.141592653589793}
+{"wall":353762,"kind":"spikes","tick":20158,"t":"attack","id":228,"weapon":"brass_owl","x":79.8,"y":22,"dir":0,"combo":0}
+{"wall":353762,"kind":"event","tick":20176,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":11,"bossHp":"374/630","near":[{"ref":"spikes","kind":"zone","d":0.15,"anim":"idle","animT":18,"tels":[]},{"ref":"spikes","kind":"zone","d":1.15,"anim":"idle","animT":18,"tels":[]},{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"attack","animT":72,"tels":[]},{"ref":"spikes","kind":"zone","d":4.14,"anim":"idle","animT":18,"tels":[]}]}
+{"wall":354493,"kind":"event","tick":20190,"t":"shoot","id":273,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":355165,"kind":"event","tick":20229,"t":"toast","text":"The clock chimes."}
+{"wall":355165,"kind":"event","tick":20230,"t":"shoot","id":274,"variant":"coil_spring","x":80.8595238095239,"y":21.175,"dir":3.141592653589793}
+{"wall":355165,"kind":"event","tick":20245,"t":"player_hurt","dmg":4,"x":79.50952380952386,"y":21.25,"hpAfter":7,"bossHp":"358/630","near":[{"ref":"brass_owl","kind":"boss","d":0.29,"anim":"move","animT":41,"tels":[]}]}
+{"wall":355826,"kind":"event","tick":20269,"t":"shoot","id":275,"variant":"coil_spring","x":79.77619047619052,"y":21.175,"dir":0}
+{"wall":355826,"kind":"event","tick":20269,"t":"tell","id":228,"pattern":"summon","x":88.2,"y":16.55}
+{"wall":355826,"kind":"event","tick":20269,"t":"tell","id":228,"pattern":"summon","x":71.39999999999999,"y":15.55}
+{"wall":356551,"kind":"event","tick":20309,"t":"shoot","id":276,"variant":"coil_spring","x":82.23571428571442,"y":21.175,"dir":3.141592653589793}
+{"wall":356551,"kind":"event","tick":20320,"t":"player_hurt","dmg":4,"x":81.4857142857144,"y":21.25,"hpAfter":3,"bossHp":"326/630","near":[{"ref":"brass_owl","kind":"boss","d":1.69,"anim":"cast","animT":45,"tels":["circle","circle"]}]}
+{"wall":356551,"kind":"summon","tick":20335,"t":"attack","id":228,"weapon":"brass_owl","x":79.8,"y":19.66,"dir":0,"combo":0}
+{"wall":357184,"kind":"event","tick":20352,"t":"shoot","id":279,"variant":"coil_spring","x":80.97619047619057,"y":21.175,"dir":3.141592653589793}
+{"wall":357635,"kind":"event","tick":20389,"t":"player_hurt","dmg":4,"x":78.37777777777777,"y":21.25,"hpAfter":0,"bossHp":"310/630","near":[{"ref":"brass_owl","kind":"boss","d":1.42,"anim":"move","animT":50,"tels":[]}]}
+{"wall":357635,"kind":"player","tick":20389,"t":"death","id":1,"ref":"player","x":78.37777777777777,"y":21.25}
+{"wall":358952,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"050-death.png","tick":20411,"sim":340.2,"mode":"dead","area":"clock_face","pos":[78.4,22],"hp":"0/54","fps":33.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":361105,"kind":"event","tick":20534,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":361105,"kind":"event","tick":20534,"t":"respawn","x":35,"y":22}
+{"wall":361106,"kind":"trip","from":{"x":67.7,"y":22},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":15,"how":"on foot","sim":21.6,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20612}
+{"wall":362926,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20715}
+{"wall":367102,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20950}
+{"wall":370752,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":371706,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"051-periodic.png","tick":21131,"sim":352.2,"mode":"playing","area":"clock_face","pos":[54.9,22],"hp":"54/54","fps":39.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":371756,"kind":"event","tick":21114,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":371756,"kind":"event","tick":21114,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":371756,"kind":"event","tick":21132,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":371756,"kind":"event","tick":21247,"t":"tell","id":228,"pattern":"charge","x":82.27500000000012,"y":19.66}
+{"wall":373098,"kind":"beat","beat":"boss_brass_owl","note":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!","shot":"052-boss_brass_owl.png","tick":21249,"sim":354.1,"mode":"playing","area":"clock_face","pos":[67.7,22],"hp":"54/54","fps":25.4,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.27500000000012,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":373669,"kind":"event","tick":21303,"t":"toast","text":"The clock chimes."}
+{"wall":374939,"kind":"event","tick":21418,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":374939,"kind":"event","tick":21418,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":374939,"kind":"event","tick":21418,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":375902,"kind":"event","tick":21484,"t":"shoot","id":280,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":375903,"kind":"event","tick":21484,"t":"shoot","id":281,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":375903,"kind":"boss-touch","boss":"brass_owl","result":"could not reach its body within 6 s (stopped 12.15 tiles away)","hpBefore":54,"hpAfter":54,"damage":0,"hits":0,"sinceIntro":6.27,"touchedAt":null,"bossPhase":"2 of 3","bossHp":"630/630","bossTells":0,"tick":21490,"sim":358.2}
+{"wall":377594,"kind":"beat","beat":"boss_touch_brass_owl","note":"could not reach its body within 6 s (stopped 12.15 tiles away): health 54 -> 54, 0 hit(s) for 0 while touching, 6.27 s after the intro","shot":"053-boss_touch_brass_owl.png","tick":21492,"sim":358.2,"mode":"playing","area":"clock_face","pos":[67.7,22],"hp":"54/54","fps":42.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":377703,"kind":"event","tick":21544,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":377703,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":16.4,"rodeSec":0,"footSec":8.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21593}
+{"wall":379617,"kind":"event","tick":21678,"t":"shoot","id":282,"variant":"coil_spring","x":78.34444444444483,"y":18.436249999999998,"dir":0}
+{"wall":379617,"kind":"event","tick":21682,"t":"player_hurt","dmg":4,"x":78.09444444444483,"y":18.904999999999998,"hpAfter":50,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":2.9,"anim":"move","animT":36,"tels":[]}]}
+{"wall":380202,"kind":"event","tick":21711,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":380202,"kind":"event","tick":21717,"t":"shoot","id":283,"variant":"coil_spring","x":79.2111111111115,"y":21.175,"dir":0}
+{"wall":380898,"kind":"event","tick":21752,"t":"shoot","id":284,"variant":"coil_spring","x":81.07063492063538,"y":21.175,"dir":3.141592653589793}
+{"wall":380898,"kind":"event","tick":21752,"t":"player_hurt","dmg":4,"x":81.47063492063539,"y":21.25,"hpAfter":46,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":1.67,"anim":"tell","animT":38,"tels":["line"]}]}
+{"wall":380898,"kind":"event","tick":21774,"t":"shoot","id":285,"variant":"brass_owl","x":80.88705605465103,"y":20.580799174930668,"dir":0.7152946390405271}
+{"wall":380898,"kind":"event","tick":21778,"t":"shoot","id":286,"variant":"brass_owl","x":80.88705605465103,"y":20.580799174930668,"dir":0.7152946390405271}
+{"wall":380898,"kind":"event","tick":21782,"t":"shoot","id":287,"variant":"brass_owl","x":80.88705605465103,"y":20.580799174930668,"dir":0.7152946390405271}
+{"wall":381417,"kind":"event","tick":21793,"t":"shoot","id":288,"variant":"coil_spring","x":79.54444444444488,"y":21.175,"dir":3.141592653589793}
+{"wall":382033,"kind":"event","tick":21821,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":42,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":35,"tels":[]}]}
+{"wall":382036,"kind":"event","tick":21835,"t":"shoot","id":289,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":382036,"kind":"event","tick":21851,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":382036,"kind":"event","tick":21851,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":382036,"kind":"event","tick":21851,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":382745,"kind":"event","tick":21864,"t":"shoot","id":290,"variant":"coil_spring","x":79.50952380952386,"y":21.175,"dir":3.141592653589793}
+{"wall":382745,"kind":"event","tick":21890,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":38,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":36,"tels":["circle","line","line"]}]}
+{"wall":382745,"kind":"evade","foe":"brass_owl","shape":"circle","at":[78.35,22],"to":{"x":-0.8755776840267946,"y":0.4830773429113344},"tick":21895}
+{"wall":383314,"kind":"event","tick":21926,"t":"shoot","id":291,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":383314,"kind":"event","tick":21926,"t":"shoot","id":292,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":383940,"kind":"event","tick":21939,"t":"shoot","id":293,"variant":"coil_spring","x":79.96111111111112,"y":18.89708333333333,"dir":0}
+{"wall":384538,"kind":"event","tick":21976,"t":"shoot","id":294,"variant":"coil_spring","x":82.29841269841279,"y":21.175,"dir":3.141592653589793}
+{"wall":384539,"kind":"event","tick":21988,"t":"player_hurt","dmg":4,"x":81.46507936507943,"y":21.25,"hpAfter":34,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.67,"anim":"move","animT":55,"tels":[]},{"ref":"shockwave","kind":"projectile","d":4.33,"anim":"idle","animT":56,"tels":[]}]}
+{"wall":384539,"kind":"event","tick":21998,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":385138,"kind":"event","tick":22013,"t":"shoot","id":295,"variant":"coil_spring","x":81.11507936507944,"y":21.175,"dir":3.141592653589793}
+{"wall":385769,"kind":"event","tick":22048,"t":"shoot","id":296,"variant":"coil_spring","x":78.95555555555555,"y":21.175,"dir":0}
+{"wall":385769,"kind":"event","tick":22058,"t":"shoot","id":297,"variant":"brass_owl","x":79.76838138943499,"y":21.06366150672351,"dir":1.5927554599955311}
+{"wall":385769,"kind":"event","tick":22060,"t":"player_hurt","dmg":4,"x":79.7888888888889,"y":21.25,"hpAfter":30,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"boss","d":0.01,"anim":"attack","animT":56,"tels":[]}]}
+{"wall":385769,"kind":"event","tick":22068,"t":"shoot","id":298,"variant":"brass_owl","x":79.76838138943499,"y":21.06366150672351,"dir":1.5927554599955311}
+{"wall":385769,"kind":"event","tick":22072,"t":"shoot","id":299,"variant":"brass_owl","x":79.76838138943499,"y":21.06366150672351,"dir":1.5927554599955311}
+{"wall":386363,"kind":"event","tick":22086,"t":"shoot","id":300,"variant":"coil_spring","x":80.05555555555557,"y":21.175,"dir":0}
+{"wall":387070,"kind":"event","tick":22122,"t":"shoot","id":301,"variant":"coil_spring","x":82.14841269841278,"y":21.175,"dir":3.141592653589793}
+{"wall":387070,"kind":"event","tick":22133,"t":"player_hurt","dmg":4,"x":81.46507936507943,"y":21.25,"hpAfter":26,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.67,"anim":"move","animT":54,"tels":[]}]}
+{"wall":387070,"kind":"event","tick":22144,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":387747,"kind":"event","tick":22165,"t":"shoot","id":302,"variant":"coil_spring","x":80.96507936507943,"y":21.175,"dir":3.141592653589793}
+{"wall":388370,"kind":"event","tick":22202,"t":"player_hurt","dmg":3,"x":78.35,"y":21.25,"hpAfter":23,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.63,"anim":"dash","animT":1,"tels":[]}]}
+{"wall":388371,"kind":"event","tick":22216,"t":"shoot","id":303,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":388999,"kind":"event","tick":22242,"t":"shoot","id":304,"variant":"coil_spring","x":80.64285714285718,"y":21.175,"dir":0}
+{"wall":389615,"kind":"event","tick":22280,"t":"shoot","id":305,"variant":"coil_spring","x":84.66904761904777,"y":21.175,"dir":0}
+{"wall":389615,"kind":"event","tick":22287,"t":"toast","text":"The clock chimes."}
+{"wall":389615,"kind":"event","tick":22295,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":390677,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":391996,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":391996,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"054-boss_phase.png","tick":22311,"sim":371.9,"mode":"playing","area":"clock_face","pos":[86.4,22],"hp":"23/54","fps":37.2,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":90.2,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":392673,"kind":"event","tick":22416,"t":"tell","id":228,"pattern":"summon","x":82.55000000000011,"y":18.55}
+{"wall":392673,"kind":"event","tick":22416,"t":"tell","id":228,"pattern":"summon","x":80.7500000000001,"y":18.55}
+{"wall":392673,"kind":"event","tick":22453,"t":"shoot","id":306,"variant":"coil_spring","x":87.21190476190496,"y":21.175,"dir":0}
+{"wall":392673,"kind":"event","tick":22461,"t":"player_hurt","dmg":4,"x":87.51190476190497,"y":21.25,"hpAfter":19,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":1.64,"anim":"cast","animT":42,"tels":["circle","circle"]}]}
+{"wall":392673,"kind":"summon","tick":22479,"t":"attack","id":228,"weapon":"brass_owl","x":89.1500000000001,"y":19.66,"dir":0,"combo":0}
+{"wall":393370,"kind":"event","tick":22494,"t":"shoot","id":309,"variant":"coil_spring","x":88.10476190476213,"y":21.175,"dir":0}
+{"wall":394022,"kind":"event","tick":22535,"t":"shoot","id":310,"variant":"coil_spring","x":91.01428571428605,"y":21.175,"dir":3.141592653589793}
+{"wall":394022,"kind":"event","tick":22542,"t":"tell","id":228,"pattern":"laser_sweep","x":89.1850000000003,"y":20.02}
+{"wall":394022,"kind":"event","tick":22557,"t":"player_hurt","dmg":4,"x":88.68095238095263,"y":21.25,"hpAfter":15,"bossHp":"358/630","near":[{"ref":"brass_owl","kind":"boss","d":1.6,"anim":"tell","animT":12,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":5.44,"anim":"move","animT":40,"tels":[]}]}
+{"wall":394722,"kind":"event","tick":22575,"t":"shoot","id":311,"variant":"coil_spring","x":88.38095238095262,"y":21.16875,"dir":3.141592653589793}
+{"wall":394722,"kind":"event","tick":22595,"t":"tell","id":308,"pattern":"swoop","x":83.38292267141135,"y":18.16676485744013}
+{"wall":394722,"kind":"event","tick":22598,"t":"tell","id":307,"pattern":"swoop","x":84.48921233987585,"y":18.128824285835666}
+{"wall":394722,"kind":"event","tick":22609,"t":"shoot","id":312,"variant":"beam","x":89.1850000000003,"y":20.02,"dir":0}
+{"wall":394722,"kind":"event","tick":22609,"t":"shoot","id":313,"variant":"beam","x":89.6850000000003,"y":20.02,"dir":0}
+{"wall":394722,"kind":"event","tick":22609,"t":"shoot","id":314,"variant":"beam","x":90.1850000000003,"y":20.02,"dir":0}
+{"wall":395399,"kind":"event","tick":22610,"t":"shoot","id":315,"variant":"beam","x":90.6850000000003,"y":20.02,"dir":0}
+{"wall":395399,"kind":"event","tick":22610,"t":"shoot","id":316,"variant":"beam","x":91.1850000000003,"y":20.02,"dir":0}
+{"wall":395399,"kind":"event","tick":22610,"t":"shoot","id":317,"variant":"beam","x":91.6850000000003,"y":20.02,"dir":0}
+{"wall":395399,"kind":"event","tick":22611,"t":"shoot","id":318,"variant":"beam","x":92.1850000000003,"y":20.02,"dir":0}
+{"wall":395399,"kind":"event","tick":22611,"t":"shoot","id":319,"variant":"beam","x":92.6850000000003,"y":20.02,"dir":0}
+{"wall":395399,"kind":"event","tick":22617,"t":"shoot","id":320,"variant":"coil_spring","x":85.46309523809536,"y":21.175,"dir":0}
+{"wall":395399,"kind":"event","tick":22629,"t":"player_hurt","dmg":4,"x":86.3630952380954,"y":21.25,"hpAfter":11,"bossHp":"326/630","near":[{"ref":"brass_owl","kind":"boss","d":0.62,"anim":"move","animT":2,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":3.99,"anim":"tell","animT":28,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":4.58,"anim":"tell","animT":31,"tels":["line"]}]}
+{"wall":395399,"kind":"swoop","tick":22640,"t":"attack","id":308,"weapon":"brass_moth","x":83.38292267141135,"y":18.16676485744013,"dir":0.9772719944486395,"combo":0}
+{"wall":395399,"kind":"swoop","tick":22643,"t":"attack","id":307,"weapon":"brass_moth","x":84.48921233987585,"y":18.128824285835666,"dir":1.1427977828682632,"combo":0}
+{"wall":396006,"kind":"event","tick":22658,"t":"shoot","id":321,"variant":"coil_spring","x":86.71309523809539,"y":21.175,"dir":0}
+{"wall":396006,"kind":"trip","from":{"x":67.7,"y":22},"to":{"x":79.8,"y":19.7},"label":"the Brass Owl","routeTiles":12,"how":"on foot","sim":18.2,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22685}
+{"wall":396873,"kind":"event","tick":22697,"t":"tell","id":228,"pattern":"summon","x":77.52000000000051,"y":17.55}
+{"wall":396873,"kind":"event","tick":22697,"t":"tell","id":228,"pattern":"summon","x":75.72000000000051,"y":15.55}
+{"wall":396873,"kind":"event","tick":22711,"t":"player_hurt","dmg":4,"x":86.60595238095252,"y":17.95625,"hpAfter":7,"bossHp":"294/630","near":[{"ref":"brass_moth","kind":"enemy","d":2.66,"anim":"move","animT":1,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":2.73,"anim":"move","animT":2,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.66,"anim":"cast","animT":14,"tels":["circle","circle"]}]}
+{"wall":397081,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":22748}
+{"wall":397489,"kind":"event","tick":22747,"t":"shoot","id":322,"variant":"coil_spring","x":84.07817460317466,"y":19.083250000000003,"dir":3.141592653589793}
+{"wall":397492,"kind":"summon","tick":22763,"t":"attack","id":228,"weapon":"brass_owl","x":85.02000000000051,"y":19.66,"dir":0,"combo":0}
+{"wall":398144,"kind":"event","tick":22782,"t":"shoot","id":325,"variant":"coil_spring","x":81.73650793650789,"y":21.175,"dir":0}
+{"wall":398144,"kind":"event","tick":22793,"t":"player_hurt","dmg":4,"x":82.41984126984124,"y":21.25,"hpAfter":3,"bossHp":"262/630","near":[{"ref":"brass_owl","kind":"boss","d":1.66,"anim":"move","animT":26,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":2.75,"anim":"move","animT":24,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":2.86,"anim":"move","animT":68,"tels":[]}]}
+{"wall":398780,"kind":"event","tick":22822,"t":"shoot","id":326,"variant":"coil_spring","x":82.70595238095235,"y":21.175,"dir":0}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":398780,"kind":"event","tick":22835,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":399374,"kind":"event","tick":22860,"t":"tell","id":307,"pattern":"swoop","x":82.1481270031156,"y":18.57221807126887}
+{"wall":399374,"kind":"event","tick":22861,"t":"shoot","id":327,"variant":"coil_spring","x":85.01547619047625,"y":21.175,"dir":3.141592653589793}
+{"wall":399374,"kind":"event","tick":22868,"t":"tell","id":324,"pattern":"swoop","x":77.50283681630074,"y":17.017518063498184}
+{"wall":399374,"kind":"event","tick":22870,"t":"tell","id":323,"pattern":"swoop","x":79.78501315649785,"y":18.10392195656944}
+{"wall":399374,"kind":"event","tick":22870,"t":"player_hurt","dmg":4,"x":84.56547619047623,"y":21.25,"hpAfter":0,"bossHp":"230/630","near":[{"ref":"brass_owl","kind":"boss","d":1.61,"anim":"cast","animT":32,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]},{"ref":"brass_moth","kind":"enemy","d":3.55,"anim":"move","animT":89,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":3.91,"anim":"tell","animT":7,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":5.95,"anim":"tell","animT":0,"tels":["line"]}]}
+{"wall":399374,"kind":"player","tick":22870,"t":"death","id":1,"ref":"player","x":84.56547619047623,"y":21.25}
+{"wall":400835,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"055-death.png","tick":22890,"sim":381.5,"mode":"dead","area":"clock_face","pos":[84.6,22],"hp":"0/54","fps":36.4,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.95500000000071,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":403999,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":404858,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":23093}
+{"wall":404982,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"056-periodic.png","tick":23093,"sim":384.9,"mode":"playing","area":"clock_face","pos":[35,22],"hp":"54/54","fps":18.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":405031,"kind":"event","tick":23016,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":405031,"kind":"event","tick":23016,"t":"respawn","x":35,"y":22}
+{"wall":405031,"kind":"trip","from":{"x":89.1,"y":22},"to":{"x":85.4,"y":19.7},"label":"the Brass Owl","routeTiles":4,"how":"on foot","sim":8.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23210}
+{"wall":408636,"kind":"event","tick":23413,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":408636,"kind":"event","tick":23413,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":408636,"kind":"event","tick":23421,"t":"toast","text":"The clock chimes."}
+{"wall":408636,"kind":"event","tick":23428,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":410514,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":5.5,"rodeSec":0,"footSec":5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23538}
+{"wall":411145,"kind":"event","tick":23546,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":411146,"kind":"event","tick":23546,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":411146,"kind":"event","tick":23546,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":411834,"kind":"event","tick":23612,"t":"shoot","id":328,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":411834,"kind":"event","tick":23612,"t":"shoot","id":329,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":412377,"kind":"trip","from":{"x":54.4,"y":22},"to":{"x":82.5,"y":19.7},"label":"the Brass Owl","routeTiles":28,"how":"on foot","sim":1.9,"rodeSec":0,"footSec":1.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23651}
+{"wall":413212,"kind":"event","tick":23672,"t":"tell","id":228,"pattern":"aimed_burst","x":80.21000000000032,"y":19.66}
+{"wall":414029,"kind":"event","tick":23726,"t":"shoot","id":330,"variant":"brass_owl","x":78.79375912133253,"y":19.406009648767405,"dir":-2.959686292233881}
+{"wall":414029,"kind":"event","tick":23730,"t":"shoot","id":331,"variant":"brass_owl","x":78.79375912133253,"y":19.406009648767405,"dir":-2.959686292233881}
+{"wall":414029,"kind":"event","tick":23734,"t":"shoot","id":332,"variant":"brass_owl","x":78.79375912133253,"y":19.406009648767405,"dir":-2.959686292233881}
+{"wall":414029,"kind":"event","tick":23749,"t":"player_hurt","dmg":4,"x":80.0444444444449,"y":17.3875,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"projectile","d":3.37,"anim":"idle","animT":15,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":3.82,"anim":"idle","animT":19,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.87,"anim":"move","animT":14,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":4.3,"anim":"idle","animT":23,"tels":[]}]}
+{"wall":414739,"kind":"event","tick":23763,"t":"shoot","id":333,"variant":"coil_spring","x":80.66111111111158,"y":17.04958333333333,"dir":0}
+{"wall":415436,"kind":"event","tick":23800,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.2}
+{"wall":415436,"kind":"event","tick":23800,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.6}
+{"wall":415436,"kind":"event","tick":23800,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.6}
+{"wall":415436,"kind":"event","tick":23801,"t":"shoot","id":334,"variant":"coil_spring","x":77.25714285714322,"y":20.175,"dir":0}
+{"wall":415436,"kind":"event","tick":23818,"t":"player_hurt","dmg":4,"x":78.84047619047661,"y":20.410000000000004,"hpAfter":46,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":1.32,"anim":"tell","animT":15,"tels":["circle","line","line"]}]}
+{"wall":416144,"kind":"event","tick":23844,"t":"shoot","id":335,"variant":"coil_spring","x":79.16547619047661,"y":21.175,"dir":0}
+{"wall":416144,"kind":"event","tick":23878,"t":"shoot","id":336,"variant":"shockwave","x":79.46000000000035,"y":21.65,"dir":3.141592653589793}
+{"wall":416144,"kind":"event","tick":23878,"t":"shoot","id":337,"variant":"shockwave","x":80.26000000000036,"y":21.65,"dir":0}
+{"wall":416144,"kind":"evade","foe":"brass_owl","shape":"circle","at":[82.54,22],"to":{"x":0.9582677266205737,"y":0.2858722863752925},"tick":23877}
+{"wall":417351,"kind":"event","tick":23917,"t":"shoot","id":338,"variant":"coil_spring","x":85.30000000000062,"y":19.05,"dir":3.141592653589793}
+{"wall":417351,"kind":"event","tick":23941,"t":"tell","id":228,"pattern":"aimed_burst","x":79.86000000000035,"y":19.66}
+{"wall":418059,"kind":"event","tick":23959,"t":"shoot","id":339,"variant":"coil_spring","x":81.57380952381004,"y":21.175,"dir":3.141592653589793}
+{"wall":418059,"kind":"event","tick":23965,"t":"player_hurt","dmg":4,"x":81.57380952381004,"y":21.25,"hpAfter":42,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"tell","animT":21,"tels":["line"]}]}
+{"wall":418706,"kind":"event","tick":24001,"t":"shoot","id":340,"variant":"coil_spring","x":80.48095238095289,"y":21.175,"dir":3.141592653589793}
+{"wall":418706,"kind":"event","tick":24007,"t":"shoot","id":341,"variant":"brass_owl","x":81.0501212799842,"y":20.450418578393737,"dir":0.5979824814260097}
+{"wall":418706,"kind":"event","tick":24011,"t":"shoot","id":342,"variant":"brass_owl","x":81.0501212799842,"y":20.450418578393737,"dir":0.5979824814260097}
+{"wall":418706,"kind":"event","tick":24015,"t":"shoot","id":343,"variant":"brass_owl","x":81.0501212799842,"y":20.450418578393737,"dir":0.5979824814260097}
+{"wall":419287,"kind":"event","tick":24034,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":38,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.51,"anim":"move","animT":18,"tels":[]}]}
+{"wall":419287,"kind":"event","tick":24048,"t":"shoot","id":344,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":419904,"kind":"event","tick":24074,"t":"shoot","id":345,"variant":"coil_spring","x":79.65952380952386,"y":21.175,"dir":3.141592653589793}
+{"wall":419905,"kind":"event","tick":24084,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.2}
+{"wall":419905,"kind":"event","tick":24084,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.6}
+{"wall":419905,"kind":"event","tick":24084,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.6}
+{"wall":419905,"kind":"event","tick":24103,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":34,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.51,"anim":"tell","animT":19,"tels":["circle","line","line"]}]}
+{"wall":420586,"kind":"event","tick":24117,"t":"shoot","id":346,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":420586,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.28,22],"to":{"x":0.8706827709551486,"y":0.491845008475093},"tick":24143}
+{"wall":421097,"kind":"event","tick":24156,"t":"shoot","id":347,"variant":"shockwave","x":79.46000000000035,"y":21.65,"dir":3.141592653589793}
+{"wall":421097,"kind":"event","tick":24156,"t":"shoot","id":348,"variant":"shockwave","x":80.26000000000036,"y":21.65,"dir":0}
+{"wall":421714,"kind":"event","tick":24183,"t":"shoot","id":349,"variant":"coil_spring","x":83.83730158730172,"y":19.05,"dir":3.141592653589793}
+{"wall":421715,"kind":"event","tick":24188,"t":"player_hurt","dmg":3,"x":83.65952380952395,"y":20.58125,"hpAfter":31,"bossHp":"534/630","near":[{"ref":"coil_spring","kind":"projectile","d":2.43,"anim":"idle","animT":6,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.86,"anim":"move","animT":31,"tels":[]}]}
+{"wall":422365,"kind":"event","tick":24220,"t":"shoot","id":350,"variant":"coil_spring","x":83.37341269841284,"y":21.175,"dir":3.141592653589793}
+{"wall":422365,"kind":"event","tick":24225,"t":"tell","id":228,"pattern":"aimed_burst","x":79.86000000000035,"y":19.66}
+{"wall":423027,"kind":"event","tick":24259,"t":"shoot","id":351,"variant":"coil_spring","x":79.78055555555561,"y":21.175,"dir":3.141592653589793}
+{"wall":423027,"kind":"event","tick":24259,"t":"player_hurt","dmg":4,"x":80.18055555555561,"y":21.25,"hpAfter":27,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":0.32,"anim":"tell","animT":31,"tels":["line"]}]}
+{"wall":423027,"kind":"event","tick":24288,"t":"shoot","id":352,"variant":"brass_owl","x":80.28189452352547,"y":21.00238947910077,"dir":1.2734517887620251}
+{"wall":423667,"kind":"event","tick":24292,"t":"shoot","id":353,"variant":"brass_owl","x":80.28189452352547,"y":21.00238947910077,"dir":1.2734517887620251}
+{"wall":423667,"kind":"event","tick":24296,"t":"shoot","id":354,"variant":"brass_owl","x":80.28189452352547,"y":21.00238947910077,"dir":1.2734517887620251}
+{"wall":423667,"kind":"event","tick":24299,"t":"shoot","id":355,"variant":"coil_spring","x":79.38769841269843,"y":21.175,"dir":0}
+{"wall":424341,"kind":"event","tick":24337,"t":"shoot","id":356,"variant":"coil_spring","x":81.84722222222233,"y":21.175,"dir":3.141592653589793}
+{"wall":424341,"kind":"event","tick":24346,"t":"player_hurt","dmg":4,"x":81.46388888888899,"y":21.25,"hpAfter":23,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.6,"anim":"move","animT":43,"tels":[]}]}
+{"wall":424341,"kind":"event","tick":24368,"t":"tell","id":228,"pattern":"charge","x":79.86000000000035,"y":19.66}
+{"wall":424969,"kind":"event","tick":24378,"t":"shoot","id":357,"variant":"coil_spring","x":81.04722222222232,"y":21.175,"dir":3.141592653589793}
+{"wall":424969,"kind":"event","tick":24402,"t":"toast","text":"The clock chimes."}
+{"wall":425584,"kind":"event","tick":24415,"t":"shoot","id":358,"variant":"coil_spring","x":78.83333333333333,"y":21.175,"dir":0}
+{"wall":425584,"kind":"event","tick":24415,"t":"player_hurt","dmg":4,"x":78.43333333333332,"y":21.25,"hpAfter":19,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.43,"anim":"tell","animT":44,"tels":["line"]}]}
+{"wall":426114,"kind":"event","tick":24452,"t":"shoot","id":359,"variant":"coil_spring","x":80.10952380952384,"y":21.175,"dir":0}
+{"wall":426114,"kind":"event","tick":24452,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":427179,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":24478}
+{"wall":428227,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"057-boss_phase.png","tick":24478,"sim":408,"mode":"playing","area":"clock_face","pos":[80.4,22],"hp":"19/54","fps":36.5,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":428854,"kind":"event","tick":24499,"t":"player_hurt","dmg":4,"x":80.4357142857143,"y":21.25,"hpAfter":15,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":0.64,"anim":"hurt","animT":28,"tels":[]}]}
+{"wall":428854,"kind":"event","tick":24565,"t":"player_hurt","dmg":4,"x":80.65238095238097,"y":21.25,"hpAfter":11,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":0.85,"anim":"move","animT":16,"tels":[]}]}
+{"wall":428854,"kind":"event","tick":24585,"t":"tell","id":228,"pattern":"laser_sweep","x":81.89999999999999,"y":21.55}
+{"wall":428854,"kind":"event","tick":24604,"t":"shoot","id":360,"variant":"coil_spring","x":80.30238095238097,"y":21.175,"dir":3.141592653589793}
+{"wall":428854,"kind":"event","tick":24634,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":7,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":46,"tels":["line"]}]}
+{"wall":429569,"kind":"event","tick":24648,"t":"shoot","id":361,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":429570,"kind":"event","tick":24649,"t":"shoot","id":362,"variant":"beam","x":81.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24649,"t":"shoot","id":363,"variant":"beam","x":82.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24649,"t":"shoot","id":364,"variant":"beam","x":82.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24650,"t":"shoot","id":365,"variant":"beam","x":83.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24650,"t":"shoot","id":366,"variant":"beam","x":83.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24650,"t":"shoot","id":367,"variant":"beam","x":84.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24651,"t":"shoot","id":368,"variant":"beam","x":84.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24651,"t":"shoot","id":369,"variant":"beam","x":85.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24652,"t":"shoot","id":370,"variant":"beam","x":85.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24652,"t":"shoot","id":371,"variant":"beam","x":86.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24652,"t":"shoot","id":372,"variant":"beam","x":86.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24653,"t":"shoot","id":373,"variant":"beam","x":87.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24653,"t":"shoot","id":374,"variant":"beam","x":87.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24653,"t":"shoot","id":375,"variant":"beam","x":88.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24654,"t":"shoot","id":376,"variant":"beam","x":88.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24654,"t":"shoot","id":377,"variant":"beam","x":89.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24654,"t":"shoot","id":378,"variant":"beam","x":89.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24655,"t":"shoot","id":379,"variant":"beam","x":90.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24655,"t":"shoot","id":380,"variant":"beam","x":90.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24656,"t":"shoot","id":381,"variant":"beam","x":91.39999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24656,"t":"shoot","id":382,"variant":"beam","x":91.89999999999999,"y":21.55,"dir":0}
+{"wall":429570,"kind":"event","tick":24656,"t":"shoot","id":383,"variant":"beam","x":92.39999999999999,"y":21.55,"dir":0}
+{"wall":430240,"kind":"event","tick":24685,"t":"shoot","id":384,"variant":"coil_spring","x":80.7095238095239,"y":21.175,"dir":3.141592653589793}
+{"wall":430240,"kind":"event","tick":24703,"t":"player_hurt","dmg":4,"x":78.90952380952383,"y":21.25,"hpAfter":3,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":0.89,"anim":"move","animT":30,"tels":[]}]}
+{"wall":430847,"kind":"event","tick":24725,"t":"shoot","id":385,"variant":"coil_spring","x":79.25952380952383,"y":21.175,"dir":0}
+{"wall":430847,"kind":"event","tick":24741,"t":"tell","id":228,"pattern":"summon","x":73.2,"y":15.55}
+{"wall":430847,"kind":"event","tick":24741,"t":"tell","id":228,"pattern":"summon","x":87.3,"y":16.55}
+{"wall":431421,"kind":"event","tick":24761,"t":"shoot","id":386,"variant":"coil_spring","x":81.41904761904772,"y":21.175,"dir":3.141592653589793}
+{"wall":431421,"kind":"event","tick":24775,"t":"player_hurt","dmg":4,"x":80.28571428571435,"y":21.25,"hpAfter":0,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":0.49,"anim":"cast","animT":31,"tels":["circle","circle"]}]}
+{"wall":431421,"kind":"player","tick":24775,"t":"death","id":1,"ref":"player","x":80.28571428571435,"y":21.25}
+{"wall":432892,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"058-death.png","tick":24790,"sim":413.2,"mode":"dead","area":"clock_face","pos":[80.3,22],"hp":"0/54","fps":27.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":436819,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":24996}
+{"wall":437385,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"059-periodic.png","tick":24996,"sim":416.6,"mode":"playing","area":"clock_face","pos":[35,22],"hp":"54/54","fps":25.1,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":437437,"kind":"event","tick":24921,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":437437,"kind":"event","tick":24921,"t":"respawn","x":35,"y":22}
+{"wall":437437,"kind":"trip","from":{"x":67.7,"y":22},"to":{"x":80.9,"y":19.7},"label":"the Brass Owl","routeTiles":13,"how":"on foot","sim":24.6,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":25125}
+{"wall":442488,"kind":"event","tick":25410,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":442488,"kind":"event","tick":25410,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":442488,"kind":"event","tick":25428,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":444464,"kind":"event","tick":25513,"t":"toast","text":"The clock chimes."}
+{"wall":444464,"kind":"event","tick":25543,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":444464,"kind":"event","tick":25543,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":444464,"kind":"event","tick":25543,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":444464,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":7,"rodeSec":0,"footSec":6.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":25547}
+{"wall":445785,"kind":"event","tick":25598,"t":"shoot","id":387,"variant":"coil_spring","x":79.84444444444489,"y":19.104999999999993,"dir":0}
+{"wall":445785,"kind":"event","tick":25609,"t":"player_hurt","dmg":4,"x":80.64444444444493,"y":21.25,"hpAfter":50,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":1.63,"anim":"tell","animT":63,"tels":["circle","line","line"]}]}
+{"wall":445785,"kind":"event","tick":25618,"t":"shoot","id":388,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":445785,"kind":"event","tick":25618,"t":"shoot","id":389,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":446363,"kind":"event","tick":25635,"t":"shoot","id":390,"variant":"coil_spring","x":80.9111111111116,"y":21.175,"dir":0}
+{"wall":446969,"kind":"event","tick":25670,"t":"shoot","id":391,"variant":"coil_spring","x":83.00396825396881,"y":21.175,"dir":3.141592653589793}
+{"wall":446969,"kind":"event","tick":25684,"t":"tell","id":228,"pattern":"aimed_burst","x":80.21000000000032,"y":19.66}
+{"wall":446969,"kind":"event","tick":25684,"t":"player_hurt","dmg":4,"x":81.87063492063544,"y":21.25,"hpAfter":46,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.66,"anim":"tell","animT":0,"tels":["line"]}]}
+{"wall":447624,"kind":"event","tick":25707,"t":"shoot","id":392,"variant":"coil_spring","x":81.52063492063544,"y":21.175,"dir":3.141592653589793}
+{"wall":448249,"kind":"event","tick":25746,"t":"shoot","id":393,"variant":"coil_spring","x":78.99444444444487,"y":21.175,"dir":0}
+{"wall":448249,"kind":"event","tick":25750,"t":"shoot","id":394,"variant":"brass_owl","x":80.44293792097515,"y":21.04550893760251,"dir":1.4083199674552733}
+{"wall":448249,"kind":"event","tick":25754,"t":"shoot","id":395,"variant":"brass_owl","x":80.44293792097515,"y":21.04550893760251,"dir":1.4083199674552733}
+{"wall":448249,"kind":"event","tick":25756,"t":"player_hurt","dmg":4,"x":79.59444444444489,"y":21.25,"hpAfter":42,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":0.62,"anim":"attack","animT":60,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.01,"anim":"idle","animT":2,"tels":[]}]}
+{"wall":448249,"kind":"event","tick":25764,"t":"shoot","id":396,"variant":"brass_owl","x":80.44293792097515,"y":21.04550893760251,"dir":1.4083199674552733}
+{"wall":448887,"kind":"event","tick":25783,"t":"shoot","id":397,"variant":"coil_spring","x":79.86111111111155,"y":21.175,"dir":0}
+{"wall":449573,"kind":"event","tick":25821,"t":"shoot","id":398,"variant":"coil_spring","x":82.40396825396878,"y":21.175,"dir":3.141592653589793}
+{"wall":449573,"kind":"event","tick":25830,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.2}
+{"wall":449573,"kind":"event","tick":25830,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.6}
+{"wall":449573,"kind":"event","tick":25830,"t":"tell","id":228,"pattern":"slam","x":79.86000000000035,"y":21.6}
+{"wall":449573,"kind":"event","tick":25833,"t":"player_hurt","dmg":4,"x":81.57063492063543,"y":21.25,"hpAfter":38,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"tell","animT":3,"tels":["circle","line","line"]}]}
+{"wall":450182,"kind":"event","tick":25864,"t":"shoot","id":399,"variant":"coil_spring","x":81.20119047619099,"y":21.175,"dir":3.141592653589793}
+{"wall":450182,"kind":"evade","foe":"brass_owl","shape":"circle","at":[78.71,22],"to":{"x":-0.8212926184164104,"y":0.5705071734296745},"tick":25890}
+{"wall":450753,"kind":"event","tick":25902,"t":"player_hurt","dmg":4,"x":78.23333333333332,"y":19.45625,"hpAfter":34,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":2.42,"anim":"tell","animT":63,"tels":["circle","line","line"]}]}
+{"wall":450753,"kind":"event","tick":25911,"t":"shoot","id":400,"variant":"shockwave","x":79.46000000000035,"y":21.65,"dir":3.141592653589793}
+{"wall":450753,"kind":"event","tick":25911,"t":"shoot","id":401,"variant":"shockwave","x":80.26000000000036,"y":21.65,"dir":0}
+{"wall":451358,"kind":"event","tick":25934,"t":"shoot","id":402,"variant":"coil_spring","x":78.48055555555554,"y":20.175,"dir":0}
+{"wall":452024,"kind":"event","tick":25969,"t":"shoot","id":403,"variant":"coil_spring","x":80.72341269841276,"y":21.175,"dir":3.141592653589793}
+{"wall":452024,"kind":"event","tick":25974,"t":"player_hurt","dmg":4,"x":80.92896825396832,"y":21.25,"hpAfter":30,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":1.07,"anim":"move","animT":56,"tels":[]},{"ref":"shockwave","kind":"projectile","d":5.03,"anim":"idle","animT":57,"tels":[]}]}
+{"wall":452024,"kind":"event","tick":25983,"t":"tell","id":228,"pattern":"charge","x":79.86000000000035,"y":19.66}
+{"wall":452705,"kind":"event","tick":26011,"t":"shoot","id":404,"variant":"coil_spring","x":79.60277777777783,"y":21.175,"dir":3.141592653589793}
+{"wall":453341,"kind":"event","tick":26050,"t":"shoot","id":405,"variant":"coil_spring","x":78.83333333333333,"y":21.175,"dir":0}
+{"wall":454023,"kind":"event","tick":26089,"t":"shoot","id":406,"variant":"coil_spring","x":82.42619047619056,"y":21.175,"dir":0}
+{"wall":454024,"kind":"event","tick":26113,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":455314,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":456724,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"060-boss_phase.png","tick":26124,"sim":435.4,"mode":"playing","area":"clock_face","pos":[85.6,22],"hp":"30/54","fps":36.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":90.2,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":457085,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":26268}
+{"wall":457392,"kind":"event","tick":26234,"t":"tell","id":228,"pattern":"summon","x":84.35000000000011,"y":18.55}
+{"wall":457392,"kind":"event","tick":26234,"t":"tell","id":228,"pattern":"summon","x":82.55000000000011,"y":18.55}
+{"wall":457392,"kind":"event","tick":26267,"t":"shoot","id":407,"variant":"coil_spring","x":86.38571428571447,"y":21.175,"dir":0}
+{"wall":457392,"kind":"event","tick":26280,"t":"player_hurt","dmg":4,"x":87.43571428571451,"y":21.25,"hpAfter":26,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"cast","animT":43,"tels":["circle","circle"]}]}
+{"wall":457392,"kind":"summon","tick":26297,"t":"attack","id":228,"weapon":"brass_owl","x":89.1500000000001,"y":19.66,"dir":0,"combo":0}
+{"wall":458011,"kind":"event","tick":26306,"t":"shoot","id":410,"variant":"coil_spring","x":87.7857142857145,"y":21.175,"dir":0}
+{"wall":458628,"kind":"event","tick":26341,"t":"shoot","id":411,"variant":"coil_spring","x":90.30079365079396,"y":21.175,"dir":3.141592653589793}
+{"wall":458628,"kind":"event","tick":26357,"t":"player_hurt","dmg":4,"x":88.96190476190503,"y":21.25,"hpAfter":22,"bossHp":"358/630","near":[{"ref":"brass_owl","kind":"boss","d":1.7,"anim":"move","animT":53,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":5.25,"anim":"move","animT":22,"tels":[]}]}
+{"wall":458628,"kind":"event","tick":26369,"t":"tell","id":228,"pattern":"laser_sweep","x":89.1850000000003,"y":21.55}
+{"wall":459246,"kind":"event","tick":26380,"t":"shoot","id":412,"variant":"coil_spring","x":88.69523809523837,"y":21.175,"dir":3.141592653589793}
+{"wall":459247,"kind":"event","tick":26401,"t":"tell","id":408,"pattern":"swoop","x":84.23039444241296,"y":17.869871174571916}
+{"wall":459247,"kind":"event","tick":26410,"t":"tell","id":409,"pattern":"swoop","x":83.80474737369526,"y":18.76924478865966}
+{"wall":459919,"kind":"event","tick":26417,"t":"shoot","id":413,"variant":"coil_spring","x":86.38571428571447,"y":21.175,"dir":0}
+{"wall":459919,"kind":"event","tick":26429,"t":"player_hurt","dmg":4,"x":87.2857142857145,"y":21.25,"hpAfter":18,"bossHp":"326/630","near":[{"ref":"brass_owl","kind":"boss","d":0.2,"anim":"cast","animT":54,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":4.52,"anim":"tell","animT":16,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":4.86,"anim":"tell","animT":25,"tels":["line"]}]}
+{"wall":459919,"kind":"event","tick":26436,"t":"shoot","id":414,"variant":"beam","x":89.1850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26436,"t":"shoot","id":415,"variant":"beam","x":89.6850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26436,"t":"shoot","id":416,"variant":"beam","x":90.1850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26437,"t":"shoot","id":417,"variant":"beam","x":90.6850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26437,"t":"shoot","id":418,"variant":"beam","x":91.1850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26437,"t":"shoot","id":419,"variant":"beam","x":91.6850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26438,"t":"shoot","id":420,"variant":"beam","x":92.1850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"event","tick":26438,"t":"shoot","id":421,"variant":"beam","x":92.6850000000003,"y":21.55,"dir":0}
+{"wall":459919,"kind":"swoop","tick":26446,"t":"attack","id":408,"weapon":"brass_moth","x":84.23039444241296,"y":17.869871174571916,"dir":0.8358272185715712,"combo":0}
+{"wall":460541,"kind":"swoop","tick":26455,"t":"attack","id":409,"weapon":"brass_moth","x":83.80474737369526,"y":18.76924478865966,"dir":0.547039753164864,"combo":0}
+{"wall":460542,"kind":"event","tick":26458,"t":"shoot","id":422,"variant":"coil_spring","x":86.93571428571451,"y":21.175,"dir":3.141592653589793}
+{"wall":461170,"kind":"event","tick":26493,"t":"shoot","id":423,"variant":"coil_spring","x":84.57063492063506,"y":21.175,"dir":0}
+{"wall":461170,"kind":"event","tick":26503,"t":"player_hurt","dmg":4,"x":84.70952380952394,"y":21.25,"hpAfter":14,"bossHp":"278/630","near":[{"ref":"brass_owl","kind":"boss","d":0.8,"anim":"move","animT":44,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":3,"anim":"idle","animT":17,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":3.94,"anim":"idle","animT":5,"tels":[]}]}
+{"wall":461170,"kind":"event","tick":26524,"t":"tell","id":228,"pattern":"summon","x":75.72000000000051,"y":15.55}
+{"wall":461170,"kind":"event","tick":26524,"t":"tell","id":228,"pattern":"summon","x":88.02000000000051,"y":16.55}
+{"wall":461834,"kind":"event","tick":26533,"t":"shoot","id":424,"variant":"coil_spring","x":85.07896825396838,"y":21.175,"dir":0}
+{"wall":461834,"kind":"event","tick":26555,"t":"toast","text":"The clock chimes."}
+{"wall":462449,"kind":"event","tick":26572,"t":"shoot","id":425,"variant":"coil_spring","x":87.8384920634923,"y":21.175,"dir":3.141592653589793}
+{"wall":462449,"kind":"event","tick":26573,"t":"player_hurt","dmg":6,"x":88.15515873015897,"y":21.25,"hpAfter":8,"bossHp":"262/630","near":[{"ref":"coil_spring","kind":"projectile","d":1.01,"anim":"idle","animT":2,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":1.26,"anim":"move","animT":29,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":2.36,"anim":"move","animT":41,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.14,"anim":"cast","animT":46,"tels":["circle","circle"]}]}
+{"wall":462449,"kind":"summon","tick":26590,"t":"attack","id":228,"weapon":"brass_owl","x":85.02000000000051,"y":19.66,"dir":0,"combo":0}
+{"wall":463068,"kind":"event","tick":26609,"t":"shoot","id":428,"variant":"coil_spring","x":87.48452380952403,"y":21.175,"dir":3.141592653589793}
+{"wall":463661,"kind":"event","tick":26645,"t":"player_hurt","dmg":4,"x":84.5805555555557,"y":21.25,"hpAfter":4,"bossHp":"230/630","near":[{"ref":"brass_owl","kind":"boss","d":1.38,"anim":"move","animT":51,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":2.12,"anim":"move","animT":89,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":3.13,"anim":"move","animT":101,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":5.53,"anim":"move","animT":20,"tels":[]}]}
+{"wall":463661,"kind":"event","tick":26659,"t":"shoot","id":429,"variant":"coil_spring","x":84.39722222222237,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":463661,"kind":"event","tick":26659,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":464345,"kind":"event","tick":26679,"t":"tell","id":408,"pattern":"swoop","x":83.95532565908032,"y":18.573532554081545}
+{"wall":464345,"kind":"event","tick":26682,"t":"shoot","id":430,"variant":"coil_spring","x":83.82658730158744,"y":21.175,"dir":3.141592653589793}
+{"wall":464345,"kind":"event","tick":26682,"t":"boss","ref":"brass_owl","state":"phase","phase":3,"bark":"Tick, tock! Slip through the gap in my wall of shots."}
+{"wall":464345,"kind":"event","tick":26682,"t":"banner","text":"The Brass Owl is enraged: it attacks faster.","sub":""}
+{"wall":464345,"kind":"event","tick":26709,"t":"tell","id":409,"pattern":"swoop","x":84.02704774374077,"y":19.05708172953831}
+{"wall":465783,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 3: Tick, tock! Slip through the gap in my wall of shots.","shot":"061-boss_phase.png","tick":26717,"sim":445.3,"mode":"playing","area":"clock_face","pos":[82.8,22],"hp":"4/54","fps":38,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.95500000000071,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":468188,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"062-periodic.png","tick":26829,"sim":447.1,"mode":"playing","area":"clock_face","pos":[37.6,22],"hp":"54/54","fps":19.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":468241,"kind":"event","tick":26732,"t":"player_hurt","dmg":4,"x":82.83373015873028,"y":21.25,"hpAfter":0,"bossHp":"198/630","near":[{"ref":"brass_owl","kind":"boss","d":0.12,"anim":"hurt","animT":31,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":2.85,"anim":"tell","animT":23,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":3.27,"anim":"tell","animT":35,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":5.19,"anim":"move","animT":80,"tels":[]}]}
+{"wall":468241,"kind":"player","tick":26732,"t":"death","id":1,"ref":"player","x":82.83373015873028,"y":21.25}
+{"wall":468241,"kind":"event","tick":26802,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":468241,"kind":"event","tick":26802,"t":"respawn","x":35,"y":22}
+{"wall":468241,"kind":"trip","from":{"x":71.8,"y":19},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":10,"how":"on foot","sim":23.1,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":26935}
+{"wall":471275,"kind":"event","tick":27113,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":471275,"kind":"event","tick":27113,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":471941,"kind":"event","tick":27128,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":473237,"kind":"trip","from":{"x":37.6,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":46,"how":"on foot","sim":5,"rodeSec":0,"footSec":4.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":27235}
+{"wall":473828,"kind":"event","tick":27246,"t":"tell","id":228,"pattern":"aimed_burst","x":82.27500000000012,"y":19.66}
+{"wall":474406,"kind":"event","tick":27300,"t":"shoot","id":431,"variant":"brass_owl","x":80.83826724752797,"y":19.754524718718574,"dir":3.0742163904856636}
+{"wall":474406,"kind":"event","tick":27304,"t":"shoot","id":432,"variant":"brass_owl","x":80.83826724752797,"y":19.754524718718574,"dir":3.0742163904856636}
+{"wall":474961,"kind":"event","tick":27308,"t":"shoot","id":433,"variant":"brass_owl","x":80.83826724752797,"y":19.754524718718574,"dir":3.0742163904856636}
+{"wall":475689,"kind":"event","tick":27368,"t":"tell","id":228,"pattern":"charge","x":80.21000000000032,"y":19.66}
+{"wall":475689,"kind":"trip","from":{"x":54.4,"y":22},"to":{"x":82.6,"y":19.7},"label":"the Brass Owl","routeTiles":28,"how":"on foot","sim":2.5,"rodeSec":0,"footSec":1.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":27382}
+{"wall":476972,"kind":"event","tick":27427,"t":"player_hurt","dmg":4,"x":78.84444444444486,"y":17.488125,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":3.88,"anim":"stun","animT":1,"tels":[]}]}
+{"wall":476972,"kind":"event","tick":27441,"t":"shoot","id":434,"variant":"coil_spring","x":79.0277777777782,"y":17.15020833333333,"dir":0}
+{"wall":477519,"kind":"event","tick":27467,"t":"shoot","id":435,"variant":"coil_spring","x":79.51388888888933,"y":21.175,"dir":3.141592653589793}
+{"wall":478114,"kind":"event","tick":27499,"t":"player_hurt","dmg":4,"x":78.37777777777777,"y":21.25,"hpAfter":46,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":1.42,"anim":"move","animT":18,"tels":[]}]}
+{"wall":478114,"kind":"event","tick":27513,"t":"shoot","id":436,"variant":"coil_spring","x":78.75,"y":20.91208333333333,"dir":0}
+{"wall":478787,"kind":"event","tick":27536,"t":"shoot","id":437,"variant":"coil_spring","x":79.45238095238096,"y":21.175,"dir":0}
+{"wall":478787,"kind":"event","tick":27552,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":478787,"kind":"event","tick":27552,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":478787,"kind":"event","tick":27552,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":479454,"kind":"event","tick":27579,"t":"shoot","id":438,"variant":"coil_spring","x":81.91190476190486,"y":21.175,"dir":3.141592653589793}
+{"wall":479454,"kind":"event","tick":27588,"t":"player_hurt","dmg":4,"x":81.46190476190485,"y":21.25,"hpAfter":42,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.66,"anim":"tell","animT":33,"tels":["circle","line","line"]}]}
+{"wall":479454,"kind":"event","tick":27602,"t":"toast","text":"The clock chimes."}
+{"wall":479454,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.68,22],"to":{"x":0.920047333063187,"y":0.3918072292892475},"tick":27607}
+{"wall":479950,"kind":"event","tick":27627,"t":"shoot","id":439,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":479950,"kind":"event","tick":27627,"t":"shoot","id":440,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":480618,"kind":"event","tick":27646,"t":"shoot","id":441,"variant":"coil_spring","x":84.34523809523827,"y":18.8925,"dir":3.141592653589793}
+{"wall":480618,"kind":"event","tick":27655,"t":"player_hurt","dmg":3,"x":83.65912698412714,"y":21.25,"hpAfter":39,"bossHp":"550/630","near":[{"ref":"coil_spring","kind":"projectile","d":3.36,"anim":"idle","animT":10,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.86,"anim":"move","animT":27,"tels":[]}]}
+{"wall":481247,"kind":"event","tick":27686,"t":"shoot","id":442,"variant":"coil_spring","x":83.37301587301603,"y":21.175,"dir":3.141592653589793}
+{"wall":481247,"kind":"event","tick":27699,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":481803,"kind":"event","tick":27724,"t":"shoot","id":443,"variant":"coil_spring","x":79.7801587301588,"y":21.175,"dir":3.141592653589793}
+{"wall":481803,"kind":"event","tick":27729,"t":"player_hurt","dmg":4,"x":79.93015873015881,"y":21.25,"hpAfter":35,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":0.13,"anim":"tell","animT":27,"tels":["line"]}]}
+{"wall":482401,"kind":"event","tick":27758,"t":"shoot","id":444,"variant":"coil_spring","x":79.56071428571437,"y":21.175,"dir":3.141592653589793}
+{"wall":482401,"kind":"event","tick":27765,"t":"shoot","id":445,"variant":"brass_owl","x":79.91748661151514,"y":21.0593192717779,"dir":1.4891176136944242}
+{"wall":482401,"kind":"event","tick":27769,"t":"shoot","id":446,"variant":"brass_owl","x":79.91748661151514,"y":21.0593192717779,"dir":1.4891176136944242}
+{"wall":482401,"kind":"event","tick":27773,"t":"shoot","id":447,"variant":"brass_owl","x":79.91748661151514,"y":21.0593192717779,"dir":1.4891176136944242}
+{"wall":483015,"kind":"event","tick":27793,"t":"shoot","id":448,"variant":"coil_spring","x":78.83333333333333,"y":21.175,"dir":0}
+{"wall":483015,"kind":"event","tick":27801,"t":"player_hurt","dmg":4,"x":79.06666666666666,"y":21.25,"hpAfter":31,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":0.73,"anim":"move","animT":24,"tels":[]}]}
+{"wall":483656,"kind":"event","tick":27830,"t":"shoot","id":449,"variant":"coil_spring","x":79.40555555555555,"y":21.175,"dir":0}
+{"wall":483656,"kind":"event","tick":27845,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":484333,"kind":"event","tick":27869,"t":"shoot","id":450,"variant":"coil_spring","x":81.86507936507945,"y":21.175,"dir":3.141592653589793}
+{"wall":484334,"kind":"event","tick":27878,"t":"player_hurt","dmg":4,"x":81.41507936507944,"y":21.25,"hpAfter":27,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.62,"anim":"tell","animT":30,"tels":["line"]}]}
+{"wall":484334,"kind":"evade","foe":"brass_owl","shape":"line","at":[81.48,22],"to":{"x":0,"y":1},"tick":27900}
+{"wall":485477,"kind":"event","tick":27941,"t":"shoot","id":451,"variant":"coil_spring","x":78.77063492063493,"y":19.06865625,"dir":0}
+{"wall":485477,"kind":"trip","from":{"x":72.1,"y":19},"to":{"x":80.2,"y":19.7},"label":"the Brass Owl","routeTiles":8,"how":"on foot","sim":9.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":27969}
+{"wall":486853,"kind":"event","tick":28023,"t":"player_hurt","dmg":4,"x":88.09126984127018,"y":19.25,"hpAfter":23,"bossHp":"422/630","near":[{"ref":"brass_owl","kind":"boss","d":2.62,"anim":"move","animT":11,"tels":[]}]}
+{"wall":486853,"kind":"event","tick":28037,"t":"shoot","id":452,"variant":"coil_spring","x":88.27460317460351,"y":18.91208333333333,"dir":0}
+{"wall":486853,"kind":"event","tick":28037,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":487148,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":28055}
+{"wall":487922,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":489350,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":489350,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"063-boss_phase.png","tick":28055,"sim":467.6,"mode":"playing","area":"clock_face","pos":[87.9,19.7],"hp":"23/54","fps":40,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":89.50000000000007,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":489993,"kind":"event","tick":28107,"t":"player_hurt","dmg":4,"x":87.87460317460351,"y":19.25,"hpAfter":19,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":2.58,"anim":"hurt","animT":51,"tels":[]}]}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":52,"y":21.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":56,"y":19.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":60,"y":21.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":64,"y":21.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":68,"y":20.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":72,"y":18.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":76,"y":20.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":80,"y":21.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":84,"y":19.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":88,"y":21.5}
+{"wall":489993,"kind":"event","tick":28164,"t":"tell","id":228,"pattern":"spikes","x":92,"y":21.5}
+{"wall":489993,"kind":"event","tick":28173,"t":"player_hurt","dmg":4,"x":87.65793650793684,"y":19.25,"hpAfter":15,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":2.15,"anim":"cast","animT":9,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":489993,"kind":"event","tick":28203,"t":"shoot","id":453,"variant":"coil_spring","x":87.9246031746035,"y":19.175,"dir":0}
+{"wall":489993,"kind":"spikes","tick":28227,"t":"attack","id":228,"weapon":"brass_owl","x":88.45000000000017,"y":22,"dir":0,"combo":0}
+{"wall":490719,"kind":"event","tick":28242,"t":"shoot","id":476,"variant":"coil_spring","x":90.4496031746036,"y":21.175,"dir":3.141592653589793}
+{"wall":490722,"kind":"event","tick":28251,"t":"player_hurt","dmg":4,"x":90.06626984127026,"y":21.25,"hpAfter":11,"bossHp":"374/630","near":[{"ref":"spikes","kind":"zone","d":0.57,"anim":"idle","animT":21,"tels":[]},{"ref":"spikes","kind":"zone","d":1.57,"anim":"idle","animT":21,"tels":[]},{"ref":"brass_owl","kind":"boss","d":1.62,"anim":"attack","animT":75,"tels":[]},{"ref":"spikes","kind":"zone","d":2.43,"anim":"idle","animT":21,"tels":[]}]}
+{"wall":491389,"kind":"event","tick":28287,"t":"shoot","id":477,"variant":"coil_spring","x":89.09722222222263,"y":21.175,"dir":3.141592653589793}

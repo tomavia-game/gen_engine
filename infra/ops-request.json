@@ -1,6 +1,6 @@
 {
-  "note": "2026-12-14 republish the two published games the check proved on the Milestone 1 build: Bit Bounce without the boss's old health, Heat Run with its finale tower locked behind the keycard",
+  "note": "2026-12-16 check every published game on the Milestone 2 build before the site carries it (a check only: it publishes nothing and marks nothing)",
   "deleteGames": ["8tbip5hc2yvqnfwm"],
-  "republish": ["z3kzksdssb3vbgi4", "arhg8c3druvcv2ef"],
-  "republishApply": true
+  "republish": "all",
+  "republishMark": false
 }

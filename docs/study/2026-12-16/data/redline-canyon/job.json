@@ -1,0 +1,844 @@
+{
+  "id": "fbrd5dnhubzdehgs",
+  "status": "done",
+  "prompt": "A street racing game with no weapons and no fighting. I am a new driver in a desert canyon town. Win five street races against rival drivers on different routes, earn money to buy faster cars between races, lose the highway patrol when they chase me for speeding, and win the Canyon Cup at the end.",
+  "summary": "A desert canyon town street racer where you win five races on different routes, earn money for faster cars, escape highway patrol after speeding, and take the Canyon Cup.",
+  "notice": "We can't make racing games yet: there is no a race track with laps and a starting grid. The closest we can make is \"City of crime\": Roam a whole city: take jobs, steal cars, lose the police and take on the gangs. Pick it below or change your idea.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "We can't make racing games yet. Which of these should we make instead?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        }
+      ],
+      "default": "city_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "There is no a race track with laps and a starting grid in this engine yet."
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "none",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About twenty to thirty minutes in one open world."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About thirty to forty-five minutes in one open world."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "About forty-five to sixty minutes in one open world."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "What mood should the desert town have?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and bold",
+          "hint": "Sunny canyon roads, brave music and a big victory at the Cup."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and fast",
+          "hint": "Pounding music and a sharper feel when the patrol is on your tail."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon night racing",
+          "hint": "Glowing signs and synth music turn the canyon into a neon street circuit."
+        }
+      ],
+      "default": "heroic",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        }
+      ],
+      "default": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth",
+      "kind": "many",
+      "max": 9,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 9769
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 55969
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 72483
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 44422
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 169517
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 77446
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 76550
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25194
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Canyon Heat",
+    "tagline": "Win five street races in a desert town, shake the patrol, and take the Canyon Cup.",
+    "cast": [
+      "Remy Sol",
+      "Dee Varga",
+      "Gus Ortega",
+      "Tess Ramos",
+      "Rook Calloway",
+      "Pip Moreno"
+    ],
+    "regions": [
+      "Saltpan Quarter",
+      "Juniper Heights",
+      "Neon Strip",
+      "Slag Mill Yards",
+      "Red Rock Rim",
+      "Cup Canyon"
+    ],
+    "notes": [
+      "Dust and Rust: You rolled into Saltpan Quarter with the Rust Runner and no Cash.",
+      "Neon Nights: The patrol towed the Rust Runner. Win Tess Ramos's night race on the Neon",
+      "Top of the Rim: Tess's Diner is shut and Rook holds the Cup."
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jcmhmwi48p4qmgms/a/c7cd187253-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 2.4624,
+    "tokensIn": 697758,
+    "tokensOut": 63275,
+    "images": 3
+  },
+  "mature": {
+    "themes": [
+      "police"
+    ],
+    "confirmed": false
+  },
+  "createdAt": 1797391081716,
+  "updatedAt": 1797391724581,
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "L",
+    "combat": "none",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "gameId": "jcmhmwi48p4qmgms",
+  "changes": [
+    "The stealth step in \"Follow Fitz\" became a walk to the Smelter Gate: the playtest could not follow unseen.",
+    "The step \"Choose to cover for Fitz or tell Tess\" in \"Follow Fitz\" was removed.",
+    "The step \"Drive to Rim Overlook in Red Rock Rim\" in \"Scout the Rim Road\" was removed.",
+    "The way to \"Red Rock Rim\" no longer waits for a switch or a choice: it opens when you finish \"Follow Fitz\".",
+    "\"Follow Fitz\" no longer fails if you are seen.",
+    "\"Mill Run\" lost its time limit.",
+    "\"Scout the Rim Road\" lost its time limit.",
+    "You now need 1, not 3, in \"Hood Ornament Hunt\"."
+  ],
+  "visuals": {
+    "reachable": 56,
+    "matched": 40,
+    "derived": 16,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player",
+        "name": "Remy Sol"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "patrol_interceptor",
+        "how": "matched",
+        "slot": "enemy:patrol_interceptor",
+        "name": "Patrol Interceptor"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "patrol_officer",
+        "how": "matched",
+        "slot": "enemy:patrol_officer",
+        "name": "Patrol Officer"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "patrol_spotter",
+        "how": "matched",
+        "slot": "enemy:patrol_spotter",
+        "name": "Patrol Spotter"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "roadblock_trooper",
+        "how": "matched",
+        "slot": "enemy:roadblock_trooper",
+        "name": "Roadblock Trooper"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "yard_watchman",
+        "how": "derived",
+        "name": "Yard Watchman"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "town_hatchback",
+        "how": "derived",
+        "name": "Town Hatchback"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "patrol_interceptor",
+        "how": "derived",
+        "name": "Patrol Interceptor"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "patrol_officer",
+        "how": "derived",
+        "name": "Patrol Officer"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "patrol_spotter",
+        "how": "derived",
+        "name": "Patrol Spotter"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "roadblock_trooper",
+        "how": "derived",
+        "name": "Roadblock Trooper"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "yard_watchman",
+        "how": "derived",
+        "name": "Yard Watchman"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "sand_scooter",
+        "how": "derived",
+        "name": "Sand Scooter"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "town_hatchback",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Town Hatchback"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "patrol_interceptor",
+        "how": "matched",
+        "slot": "enemy:patrol_interceptor",
+        "name": "Patrol Interceptor"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "patrol_spotter",
+        "how": "matched",
+        "slot": "enemy:patrol_spotter",
+        "name": "Patrol Spotter"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "roadblock_trooper",
+        "how": "matched",
+        "slot": "enemy:roadblock_trooper",
+        "name": "Roadblock Trooper"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "yard_watchman",
+        "how": "derived",
+        "name": "Yard Watchman"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "gravel_hauler",
+        "how": "derived",
+        "name": "Gravel Hauler"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "sand_scooter",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Sand Scooter"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "town_hatchback",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car",
+        "name": "Town Hatchback"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "patrol_cruiser",
+        "how": "derived",
+        "name": "Patrol Cruiser"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "gravel_hauler",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Gravel Hauler"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "sand_scooter",
+        "how": "matched",
+        "slot": "vehicle:_wreck_bike",
+        "name": "Sand Scooter"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "town_hatchback",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Town Hatchback"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "town_hatchback",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Town Hatchback"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "dune_dart",
+        "how": "derived",
+        "name": "Dune Dart"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "rust_runner",
+        "how": "derived",
+        "name": "Rust Runner"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "gravel_hauler",
+        "how": "matched",
+        "slot": "vehicle:_wreck_heavy",
+        "name": "Gravel Hauler"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "sand_scooter",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Sand Scooter"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "sand_scooter",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Sand Scooter"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "patrol_cruiser",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Patrol Cruiser"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "gravel_hauler",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Gravel Hauler"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "gravel_hauler",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Gravel Hauler"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "patrol_cruiser",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car",
+        "name": "Patrol Cruiser"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "dune_dart",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Dune Dart"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "rust_runner",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Rust Runner"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "patrol_cruiser",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Patrol Cruiser"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "patrol_cruiser",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Patrol Cruiser"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "dune_dart",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car",
+        "name": "Dune Dart"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "rust_runner",
+        "how": "matched",
+        "slot": "vehicle:_wreck_car",
+        "name": "Rust Runner"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Remy Sol"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "dune_dart",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Dune Dart"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "rust_runner",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Rust Runner"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "dune_dart",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Dune Dart"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "rust_runner",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Rust Runner"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.burning",
+        "subject": "player",
+        "how": "derived",
+        "name": "Remy Sol"
+      },
+      {
+        "state": "object.closed",
+        "subject": "cup_pass_chest",
+        "how": "matched",
+        "slot": "object:cup_pass_chest",
+        "name": "Cup Pass Case"
+      },
+      {
+        "state": "object.closed",
+        "subject": "yard_card_chest",
+        "how": "matched",
+        "slot": "object:yard_card_chest",
+        "name": "Mechanic's Locker"
+      },
+      {
+        "state": "object.closed",
+        "subject": "yard_gate_door",
+        "how": "matched",
+        "slot": "object:yard_gate_door",
+        "name": "Yard Gate"
+      },
+      {
+        "state": "object.on",
+        "subject": "cup_canyon_portal",
+        "how": "matched",
+        "slot": "object:cup_canyon_portal",
+        "name": "Canyon Road"
+      },
+      {
+        "state": "object.open",
+        "subject": "cup_pass_chest",
+        "how": "matched",
+        "slot": "object:cup_pass_chest",
+        "name": "Cup Pass Case"
+      },
+      {
+        "state": "object.open",
+        "subject": "yard_card_chest",
+        "how": "matched",
+        "slot": "object:yard_card_chest",
+        "name": "Mechanic's Locker"
+      },
+      {
+        "state": "object.open",
+        "subject": "yard_gate_door",
+        "how": "matched",
+        "slot": "object:yard_gate_door",
+        "name": "Yard Gate"
+      }
+    ],
+    "ms": 1.3,
+    "base": {
+      "matched": 35,
+      "poor": 0,
+      "wrong_kind": 1,
+      "generated": 1,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "item:chrome_hood_ornaments",
+          "how": "wrong_kind",
+          "look": "Chrome Hood Ornaments small shiny chrome winged car badge",
+          "asset": "itm_badge",
+          "why": "a car drawn by Badge; rejected by the judge of kind: a car drawn by Ghost",
+          "outcome": "rejected",
+          "name": "Chrome Hood Ornaments"
+        }
+      ],
+      "judged": {
+        "passed": 1,
+        "notJudged": 0,
+        "rejected": 1
+      },
+      "made": [
+        {
+          "slot": "enemy:yard_watchman",
+          "how": "generated",
+          "look": "night guard in grey coveralls, yellow hard hat, big flashlight, heavy boots, rust-stained",
+          "asset": "gen:enemy:yard_watchman",
+          "name": "Yard Watchman",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "yard_watchman",
+        "slot": "enemy:yard_watchman",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "yard_watchman",
+        "slot": "enemy:yard_watchman",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 3,
+    "madeNewArt": 1
+  },
+  "playtest": {
+    "difficulty": "standard",
+    "line": "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, had 12 seconds to spare on the tightest timer."
+  }
+}

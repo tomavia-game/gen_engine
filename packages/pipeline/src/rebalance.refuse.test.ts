@@ -100,6 +100,61 @@ describe("rebalanceBundle refuses", () => {
     expect((await rebalanceBundle(out.bundle)).changed).toBe(false);
   });
 
+  it("applies the creator's bias again to the fresh numbers and keeps every bias key (a republish never drops it)", async () => {
+    const id = spec.bosses[0]!.id;
+    // As stored: verify's x2 health with the creator's x0.8 already in it (1.6), and their x1.2 damage on x1.
+    const stored = { [`${id}.hp`]: 1.6, [`${id}.damage`]: 1.2, [`bias.${id}.hp`]: 0.8, [`bias.${id}.damage`]: 1.2, "bias.gone_boss.hp": 0.64 };
+    // Verify starts from no stored balance: its fresh numbers carry no bias.
+    next.report = report({ balance: { [`${id}.hp`]: 1.5 } });
+    const out = await rebalanceBundle({ ...bundle, balance: stored });
+    expect(out.bundle.balance).toEqual({ [`${id}.hp`]: 1.2, [`${id}.damage`]: 1.2, [`bias.${id}.hp`]: 0.8, [`bias.${id}.damage`]: 1.2, "bias.gone_boss.hp": 0.64 });
+    // Re-balanced again with the same fresh numbers: the bias is not applied twice, and nothing changed.
+    next.report = report({ balance: { [`${id}.hp`]: 1.5 }, human: { ...human("ok"), ms: 7 } });
+    const again = await rebalanceBundle(out.bundle);
+    expect(again.bundle.balance).toEqual(out.bundle.balance);
+    expect(again.changed).toBe(false);
+  });
+
+  describe("never ships a number harder than published (R1)", () => {
+    const id = spec.bosses[0]!.id;
+    it("keeps published numbers easier than a fresh search, and says so; nothing else changed means not changed", async () => {
+      const stored = { [`${id}.hp`]: 0.8, [`${id}.damage`]: 0.18 };
+      next.report = report({ balance: { [`${id}.hp`]: 1.2, [`${id}.damage`]: 0.4 }, human: { ...human("ok"), ms: 3 } });
+      const out = await rebalanceBundle({ ...bundle, balance: stored, human: human("ok") });
+      expect(out.bundle.balance).toEqual(stored);
+      expect(out.kept).toEqual([`${id}.damage`, `${id}.hp`]);
+      expect(out.changed).toBe(false);
+      const r = await reverify({ ...bundle, balance: stored }, {});
+      expect(r.ok).toBe(true);
+      expect(r.notes).toContain(`${id}: kept as published: damage x0.18, hp x0.8 (the new measurement, at numbers at least as hard, is the record).`);
+    });
+    it("takes a fresh search that is easier", async () => {
+      next.report = report({ balance: { [`${id}.hp`]: 0.6, "spark.damage": 0.5 } });
+      const out = await rebalanceBundle({ ...bundle, balance: { [`${id}.hp`]: 1.4, [`${id}.damage`]: 1.3, "spark.damage": 0.7 } });
+      expect(out.bundle.balance).toEqual({ [`${id}.hp`]: 0.6, "spark.damage": 0.5 });
+      expect(out.kept).toEqual([]);
+      expect(out.changed).toBe(true);
+    });
+    it("takes the easier of the two per number (mixed), with the creator's bias divided out and put back", async () => {
+      next.report = report({ balance: { [`${id}.hp`]: 1.81, [`${id}.damage`]: 0.46 } });
+      const plain = await rebalanceBundle({ ...bundle, balance: { [`${id}.hp`]: 1.5 } });
+      expect(plain.bundle.balance).toEqual({ [`${id}.hp`]: 1.5, [`${id}.damage`]: 0.46 });
+      expect(plain.kept).toEqual([`${id}.hp`]);
+      // Published hp x1.2 is x1.5 with the creator's x0.8 in it: x1.5 is kept against x1.81, and the bias goes back on.
+      const biased = await rebalanceBundle({ ...bundle, balance: { [`${id}.hp`]: 1.2, [`bias.${id}.hp`]: 0.8 } });
+      expect(biased.bundle.balance).toEqual({ [`${id}.hp`]: 1.2, [`${id}.damage`]: 0.46, [`bias.${id}.hp`]: 0.8 });
+    });
+    it("takes the fresh, harder numbers when a harder difficulty was asked for", async () => {
+      next.report = report({ balance: { [`${id}.hp`]: 1.2, [`${id}.damage`]: 0.4 } });
+      const out = await rebalanceBundle({ ...bundle, spec: { ...spec, meta: { ...spec.meta, difficulty: "standard" } }, balance: { [`${id}.hp`]: 0.8, [`${id}.damage`]: 0.18 } }, { difficulty: "tough" });
+      expect(out.bundle.balance).toEqual({ [`${id}.hp`]: 1.2, [`${id}.damage`]: 0.4 });
+      expect(out.kept).toEqual([]);
+      // An easier difficulty asked for still never ships harder numbers.
+      const easier = await rebalanceBundle({ ...bundle, spec: { ...spec, meta: { ...spec.meta, difficulty: "standard" } }, balance: { [`${id}.hp`]: 0.8 } }, { difficulty: "relaxed" });
+      expect(easier.bundle.balance[`${id}.hp`]).toBe(0.8);
+    });
+  });
+
   it("reverify answers ok:false with the reason instead of throwing", async () => {
     next.spec = undefined;
     next.report = report({ human: human("hard") });
@@ -199,6 +254,38 @@ describe("reverify brings a stored open world forward with the compile settles (
 });
 
 /** reverify with a report computed from the spec and options verification gets. */
+describe("one republish where both rules apply (R1 and the repaired list)", () => {
+  it("a settle changes a group AND the fresh balance is harder: the published number is kept and said, and the group change is named", async () => {
+    const s = parseSpec(structuredClone(Object.values(FIXTURES).find((x) => x.open && (x.factions ?? []).length >= 2)!));
+    const [a, b] = s.factions!;
+    const member = a!.members[0]!;
+    b!.members = [...b!.members, member];
+    const boss = s.bosses[0]!.id;
+    const published = { [`${boss}.hp`]: 0.8 };
+    const both = (x: GameSpec) => x.factions!.filter((f) => f.members.includes(member)).length > 1;
+    next.reportOf = (x) => report({
+      human: undefined,
+      balance: { [`${boss}.hp`]: 1.2 },
+      playtests: [{ outcome: "won", questsDone: x.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]],
+      issues: both(x) ? [{ code: "open.faction_shared_member", severity: "error" as const, path: "factions[1].members[0]", message: "x" }] : [],
+    });
+    let re;
+    try {
+      re = await reverify({ ...bundle, spec: s, balance: published }, {});
+    } finally {
+      next.reportOf = undefined;
+    }
+    expect(re.ok).toBe(true);
+    // R1: the published number stays, and the notes say so.
+    expect(re.bundle!.balance[`${boss}.hp`]).toBe(0.8);
+    expect(re.notes.some((n) => n.startsWith(`${boss}: kept as published: hp x0.8`))).toBe(true);
+    // The settle's change is in the game returned and has its own line; never "nothing a player sees changed".
+    expect(both(re.bundle!.spec)).toBe(false);
+    expect(re.repaired?.some((l) => / no longer fight for /.test(l))).toBe(true);
+    expect(re.repaired?.join(" ")).not.toMatch(/nothing a player sees changed/);
+  });
+});
+
 async function reverifyWith(s: GameSpec, reportOf: NonNullable<typeof next.reportOf>) {
   next.reportOf = reportOf;
   try {

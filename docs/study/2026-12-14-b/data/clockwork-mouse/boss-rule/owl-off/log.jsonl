@@ -1,0 +1,1071 @@
+{"wall":2778,"kind":"console-warning","text":"[.WebGL-0x3e3c03c38c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":3129,"kind":"beat","beat":"page","note":"gen_engine player","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":7.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":3471,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":0}
+{"wall":4318,"kind":"console-warning","text":"[.WebGL-0x3e3c03c38c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4406,"kind":"console-warning","text":"[.WebGL-0x3e3c03c38c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4460,"kind":"console-warning","text":"[.WebGL-0x3e3c03c38c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":4512,"kind":"side","source":"player","game":{"move_up":["ArrowUp"],"move_down":["ArrowDown"],"move_left":["ArrowLeft"],"move_right":["ArrowRight"],"jump":["KeyZ"],"attack":["KeyA","Mouse0"],"secondary":["KeyS","Mouse2"],"special":["KeyD","KeyQ"],"dash":["KeyX","ShiftRight"]},"changed":{"KeyW":"ArrowUp","KeyS":"ArrowDown","KeyA":"ArrowLeft","KeyD":"ArrowRight","Space":"KeyZ","KeyJ":"KeyA","KeyK":"KeyS","KeyL":"KeyD","KeyQ":"KeyD","ShiftLeft":"KeyX","ShiftRight":"KeyX","@exit":"KeyE","@handbrake":"KeyX","@horn":"KeyZ"}}
+{"wall":7360,"kind":"dom","finding":{"kind":"truncated","key":"trunc|p.gx-title-syn \"You are Whit, a tiny clockwork mouse who wants to see ","what":"p.gx-title-syn \"You are Whit, a tiny clockwork mouse who wants to see the to\" is cut short with an ellipsis (603x115 in 603x92)","rect":{"x":338,"y":519,"w":603,"h":92}},"shot":"002-title.png","tick":122}
+{"wall":7683,"kind":"beat","beat":"title","note":"Tick Tock Climb | Wall jump and dash up a giant clock, then knock down the Brass Owl at the top. | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | Press | Enter | to begin","shot":"002-title.png","tick":122,"sim":2,"mode":"title","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":25.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":9828,"kind":"beat","beat":"intro_1","note":"Start in Clock Base. Talk to Old Tinker at Tinker's Nook. | Press | Enter | to continue | Skip | Esc","shot":"003-intro_1.png","tick":247,"sim":4.1,"mode":"intro","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":29,"renderer":"2d","guide":null,"stage":""}
+{"wall":12096,"kind":"beat","beat":"intro_2","note":"Every pendulum and weight moves to the clock's tick, so watch the rhythm. | Press | Enter | to start | Skip | Esc","shot":"004-intro_2.png","tick":373,"sim":6.2,"mode":"intro","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":21.1,"renderer":"2d","guide":null,"stage":""}
+{"wall":14966,"kind":"beat","beat":"briefing","note":"Old Tinker | 80 m | 0/3 | CLIMB TO THE CLOCK FACE | Talk to Old Tinker in Clock Base. | FIND 3 BRASS COGS | Collect 3 Brass Cogs in Clock Base (0 of 3). | 0/3 | H | Use | Arrows | to run and | Z | to jump. Hold | Z | to jump higher. | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | FIRST | Talk to Old Tinker in Clock Base. | Enter | close · | H | what now? | X","shot":"005-briefing.png","tick":506,"sim":8.4,"mode":"playing","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":18.8,"renderer":"2d","guide":{"text":"Talk to Old Tinker in Clock Base.","how":"","why":"","target":{"area":"clock_base","x":81.5,"y":11.25,"label":"Old Tinker","entity":5}},"stage":"climb_the_clock#0 0/1, find_cogs#0 0/3"}
+{"wall":17408,"kind":"beat","beat":"first_play","note":"Talk to Old Tinker in Clock Base.","shot":"006-first_play.png","tick":650,"sim":10.8,"mode":"playing","area":"clock_base","pos":[3.5,28],"hp":"54/54","fps":13.8,"renderer":"2d","guide":{"text":"Talk to Old Tinker in Clock Base.","how":"","why":"","target":{"area":"clock_base","x":81.5,"y":11.25,"label":"Old Tinker","entity":5}},"stage":"climb_the_clock#0 0/1, find_cogs#0 0/3"}
+{"wall":17580,"kind":"state","file":"/home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json","shape":"study","label":"brass_owl appears","quest":"","stage":0,"loaded":{"seed":651536832,"tick":19169,"area":"clock_face"}}
+{"wall":17641,"kind":"injected","what":"start from state /home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json: loaded \"brass_owl appears\" (play, tick 19169, clock_face)","tick":746}
+{"wall":18010,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19193}
+{"wall":18015,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":19193}
+{"wall":19770,"kind":"beat","beat":"state_boss-brass_owl","note":"loaded \"brass_owl appears\" (play, tick 19169, clock_face)","shot":"007-state_boss-brass_owl.png","tick":19195,"sim":319.9,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":18.2,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":19850,"kind":"event","tick":201,"t":"dialogue","state":"open","id":"intro"}
+{"wall":19851,"kind":"event","tick":450,"t":"quest","quest":"climb_the_clock","state":"started","text":"Talk to Old Tinker in Clock Base."}
+{"wall":19851,"kind":"event","tick":450,"t":"quest","quest":"find_cogs","state":"started","text":"Collect 3 Brass Cogs in Clock Base (0 of 3)."}
+{"wall":19851,"kind":"event","tick":450,"t":"banner","text":"Clock Base","sub":"Clock Base: Tick Beetles patrol here. Stomp them."}
+{"wall":19851,"kind":"event","tick":450,"t":"hint","about":"move","text":"Use {move} to run and {jump} to jump. Hold {jump} to jump higher."}
+{"wall":19851,"kind":"event","tick":750,"t":"hint","about":"wall_jump","text":"Jump into a wall to slide down it, then press {jump} to kick off it."}
+{"wall":19851,"kind":"event","tick":19204,"t":"toast","text":"The clock chimes."}
+{"wall":21666,"kind":"beat","beat":"quest_started","note":"climb_the_clock: Talk to Old Tinker in Clock Base.","shot":"008-quest_started.png","tick":19291,"sim":321.5,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":15.6,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.62500000000009,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":22836,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":23897,"kind":"beat","beat":"quest_started","note":"find_cogs: Collect 3 Brass Cogs in Clock Base (0 of 3).","shot":"009-quest_started.png","tick":19379,"sim":323,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":12,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":81.89000000000016,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":26724,"kind":"beat","beat":"what_now","note":"the Brass Owl | 25 m | 35/3 | CLIMB TO THE CLOCK FACE | Defeat the Brass Owl in the Clock Face. | H | Jump into a wall to slide down it, then press | Z | to kick off it. | Brass Owl | Keeper of the Clock Face | X | What now? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | NEXT | Defeat the Brass Owl in the Clock Face. | KEYBOARD AND MOUSE | Move | Arrows | Jump | Z | Coil Spring | A | LMB | Dash | X | Right Shift | Interact | E | Pause | Esc | Back to the game","shot":"010-what_now.png","tick":19505,"sim":325.1,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":27.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":30198,"kind":"beat","beat":"pause_menu","note":"the Brass Owl | 25 m | 35/3 | CLIMB TO THE CLOCK FACE | Defeat the Brass Owl in the Clock Face. | H | Jump into a wall to slide down it, then press | Z | to kick off it. | Brass Owl | Keeper of the Clock Face | X | Paused | Esc | resume | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | NEXT | Defeat the Brass Owl in the Clock Face. | Resume | Restart | MUSIC | 80 | EFFECTS | 80 | Controls | (change keys and buttons) | KEYBOARD AND MOUSE | Move | Arrows | Jump | Z | Coil Spring | A | LMB | Dash | X | Right Shift | Interact | E | Pause | Esc","shot":"011-pause_menu.png","tick":19545,"sim":325.8,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":19.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":31527,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":31527,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":31527,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":31528,"kind":"event","tick":19368,"t":"shoot","id":229,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":31528,"kind":"event","tick":19368,"t":"shoot","id":230,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":31528,"kind":"event","tick":19428,"t":"tell","id":228,"pattern":"charge","x":80.21000000000032,"y":19.66}
+{"wall":31528,"kind":"event","tick":19588,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":31528,"kind":"event","tick":19588,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":31528,"kind":"event","tick":19588,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":31528,"kind":"event","tick":19608,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":32191,"kind":"event","tick":19654,"t":"shoot","id":231,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":32191,"kind":"event","tick":19654,"t":"shoot","id":232,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":33539,"kind":"event","tick":19714,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":35941,"kind":"event","tick":19872,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":35941,"kind":"event","tick":19872,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":35941,"kind":"event","tick":19872,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":36578,"kind":"event","tick":19895,"t":"shoot","id":233,"variant":"coil_spring","x":74.29444444444468,"y":18.175,"dir":0}
+{"wall":36616,"kind":"evade","foe":"brass_owl","shape":"circle","at":[77.12,20.44],"to":{"x":-0.96207877265778,"y":-0.2727717639369948},"tick":19926}
+{"wall":37171,"kind":"event","tick":19941,"t":"shoot","id":234,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":37171,"kind":"event","tick":19941,"t":"shoot","id":235,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":37848,"kind":"event","tick":19970,"t":"shoot","id":236,"variant":"coil_spring","x":74.22500000000026,"y":18.175,"dir":0}
+{"wall":38748,"kind":"event","tick":20004,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":38748,"kind":"event","tick":20011,"t":"shoot","id":237,"variant":"coil_spring","x":77.80000000000035,"y":20.175,"dir":0}
+{"wall":38748,"kind":"event","tick":20019,"t":"player_hurt","dmg":4,"x":78.10000000000036,"y":20.25,"hpAfter":50,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.97,"anim":"tell","animT":12,"tels":["line"]}]}
+{"wall":39451,"kind":"event","tick":20058,"t":"shoot","id":238,"variant":"coil_spring","x":79.40833333333372,"y":21.175,"dir":0}
+{"wall":40170,"kind":"event","tick":20100,"t":"shoot","id":239,"variant":"coil_spring","x":81.78452380952429,"y":21.175,"dir":3.141592653589793}
+{"wall":40170,"kind":"event","tick":20108,"t":"player_hurt","dmg":4,"x":81.48452380952428,"y":21.25,"hpAfter":46,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.68,"anim":"stun","animT":33,"tels":[]}]}
+{"wall":40170,"kind":"event","tick":20131,"t":"toast","text":"The clock chimes."}
+{"wall":40847,"kind":"event","tick":20142,"t":"shoot","id":240,"variant":"coil_spring","x":80.98452380952428,"y":21.175,"dir":3.141592653589793}
+{"wall":41560,"kind":"event","tick":20177,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":42,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":50,"tels":[]}]}
+{"wall":41560,"kind":"event","tick":20191,"t":"shoot","id":241,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":41560,"kind":"event","tick":20192,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":41560,"kind":"event","tick":20192,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":41560,"kind":"event","tick":20192,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":42298,"kind":"event","tick":20226,"t":"shoot","id":242,"variant":"coil_spring","x":80.10952380952388,"y":21.175,"dir":3.141592653589793}
+{"wall":42298,"kind":"event","tick":20246,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":38,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":51,"tels":["circle","line","line"]}]}
+{"wall":42330,"kind":"evade","foe":"brass_owl","shape":"circle","at":[78.35,21.83],"to":{"x":-0.9182281468829705,"y":0.39605185300900436},"tick":20262}
+{"wall":42906,"kind":"event","tick":20267,"t":"shoot","id":243,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":42906,"kind":"event","tick":20267,"t":"shoot","id":244,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":43538,"kind":"event","tick":20305,"t":"shoot","id":245,"variant":"coil_spring","x":76.26388888888881,"y":18.175,"dir":0}
+{"wall":43538,"kind":"event","tick":20324,"t":"player_hurt","dmg":4,"x":78.14722222222221,"y":19.690000000000005,"hpAfter":34,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":2.27,"anim":"move","animT":53,"tels":[]}]}
+{"wall":44391,"kind":"event","tick":20336,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":44392,"kind":"event","tick":20347,"t":"shoot","id":246,"variant":"coil_spring","x":78.53333333333333,"y":20.175,"dir":0}
+{"wall":45159,"kind":"event","tick":20393,"t":"shoot","id":247,"variant":"brass_owl","x":80.3724769716011,"y":20.948280939842018,"dir":1.1619473329095604}
+{"wall":45159,"kind":"event","tick":20397,"t":"shoot","id":248,"variant":"brass_owl","x":80.3724769716011,"y":20.948280939842018,"dir":1.1619473329095604}
+{"wall":45159,"kind":"event","tick":20399,"t":"shoot","id":249,"variant":"coil_spring","x":81.66507936507949,"y":21.175,"dir":3.141592653589793}
+{"wall":45159,"kind":"event","tick":20404,"t":"shoot","id":250,"variant":"brass_owl","x":80.3724769716011,"y":20.948280939842018,"dir":1.1619473329095604}
+{"wall":45159,"kind":"event","tick":20406,"t":"player_hurt","dmg":4,"x":81.51507936507949,"y":21.25,"hpAfter":30,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"projectile","d":0.84,"anim":"idle","animT":6,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.2,"anim":"idle","animT":2,"tels":[]},{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"move","animT":1,"tels":[]}]}
+{"wall":45916,"kind":"event","tick":20442,"t":"shoot","id":251,"variant":"coil_spring","x":81.01507936507949,"y":21.175,"dir":3.141592653589793}
+{"wall":45916,"kind":"event","tick":20473,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":45916,"kind":"event","tick":20475,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":26,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":2,"tels":["line"]}]}
+{"wall":46620,"kind":"event","tick":20489,"t":"shoot","id":252,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":47387,"kind":"event","tick":20530,"t":"shoot","id":253,"variant":"coil_spring","x":81.00952380952391,"y":21.175,"dir":3.141592653589793}
+{"wall":47387,"kind":"event","tick":20544,"t":"player_hurt","dmg":3,"x":79.80952380952387,"y":21.25,"hpAfter":23,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.46,"anim":"dash","animT":8,"tels":[]}]}
+{"wall":48099,"kind":"event","tick":20576,"t":"shoot","id":254,"variant":"coil_spring","x":80.15952380952386,"y":21.175,"dir":0}
+{"wall":48847,"kind":"event","tick":20618,"t":"shoot","id":255,"variant":"coil_spring","x":84.11904761904778,"y":21.175,"dir":0}
+{"wall":48847,"kind":"event","tick":20635,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":51330,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"012-boss_phase.png","tick":20655,"sim":344.3,"mode":"playing","area":"clock_face","pos":[86.4,22],"hp":"23/54","fps":30.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":90.2,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":52102,"kind":"event","tick":20756,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":52102,"kind":"event","tick":20800,"t":"shoot","id":256,"variant":"coil_spring","x":86.94523809523832,"y":21.175,"dir":0}
+{"wall":52102,"kind":"event","tick":20810,"t":"player_hurt","dmg":4,"x":87.47857142857167,"y":21.25,"hpAfter":19,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":1.67,"anim":"cast","animT":51,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":52102,"kind":"spikes","tick":20819,"t":"attack","id":228,"weapon":"brass_owl","x":89.1500000000001,"y":22,"dir":0,"combo":0}
+{"wall":52882,"kind":"event","tick":20848,"t":"shoot","id":277,"variant":"coil_spring","x":88.07142857142883,"y":21.175,"dir":0}
+{"wall":53539,"kind":"event","tick":20893,"t":"shoot","id":278,"variant":"coil_spring","x":91.13095238095275,"y":21.175,"dir":3.141592653589793}
+{"wall":53539,"kind":"event","tick":20914,"t":"player_hurt","dmg":4,"x":88.94761904761934,"y":21.25,"hpAfter":15,"bossHp":"358/630","near":[{"ref":"brass_owl","kind":"boss","d":1.65,"anim":"move","animT":52,"tels":[]}]}
+{"wall":54147,"kind":"event","tick":20927,"t":"tell","id":228,"pattern":"summon","x":79.5850000000003,"y":18.55}
+{"wall":54147,"kind":"event","tick":20927,"t":"tell","id":228,"pattern":"summon","x":77.78500000000031,"y":17.55}
+{"wall":54147,"kind":"event","tick":20934,"t":"shoot","id":279,"variant":"coil_spring","x":88.62261904761934,"y":21.175,"dir":3.141592653589793}
+{"wall":54937,"kind":"event","tick":20969,"t":"shoot","id":280,"variant":"coil_spring","x":86.92976190476213,"y":21.175,"dir":0}
+{"wall":54937,"kind":"event","tick":20986,"t":"player_hurt","dmg":4,"x":88.51309523809552,"y":21.25,"hpAfter":11,"bossHp":"326/630","near":[{"ref":"brass_owl","kind":"boss","d":1.43,"anim":"cast","animT":53,"tels":["circle","circle"]}]}
+{"wall":54937,"kind":"summon","tick":20993,"t":"attack","id":228,"weapon":"brass_owl","x":87.0850000000003,"y":19.66,"dir":0,"combo":0}
+{"wall":55522,"kind":"event","tick":21017,"t":"shoot","id":283,"variant":"coil_spring","x":88.24642857142885,"y":21.175,"dir":3.141592653589793}
+{"wall":56218,"kind":"event","tick":21051,"t":"shoot","id":284,"variant":"coil_spring","x":85.63690476190499,"y":21.175,"dir":3.141592653589793}
+{"wall":56220,"kind":"event","tick":21058,"t":"player_hurt","dmg":4,"x":85.55357142857166,"y":21.25,"hpAfter":7,"bossHp":"294/630","near":[{"ref":"brass_owl","kind":"boss","d":0.53,"anim":"move","animT":58,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":5.8,"anim":"move","animT":27,"tels":[]}]}
+{"wall":56220,"kind":"event","tick":21065,"t":"tell","id":228,"pattern":"laser_sweep","x":87.1200000000005,"y":20.02}
+{"wall":58052,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":59289,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"013-periodic.png","tick":21124,"sim":352.1,"mode":"playing","area":"clock_face","pos":[81.9,22],"hp":"7/54","fps":33.4,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":85.02000000000051,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":59378,"kind":"event","tick":21094,"t":"shoot","id":285,"variant":"coil_spring","x":84.9607142857145,"y":21.175,"dir":3.141592653589793}
+{"wall":59378,"kind":"event","tick":21123,"t":"shoot","id":286,"variant":"beam","x":87.1200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21123,"t":"shoot","id":287,"variant":"beam","x":87.6200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21123,"t":"shoot","id":288,"variant":"beam","x":88.1200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21124,"t":"shoot","id":289,"variant":"beam","x":88.6200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21124,"t":"shoot","id":290,"variant":"beam","x":89.1200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21124,"t":"shoot","id":291,"variant":"beam","x":89.6200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21125,"t":"shoot","id":292,"variant":"beam","x":90.1200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21125,"t":"shoot","id":293,"variant":"beam","x":90.6200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21126,"t":"shoot","id":294,"variant":"beam","x":91.1200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21126,"t":"shoot","id":295,"variant":"beam","x":91.6200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21126,"t":"shoot","id":296,"variant":"beam","x":92.1200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21127,"t":"shoot","id":297,"variant":"beam","x":92.6200000000005,"y":20.02,"dir":0}
+{"wall":59378,"kind":"event","tick":21146,"t":"tell","id":282,"pattern":"swoop","x":78.8947900531945,"y":18.44586197104832}
+{"wall":59378,"kind":"event","tick":21150,"t":"tell","id":281,"pattern":"swoop","x":79.62568314145553,"y":18.3334853644189}
+{"wall":59378,"kind":"event","tick":21157,"t":"toast","text":"The clock chimes."}
+{"wall":59378,"kind":"event","tick":21180,"t":"player_hurt","dmg":4,"x":81.86785714285726,"y":21.25,"hpAfter":3,"bossHp":"278/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"move","animT":40,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":4,"anim":"tell","animT":30,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":4.37,"anim":"tell","animT":34,"tels":["line"]}]}
+{"wall":59378,"kind":"swoop","tick":21188,"t":"attack","id":282,"weapon":"brass_moth","x":78.8947900531945,"y":18.44586197104832,"dir":0.7561658726332466,"combo":0}
+{"wall":59378,"kind":"swoop","tick":21192,"t":"attack","id":281,"weapon":"brass_moth","x":79.62568314145553,"y":18.3334853644189,"dir":0.9153805370811479,"combo":0}
+{"wall":59378,"kind":"event","tick":21205,"t":"tell","id":228,"pattern":"summon","x":90.45500000000071,"y":18.55}
+{"wall":59378,"kind":"event","tick":21205,"t":"tell","id":228,"pattern":"summon","x":75.45500000000071,"y":15.55}
+{"wall":59378,"kind":"event","tick":21246,"t":"player_hurt","dmg":4,"x":81.65119047619059,"y":21.25,"hpAfter":0,"bossHp":"278/630","near":[{"ref":"brass_moth","kind":"enemy","d":0.76,"anim":"idle","animT":27,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":0.89,"anim":"idle","animT":28,"tels":[]},{"ref":"brass_owl","kind":"boss","d":1.3,"anim":"cast","animT":41,"tels":["circle","circle"]}]}
+{"wall":59378,"kind":"player","tick":21246,"t":"death","id":1,"ref":"player","x":81.65119047619059,"y":21.25}
+{"wall":61080,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"014-death.png","tick":21256,"sim":354.3,"mode":"dead","area":"clock_face","pos":[81.7,22],"hp":"0/54","fps":26.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.95500000000071,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":63257,"kind":"event","tick":21394,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":63257,"kind":"event","tick":21394,"t":"respawn","x":35,"y":22}
+{"wall":63282,"kind":"trip","from":{"x":52.6,"y":22},"to":{"x":79.8,"y":19.7},"label":"the Brass Owl","routeTiles":27,"how":"on foot","sim":31.5,"rodeSec":0,"footSec":4.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21475}
+{"wall":75826,"kind":"event","tick":22216,"t":"toast","text":"The clock chimes."}
+{"wall":78261,"kind":"event","tick":22347,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":78261,"kind":"event","tick":22347,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":78261,"kind":"event","tick":22364,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":79618,"kind":"beat","beat":"boss_brass_owl","note":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!","shot":"015-boss_brass_owl.png","tick":22376,"sim":372.9,"mode":"playing","area":"clock_face","pos":[56.7,22],"hp":"54/54","fps":35.2,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":80186,"kind":"event","tick":22480,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":80186,"kind":"event","tick":22480,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":80186,"kind":"event","tick":22480,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":81346,"kind":"event","tick":22546,"t":"shoot","id":298,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":81346,"kind":"event","tick":22546,"t":"shoot","id":299,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":82559,"kind":"event","tick":22606,"t":"tell","id":228,"pattern":"charge","x":80.21000000000032,"y":19.66}
+{"wall":85272,"kind":"event","tick":22766,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":85826,"kind":"event","tick":22820,"t":"shoot","id":300,"variant":"brass_owl","x":78.36280209008272,"y":19.747544835357534,"dir":3.0791983060317576}
+{"wall":85826,"kind":"event","tick":22824,"t":"shoot","id":301,"variant":"brass_owl","x":78.36280209008272,"y":19.747544835357534,"dir":3.0791983060317576}
+{"wall":86466,"kind":"event","tick":22828,"t":"shoot","id":302,"variant":"brass_owl","x":78.36280209008272,"y":19.747544835357534,"dir":3.0791983060317576}
+{"wall":86509,"kind":"boss-touch","boss":"brass_owl","result":"the boss was not in sight within 8 s of its intro","hpBefore":54,"hpAfter":54,"damage":0,"hits":0,"sinceIntro":8.62,"touchedAt":null,"bossPhase":"2 of 3","bossHp":"630/630","bossTells":0,"tick":22864,"sim":381.1}
+{"wall":88010,"kind":"beat","beat":"boss_touch_brass_owl","note":"the boss was not in sight within 8 s of its intro: health 54 -> 54, 0 hit(s) for 0 while touching, 8.62 s after the intro","shot":"016-boss_touch_brass_owl.png","tick":22866,"sim":381.1,"mode":"playing","area":"clock_face","pos":[59.7,22],"hp":"54/54","fps":36.9,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":89153,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":90368,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"017-periodic.png","tick":22954,"sim":382.6,"mode":"playing","area":"clock_face","pos":[60.3,22],"hp":"54/54","fps":20.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":90419,"kind":"event","tick":22888,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":90419,"kind":"event","tick":22888,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":90419,"kind":"event","tick":22888,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":90419,"kind":"event","tick":22954,"t":"shoot","id":303,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":90419,"kind":"event","tick":22954,"t":"shoot","id":304,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":90419,"kind":"event","tick":22956,"t":"player_hurt","dmg":3,"x":60.25952380952377,"y":21.25,"hpAfter":51,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"projectile","d":1.37,"anim":"idle","animT":132,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.8,"anim":"idle","animT":128,"tels":[]}]}
+{"wall":90419,"kind":"event","tick":23020,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":90419,"kind":"event","tick":23074,"t":"shoot","id":305,"variant":"brass_owl","x":78.36464061076266,"y":19.77262589480952,"dir":3.061288497280636}
+{"wall":90419,"kind":"event","tick":23078,"t":"shoot","id":306,"variant":"brass_owl","x":78.36464061076266,"y":19.77262589480952,"dir":3.061288497280636}
+{"wall":90419,"kind":"event","tick":23082,"t":"shoot","id":307,"variant":"brass_owl","x":78.36464061076266,"y":19.77262589480952,"dir":3.061288497280636}
+{"wall":90446,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":26.9,"rodeSec":0,"footSec":14.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23088}
+{"wall":91086,"kind":"event","tick":23122,"t":"toast","text":"The clock chimes."}
+{"wall":91679,"kind":"event","tick":23142,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":91679,"kind":"event","tick":23153,"t":"player_hurt","dmg":3,"x":67.65,"y":21.25,"hpAfter":48,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"projectile","d":1.58,"anim":"idle","animT":75,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.97,"anim":"idle","animT":71,"tels":[]}]}
+{"wall":92285,"kind":"evade","foe":"brass_owl","shape":"line","at":[67.65,22],"to":{"x":1.2246467991473532e-16,"y":1},"tick":23198}
+{"wall":94184,"kind":"event","tick":23281,"t":"shoot","id":308,"variant":"coil_spring","x":77.11944444444477,"y":18.265000000000004,"dir":0}
+{"wall":94184,"kind":"event","tick":23294,"t":"player_hurt","dmg":4,"x":78.21944444444482,"y":19.940000000000005,"hpAfter":44,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":2.05,"anim":"move","animT":44,"tels":[]}]}
+{"wall":94848,"kind":"event","tick":23315,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":94848,"kind":"event","tick":23322,"t":"shoot","id":309,"variant":"coil_spring","x":78.56944444444481,"y":20.175,"dir":0}
+{"wall":95525,"kind":"event","tick":23361,"t":"shoot","id":310,"variant":"coil_spring","x":80.87896825396871,"y":21.175,"dir":3.141592653589793}
+{"wall":95526,"kind":"event","tick":23366,"t":"player_hurt","dmg":4,"x":81.08452380952427,"y":21.25,"hpAfter":40,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.28,"anim":"tell","animT":45,"tels":["line"]}]}
+{"wall":95526,"kind":"event","tick":23381,"t":"shoot","id":311,"variant":"brass_owl","x":80.71957850747876,"y":20.74043698787081,"dir":0.878123665452038}
+{"wall":95526,"kind":"event","tick":23385,"t":"shoot","id":312,"variant":"brass_owl","x":80.71957850747876,"y":20.74043698787081,"dir":0.878123665452038}
+{"wall":95526,"kind":"event","tick":23389,"t":"shoot","id":313,"variant":"brass_owl","x":80.71957850747876,"y":20.74043698787081,"dir":0.878123665452038}
+{"wall":96246,"kind":"event","tick":23404,"t":"shoot","id":314,"variant":"coil_spring","x":80.330555555556,"y":21.175,"dir":3.141592653589793}
+{"wall":96247,"kind":"event","tick":23435,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":36,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":42,"tels":[]}]}
+{"wall":97016,"kind":"event","tick":23449,"t":"shoot","id":315,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":97016,"kind":"event","tick":23458,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":97016,"kind":"event","tick":23458,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":97016,"kind":"event","tick":23458,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":97774,"kind":"event","tick":23492,"t":"shoot","id":316,"variant":"coil_spring","x":81.30952380952392,"y":21.175,"dir":3.141592653589793}
+{"wall":97774,"kind":"event","tick":23504,"t":"player_hurt","dmg":4,"x":80.40952380952389,"y":21.25,"hpAfter":32,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":0.61,"anim":"tell","animT":43,"tels":["circle","line","line"]}]}
+{"wall":97815,"kind":"evade","foe":"brass_owl","shape":"circle","at":[80.63,22],"to":{"x":0.7184018658557432,"y":0.6956283196758072},"tick":23529}
+{"wall":98387,"kind":"event","tick":23533,"t":"shoot","id":317,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":98388,"kind":"event","tick":23533,"t":"shoot","id":318,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":99138,"kind":"event","tick":23575,"t":"shoot","id":319,"variant":"coil_spring","x":83.60674603174621,"y":20.243937499999998,"dir":3.141592653589793}
+{"wall":99138,"kind":"event","tick":23596,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":99138,"kind":"event","tick":23596,"t":"player_hurt","dmg":4,"x":81.40674603174614,"y":21.25,"hpAfter":28,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.61,"anim":"tell","animT":0,"tels":["line"]}]}
+{"wall":99848,"kind":"event","tick":23620,"t":"shoot","id":320,"variant":"coil_spring","x":81.05674603174614,"y":21.175,"dir":3.141592653589793}
+{"wall":100485,"kind":"event","tick":23659,"t":"shoot","id":321,"variant":"brass_owl","x":80.1152530568573,"y":21.029941100678734,"dir":1.3500829665601823}
+{"wall":100485,"kind":"event","tick":23661,"t":"shoot","id":322,"variant":"coil_spring","x":78.83333333333333,"y":21.175,"dir":0}
+{"wall":100485,"kind":"event","tick":23666,"t":"shoot","id":323,"variant":"brass_owl","x":80.1152530568573,"y":21.029941100678734,"dir":1.3500829665601823}
+{"wall":100485,"kind":"event","tick":23668,"t":"player_hurt","dmg":4,"x":78.91666666666666,"y":21.25,"hpAfter":24,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":0.88,"anim":"attack","animT":60,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.35,"anim":"idle","animT":2,"tels":[]}]}
+{"wall":100485,"kind":"event","tick":23676,"t":"shoot","id":324,"variant":"brass_owl","x":80.1152530568573,"y":21.029941100678734,"dir":1.3500829665601823}
+{"wall":101159,"kind":"event","tick":23700,"t":"shoot","id":325,"variant":"coil_spring","x":79.25555555555555,"y":21.175,"dir":0}
+{"wall":101846,"kind":"event","tick":23739,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":101846,"kind":"event","tick":23740,"t":"shoot","id":326,"variant":"coil_spring","x":81.79841269841278,"y":21.175,"dir":3.141592653589793}
+{"wall":101846,"kind":"event","tick":23749,"t":"player_hurt","dmg":4,"x":81.41507936507944,"y":21.25,"hpAfter":20,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":1.62,"anim":"tell","animT":7,"tels":["line"]}]}
+{"wall":102509,"kind":"event","tick":23781,"t":"shoot","id":327,"variant":"coil_spring","x":81.07619047619055,"y":21.175,"dir":3.141592653589793}
+{"wall":103190,"kind":"event","tick":23821,"t":"shoot","id":328,"variant":"coil_spring","x":78.91666666666666,"y":21.175,"dir":0}
+{"wall":103860,"kind":"event","tick":23862,"t":"shoot","id":329,"variant":"coil_spring","x":82.72619047619057,"y":21.175,"dir":0}
+{"wall":104615,"kind":"event","tick":23902,"t":"shoot","id":330,"variant":"coil_spring","x":86.45238095238115,"y":21.175,"dir":0}
+{"wall":104615,"kind":"event","tick":23909,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":106919,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"018-boss_phase.png","tick":23940,"sim":399,"mode":"playing","area":"clock_face","pos":[87.7,22],"hp":"20/54","fps":35.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":90.2,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":107582,"kind":"event","tick":24022,"t":"player_hurt","dmg":4,"x":87.67857142857164,"y":21.25,"hpAfter":16,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"move","animT":22,"tels":[]}]}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":107582,"kind":"event","tick":24036,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":107582,"kind":"event","tick":24074,"t":"shoot","id":331,"variant":"coil_spring","x":88.02857142857164,"y":21.175,"dir":0}
+{"wall":107582,"kind":"event","tick":24091,"t":"player_hurt","dmg":4,"x":89.6785714285717,"y":21.25,"hpAfter":12,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":0.53,"anim":"cast","animT":52,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":107582,"kind":"spikes","tick":24099,"t":"attack","id":228,"weapon":"brass_owl","x":89.1500000000001,"y":22,"dir":0,"combo":0}
+{"wall":108340,"kind":"event","tick":24115,"t":"shoot","id":352,"variant":"coil_spring","x":89.3285714285717,"y":21.175,"dir":3.141592653589793}
+{"wall":108340,"kind":"event","tick":24145,"t":"toast","text":"The clock chimes."}
+{"wall":109016,"kind":"event","tick":24158,"t":"shoot","id":353,"variant":"coil_spring","x":86.50238095238112,"y":21.175,"dir":0}
+{"wall":109016,"kind":"event","tick":24167,"t":"player_hurt","dmg":4,"x":86.65238095238112,"y":21.25,"hpAfter":8,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":1.66,"anim":"move","animT":23,"tels":[]}]}
+{"wall":109691,"kind":"event","tick":24200,"t":"shoot","id":354,"variant":"coil_spring","x":87.0690476190478,"y":21.175,"dir":0}
+{"wall":109691,"kind":"event","tick":24212,"t":"tell","id":228,"pattern":"summon","x":81.3850000000003,"y":18.55}
+{"wall":109691,"kind":"event","tick":24212,"t":"tell","id":228,"pattern":"summon","x":79.5850000000003,"y":18.55}
+{"wall":110487,"kind":"event","tick":24241,"t":"shoot","id":355,"variant":"coil_spring","x":89.37857142857169,"y":21.175,"dir":3.141592653589793}
+{"wall":110487,"kind":"event","tick":24251,"t":"player_hurt","dmg":4,"x":88.77857142857167,"y":21.25,"hpAfter":4,"bossHp":"310/630","near":[{"ref":"brass_owl","kind":"boss","d":1.69,"anim":"cast","animT":36,"tels":["circle","circle"]}]}
+{"wall":110487,"kind":"summon","tick":24275,"t":"attack","id":228,"weapon":"brass_owl","x":87.0850000000003,"y":19.66,"dir":0,"combo":0}
+{"wall":111186,"kind":"event","tick":24289,"t":"shoot","id":358,"variant":"coil_spring","x":88.0246031746034,"y":21.175,"dir":3.141592653589793}
+{"wall":111186,"kind":"event","tick":24320,"t":"player_hurt","dmg":4,"x":85.08174603174616,"y":21.25,"hpAfter":0,"bossHp":"294/630","near":[{"ref":"brass_owl","kind":"boss","d":0.53,"anim":"move","animT":41,"tels":[]},{"ref":"brass_moth","kind":"enemy","d":4.79,"anim":"move","animT":10,"tels":[]}]}
+{"wall":111186,"kind":"player","tick":24320,"t":"death","id":1,"ref":"player","x":85.08174603174616,"y":21.25}
+{"wall":113371,"kind":"event","tick":24372,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":113371,"kind":"event","tick":24372,"t":"respawn","x":35,"y":22}
+{"wall":113395,"kind":"trip","from":{"x":60,"y":22},"to":{"x":79.8,"y":19.7},"label":"the Brass Owl","routeTiles":20,"how":"on foot","sim":22.8,"rodeSec":0,"footSec":2.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24453}
+{"wall":120565,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"019-periodic.png","tick":24785,"sim":413.1,"mode":"playing","area":"clock_face","pos":[42.1,22],"hp":"54/54","fps":37.9,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":125099,"kind":"event","tick":25128,"t":"toast","text":"The clock chimes."}
+{"wall":129992,"kind":"event","tick":25413,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":129992,"kind":"event","tick":25413,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":129992,"kind":"event","tick":25428,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":131950,"kind":"event","tick":25546,"t":"tell","id":228,"pattern":"charge","x":82.27500000000012,"y":19.66}
+{"wall":131988,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":18.5,"rodeSec":0,"footSec":17.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":25561}
+{"wall":134231,"kind":"event","tick":25662,"t":"shoot","id":359,"variant":"coil_spring","x":75.19444444444471,"y":18.175,"dir":0}
+{"wall":134231,"kind":"event","tick":25687,"t":"player_hurt","dmg":4,"x":78.09444444444483,"y":19.690000000000005,"hpAfter":50,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":2.31,"anim":"move","animT":26,"tels":[]}]}
+{"wall":135060,"kind":"event","tick":25707,"t":"shoot","id":360,"variant":"coil_spring","x":78.39444444444484,"y":19.857083333333335,"dir":0}
+{"wall":135060,"kind":"event","tick":25729,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":135060,"kind":"event","tick":25729,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":135060,"kind":"event","tick":25729,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":135841,"kind":"event","tick":25756,"t":"shoot","id":361,"variant":"coil_spring","x":81.80396825396879,"y":21.175,"dir":3.141592653589793}
+{"wall":135841,"kind":"event","tick":25765,"t":"player_hurt","dmg":4,"x":81.42063492063545,"y":21.25,"hpAfter":46,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.62,"anim":"tell","animT":33,"tels":["circle","line","line"]}]}
+{"wall":135877,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.02,22],"to":{"x":0.8358839510215973,"y":0.5489062036673694},"tick":25795}
+{"wall":136482,"kind":"event","tick":25804,"t":"shoot","id":362,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":136485,"kind":"event","tick":25804,"t":"shoot","id":363,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":137149,"kind":"event","tick":25840,"t":"shoot","id":364,"variant":"coil_spring","x":84.40992063492128,"y":19.175,"dir":3.141592653589793}
+{"wall":137149,"kind":"event","tick":25867,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":137882,"kind":"event","tick":25880,"t":"player_hurt","dmg":4,"x":81.51428571428627,"y":21.25,"hpAfter":42,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"tell","animT":13,"tels":["line"]},{"ref":"shockwave","kind":"projectile","d":5.99,"anim":"idle","animT":73,"tels":[]}]}
+{"wall":137882,"kind":"event","tick":25894,"t":"shoot","id":365,"variant":"coil_spring","x":81.33095238095294,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":137916,"kind":"evade","foe":"brass_owl","shape":"line","at":[80.3,22],"to":{"x":0,"y":1},"tick":25917}
+{"wall":139157,"kind":"event","tick":25956,"t":"shoot","id":366,"variant":"coil_spring","x":77.63809523809567,"y":19.377499999999998,"dir":0}
+{"wall":139186,"kind":"trip","from":{"x":65.1,"y":22},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":17,"how":"on foot","sim":7.2,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":true,"tick":25993}
+{"wall":140736,"kind":"event","tick":26048,"t":"player_hurt","dmg":4,"x":87.93928571428653,"y":19.25,"hpAfter":38,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":2.58,"anim":"move","animT":17,"tels":[]}]}
+{"wall":140736,"kind":"event","tick":26062,"t":"shoot","id":367,"variant":"coil_spring","x":88.12261904761986,"y":18.91208333333333,"dir":0}
+{"wall":140736,"kind":"event","tick":26070,"t":"toast","text":"The clock chimes."}
+{"wall":141429,"kind":"event","tick":26094,"t":"shoot","id":368,"variant":"coil_spring","x":89.41428571428659,"y":21.175,"dir":3.141592653589793}
+{"wall":141429,"kind":"event","tick":26102,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.2}
+{"wall":141429,"kind":"event","tick":26102,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.6}
+{"wall":141429,"kind":"event","tick":26102,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.6}
+{"wall":141429,"kind":"event","tick":26120,"t":"player_hurt","dmg":4,"x":86.50595238095315,"y":21.25,"hpAfter":34,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.63,"anim":"tell","animT":18,"tels":["circle","line","line"]}]}
+{"wall":142196,"kind":"event","tick":26139,"t":"shoot","id":369,"variant":"coil_spring","x":86.89206349206427,"y":21.175,"dir":0}
+{"wall":142229,"kind":"evade","foe":"brass_owl","shape":"circle","at":[90.29,22],"to":{"x":0.9375111951587731,"y":0.34795511054153094},"tick":26176}
+{"wall":142745,"kind":"event","tick":26177,"t":"shoot","id":370,"variant":"shockwave","x":87.7350000000002,"y":21.65,"dir":3.141592653589793}
+{"wall":142746,"kind":"event","tick":26177,"t":"shoot","id":371,"variant":"shockwave","x":88.53500000000021,"y":21.65,"dir":0}
+{"wall":143479,"kind":"event","tick":26214,"t":"shoot","id":372,"variant":"coil_spring","x":91.19166666666666,"y":19.05,"dir":3.141592653589793}
+{"wall":143479,"kind":"event","tick":26240,"t":"tell","id":228,"pattern":"aimed_burst","x":86.0700000000004,"y":19.66}
+{"wall":143479,"kind":"event","tick":26245,"t":"player_hurt","dmg":4,"x":87.7626984126983,"y":21.25,"hpAfter":30,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"boss","d":1.69,"anim":"tell","animT":5,"tels":["line"]}]}
+{"wall":144261,"kind":"event","tick":26262,"t":"shoot","id":373,"variant":"coil_spring","x":87.46269841269829,"y":21.074583333333333,"dir":3.141592653589793}
+{"wall":145008,"kind":"event","tick":26303,"t":"shoot","id":374,"variant":"brass_owl","x":86.31630688911939,"y":21.043309203911633,"dir":1.3989046523409971}
+{"wall":145008,"kind":"event","tick":26307,"t":"shoot","id":375,"variant":"brass_owl","x":86.31630688911939,"y":21.043309203911633,"dir":1.3989046523409971}
+{"wall":145008,"kind":"event","tick":26308,"t":"shoot","id":376,"variant":"coil_spring","x":84.56984126984102,"y":21.175,"dir":0}
+{"wall":145008,"kind":"event","tick":26314,"t":"shoot","id":377,"variant":"brass_owl","x":86.31630688911939,"y":21.043309203911633,"dir":1.3989046523409971}
+{"wall":145008,"kind":"event","tick":26317,"t":"player_hurt","dmg":4,"x":85.01984126984104,"y":21.25,"hpAfter":26,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":0.95,"anim":"move","animT":2,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.41,"anim":"idle","animT":3,"tels":[]}]}
+{"wall":145688,"kind":"event","tick":26353,"t":"shoot","id":378,"variant":"coil_spring","x":85.6126984126982,"y":21.175,"dir":0}
+{"wall":145688,"kind":"event","tick":26383,"t":"tell","id":228,"pattern":"slam","x":84.0050000000006,"y":21.2}
+{"wall":145688,"kind":"event","tick":26383,"t":"tell","id":228,"pattern":"slam","x":84.0050000000006,"y":21.6}
+{"wall":145688,"kind":"event","tick":26383,"t":"tell","id":228,"pattern":"slam","x":84.0050000000006,"y":21.6}
+{"wall":146427,"kind":"event","tick":26393,"t":"shoot","id":379,"variant":"coil_spring","x":88.13888888888877,"y":21.175,"dir":3.141592653589793}
+{"wall":146427,"kind":"event","tick":26416,"t":"player_hurt","dmg":4,"x":85.58888888888868,"y":21.25,"hpAfter":22,"bossHp":"422/630","near":[{"ref":"brass_owl","kind":"boss","d":1.58,"anim":"tell","animT":30,"tels":["circle","line","line"]}]}
+{"wall":146457,"kind":"evade","foe":"brass_owl","shape":"circle","at":[85.81,21.74],"to":{"x":0.9582767496210216,"y":0.2858420387832584},"tick":26430}
+{"wall":147066,"kind":"event","tick":26458,"t":"shoot","id":380,"variant":"shockwave","x":83.6050000000006,"y":21.65,"dir":3.141592653589793}
+{"wall":147067,"kind":"event","tick":26458,"t":"shoot","id":381,"variant":"shockwave","x":84.40500000000061,"y":21.65,"dir":0}
+{"wall":147825,"kind":"event","tick":26477,"t":"shoot","id":382,"variant":"coil_spring","x":89.05833333333322,"y":20.622999999999994,"dir":3.141592653589793}
+{"wall":147825,"kind":"event","tick":26488,"t":"player_hurt","dmg":3,"x":87.95833333333317,"y":21.25,"hpAfter":19,"bossHp":"422/630","near":[{"ref":"coil_spring","kind":"projectile","d":2.08,"anim":"idle","animT":12,"tels":[]},{"ref":"brass_owl","kind":"boss","d":5,"anim":"move","animT":29,"tels":[]}]}
+{"wall":147825,"kind":"event","tick":26501,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":149064,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":150368,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"020-boss_phase.png","tick":26514,"sim":441.9,"mode":"playing","area":"clock_face","pos":[88.2,21.7],"hp":"19/54","fps":32.5,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.71000000000073,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":154023,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"021-periodic.png","tick":26697,"sim":444.9,"mode":"playing","area":"clock_face","pos":[85.4,21.8],"hp":"16/54","fps":13.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":81.66000000000084,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":154089,"kind":"event","tick":26622,"t":"tell","id":228,"pattern":"laser_sweep","x":83.76000000000083,"y":21.55}
+{"wall":154089,"kind":"event","tick":26660,"t":"shoot","id":383,"variant":"coil_spring","x":87.49722222222206,"y":21.175,"dir":3.141592653589793}
+{"wall":154089,"kind":"event","tick":26680,"t":"shoot","id":384,"variant":"beam","x":83.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26680,"t":"shoot","id":385,"variant":"beam","x":84.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26680,"t":"shoot","id":386,"variant":"beam","x":84.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26681,"t":"shoot","id":387,"variant":"beam","x":85.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26681,"t":"shoot","id":388,"variant":"beam","x":85.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26681,"t":"shoot","id":389,"variant":"beam","x":86.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26681,"t":"player_hurt","dmg":3,"x":85.20833333333309,"y":21.25,"hpAfter":16,"bossHp":"390/630","near":[{"ref":"beam","kind":"projectile","d":0.18,"anim":"idle","animT":0,"tels":[]},{"ref":"beam","kind":"projectile","d":0.48,"anim":"idle","animT":1,"tels":[]},{"ref":"beam","kind":"projectile","d":0.58,"anim":"idle","animT":0,"tels":[]},{"ref":"beam","kind":"projectile","d":0.96,"anim":"idle","animT":1,"tels":[]}]}
+{"wall":154089,"kind":"event","tick":26688,"t":"shoot","id":390,"variant":"beam","x":86.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26688,"t":"shoot","id":391,"variant":"beam","x":87.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26689,"t":"shoot","id":392,"variant":"beam","x":87.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26689,"t":"shoot","id":393,"variant":"beam","x":88.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26689,"t":"shoot","id":394,"variant":"beam","x":88.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26690,"t":"shoot","id":395,"variant":"beam","x":89.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26690,"t":"shoot","id":396,"variant":"beam","x":89.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26690,"t":"shoot","id":397,"variant":"beam","x":90.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26691,"t":"shoot","id":398,"variant":"beam","x":90.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26691,"t":"shoot","id":399,"variant":"beam","x":91.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26691,"t":"shoot","id":400,"variant":"beam","x":91.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26692,"t":"shoot","id":401,"variant":"beam","x":92.26000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26692,"t":"shoot","id":402,"variant":"beam","x":92.76000000000083,"y":21.55,"dir":0}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":154089,"kind":"event","tick":26764,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":154089,"kind":"spikes","tick":26818,"t":"attack","id":228,"weapon":"brass_owl","x":79.87500000000101,"y":22,"dir":0,"combo":0}
+{"wall":155035,"kind":"event","tick":26843,"t":"shoot","id":423,"variant":"coil_spring","x":84.74722222222198,"y":21.175,"dir":3.141592653589793}
+{"wall":155035,"kind":"event","tick":26870,"t":"player_hurt","dmg":4,"x":81.55833333333297,"y":21.25,"hpAfter":12,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":1.68,"anim":"move","animT":12,"tels":[]}]}
+{"wall":155668,"kind":"event","tick":26899,"t":"shoot","id":424,"variant":"coil_spring","x":81.20833333333297,"y":21.175,"dir":3.141592653589793}
+{"wall":156458,"kind":"event","tick":26926,"t":"tell","id":228,"pattern":"laser_sweep","x":77.77500000000101,"y":20.02}
+{"wall":156458,"kind":"event","tick":26934,"t":"shoot","id":425,"variant":"coil_spring","x":79.58214285714243,"y":21.175,"dir":0}
+{"wall":156458,"kind":"event","tick":26942,"t":"player_hurt","dmg":4,"x":79.88214285714244,"y":21.25,"hpAfter":8,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":0.01,"anim":"tell","animT":13,"tels":["line"]}]}
+{"wall":157259,"kind":"event","tick":26983,"t":"shoot","id":426,"variant":"coil_spring","x":80.50833333333294,"y":21.175,"dir":3.141592653589793}
+{"wall":157259,"kind":"event","tick":26993,"t":"shoot","id":427,"variant":"beam","x":77.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26993,"t":"shoot","id":428,"variant":"beam","x":77.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26993,"t":"shoot","id":429,"variant":"beam","x":76.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26994,"t":"shoot","id":430,"variant":"beam","x":76.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26994,"t":"shoot","id":431,"variant":"beam","x":75.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26994,"t":"shoot","id":432,"variant":"beam","x":75.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26995,"t":"shoot","id":433,"variant":"beam","x":74.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26995,"t":"shoot","id":434,"variant":"beam","x":74.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26996,"t":"shoot","id":435,"variant":"beam","x":73.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26996,"t":"shoot","id":436,"variant":"beam","x":73.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26996,"t":"shoot","id":437,"variant":"beam","x":72.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26997,"t":"shoot","id":438,"variant":"beam","x":72.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26997,"t":"shoot","id":439,"variant":"beam","x":71.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26997,"t":"shoot","id":440,"variant":"beam","x":71.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26998,"t":"shoot","id":441,"variant":"beam","x":70.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26998,"t":"shoot","id":442,"variant":"beam","x":70.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26998,"t":"shoot","id":443,"variant":"beam","x":69.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26999,"t":"shoot","id":444,"variant":"beam","x":69.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":26999,"t":"shoot","id":445,"variant":"beam","x":68.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27000,"t":"shoot","id":446,"variant":"beam","x":68.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27000,"t":"shoot","id":447,"variant":"beam","x":67.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27000,"t":"shoot","id":448,"variant":"beam","x":67.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27001,"t":"shoot","id":449,"variant":"beam","x":66.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27001,"t":"shoot","id":450,"variant":"beam","x":66.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27001,"t":"shoot","id":451,"variant":"beam","x":65.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27002,"t":"shoot","id":452,"variant":"beam","x":65.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27002,"t":"shoot","id":453,"variant":"beam","x":64.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27003,"t":"shoot","id":454,"variant":"beam","x":64.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27003,"t":"shoot","id":455,"variant":"beam","x":63.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27003,"t":"shoot","id":456,"variant":"beam","x":63.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27004,"t":"shoot","id":457,"variant":"beam","x":62.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27004,"t":"shoot","id":458,"variant":"beam","x":62.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27005,"t":"shoot","id":459,"variant":"beam","x":61.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27005,"t":"shoot","id":460,"variant":"beam","x":61.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27005,"t":"shoot","id":461,"variant":"beam","x":60.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27006,"t":"shoot","id":462,"variant":"beam","x":60.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27006,"t":"shoot","id":463,"variant":"beam","x":59.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27006,"t":"shoot","id":464,"variant":"beam","x":59.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27007,"t":"shoot","id":465,"variant":"beam","x":58.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27007,"t":"shoot","id":466,"variant":"beam","x":58.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27008,"t":"shoot","id":467,"variant":"beam","x":57.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27008,"t":"shoot","id":468,"variant":"beam","x":57.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27008,"t":"shoot","id":469,"variant":"beam","x":56.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27009,"t":"shoot","id":470,"variant":"beam","x":56.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27009,"t":"shoot","id":471,"variant":"beam","x":55.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27009,"t":"shoot","id":472,"variant":"beam","x":55.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27010,"t":"shoot","id":473,"variant":"beam","x":54.77500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27010,"t":"shoot","id":474,"variant":"beam","x":54.27500000000101,"y":20.02,"dir":0}
+{"wall":157259,"kind":"event","tick":27011,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":4,"bossHp":"326/630","near":[{"ref":"brass_owl","kind":"boss","d":1.53,"anim":"cast","animT":73,"tels":[]},{"ref":"beam","kind":"projectile","d":1.79,"anim":"idle","animT":18,"tels":[]},{"ref":"beam","kind":"projectile","d":2.01,"anim":"idle","animT":18,"tels":[]},{"ref":"beam","kind":"projectile","d":2.32,"anim":"idle","animT":18,"tels":[]}]}
+{"wall":157996,"kind":"event","tick":27031,"t":"shoot","id":475,"variant":"coil_spring","x":78.89166666666667,"y":21.175,"dir":0}
+{"wall":158590,"kind":"event","tick":27074,"t":"shoot","id":476,"variant":"coil_spring","x":81.55119047619058,"y":21.175,"dir":3.141592653589793}
+{"wall":158590,"kind":"event","tick":27083,"t":"player_hurt","dmg":4,"x":81.10119047619057,"y":21.25,"hpAfter":0,"bossHp":"294/630","near":[{"ref":"brass_owl","kind":"boss","d":1.23,"anim":"move","animT":48,"tels":[]}]}
+{"wall":158590,"kind":"player","tick":27083,"t":"death","id":1,"ref":"player","x":81.10119047619057,"y":21.25}
+{"wall":160035,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"022-death.png","tick":27102,"sim":451.7,"mode":"dead","area":"clock_face","pos":[81.1,22],"hp":"0/54","fps":30.2,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.87500000000101,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":162221,"kind":"event","tick":27233,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":162221,"kind":"event","tick":27233,"t":"respawn","x":35,"y":22}
+{"wall":162222,"kind":"event","tick":27239,"t":"toast","text":"The clock chimes."}
+{"wall":162256,"kind":"trip","from":{"x":81.3,"y":22},"to":{"x":90.2,"y":19.7},"label":"the Brass Owl","routeTiles":9,"how":"on foot","sim":22,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":27314}
+{"wall":173026,"kind":"event","tick":27920,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":173026,"kind":"event","tick":27920,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":173026,"kind":"event","tick":27936,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":174470,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":12.2,"rodeSec":0,"footSec":11.6,"crashes":0,"skids":0,"condition":"","reached":false,"tick":28047}
+{"wall":175058,"kind":"event","tick":28053,"t":"tell","id":228,"pattern":"aimed_burst","x":82.27500000000012,"y":19.66}
+{"wall":175581,"kind":"event","tick":28107,"t":"shoot","id":477,"variant":"brass_owl","x":80.84027652984399,"y":19.78008170687754,"dir":3.0559597531181564}
+{"wall":175584,"kind":"event","tick":28111,"t":"shoot","id":478,"variant":"brass_owl","x":80.84027652984399,"y":19.78008170687754,"dir":3.0559597531181564}
+{"wall":176275,"kind":"event","tick":28115,"t":"shoot","id":479,"variant":"brass_owl","x":80.84027652984399,"y":19.78008170687754,"dir":3.0559597531181564}
+{"wall":176275,"kind":"event","tick":28139,"t":"toast","text":"The clock chimes."}
+{"wall":176307,"kind":"trip","from":{"x":58.8,"y":22},"to":{"x":82.5,"y":19.7},"label":"the Brass Owl","routeTiles":24,"how":"on foot","sim":1.8,"rodeSec":0,"footSec":1.1,"crashes":0,"skids":0,"condition":"","reached":false,"tick":28157}
+{"wall":177136,"kind":"event","tick":28175,"t":"tell","id":228,"pattern":"slam","x":80.21000000000032,"y":21.2}
+{"wall":177136,"kind":"event","tick":28175,"t":"tell","id":228,"pattern":"slam","x":80.21000000000032,"y":21.6}
+{"wall":177136,"kind":"event","tick":28175,"t":"tell","id":228,"pattern":"slam","x":80.21000000000032,"y":21.6}
+{"wall":177136,"kind":"event","tick":28201,"t":"player_hurt","dmg":4,"x":78.84444444444486,"y":17.449999999999996,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":4.04,"anim":"tell","animT":26,"tels":["circle","line","line"]}]}
+{"wall":177858,"kind":"event","tick":28216,"t":"shoot","id":480,"variant":"coil_spring","x":79.04722222222264,"y":17.146249999999995,"dir":0}
+{"wall":178701,"kind":"event","tick":28250,"t":"shoot","id":481,"variant":"shockwave","x":79.81000000000031,"y":21.65,"dir":3.141592653589793}
+{"wall":178701,"kind":"event","tick":28250,"t":"shoot","id":482,"variant":"shockwave","x":80.61000000000033,"y":21.65,"dir":0}
+{"wall":178701,"kind":"event","tick":28262,"t":"shoot","id":483,"variant":"coil_spring","x":81.13730158730209,"y":21.175,"dir":3.141592653589793}
+{"wall":178701,"kind":"event","tick":28273,"t":"player_hurt","dmg":4,"x":80.34841269841317,"y":21.25,"hpAfter":46,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":0.49,"anim":"move","animT":19,"tels":[]}]}
+{"wall":178918,"kind":"state","file":"/home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json","shape":"study","label":"brass_owl appears","quest":"","stage":0,"loaded":{"seed":651536832,"tick":19169,"area":"clock_face"}}
+{"wall":178950,"kind":"injected","what":"start from state /home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json: loaded \"brass_owl appears\" (play, tick 19169, clock_face)","tick":28308}
+{"wall":180535,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":181692,"kind":"beat","beat":"state_boss-brass_owl","note":"loaded \"brass_owl appears\" (play, tick 19169, clock_face)","shot":"023-state_boss-brass_owl.png","tick":19187,"sim":319.8,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":25.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":181794,"kind":"event","tick":19204,"t":"toast","text":"The clock chimes."}
+{"wall":181795,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":181795,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":181795,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":182580,"kind":"event","tick":19340,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":183227,"kind":"event","tick":19368,"t":"shoot","id":229,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":183227,"kind":"event","tick":19368,"t":"shoot","id":230,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":183880,"kind":"event","tick":19428,"t":"tell","id":228,"pattern":"charge","x":80.21000000000032,"y":19.66}
+{"wall":183905,"kind":"trip","from":{"x":52.6,"y":22},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":30,"how":"on foot","sim":2.1,"rodeSec":0,"footSec":1.4,"crashes":0,"skids":0,"condition":"","reached":false,"tick":19442}
+{"wall":186481,"kind":"event","tick":19588,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":186481,"kind":"event","tick":19588,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":186481,"kind":"event","tick":19588,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":187175,"kind":"event","tick":19598,"t":"player_hurt","dmg":4,"x":78.69444444444485,"y":17.3875,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":4.02,"anim":"tell","animT":10,"tels":["circle","line","line"]}]}
+{"wall":187175,"kind":"event","tick":19612,"t":"shoot","id":231,"variant":"coil_spring","x":78.87777777777819,"y":17.04958333333333,"dir":0}
+{"wall":187207,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.22,22],"to":{"x":0.8705173692882544,"y":0.4921376939104105},"tick":19640}
+{"wall":187741,"kind":"event","tick":19660,"t":"shoot","id":232,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":187741,"kind":"event","tick":19660,"t":"shoot","id":233,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":188480,"kind":"event","tick":19683,"t":"shoot","id":234,"variant":"coil_spring","x":83.82341269841326,"y":20.650624999999998,"dir":3.141592653589793}
+{"wall":188480,"kind":"event","tick":19688,"t":"player_hurt","dmg":3,"x":83.62341269841325,"y":21.25,"hpAfter":47,"bossHp":"630/630","near":[{"ref":"coil_spring","kind":"projectile","d":1.68,"anim":"idle","animT":6,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.82,"anim":"move","animT":27,"tels":[]}]}
+{"wall":189228,"kind":"event","tick":19727,"t":"shoot","id":235,"variant":"coil_spring","x":83.12341269841325,"y":21.175,"dir":3.141592653589793}
+{"wall":189228,"kind":"event","tick":19729,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":189228,"kind":"event","tick":19759,"t":"player_hurt","dmg":4,"x":79.730555555556,"y":21.25,"hpAfter":43,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":0.07,"anim":"tell","animT":27,"tels":["line"]}]}
+{"wall":189969,"kind":"event","tick":19773,"t":"shoot","id":236,"variant":"coil_spring","x":79.11388888888932,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":190756,"kind":"event","tick":19815,"t":"shoot","id":237,"variant":"coil_spring","x":81.87341269841323,"y":21.175,"dir":3.141592653589793}
+{"wall":190757,"kind":"event","tick":19831,"t":"player_hurt","dmg":4,"x":80.37341269841318,"y":21.25,"hpAfter":39,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":0.57,"anim":"stun","animT":31,"tels":[]}]}
+{"wall":191378,"kind":"event","tick":19864,"t":"shoot","id":238,"variant":"coil_spring","x":80.02341269841318,"y":21.175,"dir":3.141592653589793}
+{"wall":192039,"kind":"event","tick":19899,"t":"shoot","id":239,"variant":"coil_spring","x":78.83333333333333,"y":21.175,"dir":0}
+{"wall":192039,"kind":"event","tick":19903,"t":"player_hurt","dmg":4,"x":78.51666666666665,"y":21.25,"hpAfter":35,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.28,"anim":"move","animT":48,"tels":[]}]}
+{"wall":192039,"kind":"event","tick":19920,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":192039,"kind":"event","tick":19920,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":192039,"kind":"event","tick":19920,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":192826,"kind":"event","tick":19941,"t":"shoot","id":240,"variant":"coil_spring","x":79.74285714285715,"y":21.175,"dir":0}
+{"wall":192858,"kind":"evade","foe":"brass_owl","shape":"line","at":[83.44,22],"to":{"x":0,"y":1},"tick":19979}
+{"wall":193474,"kind":"event","tick":19989,"t":"player_hurt","dmg":3,"x":82.68293650793665,"y":19.45625,"hpAfter":32,"bossHp":"518/630","near":[{"ref":"shockwave","kind":"projectile","d":3.06,"anim":"idle","animT":0,"tels":[]},{"ref":"brass_owl","kind":"boss","d":3.4,"anim":"attack","animT":0,"tels":[]},{"ref":"shockwave","kind":"projectile","d":3.74,"anim":"idle","animT":0,"tels":[]}]}
+{"wall":193474,"kind":"event","tick":19989,"t":"shoot","id":241,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":193474,"kind":"event","tick":19989,"t":"shoot","id":242,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":194158,"kind":"event","tick":20026,"t":"shoot","id":243,"variant":"coil_spring","x":82.05515873015887,"y":21.175,"dir":3.141592653589793}
+{"wall":194158,"kind":"event","tick":20057,"t":"player_hurt","dmg":4,"x":78.96230158730162,"y":21.25,"hpAfter":28,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":0.84,"anim":"move","animT":58,"tels":[]}]}
+{"wall":195022,"kind":"event","tick":20064,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":195022,"kind":"event","tick":20071,"t":"shoot","id":244,"variant":"coil_spring","x":78.34563492063495,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":195811,"kind":"event","tick":20118,"t":"shoot","id":245,"variant":"brass_owl","x":80.78075358812372,"y":20.688022911180948,"dir":0.8215612421139558}
+{"wall":195811,"kind":"event","tick":20120,"t":"shoot","id":246,"variant":"coil_spring","x":82.1551587301589,"y":21.175,"dir":3.141592653589793}
+{"wall":195811,"kind":"event","tick":20125,"t":"shoot","id":247,"variant":"brass_owl","x":80.78075358812372,"y":20.688022911180948,"dir":0.8215612421139558}
+{"wall":195811,"kind":"event","tick":20128,"t":"player_hurt","dmg":3,"x":81.85515873015889,"y":21.25,"hpAfter":25,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"projectile","d":1.14,"anim":"idle","animT":3,"tels":[]},{"ref":"brass_owl","kind":"boss","d":2.06,"anim":"attack","animT":61,"tels":[]}]}
+{"wall":195811,"kind":"event","tick":20135,"t":"shoot","id":248,"variant":"brass_owl","x":80.78075358812372,"y":20.688022911180948,"dir":0.8215612421139558}
+{"wall":196485,"kind":"event","tick":20166,"t":"shoot","id":249,"variant":"coil_spring","x":80.76230158730174,"y":21.175,"dir":3.141592653589793}
+{"wall":196485,"kind":"event","tick":20182,"t":"toast","text":"The clock chimes."}
+{"wall":196485,"kind":"event","tick":20196,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":21,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":57,"tels":[]}]}
+{"wall":197137,"kind":"event","tick":20204,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":197137,"kind":"event","tick":20210,"t":"shoot","id":250,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":197791,"kind":"event","tick":20245,"t":"shoot","id":251,"variant":"coil_spring","x":80.49285714285722,"y":21.175,"dir":3.141592653589793}
+{"wall":198493,"kind":"event","tick":20285,"t":"shoot","id":252,"variant":"coil_spring","x":78.83333333333333,"y":21.175,"dir":0}
+{"wall":198535,"kind":"trip","from":{"x":58.7,"y":22},"to":{"x":80.2,"y":19.7},"label":"the Brass Owl","routeTiles":22,"how":"on foot","sim":14.6,"rodeSec":0,"footSec":1.9,"crashes":0,"skids":0,"condition":"","reached":true,"tick":20319}
+{"wall":199540,"kind":"event","tick":20372,"t":"player_hurt","dmg":4,"x":88.35952380952413,"y":19.25,"hpAfter":17,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":2.54,"anim":"move","animT":7,"tels":[]}]}
+{"wall":200167,"kind":"event","tick":20390,"t":"shoot","id":253,"variant":"coil_spring","x":88.73730158730193,"y":19.16875,"dir":0}
+{"wall":200878,"kind":"event","tick":20428,"t":"shoot","id":254,"variant":"coil_spring","x":90.48452380952423,"y":21.175,"dir":3.141592653589793}
+{"wall":200878,"kind":"event","tick":20428,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":203017,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"024-boss_phase.png","tick":20462,"sim":341,"mode":"playing","area":"clock_face","pos":[90.1,22],"hp":"17/54","fps":31.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":88.27500000000019,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":203728,"kind":"event","tick":20549,"t":"tell","id":228,"pattern":"laser_sweep","x":89.32500000000029,"y":20.02}
+{"wall":203728,"kind":"event","tick":20587,"t":"shoot","id":255,"variant":"coil_spring","x":89.52500000000043,"y":21.175,"dir":3.141592653589793}
+{"wall":203728,"kind":"event","tick":20597,"t":"player_hurt","dmg":4,"x":88.92500000000041,"y":21.25,"hpAfter":13,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":1.7,"anim":"tell","animT":45,"tels":["line"]}]}
+{"wall":203728,"kind":"event","tick":20613,"t":"shoot","id":256,"variant":"beam","x":89.32500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20613,"t":"shoot","id":257,"variant":"beam","x":89.82500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20613,"t":"shoot","id":258,"variant":"beam","x":90.32500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20614,"t":"shoot","id":259,"variant":"beam","x":90.82500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20614,"t":"shoot","id":260,"variant":"beam","x":91.32500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20614,"t":"shoot","id":261,"variant":"beam","x":91.82500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20615,"t":"shoot","id":262,"variant":"beam","x":92.32500000000029,"y":20.02,"dir":0}
+{"wall":203728,"kind":"event","tick":20615,"t":"shoot","id":263,"variant":"beam","x":92.82500000000029,"y":20.02,"dir":0}
+{"wall":204468,"kind":"event","tick":20631,"t":"shoot","id":264,"variant":"coil_spring","x":88.65833333333374,"y":21.175,"dir":3.141592653589793}
+{"wall":205203,"kind":"event","tick":20666,"t":"player_hurt","dmg":4,"x":85.63214285714318,"y":21.25,"hpAfter":9,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":0.33,"anim":"move","animT":35,"tels":[]}]}
+{"wall":205203,"kind":"event","tick":20680,"t":"shoot","id":265,"variant":"coil_spring","x":85.0154761904765,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":205203,"kind":"event","tick":20699,"t":"tell","id":228,"pattern":"summon","x":77.6600000000005,"y":17.55}
+{"wall":205203,"kind":"event","tick":20699,"t":"tell","id":228,"pattern":"summon","x":75.8600000000005,"y":15.55}
+{"wall":205939,"kind":"event","tick":20719,"t":"shoot","id":266,"variant":"coil_spring","x":87.3250000000004,"y":21.175,"dir":3.141592653589793}
+{"wall":205939,"kind":"event","tick":20738,"t":"player_hurt","dmg":4,"x":85.37500000000033,"y":21.25,"hpAfter":5,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":0.21,"anim":"cast","animT":36,"tels":["circle","circle"]}]}
+{"wall":206608,"kind":"summon","tick":20762,"t":"attack","id":228,"weapon":"brass_owl","x":85.1600000000005,"y":19.66,"dir":0,"combo":0}
+{"wall":206608,"kind":"event","tick":20764,"t":"shoot","id":269,"variant":"coil_spring","x":85.02500000000033,"y":21.175,"dir":3.141592653589793}
+{"wall":207381,"kind":"event","tick":20803,"t":"shoot","id":270,"variant":"coil_spring","x":83.09880952380978,"y":21.175,"dir":0}
+{"wall":207381,"kind":"event","tick":20810,"t":"player_hurt","dmg":4,"x":83.24880952380978,"y":21.25,"hpAfter":1,"bossHp":"310/630","near":[{"ref":"brass_owl","kind":"boss","d":0.44,"anim":"move","animT":41,"tels":[]}]}
+{"wall":207381,"kind":"event","tick":20834,"t":"tell","id":228,"pattern":"laser_sweep","x":85.19500000000069,"y":20.02}
+{"wall":208038,"kind":"event","tick":20848,"t":"shoot","id":271,"variant":"coil_spring","x":83.43055555555583,"y":21.175,"dir":3.141592653589793}
+{"wall":208686,"kind":"event","tick":20881,"t":"tell","id":267,"pattern":"swoop","x":80.52888427429335,"y":17.832644422056717}
+{"wall":208686,"kind":"event","tick":20889,"t":"shoot","id":272,"variant":"coil_spring","x":81.6654761904764,"y":21.175,"dir":0}
+{"wall":208686,"kind":"event","tick":20893,"t":"player_hurt","dmg":4,"x":81.3765873015875,"y":21.25,"hpAfter":0,"bossHp":"278/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"tell","animT":53,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":3.91,"anim":"tell","animT":9,"tels":["line"]},{"ref":"brass_moth","kind":"enemy","d":5.41,"anim":"move","animT":81,"tels":[]}]}
+{"wall":208686,"kind":"player","tick":20893,"t":"death","id":1,"ref":"player","x":81.3765873015875,"y":21.25}
+{"wall":210349,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"025-death.png","tick":20919,"sim":348.6,"mode":"dead","area":"clock_face","pos":[81.4,22],"hp":"0/54","fps":29.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.0950000000007,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":214500,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"026-periodic.png","tick":21133,"sim":352.2,"mode":"playing","area":"clock_face","pos":[35,22],"hp":"54/54","fps":20.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":214571,"kind":"event","tick":21052,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":214571,"kind":"event","tick":21052,"t":"respawn","x":35,"y":22}
+{"wall":214609,"kind":"trip","from":{"x":82.2,"y":22},"to":{"x":90.2,"y":19.7},"label":"the Brass Owl","routeTiles":8,"how":"on foot","sim":15.1,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":21227}
+{"wall":216667,"kind":"event","tick":21333,"t":"toast","text":"The clock chimes."}
+{"wall":231036,"kind":"event","tick":22208,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":231036,"kind":"event","tick":22208,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":231669,"kind":"event","tick":22224,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":231669,"kind":"event","tick":22233,"t":"toast","text":"The clock chimes."}
+{"wall":233158,"kind":"event","tick":22341,"t":"tell","id":228,"pattern":"charge","x":82.27500000000012,"y":19.66}
+{"wall":233200,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":18.6,"rodeSec":0,"footSec":17.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22343}
+{"wall":235225,"kind":"event","tick":22436,"t":"shoot","id":273,"variant":"coil_spring","x":74.55277777777809,"y":20.175,"dir":0}
+{"wall":235988,"kind":"event","tick":22475,"t":"shoot","id":274,"variant":"coil_spring","x":77.962301587302,"y":20.175,"dir":0}
+{"wall":235988,"kind":"event","tick":22482,"t":"player_hurt","dmg":4,"x":78.112301587302,"y":20.25,"hpAfter":50,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":1.96,"anim":"move","animT":23,"tels":[]}]}
+{"wall":236755,"kind":"event","tick":22521,"t":"shoot","id":275,"variant":"coil_spring","x":79.42063492063535,"y":21.175,"dir":0}
+{"wall":236755,"kind":"event","tick":22527,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":237711,"kind":"event","tick":22568,"t":"shoot","id":276,"variant":"coil_spring","x":82.09682539682593,"y":21.175,"dir":3.141592653589793}
+{"wall":237711,"kind":"event","tick":22578,"t":"player_hurt","dmg":4,"x":81.49682539682591,"y":21.25,"hpAfter":46,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.7,"anim":"tell","animT":48,"tels":["line"]}]}
+{"wall":237711,"kind":"event","tick":22590,"t":"shoot","id":277,"variant":"brass_owl","x":81.05894116126663,"y":20.341571134816817,"dir":0.5068772706647834}
+{"wall":237711,"kind":"event","tick":22594,"t":"shoot","id":278,"variant":"brass_owl","x":81.05894116126663,"y":20.341571134816817,"dir":0.5068772706647834}
+{"wall":237711,"kind":"event","tick":22598,"t":"shoot","id":279,"variant":"brass_owl","x":81.05894116126663,"y":20.341571134816817,"dir":0.5068772706647834}
+{"wall":238725,"kind":"event","tick":22627,"t":"shoot","id":280,"variant":"coil_spring","x":80.17063492063542,"y":21.175,"dir":3.141592653589793}
+{"wall":238725,"kind":"event","tick":22647,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":42,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":45,"tels":[]}]}
+{"wall":238725,"kind":"event","tick":22667,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":239495,"kind":"event","tick":22688,"t":"shoot","id":281,"variant":"coil_spring","x":78.91666666666666,"y":21.175,"dir":0}
+{"wall":239495,"kind":"event","tick":22716,"t":"player_hurt","dmg":4,"x":81.10952380952386,"y":21.25,"hpAfter":38,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.31,"anim":"tell","animT":46,"tels":["line"]}]}
+{"wall":240337,"kind":"event","tick":22736,"t":"shoot","id":282,"variant":"coil_spring","x":80.70674603174608,"y":21.175,"dir":3.141592653589793}
+{"wall":241045,"kind":"event","tick":22782,"t":"shoot","id":283,"variant":"coil_spring","x":78.91666666666666,"y":21.175,"dir":0}
+{"wall":241045,"kind":"event","tick":22788,"t":"player_hurt","dmg":4,"x":78.91666666666666,"y":21.25,"hpAfter":34,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":0.88,"anim":"move","animT":7,"tels":[]}]}
+{"wall":241799,"kind":"event","tick":22824,"t":"shoot","id":284,"variant":"coil_spring","x":79.42619047619048,"y":21.175,"dir":0}
+{"wall":241799,"kind":"event","tick":22849,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":241799,"kind":"event","tick":22849,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":241799,"kind":"event","tick":22849,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":242630,"kind":"event","tick":22872,"t":"shoot","id":285,"variant":"coil_spring","x":81.88571428571439,"y":21.175,"dir":3.141592653589793}
+{"wall":242630,"kind":"event","tick":22881,"t":"player_hurt","dmg":4,"x":81.43571428571437,"y":21.25,"hpAfter":30,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":1.64,"anim":"tell","animT":29,"tels":["circle","line","line"]}]}
+{"wall":242665,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.25,22],"to":{"x":0.8753537261196047,"y":0.4834830443443948},"tick":22911}
+{"wall":245776,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":245777,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"027-periodic.png","tick":22943,"sim":382.4,"mode":"playing","area":"clock_face","pos":[84.3,18.8],"hp":"30/54","fps":29,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":245846,"kind":"event","tick":22924,"t":"shoot","id":286,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":245846,"kind":"event","tick":22924,"t":"shoot","id":287,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":245846,"kind":"event","tick":22958,"t":"player_hurt","dmg":3,"x":84.2678571428573,"y":21.25,"hpAfter":27,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":4.47,"anim":"move","animT":33,"tels":[]}]}
+{"wall":245846,"kind":"event","tick":22990,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":245846,"kind":"event","tick":23061,"t":"player_hurt","dmg":3,"x":84.48452380952396,"y":21.25,"hpAfter":24,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":1.57,"anim":"dash","animT":17,"tels":[]}]}
+{"wall":246558,"kind":"event","tick":23088,"t":"shoot","id":288,"variant":"coil_spring","x":85.2678571428573,"y":21.175,"dir":0}
+{"wall":247286,"kind":"event","tick":23130,"t":"shoot","id":289,"variant":"coil_spring","x":89.0773809523812,"y":21.175,"dir":0}
+{"wall":247286,"kind":"event","tick":23130,"t":"player_hurt","dmg":4,"x":88.6773809523812,"y":21.25,"hpAfter":20,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.52,"anim":"stun","animT":19,"tels":[]}]}
+{"wall":247917,"kind":"event","tick":23173,"t":"shoot","id":290,"variant":"coil_spring","x":89.47023809523839,"y":21.175,"dir":3.141592653589793}
+{"wall":248629,"kind":"event","tick":23211,"t":"shoot","id":291,"variant":"coil_spring","x":87.24404761904782,"y":21.175,"dir":0}
+{"wall":248629,"kind":"event","tick":23211,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":248629,"kind":"event","tick":23211,"t":"player_hurt","dmg":4,"x":86.84404761904781,"y":21.25,"hpAfter":16,"bossHp":"422/630","near":[{"ref":"brass_owl","kind":"boss","d":1.64,"anim":"move","animT":48,"tels":[]}]}
+{"wall":248629,"kind":"event","tick":23241,"t":"toast","text":"The clock chimes."}
+{"wall":250375,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"028-boss_phase.png","tick":23246,"sim":387.4,"mode":"playing","area":"clock_face","pos":[86.6,22],"hp":"16/54","fps":34.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":88.48500000000017,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":251017,"kind":"event","tick":23305,"t":"player_hurt","dmg":4,"x":86.62738095238115,"y":21.25,"hpAfter":12,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"move","animT":3,"tels":[]}]}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":251017,"kind":"event","tick":23338,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":251017,"kind":"event","tick":23349,"t":"shoot","id":292,"variant":"coil_spring","x":86.97738095238114,"y":21.175,"dir":0}
+{"wall":251050,"kind":"evade","foe":"brass_owl","shape":"rect","at":[89.92,22],"to":{"x":0,"y":1},"tick":23381}
+{"wall":251617,"kind":"event","tick":23391,"t":"player_hurt","dmg":4,"x":89.12023809523835,"y":19.675,"hpAfter":8,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":2.31,"anim":"cast","animT":50,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":251617,"kind":"spikes","tick":23401,"t":"attack","id":228,"weapon":"brass_owl","x":87.43500000000027,"y":22,"dir":0,"combo":0}
+{"wall":252368,"kind":"event","tick":23426,"t":"shoot","id":313,"variant":"coil_spring","x":88.75079365079391,"y":21.175,"dir":3.141592653589793}
+{"wall":252368,"kind":"event","tick":23460,"t":"player_hurt","dmg":4,"x":85.50793650793666,"y":21.25,"hpAfter":4,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":1.23,"anim":"move","animT":19,"tels":[]}]}
+{"wall":253082,"kind":"event","tick":23474,"t":"shoot","id":314,"variant":"coil_spring","x":84.89126984126999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":253776,"kind":"event","tick":23509,"t":"tell","id":228,"pattern":"laser_sweep","x":87.47000000000047,"y":20.02}
+{"wall":253776,"kind":"event","tick":23514,"t":"shoot","id":315,"variant":"coil_spring","x":87.35079365079389,"y":21.175,"dir":3.141592653589793}
+{"wall":253776,"kind":"event","tick":23532,"t":"player_hurt","dmg":4,"x":85.55079365079382,"y":21.25,"hpAfter":0,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":0.18,"anim":"tell","animT":20,"tels":["line"]}]}
+{"wall":253776,"kind":"player","tick":23532,"t":"death","id":1,"ref":"player","x":85.55079365079382,"y":21.25}
+{"wall":255386,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"029-death.png","tick":23547,"sim":392.4,"mode":"dead","area":"clock_face","pos":[85.6,22],"hp":"0/54","fps":28.5,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":85.37000000000047,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":257571,"kind":"event","tick":23685,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":257571,"kind":"event","tick":23685,"t":"respawn","x":35,"y":22}
+{"wall":257602,"kind":"trip","from":{"x":60.2,"y":20},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":22,"how":"on foot","sim":23.7,"rodeSec":0,"footSec":0.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23765}
+{"wall":267097,"kind":"event","tick":24292,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":267097,"kind":"event","tick":24292,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":267097,"kind":"event","tick":24308,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":267097,"kind":"event","tick":24329,"t":"toast","text":"The clock chimes."}
+{"wall":268990,"kind":"event","tick":24425,"t":"tell","id":228,"pattern":"charge","x":82.27500000000012,"y":19.66}
+{"wall":269040,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":11.4,"rodeSec":0,"footSec":10.5,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24449}
+{"wall":269678,"kind":"trip","from":{"x":60.5,"y":22},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":22,"how":"on foot","sim":0.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":24489}
+{"wall":271239,"kind":"event","tick":24543,"t":"shoot","id":316,"variant":"coil_spring","x":73.69444444444466,"y":18.175,"dir":0}
+{"wall":272077,"kind":"event","tick":24596,"t":"shoot","id":317,"variant":"coil_spring","x":78.24722222222258,"y":20.175,"dir":0}
+{"wall":272077,"kind":"event","tick":24601,"t":"player_hurt","dmg":4,"x":78.13611111111146,"y":20.25,"hpAfter":50,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":1.94,"anim":"move","animT":58,"tels":[]}]}
+{"wall":272077,"kind":"event","tick":24608,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":272077,"kind":"event","tick":24608,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":272077,"kind":"event","tick":24608,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":272886,"kind":"event","tick":24645,"t":"shoot","id":318,"variant":"coil_spring","x":79.32222222222259,"y":21.175,"dir":0}
+{"wall":272886,"kind":"event","tick":24679,"t":"player_hurt","dmg":3,"x":82.45396825396872,"y":21.25,"hpAfter":47,"bossHp":"566/630","near":[{"ref":"shockwave","kind":"projectile","d":2.25,"anim":"idle","animT":0,"tels":[]},{"ref":"brass_owl","kind":"boss","d":2.65,"anim":"attack","animT":0,"tels":[]},{"ref":"shockwave","kind":"projectile","d":3.05,"anim":"idle","animT":0,"tels":[]}]}
+{"wall":272886,"kind":"event","tick":24679,"t":"shoot","id":319,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":272886,"kind":"event","tick":24679,"t":"shoot","id":320,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":273727,"kind":"event","tick":24693,"t":"shoot","id":321,"variant":"coil_spring","x":83.0706349206354,"y":20.91208333333333,"dir":0}
+{"wall":275656,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":277028,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"030-periodic.png","tick":24777,"sim":412.9,"mode":"playing","area":"clock_face","pos":[80,22],"hp":"43/54","fps":25.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":277105,"kind":"event","tick":24744,"t":"shoot","id":322,"variant":"coil_spring","x":79.07222222222255,"y":21.175,"dir":0}
+{"wall":277105,"kind":"event","tick":24744,"t":"player_hurt","dmg":4,"x":78.67222222222254,"y":21.25,"hpAfter":43,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.13,"anim":"move","animT":58,"tels":[]}]}
+{"wall":277105,"kind":"event","tick":24751,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":277105,"kind":"event","tick":24805,"t":"shoot","id":323,"variant":"brass_owl","x":80.0076887520529,"y":21.049320392861592,"dir":1.4260632524674581}
+{"wall":277105,"kind":"event","tick":24809,"t":"shoot","id":324,"variant":"brass_owl","x":80.0076887520529,"y":21.049320392861592,"dir":1.4260632524674581}
+{"wall":277105,"kind":"event","tick":24810,"t":"player_hurt","dmg":4,"x":80.0317460317464,"y":21.25,"hpAfter":39,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":0.23,"anim":"attack","animT":59,"tels":[]}]}
+{"wall":277105,"kind":"event","tick":24819,"t":"shoot","id":325,"variant":"brass_owl","x":80.0076887520529,"y":21.049320392861592,"dir":1.4260632524674581}
+{"wall":277105,"kind":"event","tick":24876,"t":"player_hurt","dmg":4,"x":80.24841269841306,"y":21.25,"hpAfter":35,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":0.45,"anim":"move","animT":56,"tels":[]}]}
+{"wall":277105,"kind":"event","tick":24885,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":277105,"kind":"event","tick":24885,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":277105,"kind":"event","tick":24885,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":277864,"kind":"event","tick":24917,"t":"shoot","id":326,"variant":"coil_spring","x":79.89841269841307,"y":21.175,"dir":3.141592653589793}
+{"wall":277864,"kind":"event","tick":24947,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":31,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":57,"tels":["circle","line","line"]}]}
+{"wall":277899,"kind":"evade","foe":"brass_owl","shape":"circle","at":[78.35,22],"to":{"x":-0.8755776840267946,"y":0.4830773429113344},"tick":24953}
+{"wall":278547,"kind":"event","tick":24962,"t":"shoot","id":327,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":278547,"kind":"event","tick":24962,"t":"shoot","id":328,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":279320,"kind":"event","tick":25003,"t":"shoot","id":329,"variant":"coil_spring","x":79.28055555555555,"y":20.025802083333325,"dir":0}
+{"wall":279320,"kind":"event","tick":25016,"t":"player_hurt","dmg":4,"x":80.12500000000003,"y":21.25,"hpAfter":27,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":0.33,"anim":"move","animT":50,"tels":[]},{"ref":"shockwave","kind":"projectile","d":5.17,"anim":"idle","animT":51,"tels":[]}]}
+{"wall":279320,"kind":"event","tick":25031,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":280132,"kind":"event","tick":25050,"t":"shoot","id":330,"variant":"coil_spring","x":79.77500000000003,"y":21.175,"dir":3.141592653589793}
+{"wall":280132,"kind":"event","tick":25085,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":23,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":51,"tels":["line"]}]}
+{"wall":280856,"kind":"event","tick":25094,"t":"shoot","id":331,"variant":"brass_owl","x":79.16907098745682,"y":20.922061550574274,"dir":2.0243305005905374}
+{"wall":280856,"kind":"event","tick":25098,"t":"shoot","id":332,"variant":"brass_owl","x":79.16907098745682,"y":20.922061550574274,"dir":2.0243305005905374}
+{"wall":280856,"kind":"event","tick":25099,"t":"shoot","id":333,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":280856,"kind":"event","tick":25102,"t":"shoot","id":334,"variant":"brass_owl","x":79.16907098745682,"y":20.922061550574274,"dir":2.0243305005905374}
+{"wall":281590,"kind":"event","tick":25141,"t":"shoot","id":335,"variant":"coil_spring","x":81.45952380952393,"y":21.175,"dir":3.141592653589793}
+{"wall":281590,"kind":"event","tick":25154,"t":"player_hurt","dmg":4,"x":80.40952380952389,"y":21.25,"hpAfter":19,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":0.61,"anim":"move","animT":48,"tels":[]}]}
+{"wall":281590,"kind":"event","tick":25171,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":281590,"kind":"event","tick":25171,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":281590,"kind":"event","tick":25171,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":282375,"kind":"event","tick":25186,"t":"shoot","id":336,"variant":"coil_spring","x":80.0595238095239,"y":21.175,"dir":3.141592653589793}
+{"wall":282407,"kind":"evade","foe":"brass_owl","shape":"circle","at":[78.35,22],"to":{"x":-0.8755776840267946,"y":0.4830773429113344},"tick":25223}
+{"wall":283111,"kind":"event","tick":25223,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":15,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":49,"tels":["circle","line","line"]}]}
+{"wall":283111,"kind":"event","tick":25246,"t":"shoot","id":337,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":283111,"kind":"event","tick":25246,"t":"shoot","id":338,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":283807,"kind":"event","tick":25276,"t":"shoot","id":339,"variant":"coil_spring","x":78.91666666666666,"y":21.175,"dir":0}
+{"wall":283807,"kind":"event","tick":25292,"t":"player_hurt","dmg":4,"x":80.41666666666671,"y":21.25,"hpAfter":11,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":0.62,"anim":"move","animT":42,"tels":[]},{"ref":"shockwave","kind":"projectile","d":4.08,"anim":"idle","animT":43,"tels":[]}]}
+{"wall":284588,"kind":"event","tick":25315,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":284588,"kind":"event","tick":25322,"t":"shoot","id":340,"variant":"coil_spring","x":79.9555555555556,"y":21.175,"dir":3.141592653589793}
+{"wall":284588,"kind":"event","tick":25329,"t":"toast","text":"The clock chimes."}
+{"wall":285398,"kind":"event","tick":25361,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":7,"bossHp":"422/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":43,"tels":["line"]}]}
+{"wall":285398,"kind":"event","tick":25375,"t":"shoot","id":341,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":285398,"kind":"event","tick":25378,"t":"shoot","id":342,"variant":"brass_owl","x":78.82968697625122,"y":20.69739845866658,"dir":2.3101743740764915}
+{"wall":285398,"kind":"event","tick":25382,"t":"shoot","id":343,"variant":"brass_owl","x":78.82968697625122,"y":20.69739845866658,"dir":2.3101743740764915}
+{"wall":285398,"kind":"event","tick":25386,"t":"shoot","id":344,"variant":"brass_owl","x":78.82968697625122,"y":20.69739845866658,"dir":2.3101743740764915}
+{"wall":286207,"kind":"event","tick":25411,"t":"shoot","id":345,"variant":"coil_spring","x":80.44841269841278,"y":21.175,"dir":3.141592653589793}
+{"wall":286207,"kind":"event","tick":25411,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":286207,"kind":"event","tick":25445,"t":"player_hurt","dmg":4,"x":78.67380952380955,"y":21.25,"hpAfter":3,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.13,"anim":"hurt","animT":15,"tels":[]}]}
+{"wall":288146,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"031-boss_phase.png","tick":25454,"sim":424.2,"mode":"playing","area":"clock_face","pos":[78.5,21.8],"hp":"3/54","fps":27.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":290344,"kind":"event","tick":25511,"t":"player_hurt","dmg":4,"x":78.45714285714288,"y":21.25,"hpAfter":0,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.34,"anim":"move","animT":3,"tels":[]}]}
+{"wall":290345,"kind":"player","tick":25511,"t":"death","id":1,"ref":"player","x":78.45714285714288,"y":21.25}
+{"wall":290345,"kind":"event","tick":25606,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":290345,"kind":"event","tick":25606,"t":"respawn","x":35,"y":22}
+{"wall":290369,"kind":"trip","from":{"x":66.5,"y":22},"to":{"x":80.4,"y":19.7},"label":"the Brass Owl","routeTiles":14,"how":"on foot","sim":20,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":25688}
+{"wall":301612,"kind":"event","tick":26359,"t":"toast","text":"The clock chimes."}
+{"wall":307178,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"032-periodic.png","tick":26602,"sim":443.4,"mode":"playing","area":"clock_face","pos":[45.5,22],"hp":"54/54","fps":32.2,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":308690,"kind":"event","tick":26744,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":308690,"kind":"event","tick":26744,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":308690,"kind":"event","tick":26760,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":310048,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":19.5,"rodeSec":0,"footSec":18.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":26858}
+{"wall":310836,"kind":"event","tick":26877,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":310836,"kind":"event","tick":26877,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":310836,"kind":"event","tick":26877,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":311728,"kind":"event","tick":26943,"t":"shoot","id":346,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":311728,"kind":"event","tick":26943,"t":"shoot","id":347,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":312596,"kind":"event","tick":27003,"t":"tell","id":228,"pattern":"charge","x":80.21000000000032,"y":19.66}
+{"wall":312596,"kind":"event","tick":27005,"t":"player_hurt","dmg":4,"x":80.0444444444449,"y":17.281031249999998,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":3.97,"anim":"tell","animT":2,"tels":["line"]}]}
+{"wall":313433,"kind":"event","tick":27020,"t":"shoot","id":348,"variant":"coil_spring","x":80.24722222222269,"y":16.977281249999997,"dir":0}
+{"wall":314429,"kind":"event","tick":27073,"t":"shoot","id":349,"variant":"coil_spring","x":83.49841269841329,"y":21.175,"dir":3.141592653589793}
+{"wall":314429,"kind":"event","tick":27077,"t":"player_hurt","dmg":3,"x":83.78730158730218,"y":21.25,"hpAfter":47,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":1.56,"anim":"dash","animT":11,"tels":[]}]}
+{"wall":315183,"kind":"event","tick":27132,"t":"shoot","id":350,"variant":"coil_spring","x":82.09444444444496,"y":21.175,"dir":0}
+{"wall":315979,"kind":"event","tick":27176,"t":"shoot","id":351,"variant":"coil_spring","x":86.01507936507998,"y":21.175,"dir":0}
+{"wall":315979,"kind":"event","tick":27194,"t":"player_hurt","dmg":4,"x":87.85396825396894,"y":21.25,"hpAfter":43,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"move","animT":17,"tels":[]}]}
+{"wall":316715,"kind":"event","tick":27225,"t":"shoot","id":352,"variant":"coil_spring","x":88.20396825396894,"y":21.175,"dir":0}
+{"wall":316716,"kind":"event","tick":27245,"t":"tell","id":228,"pattern":"aimed_burst","x":88.1350000000002,"y":19.66}
+{"wall":317538,"kind":"event","tick":27268,"t":"shoot","id":353,"variant":"coil_spring","x":90.4301587301595,"y":21.175,"dir":3.141592653589793}
+{"wall":317538,"kind":"event","tick":27278,"t":"player_hurt","dmg":4,"x":89.83015873015948,"y":21.25,"hpAfter":39,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.7,"anim":"tell","animT":30,"tels":["line"]}]}
+{"wall":317538,"kind":"event","tick":27298,"t":"toast","text":"The clock chimes."}
+{"wall":318275,"kind":"event","tick":27308,"t":"shoot","id":354,"variant":"brass_owl","x":89.29186603192966,"y":20.496036765384467,"dir":0.6378477906663433}
+{"wall":318275,"kind":"event","tick":27312,"t":"shoot","id":355,"variant":"brass_owl","x":89.29186603192966,"y":20.496036765384467,"dir":0.6378477906663433}
+{"wall":318275,"kind":"event","tick":27316,"t":"shoot","id":356,"variant":"brass_owl","x":89.29186603192966,"y":20.496036765384467,"dir":0.6378477906663433}
+{"wall":318275,"kind":"event","tick":27318,"t":"shoot","id":357,"variant":"coil_spring","x":89.07619047619121,"y":21.175,"dir":3.141592653589793}
+{"wall":318275,"kind":"event","tick":27347,"t":"player_hurt","dmg":4,"x":85.84047619047682,"y":21.25,"hpAfter":35,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.31,"anim":"move","animT":27,"tels":[]}]}
+{"wall":319076,"kind":"event","tick":27361,"t":"shoot","id":358,"variant":"coil_spring","x":85.22380952381015,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":319077,"kind":"event","tick":27388,"t":"tell","id":228,"pattern":"slam","x":86.0700000000004,"y":21.2}
+{"wall":319077,"kind":"event","tick":27388,"t":"tell","id":228,"pattern":"slam","x":86.0700000000004,"y":21.6}
+{"wall":319077,"kind":"event","tick":27388,"t":"tell","id":228,"pattern":"slam","x":86.0700000000004,"y":21.6}
+{"wall":319919,"kind":"event","tick":27411,"t":"shoot","id":359,"variant":"coil_spring","x":88.47222222222297,"y":21.175,"dir":3.141592653589793}
+{"wall":319919,"kind":"event","tick":27422,"t":"player_hurt","dmg":4,"x":87.68333333333405,"y":21.25,"hpAfter":31,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":1.61,"anim":"tell","animT":31,"tels":["circle","line","line"]}]}
+{"wall":319958,"kind":"evade","foe":"brass_owl","shape":"circle","at":[87.83,22],"to":{"x":0.9101693440321785,"y":0.41423636390837765},"tick":27452}
+{"wall":320599,"kind":"event","tick":27463,"t":"shoot","id":360,"variant":"shockwave","x":85.6700000000004,"y":21.65,"dir":3.141592653589793}
+{"wall":320599,"kind":"event","tick":27463,"t":"shoot","id":361,"variant":"shockwave","x":86.47000000000041,"y":21.65,"dir":0}
+{"wall":321341,"kind":"event","tick":27502,"t":"shoot","id":362,"variant":"coil_spring","x":90.86111111111194,"y":21.175,"dir":3.141592653589793}
+{"wall":321341,"kind":"event","tick":27503,"t":"player_hurt","dmg":3,"x":91.15833333333417,"y":21.25,"hpAfter":28,"bossHp":"502/630","near":[{"ref":"coil_spring","kind":"projectile","d":1,"anim":"idle","animT":2,"tels":[]}]}
+{"wall":321341,"kind":"event","tick":27532,"t":"tell","id":228,"pattern":"charge","x":84.0050000000006,"y":19.66}
+{"wall":322180,"kind":"event","tick":27547,"t":"shoot","id":363,"variant":"coil_spring","x":89.68214285714367,"y":21.175,"dir":3.141592653589793}
+{"wall":322218,"kind":"evade","foe":"brass_owl","shape":"line","at":[85.84,22],"to":{"x":0,"y":1},"tick":27587}
+{"wall":322830,"kind":"event","tick":27590,"t":"player_hurt","dmg":3,"x":85.8392857142864,"y":21.25,"hpAfter":25,"bossHp":"470/630","near":[{"ref":"brass_owl","kind":"boss","d":1.65,"anim":"dash","animT":1,"tels":[]}]}
+{"wall":323518,"kind":"event","tick":27635,"t":"shoot","id":364,"variant":"coil_spring","x":85.34642857142923,"y":21.175,"dir":0}
+{"wall":324239,"kind":"event","tick":27674,"t":"shoot","id":365,"variant":"coil_spring","x":88.85595238095313,"y":21.175,"dir":0}
+{"wall":324239,"kind":"event","tick":27678,"t":"player_hurt","dmg":4,"x":88.56706349206424,"y":21.25,"hpAfter":21,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.63,"anim":"stun","animT":42,"tels":[]}]}
+{"wall":324999,"kind":"event","tick":27720,"t":"shoot","id":366,"variant":"coil_spring","x":88.99325396825473,"y":21.175,"dir":3.141592653589793}
+{"wall":324999,"kind":"event","tick":27747,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.2}
+{"wall":324999,"kind":"event","tick":27747,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.6}
+{"wall":324999,"kind":"event","tick":27747,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.6}
+{"wall":325828,"kind":"event","tick":27767,"t":"shoot","id":367,"variant":"coil_spring","x":86.64484126984195,"y":21.175,"dir":0}
+{"wall":325828,"kind":"event","tick":27767,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":325828,"kind":"event","tick":27787,"t":"player_hurt","dmg":4,"x":86.53373015873083,"y":21.25,"hpAfter":17,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.6,"anim":"hurt","animT":1,"tels":[]}]}
+{"wall":327946,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"033-boss_phase.png","tick":27806,"sim":463.4,"mode":"playing","area":"clock_face","pos":[86.3,22],"hp":"17/54","fps":30.5,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":88.1350000000002,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":328738,"kind":"event","tick":27866,"t":"player_hurt","dmg":4,"x":86.31706349206416,"y":21.25,"hpAfter":13,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"move","animT":2,"tels":[]}]}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":52,"y":21.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":56,"y":19.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":60,"y":21.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":64,"y":21.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":68,"y":20.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":72,"y":18.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":76,"y":20.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":80,"y":21.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":84,"y":19.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":88,"y":21.5}
+{"wall":328738,"kind":"event","tick":27900,"t":"tell","id":228,"pattern":"spikes","x":92,"y":21.5}
+{"wall":328738,"kind":"event","tick":27923,"t":"shoot","id":368,"variant":"coil_spring","x":86.66706349206416,"y":21.175,"dir":0}
+{"wall":328738,"kind":"event","tick":27935,"t":"player_hurt","dmg":4,"x":87.5670634920642,"y":21.25,"hpAfter":9,"bossHp":"390/630","near":[{"ref":"brass_owl","kind":"boss","d":0.48,"anim":"cast","animT":32,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":328778,"kind":"evade","foe":"brass_owl","shape":"rect","at":[87.78,22],"to":{"x":0,"y":1},"tick":27962}
+{"wall":329399,"kind":"spikes","tick":27963,"t":"attack","id":228,"weapon":"brass_owl","x":87.0850000000003,"y":22,"dir":0,"combo":0}
+{"wall":330265,"kind":"event","tick":28014,"t":"shoot","id":391,"variant":"coil_spring","x":84.88650793650852,"y":21.175,"dir":0}
+{"wall":330265,"kind":"event","tick":28019,"t":"player_hurt","dmg":4,"x":84.77539682539741,"y":21.25,"hpAfter":5,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"move","animT":16,"tels":[]}]}
+{"wall":330940,"kind":"event","tick":28062,"t":"shoot","id":392,"variant":"coil_spring","x":85.11825396825458,"y":21.175,"dir":3.141592653589793}
+{"wall":330940,"kind":"event","tick":28071,"t":"tell","id":228,"pattern":"laser_sweep","x":82.92000000000051,"y":20.02}
+{"wall":331781,"kind":"event","tick":28103,"t":"shoot","id":393,"variant":"coil_spring","x":83.19206349206402,"y":21.175,"dir":0}
+{"wall":331781,"kind":"event","tick":28110,"t":"player_hurt","dmg":4,"x":83.34206349206403,"y":21.25,"hpAfter":1,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":1.68,"anim":"tell","animT":36,"tels":["line"]}]}
+{"wall":331781,"kind":"event","tick":28135,"t":"shoot","id":394,"variant":"beam","x":82.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28135,"t":"shoot","id":395,"variant":"beam","x":82.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28135,"t":"shoot","id":396,"variant":"beam","x":81.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28136,"t":"shoot","id":397,"variant":"beam","x":81.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28136,"t":"shoot","id":398,"variant":"beam","x":80.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28136,"t":"shoot","id":399,"variant":"beam","x":80.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28137,"t":"shoot","id":400,"variant":"beam","x":79.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28137,"t":"shoot","id":401,"variant":"beam","x":79.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28138,"t":"shoot","id":402,"variant":"beam","x":78.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28138,"t":"shoot","id":403,"variant":"beam","x":78.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28138,"t":"shoot","id":404,"variant":"beam","x":77.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28139,"t":"shoot","id":405,"variant":"beam","x":77.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28139,"t":"shoot","id":406,"variant":"beam","x":76.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28139,"t":"shoot","id":407,"variant":"beam","x":76.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28140,"t":"shoot","id":408,"variant":"beam","x":75.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28140,"t":"shoot","id":409,"variant":"beam","x":75.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28140,"t":"shoot","id":410,"variant":"beam","x":74.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28141,"t":"shoot","id":411,"variant":"beam","x":74.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28141,"t":"shoot","id":412,"variant":"beam","x":73.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28142,"t":"shoot","id":413,"variant":"beam","x":73.42000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28142,"t":"shoot","id":414,"variant":"beam","x":72.92000000000051,"y":20.02,"dir":0}
+{"wall":331781,"kind":"event","tick":28142,"t":"shoot","id":415,"variant":"beam","x":72.42000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28143,"t":"shoot","id":416,"variant":"beam","x":71.92000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28143,"t":"shoot","id":417,"variant":"beam","x":71.42000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28143,"t":"shoot","id":418,"variant":"beam","x":70.92000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28144,"t":"shoot","id":419,"variant":"beam","x":70.42000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28144,"t":"shoot","id":420,"variant":"beam","x":69.92000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28145,"t":"shoot","id":421,"variant":"beam","x":69.42000000000051,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28145,"t":"shoot","id":422,"variant":"beam","x":68.9200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28145,"t":"shoot","id":423,"variant":"beam","x":68.4200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28146,"t":"shoot","id":424,"variant":"beam","x":67.9200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28146,"t":"shoot","id":425,"variant":"beam","x":67.4200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28147,"t":"shoot","id":426,"variant":"beam","x":66.9200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28147,"t":"shoot","id":427,"variant":"beam","x":66.4200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28147,"t":"shoot","id":428,"variant":"beam","x":65.9200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28148,"t":"shoot","id":429,"variant":"beam","x":65.4200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28148,"t":"shoot","id":430,"variant":"beam","x":64.9200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28148,"t":"shoot","id":431,"variant":"beam","x":64.4200000000005,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28149,"t":"shoot","id":432,"variant":"beam","x":63.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28149,"t":"shoot","id":433,"variant":"beam","x":63.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28150,"t":"shoot","id":434,"variant":"beam","x":62.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28150,"t":"shoot","id":435,"variant":"beam","x":62.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28150,"t":"shoot","id":436,"variant":"beam","x":61.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28151,"t":"shoot","id":437,"variant":"beam","x":61.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28151,"t":"shoot","id":438,"variant":"beam","x":60.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28151,"t":"shoot","id":439,"variant":"beam","x":60.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28152,"t":"shoot","id":440,"variant":"beam","x":59.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28152,"t":"shoot","id":441,"variant":"beam","x":59.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28152,"t":"shoot","id":442,"variant":"beam","x":58.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28153,"t":"shoot","id":443,"variant":"beam","x":58.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28153,"t":"shoot","id":444,"variant":"beam","x":57.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28154,"t":"shoot","id":445,"variant":"beam","x":57.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28154,"t":"shoot","id":446,"variant":"beam","x":56.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28154,"t":"shoot","id":447,"variant":"beam","x":56.420000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28155,"t":"shoot","id":448,"variant":"coil_spring","x":84.62936507936563,"y":21.175,"dir":0}
+{"wall":332519,"kind":"event","tick":28155,"t":"shoot","id":449,"variant":"beam","x":55.920000000000506,"y":20.02,"dir":0}
+{"wall":332519,"kind":"event","tick":28155,"t":"shoot","id":450,"variant":"beam","x":55.420000000000506,"y":20.02,"dir":0}
+{"wall":333339,"kind":"event","tick":28198,"t":"shoot","id":451,"variant":"coil_spring","x":87.04444444444509,"y":21.175,"dir":3.141592653589793}
+{"wall":333340,"kind":"event","tick":28217,"t":"player_hurt","dmg":4,"x":85.09444444444502,"y":21.25,"hpAfter":0,"bossHp":"310/630","near":[{"ref":"brass_owl","kind":"boss","d":1.61,"anim":"move","animT":43,"tels":[]}]}
+{"wall":333340,"kind":"player","tick":28217,"t":"death","id":1,"ref":"player","x":85.09444444444502,"y":21.25}
+{"wall":334929,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"034-death.png","tick":28238,"sim":470.6,"mode":"dead","area":"clock_face","pos":[85.1,22],"hp":"0/54","fps":24.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.48000000000066,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":335080,"kind":"state","file":"/home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json","shape":"study","label":"brass_owl appears","quest":"","stage":0,"loaded":{"seed":651536832,"tick":19169,"area":"clock_face"}}
+{"wall":335114,"kind":"injected","what":"start from state /home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/states-v3/boss-brass_owl.json: loaded \"brass_owl appears\" (play, tick 19169, clock_face)","tick":28324}
+{"wall":337459,"kind":"beat","beat":"state_boss-brass_owl","note":"loaded \"brass_owl appears\" (play, tick 19169, clock_face)","shot":"035-state_boss-brass_owl.png","tick":19187,"sim":319.8,"mode":"playing","area":"clock_face","pos":[52.6,22],"hp":"54/54","fps":15.9,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":337549,"kind":"event","tick":19204,"t":"toast","text":"The clock chimes."}
+{"wall":337549,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.2}
+{"wall":337549,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":337549,"kind":"event","tick":19302,"t":"tell","id":228,"pattern":"slam","x":82.27500000000012,"y":21.6}
+{"wall":338328,"kind":"event","tick":19332,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":339138,"kind":"event","tick":19368,"t":"shoot","id":229,"variant":"shockwave","x":81.87500000000011,"y":21.65,"dir":3.141592653589793}
+{"wall":339138,"kind":"event","tick":19368,"t":"shoot","id":230,"variant":"shockwave","x":82.67500000000013,"y":21.65,"dir":0}
+{"wall":339798,"kind":"event","tick":19428,"t":"tell","id":228,"pattern":"charge","x":80.21000000000032,"y":19.66}
+{"wall":341359,"kind":"event","tick":19503,"t":"shoot","id":231,"variant":"coil_spring","x":74.14444444444467,"y":18.175,"dir":0}
+{"wall":342151,"kind":"event","tick":19550,"t":"shoot","id":232,"variant":"coil_spring","x":78.43611111111147,"y":20.175,"dir":0}
+{"wall":342152,"kind":"event","tick":19554,"t":"player_hurt","dmg":4,"x":78.14722222222258,"y":20.25,"hpAfter":50,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":1.93,"anim":"move","animT":19,"tels":[]}]}
+{"wall":342837,"kind":"event","tick":19599,"t":"shoot","id":233,"variant":"coil_spring","x":79.90555555555595,"y":21.175,"dir":0}
+{"wall":342837,"kind":"event","tick":19603,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":342837,"kind":"event","tick":19603,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":342837,"kind":"event","tick":19603,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":343715,"kind":"event","tick":19640,"t":"shoot","id":234,"variant":"coil_spring","x":81.6817460317465,"y":21.175,"dir":3.141592653589793}
+{"wall":343715,"kind":"event","tick":19648,"t":"player_hurt","dmg":4,"x":81.38174603174649,"y":21.25,"hpAfter":46,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.58,"anim":"tell","animT":42,"tels":["circle","line","line"]}]}
+{"wall":343715,"kind":"event","tick":19678,"t":"shoot","id":235,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":343715,"kind":"event","tick":19678,"t":"shoot","id":236,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":344538,"kind":"event","tick":19696,"t":"shoot","id":237,"variant":"coil_spring","x":80.205555555556,"y":21.175,"dir":3.141592653589793}
+{"wall":344539,"kind":"event","tick":19717,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":42,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":35,"tels":[]}]}
+{"wall":345255,"kind":"event","tick":19741,"t":"shoot","id":238,"variant":"coil_spring","x":78.91666666666666,"y":21.175,"dir":0}
+{"wall":345255,"kind":"event","tick":19750,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":345928,"kind":"event","tick":19782,"t":"shoot","id":239,"variant":"coil_spring","x":81.29285714285723,"y":21.175,"dir":3.141592653589793}
+{"wall":345928,"kind":"event","tick":19789,"t":"player_hurt","dmg":4,"x":81.14285714285722,"y":21.25,"hpAfter":38,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.34,"anim":"tell","animT":36,"tels":["line"]}]}
+{"wall":345928,"kind":"event","tick":19813,"t":"shoot","id":240,"variant":"brass_owl","x":80.93983862166927,"y":20.51798222631438,"dir":0.6574475632986396}
+{"wall":346755,"kind":"event","tick":19817,"t":"shoot","id":241,"variant":"brass_owl","x":80.93983862166927,"y":20.51798222631438,"dir":0.6574475632986396}
+{"wall":346755,"kind":"event","tick":19821,"t":"shoot","id":242,"variant":"brass_owl","x":80.93983862166927,"y":20.51798222631438,"dir":0.6574475632986396}
+{"wall":346755,"kind":"event","tick":19824,"t":"shoot","id":243,"variant":"coil_spring","x":80.64285714285722,"y":21.175,"dir":3.141592653589793}
+{"wall":346755,"kind":"event","tick":19858,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":34,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":33,"tels":[]}]}
+{"wall":347518,"kind":"event","tick":19875,"t":"shoot","id":244,"variant":"coil_spring","x":78.80833333333334,"y":21.074583333333333,"dir":0}
+{"wall":347518,"kind":"event","tick":19895,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":348270,"kind":"event","tick":19919,"t":"shoot","id":245,"variant":"coil_spring","x":81.0345238095239,"y":21.175,"dir":3.141592653589793}
+{"wall":348270,"kind":"event","tick":19932,"t":"player_hurt","dmg":4,"x":79.98452380952386,"y":21.25,"hpAfter":30,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":0.18,"anim":"tell","animT":34,"tels":["line"]}]}
+{"wall":348302,"kind":"evade","foe":"brass_owl","shape":"line","at":[80.2,22],"to":{"x":0,"y":1},"tick":19956}
+{"wall":348920,"kind":"trip","from":{"x":66,"y":22},"to":{"x":80.9,"y":19.7},"label":"the Brass Owl","routeTiles":15,"how":"on foot","sim":9.7,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":19992}
+{"wall":350541,"kind":"event","tick":20056,"t":"shoot","id":246,"variant":"coil_spring","x":84.53174603174628,"y":21.175,"dir":0}
+{"wall":350541,"kind":"event","tick":20089,"t":"player_hurt","dmg":4,"x":87.52460317460353,"y":21.25,"hpAfter":26,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.7,"anim":"move","animT":27,"tels":[]}]}
+{"wall":351425,"kind":"event","tick":20103,"t":"shoot","id":247,"variant":"coil_spring","x":87.70793650793686,"y":20.91208333333333,"dir":0}
+{"wall":351426,"kind":"event","tick":20130,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.2}
+{"wall":351426,"kind":"event","tick":20130,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.6}
+{"wall":351426,"kind":"event","tick":20130,"t":"tell","id":228,"pattern":"slam","x":88.1350000000002,"y":21.6}
+{"wall":352151,"kind":"event","tick":20154,"t":"shoot","id":248,"variant":"coil_spring","x":90.4174603174608,"y":21.175,"dir":3.141592653589793}
+{"wall":352151,"kind":"event","tick":20155,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":352152,"kind":"event","tick":20179,"t":"player_hurt","dmg":4,"x":89.85317460317506,"y":21.25,"hpAfter":22,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.72,"anim":"hurt","animT":5,"tels":[]}]}
+{"wall":353325,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":354538,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"036-boss_phase.png","tick":20189,"sim":336.5,"mode":"playing","area":"clock_face","pos":[90.1,21.8],"hp":"22/54","fps":29.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":88.1350000000002,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":355340,"kind":"event","tick":20208,"t":"toast","text":"The clock chimes."}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":52,"y":21.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":56,"y":19.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":60,"y":21.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":64,"y":21.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":68,"y":20.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":72,"y":18.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":76,"y":20.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":80,"y":21.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":84,"y":19.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":88,"y":21.5}
+{"wall":355340,"kind":"event","tick":20282,"t":"tell","id":228,"pattern":"spikes","x":92,"y":21.5}
+{"wall":355340,"kind":"event","tick":20329,"t":"shoot","id":249,"variant":"coil_spring","x":89.39206349206395,"y":21.175,"dir":3.141592653589793}
+{"wall":355340,"kind":"spikes","tick":20339,"t":"attack","id":228,"weapon":"brass_owl","x":87.0850000000003,"y":22,"dir":0,"combo":0}
+{"wall":355340,"kind":"event","tick":20339,"t":"player_hurt","dmg":4,"x":88.75317460317504,"y":21.25,"hpAfter":18,"bossHp":"390/630","near":[{"ref":"spikes","kind":"zone","d":0.25,"anim":"idle","animT":0,"tels":[]},{"ref":"spikes","kind":"zone","d":0.75,"anim":"idle","animT":0,"tels":[]},{"ref":"brass_owl","kind":"boss","d":1.67,"anim":"attack","animT":54,"tels":[]},{"ref":"spikes","kind":"zone","d":3.75,"anim":"idle","animT":0,"tels":[]}]}
+{"wall":356098,"kind":"event","tick":20378,"t":"shoot","id":272,"variant":"coil_spring","x":88.04920634920677,"y":21.175,"dir":3.141592653589793}
+{"wall":356098,"kind":"event","tick":20408,"t":"player_hurt","dmg":4,"x":85.06746031746064,"y":21.25,"hpAfter":14,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":1.18,"anim":"move","animT":23,"tels":[]}]}
+{"wall":356842,"kind":"event","tick":20423,"t":"shoot","id":273,"variant":"coil_spring","x":85.27023809523843,"y":20.94625,"dir":0}
+{"wall":356842,"kind":"event","tick":20453,"t":"tell","id":228,"pattern":"laser_sweep","x":87.1200000000005,"y":21.55}
+{"wall":357681,"kind":"event","tick":20468,"t":"shoot","id":274,"variant":"coil_spring","x":87.51031746031789,"y":21.175,"dir":3.141592653589793}
+{"wall":357682,"kind":"event","tick":20480,"t":"player_hurt","dmg":4,"x":86.61031746031786,"y":21.25,"hpAfter":10,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":1.59,"anim":"tell","animT":24,"tels":["line"]}]}
+{"wall":357710,"kind":"evade","foe":"brass_owl","shape":"line","at":[86.58,22],"to":{"x":0,"y":1},"tick":20509}
+{"wall":358348,"kind":"event","tick":20517,"t":"shoot","id":275,"variant":"beam","x":87.1200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20517,"t":"shoot","id":276,"variant":"beam","x":87.6200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20517,"t":"shoot","id":277,"variant":"beam","x":88.1200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20518,"t":"shoot","id":278,"variant":"beam","x":88.6200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20518,"t":"shoot","id":279,"variant":"beam","x":89.1200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20518,"t":"shoot","id":280,"variant":"beam","x":89.6200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20519,"t":"shoot","id":281,"variant":"beam","x":90.1200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20519,"t":"shoot","id":282,"variant":"beam","x":90.6200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20520,"t":"shoot","id":283,"variant":"beam","x":91.1200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20520,"t":"shoot","id":284,"variant":"beam","x":91.6200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20520,"t":"shoot","id":285,"variant":"beam","x":92.1200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20521,"t":"shoot","id":286,"variant":"beam","x":92.6200000000005,"y":21.55,"dir":0}
+{"wall":358348,"kind":"event","tick":20546,"t":"player_hurt","dmg":4,"x":82.85912698412724,"y":18.359468749999994,"hpAfter":6,"bossHp":"342/630","near":[{"ref":"brass_owl","kind":"boss","d":3.36,"anim":"move","animT":12,"tels":[]}]}
+{"wall":359168,"kind":"event","tick":20560,"t":"shoot","id":287,"variant":"coil_spring","x":82.24246031746057,"y":18.021552083333326,"dir":3.141592653589793}
+{"wall":359957,"kind":"event","tick":20599,"t":"tell","id":228,"pattern":"summon","x":91.35500000000071,"y":18.55}
+{"wall":359957,"kind":"event","tick":20599,"t":"tell","id":228,"pattern":"summon","x":74.5550000000007,"y":15.55}
+{"wall":359957,"kind":"event","tick":20606,"t":"shoot","id":288,"variant":"coil_spring","x":86.16309523809562,"y":21.175,"dir":3.141592653589793}
+{"wall":359957,"kind":"event","tick":20622,"t":"player_hurt","dmg":4,"x":84.66309523809556,"y":21.25,"hpAfter":2,"bossHp":"326/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"cast","animT":20,"tels":["circle","circle"]}]}
+{"wall":360698,"kind":"event","tick":20654,"t":"shoot","id":289,"variant":"coil_spring","x":84.31309523809557,"y":21.175,"dir":3.141592653589793}
+{"wall":360698,"kind":"summon","tick":20665,"t":"attack","id":228,"weapon":"brass_owl","x":82.95500000000071,"y":19.66,"dir":0,"combo":0}
+{"wall":361239,"kind":"event","tick":20691,"t":"player_hurt","dmg":4,"x":81.07023809523832,"y":21.25,"hpAfter":0,"bossHp":"310/630","near":[{"ref":"brass_owl","kind":"boss","d":0.97,"anim":"move","animT":25,"tels":[]}]}
+{"wall":361239,"kind":"player","tick":20691,"t":"death","id":1,"ref":"player","x":81.07023809523832,"y":21.25}
+{"wall":362672,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"037-death.png","tick":20722,"sim":345.4,"mode":"dead","area":"clock_face","pos":[81.1,22],"hp":"0/54","fps":29,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.0450000000008,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":364918,"kind":"event","tick":20849,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":364918,"kind":"event","tick":20849,"t":"respawn","x":35,"y":22}
+{"wall":364949,"kind":"trip","from":{"x":76.7,"y":19.1},"to":{"x":86,"y":19.7},"label":"the Brass Owl","routeTiles":9,"how":"on foot","sim":15.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20933}
+{"wall":370506,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"038-periodic.png","tick":21125,"sim":352.1,"mode":"playing","area":"clock_face","pos":[42.7,22],"hp":"54/54","fps":35,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":371918,"kind":"event","tick":21319,"t":"toast","text":"The clock chimes."}
+{"wall":387058,"kind":"event","tick":22210,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":387058,"kind":"event","tick":22210,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":387058,"kind":"event","tick":22219,"t":"toast","text":"The clock chimes."}
+{"wall":387058,"kind":"event","tick":22228,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":388970,"kind":"event","tick":22343,"t":"tell","id":228,"pattern":"charge","x":82.27500000000012,"y":19.66}
+{"wall":388998,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":23.6,"rodeSec":0,"footSec":23,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22352}
+{"wall":390399,"kind":"trip","from":{"x":64.7,"y":22},"to":{"x":82.3,"y":19.7},"label":"the Brass Owl","routeTiles":18,"how":"on foot","sim":1.4,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22435}
+{"wall":391201,"kind":"event","tick":22482,"t":"player_hurt","dmg":4,"x":79.29444444444488,"y":17.3875,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":3.9,"anim":"move","animT":27,"tels":[]}]}
+{"wall":391970,"kind":"event","tick":22496,"t":"shoot","id":292,"variant":"coil_spring","x":79.47777777777821,"y":17.04958333333333,"dir":0}
+{"wall":391970,"kind":"event","tick":22520,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":391970,"kind":"event","tick":22520,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":391970,"kind":"event","tick":22520,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":392824,"kind":"event","tick":22542,"t":"shoot","id":293,"variant":"coil_spring","x":81.69841269841322,"y":21.175,"dir":3.141592653589793}
+{"wall":392824,"kind":"event","tick":22551,"t":"player_hurt","dmg":4,"x":81.2484126984132,"y":21.25,"hpAfter":46,"bossHp":"614/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":28,"tels":["circle","line","line"]}]}
+{"wall":392857,"kind":"evade","foe":"brass_owl","shape":"circle","at":[80.64,22],"to":{"x":0.723681877908572,"y":0.6901337113826007},"tick":22583}
+{"wall":393452,"kind":"event","tick":22595,"t":"shoot","id":294,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":393452,"kind":"event","tick":22595,"t":"shoot","id":295,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":394188,"kind":"event","tick":22627,"t":"shoot","id":296,"variant":"coil_spring","x":83.73055555555612,"y":19.8916875,"dir":3.141592653589793}
+{"wall":394188,"kind":"event","tick":22629,"t":"player_hurt","dmg":3,"x":83.95555555555612,"y":20.615374999999997,"hpAfter":43,"bossHp":"614/630","near":[{"ref":"coil_spring","kind":"projectile","d":1.59,"anim":"idle","animT":3,"tels":[]},{"ref":"brass_owl","kind":"boss","d":4.2,"anim":"move","animT":33,"tels":[]}]}
+{"wall":394970,"kind":"event","tick":22664,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":394970,"kind":"event","tick":22673,"t":"shoot","id":297,"variant":"coil_spring","x":82.60158730158786,"y":21.175,"dir":3.141592653589793}
+{"wall":394970,"kind":"event","tick":22700,"t":"player_hurt","dmg":4,"x":79.51825396825441,"y":21.25,"hpAfter":39,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":0.28,"anim":"tell","animT":33,"tels":["line"]}]}
+{"wall":395007,"kind":"evade","foe":"brass_owl","shape":"line","at":[79.3,21.72],"to":{"x":0,"y":1},"tick":22712}
+{"wall":395624,"kind":"trip","from":{"x":72.2,"y":19},"to":{"x":79.8,"y":19.7},"label":"the Brass Owl","routeTiles":8,"how":"on foot","sim":5.2,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":22749}
+{"wall":396450,"kind":"trip","from":{"x":75.7,"y":19},"to":{"x":83.8,"y":19.7},"label":"the Brass Owl","routeTiles":8,"how":"on foot","sim":0.8,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":true,"tick":22799}
+{"wall":398005,"kind":"event","tick":22842,"t":"player_hurt","dmg":4,"x":88.03214285714365,"y":21.25,"hpAfter":35,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.64,"anim":"move","animT":14,"tels":[]}]}
+{"wall":398005,"kind":"event","tick":22856,"t":"shoot","id":298,"variant":"coil_spring","x":88.21547619047699,"y":20.91208333333333,"dir":0}
+{"wall":400372,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":401791,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"039-periodic.png","tick":22943,"sim":382.4,"mode":"playing","area":"clock_face","pos":[89.3,22],"hp":"31/54","fps":27.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":88.1350000000002,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":401868,"kind":"event","tick":22896,"t":"tell","id":228,"pattern":"aimed_burst","x":88.1350000000002,"y":19.66}
+{"wall":401868,"kind":"event","tick":22905,"t":"shoot","id":299,"variant":"coil_spring","x":90.3250000000009,"y":21.175,"dir":3.141592653589793}
+{"wall":401868,"kind":"event","tick":22915,"t":"player_hurt","dmg":4,"x":89.72500000000088,"y":21.25,"hpAfter":31,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.59,"anim":"tell","animT":16,"tels":["line"]}]}
+{"wall":401868,"kind":"event","tick":22959,"t":"shoot","id":300,"variant":"brass_owl","x":89.21527157521896,"y":20.588358384953256,"dir":0.7224490745242838}
+{"wall":401868,"kind":"event","tick":22963,"t":"shoot","id":301,"variant":"brass_owl","x":89.21527157521896,"y":20.588358384953256,"dir":0.7224490745242838}
+{"wall":401868,"kind":"event","tick":22967,"t":"shoot","id":302,"variant":"brass_owl","x":89.21527157521896,"y":20.588358384953256,"dir":0.7224490745242838}
+{"wall":401868,"kind":"event","tick":22981,"t":"player_hurt","dmg":4,"x":89.32261904761991,"y":21.25,"hpAfter":27,"bossHp":"550/630","near":[{"ref":"brass_owl","kind":"boss","d":1.68,"anim":"move","animT":13,"tels":[]}]}
+{"wall":401868,"kind":"event","tick":23033,"t":"tell","id":228,"pattern":"slam","x":86.0700000000004,"y":21.2}
+{"wall":401868,"kind":"event","tick":23033,"t":"tell","id":228,"pattern":"slam","x":86.0700000000004,"y":21.6}
+{"wall":401868,"kind":"event","tick":23033,"t":"tell","id":228,"pattern":"slam","x":86.0700000000004,"y":21.6}
+{"wall":402677,"kind":"event","tick":23087,"t":"shoot","id":303,"variant":"coil_spring","x":88.97261904761992,"y":21.175,"dir":3.141592653589793}
+{"wall":402677,"kind":"event","tick":23101,"t":"player_hurt","dmg":4,"x":87.77261904761987,"y":21.25,"hpAfter":23,"bossHp":"534/630","near":[{"ref":"brass_owl","kind":"boss","d":1.7,"anim":"tell","animT":65,"tels":["circle","line","line"]}]}
+{"wall":402677,"kind":"event","tick":23108,"t":"shoot","id":304,"variant":"shockwave","x":85.6700000000004,"y":21.65,"dir":3.141592653589793}
+{"wall":402677,"kind":"event","tick":23108,"t":"shoot","id":305,"variant":"shockwave","x":86.47000000000041,"y":21.65,"dir":0}
+{"wall":403468,"kind":"event","tick":23136,"t":"shoot","id":306,"variant":"coil_spring","x":87.40317460317543,"y":21.175,"dir":3.141592653589793}
+{"wall":403468,"kind":"event","tick":23170,"t":"player_hurt","dmg":4,"x":84.01031746031818,"y":21.25,"hpAfter":19,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":0.01,"anim":"move","animT":58,"tels":[]},{"ref":"shockwave","kind":"projectile","d":4.24,"anim":"idle","animT":59,"tels":[]}]}
+{"wall":404201,"kind":"event","tick":23177,"t":"tell","id":228,"pattern":"aimed_burst","x":84.0050000000006,"y":19.66}
+{"wall":404201,"kind":"event","tick":23184,"t":"shoot","id":307,"variant":"coil_spring","x":83.82698412698484,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":404201,"kind":"event","tick":23197,"t":"toast","text":"The clock chimes."}
+{"wall":405006,"kind":"event","tick":23228,"t":"shoot","id":308,"variant":"coil_spring","x":82.31746031746096,"y":21.175,"dir":0}
+{"wall":405006,"kind":"event","tick":23237,"t":"shoot","id":309,"variant":"brass_owl","x":82.83713754478543,"y":20.481374447020002,"dir":2.5166823440712776}
+{"wall":405006,"kind":"event","tick":23241,"t":"shoot","id":310,"variant":"brass_owl","x":82.83713754478543,"y":20.481374447020002,"dir":2.5166823440712776}
+{"wall":405006,"kind":"event","tick":23242,"t":"player_hurt","dmg":4,"x":83.517460317461,"y":21.25,"hpAfter":15,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"boss","d":0.49,"anim":"attack","animT":59,"tels":[]},{"ref":"brass_owl","kind":"projectile","d":1.45,"anim":"idle","animT":1,"tels":[]}]}
+{"wall":405006,"kind":"event","tick":23251,"t":"shoot","id":311,"variant":"brass_owl","x":82.83713754478543,"y":20.481374447020002,"dir":2.5166823440712776}
+{"wall":405981,"kind":"event","tick":23277,"t":"shoot","id":312,"variant":"coil_spring","x":83.867460317461,"y":21.175,"dir":0}
+{"wall":405981,"kind":"event","tick":23314,"t":"tell","id":228,"pattern":"charge","x":81.94000000000081,"y":19.66}
+{"wall":407046,"kind":"event","tick":23341,"t":"shoot","id":313,"variant":"coil_spring","x":86.7436507936516,"y":21.175,"dir":3.141592653589793}
+{"wall":407046,"kind":"event","tick":23368,"t":"player_hurt","dmg":4,"x":83.54365079365147,"y":21.25,"hpAfter":11,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.6,"anim":"tell","animT":51,"tels":["line"]}]}
+{"wall":407900,"kind":"event","tick":23399,"t":"shoot","id":314,"variant":"coil_spring","x":84.43809523809591,"y":21.175,"dir":0}
+{"wall":408580,"kind":"event","tick":23448,"t":"shoot","id":315,"variant":"coil_spring","x":88.58650793650872,"y":21.175,"dir":0}
+{"wall":408580,"kind":"event","tick":23454,"t":"player_hurt","dmg":4,"x":88.58650793650872,"y":21.25,"hpAfter":7,"bossHp":"422/630","near":[{"ref":"brass_owl","kind":"boss","d":1.61,"anim":"stun","animT":24,"tels":[]}]}
+{"wall":409307,"kind":"event","tick":23489,"t":"shoot","id":316,"variant":"coil_spring","x":88.93650793650872,"y":21.175,"dir":0}
+{"wall":409307,"kind":"event","tick":23489,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":410756,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":412171,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"040-boss_phase.png","tick":23523,"sim":392.1,"mode":"playing","area":"clock_face","pos":[89.6,22],"hp":"7/54","fps":21.5,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":89.81500000000004,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":414390,"kind":"event","tick":23538,"t":"player_hurt","dmg":4,"x":89.62936507936587,"y":21.25,"hpAfter":3,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":0.19,"anim":"hurt","animT":30,"tels":[]}]}
+{"wall":414390,"kind":"event","tick":23604,"t":"player_hurt","dmg":4,"x":89.4126984126992,"y":21.25,"hpAfter":0,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":0.26,"anim":"move","animT":18,"tels":[]}]}
+{"wall":414390,"kind":"player","tick":23604,"t":"death","id":1,"ref":"player","x":89.4126984126992,"y":21.25}
+{"wall":414390,"kind":"event","tick":23703,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":414390,"kind":"event","tick":23703,"t":"respawn","x":35,"y":22}
+{"wall":414437,"kind":"trip","from":{"x":81.6,"y":18.8},"to":{"x":90.2,"y":19.7},"label":"the Brass Owl","routeTiles":9,"how":"on foot","sim":16.5,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":23787}
+{"wall":422787,"kind":"event","tick":24258,"t":"toast","text":"The clock chimes."}
+{"wall":432000,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"041-periodic.png","tick":24743,"sim":412.4,"mode":"playing","area":"clock_face","pos":[53.6,4.3],"hp":"54/54","fps":33.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":437915,"kind":"event","tick":25158,"t":"toast","text":"The clock chimes."}
+{"wall":451144,"kind":"beat","beat":"stuck_1","note":"Defeat the Brass Owl in the Clock Face. | 39 tiles from the marker","shot":"042-stuck_1.png","tick":25840,"sim":430.7,"mode":"playing","area":"clock_face","pos":[46.9,6.2],"hp":"54/54","fps":33,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":451144,"kind":"stuck","area":"clock_face","pos":[47.2,5.4],"guide":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":83.5,"y":19.66,"label":"the Brass Owl","entity":228},"dist":39,"quests":["climb_the_clock#5 Defeat the Brass Owl in the Clock Face. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":430.6,"vehicle":"","recent":[{"tick":25418,"pos":[51.65,11.54],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null},{"tick":25466,"pos":[51.65,9.48],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null},{"tick":25519,"pos":[51.65,7.66],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null},{"tick":25565,"pos":[53.65,6],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null},{"tick":25621,"pos":[46.55,6.88],"keys":"KeyA","foe":"","to":[83.5,19.7],"next":null},{"tick":25692,"pos":[51.65,9.09],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null},{"tick":25741,"pos":[51.65,7.36],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null},{"tick":25787,"pos":[53.65,6],"keys":"KeyD","foe":"","to":[83.5,19.7],"next":null}],"shot":"042-stuck_1.png","tick":25838}
+{"wall":452929,"kind":"event","tick":26031,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!"}
+{"wall":452930,"kind":"event","tick":26031,"t":"banner","text":"Brass Owl","sub":"Keeper of the Clock Face"}
+{"wall":452930,"kind":"event","tick":26058,"t":"toast","text":"The clock chimes."}
+{"wall":453482,"kind":"unstuck","after":["jump","back off","re-path"],"tick":26106}
+{"wall":453567,"kind":"event","tick":26096,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"close","x":53.5,"y":20.5}
+{"wall":454236,"kind":"trip","from":{"x":35,"y":22},"to":{"x":83.5,"y":19.7},"label":"the Brass Owl","routeTiles":49,"how":"on foot","sim":39.4,"rodeSec":0,"footSec":38.8,"crashes":0,"skids":0,"condition":"","reached":false,"tick":26152}
+{"wall":454907,"kind":"event","tick":26164,"t":"tell","id":228,"pattern":"charge","x":82.27500000000012,"y":19.66}
+{"wall":455650,"kind":"trip","from":{"x":54.4,"y":22},"to":{"x":82.7,"y":19.7},"label":"the Brass Owl","routeTiles":28,"how":"on foot","sim":1.4,"rodeSec":0,"footSec":0.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":26237}
+{"wall":457708,"kind":"event","tick":26335,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":457708,"kind":"event","tick":26335,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":457708,"kind":"event","tick":26335,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":457708,"kind":"event","tick":26358,"t":"player_hurt","dmg":4,"x":78.24444444444484,"y":17.3875,"hpAfter":50,"bossHp":"630/630","near":[{"ref":"brass_owl","kind":"boss","d":4.16,"anim":"tell","animT":23,"tels":["circle","line","line"]}]}
+{"wall":458420,"kind":"event","tick":26372,"t":"shoot","id":317,"variant":"coil_spring","x":78.42777777777818,"y":17.04958333333333,"dir":0}
+{"wall":458451,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.07,22],"to":{"x":0.8451863789614175,"y":0.5344716875738948},"tick":26405}
+{"wall":459191,"kind":"event","tick":26407,"t":"shoot","id":318,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":459191,"kind":"event","tick":26407,"t":"shoot","id":319,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":459987,"kind":"event","tick":26462,"t":"shoot","id":320,"variant":"coil_spring","x":85.16230158730222,"y":19.175,"dir":3.141592653589793}
+{"wall":459987,"kind":"event","tick":26467,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":460753,"kind":"event","tick":26509,"t":"shoot","id":321,"variant":"coil_spring","x":81.69722222222276,"y":21.175,"dir":3.141592653589793}
+{"wall":460753,"kind":"event","tick":26517,"t":"player_hurt","dmg":4,"x":81.46388888888943,"y":21.25,"hpAfter":46,"bossHp":"598/630","near":[{"ref":"brass_owl","kind":"boss","d":1.66,"anim":"tell","animT":44,"tels":["line"]}]}
+{"wall":460753,"kind":"event","tick":26533,"t":"shoot","id":322,"variant":"brass_owl","x":80.99746409065065,"y":20.43980482421362,"dir":0.5888637906966394}
+{"wall":460753,"kind":"event","tick":26537,"t":"shoot","id":323,"variant":"brass_owl","x":80.99746409065065,"y":20.43980482421362,"dir":0.5888637906966394}
+{"wall":460753,"kind":"event","tick":26541,"t":"shoot","id":324,"variant":"brass_owl","x":80.99746409065065,"y":20.43980482421362,"dir":0.5888637906966394}
+{"wall":462816,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":463916,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in the Clock Face.","shot":"043-periodic.png","tick":26585,"sim":443.1,"mode":"playing","area":"clock_face","pos":[78.3,22],"hp":"46/54","fps":27.8,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":463976,"kind":"event","tick":26556,"t":"shoot","id":325,"variant":"coil_spring","x":80.96388888888943,"y":21.175,"dir":3.141592653589793}
+{"wall":463976,"kind":"event","tick":26586,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":42,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":41,"tels":[]}]}
+{"wall":463976,"kind":"event","tick":26610,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":463976,"kind":"event","tick":26652,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":38,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":42,"tels":["line"]}]}
+{"wall":464695,"kind":"event","tick":26718,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":34,"bossHp":"582/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":3,"tels":[]}]}
+{"wall":464695,"kind":"event","tick":26732,"t":"shoot","id":326,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":465399,"kind":"event","tick":26766,"t":"shoot","id":327,"variant":"coil_spring","x":79.95952380952387,"y":21.175,"dir":3.141592653589793}
+{"wall":465399,"kind":"event","tick":26783,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.2}
+{"wall":465399,"kind":"event","tick":26783,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":465399,"kind":"event","tick":26783,"t":"tell","id":228,"pattern":"slam","x":79.8,"y":21.6}
+{"wall":465399,"kind":"event","tick":26787,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":30,"bossHp":"566/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":4,"tels":["circle","line","line"]}]}
+{"wall":466147,"kind":"event","tick":26811,"t":"shoot","id":328,"variant":"coil_spring","x":78.91666666666666,"y":21.175,"dir":0}
+{"wall":466191,"kind":"evade","foe":"brass_owl","shape":"circle","at":[81.86,22],"to":{"x":0.9321461652111908,"y":0.36208220983924544},"tick":26845}
+{"wall":466868,"kind":"event","tick":26858,"t":"shoot","id":329,"variant":"shockwave","x":79.39999999999999,"y":21.65,"dir":3.141592653589793}
+{"wall":466868,"kind":"event","tick":26858,"t":"shoot","id":330,"variant":"shockwave","x":80.2,"y":21.65,"dir":0}
+{"wall":467605,"kind":"event","tick":26898,"t":"shoot","id":331,"variant":"coil_spring","x":85.35119047619067,"y":19.175,"dir":3.141592653589793}
+{"wall":467605,"kind":"event","tick":26921,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":468363,"kind":"event","tick":26942,"t":"shoot","id":332,"variant":"coil_spring","x":81.91666666666677,"y":21.175,"dir":3.141592653589793}
+{"wall":468363,"kind":"event","tick":26951,"t":"player_hurt","dmg":4,"x":81.46666666666675,"y":21.25,"hpAfter":26,"bossHp":"518/630","near":[{"ref":"brass_owl","kind":"boss","d":1.67,"anim":"tell","animT":27,"tels":["line"]}]}
+{"wall":469066,"kind":"event","tick":26984,"t":"shoot","id":333,"variant":"coil_spring","x":80.96666666666675,"y":21.175,"dir":3.141592653589793}
+{"wall":469066,"kind":"event","tick":26984,"t":"shoot","id":334,"variant":"brass_owl","x":80.84191579277375,"y":20.62913797464845,"dir":0.7618610574144314}
+{"wall":469066,"kind":"event","tick":26991,"t":"shoot","id":335,"variant":"brass_owl","x":80.84191579277375,"y":20.62913797464845,"dir":0.7618610574144314}
+{"wall":469066,"kind":"event","tick":26995,"t":"shoot","id":336,"variant":"brass_owl","x":80.84191579277375,"y":20.62913797464845,"dir":0.7618610574144314}
+{"wall":469686,"kind":"event","tick":27020,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":22,"bossHp":"502/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"move","animT":24,"tels":[]}]}
+{"wall":469686,"kind":"event","tick":27030,"t":"toast","text":"The clock chimes."}
+{"wall":469686,"kind":"event","tick":27034,"t":"shoot","id":337,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":470370,"kind":"event","tick":27061,"t":"tell","id":228,"pattern":"charge","x":79.8,"y":19.66}
+{"wall":470370,"kind":"event","tick":27065,"t":"shoot","id":338,"variant":"coil_spring","x":79.59285714285718,"y":21.175,"dir":3.141592653589793}
+{"wall":470370,"kind":"event","tick":27089,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":18,"bossHp":"486/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":25,"tels":["line"]}]}
+{"wall":471298,"kind":"event","tick":27111,"t":"shoot","id":339,"variant":"coil_spring","x":79.02777777777777,"y":21.175,"dir":0}
+{"wall":472097,"kind":"event","tick":27164,"t":"shoot","id":340,"variant":"coil_spring","x":82.19285714285726,"y":21.175,"dir":3.141592653589793}
+{"wall":472097,"kind":"event","tick":27175,"t":"player_hurt","dmg":4,"x":81.44285714285724,"y":21.25,"hpAfter":14,"bossHp":"454/630","near":[{"ref":"brass_owl","kind":"boss","d":1.64,"anim":"move","animT":0,"tels":[]}]}
+{"wall":472908,"kind":"event","tick":27212,"t":"shoot","id":341,"variant":"coil_spring","x":81.09285714285724,"y":21.175,"dir":3.141592653589793}
+{"wall":472909,"kind":"event","tick":27243,"t":"tell","id":228,"pattern":"aimed_burst","x":79.8,"y":19.66}
+{"wall":472909,"kind":"event","tick":27244,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":10,"bossHp":"438/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"tell","animT":1,"tels":["line"]}]}
+{"wall":473757,"kind":"event","tick":27258,"t":"shoot","id":342,"variant":"coil_spring","x":77.94999999999999,"y":20.91208333333333,"dir":3.141592653589793}
+{"wall":474716,"kind":"event","tick":27303,"t":"shoot","id":343,"variant":"brass_owl","x":80.43639385235804,"y":20.919450514405895,"dir":1.1130359500292364}
+{"wall":474716,"kind":"event","tick":27307,"t":"shoot","id":344,"variant":"brass_owl","x":80.43639385235804,"y":20.919450514405895,"dir":1.1130359500292364}
+{"wall":474716,"kind":"event","tick":27310,"t":"shoot","id":345,"variant":"coil_spring","x":82.14285714285728,"y":21.175,"dir":3.141592653589793}
+{"wall":474716,"kind":"event","tick":27311,"t":"shoot","id":346,"variant":"brass_owl","x":80.43639385235804,"y":20.919450514405895,"dir":1.1130359500292364}
+{"wall":474716,"kind":"event","tick":27311,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"The floor will spike. Move when you see the warning lines."}
+{"wall":474716,"kind":"event","tick":27336,"t":"player_hurt","dmg":4,"x":81.45952380952393,"y":21.25,"hpAfter":6,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.66,"anim":"hurt","animT":6,"tels":[]}]}
+{"wall":477229,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: The floor will spike. Move when you see the warning lines.","shot":"044-boss_phase.png","tick":27359,"sim":456,"mode":"playing","area":"clock_face","pos":[81.7,22],"hp":"6/54","fps":24.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":478006,"kind":"event","tick":27438,"t":"tell","id":228,"pattern":"summon","x":71.39999999999999,"y":15.55}
+{"wall":478006,"kind":"event","tick":27438,"t":"tell","id":228,"pattern":"summon","x":89.1,"y":18.55}
+{"wall":478006,"kind":"summon","tick":27492,"t":"attack","id":228,"weapon":"brass_owl","x":79.8,"y":19.66,"dir":0,"combo":0}
+{"wall":478006,"kind":"event","tick":27495,"t":"shoot","id":349,"variant":"coil_spring","x":81.10952380952394,"y":21.175,"dir":3.141592653589793}
+{"wall":478006,"kind":"event","tick":27495,"t":"player_hurt","dmg":4,"x":81.50952380952394,"y":21.25,"hpAfter":2,"bossHp":"406/630","near":[{"ref":"brass_owl","kind":"boss","d":1.71,"anim":"move","animT":2,"tels":[]}]}
+{"wall":478817,"kind":"event","tick":27544,"t":"shoot","id":350,"variant":"coil_spring","x":80.03333333333345,"y":21.175,"dir":3.141592653589793}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":54,"y":21.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":58,"y":19.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":62,"y":21.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":66,"y":21.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":70,"y":18.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":74,"y":18.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":78,"y":21.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":82,"y":21.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":86,"y":19.5}
+{"wall":478817,"kind":"event","tick":27561,"t":"tell","id":228,"pattern":"spikes","x":90,"y":21.5}
+{"wall":478817,"kind":"event","tick":27564,"t":"player_hurt","dmg":4,"x":78.35,"y":21.25,"hpAfter":0,"bossHp":"374/630","near":[{"ref":"brass_owl","kind":"boss","d":1.45,"anim":"cast","animT":3,"tels":["rect","rect","rect","rect","rect","rect","rect","rect","rect","rect"]}]}
+{"wall":478817,"kind":"player","tick":27564,"t":"death","id":1,"ref":"player","x":78.35,"y":21.25}
+{"wall":480506,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.","shot":"045-death.png","tick":27582,"sim":459.7,"mode":"dead","area":"clock_face","pos":[78.3,22],"hp":"0/54","fps":10.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in the Clock Face.","how":"","why":"","target":{"area":"clock_face","x":79.8,"y":19.66,"label":"the Brass Owl","entity":228}},"stage":"climb_the_clock#5 0/1"}
+{"wall":482692,"kind":"event","tick":27716,"t":"object","id":226,"ref":"clock_face_door_o3","type":"door","state":"open","x":53.5,"y":20.5}
+{"wall":482694,"kind":"event","tick":27716,"t":"respawn","x":35,"y":22}
+{"wall":482727,"kind":"trip","from":{"x":65.4,"y":22},"to":{"x":79.8,"y":19.7},"label":"the Brass Owl","routeTiles":15,"how":"on foot","sim":26,"rodeSec":0,"footSec":1.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":27798}
+{"wall":489521,"kind":"event","tick":28150,"t":"toast","text":"The clock chimes."}

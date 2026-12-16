@@ -3,17 +3,18 @@
  * stage, and wave rosters ramp from easy to hard (issues #9, #11, #12, #13).
  */
 import { describe, expect, it } from "vitest";
-import type { GameSpec, Quest, Spawn } from "@gen/spec";
+import { GEN_SIEGE, type GameSpec, type Quest, type Spawn } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { kill } from "../combat/damage";
 import { requestTransition } from "../modes";
+import { objectBroken } from "../objects";
 import { asciiWorld, run } from "../testing";
 import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { giveItem } from "./items";
 import { startQuest, tryDeliver, updateQuests } from "./quests";
 import { waveRoster, waveTierCap } from "./roster";
-import { DEFEND } from "./defend";
+import { DEFEND, siegeTarget } from "./defend";
 
 const quest = (stages: Quest["stages"], extra: Partial<Quest> = {}): Quest => ({
   id: "q", title: "Q", desc: "", main: true, auto: true, rewards: [], next: "", stages, ...extra,
@@ -243,8 +244,10 @@ describe("wave rosters ramp from the region's easiest enemies (#11)", () => {
 /* ----------------------------------------------------------------- defend */
 
 describe("defend counts only while the target is under attack, and can be lost (#9)", () => {
-  const defendGame = (n = 8) => {
+  const defendGame = (n = 8, mut?: (s: GameSpec) => void) => {
     const spec = bareSpec("top", (s) => {
+      s.meta.gen = GEN_SIEGE;
+      mut?.(s);
       s.objects.push({ id: "core_pylon", type: "pylon", name: "Core Pylon", region: "marsh_road", at: "", item: "", flag: "", text: "", hidden: false });
       s.regions.find((r) => r.id === "marsh_road")!.enemies = [{ enemy: "mill_rat", weight: 1 }];
       s.quests = [quest([
@@ -302,5 +305,107 @@ describe("defend counts only while the target is under attack, and can be lost (
     expect(qd(g).stage).toBe(0);
     expect(qd(g).timer).toBeLessThan(0.1);
     expect(ev.some((e) => e.t === "toast" && e.text === "The Core Pylon fell. Defend it again: keep enemies off it until the time is up.")).toBe(true);
+  });
+
+  /** Wear the target down to nothing with an attacker on top of it. */
+  const fell = (g: Game) => {
+    g.player.x = 5.5;
+    run(g, 60 * 4);
+    const t = pylon(g);
+    t.hp = 1;
+    const foe = enemies(g)[0]!;
+    foe.x = t.x;
+    foe.y = t.y;
+    foe.spawnT = 0;
+    t.obj!.hurtT = 0;
+    return run(g, 2);
+  };
+
+  it("a rule on object_destroyed makes the fall final: the game is lost with the rule's own text (#69)", () => {
+    const text = "The Core Pylon fell and the dark came in. Stay beside it and strike what touches it.";
+    const g = defendGame(30, (s) => {
+      s.rules.push({ id: "pylon_lost", on: "object_destroyed", ref: "core_pylon", n: 0, if: [], once: true, do: [{ do: "lose", ref: "", n: 0, at: "", text }] });
+    });
+    const ev = fell(g);
+    expect(g.state.mode).toBe("lost");
+    expect(ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon fell. Defend it again"))).toBe(false);
+    expect(ev.some((e) => e.t === "end" && e.result === "lost" && e.text === text)).toBe(true);
+  });
+
+  it("without such a rule the stage still starts again (games with a defend stage today are unchanged)", () => {
+    const g = defendGame(30);
+    fell(g);
+    expect(g.state.mode).toBe("playing");
+    expect(pylon(g).alive).toBe(true);
+  });
+
+  it("a breakable that breaks signals object_destroyed with its id", () => {
+    const g = defendGame(30, (s) => {
+      s.rules.push({ id: "pylon_gone", on: "object_destroyed", ref: "core_pylon", n: 0, if: [], once: true, do: [{ do: "toast", ref: "", n: 0, at: "", text: "gone" }] });
+      s.quests = [];
+    });
+    const t = pylon(g);
+    const ev: { t: string; text?: string }[] = [];
+    kill(g, t, g.player.id);
+    ev.push(...(run(g, 2) as { t: string; text?: string }[]));
+    expect(ev.some((e) => e.t === "toast" && e.text === "gone")).toBe(true);
+  });
+
+  it("in an open world a breaking object sends no object_destroyed signal: published worlds play as before", () => {
+    // Round B's ringside couriers (mission valve_locks) timed out with the signal: the extra quest pass in the
+    // tick a lock broke shifted the run. Open-world missions read a broken object by polling instead.
+    const signals = (open: boolean) => {
+      const g = defendGame(30, (s) => { s.quests = []; });
+      if (open) (g.spec as { open?: unknown }).open = {};
+      const seen: string[] = [];
+      const real = g.signal.bind(g);
+      g.signal = (type, ref, n) => { seen.push(type); real(type, ref, n); };
+      objectBroken(g, pylon(g), g.player.id);
+      return seen;
+    };
+    expect(signals(false)).toContain("object_destroyed");
+    expect(signals(true)).not.toContain("object_destroyed");
+  });
+
+  it("attackers go for the target when it is nearer than the player, and wear it down (#69)", () => {
+    const g = defendGame(30);
+    g.player.x = 5.5;
+    run(g, 60 * 3);
+    expect(enemies(g).length).toBeGreaterThan(0);
+    // The player steps a few tiles off (still in the room, so the attackers stay active): they are nearer the pylon and go for it.
+    g.player.x = 15.5;
+    let low = pylon(g).maxHp;
+    let fellOnce = false;
+    for (let i = 0; i < 60 * 10; i++) {
+      const ev = run(g, 1);
+      low = Math.min(low, pylon(g).hp);
+      if (ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon fell"))) fellOnce = true;
+    }
+    expect(low < pylon(g).maxHp || fellOnce).toBe(true);
+  });
+
+  it("without an active defend stage no attacker goes for a pylon: games with no defend stage play as before", () => {
+    // The same pylon and a wave attacker nearer to it than the player, but the quest's current stage is not defend.
+    const g = defendGame(30, () => {});
+    const q = g.spec.quests[0]!;
+    q.stages[0] = { text: "Reach the mill", objective: { type: "reach", ref: "old_mill", to: "", n: 1 }, then: [] };
+    run(g, 2);
+    const p = pylon(g);
+    const foe = { x: p.x + 1, y: p.y, ai: { wave: true } } as unknown as Entity;
+    g.player.x = p.x + 12;
+    expect(siegeTarget(g, foe)).toBeUndefined();
+  });
+
+  it("with the player nearer than the target, attackers come for the player as before", () => {
+    const g = defendGame(30);
+    g.player.x = 5.5;
+    run(g, 60 * 3);
+    const foe = enemies(g)[0]!;
+    foe.x = g.player.x + 1;
+    foe.y = g.player.y;
+    run(g, 1);
+    expect(foe.ai.wave).toBe(true);
+    // Its own archetype drives it (the siege step only runs when the target is nearer).
+    expect(Math.hypot(foe.x - g.player.x, foe.y - g.player.y)).toBeLessThan(Math.hypot(foe.x - pylon(g).x, foe.y - pylon(g).y));
   });
 });

@@ -10,6 +10,10 @@
  * the call and the street event card, a bottom-centre column for the prompt stack, the
  * notice meter and the lesson (fleshStyle.ts: they stack instead of overlapping), and
  * the busted banner and street event results in the notice lanes (ui/open/status.ts).
+ * #140: the toasts head the status column too (PlayHud leaves them out of its top-left
+ * block in an open world), so a toast pushes the chips down instead of covering them; on
+ * touch, where that column is a short strip beside the minimap's menu row, they follow the
+ * top-centre cards, and the column starts under them.
  */
 import { useEffect, useInsertionEffect, type ReactElement } from "react";
 import { useHud } from "../../context";
@@ -21,6 +25,7 @@ import { CompanionStrip, LifeHud } from "./LifeHud";
 import { PromptStack } from "./PromptStack";
 import { StoryCall, StoryHud, StoryStealth } from "./StoryHud";
 import { WildHud } from "./WildHud";
+import { Toasts } from "../../play/NoticeViews";
 
 /** "Sneaking" while the toggle is on (the sim's stealth view, or the input layer's toggle). */
 function SneakBadge({ quiet }: { quiet: boolean }): ReactElement | null {
@@ -36,7 +41,9 @@ function SneakBadge({ quiet }: { quiet: boolean }): ReactElement | null {
  * the status column starts under the menu row and the cards under the mission panel; in
  * landscape, where the stick leaves no room under the menu row, the status column starts
  * under the top-centre cards. Measured a few times a second into CSS variables on the HUD
- * root (fleshStyle.ts reads them, with fallbacks).
+ * root's play layer (fleshStyle.ts reads them, with fallbacks). #140: in landscape the
+ * status column also starts right of the whole cluster (its menu row is wider than the
+ * minimap), and the centre cards and banners keep between the cluster and the mission panel.
  */
 function useTouchAnchors(on: boolean): void {
   useEffect(() => {
@@ -50,17 +57,30 @@ function useTouchAnchors(on: boolean): void {
         const b = root.querySelector(sel)?.getBoundingClientRect();
         return b ? `${Math.round(b.bottom - r.top + 6)}px` : "";
       };
+      const rightOf = (sel: string) => {
+        const b = root.querySelector(sel)?.getBoundingClientRect();
+        return b ? `${Math.round(b.right - r.left + 6)}px` : "";
+      };
+      const leftOf = (sel: string) => {
+        const b = root.querySelector(sel)?.getBoundingClientRect();
+        return b ? `${Math.round(r.right - b.left + 6)}px` : "";
+      };
       const vars: [string, string][] = [
-        ["--gx-fl-coltop", below(".gx-ow-mbtns")],
+        // The whole cluster: its last rows are the menu buttons and, inside a building, the way out (#140).
+        ["--gx-fl-coltop", below(".gx-ow-cluster")],
         ["--gx-fl-toptop", below(".gx-ow-right")],
         ["--gx-fl-cardsend", below(".gx-fl-top")],
+        ["--gx-fl-clusterright", rightOf(".gx-ow-cluster")],
+        ["--gx-fl-panelleft", leftOf(".gx-ow-panel")],
       ];
       const key = vars.map((v) => v[1]).join(",");
       if (key === last) return;
       last = key;
+      // On the HUD's play layer, so the centre cards (PlayHud, outside .gx-ow) can read them too.
+      const host = root.parentElement ?? root;
       for (const [name, v] of vars) {
-        if (v) root.style.setProperty(name, v);
-        else root.style.removeProperty(name);
+        if (v) host.style.setProperty(name, v);
+        else host.style.removeProperty(name);
       }
     };
     measure();
@@ -80,6 +100,7 @@ export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
       <div className="gx-fl-top">
         <StoryCall quiet={quiet} />
         <LifeHud quiet={quiet} />
+        {!quiet && kind === "touch" ? <Toasts /> : null}
       </div>
       <div className="gx-fl-bottom">
         <PromptStack quiet={quiet} />
@@ -87,6 +108,7 @@ export function FleshHud({ quiet }: { quiet: boolean }): ReactElement {
         <ClarityHud quiet={quiet} />
       </div>
       <div className="gx-fl-col">
+        {!quiet && kind !== "touch" ? <Toasts /> : null}
         <WildHud quiet={quiet} />
         <ExploreHud quiet={quiet} />
         <SneakBadge quiet={quiet} />

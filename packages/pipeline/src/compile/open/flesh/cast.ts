@@ -52,12 +52,42 @@ const HOSTILE_FIRST: Record<string, number> = { gang: 0, law: 1 };
 export function settleFactionMembers(spec: GameSpec, fix: Fix): void {
   const factions = spec.factions ?? [];
   const rank = (k: string) => HOSTILE_FIRST[k] ?? 2;
+  // A kind only one group lists stays there. A kind the law names in its ranks stays with the law. Any other kind
+  // several groups list goes to the most hostile kind of group
+  // among them (a gang before the law before a crew: issue #80), and among groups of that same kind to the one with
+  // the fewest members so far (ties: the first listed), so two gangs that wrote the same two kinds get one each and
+  // neither is left holding turf with nobody (the round B courier city's Tide Crew).
+  const lists = (m: string) => factions.filter((f) => f.members.includes(m));
+  const count = new Map(factions.map((f) => [f.id, f.members.filter((m) => lists(m).length === 1).length]));
   const owner = new Map<string, string>();
-  for (const f of [...factions].sort((a, b) => rank(a.kind) - rank(b.kind))) for (const m of f.members) if (!owner.has(m)) owner.set(m, f.id);
+  const shared = [...new Set(factions.flatMap((f) => f.members))].filter((m) => lists(m).length > 1);
+  for (const m of shared) {
+    // A kind a law group names in its ranks is the law's officer at that star: it stays with the law, and the
+    // gangs that also list it lose it (a published courier city's two-star officers went to a gang by the rule
+    // below, and hits on gang gunmen counted as crimes against the law by the same list read the other way).
+    const law = lists(m).find((f) => f.kind === "law" && (f.ranks ?? []).some((r) => r.enemy === m));
+    if (law) {
+      owner.set(m, law.id);
+      count.set(law.id, count.get(law.id)! + 1);
+      continue;
+    }
+    const best = Math.min(...lists(m).map((f) => rank(f.kind)));
+    const pick = lists(m).filter((f) => rank(f.kind) === best).map((f, i) => ({ f, i })).sort((a, b) => count.get(a.f.id)! - count.get(b.f.id)! || a.i - b.i)[0]!.f;
+    owner.set(m, pick.id);
+    count.set(pick.id, count.get(pick.id)! + 1);
+  }
   for (const f of factions) {
-    const gone = f.members.filter((m) => owner.get(m) !== f.id);
+    let gone = f.members.filter((m) => owner.has(m) && owner.get(m) !== f.id);
     if (!gone.length) continue;
-    f.members = f.members.filter((m) => owner.get(m) === f.id);
+    // A gang never ends with nobody: one whose every kind belongs elsewhere keeps its first kind, the kind stays
+    // shared, and the check goes on reporting it (open.faction_shared_member) rather than a gang shipping empty.
+    // (A crew that listed only a rival gang's men is emptied, as issue #80 decided.)
+    if (gone.length === f.members.length && (f.kind === "gang" || f.kind === "raiders")) {
+      fix(`faction ${f.id}: every kind it lists (${gone.join(", ")}) belongs to another group; it keeps ${gone[0]} so it is not left with nobody, and the kind stays shared`);
+      gone = gone.slice(1);
+      if (!gone.length) continue;
+    }
+    f.members = f.members.filter((m) => !gone.includes(m));
     fix(`faction ${f.id}: ${gone.join(", ")} belong to ${[...new Set(gone.map((m) => owner.get(m)))].join(", ")}; removed from its members`);
   }
 }

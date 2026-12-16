@@ -1,0 +1,85 @@
+{
+  "plan": {
+    "title": "Sunward Dunes",
+    "pitch": "Gather, build and climb your oasis, then cross the dunes to light the Signal Tower. You are the caravan scout the storm left behind, and you turn a lonely oasis into a home base before daring the dunes.",
+    "loop": "Every ten seconds you hop ledges, swat jackals and pocket palm wood, clay or stone. Every few minutes you spend those finds at an altar to build what opens the next way.",
+    "view": "side",
+    "places": [
+      {
+        "name": "Oasis of the Seven Palms",
+        "about": "Teaches running, jumping and saber fights while you gather palm wood for the Old Well."
+      },
+      {
+        "name": "Claypan Gully",
+        "about": "A vertical climb through clay shelves that teaches dashing past gaps and spitting beetles."
+      },
+      {
+        "name": "Mudbrick Rise",
+        "about": "Builds the mud-brick wall under storm pressure; jackal packs and camel taming test your double jump."
+      },
+      {
+        "name": "Signal Tower Dunes",
+        "about": "The finale: a storm-swept arena where Simoom tests every move before you light the tower."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Kessa",
+        "role": "You",
+        "about": "A young caravan scout left behind by the storm, quick with a saber and stubborn about staying lost."
+      },
+      {
+        "name": "Rafa",
+        "role": "mentor",
+        "about": "A patient old well-digger who believes the oasis can thrive again, and hides that he lost his caravan too."
+      },
+      {
+        "name": "Tilla",
+        "role": "shopkeeper",
+        "about": "A cheerful seed-keeper who sells melons and heart charms, and fusses that Rafa never rests."
+      },
+      {
+        "name": "Sori",
+        "role": "rival scout",
+        "about": "A fast scout who ran from the storm with the Sand Stride Boots, and is ashamed of it."
+      },
+      {
+        "name": "Tub",
+        "role": "camel companion",
+        "about": "A grumpy, loyal camel tamed with a melon, who carries your finds and secretly hates the dark."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The storm scatters your caravan and leaves you at a small oasis."
+      },
+      {
+        "title": "Part 2",
+        "about": "Rafa asks you to dig the Old Well so the palms survive."
+      },
+      {
+        "title": "Part 3",
+        "about": "Sori, who fled the storm, has the Sand Stride Boots."
+      },
+      {
+        "title": "Part 4",
+        "about": "You tame Tub the camel and raise the mud-brick wall."
+      },
+      {
+        "title": "Part 5",
+        "about": "Simoom roosts in the Signal Tower, hoarding the light."
+      },
+      {
+        "title": "Part 6",
+        "about": "You light the tower, and the caravan finds its way home."
+      }
+    ],
+    "systems": [],
+    "minutes": 12,
+    "caveats": [
+      "intake: the model gave no answer in time, so the design choices started from the prompt's plain words"
+    ]
+  },
+  "planRound": 0
+}

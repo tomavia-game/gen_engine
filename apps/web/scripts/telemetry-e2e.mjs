@@ -19,7 +19,7 @@
  * global NODE_PATH, as for the runtime's scripts.
  */
 import { spawn, execFileSync } from "node:child_process";
-import { appendFileSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { appendFileSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,6 +53,9 @@ const log = (...a) => console.log(`[telemetry ${new Date().toISOString().slice(1
 let server = null;
 let serverLog = "";
 if (ownServer) {
+  // As scripts/flows.sh does: a dev cache left by a killed `next dev` makes the page reload in a
+  // loop, and the first wait for the game then times out.
+  rmSync(join(root, "apps", "web", ".next", "dev"), { recursive: true, force: true });
   server = spawn("pnpm", ["exec", "next", "dev", "-p", String(port)], { cwd: join(root, "apps", "web"), env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   // The site's own output, for when a flow fails for a reason that is the site's.
   const keep = (d) => {

@@ -207,6 +207,9 @@ describe("plain reasons", () => {
     playerDie(g);
     let ev = run(g, 2);
     expect(g.state.mode).toBe("dead");
+    // #134: the down card itself says what the knockout cost, under the engine's heading.
+    expect(g.state.deathTitle).toBe("Knocked down");
+    expect(g.state.deathText).toMatch(/ It cost you \d+ Chits\.$/);
     ev = ev.concat(run(g, 1, { ui: { type: "respawn" } }), run(g, 3));
     const line = toasts(ev).find((t) => /You woke up/.test(t));
     expect(line).toMatch(/^You went down\. You woke up at .+\. You lost \d+ Chits\.$/);

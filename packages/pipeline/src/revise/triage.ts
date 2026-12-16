@@ -15,6 +15,7 @@ import { digest, timed, type Run } from "../stages/context";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import type { BalanceOp } from "./balance";
+import { WORLD_DIALS, canonicalMissing, dialSummary, hasDial, DIALS, readDials, type WorldDial } from "./dials";
 
 export const triageSchema = () =>
   S.obj({
@@ -31,11 +32,18 @@ export const triageSchema = () =>
     concerns: S.arr(S.str(), "Ids from the summary of every thing the request is about (a character, boss, enemy, item, place, quest or mission); [] when it is about the whole game."),
     adds: S.bool("The request adds something new to the game (an enemy, item, place, mission, line of dialogue)."),
     balance: S.arr(S.obj({
-      target: S.en(["game", "boss", "enemy", "region"]),
-      ref: S.str("The boss, enemy or region id from the summary; \"\" for the game."),
+      target: S.en(["game", "boss", "enemy", "region", "faction"]),
+      ref: S.str("The boss, enemy, region or faction id from the summary; \"\" for the game."),
       direction: S.en(["easier", "harder"]),
       amount: S.en(["a_little", "a_lot"]),
+      aspect: S.en(["strength", "speed", "power"], "speed when the request is about how fast it moves (slower is easier, faster is harder); power when it is only about how hard it hits; strength for everything else."),
     }), "One per thing to make easier or harder; [] when the request is not about difficulty."),
+    dials: S.arr(S.obj({
+      dial: S.en(WORLD_DIALS),
+      direction: S.en(["up", "down"], "up: longer days, more dangerous nights, faster hunger, deeper cold, stricter police, falling costs more; down the opposite."),
+      amount: S.en(["a_little", "a_lot"]),
+    }), "World settings the request turns, only from the game's list of world settings; [] for none."),
+    missing: S.arr(S.str(), "Settings the request asks to change that the game's list of world settings does not have, each in a few plain words (\"how quickly guards notice you\"); [] for none."),
   });
 export type TriageOut = Infer<ReturnType<typeof triageSchema>>;
 
@@ -54,6 +62,10 @@ export interface Triage {
   /** The request adds something new. */
   adds: boolean;
   balance: BalanceOp[];
+  /** Settings the request asks to change that this game has no tier for, in plain words (dials.ts): named back, never faked. */
+  missing: string[];
+  /** Names the request asks a thing to take that it already has ("rename the rival boss to Silas Crane" when he is Silas Crane). */
+  alreadyNamed: string[];
   /** "model" or "keywords" (the call failed). */
   by: "model" | "keywords";
   /** The provider refused the request: nothing is tried. */
@@ -62,11 +74,15 @@ export interface Triage {
 
 const TRIAGE_MS = 25_000;
 
+/** Words that make a difficulty request one about how fast things move, and words that make it about more than that. */
+const SPEED_WORDS = /\b(slower|faster|slow(s|ed)? down|speed(s|ed)? up|quicker|less fast|not so fast|too fast|too slow)\b/i;
+const STRENGTH_WORDS = /\b(easier|harder|weaker|stronger|tougher|less damage|more damage|health|hit points)\b/i;
+
 export async function triage(run: Run, spec: GameSpec, request: string, earlier: string[]): Promise<Triage> {
   try {
     const out = await timed(run, "revise_triage", () =>
       run.models.json<TriageOut>({
-        role: "small", label: "revise_triage", system: TRIAGE_SYSTEM, user: triageUser(request, digest(spec), earlier),
+        role: "small", label: "revise_triage", system: TRIAGE_SYSTEM, user: triageUser(request, `${digest(spec)}\n${dialSummary(spec)}`, earlier),
         schema: triageSchema().json, schemaName: "revise_triage", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(TRIAGE_MS),
       }),
     );
@@ -80,10 +96,41 @@ export async function triage(run: Run, spec: GameSpec, request: string, earlier:
 }
 
 export function normalise(out: TriageOut, spec: GameSpec, request: string): Triage {
-  const areas = REVISION_AREAS.filter((a) => (out.areas ?? []).includes(a));
-  const balance: BalanceOp[] = (out.balance ?? []).map((b) => ({ target: b.target as BalanceOp["target"], ref: b.ref ?? "", direction: b.direction === "harder" ? "harder" : "easier", steps: b.amount === "a_lot" ? 2 : 1 }));
-  const supported = out.supported !== false;
   const k = keywordTriage(spec, request);
+  // "Quicker to notice me" is not about speed: the phrases of settings the game has no tier for are read out first.
+  const plain = readDials(spec, request).rest;
+  // A model that turned a reading down although the request only turns dials this game has: the keywords decide.
+  const dialOnly = out.supported === false && k.supported && k.balance.some((o) => o.target === "world" || o.target === "faction");
+  if (dialOnly) out = { ...out, supported: true, areas: [...(out.areas ?? []), ...k.areas], reason: "", suggestions: [] };
+  const areas = REVISION_AREAS.filter((a) => (out.areas ?? []).includes(a));
+  const balance: BalanceOp[] = (out.balance ?? []).map((b) => ({ target: b.target as BalanceOp["target"], ref: b.ref ?? "", direction: b.direction === "harder" ? "harder" : "easier", steps: b.amount === "a_lot" ? 2 : 1, ...(b.aspect === "power" ? { aspect: "power" as const } : b.aspect === "speed" || SPEED_WORDS.test(plain) && !STRENGTH_WORDS.test(plain) ? { aspect: "speed" as const } : {}) }));
+  // World dials as balance operations ("up" is harder), and the keywords' dials the model left out.
+  const missing = canonicalMissing([...(out.missing ?? []), ...k.missing]);
+  for (const d of out.dials ?? []) {
+    if (!(WORLD_DIALS as readonly string[]).includes(d.dial)) continue;
+    if (!hasDial(spec, d.dial as WorldDial)) missing.push(DIALS[d.dial as WorldDial].plain);
+    else if (!balance.some((o) => o.target === "world" && o.ref === d.dial)) balance.push({ target: "world", ref: d.dial, direction: d.direction === "down" ? "easier" : "harder", steps: d.amount === "a_lot" ? 2 : 1 });
+  }
+  // Which way a dial turns is in the creator's words: where they name a dial ("nights longer"), the words decide the
+  // direction, not the model (the replay of a live request read "longer nights" as a shorter day).
+  for (const o of balance) {
+    const said = o.target === "world" ? k.balance.find((x) => x.target === "world" && x.ref === o.ref) : undefined;
+    if (said) o.direction = said.direction;
+  }
+  // The model read no difficulty change at all where the words turn a dial or a faction's fighters (a gang and a boss
+  // that hit harder): the words' whole reading. Otherwise only the dials and factions the model left out are added.
+  const takeAll = !balance.length && k.balance.some((o) => o.target === "world" || o.target === "faction");
+  for (const o of k.balance) {
+    if (takeAll) {
+      balance.push(o);
+      continue;
+    }
+    if (o.target === "world" && !balance.some((x) => x.target === "world" && x.ref === o.ref)) balance.push(o);
+    // A faction the model did not reach through its members' ids.
+    const members = o.target === "faction" ? (spec.factions ?? []).find((f) => f.id === o.ref)?.members ?? [] : [];
+    if (o.target === "faction" && !balance.some((x) => (x.target === "faction" && x.ref === o.ref) || (x.target === "enemy" && members.includes(x.ref)))) balance.push(o);
+  }
+  const supported = out.supported !== false;
   const renames = cleanRenames(spec, (out.renames ?? []).map((r) => [r.from ?? "", r.to ?? ""] as [string, string]));
   const t: Triage = {
     areas, supported, rename: !!out.rename || renames.length > 0, balance, by: "model",
@@ -92,6 +139,8 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
     adds: !!out.adds || k.adds,
     reason: supported ? "" : clip(out.reason || "This engine can't make that change.", 200),
     suggestions: supported ? [] : (out.suggestions ?? []).map((s) => clip(s, 120)).filter(Boolean).slice(0, 3),
+    missing: [...new Set(missing)],
+    alreadyNamed: alreadyNamed(spec, [...(out.renames ?? []).map((r) => [r.from ?? "", r.to ?? ""] as [string, string]), ...rawRenamesIn(request)]),
   };
   // A model that found nothing to touch: fall back to the keywords so a plain request is not wasted.
   if (t.supported && !t.areas.length) {
@@ -108,10 +157,10 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
   // "Rename the first mission to X" is a rename, not a change to the missions: when the request adds and removes
   // nothing and everything it concerns is either renamed or only re-balanced, the areas that would rebuild the
   // game are dropped and the edit is made on the stored spec.
-  if (t.supported && t.renames.length && !t.adds && !/\b(add|remove|delete|replace|swap|cut|drop|another|more|fewer|extra|steps?|stages?|rewards?|order)\b/i.test(request)) {
+  if (t.supported && (t.renames.length || t.alreadyNamed.length) && !t.adds && !/\b(add|remove|delete|replace|swap|cut|drop|another|more|fewer|extra|steps?|stages?|rewards?|order)\b/i.test(request)) {
     const slug = (x: string) => x.toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     const same = (x: string, y: string) => x.trim().toLowerCase() === y.trim().toLowerCase();
-    const renamedIds = [...namedThings(spec), ...spec.quests.map((q) => ({ id: q.id, name: q.title }))].filter((x) => t.renames.some(([from]) => same(from, x.name))).map((x) => x.id);
+    const renamedIds = [...namedThings(spec), ...spec.quests.map((q) => ({ id: q.id, name: q.title }))].filter((x) => t.renames.some(([from]) => same(from, x.name)) || t.alreadyNamed.some((n) => same(n, x.name))).map((x) => x.id);
     const explained = new Set([...t.renames.map(([from]) => slug(from)), ...renamedIds, ...t.balance.map((o) => o.ref).filter(Boolean)]);
     // A new name may contain the name of something else in the game ("First Blood Money" and an item called Money).
     for (const id of namedIds(spec, t.renames.map(([, to]) => to).join(" . "))) explained.add(id);
@@ -120,15 +169,46 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
       if (!t.areas.includes("text")) t.areas.unshift("text");
     }
   }
+  // Difficulty and dials only (design review: dials are direct edits): an area that is there only because the request
+  // names the enemies, places or factions it makes harder or easier, or a setting the game has no tier for, is not a
+  // change to them, unless the request also adds, removes or reworks something.
+  if (t.supported && (t.balance.length || t.missing.length) && !STRUCTURE.test(request)) {
+    const explained = new Set(t.balance.flatMap((o) => [o.ref, ...(o.target === "faction" ? (spec.factions ?? []).find((f) => f.id === o.ref)?.members ?? [] : [])]).filter(Boolean));
+    const extra: RevisionArea[] = t.areas.filter((a) => a !== "balance" && a !== "text" && a !== "look");
+    if (extra.every((a) => a === "enemies" || a === "places") && t.concerns.every((c) => explained.has(c) || spec.npcs.some((n) => n.id === c) || (spec.factions ?? []).some((f) => f.id === c))) {
+      t.areas = t.areas.filter((a) => !(extra as RevisionArea[]).includes(a));
+      if (t.balance.length && !t.areas.includes("balance")) t.areas.push("balance");
+      if (!t.balance.length) t.areas = t.areas.filter((a) => a !== "balance");
+    }
+  }
   if (t.renameOnly && t.areas.some((a) => a !== "text")) t.renameOnly = false;
   if (!t.supported && !t.suggestions.length) t.suggestions = ["Change a name or a line of dialogue.", "Make the game easier or harder.", "Add or remove an enemy or an item."];
   return t;
 }
 
+/** Words that make a request more than a difficulty change: it adds, removes or reworks things. */
+const STRUCTURE = /\b(add|adds|new|remove|delete|replace|swap|another|extra|fewer|more (enemies|foes|guards|police|cops|gunmen|monsters|missions?|quests?|items?|weapons?|places?))\b/i;
+
+/** Names a request asks a thing to take that some thing of the game already has, when no other thing is renamed to it. */
+function alreadyNamed(spec: GameSpec, pairs: [string, string][]): string[] {
+  const names = namedThings(spec).map((x) => x.name).concat(spec.meta.title);
+  const out: string[] = [];
+  for (const [f, t] of pairs) {
+    const to = t.trim().replace(/^["']|["'.]$/g, "").trim();
+    const has = names.find((n) => bare(n) === bare(to));
+    if (!has) continue;
+    // "Rename Ma Dolan to Silas Crane" renames another thing to a name in use: that is a rename, not this.
+    const from = names.find((n) => bare(n) === bare(f.replace(/^["']|["']$/g, "")));
+    if (from && bare(from) !== bare(has)) continue;
+    if (!out.includes(has)) out.push(has);
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------- keywords */
 
 const AREA_WORDS: [RevisionArea, RegExp][] = [
-  ["balance", /\b(easier|harder|easy|hard|difficult(y)?|tough(er)?|weaker|stronger|too (hard|easy)|less damage|more damage|forgiving|challenging)\b/i],
+  ["balance", /\b(easier|harder|easy|hard|difficult(y)?|tough(er)?|weaker|stronger|too (hard|easy|fast|slow)|less damage|more damage|forgiving|challenging|slower|faster|slow(s|ed)? down|speed(s|ed)? up|quicker)\b/i],
   ["text", /\b(rename|renamed|call (him|her|it|them)|name|names|named|dialog(ue)?|says?|line|lines|text|word(ing)?|goal|intro|title|reword|spelling|typo|description)\b/i],
   ["enemies", /\b(enem(y|ies)|monsters?|boss(es)?|creatures?|foes?|mobs?|minions?)\b/i],
   ["items", /\b(items?|weapons?|swords?|bows?|guns?|potions?|keys?|shops?|upgrades?|recipes?|tools?|armou?r|coins?)\b/i],
@@ -206,6 +286,11 @@ function cleanRenames(spec: GameSpec, pairs: [string, string][]): [string, strin
 
 /** "rename X to Y", "call X Y", "change X's name to Y", "X should be called Y". */
 export function renamesIn(spec: GameSpec, request: string): [string, string][] {
+  return cleanRenames(spec, rawRenamesIn(request));
+}
+
+/** The renames a request's words spell out, before they are checked against the game's names. */
+function rawRenamesIn(request: string): [string, string][] {
   const pats = [
     /\brename\s+(.+?)\s+(?:to|as|into)\s+(.+?)(?=$|[.;!?]|\s+and\s|,)/gi,
     /\bchange\s+(.+?)(?:'s|s')\s+name\s+to\s+(.+?)(?=$|[.;!?]|\s+and\s|,)/gi,
@@ -215,32 +300,45 @@ export function renamesIn(spec: GameSpec, request: string): [string, string][] {
   ];
   const pairs: [string, string][] = [];
   for (const re of pats) for (const m of request.matchAll(re)) pairs.push([m[1]!.replace(/^(the\s+)?(character|boss|enemy|item|place|region|mission|quest|town|village)\s+/i, "").trim(), m[2]!.trim()]);
-  return cleanRenames(spec, pairs);
+  return pairs;
 }
 
 /** The request read by keywords alone (the fallback when the triage call fails). */
 export function keywordTriage(spec: GameSpec, request: string): Triage {
-  const base = { rename: false, renames: [] as [string, string][], renameOnly: false, concerns: namedIds(spec, request), adds: /\b(add|adds|new|another|more|extra|create|put in)\b/i.test(request), balance: [] as BalanceOp[], by: "keywords" as const };
+  const dials = readDials(spec, request);
+  const base = { rename: false, renames: [] as [string, string][], renameOnly: false, concerns: namedIds(spec, request), adds: /\b(add|adds|new|another|more|extra|create|put in)\b/i.test(request), balance: [] as BalanceOp[], by: "keywords" as const, missing: dials.missing, alreadyNamed: alreadyNamed(spec, rawRenamesIn(request)) };
   for (const [re, reason] of UNSUPPORTED) {
     if (re.test(request)) return { ...base, areas: [], supported: false, reason, suggestions: [...NOT_SUPPORTED_TIPS] };
   }
-  const areas = AREA_WORDS.filter(([, re]) => re.test(request)).map(([a]) => a);
-  const balance: BalanceOp[] = [];
+  // The request without the phrases of settings the game has no tier for ("quicker to notice me" is not speed).
+  const rest = dials.rest;
+  const areas = AREA_WORDS.filter(([, re]) => re.test(rest)).map(([a]) => a);
+  if (dials.ops.length && !areas.includes("balance")) areas.unshift("balance");
+  const balance: BalanceOp[] = [...dials.ops];
   if (areas.includes("balance")) {
-    const easier = /\b(easier|easy|weaker|less damage|forgiving|too hard)\b/i.test(request);
-    const steps = /\b(much|far|a lot|way|lots|really|very)\b/i.test(request) ? 2 : 1;
-    const named = [...spec.bosses, ...spec.enemies, ...spec.regions].find((x) => new RegExp(`\\b${esc(x.name)}\\b`, "i").test(request));
-    const target: BalanceOp["target"] = named ? (spec.bosses.some((b) => b.id === named.id) ? "boss" : spec.enemies.some((e) => e.id === named.id) ? "enemy" : "region") : /\bboss\b/i.test(request) ? "boss" : "game";
-    balance.push({ target, ref: named?.id ?? "", direction: easier ? "easier" : "harder", steps: steps as 1 | 2 });
+    // "Too easy" asks for harder.
+    const easier = /\b(easier|weaker|less damage|forgiving|too hard)\b|(?<!\b(too|so|very) )\beasy\b/i.test(rest);
+    const steps = /\b(much|far|a lot|way|lots|really|very)\b/i.test(rest) ? 2 : 1;
+    const named = [...spec.bosses, ...spec.enemies, ...spec.regions].find((x) => new RegExp(`\\b${esc(x.name)}\\b`, "i").test(rest));
+    const target: BalanceOp["target"] | undefined = named ? (spec.bosses.some((b) => b.id === named.id) ? "boss" : spec.enemies.some((e) => e.id === named.id) ? "enemy" : "region") : /\bboss\b/i.test(rest) ? "boss" : dials.ops.length ? undefined : "game";
+    const speed = SPEED_WORDS.test(rest) && !STRENGTH_WORDS.test(rest);
+    const power = /\bhit(s|ting)?\s+(harder|softer|hard)\b|\b(more|less) damage\b/i.test(rest);
+    const slower = /\b(slower|slow(s|ed)? down|less fast|not so fast)\b/i.test(rest);
+    // Only with difficulty words of its own: the dials read above are not the whole game made harder.
+    if (target) {
+      balance.push({ target, ref: named?.id ?? "", direction: (speed ? slower : easier) ? "easier" : "harder", steps: steps as 1 | 2, ...(speed ? { aspect: "speed" as const } : power && target !== "boss" ? { aspect: "power" as const } : {}) });
+    }
     // A difficulty request that names an enemy or boss is still balance only, unless it asks for more than that.
     const only = !/\b(add|new|remove|replace|rename|more enemies|fewer enemies)\b/i.test(request);
-    if (only) return { ...base, areas: ["balance"], supported: true, reason: "", suggestions: [], balance };
+    if (only) return { ...base, areas: balance.length ? ["balance"] : [], supported: true, reason: "", suggestions: [], balance };
   }
+  // Only settings the game has no tier for: nothing else to do, and the creator is told so.
+  if (dials.missing.length && !areas.length) return { ...base, areas: [], supported: true, reason: "", suggestions: [] };
   const renames = renamesIn(spec, request);
   const rename = renames.length > 0 || /\b(rename|call (him|her|it|them)|named?)\b/i.test(request);
   // Only renames: what is left of the request once its renames are taken out says nothing else.
-  const rest = renames.length ? request.replace(/\b(rename|change|call|name|should be called|should be named|'s name|the name of|to|as|into|and|please|instead|also)\b/gi, " ").replace(/[\s,.;!?"']+/g, " ") : request;
-  const left = renames.reduce((s, [f, t]) => s.replace(new RegExp(esc(bare(f)), "i"), " ").replace(new RegExp(esc(t), "i"), " "), rest).replace(/\b(the|a|an|character|boss|enemy|item|place|region|mission|quest|game)\b/gi, " ").trim();
+  const unnamed = renames.length ? request.replace(/\b(rename|change|call|name|should be called|should be named|'s name|the name of|to|as|into|and|please|instead|also)\b/gi, " ").replace(/[\s,.;!?"']+/g, " ") : request;
+  const left = renames.reduce((s, [f, t]) => s.replace(new RegExp(esc(bare(f)), "i"), " ").replace(new RegExp(esc(t), "i"), " "), unnamed).replace(/\b(the|a|an|character|boss|enemy|item|place|region|mission|quest|game)\b/gi, " ").trim();
   const renameOnly = renames.length > 0 && !left;
   const out: RevisionArea[] = areas.length ? areas : ["text"];
   return { ...base, areas: renameOnly ? ["text"] : out.includes("text") || !rename ? out : ["text", ...out], supported: true, reason: "", suggestions: [], rename, renames, renameOnly, balance };

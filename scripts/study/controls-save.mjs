@@ -1,5 +1,5 @@
 // Save a small controls change as a finished game's own defaults, the way its creator would
-// (docs/feedback/streams/d-controls.md: POST /api/games/:id/controls { editToken, controls }), and
+// (docs/feedback/streams/d-controls.md: POST /api/games/:id/controls { controls } with the token in the x-edit-token header (the route takes it from the header only)), and
 // check that a new version came out with that change in its bundle's spec.controls.
 //
 //   NODE_USE_ENV_PROXY=1 scripts/heavy.sh --browser node scripts/study/controls-save.mjs <run-dir>
@@ -109,7 +109,7 @@ if (via === "api") {
   await save(r);
   let res;
   try {
-    res = await fetch(`${api0}/api/games/${gameId}/controls`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ editToken: token, controls }) });
+    res = await fetch(`${api0}/api/games/${gameId}/controls`, { method: "POST", headers: { "content-type": "application/json", "x-edit-token": token }, body: JSON.stringify({ controls }) });
   } catch (err) {
     r.response = { error: String(err) };
     await save(r);

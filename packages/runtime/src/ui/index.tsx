@@ -158,8 +158,7 @@ function useHelpControls(
         return;
       }
       if ((e.code === "Enter" || e.code === "NumpadEnter") && !l.paused && l.mode === "playing") {
-        const brief = notices.visible("major").find((n) => n.kind === "briefing");
-        if (brief) notices.dismiss(brief.id);
+        notices.dismissSeenBriefing();
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -256,8 +255,8 @@ export function Hud(props: HudProps): ReactElement {
   const openHelp = useCallback(() => {
     const l = live.current;
     if (l.help || (l.mode !== "playing" && l.mode !== "transition")) return;
-    const brief = notices.visible("major").find((n) => n.kind === "briefing");
-    if (brief) notices.dismiss(brief.id);
+    // Only a briefing on screen is put away: one hidden behind a call or a panel stays for when it shows.
+    notices.dismissSeenBriefing();
     sound("ui_select");
     setHelp(true);
     helpRef.current?.();
@@ -273,7 +272,7 @@ export function Hud(props: HudProps): ReactElement {
 
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,
-    sound, store, project: props.project, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
+    sound, store, project: props.project, drawnTop: props.drawnTop, openHelp, world: props.world, camera: props.view, saves: props.saves, graphics: props.graphics,
     cameraChoice: props.camera,
     controls: props.controls,
   };

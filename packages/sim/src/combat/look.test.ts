@@ -25,9 +25,16 @@ import { aimDir } from "./aim";
  * and again for the city when the driving model changed (front-loaded thrust, speed-sensitive steering, glancing
  * wall contacts and spins from off-centre hits: the stream's traffic drives differently; stream C, driving),
  * and for the survival game when the mechanics parity round (sim/src/parity) changed its numbers: slower
- * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock; and for the city
- * when the to-do list stopped saying a job named for its place twice ("Start Gull Cabs at Gull Cabs", issue #76:
- * only that line's text changed, checked by recording with the old todo.ts).
+ * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock.
+ * and again for the city when the person the guide sends the player to began to take every Interact press in
+ * reach and a given vehicle to park clear of doorways (stream C, study round B).
+ * and again for the city when a gun began to arrive loaded (#130: the stream's starting gun has rounds now).
+ * and for the city when the to-do list stopped saying a job named for its place twice ("Start Gull Cabs at Gull Cabs",
+ * issue #76: only that line's text changed, checked by recording with the old todo.ts; alone it gives 694517520).
+ * The city value is that one again (694517520) since the vehicle speed floor and the doorway parking ship off
+ * (VEHICLE.minOverSprint 0, VEHICLE.doorClear 0): with both off this tree records exactly the to-do line's value,
+ * so the Interact rule and the loaded gun, which stay on, do not move this stream. With the floor at 1.5 and the
+ * parking at 2 it records 2875241135. The boss body rule (a game's meta.sim 2; these specs have none) does not move either hash.
  * A change here means the open-world simulation changed: record it again on purpose.
  */
 const GOLDEN: Record<string, number> = { open_saltmarrow: 694517520, open_sundered_vale: 2864712925 };

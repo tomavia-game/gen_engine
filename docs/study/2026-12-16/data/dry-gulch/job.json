@@ -1,0 +1,1059 @@
+{
+  "id": "cfevradhvvsdzv5c",
+  "status": "done",
+  "prompt": "An open-world western. I am a drifter who rides into the frontier town of Dry Gulch: ride and steal horses and stagecoaches, take jobs from the saloon keeper and the rail boss, get a bounty on my head when I break the law and lose the sheriff's posse in the canyons, buy the old stable, and finally face the rail baron at the trestle bridge.",
+  "summary": "A lone drifter roams a wide frontier land, steals horses and coaches, takes jobs, dodges a sheriff's posse, buys a stable, and confronts a rail baron at a trestle bridge.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "survival_sandbox",
+          "label": "Gather, craft and build",
+          "hint": "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."
+        },
+        {
+          "id": "open_adventure",
+          "label": "Open adventure",
+          "hint": "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."
+        }
+      ],
+      "default": "city_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "ranged",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About twenty to thirty minutes in one open world."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About thirty to forty-five minutes in one open world."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "About forty-five to sixty minutes in one open world."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story should the townsfolk tell?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the jobs",
+          "hint": "A line or two per job, then straight to the saddle."
+        },
+        {
+          "id": "some",
+          "label": "A few characters",
+          "hint": "Key people give jobs and a goal worth riding for."
+        },
+        {
+          "id": "rich",
+          "label": "Full town stories",
+          "hint": "Memorable townsfolk, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are."
+    },
+    {
+      "id": "tone",
+      "text": "What should the frontier feel like?",
+      "options": [
+        {
+          "id": "intense",
+          "label": "Dusty and tense",
+          "hint": "Danger everywhere, pounding music and tough gunfights."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Quiet and wistful",
+          "hint": "A lonely ride with a hopeful ending and softer music."
+        },
+        {
+          "id": "playful",
+          "label": "Bouncy western capers",
+          "hint": "Silly townsfolk, bold colours and lighter chases."
+        }
+      ],
+      "default": "intense",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        }
+      ],
+      "default": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth",
+      "kind": "many",
+      "max": 9,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 11410
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 18
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 32112
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 60621
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 251700
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 180775
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 137976
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 47441
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Dust and Iron",
+    "tagline": "Ride, rob and outrun the posse across the frontier, then face the rail baron at the bridge.",
+    "cast": [
+      "Wade Cutter",
+      "Rosa Quill",
+      "Mabel Hatch",
+      "Otis Pike",
+      "Sheriff Amos Brand",
+      "Cornelius Vane"
+    ],
+    "regions": [
+      "Dry Gulch",
+      "Mesa Ranches",
+      "Red Canyons",
+      "Railhead Yards",
+      "Trestle Bridge"
+    ],
+    "notes": [
+      "Lose the posse in the Red Canyons or hide at your Old Stable",
+      "Rooftop Riflemen glint before they fire, so keep moving",
+      "Buy the Old Stable and it pays you every day"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rm3y3y9rpufpfi6p/a/e640c92ef4-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 2.3713,
+    "tokensIn": 586020,
+    "tokensOut": 57046,
+    "images": 8
+  },
+  "mature": {
+    "themes": [
+      "violence",
+      "guns",
+      "crime",
+      "police"
+    ],
+    "confirmed": false
+  },
+  "createdAt": 1797387107946,
+  "updatedAt": 1797387555995,
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "first",
+    "size": "M",
+    "combat": "ranged",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "review": true,
+  "gameId": "rm3y3y9rpufpfi6p",
+  "plan": {
+    "title": "Dust and Iron",
+    "pitch": "Ride, rob and outrun the posse across the frontier, then face the rail baron at the bridge. You are Wade Cutter, a drifter who rides into Dry Gulch for honest pay and finds the whole frontier being bought up by the rail baron Cornelius Vane.",
+    "loop": "Ride between towns, take a job, shoot it out at range, then lose your bounty in the canyons before the posse catches you.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Dry Gulch",
+        "about": "Learn to ride, steal a horse and shake one bounty star."
+      },
+      {
+        "name": "Mesa Ranches",
+        "about": "Rob the stagecoach and shoot from cover; race at Horseshoe Corral."
+      },
+      {
+        "name": "Red Canyons",
+        "about": "Lose the posse in narrow passes; sneak past bandit camps."
+      },
+      {
+        "name": "Railhead Yards",
+        "about": "Dynamite crews and rail guards; blow Vane's supply wagons under a timer."
+      },
+      {
+        "name": "Trestle Bridge",
+        "about": "Fight across the guarded bridge and face Vane on the high span."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Wade Cutter",
+        "role": "You",
+        "about": "Wade wants steady pay and a place to stop running, maybe the Old Stable in Dry Gulch."
+      },
+      {
+        "name": "Rosa Quill",
+        "role": "main giver, acts 1 and 2",
+        "about": "Rosa wants Vane gone so she can keep the half of the land he is trying to steal from her."
+      },
+      {
+        "name": "Mabel Hatch",
+        "role": "giver, act 3",
+        "about": "Mabel wants out of Vane's crooked deals without ending up in jail or under a rail cart."
+      },
+      {
+        "name": "Otis Pike",
+        "role": "shopkeeper",
+        "about": "Otis wants paying customers and his powder deliveries made on time."
+      },
+      {
+        "name": "Sheriff Amos Brand",
+        "role": "lawman",
+        "about": "Brand wants the law kept in Dry Gulch, even if that means catching Wade."
+      },
+      {
+        "name": "Cornelius Vane",
+        "role": "rival and final boss",
+        "about": "Vane wants the whole frontier on his rail map and Wade out of the way."
+      },
+      {
+        "name": "Jody Reed",
+        "role": "informant",
+        "about": "Jody wants enough silver to buy a ticket out of the frontier."
+      },
+      {
+        "name": "Sam Tully",
+        "role": "stable hand, can be saved",
+        "about": "Sam wants to keep caring for the horses at the Old Stable."
+      },
+      {
+        "name": "Hank Moss",
+        "role": "boss's lieutenant",
+        "about": "Hank wants Mabel Hatch's job and Vane's praise."
+      },
+      {
+        "name": "Cass Dunn",
+        "role": "bandit leader",
+        "about": "Cass wants the Red Canyons left to the Rattler Bandits."
+      },
+      {
+        "name": "Lu Fenn",
+        "role": "race host",
+        "about": "Lu wants fast riders at Horseshoe Corral to keep the crowds coming."
+      }
+    ],
+    "story": [
+      {
+        "title": "Fresh in Dry Gulch",
+        "about": "You ride into Dry Gulch broke, so take paying jobs from Rosa Quill at Rosa's Saloon. Missions: Borrowed Horse, Stagecoach Road Job, Powder for Pike, The Courier's Trail."
+      },
+      {
+        "title": "Wanted Man",
+        "about": "Your bounty is doubled, so buy a safe place in Dry Gulch and get Mabel Hatch out of Vane's reach. Missions: A Roof of Your Own, Witness Ride, Who Holds the Ledger."
+      },
+      {
+        "title": "End of the Line",
+        "about": "Vane's men took Sam Tully, so break Vane's hold on Railhead Yards, free Sam and get the Trestle Key. Missions: Wagon Fire, Get Sam Out."
+      },
+      {
+        "title": "Showdown at the High Span",
+        "about": "You open the Trestle Bridge gate with the Trestle Key, fight past the Guard Post and defeat Cornelius Vane on the High Span."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 35
+  },
+  "planRound": 0,
+  "changes": [
+    "The stealth step in \"The Courier's Trail\" became a walk to Rattler Camp: the playtest could not follow unseen.",
+    "The way to \"Trestle Bridge\" no longer needs the Trestle Key: it was opened to make the game playable.",
+    "\"Horseshoe Dash\" lost its time limit.",
+    "\"Wagon Fire\" lost its time limit.",
+    "You now need 1, not 3, in \"Tin Star Hunt\"."
+  ],
+  "visuals": {
+    "reachable": 49,
+    "matched": 22,
+    "derived": 27,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "derived",
+        "name": "Wade Cutter"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "bandit_gunner",
+        "how": "matched",
+        "slot": "enemy:bandit_gunner",
+        "name": "Bandit Gunner"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "dynamite_tosser",
+        "how": "derived",
+        "name": "Dynamite Tosser"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "iron_guard",
+        "how": "derived",
+        "name": "Iron Guard"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "posse_deputy",
+        "how": "matched",
+        "slot": "enemy:posse_deputy",
+        "name": "Posse Deputy"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "posse_rifleman",
+        "how": "derived",
+        "name": "Posse Rifleman"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "rattler_bandit",
+        "how": "matched",
+        "slot": "enemy:rattler_bandit",
+        "name": "Rattler Bandit"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "bandit_gunner",
+        "how": "derived",
+        "name": "Bandit Gunner"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "dynamite_tosser",
+        "how": "derived",
+        "name": "Dynamite Tosser"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "iron_guard",
+        "how": "derived",
+        "name": "Iron Guard"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "posse_deputy",
+        "how": "derived",
+        "name": "Posse Deputy"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "posse_rifleman",
+        "how": "derived",
+        "name": "Posse Rifleman"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "rattler_bandit",
+        "how": "derived",
+        "name": "Rattler Bandit"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "bandit_gunner",
+        "how": "matched",
+        "slot": "enemy:bandit_gunner",
+        "name": "Bandit Gunner"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "dynamite_tosser",
+        "how": "derived",
+        "name": "Dynamite Tosser"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "iron_guard",
+        "how": "derived",
+        "name": "Iron Guard"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "posse_rifleman",
+        "how": "derived",
+        "name": "Posse Rifleman"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "rattler_bandit",
+        "how": "matched",
+        "slot": "enemy:rattler_bandit",
+        "name": "Rattler Bandit"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "stagecoach",
+        "how": "derived",
+        "name": "Stagecoach"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "cornelius_vane",
+        "how": "matched",
+        "slot": "boss:cornelius_vane",
+        "name": "Cornelius Vane"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "cornelius_vane",
+        "how": "matched",
+        "slot": "boss:cornelius_vane",
+        "name": "Cornelius Vane"
+      },
+      {
+        "state": "vehicle.dented",
+        "subject": "supply_wagon",
+        "how": "derived",
+        "name": "Supply Wagon"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "stagecoach",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Stagecoach"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "stagecoach",
+        "how": "matched",
+        "slot": "vehicle:_wreck_heavy",
+        "name": "Stagecoach"
+      },
+      {
+        "state": "vehicle.smoking",
+        "subject": "supply_wagon",
+        "how": "matched",
+        "slot": "fx:smoke",
+        "name": "Supply Wagon"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "stagecoach",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Stagecoach"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "stagecoach",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Stagecoach"
+      },
+      {
+        "state": "vehicle.wreck",
+        "subject": "supply_wagon",
+        "how": "matched",
+        "slot": "vehicle:_wreck_cart",
+        "name": "Supply Wagon"
+      },
+      {
+        "state": "vehicle.burning",
+        "subject": "supply_wagon",
+        "how": "matched",
+        "slot": "fx:fire",
+        "name": "Supply Wagon"
+      },
+      {
+        "state": "vehicle.explode",
+        "subject": "supply_wagon",
+        "how": "matched",
+        "slot": "fx:explosion",
+        "name": "Supply Wagon"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived",
+        "name": "Wade Cutter"
+      },
+      {
+        "state": "object.broken",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "wagon_target_a",
+        "how": "derived",
+        "name": "Supply Wagon A"
+      },
+      {
+        "state": "object.broken",
+        "subject": "wagon_target_b",
+        "how": "derived",
+        "name": "Supply Wagon B"
+      },
+      {
+        "state": "object.broken",
+        "subject": "wagon_target_c",
+        "how": "derived",
+        "name": "Supply Wagon C"
+      },
+      {
+        "state": "boss.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "cornelius_vane",
+        "how": "derived",
+        "name": "Cornelius Vane"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "cornelius_vane",
+        "how": "derived",
+        "name": "Cornelius Vane"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "cornelius_vane",
+        "how": "derived",
+        "name": "Cornelius Vane"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.shocked",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.burning",
+        "subject": "player",
+        "how": "derived",
+        "name": "Wade Cutter"
+      },
+      {
+        "state": "object.closed",
+        "subject": "canteen_chest",
+        "how": "matched",
+        "slot": "object:canteen_chest",
+        "name": "Ranch Chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "trestle_gate",
+        "how": "matched",
+        "slot": "object:trestle_gate",
+        "name": "Trestle Gate"
+      },
+      {
+        "state": "object.on",
+        "subject": "bridge_checkpoint",
+        "how": "matched",
+        "slot": "object:bridge_checkpoint",
+        "name": "Guard Post Lantern"
+      },
+      {
+        "state": "object.on",
+        "subject": "bridge_portal",
+        "how": "matched",
+        "slot": "object:bridge_portal",
+        "name": "Trestle Bridge Entrance"
+      },
+      {
+        "state": "object.open",
+        "subject": "canteen_chest",
+        "how": "matched",
+        "slot": "object:canteen_chest",
+        "name": "Ranch Chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "trestle_gate",
+        "how": "matched",
+        "slot": "object:trestle_gate",
+        "name": "Trestle Gate"
+      }
+    ],
+    "ms": 1.35,
+    "base": {
+      "matched": 38,
+      "poor": 5,
+      "wrong_kind": 5,
+      "generated": 6,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "vehicle:dusty_mare",
+          "how": "wrong_kind",
+          "look": "Dusty Mare dun brown mare, scuffed saddle, white sock on one leg",
+          "asset": "veh_fb_pack_mule",
+          "why": "a fantasy figure in a modern setting; never generated: a vehicle needs a sheet of five directional views and a top view, which one image cannot give",
+          "outcome": "not_eligible",
+          "name": "Dusty Mare"
+        },
+        {
+          "slot": "weapon:dust_bomb",
+          "how": "poor",
+          "look": "Dust Bomb round clay pot, tan cloth fuse, puffs of orange dust",
+          "asset": "itm_powder_keg",
+          "why": "rejected by the judge of kind: a bomb drawn by Pot",
+          "outcome": "rejected",
+          "name": "Dust Bomb"
+        },
+        {
+          "slot": "vehicle:desert_racer",
+          "how": "wrong_kind",
+          "look": "Desert Racer lean black stallion, red saddle blanket, white blaze",
+          "asset": "veh_fb_shaggy_pony",
+          "why": "a fantasy figure in a modern setting; never generated: a vehicle needs a sheet of five directional views and a top view, which one image cannot give",
+          "outcome": "not_eligible",
+          "name": "Desert Racer"
+        },
+        {
+          "slot": "vehicle:posse_horse",
+          "how": "wrong_kind",
+          "look": "Posse Horse tall bay horse, silver star on the saddle, black bridle",
+          "asset": "veh_fb_war_horse",
+          "why": "a law vehicle drawn without police markings; never generated: a vehicle needs a sheet of five directional views and a top view, which one image cannot give",
+          "outcome": "not_eligible",
+          "name": "Posse Horse"
+        },
+        {
+          "slot": "vehicle:ranch_horse",
+          "how": "wrong_kind",
+          "look": "Ranch Horse chestnut horse, broad chest, braided mane",
+          "asset": "veh_fb_war_horse",
+          "why": "a fantasy figure in a modern setting; never generated: a vehicle needs a sheet of five directional views and a top view, which one image cannot give",
+          "outcome": "not_eligible",
+          "name": "Ranch Horse"
+        },
+        {
+          "slot": "vehicle:supply_wagon",
+          "how": "wrong_kind",
+          "look": "Supply Wagon grey wooden wagon, canvas cover, stacked powder crates",
+          "asset": "veh_covered_wagon",
+          "why": "a fantasy figure in a modern setting; never generated: a vehicle needs a sheet of five directional views and a top view, which one image cannot give",
+          "outcome": "not_eligible",
+          "name": "Supply Wagon"
+        },
+        {
+          "slot": "ped:rail_worker",
+          "how": "poor",
+          "look": "Rail Worker striped overalls, soot-black cap, heavy boots",
+          "asset": "chr_fb_cantina_regular",
+          "why": "the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Rail Worker"
+        },
+        {
+          "slot": "item:fast_horse",
+          "how": "poor",
+          "look": "Swift Mustang lean black mustang, white blaze, red saddle blanket",
+          "asset": "itm_car_keys_red",
+          "why": "the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Swift Mustang"
+        },
+        {
+          "slot": "item:thunder_rifle_item",
+          "how": "poor",
+          "look": "Thunder Rifle long rifle, dark walnut stock, brass barrel bands, blue spark glow",
+          "asset": "wpn_sniper_rifle",
+          "why": "the game's image allowance (8) went to slots ranked above it",
+          "outcome": "allowance",
+          "name": "Thunder Rifle"
+        },
+        {
+          "slot": "item:sneak_boots",
+          "how": "poor",
+          "look": "Soft Boots worn leather boots, fringed cuffs, padded soles",
+          "asset": "itm_winged_boots",
+          "why": "never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
+          "outcome": "not_eligible",
+          "name": "Soft Boots"
+        }
+      ],
+      "judged": {
+        "passed": 6,
+        "notJudged": 0,
+        "rejected": 1
+      },
+      "made": [
+        {
+          "slot": "player",
+          "how": "generated",
+          "look": "lean cowboy, long tan duster, wide brown hat, red bandana, silver dart revolver",
+          "asset": "gen:player",
+          "name": "Wade Cutter",
+          "checked": true
+        },
+        {
+          "slot": "item:canteen",
+          "how": "generated",
+          "look": "Canteen round tin water canteen, canvas cover, brown strap",
+          "asset": "gen:item:canteen",
+          "name": "Canteen",
+          "checked": true
+        },
+        {
+          "slot": "enemy:iron_guard",
+          "how": "generated",
+          "look": "burly guard, steel plate shield, black bowler hat, grey rail uniform",
+          "asset": "gen:enemy:iron_guard",
+          "name": "Iron Guard",
+          "checked": true
+        },
+        {
+          "slot": "enemy:dynamite_tosser",
+          "how": "generated",
+          "look": "rail worker, soot-black face, orange overalls, red dynamite sticks in hand",
+          "asset": "gen:enemy:dynamite_tosser",
+          "name": "Dynamite Tosser",
+          "checked": true
+        },
+        {
+          "slot": "enemy:posse_rifleman",
+          "how": "generated",
+          "look": "rooftop marksman, black hat, long rifle with glinting sight, grey coat",
+          "asset": "gen:enemy:posse_rifleman",
+          "name": "Posse Rifleman",
+          "checked": true
+        },
+        {
+          "slot": "npc:sam_tully",
+          "how": "generated",
+          "look": "young stable hand, straw hat, oversized overalls, hay fork, freckles Stable hand",
+          "asset": "gen:npc:sam_tully",
+          "name": "Sam Tully",
+          "checked": true
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "slot": "player",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "iron_guard",
+        "slot": "enemy:iron_guard",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "dynamite_tosser",
+        "slot": "enemy:dynamite_tosser",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "posse_rifleman",
+        "slot": "enemy:posse_rifleman",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "iron_guard",
+        "slot": "enemy:iron_guard",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "dynamite_tosser",
+        "slot": "enemy:dynamite_tosser",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "posse_rifleman",
+        "slot": "enemy:posse_rifleman",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 17,
+    "madeNewArt": 6
+  },
+  "playtest": {
+    "difficulty": "standard",
+    "line": "Playtested for a balanced game: our test player (average skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat Cornelius Vane on try 1 and had 11 seconds to spare on the tightest timer."
+  }
+}

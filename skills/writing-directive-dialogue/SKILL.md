@@ -16,6 +16,7 @@ A conversation exists to tell the player something they can act on: what to do, 
 3. **Every line is a full sentence that says something.** No line is only "Oh!", "Hm...", "Bargain, bargain!" or a name. No ellipses, no stammering, no "where was I?".
 4. **Short.** One or two sentences per line, under about 140 characters. Three to six lines per conversation.
 5. **Character comes last.** One short clause or line of personality after the information: "I'd go myself, but my back says no."
+6. **Address the player by name or as "you".** Never by a bare noun like "Girl" or "Kid".
 
 ## Quest-givers
 
@@ -42,7 +43,7 @@ When the player talks to someone again, restate the current step in one line: "T
 
 ## Choices
 
-Each choice text says what it does: "Give her the Pearl (she opens the gate)", "Keep the Pearl (sell it later)", "Fight the Warden now". Never two choices that read the same or hide their result.
+Each choice text names the action plainly, with its object, so the label alone tells the options apart: "Give the ledger to Sal", "Burn the ledger", "Fight the Warden now". No brackets and no result in the label: the consequence is shown after the player chooses, in the next line or the engine's toast ("Sal opens the gate."). Never two choices that read the same.
 
 ## Bosses
 
@@ -64,10 +65,11 @@ Barks are what a named character calls out as the player walks past; bystander l
 - [ ] Are the target and the place named with the game's names?
 - [ ] Does a shopkeeper name at least one item and what it does?
 - [ ] Does a repeat visit restate the current step?
-- [ ] Does each choice say its consequence?
+- [ ] Does each choice name its action plainly (the action and its object, no two alike), with its consequence shown after it is chosen?
 - [ ] Does the boss say one thing about how to beat its attacks?
 - [ ] No line that is only an interjection, a tic, an ellipsis or a riddle?
 - [ ] Barks and bystander lines are small talk, never an instruction?
+- [ ] Is the player addressed by name or as "you", never by a bare noun like "Girl" or "Kid"?
 
 ## Before and after
 

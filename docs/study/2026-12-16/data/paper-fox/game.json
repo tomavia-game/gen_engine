@@ -1,0 +1,16 @@
+{
+  "id": "3pfqqjq8su849r2u",
+  "title": "Fox Fold",
+  "tagline": "Fold your paper fox through three mansion floors and jam The Shredder.",
+  "synopsis": "You are Kit, a small origami fox who fires Paper Darts and refolds stronger after every cleared room. Roll past ink splashes, snip traps and beat the foes in Folded Foyer, Ink Study and Shred Hall. Then defeat The Shredder before it eats the mansion.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3pfqqjq8su849r2u/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3pfqqjq8su849r2u/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/3pfqqjq8su849r2u/a/9d39ea8a01-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797387055469,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

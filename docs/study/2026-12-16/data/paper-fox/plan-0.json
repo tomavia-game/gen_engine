@@ -1,0 +1,64 @@
+{
+  "plan": {
+    "title": "Fox Fold",
+    "pitch": "Fold your paper fox through a mansion of rooms and beat the Shredder. You are a nimble origami fox who fires paper darts and refolds itself stronger after every room.",
+    "loop": "Clear a locked room by rolling past ink and snipping traps while firing darts, then pick one of three Folds that reshape your build.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Folded Foyer",
+        "about": "Teaches shooting, rolling and your first Fold picks; Crumple Pup King waits at the end."
+      },
+      {
+        "name": "Ink Study",
+        "about": "Tests aiming at spawners and dodging lobbed stamps; first shop at Crease's Stall."
+      },
+      {
+        "name": "Shred Hall",
+        "about": "Final floor of scissors traps, staplers and confetti; the Shredder waits in the last room."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Kit",
+        "role": "You",
+        "about": "A small origami fox folded from a love letter, brave and very bouncy."
+      },
+      {
+        "name": "Crease",
+        "role": "shopkeeper",
+        "about": "A grumpy paper frog who sells Tape Patches and Ink Bombs, and secretly fears the Shredder too."
+      },
+      {
+        "name": "Old Pleat",
+        "role": "mentor",
+        "about": "A creaky paper crane who tells you to reach the Shredder in Shred Hall and warns about its charge."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The Shredder is eating the paper mansion, page by page."
+      },
+      {
+        "title": "Part 2",
+        "about": "Old Pleat folds you awake in the Folded Foyer."
+      },
+      {
+        "title": "Part 3",
+        "about": "You beat the Crumple Pup King and drop into the Ink Study."
+      },
+      {
+        "title": "Part 4",
+        "about": "You pop the Inkwell Queen and reach Shred Hall."
+      },
+      {
+        "title": "Part 5",
+        "about": "You jam the Shredder and the mansion unfolds safe again."
+      }
+    ],
+    "systems": [],
+    "minutes": 12
+  },
+  "planRound": 0
+}

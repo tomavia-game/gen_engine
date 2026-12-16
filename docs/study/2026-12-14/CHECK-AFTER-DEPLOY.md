@@ -1,5 +1,7 @@
 # Round A issues: what to check after the deploy
 
+> **13:00 UTC, from stream K:** `unplayedFix` (`6cb75b40`), cited in the rows for #39, K's stage rule and the revision rule, is removed in K's next push: with `playtest.open_stage_unplayed` a warning it could never act, and acting on a warning would rewrite a published game's missions on republish. Revisions still reach the same drop through the ladder's `dropUnplayed` when the code is an error.
+
 
 The checklist stream J works through once the fixes below are on `main` and deployed. One row per round A issue (90, #33 to #122) plus #124 and #125 to #145 (filed from round A's real-player passes), grouped by owner stream, blockers first. **An issue closes only when its fix is on `main` and the row's observation is seen in a new round B game or a replay of the stored round A bundle.** Causes, fixes and checks are in [../ROOT-CAUSES.md](../ROOT-CAUSES.md); the issues themselves in [ISSUES-A.md](ISSUES-A.md) and [issues-a.json](issues-a.json) (whose "Check to add" and "Done when" each row follows).
 
@@ -293,6 +295,25 @@ A replay sees what code catches or repairs on the old spec; only a new game show
 | In progress | 2 | #40 #110 |
 | Not started | 35 | #50 #64 #70 #76 #77 #80 #81 #82 #85 #86 #95 #105 #106 #115 #116 #125 #126 #127 #128 #130 #131 #132 #133 #134 #135 #136 #137 #138 #139 #140 #141 #142 #143 #144 #145 |
 | On `main` | 0 | |
+
+## Issues filed after the Milestone 1 list was measured (#146 to #157)
+
+All from round A's real-player passes; none has a fix yet, so none is in Milestone 1 (`065061ef`). They do not change the counts at the top except the total (124 issues).
+
+| Issue | Owner | Severity | State | In Milestone 1 | What to see after a fix |
+|---|---|---|---|---|---|
+| <a id="i146"></a>#146 The rain-soaked orbital station is drawn as a dry red-brick old town under a blue sky | I | major | not started | no | Station streets (hull and module facades, metal decks, neon) for a station prompt; rain that reads as rain; a world asked to be night-time neon stays at night, or the day is a choice. |
+| <a id="i147"></a>#147 Getting arrested completes "Lose the Spire Security": the escape stage passes and the crates are kept | K | minor | not started | no | An arrest during an escape stage fails it (or the mission: "You were caught: try again"), and contraband the stage is about is taken. |
+| <a id="i148"></a>#148 In small interiors the chase camera faces a wall: the player is cut off, the person to talk to unseen | K | minor | not started | no | Indoors the chase camera pulls up and in so the room and the person are in view, or switches to overhead indoors. |
+| <a id="i149"></a>#149 The tutorial's driving tip names the starting vehicle while the step asks to steal another | K | minor | not started | no | The driving tip names the vehicle the step asks for (or "a vehicle"). |
+| <a id="i150"></a>#150 A companion offers his missions wherever he follows: "Pier Row Bounty" offered in the Tar Yards | K | minor | not started | no | A giver who is a companion offers his missions at his place (or the mission starts where he stands); a defeat stage names and points at its own spawns. |
+| <a id="i151"></a>#151 Street events send the player into a district that is still locked: a trader "in the Tar Yards" in act 2 | K | minor | not started | no | Street events happen only where the player can go now; "selling a Revolver", or goods the player does not have. |
+| <a id="i152"></a>#152 The finale is offered 180 m from where the mission before ends, by the Cannery gate the key already opens | K | minor | not started | no | The finale is offered where the player stands when the key is taken (a call from the giver, or a giver at the gate), or the walk back is part of the story. |
+| <a id="i153"></a>#153 A companion's orders take the action keys: with Moss beside you the Drip Loft cannot be bought | C | minor | not started | no | The action the current story step names keeps the key the guide names; companion orders live in the left panel (or appear only when the player faces the companion and stands still). |
+| <a id="i154"></a>#154 A key press meant for the last dialogue restarted the game from the end card: the first win was lost | C | minor | not started | no | A key held or pressed for a conversation never restarts the game; "Play again" needs a deliberate press after the card is fully shown (no default focus on a destructive button, or a key-up after the card appears). |
+| <a id="i155"></a>#155 The end card covers the verdict in the tick it appears: only "You named Mr. Case closed." is read | L | minor | not started | no | The verdict line plays and is dismissed, then the end card, whose text says who was named and whether rightly. Either compile moves `win` after the dialogue closes, or the runtime holds the end card until the open dialogue is closed. |
+| <a id="i156"></a>#156 The "!" job marker hangs over people with no job to offer: a companion, a giver with nothing left | K | polish | not started | no | The job marker only over someone with a mission to offer now. |
+| <a id="i157"></a>#157 The weapon card says "No ammo needed" for the Fire Bottle, a counted throwable | C | polish | not started | no | "3 left" (or "Throws: 3") for counted throwables. |
 
 ## Round B: the difficulty asked for against the difficulty played
 

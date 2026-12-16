@@ -15,6 +15,7 @@ import { surfaceFill } from "./surfaces";
 import { naturalWallMask } from "./walls";
 import type { TerrainLight } from "./side";
 import type { PlaceholderArt } from "../../assets/placeholders";
+import { stripCover, spriteBox, type CoverBox, type CoverItem } from "../cover";
 
 /** Visual height of a full wall and a low obstacle, in tiles. */
 export const WALL_H = 0.85;
@@ -25,6 +26,10 @@ export interface TopTerrainBuild {
   /** Children to depth-sort with entities; each has zIndex set to its foot line. */
   sorted: Container[];
   lights: TerrainLight[];
+  /** Planted boundary sprites and hedges, for the cover fade (render2d/cover.ts). */
+  cover: CoverItem[];
+  /** How much of a subject's box the faced wall strips in front of it hide, 0..1 (those are not faded; the ghost answers them). */
+  wallCover(box: CoverBox): number;
   update(t: number, view: ViewRect): void;
   breakAt(x: number, y: number): void;
   destroy(): void;
@@ -273,10 +278,21 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
     } else strip.destroy();
   }
 
+  const cover: CoverItem[] = [...(scenery ?? []), ...(hedges ?? [])].map((s) => ({ sprite: s, box: spriteBox(s, T), base: s.alpha }));
+  // Which tiles are drawn as faced strips here (the rest are planted and faded instead).
+  const isStrip = (x: number, y: number, v: number) => (v === Tile.Breakable ? breakables.has(y * area.w + x) : (v === Tile.Solid && !natural) || (v === Tile.Low && !hedges));
+
   return {
     ground,
     sorted,
     lights,
+    cover,
+    wallCover(b) {
+      return stripCover(b, area.w, area.h, (x, r) => {
+        const v = at(x, r);
+        return isStrip(x, r, v) ? (v === Tile.Low ? LOW_H : WALL_H) : 0;
+      });
+    },
     update(t, view) {
       for (const a of animated) a.update(t);
       if (hedges) for (const s of hedges) s.visible = s.x > (view.x0 - 3) * T && s.x < (view.x1 + 3) * T && s.y > (view.y0 - 2) * T && s.y < (view.y1 + 3) * T;

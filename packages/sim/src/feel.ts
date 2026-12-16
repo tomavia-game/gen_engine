@@ -30,6 +30,9 @@ export const FEEL = {
    * games play on foot exactly as before until the bots are re-proven with each on-foot change (Milestone 2).
    */
   bossCalm: false as boolean,
+  // The boss body rule (a boss's body is not an attack) is no FEEL switch: a game plays by it from simulation
+  // version 2 (spec.meta.sim >= SIM_BOSS_BODY in @gen/spec; boss/helpers.ts bodyRule), so nothing global can change
+  // how a stored game plays.
   /** Full arc of melee swings in degrees (top view must be at least 100). */
   sideArcDeg: 160,
   topArcDeg: 130,

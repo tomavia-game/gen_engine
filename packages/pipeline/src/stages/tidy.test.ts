@@ -85,3 +85,36 @@ describe("leftovers after a cut (#20)", () => {
     }
   });
 });
+
+describe("no cut takes the last source of an item the game still asks for (round B hotel)", () => {
+  it("a step that removes every chest of a quest item gets one back, and only then", async () => {
+    const { FIXTURES } = await import("@gen/spec/fixtures");
+    const { staticSupply } = await import("@gen/verify");
+    const before = structuredClone(FIXTURES.side_emberwake!);
+    expect(staticSupply(before, "beacon_key").sources).toBeGreaterThan(0);
+    const cut = structuredClone(before);
+    for (const r of cut.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === "beacon_key"));
+    expect(staticSupply(cut, "beacon_key").sources).toBe(0);
+    const t = tidyAfterCut(before, cut);
+    expect(staticSupply(t.spec, "beacon_key").sources).toBeGreaterThan(0);
+    expect(t.changes.some((c) => /^beacon_key: the step took its last source/.test(c))).toBe(true);
+    expect(tidyAfterCut(before, structuredClone(before)).changes).toEqual([]);
+  });
+  it("a stage that wants three of the item gets three chests back, not one", async () => {
+    const { FIXTURES } = await import("@gen/spec/fixtures");
+    const { staticSupply } = await import("@gen/verify");
+    const before = structuredClone(FIXTURES.side_emberwake!);
+    // Three chests of the beacon key, and a stage that collects all three.
+    const home = before.regions.find((r) => r.beats.some((b) => b.beat === "treasure" && b.ref === "beacon_key"))!;
+    const i = home.beats.findIndex((b) => b.beat === "treasure" && b.ref === "beacon_key");
+    home.beats.splice(i, 0, { beat: "treasure", ref: "beacon_key" }, { beat: "treasure", ref: "beacon_key" });
+    before.quests[0]!.stages.unshift({ text: "Find the three beacon keys", objective: { type: "collect", ref: "beacon_key", n: 3 } } as never);
+    const b = parseSpec(before);
+    expect(staticSupply(b, "beacon_key").finite).toBe(3);
+    const cut = structuredClone(b);
+    for (const r of cut.regions) r.beats = r.beats.filter((x) => !(x.beat === "treasure" && x.ref === "beacon_key"));
+    const t = tidyAfterCut(b, cut);
+    expect(staticSupply(t.spec, "beacon_key").finite).toBe(3);
+    expect(t.changes.some((c) => /^beacon_key: .*3 chests with it are back/.test(c))).toBe(true);
+  });
+});

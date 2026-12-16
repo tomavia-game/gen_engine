@@ -9,10 +9,11 @@
 import { parseCalibration, type Calibration, type PipelineHost, type VerifyOptions } from "@gen/spec";
 import { hasPlayData } from "@gen/verify";
 
-const LOADED = new WeakMap<PipelineHost, Promise<Calibration | undefined>>();
+type PlayHost = Pick<PipelineHost, "env" | "playData">;
+const LOADED = new WeakMap<PlayHost, Promise<Calibration | undefined>>();
 
 /** The host's calibration file when it has usable data and play data is not switched off; else undefined. Never throws. */
-export function playCalibration(host: PipelineHost): Promise<Calibration | undefined> {
+export function playCalibration(host: PlayHost): Promise<Calibration | undefined> {
   let p = LOADED.get(host);
   if (!p) {
     p = load(host);
@@ -21,7 +22,7 @@ export function playCalibration(host: PipelineHost): Promise<Calibration | undef
   return p;
 }
 
-async function load(host: PipelineHost): Promise<Calibration | undefined> {
+async function load(host: PlayHost): Promise<Calibration | undefined> {
   if (host.env.PIPELINE_TELEMETRY === "0" || !host.playData) return undefined;
   try {
     const cal = parseCalibration((await host.playData())?.calibration);

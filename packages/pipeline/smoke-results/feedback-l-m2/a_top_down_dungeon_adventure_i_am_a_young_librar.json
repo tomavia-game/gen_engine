@@ -1,0 +1,5228 @@
+{
+ "prompt": "A top-down dungeon adventure. I am a young librarian with a lantern who goes down into the flooded archive under my town: push bookcases onto floor plates, find brass keys, buy lantern oil and a better quill-sword from the shop in town, rescue three lost scribes, and defeat the Ink Warden in the deepest vault.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-14T20:08:31.461Z",
+ "intake": {
+  "ok": true,
+  "summary": "A young librarian with a lantern explores a flooded underground archive beneath her town, pushing bookcases onto plates, collecting brass keys, upgrading gear at a town shop",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "dungeon_crawler",
+      "label": "Dungeon delve",
+      "hint": "Locked doors, keys, traps and treasure, deeper and deeper."
+     },
+     {
+      "id": "roguelite_chambers",
+      "label": "One more run",
+      "hint": "Fight room to room, pick a power-up after each; dying starts a fresh run."
+     },
+     {
+      "id": "survivor_arena",
+      "label": "Survive the horde",
+      "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+     },
+     {
+      "id": "twin_stick_shooter",
+      "label": "Aim and shoot",
+      "hint": "Move one way, shoot another, and dodge through bullet patterns."
+     },
+     {
+      "id": "boss_rush",
+      "label": "Boss after boss",
+      "hint": "Nothing but big, handcrafted boss fights, one after another."
+     }
+    ],
+    "default": "top_down_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "How should your librarian fight the ink creatures in the archive?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close with a quill-sword",
+      "hint": "Strike and dodge at short range with your quill-sword."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance with ink bolts",
+      "hint": "Keep your distance and aim ink bolts at enemies."
+     },
+     {
+      "id": "mixed",
+      "label": "Sword plus a throwable flask",
+      "hint": "A close main attack plus a flask you can throw at range."
+     }
+    ],
+    "default": "close",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "gear",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests."
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "For someone who plays now and then. A fair challenge most players finish."
+     },
+     {
+      "id": "tough",
+      "label": "Tough",
+      "hint": "For practised players. Hard fights and tricky jumps."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "Should the flooded archive feel eerie or warm?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet and full of secrets",
+      "hint": "Fog, ruins and hidden corners with a calm, curious mood."
+     },
+     {
+      "id": "spooky",
+      "label": "Creepy and dark",
+      "hint": "Lantern-lit shadows, creaking stacks and things that go bump."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and bookish",
+      "hint": "Soft colours and friendly faces among the books."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9171,
+   "tokensOut": 747,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Drowned Archive",
+  "view": "top",
+  "regions": 4,
+  "enemies": 8,
+  "bosses": 1,
+  "npcs": 5,
+  "quests": 2,
+  "dialogueNodes": 16,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 42.8,
+  "brief_extras": 5.5,
+  "encounters": 5.9,
+  "skeleton_fighters": 10.2,
+  "skeleton_regions": 10.9,
+  "skeleton_people": 13.6,
+  "skeleton_logic": 17.9,
+  "skeleton": 17.9,
+  "asset_match": 4.2,
+  "tables": 5.2,
+  "rules": 5.2,
+  "narrative": 12.3,
+  "comprehension": 1.7,
+  "text_repair": 1.7,
+  "verify_static": 4.1,
+  "repair_skeleton": 21,
+  "verify_full": 13.6
+ },
+ "pipelineSeconds": 108,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [
+   "region quillby_town: banner no longer repeats the name shown above it",
+   "region flooded_stacks: banner no longer repeats the name shown above it",
+   "region deep_vault: banner no longer repeats the name shown above it"
+  ],
+  "ladder": {
+   "path": "model",
+   "fullRuns": 6,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:drowned_archive: region drowned_archive: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748"
+   ],
+   "codes": [
+    "ability.unneeded",
+    "flag.never_set",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.opening_hard",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "quest.choice_flag_unset",
+    "rule.never_fires",
+    "world.check"
+   ],
+   "runs": [
+    "first: 2.8s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region drowned_archive (puzzle beat) at x 66.5, y 36.4 while working on \"rescue_scribes stage 4: Fi | inject.quest_stage From the situation where it begins, stage 4 of rescue_scribes (\"Find Hollis in the Drowned Archive\") did not complete: time; the player ende",
+    "seed+1+counts: 1.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region drowned_archive (intro beat) at x 63.5, y 51.5 the bot cannot reach the next goal of \"rescue_scribes stage | inject.gate_leaks The key gate (vault_key) door vault_door in drowned_archive let the player through without vault_key. | inject.quest_stage From the situation where it begins, stage 4 of rescue_scribes (\"Find Hollis in the Drowned Archive\") did not complete: cannot reach drowned_",
+    "simplify:drowned_archive: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region drowned_archive (intro beat) at x 63.5, y 51.5 the bot cannot reach the next goal of \"rescue_scribes stage | inject.gate_leaks The key gate (vault_key) door vault_door in drowned_archive let the player through without vault_key. | inject.quest_stage From the situation where it begins, stage 4 of rescue_scribes (\"Find Hollis in the Drowned Archive\") did not complete: cannot reach drowned_",
+    "seed+2: 1.1s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region drowned_archive (intro beat) at x 27.5, y 51.5 the bot cannot reach the next goal of \"rescue_scribes stag | inject.quest_stage From the situation where it begins, stage 4 of rescue_scribes (\"Find Hollis in the Drowned Archive\") did not complete: cannot reach drowned_",
+    "seed+3: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region drowned_archive (puzzle beat) at x 65.4, y 36.5 while working on \"rescue_scribes stage 4: F | inject.quest_stage From the situation where it begins, stage 4 of rescue_scribes (\"Find Hollis in the Drowned Archive\") did not complete: time; the player ende",
+    "model repair: 5.2s, playtests won/won/won, pass: inject.quest_stage From the situation where it begins, stage 4 of rescue_scribes (\"Find Hollis in Hollis's Map Room\") did not complete: cannot reach drowned_ar"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 3,
+  "errors": [],
+  "warns": [
+   "flag.never_set rules[4].if[0]",
+   "quest.choice_flag_unset quests[1].stages[1].objective.ref",
+   "ability.unneeded items[4]",
+   "rule.never_fires rules[4]",
+   "item.unobtainable items[8]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[2]",
+   "world.check regions[3]",
+   "playtest.opening_hard regions[2]",
+   "inject.quest_stage quests[0].stages[3]",
+   "pace.short meta.minutes"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "2 melee_swing weapons the player can use (need 1)"
+   },
+   {
+    "id": "c_has_shop_2",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_key",
+    "pass": true,
+    "note": "2 key items (need 1)"
+   },
+   {
+    "id": "c_min_npcs_5",
+    "pass": true,
+    "note": "5 NPCs (need 5)"
+   },
+   {
+    "id": "c_boss_min_phases_ink_warden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_layout_top_dungeon",
+    "pass": true,
+    "note": "2 top_dungeon regions (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "8 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "14/15 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 3 problems before, 3 lines rewritten by the model, 0 left after rewrite and templates",
+  "changed: The game is shorter than asked: about 7 minutes for a first play, against the 14 minutes you chose.",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.region_intro regions[0].intro",
+   "text.region_intro regions[1].intro",
+   "text.region_intro regions[3].intro"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Ink Warden in the Deep Vault and free the 3 lost scribes",
+     "firstStep": "Talk to Oda at the Quillby Library",
+     "where": "Quillby Library",
+     "confusing": "The quest log says to reach the Flooded Stacks and rescue the scribes, while the title goal says to defeat the Ink Warden in the Deep Vault, and it is not clear how the Flooded Stacks relate to the Deep Vault or where the Library Stairs lead."
+    }
+   }
+  ],
+  "rewritten": 3,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.6108,
+  "tokensIn": 287765,
+  "tokensOut": 23318,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after model repair (6 full runs, seeds 9153/24991/48748)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Drowned Archive",
+   "tagline": "Light dark archive rooms, push bookcases onto plates and defeat the Ink Warden.",
+   "synopsis": "You are Wren, a young librarian of Quillby, who must enter the flooded archive below town. Light the dark rooms with your brass lantern, dodge ink creatures with your Quill Sword, and push bookcases onto plates to open the way. Rescue Tamsin, Hollis and Bede, then defeat the Ink Warden in the Deep Vault.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Quiet, curious and mysterious, with fog, candlelight and hidden corners.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Light dark rooms, strike and dodge ink creatures, and push bookcases onto plates to open doors. Spend coins in town on oil and a sharper sword.",
+   "fantasy": "You are a brave young librarian who takes back a flooded archive with a lantern and a quill-sword.",
+   "twist": "The archive is pitch dark, and lighting its Wall Lamps reveals hidden ink creatures and opens flooded gates.",
+   "checklist": [
+    {
+     "id": "c_has_ability_light",
+     "text": "Wren carries a lantern that lights the dark archive.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Wren fights up close with a quill-sword swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_2",
+     "text": "Pim's Shop in Quillby Town sells Lantern Oil and the Steel Quill.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_key",
+     "text": "Brass Key and Vault Key open locked archive doors.",
+     "check": "has_item_kind",
+     "ref": "key",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_5",
+     "text": "Rescue 3 lost scribes: Tamsin, Hollis and Bede.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_boss_min_phases_ink_warden",
+     "text": "Defeat the Ink Warden in the Deep Vault across three phases.",
+     "check": "boss_min_phases",
+     "ref": "ink_warden",
+     "n": 3
+    },
+    {
+     "id": "c_uses_layout_top_dungeon",
+     "text": "The flooded archive is built as room-by-room dungeons with bookcase puzzles.",
+     "check": "uses_layout",
+     "ref": "top_dungeon",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "young human librarian, green coat, ink-stained apron, round glasses, brass lantern, feather quill-sword",
+    "asset": "chr_archive_librarian"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "light"
+   ],
+   "primary": "quill_sword",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "lantern_oil",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "quill_sword",
+    "name": "Quill Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short silver blade shaped like a feather quill, brass guard, blue ink shimmer",
+     "asset": "wpn_ice_sword",
+     "hue": -30
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "steel_quill",
+    "name": "Steel Quill",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long steel feather-blade sword, polished silver edge, gold inlay, white plume grip",
+     "asset": "wpn_laser_sword",
+     "hue": -100
+    },
+    "damage": 4,
+    "speed": 4,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ink_toad",
+    "name": "Ink Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "blobby black toad, glossy wet skin, yellow eyes, dripping ink puddles",
+     "asset": "enm_mud_toad",
+     "hue": -40
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shelf_lurker",
+    "name": "Shelf Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "thin dark shadow creature with long claws, pale white eyes, hides between bookshelves",
+     "asset": "enm_shadow_imp"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "page_moth",
+    "name": "Page Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "moth made of torn yellowed book pages, inked wing patterns, small and pale",
+     "asset": "enm_dusty_moth"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "blot_nest",
+    "name": "Blot Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "bubbling black ink puddle with a raised rim, oozing bubbles, dark purple sheen",
+     "asset": "enm_burrow_mound",
+     "hue": -150
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "ink_drop",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_drop",
+    "name": "Ink Drop",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny black ink beads with small white eyes, shiny and round",
+     "asset": "enm_ink_blob"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 1,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bound_tome",
+    "name": "Bound Tome",
+    "archetype": "shielded",
+    "look": {
+     "tags": "heavy brown leather book with brass clasps, floating, pages like teeth, cover facing front",
+     "asset": "enm_living_book"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_knight",
+    "name": "Ink Knight",
+    "archetype": "brute",
+    "look": {
+     "tags": "tall suit of armor made of dripping black ink, huge fist, glowing blue visor",
+     "asset": "enm_fb_bodyguard"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "lantern_oil",
+      "chance": 1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "quill_spitter",
+    "name": "Quill Spitter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "walking glass inkwell with a feather quill tail, black ink inside, small legs",
+     "asset": "enm_inkpot"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "copper_coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "ink_warden",
+    "name": "Ink Warden",
+    "title": "Keeper of the Deepest Vault",
+    "look": {
+     "tags": "huge shifting mass of black ink shaped like a robed giant, glowing cyan eyes, dripping hands",
+     "scale": 2,
+     "asset": "bos_letter_swarm"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "ink_drop"
+       }
+      ],
+      "bark": "Keep moving! Slip through the gaps in my rings of ink."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ink_drop"
+       },
+       {
+        "pattern": "spiral",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My pylons make me safe. Swim to the pylons in the deep water and break them!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Walls of ink cross the room. Find the gap and step through it!"
+     }
+    ],
+    "intro": "I am the Ink Warden. Watch my fans of ink and dodge between them. Ink Drops come when I call.",
+    "defeat": "The Ink Warden melts into a puddle. The water drains and the Quillby Library can open again.",
+    "drops": [
+     {
+      "item": "ink_heart",
+      "chance": 1
+     },
+     {
+      "item": "copper_coins",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "oda",
+    "name": "Oda",
+    "role": "Head Librarian and quest giver",
+    "look": {
+     "tags": "old woman, silver bun, plum shawl, spectacles on a chain, carries a ring of keys and a cane",
+     "asset": "npc_hermit_woman"
+    },
+    "bible": {
+     "personality": "Calm and stern, with a secret. She cares about her scribes and hides that she once sealed the Ink Warden below.",
+     "voice": "Short, careful sentences. Says what to do first, then a dry remark. Calls the player 'young Wren'.",
+     "wants": "Get all 3 lost scribes home safe and keep the Ink Warden from rising again."
+    },
+    "dialogue": "oda_talk",
+    "shop": [],
+    "region": "quillby_town",
+    "at": "quillby_library"
+   },
+   {
+    "id": "pim",
+    "name": "Pim",
+    "role": "Candle seller and shopkeeper",
+    "look": {
+     "tags": "round cheerful man, orange apron, stack of candles on a tray, wax-stained fingers, tiny hat",
+     "asset": "chr_fb_general_trader"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty. Loves a bargain and loves rare things, especially Silver Ink.",
+     "voice": "Quick and bubbly. Names the price out loud. Calls the player 'friend Wren'.",
+     "wants": "Get a bottle of rare Silver Ink for his candle workshop."
+    },
+    "dialogue": "pim_talk",
+    "shop": [
+     {
+      "item": "lantern_oil",
+      "price": 8
+     },
+     {
+      "item": "steel_quill",
+      "price": 40
+     }
+    ],
+    "region": "quillby_town",
+    "at": "pims_shop"
+   },
+   {
+    "id": "tamsin",
+    "name": "Tamsin",
+    "role": "Lost scribe in the Flooded Stacks",
+    "look": {
+     "tags": "thin young scribe, grey robe, ink-smudged cheeks, hugs a stack of wet scrolls, wide eyes",
+     "asset": "npc_scribe_woman"
+    },
+    "bible": {
+     "personality": "Nervous but honest. Speaks plainly even when scared.",
+     "voice": "Short, worried sentences that still give clear facts. Calls the player 'Librarian'.",
+     "wants": "Leave the dark Flooded Stacks and get home to Quillby Town."
+    },
+    "dialogue": "tamsin_talk",
+    "shop": [],
+    "region": "flooded_stacks",
+    "at": "tamsins_desk"
+   },
+   {
+    "id": "hollis",
+    "name": "Hollis",
+    "role": "Lost scribe and map-maker in the Drowned Archive",
+    "look": {
+     "tags": "tall proud scribe, blue vest, rolled maps under one arm, pointed beard, copper compass",
+     "asset": "npc_scribe"
+    },
+    "bible": {
+     "personality": "Proud and bossy, but helpful. Loves his maps.",
+     "voice": "Confident and clipped. Gives orders as tips. Calls the player 'apprentice'.",
+     "wants": "Save his maps and have his Map Room praised."
+    },
+    "dialogue": "hollis_talk",
+    "shop": [],
+    "region": "drowned_archive",
+    "at": "holliss_map_room"
+   },
+   {
+    "id": "bede",
+    "name": "Bede",
+    "role": "Youngest lost scribe in the Deep Vault",
+    "look": {
+     "tags": "small boy scribe, oversized yellow cloak, ink-stained hands, tied-up hair, shivering",
+     "asset": "npc_raincoat_boy"
+    },
+    "bible": {
+     "personality": "Young and brave once he trusts you. Observant.",
+     "voice": "Simple short words. Says what he saw. Calls the player 'big Librarian'.",
+     "wants": "Escape the Deep Vault and warn everyone about the Ink Warden's pylons."
+    },
+    "dialogue": "bede_talk",
+    "shop": [],
+    "region": "deep_vault",
+    "at": "bedes_cell"
+   }
+  ],
+  "items": [
+   {
+    "id": "copper_coins",
+    "name": "Copper Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small round copper coins, stamped with a book",
+     "asset": "itm_copper_coin"
+    },
+    "desc": "Currency. Spend it at Pim's Shop in Quillby Town. Pim names every price out loud.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "lantern_oil",
+    "name": "Lantern Oil",
+    "kind": "consumable",
+    "look": {
+     "tags": "small glass flask of amber oil, cork stopper",
+     "asset": "itm_oil_flask"
+    },
+    "desc": "Restores health. Buy it at Pim's Shop in Quillby Town. Drink it to heal.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "steel_quill",
+    "name": "Steel Quill",
+    "kind": "weapon",
+    "look": {
+     "tags": "silver quill-shaped sword, steel feather blade, blue grip",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "A stronger weapon for your sword. Buy it at Pim's Shop or use it after you find it.",
+    "ref": "steel_quill",
+    "n": 0
+   },
+   {
+    "id": "brass_key",
+    "name": "Brass Key",
+    "kind": "key",
+    "look": {
+     "tags": "old brass key, book-shaped bow, green ribbon",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the Archive Gate in the Flooded Stacks. Found in a chest near Tamsin's Desk.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "cork_vest",
+    "name": "Cork Vest",
+    "kind": "ability",
+    "look": {
+     "tags": "round tan cork life vest, rope straps",
+     "asset": "itm_padded_vest"
+    },
+    "desc": "Lets you swim across deep water. Found in the Cork Vest Chest in the Drowned Archive.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "vault_key",
+    "name": "Vault Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy black iron key, ink-drip pattern, silver ring",
+     "asset": "itm_boss_key"
+    },
+    "desc": "Opens the Vault Door to the Deep Vault. Taken from an Ink Knight in the Drowned Archive.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_heart",
+    "name": "Ink Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "glossy dark blue heart-shaped ink drop, gold glints",
+     "asset": "itm_lifesteal_token"
+    },
+    "desc": "Raises your max health. Oda gives it to you for rescuing the scribes.",
+    "ref": "ink_heart_up",
+    "n": 0
+   },
+   {
+    "id": "silver_ink",
+    "name": "Silver Ink",
+    "kind": "quest",
+    "look": {
+     "tags": "small bottle of shimmering silver ink, wax seal",
+     "asset": "itm_message_bottle"
+    },
+    "desc": "Rare ink for a quest choice. Give it to Pim for a cheaper Steel Quill, or to Oda for an Ink Heart.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_drop_heal",
+    "name": "Dry Page",
+    "kind": "heal",
+    "look": {
+     "tags": "folded clean white page, glowing edge",
+     "asset": "itm_journal_page"
+    },
+    "desc": "Restores a little health. Dry Pages are dropped by defeated Ink Drops.",
+    "ref": "",
+    "n": 20
+   },
+   {
+    "id": "dust_pamphlet",
+    "name": "Old Pamphlet",
+    "kind": "collectible",
+    "look": {
+     "tags": "tiny rolled pamphlet, red thread",
+     "asset": "itm_old_map"
+    },
+    "desc": "Collectible. An old Quillby Library pamphlet with notes on the archive's history.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "ink_heart_up",
+    "name": "Ink Heart",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   },
+   {
+    "id": "sharp_nib",
+    "name": "Sharp Nib",
+    "desc": "Your sword hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "leather_apron",
+    "name": "Leather Apron",
+    "desc": "Take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "stairs_portal",
+    "type": "portal",
+    "name": "Library Stairs",
+    "look": {
+     "tags": "stone stairwell going down, wet steps, brass lantern hanging at the top",
+     "asset": "obj_portal_wood"
+    },
+    "region": "quillby_town",
+    "at": "library_stairs",
+    "item": "",
+    "flag": "",
+    "text": "flooded_stacks",
+    "hidden": false
+   },
+   {
+    "id": "town_sign",
+    "type": "sign",
+    "name": "Town Sign",
+    "look": {
+     "tags": "wooden signpost with ink-stained arrow, cream paper notice",
+     "asset": "prop_village_notice_board"
+    },
+    "region": "quillby_town",
+    "at": "quillby_library",
+    "item": "",
+    "flag": "",
+    "text": "Pim's Shop sells Lantern Oil and the Steel Quill. The Library Stairs lead down to the archive.",
+    "hidden": false
+   },
+   {
+    "id": "stacks_lamp_1",
+    "type": "torch",
+    "name": "Wall Lamp",
+    "look": {
+     "tags": "brass wall lamp, unlit, green glass shade, wet shelf behind",
+     "asset": "obj_torch_wood"
+    },
+    "region": "flooded_stacks",
+    "at": "reading_room",
+    "item": "",
+    "flag": "stacks_lamp_1_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_lamp_2",
+    "type": "torch",
+    "name": "Wall Lamp",
+    "look": {
+     "tags": "brass wall lamp, unlit, green glass shade, wet shelf behind",
+     "asset": "obj_torch_wood"
+    },
+    "region": "flooded_stacks",
+    "at": "tamsins_desk",
+    "item": "",
+    "flag": "stacks_lamp_2_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_lamp_3",
+    "type": "torch",
+    "name": "Wall Lamp",
+    "look": {
+     "tags": "brass wall lamp, unlit, green glass shade, wet shelf behind",
+     "asset": "obj_torch_wood"
+    },
+    "region": "flooded_stacks",
+    "at": "archive_gate",
+    "item": "",
+    "flag": "stacks_lamp_3_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "brass_key_chest",
+    "type": "chest",
+    "name": "Brass Key Chest",
+    "look": {
+     "tags": "small brass-bound chest, dark wood, dripping water, ink stains",
+     "asset": "obj_chest_wood"
+    },
+    "region": "flooded_stacks",
+    "at": "tamsins_desk",
+    "item": "brass_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "archive_gate_door",
+    "type": "door",
+    "name": "Archive Gate",
+    "look": {
+     "tags": "tall iron gate with brass lock, book-spine carvings, algae",
+     "asset": "obj_door_wood"
+    },
+    "region": "flooded_stacks",
+    "at": "archive_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "brass_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_sign",
+    "type": "sign",
+    "name": "Stacks Sign",
+    "look": {
+     "tags": "leaning wooden sign, faded ink letters, wet paper",
+     "asset": "obj_sign_wood"
+    },
+    "region": "flooded_stacks",
+    "at": "reading_room",
+    "item": "",
+    "flag": "",
+    "text": "Light all 3 Wall Lamps to see Shelf Lurkers. The Archive Gate needs the Brass Key.",
+    "hidden": false
+   },
+   {
+    "id": "plate_a",
+    "type": "pressure_plate",
+    "name": "Floor Plate",
+    "look": {
+     "tags": "square stone plate with book emblem, worn brass rim",
+     "asset": "obj_pressure_plate_wood"
+    },
+    "region": "drowned_archive",
+    "at": "bookcase_hall",
+    "item": "",
+    "flag": "plate_a_down",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "plate_b",
+    "type": "pressure_plate",
+    "name": "Floor Plate",
+    "look": {
+     "tags": "square stone plate with book emblem, worn brass rim",
+     "asset": "obj_pressure_plate_wood"
+    },
+    "region": "drowned_archive",
+    "at": "bookcase_hall",
+    "item": "",
+    "flag": "plate_b_down",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bookcase_a",
+    "type": "push_block",
+    "name": "Bookcase",
+    "look": {
+     "tags": "low oak bookcase on runners, brown leather books, dusty",
+     "asset": "obj_push_block_wood"
+    },
+    "region": "drowned_archive",
+    "at": "bookcase_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bookcase_b",
+    "type": "push_block",
+    "name": "Bookcase",
+    "look": {
+     "tags": "low oak bookcase on runners, brown leather books, dusty",
+     "asset": "obj_push_block_wood"
+    },
+    "region": "drowned_archive",
+    "at": "bookcase_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "map_room_door",
+    "type": "door",
+    "name": "Map Room Door",
+    "look": {
+     "tags": "heavy wooden door, brass studs, map scroll carving",
+     "asset": "obj_door_wood"
+    },
+    "region": "drowned_archive",
+    "at": "holliss_map_room",
+    "gate": {
+     "kind": "flag",
+     "ref": "plate_b_down",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cork_vest_chest",
+    "type": "chest",
+    "name": "Cork Vest Chest",
+    "look": {
+     "tags": "waterlogged chest, green copper trim, rope handles",
+     "asset": "obj_chest_wood"
+    },
+    "region": "drowned_archive",
+    "at": "cork_vest_chest",
+    "gate": {
+     "kind": "flag",
+     "ref": "plate_a_down",
+     "n": 1
+    },
+    "item": "cork_vest",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_key_chest",
+    "type": "chest",
+    "name": "Vault Key Chest",
+    "look": {
+     "tags": "black iron chest, silver ink drips, heavy lock",
+     "asset": "obj_chest_wood"
+    },
+    "region": "drowned_archive",
+    "at": "bookcase_hall",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "vault_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_door",
+    "type": "door",
+    "name": "Deep Vault Door",
+    "look": {
+     "tags": "round iron vault door, ink-black seams, brass wheel",
+     "asset": "obj_door_wood"
+    },
+    "region": "drowned_archive",
+    "at": "bookcase_hall",
+    "gate": {
+     "kind": "key",
+     "ref": "vault_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "warden_pylon_1",
+    "type": "pylon",
+    "name": "Ink Pylon",
+    "look": {
+     "tags": "black crystal pillar dripping ink, standing in deep water",
+     "asset": "prop_standing_bell"
+    },
+    "region": "deep_vault",
+    "at": "wardens_pool",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_lamp",
+    "type": "checkpoint",
+    "name": "Last Lamp",
+    "look": {
+     "tags": "tall brass lamp with warm flame, stone base, dry floor",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "deep_vault",
+    "at": "last_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "quillby_town",
+    "name": "Quillby Town",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "oda"
+     },
+     {
+      "beat": "shop",
+      "ref": "pim"
+     },
+     {
+      "beat": "landmark",
+      "ref": "quillby_library"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "quillby_library",
+      "name": "Quillby Library",
+      "tags": "tall stone library with round windows, warm candlelight, green door"
+     },
+     {
+      "id": "pims_shop",
+      "name": "Pim's Shop",
+      "tags": "small wooden stall, hanging candles, striped awning, lantern oil bottles"
+     },
+     {
+      "id": "library_stairs",
+      "name": "Library Stairs",
+      "tags": "wide stone stairs descending into dark water, brass railing"
+     }
+    ],
+    "connections": [
+     {
+      "to": "flooded_stacks"
+     }
+    ],
+    "intro": "Quillby Town: talk to Oda at Quillby Library, then buy Lantern Oil from Pim."
+   },
+   {
+    "id": "flooded_stacks",
+    "name": "Flooded Stacks",
+    "biome": "library",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "reading_room"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "tamsin"
+     },
+     {
+      "beat": "treasure",
+      "ref": "silver_ink"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_toad",
+      "weight": 3
+     },
+     {
+      "enemy": "shelf_lurker",
+      "weight": 2
+     },
+     {
+      "enemy": "page_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "reading_room",
+      "name": "Reading Room",
+      "tags": "round room of wet shelves, floating books, three brass wall lamps"
+     },
+     {
+      "id": "tamsins_desk",
+      "name": "Tamsin's Desk",
+      "tags": "small desk piled with soggy scrolls, a candle stub, ink bottles"
+     },
+     {
+      "id": "archive_gate",
+      "name": "Archive Gate",
+      "tags": "tall brass gate with book carvings, rusted lock, water at its base"
+     }
+    ],
+    "connections": [
+     {
+      "to": "quillby_town"
+     },
+     {
+      "to": "drowned_archive",
+      "gate": {
+       "kind": "key",
+       "ref": "brass_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Flooded Stacks: find Tamsin at Tamsin's Desk. Watch for Shelf Lurkers."
+   },
+   {
+    "id": "drowned_archive",
+    "name": "Drowned Archive",
+    "biome": "ruins",
+    "layout": "top_dungeon",
+    "size": "L",
+    "difficulty": 5,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hollis"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "cork_vest"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "vault_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_drop",
+      "weight": 3
+     },
+     {
+      "enemy": "blot_nest",
+      "weight": 1.5
+     },
+     {
+      "enemy": "bound_tome",
+      "weight": 2
+     },
+     {
+      "enemy": "ink_knight",
+      "weight": 1
+     },
+     {
+      "enemy": "shelf_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "bookcase_hall",
+      "name": "Bookcase Hall",
+      "tags": "long hall of heavy oak bookcases, stone floor plates, dripping ceiling"
+     },
+     {
+      "id": "holliss_map_room",
+      "name": "Hollis's Map Room",
+      "tags": "round room with big unrolled maps, brass compass, candles"
+     },
+     {
+      "id": "cork_vest_chest",
+      "name": "Cork Vest Chest",
+      "tags": "old chest with brass corners on a small dry island"
+     }
+    ],
+    "connections": [
+     {
+      "to": "flooded_stacks"
+     },
+     {
+      "to": "deep_vault",
+      "gate": {
+       "kind": "key",
+       "ref": "vault_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Drowned Archive: Find Hollis, then push bookcases onto the plates."
+   },
+   {
+    "id": "deep_vault",
+    "name": "Deep Vault",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bedes_cell"
+     },
+     {
+      "beat": "npc",
+      "ref": "bede"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "last_lamp"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "ink_warden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "quill_spitter",
+      "weight": 3
+     },
+     {
+      "enemy": "bound_tome",
+      "weight": 2
+     },
+     {
+      "enemy": "ink_drop",
+      "weight": 2
+     },
+     {
+      "enemy": "page_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "ink_warden",
+    "landmarks": [
+     {
+      "id": "bedes_cell",
+      "name": "Bede's Cell",
+      "tags": "iron-barred stone cell, small cot, stack of ink-stained pages"
+     },
+     {
+      "id": "last_lamp",
+      "name": "Last Lamp",
+      "tags": "large brass lamp on a stone pedestal, warm glow, ink-dark water"
+     },
+     {
+      "id": "wardens_pool",
+      "name": "Warden's Pool",
+      "tags": "round vault of black water, stone islands, tall ink pylons"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_archive"
+     }
+    ],
+    "intro": "Deep Vault: free Bede, then defeat the Ink Warden at Warden's Pool."
+   }
+  ],
+  "start": "quillby_town",
+  "quests": [
+   {
+    "id": "rescue_scribes",
+    "title": "Rescue the Lost Scribes",
+    "desc": "Oda needs all 3 scribes back from the flooded archive.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Oda in Quillby Library",
+      "objective": {
+       "type": "talk",
+       "ref": "oda",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Flooded Stacks",
+      "objective": {
+       "type": "reach",
+       "ref": "flooded_stacks",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find Tamsin at Tamsin's Desk",
+      "objective": {
+       "type": "talk",
+       "ref": "tamsin",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "open",
+        "ref": "map_room_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Tamsin is safe. Find the Brass Key and open the Archive Gate."
+       }
+      ]
+     },
+     {
+      "text": "Find Hollis in Hollis's Map Room",
+      "objective": {
+       "type": "talk",
+       "ref": "hollis",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Take the Vault Key in the Drowned Archive",
+      "objective": {
+       "type": "collect",
+       "ref": "vault_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have the Vault Key. Open the Deep Vault Door."
+       }
+      ]
+     },
+     {
+      "text": "Find Bede in Deep Vault",
+      "objective": {
+       "type": "talk",
+       "ref": "bede",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Ink Warden in the Deep Vault",
+      "objective": {
+       "type": "defeat",
+       "ref": "ink_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The water drains. Quillby Library is open again."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "silver_ink_choice",
+    "title": "Decide Who Gets the Silver Ink",
+    "desc": "Pim and Oda both want the rare Silver Ink.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find the Silver Ink in the Flooded Stacks",
+      "objective": {
+       "type": "collect",
+       "ref": "silver_ink",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Give the Silver Ink to Pim or Oda in Quillby Town",
+      "objective": {
+       "type": "choice",
+       "ref": "silver_ink_given",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Your choice is made."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "oda_talk",
+    "starts": [
+     {
+      "node": "oda_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "rescue_scribes",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "oda_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "rescue_scribes",
+        "op": "active",
+        "n": 0
+       },
+       {
+        "test": "flag",
+        "ref": "oda_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "oda_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "oda_first",
+      "who": "oda",
+      "text": "Young Wren, reach the Flooded Stacks below town. Three scribes are lost there; bring them home. Take the Library Stairs. Do not dawdle.",
+      "emote": "worried",
+      "next": "oda_silver",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "oda_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "oda_silver",
+      "who": "oda",
+      "text": "If you find Silver Ink, I can turn it into an Ink Heart for you. It adds max health. Pim wants it too.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "oda_repeat",
+      "who": "oda",
+      "text": "Young Wren, reach the Flooded Stacks by the Library Stairs and find the lost scribes. Light the Wall Lamps there to see.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "oda_after",
+      "who": "oda",
+      "text": "Young Wren, the scribes are home and the Library is open again. You did well. I sealed that Warden long ago; I am sorry.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pim_talk",
+    "starts": [
+     {
+      "node": "pim_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "pim_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pim_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pim_first",
+      "who": "pim",
+      "text": "Welcome, friend Wren! I sell Lantern Oil, which heals you in a pinch, and the Steel Quill, a stronger sword. Pay in Copper Coins!",
+      "emote": "happy",
+      "next": "pim_ink",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "pim_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pim_ink",
+      "who": "pim",
+      "text": "I also want rare Silver Ink for my candle workshop. Find some in the Flooded Stacks and I will cut the Steel Quill price.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pim_repeat",
+      "who": "pim",
+      "text": "Friend Wren, Lantern Oil heals you and the Steel Quill hits harder. Pay in Copper Coins. Bring me Silver Ink for a cheaper price!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tamsin_talk",
+    "starts": [
+     {
+      "node": "tamsin_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tamsin_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tamsin_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tamsin_first",
+      "who": "tamsin",
+      "text": "Librarian, talk to Hollis at Hollis's Map Room in the Drowned Archive. You need the Brass Key from the chest here to enter.",
+      "emote": "worried",
+      "next": "tamsin_warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "tamsin_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "tamsin_warn",
+      "who": "tamsin",
+      "text": "Shelf Lurkers hide in the dark until your lantern finds them. Light the 3 Wall Lamps to see them. I am scared.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tamsin_repeat",
+      "who": "tamsin",
+      "text": "Librarian, get the Brass Key and talk to Hollis at Hollis's Map Room. Light the Wall Lamps first.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hollis_talk",
+    "starts": [
+     {
+      "node": "hollis_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "hollis_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hollis_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hollis_first",
+      "who": "hollis",
+      "text": "Apprentice, find the Vault Key in the Drowned Archive. An Ink Knight guards it. Its slam is slow, so step aside and strike.",
+      "emote": "smug",
+      "next": "hollis_tip",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "hollis_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "hollis_tip",
+      "who": "hollis",
+      "text": "Push the bookcases onto the plates to open the doors. The Cork Vest in the chest lets you swim. And admire my Map Room!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hollis_repeat",
+      "who": "hollis",
+      "text": "Apprentice, find the Vault Key in the Drowned Archive. Push bookcases onto plates, then wear the Cork Vest to swim.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bede_talk",
+    "starts": [
+     {
+      "node": "bede_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bede_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bede_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "bede_first",
+      "who": "bede",
+      "text": "Big Librarian, defeat the Ink Warden in the Deep Vault. Go to the Warden's Pool. I am glad you came.",
+      "emote": "happy",
+      "next": "bede_warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "bede_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bede_warn",
+      "who": "bede",
+      "text": "I saw its ink pylons. They sit in deep water, so swim to them with the Cork Vest. Rest at the Last Lamp first.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bede_repeat",
+      "who": "bede",
+      "text": "Big Librarian, defeat the Ink Warden in the Deep Vault. Its pylons are in deep water. Rest at the Last Lamp first.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "stacks_lamps_lit",
+    "on": "flag_set",
+    "ref": "stacks_lamp_3_lit",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "stacks_lamp_1_lit",
+      "op": "is",
+      "n": 0
+     },
+     {
+      "test": "flag",
+      "ref": "stacks_lamp_2_lit",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "open",
+      "ref": "archive_gate_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "All 3 Wall Lamps are lit. The Archive Gate is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "plates_open_map_room",
+    "on": "flag_set",
+    "ref": "plate_b_down",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "plate_a_down",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "open",
+      "ref": "map_room_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Both plates are down. Hollis's Map Room is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_two",
+    "on": "boss_phase",
+    "ref": "ink_warden",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ink Warden is shielded. Swim to break its pylons."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_three",
+    "on": "boss_phase",
+    "ref": "ink_warden",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ink Warden is enraged. Its attacks come faster."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_oda_reward",
+    "on": "quest_stage",
+    "ref": "silver_ink_choice",
+    "n": 2,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "silver_ink_given",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "ink_heart",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Oda gave you an Ink Heart. Your max health is higher."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "copper_coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "rescue_scribes",
+   "n": 0,
+   "text": "You defeated the Ink Warden in the Deep Vault. The water drains and Quillby Library reopens, with Tamsin, Hollis and Bede safe at home."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Ink Warden overwhelmed you in the Deep Vault. Watch its tells, dodge the ink fan, and strike it when it stops to summon Ink Drops."
+  },
+  "text": {
+   "goal": "Defeat the Ink Warden in the Deep Vault and free the 3 lost scribes.",
+   "intro": [
+    "The Ink Warden is loose under Quillby Library. Defeat it in the Deep Vault.",
+    "Start in Quillby Town. Talk to Oda at the Quillby Library.",
+    "Oda sealed the Warden long ago, and she needs you to rescue 3 lost scribes."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Drowned Archive",
+   "tagline": "Light your lantern, push bookcases, rescue 3 scribes and defeat the Ink Warden below town.",
+   "tone": "Quiet, curious and mysterious, with fog, candlelight and hidden corners.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are a brave young librarian who takes back a flooded archive with a lantern and a quill-sword.",
+   "loop": "Light dark rooms, strike and dodge ink creatures, and push bookcases onto plates to open doors. Spend coins in town on oil and a sharper sword.",
+   "twist": "The archive is pitch dark, and lighting its Wall Lamps reveals hidden ink creatures and opens flooded gates.",
+   "twistMechanics": "Archive regions use dark lighting; activating 3 torch objects tagged wall_lamp sets a flag that opens a flag-gated door and switches lighting to interior.",
+   "player": {
+    "name": "Wren",
+    "concept": "A young apprentice librarian of Quillby who knows every shelf except the ones underwater.",
+    "lookTags": "young human librarian, green coat, ink-stained apron, round glasses, brass lantern, feather quill-sword",
+    "startAbilities": [
+     "dash",
+     "light"
+    ],
+    "laterAbilities": [
+     "swim"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Quill Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Steel Quill",
+     "kind": "melee_swing",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Copper Coins",
+     "kind": "currency",
+     "purpose": "Spend at Pim's Shop in Quillby Town."
+    },
+    {
+     "name": "Lantern Oil",
+     "kind": "consumable",
+     "purpose": "Restores health; sold at Pim's Shop."
+    },
+    {
+     "name": "Steel Quill",
+     "kind": "weapon",
+     "purpose": "Stronger quill-sword sold at Pim's Shop."
+    },
+    {
+     "name": "Brass Key",
+     "kind": "key",
+     "purpose": "Opens the Archive Gate in the Flooded Stacks."
+    },
+    {
+     "name": "Cork Vest",
+     "kind": "ability",
+     "purpose": "Grants swim to cross deep water."
+    },
+    {
+     "name": "Vault Key",
+     "kind": "key",
+     "purpose": "Opens the Deep Vault door."
+    },
+    {
+     "name": "Ink Heart",
+     "kind": "upgrade",
+     "purpose": "Adds max health; reward for rescuing scribes."
+    },
+    {
+     "name": "Silver Ink",
+     "kind": "quest",
+     "purpose": "Found treasure for the choice between Pim and Oda."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Oda",
+     "role": "mentor and quest giver",
+     "concept": "The old Head Librarian asks you to rescue 3 scribes; she secretly sealed the Ink Warden there long ago.",
+     "region": "Quillby Town"
+    },
+    {
+     "name": "Pim",
+     "role": "shopkeeper",
+     "concept": "A cheerful candle seller who sells Lantern Oil and the Steel Quill, and wants rare Silver Ink.",
+     "region": "Quillby Town"
+    },
+    {
+     "name": "Tamsin",
+     "role": "lost scribe",
+     "concept": "A nervous scribe who warns that Shelf Lurkers hide in the dark until your lantern finds them.",
+     "region": "Flooded Stacks"
+    },
+    {
+     "name": "Hollis",
+     "role": "lost scribe",
+     "concept": "A proud map-maker who says push the bookcases onto the plates to open the Drowned Archive.",
+     "region": "Drowned Archive"
+    },
+    {
+     "name": "Bede",
+     "role": "lost scribe",
+     "concept": "The youngest scribe, trapped by the Ink Warden, who warns its ink pylons sit in deep water.",
+     "region": "Deep Vault"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Quillby Town",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Oda and Pim, buy Lantern Oil, and step down the Library Stairs.",
+     "gateIn": "",
+     "landmarks": [
+      "Quillby Library",
+      "Pim's Shop",
+      "Library Stairs"
+     ]
+    },
+    {
+     "name": "Flooded Stacks",
+     "biome": "library",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Teaches lantern light and dodging; light Wall Lamps to reveal Shelf Lurkers and rescue Tamsin.",
+     "gateIn": "",
+     "landmarks": [
+      "Reading Room",
+      "Tamsin's Desk",
+      "Archive Gate"
+     ]
+    },
+    {
+     "name": "Drowned Archive",
+     "biome": "ruins",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Bookcase plate puzzles, the Cork Vest, and an Ink Knight guarding the Vault Key.",
+     "gateIn": "Brass Key",
+     "landmarks": [
+      "Bookcase Hall",
+      "Hollis's Map Room",
+      "Cork Vest Chest"
+     ]
+    },
+    {
+     "name": "Deep Vault",
+     "biome": "crypt",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Swim between islands, rescue Bede, rest, then fight the Ink Warden among ink pylons.",
+     "gateIn": "Vault Key",
+     "landmarks": [
+      "Bede's Cell",
+      "Last Lamp",
+      "Warden's Pool"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Ink Toad",
+     "archetype": "hopper",
+     "concept": "A blobby black toad whose landings splash small ink shockwaves.",
+     "region": "Flooded Stacks"
+    },
+    {
+     "name": "Shelf Lurker",
+     "archetype": "ambusher",
+     "concept": "Hides between dark shelves, lunges at you, then slips back into shadow.",
+     "region": "Flooded Stacks"
+    },
+    {
+     "name": "Page Moth",
+     "archetype": "flyer",
+     "concept": "A paper moth that drifts in waves, then swoops; drops coins.",
+     "region": "Flooded Stacks"
+    },
+    {
+     "name": "Blot Nest",
+     "archetype": "spawner",
+     "concept": "A bubbling ink puddle that keeps spawning Ink Drops until you smash it.",
+     "region": "Drowned Archive"
+    },
+    {
+     "name": "Ink Drop",
+     "archetype": "swarm",
+     "concept": "Tiny ink beads that flock at you in small groups.",
+     "region": "Drowned Archive"
+    },
+    {
+     "name": "Bound Tome",
+     "archetype": "shielded",
+     "concept": "A heavy book with a leather cover in front; hit it from behind.",
+     "region": "Drowned Archive"
+    },
+    {
+     "name": "Ink Knight",
+     "archetype": "brute",
+     "concept": "Armor of dripping ink with a slow, telegraphed slam; drops Lantern Oil.",
+     "region": "Drowned Archive"
+    },
+    {
+     "name": "Quill Spitter",
+     "archetype": "shooter",
+     "concept": "An inkwell creature that keeps away and spits aimed ink darts.",
+     "region": "Deep Vault"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Ink Warden",
+     "title": "Keeper of the Deepest Vault",
+     "concept": "Spilled ink given a will; it tests dodging, lantern-lit reading of tells, and swimming to its pylons.",
+     "phases": [
+      "fan, ring, summon Ink Drops while it hovers",
+      "shield_phase with ink pylons in deep water, spiral, rain",
+      "wall, teleport_strike, ring, enrage"
+     ],
+     "region": "Deep Vault"
+    }
+   ],
+   "progression": "Coins buy Lantern Oil and the Steel Quill; Brass Key opens the Archive; Cork Vest grants swim; Vault Key opens the boss.",
+   "beats": [
+    "Oda asks you to rescue 3 lost scribes in the flooded archive.",
+    "You light the Flooded Stacks and free Tamsin from the shelves.",
+    "Hollis shows the bookcase puzzle; you find the Cork Vest.",
+    "You beat the Ink Knight and take the Vault Key.",
+    "Bede is freed; the Ink Warden rises in the Warden's Pool.",
+    "The Warden falls, the water drains, and Quillby Library reopens."
+   ],
+   "choice": "Give the Silver Ink to Pim for a cheaper Steel Quill, or to Oda for an Ink Heart.",
+   "checklist": [
+    {
+     "text": "Wren carries a lantern that lights the dark archive.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "Wren fights up close with a quill-sword swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Pim's Shop in Quillby Town sells Lantern Oil and the Steel Quill.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Brass Key and Vault Key open locked archive doors.",
+     "check": "has_item_kind",
+     "ref": "key",
+     "n": 0
+    },
+    {
+     "text": "Rescue 3 lost scribes: Tamsin, Hollis and Bede.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Defeat the Ink Warden in the Deep Vault across three phases.",
+     "check": "boss_min_phases",
+     "ref": "Ink Warden",
+     "n": 3
+    },
+    {
+     "text": "The flooded archive is built as room-by-room dungeons with bookcase puzzles.",
+     "check": "uses_layout",
+     "ref": "top_dungeon",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Light the Wall Lamps to see what hides between shelves",
+    "Push bookcases onto floor plates to open the way",
+    "Three scribes are lost below. Bring them all home"
+   ],
+   "titleCard": "Wren raises a glowing brass lantern on a sunken staircase, fog and towering flooded bookshelves fading into darkness, ink eyes watching."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Wren",
+    "lookTags": "young human librarian, green coat, ink-stained apron, round glasses, brass lantern, feather quill-sword",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "light"
+    ],
+    "primary": "quill_sword",
+    "secondary": "",
+    "special": "",
+    "startItems": [
+     {
+      "item": "lantern_oil",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "quill_sword",
+     "name": "Quill Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short silver blade shaped like a feather quill, brass guard, blue ink shimmer"
+    },
+    {
+     "id": "steel_quill",
+     "name": "Steel Quill",
+     "kind": "melee_swing",
+     "damage": 4,
+     "speed": 4,
+     "range": 3,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long steel feather-blade sword, polished silver edge, gold inlay, white plume grip"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "ink_toad",
+     "name": "Ink Toad",
+     "archetype": "hopper",
+     "lookTags": "blobby black toad, glossy wet skin, yellow eyes, dripping ink puddles",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "shelf_lurker",
+     "name": "Shelf Lurker",
+     "archetype": "ambusher",
+     "lookTags": "thin dark shadow creature with long claws, pale white eyes, hides between bookshelves",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "page_moth",
+     "name": "Page Moth",
+     "archetype": "flyer",
+     "lookTags": "moth made of torn yellowed book pages, inked wing patterns, small and pale",
+     "toughness": 1,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "blot_nest",
+     "name": "Blot Nest",
+     "archetype": "spawner",
+     "lookTags": "bubbling black ink puddle with a raised rim, oozing bubbles, dark purple sheen",
+     "toughness": 3,
+     "speed": 1,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "ink_drop",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.8
+      }
+     ]
+    },
+    {
+     "id": "ink_drop",
+     "name": "Ink Drop",
+     "archetype": "swarm",
+     "lookTags": "tiny black ink beads with small white eyes, shiny and round",
+     "toughness": 1,
+     "speed": 4,
+     "power": 1,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "bound_tome",
+     "name": "Bound Tome",
+     "archetype": "shielded",
+     "lookTags": "heavy brown leather book with brass clasps, floating, pages like teeth, cover facing front",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "ink_knight",
+     "name": "Ink Knight",
+     "archetype": "brute",
+     "lookTags": "tall suit of armor made of dripping black ink, huge fist, glowing blue visor",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "lantern_oil",
+       "chance": 1
+      }
+     ]
+    },
+    {
+     "id": "quill_spitter",
+     "name": "Quill Spitter",
+     "archetype": "shooter",
+     "lookTags": "walking glass inkwell with a feather quill tail, black ink inside, small legs",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "copper_coins",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "ink_warden",
+     "name": "Ink Warden",
+     "title": "Keeper of the Deepest Vault",
+     "lookTags": "huge shifting mass of black ink shaped like a robed giant, glowing cyan eyes, dripping hands",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "oda",
+     "name": "Oda",
+     "role": "Head Librarian and quest giver",
+     "lookTags": "old woman, silver bun, plum shawl, spectacles on a chain, carries a ring of keys and a cane",
+     "personality": "Calm and stern, with a secret. She cares about her scribes and hides that she once sealed the Ink Warden below.",
+     "voice": "Short, careful sentences. Says what to do first, then a dry remark. Calls the player 'young Wren'.",
+     "wants": "Get all 3 lost scribes home safe and keep the Ink Warden from rising again.",
+     "region": "quillby_town",
+     "at": "quillby_library",
+     "shop": []
+    },
+    {
+     "id": "pim",
+     "name": "Pim",
+     "role": "Candle seller and shopkeeper",
+     "lookTags": "round cheerful man, orange apron, stack of candles on a tray, wax-stained fingers, tiny hat",
+     "personality": "Cheerful and chatty. Loves a bargain and loves rare things, especially Silver Ink.",
+     "voice": "Quick and bubbly. Names the price out loud. Calls the player 'friend Wren'.",
+     "wants": "Get a bottle of rare Silver Ink for his candle workshop.",
+     "region": "quillby_town",
+     "at": "pims_shop",
+     "shop": [
+      {
+       "item": "lantern_oil",
+       "price": 8
+      },
+      {
+       "item": "steel_quill",
+       "price": 40
+      }
+     ]
+    },
+    {
+     "id": "tamsin",
+     "name": "Tamsin",
+     "role": "Lost scribe in the Flooded Stacks",
+     "lookTags": "thin young scribe, grey robe, ink-smudged cheeks, hugs a stack of wet scrolls, wide eyes",
+     "personality": "Nervous but honest. Speaks plainly even when scared.",
+     "voice": "Short, worried sentences that still give clear facts. Calls the player 'Librarian'.",
+     "wants": "Leave the dark Flooded Stacks and get home to Quillby Town.",
+     "region": "flooded_stacks",
+     "at": "tamsins_desk",
+     "shop": []
+    },
+    {
+     "id": "hollis",
+     "name": "Hollis",
+     "role": "Lost scribe and map-maker in the Drowned Archive",
+     "lookTags": "tall proud scribe, blue vest, rolled maps under one arm, pointed beard, copper compass",
+     "personality": "Proud and bossy, but helpful. Loves his maps.",
+     "voice": "Confident and clipped. Gives orders as tips. Calls the player 'apprentice'.",
+     "wants": "Save his maps and have his Map Room praised.",
+     "region": "drowned_archive",
+     "at": "holliss_map_room",
+     "shop": []
+    },
+    {
+     "id": "bede",
+     "name": "Bede",
+     "role": "Youngest lost scribe in the Deep Vault",
+     "lookTags": "small boy scribe, oversized yellow cloak, ink-stained hands, tied-up hair, shivering",
+     "personality": "Young and brave once he trusts you. Observant.",
+     "voice": "Simple short words. Says what he saw. Calls the player 'big Librarian'.",
+     "wants": "Escape the Deep Vault and warn everyone about the Ink Warden's pylons.",
+     "region": "deep_vault",
+     "at": "bedes_cell",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "copper_coins",
+     "name": "Copper Coins",
+     "kind": "currency",
+     "lookTags": "small round copper coins, stamped with a book",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "lantern_oil",
+     "name": "Lantern Oil",
+     "kind": "consumable",
+     "lookTags": "small glass flask of amber oil, cork stopper",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "steel_quill",
+     "name": "Steel Quill",
+     "kind": "weapon",
+     "lookTags": "silver quill-shaped sword, steel feather blade, blue grip",
+     "ref": "steel_quill",
+     "n": 0
+    },
+    {
+     "id": "brass_key",
+     "name": "Brass Key",
+     "kind": "key",
+     "lookTags": "old brass key, book-shaped bow, green ribbon",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "cork_vest",
+     "name": "Cork Vest",
+     "kind": "ability",
+     "lookTags": "round tan cork life vest, rope straps",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "vault_key",
+     "name": "Vault Key",
+     "kind": "key",
+     "lookTags": "heavy black iron key, ink-drip pattern, silver ring",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ink_heart",
+     "name": "Ink Heart",
+     "kind": "upgrade",
+     "lookTags": "glossy dark blue heart-shaped ink drop, gold glints",
+     "ref": "ink_heart_up",
+     "n": 0
+    },
+    {
+     "id": "silver_ink",
+     "name": "Silver Ink",
+     "kind": "quest",
+     "lookTags": "small bottle of shimmering silver ink, wax seal",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ink_drop_heal",
+     "name": "Dry Page",
+     "kind": "heal",
+     "lookTags": "folded clean white page, glowing edge",
+     "ref": "",
+     "n": 20
+    },
+    {
+     "id": "dust_pamphlet",
+     "name": "Old Pamphlet",
+     "kind": "collectible",
+     "lookTags": "tiny rolled pamphlet, red thread",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "ink_heart_up",
+     "name": "Ink Heart",
+     "desc": "Gain more max health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    },
+    {
+     "id": "sharp_nib",
+     "name": "Sharp Nib",
+     "desc": "Your sword hits harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "leather_apron",
+     "name": "Leather Apron",
+     "desc": "Take less damage.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "stairs_portal",
+     "type": "portal",
+     "name": "Library Stairs",
+     "lookTags": "stone stairwell going down, wet steps, brass lantern hanging at the top",
+     "region": "quillby_town",
+     "at": "library_stairs",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "flooded_stacks",
+     "hidden": false
+    },
+    {
+     "id": "town_sign",
+     "type": "sign",
+     "name": "Town Sign",
+     "lookTags": "wooden signpost with ink-stained arrow, cream paper notice",
+     "region": "quillby_town",
+     "at": "quillby_library",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Pim's Shop sells Lantern Oil and the Steel Quill. The Library Stairs lead down to the archive.",
+     "hidden": false
+    },
+    {
+     "id": "stacks_lamp_1",
+     "type": "torch",
+     "name": "Wall Lamp",
+     "lookTags": "brass wall lamp, unlit, green glass shade, wet shelf behind",
+     "region": "flooded_stacks",
+     "at": "reading_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "stacks_lamp_1_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stacks_lamp_2",
+     "type": "torch",
+     "name": "Wall Lamp",
+     "lookTags": "brass wall lamp, unlit, green glass shade, wet shelf behind",
+     "region": "flooded_stacks",
+     "at": "tamsins_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "stacks_lamp_2_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stacks_lamp_3",
+     "type": "torch",
+     "name": "Wall Lamp",
+     "lookTags": "brass wall lamp, unlit, green glass shade, wet shelf behind",
+     "region": "flooded_stacks",
+     "at": "archive_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "stacks_lamp_3_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "brass_key_chest",
+     "type": "chest",
+     "name": "Brass Key Chest",
+     "lookTags": "small brass-bound chest, dark wood, dripping water, ink stains",
+     "region": "flooded_stacks",
+     "at": "tamsins_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "archive_gate_door",
+     "type": "door",
+     "name": "Archive Gate",
+     "lookTags": "tall iron gate with brass lock, book-spine carvings, algae",
+     "region": "flooded_stacks",
+     "at": "archive_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stacks_sign",
+     "type": "sign",
+     "name": "Stacks Sign",
+     "lookTags": "leaning wooden sign, faded ink letters, wet paper",
+     "region": "flooded_stacks",
+     "at": "reading_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Light all 3 Wall Lamps to see Shelf Lurkers. The Archive Gate needs the Brass Key.",
+     "hidden": false
+    },
+    {
+     "id": "plate_a",
+     "type": "pressure_plate",
+     "name": "Floor Plate",
+     "lookTags": "square stone plate with book emblem, worn brass rim",
+     "region": "drowned_archive",
+     "at": "bookcase_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "plate_a_down",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "plate_b",
+     "type": "pressure_plate",
+     "name": "Floor Plate",
+     "lookTags": "square stone plate with book emblem, worn brass rim",
+     "region": "drowned_archive",
+     "at": "bookcase_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "plate_b_down",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bookcase_a",
+     "type": "push_block",
+     "name": "Bookcase",
+     "lookTags": "low oak bookcase on runners, brown leather books, dusty",
+     "region": "drowned_archive",
+     "at": "bookcase_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bookcase_b",
+     "type": "push_block",
+     "name": "Bookcase",
+     "lookTags": "low oak bookcase on runners, brown leather books, dusty",
+     "region": "drowned_archive",
+     "at": "bookcase_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "map_room_door",
+     "type": "door",
+     "name": "Map Room Door",
+     "lookTags": "heavy wooden door, brass studs, map scroll carving",
+     "region": "drowned_archive",
+     "at": "holliss_map_room",
+     "gate": {
+      "kind": "flag",
+      "ref": "plate_b_down",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cork_vest_chest",
+     "type": "chest",
+     "name": "Cork Vest Chest",
+     "lookTags": "waterlogged chest, green copper trim, rope handles",
+     "region": "drowned_archive",
+     "at": "cork_vest_chest",
+     "gate": {
+      "kind": "flag",
+      "ref": "plate_a_down",
+      "n": 1
+     },
+     "item": "cork_vest",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "vault_key_chest",
+     "type": "chest",
+     "name": "Vault Key Chest",
+     "lookTags": "black iron chest, silver ink drips, heavy lock",
+     "region": "drowned_archive",
+     "at": "bookcase_hall",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "vault_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "vault_door",
+     "type": "door",
+     "name": "Deep Vault Door",
+     "lookTags": "round iron vault door, ink-black seams, brass wheel",
+     "region": "drowned_archive",
+     "at": "bookcase_hall",
+     "gate": {
+      "kind": "key",
+      "ref": "vault_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "warden_pylon_1",
+     "type": "pylon",
+     "name": "Ink Pylon",
+     "lookTags": "black crystal pillar dripping ink, standing in deep water",
+     "region": "deep_vault",
+     "at": "wardens_pool",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "vault_lamp",
+     "type": "checkpoint",
+     "name": "Last Lamp",
+     "lookTags": "tall brass lamp with warm flame, stone base, dry floor",
+     "region": "deep_vault",
+     "at": "last_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "quillby_town",
+     "name": "Quillby Town",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "oda"
+      },
+      {
+       "beat": "shop",
+       "ref": "pim"
+      },
+      {
+       "beat": "landmark",
+       "ref": "quillby_library"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "quillby_library",
+       "name": "Quillby Library",
+       "tags": "tall stone library with round windows, warm candlelight, green door"
+      },
+      {
+       "id": "pims_shop",
+       "name": "Pim's Shop",
+       "tags": "small wooden stall, hanging candles, striped awning, lantern oil bottles"
+      },
+      {
+       "id": "library_stairs",
+       "name": "Library Stairs",
+       "tags": "wide stone stairs descending into dark water, brass railing"
+      }
+     ],
+     "connections": [
+      {
+       "to": "flooded_stacks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Talk to Oda, then shop with Pim before going down."
+    },
+    {
+     "id": "flooded_stacks",
+     "name": "Flooded Stacks",
+     "biome": "library",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "reading_room"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "tamsin"
+      },
+      {
+       "beat": "treasure",
+       "ref": "silver_ink"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_key"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "reading_room",
+       "name": "Reading Room",
+       "tags": "round room of wet shelves, floating books, three brass wall lamps"
+      },
+      {
+       "id": "tamsins_desk",
+       "name": "Tamsin's Desk",
+       "tags": "small desk piled with soggy scrolls, a candle stub, ink bottles"
+      },
+      {
+       "id": "archive_gate",
+       "name": "Archive Gate",
+       "tags": "tall brass gate with book carvings, rusted lock, water at its base"
+      }
+     ],
+     "connections": [
+      {
+       "to": "quillby_town",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "drowned_archive",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Light the Wall Lamps to reveal Shelf Lurkers and find Tamsin."
+    },
+    {
+     "id": "drowned_archive",
+     "name": "Drowned Archive",
+     "biome": "ruins",
+     "layout": "top_dungeon",
+     "size": "L",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "hollis"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "cork_vest"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "vault_key"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "bookcase_hall",
+       "name": "Bookcase Hall",
+       "tags": "long hall of heavy oak bookcases, stone floor plates, dripping ceiling"
+      },
+      {
+       "id": "holliss_map_room",
+       "name": "Hollis's Map Room",
+       "tags": "round room with big unrolled maps, brass compass, candles"
+      },
+      {
+       "id": "cork_vest_chest",
+       "name": "Cork Vest Chest",
+       "tags": "old chest with brass corners on a small dry island"
+      }
+     ],
+     "connections": [
+      {
+       "to": "flooded_stacks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "deep_vault",
+       "gate": {
+        "kind": "key",
+        "ref": "vault_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Find Hollis, then push bookcases onto the plates."
+    },
+    {
+     "id": "deep_vault",
+     "name": "Deep Vault",
+     "biome": "crypt",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "dark",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bedes_cell"
+      },
+      {
+       "beat": "npc",
+       "ref": "bede"
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "last_lamp"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "ink_warden"
+      }
+     ],
+     "boss": "ink_warden",
+     "landmarks": [
+      {
+       "id": "bedes_cell",
+       "name": "Bede's Cell",
+       "tags": "iron-barred stone cell, small cot, stack of ink-stained pages"
+      },
+      {
+       "id": "last_lamp",
+       "name": "Last Lamp",
+       "tags": "large brass lamp on a stone pedestal, warm glow, ink-dark water"
+      },
+      {
+       "id": "wardens_pool",
+       "name": "Warden's Pool",
+       "tags": "round vault of black water, stone islands, tall ink pylons"
+      }
+     ],
+     "connections": [
+      {
+       "to": "drowned_archive",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Free Bede, then defeat the Ink Warden at Warden's Pool."
+    }
+   ],
+   "start": "quillby_town",
+   "quests": [
+    {
+     "id": "rescue_scribes",
+     "title": "Rescue the Lost Scribes",
+     "desc": "Oda needs all 3 scribes back from the flooded archive.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Oda in Quillby Library",
+       "objective": {
+        "type": "talk",
+        "ref": "oda",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Flooded Stacks",
+       "objective": {
+        "type": "reach",
+        "ref": "flooded_stacks",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find Tamsin at Tamsin's Desk",
+       "objective": {
+        "type": "talk",
+        "ref": "tamsin",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "open",
+         "ref": "map_room_door",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Tamsin is safe. Find the Brass Key and open the Archive Gate."
+        }
+       ]
+      },
+      {
+       "text": "Find Hollis in Hollis's Map Room",
+       "objective": {
+        "type": "talk",
+        "ref": "hollis",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Take the Vault Key in the Drowned Archive",
+       "objective": {
+        "type": "collect",
+        "ref": "vault_key",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have the Vault Key. Open the Deep Vault Door."
+        }
+       ]
+      },
+      {
+       "text": "Find Bede in Deep Vault",
+       "objective": {
+        "type": "talk",
+        "ref": "bede",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Ink Warden in the Deep Vault",
+       "objective": {
+        "type": "defeat",
+        "ref": "ink_warden",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The water drains. Quillby Library is open again."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "silver_ink_choice",
+     "title": "Decide Who Gets the Silver Ink",
+     "desc": "Pim and Oda both want the rare Silver Ink.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Silver Ink in the Flooded Stacks",
+       "objective": {
+        "type": "collect",
+        "ref": "silver_ink",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Give the Silver Ink to Pim or Oda in Quillby Town",
+       "objective": {
+        "type": "choice",
+        "ref": "silver_ink_given",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Your choice is made."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "stacks_lamps_lit",
+     "on": "flag_set",
+     "ref": "stacks_lamp_3_lit",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "stacks_lamp_1_lit",
+       "op": "is",
+       "n": 0
+      },
+      {
+       "test": "flag",
+       "ref": "stacks_lamp_2_lit",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "open",
+       "ref": "archive_gate_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "interior",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "All 3 Wall Lamps are lit. The Archive Gate is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "plates_open_map_room",
+     "on": "flag_set",
+     "ref": "plate_b_down",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "plate_a_down",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "open",
+       "ref": "map_room_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Both plates are down. Hollis's Map Room is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_phase_two",
+     "on": "boss_phase",
+     "ref": "ink_warden",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Ink Warden is shielded. Swim to break its pylons."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_phase_three",
+     "on": "boss_phase",
+     "ref": "ink_warden",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Ink Warden is enraged. Its attacks come faster."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_oda_reward",
+     "on": "quest_stage",
+     "ref": "silver_ink_choice",
+     "n": 2,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "silver_ink_given",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "ink_heart",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Oda gave you an Ink Heart. Your max health is higher."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "copper_coins",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "rescue_scribes",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "oda_talk",
+     "npc": "oda",
+     "starts": [
+      {
+       "node": "oda_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "rescue_scribes",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "oda_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "rescue_scribes",
+         "op": "active",
+         "n": 0
+        },
+        {
+         "test": "flag",
+         "ref": "oda_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "oda_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "oda_first",
+       "who": "oda",
+       "text": "Young Wren, reach the Flooded Stacks below town. Three scribes are lost there; bring them home. Take the Library Stairs. Do not dawdle.",
+       "emote": "worried",
+       "next": "oda_silver",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "oda_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "oda_silver",
+       "who": "oda",
+       "text": "If you find Silver Ink, I can turn it into an Ink Heart for you. It adds max health. Pim wants it too.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "oda_repeat",
+       "who": "oda",
+       "text": "Young Wren, reach the Flooded Stacks by the Library Stairs and find the lost scribes. Light the Wall Lamps there to see.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "oda_after",
+       "who": "oda",
+       "text": "Young Wren, the scribes are home and the Library is open again. You did well. I sealed that Warden long ago; I am sorry.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pim_talk",
+     "npc": "pim",
+     "starts": [
+      {
+       "node": "pim_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pim_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pim_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pim_first",
+       "who": "pim",
+       "text": "Welcome, friend Wren! I sell Lantern Oil, which heals you in a pinch, and the Steel Quill, a stronger sword. Pay in Copper Coins!",
+       "emote": "happy",
+       "next": "pim_ink",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pim_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pim_ink",
+       "who": "pim",
+       "text": "I also want rare Silver Ink for my candle workshop. Find some in the Flooded Stacks and I will cut the Steel Quill price.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pim_repeat",
+       "who": "pim",
+       "text": "Friend Wren, Lantern Oil heals you and the Steel Quill hits harder. Pay in Copper Coins. Bring me Silver Ink for a cheaper price!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tamsin_talk",
+     "npc": "tamsin",
+     "starts": [
+      {
+       "node": "tamsin_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "tamsin_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tamsin_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tamsin_first",
+       "who": "tamsin",
+       "text": "Librarian, talk to Hollis at Hollis's Map Room in the Drowned Archive. You need the Brass Key from the chest here to enter.",
+       "emote": "worried",
+       "next": "tamsin_warn",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "tamsin_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "tamsin_warn",
+       "who": "tamsin",
+       "text": "Shelf Lurkers hide in the dark until your lantern finds them. Light the 3 Wall Lamps to see them. I am scared.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tamsin_repeat",
+       "who": "tamsin",
+       "text": "Librarian, get the Brass Key and talk to Hollis at Hollis's Map Room. Light the Wall Lamps first.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "hollis_talk",
+     "npc": "hollis",
+     "starts": [
+      {
+       "node": "hollis_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "hollis_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hollis_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "hollis_first",
+       "who": "hollis",
+       "text": "Apprentice, find the Vault Key in the Drowned Archive. An Ink Knight guards it. Its slam is slow, so step aside and strike.",
+       "emote": "smug",
+       "next": "hollis_tip",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "hollis_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "hollis_tip",
+       "who": "hollis",
+       "text": "Push the bookcases onto the plates to open the doors. The Cork Vest in the chest lets you swim. And admire my Map Room!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hollis_repeat",
+       "who": "hollis",
+       "text": "Apprentice, find the Vault Key in the Drowned Archive. Push bookcases onto plates, then wear the Cork Vest to swim.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "bede_talk",
+     "npc": "bede",
+     "starts": [
+      {
+       "node": "bede_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "bede_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bede_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "bede_first",
+       "who": "bede",
+       "text": "Big Librarian, defeat the Ink Warden in the Deep Vault. Go to the Warden's Pool. I am glad you came.",
+       "emote": "happy",
+       "next": "bede_warn",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "bede_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "bede_warn",
+       "who": "bede",
+       "text": "I saw its ink pylons. They sit in deep water, so swim to them with the Cork Vest. Rest at the Last Lamp first.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bede_repeat",
+       "who": "bede",
+       "text": "Big Librarian, defeat the Ink Warden in the Deep Vault. Its pylons are in deep water. Rest at the Last Lamp first.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "ink_warden",
+     "intro": "I am the Ink Warden. Watch my fans of ink and dodge between them. Ink Drops come when I call.",
+     "defeat": "The Ink Warden melts into a puddle. The water drains and the Quillby Library can open again.",
+     "drops": [
+      {
+       "item": "ink_heart",
+       "chance": 1
+      },
+      {
+       "item": "copper_coins",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Keep moving! Slip through the gaps in my rings of ink.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "ink_drop"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My pylons make me safe. Swim to the pylons in the deep water and break them!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ink_drop"
+        },
+        {
+         "pattern": "spiral",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Walls of ink cross the room. Find the gap and step through it!",
+       "attacks": [
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "teleport_strike",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "quillby_town",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "flooded_stacks",
+     "enemies": [
+      {
+       "enemy": "ink_toad",
+       "weight": 3
+      },
+      {
+       "enemy": "shelf_lurker",
+       "weight": 2
+      },
+      {
+       "enemy": "page_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "drowned_archive",
+     "enemies": [
+      {
+       "enemy": "ink_drop",
+       "weight": 3
+      },
+      {
+       "enemy": "blot_nest",
+       "weight": 1.5
+      },
+      {
+       "enemy": "bound_tome",
+       "weight": 2
+      },
+      {
+       "enemy": "ink_knight",
+       "weight": 1
+      },
+      {
+       "enemy": "shelf_lurker",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "deep_vault",
+     "enemies": [
+      {
+       "enemy": "quill_spitter",
+       "weight": 3
+      },
+      {
+       "enemy": "bound_tome",
+       "weight": 2
+      },
+      {
+       "enemy": "ink_drop",
+       "weight": 2
+      },
+      {
+       "enemy": "page_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Ink Warden in the Deep Vault and free the 3 lost scribes.",
+   "tagline": "Light dark archive rooms, push bookcases onto plates and defeat the Ink Warden.",
+   "synopsis": "You are Wren, a young librarian of Quillby, who must enter the flooded archive below town. Light the dark rooms with your brass lantern, dodge ink creatures with your Quill Sword, and push bookcases onto plates to open the way. Rescue Tamsin, Hollis and Bede, then defeat the Ink Warden in the Deep Vault.",
+   "intro": [
+    "The Ink Warden is loose under Quillby Library. Defeat it in the Deep Vault.",
+    "Start in Quillby Town. Talk to Oda at the Quillby Library.",
+    "Oda sealed the Warden long ago, and she needs you to rescue 3 lost scribes."
+   ],
+   "items": [
+    {
+     "id": "copper_coins",
+     "desc": "Currency. Spend it at Pim's Shop in Quillby Town. Pim names every price out loud."
+    },
+    {
+     "id": "lantern_oil",
+     "desc": "Restores health. Buy it at Pim's Shop in Quillby Town. Drink it to heal."
+    },
+    {
+     "id": "steel_quill",
+     "desc": "A stronger weapon for your sword. Buy it at Pim's Shop or use it after you find it."
+    },
+    {
+     "id": "brass_key",
+     "desc": "Opens the Archive Gate in the Flooded Stacks. Found in a chest near Tamsin's Desk."
+    },
+    {
+     "id": "cork_vest",
+     "desc": "Lets you swim across deep water. Found in the Cork Vest Chest in the Drowned Archive."
+    },
+    {
+     "id": "vault_key",
+     "desc": "Opens the Vault Door to the Deep Vault. Taken from an Ink Knight in the Drowned Archive."
+    },
+    {
+     "id": "ink_heart",
+     "desc": "Raises your max health. Oda gives it to you for rescuing the scribes."
+    },
+    {
+     "id": "silver_ink",
+     "desc": "Rare ink for a quest choice. Give it to Pim for a cheaper Steel Quill, or to Oda for an Ink Heart."
+    },
+    {
+     "id": "ink_drop_heal",
+     "desc": "Restores a little health. Dry Pages are dropped by defeated Ink Drops."
+    },
+    {
+     "id": "dust_pamphlet",
+     "desc": "Collectible. An old Quillby Library pamphlet with notes on the archive's history."
+    }
+   ],
+   "winText": "You defeated the Ink Warden in the Deep Vault. The water drains and Quillby Library reopens, with Tamsin, Hollis and Bede safe at home.",
+   "loseText": "The Ink Warden overwhelmed you in the Deep Vault. Watch its tells, dodge the ink fan, and strike it when it stops to summon Ink Drops.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "eerie",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "quillby_town",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "flooded_stacks",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "drowned_archive",
+     "palette": "haunted_violet"
+    },
+    {
+     "region": "deep_vault",
+     "palette": "deep_cave"
+    }
+   ]
+  },
+  "textFixes": {
+   "regions{quillby_town}.intro": "Quillby Town: talk to Oda at Quillby Library, then buy Lantern Oil from Pim.",
+   "regions{flooded_stacks}.intro": "Flooded Stacks: find Tamsin at Tamsin's Desk. Watch for Shelf Lurkers.",
+   "regions{deep_vault}.intro": "Deep Vault: free Bede, then defeat the Ink Warden at Warden's Pool."
+  }
+ },
+ "slots": {
+  "resolved": 148,
+  "generated": 0
+ },
+ "seconds": 111.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 9171,
+   "tokensOut": 747,
+   "cachedIn": 9048,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 42.8,
+   "stop": "end_turn",
+   "tokensIn": 19148,
+   "tokensOut": 4474,
+   "cachedIn": 15025,
+   "cacheWrite": 3405,
+   "images": 0,
+   "usd": 0.1124
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 19144,
+   "tokensOut": 489,
+   "cachedIn": 12340,
+   "cacheWrite": 3405,
+   "images": 0,
+   "usd": 0.0429
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 12632,
+   "tokensOut": 996,
+   "cachedIn": 8959,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0182
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.2,
+   "stop": "end_turn",
+   "tokensIn": 23075,
+   "tokensOut": 1574,
+   "cachedIn": 15503,
+   "cacheWrite": 3405,
+   "images": 0,
+   "usd": 0.0341
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 22360,
+   "tokensOut": 1939,
+   "cachedIn": 14751,
+   "cacheWrite": 3405,
+   "images": 0,
+   "usd": 0.0378
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.6,
+   "stop": "end_turn",
+   "tokensIn": 22038,
+   "tokensOut": 1882,
+   "cachedIn": 14456,
+   "cacheWrite": 3405,
+   "images": 0,
+   "usd": 0.0371
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.9,
+   "stop": "end_turn",
+   "tokensIn": 23552,
+   "tokensOut": 3210,
+   "cachedIn": 15957,
+   "cacheWrite": 3405,
+   "images": 0,
+   "usd": 0.0506
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 13621,
+   "tokensOut": 1171,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 15571,
+   "tokensOut": 1106,
+   "cachedIn": 8776,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 20751,
+   "tokensOut": 790,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0222
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 16925,
+   "tokensOut": 2224,
+   "cachedIn": 10217,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0367
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.7,
+   "stop": "end_turn",
+   "tokensIn": 866,
+   "tokensOut": 170,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.7,
+   "stop": "end_turn",
+   "tokensIn": 11104,
+   "tokensOut": 169,
+   "cachedIn": 0,
+   "cacheWrite": 9339,
+   "images": 0,
+   "usd": 0.0286
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 21528,
+   "tokensOut": 823,
+   "cachedIn": 0,
+   "cacheWrite": 14107,
+   "images": 0,
+   "usd": 0.0583
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 23213,
+   "tokensOut": 955,
+   "cachedIn": 0,
+   "cacheWrite": 14525,
+   "images": 0,
+   "usd": 0.0632
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "end_turn",
+   "tokensIn": 22237,
+   "tokensOut": 1346,
+   "cachedIn": 0,
+   "cacheWrite": 14676,
+   "images": 0,
+   "usd": 0.0653
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 39229,
+   "tokensOut": 3194,
+   "cachedIn": 18430,
+   "cacheWrite": 0,
+   "usd": 0.0039,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38292,
+   "tokensOut": 4963,
+   "cachedIn": 27365,
+   "cacheWrite": 6810,
+   "usd": 0.1553,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 219415,
+   "tokensOut": 15908,
+   "cachedIn": 94145,
+   "cacheWrite": 66267,
+   "usd": 0.4521,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after model repair (6 full runs, seeds 9153/24991/48748)"
+ ],
+ "usd": 0.6113,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3651,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3651,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 46409,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 46410,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51924,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 64332,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 64332,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 64332,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 76857,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 76857,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 80260,
+   "stage": "fill",
+   "status": "done",
+   "pct": 76
+  },
+  {
+   "t": 80278,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 80993,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 86116,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 88929,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 90722,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 92289,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 93900,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 96753,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 111577,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 111586,
+   "stage": "verify",
+   "status": "done",
+   "pct": 94
+  },
+  {
+   "t": 111630,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 111630,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 111634,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

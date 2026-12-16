@@ -1,0 +1,115 @@
+{
+  "slug": "redline-canyon",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797391067137,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "fbrd5dnhubzdehgs",
+  "intakeMs": 10654,
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "L",
+    "combat": "none",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+  },
+  "sheetDefaults": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "M",
+    "combat": "none",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "heroic",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+  },
+  "buildStartedAt": 1797391446850,
+  "changesSent": 0,
+  "finishedAt": 1797391727890,
+  "status": "done",
+  "gameId": "jcmhmwi48p4qmgms",
+  "cost": {
+    "usd": 2.4624,
+    "tokensIn": 697758,
+    "tokensOut": 63275,
+    "images": 3
+  },
+  "changes": [
+    "The stealth step in \"Follow Fitz\" became a walk to the Smelter Gate: the playtest could not follow unseen.",
+    "The step \"Choose to cover for Fitz or tell Tess\" in \"Follow Fitz\" was removed.",
+    "The step \"Drive to Rim Overlook in Red Rock Rim\" in \"Scout the Rim Road\" was removed.",
+    "The way to \"Red Rock Rim\" no longer waits for a switch or a choice: it opens when you finish \"Follow Fitz\".",
+    "\"Follow Fitz\" no longer fails if you are seen.",
+    "\"Mill Run\" lost its time limit.",
+    "\"Scout the Rim Road\" lost its time limit.",
+    "You now need 1, not 3, in \"Hood Ornament Hunt\"."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 9769
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 55969
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 72483
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 44422
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 169517
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 77446
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 76550
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25194
+    }
+  ],
+  "buildMs": 281040
+}

@@ -127,6 +127,8 @@ export class OpenBot {
   private navs = new Map<string, OpenNav>();
   private progressT = 0;
   private best = { key: "", d: Infinity, t: 0, left: Infinity };
+  /** Foes that keep the bot's room shut and that it found no way to: left alone until this tick. */
+  private shutSkip = new Map<number, number>();
   private decideT = -999;
   private dirty = true;
   private pressT = new Map<string, number>();
@@ -588,18 +590,11 @@ export class OpenBot {
     const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
     if (text && text !== this.guideText) {
       this.guideText = text;
-      // Counters and distances tick in the text ("Place 3 more planks"): a person reads an instruction once,
-      // and a glance does for one they have read before.
-      const gist = text.replace(/\d+(\.\d+)?/g, "#");
-      if (!this.readTexts.has(gist)) {
-        this.readTexts.add(gist);
-        // Under pressure (at the wheel, against a clock, keeping something in sight) it is read on the move.
-        if (this.humanSituation().danger) h.tally.readSeconds += h.readFor(text);
-        else h.pause(h.readFor(text));
-      }
+      // A new instruction, its reason and (the first time) its how line; under pressure it is read on the move
+      // (Human.filter pays what is owed off while moving).
+      h.pause(h.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
     }
   }
-  private readonly readTexts = new Set<string>();
   /**
    * The moment as the person's hands see it (Bot.situation). Under pressure they do not stop to read or look
    * around, and a pause owed is not taken until it is over: following something they must keep in sight (a tail,
@@ -1303,6 +1298,27 @@ export class OpenBot {
     this.track(d);
   }
 
+  /**
+   * Shut in a room until its foes are down (`sealFoes`, the foes the HUD marks; not a boss fight): the nearest
+   * of those foes the bot can go and fight now. Null when it is not shut in, and when it has given up on every
+   * one of them for the moment (no hit landed for a while, or no way to it).
+   */
+  private shutFoe(): EntityView | null {
+    const st = this.state;
+    const ids = st.sealFoes;
+    if (!ids?.length || !st.roomId || st.boss) return null;
+    const p = this.me();
+    let best: EntityView | null = null;
+    let bd = Infinity;
+    for (const e of st.entities) {
+      if (e.hp <= 0 || !ids.includes(e.id)) continue;
+      if (this.body.combat.gaveUpOn(e.id) || (this.shutSkip.get(e.id) ?? -1) > this.tick) continue;
+      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d < bd || (d === bd && best !== null && e.id < best.id)) (best = e), (bd = d);
+    }
+    return best;
+  }
+
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
@@ -1330,8 +1346,23 @@ export class OpenBot {
    * else on foot, fighting what gets in the way.
    */
   travel(x: number, y: number, r: number, why: string, feet: boolean, fight?: CombatOut): string | null {
+    // Shut in a room until its foes are down: every way on stays shut until they are, so the bot goes to them
+    // and fights them as it fights anything in its way. A guard back at its post fights only who comes near it,
+    // so waiting at the shut door for it to come never ends (a published city game's finale: one wounded guard
+    // at its post kept the room shut). The fight keeps its own rule of giving up on a foe after eight seconds
+    // without a hit: a shield-bearer cannot be hurt from the front and charges only from a distance, so the bot
+    // must step away from it (toward its goal, as before) for the charge that opens it.
+    const foe = fight ? null : this.shutFoe();
+    if (foe) {
+      x = foe.x;
+      y = foe.y;
+      r = 1.2;
+      feet = true;
+    }
     const p = this.me();
-    this.track(Math.hypot(p.x - x, p.y - y));
+    // The walk to a foe is not measured against the goal: that record stays the goal's own.
+    if (!foe) this.track(Math.hypot(p.x - x, p.y - y));
+    else if (this.best.key === goalKey(this.goal)) this.best.t = this.tick;
     const g = this.goal;
     // No headway on this goal for a while (wedged at the nearest reachable spot): give it up and let the
     // director choose another way (another block, another route), as the regional bot does.
@@ -1419,6 +1450,12 @@ export class OpenBot {
             this.say(`open the door ${door.ref}`);
             this.step({ ...NO_INPUT, aimX: door.x - p1.x, aimY: door.y - p1.y, buttons: Button.Interact });
           } else this.step(toward(p1, door.x, door.y));
+          return null;
+        }
+        if (foe) {
+          // No way to this foe from here: leave it for a while and go on as before.
+          this.shutSkip.set(foe.id, this.tick + 20 * 60);
+          this.idle();
           return null;
         }
         return this.travelFailed(`${why}: ${res.note}`);

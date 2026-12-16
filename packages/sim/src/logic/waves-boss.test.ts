@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAIR } from "@gen/spec";
+import { FAIR, SIM_BOSS_BODY } from "@gen/spec";
 import type { Entity } from "../entity";
 import { kill } from "../combat/damage";
 import { rebalanceBosses, resetBoss } from "../boss/machine";
@@ -9,8 +9,11 @@ import { bareSpec, game, OPEN_TOP } from "../test-utils";
 
 /** Issue #68: a boss listed as a dormant spawn in a wave region arrives when the last wave is cleared. */
 describe("a boss after the waves", () => {
+  /** The simulation version of the games setup() makes (withRule sets it; absent: version 1, every stored game). */
+  let sim: number | undefined;
   function setup() {
     const spec = bareSpec("top", (s) => {
+      if (sim !== undefined) s.meta.sim = sim;
       const r = s.regions.find((x) => x.id === "marsh_road")!;
       r.waves = { count: 2, seconds: 30 };
       r.enemies = [{ enemy: "mill_rat", weight: 1 }];
@@ -77,6 +80,23 @@ describe("a boss after the waves", () => {
     expect(checked).toBeGreaterThan(0);
   });
 
+  /**
+   * Both body rules, each by the simulation version of the game: `oldRule` (no meta.sim, every stored game) for the
+   * premise that a fighting boss's body hurts on touch, `newRule` (meta.sim = SIM_BOSS_BODY) for the rule under which
+   * a body at rest is harmless, since it shows no tell.
+   */
+  function withRule(on: boolean, fn: () => void): void {
+    sim = on ? SIM_BOSS_BODY : undefined;
+    try {
+      fn();
+    } finally {
+      sim = undefined;
+    }
+  }
+  const oldRule = (fn: () => void) => withRule(false, fn);
+  /** The new premise: a game of simulation version 2. */
+  const newRule = (fn: () => void) => () => withRule(true, fn);
+
   /** Clear both waves and run until the boss has appeared and finished its intro (st idle, no attack ended yet). */
   function afterIntro(g: ReturnType<typeof setup>): Entity {
     for (let wave = 1; wave <= 2; wave++) {
@@ -93,7 +113,7 @@ describe("a boss after the waves", () => {
     return boss!;
   }
 
-  it("with bossCalm off, its touch hurts again right after the intro, before any attack has ended (review B1)", () => {
+  it("with bossCalm off and the old body rule, its touch hurts again right after the intro, before any attack has ended (review B1)", () => oldRule(() => {
     expect(FEEL.bossCalm).toBe(false);
     const g = setup();
     const boss = afterIntro(g);
@@ -108,9 +128,25 @@ describe("a boss after the waves", () => {
       run(g, 1);
     }
     expect(g.state.player.hp).toBeLessThan(hp0);
-  });
+  }));
 
-  it("after a reset (the player died) it is harmless while dormant and through its second intro, and hurts after it", () => {
+  it("with the body rule on (meta.sim 2), its touch does not hurt right after the intro", newRule(() => {
+    const g = setup();
+    const boss = afterIntro(g);
+    expect(boss.boss!.atk).toBe(-1);
+    expect(boss.dmg).toBe(0);
+    expect(boss.boss!.contact).toBeGreaterThan(0);
+    g.d.pl.godMode = false;
+    const hp0 = g.state.player.hp;
+    for (let t = 0; t < 20 && boss.boss!.st === "idle"; t++) {
+      g.player.x = boss.x;
+      g.player.y = boss.y;
+      run(g, 1);
+    }
+    expect(g.state.player.hp).toBe(hp0);
+  }));
+
+  it("after a reset (the player died) it is harmless while dormant and through its second intro, and hurts after it under the old body rule", () => oldRule(() => {
     const g = setup();
     const boss = afterIntro(g);
     resetBoss(g);
@@ -125,9 +161,33 @@ describe("a boss after the waves", () => {
     expect(sawIntro).toBe(true);
     expect(boss.boss!.st).toBe("idle");
     expect(boss.dmg).toBe(boss.boss!.contact);
-  });
+  }));
 
-  it("rebalanced while dormant, the boss wakes with the rebalanced contact", () => {
+  it("with the body rule on, after a reset it stays harmless at rest after its second intro", newRule(() => {
+    const g = setup();
+    const boss = afterIntro(g);
+    resetBoss(g);
+    for (let t = 0; t < 600 && boss.boss!.st !== "idle"; t++) {
+      run(g, 1);
+      expect(boss.dmg).toBe(0);
+    }
+    expect(boss.boss!.st).toBe("idle");
+    expect(boss.dmg).toBe(0);
+  }));
+
+  it("a boss injected at a later phase starts with that phase change, as when the fight reaches it (its touch worn under the old body rule)", () => oldRule(() => {
+    const fresh = setup();
+    fresh.inject({ bossPhase: { ref: "the_unread", phase: 1 } });
+    const boss = alive(fresh, "boss")[0]!;
+    expect(boss.boss!.phase).toBe(1);
+    expect(boss.boss!.st).toBe("transition");
+    for (let t = 0; t < 600 && boss.boss!.st === "transition"; t++) run(fresh, 1);
+    expect(boss.boss!.st).toBe("idle");
+    expect(boss.dmg).toBe(boss.boss!.contact);
+    expect(boss.dmg).toBeGreaterThan(0);
+  }));
+
+  it("rebalanced while dormant, the boss wakes with the rebalanced contact (worn under the old body rule)", () => oldRule(() => {
     const g = setup();
     for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }
     let boss: Entity | undefined;
@@ -141,5 +201,20 @@ describe("a boss after the waves", () => {
     expect(boss!.boss!.contact).toBeGreaterThan(before);
     for (let t = 0; t < 600 && boss!.boss!.st !== "idle"; t++) run(g, 1);
     expect(boss!.dmg).toBe(boss!.boss!.contact);
-  });
+  }));
+
+  it("with the body rule on, rebalanced while dormant, the contact a body attack would restore follows the multiplier while the body at rest stays harmless", newRule(() => {
+    const g = setup();
+    for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }
+    let boss: Entity | undefined;
+    for (let t = 0; t < 60 && !boss; t++) { run(g, 1); boss = alive(g, "boss")[0]; }
+    resetBoss(g);
+    const before = boss!.boss!.contact;
+    (g as unknown as { balance: Record<string, number> }).balance = { "the_unread.damage": 2 };
+    rebalanceBosses(g);
+    expect(boss!.boss!.contact).toBeGreaterThan(before);
+    for (let t = 0; t < 600 && boss!.boss!.st !== "idle"; t++) run(g, 1);
+    expect(boss!.boss!.st).toBe("idle");
+    expect(boss!.dmg).toBe(0);
+  }));
 });

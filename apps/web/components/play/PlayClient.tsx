@@ -358,7 +358,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </div>
       ) : null}
 
-      {/* Not while the creator's own note has that place; it shows on their next arrival. */}
+      {/* Not drawn while the creator's own note has that place. It stays open underneath, so it shows
+          when that note is closed, which is still before play. */}
       {telemetryOn && dataCard && !noteOpen ? (
         <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
           <p>{TELEMETRY_NOTE}</p>

@@ -3,16 +3,19 @@
  * the pipeline's lessons block): the aggregator's real output on synthetic people's sessions
  * over every floor. Nine games in three kinds and two difficulties, with baselines, where
  * people are clearly slower than the bot (pace ratios about 1.5 to 3) and bosses take several
- * attempts. `samples.test.ts` regenerates them from the same seeds and fails when the
+ * attempts. The city games' quests are missions (an escort stage failed and given up often), and
+ * every finish carries a reading time; `game.sample.json` is the file of one city game, with
+ * its missions section. `samples.test.ts` regenerates them from the same seeds and fails when the
  * committed files in `fixtures/` differ, so they can never drift from the aggregator.
  */
-import type { Calibration, Lessons, TelemetryIndex } from "@gen/spec";
+import type { Calibration, GameSummary, Lessons, TelemetryIndex } from "@gen/spec";
 import type { GameAcc } from "./acc";
 import { baselineKey, type Baselines } from "./baseline";
 import { buildCalibration } from "./calibration";
 import { buildIndex } from "./catalog";
 import { buildLessons } from "./lessons";
-import { accOf, type SynthGame } from "./testing";
+import { summarizeGame } from "./summary";
+import { accOf, closedFor, type SynthGame } from "./testing";
 
 export const SAMPLE_NOW = Date.UTC(2026, 11, 14, 12);
 
@@ -46,6 +49,7 @@ const top = (n: number): SampleGame => ({
     ],
     boss: { ref: "boss_warden", winP: 0.35, medianWinS: 80, patience: 6 },
     foes: ["slime", "bat"],
+    read: 3,
   },
 });
 
@@ -60,6 +64,7 @@ const side = (n: number): SampleGame => ({
     boss: { ref: "boss_tyrant", winP: 0.22, medianWinS: 110, patience: 8 },
     area: { id: "cliffs", w: 200, h: 40 },
     foes: ["crawler"],
+    read: 2,
   },
 });
 
@@ -69,9 +74,17 @@ const city = (n: number): SampleGame => ({
   game: {
     id: `samplecity${n}`, kind: "open_city", diff: "standard",
     quests: [
-      { id: "m_first", stages: [{ k: "reach", medianS: 40 }, { k: "talk", medianS: 10 }] },
-      { id: "m_ride", stages: [{ k: "drive", medianS: 60, drop: 0.02 }, { k: "escort", medianS: 150, drop: 0.45, stuck: 0.5 }, { k: "reach", medianS: 30 }] },
+      { id: "m_first", mission: "story", stages: [{ k: "reach", medianS: 40 }, { k: "talk", medianS: 10 }] },
+      {
+        id: "m_ride", mission: "story",
+        stages: [
+          { k: "drive", medianS: 60, drop: 0.02, fail: 0.1 },
+          { k: "escort", medianS: 150, drop: 0.45, stuck: 0.5, fail: 0.4, giveUp: 0.35, abandon: 0.05 },
+          { k: "reach", medianS: 30 },
+        ],
+      },
     ],
+    read: 5,
     boss: { ref: "boss_kingpin", winP: 0.4, medianWinS: 60, patience: 5 },
     area: { id: "harbour", w: 160, h: 160 },
     foes: ["thug"],
@@ -96,12 +109,14 @@ export function sampleAccs(): GameAcc[] {
 }
 
 /** The three sample files, exactly as the export would write them for these games. */
-export function sampleFiles(): { calibration: Calibration; index: TelemetryIndex; lessons: Lessons } {
+export function sampleFiles(): { calibration: Calibration; index: TelemetryIndex; lessons: Lessons; game: GameSummary } {
   const accs = sampleAccs();
   const base = baselines();
+  const city = GAMES.findIndex((g) => g.game.kind === "open_city");
   return {
     calibration: buildCalibration(accs, base, SAMPLE_NOW, { stepKind: sampleStepKind, baseline: "profile" }),
     index: buildIndex(accs, SAMPLE_NOW),
     lessons: buildLessons(accs, base, SAMPLE_NOW),
+    game: summarizeGame(accs[city]!, SAMPLE_NOW, null, undefined, { closed: closedFor(GAMES[city]!.game) }),
   };
 }

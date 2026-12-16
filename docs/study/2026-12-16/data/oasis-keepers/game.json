@@ -1,0 +1,17 @@
+{
+  "id": "spimq53fjhxww3kh",
+  "title": "Sunward Dunes",
+  "tagline": "Gather wood, clay and stone to grow your oasis, then dare the dunes and light the Signal Tower.",
+  "synopsis": "You are Kessa, a caravan scout the storm left behind at a lonely oasis. Gather Palm Wood, Red Clay and Smooth Stone to rebuild the oasis, then cross the dunes and light the Signal Tower. Simoom, the living dust devil, is hoarding the light.",
+  "view": "side",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/spimq53fjhxww3kh/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/spimq53fjhxww3kh/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/spimq53fjhxww3kh/a/3e4ed14947-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797390132508,
+  "difficulty": "relaxed",
+  "model": "savant",
+  "contentVersion": 1
+}

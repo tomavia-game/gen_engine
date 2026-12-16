@@ -108,7 +108,7 @@ or failed; resumed through `make.mjs --resume` when a job was started but did no
 per game: status, build seconds, cost (+ revision cost), how many changes the build made, the
 model asked and whether the switch was offered, visual-check screenshots uploaded, published and
 version (and the version after revising), each revision's outcome, and how many screenshots were
-kept. It stops the round, leaving the rest for another machine or day, when the site answers 429
+kept. It stops the round, leaving the rest for another day, when the site answers 429
 (this IP's eight games for the UTC day are spent) or 503 (the day's budget is spent), and when
 `keep.sh` refuses a game (a token where it must not be). Rerunning the same command carries on.
 
@@ -228,7 +228,7 @@ git pull && pnpm install --frozen-lockfile
 export STUDY_ACCESS_CODE=…            # optional; the default is the site's shared code
 # 1. make every game (version 1), one at a time, without revising yet, and keep it
 scripts/study/make-round-web.sh b --date 2026-12-15 --no-revise
-#    (stops at the eighth game's 429: rerun the same command on another machine or after 00:00 UTC)
+#    (stops at the eighth game's 429: rerun the same command after 00:00 UTC)
 # 2. after version 1 has been played: apply the configs' revisions and keep again
 scripts/study/make-round-web.sh b --date 2026-12-15 --revise-only
 # 3. commit the kept results (never study-runs/)

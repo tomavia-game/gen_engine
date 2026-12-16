@@ -5,6 +5,7 @@
  * in `logicTick`, which also runs exits, landmarks, quests, waves, drafts and
  * the win and lose conditions.
  */
+import { MASK } from "../world/grid";
 import { Button, Flag, type Action, type Cond, type Rule, type TRIGGERS } from "@gen/spec";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -52,6 +53,8 @@ export const TRIGGER_IMPLS: Record<string, TriggerImpl> = {
   quest_stage: { match: (r, ref, n) => refMatch(r, ref) && nMatch(r, n) },
   quest_done: {},
   interact: {},
+  /** #69: signalled by objectBroken and by defendFalls (objects/index.ts, logic/defend.ts). */
+  object_destroyed: {},
   timer: {
     poll(g, rule) {
       const t = (g.d.ruleTimers[rule.id] ?? 0) + g.dt;
@@ -231,8 +234,12 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
   spawn_item: (g, a) => {
     const at = pointOf(g, a.at);
     const p = g.player;
-    const x = at ? at.x : p.x + p.facing * 1.5;
-    const y = at ? at.y : p.y;
+    let x = at ? at.x : p.x + p.facing * 1.5;
+    let y = at ? at.y : p.y;
+    // Open worlds: an item dropped in front of a player who faces a wall would land inside it, out of reach
+    // (the city fixture's ledger did, once #139 shifted where a chase ended); it lands at their feet instead.
+    // Regional games keep the old spot, so their recorded runs do not move.
+    if (!at && g.spec.open && g.grid.blocked(Math.floor(x), Math.floor(y), MASK.player)) (x = p.x), (y = p.y);
     const e = spawnPickup(g, a.ref, x, y, Math.max(1, a.n));
     if (e && e.obj) e.obj.delay = 0.4;
   },

@@ -96,6 +96,10 @@ export function declineOffer(g: Game): void {
   if (g.d.state.mode === "offer") g.d.state.mode = "playing";
   const who = qd?.mission?.giver || qd?.mission?.at || "";
   if (who && !m.declined.includes(who)) m.declined.push(who);
+  if (who && qd) {
+    const passed = (heardData(g).passed ??= {});
+    if (!(passed[who] ??= []).includes(qd.id)) passed[who]!.push(qd.id);
+  }
 }
 
 /** Start a mission now (accepted, or started by an action): a repeatable one starts over. */
@@ -119,8 +123,23 @@ function resetQuest(q: QuestData): void {
 }
 
 /** Offer-flow memory beside the mission data: the dialogue openings already heard before an offer. */
-function heardData(g: Game): { heard: string[] } {
+function heardData(g: Game): { heard: string[]; passed?: Record<string, string[]> } {
+  // `passed` appears only once a job was declined: a save where nobody said no is the same data as before the rule.
   return owData(g, "offers", () => ({ heard: [] as string[] }));
+}
+
+/**
+ * The mission a giver offers now: the first of their list the player has not just declined. A giver with two
+ * jobs offered only the first for ever: a player who said no to it could not be offered the second (a published
+ * courier city's "Parcel Run" behind "Koi Charm Hunt"). Once every job was declined the round starts again.
+ */
+function nextOffer(g: Game, who: string, list: Quest[]): Quest {
+  const passed = heardData(g).passed;
+  const seen = (passed?.[who] ?? []).filter((id) => list.some((q) => q.id === id));
+  const next = list.find((q) => !seen.includes(q.id));
+  if (next) return next;
+  if (passed) delete passed[who];
+  return list[0]!;
 }
 
 /** The opening of a dialogue that would play now, as "dialogue:node". */
@@ -153,7 +172,7 @@ export function onInteract(g: Game, npc: string): void {
   if (key && !h.heard.includes(key)) {
     h.heard.push(key);
     m.waiting = { npc, dialogue: def.dialogue };
-  } else openOffer(g, list[0]!.id);
+  } else openOffer(g, nextOffer(g, npc, list).id);
 }
 
 /** A giver with work while another mission runs says so. */
@@ -173,7 +192,7 @@ export function onDialogueEnded(g: Game, dialogue: string): void {
   m.waiting = null;
   if (g.d.state.mode !== "playing") return;
   const list = offersAt(g, w.npc);
-  if (list.length) openOffer(g, list[0]!.id);
+  if (list.length) openOffer(g, nextOffer(g, w.npc, list).id);
 }
 
 /** Per playing tick: places that offer missions, and givers the player has walked away from. */

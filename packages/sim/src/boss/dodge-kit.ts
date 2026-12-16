@@ -46,6 +46,8 @@ export interface FightOpts {
   mut?: (s: GameSpec) => void;
   /** Auto-balance multipliers for the game (SimOptions.balance). */
   balance?: Record<string, number>;
+  /** The game's simulation version (spec.meta.sim; 2 plays the boss body rule). Absent: version 1. */
+  sim?: number;
 }
 
 /** A boss arena with the given phases; the player has dash (and double jump in side view), no weapons. */
@@ -62,6 +64,7 @@ export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpt
       id: "minion", name: "Minion", archetype: "chaser", look: { tags: "x" }, toughness: 1, speed: 2, power: 1, aggression: 3,
       element: "none", flying: false, minion: "", drops: [], behavior: "",
     } as GameSpec["enemies"][number]);
+    if (o.sim !== undefined) s.meta.sim = o.sim;
     o.mut?.(s);
   });
   const ref = spec.bosses[0]!.id;
@@ -81,6 +84,8 @@ export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpt
 
 export interface DodgeResult {
   hurts: number;
+  /** A digest of the player's path (oracle runs), to tell whether two runs moved the same. */
+  trace?: number;
   attacks: number;
   firstHurt: number;
   events: SimEvent[];
@@ -110,17 +115,19 @@ export function clearAdds(g: Game, boss: Entity): void {
 }
 
 /** Run with the oracle bot in control for `ticks`. */
-export function runOracle(g: Game, boss: Entity, ticks: number, keep?: number): DodgeResult {
-  const bot = new Oracle(g, { keep });
+export function runOracle(g: Game, boss: Entity, ticks: number, keep?: number, tieBreak?: boolean): DodgeResult {
+  const bot = new Oracle(g, { keep, tieBreak });
   const count = counter(boss);
   let hurts = 0;
   let firstHurt = -1;
   let attacks = 0;
   const events: SimEvent[] = [];
+  let trace = 0;
   for (let i = 0; i < ticks; i++) {
     if (i % 150 === 149) clearAdds(g, boss);
     bot.observe();
     g.step(bot.decide());
+    trace = (trace * 31 + Math.round(g.player.x * 1000) * 7 + Math.round(g.player.y * 1000)) % 1_000_000_007;
     for (const e of g.drainEvents()) {
       if (e.t === "player_hurt") {
         hurts++;
@@ -130,7 +137,7 @@ export function runOracle(g: Game, boss: Entity, ticks: number, keep?: number): 
     }
     attacks = count();
   }
-  return { hurts, attacks, firstHurt, events };
+  return { hurts, attacks, firstHurt, events, trace };
 }
 
 /** Run with the player standing still, three tiles in front of the boss. */

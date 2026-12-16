@@ -1,0 +1,80 @@
+{
+  "plan": {
+    "title": "Ladle and Lid",
+    "pitch": "Fight three giant kitchen monsters with a ladle and a pot lid. You are a tiny line cook who holds the line against a kitchen gone hungry.",
+    "loop": "Read a boss's telegraphed attack, dodge or block it, then punish the opening with a three-hit ladle combo. Between courses, trade your win for a new utensil power and a hint about the next monster.",
+    "view": "side",
+    "places": [
+      {
+        "name": "The Pantry Pit",
+        "about": "Teaches blocking and punishing: the Dough Golem rolls slow dough waves you can send back."
+      },
+      {
+        "name": "The Boiling Hall",
+        "about": "Tests dash and timing: steam vents and the Kettle Hydra's boiling rings."
+      },
+      {
+        "name": "The Dish Pit",
+        "about": "A breather: shop, wash up, and learn the truth about the burnt feast."
+      },
+      {
+        "name": "The Grand Oven",
+        "about": "The finale: double-jump over Souffle shockwaves and block its sugar volleys."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Pip",
+        "role": "You",
+        "about": "A tiny line cook in a tall hat who refuses to let a monster ruin service."
+      },
+      {
+        "name": "Chef Gristle",
+        "role": "mentor and quest giver",
+        "about": "Loud, floury and guilty: she left the Grand Souffle in the oven too long and needs you to fix it."
+      },
+      {
+        "name": "Potwasher Odd",
+        "role": "shopkeeper",
+        "about": "Calm over the sink; sells Health Pies and hearts, and warns that the Hydra's steam burns before it looks wet."
+      },
+      {
+        "name": "Taster Tam",
+        "role": "comic relief and hint giver",
+        "about": "A kid taster with a spoon and no fear; he tells you the Souffle lands where its shadow is."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Chef Gristle gives you a ladle and points at the rattling pantry door."
+      },
+      {
+        "title": "Part 2",
+        "about": "The Dough Golem falls, and the Rack offers three new utensils."
+      },
+      {
+        "title": "Part 3",
+        "about": "The Kettle Hydra boils over; Odd's sink is the only calm place left."
+      },
+      {
+        "title": "Part 4",
+        "about": "Odd asks who burnt the feast, and your answer changes the final oven."
+      },
+      {
+        "title": "Part 5",
+        "about": "The Grand Souffle rises, golden and furious, and Tam calls out its landing spot."
+      },
+      {
+        "title": "Part 6",
+        "about": "One last block sends the Souffle's own sugar storm back at it."
+      }
+    ],
+    "systems": [],
+    "minutes": 7,
+    "caveats": [
+      "intake: the model gave no answer in time, so the design choices started from the prompt's plain words"
+    ]
+  },
+  "planRound": 0
+}

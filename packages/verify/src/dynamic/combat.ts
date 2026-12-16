@@ -9,8 +9,9 @@
  * and the areas the noticed telegraphs will hit; the move with the fewest
  * predicted hits, closest to where the fight wants to be, wins.
  */
-import { Button, Flag, SIDE, TOP, sideEnvelope, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
+import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, sideEnvelope, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
 import type { Bot } from "./bot";
+import { PlainDodge } from "./human/plain";
 
 export interface CombatOut {
   /** Movement the fight needs instead of the route (dodging, closing in, backing off). */
@@ -56,10 +57,36 @@ interface Tell {
   left: number;
   /** The hostile the telegraph starts at (charges move it along the line). */
   body?: EntityView;
+  /**
+   * A boss's body dash under the boss body rule (simulation version 2, rearStart): its line starts at the body's
+   * rear edge, so the body's centre starts `from` (on the line) and runs at most `runMax`. Absent: the line starts
+   * at the centre and the centre runs its length, as in every game without the rule.
+   */
+  from?: { x: number; y: number };
+  runMax?: number;
+  /** Its notice key, and how well a person knew its kind when it appeared (plain fights, human/plain.ts). */
+  key?: string;
+  fam?: number;
 }
 /** A narrow, long cone is a volley of shots that flies on past the drawn radius; a wide short one is a swing. */
 const volley = (tg: Telegraph) => tg.shape === "cone" && tg.r >= 5 && tg.w < 0.9;
 const DT = 0.05;
+
+/**
+ * A boss's body dash under the boss body rule (simulation version 2): the sim draws its line from the body's rear
+ * edge to where its front stops (sim boss/helpers.ts dashLine), not from the body's centre. The body is the one
+ * whose centre sits on the line within its own reach of the start; its centre then runs the line's length less
+ * the two half-bodies. Null for any other line.
+ */
+export function rearStart(tg: Telegraph, e: EntityView, ey: number): { from: { x: number; y: number }; runMax: number } | null {
+  const c = Math.cos(tg.dir);
+  const s = Math.sin(tg.dir);
+  const along = (e.x - tg.x) * c + (ey - tg.y) * s;
+  const across = Math.abs(-(e.x - tg.x) * s + (ey - tg.y) * c);
+  const reach = (e.w / 2) * Math.abs(c) + (e.h / 2) * Math.abs(s);
+  if (across >= 0.8 || along < 0 || along > reach + 0.8) return null;
+  return { from: { x: tg.x + c * along, y: tg.y + s * along }, runMax: Math.max(0, tg.r - 2 * along) };
+}
 
 export class Combat {
   private noticed = new Map<string, Noticed>();
@@ -115,6 +142,11 @@ export class Combat {
       this.ignored.set(e.id, t + 20 * 60);
       this.headway.delete(e.id);
     }
+  }
+
+  /** Has the bot given up on this foe for now (eight seconds of fighting it without a new low in its health)? */
+  gaveUpOn(id: number): boolean {
+    return (this.ignored.get(id) ?? -1) > this.bot.tick;
   }
 
   private bodyY(e: EntityView): number {
@@ -225,9 +257,9 @@ export class Combat {
         if (d.body && d.tg.shape === "line") {
           // A charge: the body itself runs along the line once the tell ends.
           if (hitTell.has(i) || t < d.left) return;
-          const run = Math.min(d.tg.r, (t - d.left) * CHARGE_SPEED);
-          const bx = d.tg.x + Math.cos(d.tg.dir) * run;
-          const by = d.tg.y + Math.sin(d.tg.dir) * run;
+          const run = Math.min(d.runMax ?? d.tg.r, (t - d.left) * CHARGE_SPEED);
+          const bx = (d.from?.x ?? d.tg.x) + Math.cos(d.tg.dir) * run;
+          const by = (d.from?.y ?? d.tg.y) + Math.sin(d.tg.dir) * run;
           if (Math.abs(bx - x) < d.body.w / 2 + 0.35 && Math.abs(by - py) < d.body.h / 2 + (side ? 0.75 : 0.3)) {
             hitTell.add(i);
             hits += 1.5;
@@ -305,6 +337,8 @@ export class Combat {
     };
     const tells: Tell[] = [];
     const shots: EntityView[] = [];
+    // A game with the boss body rule draws a boss's body dash from the body's rear edge (sim boss/helpers.ts dashLine).
+    const bodyRule = (bot.spec.meta.sim ?? 1) >= SIM_BOSS_BODY;
     for (const e of st.entities) {
       if (e.kind === "projectile") {
         if (bot.hostileShots.has(e.id) && Math.hypot(e.x - px, e.y - me.y) < 12 && notice(`s${e.id}`, sk.dodge, "shot")) shots.push(e);
@@ -320,7 +354,8 @@ export class Combat {
         const el = (t - n.first) / 60;
         const rate = el > 0.05 && tg.t > n.t0 ? (tg.t - n.t0) / el : 1 / 0.7;
         const own = (e.kind === "enemy" || e.kind === "boss") && Math.hypot(tg.x - e.x, tg.y - this.bodyY(e)) < 0.8;
-        tells.push({ tg, left: Math.max(0, (1 - tg.t) / Math.max(0.3, rate)), body: own ? e : undefined });
+        const rear = !own && bodyRule && e.kind === "boss" && tg.shape === "line" ? rearStart(tg, e, this.bodyY(e)) : null;
+        tells.push({ tg, left: Math.max(0, (1 - tg.t) / Math.max(0.3, rate)), body: own || rear ? e : undefined, ...(rear ?? {}), key, fam: n.fam });
       });
     }
     for (const k of this.noticed.keys()) if (!live.has(k)) this.noticed.delete(k);
@@ -391,7 +426,9 @@ export class Combat {
           if (bot.rng.next() >= sk.fumble) out.buttons |= Button.Attack;
           this.nextAttack = t + Math.round((sk.attackGap + 0.12) * 60);
           if (isBoss && target.anim !== "stun" && !bot.opts.fearless && !gun) this.backoff = t + Math.round(6 + 10 * (1 - sk.aggression));
-        } else if (!invuln && dist <= range && t >= this.nextShot && bot.hasSecondary() && (dist > reach + 0.5 || !sideOk || (isBoss && !open))) {
+        } else if (!invuln && dist <= range && t >= this.nextShot && bot.hasSecondary() && (dist > reach + 0.5 || !sideOk || (isBoss && !open)) && !(human?.plain && ((isBoss && !open) || this.secondaryMelee()))) {
+          // A plain person (human/plain.ts) fights with one button, as the scripted player did: a second weapon only
+          // when it shoots, at a foe out of the first one's reach, and never to poke a boss from the edge of a warning.
           out.buttons |= Button.Secondary;
           this.nextShot = t + Math.round((0.3 + sk.attackGap) * 60);
         }
@@ -427,6 +464,9 @@ export class Combat {
         want ? this.danger({ x: want.x, y: want.y, jump: false, dash: false }, tells, shots, bodies) : 0);
       out.residual = out.threat;
     }
+
+    // A person who cannot plan (human/plain.ts): the shortest way out of what they noticed, nothing simulated.
+    if (human?.plain) return this.plainStep(out, want, tells, shots, me, px, py, t);
 
     // A volley being aimed (cone telegraph): circle-strafe so the lock-on point is stale when it fires.
     if (!side) {
@@ -573,6 +613,39 @@ export class Combat {
     }
     this.lastDodge = null;
     if (out.engaged && want) out.move = side ? { x: Math.abs(want.x) < 0.2 ? 0 : Math.sign(want.x), y: 0 } : want;
+    return out;
+  }
+
+  private plain: PlainDodge | null = null;
+  private secondaryMelee(): boolean {
+    const id = this.bot.state.player.weapons.secondary;
+    return this.bot.spec.weapons.find((w) => w.id === id)?.kind.startsWith("melee") ?? false;
+  }
+  /** The plain person's evasion (human/plain.ts) in place of the planners; the fight's spacing when it has none. */
+  private plainStep(out: CombatOut, want: { x: number; y: number } | null, tells: Tell[], shots: EntityView[], me: EntityView, px: number, py: number, t: number): CombatOut {
+    const bot = this.bot;
+    const side = bot.side;
+    this.plain ??= new PlainDodge(bot.human!);
+    const m = this.plain.decide({
+      side, px, py, me, tick: t, shots, entities: bot.sim.state.entities,
+      tells: tells.map((d) => ({ key: d.key ?? "", tg: d.tg, left: d.left, body: d.body, fam: d.fam ?? 0 })),
+      jumpHeight: side ? this.envelope().jumpHeight : 0,
+      speed: this.speed(),
+      inside: (tg, x, y, pad) => this.inside(tg, x, y, pad),
+      solidAt: (x, y) => bot.sim.solidAt(x, y),
+      bodyY: (e) => this.bodyY(e),
+    });
+    if (m) {
+      out.move = m.move;
+      out.engaged = true;
+      out.dodging = true;
+      // Held long enough for a full jump (stepFight releases and presses again).
+      if (m.jump && me.flags & Flag.Grounded) this.jumpUntil = t + 26;
+    }
+    if (t < this.jumpUntil) out.jump = true;
+    if (!m && out.engaged && want) out.move = side ? { x: Math.abs(want.x) < 0.2 ? 0 : Math.sign(want.x), y: 0 } : want;
+    // Nothing here is a forecast: the planners' residual would send the bot to dodge.ts, which a plain person never uses.
+    out.residual = 0;
     return out;
   }
 

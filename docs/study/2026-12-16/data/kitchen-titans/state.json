@@ -1,0 +1,217 @@
+{
+  "slug": "kitchen-titans",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "savant",
+  "startedAt": 1797387599559,
+  "modelOffered": true,
+  "modelSent": "savant",
+  "intakeStatus": 201,
+  "jobId": "s8vwieptvsxbbdtx",
+  "intakeMs": 26465,
+  "notice": "We could not read your idea in detail in time, so these choices start from its plain words. Check the kind of game and the view before you start.\n\n1\nWhat kind of game should it be?\n\nDecides the kind of game: how it is laid out, the enemies and the bosses.\n\nRun, jump and fight\nBright stages, satisfying jumps and a boss at the top.\nTricky jumping challenge\nTight, tough jumps with instant retries and a summit to reach.\nExplore a connected world\nFind new powers that open paths you saw earlier.\nBlast your way forward\nNon-stop shooting through stages that end in huge bosses.",
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "arrows"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout arrows",
+        "status": "Arrow keys: Move with the arrows; attacks on A, S and D."
+      }
+    ],
+    "kind": "side",
+    "summary": "Arrow keys",
+    "status": "Arrow keys: Move with the arrows; attacks on A, S and D.",
+    "issues": null
+  },
+  "answers": {
+    "genre": "action_platformer",
+    "combat": "mixed",
+    "difficulty": "tough",
+    "tone": "playful",
+    "structure": "bosses",
+    "progression": "abilities",
+    "length": "quick",
+    "narrative": "some"
+  },
+  "buildStartedAt": 1797387631328,
+  "startBody": {
+    "answers": {
+      "genre": "action_platformer",
+      "structure": "bosses",
+      "combat": "mixed",
+      "progression": "abilities",
+      "length": "quick",
+      "difficulty": "tough",
+      "narrative": "some",
+      "tone": "playful"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "ArrowUp"
+        ],
+        "move_down": [
+          "ArrowDown"
+        ],
+        "move_left": [
+          "ArrowLeft"
+        ],
+        "move_right": [
+          "ArrowRight"
+        ],
+        "attack": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyS",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyD",
+          "KeyQ"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "ArrowUp"
+      ],
+      "move_down": [
+        "ArrowDown"
+      ],
+      "move_left": [
+        "ArrowLeft"
+      ],
+      "move_right": [
+        "ArrowRight"
+      ],
+      "attack": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyS",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyD",
+        "KeyQ"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nYou asked for \"Fight three giant kitchen monsters, one after another, with no walking between them\"; the boss is Grand Souffle, because the playtest could not finish the game with it.\nYou asked for \"Potwasher Odd sells Health Pies between courses at the sink\"; the game has no shop, because the playtest could not finish the game with it.\nYou asked for \"At the sink, blaming Chef Gristle or taking the blame changes the final oven\"; no conversation in the game offers a choice, because the playtest could not finish the game with it.\nPlaces were cut to make the game playable: The Boiling Hall and The Dish Pit.\nA quest was cut to make the game playable: \"Bring Odd the 3 Recipe Cards\".\nAnd 7 more changes like these.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 6972,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797388731098,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "done",
+  "gameId": "8wt9e8n4v6ucvmqg",
+  "cost": {
+    "usd": 0.304,
+    "tokensIn": 176337,
+    "tokensOut": 70670,
+    "images": 6
+  },
+  "changes": [
+    "You asked for \"Fight three giant kitchen monsters, one after another, with no walking between them\"; the boss is Grand Souffle, because the playtest could not finish the game with it.",
+    "You asked for \"Potwasher Odd sells Health Pies between courses at the sink\"; the game has no shop, because the playtest could not finish the game with it.",
+    "You asked for \"At the sink, blaming Chef Gristle or taking the blame changes the final oven\"; no conversation in the game offers a choice, because the playtest could not finish the game with it.",
+    "Places were cut to make the game playable: The Boiling Hall and The Dish Pit.",
+    "A quest was cut to make the game playable: \"Bring Odd the 3 Recipe Cards\".",
+    "The character \"Potwasher Odd\" was cut to make the game playable.",
+    "The boss \"Kettle Hydra\" was cut to make the game playable.",
+    "\"The Pantry Pit\" was made simpler to make the game playable: it lost its 2 lessons.",
+    "\"The Grand Oven\" was made simpler to make the game playable: it lost its ambush and is easier to get through.",
+    "The boss \"Dough Golem\" was made easier to make the game playable: it has less health and its attacks are softer.",
+    "The boss \"Grand Souffle\" was made easier to make the game playable: its attacks are softer.",
+    "\"Sauce Slinger\" and \"Lid Lurker\" fight the plain way now: their own moves were removed to make the game playable."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 25685
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 18
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 236365
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 330966
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 768215
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 228789
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 224821
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 69
+    }
+  ],
+  "jobModel": "savant",
+  "buildMs": 1099770
+}

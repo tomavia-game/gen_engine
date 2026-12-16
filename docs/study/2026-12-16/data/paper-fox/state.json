@@ -1,0 +1,235 @@
+{
+  "slug": "paper-fox",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797386906466,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "uxny8i9ys24c2xh8",
+  "intakeMs": 7166,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "left_handed",
+      "rebind": {
+        "special": "KeyA"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout left_handed",
+        "status": "Left-handed: Move with I J K L; actions under the left hand, mouse on the left."
+      },
+      {
+        "did": "rebind special[0] to KeyA",
+        "before": "S",
+        "after": "A",
+        "status": "Special is now A and O. Undo"
+      }
+    ],
+    "kind": "top",
+    "summary": "Left-handed, 1 change",
+    "status": "Special is now A and O. Undo",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\"",
+    "no question \"progression\""
+  ],
+  "answers": {
+    "combat": "ranged",
+    "difficulty": "standard",
+    "tone": "playful",
+    "genre": "roguelite_chambers",
+    "length": "standard",
+    "narrative": "light"
+  },
+  "buildStartedAt": 1797386919512,
+  "startBody": {
+    "answers": {
+      "genre": "roguelite_chambers",
+      "combat": "ranged",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "light",
+      "tone": "playful"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "KeyI"
+        ],
+        "move_down": [
+          "KeyK"
+        ],
+        "move_left": [
+          "KeyJ"
+        ],
+        "move_right": [
+          "KeyL"
+        ],
+        "attack": [
+          "KeyF",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyD",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyA",
+          "KeyO"
+        ],
+        "interact": [
+          "KeyU"
+        ],
+        "item": [
+          "Semicolon"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "KeyI"
+      ],
+      "move_down": [
+        "KeyK"
+      ],
+      "move_left": [
+        "KeyJ"
+      ],
+      "move_right": [
+        "KeyL"
+      ],
+      "attack": [
+        "KeyF",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyD",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyA",
+        "KeyO"
+      ],
+      "interact": [
+        "KeyU"
+      ],
+      "item": [
+        "Semicolon"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nThe boss \"The Shredder\" was made easier to make the game playable: it has less health and its attacks are softer.\n\"Defeat the Shredder in Shred Hall\" lost a step to make the game playable: \"Clear the Ink Study rooms\".",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 569,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797387070040,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797387025826,
+    "started": {
+      "status": 200,
+      "afterAskMs": 257
+    }
+  },
+  "status": "done",
+  "gameId": "3pfqqjq8su849r2u",
+  "cost": {
+    "usd": 1.1054,
+    "tokensIn": 254308,
+    "tokensOut": 20858,
+    "images": 8
+  },
+  "changes": [
+    "The boss \"The Shredder\" was made easier to make the game playable: it has less health and its attacks are softer.",
+    "\"Defeat the Shredder in Shred Hall\" lost a step to make the game playable: \"Clear the Ink Study rooms\"."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 6221
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 12
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 14829
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 14397
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 57234
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 32698
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 25134
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 29476
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 150528
+}

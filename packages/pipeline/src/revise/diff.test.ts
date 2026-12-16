@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { REVISION_LIMITS, type GameSpec } from "@gen/spec";
+import { readFileSync } from "node:fs";
 import { diffSpecs } from "./diff";
+
+/** The repository root, for the study's stored bundles. */
+const ROOT = new URL("../../../../", import.meta.url);
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const top = FIXTURES.top_lanternfox!;
@@ -56,7 +60,8 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     const lines = diffSpecs({ ...top, meta: { ...top.meta, difficulty: "standard" } }, softer);
     expect(lines.some((l) => /is easier to beat\.$/.test(l))).toBe(true);
     expect(lines).toContain("The whole game is easier now.");
-    expect(lines.some((l) => /enemies are harder to fight|is harder to fight/.test(l))).toBe(true);
+    // Only their power moved: said as how hard they hit (dials.ts, "hit harder").
+    expect(lines.some((l) => /enemies are harder to fight|is harder to fight|hits? harder now/.test(l))).toBe(true);
     // Counts of things may appear ("7 enemies are harder to fight"); amounts of change never do.
     for (const l of lines.filter((x) => /easier|harder/.test(x))) {
       expect(l, l).not.toMatch(/\b(tiers?|toughness|power|percent)\b|%|[+-]\d/);
@@ -73,8 +78,22 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
       d.nodes[0]!.text = "Something new to say.";
     });
     const lines = diffSpecs(city, after);
-    expect(lines.some((l) => l.startsWith(`The mission "${m.title}" has new steps: ${m.stages[0]!.text.replace(/[.!]+$/, "")}`))).toBe(true);
+    // Steps were only dropped: the one left is not called new (issue #200).
+    expect(lines).toContain(`The mission "${m.title}" now has 1 step: ${m.stages[0]!.text.replace(/[.!]+$/, "")}.`);
+    expect(lines.join(" ")).not.toMatch(/new steps/);
     expect(lines.some((l) => /^Rewrote what .+ says?/.test(l))).toBe(true);
+  });
+
+  it("names only the quest steps that changed (issue #200: the nine waves edit of the 2026-12-14 study)", () => {
+    const dir = "docs/study/2026-12-14-b/data/pumpkin-watch/";
+    const v1 = JSON.parse(readFileSync(new URL(`${dir}bundle.json`, ROOT), "utf8")).spec as GameSpec;
+    const v2 = JSON.parse(readFileSync(new URL(`${dir}bundle-v2.json`, ROOT), "utf8")).spec as GameSpec;
+    const lines = diffSpecs(v1, v2);
+    expect(lines).toContain(`The quest "Guard the Pumpkin Patch" has a changed step: Survive 9 waves in the Pumpkin Patch.`);
+    expect(lines.join(" ")).not.toMatch(/new steps|Reach Stag Hill through/);
+    // A step added keeps the old ones out of the "new" list.
+    const add = edit(v1, (s) => { s.quests[0]!.stages.push({ ...clone(s.quests[0]!.stages[0]!), text: "Light every lantern", objective: { ...s.quests[0]!.stages[0]!.objective, n: 2 } }); });
+    expect(diffSpecs(v1, add)).toContain(`The quest "Guard the Pumpkin Patch" now has 4 steps, one of them new: Light every lantern.`);
   });
 
   it("tells look changes and keeps the most important lines first", () => {

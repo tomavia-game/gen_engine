@@ -33,10 +33,14 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
   return { requests: sha(requests), spec: sha(r.output.bundle.spec), encounters: models.requests.find((q) => q.label === "encounters") };
 }
 
-/** Recorded before elements reached the pipeline. */
+/**
+ * Recorded before elements reached the pipeline. The spec hashes were recorded again when compile began to write the
+ * simulation version into every new game (meta.sim = SIM_VERSION, compile/sim.ts): with meta.sim removed the compiled
+ * specs still give the earlier values (cf662c1613f3c8ed, f3a4d1a7557667b7), and the requests did not move.
+ */
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "d155dbf8fb1ad95b", spec: "cf662c1613f3c8ed" },
-  top_lanternfox: { requests: "560ba9843fbb74db", spec: "f3a4d1a7557667b7" },
+  side_emberwake: { requests: "38ddf26241e049ba", spec: "d26d296363c96cbc" },
+  top_lanternfox: { requests: "78f5ff9868137411", spec: "42ea924f41f76578" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {

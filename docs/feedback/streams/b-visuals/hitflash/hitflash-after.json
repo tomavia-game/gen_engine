@@ -1,0 +1,126 @@
+{
+ "bundle": "/home/user/gen_engine/.claude/worktrees/agent-aa1d6e75c1e2ccf65/docs/study/2026-12-14/data/pumpkin-watch/bundle.json",
+ "label": "after",
+ "bounds": {
+  "WHITE_MAX": 0.1,
+  "FROM_WHITE_MIN": 40,
+  "SHOWS_MIN": 12,
+  "NOISE_MARGIN": 2
+ },
+ "drawn": {
+  "boss": "harvest_moon_stag",
+  "scale": 2,
+  "placeholder": false,
+  "flash": 0,
+  "blend": "normal",
+  "flashTint": "ff5a2e",
+  "rim": 0.4,
+  "share": 0.1346,
+  "luma": 0.652,
+  "ghost": {
+   "alpha": 0.62,
+   "tint": "1c2234"
+  }
+ },
+ "darts": {
+  "bossBox": {
+   "x": 356,
+   "y": 18,
+   "w": 248,
+   "h": 289
+  },
+  "px": {
+   "player": 1577,
+   "playerUnderBoss": 883,
+   "tele": 19068,
+   "teleUnderBoss": 4475,
+   "boss": 33409
+  },
+  "barrage": {
+   "period": 17,
+   "frames": 102,
+   "whiteShareMax": 0.019366000669717602,
+   "whiteShareMean": 0.010263394899203122,
+   "playerFromWhiteMin": 163.68365420913554,
+   "teleFromWhiteMin": 109.97720670391061,
+   "playerShowsMin": 64.0728576821442,
+   "playerShowsMean": 74.0180867363933,
+   "teleShowsMin": 33.8316573556797,
+   "flashMax": 0.34,
+   "flashMean": 0.05076470588235295,
+   "rimMax": 0.95
+  },
+  "hurtVsCalm": {
+   "diff": 47.663236096901436,
+   "noiseCalm": 10.662883584169208,
+   "noiseHurt": 0.5597493077106013,
+   "x": 4.470013736965607,
+   "drawn": {
+    "boss": "harvest_moon_stag",
+    "scale": 2,
+    "placeholder": false,
+    "flash": 0.283,
+    "blend": "normal",
+    "flashTint": "ff5a2e",
+    "rim": 0.792,
+    "share": 0.1346,
+    "luma": 0.652,
+    "ghost": {
+     "alpha": 0.62,
+     "tint": "1c2234"
+    }
+   }
+  }
+ },
+ "darts and orbit": {
+  "bossBox": {
+   "x": 356,
+   "y": 19,
+   "w": 248,
+   "h": 288
+  },
+  "px": {
+   "player": 1576,
+   "playerUnderBoss": 877,
+   "tele": 19065,
+   "teleUnderBoss": 4466,
+   "boss": 33222
+  },
+  "barrage": {
+   "period": 8,
+   "frames": 48,
+   "whiteShareMax": 0.01880320340501792,
+   "whiteShareMean": 0.006007842835274793,
+   "playerFromWhiteMin": 164.83960471303686,
+   "teleFromWhiteMin": 114.66860725481415,
+   "playerShowsMin": 68.7787913340935,
+   "playerShowsMean": 75.63226909920185,
+   "teleShowsMin": 33.85938199731303,
+   "flashMax": 0.34,
+   "flashMean": 0.09424999999999999,
+   "rimMax": 0.95
+  },
+  "hurtVsCalm": {
+   "diff": 45.94873875823371,
+   "noiseCalm": 4.443514627069214,
+   "noiseHurt": 1.1119822788700036,
+   "x": 10.340629572438221,
+   "drawn": {
+    "boss": "harvest_moon_stag",
+    "scale": 2,
+    "placeholder": false,
+    "flash": 0.283,
+    "blend": "normal",
+    "flashTint": "ff5a2e",
+    "rim": 0.792,
+    "share": 0.1346,
+    "luma": 0.652,
+    "ghost": {
+     "alpha": 0.62,
+     "tint": "1c2234"
+    }
+   }
+  }
+ },
+ "seconds": 142
+}

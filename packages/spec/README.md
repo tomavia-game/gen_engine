@@ -34,3 +34,37 @@ pnpm vitest run packages/spec
 - Keep the fixtures valid and meaningful: every package tests against them.
 
 See [docs/SPEC.md](../../docs/SPEC.md) for a guide to the spec and how to add a mechanic.
+
+## Generator versions
+
+`spec.meta.gen` is the version of the generator and of the play rules a game was proven with. It is optional and absent means 1: every game stored before the field existed. The browser rebuilds the world from `(spec, seed)`, so a published game keeps the world and the behaviour the bots verified only if the code keeps doing for it what it did then.
+
+The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored game's built world, or how a stored game plays, either goes behind the next generator version or is proven on every stored game by name (the fixtures, the study bundles, the replay set). A fix that only makes a broken thing work, and that no stored game reaches, needs neither; say which case it is in the commit.
+
+| Version | Constant | What it switches on | Where |
+|---|---|---|---|
+| 2 | `GEN_ARENA_PYLONS` | A pylon a defend stage names is placed inside the arena room of a `top_arena` | `packages/worldgen/src/top/arena.ts` |
+| 2 | `GEN_SIEGE` | During an active defend stage, wave enemies nearer the defended object than the player go for it | `packages/sim/src/logic/defend.ts` |
+
+`GEN_VERSION` is the newest number. Who writes the field:
+
+- Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move.
+- Re-verifying or republishing a stored game never writes it.
+- An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`: names, lines, looks, tiers) keeps what the game has, so the world stays as verified.
+- An edit that decompiles and compiles the game again (`packages/pipeline/src/revise/run.ts`) keeps the stored version: the revision's keep list (`revise/keep.ts`) puts the stored value back, absent included, so the levels stay as verified and the edited game is proven at that version. No code moves a stored game to a newer version. (Open after round C: an edit that itself adds the first defend stage on an object keeps version 1 today; it should move that game to version 2, since its levels are new and proven again.)
+
+To add a version: raise `GEN_VERSION`, add a named constant for the feature, read `(spec.meta.gen ?? 1) >= THAT_CONSTANT` at the one place the behaviour changes, teach `settleGenVersion` when a new game needs it, and add a test that a stored game without the field builds or plays exactly as before (a recorded world hash is the usual proof).
+
+## Simulation versions
+
+`spec.meta.sim` is the twin of `meta.gen` for rules of play that every new game should have: the version of the simulation rules the game is played, balanced and proven with. It is optional and absent means 1, the rules every game stored before the field existed was verified with. A sim rule that would change how a stored game plays is switched on by this number, never by a global switch.
+
+| Version | Constant | What it switches on | Where |
+|---|---|---|---|
+| 2 | `SIM_BOSS_BODY` | A boss's body is not an attack: it hurts only while a pattern marked `body` strikes, after its tell, and a body dash's line covers it from its rear edge | `packages/sim/src/boss/helpers.ts` (`bodyRule`), read by `machine.ts` and the `charge` and `dash_combo` patterns; the bot reads the line in `packages/verify/src/dynamic/combat.ts` (`rearStart`) |
+
+`SIM_VERSION` is the newest number. Who writes the field:
+
+- Compile writes `SIM_VERSION` into every new game, regional and open world (`packages/pipeline/src/compile/sim.ts`), so the bots balance and prove it under the rules it is played with.
+- A rebuild of a stored game (a revision that decompiles and compiles again) keeps the stored version: `decompile` and `sectionsOf` carry it (`Authoring.sim`, `Sections.sim`), so absent stays absent.
+- Re-verifying, republishing and in-place edits never write it.

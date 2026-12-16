@@ -1,0 +1,17 @@
+{
+  "id": "rm3y3y9rpufpfi6p",
+  "title": "Dust and Iron",
+  "tagline": "Ride, rob and outrun the posse across the frontier, then face Cornelius Vane at the bridge.",
+  "synopsis": "You are Wade Cutter, a quiet drifter who takes jobs for Rosa Quill in Dry Gulch. Steal horses, rob stagecoaches, shoot from cover and lose the Sheriff's Posse in the Red Canyons. Then break through the Trestle Bridge and defeat Cornelius Vane.",
+  "view": "top",
+  "render": "3d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rm3y3y9rpufpfi6p/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rm3y3y9rpufpfi6p/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rm3y3y9rpufpfi6p/a/e640c92ef4-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797387555891,
+  "open": true,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

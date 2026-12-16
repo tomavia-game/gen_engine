@@ -1,0 +1,250 @@
+[
+  {
+    "number": 196,
+    "seen_add": [
+      "last-ferry-05"
+    ],
+    "comment": "Seen again in round C, `last-ferry` (job `t65v5989pa3daffv`, build record via `scripts/ops/read-build-record.sh`; doc `docs/study/2026-12-16/last-ferry.md`), and the guess here now has its mechanism. The crafting part came back with an empty `tools` list, and four recipes named for tools make materials: `r_pick1` and `r_axe1` turn 2 Planks into Scrap at the Workbench, `r_pick2` turns 2 Planks into Steel at the Forge Barrel, `r_pick3` makes Alloy. Tried locally: `IdTable.resolve` (`packages/pipeline/src/compile/ids.ts`) maps \"Scrap Pick\", `scrap_axe`, `steel_pick`, `alloy_pick` and even `wooden_pick` to `scrap`, `steel`, `alloy` and `wood`, also at the 0.8 threshold `registerOpen` (`compile/open/context.ts`) uses to decide a written tool \"already exists\"; `recipeOutput` (`compile/open/tables.ts`) then resolves the recipe's output to the material. A tool named after its material is swallowed twice: never added, and its recipe makes the material. Here it also made a Workbench print the game's currency out of planks, and it is what sent the playtest bot into its loop (the bot's planner takes `r_pick1` first for Scrap; c-lf-02). The exact names the model wrote are not stored (the record keeps the crafting part after compile). Check to add: a compile test where a crafting part writes tools named \"Scrap Pick\" and \"Steel Pick\" with recipes for them: the tools exist and the recipes make them (fails today).",
+    "posted": true
+  },
+  {
+    "number": 171,
+    "seen_add": [
+      "last-ferry-06"
+    ],
+    "comment": "Round C, `last-ferry` (job `t65v5989pa3daffv`, failed open world, 2026-12-16): fixed in its main part. `failure.told` is true and the creator read: \"We could not make \"Scrap for the Windows\" playable: the test player could not finish \"Find the Scrap in Ferry Terminal\", so we stopped instead of publishing a game that cannot be finished.\" (`openFailureReason`, `packages/pipeline/src/stages/open-ladder.ts`, commit `b011e8c68`). Still open: (1) the quoted stage names the wrong place (Scrap is not in the Ferry Terminal, the finale's locked arena; c-lf-03), so the sentence tells the creator something false; (2) nothing says what to change, and the fault was the first mission's crafting, which no change to the prompt the creator could guess would fix; (3) the work order marks \"Choosing the art\", \"Playtesting\" and \"Fixing what the playtest found\" as failed, because `failure.stage` is `assets`, the stage that was still running in parallel (screenshot `docs/study/2026-12-16/data/last-ferry/web/07-failed.webp`). Doc: `docs/study/2026-12-16/last-ferry.md`.",
+    "posted": true
+  },
+  {
+    "number": 169,
+    "seen_add": [
+      "last-ferry-06"
+    ],
+    "comment": "Seen again in round C, on the Milestone 2 build: `last-ferry` (job `t65v5989pa3daffv`) failed after 485 s in the worker, $2.75 (more than this issue's $2.13), seven full runs of the open-world ladder (359 s after the last model call). Different cause from sky-shepherd: a static circle in the first mission's crafting hidden by a later mission's reward (c-lf-01), which no ladder rung can mend, so the ladder cut two story missions, the companions and hunger before failing on the first mission anyway. The circle was visible in milliseconds on the spec after the skeleton and crafting stages, before most of the $2.19 spent after the plan. Doc: `docs/study/2026-12-16/last-ferry.md`.",
+    "posted": true
+  },
+  {
+    "number": 45,
+    "seen_add": [
+      "last-ferry-06"
+    ],
+    "comment": "Round C, `last-ferry` (job `t65v5989pa3daffv`): the partial fix's note said \"tool ladder before the fill: whole (wooden_pick 1, stone_pick 2, iron_pick 3)\" on a game whose first mission could not be done, because `toolLadder` counts an act-2 mission's Scrap reward as held from the start (c-lf-01). Without that reward the same note would have read every pick as out of reach for lack of Scrap, at no model cost, before $2.19 was spent; the job failed six minutes after the last model call. Doc: `docs/study/2026-12-16/last-ferry.md`.",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": [
+      "paper-fox-134"
+    ],
+    "comment": "Seen again in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): the heading is now \"Knocked down\" (fixed), but the line is chosen by the last hit alone (`deathCard`/`cause`, `packages/sim/src/guide/death.ts`). Run 1: \"The poison wore you down in Folded Foyer. Heal before you go on, and keep away from what hurt you.\" when a Crumple Pup's body did 70 of the 100 damage, Ink Blot hops 24 and poison ticks 6; the Ink Blot that poisoned had died 5.7 s before the last tick. Run 2: \"An Ink Blot knocked you down\" when a Crumple Pup did 98 of 110. The advice \"Heal before you go on\" is given in a one-life game with no heal in reach (the shop is on the next floor). ![poison card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/paper-fox-06-poison-card.webp) Expected: name the foe that did most of the damage in the last few seconds; a status tick names its source (\"An Ink Blot's poison ...\"); no \"before you go on\" when the run is over. Check to add: sim test, a death whose damage is mostly one enemy's contact and whose last tick is poison names that enemy. Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`).",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": [
+      "paper-fox-48"
+    ],
+    "comment": "Seen in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site). Two lines were shown; not told: (1) auto-balance raised the first floor's Crumple Pup and Ink Blot damage x1.25 (`balance`, after `playtest.region_trivial` on the Folded Foyer), the foes that killed the real player in all four runs; (2) the Shredder's phase-2 summon was taken out (`summonFix`; phase 2 now holds only ring and leap) while the line says only \"less health and its attacks are softer\", and the game still announces it (banner \"The Shredder summons Confetti. Keep rolling.\", bark \"Confetti, eat them!\"). The other line, \"lost a step: Clear the Ink Study rooms\", reports a change a player cannot notice, because the region gate that asks for it stays (c-pf-04). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`).",
+    "posted": true
+  },
+  {
+    "number": 61,
+    "seen_add": [
+      "paper-fox-61"
+    ],
+    "comment": "Seen again in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): 8 images; the six entity pictures went to Paper Darts, Big Crane Shot, Tape Patch, Old Pleat, Scissor Snapper and Stapler Brute, while the prompt's named final boss (\"huge clanking grey paper shredder with a wide toothy slot mouth\") is the library's brass Boiler Engine (`bos_boiler_engine`, text score 3.7, a steam pump with pipes). The title card draws the Shredder well, so the game's own art shows what it should look like. The done page's \"How it looks\" tells the creator the poor fits are \"Ink Blot and Crease\" (the Ink Blot's pick scores 24.8) and names neither the Shredder nor the Crumple Pup (#55 comment). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`).",
+    "posted": true
+  },
+  {
+    "number": 55,
+    "seen_add": [
+      "paper-fox-55"
+    ],
+    "comment": "Seen again in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): the Crumple Pup, \"crumpled white paper ball shaped like a small dog, creased scrappy ears\", is drawn as a realistic brindle War Hound in a padded red coat (`enm_fb_war_hound`, text 6.1, not flagged): role `chaser` and \"dog\" beat \"paper\" and \"crumpled\" in an all-paper game. ![hound](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/paper-fox-04-crumple-pup-hound.webp) Also: the Rubber Stamp is a Kobold Clerk (12.8), the Confetti Swarm shares the Paper Crane's picture (flagged shared). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`).",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": [
+      "paper-fox-50"
+    ],
+    "comment": "Seen in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): Old Pleat's repeat line \"Then beat the Crumple Pup King to open the way to Ink Study.\" names a foe that does not exist (the plan's \"Crumple Pup King\" became a `miniboss` beat, which places the region's toughest ordinary enemy, an Ink Blot; `packages/worldgen/src/top/beats.ts`); the plan's \"Inkwell Queen\" is not in the game either; the Shredder's phase-2 banner and bark announce Confetti it no longer summons. The same game's text promises a Fold after every room (c-pf-02, filed on its own). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`).",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": [
+      "kitchen-titans-08"
+    ],
+    "comment": "Seen again in round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, job `s8vwieptvsxbbdtx`, Savant; doc `docs/study/2026-12-16/kitchen-titans.md`, each line checked against the bundle). (1) Line 1 reads \"You asked for \\\"Fight three giant kitchen monsters, one after another, with no walking between them\\\"; the boss is Grand Souffle\" for a game with two bosses: `instead()` in `packages/pipeline/src/stages/promises.ts` answers every `has_boss` line with \"the boss is <last boss>\" and ignores `n` (it should say \"the game has 2 bosses: Dough Golem and Grand Souffle\"). (2) Line 10 says the Dough Golem \"has less health\", but after the cut the human stage raised it x2.5 (balance `dough_golem.hp 2.5`, info `human.balanced`): 1536 health in play; the creator is not told. (3) Not listed: the power choice after each win (no draft, three upgrades with no source), that the Golem is no quest stage, and that the game is not \"just the bosses\" (waves and a gauntlet). (4) The done page shows five lines and \"And 7 more changes like these\": the cut of a whole boss (Kettle Hydra) is among the hidden seven (`data/kitchen-titans/web/07-done.webp`). Check to add for (1): a promises test where a `has_boss n 3` line fails with two bosses: the sentence names both and the count.",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": [
+      "kitchen-titans-09"
+    ],
+    "comment": "Seen again in round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`; doc `docs/study/2026-12-16/kitchen-titans.md`), after the ladder cut a boss, a place and a character: the tagline and synopsis still promise \"three giant kitchen monsters\" (two ship; title card `img/kitchen-titans-01-title.webp`); the Recipe Card says \"Find all 3, one per arena, and Odd trades the set for a heart\" (Odd and his quest are cut, the Recipe Box still gives a card); Whisk Boots say \"Chef Gristle gives them to you after you beat the Dough Golem\" and the Golem's defeat line says \"Take the Whisk Boots\", while the boots are in a chest before the Golem (verify `text.promise_unkept`, a warning); `gristle_after` says \"Dash past the steam\" (the steam was the cut Boiling Hall; the node is unreachable anyway); Extra Heart has no description. The text pass ran before the ladder's cuts and was not run again on what shipped.",
+    "posted": true
+  },
+  {
+    "number": 51,
+    "seen_add": [
+      "kitchen-titans-10"
+    ],
+    "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, tough, Savant; doc `docs/study/2026-12-16/kitchen-titans.md`). #124's form (a tough game won at once) is gone: the build's practised profile needs a second try. This issue's form is still there from the other side: the ladder flattened both bosses to toughness 1 with every attack at power 1 and speed 1, and balance then cut the Dough Golem's damage again (x0.51: a swing does 7) and raised its health x2.5 (1536). The human stage judged that \"ok\" for tough: practised wins at the second try in 47.6 s losing 92% of its health. So tough is a long trade against a body that hurts on touch (10, more than any attack), not \"clear attacks I can learn to dodge\" as the prompt asked. In the real player (body rule off on this build) 683 of 773 hits came from the Golem's body; the script fell 78 times to it and never took it under 77%. Balance aimed at the window by health alone; the written attacks were never raised back.",
+    "posted": true
+  },
+  {
+    "number": 135,
+    "seen_add": [
+      "kitchen-titans-03"
+    ],
+    "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`; doc `docs/study/2026-12-16/kitchen-titans.md`): the waves room now says \"Clear the room: the doors open when every enemy is down.\" (the fix works, `live/011`). The boss arena is the part left: `sealedRoomGuide` skips boss arenas, which is right when the stage names that boss and wrong here, where the quest's only stage is \"Defeat the Grand Souffle in the Grand Oven. Take the exit at the right end of the Pantry Pit.\" and the Dough Golem is a door gate. For the whole 41-minute fight the tracker names the Souffle and the marker \"the way to the Grand Oven 20 m\" sits on the Golem (`img/kitchen-titans-04-golem-tracker-souffle.webp`, `img/kitchen-titans-06-golem-mid-fight.webp`); no line says the Golem opens the door. Expected: in a sealed boss arena whose boss is not the stage's target, the step is \"Defeat the Dough Golem: the door opens when it falls.\" with the boss as the target.",
+    "posted": true
+  },
+  {
+    "number": 185,
+    "seen_add": [
+      "kitchen-titans-11"
+    ],
+    "comment": "Round C, Ladle and Lid (`kitchen-titans`, job `s8vwieptvsxbbdtx`, written by SubQ Savant; doc `docs/study/2026-12-16/kitchen-titans.md`): skipped without a word for another reason: never asked. `state.json` `shots: {asked: 0, uploaded: 0}`, no `needs_shots` in `data/kitchen-titans/timeline.jsonl`, Packaging 69 ms. `visualCheck` (`packages/pipeline/src/stages/visual.ts`) returns `skipped: \"behind schedule\"` when the run's deadline has under 25 s left. On the Savant path the deadline (regional 170 s x1.8, stretched by the measured pace up to x4) is capped at the worker's 900 s wall minus the ladder's grace, the review floor and slack, about 780 s after the build began; the repair ladder ran all nine rungs to 786 s (02:38:16 to 02:38:28 UTC) and the check had no time left. Inferred from the timeline and the code; `visual.skipped` is not stored on a done job. The same record field asked for above (`visualCheck: ran | skipped (why)`) would have shown it; a check could also keep 25 s for the visual check out of the ladder's time.",
+    "posted": true
+  },
+  {
+    "number": 94,
+    "seen_add": [
+      "kitchen-titans-12"
+    ],
+    "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, \"quick\": about five to eight minutes; doc `docs/study/2026-12-16/kitchen-titans.md`): the bots finish in 1:46 to 3:16 (`botplay.md`, six wins of nine), after the ladder cut two of four places and one of three bosses; the build's human report says \"about 6 minutes\" for its practised profile. The script never finished (stuck at the first boss for 44 minutes).",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": [
+      "oasis-keepers-48"
+    ],
+    "comment": "Seen again in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`, job `624kdyrfa2dcy72v`, written by SubQ Savant; doc `docs/study/2026-12-16/oasis-keepers.md`, each of the twelve lines checked against the bundle). Ten are true as written; line 9 says Simoom was made easier because \"its attacks are softer\" and not that its health is x0.4 (`balance simoom.hp 0.4`, verify `human.balanced`). Not listed: the kind of game (a survival open world was asked for and a side-view platformer was made, c-ok-01); the survival systems the prompt asked for (crafting, tools, building, hunger, water, day and night), never planned (`plan.systems: []`) and so never reported as cut; Red Clay and Smooth Stone left in the game with nothing that reads them (verify `item.no_use`) after the well and wall steps went. Line 11, the only one that admits the well, the wall and lighting the tower are gone, is behind \"And 7 more changes like these\" on the done page (`data/oasis-keepers/web/07-done.webp`).",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": [
+      "oasis-keepers-50"
+    ],
+    "comment": "Seen again in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`), after the ladder cut two places, a quest chain and five steps: Rafa's first line \"Use the Old Well in this oasis; bring Palm Wood from the palms to pay for the digging.\" (the well step is cut; the well cannot be used); tagline and synopsis \"Gather wood, clay and stone to grow your oasis, then dare the dunes and light the Signal Tower\" (clay and stone are read by nothing, the oasis never grows, the tower is never lit: the altar step is cut); Melon \"Tub the camel will follow one anywhere\" (Tub is cut); Sun Shard \"Collect all 5 Sun Shards to earn an extra heart from Tilla\" (the quest is cut, two shards still lie in chests); Tilla's choice \"Plant date palms\" toasts \"Date palms planted. They shield you from the storm in the dunes.\" and does nothing. ![Rafa](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-03-rafa-old-well.webp)",
+    "posted": true
+  },
+  {
+    "number": 134,
+    "seen_add": [
+      "oasis-keepers-02"
+    ],
+    "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`, Savant, relaxed; doc `docs/study/2026-12-16/oasis-keepers.md`, data `live/log.jsonl` and `live/fights.md`): a Mudback Brute's body knocked the player down in the waves room at 212.2 s, before Simoom was met, and the card read the model's lose text: \"Simoom's storm threw you off the Storm Steps. Dash when it charges and jump its spikes, then climb back up.\" There are no Storm Steps in that room. Cause (read in code): `loseTextFits` in `packages/sim/src/guide/death.ts` returns true for any fall in the region of the boss the lose text names, whatever the killer; the final boss's region here holds the platforming, the waves and the boss. Expected: \"A Mudback Brute knocked you down in Signal Tower Dunes. Keep out of its reach ...\"; the lose text only for a fall to that boss (or in its arena). ![card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-06-brute-death-simoom-card.webp)",
+    "posted": true
+  },
+  {
+    "number": 185,
+    "seen_add": [
+      "oasis-keepers-185"
+    ],
+    "comment": "Round C, Sunward Dunes (`oasis-keepers`, job `624kdyrfa2dcy72v`, written by SubQ Savant; doc `docs/study/2026-12-16/oasis-keepers.md`): never asked again, the same way as Ladle and Lid. `state.json` `shots: {asked: 0, uploaded: 0}`, no `needs_shots` in `data/oasis-keepers/timeline.jsonl`, Packaging 20 ms. The build began at the approval (02:48:59 UTC); the ladder's model round \"Reworking what the playtest found\" ran 02:58:45 to 03:02:00 and \"Keeping the main path only\" to 03:02:11, 792 s after the approval, past the Savant run's deadline of about 780 s, so `visualCheck` had under 25 s and skipped \"behind schedule\" (inferred from the timeline and the code; `visual.skipped` is not stored on a done job). Two Savant games of two in round C shipped without the final look and without a word.",
+    "posted": true
+  },
+  {
+    "number": 57,
+    "seen_add": [
+      "oasis-keepers-57"
+    ],
+    "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`): Rafa, written as \"Old well-digger, grey stubble, faded blue head wrap, rope belt, clay-caked hands, leaning on a wooden shovel\", is drawn as a mole in a miner's helmet and overalls (`npc_mole_digger`, text relevance 3.6, not flagged); the picker's alternatives in `assets.json` included `chr_fb_prospector` and `chr_desert_nomad`. ![Rafa](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-03-rafa-old-well.webp)",
+    "posted": true
+  },
+  {
+    "number": 61,
+    "seen_add": [
+      "oasis-keepers-61"
+    ],
+    "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`): the game's one generated sprite went to the Mudback Brute, a minor enemy of the last stage (`job.json` `visuals.base.made`), while the only boss, Simoom, \"the living dust devil\", is the library's Letter Swarm (`bos_letter_swarm`, a heap of envelopes and scrolls with one eye; text relevance 5.2, not flagged; alternatives living flame, mist serpent, owl king). The library has a Dust Devil enemy sprite (`enm_dust_devil`), used here for the Storm Wisp. ![Simoom](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-07-simoom-letter-swarm.webp)",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": [
+      "dry-gulch-48"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`, job `cfevradhvvsdzv5c`, 2026-12-16, Milestone 2 site; doc `docs/study/2026-12-16/dry-gulch.md`). Five lines were shown. Line 2, \"The way to \\\"Trestle Bridge\\\" no longer needs the Trestle Key: it was opened to make the game playable.\", is half true: both ways onto the bridge (the street exit at 171.5,109.6 and a `bridge_portal` inside the Powder Shed) are gated `{kind: quest, ref: get_sam_out}`, the mission that still hands out the Trestle Key, which now opens nothing (a second Trestle Key lies in a chest at 112.5,48.5). Line 1 (the Courier's Trail stealth step became a walk) leaves out that Jody Reed still asks three times to follow Hank Moss unseen (#72). Not told: auto-balance made Cornelius Vane's health x0.51 and damage x0.25.",
+    "posted": true
+  },
+  {
+    "number": 72,
+    "seen_add": [
+      "dry-gulch-72"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`). The ladder turned The Courier's Trail's stealth step into `reach rattler_camp`; Jody Reed, its giver, still says \"Then follow Hank Moss to Rattler Camp in the Red Canyons without being seen.\", \"Stay behind him, not too close.\" and \"Follow Hank Moss to Rattler Camp ... without being seen. Stay behind him, Boss.\", and the quest text ends \"You learn to sneak.\" The gate change left Mabel's \"Free Sam there, and I'll give you the Trestle Key\" for a key that opens nothing, and the plan's \"open the Trestle Bridge gate with the Trestle Key\".",
+    "posted": true
+  },
+  {
+    "number": 187,
+    "seen_add": [
+      "dry-gulch-187"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the Trestle Key's item text is \"Opens the trestle_gate so you can ride to the Trestle Bridge.\" (`items[3].desc`). Same shape as round B's \"Opens the face_door\".",
+    "posted": true
+  },
+  {
+    "number": 128,
+    "seen_add": [
+      "dry-gulch-128"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`). The Tin Star Hunt's counts disagree four ways: stage 2 asks `collect tin_star_badges` n 6, its line says \"Collect 8 Tin Star Badges\" and the item text \"Hidden set of 8\", the world holds 6 badges (one pickup at Bone Arch, five chests), the HUD's collectible chip counts 10 hidden spots from the first frame (\"Tin Star Badges 0 / 10\", live frame `005`), and a second chip under the hearts shows \"0/6\". Stage 1 is `discover collectible` (any stash), lowered from 3 to 1 by the ladder.",
+    "posted": true
+  },
+  {
+    "number": 92,
+    "seen_add": [
+      "dry-gulch-92"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): \"Collect 6 Tin Star Badgess (1 of 6).\", \"Find a Tin Star Badges\", \"Pick up the Tin Star Badges in Dry Gulch.\" (an item named in the plural).",
+    "posted": true
+  },
+  {
+    "number": 90,
+    "seen_add": [
+      "dry-gulch-90"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, a first-person western, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`). On a horse the vehicle card shows a km/h speedometer and a \"Condition\" bar (live frames `034`, `253`), the first-person view holds a steering wheel (filed as c-dg-03), the garage toast for clearing stars is \"New plates, new paint: nobody is looking for you.\" (`useGarage`), and the plan page's chips for this western were the city family's fixed \"Cars and bikes to steal and drive\" and \"Police and a wanted level\" (`packages/pipeline/src/plan.ts`, `city`). The stage lines themselves say \"Ride\" and \"Get on a mount first\", as fixed.",
+    "posted": true
+  },
+  {
+    "number": 184,
+    "seen_add": [
+      "dry-gulch-184"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the first mission's Ranch Horse (211.5,70.3) stands 3 tiles from building b149's door (208.5,71.6), and b61's door (204.5,63) lies on the straight way from the saloon door (195.5,64.5) to it. The real-player script was taken inside 15 times (b61 11, b149 4) during the 30-second steal step. `VEHICLE.doorClear` still ships at 0.",
+    "posted": true
+  },
+  {
+    "number": 162,
+    "seen_add": [
+      "dry-gulch-162"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`), with an object instead of a person: the Old Stable's garage (`old_stable_garage` at 211.5,68.5, \"Ride in to clear your bounty.\") is 1.8 tiles from the mission's Ranch Horse. 12 times the real-player script's first F at the horse gave the garage's \"Nothing to fix and nobody looking for you.\" and only the second, half a second later, got on (`live/log.jsonl`).",
+    "posted": true
+  },
+  {
+    "number": 131,
+    "seen_add": [
+      "dry-gulch-131"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the player's starting mount, the Dusty Mare (speed tier 2, kind mount), tops out at 9.1 tiles/s against an on-foot sprint of 8.7 (11.8 at a gallop); `VEHICLE.minOverSprint` still ships at 0.",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": [
+      "dry-gulch-50"
+    ],
+    "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the wanted rule's hint \"Ride into Red Canyons and break line of sight, or ride to your Old Stable to clear your stars.\" fires in the first mission, when the stable is not the player's and its garage costs 60 silver against 0 held; the Red Canyons sign \"Hide in the narrow passes to lose the posse. Hold sneak to stay hidden.\" (sneaking changes nothing for the law's sight, `sees` in `packages/sim/src/open/crime/wanted.ts`); Stagecoach Road Job's \"Mesa Ranches and the Red Canyons open up\" (nothing was shut: the flags `red_canyons_open` and `railhead_open` are read by nothing, verify `flag.unused`).",
+    "posted": true
+  }
+]

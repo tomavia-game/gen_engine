@@ -11,7 +11,7 @@
  *           no pair (the script takes the car's mask against `ground()`, the canvas before the car was spawned)
  *
  * window.__strip = { hit(stage), blast(maxFrames, after), advance(steps, every), run(n), freeze(on),
- *   shot(), pair(), screen(), info() }. Images are the whole canvas as RGBA base64 copied right after a render.
+ *   shot(), pair(), screen(), info(), near() }. Images are the whole canvas as RGBA base64 copied right after a render.
  */
 import { NO_INPUT, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent } from "@gen/spec";
 import type { Game } from "@gen/sim";
@@ -251,6 +251,13 @@ async function main(): Promise<void> {
       inSim: !!sim.byId.get(v.id), hour: sim.state.open?.clock?.hour, spot, light: +lightAt(v.x, v.y).toFixed(2), lampsLoaded: lamps().length,
       calls: r.info.calls, tick: sim.state.tick,
     })) as never,
+    /** What else is at the car (scripts/wreck-strip.mjs --husk30): vehicles and other entities within 6 tiles, the car's own view, the lamps within 8. */
+    near: (() => {
+      const me = sim.state.entities.find((e) => e.id === v.id);
+      const others = sim.state.entities.filter((e) => e.id !== v.id && Math.hypot(e.x - v.x, e.y - v.y) < 6).map((e) => ({ kind: e.kind, ref: e.ref, d: +Math.hypot(e.x - v.x, e.y - v.y).toFixed(2), flags: e.flags, anim: e.anim }));
+      const ls = lamps().filter((l) => Math.hypot(l.x - v.x, l.y - v.y) < 8).map((l) => ({ x: +l.x.toFixed(2), y: +l.y.toFixed(2), h: l.h, r: l.r, d: +Math.hypot(l.x - v.x, l.y - v.y).toFixed(2) }));
+      return { car: me ? { x: me.x, y: me.y, anim: me.anim, flags: me.flags } : null, others, lamps: ls, player: (() => { const p = player(); return { x: p.x, y: p.y }; })(), camYaw: open.cam.yaw };
+    }) as never,
   };
   window.__ready = true;
 }
