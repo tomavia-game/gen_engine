@@ -51,8 +51,9 @@ export function lumaQuantileDiff(img, bg, region) {
 /**
  * A shape mask cleaned to one solid body: its largest 8-connected part, with the holes inside it filled (a
  * husk's pixels that happen to match the ground behind them would otherwise count as outline). With `seed`
- * ({ x, y } in the mask's pixels): the part nearest that point instead, so another vehicle driving into the box
- * (a passing van beside the husk) is not taken for it.
+ * ({ x, y, r } in the mask's pixels): the largest part that comes within `r` of that point (else the nearest part),
+ * so another vehicle driving into the box (a passing van beside the husk) is not taken for it, nor a speck of the
+ * husk's own edge that happens to lie nearer the point than its body.
  */
 export function solidShape(mask, w, h, seed = null) {
   const lab = new Int32Array(mask.length).fill(-1);
@@ -76,7 +77,11 @@ export function solidShape(mask, w, h, seed = null) {
           if (mask[r] && lab[r] < 0) (lab[r] = n), stack.push(r);
         }
     }
-    if (seed ? dmin < bestD || (dmin === bestD && c > bestN) : c > bestN) (bestN = c), (bestD = dmin), (best = n);
+    if (seed) {
+      // Within reach beats out of reach; among those within reach the larger, else the nearer.
+      const r2 = (seed.r ?? 0) ** 2, inA = dmin <= r2, inB = bestD <= r2;
+      if (best < 0 || (inA && !inB) || (inA && inB && c > bestN) || (!inA && !inB && dmin < bestD)) (bestN = c), (bestD = dmin), (best = n);
+    } else if (c > bestN) (bestN = c), (best = n);
     n++;
   }
   const out = new Uint8Array(mask.length);

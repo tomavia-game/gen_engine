@@ -13,6 +13,8 @@
 //                  state-flow.mjs --fire-art); off by default, so a bundle is drawn as it was published
 //   --light        day (13:00), night (01:00, the least lit clear spot near the player), lamp (01:00, under a
 //                  street lamp, the car's whole body clear of the post and other solids)
+//   --at X,Y       the car's spot for every light of this run (default: the first camera's run picks it per light)
+//   --merge        keep the runs of an earlier numbers file of the same name that this run does not redo
 //   --lamp-old     the lamp spot as picked before wave 4 (the pool's middle), kept to show why that husk moved
 //   --sheet        only compose husk_before_after.webp from crops already saved (no browser): rows overhead night,
 //                  chase night, first person night, overhead day; columns whole car, husk 30 s before, after
@@ -194,6 +196,8 @@ try {
   const E = (fn, a) => page.evaluate(fn, a);
   // One spot per light: the first camera's run picks it, the others spawn the car there too (dev/strip.ts `at`).
   const spotOf = {};
+  // `--at x,y`: the spot for every light of this run (to re-run one camera at the spot the others used).
+  if (arg("at", "")) for (const l of lights) spotOf[l] = arg("at", "");
   for (const light of lights)
     for (const cam of cameras) {
       const tc = Date.now();
@@ -291,8 +295,8 @@ try {
         const bodyNow = await E(() => window.__strip.body());
         // The part nearest where the sim has the husk (another vehicle may stand in the box by then); the whole car's
         // nearest where it was spawned.
-        const mask = solidShape(diffMask(Cb(bodyNow.with), Cb(bodyNow.without), 12), box.w, box.h, { x: sNow.x - box.x, y: sNow.y - box.y });
-        const wholeMask = solidShape(diffMask(Cb(pairWhole.with), Cb(pairWhole.without), 12), box.w, box.h, { x: s.x - box.x, y: s.y - box.y });
+        const mask = solidShape(diffMask(Cb(bodyNow.with), Cb(bodyNow.without), 12), box.w, box.h, { x: sNow.x - box.x, y: sNow.y - box.y, r: sNow.half * 0.5 });
+        const wholeMask = solidShape(diffMask(Cb(pairWhole.with), Cb(pairWhole.without), 12), box.w, box.h, { x: s.x - box.x, y: s.y - box.y, r: s.half * 0.5 });
         const edge = edgeContrast(Cb(F.husk30[0]), mask, box.w, box.h, 2), edge2 = edgeContrast(Cb(F.husk30[1]), mask, box.w, box.h, 2);
         const edgeNoise = Math.abs(edge.contrast - edge2.contrast);
         const edgeWhole = edgeContrast(Cb(F.whole[0]), wholeMask, box.w, box.h, 2);
@@ -342,6 +346,18 @@ ${caps.map(([a, b], i) => `<text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 14}" f
   server.close();
 }
 numbers.seconds = Math.round((Date.now() - t0) / 1000);
-await writeFile(join(out, arg("json", `${game}-${tag}.json`)), JSON.stringify(numbers, null, 1));
+const jsonFile = join(out, arg("json", `${game}-${tag}.json`));
+// `--merge`: keep the runs of an earlier file under the same name that this run did not redo (a camera re-run).
+if (has("merge")) {
+  try {
+    const old = JSON.parse(readFileSync(jsonFile, "utf8"));
+    numbers.runs = { ...old.runs, ...numbers.runs };
+    numbers.rerun = [...(old.rerun ?? []), { commit, keys: lights.flatMap((l) => cameras.map((c) => `${c}_${l}`)) }];
+    numbers.seconds += old.seconds ?? 0;
+  } catch {
+    // no earlier file: this run's numbers alone
+  }
+}
+await writeFile(jsonFile, JSON.stringify(numbers, null, 1));
 console.log(`${failed ? "FAIL" : "PASS"} wreck strip ${game}: ${failed} failed, ${numbers.seconds} s`);
 process.exit(failed ? 1 : 0);

@@ -86,5 +86,13 @@ describe("solidShape with a seed point", () => {
     expect(near.reduce((t, v) => t + v, 0)).toBe(16);
     // A seed outside both parts: the nearer one.
     expect(solidShape(m, w, w, { x: 7, y: 7 })[3 * w + 3]).toBe(1);
+    // A speck of the husk's edge nearer the point than its body: the larger part within reach wins.
+    m[7 * w + 4] = 1;
+    expect(solidShape(m, w, w, { x: 4, y: 8 }).reduce((t, v) => t + v, 0)).toBe(1);
+    const reach = solidShape(m, w, w, { x: 4, y: 8, r: 4 });
+    expect(reach[3 * w + 3]).toBe(1);
+    expect(reach[20 * w + 20]).toBe(0);
+    // Reach wide enough to take the van in: the van is larger.
+    expect(solidShape(m, w, w, { x: 4, y: 8, r: 7 })[20 * w + 20]).toBe(1);
   });
 });
