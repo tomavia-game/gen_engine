@@ -4,7 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
-import { classifyFailure, creatorReason } from "./failure";
+import { classifyFailure, creatorReason, UNPROVEN_MESSAGE } from "./failure";
 import { failureDetail, saveBuildRecord } from "./record";
 import { runRevisionJob } from "./revise";
 
@@ -197,9 +197,12 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
         const running = j.stages.find((s) => s.status === "running") ?? [...j.stages].reverse().find((s) => s.status === "failed" || s.status === "done");
         // When the engine can say in the game's own terms what could not be made playable, the creator is told that.
         const reason = creatorReason(err);
-        j.failure = { ...classifyFailure(err, running?.id ?? "intake", started), ...(reason ? { told: true } : {}) };
+        const failure = classifyFailure(err, running?.id ?? "intake", started);
+        j.failure = { ...failure, ...(reason ? { told: true } : {}) };
         j.status = "failed";
-        j.error = reason ?? FAILED_MESSAGE;
+        // A game that could not be proved is never reported as a crash: without the engine's own sentence the
+        // creator still reads that it could not be made playable and what to try (`told` stays for the specific one).
+        j.error = reason ?? (failure.kind === "unproven" ? UNPROVEN_MESSAGE : FAILED_MESSAGE);
         j.cost = host.totalCost;
         delete j.draftBundleUrl;
         for (const s of j.stages) if (s.status === "running") s.status = "failed";
