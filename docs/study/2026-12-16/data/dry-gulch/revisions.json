@@ -1,0 +1,68 @@
+{
+  "gameId": "rm3y3y9rpufpfi6p",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add a stagecoach chase where I catch the rail baron's payroll coach before it reaches the station.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797394566461,
+      "httpStatus": 200,
+      "jobId": "i4dgwnr4i2jeghca",
+      "finishedAt": 1797394678908,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "Cornelius Vane: damage higher and health higher.",
+        "Added an enemy: the Payroll Driver.",
+        "Added a side job: the Payroll Coach Hunt.",
+        "And 2 more changes: see Your edits."
+      ],
+      "pageText": "Your edit is done.\n\nCornelius Vane: damage higher and health higher.\nAdded an enemy: the Payroll Driver.\nAdded a side job: the Payroll Coach Hunt.\nAnd 2 more changes: see Your edits.\nPlay the new version\nNot now",
+      "seconds": 112.4,
+      "outcome": "published",
+      "cost": 0.6014,
+      "changes": [
+        "Cornelius Vane: damage higher and health higher.",
+        "Added an enemy: the Payroll Driver.",
+        "Added a side job: the Payroll Coach Hunt.",
+        "The game: lines rewritten.",
+        "The Iron Road Company: vehicles changed."
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Add a stagecoach chase where I catch the rail baron's payroll coach before it reaches the station.”\n\nMade version 2.\n\nCornelius Vane: damage higher and health higher.\nAdded an enemy: the Payroll Driver.\nAdded a side job: the Payroll Coach Hunt.\nThe game: lines rewritten.\nThe Iron Road Company: vehicles changed.",
+      "countAfter": "2 of 3 edits left"
+    },
+    {
+      "i": 2,
+      "prompt": "Make the posse give up sooner once I am out of sight.",
+      "via": "web",
+      "countBefore": "2 of 3 edits left",
+      "startedAt": 1797394701422,
+      "httpStatus": 200,
+      "jobId": "8aqef8izq3sr6uvq",
+      "finishedAt": 1797394712912,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThe engine has no setting for how long pursuers keep searching after losing sight of the player, and the world settings list only covers day length, night danger, police strictness and death cost. This game has no setting for how long the police search for you.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nMake the police less strict",
+      "seconds": 11.5,
+      "outcome": "unsupported",
+      "cost": 0.0017000000000000001,
+      "changes": [],
+      "suggestions": [
+        "Make the police less strict"
+      ],
+      "error": "The engine has no setting for how long pursuers keep searching after losing sight of the player, and the world settings list only covers day length, night danger, police strictness and death cost. This game has no setting for how long the police search for you.",
+      "gameVersion": 2,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 1,
+    "limit": 3
+  }
+}

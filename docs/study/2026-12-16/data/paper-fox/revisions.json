@@ -1,0 +1,84 @@
+{
+  "gameId": "3pfqqjq8su849r2u",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Give me one more life per run.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797394436219,
+      "httpStatus": 200,
+      "jobId": "35wkmhahp5vuixpd",
+      "finishedAt": 1797394458775,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "This game has no setting for number of lives per run.",
+        "The Ink Blot: damage lower.",
+        "Inkwell: damage lower.",
+        "And 4 more changes: see Your edits."
+      ],
+      "pageText": "Your edit is done.\n\nThis game has no setting for number of lives per run.\nThe Ink Blot: damage lower.\nInkwell: damage lower.\nAnd 4 more changes: see Your edits.\nPlay the new version\nNot now",
+      "seconds": 22.6,
+      "outcome": "published",
+      "cost": 0.0022,
+      "changes": [
+        "This game has no setting for number of lives per run.",
+        "The Ink Blot: damage lower.",
+        "Inkwell: damage lower.",
+        "The Paper Crane: damage lower.",
+        "The Rubber Stamp: damage lower.",
+        "The whole game is easier now.",
+        "Playtested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Shredder on the first try…"
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Give me one more life per run.”\n\nMade version 2.\n\nThis game has no setting for number of lives per run.\nThe Ink Blot: damage lower.\nInkwell: damage lower.\nThe Paper Crane: damage lower.\nThe Rubber Stamp: damage lower.\nThe whole game is easier now.\nPlaytested for a relaxed game: our test player (beginner skill), a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries, beat The Shredder on the first try…",
+      "countAfter": "2 of 3 edits left"
+    },
+    {
+      "i": 2,
+      "prompt": "Add a friendly paper crane merchant between rooms who sells healing.",
+      "via": "web",
+      "countBefore": "2 of 3 edits left",
+      "startedAt": 1797394483313,
+      "httpStatus": 200,
+      "jobId": "a5a4bjcxjjqtq367",
+      "finishedAt": 1797394527601,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "The map was laid out again.",
+        "The Shredder: damage lower and health lower.",
+        "Ink Study is open from the start now.",
+        "And 5 more changes: see Your edits."
+      ],
+      "pageText": "Your edit is done.\n\nThe map was laid out again.\nThe Shredder: damage lower and health lower.\nInk Study is open from the start now.\nAnd 5 more changes: see Your edits.\nPlay the new version\nNot now",
+      "seconds": 44.3,
+      "outcome": "published",
+      "cost": 0.3634,
+      "changes": [
+        "The map was laid out again.",
+        "The Shredder: damage lower and health lower.",
+        "Ink Study is open from the start now.",
+        "Added a character: Flap.",
+        "Added an item: the Sticky Tape Roll.",
+        "Rewrote 2 other lines of text.",
+        "Folded Foyer: 2 objects added, beats beat changed, beats ref changed and ways in and out changed.",
+        "And 2 more changes."
+      ],
+      "version": 3,
+      "gameVersion": 3,
+      "published": true,
+      "bundle": "bundle-v3.json",
+      "historyShown": "Edit 2\njust now\n\n“Add a friendly paper crane merchant between rooms who sells healing.”\n\nMade version 3.\n\nThe map was laid out again.\nThe Shredder: damage lower and health lower.\nInk Study is open from the start now.\nAdded a character: Flap.\nAdded an item: the Sticky Tape Roll.\nRewrote 2 other lines of text.\nFolded Foyer: 2 objects added, beats beat changed, beats ref changed and ways in and out changed.\nAnd 2 more changes.",
+      "countAfter": "1 of 3 edits left"
+    }
+  ],
+  "revisions": {
+    "used": 2,
+    "limit": 3
+  }
+}
