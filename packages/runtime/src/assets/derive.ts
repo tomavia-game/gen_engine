@@ -449,6 +449,8 @@ export interface CharStats {
   maxPumpMs: number;
   /** Frames the last finished bake was spread over. */
   lastBakeFrames: number;
+  /** The longest time each kind of slice took (ms): the sheet's copy, the small copy, the plan and rim, one row band. */
+  maxStepMs: { copy: number; scan: number; plan: number; band: number };
 }
 
 /**
@@ -468,7 +470,10 @@ export class CharCache<T = HTMLCanvasElement> {
   private queue: CharJob[] = [];
   version = 0;
   epoch = 0;
-  readonly stats: CharStats = { bakes: 0, lastBakeMs: 0, maxPumpMs: 0, lastBakeFrames: 0 };
+  readonly stats: CharStats = { bakes: 0, lastBakeMs: 0, maxPumpMs: 0, lastBakeFrames: 0, maxStepMs: { copy: 0, scan: 0, plan: 0, band: 0 } };
+  private stepMax(kind: keyof CharStats["maxStepMs"], ms: number): void {
+    if (ms > this.stats.maxStepMs[kind]) this.stats.maxStepMs[kind] = ms;
+  }
   private frames = new Map<string, number>();
 
   constructor(
@@ -550,7 +555,9 @@ export class CharCache<T = HTMLCanvasElement> {
         j.c = c;
         j.g = g;
         j.o = charLook(w, j.o);
-        j.ms += this.now() - t0;
+        const dt = this.now() - t0;
+        this.stepMax("copy", dt);
+        j.ms += dt;
         return false;
       }
       const { width: w, height: h } = j.c!;
@@ -563,7 +570,9 @@ export class CharCache<T = HTMLCanvasElement> {
           sg.drawImage(j.c!, 0, 0, w, h, 0, 0, s.w, s.h);
           j.small = { data: sg.getImageData(0, 0, s.w, s.h), c: sc, g: sg, scale: s.scale };
         } else j.planned = true;
-        j.ms += this.now() - t0;
+        const dt = this.now() - t0;
+        this.stepMax("scan", dt);
+        j.ms += dt;
         return false;
       }
       if (!j.planned) {
@@ -578,6 +587,7 @@ export class CharCache<T = HTMLCanvasElement> {
           sm.g.putImageData(small, 0, 0);
           j.rim = sm.c;
         }
+        this.stepMax("plan", this.now() - t0);
         if (j.o.rimOnly) {
           const rim = j.rim ? this.wrap(j.rim) : null;
           this.map.set(`rim|${j.key}`, rim);
@@ -599,6 +609,7 @@ export class CharCache<T = HTMLCanvasElement> {
         j.g.putImageData(data, 0, j.y);
         j.y += n;
         const t = this.now();
+        this.stepMax("band", t - at);
         const per = (t - at) / (n * w);
         j.pxMs = j.pxMs ? j.pxMs * 0.5 + per * 0.5 : per;
         at = t;

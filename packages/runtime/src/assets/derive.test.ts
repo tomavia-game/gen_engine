@@ -221,6 +221,11 @@ describe("CharCache off the hot frame (review 5 f8)", () => {
     // The budget (3) plus the clock's own reads around it (each read moves this clock by 1).
     expect(cache.stats.maxPumpMs).toBeLessThanOrEqual(8);
     expect(cache.stats.lastBakeFrames).toBe(pumps);
+    // Each kind of slice is timed (the copy, the small copy, the plan, a band), none over the pump's own worst.
+    for (const k of ["copy", "scan", "plan", "band"] as const) {
+      expect(cache.stats.maxStepMs[k]).toBeGreaterThan(0);
+      expect(cache.stats.maxStepMs[k]).toBeLessThanOrEqual(cache.stats.maxPumpMs);
+    }
     expect(cache.version).toBe(v0 + 1);
     expect(log[0]).toBe("draw");
     expect(log.length).toBeGreaterThan(2);
