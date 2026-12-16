@@ -197,7 +197,7 @@ const GENRE_WORDS: readonly [RegExp, GenreId][] = [
   [/\bdungeon[- ]?crawl(er|ing)?\b|\bdungeons?\b/i, "dungeon_crawler"],
   [/\brogue[- ]?(like|lite)\b/i, "roguelite_chambers"],
   [/\btwin[- ]?stick\b/i, "twin_stick_shooter"],
-  [/\bboss[- ]rush\b/i, "boss_rush"],
+  [/\bboss[- ]rush\b|\b(just|only) (the )?boss(es| fights?| battles?)\b|\bboss (fights?|battles?),? one after another\b/i, "boss_rush"],
   [/\bstealth\b/i, "stealth_puzzle"],
 ];
 

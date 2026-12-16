@@ -70,6 +70,11 @@ describe("the plain-words reading on the study rounds' prompts", () => {
     expect(openFamilyFromWords("Build a tower and craft potions in a small platformer.")).toBeUndefined();
   });
 
+  it("reads \"just boss fights, one after another\" as a boss rush (round C, kitchen-titans)", () => {
+    expect(words(prompts.get("kitchen-titans")!).choice.genre).toBe("boss_rush");
+    expect(words("A platformer with a boss fight at the end").choice.genre).toBe("action_platformer");
+  });
+
   it("keeps a described open world a guess: the default, not settled, so the sheet asks", () => {
     const read = words(prompts.get("oasis-keepers")!);
     expect(read.known.structure).toBeUndefined();
