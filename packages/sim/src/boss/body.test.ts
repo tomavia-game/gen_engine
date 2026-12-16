@@ -123,9 +123,8 @@ describe("a boss's body is not an attack (simulation version 2)", () => {
           else expect(hurts).toBeGreaterThan(0);
         });
 
-        it(`in a phase transition (bossCalm off), standing inside for all of it, rule ${rule}`, () => {
+        it(`in a phase transition (below simulation version 3), standing inside for all of it, rule ${rule}`, () => {
           setRule(on);
-          expect(FEEL.bossCalm).toBe(false);
           const { g, boss } = bossFight(view, two([atk("fan")]));
           runTo(g, boss, "idle");
           enterPhase(g, boss, 1);
