@@ -1,0 +1,552 @@
+{
+ "commit": "784ec934",
+ "game": "heatrun",
+ "title": "Heat Run",
+ "bundle": "packages/runtime/scripts/fixtures/heat-run.bundle.json",
+ "veh": "street_sedan",
+ "kind": "car",
+ "role": "a traffic car",
+ "art": "veh_sedan",
+ "wreckFrom": "derived from its own art",
+ "carried": {
+  "fire": false,
+  "smoke": false,
+  "explosion": false,
+  "scorch": false,
+  "debris": false,
+  "wreck": [
+   "vehicle:_wreck_bike=veh_wreck_bike",
+   "vehicle:_wreck_car=veh_wreck_car",
+   "vehicle:_wreck_heavy=veh_wreck_truck"
+  ]
+ },
+ "fireArtAdded": false,
+ "tag": "lampold",
+ "bounds": {
+  "NOISE_MARGIN": 2,
+  "FLASH_MIN": 25,
+  "EDGE_MIN": 10,
+  "PARKED_MIN": 20,
+  "AXIS_TOL_DEG": 20,
+  "STAY_TILES": 1
+ },
+ "runs": {
+  "overhead_lamp": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 22,
+    "at": {
+     "x": 60.75,
+     "y": 184.5
+    },
+    "heading": 4.034291735288515,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.087,
+    "spot": "lampold",
+    "light": 1,
+    "lampsLoaded": 114,
+    "calls": 56,
+    "tick": 130,
+    "bake": {
+     "bakes": 0,
+     "lastBakeMs": 0,
+     "maxPumpMs": 0,
+     "lastBakeFrames": 0
+    }
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 22,
+    "at": {
+     "x": 60.54489816041578,
+     "y": 181.20773495025733
+    },
+    "heading": 4.034291735288515,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 2.407,
+    "spot": "lampold",
+    "light": 0.56,
+    "lampsLoaded": 114,
+    "calls": 61,
+    "tick": 2111,
+    "bake": {
+     "bakes": 1,
+     "lastBakeMs": 22.0999999998603,
+     "maxPumpMs": 3.5,
+     "lastBakeFrames": 7
+    }
+   },
+   "tile": {
+    "x": 365,
+    "y": 65,
+    "w": 160,
+    "h": 170
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": []
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 314,
+    "at": {
+     "x": 60.75,
+     "y": 184.5
+    },
+    "explosion": true,
+    "lum": [
+     209.6,
+     189.7,
+     179.1,
+     170.9
+    ],
+    "burning": 91
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 22,
+     "bodyX": 5.21,
+     "above": 10.5,
+     "aboveX": 5.64,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 8.2,
+     "bodyX": 1.89,
+     "above": 6.2,
+     "aboveX": 1.57,
+     "ok": false
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 116.1,
+     "bodyX": 3.49,
+     "above": 56.2,
+     "aboveX": 3.56,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 97.8,
+     "bodyX": 2.93,
+     "above": 149.7,
+     "aboveX": 9.49,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 183.3,
+     "bodyX": 17.1,
+     "above": 197.6,
+     "aboveX": 18.22,
+     "ok": true
+    },
+    {
+     "pair": "husk/husk30",
+     "body": 63,
+     "bodyX": 5.88,
+     "above": 32.4,
+     "aboveX": 2.98,
+     "ok": true
+    }
+   ],
+   "rest": {
+    "where": {
+     "d": 3.299,
+     "at": {
+      "x": 60.54,
+      "y": 181.21
+     },
+     "spawn": {
+      "x": 60.75,
+      "y": 184.5
+     },
+     "blast": {
+      "x": 60.75,
+      "y": 184.5
+     },
+     "moves": [
+      {
+       "s": 11,
+       "x": 60.75,
+       "y": 184.47,
+       "vx": 0,
+       "vy": -1.79,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.56,
+         "speed": 2.02
+        }
+       ]
+      },
+      {
+       "s": 11.02,
+       "x": 60.75,
+       "y": 184.45,
+       "vx": -0.02,
+       "vy": -1.63,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.58,
+         "speed": 1.7
+        }
+       ]
+      },
+      {
+       "s": 11.03,
+       "x": 60.75,
+       "y": 184.42,
+       "vx": -0.03,
+       "vy": -1.49,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.6,
+         "speed": 1.39
+        }
+       ]
+      },
+      {
+       "s": 11.05,
+       "x": 60.75,
+       "y": 184.4,
+       "vx": -0.03,
+       "vy": -1.35,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.62,
+         "speed": 1.08
+        }
+       ]
+      },
+      {
+       "s": 11.07,
+       "x": 60.75,
+       "y": 184.38,
+       "vx": -0.03,
+       "vy": -1.21,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.64,
+         "speed": 0.79
+        }
+       ]
+      },
+      {
+       "s": 11.1,
+       "x": 60.75,
+       "y": 184.35,
+       "vx": -0.01,
+       "vy": -0.96,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.68,
+         "speed": 0.4
+        }
+       ]
+      },
+      {
+       "s": 11.13,
+       "x": 60.75,
+       "y": 184.32,
+       "vx": 0.04,
+       "vy": -0.72,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.71,
+         "speed": 0.32
+        }
+       ]
+      },
+      {
+       "s": 11.18,
+       "x": 60.75,
+       "y": 184.3,
+       "vx": 0.13,
+       "vy": -0.38,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.75,
+         "speed": 0.24
+        }
+       ]
+      },
+      {
+       "s": 11.27,
+       "x": 60.77,
+       "y": 184.28,
+       "vx": 0.16,
+       "vy": -0.11,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.75,
+         "speed": 0.99
+        }
+       ]
+      },
+      {
+       "s": 11.38,
+       "x": 60.78,
+       "y": 184.26,
+       "vx": 0.08,
+       "vy": -1.51,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.69,
+         "speed": 1.67
+        }
+       ]
+      },
+      {
+       "s": 11.4,
+       "x": 60.78,
+       "y": 184.23,
+       "vx": 0.06,
+       "vy": -1.37,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.71,
+         "speed": 1.84
+        }
+       ]
+      },
+      {
+       "s": 11.42,
+       "x": 60.78,
+       "y": 184.21,
+       "vx": 0.05,
+       "vy": -1.24,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.72,
+         "speed": 2.01
+        }
+       ]
+      },
+      {
+       "s": 11.45,
+       "x": 60.78,
+       "y": 184.16,
+       "vx": 0.06,
+       "vy": -1.63,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.75,
+         "speed": 2.08
+        }
+       ]
+      },
+      {
+       "s": 11.47,
+       "x": 60.79,
+       "y": 184.14,
+       "vx": 0.04,
+       "vy": -1.49,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.76,
+         "speed": 2.24
+        }
+       ]
+      },
+      {
+       "s": 11.48,
+       "x": 60.79,
+       "y": 184.12,
+       "vx": 0.03,
+       "vy": -1.35,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.77,
+         "speed": 2.41
+        }
+       ]
+      },
+      {
+       "s": 11.5,
+       "x": 60.79,
+       "y": 184.08,
+       "vx": 0.02,
+       "vy": -1.84,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.79,
+         "speed": 2.31
+        }
+       ]
+      },
+      {
+       "s": 11.52,
+       "x": 60.79,
+       "y": 184.05,
+       "vx": 0,
+       "vy": -1.7,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.8,
+         "speed": 2.47
+        }
+       ]
+      },
+      {
+       "s": 11.53,
+       "x": 60.79,
+       "y": 184.02,
+       "vx": -0.02,
+       "vy": -1.94,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.82,
+         "speed": 2.46
+        }
+       ]
+      },
+      {
+       "s": 11.55,
+       "x": 60.78,
+       "y": 183.99,
+       "vx": -0.05,
+       "vy": -1.8,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.84,
+         "speed": 2.63
+        }
+       ]
+      },
+      {
+       "s": 11.57,
+       "x": 60.78,
+       "y": 183.96,
+       "vx": -0.07,
+       "vy": -2.1,
+       "near": [
+        {
+         "id": 30,
+         "ref": "street_sedan",
+         "kind": "vehicle",
+         "d": 1.86,
+         "speed": 2.59
+        }
+       ]
+      }
+     ],
+     "lampPost": {
+      "x": 63,
+      "y": 184.5
+     },
+     "solidAtSpawn": "clear"
+    },
+    "screen": {
+     "x": 501.9,
+     "y": 259.8
+    },
+    "edge": {
+     "inside": 21.7,
+     "outside": 21.1,
+     "contrast": 0.5,
+     "px": 228
+    },
+    "edgeNoise": 0.4,
+    "edgeWhole": {
+     "inside": 24.5,
+     "outside": 30.2,
+     "contrast": 5.8,
+     "px": 237
+    },
+    "parked": {
+     "luma": 12.8,
+     "rgb": 48.3,
+     "px": 447
+    },
+    "parkedNoise": {
+     "luma": 3.3,
+     "rgb": 9.7,
+     "px": 447
+    },
+    "axis": {
+     "whole": 15.3,
+     "husk": 157.3,
+     "delta": 38,
+     "share": 0.72
+    }
+   },
+   "seconds": 155
+  }
+ },
+ "seconds": 156
+}

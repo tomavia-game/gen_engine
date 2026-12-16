@@ -1,0 +1,20 @@
+PASS painted fire mirror chase: 3 painted flames, 1 drawn mirrored; light the fire layer adds over 8 instants: unmirrored 16296, normal 16299, ratio 1.000 (tolerance 0.04; one instant's ratio 0.985 to 1.017); pixels 20850 and 21023 (1.008)
+PASS stages chase: body mask 2410 px, fire region 7280 px; noise body intact 0.00, dented 0.13, smoking 0.52, burning 4.74, wreck 17.47; noise fire % intact 46.81, dented 3.50, smoking 16.52, burning 16.14, wreck 11.41
+PASS bake off the hot frame: sheet 1760x270: whole bake at once 24.6 ms (what the frame a vehicle first burnt paid before); now the longest slice on one frame 10.9 ms (budget 3), the bake 80.4 ms over 22 frames, 1 bake(s); burning drew derived with 5 frames
+PASS blast flash: burning 110.93, peak 175.23 at frame 2 (+64.31, at least 25), last 104.76; luminance 175 154 138 122 116 115 114 114 112 110 108 105
+PASS blast debris and smoke: crop 0.5 s after the blast differs from burning in 47.03% of pixels (threshold 23.37)
+PASS scorch decal: pool {"n":3,"visible":true,"a":[0.36,0.75,0.85]}; ground under the wreck 103.07 before, 22.52 after (darker by 80.55, at least 4)
+PASS heading chase h1: intact art frame 1/5 flip false, wreck derived frame 1/5 flip false; long axis 36.59 vs 23.94 deg (delta 12.65, tolerance 20; 2410 and 1765 px)
+PASS heading chase h2: intact art frame 0/5 flip false, wreck derived frame 0/5 flip false; long axis 89.40 vs 71.00 deg (delta 18.40, tolerance 20; 2018 and 1581 px)
+PASS negative control: legacy single-view wreck: heading check fails as it must; intact art frame 0/5 flip false, wreck single frame 0/1 flip false; long axis 89.21 vs 34.65 deg (delta 54.56, tolerance 20; 2005 and 2451 px)
+PASS painted fire mirror overhead: 3 painted flames, 1 drawn mirrored; light the fire layer adds over 8 instants: unmirrored 3837, normal 3825, ratio 0.997 (tolerance 0.04; one instant's ratio 0.985 to 1.004); pixels 5242 and 5278 (1.007)
+PASS stages overhead: body mask 609 px, fire region 1841 px; noise body intact 0.24, burning 6.86, wreck 5.27; noise fire % intact 53.56, burning 27.32, wreck 1.20
+PASS heading overhead h1: intact art frame 1/5 flip false, wreck derived frame 1/5 flip false; long axis 19.98 vs 12.52 deg (delta 7.46, tolerance 20; 609 and 495 px)
+PASS painted fire mirror first: 3 painted flames, 1 drawn mirrored; light the fire layer adds over 8 instants: unmirrored 15888, normal 15905, ratio 1.001 (tolerance 0.04; one instant's ratio 0.987 to 1.020); pixels 18555 and 18727 (1.009)
+PASS stages first: body mask 2134 px, fire region 6290 px; noise body intact 0.00, burning 4.68, wreck 7.66; noise fire % intact 42.53, burning 19.86, wreck 3.74
+PASS heading first h1: intact art frame 1/5 flip false, wreck derived frame 1/5 flip false; long axis 39.20 vs 22.54 deg (delta 16.66, tolerance 20; 2134 and 1638 px)
+PASS regional hurt enemy: seal_golem: hurt vs calm inside the silhouette (5444 px) differs by 46.20 (mean channel, 0 to 255), noise floor calm 2.46, hurt 0.03 (floor taken 2.46): 18.75 x, needs 2 x; flash 0 -> 0.8
+PASS regional opened chest: mill_cellars_chest_o5: open vs closed inside the silhouette (1654 px) differs by 42.98 (mean channel, 0 to 255), noise floor closed 0.10, open 1.00 (floor taken 1.00): 43.06 x, needs 2 x; frame 186:0,16.07703281027104 -> 185:125.1212553495007,0 (the art's open frame), body width x1 -> x1
+PASS regional door open: mill_cellars_door_o7: open vs closed inside the silhouette (5679 px) differs by 20.50 (mean channel, 0 to 255), noise floor closed 0.63, open 0.36 (floor taken 0.63): 32.30 x, needs 2 x; frame 208:0,6.898623279098874 -> 207:211.20400500625783,0 (the art's open frame), body width x1 -> x1
+PASS regional door ajar (stand-in): mill_cellars_door_o7: open vs closed inside the silhouette (8241 px) differs by 18.44 (mean channel, 0 to 255), noise floor closed 0.71, open 0.19 (floor taken 0.71): 25.92 x, needs 2 x; same frame, body width x1 -> x0.3 (drawn stand-in)
+PASS state visuals: 0 failed, 334 s (numbers in /tmp/claude-0/s/041572463619/scratchpad/stateflow-final/state-flow.json)
