@@ -580,10 +580,9 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
     if (guard) return done({ outcome: "unproven", reason: GUARD_UNPROVEN, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
-    // A settled game whose rebuild added nothing fails on its own old faults. One that added something failed with the
-    // addition in it: the creator reads that the test player could not finish it, which is what happened, and the
-    // second attempt is told (the courier chase of round B read as the engine's repair before).
-    if (settled.codes.length && !addedIds(base, written).length) return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST] }, { ladder: "failed" });
+    // A settled game rebuilt to itself before the rewrite (the rebuild gate), so a build that cannot be proved failed
+    // with the request's change in it: the creator reads that the test player could not finish it, which is what
+    // happened, and the second attempt is told (the courier chase of round B read as the engine's repair before).
     if (settled.codes.length) return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: NOT_FINISHED_WITH_IT, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
     return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }

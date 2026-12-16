@@ -83,11 +83,11 @@ describe("a stored open world with a key handed out early, on the section path",
     expect(r.output.bundle).toBeUndefined();
   }, 240_000);
 
-  it("verification that threw: old faults when nothing was added, the test player's failure when something was", async () => {
+  it("verification that threw: the creator reads that the test player could not finish it, with or without an addition", async () => {
     const throws = async () => { throw new PipelineError("We could not make the story playable: the test player could not finish it."); };
     const plain = await renameBramble(stored, throws as never);
-    expect(plain.output.outcome).toBe("unsupported");
-    expect(plain.output.preexisting).toBe(true);
+    expect(plain.output.outcome).toBe("unproven");
+    expect(plain.output.reason).toMatch(/^Our test player could not finish the game with that change in it/);
     // The same game, and the rewrite adds an enemy: the sentence is about the test player, not the engine's repair.
     const s = reviseSetup(stored, "Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), {
       revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }),
