@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_ESCAPE_ALIVE, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -250,6 +250,7 @@ export interface ReverifyOptions {
 /** What a player notices from each simulation version on: one plain line per rule that version switched on. */
 export const SIM_CHANGES: Record<number, string> = {
   [SIM_BOSS_BODY]: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage.",
+  [SIM_ESCAPE_ALIVE]: "Getting knocked out or arrested while losing the law no longer counts as getting away: the step starts again with the stars you had.",
 };
 
 /** The stored spec at the current simulation version, and what changed for a player; the spec as it was when already current. */
