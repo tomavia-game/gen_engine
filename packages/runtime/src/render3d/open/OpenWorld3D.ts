@@ -254,6 +254,7 @@ export class OpenWorld3D {
     });
     if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
     this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
+    this.vehicles.lampsAt = () => this.chunks.values();
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
     this.peds = new Peds3({ spec, lib: o.lib, tex: o.tex, blobs: o.blobs, ground: (x, y) => this.heights.at(x, y) }, this.pedCards);

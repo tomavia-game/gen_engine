@@ -287,15 +287,21 @@ async function main(): Promise<void> {
       frozen = on;
     },
     // The same instant drawn twice with no time passing (dt 0): with the vehicle layer's cards and
-    // without them. Their difference is the vehicle's drawn silhouette, free of smoke and traffic.
+    // without them. Their difference is the vehicle's drawn silhouette, free of smoke and traffic. The
+    // debris round a husk (Vehicles3.showDebris, cards of the same layer) is left out of both: the
+    // heading is the body's, not the pieces' lying round it.
     pair(box: { x: number; y: number; w: number; h: number }) {
       const cards = (veh as unknown as { cards: { group: { visible: boolean } } }).cards.group;
+      const v3 = veh as unknown as { showDebris?: boolean };
+      const had = v3.showDebris;
+      v3.showDebris = false;
       r.frame(state(), [], 1, 0);
       const a = copy(box);
       cards.visible = false;
       r.frame(state(), [], 1, 0);
       const b = copy(box);
       cards.visible = true;
+      v3.showDebris = had;
       return { w: box.w, h: box.h, with: b64(a), without: b64(b) };
     },
     debug: () => veh.debug(FAKE),

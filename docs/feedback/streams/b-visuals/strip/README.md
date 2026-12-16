@@ -1,5 +1,9 @@
 # A car destroyed, frame by frame: day, night, under a lamp, 2D
 
+> Wave 4 changed `wreck-strip.mjs` (any stored bundle, the husk at 30 s as the last frame, the checks of the husk
+> at rest, traffic off, one spot per light; `--husk30` and the 60 s frame are gone). The command lines below are
+> this folder's history; the current ones are in `../wave4/README.md`.
+
 Command (one headless browser; about three minutes per 3D camera and light, half a minute for 2D):
 
 ```bash

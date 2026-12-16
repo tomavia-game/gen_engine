@@ -5,7 +5,7 @@ import { damageVehicle } from "@gen/sim/open/vehicles/index";
 import { ROAD_Y, cityVehicleSpec, rideAt, vehicleGame } from "@gen/sim/open/vehicles/testkit";
 import { BlastClaims, vehLook } from "../../render2d/open/wreck2d";
 import { vehEvent, type VehSink } from "../../render2d/open/vehfx";
-import { bakeAhead, burns, burntHold, mountDown, smoulder, stageOf } from "./wreckPlan";
+import { HUSK_RIM, NIGHT_READ, WRECK_DEBRIS, bakeAhead, burns, burntHold, debrisLayout, groundLight, huskTint, lampLight, mountDown, rimStrength, rimTint, smoulder, stageOf } from "./wreckPlan";
 import { Flag } from "@gen/spec";
 import { FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S, emitOnTime, fullFxSet, smokeTint, stageDepth, stageFx, vehicleStage, wreckArt, type SlotLayout } from "./wreckPlan";
 import { SCORCH_AGE_FADE_S, SCORCH_CAP, SCORCH_FADE_S, SCORCH_HOLD_S, ScorchPool } from "./decals";
@@ -340,5 +340,65 @@ describe("the burnt body held across frames (review 5 f8)", () => {
   it("asks for the char bake from the smoking stage on, never for a mount", () => {
     expect(["intact", "dented", "smoking", "burning", "wreck"].map((s) => bakeAhead("car", s as never))).toEqual([false, false, true, true, true]);
     expect(bakeAhead("mount", "smoking")).toBe(false);
+  });
+});
+
+describe("the husk at rest: night rim and debris", () => {
+  it("draws the rim as strongly as the ground under the husk is dark: none by day or under a lamp, whole on a dark street", () => {
+    expect(rimStrength(groundLight(0, 0))).toBe(0);
+    expect(rimStrength(groundLight(0, 1))).toBe(0);
+    expect(rimStrength(groundLight(1, 0))).toBe(1);
+    expect(rimStrength(groundLight(1, 1))).toBe(0);
+    // Darker ground, stronger rim, all the way.
+    let prev = -1;
+    for (let lamp = 1; lamp >= 0; lamp -= 0.1) {
+      const s = rimStrength(groundLight(1, lamp));
+      expect(s).toBeGreaterThanOrEqual(prev);
+      prev = s;
+    }
+    // Dusk (half night): no rim yet; deeper into the night, part of one.
+    expect(rimStrength(groundLight(0.5, 0))).toBe(0);
+    expect(rimStrength(groundLight(0.7, 0))).toBeGreaterThan(0);
+    expect(rimStrength(groundLight(0.7, 0))).toBeLessThan(1);
+    expect(rimTint(0)).toBe(HUSK_RIM.base);
+    expect(rimTint(1)).toBe(HUSK_RIM.gain);
+  });
+
+  it("reads the lamps' light at a point from the loaded chunks, scaled by how far the lamps are on", () => {
+    const chunks = [{ lamps: [{ x: 10, y: 10, r: 4 }] }, { lamps: [{ x: 30, y: 10, r: 4 }] }];
+    expect(lampLight(chunks, 10, 10, 1)).toBe(1);
+    expect(lampLight(chunks, 12.5, 10, 1)).toBeCloseTo(0.5, 5);
+    expect(lampLight(chunks, 20, 10, 1)).toBe(0);
+    expect(lampLight(chunks, 10, 10, 0)).toBe(0);
+    expect(lampLight([], 10, 10, 1)).toBe(0);
+  });
+
+  it("lays the debris from the vehicle id alone, inside the scorch and clear of the body", () => {
+    const L = 1.9, W = 1.0, R = Math.max(L, W) * 0.6;
+    const a = debrisLayout(7, L, W), b = debrisLayout(7, L, W), c = debrisLayout(8, L, W);
+    expect(a).toEqual(b);
+    expect(c).not.toEqual(a);
+    expect(a).toHaveLength(WRECK_DEBRIS.pieces);
+    for (const d of a) {
+      expect(Math.abs(d.along)).toBeLessThanOrEqual(R + 1e-9);
+      expect(Math.abs(d.across)).toBeLessThanOrEqual(R + 1e-9);
+      // Outside the body's footprint (half length by half width).
+      expect(Math.abs(d.along) > L / 2 || Math.abs(d.across) > W / 2).toBe(true);
+      expect(d.size).toBeGreaterThanOrEqual(WRECK_DEBRIS.min);
+      expect(d.size).toBeLessThanOrEqual(WRECK_DEBRIS.max);
+      // A piece of the side view's middle: never its ends or its wheel band.
+      expect(d.u).toBeGreaterThanOrEqual(0.2);
+      expect(d.u + d.du).toBeLessThanOrEqual(0.9);
+      expect(d.v + d.dv).toBeLessThanOrEqual(0.8);
+    }
+  });
+
+  it("lifts a husk by night to the given lift once its fresh embers die, never by day", () => {
+    expect(huskTint(1, 30)).toBeCloseTo(NIGHT_READ.huskLift);
+    expect(huskTint(1, 30, 3)).toBeCloseTo(3);
+    expect(huskTint(0, 30)).toBe(1);
+    expect(huskTint(1, 0)).toBe(1);
+    // A derived husk's darker bare metal takes more lift by night than painted wreck art.
+    expect(NIGHT_READ.huskLiftDerived).toBeGreaterThan(NIGHT_READ.huskLift);
   });
 });

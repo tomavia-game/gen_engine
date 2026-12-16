@@ -1,30 +1,42 @@
-// One strip per camera and light of a car destroyed by the real sim on the real 3D renderer
-// (docs/feedback/streams/b-visuals/strip/README.md): whole, dented, smoking, burning, the blast, the husk
-// just after and the husk one minute later, with a caption under each, as one WebP; plus pixel checks.
+// One strip per game, camera and light of a car destroyed by the real sim on the real renderer
+// (docs/feedback/streams/b-visuals/wave4/README.md): whole, dented, smoking, burning, the blast, the husk 1.5 s
+// after and the husk 30 s after (at rest, its fresh fire out), with a caption under each, as one WebP; plus pixel
+// checks. No model or image calls, no network: a stored bundle, the repo's library served locally.
 //
-// Heat Run's published bundle (scripts/fixtures/heat-run.bundle.json) with the library's painted fire and
-// smoke (fx:fire, fx:smoke, as state-flow.mjs --fire-art), the harness dev/strip.ts: the car is spawned into
-// the sim and damaged there; the blast frame is the frame on which the sim fires the car's `destruct`
-// "wreck" event (the sim stepped one frame at a time, never a clock), plus the next three frames, the
-// brightest kept; "one minute later" is 3600 sim ticks after the blast. No model or image calls.
+//   scripts/heavy.sh --browser node packages/runtime/scripts/wreck-strip.mjs [--bundle PATH] [--game NAME]
+//     [--veh ID] [--cameras overhead,chase,first] [--light day,night] [--out DIR] [--tag after|before] [--no-strip]
+//   --bundle PATH  a stored bundle ({ spec, assets }) of an open world (default: Heat Run's published bundle,
+//                  scripts/fixtures/heat-run.bundle.json); its assets are served from the repo's library/
+//   --game NAME    the file-name label (default: the bundle's title in lower case, dashes for spaces)
+//   --veh ID       the game's vehicle (default: the start vehicle when it is a car, else the first car)
+//   --traffic      keep the game's ambient traffic (off by default in the harness's copy: passing cars hid and shoved
+//                  the husk); the vehicle under test is spawned by the harness either way
+//   --fire-art     add the library's painted fire and smoke (fx:fire, fx:smoke) when the bundle has none (as
+//                  state-flow.mjs --fire-art); off by default, so a bundle is drawn as it was published
+//   --light        day (13:00), night (01:00, the least lit clear spot near the player), lamp (01:00, under a
+//                  street lamp, the car's whole body clear of the post and other solids)
+//   --at X,Y       the car's spot for every light of this run (default: the first camera's run picks it per light)
+//   --merge        keep the runs of an earlier numbers file of the same name that this run does not redo
+//   --lamp-old     the lamp spot as picked before wave 4 (the pool's middle), kept to show why that husk moved
+//   --sheet        only compose husk_before_after.webp from crops already saved (no browser): rows overhead night,
+//                  chase night, first person night, overhead day; columns whole car, husk 30 s before, after
+//                  (`--before TAG` and `--after TAG` name the crops' tags, `--game` the game)
+//   Every run saves 3x crops round the car where the sim has it: crops/whole_<game>_<key>_<tag>_crop3x.webp and
+//   crops/husk30_<game>_<key>_<tag>_crop3x.webp, and every number in <game>-<tag>.json (`--json NAME` to rename).
 //
-//   scripts/heavy.sh --browser node packages/runtime/scripts/wreck-strip.mjs [--out DIR] [--cameras overhead,chase,first]
-//     [--light day,night,lamp] [--veh street_sedan] [--tag before|after] [--no-strip]
-//   --out DIR   strips and numbers (default docs/feedback/streams/b-visuals/strip)   --json NAME   the numbers file (default strip-<tag>.json)
-//   --husk30    also save the single frame 30 s after the blast as husk30_<camera>_<light>.webp (the capture size)
-//               and a 3x crop around the car (_crop3x), and print what is at the car then (the README's lamp case)
-//   camera "2d": the 2D fallback renderer (dev/strip.ts r2d=1); its silhouettes are the frame against the ground
-//   before the car was spawned, so the husk's also holds its scorch mark (the share check is weaker there)
-//
-// Checks (PASS or FAIL lines; exit 1 when any fails), per camera and light:
-//   sequence    every adjacent pair of frames differs, in the body mask (mean colour difference) or in the
-//               region above it (smoke and fire), by more than NOISE_MARGIN times the larger noise floor
-//               of the two (two captures of one state, the world frozen)
-//   blast       the brightest blast frame's crop is brighter than burning by FLASH_MIN luminance
-//   husk        the husk differs from the whole car in the body mask (over the noise margin), and its
-//               silhouette (drawn with and without the vehicle layer) keeps HUSK_AREA of the whole car's
-//               area and its long axis within AXIS_TOL_DEG
-// Readability numbers (printed and in strip-<tag>.json): smoke and husk contrast against the ground.
+// Checks (PASS or FAIL lines; exit 1 when any fails), per camera and light; every noise floor is the same
+// measure between two captures of one state (the world frozen, the renderer's effects running on):
+//   sequence    each adjacent pair of the seven frames differs, in the car's mask (mean colour difference) or in
+//               the region above it (smoke and fire), by more than NOISE_MARGIN times the larger noise floor
+//   blast       the frame of the tick on which the sim fires the car's destruct "wreck" is brighter than burning
+//               by FLASH_MIN luminance (the flow's margin)
+//   husk 30 s stays     the sim has the husk within STAY_TILES of the blast point (fails loudly with its moves)
+//   husk 30 s outline   (3D) the husk's outline: luminance in a 2 px band just inside its silhouette against a
+//               2 px band just outside, at least EDGE_MIN and over NOISE_MARGIN times its noise
+//   husk 30 s not parked (3D) inside the husk's silhouette, the husk against the same car whole at the same spot
+//               and light: mean luminance difference at least PARKED_MIN and over NOISE_MARGIN times its noise
+//   husk 30 s axis      (3D) the husk silhouette's long axis within AXIS_TOL_DEG of the whole car's
+//   camera "2d": the 2D fallback renderer (dev/strip.ts r2d=1): the sequence and blast checks only.
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -33,11 +45,10 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 import { serve } from "./serve.mjs";
-import { axisDeltaDeg, bytes, clipMask, diffMask, luminance, maskBox, meanAbsDiffIn, principalAxis, smokeRegion } from "./pixels.mjs";
-import { contrastIn, ringAround, lumaQuantileDiff } from "./strip-metrics.mjs";
+import { axisDeltaDeg, bytes, diffMask, luminance, maskBox, meanAbsDiffIn, principalAxis, smokeRegion } from "./pixels.mjs";
+import { diffInside, edgeContrast, solidShape } from "./strip-metrics.mjs";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(root, "../..");
 const sharp = require(join(repo, "node_modules/.pnpm/node_modules/sharp"));
@@ -45,19 +56,29 @@ const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : def;
 };
-const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/strip"));
-const cameras = arg("cameras", "overhead,chase").split(",");
-const lights = arg("light", "day,night,lamp").split(",");
-const veh = arg("veh", "street_sedan");
+const has = (name) => process.argv.includes(`--${name}`);
+const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/wave4"));
+const cropDir = join(out, "crops");
+const cameras = arg("cameras", "chase,overhead,first").split(",");
+const lights = arg("light", "day,night").split(",");
 const tag = arg("tag", "after");
 const W = 640, H = 360;
 const NOISE_MARGIN = 2;
 const FLASH_MIN = 25; // as state-flow.mjs
 const MASK_THR = 40; // as state-flow.mjs
-const HUSK_AREA = 0.5; // the husk's silhouette keeps at least half the whole car's pixels
 const AXIS_TOL_DEG = 20; // as state-flow.mjs
+const STAY_TILES = 1;
+/**
+ * The husk at rest, from the daylight values of the wave 4 runs (wave4/README.md, "Checks and bounds"): by day the
+ * whole car's own outline in Heat Run is 22.7 to 31.6, and EDGE_MIN is a little under half the weakest; by day the
+ * husk differs from the whole car by 36 to 45 luminance inside its silhouette, and PARKED_MIN is a little over half
+ * the weakest. Noise floors were at most about 2 (one smoke-crossed outline 9.6).
+ */
+const EDGE_MIN = 10;
+const PARKED_MIN = 20;
 const HOURS = { day: 13, night: 1, lamp: 1 };
-const SPOT = { day: "any", night: "dark", lamp: "lamp" };
+const SPOT = { day: "any", night: "dark", lamp: has("lamp-old") ? "lampold" : "lamp" };
+const LIGHT_NAME = { day: "day 13:00", night: "night 01:00, away from lamps", lamp: "night 01:00, under a street lamp" };
 const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
 const t0 = Date.now();
 
@@ -67,19 +88,81 @@ const result = (ok, step, detail) => {
   console.log(`${ok ? "PASS" : "FAIL"} ${step}: ${detail}`);
 };
 const f1 = (n) => n.toFixed(1);
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
-await mkdir(join(root, "dev/dist/wreck"), { recursive: true });
-await mkdir(out, { recursive: true });
-const bundle = JSON.parse(readFileSync(join(root, "scripts/fixtures/heat-run.bundle.json"), "utf8"));
-bundle.assets.base = "/library/";
-const lib = JSON.parse(readFileSync(join(repo, "library/manifest.json"), "utf8"));
-for (const [slot, id] of [["fx:fire", "fx_fire_loop"], ["fx:smoke", "fx_smoke_seq"]]) {
-  const a = lib.assets.find((x) => x.id === id);
-  if (!a) throw new Error(`${id} is not in the library`);
-  bundle.assets.assets[id] = a;
-  bundle.assets.slots[slot] = { asset: id };
+const bundlePath = arg("bundle", join(root, "scripts/fixtures/heat-run.bundle.json"));
+const bundle = JSON.parse(readFileSync(bundlePath, "utf8"));
+const title = bundle.spec.meta.title;
+const game = arg("game", title.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+
+await mkdir(cropDir, { recursive: true });
+if (has("sheet")) {
+  await sheet();
+  process.exit(0);
 }
-await writeFile(join(root, "dev/dist/wreck/heat_run_strip.json"), JSON.stringify(bundle));
+
+/** The contact sheet of the husk at rest: whole car, husk 30 s before, husk 30 s after, one row per camera and light. */
+async function sheet() {
+  const before = arg("before", "before"), after = arg("after", "after");
+  const rows = [["overhead_night", "overhead, night, away from lamps"], ["chase_night", "chase, night, away from lamps"], ["first_night", "first person, night, away from lamps"], ["overhead_day", "overhead, day 13:00"]];
+  const cols = [["whole", after, "whole car"], ["husk30", before, "husk 30 s, before"], ["husk30", after, "husk 30 s, after"]];
+  const S = 240, CAP = 18, HEAD = 22, GAP = 4;
+  const comps = [];
+  for (const [r, [key]] of rows.entries())
+    for (const [c, [name, t]] of cols.entries()) {
+      const f = join(cropDir, `${name}_${game}_${key}_${t}_crop3x.webp`);
+      try {
+        comps.push({ input: await sharp(readFileSync(f)).resize(S, S, { kernel: "nearest" }).png().toBuffer(), left: c * (S + GAP), top: HEAD + r * (S + CAP + GAP) + CAP });
+      } catch {
+        console.log(`   no ${f}`);
+      }
+    }
+  const Wd = cols.length * (S + GAP), Hd = HEAD + rows.length * (S + CAP + GAP);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Hd}"><rect width="100%" height="100%" fill="#111"/>
+<text x="4" y="15" font-family="DejaVu Sans" font-size="11" fill="#ddd">${esc(`${title}, ${arg("veh", "")} at rest; columns: ${cols.map((c) => c[2]).join(" | ")}`)}</text>
+${rows.map(([, label], r) => `<text x="4" y="${HEAD + r * (S + CAP + GAP) + 13}" font-family="DejaVu Sans" font-size="11" fill="#fff">${esc(label)}</text>`).join(" ")}
+</svg>`;
+  const file = join(out, arg("sheet-name", "husk_before_after.webp"));
+  await sharp(Buffer.from(svg)).composite(comps).webp({ quality: 80 }).toFile(file);
+  console.log(`   wrote ${file}`);
+}
+
+// The game's vehicle: the start vehicle when it is a car, else the first car.
+const vehs = bundle.spec.vehicles ?? [];
+const carLike = (k) => k === "car" || k === "fast_car" || k === "heavy";
+const start = vehs.find((v) => v.id === bundle.spec.open?.startVehicle);
+const veh = arg("veh", start && carLike(start.kind) ? start.id : vehs.find((v) => v.kind === "car")?.id);
+const vdef = vehs.find((v) => v.id === veh);
+if (!vdef) throw new Error(`${game} has no vehicle ${veh}`);
+const vRole = veh === bundle.spec.open?.startVehicle ? "the start vehicle" : (vdef.traffic ?? 0) > 0 ? "a traffic car" : "a vehicle of the game";
+// Where its burnt body comes from (wreckPlan.wreckArt): its own or its class's directional wreck art, else derived.
+const slots = bundle.assets.slots;
+const dirArt = (key) => {
+  const a = slots[key] && bundle.assets.assets[slots[key].asset];
+  return a?.frames && "dir" in a.frames ? slots[key].asset : null;
+};
+const cls = vdef.kind === "heavy" ? ["heavy", "truck"] : vdef.kind === "bike" ? ["bike"] : ["car"];
+const wreckFrom = dirArt(`vehicle:${veh}#wreck`) ? `its own wreck art (${dirArt(`vehicle:${veh}#wreck`)})` : cls.map((c) => dirArt(`vehicle:_wreck_${c}`)).find(Boolean) ? `class wreck art ${cls.map((c) => dirArt(`vehicle:_wreck_${c}`)).find(Boolean)}` : "derived from its own art";
+const carried = { fire: !!slots["fx:fire"], smoke: !!slots["fx:smoke"], explosion: !!slots["fx:explosion"], scorch: !!slots["fx:scorch"], debris: !!slots["fx:debris_metal"], wreck: Object.keys(slots).filter((k) => k.includes("#wreck") || k.startsWith("vehicle:_wreck")).map((k) => `${k}=${slots[k].asset}`) };
+console.log(`   ${title}: vehicle ${veh} (${vdef.kind}, ${vRole}, art ${slots[`vehicle:${veh}`]?.asset}); burnt body: ${wreckFrom}; carries ${JSON.stringify(carried)}`);
+
+bundle.assets.base = "/library/";
+// No ambient traffic in the harness's copy unless `--traffic`: passing cars drove into the box, hid the husk at 30 s
+// and shoved it (README "Why the husk moved"). The car under test is still the game's own, spawned by the harness.
+const trafficOff = !has("traffic");
+if (trafficOff) for (const v of bundle.spec.vehicles ?? []) v.traffic = 0;
+if (has("fire-art")) {
+  const lib = JSON.parse(readFileSync(join(repo, "library/manifest.json"), "utf8"));
+  for (const [slot, id] of [["fx:fire", "fx_fire_loop"], ["fx:smoke", "fx_smoke_seq"]]) {
+    if (slots[slot]) continue;
+    const a = lib.assets.find((x) => x.id === id);
+    if (!a) throw new Error(`${id} is not in the library`);
+    bundle.assets.assets[id] = a;
+    slots[slot] = { asset: id };
+  }
+}
+await mkdir(join(root, "dev/dist/wreck"), { recursive: true });
+await writeFile(join(root, `dev/dist/wreck/${game}_strip.json`), JSON.stringify(bundle));
 await build({
   entryPoints: { strip: join(root, "dev/strip.ts") },
   outdir: join(root, "dev/dist"),
@@ -92,10 +175,11 @@ await build({
   logLevel: "warning",
 });
 
+const { chromium } = require("playwright");
 const server = await serve(0);
 const port = server.address().port;
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const numbers = { commit, veh, tag, runs: {} };
+const numbers = { commit, game, title, bundle: bundlePath.replace(repo + "/", ""), veh, kind: vdef.kind, role: vRole, art: slots[`vehicle:${veh}`]?.asset, wreckFrom, carried, fireArtAdded: has("fire-art"), trafficOff, tag, bounds: { NOISE_MARGIN, FLASH_MIN, EDGE_MIN, PARKED_MIN, AXIS_TOL_DEG, STAY_TILES }, runs: {} };
 
 /** A sub-image { x, y, w, h } of a whole-canvas image. */
 function crop(img, b) {
@@ -109,45 +193,30 @@ async function webp(img, file, box = null, k = 1) {
   const d = bytes(img);
   let p = sharp(Buffer.from(d.buffer, d.byteOffset, d.byteLength), { raw: { width: img.w, height: img.h, channels: 4 } }).removeAlpha();
   if (box) p = sharp(await p.extract({ left: box.x, top: box.y, width: box.w, height: box.h }).png().toBuffer()).resize(box.w * k, box.h * k, { kernel: "nearest" });
-  await p.webp({ quality: 80 }).toFile(file);
-}
-
-/** The husk 30 s after the blast as pictures, and what is at the car then. */
-async function saveHusk30(key, img, pair, s0, s1, near, info) {
-  const side = Math.round(Math.max(48, s0.half * 2.6));
-  const box = { x: Math.max(0, Math.min(W - side, Math.round(s1.x - side / 2))), y: Math.max(0, Math.min(H - side, Math.round(s1.y - side * 0.6))), w: side, h: side };
-  const base = join(out, `husk30_${key}`);
-  await webp(img, `${base}.webp`);
-  await webp(img, `${base}_crop3x.webp`, box, 3);
-  const diag = arg("diag", "");
-  if (diag) {
-    await mkdir(diag, { recursive: true });
-    if (pair?.without) await webp(pair.without, join(diag, `husk30_${key}_novehicles_crop3x.webp`), box, 3);
-    if (pair?.with) await webp(pair.with, join(diag, `husk30_${key}_pairwith_crop3x.webp`), box, 3);
-  }
-  // How much of the box the vehicle layer changes at all, at three thresholds (the strip's mask uses 40).
-  const counts = pair?.without ? [40, 20, 10].map((t) => diffMask(crop(pair.with, box), crop(pair.without, box), t).filter(Boolean).length) : null;
-  console.log(`   ${key} husk30: car on screen at (${f1(s1.x)}, ${f1(s1.y)}), at the spawn it was (${f1(s0.x)}, ${f1(s0.y)}); vehicle-layer pixels in the crop box over 40/20/10: ${counts?.join("/") ?? "n/a"}; in sim ${info.inSim}, alive ${info.alive}, light ${info.light}; near ${JSON.stringify(near)}`);
-  numbers.husk30 ??= {};
-  numbers.husk30[key] = { screenAtSpawn: { x: +f1(s0.x), y: +f1(s0.y) }, screenAt30: { x: +f1(s1.x), y: +f1(s1.y) }, box, layerPixels: counts, info, near };
+  await p.webp({ quality: 82 }).toFile(file);
 }
 
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on("pageerror", (e) => console.log("   [page]", (e.stack || e.message).slice(0, 300)));
   const E = (fn, a) => page.evaluate(fn, a);
+  // One spot per light: the first camera's run picks it, the others spawn the car there too (dev/strip.ts `at`).
+  const spotOf = {};
+  // `--at x,y`: the spot for every light of this run (to re-run one camera at the spot the others used).
+  if (arg("at", "")) for (const l of lights) spotOf[l] = arg("at", "");
   for (const light of lights)
     for (const cam of cameras) {
       const tc = Date.now();
       const key = `${cam}_${light}`;
       const r2d = cam === "2d";
-      await page.goto(`http://localhost:${port}/strip.html?bundle=dist/wreck/heat_run_strip.json&camera=${r2d ? "overhead" : cam}&quality=low&veh=${veh}&hour=${HOURS[light]}&spot=${r2d ? "any" : SPOT[light]}${r2d ? "&r2d=1" : ""}`);
+      await page.goto(`http://localhost:${port}/strip.html?bundle=dist/wreck/${game}_strip.json&camera=${r2d ? "overhead" : cam}&quality=low&veh=${veh}&hour=${HOURS[light]}&spot=${r2d ? "any" : SPOT[light]}${r2d ? "&r2d=1" : spotOf[light] ? `&at=${spotOf[light]}` : ""}`);
       await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 600000 });
       const err = await E(() => window.__error);
       if (err) throw new Error(err);
       await E(() => window.__strip.freeze(true));
       await E(() => window.__strip.run(60));
       const info0 = await E(() => window.__strip.info());
+      if (!r2d) spotOf[light] ??= `${info0.at.x.toFixed(3)},${info0.at.y.toFixed(3)}`;
       const s = await E(() => window.__strip.screen());
       const half = Math.ceil(s.half * 1.25 + 6);
       // The measuring box (state-flow's) and the strip's frame: wider, with room above for the smoke.
@@ -167,8 +236,7 @@ try {
       // The car's silhouette: the same instant drawn with and without the vehicle layer (3D); in 2D the frame
       // against the canvas before the car was spawned (the world frozen since), which also counts scorch and smoke.
       const ground2d = r2d ? await E(() => window.__strip.ground()) : null;
-      const pairOf = async (img) => (r2d ? { with: img, without: ground2d } : await E(() => window.__strip.pair()));
-      const pairWhole = await pairOf(F.whole[0]);
+      const pairWhole = r2d ? { with: F.whole[0], without: ground2d } : await E(() => window.__strip.pair());
       const ev = {};
       ev.dented = await E(() => window.__strip.hit("dented"));
       await E(() => window.__strip.run(120));
@@ -179,36 +247,24 @@ try {
       ev.burning = await E(() => window.__strip.hit("burning"));
       await E(() => window.__strip.run(60)); // frozen: the fuse holds, the fire builds
       F.burning = await two(30);
+      // The blast: the canvas of the very tick on which the sim fires the car's destruct "wreck" (and three after, measured).
       const blast = await E(() => window.__strip.blast(900, 3));
       if (!blast) throw new Error(`${key}: the sim fired no destruct "wreck" in 900 frames`);
       const mbox = clampBox(s.x - half, s.y - half * 1.6, half * 2, Math.round(half * 2.4));
       const lum = blast.shots.map((im) => luminance(crop(im, mbox)));
-      const pick = lum.indexOf(Math.max(...lum));
-      F.blast = [blast.shots[pick], blast.shots[pick]];
-      // The husk 1.5 s after the blast, then 60 s after it (sim ticks; the renderer drawn every 4).
+      F.blast = [blast.shots[0], blast.shots[0]];
+      // The husk 1.5 s after the blast, then 30 s after it (sim ticks: 3 in the blast capture, 90, then 1707, drawn every 4).
       const gone1 = await E(() => window.__strip.advance(90, 1));
       F.husk = await two(30);
-      const pairHusk = await pairOf(F.husk[0]);
-      // 30 s after: measured (not in the strip), the husk smouldering after its fresh fire; then 60 s.
-      // Frozen captures do not advance the sim: the blast frame and the 3 after it, then 90, 1707 and 1800 ticks.
-      const gone15 = await E(() => window.__strip.advance(1800 - 93, 4));
+      const gone2 = await E(() => window.__strip.advance(1800 - 93, 4));
       F.husk30 = await two(30);
-      const pairHusk30 = await pairOf(F.husk30[0]);
-      if (process.argv.includes("--husk30")) await saveHusk30(key, F.husk30[0], pairHusk30, s, await E(() => window.__strip.screen()), await E(() => window.__strip.near()), await E(() => window.__strip.info()));
-      const gone30 = await E(() => window.__strip.advance(1800, 4));
-      const gone2 = [...gone15.map((e) => ({ ...e })), ...gone30.map((e) => ({ ...e, s: e.s + (1800 - 93) / 60 }))];
-      F.minute = await two(30);
-      const pairMinute = await pairOf(F.minute[0]);
       const info1 = await E(() => window.__strip.info());
-      // The sim takes a husk away (destruct "gone") after VEHICLE.wreckLinger out of sight, or wreckLingerMax anyway.
-      const goneEv = gone2.find((e) => e.stage === "gone");
-      const goneAt = goneEv ? Math.round(1.5 + goneEv.s) : null;
 
-      // Masks and regions inside the tile.
+      // Masks and regions inside the tile (the spawn spot).
       const C = (im) => crop(im, tile);
       const body = diffMask(C(pairWhole.with), C(pairWhole.without), MASK_THR);
       const above = smokeRegion(body, tile.w, 1.5);
-      const order = ["whole", "dented", "smoking", "burning", "blast", "husk", "minute"];
+      const order = ["whole", "dented", "smoking", "burning", "blast", "husk", "husk30"];
       const noiseB = {}, noiseA = {};
       for (const k of order) {
         noiseB[k] = meanAbsDiffIn(C(F[k][0]), C(F[k][1]), body);
@@ -221,62 +277,71 @@ try {
         const nb = Math.max(0.05, noiseB[a], noiseB[b]), na = Math.max(0.05, noiseA[a], noiseA[b]);
         seq.push({ pair: `${a}/${b}`, body: +f1(db), bodyX: +(db / nb).toFixed(2), above: +f1(da), aboveX: +(da / na).toFixed(2), ok: db > NOISE_MARGIN * nb || da > NOISE_MARGIN * na });
       }
-      result(seq.every((p) => p.ok), `sequence ${key}`, seq.map((p) => `${p.pair} body ${p.body} (${p.bodyX}x) above ${p.above} (${p.aboveX}x)${p.ok ? "" : " LOW"}`).join("; "));
+      result(seq.every((p) => p.ok), `sequence ${game} ${key}`, seq.map((p) => `${p.pair} body ${p.body} (${p.bodyX}x) above ${p.above} (${p.aboveX}x)${p.ok ? "" : " LOW"}`).join("; "));
       const burnL = luminance(crop(F.burning[0], mbox));
-      result(lum[pick] - burnL >= FLASH_MIN, `blast ${key}`,
-        `sim fired destruct "wreck" (explosion event ${blast.explosion ? "with it" : "MISSING"}) on stepped frame ${blast.frame} (tick ${blast.tick}); luminance on that frame and the next three ${lum.map(f1).join(" ")}, kept frame +${pick}; burning ${f1(burnL)} (+${f1(lum[pick] - burnL)}, at least ${FLASH_MIN})`);
-      const hb = meanAbsDiffIn(C(F.whole[0]), C(F.husk[0]), body), hn = Math.max(0.05, noiseB.whole, noiseB.husk);
-      const bb = maskBox(body, tile.w) ?? { x: 0, y: 0, w: tile.w, h: tile.h };
-      const huskMask = clipMask(diffMask(C(pairHusk.with), C(pairHusk.without), MASK_THR), tile.w, bb);
-      const aW = principalAxis(body, tile.w), aH = principalAxis(huskMask, tile.w);
-      const share = aH.n / Math.max(1, aW.n), dAx = axisDeltaDeg(aW.angle, aH.angle);
-      // In 2D the silhouette is the frame against the ground before the spawn, so it also holds the scorch mark and
-      // any car that drove into the box: the share and axis are printed there, not checked.
-      result(hb > NOISE_MARGIN * hn && (r2d || (share >= HUSK_AREA && dAx <= AXIS_TOL_DEG)), `husk ${key}`,
-        `body differs from the whole car by ${f1(hb)} (${f1(hb / hn)}x noise);${r2d ? " (2D: silhouette printed, not checked)" : ""} silhouette ${aH.n} px against ${aW.n} (${(share * 100).toFixed(0)}%, at least ${HUSK_AREA * 100}%), long axis ${f1((aW.angle * 180) / Math.PI)} vs ${f1((aH.angle * 180) / Math.PI)} deg (delta ${f1(dAx)}, tolerance ${AXIS_TOL_DEG})`);
+      result(lum[0] - burnL >= FLASH_MIN, `blast ${game} ${key}`,
+        `sim fired destruct "wreck" (explosion event ${blast.explosion ? "with it" : "MISSING"}) on stepped frame ${blast.frame} (tick ${blast.tick}); luminance on that frame ${f1(lum[0])} (the next three ${lum.slice(1).map(f1).join(" ")}); burning ${f1(burnL)} (+${f1(lum[0] - burnL)}, at least ${FLASH_MIN})`);
 
-      // Readability: luminance contrast (0 to 255).
-      const ring = (m) => ringAround(m, tile.w, tile.h, 0.35);
-      const cWhole = contrastIn(C(pairWhole.with), body, ring(body));
-      const cHusk = contrastIn(C(pairHusk.with), huskMask, ring(huskMask));
-      const minuteMask = clipMask(diffMask(C(pairMinute.with), C(pairMinute.without), MASK_THR), tile.w, bb);
-      const husk30Mask = clipMask(diffMask(C(pairHusk30.with), C(pairHusk30.without), MASK_THR), tile.w, bb);
-      const cHusk30 = husk30Mask.some((v) => v) ? contrastIn(C(pairHusk30.with), husk30Mask, ring(husk30Mask)) : null;
-      const cMinute = minuteMask.some((v) => v) ? contrastIn(C(pairMinute.with), minuteMask, ring(minuteMask)) : null;
-      // Smoke: the column above the car against the same pixels with no smoke (the whole car's frame).
-      const smoke = (k) => lumaQuantileDiff(C(F[k][0]), C(F.whole[0]), above);
-      const readability = {
-        wholeBody: cWhole, huskBody: cHusk, husk30Body: cHusk30, minuteBody: cMinute,
-        smokeDented: smoke("dented"), smokeSmoking: smoke("smoking"), smokeBurning: smoke("burning"), smokeHusk: smoke("husk"), smokeHusk30: smoke("husk30"), smokeMinute: smoke("minute"),
-        noiseAbove: { whole: +f1(lumaQuantileDiff(C(F.whole[0]), C(F.whole[1]), above).mean), smoking: +f1(lumaQuantileDiff(C(F.smoking[0]), C(F.smoking[1]), above).mean) },
-      };
-      console.log(`   ${key} readability: whole body ${JSON.stringify(cWhole)}; husk body ${JSON.stringify(cHusk)}; husk 30 s ${JSON.stringify(cHusk30)} smoke ${JSON.stringify(readability.smokeHusk30)}; minute ${JSON.stringify(cMinute)}; smoke smoking ${JSON.stringify(readability.smokeSmoking)}, burning ${JSON.stringify(readability.smokeBurning)}, husk ${JSON.stringify(readability.smokeHusk)}, minute ${JSON.stringify(readability.smokeMinute)}; noise above ${JSON.stringify(readability.noiseAbove)}`);
+      // The husk at rest, 30 s after the blast: measured where the sim has it now.
+      const where = await E(() => window.__strip.where());
+      const stays = where.d !== null && where.d <= STAY_TILES;
+      result(stays, `husk 30 s stays ${game} ${key}`, `the sim has the husk ${where.d} tiles from the blast point (at most ${STAY_TILES})${stays ? "" : `; moves: ${JSON.stringify(where.moves.slice(0, 8))}`}`);
+      const sNow = await E(() => window.__strip.screen());
+      const rest = { where: { d: where.d, at: { x: +where.x.toFixed(2), y: +where.y.toFixed(2) }, spawn: where.spawn, blast: where.blast, moves: where.moves.slice(0, 20), lampPost: where.lampPost ?? null, solidAtSpawn: where.solidAtSpawn ?? null }, screen: { x: +f1(sNow.x), y: +f1(sNow.y) } };
+      // Crops round the husk where it is now, and the whole car in the same box (the contact sheet's columns).
+      const side = Math.round(Math.max(48, sNow.half * 2.6));
+      const cb = { x: Math.max(0, Math.min(W - side, Math.round(sNow.x - side / 2))), y: Math.max(0, Math.min(H - side, Math.round(sNow.y - side * 0.6))), w: side, h: side };
+      await webp(F.husk30[0], join(cropDir, `husk30_${game}_${key}_${tag}_crop3x.webp`), cb, 3);
+      await webp(F.whole[0], join(cropDir, `whole_${game}_${key}_${tag}_crop3x.webp`), cb, 3);
+      if (!r2d) {
+        // A box round where the husk is drawn now; its body's silhouette (debris hidden, the pixels the vehicle layer
+        // changes, one solid shape) and the whole car's in the same box.
+        const box = clampBox(sNow.x - half * 1.6, sNow.y - half * 2.6, tile.w, tile.h);
+        const Cb = (im) => crop(im, box);
+        const bodyNow = await E(() => window.__strip.body());
+        // The part nearest where the sim has the husk (another vehicle may stand in the box by then); the whole car's
+        // nearest where it was spawned.
+        const mask = solidShape(diffMask(Cb(bodyNow.with), Cb(bodyNow.without), 12), box.w, box.h, { x: sNow.x - box.x, y: sNow.y - box.y, r: sNow.half * 0.5 });
+        const wholeMask = solidShape(diffMask(Cb(pairWhole.with), Cb(pairWhole.without), 12), box.w, box.h, { x: s.x - box.x, y: s.y - box.y, r: s.half * 0.5 });
+        const edge = edgeContrast(Cb(F.husk30[0]), mask, box.w, box.h, 2), edge2 = edgeContrast(Cb(F.husk30[1]), mask, box.w, box.h, 2);
+        const edgeNoise = Math.abs(edge.contrast - edge2.contrast);
+        const edgeWhole = edgeContrast(Cb(F.whole[0]), wholeMask, box.w, box.h, 2);
+        const parked = diffInside(Cb(F.whole[0]), Cb(F.husk30[0]), mask), parkedNoise = diffInside(Cb(F.husk30[0]), Cb(F.husk30[1]), mask);
+        const aW = principalAxis(wholeMask, box.w), aH = principalAxis(mask, box.w);
+        const dAx = axisDeltaDeg(aW.angle, aH.angle);
+        const share = aH.n / Math.max(1, aW.n);
+        Object.assign(rest, { edge, edgeNoise: +f1(edgeNoise), edgeWhole, parked, parkedNoise, axis: { whole: +f1((aW.angle * 180) / Math.PI), husk: +f1((aH.angle * 180) / Math.PI), delta: +f1(dAx), share: +share.toFixed(2) } });
+        result(mask.some(Boolean) && edge.contrast >= EDGE_MIN && edge.contrast > NOISE_MARGIN * edgeNoise, `husk 30 s outline ${game} ${key}`,
+          `inside ${edge.inside} / outside ${edge.outside}: contrast ${edge.contrast} (at least ${EDGE_MIN}; noise ${f1(edgeNoise)}); the whole car's outline ${edgeWhole.contrast}`);
+        result(parked.luma >= PARKED_MIN && parked.luma > NOISE_MARGIN * parkedNoise.luma, `husk 30 s not parked ${game} ${key}`,
+          `inside the silhouette (${parked.px} px) the husk differs from the whole car by ${parked.luma} luminance, ${parked.rgb} RGB (at least ${PARKED_MIN}; noise ${parkedNoise.luma})`);
+        result(aH.n > 0 && dAx <= AXIS_TOL_DEG, `husk 30 s axis ${game} ${key}`, `long axis ${f1((aW.angle * 180) / Math.PI)} (whole) vs ${f1((aH.angle * 180) / Math.PI)} deg (husk): delta ${f1(dAx)} (tolerance ${AXIS_TOL_DEG}); silhouette ${aH.n} px against ${aW.n} (${(share * 100).toFixed(0)}%)`);
+      }
       numbers.runs[key] = {
-        info0, info1, tile, events: { dented: ev.dented.map((e) => e.stage), smoking: ev.smoking.map((e) => e.stage), burning: ev.burning.map((e) => e.stage), afterBlast: [...gone1, ...gone2.map((e) => ({ ...e, s: +(e.s + 1.5).toFixed(2) }))], huskGoneAt: goneAt },
-        blast: { frame: blast.frame, tick: blast.tick, lum: lum.map((v) => +f1(v)), kept: pick, burning: +f1(burnL) }, seq, husk: { diff: +f1(hb), share: +share.toFixed(2), axisDelta: +f1(dAx) }, readability,
+        info0, info1, tile, events: { dented: ev.dented.map((e) => e.stage), smoking: ev.smoking.map((e) => e.stage), burning: ev.burning.map((e) => e.stage), afterBlast: [...gone1, ...gone2.map((e) => ({ ...e, s: +(e.s + 1.55).toFixed(2) }))] },
+        blast: { frame: blast.frame, tick: blast.tick, at: blast.at, explosion: blast.explosion, lum: lum.map((v) => +f1(v)), burning: +f1(burnL) }, seq, rest,
         seconds: Math.round((Date.now() - tc) / 1000),
       };
 
       // The strip: the seven frames side by side, a caption under each, a title above.
-      if (!process.argv.includes("--no-strip")) {
+      if (!has("no-strip")) {
         const TW = 200, TH = Math.round((tile.h * TW) / tile.w), CAP = 34, HEAD = 24;
         const caps = [
           ["1 whole", "spawned in the sim"], ["2 dented", "hit to 50% hp"], ["3 smoking", "hit to 20% hp"], ["4 burning", "hit to 0: the fuse"],
-          ["5 blast", `sim event frame +${pick}`], ["6 husk", "1.5 s after"], goneAt === null ? ["7 husk", "60 s after (sim)"] : ["7 60 s after", `sim took husk at ${goneAt} s`],
+          ["5 blast", `tick of destruct "wreck"`], ["6 husk", "1.5 s after"], ["7 husk", "30 s after, at rest"],
         ];
         const tiles = await Promise.all(order.map(async (k) => {
           const c = C(F[k][0]);
           return { input: await sharp(Buffer.from(c.data), { raw: { width: c.w, height: c.h, channels: 4 } }).removeAlpha().resize(TW, TH).png().toBuffer() };
         }));
         const total = TW * order.length + 4 * (order.length - 1);
-        const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        const title = `Heat Run, ${veh} (car), ${r2d ? "2D fallback renderer" : `${cam} camera`}, ${light === "day" ? "day 13:00" : r2d ? "night 01:00" : light === "night" ? "night 01:00, away from lamps" : "night 01:00, under a street lamp"}; real sim and ${r2d ? "2D" : "3D"} renderer, painted fire and smoke; ${commit}${tag === "after" ? "" : ` (${tag})`}`;
+        const head = `${title}, ${veh} (${vdef.kind}, ${vRole}; burnt body ${wreckFrom.startsWith("derived") ? "derived" : "from class wreck art"}), ${r2d ? "2D fallback" : cam === "first" ? "first person" : `${cam} camera`}, ${LIGHT_NAME[light]}; ${commit}${tag === "after" ? "" : ` (${tag})`}`;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${HEAD + TH + CAP}"><rect width="100%" height="100%" fill="#111"/>
-<text x="6" y="16" font-family="DejaVu Sans" font-size="12" fill="#ddd">${esc(title)}</text>
+<text x="6" y="16" font-family="DejaVu Sans" font-size="12" fill="#ddd">${esc(head)}</text>
 ${caps.map(([a, b], i) => `<text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 14}" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#fff">${esc(a)}</text><text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 29}" font-family="DejaVu Sans" font-size="11" fill="#bbb">${esc(b)}</text>`).join("\n")}
 </svg>`;
-        const file = join(out, `strip_${cam}_${light}${tag === "after" ? "" : `_${tag}`}.webp`);
-        await sharp(Buffer.from(svg)).composite(tiles.map((t, i) => ({ ...t, left: i * (TW + 4), top: HEAD }))).webp({ quality: 78 }).toFile(file);
+        const file = join(out, `strip_${game}_${cam}_${light}${tag === "after" ? "" : `_${tag}`}.webp`);
+        await sharp(Buffer.from(svg)).composite(tiles.map((t, i) => ({ ...t, left: i * (TW + 4), top: HEAD }))).webp({ quality: 80 }).toFile(file);
         console.log(`   wrote ${file} (${Math.round((Date.now() - tc) / 1000)} s)`);
       }
     }
@@ -287,6 +352,18 @@ ${caps.map(([a, b], i) => `<text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 14}" f
   server.close();
 }
 numbers.seconds = Math.round((Date.now() - t0) / 1000);
-await writeFile(join(out, arg("json", `strip-${tag}.json`)), JSON.stringify(numbers, null, 1));
-console.log(`${failed ? "FAIL" : "PASS"} wreck strip: ${failed} failed, ${numbers.seconds} s`);
+const jsonFile = join(out, arg("json", `${game}-${tag}.json`));
+// `--merge`: keep the runs of an earlier file under the same name that this run did not redo (a camera re-run).
+if (has("merge")) {
+  try {
+    const old = JSON.parse(readFileSync(jsonFile, "utf8"));
+    numbers.runs = { ...old.runs, ...numbers.runs };
+    numbers.rerun = [...(old.rerun ?? []), { commit, keys: lights.flatMap((l) => cameras.map((c) => `${c}_${l}`)) }];
+    numbers.seconds += old.seconds ?? 0;
+  } catch {
+    // no earlier file: this run's numbers alone
+  }
+}
+await writeFile(jsonFile, JSON.stringify(numbers, null, 1));
+console.log(`${failed ? "FAIL" : "PASS"} wreck strip ${game}: ${failed} failed, ${numbers.seconds} s`);
 process.exit(failed ? 1 : 0);
