@@ -298,14 +298,28 @@ const GIFT = /(?:^|[,;:—–]\s*|\b(?:now|then|so|here|and)\s*,?\s+)(?:take|hav
 export function givenBy(spec: Spec, npc: string): Set<string> {
   const out = new Set<string>();
   const n = spec.npcs.find((x) => x.id === npc);
-  const add = (acts: readonly { do: string; ref: string }[]) => { for (const a of acts) if (a.do === "give_item" || a.do === "spawn_item" || a.do === "give_vehicle") out.add(a.ref); };
+  // Handing over an upgrade or an ability is handing over the item that carries it ("Take this Heart Charm" with
+  // grant_upgrade extra_heart: the independent reading of the hits found three such gifts called unkept).
+  const carried = (ref: string) => spec.items.filter((i) => (i.kind === "upgrade" || i.kind === "ability") && i.ref === ref).map((i) => i.id);
+  const add = (acts: readonly { do: string; ref: string }[]) => {
+    for (const a of acts) {
+      if (a.do === "give_item" || a.do === "spawn_item" || a.do === "give_vehicle") out.add(a.ref);
+      else if (a.do === "grant_upgrade" || a.do === "grant_ability") for (const id of carried(a.ref)) out.add(id);
+    }
+  };
   const d = n ? spec.dialogues.find((x) => x.id === n.dialogue) : undefined;
   if (d) for (const nd of d.nodes) { add(nd.do); for (const c of nd.choices) add(c.do); }
   for (const q of spec.quests) {
     // A mission they give, or a quest that sends the player to them (a talk, a delivery to them): its rewards are handed over by them.
     const about = q.mission?.giver === npc || (!q.mission && q.stages.some((s) => (s.objective.type === "talk" && s.objective.ref === npc) || (s.objective.type === "deliver" && s.objective.to === npc)));
     if (about) { add(q.rewards); for (const s of q.stages) { add(s.then); add(s.begin ?? []); } }
-    else for (const s of q.stages) if ((s.objective.type === "talk" && s.objective.ref === npc) || (s.objective.type === "deliver" && s.objective.to === npc)) add(s.then);
+    else {
+      const theirs = (s: (typeof q.stages)[number]) => (s.objective.type === "talk" && s.objective.ref === npc) || (s.objective.type === "deliver" && s.objective.to === npc);
+      for (const s of q.stages) if (theirs(s)) add(s.then);
+      // A quest that ends on a talk with them pays its rewards in that talk (a mission another character gave).
+      const last = q.stages[q.stages.length - 1];
+      if (last && theirs(last)) add(q.rewards);
+    }
   }
   for (const r of spec.rules) if ((r.on === "dialogue_ended" && d && r.ref === d.id) || (r.on === "interact" && r.ref === npc) || (r.on === "flag_set" && flagSetter(spec, r.ref) === npc)) add(r.do);
   for (const e of n?.shop ?? []) if (e.price === 0) out.add(e.item);
@@ -318,6 +332,13 @@ function giftHits(spec: Spec): MechanicHit[] {
     const who = speakerOf(spec, s.path);
     if (!who) continue;
     const given = givenBy(spec, who);
+    // A line speaks for its own conversation too (one a rule or another talk starts, which is not the character's first).
+    const dm = /^dialogues\[(\d+)\]\./.exec(s.path);
+    const own = dm ? spec.dialogues[Number(dm[1])] : undefined;
+    if (own) for (const nd of own.nodes) for (const a of [...nd.do, ...nd.choices.flatMap((c) => c.do)]) {
+      if (a.do === "give_item" || a.do === "spawn_item" || a.do === "give_vehicle") given.add(a.ref);
+      else if (a.do === "grant_upgrade" || a.do === "grant_ability") for (const i of spec.items) if ((i.kind === "upgrade" || i.kind === "ability") && i.ref === a.ref) given.add(i.id);
+    }
     // A call inside a mission speaks for that mission: what it gives counts as handed over.
     const qm = /^quests\[(\d+)\]\./.exec(s.path);
     const q = qm ? spec.quests[Number(qm[1])] : undefined;
@@ -558,7 +579,7 @@ function guardHits(spec: Spec): MechanicHit[] {
     // lose text blaming their loss: the engine never attacks them and never ends a run on them.
     const order = [...sent.matchAll(/\b(?:guard|protect|defend|keep)\b/gi)].some((m) => GUARD_ORDER.test(sent.slice(m.index!)) && playerAct(sent, m.index!, true) && nameForms(hit).some((x) => namesPhrase(sent.slice(m.index!, m.index! + 60), x)));
     const certain = order || s.path === "lose.text";
-    out.push({ kind: "guard", certain, path: s.path, text: s.text, sentence: sent, claim: clause?.trim() ?? sent, why: `says the ${hit} can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them`, ...(clause && s.path !== "lose.text" ? { clause } : {}) });
+    out.push({ kind: "guard", certain, path: s.path, text: s.text, sentence: sent, claim: clause?.trim() ?? sent, why: `says the ${hit} can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them`, ...(clause && s.path !== "lose.text" ? { clause } : {}) });
   }
   return out;
 }
@@ -714,7 +735,9 @@ function effectHits(spec: Spec): MechanicHit[] {
       // the quest that counted them was cut and the chests and the text stayed). Regional games: an open world's
       // collectible is counted and paid by the engine itself (open/explore).
       else if (!spec.open && SET_REWARD.test(sent) && !itemRead(spec, it.id)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `promises a reward for collecting ${it.name}, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it` });
-      else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
+      // Certain when the sentence is about this item. On a notebook page it is not unless it names the page ("Cook it"
+      // after "Raw food fills you a little." is about the food).
+      else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", certain: it.kind !== "note" || nameForms(it.name).some((f) => namesPhrase(sent, f)), path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
     }
   });
   // Other lines telling the player to gather an item to level up.

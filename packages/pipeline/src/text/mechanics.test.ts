@@ -11,7 +11,7 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { mechanicPromiseHits, readableText, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { fallback, refreshText } from "./stale";
-import { MECHANIC_KINDS, MECHANIC_REPAIR, loseLead, repairMechanicPromises, shippedWorld } from "./mechanics";
+import { MECHANIC_KINDS, MECHANIC_REPAIR, MECHANIC_REPAIR_ON, loseLead, repairMechanicPromises, shippedWorld } from "./mechanics";
 
 const study = (slug: string): GameSpec => parseSpec(JSON.parse(readFileSync(new URL(`../testing/study/${slug}.spec.json`, import.meta.url), "utf8")));
 const hits = (s: GameSpec) => mechanicPromiseHits(s, shippedWorld(s));
@@ -35,31 +35,47 @@ function salt(edit: (s: Raw) => void = () => {}): GameSpec {
 const marrowNode = (s: Raw) => s.dialogues.find((d: Raw) => d.id === "marrow_talk").nodes[0];
 const addItem = (s: Raw, id: string, name: string, kind: string, desc = "") => s.items.push({ id, name, kind, desc, look: structuredClone(s.items[0].look) });
 
-describe("the repair is off until a detector is switched on", () => {
-  it("by default no detector may repair: the shipped text is left alone, string by string, and the hits stay warnings", () => {
-    expect([...MECHANIC_REPAIR.kinds]).toEqual([]);
+const DEFAULT = () => new Set<MechanicKind>(MECHANIC_REPAIR_ON);
+
+describe("the repair acts only for the detectors switched on", () => {
+  it("by default exactly buy, ability and kill may repair (the three an independent reader found without a false hit or a bad repair)", () => {
+    expect([...MECHANIC_REPAIR.kinds].sort()).toEqual(["ability", "buy", "kill"]);
+    expect([...MECHANIC_REPAIR_ON].sort()).toEqual(["ability", "buy", "kill"]);
+  });
+
+  it("by default the hits of every other detector stay warnings and their text is left alone, string by string", () => {
+    const on = new Set<string>(MECHANIC_REPAIR_ON);
     for (const slug of ["cannery-row", "drowned-archive", "pumpkin-watch"]) {
       const s = study(slug);
-      const off = structuredClone(s);
-      refreshText(off, structuredClone(s));
-      const plain = structuredClone(s);
-      // The same pass with the hits of every detector repaired changes text; off, only the other passes run.
+      const dflt = structuredClone(s);
+      refreshText(dflt, structuredClone(s));
+      const none = structuredClone(s);
+      MECHANIC_REPAIR.kinds = new Set();
+      try { refreshText(none, structuredClone(s)); } finally { MECHANIC_REPAIR.kinds = DEFAULT(); }
+      const all = structuredClone(s);
       MECHANIC_REPAIR.kinds = ALL;
-      try { refreshText(plain, structuredClone(s)); } finally { MECHANIC_REPAIR.kinds = new Set(); }
-      // Off, this file's repair removes no hit. The one kind another pass now mends is a pickup said to give
-      // experience (`text.xp_promise` in templates.ts, stream L's): an `effect` hit may go that way and no other may.
+      try { refreshText(all, structuredClone(s)); } finally { MECHANIC_REPAIR.kinds = DEFAULT(); }
       const key = (h: MechanicHit) => `${h.kind}|${h.path}|${h.sentence}`;
-      const left = new Set(hits(off).map(key));
-      expect(hits(s).filter((h) => !left.has(key(h))).map((h) => h.kind).filter((k) => k !== "effect"), slug).toEqual([]);
-      expect(hits(off).length, slug).toBeLessThanOrEqual(hits(s).length);
-      expect(texts(off), slug).not.toEqual(texts(plain));
+      // With nothing on, this file's repair removes no hit; the one kind another pass mends is a pickup said to give
+      // experience (`text.xp_promise` in templates.ts, stream L's).
+      const leftNone = new Set(hits(none).map(key));
+      expect(hits(s).filter((h) => !leftNone.has(key(h))).map((h) => h.kind).filter((k) => k !== "effect"), slug).toEqual([]);
+      // By default the only hits that go beyond those are of the three detectors switched on, and only certain ones.
+      const leftDflt = new Set(hits(dflt).map(key));
+      const gone = hits(none).filter((h) => !leftDflt.has(key(h)));
+      expect(gone.filter((h) => !on.has(h.kind) || !h.certain).map(key), slug).toEqual([]);
+      // Every string that differs between the default pass and the pass with nothing on is at the path of such a hit.
+      const paths = new Set(hits(s).filter((h) => on.has(h.kind) && h.certain).map((h) => h.path));
+      const a = texts(dflt), b = texts(none);
+      expect(Object.keys(a).filter((k) => a[k] !== b[k] && !paths.has(k)), slug).toEqual([]);
+      expect(texts(none), slug).not.toEqual(texts(all));
     }
   });
 });
 
 describe("the text pass keeps mechanic promises (#50), every detector switched on", () => {
   beforeAll(() => { MECHANIC_REPAIR.kinds = ALL; });
-  afterAll(() => { MECHANIC_REPAIR.kinds = new Set(); });
+  afterAll(() => { MECHANIC_REPAIR.kinds = DEFAULT(); });
 
   it.each(["ringside-couriers", "cannery-row", "sky-shepherd", "drowned-archive", "pumpkin-watch"])("%s: certain hits before, none after; the uncertain ones stay as warnings", (slug) => {
     const { before, after, res } = pass(slug);
@@ -74,9 +90,13 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     const s = study("hotel-heron");
     const was = texts(s);
     const { before, after } = passOn(s);
-    expect(before.length).toBeGreaterThan(0);
-    expect(after.length).toBe(before.length);
+    const enemies = (hs: MechanicHit[]) => hs.filter((h) => h.kind === "enemy");
+    expect(enemies(before).length).toBeGreaterThan(0);
+    expect(enemies(after).length).toBe(enemies(before).length);
     expect(s.regions[1]!.intro).toBe(was["regions[1].intro"]);
+    // The Snow Globes' promised "bonus line at the end" (nothing reads them) is a certain effect hit and goes.
+    expect(before.length - after.length).toBe(1);
+    expect(before.find((h) => !after.some((a) => a.path === h.path && a.sentence === h.sentence))!.sentence).toMatch(/Snow Globes/);
   });
 
   it("rewrites from what the spec knows: the real source, and drops the sentence after a hand-over that spoke of it (logged)", () => {
@@ -145,7 +165,7 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
 
 describe("the review's sentences through the repair (findings 1, 2, 5, 9, 10; conditions a and d)", () => {
   beforeAll(() => { MECHANIC_REPAIR.kinds = ALL; });
-  afterAll(() => { MECHANIC_REPAIR.kinds = new Set(); });
+  afterAll(() => { MECHANIC_REPAIR.kinds = DEFAULT(); });
 
   it("1 and 2: stealth and escape orders are kept word for word", () => {
     const s = salt((x) => {

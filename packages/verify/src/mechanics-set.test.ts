@@ -3,7 +3,7 @@
  * the item (the quest that counted it was cut; the chests and the text stayed). The bundles are the published
  * ones under docs/study/2026-12-16/data/.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -31,5 +31,29 @@ describe("a reward promised for a set of an item nothing reads", () => {
     plain.items.find((i) => i.id === shard.id)!.desc = "A shard of sun glass. Find it in chests in the oasis.";
     expect(sets(plain)).toEqual([]);
     for (const f of [...Object.values(FIXTURES), ...Object.values(OPEN_FIXTURES)]) expect(sets(parseSpec(f))).toEqual([]);
+  });
+});
+
+/** The independent reading of the certain hits (2026-12-16) found three gifts and one cook line called unkept that are kept. */
+describe("gifts and cooking the reader found true", () => {
+  const smoke = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "pipeline", "smoke-results");
+  const find = (dir: string, start: string): GameSpec => {
+    const f = readdirSync(join(smoke, dir)).find((x) => x.startsWith(start) && x.endsWith(".json") && !x.startsWith("intake_"))!;
+    return parseSpec(JSON.parse(readFileSync(join(smoke, dir, f), "utf8")).spec);
+  };
+  const said = (s: GameSpec, kind: string, sentence: string) => mechanicPromiseHits(s).filter((h) => h.kind === kind && h.sentence.includes(sentence));
+
+  it("a gift whose upgrade the same conversation grants is given (\"Take this Heart Charm.\", \"Take this Paper Patch.\")", () => {
+    expect(said(find("reliability-b", "a_boss_rush_against_the_four_seasons"), "gift", "Take this Heart Charm")).toEqual([]);
+    expect(said(find("regional-check", "a_paper_boat_saves_the_books"), "gift", "Take this Paper Patch")).toEqual([]);
+  });
+
+  it("a quest that ends on a talk with them pays its reward in that talk (\"Take this Heat Lantern.\")", () => {
+    expect(said(find("open-f", "an_open_world_frozen_island"), "gift", "Take this Heat Lantern")).toEqual([]);
+  });
+
+  it("\"Cook it\" on a notebook page about raw food is not a certain claim about the page", () => {
+    const h = said(find("feedback-d-openworlds", "make_minecraft"), "effect", "Cook it at a campfire");
+    expect(h.every((x) => !x.certain)).toBe(true);
   });
 });

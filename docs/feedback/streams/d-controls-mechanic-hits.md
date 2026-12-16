@@ -10,15 +10,15 @@ Specs read: 158 (128 from packages/pipeline/smoke-results, 7 shipped specs of th
 
 | detector | hits | certain | games |
 |---|---|---|---|
-| gift | 12 | 5 | 11 |
+| gift | 9 | 2 | 8 |
 | source | 25 | 8 | 22 |
 | kill | 7 | 2 | 5 |
 | ability | 6 | 4 | 6 |
 | guard | 15 | 11 | 3 |
 | enemy | 43 | 7 | 22 |
-| effect | 34 | 24 | 24 |
+| effect | 34 | 23 | 24 |
 | buy | 17 | 11 | 12 |
-| all | 159 | 72 | 77 |
+| all | 156 | 68 | 76 |
 
 ## Round A with every detector switched on
 
@@ -26,8 +26,8 @@ What being careful costs: the hits before the text pass, the hits after it with 
 
 | game | hits before | certain before | hits after | certain after | strings changed |
 |---|---|---|---|---|---|
-| ringside-couriers | 3 | 1 | 2 | 0 | 1 |
-| cannery-row | 4 | 1 | 3 | 0 | 1 |
+| ringside-couriers | 3 | 1 | 2 | 0 | 0 |
+| cannery-row | 4 | 1 | 3 | 0 | 0 |
 | sky-shepherd | 5 | 3 | 2 | 0 | 3 |
 | hotel-heron | 5 | 1 | 4 | 0 | 1 |
 | drowned-archive | 5 | 4 | 1 | 0 | 4 |
@@ -38,7 +38,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | game | detector | certain | path | sentence | reason | repair (every detector on) | verdict |
 |---|---|---|---|---|---|---|---|
 | smoke/feedback-d-openworlds/make_gta | kill | no | quests[10].stages[2].text | Defeat Vik outside the Saints Warehouse | asks to defeat Vik, but Vik is never fought: no boss or enemy is Vik | nothing (not certain) |  |
-| smoke/feedback-d-openworlds/make_minecraft | effect | yes | items[42].desc | Cook it at a campfire to fill you more. | says Grannys Recipe Card can be cooked, but no recipe cooks it | drop |  |
+| smoke/feedback-d-openworlds/make_minecraft | effect | no | items[42].desc | Cook it at a campfire to fill you more. | says Grannys Recipe Card can be cooked, but no recipe cooks it | nothing (not certain) |  |
 | smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | objects[10].text | Stay away from falling ice and Ice Gulls. | names Ice Gull, but no Ice Gull appears anywhere in the game | drop |  |
 | smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | objects[13].text | Sentry Lamps sweep on a beat. | names Sentry Lamp, but no Sentry Lamp appears anywhere in the game | drop |  |
 | smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | regions[1].intro | The Night Porter guards the Staff Corridor. | names Night Porter, but no Night Porter appears anywhere in the game | drop |  |
@@ -77,7 +77,6 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/open-e/an_open_world_survival_game_in_a_haunted_forest | gift | no | dialogues[2].nodes[2].text | For the torches I can give you the Bone Boomerang recipe or a Heartroot. | Tamsin hands over Bone Boomerang, but nothing of Tamsin's gives it | nothing (not certain) |  |
 | smoke/open-f/a_rowing_adventure_across_foggy_islands_to_reach | enemy | no | regions[2].intro | Sunken Grotto: Reef Eels lurk in the dark. | names Reef Eel, but no Reef Eel appears anywhere in the game | nothing (not certain) |  |
 | smoke/open-f/an_open_world_desert_border_town_where_you_are_a | source | no | items[6].desc | Rosa gives it to you. | says Rosa Vidal gives Revolver, which is true, but the player already starts with it | nothing (not certain) |  |
-| smoke/open-f/an_open_world_frozen_island_where_you_gather_woo | gift | yes | dialogues[2].nodes[0].text | Take this Heat Lantern. | Mira hands over Heat Lantern, but nothing of Mira's gives it | drop |  |
 | smoke/regional-check/a_cosy_story_adventure_about_a_mole_who_runs_a_t | gift | no | dialogues[0].nodes[0].text | Take my Unsent Letter for Clover. | Grandpa Burr hands over Unsent Letter, but nothing of Grandpa Burr's gives it (find it in a chest in Burrowtown) | nothing (not certain) |  |
 | smoke/regional-check/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | regions[1].intro | Hop Toads jump here. | names Hop Toad, but no Hop Toad appears in Sunny Hillside | nothing (not certain) |  |
 | smoke/regional-check/a_dungeon_crawler_where_you_are_a_goblin_account | gift | no | dialogues[3].nodes[1].text | Take this Bribe Purse of 50 Gold Coins and write a nicer total. | Emberhoard hands over Bribe Purse, but nothing of Emberhoard's gives it | nothing (not certain) |  |
@@ -86,7 +85,6 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city | effect | yes | items[6].desc | Find 5 hidden in secret spots to earn a Heart Plate. | promises a reward for collecting Lost Gear, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city | buy | yes | items[4].desc | Buy it from Pip for Brass Cogs. | says to buy Oil Flask, but nobody sells it | drop |  |
 | smoke/regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city | buy | yes | items[5].desc | Buy it from Pip for Brass Cogs. | says to buy Heart Plate, but nobody sells it | replace with "The Regulator drops it." |  |
-| smoke/regional-check/a_paper_boat_saves_the_books_of_a_library_that_i | gift | yes | dialogues[1].nodes[3].text | Take this Paper Patch. | Hazel hands over Paper Patch, but nothing of Hazel's gives it | drop |  |
 | smoke/regional-check/a_paper_boat_saves_the_books_of_a_library_that_i | source | no | items[8].desc | Hazel gives it to you if you forgive her. | names "Hazel" as where Dry Breeze Charm comes from, but it does not come from there | nothing (not certain) |  |
 | smoke/regional-check/a_story_adventure_about_a_fox_courier_delivering | source | no | items[4].desc | Given by Widow Lark. | names "Widow Lark" as where Reed Float comes from, but it does not come from there | nothing (not certain) |  |
 | smoke/regional-check/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | yes | items[0].desc | Fills your level bar, and you spend it at Moth Mo's Stall. | says Pollen gives experience, but experience comes only from defeating enemies | drop |  |
@@ -102,13 +100,12 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | buy | yes | items[5].desc | Buy it from Old Quill in Drowned Stacks. | says to buy Tea Biscuit, but nobody sells it | drop |  |
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | buy | yes | items[6].desc | Buy it from Old Quill in Drowned Stacks. | says to buy Wax Coat, but nobody sells it | drop |  |
 | smoke/reliability-a/a_small_ember_spirit_carries_fire_up_a_frozen_mo | source | yes | items[2].desc | Captain Sleet gives it to you in Frost Keep. | names "Captain Sleet" as where Frost Key comes from, but find it in a chest in Frost Keep | replace with "Find it in a chest in Frost Keep." |  |
-| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | no | meta.tagline | Blast swarms of greedy bugs with twin-stick aim to keep the Mother Bloom alive. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | nothing (not certain) |  |
-| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | objects[1].text | Protect the Mother Bloom. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | dialogues[0].nodes[0].text | Defend the Mother Bloom in Seedling Rows, little sprout. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | dialogues[0].nodes[3].text | Keep defending the Mother Bloom in Seedling Rows, little sprout. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
+| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | no | meta.tagline | Blast swarms of greedy bugs with twin-stick aim to keep the Mother Bloom alive. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | nothing (not certain) |  |
+| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | objects[1].text | Protect the Mother Bloom. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | dialogues[0].nodes[0].text | Defend the Mother Bloom in Seedling Rows, little sprout. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | dialogues[0].nodes[3].text | Keep defending the Mother Bloom in Seedling Rows, little sprout. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
 | smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | no | meta.synopsis | Aim and fire the Seed Shooter, dash away from danger, and grab Dew Drops to level up and pick power-ups. | says Dew Drop levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
 | smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | effect | no | dialogues[0].nodes[2].text | Grab Dew Drops to level up. | says Dew Drop levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
-| smoke/reliability-b/a_boss_rush_against_the_four_seasons | gift | yes | dialogues[0].nodes[4].text | Take this Heart Charm. | Keeper Mira hands over Heart Charm, but nothing of Keeper Mira's gives it | drop |  |
 | smoke/reliability-b/a_boss_rush_against_the_four_seasons | effect | yes | items[4].desc | Bring 5 to Keeper Mira in Blossom Vale for an extra heart. | promises a reward for collecting Sunseed, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
 | smoke/reliability-b/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | regions[2].intro | Root Snappers hide in the walls. | names Root Snapper, but no Root Snapper appears anywhere in the game | nothing (not certain) |  |
 | smoke/reliability-b/a_cosy_story_adventure_about_a_mole_who_runs_a_t | enemy | no | dialogues[1].nodes[2].text | Root Snappers in Glowworm Deep bite hard. | names Root Snapper, but no Root Snapper appears anywhere in the game | nothing (not certain) |  |
@@ -156,15 +153,15 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | study-a/hotel-heron | enemy | no | dialogues[1].nodes[1].text | Slip past the Night Porter when his back is turned. | names Night Porter, but no Night Porter appears anywhere in the game | nothing (not certain) |  |
 | study-a/hotel-heron | enemy | no | dialogues[3].nodes[1].text | In this wing the Night Porter walks his hall, so wait for his lamp to turn. | names Night Porter, but no Night Porter appears anywhere in the game | nothing (not certain) |  |
 | study-a/hotel-heron | effect | yes | items[6].desc | Find all 5 Snow Globes for a bonus line at the end. | promises a reward for collecting Snow Globe, but nothing in the game counts or takes it: no quest, gate, shop, rule or recipe reads it | drop |  |
-| study-a/pumpkin-watch | guard | yes | meta.synopsis | Guard the Lantern Pumpkins through nine waves of crows, rats and beetles, and pick upgrades each time you level up from Moon Seeds. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| study-a/pumpkin-watch | guard | yes | objects[3].text | Guard the 3 Lantern Pumpkins. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| study-a/pumpkin-watch | guard | yes | dialogues[0].nodes[0].text | Guard the 3 Lantern Pumpkins in the Pumpkin Field until dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| study-a/pumpkin-watch | guard | no | dialogues[0].nodes[3].text | If a Lantern Pumpkin falls, the field goes dark. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | nothing (not certain) |  |
-| study-a/pumpkin-watch | guard | yes | dialogues[0].nodes[4].text | Guard the Lantern Pumpkins in the Pumpkin Field until dawn, and grab Moon Seeds to level up. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| study-a/pumpkin-watch | guard | no | rules[0].do[1].text | The Plough Beetle smashed a Lantern Pumpkin. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | nothing (not certain) |  |
-| study-a/pumpkin-watch | guard | yes | lose.text | The Lantern Pumpkins went dark and the night closed in before dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | drop |  |
-| study-a/pumpkin-watch | guard | yes | text.goal | Defeat the Thiadoth Vetreir Stag in Pumpkin Field and keep the Lantern Pumpkins safe until dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | cut "and keep the Lantern Pumpkins safe until dawn" |  |
-| study-a/pumpkin-watch | guard | no | text.intro[2] | If the Lantern Pumpkins go out, the field goes dark. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them | nothing (not certain) |  |
+| study-a/pumpkin-watch | guard | yes | meta.synopsis | Guard the Lantern Pumpkins through nine waves of crows, rats and beetles, and pick upgrades each time you level up from Moon Seeds. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| study-a/pumpkin-watch | guard | yes | objects[3].text | Guard the 3 Lantern Pumpkins. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| study-a/pumpkin-watch | guard | yes | dialogues[0].nodes[0].text | Guard the 3 Lantern Pumpkins in the Pumpkin Field until dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| study-a/pumpkin-watch | guard | no | dialogues[0].nodes[3].text | If a Lantern Pumpkin falls, the field goes dark. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | nothing (not certain) |  |
+| study-a/pumpkin-watch | guard | yes | dialogues[0].nodes[4].text | Guard the Lantern Pumpkins in the Pumpkin Field until dawn, and grab Moon Seeds to level up. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| study-a/pumpkin-watch | guard | no | rules[0].do[1].text | The Plough Beetle smashed a Lantern Pumpkin. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | nothing (not certain) |  |
+| study-a/pumpkin-watch | guard | yes | lose.text | The Lantern Pumpkins went dark and the night closed in before dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |
+| study-a/pumpkin-watch | guard | yes | text.goal | Defeat the Thiadoth Vetreir Stag in Pumpkin Field and keep the Lantern Pumpkins safe until dawn. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | cut "and keep the Lantern Pumpkins safe until dawn" |  |
+| study-a/pumpkin-watch | guard | no | text.intro[2] | If the Lantern Pumpkins go out, the field goes dark. | says the Lantern Pumpkin can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | nothing (not certain) |  |
 | study-a/pumpkin-watch | effect | yes | items[0].desc | Fills your level bar when you collect it. | says Moon Seed gives experience, but experience comes only from defeating enemies | drop |  |
 | study-a/ringside-couriers | source | no | items[2].desc | Doc Ilsa gives it to you after your first story mission. | says Doc Ilsa gives Dart Pistol, which is true, but the player already starts with it | nothing (not certain) |  |
 | study-a/ringside-couriers | source | no | items[3].desc | A gift from the Tide Crew at Pier Nine. | names "Pier Nine" as where Quiet Boots comes from, but it does not come from there | nothing (not certain) |  |

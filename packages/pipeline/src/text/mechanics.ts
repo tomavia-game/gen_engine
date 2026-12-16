@@ -38,12 +38,21 @@ type Spec = GameSpec;
 export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy"];
 
 /**
+ * Switched on (2026-12-16, wave 4): the three detectors whose every certain hit on the 158 stored specs an independent
+ * reader found true with a repair that loses nothing (buy 11 of 11, ability 4 of 4, kill 2 of 2, the last on one
+ * game). The other five stay off: gift had three false hits (mended in verify, not judged again), effect one, and
+ * source, guard, enemy and effect each have a repair that loses something true (the list is in
+ * docs/feedback/streams/d-wave4.md).
+ */
+export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill"];
+
+/**
  * The detectors whose certain hits the text pass may act on. Empty: every hit is a warning and the
  * text is left alone. A detector goes in only after a separate reader judged its hits in the
  * measured file (docs/feedback/streams/d-controls-mechanic-hits.md, written by
  * scripts/mechanic-hits.ts) and found no false one. Tests pass their own set.
  */
-export const MECHANIC_REPAIR: { kinds: ReadonlySet<MechanicKind> } = { kinds: new Set() };
+export const MECHANIC_REPAIR: { kinds: ReadonlySet<MechanicKind> } = { kinds: new Set<MechanicKind>(MECHANIC_REPAIR_ON) };
 
 /** The built world a regional game ships with (enemies placed per region); open worlds are read from the spec. */
 export function shippedWorld(spec: Spec): BuiltWorld | undefined {
