@@ -22,7 +22,10 @@
  * turns clockwise on screen), so the input layer's camera-relative movement and the
  * minimap need nothing new. The look heading the sim reads is `lookHeading(yaw)`.
  * A change of mode, and getting in or out of a vehicle, blends position, rotation and
- * field of view over CAMERA.blend seconds.
+ * field of view over CAMERA.blend seconds (`snapRule`). The first frame, an area change and a
+ * jump (a respawn, a teleport) start at the settled pose instead (#252), and a chase camera
+ * starts at a heading whose boom is free (`startYaw`), never pressed against a wall with the
+ * hero a sliver at the bottom edge.
  *
  * Pure pose math (`chasePose`, `firstPose`, `boom`) is exported for tests; the class only
  * smooths and applies it.
@@ -145,6 +148,118 @@ export function firstPose(i: PoseIn): Pose {
 
 const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+/** The shortest the chase boom gets, as a share of its length: the camera never sits inside the player. */
+export const MIN_BOOM = 0.12;
+
+/** A chase pose with its boom cut to `k` of its length (collision): the camera slides in toward the pivot. */
+export function boomed(p: Pose, k: number): Pose {
+  const kk = Math.max(MIN_BOOM, k);
+  const pos: [number, number, number] = [p.pivot[0] + (p.pos[0] - p.pivot[0]) * kk, p.pivot[1] + (p.pos[1] - p.pivot[1]) * kk, p.pivot[2] + (p.pos[2] - p.pivot[2]) * kk];
+  return { ...p, pos };
+}
+
+/**
+ * #252: the chase camera's settled pose, the one it holds once nothing moves: `chasePose` with the
+ * boom collision applied at once. The first frame and every snap start here, never from a default
+ * or a spring at zero.
+ */
+export function settledChase(i: PoseIn, blocked: (x: number, h: number, z: number) => boolean): Pose & { boom: number } {
+  const p = chasePose(i);
+  const k = boom(p.pivot, p.pos, blocked);
+  return { ...boomed(p, k), boom: k };
+}
+
+/**
+ * Below this share of its length the chase boom is pressed against a wall: the camera sits over the
+ * player's head looking past them and the hero is a sliver of hair at the bottom edge (#252). A
+ * snap never starts there when another heading is free.
+ */
+export const FREE_BOOM = 0.9;
+
+/**
+ * #252: the heading a chase camera starts at after a snap. `cands` in order of preference (the one the
+ * camera wants first); the first whose boom is free (`boomAt(yaw) >= FREE_BOOM`) wins, else the one
+ * with the longest boom (the earliest on a tie). Pure.
+ */
+export function startYaw(cands: readonly number[], boomAt: (yaw: number) => number): number {
+  let best = cands[0] ?? 0, bk = -1;
+  for (const y of cands) {
+    const k = boomAt(y);
+    if (k >= FREE_BOOM) return y;
+    if (k > bk + 1e-9) (bk = k), (best = y);
+  }
+  return best;
+}
+
+/** Headings to try from `yaw`, nearest first: itself, then each eighth of a turn either way, then behind. */
+export function nearYaws(yaw: number): number[] {
+  const out = [yaw];
+  for (let k = 1; k < 4; k++) out.push(yaw + (k * Math.PI) / 4, yaw - (k * Math.PI) / 4);
+  out.push(yaw + Math.PI);
+  return out;
+}
+
+/** Dev switch (harness `chasesettle=0`): off starts the chase camera as before #252, for before shots. */
+export const CHASE_SETTLE = { on: true };
+
+/** A move of the followed point farther than this in one frame, beyond what its speed explains, is a teleport. */
+export const JUMP_TILES = 4;
+
+export interface CamFrame {
+  /** The area on screen (an interior is another area). */
+  area: string;
+  x: number;
+  y: number;
+  mode: CameraMode;
+  driving: boolean;
+}
+
+/**
+ * #252: how the camera gets from last frame's state to this one's. Pure.
+ * - `snap`: start at the settled pose at once: the first frame, an area change (a door, a load), or a
+ *   jump farther than JUMP_TILES plus twice what `speed` (tiles per second) covers in `dt` (a
+ *   respawn, a teleport, a loaded save in the same area);
+ * - `blend`: the player switched the camera or got in or out of a vehicle: ease over CAMERA.blend from
+ *   where the camera is to the settled pose of the new mode (and a chase camera that would start
+ *   pressed against a wall turns to the nearest free heading first);
+ * - `follow`: an ordinary frame.
+ */
+export function snapRule(prev: CamFrame | null, next: CamFrame, dt = 0, speed = 0): "snap" | "blend" | "follow" {
+  if (!prev || prev.area !== next.area) return "snap";
+  if (Math.hypot(next.x - prev.x, next.y - prev.y) > JUMP_TILES + 2 * Math.abs(speed) * Math.max(0, dt)) return "snap";
+  if (prev.mode !== next.mode || prev.driving !== next.driving) return "blend";
+  return "follow";
+}
+
+/** Height of the hero's card in tiles (measured in the shell's screenshots; rig.test.ts #29). */
+export const HERO_H = 1.2;
+
+/**
+ * Where a pose puts the hero on screen (#252): the feet and the top of the head as shares of the view
+ * from the top (0 top, 1 bottom) and the feet from the left, for a camera of `fov` degrees and `aspect`.
+ * Pure: plain look-at projection, no renderer.
+ */
+export function heroOnScreen(p: Pose, feet: readonly [number, number, number], fov: number, aspect: number): { feetY: number; headY: number; feetX: number; behind: boolean } {
+  const f = [p.at[0] - p.pos[0], p.at[1] - p.pos[1], p.at[2] - p.pos[2]];
+  const fl = Math.hypot(f[0]!, f[1]!, f[2]!) || 1;
+  const fz: [number, number, number] = [f[0]! / fl, f[1]! / fl, f[2]! / fl];
+  // Right = forward x up (three's axes, y up); up = right x forward.
+  let r: [number, number, number] = [-fz[2], 0, fz[0]];
+  const rl = Math.hypot(r[0], r[2]) || 1;
+  r = [r[0] / rl, 0, r[2] / rl];
+  const u: [number, number, number] = [r[1] * fz[2] - r[2] * fz[1], r[2] * fz[0] - r[0] * fz[2], r[0] * fz[1] - r[1] * fz[0]];
+  const t = Math.tan((fov * Math.PI) / 360);
+  const proj = (q: readonly [number, number, number]) => {
+    const d = [q[0] - p.pos[0], q[1] - p.pos[1], q[2] - p.pos[2]];
+    const z = d[0]! * fz[0] + d[1]! * fz[1] + d[2]! * fz[2];
+    const x = d[0]! * r[0] + d[1]! * r[1] + d[2]! * r[2];
+    const y = d[0]! * u[0] + d[1]! * u[1] + d[2]! * u[2];
+    return { sx: 0.5 + x / (z * t * aspect) / 2, sy: 0.5 - y / (z * t) / 2, behind: z <= 0 };
+  };
+  const a = proj(feet), b = proj([feet[0], feet[1] + HERO_H, feet[2]]);
+  return { feetY: a.sy, headY: b.sy, feetX: a.sx, behind: a.behind || b.behind };
+}
+
 /**
  * D2: extra tilt while the player climbs or drops, radians (added to the look pitch for
  * the drawn view only, never to `InputFrame.look`): first person looks up the ladder on
@@ -215,6 +330,16 @@ export class CameraRig extends OrbitCam {
     else if (mode !== "overhead") this.lookPitch = Math.max(pitchLimits(mode)[0], Math.min(pitchLimits(mode)[1], this.lookPitch));
     this.mode = mode;
     this.boomK = 1;
+    // #252: a chase camera never starts pressed against a wall over the hero's head: the nearest free heading.
+    if (CHASE_SETTLE.on && mode === "chase" && !this.drive) this.yaw = startYaw(nearYaws(this.yaw), (y) => this.boomAt(y));
+  }
+
+  /** The chase boom's free share at a heading, where the player stands now (rest tilt, on foot). */
+  private boomAt(yaw: number): number {
+    const [lo, hi] = pitchLimits("chase");
+    const h = this.ground(this.px, this.py) + this.lift;
+    const pitch = Math.max(lo, Math.min(hi, this.lookPitch));
+    return settledChase({ x: this.px, y: this.py, h, yaw, pitch, driving: false, speed: 0 }, this.blocked).boom;
   }
 
   /** Mouse look or a touch drag: turn and tilt by radians now. Overhead ignores the tilt. */
@@ -258,24 +383,40 @@ export class CameraRig extends OrbitCam {
   override snap(x: number, y: number, b: Bounds, locked: boolean): void {
     const y0 = this.yaw;
     super.snap(x, y, b, locked);
+    this.px = x;
+    this.py = y;
+    if (this.mode !== "overhead") this.lookPitch = REST_PITCH[this.mode];
     if (this.mode !== "overhead" && !this.drive) {
-      // A horizon camera keeps a heading carried over from the last area; at the start it
-      // looks away from the building the overhead camera would look at (the street ahead).
-      if (this.carried) this.yaw = y0;
-      else if (this.yaw !== y0) this.yaw += Math.PI;
+      const pick = this.yaw;
+      if (this.mode === "first" || !CHASE_SETTLE.on) {
+        // First person keeps a heading carried over from the last area; at the start it looks
+        // away from the building the overhead camera would look at (the street ahead).
+        if (this.carried) this.yaw = y0;
+        else if (pick !== y0) this.yaw += Math.PI;
+      } else {
+        // #252: the chase camera faces where the overhead camera's pick faces (the door the player
+        // starts at), or the nearest heading to it whose boom is free: never pressed against the
+        // building over the hero's head. A heading carried from the last area is kept when free.
+        const cands = nearYaws(this.carried ? y0 : pick);
+        this.yaw = startYaw(cands, (yy) => this.boomAt(yy));
+      }
     }
     this.carried = false;
-    this.blendT = 0;
     this.wasDriving = !!this.drive;
-    if (this.mode !== "overhead") {
-      this.px = x;
-      this.py = y;
-      this.pg = this.ground(x, y);
-      this.liftS = this.liftPrev = this.lift;
-      this.tiltS = 0;
-      this.ph = this.pg + this.liftS;
-      this.placeRig(0);
-    }
+    if (this.mode !== "overhead") this.settle(x, y);
+    this.blendT = 0;
+  }
+
+  /** Start at the settled pose where the player is now: no smoothing, no blend, the boom at its length. */
+  private settle(x: number, y: number): void {
+    this.px = x;
+    this.py = y;
+    this.pg = this.ground(x, y);
+    this.liftS = this.liftPrev = this.lift;
+    this.tiltS = 0;
+    this.ph = this.pg + this.liftS;
+    this.blendT = 0;
+    this.placeRig(0);
   }
 
   override update(dt: number, px: number, py: number, vx: number, vy: number, b: Bounds, locked: boolean): void {
@@ -292,10 +433,23 @@ export class CameraRig extends OrbitCam {
       }
     }
     if (this.mode === "overhead") {
+      this.px = px;
+      this.py = py;
       if (this.rateYaw) this.turn(this.rateYaw * dt);
       super.update(dt, px, py, vx, vy, b, locked);
       this.blendApply(dt);
       return;
+    }
+    // #252: a respawn or a teleport in the same area starts at the settled pose there, not a blend
+    // or a boom easing out from where the player was.
+    const sp0 = driving ? Math.abs(this.drive!.speed) : Math.hypot(vx, vy);
+    const here: CamFrame = { area: "", x: this.px, y: this.py, mode: this.mode, driving };
+    if (CHASE_SETTLE.on && snapRule(here, { ...here, x: px, y: py }, dt, sp0) === "snap") {
+      this.px = px;
+      this.py = py;
+      if (this.mode === "chase" && !driving) this.yaw = startYaw(nearYaws(this.yaw), (y) => this.boomAt(y));
+      if (driving) this.follow.v = this.yaw;
+      this.settle(px, py);
     }
     this.idle += dt;
     if (this.rateYaw || this.ratePitch) {
@@ -355,8 +509,7 @@ export class CameraRig extends OrbitCam {
       const k = boom(pose.pivot, pose.pos, this.blocked);
       // Pull in at once when something comes between, let out over a fraction of a second.
       this.boomK = k < this.boomK || dt === 0 ? k : this.boomK + (k - this.boomK) * (1 - Math.exp(-dt * 5));
-      const kk = Math.max(0.12, this.boomK);
-      pose.pos = [pose.pivot[0] + (pose.pos[0] - pose.pivot[0]) * kk, pose.pivot[1] + (pose.pos[1] - pose.pivot[1]) * kk, pose.pivot[2] + (pose.pos[2] - pose.pivot[2]) * kk];
+      pose = boomed(pose, this.boomK);
       this.dist = Math.hypot(pose.pos[0] - this.px, pose.pos[2] - this.py);
     } else {
       pose = firstPose(input);
