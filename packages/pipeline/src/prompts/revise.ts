@@ -81,12 +81,14 @@ ${job}
 ${stageSkills(SECTION_SKILLS[section] ?? "repair", open)}`;
 }
 
-export function reviseUser(o: { briefJson: string; digest: string; request: string; earlier: string[]; part: string; currentJson: string; others?: string }): string {
+export function reviseUser(o: { briefJson: string; digest: string; request: string; earlier: string[]; part: string; currentJson: string; others?: string; feedback?: string }): string {
   return [
     `Design brief:\n${o.briefJson}`,
     `The whole game (ids and essentials):\n${o.digest}`,
     o.earlier.length ? `Changes the creator already made (keep them done):\n${o.earlier.map((e) => `- ${e}`).join("\n")}` : "",
     `The creator's change request:\n"""${o.request}"""`,
+    // The second attempt of a change the playtest could not finish (revise/again.ts); absent on a first attempt.
+    o.feedback ?? "",
     o.others ? `Other entries of this part, which the request does not concern and which stay as they are (id and name only; refer to them by id, never return them):\n${o.others}` : "",
     `Current entries of the part you edit (${o.part}):\n${o.currentJson}`,
     `Return only what you change or add, and the ids to remove.`,

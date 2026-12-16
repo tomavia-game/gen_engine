@@ -50,7 +50,8 @@ import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combin
 import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
 import { COULD_NOT_FINISH, NO_FIT, OUT_OF_TIME, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
-import { editSections, type EditResult } from "./edit";
+import { editSections, type EditInput, type EditResult } from "./edit";
+import { addedIds, cutAdded, feedbackParagraph, playtestFinding, type SecondAttempt } from "./again";
 import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
 import { requestLines, trueSuggestions } from "./answer";
@@ -86,6 +87,8 @@ export interface RevisionDebug {
   outside?: { path: string; areas: RevisionArea[] }[];
   balance: { notes: string[]; bias: BossBias; confirm?: string[]; /** Keys held at the published number, not raised by a fresh measurement (never-harder.ts). */ keptAsPublished?: string[] };
   ladder?: string;
+  /** The second rewrite after the playtest could not finish the first (again.ts), when the first ended that way. */
+  second?: SecondAttempt;
   breakdown: ReturnType<CostMeter["breakdown"]>;
   totalMs: number;
 }
@@ -493,9 +496,15 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   /* -------------------------------------------------- rewrite what is touched */
   const editAreas = tri.areas.filter((a) => a !== "balance");
+  // The first rewrite's input and how long it took: a second attempt makes the same calls (again.ts).
+  let editInput: EditInput | undefined;
+  let rewriteMs = 0;
   if (editAreas.length) {
     await run.progress("fill", "running", 15, { note: "Rewriting the parts you asked about" });
-    const edit = await editSections(run, sections, { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec, concerns: tri.concerns, adds: tri.adds });
+    editInput = { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec, concerns: tri.concerns, adds: tri.adds };
+    const t0 = run.clock.now();
+    const edit = await editSections(run, sections, editInput);
+    rewriteMs = run.clock.now() - t0;
     editCalls = edit.calls;
     debug.edit = { calls: edit.calls, failed: edit.failed, removed: edit.removed, renamed: edit.renamed, labels: edit.labels, ignored: edit.ignored, sizes: edit.sizes };
     if (edit.refused) return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
@@ -516,6 +525,16 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] });
   }
 
+  /*
+   * Compile and prove, once for the first rewrite and once more for a second attempt (again.ts). The body below keeps
+   * the indentation it had before it became this closure, so other branches' edits to it still merge line by line.
+   * `done` is the attempt's own ending; `unfinished` is an ending that means the playtest could not finish the edit.
+   */
+  type Done = typeof done;
+  type Ended = Awaited<ReturnType<Done>>;
+  type Retry = { retry: { o: Parameters<Done>[0]; extra: NonNullable<Parameters<Done>[1]>; finding: string[]; written: GameSpec } };
+  type Unfinished = (finding: string[], written: GameSpec, o: Parameters<Done>[0], extra?: Parameters<Done>[1]) => Promise<Ended | Retry>;
+  const prove = async (sections: Sections, done: Done, unfinished: Unfinished): Promise<Ended | Retry> => {
   /* ------------------------------------------------------ compile and prove */
   let written: GameSpec;
   try {
@@ -538,7 +557,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
     if (settled.codes.length) return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST] }, { ladder: "failed" });
-    return done({ outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
+    return unfinished(playtestFinding({ error: err }), written, { outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }
   debug.ladder = rr.ladder.path;
   // The settles were for the stored game's own faults: a settled game the ladder had to repair is not published with
@@ -551,10 +570,14 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const hadIds = new Set([...base.quests, ...base.regions, ...base.enemies, ...base.bosses, ...base.npcs, ...base.items].map((x) => x.id));
     const cutIds = rr.ladder.cut.flatMap((c) => c.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) ?? []);
     if (cutIds.length && cutIds.every((id) => !hadIds.has(id))) {
-      return done({ outcome: "unproven", reason: NEW_NOT_FINISHED, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+      return unfinished(playtestFinding({ rr, cutNew: cutIds }), written, { outcome: "unproven", reason: NEW_NOT_FINISHED, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
     }
     return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST], report: rr.report }, { ladder: rr.ladder.path });
   }
+  // What the request added and the ladder had to cut (a new mission the bot could not finish, cut whole): the edit
+  // was not made, whatever else the result would pass.
+  const cutNew = ladderWorked ? cutAdded(base, written, rr.spec) : [];
+  if (cutNew.length) return unfinished(playtestFinding({ rr, cutNew }), written, { outcome: "unproven", reason: NEW_NOT_FINISHED, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   if (cameBack(rr.spec).length) return notRemoved(cameBack(rr.spec));
 
   /* ------------------------------------- content limits (mature games, M1) */
@@ -623,7 +646,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   /* ------------------------------------------------------------ never worse */
   const verdict = acceptRevision({ before: base, written, after: rr.spec, report: rr.report, ladder: rr.ladder, areas });
-  if (!verdict.ok) return done({ outcome: "unproven", reason: verdict.reason, suggestions: verdict.suggestions, report: rr.report }, { ladder: rr.ladder.path });
+  if (!verdict.ok) {
+    const o = { outcome: "unproven" as const, reason: verdict.reason, suggestions: verdict.suggestions, report: rr.report };
+    // The ladder had to work, or the bot could not finish the new version: the playtest could not finish the edit.
+    if (ladderWorked || verdict.reason.startsWith(COULD_NOT_PLAY)) return unfinished(playtestFinding({ rr, verdict: verdict.reason }), written, o, { ladder: rr.ladder.path });
+    return done(o, { ladder: rr.ladder.path });
+  }
 
   /* -------------------------------------------------------------------- art */
   await run.progress("assets", "running", 90, { note: "Finding art for anything new" });
@@ -693,7 +721,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
       const old = (same.had?.length ?? 0) > 0 || !run.deadline.has(budgetOf(run).fullVerifyMs) || (await storedFails(base));
       if (!old) {
         debug.playtest = rr.ladder.runs.slice(0, 4);
-        return done({ outcome: "unproven", reason: `${PLAYTEST_STRAY} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+        return unfinished(playtestFinding({ rr }), written, { outcome: "unproven", reason: `${PLAYTEST_STRAY} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
       }
       return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST], report: rr.report }, { ladder: rr.ladder.path });
     }
@@ -703,6 +731,56 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // one only when balance was not touched.
   const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, shippedReport(rr.report, held.restored), held.balance, !areas.includes("balance") && !held.restored.length);
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
+  };
+
+  /* ------------------------------------- prove, and once more when the playtest could not finish it */
+  const first = await prove(sections, done, async (finding, written, o, extra = {}) => {
+    // Only a rewrite can be rewritten, and only when the job's deadline holds another rewrite and a full verification.
+    if (!editInput) return done(o, extra);
+    if (!run.deadline.has(rewriteMs + budgetOf(run).fullVerifyMs)) {
+      debug.second = { ran: false, first: o.reason ?? "", finding };
+      run.notes.push("revise: no second attempt, no time for another rewrite and a full verification");
+      return done(o, extra);
+    }
+    return { retry: { o, extra, finding, written } };
+  });
+  if (!("retry" in first)) return first;
+  return secondAttempt(first.retry);
+
+  /**
+   * The second attempt (GitHub #192): the same rewrite calls on the sections of the FIRST rewrite, each told what the
+   * playtest found, then built and proved exactly as a first attempt. Whatever else it ends in, the creator reads the
+   * first attempt's ending: there is no third.
+   */
+  async function secondAttempt(r: Retry["retry"]): Promise<Ended> {
+    const second: SecondAttempt = { ran: true, first: r.o.reason ?? "", finding: r.finding };
+    debug.second = second;
+    run.notes.push(`revise: second attempt after the playtest could not finish the first (${r.finding.length} lines of finding)`);
+    const firstEnd = (why: string, reason?: string) => {
+      second.outcome = why;
+      if (reason) second.reason = reason;
+      return done(r.o, r.extra);
+    };
+    await run.progress("fill", "running", 50, { note: "Trying your change once more" });
+    const ein = editInput!;
+    // Every thing the first rewrite added is shown whole to the calls that hold it, not only listed by id.
+    const concerns = ein.concerns?.length ? [...new Set([...ein.concerns, ...addedIds(base, r.written)])] : ein.concerns;
+    const again = await editSections(run, sections, { ...ein, spec: r.written, ...(concerns ? { concerns } : {}), feedback: feedbackParagraph(r.finding) });
+    editCalls += again.calls;
+    second.calls = again.calls;
+    debug.edit = { calls: editCalls, failed: (debug.edit?.failed ?? 0) + again.failed, removed: [...new Set([...(debug.edit?.removed ?? []), ...again.removed])], renamed: [...(debug.edit?.renamed ?? []), ...again.renamed], labels: [...(debug.edit?.labels ?? []), ...again.labels], ignored: [...(debug.edit?.ignored ?? []), ...again.ignored], sizes: { ...debug.edit?.sizes, ...Object.fromEntries(Object.entries(again.sizes).map(([k, v]) => [`${k}#2`, v])) } };
+    // A provider refusal ends the second attempt as it is: never reworded or tried again.
+    if (again.refused) return firstEnd("refused");
+    if (uncovered(again).length) return firstEnd("edit calls failed", again.failedLabels.join(", "));
+    const win = winTarget(before);
+    if (win && again.removed.some((id) => win.ids.includes(id))) return firstEnd("removed the way to win");
+    const next = original.keep ? { ...again.sections, keep: structuredClone(original.keep) } : again.sections;
+    if (JSON.stringify(next) === JSON.stringify(sections)) return firstEnd("unchanged");
+    const end = await prove(next, async (o, extra) => (o.outcome === "published" ? done(o, extra) : firstEnd(o.outcome, o.reason)), async (_f, _w, o) => firstEnd(o.outcome, o.reason));
+    if ("retry" in end) return firstEnd("unproven");
+    if (end.output.outcome === "published") second.outcome = "published";
+    return end;
+  }
 }
 
 /** Hits of the content limits' code check (verify's text.limit) anywhere in a game's text. */
@@ -731,6 +809,9 @@ export function restoreStrayText(before: GameSpec, after: GameSpec, areas: reado
   }
   return n;
 }
+
+/** acceptRevision's ending when the bot could not finish the new version (accept.ts regret). */
+const COULD_NOT_PLAY = "The new version could not be finished by our playtest";
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */
 const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. This did not use an edit. Your game is unchanged. You can still change its text, its difficulty and how it looks.";
@@ -821,6 +902,7 @@ export function revisionRecord(output: RevisionOutput, debug: RevisionDebug): No
       ...(debug.engine ? { rebuildDiffers: debug.engine } : {}),
       ...(debug.outside ? { outside: debug.outside } : {}),
       ...(debug.playtest ? { playtest: debug.playtest } : {}),
+      ...(debug.second ? { second: debug.second } : {}),
       ...(debug.edit ? { edit: debug.edit } : {}),
       ...(debug.direct ? { direct: debug.direct } : {}),
       balance: debug.balance,
