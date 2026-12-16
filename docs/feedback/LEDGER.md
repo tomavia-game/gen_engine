@@ -15,11 +15,11 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | G difficulty | $8 | $0.63 | |
 | H telemetry | $1 | $0 | |
 | I art | $50 | $27.66 | Images; each one is also in `library/ledger.jsonl`. $10 moved to the evals at 09:37 UTC. The second batch (75 new and 14 redrawn assets for the kinds round A's games lacked, and the redrawn cook hero) cost $4.64 |
-| J study | $88 | $37.08 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC). Round B's eight jobs were made by the lead's machine and cost $11.84 |
+| J study | $88 | $38.92 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC). Round B's eight jobs were made by the lead's machine and cost $11.84 |
 | K open worlds | $10 | $0 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
 | L regional games | $12 | $2.79 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes ($1.69 local, $1.10 for one smoke run with the default models) |
 | Reserve | $6 | $0 | Held by the lead session |
-| **Total** | **$300** | **$168.20** | As of 2026-12-16 04:30 UTC. Streams B to I and K, L have not reported a paid run since 14 Dec 13:20 UTC; their figures are read again at the close |
+| **Total** | **$300** | **$170.04** | As of 2026-12-16 07:40 UTC. Streams B to I and K, L have not reported a paid run since 14 Dec 13:20 UTC; their figures are read again at the close |
 
 ## Log
 
@@ -39,3 +39,4 @@ Newest last: date, stream, what, dollars.
 - 2026-12-16, stream A as reported: $80.52 (the ranked runs on the Milestone 1 tree took its share to its end). The lead raised the share by $1 from the reserve for ten timing calls against SubQ (issue #233: Savant's intake does not fit the request's time).
 - 2026-12-16 02:08 to 03:28 UTC, lead: round C on the live site, eight jobs, $11.38 (paper-fox $1.11, dry-gulch $2.37, kitchen-titans $0.30 and oasis-keepers $0.25 on Savant, tide-knight $1.12, the failed last-ferry $2.75, redline-canyon $2.46, sunken-library $1.02), counted to the study's share. The two Savant games cost about a fifth of a default one and took seven to nine times as long.
 - 2026-12-16 04:14 to 04:26 UTC, lead: six edits of four round C games on the live site, $0.98 (three published, two refused as not supported at under a cent each, one not published after six minutes on Savant at $0.01). Total $168.20.
+- 2026-12-16 07:24 to 07:34 UTC, lead: six edits of four round C games on the Milestone 2b build, $1.84 (two published at a tenth of a cent each; four refused or not published at $0.22, $0.34, $0.42 and $0.86: a refused edit that rebuilt the game first costs as much as a third of making it). The two republishes and the checks of every published game call no model. Total $170.04.
