@@ -64,7 +64,7 @@ The site's plain health address answers scripted requests with the host's bot ch
 
 ## Confirming on the live site (17 December)
 
-The day's allowances on the live site (eight games and twelve edit requests per address) were spent on 16 December by round C and the edits. The confirming round (`scripts/study/rounds/d/`) runs after they reset: five new games and the two edits that the 2b build refused. Its results are added here and in `docs/study/2026-12-17/`.
+The day's allowances on the live site (eight games and twelve edit requests per address) were spent on 16 December by round C and the edits. The confirming round (`scripts/study/rounds/d/`) runs after they reset: seven new games (two of them the round B jobs that failed to build, #169 and #170) and the three edits that the 2b build refused. Its results are added here and in `docs/study/2026-12-17/`.
 
 ## Not in this release
 
