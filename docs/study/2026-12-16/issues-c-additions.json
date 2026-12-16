@@ -26,5 +26,40 @@
    "last-ferry-06"
   ],
   "comment": "Round C, `last-ferry` (job `t65v5989pa3daffv`): the partial fix's note said \"tool ladder before the fill: whole (wooden_pick 1, stone_pick 2, iron_pick 3)\" on a game whose first mission could not be done, because `toolLadder` counts an act-2 mission's Scrap reward as held from the start (c-lf-01). Without that reward the same note would have read every pick as out of reach for lack of Scrap, at no model cost, before $2.19 was spent; the job failed six minutes after the last model call. Doc: `docs/study/2026-12-16/last-ferry.md`."
+ },
+ {
+  "number": 134,
+  "seen_add": [
+   "paper-fox-134"
+  ],
+  "comment": "Seen again in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): the heading is now \"Knocked down\" (fixed), but the line is chosen by the last hit alone (`deathCard`/`cause`, `packages/sim/src/guide/death.ts`). Run 1: \"The poison wore you down in Folded Foyer. Heal before you go on, and keep away from what hurt you.\" when a Crumple Pup's body did 70 of the 100 damage, Ink Blot hops 24 and poison ticks 6; the Ink Blot that poisoned had died 5.7 s before the last tick. Run 2: \"An Ink Blot knocked you down\" when a Crumple Pup did 98 of 110. The advice \"Heal before you go on\" is given in a one-life game with no heal in reach (the shop is on the next floor). ![poison card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/paper-fox-06-poison-card.webp) Expected: name the foe that did most of the damage in the last few seconds; a status tick names its source (\"An Ink Blot's poison ...\"); no \"before you go on\" when the run is over. Check to add: sim test, a death whose damage is mostly one enemy's contact and whose last tick is poison names that enemy. Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`)."
+ },
+ {
+  "number": 48,
+  "seen_add": [
+   "paper-fox-48"
+  ],
+  "comment": "Seen in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site). Two lines were shown; not told: (1) auto-balance raised the first floor's Crumple Pup and Ink Blot damage x1.25 (`balance`, after `playtest.region_trivial` on the Folded Foyer), the foes that killed the real player in all four runs; (2) the Shredder's phase-2 summon was taken out (`summonFix`; phase 2 now holds only ring and leap) while the line says only \"less health and its attacks are softer\", and the game still announces it (banner \"The Shredder summons Confetti. Keep rolling.\", bark \"Confetti, eat them!\"). The other line, \"lost a step: Clear the Ink Study rooms\", reports a change a player cannot notice, because the region gate that asks for it stays (c-pf-04). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`)."
+ },
+ {
+  "number": 61,
+  "seen_add": [
+   "paper-fox-61"
+  ],
+  "comment": "Seen again in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): 8 images; the six entity pictures went to Paper Darts, Big Crane Shot, Tape Patch, Old Pleat, Scissor Snapper and Stapler Brute, while the prompt's named final boss (\"huge clanking grey paper shredder with a wide toothy slot mouth\") is the library's brass Boiler Engine (`bos_boiler_engine`, text score 3.7, a steam pump with pipes). The title card draws the Shredder well, so the game's own art shows what it should look like. The done page's \"How it looks\" tells the creator the poor fits are \"Ink Blot and Crease\" (the Ink Blot's pick scores 24.8) and names neither the Shredder nor the Crumple Pup (#55 comment). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`)."
+ },
+ {
+  "number": 55,
+  "seen_add": [
+   "paper-fox-55"
+  ],
+  "comment": "Seen again in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): the Crumple Pup, \"crumpled white paper ball shaped like a small dog, creased scrappy ears\", is drawn as a realistic brindle War Hound in a padded red coat (`enm_fb_war_hound`, text 6.1, not flagged): role `chaser` and \"dog\" beat \"paper\" and \"crumpled\" in an all-paper game. ![hound](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/paper-fox-04-crumple-pup-hound.webp) Also: the Rubber Stamp is a Kobold Clerk (12.8), the Confetti Swarm shares the Paper Crane's picture (flagged shared). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`)."
+ },
+ {
+  "number": 50,
+  "seen_add": [
+   "paper-fox-50"
+  ],
+  "comment": "Seen in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): Old Pleat's repeat line \"Then beat the Crumple Pup King to open the way to Ink Study.\" names a foe that does not exist (the plan's \"Crumple Pup King\" became a `miniboss` beat, which places the region's toughest ordinary enemy, an Ink Blot; `packages/worldgen/src/top/beats.ts`); the plan's \"Inkwell Queen\" is not in the game either; the Shredder's phase-2 banner and bark announce Confetti it no longer summons. The same game's text promises a Fold after every room (c-pf-02, filed on its own). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`)."
  }
 ]
