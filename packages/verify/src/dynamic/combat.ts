@@ -458,7 +458,9 @@ export class Combat {
         // walks the bot into the boss (open_saltmarrow seed 5, the Nightjar Tower), so open worlds keep their distance as before.
         } else if (dist > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) {
           want = { x: dx, y: side ? 0 : dy };
-          if (!side && !bot.spec.open && !this.lineClear(px, py, tx, ty)) out.detour = true;
+          // Boss fights only: ordinary fights keep their straight steering (a one-life replay through rooms of
+          // pillars, paper-fox's Ink Study, plays differently and is lost otherwise; replay gate of 16 December).
+          if (isBoss && !side && !bot.spec.open && !this.lineClear(px, py, tx, ty)) out.detour = true;
         }
         else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
