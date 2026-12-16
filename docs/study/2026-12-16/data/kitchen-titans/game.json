@@ -1,0 +1,17 @@
+{
+  "id": "8wt9e8n4v6ucvmqg",
+  "title": "Ladle and Lid",
+  "tagline": "Block with your pot lid, swing your ladle, and beat three giant kitchen monsters.",
+  "synopsis": "You are Pip, a tiny line cook in a tall hat. Chef Gristle left the feast in the oven too long, and three giant kitchen monsters now guard it. Block their cooking with your pot lid, send it back at them, and finish each course with your ladle.",
+  "view": "side",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/8wt9e8n4v6ucvmqg/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/8wt9e8n4v6ucvmqg/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/8wt9e8n4v6ucvmqg/a/f44c2e4a40-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797388709491,
+  "difficulty": "tough",
+  "model": "savant",
+  "contentVersion": 1
+}

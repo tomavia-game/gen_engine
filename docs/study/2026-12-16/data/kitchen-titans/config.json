@@ -1,0 +1,23 @@
+{
+  "order": 3,
+  "round_a": false,
+  "slug": "kitchen-titans",
+  "kind": "boss rush, tough, quick; written by SubQ Savant",
+  "model": "savant",
+  "prompt": "Just boss fights, one after another. I am a tiny line cook with a ladle and a pot lid shield fighting giant kitchen monsters: the Dough Golem, the Kettle Hydra and at last the Grand Soufflé. Each boss has clear attacks I can learn to dodge, and I pick one new utensil power after each win.",
+  "answers": {
+    "structure": "bosses",
+    "combat": "mixed",
+    "length": "quick",
+    "difficulty": "tough",
+    "tone": "playful"
+  },
+  "controls": {
+    "preset": "arrows"
+  },
+  "revisions": [
+    "Add a fourth boss before the last one: the Frozen Fishmonger."
+  ],
+  "round": "c",
+  "round_b_config": "10-kitchen-titans.json"
+}
