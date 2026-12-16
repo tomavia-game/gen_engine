@@ -3,7 +3,7 @@
  * and the open-world tables (block kind crop, tool kind rod, POI kind fishing, every
  * creature kind).
  */
-import type { Block } from "@gen/spec";
+import type { Block, GameSpec } from "@gen/spec";
 import type { Game } from "../../game";
 import type { TriggerImpl } from "../../logic";
 import type { ItemKindImpl } from "../../logic/items";
@@ -36,12 +36,25 @@ export const WILD_TRIGGERS: Record<string, TriggerImpl> = {
   tamed: {},
 };
 
+/**
+ * What the first food picked up teaches (#164, sky-shepherd: "Food fills your hunger" in a game with no hunger, on
+ * the very item the next step tames an animal with). Hunger is named only when the game has it; a food an animal
+ * is tamed with is said to be for that, so nobody eats the only way to finish a mission.
+ */
+export function foodHint(spec: Pick<GameSpec, "open" | "creatures">, item: { id: string; name: string }): string {
+  const tamed = (spec.creatures ?? []).find((c) => c.food === item.id);
+  if (tamed) return `${item.name} tames ${/s$/i.test(tamed.name) ? tamed.name : `a ${tamed.name}`}: walk up to one and press {interact} to feed it. Keep some for that.`;
+  return (spec.open?.needs?.hunger ?? 0) > 0
+    ? `Eat ${item.name} with {item}, or from your inventory. Food fills your hunger and heals a little.`
+    : `Eat ${item.name} with {item}, or from your inventory, to heal a little.`;
+}
+
 export const WILD_ITEM_KINDS: Record<string, ItemKindImpl> = {
   food: {
     gain: (g, item) => {
       if (g.spec.open) {
         refreshFood(g);
-        g.hint("food", `Eat ${item.name} with {item}, or from your inventory. Food fills your hunger and heals a little.`);
+        g.hint("food", foodHint(g.spec, item));
       }
       return true;
     },

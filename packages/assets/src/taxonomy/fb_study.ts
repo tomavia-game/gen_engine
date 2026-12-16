@@ -107,6 +107,17 @@ const COLD_BLOCKS: BiomeRow[] = [
   ["wreck timbers: broken dark ship timbers and a snapped mast stump sticking out of ice, with a rusty iron band", "tree,wreck,timber,wood,ship", ["snow", "beach"]],
 ];
 
+/**
+ * Round C: a horse to buy was shown by car keys (Dust and Iron's Swift Mustang), because the only vehicle icons were
+ * keys. One token per way of travelling that has no key. First role = the item kind; the second names the vehicle kind.
+ */
+const TRAVEL_ICONS: Row[] = [
+  ["horseshoe token: a worn steel horseshoe hung on a loop of red braided cord", "key,mount,vehicle,horse,horseshoe"],
+  ["wagon wheel token: a small wooden spoked wagon wheel with an iron rim", "key,cart,vehicle,wagon,wheel"],
+  ["ship's wheel token: a small wooden ship's steering wheel with brass caps on its spokes", "key,boat,vehicle,ship,helm"],
+  ["hover key card: a teal key card with a glowing cyan chevron and a metal clip", "key,hover,vehicle,card,future"],
+];
+
 /** Round B's job records: icons several games asked for. First role = the item kind. */
 const RECUR_ICONS: Row[] = [
   ["fishing rod: a bent wooden fishing rod with an orange line, a small reel and a steel hook", "tool,fishing,rod,hook"],
@@ -195,7 +206,8 @@ export function fbStudyJobs(uid: Uid): Job[] {
   jobs.push(blockSheet(uid, "fb_blocks_cold", "fb_blocks_cold", COLD_BLOCKS, 3, 2, "plants and wood to gather on snow and sea ice", {
     base: ["block"], tagWords: ["block", "harvest", "cold", "snow"], tiles: (r) => (/moss|lichen/.test(r[0]) ? 0.6 : /willow|shrub/.test(r[0]) ? 0.8 : 1),
     extra: "Each drawn complete, low to the ground, seen from the front and a little above. No ground beyond a thin shadow, no lettering.",
-  }));
+  }));  jobs.push({ ...iconSheet(uid, "fb_travel_icons", TRAVEL_ICONS, 2), group: "fb_travel_items" });
+
   jobs.push({ ...propSheet(uid, "fb_roundb_siege", "fb_roundb_props", SIEGE, 2, 2, "1536x1024", "street barricades and supplies", { roles: ["modern"], biomes: ["downtown", "harbor", "city", "suburbs"], tiles: tall, tagWords: ["barricade", "siege", "street", "survival"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
   return jobs;
 }

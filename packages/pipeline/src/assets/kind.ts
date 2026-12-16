@@ -49,6 +49,8 @@ const THINGS: Record<string, string[]> = {
   armour: ["vest", "armour", "armor", "breastplate", "chainmail", "cuirass"],
   headwear: ["helmet", "hat", "cap", "hood", "crown", "goggles"],
   jewel: ["necklace", "pearl", "pearls", "locket", "amulet", "pendant", "bracelet", "brooch", "earring", "jewel", "jewels", "gem", "gems", "diamond"],
+  // A small thing worn or stuck on: "chrome winged car badge" is a badge, not a car (round C, Canyon Heat's hood ornaments).
+  badge: ["badge", "badges", "emblem", "emblems", "ornament", "ornaments", "medal", "medals", "sticker", "stickers", "patch", "insignia"],
   book: ["book", "books", "ledger", "tome", "journal", "diary", "notebook", "grimoire", "manual"],
   paper: ["page", "note", "letter", "deed", "ticket", "receipt", "memo", "scroll", "map", "envelope", "postcard", "photo", "photograph", "document", "paper", "slip", "list", "card"],
   key: ["key", "keys", "keycard"],
@@ -317,6 +319,37 @@ export function headBonus(a: Asset, kind: Kind | undefined): number {
 }
 
 const an = (w: string) => (/^[aeiou]/.test(w) ? `an ${w}` : `a ${w}`);
+
+/** Heads that say only "some creature" or "some fighter": they name no thing an asset could fail to be. */
+const VAGUE_HEADS = new Set(["creature", "monster", "beast", "thing", "figure", "guardian", "warrior", "soldier", "guard", "fighter", "enemy", "minion", "boss",
+  "lord", "lady", "king", "queen", "prince", "princess", "master", "chief", "leader", "giant", "brute", "spirit", "being", "form", "shape", "body", "one", "eyes", "face"].map(stem));
+const HEAD_STOPS = new Set(["in", "with", "wearing", "holding", "carrying", "of", "on", "at", "from", "who", "and", "riding", "under", "inside", "dressed", "shaped", "like", "made", "that", "covered", "wrapped"]);
+
+/**
+ * An enemy or boss whose look names a thing this file has no kind for (a stapler, a rubber stamp, a paper shredder,
+ * a dust devil) and whose picked art is not that thing: the reason, else undefined. Round C: the Shredder was a
+ * brass boiler engine and the Rubber Stamp a kobold clerk, neither flagged, so no picture was made for them.
+ * Only where the look's first phrase names no species (a "small dog" is held by the figure check, and a hound is
+ * a dog there) and its head is a plain noun the art's name, tags or roles do not carry.
+ */
+export function unnamedThing(need: SlotNeed, a: Asset): string | undefined {
+  const slot = need.key.split(":")[0];
+  if (slot !== "enemy" && slot !== "boss") return undefined;
+  const first = need.text.split(/[,;.]/)[0] ?? "";
+  if (figureOf(first).species) return undefined;
+  const w = toks(first);
+  const stop = w.findIndex((x, i) => i > 0 && HEAD_STOPS.has(x));
+  const head = (stop > 0 ? w.slice(0, stop) : w).pop();
+  if (!head || head.length < 4 || PLAIN.has(head) || VAGUE_HEADS.has(stem(head))) return undefined;
+  return wordsOf(a).all.has(stem(head)) ? undefined : `${an(head)} drawn by ${a.name}`;
+}
+
+/** A named sight whose picked art carries none of the nouns of its name ("Sleeping Whale" drawn by a field hospital tent): the reason. */
+export function unnamedSight(need: SlotNeed, a: Asset): string | undefined {
+  if (!need.key.startsWith("landmark:") || !need.thing?.length) return undefined;
+  const words = wordsOf(a).all;
+  return need.thing.some((t) => words.has(stem(t))) ? undefined : `${an(need.thing[0]!)} drawn by ${a.name}`;
+}
 
 /** Why an asset is not the kind the slot asks for, in a few words ("a person drawn by Kobold Miner"). */
 export function mismatchReason(a: Asset, kind: Kind): string {

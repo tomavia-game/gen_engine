@@ -16,7 +16,7 @@ import {
 } from "@gen/spec";
 import { cleanAxes, inferAxes } from "./axes";
 import { admissibleTakenName } from "./names";
-import { conceptLine, keywordsOf, MAX_KEYWORDS, withoutNames } from "./keywords";
+import { conceptLine, keywordsOf, MAX_KEYWORDS, stem, withoutNames } from "./keywords";
 
 export interface CardInput {
   bundle: GameBundle;
@@ -410,6 +410,20 @@ function fallbackKeywords(spec: GameSpec, axes: Record<string, string>, names: s
   return keywordsOf(words.join(" , ").toLowerCase());
 }
 
+/**
+ * Words a game's own text uses for what the player does and how it ends, whatever the game is about. They are
+ * left out of a subject taken from that text (stemmed as keywords.ts stems). A creator's request keeps them:
+ * there they were chosen by a person to say what the game is.
+ */
+const PLAY_WORDS: ReadonlySet<string> = new Set([
+  "take", "took", "steal", "stolen", "shoot", "shot", "fight", "beat", "defeat", "win", "won", "lose", "lost", "use", "get", "got", "find", "found",
+  "reach", "collect", "gather", "bring", "carry", "go", "run", "walk", "jump", "dodge", "survive", "escape", "kill", "hit", "attack", "attacks",
+  "play", "player", "game", "level", "world", "enemy", "enemie", "boss", "bosse", "mission", "quest", "goal", "start", "end", "finish", "open",
+  "make", "made", "need", "want", "help", "keep", "kept", "come", "came", "back", "away", "past", "first", "last", "final", "new", "old",
+  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "every", "never", "always", "before", "after", "then", "still",
+  "yourself", "itself", "nobody", "anywhere", "time", "way", "left", "right", "break", "cover", "face", "buy", "hold", "push", "pull", "move", "moving",
+]);
+
 /** Fewer content words than this in a game's own text and the subject is taken from look tags instead. */
 export const MIN_TEXT_KEYWORDS = 4;
 
@@ -442,7 +456,10 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   const family = spec.open?.family ?? "";
   // The subject: the request when the builder has it; else the game's own text; else (too few words) its look.
   // More words are read from the text than are kept: names are removed after, and a place name takes its words with it.
-  const fromText = input.prompt ? [] : withoutNames(keywordsOf(textSource(spec), MAX_KEYWORDS * 4), allNames).slice(0, MAX_KEYWORDS);
+  // And what every game's text says (you steal, shoot, win, lose, reach, collect...) is no subject: two different
+  // games' synopses share those words, and on the fifteen published games a western and a harbour crime game
+  // passed the subject gate on "steal", "shoot", "take" and "lose" alone (measured 2026-12-16).
+  const fromText = input.prompt ? [] : withoutNames(keywordsOf(textSource(spec), MAX_KEYWORDS * 6), allNames).filter((k) => !PLAY_WORDS.has(stem(k))).slice(0, MAX_KEYWORDS);
   const subject: NonNullable<ReferenceCard["what"]["subject"]> = input.prompt ? "request" : fromText.length >= MIN_TEXT_KEYWORDS ? "text" : "look";
   const keywords = subject === "request" ? withoutNames(keywordsOf(input.prompt!), allNames).slice(0, MAX_KEYWORDS) : subject === "text" ? fromText : withoutNames(fallbackKeywords(spec, axes, names), allNames).slice(0, MAX_KEYWORDS);
   // A republish: the card it replaces knew the request, this builder does not. Keep what that card says the game is.

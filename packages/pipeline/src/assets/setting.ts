@@ -37,7 +37,7 @@ const WORDS: [Setting, RegExp][] = [
   ["tropical", /\b(tropical|archipelago|pirates?|lagoons?|reefs?|atoll|castaways?)\b/],
   ["scifi", /\b(colony|colonies|colonists?|alien\w*|futuristic|cyber\w*|androids?|orbital|starships?|space ?ships?|spacecraft|spaceports?|spacesuits?|outer space|deep space|space stations?|moon base|mars|sci-?fi|science fiction|megacity|holograms?)\b/],
   ["haunted", /\b(haunted|ghosts?|spooky|cursed|undead|graveyards?|witch\w*|vampires?|gothic|eerie|ghouls?)\b/],
-  ["modern", /\b(modern|police|cops?|gangs?|gangsters?|heists?|taxis?|mafia|cartels?|skyscrapers?|corporate|detectives?|nightclubs?|subway|smugglers?)\b/],
+  ["modern", /\b(modern|police|cops?|gangs?|gangsters?|heists?|taxis?|mafia|cartels?|skyscrapers?|corporate|detectives?|nightclubs?|subway|smugglers?|street rac\w+|race ?cars?|highway patrol|highways?|motorbikes?|motorcycles?|speedway|drag rac\w+)\b/],
 ];
 
 /**
@@ -55,6 +55,9 @@ const NAMED = 3;
 const HINTED = 1;
 
 export function settingOf(spec: GameSpec): Setting | undefined {
+  // Aboard a station nothing outvotes science fiction (#146): a ring station whose six districts are written as city,
+  // harbor and downtown had hull walls and metal decks but the modern city's people and cars.
+  if (onStation(spec)) return "scifi";
   const score = new Map<Setting, number>();
   const add = (s: Setting, n: number) => score.set(s, (score.get(s) ?? 0) + n);
   for (const r of spec.regions) for (const [s, n] of Object.entries(BIOME_VOTES[r.biome] ?? {})) add(s as Setting, n);

@@ -55,6 +55,7 @@ function talkAt(g: Game, npc: Entity, gap: number): void {
 }
 
 describe("regional top view", () => {
+
   it("off by default: the player stays where they stood, inside the NPC, as before", () => {
     expect(TOP.npcSpace).toBe(0);
     const { g, npc } = regional();

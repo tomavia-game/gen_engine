@@ -218,6 +218,25 @@ function modelNotice(job: Job): string[] {
   return out;
 }
 
+/** Why the last look at the game did not happen, in plain words (Job.visualCheck.skipped). */
+const SKIPPED_LOOK: Record<NonNullable<NonNullable<Job["visualCheck"]>["skipped"]>, string> = {
+  late: "this page did not finish drawing the preview in time",
+  none: "this page could not draw a preview of it",
+  behind: "the build had no time left for it",
+  model: "the service that looks at the pictures did not answer",
+};
+
+/**
+ * One line when the build's last step, a look at the game as this page drew it, did not happen (issue #185: the
+ * progress screen waited at "Final look" and then said the game was ready, with no word that nothing was looked
+ * at). Nothing when it ran, and nothing for a job made before the field.
+ */
+export function visualCheckLine(job: Pick<Job, "visualCheck">): string[] {
+  const v = job.visualCheck;
+  if (!v || v.ran || !v.skipped) return [];
+  return [`The final look at the finished game was skipped: ${SKIPPED_LOOK[v.skipped] ?? "it could not be done"}. The game is as the playtests left it; nothing was checked by eye.`];
+}
+
 /** The sources, in the order their groups are shown. */
 export const NOTE_SOURCES: readonly NoteSource[] = [
   {
@@ -226,8 +245,11 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     lead: "The game differs from what you asked for in these ways:",
     tone: "changed",
     reads: "job.changes",
-    more: (n) => `And ${n} more change${n === 1 ? "" : "s"} like these.`,
-    from: (job) => job.changes,
+    // Every line is shown (issue #48): each one is something the creator asked for or was shown and did not
+    // get, and "and 3 more like these" hid exactly the cuts they had to find out in play. The build caps its
+    // own list (pipeline stages/changes.ts), so this cannot run away.
+    must: (job) => job.changes ?? [],
+    from: () => undefined,
   },
   {
     id: "revision",
@@ -268,9 +290,10 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     id: "visuals",
     heading: "How it looks",
     reads: "job.visuals",
-    from: (job) => visualLines(job.visuals),
-    // What was NOT done is never the line that is cut: a picture used unchecked is said whatever the caps leave.
-    must: (job) => visualLines(job.visuals).filter((l) => UNCHECKED_LINE.test(l)),
+    from: (job) => [...visualCheckLine(job), ...visualLines(job.visuals)],
+    // What was NOT done is never the line that is cut: a picture used unchecked, or a final look that did not
+    // happen (issue #185), is said whatever the caps leave.
+    must: (job) => [...visualCheckLine(job), ...visualLines(job.visuals).filter((l) => UNCHECKED_LINE.test(l))],
   },
   {
     id: "model",
