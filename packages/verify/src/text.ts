@@ -208,6 +208,8 @@ export function itemPlace(spec: Spec, itemId: string): { place: string; region: 
     const owner = gives ? spec.npcs.find((n) => n.dialogue === d.id) : undefined;
     if (owner) return { place: placeOf(spec, owner.region, owner.at), region: owner.region };
   }
+  // An open world: what many things drop or grow has no single place, and the player cannot go everywhere yet.
+  if (spec.open) return openDropPlace(spec, itemId);
   const boss = spec.bosses.find((b) => b.drops.some((x) => x.item === itemId));
   const bossRegion = boss ? spec.regions.find((r) => r.boss === boss.id) : undefined;
   if (bossRegion) return { place: bossRegion.name, region: bossRegion.id };
@@ -215,6 +217,36 @@ export function itemPlace(spec: Spec, itemId: string): { place: string; region: 
   const dropRegion = dropper ? spec.regions.find((r) => r.enemies.some((m) => m.enemy === dropper.id)) : undefined;
   if (dropRegion) return { place: dropRegion.name, region: dropRegion.id };
   return { place: "", region: "" };
+}
+
+/**
+ * Where a dropped, mined or grown item is first in reach in an open world (round C, #218: "Find the Scrap in
+ * Ferry Terminal" sent the player to the locked finale district, because the finale's boss drops Scrap and a
+ * boss's drop was read before any other source, while wrecks and the start district's enemies give it at home).
+ * Every source's district is a candidate: the blocks that drop it, the enemies that drop it, a boss last. The
+ * home district wins, then a district no gate seals, then a sealed one; in one district a block or an enemy
+ * comes before a boss. The player is never sent behind a lock for something found in front of it.
+ */
+function openDropPlace(spec: Spec, itemId: string): { place: string; region: string } {
+  const home = spec.regions.find((r) => r.landmarks.some((l) => l.id === spec.open?.home))?.id ?? spec.regions[0]?.id ?? "";
+  const sealed = new Set<string>();
+  for (const r of spec.regions) for (const c of r.connections) if (c.gate && c.to !== r.id) sealed.add(c.to);
+  const cands: { region: string; boss: boolean }[] = [];
+  for (const b of spec.blocks ?? []) if (b.drops.some((d) => d.item === itemId)) for (const region of b.regions) cands.push({ region, boss: false });
+  for (const e of spec.enemies) {
+    if (!e.drops.some((x) => x.item === itemId)) continue;
+    for (const r of spec.regions) if (r.enemies.some((m) => m.enemy === e.id)) cands.push({ region: r.id, boss: false });
+  }
+  for (const b of spec.bosses) {
+    if (!b.drops.some((x) => x.item === itemId)) continue;
+    const r = spec.regions.find((x) => x.boss === b.id);
+    if (r) cands.push({ region: r.id, boss: true });
+  }
+  const order = new Map(spec.regions.map((r, i) => [r.id, i]));
+  const rank = (c: { region: string; boss: boolean }) => (c.region === home ? 0 : sealed.has(c.region) ? 4 : 2) + (c.boss ? 1 : 0);
+  const best = cands.filter((c) => order.has(c.region)).sort((a, b) => rank(a) - rank(b) || order.get(a.region)! - order.get(b.region)!)[0];
+  const region = best ? spec.regions.find((r) => r.id === best.region) : undefined;
+  return region ? { place: region.name, region: region.id } : { place: "", region: "" };
 }
 
 /** The target and place of an objective, by the spec's own names. */
