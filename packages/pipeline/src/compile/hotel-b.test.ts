@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { runStatic } from "@gen/verify";
+import { runStatic, verify } from "@gen/verify";
 import { compile, type Authoring } from "./compile";
 import { coreLost, coreOf } from "../stages/core";
 
@@ -70,4 +70,16 @@ describe("round B's detective hotel: never a quiet talk", () => {
     const r = compile(authored());
     expect(r.repairs).toContain("The final accusation is asked by Ada Finch: name the culprit to them once the last clue is found; a wrong name loses.");
   });
+});
+
+describe("round B's detective hotel: the bots on the world it failed on (#170)", () => {
+  it("the Guest Wing has two block-and-plate puzzles, and the bot solves each with its own block: every playtest wins on the recorded seed", async () => {
+    // The live job failed after its first full run softlocked at "blocked by flag guest_wing_seal_9": for any plate
+    // the bot took the first push block of the place, which here stands in the other puzzle's room.
+    const r = compile(authored());
+    const { report } = await verify(r.spec, { seeds: [r.spec.meta.seed], noBalance: true });
+    expect(report.playtests.length).toBeGreaterThan(0);
+    expect(report.playtests.map((p) => p.outcome)).toEqual(report.playtests.map(() => "won"));
+    expect(report.issues.filter((i) => i.severity === "error" && !i.fixed).map((i) => i.code)).toEqual([]);
+  }, 120_000);
 });

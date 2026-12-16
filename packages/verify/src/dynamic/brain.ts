@@ -223,7 +223,11 @@ export class Brain {
       if (f !== flag) continue;
       const type = this.host.know.typeOf(p.spawn);
       if (type === "pressure_plate") {
-        const block = this.host.know.world.areas[p.area]!.spawns.find((s) => this.host.know.typeOf(s) === "push_block");
+        // The block for THIS plate: the nearest one. A place with two block-and-plate puzzles (round B's hotel,
+        // #170) has two blocks, and the first in the list belongs to the other room, which no push can bring here.
+        const block = this.host.know.world.areas[p.area]!.spawns
+          .filter((s) => this.host.know.typeOf(s) === "push_block")
+          .sort((a, b) => Math.hypot(a.x - p.spawn.x, a.y - p.spawn.y) - Math.hypot(b.x - p.spawn.x, b.y - p.spawn.y))[0];
         if (block) return this.ensure({ kind: "push", area: p.area, plate: { x: p.spawn.x, y: p.spawn.y }, block: { x: block.x, y: block.y }, why }, depth);
         return this.ensure({ kind: "hold", area: p.area, x: p.spawn.x, y: p.spawn.y, why }, depth);
       }
