@@ -12,6 +12,15 @@ describe("what a stored game's repair changed", () => {
     expect(changedPlaces(city(), city())).toBe(0);
   });
 
+  it("a district whose waves were dropped: one sentence with the district's name", () => {
+    const before = city();
+    const r = before.regions.find((x) => x.layout === "top_open")!;
+    r.waves = { count: 3, seconds: 45 };
+    r.beats = [...r.beats, { ...r.beats[0]!, beat: "waves" }];
+    const lines = storedRepairLines(before, city());
+    expect(lines).toEqual([`Going indoors in ${r.name} no longer starts a wave fight: its buildings are quiet now.`]);
+  });
+
   it("a companion who joins later, a group that lost a kind and has nobody left, a shut object, a locked way, the win", () => {
     const before = city();
     const after = city();

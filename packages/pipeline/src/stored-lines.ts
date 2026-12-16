@@ -2,7 +2,8 @@
  * What a model-free repair changed in a stored open world, one sentence per change, in the game's own names
  * (the republish check's `repaired` list). Read off the two specs, so every difference a fix made is named whether
  * or not the revision diff has a sentence for it: the win, locks on ways and objects, who a companion joins
- * after, which fighters a group lost, where a story key can no longer be had. The lead's finding on the four
+ * after, which fighters a group lost, where a story key can no longer be had, a district whose buildings no
+ * longer start wave fights. The lead's finding on the four
  * published open worlds (2026-12-14): the list said "nothing a player sees changed" while groups lost every
  * member, companions joined later and a tower was shut.
  */
@@ -39,6 +40,9 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
       else out.push(`The way into ${region(c.to)} is open from the start now.`);
     }
     for (const c of was?.connections ?? []) if (c.gate && !r.connections.some((x) => x.to === c.to)) out.push(`The way into ${region(c.to)} is gone.`);
+    // A district's waves dropped (compile/open/waves.ts, #212): they started a wave fight in every building of it.
+    const waves = (x: typeof r | undefined) => !!x && (!!x.waves || x.beats.some((bt) => bt.beat === "waves"));
+    if (waves(was) && !waves(r)) out.push(`Going indoors in ${region(r.id)} no longer starts a wave fight: its buildings are quiet now.`);
   }
 
   // Objects: a lock, what they are.

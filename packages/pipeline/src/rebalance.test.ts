@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
-import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES } from "./rebalance";
+import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES, simChangesOf } from "./rebalance";
 import { SIM_VERSION } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
@@ -64,7 +64,7 @@ describe("reverify at the current simulation version (named games only)", () => 
     const out = await reverify(before, {}, undefined, { sim: "current" });
     expect(out.ok, out.notes.join(" | ")).toBe(true);
     expect(out.bundle!.spec.meta.sim).toBe(SIM_VERSION);
-    expect(out.simChanged).toEqual([SIM_CHANGES[2]]);
+    expect(out.simChanged).toEqual(simChangesOf(2));
     expect(out.notes[0]).toContain(`Now plays by simulation version ${SIM_VERSION} (was 1)`);
     // neverHarder: per key, no number above the published one (an absent key is x1).
     for (const [k, v] of Object.entries(out.bundle!.balance)) if (!k.startsWith("bias.")) expect(v, k).toBeLessThanOrEqual(before.balance[k] ?? 1);
@@ -73,13 +73,32 @@ describe("reverify at the current simulation version (named games only)", () => 
   }, 300_000);
 
   it("tells a game only the changes it can notice: the vehicle rules of version 3 go to games with vehicles", () => {
-    // Bit Bounce has no vehicles: the boss line only.
-    expect(atCurrentSim(shipped().spec).lines).toEqual([SIM_CHANGES[2]]);
+    // Bit Bounce has a boss and no vehicles: the boss line only.
+    expect(simChangesOf(2)).toHaveLength(1);
+    expect(atCurrentSim(shipped().spec).lines).toEqual(simChangesOf(2));
     const city = FIXTURES.open_saltmarrow!;
     expect(city.meta.sim).toBeUndefined();
-    expect(atCurrentSim(city).lines).toEqual([SIM_CHANGES[2], SIM_CHANGES[3]]);
+    const cityLines = atCurrentSim(city).lines;
+    expect(cityLines[0]).toBe(simChangesOf(2)[0]);
+    expect(cityLines.some((l) => l.includes("faster than running"))).toBe(true);
+    expect(cityLines.some((l) => l.includes("losing the law"))).toBe(true);
+    expect(cityLines.some((l) => l.includes("defend step"))).toBe(false);
     // From version 2 only what version 3 added.
-    expect(atCurrentSim({ ...city, meta: { ...city.meta, sim: 2 } }).lines).toEqual([SIM_CHANGES[3]]);
+    expect(atCurrentSim({ ...city, meta: { ...city.meta, sim: 2 } }).lines).toEqual(cityLines.slice(1));
+  });
+
+  it("every line fits the republish report, which keeps four lines of 200 characters", () => {
+    for (const c of SIM_CHANGES) expect(c.line.length, c.line).toBeLessThanOrEqual(200);
+    for (const spec of Object.values(FIXTURES)) expect(atCurrentSim(spec!).lines.length).toBeLessThanOrEqual(4);
+  });
+
+  it("moves a game that is behind even when no line is true for it", () => {
+    // A regional game at version 2 without a defend step: version 3 tells its players nothing, and it is still moved.
+    const spec = { ...shipped().spec, meta: { ...shipped().spec.meta, sim: 2 } };
+    const moved = atCurrentSim(spec);
+    expect(moved.lines).toEqual([]);
+    expect(moved.spec).not.toBe(spec);
+    expect(moved.spec.meta.sim).toBe(SIM_VERSION);
   });
 
   it("a game already at the current version, or a reverify without the option, keeps its version", () => {

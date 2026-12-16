@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_DRIVE_FLOOR, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_DEFEND, SIM_DRIVE_FLOOR, SIM_ESCAPE_ALIVE, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -247,28 +247,41 @@ export interface ReverifyOptions {
   sim?: "current";
 }
 
-/** What a player notices from each simulation version on: one plain line per rule that version switched on. */
-export const SIM_CHANGES: Record<number, string> = {
-  [SIM_BOSS_BODY]: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage.",
-  // Version 3 holds several rules (SIM_DRIVE_FLOOR, SIM_STEP_VEHICLE, SIM_ESCAPE_ALIVE): one line for the version.
-  [SIM_DRIVE_FLOOR]: "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes. Getting knocked out or arrested while losing the law no longer counts as getting away: the step starts again with the stars you had.",
-};
+/** One thing a player notices from a simulation version on, and the games it is true for (absent: every game). */
+export interface SimChange {
+  v: number;
+  line: string;
+  for?: (spec: GameSpec) => boolean;
+}
+
+const drivesOnLand = (spec: GameSpec): boolean => !!spec.open && (spec.vehicles ?? []).length > 0;
+const hasDefendStep = (spec: GameSpec): boolean => spec.quests.some((q) => q.stages.some((st) => st.objective.type === "defend"));
 
 /**
- * Which games a version's line is true for. A version with no entry changes every game; version 3's rules are
- * about vehicles, so a game without any is told nothing it cannot notice.
+ * What a player notices from each simulation version on. A rule that reads on its own has its own line, and a
+ * line goes only to the games it is true for: the republish report keeps at most four lines of 200 characters
+ * (server republish.ts), and a game without vehicles is told nothing about driving.
  */
-const SIM_CHANGE_FOR: Record<number, (spec: GameSpec) => boolean> = {
-  [SIM_DRIVE_FLOOR]: (spec) => !!spec.open && ((spec.vehicles ?? []).length > 0 || !!spec.open.wanted),
-};
+export const SIM_CHANGES: SimChange[] = [
+  { v: SIM_BOSS_BODY, for: (spec) => (spec.bosses ?? []).length > 0, line: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage." },
+  // SIM_DRIVE_FLOOR and SIM_STEP_VEHICLE.
+  { v: SIM_DRIVE_FLOOR, for: drivesOnLand, line: "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes." },
+  { v: SIM_ESCAPE_ALIVE, for: (spec) => !!spec.open?.wanted, line: "Getting knocked out or arrested while losing the law no longer counts as getting away: the step starts again with the stars you had." },
+  { v: SIM_DEFEND, for: hasDefendStep, line: "What a defend step has you guard is now sturdier, and attackers head for it until you come close." },
+];
 
-/** The stored spec at the current simulation version, and what changed for a player; the spec as it was when already current. */
+/** The lines of one version, for a report or a test. */
+export const simChangesOf = (v: number): string[] => SIM_CHANGES.filter((c) => c.v === v).map((c) => c.line);
+
+/**
+ * The stored spec at the current simulation version, and what changed for a player; the spec as it was when
+ * already current. A game behind the current version is always moved, also when no line is true for it (it still
+ * plays by the new rules; the lines are only what its players can notice).
+ */
 export function atCurrentSim(spec: GameSpec): { spec: GameSpec; lines: string[] } {
   const from = spec.meta.sim ?? 1;
   if (from >= SIM_VERSION) return { spec, lines: [] };
-  const lines = Object.entries(SIM_CHANGES)
-    .filter(([v]) => Number(v) > from && Number(v) <= SIM_VERSION && (SIM_CHANGE_FOR[Number(v)]?.(spec) ?? true))
-    .map(([, l]) => l);
+  const lines = SIM_CHANGES.filter((c) => c.v > from && c.v <= SIM_VERSION && (c.for?.(spec) ?? true)).map((c) => c.line);
   return { spec: { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } }, lines };
 }
 
@@ -282,11 +295,11 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
   // Asked for by name only (the ops request's republishSim): the game is verified, balanced and measured under the
   // current rules, against its published balance (neverHarder compares with bundle.balance, which this keeps).
   const sim = opts.sim === "current" ? atCurrentSim(bundle.spec) : { spec: bundle.spec, lines: [] };
-  if (sim.lines.length) {
+  if (sim.spec !== bundle.spec) {
     const res = await reverifyAt({ ...bundle, spec: sim.spec }, env, play);
     if (res.ok) {
       res.simChanged = sim.lines;
-      res.notes.unshift(`Now plays by simulation version ${SIM_VERSION} (was ${bundle.spec.meta.sim ?? 1}): ${sim.lines.join(" ")}`);
+      res.notes.unshift(`Now plays by simulation version ${SIM_VERSION} (was ${bundle.spec.meta.sim ?? 1})${sim.lines.length ? `: ${sim.lines.join(" ")}` : "."}`);
     }
     return res;
   }
