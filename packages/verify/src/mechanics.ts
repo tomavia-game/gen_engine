@@ -39,11 +39,12 @@ import { nameForms } from "./promises";
 import { namesPhrase, readableText, startsWithVerb } from "./text";
 import { forEachActionList } from "./view";
 import { itemRead } from "./uses";
+import { flagUses } from "./dialogue";
 import { openEnemies } from "./open/presence";
 
 type Spec = GameSpec;
 
-export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set";
+export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy" | "set" | "dead" | "absent";
 
 export interface MechanicHit {
   kind: MechanicKind;
@@ -740,6 +741,118 @@ function setHits(spec: Spec): MechanicHit[] {
   return out;
 }
 
+/** Words that are capitalised without being a name the game must hold. */
+const NOT_A_NAME = new Set("i you he she it we they them him her me us then the a an and but or if when once now here there this that these those my your his our their all some no yes sir madam lord lady mr mrs ms miss dr capt captain chief boss doc north south east west day night morning dawn dusk god gods heaven hell earth sun moon dad mom mum mother father papa mama grandma grandpa home town".split(" "));
+const NAME = "((?:[A-Z][a-z]{2,}(?:['’]s)?)(?:\\s+[A-Z][a-z]{2,}){0,2})";
+/** Sentences that send the player to someone or somewhere by name, or say what a named someone does for them. */
+const cap = (verbs: string) => verbs.split("|").map((v) => `[${v[0]!.toUpperCase()}${v[0]}]${v.slice(1)}`).join("|");
+/** Case matters: a name starts with a capital, a verb at the start of a sentence may. Form 0 names a source. */
+const ABSENT_FORMS: readonly RegExp[] = [
+  new RegExp(`\\b(?:${cap("buy|get|take|collect|pick")})\\b[^.!?]{0,40}?\\bfrom\\s+${NAME}`),
+  new RegExp(`\\b(?:${cap("talk|speak|go|bring|give|deliver|show|return|report")})\\b[^.!?]{0,40}?\\bto\\s+${NAME}`),
+  new RegExp(`\\b(?:way to|to reach)\\s+${NAME}`),
+  new RegExp(`(?<=[a-z,;]\\s)${NAME}\\s+(?:trades?|sells?|pays?|rewards?|buys?)\\b`),
+  new RegExp(`^${NAME} the [a-z]+ (?:will|can|is|follows|sells|trades|waits)\\b`),
+];
+
+/**
+ * A person or place the text sends the player to, or says will do something for them, that is in the game under no
+ * name (round C: "Odd trades the set for a heart", "Tub the camel will follow one anywhere"; stored games cut to one
+ * room that still say "Buy it from Pell." and "Opens the way to Map Tower."). The stale-name pass needs the game as
+ * written and skips names under four letters; this reads the final game alone: every word of the name is missing from
+ * every name and title in the spec and from what the text calls the hero.
+ */
+function absentHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const bag = new Set<string>();
+  const put = (t: string) => { for (const w of t.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").split(/\s+/)) if (w) bag.add(w.replace(/['’]s$/, "")); };
+  const walk = (o: unknown, key = ""): void => {
+    if (Array.isArray(o)) for (const x of o) walk(x, key);
+    else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) walk(v, k);
+    else if (typeof o === "string" && (key === "name" || key === "title")) put(o);
+  };
+  walk(spec);
+  // The hero: "You are Kessa, a caravan scout".
+  for (const t of [spec.meta.synopsis ?? "", spec.text.goal, ...spec.text.intro]) for (const m of t.matchAll(/\b(?:You are|You play|I am|I'm)\s+((?:[A-Z][a-z]+\s*){1,3})/g)) put(m[1]!);
+  const known = (w: string) => bag.has(w) || bag.has(w.replace(/s$/, "")) || bag.has(w.replace(/es$/, "")) || bag.has(`${w}s`) || NOT_A_NAME.has(w);
+  for (const s of readableText(spec)) for (const sent of splitSentences(s.text)) {
+    if (isQuestion(sent)) continue;
+    for (const [fi, re] of ABSENT_FORMS.entries()) {
+      const m = re.exec(sent);
+      if (!m) continue;
+      const name = m[1]!.replace(/['’]s$/, "");
+      const ws = name.toLowerCase().split(/\s+/).map((w) => w.replace(/['’]s$/, ""));
+      if (ws.some(known)) continue;
+      const im = /^items\[(\d+)\]\.desc$/.exec(s.path);
+      const it = im ? spec.items[Number(im[1])] : undefined;
+      // Only a sentence that names a source is replaced by the true source; any other is dropped.
+      const line = it && fi === 0 ? sourceLine(spec, it.id) : "";
+      // "Halcyon Corp pays the police" is the world's story, not something the player is sent to do: form 3 is a warning.
+      out.push({ kind: "absent", certain: fi !== 3, path: s.path, text: s.text, sentence: sent, claim: name, why: `names ${name}, but nobody and nothing in the game is called that`, ...(line ? { replace: line } : {}) });
+      break;
+    }
+  }
+  // Once a name is known to be nobody's, every other sentence that names it speaks of the same missing thing
+  // ("Use it to reach the high ledges in Map Tower.", "Spend it at Old Quill's stall."): the reader of the first
+  // findings found the name left standing beside the sentence that was cut.
+  const gone = [...new Set(out.filter((h) => h.certain).map((h) => h.claim!))];
+  if (gone.length) {
+    const hit = new Set(out.map((h) => `${h.path}\u0000${h.sentence}`));
+    for (const s of readableText(spec)) for (const sent of splitSentences(s.text)) {
+      if (hit.has(`${s.path}\u0000${sent}`)) continue;
+      const name = gone.find((g) => new RegExp(`(?<![A-Za-z])${esc(g)}(?:['’]s)?(?![A-Za-z])`).test(sent));
+      if (!name) continue;
+      out.push({ kind: "absent", certain: true, path: s.path, text: s.text, sentence: sent, claim: name, why: `names ${name}, but nobody and nothing in the game is called that` });
+    }
+  }
+  return out;
+}
+
+/** A result promised in a choice's reply: someone says what they, or the player, will do or get. */
+const FUTURE = /\b(?:I|we|she|he|they|you)(?:['’]ll| will| shall)\b|\b[A-Z][a-z]+ will\b/;
+/** The first parts of a flag's name ("chose_forgive" of "chose_forgive_corvin"): two flags that share them are one choice written twice. */
+const stem = (flag: string) => flag.split("_").slice(0, 2).join("_");
+
+/**
+ * A choice whose promised result can never happen (round C, sunken-library: "Forgive Corvin" sets
+ * `chose_forgive_corvin`, the rule that heals reads `chose_forgive`, which nothing sets). Two model stages wrote the
+ * same choice under two names: the choice's flag is read by nothing, and a rule waits for a flag of the same stem that
+ * nothing sets. The choice's label, where it states the result in brackets, and the reply's sentences that promise
+ * something are then promises the game does not keep. Certain when one choice and one such flag pair up.
+ */
+function deadHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const u = flagUses(spec);
+  const set = new Set(u.sets.map((x) => x.flag));
+  const read = new Set(u.reads.map((x) => x.flag));
+  const never = [...read].filter((f) => !set.has(f));
+  if (!never.length) return out;
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => n.choices.forEach((c, ci) => {
+    const mine = c.do.filter((a) => a.do === "set_flag" && a.ref && !read.has(a.ref)).map((a) => a.ref);
+    for (const g of mine) {
+      const waits = never.filter((f) => f !== g && (f.startsWith(g) || g.startsWith(f) || (stem(f) === stem(g) && stem(f).includes("_"))));
+      if (!waits.length) continue;
+      const f = waits[0]!;
+      const rule = spec.rules.find((r) => (r.on === "flag_set" && r.ref === f) || JSON.stringify(r.if ?? []).includes(`"${f}"`));
+      if (!rule) continue;
+      // One choice, one waiting flag: any other pairing is a guess.
+      const others = spec.dialogues.flatMap((x) => x.nodes.flatMap((y) => y.choices)).filter((x) => x !== c && x.do.some((a) => a.do === "set_flag" && (a.ref === g || never.some((w) => w !== f && stem(w) === stem(a.ref ?? "")))));
+      const certain = waits.length === 1 && !others.length;
+      const why = `promises a result of this choice, but nothing pays it: the choice sets ${g}, and the rule that would (${rule.id}) waits for ${f}, which nothing sets`;
+      const label = `dialogues[${di}].nodes[${ni}].choices[${ci}].text`;
+      const bracket = /\s*\(([^)]{4,})\)\s*$/.exec(c.text);
+      if (bracket) out.push({ kind: "dead", certain, path: label, text: c.text, sentence: c.text, claim: bracket[1]!, why, clause: bracket[0] });
+      const ri = d.nodes.findIndex((x) => x.id === c.next);
+      const reply = ri >= 0 ? d.nodes[ri] : undefined;
+      if (reply) for (const sent of splitSentences(reply.text)) {
+        if (!FUTURE.test(sent) || isQuestion(sent) || NEG.test(sent)) continue;
+        out.push({ kind: "dead", certain, path: `dialogues[${di}].nodes[${ri}].text`, text: reply.text, sentence: sent, claim: sent, why });
+      }
+    }
+  })));
+  return out;
+}
+
 function effectHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
   const cooked = new Set((spec.recipes ?? []).flatMap((r) => [r.item, ...r.inputs.map((i) => i.item)]));
@@ -815,7 +928,7 @@ export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
 
 /** Every mechanic promise the game does not keep. `world`: a built regional world, for enemies placed per region. */
 export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
-  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...effectHits(spec), ...buyHits(spec)];
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...setHits(spec), ...deadHits(spec), ...absentHits(spec), ...effectHits(spec), ...buyHits(spec)];
   // One hit per sentence: the first detector to read it says why.
   const seen = new Set<string>();
   return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });

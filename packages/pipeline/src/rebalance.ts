@@ -250,7 +250,8 @@ export interface ReverifyOptions {
 /** What a player notices from each simulation version on: one plain line per rule that version switched on. */
 export const SIM_CHANGES: Record<number, string> = {
   [SIM_BOSS_BODY]: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage.",
-  [SIM_DRIVE_FLOOR]: "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes.",
+  // Version 3 holds several rules (SIM_DRIVE_FLOOR, SIM_STEP_VEHICLE, SIM_ESCAPE_ALIVE): one line for the version.
+  [SIM_DRIVE_FLOOR]: "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes. Getting knocked out or arrested while losing the law no longer counts as getting away: the step starts again with the stars you had.",
 };
 
 /**
@@ -258,7 +259,7 @@ export const SIM_CHANGES: Record<number, string> = {
  * about vehicles, so a game without any is told nothing it cannot notice.
  */
 const SIM_CHANGE_FOR: Record<number, (spec: GameSpec) => boolean> = {
-  [SIM_DRIVE_FLOOR]: (spec) => !!spec.open && (spec.vehicles ?? []).length > 0,
+  [SIM_DRIVE_FLOOR]: (spec) => !!spec.open && ((spec.vehicles ?? []).length > 0 || !!spec.open.wanted),
 };
 
 /** The stored spec at the current simulation version, and what changed for a player; the spec as it was when already current. */

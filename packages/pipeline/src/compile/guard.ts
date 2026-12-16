@@ -21,16 +21,20 @@ import { clip } from "../util/text";
 const act = (a: Partial<Action> & { do: Action["do"] }): Action => ({ ref: "", n: 0, at: "", text: "", ...a });
 const the = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
 
-export function guardPylons(spec: GameSpec, fix: (msg: string) => void = () => {}): string[] {
+/**
+ * `opts.asked`: a revision whose request asks to lose the game when a guarded thing falls (revise/guard.ts, through
+ * build's `Sections.guard`): the goal's words are not needed then, since the request said it.
+ */
+export function guardPylons(spec: GameSpec, fix: (msg: string) => void = () => {}, opts: { asked?: boolean } = {}): string[] {
   if (spec.open) return [];
-  const out = [...addDefence(spec), ...loseOnFall(spec)];
+  const out = [...addDefence(spec, !!opts.asked), ...loseOnFall(spec)];
   if (out.length) settleGenVersion(spec);
   for (const m of out) fix(m);
   return out;
 }
 
 /** Shape 1: the main quest gets the defend stage the text promised. */
-function addDefence(spec: GameSpec): string[] {
+function addDefence(spec: GameSpec, asked: boolean): string[] {
   const pylons = spec.objects.filter((o) => o.type === "pylon");
   if (!pylons.length) return [];
   const mainDefends = new Set(spec.quests.filter((q) => q.main).flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
@@ -40,7 +44,7 @@ function addDefence(spec: GameSpec): string[] {
   const inWaves = pylons.filter((p) => waveRegions.some((r) => r.id === p.region));
   // The promise: the text says to guard something (verify's own test, asked of the game without its side-quest
   // defences), or a side quest already defends a pylon where the waves run (round B's pumpkin patch).
-  const said = unguarded({ ...spec, quests: spec.quests.filter((q) => q.main) }) || inWaves.some((p) => sideDefends.has(p.id));
+  const said = asked || unguarded({ ...spec, quests: spec.quests.filter((q) => q.main) }) || inWaves.some((p) => sideDefends.has(p.id));
   if (!said) return [];
   const pylon = inWaves.find((p) => sideDefends.has(p.id)) ?? inWaves[0];
   if (!pylon) return [];

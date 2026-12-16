@@ -14,6 +14,7 @@ import { capitalize, definite } from "../../guide/words";
 import { currentRegion } from "../core";
 import type { StageData } from "./data";
 import { missionDeps } from "./deps";
+import { escapeHeld } from "./escape";
 import { escortEntity } from "./escort";
 import { destination, isVehicleId, tagged, thingName } from "./places";
 
@@ -157,9 +158,9 @@ function inPlaceOf(g: Game, region: string): string {
   return /^(on|at|in) /.test(p) ? p : `in ${p}`;
 }
 
-/** Does dying fail this stage? Timed stages and escorts do. */
-export function deathFails(st: QuestStage, s: StageData): boolean {
-  return s.limit > 0 || st.objective.type === "escort";
+/** Does dying (or an arrest) fail this stage? Timed stages and escorts do, and an escape under the escape rule (escape.ts). */
+export function deathFails(st: QuestStage, s: StageData, g?: Game): boolean {
+  return s.limit > 0 || st.objective.type === "escort" || (!!g && escapeHeld(g, st));
 }
 
 /** The fail conditions of a stage in plain words, the implicit ones included. */
@@ -173,6 +174,7 @@ export function failTexts(g: Game, st: QuestStage, s?: StageData): string[] {
   const timed = s ? s.limit > 0 : (st.timer ?? 0) > 0;
   if (timed && !list.some((f) => f.kind === "time_out")) out.push(MISSION_FAILS_IMPL.time_out!.text(g, { kind: "time_out", ref: "", n: 0 }, st));
   if (timed || st.objective.type === "escort") out.push("Do not get knocked out");
+  else if (escapeHeld(g, st)) out.push(g.spec.open?.wanted ? "Do not get knocked out or arrested" : "Do not get knocked out");
   return out;
 }
 

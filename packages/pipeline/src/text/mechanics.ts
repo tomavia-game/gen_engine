@@ -36,16 +36,16 @@ import { finalBoss } from "../stages/fixes";
 type Spec = GameSpec;
 
 /** Every detector, in the order verify runs them. */
-export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set"];
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent"];
 
 /**
  * Switched on (2026-12-16, wave 4): the four detectors whose every certain hit on the 158 stored specs an independent
  * reader found true with a repair that loses nothing (buy 11 of 11, ability 4 of 4, kill 2 of 2, the last on one
- * game; set 12 of 12 in a second reading). The other five stay off: gift had three false hits (mended in verify, not judged again), effect one, and
+ * game; set 12 of 12 in a second reading; dead 6 of 6 in a third; absent 10 of 10, then every text of its second pass in a fourth). The other five of the first eight stay off: gift had three false hits (mended in verify, not judged again), effect one, and
  * source, guard, enemy and effect each have a repair that loses something true (the list is in
  * docs/feedback/streams/d-wave4.md).
  */
-export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set"];
+export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set", "dead", "absent"];
 
 /**
  * The detectors whose certain hits the text pass may act on. Empty: every hit is a warning and the
@@ -200,7 +200,8 @@ export function repairMechanicPromises(
           }
         }
         // Dropped, unless what is left of it is the text's only instruction.
-        if (!steady && instructive(spec, residual(s, h))) {
+        // (An instruction to go to someone who is not in the game is the false part itself: it is never the one to keep.)
+        if (!steady && h.kind !== "absent" && instructive(spec, residual(s, h))) {
           kept.push(s);
           act("keep", "the only instruction in the text");
           refused.add(key(h));

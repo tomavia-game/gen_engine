@@ -107,6 +107,19 @@ describe("notices", () => {
     expect(n.visible("bark").map((x) => x.title)).toEqual(["Second"]);
   });
 
+  it("#208: a boss's first-phase line shows when the fight opens, once, and not when it repeats the intro", () => {
+    const base = FIXTURES.side_emberwake!;
+    const withBark = (bark: string, intro?: string) => ({ ...base, bosses: base.bosses.map((b) => (b.id === "rime_warden" ? { ...b, intro: intro ?? b.intro, phases: b.phases.map((p, i) => (i === 0 ? { ...p, bark } : p)) } : b)) }) as typeof base;
+    const open = (spec: typeof base) => {
+      const n = new Notices(clock().now);
+      n.handle([{ t: "boss", ref: "rime_warden", state: "intro", phase: 0, bark: "" }], spec);
+      return n.visible("bark").map((x) => x.title);
+    };
+    expect(open(withBark("You will not relight it."))).toEqual(["You will not relight it."]);
+    expect(open(withBark(""))).toEqual([]);
+    expect(open(withBark("Same line.", "Same line."))).toEqual([]);
+  });
+
   it("maps sim events to lanes with names from the spec", () => {
     const spec = FIXTURES.side_emberwake!;
     const n = new Notices(clock().now);

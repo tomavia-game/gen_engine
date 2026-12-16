@@ -115,6 +115,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "city.job_unnamed": "compile/open/flesh/jobref.ts (resolveJobRefs names the job the mission's words point at); jobRefFix in stages/repair.ts re-runs it in the static fixes, the open ladder's settle rung and reverify",
   "open.companion_early": "compile/open/flesh/cast.ts (settleCompanionTiming moves the join to the first mission that meets them); companionFix in stages/repair.ts re-runs it after a ladder step drops a meeting",
   "open.faction_shared_member": "compile/open/flesh/cast.ts (settleFactionMembers keeps a shared kind with the hostile faction); factionFix in stages/repair.ts",
+  "open.district_waves": "compile/open/waves.ts (settleDistrictWaves removes a district's waves); wavesFix in stages/repair.ts",
   "open.key_early": "compile/open/keysource.ts (settleKeySources shuts an object holding a story key until the mission that gives it; shops and drops stop offering it); keySourceFix in stages/repair.ts",
   "open.ending_unreachable": "compile/open/endings.ts (settleEndingChoices puts the choice an ending reads into a story mission before the end); endingFix in stages/repair.ts, which drops an ending no mission has room for and tells the creator",
   "open.story_ending": "compile/open/story.ts (endings, the last unconditional, set_ending)",
@@ -125,8 +126,10 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.ammo_split": "compile/open/ammo.ts (ammo items naming one gun are merged into the one the player can get)",
   "open.gate_promise": "compile/open/seals.ts (sealPromised gates the district) and text/stale.ts (dropUnkeptPromises drops the sentence)",
   "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
+  "open.vehicle_given_before_sale": "compile/open/bought.ts (settleBoughtVehicles takes the gift out of every mission that can be played before the one that buys the vehicle, and prices it above the first prize); a warning, so no rung answers it",
   "open.race_not_raced": "stages/consistency.ts (raceWords writes the stage line and the description from what the stages ask); raceWordsFix in stages/repair.ts re-runs it in the static fixes, the open ladder's settle rung and reverify",
   "open.source_loop": "compile/open/closure.ts (breakToolCycles reads what the story has given by each stage: the block a loop needs is mined by hand) and compile/open/sources.ts (handOverClosed: the stage hands over what it needs at its start); sourceFix in stages/repair.ts before any model round, and the open ladder's stage rung",
+  "open.tool_tier_skipped": "compile/open/rungs.ts (settleToolTiers: a tool for the rung below, the skipping recipe takes the rung's material or goes, a recipe that makes the rung's material from lower ones goes), run by codeConsistency in stages/consistency.ts; toolTierFix in stages/repair.ts in the static fixes, the open ladder's settle rung and reverify",
   "open.craft_repeated": "a warning; stages/consistency.ts walks the tool tiers (walkToolTiers) and drops a craft still repeated (dropRepeatedCrafts)",
 };
 

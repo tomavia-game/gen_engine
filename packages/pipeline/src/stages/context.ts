@@ -22,6 +22,12 @@ export interface Sections {
    * the unedited rebuild gave. Absent for a new game.
    */
   keep?: { path: string; stored?: unknown; rebuilt?: unknown; at?: number }[];
+  /**
+   * Revisions only (revise/guard.ts): the request asked to lose the game when a guarded thing falls, so every build
+   * gives the main quest a defend stage on a pylon and the rule that loses on its fall (compile/guard.ts), and the
+   * bots prove the game with them. Absent for a new game.
+   */
+  guard?: boolean;
   /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
   open?: OpenSections;
   /**

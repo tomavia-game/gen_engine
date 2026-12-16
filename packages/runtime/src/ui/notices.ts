@@ -423,6 +423,10 @@ export class Notices {
           const name = b?.name ?? humanize(e.ref);
           if (e.state === "intro") {
             this.push("major", { title: name, sub: b?.title || "Boss", body: b?.intro || undefined, tone: "boss" });
+            // #208: the first phase's line was written and never shown (the sim sends a phase event only on a
+            // phase change). It opens the fight as the boss's first line, unless it only repeats the intro.
+            const first = b?.phases[0]?.bark;
+            if (first && first !== b?.intro) this.push("bark", { title: first });
           } else if (e.state === "phase") {
             if (e.bark) this.push("bark", { title: e.bark });
           } else {

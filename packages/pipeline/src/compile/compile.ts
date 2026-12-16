@@ -17,6 +17,7 @@ import {
   type Behavior, type Boss, type BossAttack, type ChecklistItem, type Dialogue, type DialogueNode, type Enemy, type GameSpec,
   type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
+import { settleBoughtVehicles } from "./open/bought";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
@@ -64,13 +65,16 @@ import { honestRescues } from "./rescue";
 import { stripBannerNames } from "./banners";
 import { decideChoices } from "./deciding";
 import { settleEndingChoices } from "./open/endings";
+import { settleChoiceEffects } from "./open/choicefx";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
 import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
+import { settleRides } from "./open/rides";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
+import { settleDistrictWaves } from "./open/waves";
 import { settleKeySources } from "./open/keysource";
 import { settleSources } from "./open/sources";
 import { regionOrder, solve } from "./solver";
@@ -830,6 +834,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
+    // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
+    settleBoughtVehicles({ items, npcs, quests }, fix);
     // #90: a default "Drive to" line takes the game's own word (a game of mounts rides, a game of boats sails).
     rideWords(quests, { vehicles, open });
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
@@ -850,6 +856,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (story) open.story = story;
     // The choice an ending reads is put to the player by a story mission before the end (issue #40).
     if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
+    // A rule reading a choice flag nothing sets runs on the option that names it; an option gives an item once (#40).
+    settleChoiceEffects({ quests, npcs, dialogues, rules, objects }, fix);
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
@@ -1172,11 +1180,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
   // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
+  // A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169).
+  if (ow) settleRides(spec as unknown as GameSpec, fix);
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
   if (ow) settleSources(spec as unknown as GameSpec, fix);
+  // A district has no waves: every building in it would start a wave fight (issue #212).
+  if (ow) settleDistrictWaves(spec as unknown as GameSpec, fix);
   // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
   // A story key's only source is the mission that gives it (issue #81).
