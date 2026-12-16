@@ -19,7 +19,7 @@ import {
 } from "@gen/spec";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
+import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -44,6 +44,9 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { oneBossPerArena } from "./bossarena";
+import { settleNamedLand } from "./placebiome";
+import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
@@ -294,7 +297,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const flat = stat === "projectile_count" || stat === "pierce";
     return {
       id: upgradeIds[i]!, name: clip(u.name || titleCase(stat), 40), desc: clip(u.desc || `Improves ${stat.replace(/_/g, " ")}.`, 120), stat,
-      amount: flat ? clamp(Math.round(num(u.amount, 1)) || 1, 1, 3) : clamp(num(u.amount, 15) || 15, 1, 100),
+      amount: flat ? clamp(Math.round(num(u.amount, 1)) || 1, 1, 3) : upgradePercent(stat, clamp(num(u.amount, 15) || 15, 1, 100)),
       maxStacks: int(u.maxStacks, 5, 1, 10),
     };
   });
@@ -417,7 +420,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const wantsBacktracking = a.axes.structure === "connected" || a.axes.genre === "metroidvania_lite" || a.axes.progression === "abilities" && a.axes.genre !== "action_platformer" && a.axes.genre !== "precision_platformer";
   const regions: Region[] = rawRegions.map((r, i) => {
     const id = regionIds[i]!;
-    const biome = biomeFor(r.biome);
+    // A region named for a kind of land is drawn as that land (round C #234); regional games only.
+    const land = oc ? null : settleNamedLand(str(r.name), biomeFor(r.biome), vocab(WEATHER, r.weather, "none"));
+    const biome = land?.biome ?? biomeFor(r.biome);
+    if (land?.changed) fix(`region ${regionIds[i]}: named for ${land.biome} land but written as ${biomeFor(r.biome)}; drawn as ${land.biome}`);
     let layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
     // Open worlds: every outdoor region is a district of the one map; the start region always is.
     if (oc) layout = openLayout(layout, id === start) as Region["layout"];
@@ -429,7 +435,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const lighting = vocab(LIGHTING, r.lighting, "day");
     const er = encRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
     const tr = tabRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
-    const palette = PALETTE_IDS.includes(str(tr.palette)) ? str(tr.palette) : paletteFor(biome, lighting);
+    const palette = !land?.changed && PALETTE_IDS.includes(str(tr.palette)) ? str(tr.palette) : paletteFor(biome, lighting);
     const mix = list(er.enemies)
       .map((m) => ({ enemy: t.enemy.resolve(m.enemy), weight: clamp(num(m.weight, 1) || 1, 0.1, 10), ...(oc && ["day", "night"].includes(str(m.when)) ? { when: m.when as "day" | "night" } : {}) }))
       .filter((m) => m.enemy);
@@ -444,7 +450,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     return {
       id, name: clip(r.name || titleCase(id), 40), biome, layout, size: (["S", "M", "L"].includes(str(r.size)) ? r.size : "M") as Region["size"],
       difficulty: int(r.difficulty, Math.round(1 + (8 * i) / Math.max(1, n - 1)), 1, 10), palette, lighting,
-      weather: vocab(WEATHER, r.weather, "none"),
+      weather: land?.changed ? vocab(WEATHER, land.weather, "none") : vocab(WEATHER, r.weather, "none"),
       beats: [],
       enemies: dedupeBy(mix, (m) => m.enemy).slice(0, 6),
       boss: t.boss.resolve(r.boss),
@@ -462,6 +468,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const region = regions[i]!;
     region.beats = normBeats(list(r.beats), region, ctx, landmarksOf.get(region.id)!);
   });
+  // A boss rush is its bosses: no waves, gauntlets or obstacle courses on the way to one (round C #228).
+  const rush = !oc && isBossRush(a.axes);
+  if (rush) bossRushBeats(regions, fix);
 
   // Connections: resolved, de-duplicated, no self loops.
   rawRegions.forEach((r, i) => {
@@ -702,6 +711,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const lastBossAt = r.beats.map((b) => b.beat).lastIndexOf("boss");
     r.beats = r.beats.filter((b, i) => b.beat !== "boss" || i === lastBossAt);
   }
+  // A side arena with a boss has one boss: no other fight beat before its waves or boss beat (round C #229).
+  if (!oc) oneBossPerArena(regions, fix);
 
   // NPCs appear in their region's beats.
   for (const npc of npcs) {
@@ -768,6 +779,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (r.waves && !r.beats.some((b) => b.beat === "waves")) {
       const at = r.beats.findIndex((b) => b.beat === "boss" || b.beat === "exit");
       r.beats.splice(at >= 0 ? at : r.beats.length, 0, { beat: "waves", ref: "" });
+    }
+  }
+  // A boss rush has no waves to outlast: a survive stage would be a wait (round C #228).
+  if (rush) {
+    for (const q of quests) {
+      const kept = q.stages.filter((st) => st.objective.type !== "survive");
+      if (!kept.length || kept.length === q.stages.length) continue;
+      q.stages = kept;
+      fix(`quest ${q.id}: a boss rush has no waves; its survive stage is left out`);
     }
   }
   if (ctx.waves) fitSurviveStages(regions, quests, fix);
@@ -1191,6 +1211,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
+  // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
+  if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
   // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
@@ -1199,6 +1221,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 }
 
 /* =================================================================== helpers */
+
+/** A percent stat's amount of 1 to 5 is a tier the model wrote, not a percent (round C, c-pf-07): UPGRADE_TIER_PCT. */
+export function upgradePercent(stat: string, amount: number): number {
+  if (!UPGRADE_TIER_STATS.includes(stat) || amount > 5 || amount !== Math.round(amount)) return amount;
+  return UPGRADE_TIER_PCT[amount] ?? amount;
+}
 
 /**
  * Permadeath only when the skeleton asks for it and the creator chose a game of runs: the

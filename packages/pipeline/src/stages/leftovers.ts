@@ -9,6 +9,7 @@
  * enemy placed before and not now, an item that had a source before, a region that had light.
  * Pure spec -> spec; open worlds are never touched.
  */
+import { oneBossPerArena } from "../compile/bossarena";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { usedEnemies } from "@gen/verify/structure";
 import { pruneDangling } from "../compile/prune";
@@ -33,6 +34,9 @@ export function tidyLeftovers(spec: Spec, before?: Spec): { spec: Spec; changes:
   if (spec.open) return { spec, changes: [] };
   const s: Spec = structuredClone(spec);
   const changes: string[] = [];
+
+  // A cut can leave another fight beat first in a side arena with a boss: the generator would place the boss twice.
+  oneBossPerArena(s.regions, (m) => changes.push(m));
 
   // Enemies that lost every placement: back in a kept region with a fight if the request named them, else removed.
   const used = usedEnemies(s);

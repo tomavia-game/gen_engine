@@ -7,9 +7,10 @@
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, runPromiseSentences, draftPromiseSentences, draftTruth, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
+import { RUN_TRUTH } from "./loops";
 import { openStepPhrase } from "./open";
 
 type Spec = GameSpec;
@@ -498,6 +499,21 @@ export function enforcePlainText(spec: Spec): Enforced {
     };
     const rest = splitSentences(cur).map((x) => (gone.has(x) ? lastClause(x) : x)).filter(Boolean).join(" ");
     if (rest) set(i.path, rest, "sentence tying a pickup to levelling up dropped");
+  }
+  // Loops the engine does not run (round C, Fox Fold): a promise of other rooms on a new run goes (or becomes the
+  // truth when nothing else is left); a promise of a choice after every room says it comes on a level-up.
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.run_promise" && i.code !== "text.draft_promise") continue;
+    const cur = getText(spec, i.path) ?? "";
+    if (i.code === "text.run_promise") {
+      const gone = new Set(runPromiseSentences(cur));
+      const rest = splitSentences(cur).filter((x) => !gone.has(x)).join(" ");
+      set(i.path, rest || (i.path === "text.goal" ? goalTemplate(spec) : RUN_TRUTH), "no other rooms on a new run: every run is the same world");
+    } else {
+      const bad = new Set(draftPromiseSentences(spec, cur));
+      const next = splitSentences(cur).map((x) => (bad.has(x) ? draftTruth(x) : x)).filter((x) => !draftPromiseSentences(spec, x).length).join(" ");
+      if (next) set(i.path, next, "the choice of three comes on a level-up, not after every room");
+    }
   }
   // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
   const doubled = new Set(doubleToasts(spec).map((d) => d.path));

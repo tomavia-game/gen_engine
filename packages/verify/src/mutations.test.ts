@@ -875,6 +875,19 @@ const cases: Case[] = [
     ],
   },
 
+  {
+    name: "text promising new rooms on each run and a choice after every room (round C, Fox Fold)", fixture: L,
+    mutate: (s) => {
+      s.progression.xp = true;
+      s.text.intro[0] = "If you fall, you start a new run with a different chain of rooms.";
+      s.text.intro[1] = "Pick an upgrade after every room.";
+    },
+    want: [
+      { code: "text.run_promise", path: "text.intro[0]" },
+      { code: "text.draft_promise", path: "text.intro[1]" },
+    ],
+  },
+
   /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,

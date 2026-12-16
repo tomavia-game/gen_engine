@@ -85,7 +85,7 @@ export function waveIssues(spec: GameSpec, results: readonly WaveRegionResult[],
       const k = eased[r.region] ?? {};
       const note = Object.keys(k).length ? ` Its enemies' damage is now ${Object.entries(k).map(([key, v]) => `${key.replace(/\.damage$/, "")} x${v}`).join(", ")} (not played again with it).` : "";
       out.push(issue("human.waves_hard", `regions[${ri}].waves`,
-        `${r.region}'s waves are too hard for a ${difficulty} game: ${seen}, fell ${r.falls} times in them and lost ${r.hpLost}% of its health in a late wave (a ${difficulty} game allows ${HUMAN_PASS[difficulty].regionFalls} falls and ${w.hpLost[1]}%).${note}`,
+        `${r.region}'s waves are too hard for a ${difficulty} game: ${seen}, fell ${r.falls} ${r.falls === 1 ? "time" : "times"} in them and lost ${r.hpLost}% of its health in a late wave (a ${difficulty} game allows ${HUMAN_PASS[difficulty].regionFalls} falls and ${w.hpLost[1]}%).${note}`,
         `Lower ${r.region}'s difficulty, its wave count, or the power tiers of its enemy mix, or lengthen its wave time.`));
     }
   }

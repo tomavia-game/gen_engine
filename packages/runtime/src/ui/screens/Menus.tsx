@@ -97,7 +97,8 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
       <div className="gx-panel gx-modal gx-levelup" role="dialog" aria-label="Level up">
         <div className="gx-modal-head">
           <div>
-            <h2 className="gx-modal-title gx-display">Level {state.player.level}</h2>
+            {/* A game without experience offers the choice as a reward (a boss rush after each boss): no level to name. */}
+            <h2 className="gx-modal-title gx-display">{spec.progression.xp ? `Level ${state.player.level}` : "Your reward"}</h2>
             {/* Which input takes a card (a playthrough found no hint here; the card is the one focused). */}
             <div className="gx-modal-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".2em .6em" }} data-testid="levelup-hint">
               <span>Choose an upgrade.</span>
