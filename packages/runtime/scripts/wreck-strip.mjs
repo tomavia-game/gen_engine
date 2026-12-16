@@ -55,7 +55,7 @@ const arg = (name, def) => {
 const has = (name) => process.argv.includes(`--${name}`);
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/wave4"));
 const cropDir = join(out, "crops");
-const cameras = arg("cameras", "overhead,chase,first").split(",");
+const cameras = arg("cameras", "chase,overhead,first").split(",");
 const lights = arg("light", "day,night").split(",");
 const tag = arg("tag", "after");
 const W = 640, H = 360;
@@ -192,18 +192,21 @@ try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on("pageerror", (e) => console.log("   [page]", (e.stack || e.message).slice(0, 300)));
   const E = (fn, a) => page.evaluate(fn, a);
+  // One spot per light: the first camera's run picks it, the others spawn the car there too (dev/strip.ts `at`).
+  const spotOf = {};
   for (const light of lights)
     for (const cam of cameras) {
       const tc = Date.now();
       const key = `${cam}_${light}`;
       const r2d = cam === "2d";
-      await page.goto(`http://localhost:${port}/strip.html?bundle=dist/wreck/${game}_strip.json&camera=${r2d ? "overhead" : cam}&quality=low&veh=${veh}&hour=${HOURS[light]}&spot=${r2d ? "any" : SPOT[light]}${r2d ? "&r2d=1" : ""}`);
+      await page.goto(`http://localhost:${port}/strip.html?bundle=dist/wreck/${game}_strip.json&camera=${r2d ? "overhead" : cam}&quality=low&veh=${veh}&hour=${HOURS[light]}&spot=${r2d ? "any" : SPOT[light]}${r2d ? "&r2d=1" : spotOf[light] ? `&at=${spotOf[light]}` : ""}`);
       await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 600000 });
       const err = await E(() => window.__error);
       if (err) throw new Error(err);
       await E(() => window.__strip.freeze(true));
       await E(() => window.__strip.run(60));
       const info0 = await E(() => window.__strip.info());
+      if (!r2d) spotOf[light] ??= `${info0.at.x.toFixed(3)},${info0.at.y.toFixed(3)}`;
       const s = await E(() => window.__strip.screen());
       const half = Math.ceil(s.half * 1.25 + 6);
       // The measuring box (state-flow's) and the strip's frame: wider, with room above for the smoke.

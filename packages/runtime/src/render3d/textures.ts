@@ -143,7 +143,39 @@ export class TexBridge {
     const f0 = frames[0];
     const img = f0?.tex.image as (CanvasImageSource & { width: number; height: number }) | null | undefined;
     if (!f0 || !img || typeof img.width !== "number") return null;
-    const t = this.chars.want(`${assetId}#${f0.tex.id}`, img);
+    // The bake plans each directional frame (where its glass, tyres and paint are) and leaves the night rim.
+    const W = img.width, H = img.height;
+    const cf = frames.map((f) => ({ x: Math.round(f.uv.x * W), y: Math.round(f.uv.y * H), w: Math.round(f.uv.z * W), h: Math.round(f.uv.w * H), wheels: frames.length >= 5 }));
+    const t = this.chars.want(`${assetId}#${f0.tex.id}`, img, undefined, { frames: cf, rim: true });
+    return t ? frames.map((f) => ({ ...f, tex: t })) : t;
+  }
+
+  /**
+   * The night rim of the same frames' charred bake (assets/derive.ts `rimPixels`): a pale band inside each
+   * silhouette on a small sheet with the same layout, so the frames' UVs hold. Undefined while the bake is
+   * pending, null when there is none.
+   */
+  rimmed(frames: readonly Frame3[], assetId: string): Frame3[] | null | undefined {
+    const f0 = frames[0];
+    if (!f0) return null;
+    const t = this.chars.rim(`${assetId}#${f0.tex.id}`);
+    return t ? frames.map((f) => ({ ...f, tex: t })) : t;
+  }
+
+  /**
+   * The night rim of painted wreck art (a game's `vehicle:_wreck_<class>` or own `#wreck` frames), which is
+   * burnt already and never charred: the same small sheet as `rimmed`, made once in one slice of the bake
+   * queue. Undefined while it is pending, null when there is none.
+   */
+  rimOf(frames: readonly Frame3[], assetId: string): Frame3[] | null | undefined {
+    const f0 = frames[0];
+    const img = f0?.tex.image as (CanvasImageSource & { width: number; height: number }) | null | undefined;
+    if (!f0 || !img || typeof img.width !== "number") return null;
+    const W = img.width, H = img.height;
+    const cf = frames.map((f) => ({ x: Math.round(f.uv.x * W), y: Math.round(f.uv.y * H), w: Math.round(f.uv.z * W), h: Math.round(f.uv.w * H), wheels: frames.length >= 5 }));
+    const key = `rimonly:${assetId}#${f0.tex.id}`;
+    if (this.chars.want(key, img, undefined, { frames: cf, rim: true, rimOnly: true }) === undefined) return undefined;
+    const t = this.chars.rim(key);
     return t ? frames.map((f) => ({ ...f, tex: t })) : t;
   }
 

@@ -555,8 +555,8 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
     },
     "vehicle.wreck": {
       ...veh(
-        S("render3d/open/vehicles.ts", /crumpleOf\(c\.id\)/, "a charred, crumpled body in its heading (wreck art with five views, else the vehicle's own frames charred), a scorch mark, thin smoke dying over 20 s"),
-        S("render2d/open/vehicles.ts", /WRECK_SHRINK/, "the charred, slightly shrunken body in its heading (#wreck or class wreck top frame, else its own top frame charred), a scorch mark, thin smoke dying over 20 s"),
+        S("render3d/open/vehicles.ts", /crumpleOf\(c\.id\)/, "a burnt-out, crumpled body in its heading (wreck art with five views, else the vehicle's own frames burnt out: windows blown out to holes, tyres gone and the body on its belly, bare metal, rust and ash), a pale rim by night on dark ground, debris on the scorch mark, thin smoke dying over 20 s"),
+        S("render2d/open/vehicles.ts", /WRECK_SHRINK/, "the burnt-out, slightly shrunken body in its heading (#wreck or class wreck top frame, else its own top frame burnt out: windows to holes, bare metal, rust and ash), a scorch mark, thin smoke dying over 20 s"),
         W("a silent hulk"),
       ),
       hud: W("a thing in the world"),
