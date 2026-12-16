@@ -27,7 +27,7 @@ import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import { pushStep } from "../push";
 import { sneakNow } from "./sneak";
-import { StageWatch } from "./unplayed";
+import { RACE_MIN_SECONDS, StageWatch } from "./unplayed";
 import { eatChoice, starvingFood } from "./eat";
 import { wildSource } from "./wild";
 import type { FightSample } from "../balance";
@@ -460,6 +460,9 @@ export class OpenBot {
     if (this.drills) res.drills = this.drills;
     const unplayed = this.stageWatch?.unplayed() ?? [];
     if (unplayed.length) res.unplayed = unplayed;
+    const stages = this.spec.quests.find((q) => q.id === this.quest)?.stages ?? [];
+    const short = (this.stageWatch?.brief(RACE_MIN_SECONDS * 60) ?? []).filter((k) => stages[k]?.objective.type === "race");
+    if (short.length) res.shortRaces = short;
     if (stuck) res.stuck = stuck;
     if (error) res.error = error;
     return res;

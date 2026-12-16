@@ -28,6 +28,7 @@ import { memory } from "../../area";
 import { moveBody } from "../../world/collide";
 import { clamp } from "../../math";
 import { cache as coreCache } from "../core/data";
+import { peacefulWorld } from "../core/peace";
 import { moveVehicle } from "./drive";
 import { statsOf, wrecked, wrecking } from "./entity";
 import { crashEvent, notify, vehicleEvent } from "./events";
@@ -466,6 +467,8 @@ function walkerContact(g: Game, v: Entity, w: Entity): void {
   if (!st.impl.rams || w.kind === "npc") return;
   const by2 = v.ai.drv as string;
   if (w.kind === "player" && !(v.ai.drv === "ai" && v.armedT > 0)) return;
+  // No fighting was asked for: the player's vehicle shoves whoever it meets and hurts nobody (core/peace.ts).
+  if (v.ai.drv === "player" && w.kind !== "player" && peacefulWorld(g.spec)) return;
   const hits = (v.ai.hits ??= []) as number[];
   for (let i = 0; i < hits.length; i += 2) if (hits[i] === w.id) return;
   hits.push(w.id, REHIT);
