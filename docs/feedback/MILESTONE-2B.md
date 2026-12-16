@@ -41,7 +41,8 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | Replay gate over every stored game | `e28c6cea` | against the shipped tree's table: 41 unchanged, 0 fixed, 0 broken, 0 missing. Round C's seven stored games are new lines: six pass, and the western open world fails with `playtest.open_mission_stuck`, which is issue #237 seen by the bot (table: `docs/feedback/replay/m2b-e28c6cea.tsv`) |
 | CI (the whole suite and every typecheck) | `11cd8092` (the simulation version, #135, the study's first batch) | green |
 | The published games replayed and re-verified on the tree with the streams' first wave | `80ef67d9` | replay: the same outcomes for all eight; re-verify: 8 of 8 pass, boss numbers and repairs identical to the run on `e28c6cea` |
-| The same, the replay gate and CI on the tree that ships | `62c00ad6` and what was merged after it (the ladder and one sheet sentence, outside the replay gate) | running since 05:40 UTC |
+| The same and the replay gate on the tree with every stream's fixes | `62c00ad6` | replay gate against `m2b-e28c6cea.tsv`: 46 unchanged, 1 fixed (the western's finale, #237), 1 broken (the published roguelite: `inject.quest_stage`, `human.run_lost`). See "A fault caught before the release" |
+| All four gates on the tree that ships | `62ce821a` | running since 06:19 UTC |
 
 ## Release order
 
@@ -63,11 +64,19 @@ A dry run of the named republish option on local copies of the live games, on th
 
 Each result carries the line a creator is shown: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage."
 
+## A fault caught before the release
+
+The regional stream's fix for #223 made the guide say "Defeat the enemies here" while a clear-gated exit on the route is shut (`90f4e564`, the simulation's guide). Its own gate showed every stored game unchanged, because its tree did not yet hold the one-life check (#222). With both in one tree, the simulated player, who follows the guide's target, played the published roguelite's first rooms differently, lost the eased run, and the game failed verification. The regional stream found it in its next gate, said so, and reverted the change (`70cdcf5f`, merged as `62ce821a`). The lead's gate on the tree before the revert shows the same one broken line.
+
+The rule that follows: a change to the guide's text or target is a change to how games are played, because the simulated player and the guide-follower read it. It needs the replay gate on a tree that holds every stream's work, like any simulation rule. #223 is open again, with #181, as guide work for a later round.
+
+The live roguelite is at version 3 (two edits later: relaxed, its map laid out again). That version fails the one-life check on the tree that ships too: the newcomer loses the whole run in the first rooms even eased. The check publishes nothing, so the live game stays as it is; its last edit will ask for gentler first rooms, which tries the new "room" rung on the live build.
+
 ## Not made in this milestone, and said so
 
 - A different chain of rooms on every run of a roguelite (#220) and a choice of power-up after every room (#221). Both are engine work the bots would have to prove (a generator keyed on the run; a choice after each of about thirty rooms is a balance change). The text check now corrects the promise, and the creator reads "Every run uses the same rooms" and "You pick a Fold when you level up, not after every room".
 - "Move the ability earlier" as a smaller cut of the ladder for an abilities game; the generator half of #229; #225; #230.
-- A second wave is with the streams for the next release: #260 (the human check skips the rooms of a boss's region), #248, #250 and #251 (the racing game), #181 (the plate loop's guide step).
+- A second wave is with the streams for the next release: #260 (the human check skips the rooms of a boss's region; the fix is written and waits), #248, #250 and #251 (the racing game). #181 (the plate loop) was tried and taken out again: marking the block is not sound without telling the player where to stand to push it, which needs a small push planner in the guide.
 
 ## Not measured
 
