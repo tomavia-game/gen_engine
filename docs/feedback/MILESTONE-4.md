@@ -2,7 +2,7 @@
 
 Written by the lead on 16 December 2026. Milestone 3 went live at 09:22 UTC that day (`docs/feedback/MILESTONE-3.md`). After it the owner said the round continues ("You can continue I still have 50% weekly usage left allocated for you and yes close issues"), and a fourth wave took the open blockers and majors of the tracker (`docs/study/TRACKER.md`). The plan, each stream's list and one row per hand-in are in `docs/feedback/WAVE-4.md`; each stream's own table is `docs/feedback/streams/<x>-wave4.md`.
 
-**State of this page:** not released. Fourteen hand-ins from ten streams are merged; the gates on the final tree are running. The release log below is filled in as the steps happen.
+**State of this page:** every gate passed on the final tree `b5c5338c` (fourteen hand-ins from ten streams); the release log below is filled in as the steps happen.
 
 ## What it holds
 
@@ -47,7 +47,17 @@ The table in `docs/feedback/WAVE-4.md` ("Checks on the merged tree") has every r
 | Replay gate against the Milestone 3 verdicts | 44 unchanged, 1 broken, 3 changed, all four the new error `open.district_waves` on stored games, by design (the gate runs no repair); the broken western passes the republish check after its repair |
 | CI (the whole suite and every type check) | green on `0ccc4cfb` (14:22 to about 15:08) |
 
-Running on the final tree, with the regional and visuals hand-ins: CI, the replay gate, the acceptance runs at both versions, the study games at versions 2 and 3, and the combined browser flows. Their results go in a second table here before the push to `main`.
+On `b5c5338c`, the final tree with all fourteen hand-ins (the tree that is released):
+
+| Gate | Result |
+|---|---|
+| Every type check | clean (15:14, on the merge before the last documents) |
+| The guard, wave, tough and recorded-run tests after the bot conflict was settled | 8 files, 35 tests pass |
+| Open-world acceptance at the stored version and at version 3 | 2 of 2 and 2 of 2 (15:17 to 15:26) |
+| The 20 stored study games at version 2 and at version 3 | 20 unchanged, 0 broken (15:26 to 15:45) |
+| Replay gate against the Milestone 3 verdicts | 44 unchanged, 0 fixed, 1 broken, 3 changed: the same four lines as above, all `open.district_waves` (15:17 to 15:47; `docs/feedback/replay/m4-b5c5338c.tsv`, explained in `docs/feedback/replay/README.md`) |
+| The combined browser flows on a local site (`scripts/flows.sh`) | 8 of 8 flows, 193 steps pass, none fails: gallery, revise, evals, state, telemetry, difficulty, model, controls (15:47 to 16:12) |
+| CI (the whole suite, every type check, the Lambda bundles) | green: 699 test files, 7,655 tests pass, 124 skipped, 15 to do (15:17 to 15:47) |
 
 ## What is not proven
 
