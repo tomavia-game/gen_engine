@@ -13,7 +13,7 @@
  * cannot finish ends with a stuck report saying where, on what, and why.
  */
 import {
-  BLOCKS, Button, Flag, NO_INPUT, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
+  BLOCKS, Button, Flag, NO_INPUT, SIM_ESCAPE_ALIVE, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
 } from "@gen/spec";
 import { Bot } from "../bot";
 import { Combat, type CombatOut } from "../combat";
@@ -69,9 +69,12 @@ export interface OpenBotOptions {
   human?: Human;
 }
 
-/** A stage a person can fail: a clock, a fail condition, or an escort (issue #1: these must survive Retry). */
-export function failable(st: { timer?: number; fail?: readonly unknown[]; objective: { type: string } }): boolean {
-  return (st.timer ?? 0) > 0 || (st.fail?.length ?? 0) > 0 || st.objective.type === "escort";
+/**
+ * A stage a person can fail: a clock, a fail condition, or an escort (issue #1: these must survive Retry), and an
+ * escape in a game played under the escape rule (a knockout or an arrest fails it; its Retry puts the stars back).
+ */
+export function failable(st: { timer?: number; fail?: readonly unknown[]; objective: { type: string } }, sim = 1): boolean {
+  return (st.timer ?? 0) > 0 || (st.fail?.length ?? 0) > 0 || st.objective.type === "escort" || (st.objective.type === "escape" && sim >= SIM_ESCAPE_ALIVE);
 }
 
 /** A boss fight as the open-world bot met it in a mission run. */
@@ -634,7 +637,7 @@ export class OpenBot {
     if (this.drilling || !this.quest) return;
     const qv = this.state.quests.find((q) => q.id === this.quest && q.state === "active");
     const st = qv ? this.spec.quests.find((q) => q.id === this.quest)?.stages[qv.stage] : undefined;
-    if (!qv || !st || !failable(st) || this.drilled.has(qv.stage)) return;
+    if (!qv || !st || !failable(st, this.spec.meta.sim ?? 1) || this.drilled.has(qv.stage)) return;
     if (this.drillAt.stage !== qv.stage) {
       this.drillAt = { stage: qv.stage, t: this.tick, left: -1 };
       return;
