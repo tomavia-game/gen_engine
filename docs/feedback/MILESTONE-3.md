@@ -48,6 +48,24 @@ A published game can now fail the plain check on `open.race_not_raced` while the
 - A whole build that reaches the ladder from a short race and ends proved: the test proves the ladder step and the mission after it, not the build loop from start to end.
 - Left as seen: the change list of an edit can say "beats changed" for a district, which is not a creator's word. Why the simulation's lengthening of short races leaves the frontier game's route at 19 tiles was not looked into.
 
+## Release log (16 December 2026, times in UTC)
+
+| Time | Step | Result |
+|---|---|---|
+| 09:22 | Push to `main` (`b1fbf254`, 46 commits after `5eba06be`; ancestry checked) | accepted |
+| 09:24 | AWS deploy | green; the API's health: storage aws, pipeline real, access code on, models `savant`, telemetry on |
+| 09:25 to 09:31 | Check of every published game, in a push of its own (`464fbe09`), read from the job's log | 15 games: 1 passes as it is, 9 pass with new numbers, 5 pass after a code repair, 0 fail, 0 skipped; 1 of those passes with known conditions (Rain Ring Courier, as before). Nothing was published. The racing game is one of the five code repairs, as expected |
+| 09:32 to 09:33 | Site deployed from `464fbe09` | done |
+| 09:34 | Live look | home, gallery (15 cards), `/evals` and its 23 linked pages answer 200 with no console error and no failed request |
+| 09:35 to 09:37 | Live play | the racing game and the roguelite start and play; the play-data request is accepted (204) |
+| 09:37 to 09:38 | The racing game republished (`4375cc00`) | version 2, after a code repair. In the live bundle every mission whose words say "race" now has a race stage; the finale no longer tells the player to race where no stage is a race (#248) |
+
+The site's plain health address answers scripted requests with the host's bot check; the API's own address (`infra/outputs.json`) is the one to read after a deploy.
+
+## Confirming on the live site (17 December)
+
+The day's allowances on the live site (eight games and twelve edit requests per address) were spent on 16 December by round C and the edits. The confirming round (`scripts/study/rounds/d/`) runs after they reset: five new games and the two edits that the 2b build refused. Its results are added here and in `docs/study/2026-12-17/`.
+
 ## Not in this release
 
 - #250: the racing game hands the player the fastest car at each start line. Compile writes that gift itself; taking it away puts the timed races into the starting car, so every timer and proof would need another look.
