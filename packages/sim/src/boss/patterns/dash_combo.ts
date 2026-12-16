@@ -81,7 +81,7 @@ export const dash_combo: BossPatternModule = {
       const wall = g.side && b.gravity ? b.hits & (HIT_L | HIT_R) : b.hits & (HIT_L | HIT_R | HIT_U | HIT_D);
       if (p.dist >= p.len || (wall && p.dist > 0.3)) {
         halt(b, g);
-        b.dmg = restContact(b);
+        b.dmg = restContact(g, b);
         p.n++;
         if (p.n >= p.count) return true;
         p.st = "pause";
@@ -97,7 +97,7 @@ export const dash_combo: BossPatternModule = {
     }
     return false;
   },
-  end(b) {
-    if (b.boss) b.dmg = restContact(b);
+  end(b, _atk, g) {
+    if (b.boss) b.dmg = restContact(g, b);
   },
 };

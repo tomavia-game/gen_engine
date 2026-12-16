@@ -24,6 +24,11 @@ export interface Sections {
   keep?: { path: string; stored?: unknown; rebuilt?: unknown; at?: number }[];
   /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
   open?: OpenSections;
+  /**
+   * Revisions only (revise/run.ts sectionsOf): the stored game's simulation version (1 when it has no meta.sim),
+   * which every build of the run keeps (compile/sim.ts). Absent for a new game, built with SIM_VERSION.
+   */
+  sim?: number;
 }
 
 export interface Run {

@@ -46,6 +46,8 @@ export interface FightOpts {
   mut?: (s: GameSpec) => void;
   /** Auto-balance multipliers for the game (SimOptions.balance). */
   balance?: Record<string, number>;
+  /** The game's simulation version (spec.meta.sim; 2 plays the boss body rule). Absent: version 1. */
+  sim?: number;
 }
 
 /** A boss arena with the given phases; the player has dash (and double jump in side view), no weapons. */
@@ -62,6 +64,7 @@ export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpt
       id: "minion", name: "Minion", archetype: "chaser", look: { tags: "x" }, toughness: 1, speed: 2, power: 1, aggression: 3,
       element: "none", flying: false, minion: "", drops: [], behavior: "",
     } as GameSpec["enemies"][number]);
+    if (o.sim !== undefined) s.meta.sim = o.sim;
     o.mut?.(s);
   });
   const ref = spec.bosses[0]!.id;

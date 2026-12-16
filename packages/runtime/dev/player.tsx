@@ -15,21 +15,21 @@
  *                      would ship them: dev harness only (scripts/controls-check.mjs)
  *   ?fakeart=1         D2: resolve every `creature:<id>` slot the game has no art for to a quadruped from the
  *                      library (a boar, a wolf, a hound, a horse), standing in for the art A2 generates
- *   ?bodyRule=attack|touch  the boss body rule for this page load only (FEEL.bossBodyInAttackOnly in @gen/sim):
- *                      attack = a boss's body hurts only while a body attack strikes, touch = the old rule. For
- *                      comparing the two in real-player fights; the published player reads no such parameter.
+ *   ?bodyRule=attack|touch  the boss body rule for this page load only, by the loaded spec's simulation version
+ *                      (meta.sim; @gen/sim boss/helpers.ts bodyRule): attack = version SIM_BOSS_BODY, a boss's body
+ *                      hurts only while a body attack strikes; touch = version 1, the old rule. For comparing the two
+ *                      in real-player fights; the published player reads no such parameter.
  */
 import { createRoot } from "react-dom/client";
 import { StrictMode, useState } from "react";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { CreateSim, GameSpec, InputFrame, ResolvedAssets, Sim, SimState } from "@gen/spec";
+import { SIM_BOSS_BODY, type CreateSim, type GameSpec, type InputFrame, type ResolvedAssets, type Sim, type SimState } from "@gen/spec";
 import { GamePlayer } from "../src/player/GamePlayer";
 import { overrideEngine } from "../src/player/deps";
 import { ScriptedSim } from "./scriptedSim";
 import { worldFor } from "./worlds";
 import { spikeAssets } from "./spikeAssets";
 import { fleshVariant } from "./flesh";
-import { FEEL } from "@gen/sim/feel";
 
 declare global {
   interface Window {
@@ -40,13 +40,14 @@ declare global {
 
 const q = new URLSearchParams(location.search);
 const game = q.get("game") ?? "side_emberwake";
-if (q.get("bodyRule")) (FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = q.get("bodyRule") === "attack";
 // bundle=<name>: a game from scripts/build-games.ts (spec and library assets), or a stored GameBundle with its balance
 // (scripts/boss-fight.mjs); the shell builds its own world.
 const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets; balance?: Record<string, number> }) : null;
 const picked = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
 const fleshed = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
-const spec: GameSpec = q.get("controls") ? { ...fleshed, controls: JSON.parse(q.get("controls")!) as GameSpec["controls"] } : fleshed;
+const controlled: GameSpec = q.get("controls") ? { ...fleshed, controls: JSON.parse(q.get("controls")!) as GameSpec["controls"] } : fleshed;
+// bodyRule: the loaded game's simulation version, on a copy (the fixture and the bundle are not touched).
+const spec: GameSpec = q.get("bodyRule") ? { ...controlled, meta: { ...controlled.meta, sim: q.get("bodyRule") === "attack" ? SIM_BOSS_BODY : 1 } } : controlled;
 const assets0: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
 const assets: ResolvedAssets = q.get("fakeart") === "1" ? await fakeCreatureArt(spec, assets0) : assets0;
 

@@ -44,6 +44,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { settleSimVersion } from "./sim";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
 import { questionBeforeAccusing } from "./questioning";
@@ -88,6 +89,11 @@ export interface Authoring {
    * whose id names a library element compiles to that element's proven states.
    */
   elements?: boolean;
+  /**
+   * The simulation version of the stored game this rebuilds (decompile writes it: 1 for a game stored without
+   * meta.sim). Absent for a new game, which is compiled with SIM_VERSION (compile/sim.ts).
+   */
+  sim?: number;
 }
 
 export interface CompileResult {
@@ -1185,6 +1191,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
+  // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
+  settleSimVersion(spec as unknown as GameSpec, a.sim);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 
