@@ -14,6 +14,7 @@ export function neverCut(n: number): { lines: string[]; balance: string[] } {
   const r = (k: number, f: (i: number) => string) => Array.from({ length: k }, (_, i) => f(i));
   return {
     lines: [
+      ...r(n, (i) => `Not done: part ${i} of the request: nothing in the game changed for it.`),
       ...r(n, (i) => `Name ${i} already has that name, so nothing needed renaming.`),
       ...r(n, (i) => `This game has no setting for setting ${i}.`),
       ...r(n, (i) => `Corrected the number of waves in sign ${i} to match the game.`),
@@ -37,6 +38,7 @@ describe("the longest list the pipeline can make", () => {
     expect(always).toContain("Name 0, Name 1, Name 2 and nine more already had those names, so nothing needed renaming.");
     expect(always).toContain("This game has no setting for setting 0, setting 1, setting 2 or nine more things you asked to change.");
     expect(always).toContain("Corrected the number of waves in 12 lines to match the game.");
+    expect(always[0]).toBe('Not done: twelve parts of your request, among them "part 0 of the request", "part 1 of the request", "part 2 of the request".');
     expect(always).toContain("Our playtest also re-balanced Boss 0, Boss 1, Boss 2 and nine more, so the game can still be finished.");
     expect(always).toContain("How hard The Thing 0, The Thing 1, The Thing 2 and ten more are also changed.");
     expect(out[out.length - 1]).toBe("And 30 more changes.");

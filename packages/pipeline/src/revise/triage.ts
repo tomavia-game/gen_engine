@@ -15,7 +15,10 @@ import { digest, timed, type Run } from "../stages/context";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import type { BalanceOp } from "./balance";
+import { cannotLines, cannotMake } from "./capabilities";
+import { PART_KINDS, cleanParts, wholeRequest, type AskPart } from "./asked";
 import { WORLD_DIALS, canonicalMissing, dialSummary, hasDial, DIALS, readDials, type WorldDial } from "./dials";
+import { guardUnsupported } from "./guard";
 
 export const triageSchema = () =>
   S.obj({
@@ -44,6 +47,7 @@ export const triageSchema = () =>
       amount: S.en(["a_little", "a_lot"]),
     }), "World settings the request turns, only from the game's list of world settings; [] for none."),
     missing: S.arr(S.str(), "Settings the request asks to change that the game's list of world settings does not have, each in a few plain words (\"how quickly guards notice you\"); [] for none."),
+    parts: S.arr(S.obj({ ask: S.str("This part in the creator's own words, short."), kind: S.en(PART_KINDS), ref: S.str("The id from the summary of the thing it is about; \"\" for none.") }), "The request split into its separate asks, at most six."),
   });
 export type TriageOut = Infer<ReturnType<typeof triageSchema>>;
 
@@ -72,6 +76,8 @@ export interface Triage {
   by: "model" | "keywords";
   /** The provider refused the request: nothing is tried. */
   refused?: boolean;
+  /** The request split into its parts (asked.ts judges each against the built change); absent or [] for none. */
+  parts?: AskPart[];
 }
 
 const TRIAGE_MS = 25_000;
@@ -84,7 +90,7 @@ export async function triage(run: Run, spec: GameSpec, request: string, earlier:
   try {
     const out = await timed(run, "revise_triage", () =>
       run.models.json<TriageOut>({
-        role: "small", label: "revise_triage", system: TRIAGE_SYSTEM, user: triageUser(request, `${digest(spec)}\n${dialSummary(spec)}`, earlier),
+        role: "small", label: "revise_triage", system: TRIAGE_SYSTEM, user: triageUser(request, `${digest(spec)}\n${dialSummary(spec)}`, earlier, cannotLines(spec)),
         schema: triageSchema().json, schemaName: "revise_triage", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(TRIAGE_MS),
       }),
     );
@@ -143,6 +149,7 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
     suggestions: supported ? [] : (out.suggestions ?? []).map((s) => clip(s, 120)).filter(Boolean).slice(0, 3),
     missing: [...new Set(missing)],
     alreadyNamed: alreadyNamed(spec, [...(out.renames ?? []).map((r) => [r.from ?? "", r.to ?? ""] as [string, string]), ...rawRenamesIn(request)]),
+    parts: cleanParts(spec, out.parts ?? []),
   };
   // A model that found nothing to touch: fall back to the keywords so a plain request is not wasted.
   if (t.supported && !t.areas.length) {
@@ -206,6 +213,15 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
   // as not supported with those settings named, instead of running a rewrite that has nothing to do.
   if (t.missing.length && !(out.areas ?? []).length && !t.balance.length && !t.renames.length && !t.alreadyNamed.length) t.areas = [];
   if (t.renameOnly && t.areas.some((a) => a !== "text")) t.renameOnly = false;
+  // A loss when a guarded thing falls, in a game that cannot have one (revise/guard.ts): said before any rewrite.
+  const guardNo = guardUnsupported(spec, request);
+  if (guardNo) Object.assign(t, { supported: false, areas: [], balance: [], reason: guardNo, suggestions: [...NOT_SUPPORTED_TIPS] });
+  // What the request's own words show this game cannot have (capabilities.ts): not supported, whatever the reader said,
+  // so no rewrite is paid for (GitHub #266).
+  const cannot = cannotMake(spec, request);
+  // A request already answered as a setting the game lacks keeps that answer (substitute.test.ts); weather is turned
+  // away with no stock list of other things to try (#256).
+  if (cannot && !t.missing.length) Object.assign(t, { supported: false, reason: cannot.line, suggestions: cannot.id === "weather" ? [] : [...NOT_SUPPORTED_TIPS], areas: [], balance: [] });
   // A request that is turned away is offered the nearest change the engine can make, or nothing: never a stock list
   // of things that have nothing to do with it.
   return t;
@@ -343,10 +359,14 @@ function rawRenamesIn(request: string): [string, string][] {
 /** The request read by keywords alone (the fallback when the triage call fails). */
 export function keywordTriage(spec: GameSpec, request: string): Triage {
   const dials = readDials(spec, request);
-  const base = { rename: false, renames: [] as [string, string][], renameOnly: false, concerns: namedIds(spec, request), adds: /\b(add|adds|new|another|more|extra|create|put in)\b/i.test(request), balance: [] as BalanceOp[], by: "keywords" as const, missing: dials.missing, alreadyNamed: alreadyNamed(spec, rawRenamesIn(request)) };
+  const base = { rename: false, renames: [] as [string, string][], renameOnly: false, concerns: namedIds(spec, request), adds: /\b(add|adds|new|another|more|extra|create|put in)\b/i.test(request), balance: [] as BalanceOp[], by: "keywords" as const, missing: dials.missing, alreadyNamed: alreadyNamed(spec, rawRenamesIn(request)), parts: wholeRequest(request) };
   for (const [re, reason] of UNSUPPORTED) {
     if (re.test(request)) return { ...base, areas: [], supported: false, reason, suggestions: [...NOT_SUPPORTED_TIPS] };
   }
+  const guardNo = guardUnsupported(spec, request);
+  if (guardNo) return { ...base, areas: [], supported: false, reason: guardNo, suggestions: [...NOT_SUPPORTED_TIPS] };
+  const cannot = cannotMake(spec, request);
+  if (cannot) return { ...base, areas: [], supported: false, reason: cannot.line, suggestions: cannot.id === "weather" ? [] : [...NOT_SUPPORTED_TIPS] };
   // The request without the phrases of settings the game has no tier for ("quicker to notice me" is not speed).
   const rest = dials.rest;
   const areas = AREA_WORDS.filter(([, re]) => re.test(rest)).map(([a]) => a);

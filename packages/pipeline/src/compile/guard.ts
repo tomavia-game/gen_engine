@@ -7,6 +7,10 @@
  * during that stage (trigger object_destroyed, guarded by a flag the stage before sets and the defend stage
  * clears, so a pylon broken at another time does not end the game).
  *
+ * A revision whose request asks to lose the game when a guarded thing falls applies it with `asked` (revise/guard.ts,
+ * through build's `Sections.guard`): the goal's words are not needed then, since the request said it, and a pylon
+ * a side quest already defends still gets the main quest's stage and the rule.
+ *
  * NOT WIRED into compile yet: the verify bot cannot play the stage. In a sealed arena it engages enemies across the
  * whole room (bot.ts, engageR 60) and walks away from the target, which the attackers then wear down (on the
  * rebuilt Straw Sentinel the mid bot lost 7 s into the stage, 28 tiles from the pumpkin). Wire it once the bot
@@ -19,12 +23,12 @@ import { clip } from "../util/text";
 
 const act = (a: Partial<Action> & { do: Action["do"] }): Action => ({ ref: "", n: 0, at: "", text: "", ...a });
 
-export function guardPylons(spec: GameSpec, fix: (msg: string) => void = () => {}): string[] {
+export function guardPylons(spec: GameSpec, fix: (msg: string) => void = () => {}, opts: { asked?: boolean } = {}): string[] {
   if (spec.open) return [];
-  const u = unguarded(spec);
-  if (!u) return [];
+  const pylons = opts.asked ? askedPylons(spec) : unguarded(spec)?.pylons;
+  if (!pylons?.length) return [];
   const waveRegions = spec.regions.filter((r) => r.waves && r.enemies.length);
-  const pylon = u.pylons.find((p) => waveRegions.some((r) => r.id === p.region));
+  const pylon = pylons.find((p) => waveRegions.some((r) => r.id === p.region));
   if (!pylon) return [];
   const region = waveRegions.find((r) => r.id === pylon.region)!;
   const q = spec.quests.find((x) => x.main && x.stages.some((s) => s.objective.type === "survive"));
@@ -50,4 +54,14 @@ export function guardPylons(spec: GameSpec, fix: (msg: string) => void = () => {
   const msg = `quest ${q.id}: the goal says to guard ${pylon.id}; a defend stage on it was added before stage ${at + 1}, and its fall loses the game`;
   fix(msg);
   return [msg];
+}
+
+/** The pylons a request may have the main quest defend: none when a main-quest stage already defends one. */
+function askedPylons(spec: GameSpec): GameSpec["objects"] {
+  const pylons = spec.objects.filter((o) => o.type === "pylon");
+  const mainDefends = new Set(spec.quests.filter((q) => q.main).flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  if (pylons.some((p) => mainDefends.has(p.id))) return [];
+  // A pylon a side quest already defends (the edit's own stand-in for the request) comes first.
+  const sideDefends = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  return [...pylons.filter((p) => sideDefends.has(p.id)), ...pylons.filter((p) => !sideDefends.has(p.id))];
 }

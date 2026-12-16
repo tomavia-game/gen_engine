@@ -25,7 +25,7 @@ Areas (list every area the request touches; most requests touch one or two):
 - look: palettes, the art treatment, the interface theme, music moods, how characters and things look.
 
 Rules:
-- "supported" is false only when the request needs something the engine does not have: a different kind of game (a racing game, a card game, a strategy game), multiplayer or online play, a new camera or view, physics puzzles, voice acting or recorded speech, real-world brands or people, or a mechanic that none of the areas above can express. Be generous: anything the areas can express is supported, even when it is a large change.
+- "supported" is false only when the request needs something the engine does not have: a different kind of game (a racing game, a card game, a strategy game), multiplayer or online play, a new camera or view, physics puzzles, voice acting or recorded speech, real-world brands or people, a mechanic that none of the areas above can express, or something the message's list of what this engine cannot make for this game rules out. Be generous: anything the areas can express is supported, even when it is a large change.
 - When "supported" is false, "reason" says in one plain sentence to the creator why it cannot be done, and "suggestions" gives one to three short changes they could ask for instead, in their own kind of words ("Make the final boss easier", "Add a shop in the first village"). When it is supported, "reason" is "" and "suggestions" is [].
 - "rename" is true when the request renames a character, place, item, enemy, quest, mission or the game itself. "renames" lists each one: "from" is the current name exactly as the summary writes it, "to" the new name. "renameOnly" is true only when the request asks for nothing but those renames.
 - "concerns" lists the ids (from the summary) of every thing the request is about: a character it names or describes ("the shopkeeper"), a boss, an enemy, an item, a place, a quest or mission. Empty when the request is about the whole game.
@@ -34,11 +34,33 @@ Rules:
 - A request about how fast enemies move ("slower", "faster", "too fast") is a balance operation with aspect "speed": slower is direction easier, faster is harder. A request only about how hard they hit ("hit harder") has aspect "power". Every other difficulty request has aspect "strength". A faction's fighters ("the gang's gunmen", "the police") are one operation with target "faction" and the faction's id.
 - A request that turns a world setting from the game's list of world settings (longer nights, colder, hungrier, stricter police) is a "dials" entry and areas includes "balance"; such a request is a difficulty change and touches no other area. A setting the list does not have (how quickly guards notice you, how long the police search) goes in "missing" in plain words, the rest of the request is still read, and it is never a reason to mark the request unsupported.
 - When the request is only about difficulty, areas is exactly ["balance"]. When it also adds or changes things (a new enemy that is tougher), list those areas too.
+- "parts" splits the request into its separate asks (at most six), each with "ask" (that part in the creator's own words, short), "kind" (text: words or names; look; difficulty; add; remove; move: a thing to another place or time; rule: how the game plays, is won or lost; other) and "ref" (the id from the summary of the thing it is about, or "").
 - Never write numbers for health, damage or speed: directions and amounts only.`;
 
-export function triageUser(request: string, digest: string, earlier: string[]): string {
+/* ------------------------------------------------------------------- check */
+
+export const CHECK_SYSTEM = `You check whether an edit to a small game made what its creator asked for. You are given the request, its parts, the change list the creator will read, and facts about what differs in the game, thing by thing. Those facts are all you know about the game.
+For each part, answer:
+- done: the facts show this part was made.
+- partly: the facts show some of it was made and some not.
+- not_done: the facts show nothing that makes this part. When the facts show nothing for a part, answer not_done. New lines of text that say a thing happens are not the thing happening: judge by what changed in the game, not by what its text says.
+For partly and not_done, "reason" says in plain words what was not made, using only names and facts given here (at most 120 characters), such as "the Stag still waits on Stag Hill after the waves". Never invent a place, a thing or a number.`;
+
+export function checkUser(request: string, parts: string[], listed: string[], facts: string[]): string {
+  return [
+    `The creator's request:\n"""${request}"""`,
+    `Its parts:\n${parts.map((p, i) => `${i + 1}. ${p}`).join("\n")}`,
+    `The change list as built:\n${listed.length ? listed.map((l) => `- ${l}`).join("\n") : "- (nothing)"}`,
+    `What differs in the game, thing by thing:\n${facts.length ? facts.map((l) => `- ${l}`).join("\n") : "- (nothing)"}`,
+    "Give one verdict per part, by its number.",
+  ].join("\n\n");
+}
+
+export function triageUser(request: string, digest: string, earlier: string[], cannot: readonly string[] = []): string {
   return [
     `The game as it is now (ids and essentials):\n${digest}`,
+    // revise/capabilities.ts: what the engine cannot make, true of this game.
+    cannot.length ? `What this engine cannot make for this game:\n${cannot.map((c) => `- ${c}`).join("\n")}` : "",
     earlier.length ? `Changes the creator already made to this game, oldest first (already done):\n${earlier.map((e) => `- ${e}`).join("\n")}` : "",
     `The creator's new change request:\n"""${request}"""`,
     "Read the request.",
@@ -81,12 +103,14 @@ ${job}
 ${stageSkills(SECTION_SKILLS[section] ?? "repair", open)}`;
 }
 
-export function reviseUser(o: { briefJson: string; digest: string; request: string; earlier: string[]; part: string; currentJson: string; others?: string }): string {
+export function reviseUser(o: { briefJson: string; digest: string; request: string; earlier: string[]; part: string; currentJson: string; others?: string; feedback?: string }): string {
   return [
     `Design brief:\n${o.briefJson}`,
     `The whole game (ids and essentials):\n${o.digest}`,
     o.earlier.length ? `Changes the creator already made (keep them done):\n${o.earlier.map((e) => `- ${e}`).join("\n")}` : "",
     `The creator's change request:\n"""${o.request}"""`,
+    // The second attempt of a change the playtest could not finish (revise/again.ts); absent on a first attempt.
+    o.feedback ?? "",
     o.others ? `Other entries of this part, which the request does not concern and which stay as they are (id and name only; refer to them by id, never return them):\n${o.others}` : "",
     `Current entries of the part you edit (${o.part}):\n${o.currentJson}`,
     `Return only what you change or add, and the ids to remove.`,

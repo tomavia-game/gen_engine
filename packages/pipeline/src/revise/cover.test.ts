@@ -197,3 +197,87 @@ describe("rules, behaviours, win and lose, timers and waves are covered only by 
     expect(coverLines(base, after, lines)).toEqual(["The game: more time to finish."]);
   });
 });
+
+/**
+ * A creator's words in the generic line (cover.ts FIELD_WORDS): "Juniper Heights: beats changed." was published.
+ * No generic line says one of the engine's own field names; a field with no words is "something about it".
+ */
+const ENGINE_WORDS = /\b(beats?|objectives?|ref|stages?|until ?hp ?pct|untilHpPct|phases?|archetype|behaviou?r id|behavior|minions?|max ?stacks|maxStacks|death ?cost|start ?vehicle|ui ?theme|sfx ?kit|bible|nerve|abundance|tier|mag|auto|xp|draft|hp|lookTags|connections|landmarks)\b/i;
+/** What a generic line says after the thing's name. */
+const said = (l: string) => l.slice(l.indexOf(": ") + 2);
+
+describe("the generic line says what moved in a creator's words", () => {
+  it("every stored edit, with no other line to cover it, is said without an engine word", () => {
+    let n = 0;
+    for (const e of EDITS) {
+      const a = load(e.game, e.from);
+      const b = load(e.game, e.to);
+      const lines = coverLines(a.spec, b.spec, [], { balanceBefore: a.balance, balanceAfter: b.balance });
+      n += lines.length;
+      for (const l of lines) expect(said(l), l).not.toMatch(ENGINE_WORDS);
+    }
+    expect(n).toBeGreaterThan(5);
+  });
+
+  it("every field of every kind of thing in the fixtures, changed alone, is said without an engine word", () => {
+    const flip = (v: unknown): unknown => {
+      if (typeof v === "number") return v + 1;
+      if (typeof v === "boolean") return !v;
+      if (typeof v === "string") return `${v}x`;
+      if (Array.isArray(v)) return v.length ? v.slice(0, -1) : ["zz"];
+      if (v && typeof v === "object") {
+        const [k, x] = Object.entries(v)[0] ?? ["zz", 0];
+        return { ...v, [k]: flip(x) };
+      }
+      return 1;
+    };
+    let lines = 0;
+    for (const fx of Object.values(FIXTURES)) {
+      const before = fx as GameSpec;
+      const tables = ["bosses", "enemies", "regions", "items", "weapons", "upgrades", "npcs", "quests", "vehicles", "factions", "creatures", "jobs", "properties", "blocks"] as const;
+      for (const t of tables) {
+        const first = ((before as unknown as Record<string, unknown[]>)[t] ?? [])[0] as Record<string, unknown> | undefined;
+        if (!first) continue;
+        for (const k of Object.keys(first)) {
+          if (k === "id") continue;
+          const after = structuredClone(before) as unknown as Record<string, Record<string, unknown>[]>;
+          after[t]![0]![k] = flip(first[k]);
+          for (const l of coverLines(before, after as unknown as GameSpec, [])) {
+            lines++;
+            expect(said(l), `${t}.${k}: ${l}`).not.toMatch(ENGINE_WORDS);
+          }
+        }
+      }
+      for (const top of ["player", "open", "progression"] as const) {
+        const v = (before as unknown as Record<string, Record<string, unknown> | undefined>)[top];
+        if (!v) continue;
+        for (const k of Object.keys(v)) {
+          const after = structuredClone(before) as unknown as Record<string, Record<string, unknown>>;
+          after[top]![k] = flip(v[k]);
+          for (const l of coverLines(before, after as unknown as GameSpec, [])) {
+            lines++;
+            expect(said(l), `${top}.${k}: ${l}`).not.toMatch(ENGINE_WORDS);
+          }
+        }
+      }
+    }
+    expect(lines).toBeGreaterThan(100);
+  });
+
+  it("a region's beats are 'what you find there', and a field with no words is 'something about it'", () => {
+    const before = FIXTURES.open_saltmarrow!;
+    const after = structuredClone(before) as GameSpec;
+    const r = after.regions.find((x) => (x.beats ?? []).length)!;
+    r.beats = r.beats.slice(0, -1);
+    const name = r.name;
+    const lines = coverLines(before, after, []);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/: what you find there changed\.$/);
+    expect(lines[0]).toContain(name.replace(/^the /i, ""));
+    const odd = structuredClone(before) as unknown as { regions: Record<string, unknown>[] };
+    odd.regions[0]!.zzNew = 3;
+    const l = coverLines(before, odd as unknown as GameSpec, []);
+    expect(l.join(" ")).toContain("something about it changed");
+    expect(l.join(" ")).not.toMatch(/zz ?new/i);
+  });
+});

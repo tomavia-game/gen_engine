@@ -272,6 +272,14 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 
 **Meaning for stored games.** The two simulation changes are read by every game, so they went through the replay gate: every stored game plays to the same result, and the western's finale, which stuck on the frozen wave, now finishes. The new error holds for a stored game only when it is checked again (a republish check or an edit); none of the fifteen published games trips it.
 
+### Stream E: what was asked against what was made (2026-12-16, issues #200 and #207)
+
+**Shape: additive.** `revision.ts`: `REVISION_NEVER_CUT.notDone` (3), the bound of the "Not done: <part of the request>: <reason>." lines a change list carries first (`packages/pipeline/src/revise/asked.ts`). `REVISION_LIMITS.changeLinesMax` is computed from that table and moves from 26 to 29. It is a bound no stored record holds: the server (`capChanges`) and the web keep a stored list up to it.
+
+**Meaning for stored data.** None. A history entry written before keeps its lines; one written after has at most 29.
+
+**A rollback.** A server or page of before keeps 26 lines of a list. A list longer than that is only possible with more than 25 never-folded lines, and its last lines are ordinary ones or the "And N more changes." line.
+
 ## Wave 4 (16 December 2026): simulation version 3, balance windows by difficulty, a job's visual check
 
 **Shape: additive.** Nothing was renamed or removed. A stored game parses, builds and plays as before.
