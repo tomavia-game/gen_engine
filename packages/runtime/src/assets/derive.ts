@@ -405,6 +405,8 @@ export function charKey(assetId: string, frame?: CharRect | string): string {
 export const CHAR_BUDGET_MS = 3;
 /** Pixels charred between two looks at the clock. */
 const CHAR_BAND_PX = 16384;
+/** Pixels of a bake's first band, which measures how long a pixel takes on this device (later bands fit the budget). */
+const CHAR_PROBE_PX = 2048;
 
 /** A canvas of the given size, or null without a DOM (Node, a worker). */
 export type CanvasMaker = (w: number, h: number) => HTMLCanvasElement | null;
@@ -423,8 +425,12 @@ interface CharJob {
   o: CharOptions;
   c?: HTMLCanvasElement;
   g?: CanvasRenderingContext2D;
-  /** The plan was read (the second slice reads the small copy). */
+  /** The plan was read (the second slice reads the small copy, the third plans from it and makes the rim). */
   planned?: boolean;
+  /** The small copy read by the second slice, until the third has planned from it. */
+  small?: { data: ImageData; c: HTMLCanvasElement; g: CanvasRenderingContext2D; scale: number };
+  /** Measured milliseconds per pixel of the char pass on this device (0: not measured yet). */
+  pxMs?: number;
   /** The night rim at the small copy's size, when asked for. */
   rim?: HTMLCanvasElement | null;
   /** Next row to char. */
@@ -548,22 +554,29 @@ export class CharCache<T = HTMLCanvasElement> {
         return false;
       }
       const { width: w, height: h } = j.c!;
-      if (!j.planned) {
-        j.planned = true;
-        const frames = j.o.frames?.length ? j.o.frames : [{ x: 0, y: 0, w, h, wheels: false }];
+      if (!j.planned && !j.small) {
+        // Second slice: the small copy, read back (the plan and the rim are the next slice, so no slice pays both).
         const s = scanSize(w, h);
         const sc = this.canvasOf(s.w, s.h);
         const sg = sc?.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | null | undefined;
         if (sc && sg) {
           sg.drawImage(j.c!, 0, 0, w, h, 0, 0, s.w, s.h);
-          const small = sg.getImageData(0, 0, s.w, s.h);
-          j.o = { ...j.o, plan: planFrames(small.data, s.w, s.h, s.scale, frames) };
-          if (j.o.rim) {
-            const rim = rimPixels(small.data, s.w, s.h, s.scale, frames);
-            small.data.set(rim);
-            sg.putImageData(small, 0, 0);
-            j.rim = sc;
-          }
+          j.small = { data: sg.getImageData(0, 0, s.w, s.h), c: sc, g: sg, scale: s.scale };
+        } else j.planned = true;
+        j.ms += this.now() - t0;
+        return false;
+      }
+      if (!j.planned) {
+        j.planned = true;
+        const frames = j.o.frames?.length ? j.o.frames : [{ x: 0, y: 0, w, h, wheels: false }];
+        const sm = j.small!;
+        j.small = undefined;
+        const small = sm.data;
+        j.o = { ...j.o, plan: planFrames(small.data, small.width, small.height, sm.scale, frames) };
+        if (j.o.rim) {
+          small.data.set(rimPixels(small.data, small.width, small.height, sm.scale, frames));
+          sm.g.putImageData(small, 0, 0);
+          j.rim = sm.c;
         }
         if (j.o.rimOnly) {
           const rim = j.rim ? this.wrap(j.rim) : null;
@@ -573,14 +586,23 @@ export class CharCache<T = HTMLCanvasElement> {
         j.ms += this.now() - t0;
         return false;
       }
-      const band = Math.max(1, Math.floor(CHAR_BAND_PX / w));
+      // Bands sized to what is left of the budget at the measured cost of a pixel (the first band is a small probe),
+      // so one band never runs far past the frame's budget on a slow device.
+      const most = Math.max(1, Math.floor(CHAR_BAND_PX / w));
+      let at = t0;
       do {
-        const n = Math.min(band, h - j.y);
+        const left = until - at;
+        const fit = j.pxMs ? Math.floor(left / (j.pxMs * w)) : Math.floor(CHAR_PROBE_PX / w);
+        const n = Math.min(Number.isFinite(left) ? Math.max(1, Math.min(most, fit)) : most, h - j.y);
         const data = j.g.getImageData(0, j.y, w, n);
         charPixels(data.data, w, n, j.o, j.y);
         j.g.putImageData(data, 0, j.y);
         j.y += n;
-      } while (j.y < h && this.now() < until);
+        const t = this.now();
+        const per = (t - at) / (n * w);
+        j.pxMs = j.pxMs ? j.pxMs * 0.5 + per * 0.5 : per;
+        at = t;
+      } while (j.y < h && at < until);
       if (j.y < h) {
         j.ms += this.now() - t0;
         return false;
