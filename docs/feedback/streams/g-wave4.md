@@ -70,3 +70,27 @@ Traced on the integration head 010e251a. "Settled" means a game made at that dif
 | sunken-library, tough | Before: `playtest.softlock` ("no progress for 90s") with 16 falls in the Great Blot's fight. That is a loss at the boss, but it was reported as a stuck way, so the human stage never ran and the ladder would have tried new world seeds. **Fixed now** (88adbbc2): a run stuck while defeating a boss it fought and did not beat is `playtest.lost` at that boss (`endedAtBoss`), which balance and the human stage take, and which the ladder answers at the fight. Test: `verify/src/dynamic/human/tough-stored.test.ts`. | **Not yet.** With the fix the human stage measures the Blot: the practised player wins at the second try, steered to damage x1.3. But the practised player's whole run sticks at the Blot Cellar's sealed room (`blocked by flag blot_cellar_seal_2, key black_key`, after 5 falls there), and the mid bot loses at x1.3. So it ends as `balance.failed`. The ladder's boss rung changes nothing (the Blot is at toughness 1 with its attacks a tier softer), so it would go on to the model repair and the cutting rungs. The sealed room after falls in the cellar is the open fault and needs tracing in the sim or bot. |
 
 For tomorrow's tough boss rush: a tough boss the mid bot keeps dying to is now a loss at that boss, and the practised player's fights and whole run decide, so the ladder no longer tries new world seeds for it. The sunken-library case shows the other risk: the practised player's whole run must not stick anywhere else, or the job fails as `balance.failed`.
+
+## Wave 4, second follow-up: the sealed room at the Blot, and #199
+
+| Item | Cause | Fix and test |
+|---|---|---|
+| sunken-library at tough: the practised player's whole run sticks beside the Great Blot ("blocked by flag blot_cellar_seal_2, key black_key") | **The bot's plan; not the sim, not the world.** At the stuck point every gate is open: the seal flag is set, the black key is held and the key door is open, so the note is a stale report from an earlier failed plan. The Blot waits at home in its second phase, with a pillar (x 21-22, rows 46-47) on the straight line between it and the bot. The bot is inside its fight distance (gap under 3.2), so the fight's own steering walks straight at the Blot, into the pillar, for 90 s. | c30eee85, e225f925 and cf2f66ba: in a boss fight whose straight line to the boss is walled (top view, regional), the bot walks its planned path instead (`CombatOut.detour`). A wider goal radius for the boss task was tried and taken back out (cf2f66ba): it moved two Tick Tock Climb tough tests and was not needed. The detour moves the three recorded top_lanternfox bot runs, whose outcomes stay won, lost and won; they are re-recorded in `human/legacy.test.ts`. Test: `verify/src/dynamic/human/tough-stored.test.ts`, where the practised player finishes the stored game at tough. Restricted to boss fights because the first version, which also detoured ordinary fights, broke paper-fox's one-life replay in the Ink Study (replay gate, below). |
+| #199: in a wave defence lost when the guarded thing falls, the bot chases foes across the sealed room | The bot fought with `engageR 60` across the sealed wave room and left the target. | c30eee85: when the defend stage's target falling loses the game (a rule on `object_destroyed` that loses, as `compile/guard.ts` writes it), the bot fights only within `GUARD_REACH` (5 tiles) of the target. A defend whose target only restarts the stage plays as before. Test: `pipeline/src/compile/guard-bot.test.ts`, Straw Sentinel with its guard rule on seed 884243080: lost without the change (checked), won with it. |
+
+### Replay gate, before and after (scripts/replay-gate.sh)
+
+Before: the integration head b0e5926d (583d4025 merged). After: e225f925, then the final cf2f66ba. Both cover the 48 stored game results (smoke results and the study bundles, regional ones included).
+
+| Run | Pass | Fail | Compared with before |
+|---|---|---|---|
+| before (b0e5926d) | 20 | 28 | |
+| after, first version (c30eee85: detour in every top-view fight) | 19 | 29 | 1 broken: `paper-fox.json seed 1392889390`, `human.run_lost` (the one-life replay is lost in the Ink Study) |
+| after (e225f925: detour in boss fights only) | 20 | 28 | 48 unchanged, 0 fixed, 0 broken |
+| after, final (cf2f66ba: goal radius back to 1.2) | 20 | 28 | 48 unchanged, 0 fixed, 0 broken |
+
+The wave and defend fixtures (`verify/src/dynamic/waves.test.ts`: the dark nine-wave arena and the defend stage on a pylon; `human/waves.test.ts`) pass after: 8 of 8.
+
+Tests on cf2f66ba: `pnpm vitest run packages/verify packages/pipeline`: 344 files, 2,628 passed, 0 failed.
+
+Not done: item 3 (measure a fallen one-life main run before the boss is judged, paper-fox at tough).

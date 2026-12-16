@@ -4,6 +4,11 @@
  * identical on 5efe50b (the model added). A deliberate change to the sim, worldgen or the bots moves
  * them: re-record them then (run this file, copy the received values) and say so in the commit. An
  * accidental change from the human layer must not.
+ *
+ * Re-recorded on 16 Dec (stream G, wave 4) for the bot's boss-fight detour (combat.ts CombatOut.detour): in a top-view
+ * boss fight whose straight line to the boss is walled, the bot walks its planned path instead of into the wall. The
+ * three top_lanternfox runs move (same outcomes: won, lost, won); the side-view runs do not. The human model is still
+ * not involved.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -16,11 +21,11 @@ import type { SkillLevel } from "../skill";
 
 const RECORDED: Record<string, { outcome: string; seconds: number; deaths: number; kills: number; damageTaken: number; hash?: string }> = {
   "side_emberwake mid": { outcome: "won", seconds: 170.3, deaths: 0, kills: 16, damageTaken: 43, hash: "fdf0e588fb489944" },
-  "top_lanternfox mid": { outcome: "won", seconds: 119, deaths: 0, kills: 19, damageTaken: 136, hash: "253a200e3a329c08" },
+  "top_lanternfox mid": { outcome: "won", seconds: 118.4, deaths: 0, kills: 19, damageTaken: 158, hash: "49c1fb99738cfcd5" },
   "side_emberwake low": { outcome: "lost", seconds: 172.8, deaths: 2, kills: 9, damageTaken: 218 },
-  "top_lanternfox low": { outcome: "lost", seconds: 150.4, deaths: 2, kills: 20, damageTaken: 278 },
+  "top_lanternfox low": { outcome: "lost", seconds: 135.3, deaths: 2, kills: 21, damageTaken: 269 },
   "side_emberwake high": { outcome: "won", seconds: 160.7, deaths: 0, kills: 11, damageTaken: 46 },
-  "top_lanternfox high": { outcome: "won", seconds: 113.1, deaths: 0, kills: 21, damageTaken: 90 },
+  "top_lanternfox high": { outcome: "won", seconds: 108.2, deaths: 0, kills: 18, damageTaken: 68 },
 };
 
 describe("the bots without a person are as before the human model", () => {
