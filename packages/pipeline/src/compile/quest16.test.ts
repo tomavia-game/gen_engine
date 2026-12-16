@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { QUEST_STAGES_MAX } from "@gen/spec";
+import { QUEST_STAGES_MAX, SIM_VERSION } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
 import { verify } from "@gen/verify";
 import { sixteen } from "./sixteen";
@@ -26,6 +26,12 @@ describe("a quest of sixteen stages", () => {
 
   it("the fixture the guide test reads is this spec", () => {
     const stored = JSON.parse(readFileSync(path.join(__dirname, "../../../verify/src/fixtures/detective-16.spec.json"), "utf8"));
-    expect(stored).toEqual(JSON.parse(JSON.stringify(sixteen())));
+    // Compile now writes the simulation version into every new game (compile/sim.ts); the fixture was written before
+    // and stays a version-1 game, so the guide test in @gen/verify plays exactly what it played. All else is equal.
+    const now = JSON.parse(JSON.stringify(sixteen()));
+    expect(now.meta.sim).toBe(SIM_VERSION);
+    expect(stored.meta.sim).toBeUndefined();
+    delete now.meta.sim;
+    expect(stored).toEqual(now);
   });
 });

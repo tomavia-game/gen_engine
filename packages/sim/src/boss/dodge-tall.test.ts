@@ -11,18 +11,18 @@
  *   GEN_DODGE_MATRIX=1 runs the whole of it (about 25 minutes) and checks every gap is a known one.
  */
 import { describe, expect, it } from "vitest";
-import { BOSS_PATTERNS, Button, FAIR, NO_INPUT, SIDE, type InputFrame } from "@gen/spec";
+import { BOSS_PATTERNS, Button, FAIR, NO_INPUT, SIDE, SIM_BOSS_BODY, type InputFrame } from "@gen/spec";
 import { atk, bossFight, runOracle } from "./dodge-kit";
 import { attacksFor } from "./dodge-suite";
-import { FEEL } from "../feel";
 import { harmBand, harmHalfWidth } from "./helpers";
 
 type Fight = ReturnType<typeof bossFight>;
 
 /** Walk and one jump, the lowest tiers. */
-function minKit(scale: number, attacks = [atk("enrage")], movement = "stationary"): Fight {
+function minKit(scale: number, attacks = [atk("enrage")], movement = "stationary", sim?: number): Fight {
   return bossFight("side", [{ untilHpPct: 0, attacks, bark: "" }], {
     movement,
+    ...(sim !== undefined ? { sim } : {}),
     mut: (s) => {
       s.player.abilities = [];
       s.player.speed = 1;
@@ -81,17 +81,9 @@ describe("a tall boss's body can be got past with a single jump", () => {
       const over = play(minKit(scale), runJump(1, 0.6), 240);
       expect(over.crossed).toBe(true);
       expect(over.hurts).toBe(0);
-      // A standing boss's body is no attack under FEEL.bossBodyInAttackOnly; under the old rule walking into it hurts.
-      const RULE = FEEL as { bossBodyInAttackOnly: boolean };
-      const was = RULE.bossBodyInAttackOnly;
-      try {
-        RULE.bossBodyInAttackOnly = true;
-        expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBe(0);
-        RULE.bossBodyInAttackOnly = false;
-        expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBeGreaterThan(0);
-      } finally {
-        RULE.bossBodyInAttackOnly = was;
-      }
+      // A standing boss's body is no attack under the body rule (meta.sim 2); under the old rule walking into it hurts.
+      expect(play(minKit(scale, undefined, undefined, SIM_BOSS_BODY), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBe(0);
+      expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBeGreaterThan(0);
     });
   }
 

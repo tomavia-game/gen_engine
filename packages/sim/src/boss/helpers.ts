@@ -1,12 +1,21 @@
 /** Helpers for boss patterns: damage and tell timing from tiers, capped minions. */
-import { FAIR, SIDE, type Boss, type BossAttack } from "@gen/spec";
+import { FAIR, SIDE, SIM_BOSS_BODY, type Boss, type BossAttack } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
 import { bal, bossDamage, bossTell } from "../stats";
 import { regionDifficulty, spawnEnemy } from "../spawn";
 import { startTell } from "../ai/helpers";
 import type { Telegraph } from "@gen/spec";
-import { FEEL } from "../feel";
+
+/**
+ * Whether this game plays by the boss body rule: a boss's body is not an attack (feedback round, stream C). Every
+ * boss attack shows a tell of at least FAIR.minTell, and walking into a boss that stands, stalks or recovers shows
+ * none. On: the body deals contact damage only while a pattern marked `body` in registry.ts strikes (after its tell
+ * has run); in every other state it is passable and harmless (restContact, machine.ts updateBoss). Off: the old
+ * rule, full contact damage in every state but dormant and intro. Read from the game's simulation version
+ * (spec.meta.sim >= SIM_BOSS_BODY), never from a global: a stored game without the field plays as it was verified.
+ */
+export const bodyRule = (g: Game): boolean => (g.spec.meta.sim ?? 1) >= SIM_BOSS_BODY;
 
 export function bossDef(g: Game, b: Entity): Boss {
   return g.spec.bosses.find((x) => x.id === b.ref)!;
@@ -111,10 +120,10 @@ export function chargeBand(g: Game, b: Entity, centre: number): { w: number; y: 
 
 /**
  * What the boss's body deals when none of its body attacks is striking. The old rule: `contact`, in every state
- * but dormant and intro. With FEEL.bossBodyInAttackOnly: nothing, since a body at rest shows no tell. Every write
- * that puts a boss's body back at rest goes through this, so the switch off is the old behaviour exactly.
+ * but dormant and intro. Under the body rule (bodyRule): nothing, since a body at rest shows no tell. Every write
+ * that puts a boss's body back at rest goes through this, so a game without the rule plays the old behaviour exactly.
  */
-export const restContact = (b: Entity): number => (FEEL.bossBodyInAttackOnly ? 0 : b.boss!.contact);
+export const restContact = (g: Game, b: Entity): number => (bodyRule(g) ? 0 : b.boss!.contact);
 
 /**
  * The body itself strikes: called by a pattern marked `body` in boss/registry.ts once its tell has run
@@ -137,14 +146,14 @@ const bodyReach = (b: Entity, c: number, s: number) => (b.w / 2) * Math.abs(c) +
 
 /**
  * The line telegraph of a body dash (charge, dash_combo) whose centre will travel `travel` tiles along `dir`.
- * With FEEL.bossBodyInAttackOnly the body is the strike and is armed at rest on the tick the tell ends, so the
+ * Under the body rule (bodyRule) the body is the strike and is armed at rest on the tick the tell ends, so the
  * warning covers every place it can hurt: from the body's rear edge to where its front stops, as wide as the body
  * across the line (side view: the harm band, chargeBand). With the rule off: the old line, from the body's centre,
  * `oldR` long, and `oldW` wide (the width the tell started with), so stored games play exactly as before.
  */
 export function dashLine(g: Game, b: Entity, dir: number, cy: number, travel: number, oldR: number, oldW: number): DashLine {
   const band = chargeBand(g, b, cy);
-  if (!FEEL.bossBodyInAttackOnly) return { x: b.x, y: band.y, r: oldR, w: oldW };
+  if (!bodyRule(g)) return { x: b.x, y: band.y, r: oldR, w: oldW };
   const c = Math.cos(dir);
   const s = Math.sin(dir);
   const back = bodyReach(b, c, s);

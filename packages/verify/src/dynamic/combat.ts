@@ -9,7 +9,7 @@
  * and the areas the noticed telegraphs will hit; the move with the fewest
  * predicted hits, closest to where the fight wants to be, wins.
  */
-import { Button, Flag, SIDE, TOP, sideEnvelope, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
+import { Button, Flag, SIDE, SIM_BOSS_BODY, TOP, sideEnvelope, t5, type EntityView, type InputFrame, type Telegraph } from "@gen/spec";
 import type { Bot } from "./bot";
 import { PlainDodge } from "./human/plain";
 
@@ -57,6 +57,13 @@ interface Tell {
   left: number;
   /** The hostile the telegraph starts at (charges move it along the line). */
   body?: EntityView;
+  /**
+   * A boss's body dash under the boss body rule (simulation version 2, rearStart): its line starts at the body's
+   * rear edge, so the body's centre starts `from` (on the line) and runs at most `runMax`. Absent: the line starts
+   * at the centre and the centre runs its length, as in every game without the rule.
+   */
+  from?: { x: number; y: number };
+  runMax?: number;
   /** Its notice key, and how well a person knew its kind when it appeared (plain fights, human/plain.ts). */
   key?: string;
   fam?: number;
@@ -64,6 +71,22 @@ interface Tell {
 /** A narrow, long cone is a volley of shots that flies on past the drawn radius; a wide short one is a swing. */
 const volley = (tg: Telegraph) => tg.shape === "cone" && tg.r >= 5 && tg.w < 0.9;
 const DT = 0.05;
+
+/**
+ * A boss's body dash under the boss body rule (simulation version 2): the sim draws its line from the body's rear
+ * edge to where its front stops (sim boss/helpers.ts dashLine), not from the body's centre. The body is the one
+ * whose centre sits on the line within its own reach of the start; its centre then runs the line's length less
+ * the two half-bodies. Null for any other line.
+ */
+export function rearStart(tg: Telegraph, e: EntityView, ey: number): { from: { x: number; y: number }; runMax: number } | null {
+  const c = Math.cos(tg.dir);
+  const s = Math.sin(tg.dir);
+  const along = (e.x - tg.x) * c + (ey - tg.y) * s;
+  const across = Math.abs(-(e.x - tg.x) * s + (ey - tg.y) * c);
+  const reach = (e.w / 2) * Math.abs(c) + (e.h / 2) * Math.abs(s);
+  if (across >= 0.8 || along < 0 || along > reach + 0.8) return null;
+  return { from: { x: tg.x + c * along, y: tg.y + s * along }, runMax: Math.max(0, tg.r - 2 * along) };
+}
 
 export class Combat {
   private noticed = new Map<string, Noticed>();
@@ -234,9 +257,9 @@ export class Combat {
         if (d.body && d.tg.shape === "line") {
           // A charge: the body itself runs along the line once the tell ends.
           if (hitTell.has(i) || t < d.left) return;
-          const run = Math.min(d.tg.r, (t - d.left) * CHARGE_SPEED);
-          const bx = d.tg.x + Math.cos(d.tg.dir) * run;
-          const by = d.tg.y + Math.sin(d.tg.dir) * run;
+          const run = Math.min(d.runMax ?? d.tg.r, (t - d.left) * CHARGE_SPEED);
+          const bx = (d.from?.x ?? d.tg.x) + Math.cos(d.tg.dir) * run;
+          const by = (d.from?.y ?? d.tg.y) + Math.sin(d.tg.dir) * run;
           if (Math.abs(bx - x) < d.body.w / 2 + 0.35 && Math.abs(by - py) < d.body.h / 2 + (side ? 0.75 : 0.3)) {
             hitTell.add(i);
             hits += 1.5;
@@ -314,6 +337,8 @@ export class Combat {
     };
     const tells: Tell[] = [];
     const shots: EntityView[] = [];
+    // A game with the boss body rule draws a boss's body dash from the body's rear edge (sim boss/helpers.ts dashLine).
+    const bodyRule = (bot.spec.meta.sim ?? 1) >= SIM_BOSS_BODY;
     for (const e of st.entities) {
       if (e.kind === "projectile") {
         if (bot.hostileShots.has(e.id) && Math.hypot(e.x - px, e.y - me.y) < 12 && notice(`s${e.id}`, sk.dodge, "shot")) shots.push(e);
@@ -329,7 +354,8 @@ export class Combat {
         const el = (t - n.first) / 60;
         const rate = el > 0.05 && tg.t > n.t0 ? (tg.t - n.t0) / el : 1 / 0.7;
         const own = (e.kind === "enemy" || e.kind === "boss") && Math.hypot(tg.x - e.x, tg.y - this.bodyY(e)) < 0.8;
-        tells.push({ tg, left: Math.max(0, (1 - tg.t) / Math.max(0.3, rate)), body: own ? e : undefined, key, fam: n.fam });
+        const rear = !own && bodyRule && e.kind === "boss" && tg.shape === "line" ? rearStart(tg, e, this.bodyY(e)) : null;
+        tells.push({ tg, left: Math.max(0, (1 - tg.t) / Math.max(0.3, rate)), body: own || rear ? e : undefined, ...(rear ?? {}), key, fam: n.fam });
       });
     }
     for (const k of this.noticed.keys()) if (!live.has(k)) this.noticed.delete(k);
