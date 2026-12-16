@@ -348,6 +348,11 @@ const cases: Case[] = [
     want: [{ code: "open.source_loop", path: "quests[0].stages[4].objective", message: /Stage 5 of q1_first_light needs wood_pick.*r_wood_pick needs furnace_item, and each of those needs wood_pick first.*Hand over \d+ (furnace_item|stone) when the stage begins/ }],
   },
   {
+    name: "a mission says race and has no race stage", fixture: S,
+    mutate: (s) => { quest(s, "m1_wheels").stages[0]!.text = "Race to the garage"; },
+    want: [{ code: "open.race_not_raced", path: /quests\[\d+\]\.stages\[0\]\.text/, message: /tells the player to race/ }],
+  },
+  {
     name: "iron too scarce", fixture: V,
     mutate: (s) => { s.blocks!.find((b) => b.id === "iron_rock")!.abundance = 1; },
     want: [{ code: "open.supply_short", severity: "warn", path: "blocks[6].abundance", message: /iron_ore/ }],

@@ -29,6 +29,7 @@ import type { OpenRunResult, OpenStuck } from "./types";
 import { escapeIssues, escapeProbes, type EscapeRun } from "./escape";
 import { PaceLog, type HungerTrace, type StageTime } from "./pace";
 import { derivedSideStarts } from "./sides";
+import { RACE_MIN_SECONDS } from "./unplayed";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
 /** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
@@ -485,6 +486,7 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   out.push(...escapeIssues(rep.escapes ?? []));
   out.push(...trafficIssues(rep.traffic));
   out.push(...unplayedIssues(spec, rep.runs));
+  out.push(...shortRaceIssues(spec, rep.runs));
   for (const r of rep.runs) {
     if (!r.restarted) continue;
     const title = spec.quests.find((q) => q.id === r.quest)?.title ?? r.quest;
@@ -498,6 +500,30 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
  * (bot.ts watches them, unplayed.ts): one error per stage, with the seeds it happened on. The
  * open repair ladder drops such a stage.
  */
+/** Race stages the bot finished within seconds of their start (unplayed.ts `brief`): one error per stage. */
+export function shortRaceIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
+  const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
+  for (const r of runs) {
+    const qi = spec.quests.findIndex((q) => q.id === r.quest);
+    if (qi < 0) continue;
+    for (const k of r.shortRaces ?? []) {
+      const row = seen.get(`${qi}:${k}`) ?? { qi, k, seeds: [] };
+      if (!row.seeds.includes(r.seed)) row.seeds.push(r.seed);
+      seen.set(`${qi}:${k}`, row);
+    }
+  }
+  const out: Issue[] = [];
+  for (const { qi, k, seeds } of seen.values()) {
+    const q = spec.quests[qi]!;
+    const st = q.stages[k];
+    if (!st) continue;
+    out.push(issue("playtest.open_race_short", `quests[${qi}].stages[${k}]`,
+      `Mission "${q.title}" (${q.id}), stage ${k + 1} "${st.text}" is a race the playtest finished within ${RACE_MIN_SECONDS} seconds of its start (seed ${seeds.join(", ")}): there is no race to drive.`,
+      "Give the race a start and a finish on the roads that are apart, or make the stage a drive and say so."));
+  }
+  return out;
+}
+
 export function unplayedIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
   const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
   for (const r of runs) {

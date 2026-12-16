@@ -29,7 +29,7 @@
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
 import { inPlace, placeInSentence, plural, splitSentences, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
-import { activateTwins, applyFix, consistencyFindings, fixFor, itemsNamed, moneyHandOvers, repeatedCrafts, splitToolMaterial, storyOrder, type ConsistencyFinding } from "@gen/verify";
+import { activateTwins, applyFix, consistencyFindings, findRacesNotRaced, fixFor, saysRace as findRaceIn, itemsNamed, moneyHandOvers, repeatedCrafts, splitToolMaterial, storyOrder, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
 import { applyTextFixes } from "../text/keys";
@@ -83,7 +83,9 @@ export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: stri
   // "Light the 4 torches" written as one torch used four times: one stage for each of the four.
   const t = activateTwins(h.spec);
   const a = fixAll(t.spec, (f) => CODE_FIXED.has(f.code));
-  const b = strangerInStage(a.spec);
+  const rw = raceWords(a.spec);
+  const b0 = strangerInStage(rw.spec);
+  const b = { spec: b0.spec, changes: [...rw.changes, ...b0.changes] };
   // The tool ladder walked in order: a story mission that skips a tier to ask for a tool a later one asks for too
   // makes the tier it skipped (the Wooden Pick, then the Stone Pick), and a tool asked twice is dropped the second time.
   const w = walkToolTiers(b.spec);
@@ -261,6 +263,38 @@ function stageLine(spec: GameSpec, st: GameSpec["quests"][number]["stages"][numb
 
 /** Objectives whose target is a person (or that hand something to one): naming people is their job. */
 const PERSON_OBJECTIVES = new Set(["talk", "escort", "tail", "deliver", "choice"]);
+
+/**
+ * open.race_not_raced (#248): a mission with no race stage left stops saying "race". A stage line is rebuilt
+ * from its objective; the description loses the sentences that ask for a race and leads with a summary of
+ * what its stages do ask.
+ */
+export function raceWords(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  const found = findRacesNotRaced(spec);
+  if (!found.length) return { spec, changes: [] };
+  const out = structuredClone(spec);
+  const changes: string[] = [];
+  for (const f of found) {
+    const qi = out.quests.findIndex((q) => q.id === f.quest);
+    const q = out.quests[qi]!;
+    if (f.stage >= 0) {
+      const st = q.stages[f.stage]!;
+      const line = clip(stageLine(out, st), 80);
+      if (!line || line === st.text || findRaceIn(line)) continue;
+      st.text = line;
+      changes.push(`${f.path}: said to race, but the stage is a ${st.objective.type}; now "${line}"`);
+    } else {
+      const kept = splitSentences(q.desc).filter((x) => !findRaceIn(x));
+      const rest = kept.join(" ").trim();
+      const lead = questSummary(out, q, Math.max(60, 200 - rest.length - 1));
+      const desc = clip(rest ? `${lead} ${rest}` : lead, 200);
+      if (!desc || desc === q.desc || findRaceIn(desc)) continue;
+      q.desc = desc;
+      changes.push(`${f.path}: asked for a race the mission no longer has; now "${desc}"`);
+    }
+  }
+  return changes.length ? { spec: out, changes } : { spec, changes: [] };
+}
 
 /**
  * A mission stage whose target is not a person, but whose text names a companion or a mission
