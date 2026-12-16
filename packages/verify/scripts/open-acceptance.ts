@@ -13,6 +13,10 @@
  * chained), so a drill shifts no later mission, with one real retry more than usual: the drill changes the
  * traffic the bot meets, and a tight clock lost to a parked van is the bot's driving, not Retry.
  *
+ * With GEN_ACCEPT_SIM=N in the environment the fixture is played by simulation version N (the acceptance test
+ * passes its environment on), so the rules of the current version are proven on the reference games:
+ * GEN_OPEN_ACCEPTANCE=1 GEN_ACCEPT_SIM=3 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts
+ *
  * Prints one JSON line per seed: { fixture, seed, runs: [{quest, kind, outcome, seconds, cpuMs, unplayed, note}], traffic, escapes, ladder, cpuMs, simSeconds, wallMs }.
  */
 import { parseSpec } from "@gen/spec";
@@ -30,7 +34,11 @@ const unknown = rest.filter((a) => a !== seedArg && a !== "drill" && a !== "isla
 if (unknown.length) throw new Error(`open-acceptance: unknown argument ${unknown.join(" ")} (seeds as 1,2,3; "drill"; "islands")`);
 const raw = OPEN_FIXTURES[name];
 if (!raw) throw new Error(`unknown open fixture ${name}`);
-const spec = parseSpec(islands ? { ...raw, open: { ...raw.open!, layout: "islands" } } : raw);
+// GEN_ACCEPT_SIM=N plays the fixture by simulation version N (spec.meta.sim): the reference games are stored without
+// a version, so the rules a NEW game gets (SIM_VERSION) are proven on them only when asked for by number.
+const simN = Number(process.env.GEN_ACCEPT_SIM) || 0;
+const base = simN > 1 ? { ...raw, meta: { ...raw.meta, sim: simN } } : raw;
+const spec = parseSpec(islands ? { ...base, open: { ...base.open!, layout: "islands" } } : base);
 const seeds = seedArg ? seedArg.split(",").map(Number) : [spec.meta.seed];
 const plan = missionPlan(spec);
 for (const seed of seeds) {
