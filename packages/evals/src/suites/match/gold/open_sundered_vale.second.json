@@ -86,7 +86,7 @@
    "ok": [
     "itm_log"
    ],
-   "why": "The short bark-covered log matches the oak material pickup."
+   "why": "The short, bark-covered log is recognizable as a cut piece of oak."
   },
   "item:plank": {
    "ok": [
@@ -104,7 +104,7 @@
    "ok": [
     "itm_stone_chunk"
    ],
-   "why": "The rough grey chunk reads as ordinary unworked stone."
+   "why": "The rough grey chunk reads as ordinary stone rather than mineral ore."
   },
   "item:coal": {
    "ok": [
@@ -116,7 +116,7 @@
    "ok": [
     "itm_iron_ore"
    ],
-   "why": "The rust-red chunk with mineral flecks depicts unrefined iron ore."
+   "why": "The rust-red chunk with grey flecks matches unrefined iron ore."
   },
   "item:iron_ingot": {
    "ok": [
@@ -129,11 +129,9 @@
   "item:sunstone": {
    "ok": [
     "itm_sunstone",
-    "itm_crystal_shard_2",
-    "itm_crystal_shard",
-    "itm_comet_shard"
+    "itm_crystal_shard_2"
    ],
-   "why": "The orange sunstone matches directly, while the other shards offer recolorable mineral-fragment silhouettes."
+   "why": "The glowing sunstone is exact, while the mineral shard has the right crystal form and can be recoloured orange."
   },
   "item:berries": {
    "ok": [
@@ -168,10 +166,9 @@
   },
   "item:iron_pick": {
    "ok": [
-    "itm_iron_pick",
-    "itm_pickaxe"
+    "itm_iron_pick"
    ],
-   "why": "The iron pick matches the material explicitly, and the generic pickaxe retains the mining-tool silhouette."
+   "why": "The plain iron head identifies both the mining tool and its material tier."
   },
   "item:sword_item": {
    "ok": [
@@ -188,16 +185,18 @@
    "why": "The blazing stone set into dark iron distinguishes this key from ordinary keys."
   },
   "item:plank_wall_item": {
-   "ok": [],
-   "why": "Loose boards depict the plank resource, not an assembled wall section."
+   "ok": [
+    "itm_plank"
+   ],
+   "why": "The grouped boards read as a plank building block at inventory scale."
   },
   "item:cobble_wall_item": {
    "ok": [],
-   "why": "A single clay brick is masonry material, not a recognizable section of cobblestone wall."
+   "why": "A single clay brick lacks the irregular stones that identify a cobblestone wall."
   },
   "item:workbench_item": {
    "ok": [],
-   "why": "None shows a bench surface or legs beneath the tools."
+   "why": "Neither loose tools nor stacked planks show a bench with a work surface."
   },
   "item:furnace_item": {
    "ok": [],
@@ -205,78 +204,69 @@
   },
   "item:anvil_item": {
    "ok": [],
-   "why": "Neither an ingot nor a handheld tool has an anvil's horn and broad striking face."
+   "why": "The iron bar lacks an anvil’s horn and base, and none of the tools depicts an anvil."
   },
   "item:bed_item": {
    "ok": [],
-   "why": "No candidate shows a bed frame or quilt."
+   "why": "No candidate shows a bed frame with bedding."
   },
   "item:torch_item": {
    "ok": [
     "itm_torch_stick"
    ],
-   "why": "The wooden torch has the right handheld shape even though it is unlit."
+   "why": "The unlit wooden torch has the requested form even without a flame."
   },
   "item:raw_venison": {
    "ok": [
     "itm_raw_meat"
    ],
-   "why": "The raw red steak reads as uncooked venison without implying a different preparation."
+   "why": "The raw red steak is a plausible cut of venison."
   },
   "item:roast_venison": {
    "ok": [
-    "itm_roast_leg",
-    "itm_roast_meat"
+    "itm_roast_leg"
    ],
-   "why": "Both show browned meat on a bone, and the roast leg most closely resembles a serving of venison."
+   "why": "The browned leg on the bone reads as roast venison without suggesting poultry."
   },
   "item:wheat": {
    "ok": [
     "itm_wheat_bundle"
    ],
-   "why": "The tied golden stalks depict harvested wheat rather than grain seeds."
+   "why": "The tied golden stalks depict harvested wheat."
   },
   "item:wheat_seeds": {
    "ok": [
-    "itm_wheat_seed_pouch",
-    "itm_seed_pouch_2",
-    "itm_seed_pouch"
+    "itm_wheat_seed_pouch"
    ],
-   "why": "Each depicts seeds in a pouch, with the visible golden grain identifying wheat most clearly."
+   "why": "The cloth pouch spilling grain depicts wheat seed ready for planting."
   },
   "item:milk": {
    "ok": [
     "itm_milk_pail"
    ],
-   "why": "The white milk in a wooden pail matches the pickup without needing to show the goat."
+   "why": "The wooden pail of fresh milk matches the requested container and contents."
   },
   "item:fishing_rod": {
-   "ok": [],
-   "why": "The bamboo chime shares the material but not the pole-and-line silhouette, and none of the tools is a rod."
+   "ok": [
+    "itm_fishing_rod"
+   ],
+   "why": "The bent pole, line and hook clearly identify a simple fishing rod."
   },
   "item:raw_trout": {
    "ok": [
     "itm_raw_fish"
    ],
-   "why": "The whole raw silver fish reads naturally as a freshly caught trout."
+   "why": "The whole uncooked silver fish is a plausible trout."
   },
   "item:grilled_trout": {
    "ok": [
-    "itm_fish_skewer",
     "itm_grilled_fish"
    ],
-   "why": "Both show grilled fish, and the skewer includes the requested stick."
+   "why": "The whole fish with char stripes reads as grilled trout even without the serving stick."
   },
   "item:campfire_item": {
    "ok": [],
    "why": "Separate log and stone icons do not depict logs arranged inside a fire ring."
-  },
-  "item:sun_coin": {
-   "ok": [
-    "itm_bronze_coin",
-    "itm_gold_coin"
-   ],
-   "why": "The bronze coin captures the worn metal, while the gold coin offers a single stamped celestial emblem."
   },
   "item:miners_note": {
    "ok": [
@@ -378,6 +368,31 @@
     "weapon:iron_sword",
     "weapon:sling",
     "proj:sling"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "promptHash": "ff24caa4151666655155a83094faba77a4fa95f91a766ccb78956301f4c4057c",
+   "slots": [
+    "item:oak_log",
+    "item:stone",
+    "item:iron_ore",
+    "item:sunstone",
+    "item:iron_pick",
+    "item:plank_wall_item",
+    "item:cobble_wall_item",
+    "item:workbench_item",
+    "item:anvil_item",
+    "item:bed_item",
+    "item:torch_item",
+    "item:raw_venison",
+    "item:roast_venison",
+    "item:wheat",
+    "item:wheat_seeds",
+    "item:milk",
+    "item:fishing_rod",
+    "item:raw_trout",
+    "item:grilled_trout"
    ]
   }
  ]

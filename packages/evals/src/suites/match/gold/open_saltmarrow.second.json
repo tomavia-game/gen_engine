@@ -8,7 +8,7 @@
    "ok": [
     "chr_m_courier"
    ],
-   "why": "The bomber jacket, cap and messenger bag identify the playable courier."
+   "why": "The cap, bomber jacket and messenger bag make her immediately recognizable as the courier."
   },
   "enemy:watch_officer": {
    "ok": [
@@ -82,7 +82,7 @@
   },
   "enemy:syndicate_driver": {
    "ok": [],
-   "why": "None depicts a modern racing driver with a shooting role; the purple enforcer is a suited brawler."
+   "why": "None wears recognizable racing gear; the purple-suited enforcer reads as muscle, not a getaway driver."
   },
   "proj:syndicate_driver": {
    "ok": [
@@ -121,31 +121,31 @@
    "ok": [
     "chr_m_arms_dealer"
    ],
-   "why": "The wiry merchant in a leather vest matches the arms dealer."
+   "why": "The wiry merchant in a leather vest matches Dix’s build, outfit and trade."
   },
   "npc:captain_marrow": {
    "ok": [
     "chr_m_captain"
    ],
-   "why": "The white beard, peacoat and captain's cap identify the weathered harbor boss."
+   "why": "The white beard, peacoat and captain’s cap establish Marrow’s harbor identity even without the gull pin."
   },
   "npc:ines_larkspur": {
    "ok": [
     "chr_m_dockworker"
    ],
-   "why": "The nervous young worker wears the specified hi-vis vest and knit beanie."
+   "why": "The nervous young worker wears both Ines’s hi-vis vest and knit beanie."
   },
   "npc:benny_quill": {
    "ok": [
     "chr_m_clerk"
    ],
-   "why": "The skinny clerk's visor and clipboard fit the courier depot counter."
+   "why": "The skinny clerk’s visor and clipboard match Benny at the depot."
   },
   "npc:vesper_kade": {
    "ok": [
     "chr_m_businesswoman"
    ],
-   "why": "The tailored blazer and phone pose convey Vesper's business role despite the shorter jacket."
+   "why": "The tailored blazer and phone at her ear convey Vesper’s sharp financial-fixer look despite the shorter coat."
   },
   "item:chits": {
    "ok": [
@@ -159,18 +159,6 @@
     "itm_health_pack"
    ],
    "why": "The white medical box with a red cross is recognizable as a first aid kit."
-  },
-  "item:pistol_item": {
-   "ok": [],
-   "why": "Neither the retro ray gun nor the loose rifle rounds depicts a modern pistol."
-  },
-  "item:smg_item": {
-   "ok": [],
-   "why": "Neither shortlisted icon has the boxy machine-pistol silhouette."
-  },
-  "item:shotgun_item": {
-   "ok": [],
-   "why": "A ray gun and loose rifle rounds are both distinct from a pump shotgun."
   },
   "item:bat_item": {
    "ok": [
@@ -200,7 +188,7 @@
    "ok": [
     "itm_firebomb"
    ],
-   "why": "The glass bottle with a rag in its neck matches the inventory item."
+   "why": "The bottle with a rag in its neck is the requested firebomb pickup."
   },
   "item:racer_title": {
    "ok": [
@@ -209,12 +197,6 @@
     "itm_vehicle_key_token"
    ],
    "why": "All three read as vehicle keys, with the red car-key ring matching most closely."
-  },
-  "item:gull_crate": {
-   "ok": [
-    "itm_crate_of_bottles"
-   ],
-   "why": "The wooden cargo crate fits the harbor shipment even without a visible gull stamp."
   },
   "item:ledger": {
    "ok": [
@@ -230,7 +212,7 @@
    "ok": [
     "itm_ballistic_vest"
    ],
-   "why": "The strapped ballistic vest matches modern Kevlar body armour."
+   "why": "The strapped ballistic vest has the modern protective silhouette of the Kevlar pickup."
   },
   "item:lucky_die": {
    "ok": [
@@ -247,10 +229,9 @@
   },
   "item:orrin_letter": {
    "ok": [
-    "itm_wax_letter",
-    "itm_sealed_letter"
+    "itm_wax_letter"
    ],
-   "why": "Both depict wax-sealed correspondence, with the explicit envelope the best match."
+   "why": "The envelope and visible wax seal distinguish Orrin’s letter from an ordinary folded note."
   },
   "weapon:fists": {
    "ok": [
@@ -269,7 +250,7 @@
    "ok": [
     "wpn_pistol"
    ],
-   "why": "The small dark handgun has the compact profile of the ordinary pistol."
+   "why": "The small dark handgun matches the compact pistol without an extended magazine or revolver silhouette."
   },
   "proj:pistol": {
    "ok": [
@@ -282,7 +263,7 @@
    "ok": [
     "wpn_machine_pistol"
    ],
-   "why": "The boxy handgun and extended magazine distinguish the machine pistol."
+   "why": "The boxy handgun with a long magazine reads as a machine pistol."
   },
   "proj:smg": {
    "ok": [
@@ -295,13 +276,19 @@
    "ok": [
     "wpn_shotgun"
    ],
-   "why": "The long barrel and wooden stock give the held weapon the requested shotgun profile."
+   "why": "The long barrel and wooden stock give the sprite the requested shotgun profile."
   },
   "proj:shotgun": {
    "ok": [
     "prj_pellet_spread"
    ],
    "why": "The fan of pellets shows the spread that distinguishes this shot from a single bullet."
+  },
+  "weapon:firebomb": {
+   "ok": [
+    "itm_firebomb"
+   ],
+   "why": "The rag-topped glass bottle identifies the throwable firebomb even without a visible flame."
   },
   "proj:firebomb": {
    "ok": [
@@ -314,7 +301,7 @@
    "ok": [
     "wpn_assault_rifle"
    ],
-   "why": "The modern magazine-fed rifle reads as a police carbine rather than a scoped marksman's weapon."
+   "why": "The dark modern rifle with a curved magazine gives the police carbine a fitting silhouette without a sniper scope."
   },
   "proj:watch_carbine": {
    "ok": [
@@ -417,6 +404,27 @@
     "proj:firebomb",
     "weapon:watch_carbine",
     "proj:watch_carbine"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "promptHash": "302307a1149a6fdf5748a61962f814209cca4de7bfabe03925e15712587ae0e9",
+   "slots": [
+    "player",
+    "enemy:syndicate_driver",
+    "npc:dix_halloran",
+    "npc:captain_marrow",
+    "npc:ines_larkspur",
+    "npc:benny_quill",
+    "npc:vesper_kade",
+    "item:firebombs",
+    "item:vest",
+    "item:orrin_letter",
+    "weapon:pistol",
+    "weapon:smg",
+    "weapon:shotgun",
+    "weapon:firebomb",
+    "weapon:watch_carbine"
    ]
   }
  ]

@@ -148,7 +148,7 @@
     "wpn_spark_orb",
     "wpn_sun_orb"
    ],
-   "why": "The trailing ember is the clearest handheld spark, while the radiant orb also reads as throwable light."
+   "why": "The ember and its spark trail match Spark Toss directly, while the sun orb’s glowing core and rays also read as a throwable spark."
   },
   "proj:spark_toss": {
    "ok": [
@@ -224,6 +224,13 @@
     "proj:spark_toss",
     "weapon:flare_burst",
     "proj:flare_burst"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "promptHash": "bb9d0046654c7061f3dc946a323a7a5638a305837474637db146ab116ef97845",
+   "slots": [
+    "weapon:spark_toss"
    ]
   }
  ]

@@ -47,11 +47,11 @@
    "ok": [
     "enm_fb_heavy_thug"
    ],
-   "why": "The heavy thug has the bald head, tattooed bare arms and fist-fighting stance of the bruiser."
+   "why": "The huge bald thug has the exposed tattooed arms and fist-fighter silhouette that define the bruiser."
   },
   "enemy:rooftop_spotter": {
    "ok": [],
-   "why": "The long-rifle sharpshooter wears unmistakable frontier gear, and none of the modern figures carries a sniper rifle."
+   "why": "No shortlisted enemy carries the long gun that would distinguish a rooftop sniper from a pistol shooter."
   },
   "proj:rooftop_spotter": {
    "ok": [
@@ -64,7 +64,7 @@
    "ok": [
     "enm_fb_bodyguard"
    ],
-   "why": "The charcoal suit, earpiece and baton match Crane’s private guard."
+   "why": "The charcoal suit, earpiece and baton identify a private tower guard."
   },
   "boss:silas_crane": {
    "ok": [
@@ -89,10 +89,9 @@
   },
   "npc:deke": {
    "ok": [
-    "chr_m_arms_dealer",
-    "chr_m_food_vendor"
+    "chr_m_arms_dealer"
    ],
-   "why": "The vested dealer fits a gritty city shopkeeper, and the aproned vendor offers a civilian merchant alternative."
+   "why": "The vested arms dealer reads as a gritty underworld shopkeeper despite his leaner build."
   },
   "npc:tavi": {
    "ok": [
@@ -100,7 +99,7 @@
     "chr_fb_night_commuter",
     "chr_m_courier"
    ],
-   "why": "The ferry mechanic matches the harbor slicker, while the commuter and courier capture Tavi’s bag-carrying city look."
+   "why": "The ferry mechanic best matches the harbor slicker, while the commuter and courier offer credible city allies with shoulder bags."
   },
   "npc:detective_mara_holt": {
    "ok": [
@@ -124,7 +123,7 @@
   },
   "npc:lark": {
    "ok": [],
-   "why": "None depicts a modern armed lieutenant; even the short-haired settler wears scavenger gear and carries tins."
+   "why": "None combines a modern street-crime silhouette with the armed authority of Crane's lieutenant."
   },
   "npc:juno": {
    "ok": [
@@ -139,10 +138,6 @@
     "itm_banknote_stack"
    ],
    "why": "Both show paper bills, with the rubber-banded roll matching the pickup most closely."
-  },
-  "item:pistol": {
-   "ok": [],
-   "why": "Neither a retro ray gun nor loose rifle rounds depict a modern pistol."
   },
   "item:crane_ledger": {
    "ok": [
@@ -170,7 +165,7 @@
    "ok": [
     "itm_ballistic_vest"
    ],
-   "why": "The strapped ballistic vest has the silhouette and material of modern body armour."
+   "why": "The strapped Kevlar vest is recognizable as modern body armor."
   },
   "item:med_kit": {
    "ok": [
@@ -182,7 +177,7 @@
    "ok": [
     "itm_lucky_dice"
    ],
-   "why": "The paired dice match the collectible's shape despite the different finish."
+   "why": "The paired dice preserve the collectible's defining shape despite the different finish."
   },
   "item:pistol_ammo": {
    "ok": [
@@ -203,10 +198,6 @@
    ],
    "why": "Both show a compact fused explosive, though neither has the specific pipe shape."
   },
-  "item:submachine_gun_item": {
-   "ok": [],
-   "why": "Neither shortlisted icon shows a compact automatic firearm."
-  },
   "item:smg_rounds": {
    "ok": [],
    "why": "None of the boxes depicts ammunition or has markings that identify it as such."
@@ -215,29 +206,28 @@
    "ok": [
     "itm_ballistic_vest"
    ],
-   "why": "The ballistic vest has the protective torso shape and thick straps rather than quilted cloth."
+   "why": "The dark strapped ballistic vest matches the specified protective gear better than quilted cloth."
   },
   "item:torn_receipt": {
    "ok": [
     "itm_folded_note",
-    "itm_parking_ticket",
     "itm_torn_page"
    ],
-   "why": "The folded note and small ticket resemble a receipt, while the torn page conveys its damaged state."
+   "why": "Folded paper matches the intended icon, and a torn marked sheet also reads as a damaged receipt."
   },
   "item:pips_scrawl": {
    "ok": [
     "itm_folded_note",
     "itm_torn_page"
    ],
-   "why": "A folded message or loose page with scribbled lines reads as Pip’s handwritten note."
+   "why": "A folded note fits directly, and the scribbled torn page also conveys a hasty message."
   },
   "item:dock_manifest": {
    "ok": [
     "itm_folded_note",
     "itm_torn_page"
    ],
-   "why": "Both look like loose paper documents, with the folded note best matching the specified manifest."
+   "why": "Folded paperwork is the clearest match, with a loose marked page also plausible as a shipping record."
   },
   "weapon:tire_iron": {
    "ok": [
@@ -249,7 +239,7 @@
    "ok": [
     "wpn_pistol"
    ],
-   "why": "The small dark handgun matches the compact semi-automatic sidearm."
+   "why": "The small dark handgun has the compact profile of the specified sidearm."
   },
   "proj:pistol": {
    "ok": [
@@ -257,6 +247,10 @@
     "prj_bullet"
    ],
    "why": "The streak matches the tracer, and the single bullet remains recognizable as pistol fire."
+  },
+  "weapon:pipe_bomb": {
+   "ok": [],
+   "why": "None shows a fused metal tube; the round fuse bomb and signal flare read as different objects."
   },
   "proj:pipe_bomb": {
    "ok": [
@@ -362,6 +356,26 @@
     "proj:pipe_bomb",
     "weapon:submachine_gun",
     "proj:submachine_gun"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "promptHash": "e7812c980cc952b141734a9e93bddb10da8cb870277f59c4c15f7e7a0d384c51",
+   "slots": [
+    "enemy:crane_bruiser",
+    "enemy:rooftop_spotter",
+    "enemy:tower_guard",
+    "npc:deke",
+    "npc:tavi",
+    "npc:lark",
+    "item:body_armor",
+    "item:chrome_dice",
+    "item:padded_vest",
+    "item:torn_receipt",
+    "item:pips_scrawl",
+    "item:dock_manifest",
+    "weapon:pistol",
+    "weapon:pipe_bomb"
    ]
   }
  ]

@@ -52,10 +52,10 @@
   },
   "item:glowworm_lantern": {
    "ok": [
-    "itm_lantern_relic",
-    "itm_lantern_charm"
+    "itm_lantern_charm",
+    "itm_lantern_relic"
    ],
-   "why": "The brass lantern matches the handheld object, and the glowing lantern charm conveys its light-giving ability."
+   "why": "The glowing lantern charm best conveys the glowworm light and ability role, while the old brass lantern offers a recognizable lantern shape and matching metalwork."
   },
   "item:pond_flippers": {
    "ok": [
@@ -136,6 +136,13 @@
     "item:clover_tea",
     "item:stout_satchel",
     "weapon:no_attack"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "promptHash": "0d4c19ee453c4f2ee9f66acf1ca0d96cd52a2ee7e3477e81a7222ee9aa0f8704",
+   "slots": [
+    "item:glowworm_lantern"
    ]
   }
  ]
