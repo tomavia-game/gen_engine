@@ -19,7 +19,7 @@ import {
 } from "@gen/spec";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
+import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -294,7 +294,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const flat = stat === "projectile_count" || stat === "pierce";
     return {
       id: upgradeIds[i]!, name: clip(u.name || titleCase(stat), 40), desc: clip(u.desc || `Improves ${stat.replace(/_/g, " ")}.`, 120), stat,
-      amount: flat ? clamp(Math.round(num(u.amount, 1)) || 1, 1, 3) : clamp(num(u.amount, 15) || 15, 1, 100),
+      amount: flat ? clamp(Math.round(num(u.amount, 1)) || 1, 1, 3) : upgradePercent(stat, clamp(num(u.amount, 15) || 15, 1, 100)),
       maxStacks: int(u.maxStacks, 5, 1, 10),
     };
   });
@@ -1197,6 +1197,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 }
 
 /* =================================================================== helpers */
+
+/** A percent stat's amount of 1 to 5 is a tier the model wrote, not a percent (round C, c-pf-07): UPGRADE_TIER_PCT. */
+export function upgradePercent(stat: string, amount: number): number {
+  if (!UPGRADE_TIER_STATS.includes(stat) || amount > 5 || amount !== Math.round(amount)) return amount;
+  return UPGRADE_TIER_PCT[amount] ?? amount;
+}
 
 /**
  * Permadeath only when the skeleton asks for it and the creator chose a game of runs: the
