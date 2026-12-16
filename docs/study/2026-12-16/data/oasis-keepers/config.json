@@ -1,0 +1,22 @@
+{
+  "order": 4,
+  "round_a": false,
+  "slug": "oasis-keepers",
+  "kind": "survival open world in a desert oasis, farming, overhead camera, relaxed; written by SubQ Savant",
+  "model": "savant",
+  "prompt": "A survival game in a desert. My caravan is gone and I have found a small oasis. Gather palm wood, clay and stone, craft tools, dig a well and plant date palms and melons, tame a camel to carry more, build mud-brick walls against sandstorms and night jackals, and finally cross the dunes to light the old signal tower.",
+  "answers": {
+    "camera": "overhead",
+    "size": "M",
+    "difficulty": "relaxed",
+    "features": "hunger,farming,animals,secrets"
+  },
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [
+    "Make sandstorms come more often and last longer."
+  ],
+  "round": "c",
+  "round_b_config": "12-oasis-keepers.json"
+}

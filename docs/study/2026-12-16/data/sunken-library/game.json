@@ -1,0 +1,16 @@
+{
+  "id": "qvjzuvrpgpvj3tvi",
+  "title": "Saltbound",
+  "tagline": "Wade a sunken library, free its trapped archivists, and beat the ink spirit drowning it.",
+  "synopsis": "You are Nell Thimble, a young bookbinder from Gull Landing. Dive into the flooded Salt Reading Rooms and Sunken Shelves, free Fenn, Lune and Corvin, then descend to the Blot Cellar. Stab ink creatures, push shelves onto plates to open doors, and defeat The Great Blot.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/qvjzuvrpgpvj3tvi/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/qvjzuvrpgpvj3tvi/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/qvjzuvrpgpvj3tvi/a/26897d8d0c-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797391316296,
+  "difficulty": "standard",
+  "contentVersion": 1
+}
