@@ -16,6 +16,7 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import type { BalanceOp } from "./balance";
 import { WORLD_DIALS, canonicalMissing, dialSummary, hasDial, DIALS, readDials, type WorldDial } from "./dials";
+import { guardUnsupported } from "./guard";
 
 export const triageSchema = () =>
   S.obj({
@@ -206,6 +207,9 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
   // as not supported with those settings named, instead of running a rewrite that has nothing to do.
   if (t.missing.length && !(out.areas ?? []).length && !t.balance.length && !t.renames.length && !t.alreadyNamed.length) t.areas = [];
   if (t.renameOnly && t.areas.some((a) => a !== "text")) t.renameOnly = false;
+  // A loss when a guarded thing falls, in a game that cannot have one (revise/guard.ts): said before any rewrite.
+  const guardNo = guardUnsupported(spec, request);
+  if (guardNo) Object.assign(t, { supported: false, areas: [], balance: [], reason: guardNo, suggestions: [...NOT_SUPPORTED_TIPS] });
   // A request that is turned away is offered the nearest change the engine can make, or nothing: never a stock list
   // of things that have nothing to do with it.
   return t;
@@ -347,6 +351,8 @@ export function keywordTriage(spec: GameSpec, request: string): Triage {
   for (const [re, reason] of UNSUPPORTED) {
     if (re.test(request)) return { ...base, areas: [], supported: false, reason, suggestions: [...NOT_SUPPORTED_TIPS] };
   }
+  const guardNo = guardUnsupported(spec, request);
+  if (guardNo) return { ...base, areas: [], supported: false, reason: guardNo, suggestions: [...NOT_SUPPORTED_TIPS] };
   // The request without the phrases of settings the game has no tier for ("quicker to notice me" is not speed).
   const rest = dials.rest;
   const areas = AREA_WORDS.filter(([, re]) => re.test(rest)).map(([a]) => a);
