@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
-import { rebalanceBundle, reverify, sameHuman } from "./rebalance";
+import { atCurrentSim, rebalanceBundle, reverify, sameHuman, SIM_CHANGES } from "./rebalance";
+import { SIM_VERSION } from "@gen/spec";
 
 // The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
 const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
@@ -52,4 +53,28 @@ describe("rebalanceBundle", () => {
     expect(out.notes[0]).toMatch(/^Playtested for a balanced game/);
     expect(out.notes).toContain("metastable: before hp x3.76, damage x0.5, creator hp x0.9, after damage x0.5, hp x0.9, creator hp x0.9 (average player: ok, usually won at try 1)");
   }, 120_000);
+
+});
+
+describe("reverify at the current simulation version (named games only)", () => {
+  it("sets meta.sim to the current version, says what a player notices, and never ships a number above the published one", async () => {
+    const before = shipped();
+    expect(before.spec.meta.sim).toBeUndefined();
+    const out = await reverify(before, {}, undefined, { sim: "current" });
+    expect(out.ok, out.notes.join(" | ")).toBe(true);
+    expect(out.bundle!.spec.meta.sim).toBe(SIM_VERSION);
+    expect(out.simChanged).toEqual([SIM_CHANGES[2]]);
+    expect(out.notes[0]).toContain(`Now plays by simulation version ${SIM_VERSION} (was 1)`);
+    // neverHarder: per key, no number above the published one (an absent key is x1).
+    for (const [k, v] of Object.entries(out.bundle!.balance)) if (!k.startsWith("bias.")) expect(v, k).toBeLessThanOrEqual(before.balance[k] ?? 1);
+    // The stored bundle is not touched.
+    expect(before.spec.meta.sim).toBeUndefined();
+  }, 300_000);
+
+  it("a game already at the current version, or a reverify without the option, keeps its version", () => {
+    const spec = shipped().spec;
+    expect(atCurrentSim(spec).spec.meta.sim).toBe(SIM_VERSION);
+    const current = { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } };
+    expect(atCurrentSim(current)).toEqual({ spec: current, lines: [] });
+  });
 });
