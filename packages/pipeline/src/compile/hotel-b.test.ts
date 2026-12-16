@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { runStatic } from "@gen/verify";
+import { runStatic, verify } from "@gen/verify";
 import { compile, type Authoring } from "./compile";
 import { coreLost, coreOf } from "../stages/core";
 
@@ -30,11 +30,15 @@ describe("round B's detective hotel: the accusation", () => {
     const q = r.spec.quests.find((x) => x.id === "find_pearls")!;
     expect(q.stages[q.stages.length - 1]!.objective).toMatchObject({ type: "choice", ref: "accusation_made" });
     const ada = r.spec.dialogues.find((d) => d.id === "ada_finch_talk")!;
-    const node = ada.nodes.find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "accusation_made")))!;
-    expect(node).toBeDefined();
-    const right = node.choices.filter((c) => c.do.some((a) => a.ref === "accusation_made"));
-    expect(right.map((c) => c.text)).toEqual(["Name Vera Lind"]);
-    expect(node.choices.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(node.choices.length - 1);
+    // Five guests, so two pages: every guest can be named (#36), one name passes and every other name loses.
+    const pages = ada.nodes.filter((n) => /^accuse(_\d+)?$/.test(n.id));
+    expect(pages.length).toBe(2);
+    const names = pages.flatMap((n) => n.choices).filter((c) => c.text.startsWith("Name "));
+    expect(names.map((c) => c.text).sort()).toEqual(["Name Colonel Bray", "Name Dr. Moss", "Name Lucy Crane", "Name Tomas Reed", "Name Vera Lind"]);
+    expect(names.filter((c) => c.do.some((a) => a.ref === "accusation_made")).map((c) => c.text)).toEqual(["Name Vera Lind"]);
+    expect(names.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(names.length - 1);
+    // "Someone else" turns the page and from the last page comes back to the first.
+    expect(pages.map((n) => n.choices.find((c) => c.text === "Someone else")?.next)).toEqual(["accuse_2", "accuse"]);
     expect(errors(r.spec).map((i) => i.code)).toEqual([]);
   });
 });
@@ -70,4 +74,16 @@ describe("round B's detective hotel: never a quiet talk", () => {
     const r = compile(authored());
     expect(r.repairs).toContain("The final accusation is asked by Ada Finch: name the culprit to them once the last clue is found; a wrong name loses.");
   });
+});
+
+describe("round B's detective hotel: the bots on the world it failed on (#170)", () => {
+  it("the Guest Wing has two block-and-plate puzzles, and the bot solves each with its own block: every playtest wins on the recorded seed", async () => {
+    // The live job failed after its first full run softlocked at "blocked by flag guest_wing_seal_9": for any plate
+    // the bot took the first push block of the place, which here stands in the other puzzle's room.
+    const r = compile(authored());
+    const { report } = await verify(r.spec, { seeds: [r.spec.meta.seed], noBalance: true });
+    expect(report.playtests.length).toBeGreaterThan(0);
+    expect(report.playtests.map((p) => p.outcome)).toEqual(report.playtests.map(() => "won"));
+    expect(report.issues.filter((i) => i.severity === "error" && !i.fixed).map((i) => i.code)).toEqual([]);
+  }, 120_000);
 });

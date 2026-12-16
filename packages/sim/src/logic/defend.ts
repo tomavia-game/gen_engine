@@ -10,7 +10,7 @@
  * - If the target would fall, the stage is lost and starts again: the target is restored, its
  *   timer goes back to zero and the toast says what to do (defendFalls, called by the pylon).
  */
-import { GEN_SIEGE, type Objective } from "@gen/spec";
+import { GEN_SIEGE, SIM_DEFEND, type Objective } from "@gen/spec";
 import type { QuestData } from "../data";
 import type { Entity } from "../entity";
 import { Team } from "../entity";
@@ -33,6 +33,11 @@ export const DEFEND = {
   most: 6,
   /** Seconds the restored target cannot be hurt after the stage starts again. */
   grace: 2,
+  /**
+   * From SIM_DEFEND: seconds without an attack while a wave runs here before attackers come anyway (a wave whose
+   * last enemies cannot walk, a spawner nest, would otherwise leave the stage's clock standing for good).
+   */
+  waveQuiet: 8,
 } as const;
 
 /** The live target entity of a defend objective in the loaded area, if any. */
@@ -66,10 +71,12 @@ export function tickDefend(g: Game, q: QuestData, o: Objective): void {
   }
   const p = g.player;
   if (!p.alive || (p.x - t.x) ** 2 + (p.y - t.y) ** 2 > DEFEND.guard * DEFEND.guard) return;
-  // A wave running here is the attack; its enemies count once they reach the target.
-  if (g.d.wave?.active && g.d.wave.region === g.area.regionId) return;
+  // A wave running here is the attack; its enemies count once they reach the target. From SIM_DEFEND, a wave
+  // that has not reached it for DEFEND.waveQuiet seconds is helped by attackers of the stage's own.
+  const waving = !!g.d.wave?.active && g.d.wave.region === g.area.regionId;
+  if (waving && (g.spec.meta.sim ?? 1) < SIM_DEFEND) return;
   q.assault = (q.assault ?? DEFEND.first) - g.dt;
-  if (q.assault > 0) return;
+  if (q.assault > (waving ? DEFEND.gap - DEFEND.waveQuiet : 0)) return;
   q.assault = DEFEND.gap;
   sendAttackers(g, t);
 }
@@ -113,7 +120,10 @@ export function defendFalls(g: Game, t: Entity): boolean {
   }
   if (!lost) return false;
   // Rules may make the fall final (a defend game's lose rule, issue #69); without one the stage starts again.
-  if (!g.spec.open) g.signal("object_destroyed", t.ref, 0);
+  // An invulnerable player (verify's injected checks, never play) does not lose the game to a fall either from
+  // SIM_DEFEND: a boss-phase check that begins during a defend stage tests the boss, not the guard.
+  const checking = g.d.pl.godMode && (g.spec.meta.sim ?? 1) >= SIM_DEFEND;
+  if (!g.spec.open && !checking) g.signal("object_destroyed", t.ref, 0);
   if (g.d.state.mode === "lost" || g.d.state.mode === "won") return true;
   t.hp = t.maxHp;
   if (t.obj) t.obj.hurtT = g.d.playTime + DEFEND.grace;
@@ -159,10 +169,20 @@ export function siegeTarget(g: Game, e: Entity): Entity | undefined {
   const d2 = (x: number, y: number) => (x - e.x) * (x - e.x) + (y - e.y) * (y - e.y);
   let best: Entity | undefined;
   let bd = p.alive ? d2(p.x, p.y) : Infinity;
+  const sturdy = (g.spec.meta.sim ?? 1) >= SIM_DEFEND;
   for (const t of targets) {
     // A target the player stands guard over (within DEFEND.threat) is defended by the player: the attackers
     // come for the player there, as they always did; a target left alone is what they go for.
-    if (p.alive && (p.x - t.x) ** 2 + (p.y - t.y) ** 2 <= DEFEND.threat * DEFEND.threat) continue;
+    const guarded = p.alive && (p.x - t.x) ** 2 + (p.y - t.y) ** 2 <= DEFEND.threat * DEFEND.threat;
+    if (guarded) {
+      // From SIM_DEFEND, an attacker still heads for a guarded target, whoever is nearer, until it sees the player
+      // within DEFEND.threat: a wave idling across the field (a wave's long aggro needs sight) would leave the
+      // stage's clock (time under attack) standing.
+      if (!sturdy || (e.ai.see && e.ai.pdist <= DEFEND.threat)) continue;
+      const d = d2(t.x, t.y);
+      if (!best || d < bd || bd === d2(p.x, p.y)) { bd = d; best = t; }
+      continue;
+    }
     const d = d2(t.x, t.y);
     if (d < bd) { bd = d; best = t; }
   }

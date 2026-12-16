@@ -2,7 +2,7 @@
  * #199: a wave defence lost when the guarded thing falls. On the stored Straw Sentinel with its guard rule written
  * (guardPylons: a defend stage on a Lantern Pumpkin and a rule that loses the game when it falls), the mid bot chased
  * foes across the sealed wave room and the pumpkin fell (stream E: seed 884243080 lost at 13.5 s). The bot now holds by a
- * target whose fall loses the game and fights only near it (verify bot.ts `guarding`).
+ * target whose fall loses the game and fights only near it (verify bot.ts `guardRect`, which holds for every defend stage of a regional game).
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

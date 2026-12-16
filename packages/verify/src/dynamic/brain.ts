@@ -223,7 +223,11 @@ export class Brain {
       if (f !== flag) continue;
       const type = this.host.know.typeOf(p.spawn);
       if (type === "pressure_plate") {
-        const block = this.host.know.world.areas[p.area]!.spawns.find((s) => this.host.know.typeOf(s) === "push_block");
+        // The block for THIS plate: the nearest one. A place with two block-and-plate puzzles (round B's hotel,
+        // #170) has two blocks, and the first in the list belongs to the other room, which no push can bring here.
+        const block = this.host.know.world.areas[p.area]!.spawns
+          .filter((s) => this.host.know.typeOf(s) === "push_block")
+          .sort((a, b) => Math.hypot(a.x - p.spawn.x, a.y - p.spawn.y) - Math.hypot(b.x - p.spawn.x, b.y - p.spawn.y))[0];
         if (block) return this.ensure({ kind: "push", area: p.area, plate: { x: p.spawn.x, y: p.spawn.y }, block: { x: block.x, y: block.y }, why }, depth);
         return this.ensure({ kind: "hold", area: p.area, x: p.spawn.x, y: p.spawn.y, why }, depth);
       }
@@ -447,12 +451,16 @@ export class Brain {
   /* -------------------------------------------------------------- dialogue */
 
   /** Pick a dialogue choice: prefer ones that set flags the winning path sets, avoid ones that set others. */
+  /** How often each choice of a node has been given, per conversation node ("dialogue:node"). */
+  private readonly given = new Map<string, number[]>();
+
   choose(dialogueId: string, choices: { text: string; enabled: boolean }[]): number {
     const dlg = this.spec.dialogues.find((d) => d.id === dialogueId);
     const node = dlg?.nodes.find((n) => n.choices.length === choices.length && n.choices.every((c, i) => c.text === choices[i]!.text));
     let best = choices.findIndex((c) => c.enabled);
     if (!dlg || !node) return Math.max(0, best);
     let bs = -Infinity;
+    const scores: number[] = [];
     node.choices.forEach((c, i) => {
       if (!choices[i]?.enabled) return;
       const acts = [...c.do, ...this.followActions(dlg.id, c.next, 6)];
@@ -462,7 +470,21 @@ export class Brain {
         bs = s;
         best = i;
       }
+      scores[i] = s;
     });
+    // A conversation that leads back to its own list of questions (#170: "Ask Ada" > "Talk to Ada and Bo" > "Ask
+    // Ada" ...) held the bot until the playtest gave up: the first of several equal choices was taken every time.
+    // Once the same answer has been given twice at a node, the bot takes the equal choice it has given least,
+    // the one that ends the conversation first among those. The first two visits are as they always were.
+    const key = `${dlg.id}:${node.id}`;
+    const given = this.given.get(key) ?? [];
+    this.given.set(key, given);
+    if (best >= 0 && (given[best] ?? 0) >= 2) {
+      const ties = node.choices.map((c, i) => ({ c, i })).filter(({ i }) => choices[i]?.enabled && scores[i] === bs);
+      ties.sort((a, b) => (given[a.i] ?? 0) - (given[b.i] ?? 0) || Number(b.c.next === "end") - Number(a.c.next === "end") || a.i - b.i);
+      if (ties.length) best = ties[0]!.i;
+    }
+    if (best >= 0) given[best] = (given[best] ?? 0) + 1;
     return Math.max(0, best);
   }
 

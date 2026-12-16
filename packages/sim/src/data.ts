@@ -129,6 +129,8 @@ export interface GameData {
   checkpoint: { area: string; x: number; y: number };
   /** Rooms currently sealed, by room id. */
   sealed: string[];
+  /** #221: rooms already cleared once (SIM_ROOM_CLEARED on); a room signals `room_cleared` once a game. Absent in older saves. */
+  roomsCleared?: string[];
   bossId: number;
   bossDoneT: number;
   /** One-shot hints already shown, by "about". */

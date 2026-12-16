@@ -26,6 +26,7 @@ import { SlowFrameWatch, initialRenderer, loadRendererPref, resolveBuildWorld, r
 import { createFallbackInput } from "./fallbackInput";
 import { runShots } from "./shots";
 import { createSaves, type GameSaves } from "./saves";
+import { runAfterRestart, seedOfRun } from "./runs";
 import { browserSaysNo, createCollector, resolveCreateRecorder, setTelemetryPref, telemetryAllowed, type Collector } from "../telemetry";
 
 export type PlayerStatus = "loading" | "ready" | "nowebgl" | "error" | "lost";
@@ -59,6 +60,8 @@ export class PlayerController {
   private frameEvents: SimEvent[] = [];
   private cleanups: (() => void)[] = [];
   private seed: number;
+  /** #220: the run being played (0 first); its world and sim seed is seedOfRun(spec, run, seed). */
+  private run = 0;
   /** Host size and the canvas offset inside it, in CSS pixels; refreshed on resize. */
   private box = { w: 0, h: 0, ox: 0, oy: 0 };
 
@@ -440,14 +443,66 @@ export class PlayerController {
     if (!createSim || !this.world || !this.renderer) return;
     // Before the new sim: the recorder closes the run it was watching.
     this.tel?.signal({ t: "restart" });
-    this.sim = createSim({ spec: this.spec, world: this.world, seed: this.seed, balance: this.props.balance });
+    // #220: after a fall in a game with run worlds, the next run is played in the next proven world.
+    const run = runAfterRestart(this.spec, this.run, this.sim?.state.mode ?? "");
+    let fresh = false;
+    if (run !== this.run) {
+      const buildWorld = resolveBuildWorld();
+      try {
+        if (buildWorld) {
+          this.world = buildWorld(this.spec, seedOfRun(this.spec, run, this.seed));
+          this.run = run;
+          fresh = true;
+        }
+      } catch {
+        // A world that cannot be built: the run is played again in the world it had.
+      }
+    }
+    const world = this.world;
+    this.sim = createSim({ spec: this.spec, world, seed: seedOfRun(this.spec, this.run, this.seed), balance: this.props.balance });
     this.ended = false;
     this.clock.reset();
-    const start = this.world.areas[this.sim.state.areaId || this.world.startArea];
-    if (start) void this.renderer.setArea(start);
+    if (fresh) void this.remount();
+    else {
+      const start = world.areas[this.sim.state.areaId || world.startArea];
+      if (start) void this.renderer.setArea(start);
+    }
     this.store?.publish(this.sim.state, [], true);
     this.setPaused(false);
   };
+
+  /** #220: the renderer of the kind in use built again on the new run's world (a renderer draws one world). */
+  private async remount(): Promise<void> {
+    if (this.switching || this.destroyed) return;
+    this.switching = true;
+    const old = this.renderer;
+    this.renderer = null;
+    this.unwatchContext?.();
+    this.unwatchContext = null;
+    old?.destroy();
+    let next: Renderer | null = null;
+    try {
+      next = await this.mount(this.kind);
+    } catch {
+      next = null;
+    }
+    this.switching = false;
+    if (this.destroyed) {
+      next?.destroy();
+      return;
+    }
+    if (!next) {
+      this.cb.onStatus("error", "The game could not draw on this device.");
+      return;
+    }
+    this.renderer = next;
+    this.areaShown = this.sim?.state.areaId ?? "";
+    this.applyCamera();
+    this.bindContext();
+    this.applySize();
+    this.clock.reset();
+    this.last = performance.now();
+  }
 
   /** A save was loaded into the sim (Continue): show its area and state. */
   private loaded = (): void => {

@@ -1,10 +1,10 @@
 /**
- * The detective evidence record compiled (questioning added: 14 stages) with two more people to question
- * before the stage that opens the accusation: a quest of QUEST_STAGES_MAX stages, for tests.
+ * The detective evidence record compiled, with more people to question before the stage that opens the
+ * accusation when the questioning left room: a quest of QUEST_STAGES_MAX stages, for tests.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseSpec, type GameSpec } from "@gen/spec";
+import { QUEST_STAGES_MAX, parseSpec, type GameSpec } from "@gen/spec";
 import { compile, type Authoring } from "./compile";
 import { stepPhrase } from "../text/templates";
 
@@ -17,7 +17,9 @@ function authored(): Authoring {
 export function sixteen(): GameSpec {
   const s = compile(authored()).spec;
   const q = s.quests.find((x) => x.id === s.win.ref)!;
-  const extra = ["mrs_fitch", "tobias_reed"].map((ref) => {
+  // Only up to the cap: since every suspect can be named (#36) the compiled quest may already be full.
+  const talked = new Set(q.stages.filter((st) => st.objective.type === "talk").map((st) => st.objective.ref));
+  const extra = ["mrs_fitch", "tobias_reed"].filter((ref) => !talked.has(ref)).slice(0, Math.max(0, QUEST_STAGES_MAX - q.stages.length)).map((ref) => {
     const objective = { type: "talk", ref, to: "", n: 1 } as GameSpec["quests"][number]["stages"][number]["objective"];
     return { text: stepPhrase(s, objective), objective, then: [] } as GameSpec["quests"][number]["stages"][number];
   });

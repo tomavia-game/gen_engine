@@ -16,7 +16,7 @@ export { outrankSolver, claimTarget, SOLVER_CLAIMS, type Replay } from "./outran
 export { replaySoftlock, softlockPath, type SoftlockReplay } from "./dynamic/solver-replay";
 export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
-export { runPromiseSentences, draftPromiseSentences, draftTruth, upgradeNoun, offersAfterBoss } from "./loop-promises";
+export { runPromiseSentences, draftPromiseSentences, draftTruth, upgradeNoun, offersAfterBoss, offersAfterRoom } from "./loop-promises";
 export { itemRead, unspentCurrency, unusedItems } from "./uses";
 export { unguarded } from "./waves";
 export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./places";

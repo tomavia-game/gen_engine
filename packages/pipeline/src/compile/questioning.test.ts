@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { QUEST_STAGES_MAX } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { runStatic, verify } from "@gen/verify";
@@ -24,11 +25,16 @@ describe("the accusation comes after the questioning", () => {
     const q = winQuest(r.spec);
     const last = q.stages[q.stages.length - 1]!;
     expect(last.objective.type).toBe("choice");
-    const ask = r.spec.dialogues.flatMap((d) => d.nodes).find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === last.objective.ref)))!;
-    const suspects = r.spec.npcs.filter((n) => ask.choices.some((c) => c.text.includes(n.name)));
-    expect(suspects.length).toBeGreaterThanOrEqual(4);
+    // Every guest can be named (#36): six names over two pages of the accusation.
+    const pages = r.spec.dialogues.flatMap((d) => d.nodes).filter((n) => /^accuse(_\d+)?$/.test(n.id));
+    const suspects = r.spec.npcs.filter((n) => pages.some((p) => p.choices.some((c) => c.text.includes(n.name))));
+    expect(suspects.length).toBe(6);
+    expect(pages.every((p) => p.choices.length <= 4 && p.choices.some((c) => c.text === "Someone else"))).toBe(true);
+    // The quest has room for five of them (QUEST_STAGES_MAX); whoever is the right name is among those questioned.
     const talked = new Set(q.stages.filter((s) => s.objective.type === "talk").map((s) => s.objective.ref));
-    for (const n of suspects) expect(talked.has(n.id), n.id).toBe(true);
+    expect(suspects.filter((n) => talked.has(n.id)).length).toBe(5);
+    expect(talked.has("mr_penrose")).toBe(true);
+    expect(q.stages.length).toBe(QUEST_STAGES_MAX);
     const found = new Set(q.stages.filter((s) => s.objective.type === "collect").map((s) => s.objective.ref));
     for (const id of ["old_photo", "card_marker", "wet_boots", "pearl_clasp"]) expect(found.has(id), id).toBe(true);
     // Each suspect's talk comes after the clue their conversation waits for.

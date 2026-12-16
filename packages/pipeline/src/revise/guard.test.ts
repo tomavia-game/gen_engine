@@ -97,7 +97,8 @@ describe("the cheap path: a game that cannot have the loss is told so before any
 describe("the guard on version 3's structure (three pumpkins, a side quest defending one, text promising the loss)", () => {
   it("adds the main quest's defend stage and the lose rule, says the rule where the text promised a loss, and moves to generator version 2", () => {
     const s = clone(v3);
-    expect(applyGuard(s)).toHaveLength(1);
+    // Two lines since the defend work of wave 4 (#69): the stage that was added, and the loss on its fall.
+    expect(applyGuard(s)).toHaveLength(2);
     const spec = parseSpec(s);
     const main = spec.quests.find((q) => q.main)!;
     expect(main.stages[0]!.objective).toMatchObject({ type: "defend", ref: "garden_pumpkin_1" });

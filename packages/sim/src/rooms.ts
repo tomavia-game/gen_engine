@@ -3,7 +3,7 @@
  * player's room and view), ambush spawns, seal rooms, arena locks and the
  * camera target and bounds.
  */
-import type { Room } from "@gen/spec";
+import { SIM_ROOM_CLEARED, type Room } from "@gen/spec";
 import type { Entity } from "./entity";
 import { Team } from "./entity";
 import { FEEL } from "./feel";
@@ -159,6 +159,13 @@ export function updateRooms(g: Game): void {
     if (hostilesIn(g, id) === 0) {
       const r = findRoom(g, id);
       if (r) seal(g, r, false);
+      // #221: a cleared room is a signal (a roguelite's choice after every room), but only for games played at
+      // SIM_ROOM_CLEARED or later: a signal runs a quest pass in its tick, and a stored game must play as verified.
+      // Once a game per room, so a room the player fled and came back to (or whose foes came back) is not a second choice.
+      if (r && (g.spec.meta.sim ?? 1) >= SIM_ROOM_CLEARED && !g.spec.open && !(d.roomsCleared ?? []).includes(id)) {
+        d.roomsCleared = [...(d.roomsCleared ?? []), id];
+        g.signal("room_cleared", id, 0);
+      }
       break;
     }
   }
