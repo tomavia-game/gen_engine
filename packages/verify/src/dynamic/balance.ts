@@ -238,18 +238,35 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
   }
   let recheck: PlaytestRun | undefined;
   // What differs from the numbers the main run was played with (every key, without a stored balance).
-  const moved = Object.keys({ ...start, ...balance }).filter((k) => (start[k] ?? 1) !== (balance[k] ?? 1) || (k in start) !== (k in balance));
-  const changed = moved.length > 0;
+  const changed = movedKeys(start, balance).length > 0;
   // A playthrough stuck on navigation or a missing piece cannot be fixed by numbers: no re-check then.
   const fixable = main.run.result.outcome === "won" || main.run.result.outcome === "lost";
   // With boss steering left to the human stage, a run lost at a boss is confirmed there, after it has steered.
   const later = !!opts.noBosses && main.run.result.outcome === "lost" && main.bot.bossStarts.length > 0;
   if (fixable && !later && (changed || main.run.result.outcome === "lost")) {
-    // Only boss numbers changed: replay from the first boss fight's situation to the end (cheaper, same check).
-    const bossOnly = moved.every((k) => spec.bosses.some((b) => k.startsWith(`${b.id}.`)));
     const first = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds)[0];
-    // A main run that lost is confirmed by a whole playthrough, so a game that ships has one full winning run.
-    recheck = bossOnly && first && main.run.result.outcome === "won" ? playFrom(spec, world, seed, balance, hints, first.at, maxSeconds) : playthrough(spec, world, { seed, balance, hints, maxSeconds }).run;
+    const confirm = (): PlaytestRun => {
+      const now = movedKeys(start, balance);
+      // Only boss numbers changed: replay from the first boss fight's situation to the end (cheaper, same check).
+      const bossOnly = now.every((k) => spec.bosses.some((b) => k.startsWith(`${b.id}.`)));
+      // A main run that lost is confirmed by a whole playthrough, so a game that ships has one full winning run.
+      return bossOnly && first && main.run.result.outcome === "won" ? playFrom(spec, world, seed, balance, hints, first.at, maxSeconds) : playthrough(spec, world, { seed, balance, hints, maxSeconds }).run;
+    };
+    recheck = confirm();
+    // The overshoot (feedback round, stream G): a main run that WON at the numbers it was played with must never be
+    // failed because balance then made a fight harder. A confirming run lost at a boss steps back what balance raised.
+    if (main.run.result.outcome === "won" && recheck.result.outcome !== "won") {
+      const back = stepBack(spec, recheck, start, balance, confirm);
+      // Undefined: back at the main run's own numbers, and the main run (already in the report) is the confirmation.
+      recheck = back.run;
+      for (const bb of bosses) {
+        bb.hp = balance[`${bb.ref}.hp`] ?? start[`${bb.ref}.hp`] ?? 1;
+        bb.damage = balance[`${bb.ref}.damage`] ?? start[`${bb.ref}.damage`] ?? 1;
+      }
+      issues.push(issue("balance.stepped_back", "", back.note));
+    }
+  }
+  if (recheck) {
     issues.push(...runIssues(spec, world, recheck, { balanceLater: false, label: "After auto-balance:" }).map((i) => ({ ...i, code: i.code === "playtest.lost" ? "balance.failed" : i.code })));
     if (recheck.result.outcome !== "won" && !issues.some((i) => i.code === "balance.failed")) {
       issues.push(issue("balance.failed", "", `Even with auto-balance (${JSON.stringify(balance)}) the mid-skill bot did not finish (outcome ${recheck.result.outcome}).`, "Fix the issues reported for the balanced playtest."));
@@ -265,8 +282,77 @@ export function autoBalance(spec: GameSpec, world: BuiltWorld, seed: number, hin
         after.won && after.hpLostPct < t.bossHpLost[0] ? `Raise ${bb.ref}'s attack power or speed.` : `Lower ${bb.ref}'s toughness or attack power, or give its phases fewer attacks.`));
     }
   }
-  if (changed) issues.push(issue("balance.applied", "", `Auto-balance multipliers: ${Object.entries(balance).map(([k, v]) => `${k} x${v}`).join(", ")}.`));
+  if (movedKeys(start, balance).length) issues.push(issue("balance.applied", "", `Auto-balance multipliers: ${Object.entries(balance).map(([k, v]) => `${k} x${v}`).join(", ")}.`));
   return { balance, bosses, recheck, issues };
+}
+
+/** The keys that differ from the numbers the main run was played with (every key, without a stored balance). */
+function movedKeys(start: Record<string, number>, balance: Record<string, number>): string[] {
+  return Object.keys({ ...start, ...balance }).filter((k) => (start[k] ?? 1) !== (balance[k] ?? 1) || (k in start) !== (k in balance));
+}
+
+/**
+ * The balance keys that shape one boss's fight: its own (`<boss>.hp`, `.damage`, `.minions`), the damage and health
+ * of what it summons, and of the enemies placed in its arena (they fight beside it, and the boss region's waves are
+ * part of the fight).
+ */
+export function fightKeys(spec: GameSpec, ref: string): (k: string) => boolean {
+  const boss = spec.bosses.find((b) => b.id === ref);
+  const others = new Set<string>();
+  for (const ph of boss?.phases ?? []) for (const a of ph.attacks) if (a.minion) others.add(a.minion);
+  for (const r of spec.regions) if (r.boss === ref) for (const e of r.enemies) others.add(e.enemy);
+  return (k) => k.startsWith(`${ref}.`) || others.has(k.slice(0, k.lastIndexOf(".")));
+}
+
+/**
+ * A confirming run lost after balance, where the main run won as played: step back what balance made harder, and
+ * confirm again, at most twice.
+ *
+ * 1. Every key balance RAISED that shapes a boss the confirming run lost to (fightKeys) goes back to the number the
+ *    main run won with. Easing is kept: it only helps.
+ * 2. Still lost: every raised key goes back (a harder region before the boss can cost the health the fight needs).
+ * 3. Still lost: the whole balance goes back to the main run's numbers. That is the game the bot won as written, and
+ *    the main run (same seed, same numbers: the simulation is deterministic) is its confirmation; nothing is replayed
+ *    and the result has no run.
+ *
+ * So balance never ships `balance.failed` for a game the bot won with the numbers it was played with. `balance` is
+ * edited in place; the result's run confirms the numbers left in it (none: the main run does).
+ */
+export function stepBack(spec: GameSpec, lost: PlaytestRun, start: Record<string, number>, balance: Record<string, number>, confirm: () => PlaytestRun, by = "auto-balance"): { run?: PlaytestRun; note: string } {
+  const raised = () => Object.keys(balance).filter((k) => balance[k]! > (start[k] ?? 1));
+  const restore = (keys: string[]) => {
+    for (const k of keys) {
+      if (k in start) balance[k] = start[k]!;
+      else delete balance[k];
+    }
+  };
+  const lostTo = (run: PlaytestRun) => Object.entries(run.result.bossFights).filter(([, f]) => !f.won).map(([ref]) => ref);
+  const say = (keys: string[]) => keys.map((k) => `${k} x${start[k] ?? 1}`).join(", ");
+  const bosses = lostTo(lost);
+  const steps: string[] = [];
+  let run = lost;
+  // 1. The fight's own keys that balance raised.
+  const near = raised().filter((k) => bosses.some((b) => fightKeys(spec, b)(k)));
+  if (near.length) {
+    restore(near);
+    steps.push(`stepped back ${say(near)} (the fight with ${bosses.join(" and ")})`);
+    run = confirm();
+    if (run.result.outcome === "won") return { run, note: `The mid-skill bot lost ${bosses.join(" and ")} after ${by} made that fight harder, though it won the game as played; ${steps.join("; ")} and won again.` };
+  }
+  // 2. Every key balance raised.
+  const rest = raised();
+  if (rest.length) {
+    restore(rest);
+    steps.push(`stepped back ${say(rest)}`);
+    if (movedKeys(start, balance).length === 0) return { note: `The mid-skill bot lost after ${by} made the game harder, though it won it as played; ${steps.join("; ")}: the numbers it won with.` };
+    run = confirm();
+    if (run.result.outcome === "won") return { run, note: `The mid-skill bot lost after ${by} made the game harder, though it won it as played; ${steps.join("; ")} and won again.` };
+  }
+  // 3. Back to the numbers the main run won with.
+  const all = movedKeys(start, balance);
+  restore(all);
+  steps.push(`set ${say(all)} back`);
+  return { note: `The mid-skill bot did not finish with the numbers of ${by}, though it won the game as played; ${steps.join("; ")}: the game ships at the numbers it was won with.` };
 }
 
 export const balanceStage: VerifyStage = {

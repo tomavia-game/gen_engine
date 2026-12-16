@@ -72,8 +72,12 @@ function miss(b: HumanBossResult, pass: HumanPass, fights: HumanFight[]): number
   return out(b.seconds, pass.seconds) * 0.5 + lean(b, pass) * 0.5;
 }
 
-/** What a measurement came to, attempt by attempt: equal signatures mean the seeds played out the same. */
-const signature = (fights: readonly HumanFight[]) => fights.map((f) => f.attempts.map((a) => `${a.won ? "W" : "L"}${Math.round(a.seconds * 10)}:${Math.round(a.bossLeftPct)}`).join(",")).join("|");
+/**
+ * What a measurement came to, attempt by attempt: equal signatures mean the seeds played out the same. A won attempt
+ * also carries the health it cost: a harder step on a fight won every time moves exactly that (and a trivial verdict
+ * reads it), so a fight that only hurt more is not one "the step changed nothing" (stream G, the body rule round).
+ */
+const signature = (fights: readonly HumanFight[]) => fights.map((f) => f.attempts.map((a) => `${a.won ? `W${Math.round(a.hpLostPct)}:` : "L"}${Math.round(a.seconds * 10)}:${Math.round(a.bossLeftPct)}`).join(",")).join("|");
 
 /** Inside the window, which way the fight leans: 1 too easy (too many seeds win at the first try), -1 too hard (too few, or the usual winning try is in the upper half of the window), 0 right. */
 /** +1 when an in-window fight leans easy (too many first-try wins), -1 when it leans hard, 0 when it sits right. */
@@ -194,6 +198,9 @@ export function steerHumanBoss(
     const T = o.adds ? (verdict === "ok" && wins.length ? median(wins) : median(ext)) : mean(ext);
     const rate = Math.max(0.05, mean(all.map((a) => a.hpLostPct / Math.max(1, a.seconds))));
     let hpMul = T < pass.seconds[0] || T > pass.seconds[1] ? clamp(targetT / T, 0.4, 2.5) : 1;
+    // Too easy and shorter than the window's aim: a longer fight as well as a harder-hitting one (a boss a lost probe
+    // shrank to the window's lower edge is trivial for its brevity; damage alone barely moves a fight that short).
+    if (verdict === "trivial" && T < targetT) hpMul = Math.max(hpMul, clamp(targetT / T, 1, 2.5));
     let dmgMul = verdict === "ok" && hpMul === 1 ? 1 : clamp((pass.firstLoss / (rate * T * hpMul)) ** 0.85, 0.4, 2.5);
     // The model can disagree with the outcome (a fall caps the loss at all of the health): the verdict decides the direction.
     if (verdict === "hard") dmgMul = Math.min(dmgMul, HARD_STEP);
@@ -256,7 +263,8 @@ export function steerHumanBoss(
   let last = { hp, dmg, adds, m, fights };
   let rounds = 0;
   // Damage levels known to be too much and too little (at the adds' current multiplier): once both are known the next try lies between them.
-  let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
+  // (A bound on damage holds at the health it was measured at: not when the probe's step moved the health.)
+  let hardAt = before !== m && hp === (base[`${ref}.hp`] ?? 1) ? (base[`${ref}.damage`] ?? 1) : Infinity;
   let easyAt = 0;
   /** Why the search stopped short of an answer (see HumanBossBalance.cut). */
   let why: HumanBossBalance["cut"];
@@ -322,8 +330,8 @@ export function steerHumanBoss(
         else harderInVain = true;
         break;
       }
-      // Bounds on the boss's damage hold only while the adds stay as they were.
-      if (adds !== prev.adds) {
+      // Bounds on the boss's damage hold only while the adds and the boss's health stay as they were.
+      if (adds !== prev.adds || hp !== prev.hp) {
         hardAt = Infinity;
         easyAt = 0;
       } else if (s.hpMul === 1 && hardAt < Infinity && easyAt > 0 && (dmg >= hardAt || dmg <= easyAt)) dmg = Math.sqrt(hardAt * easyAt);

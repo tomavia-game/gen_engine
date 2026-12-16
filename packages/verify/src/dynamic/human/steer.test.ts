@@ -137,3 +137,37 @@ describe("a search the clock leaves (integration review, A4)", () => {
     }
   });
 });
+
+describe("a fight too easy is made harder, not given up on (stream G, the body rule round)", () => {
+  it("a harder step that only made a fight won every time hurt more did change something (hoarfrost at tough)", () => {
+    // Won at once on every seed; the length follows the health, the health lost follows damage times length. With the
+    // boss's body harmless outside its attacks, the stored hoarfrost was this: at x1 a 31 s fight costing 19%.
+    // A later try costs less (the player has learned the fight); a try that would cost all of the health is lost.
+    const fake: Fake = (hp, dmg, _a, seed) => {
+      const out: HumanAttempt[] = [];
+      for (let i = 0; i < 6 && !out.some((a) => a.won); i++) {
+        const cost = 19 * dmg * hp * (1 + seed * 0.15) * (1 - 0.12 * i);
+        out.push(cost < 100 ? won(cost, 31 * hp) : { ...lost(30), seconds: 25 * hp });
+      }
+      return out;
+    };
+    const purse = { seconds: 1e6 };
+    const out = steerHumanBoss("b", {}, stand(fake, purse), HUMAN_PASS.tough, 6, { rounds: 5, deadline: Infinity, purse, stopWhenSame: true });
+    // Before: the step to damage x2.5 played out the same wins at the same times, read as "changed nothing", and the
+    // boss stayed trivial at x1. The health lost is what a trivial verdict reads, so it is part of "the same".
+    expect(out.result.verdict).not.toBe("trivial");
+    expect(out.hp * out.damage).toBeGreaterThan(1.5);
+  });
+
+  it("a boss a lost probe shrank into a trivial fight grows back (drowned_regulator at relaxed)", () => {
+    // At full health the newcomer loses a long fight (44% of the boss left after 133 s); shrunk, it wins at once,
+    // barely touched. The probe's damage bound was measured at full health and does not hold for the shrunk boss.
+    const fake: Fake = (hp, dmg, _a, seed) => (hp > 0.95 ? [lost(44), lost(44), lost(44), lost(44)].map((a) => ({ ...a, seconds: 133 })) : [won(Math.min(99, 22 * dmg * hp * (1 + seed * 0.05)), 50 * hp)]);
+    const purse = { seconds: 1e6 };
+    const out = steerHumanBoss("b", {}, stand(fake, purse), HUMAN_PASS.relaxed, 4, { rounds: 5, deadline: Infinity, purse, stopWhenSame: true });
+    expect(out.before.verdict).toBe("hard");
+    // Before: health x0.4 and damage x0.7, trivial (a 20 s fight costing 6%), the damage held under the probe's x1.
+    expect(out.result.verdict).toBe("ok");
+    expect(out.hp).toBeGreaterThan(0.4);
+  });
+});
