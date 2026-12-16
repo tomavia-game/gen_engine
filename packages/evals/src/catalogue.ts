@@ -28,6 +28,9 @@ const mainScope = (plan?: SummaryPlan) => Object.entries(plan?.scopes ?? {}).fin
  * suite, the plain `judged.<criterion>` belongs to the main scope and every other scope gets `<prefix>judged.<criterion>`
  * over its own items; only the main scope's columns are the suite's entry on the judged leaderboard.
  */
+/** Who scores the rubric columns (judge/rubric.ts, scripts/judge.ts). */
+export const BLIND_JUDGES = "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)";
+
 export const judgedMetrics = (suite: SuiteId): MetricDef[] => {
   const plan = SUITE_PLANS[suite];
   const main = mainScope(plan);
@@ -35,7 +38,7 @@ export const judgedMetrics = (suite: SuiteId): MetricDef[] => {
   return blocks.flatMap((b) =>
     (RUBRIC[suite] ?? []).map((c): MetricDef => ({
       id: `${b.prefix}judged.${c.id}`, label: c.label, about: `Scored 1 to 5 by blind judges who see the brief and unnamed outputs. ${c.scale}`,
-      unit: "score", better: "higher", kind: "judged",
+      unit: "score", better: "higher", kind: "judged", judgedBy: BLIND_JUDGES,
       ...(b.scope === main ? { category: "judged" as const } : {}),
       ...(b.scope ? { scope: b.scope } : {}),
     })),
