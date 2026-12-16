@@ -1,7 +1,6 @@
 {
-  "note": "2026-12-16 Bit Bounce republished at the current simulation version (boss body hurts only while a body attack strikes), after the dry run on this build passed with nothing made harder",
+  "note": "2026-12-16 the western (round C) republished: an edit had put its last boss back to full strength (#255); the check of every game on this build measured it at hp x0.63, damage x0.12",
   "deleteGames": ["8tbip5hc2yvqnfwm"],
-  "republish": ["z3kzksdssb3vbgi4"],
-  "republishSim": true,
+  "republish": ["rm3y3y9rpufpfi6p"],
   "republishApply": true
 }
