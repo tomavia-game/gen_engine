@@ -38,9 +38,11 @@ describe("waves judged with the difficulty's profile (#116)", () => {
     expect(r.verdict).toBe("hard");
     const spec = pumpkin();
     const ease = easeWaves(spec, r, "standard", { "field_rat.damage": 0.5 }, 0.35);
-    expect(Object.keys(ease).sort()).toEqual(spec.regions[0]!.enemies.map((e) => `${e.enemy}.damage`).sort());
-    // From what the run met, never below the floor, never above what it was.
-    expect(ease["field_rat.damage"]).toBe(0.35);
+    // The region's own enemies, never what its boss summons (#260): those go by `<boss>.minions`.
+    const summons = new Set(spec.bosses.find((b) => b.id === spec.regions[0]!.boss)?.phases.flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean) ?? []);
+    expect(Object.keys(ease).sort()).toEqual(spec.regions[0]!.enemies.filter((e) => !summons.has(e.enemy)).map((e) => `${e.enemy}.damage`).sort());
+    expect(summons.has("field_rat")).toBe(true);
+    expect(ease["field_rat.damage"]).toBeUndefined();
     for (const v of Object.values(ease)) expect(v).toBeLessThan(1);
     const issues = waveIssues(spec, [r], "standard", "average", { pumpkin_field: ease });
     expect(issues).toMatchObject([{ code: "human.waves_hard", severity: "warn", path: "regions[0].waves" }]);

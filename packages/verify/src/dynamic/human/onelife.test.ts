@@ -24,6 +24,7 @@ describe("one life: the run, not the boss (#222)", () => {
     // One fall in one life is too many.
     expect(ink.falls).toBe(1);
     expect(ink.verdict).toBe("hard");
+    // Played again with the Ink Study eased once, the run finishes (the lost case is onelife.lost.test.ts).
     expect(codes(report)).toContain("human.run_eased");
     expect(codes(report)).not.toContain("human.run_lost");
     expect(codes(report)).not.toContain("human.stuck");
@@ -44,7 +45,10 @@ describe("waves in a boss's arena (#235)", () => {
     expect(waves.message).toContain("Its enemies' damage is now");
     const region = spec.regions.find((r) => r.id === "signal_tower_dunes")!;
     expect(region.boss).toBeTruthy();
-    for (const e of region.enemies) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
+    // The arena's own enemies are eased; what Simoom summons is its fight's (never eased here, #260).
+    const summons = new Set(spec.bosses.find((b) => b.id === region.boss)!.phases.flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean));
+    for (const e of region.enemies.filter((x) => !summons.has(x.enemy))) expect(report.balance[`${e.enemy}.damage`] ?? 1, e.enemy).toBeLessThan(1);
+    for (const m of summons) expect(report.balance[`${m}.damage`] ?? 1, m).toBe(1);
     // Never harder: no key above what the stored game shipped, the boss's own included.
     for (const [k, v] of Object.entries(report.balance)) if (k in raw.balance) expect(v, k).toBeLessThanOrEqual(raw.balance[k]!);
   }, 600_000);
