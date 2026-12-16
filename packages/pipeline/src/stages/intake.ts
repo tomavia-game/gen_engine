@@ -25,10 +25,12 @@ import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
 import { applyUnsupported, partialNotice, unsupportedRequest } from "./unsupported";
 import { solitaryOn, solitaryRequest } from "./solitary";
+import { openWorldsEnabled } from "./open";
+import { SAVANT_INTAKE_MS, SLIM_INTAKE_SYSTEM, slimIntake, slimIntakeSchema } from "./intake-savant";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
 
 /** Shown on the sheet when the intake model gave no answer: the choices are defaults from the prompt's plain words. */
-export const FROM_WORDS_NOTICE = "We could not read your idea in detail in time, so these choices start from its plain words. Check the kind of game and the view before you start.";
+export const FROM_WORDS_NOTICE = "We could not read your idea in detail in time, so these choices start from its plain words. Check the kind of game before you start: every kind we can make is offered there.";
 
 /** Cap on one intake model call; with the retry (deadline.has(12 s)) the two attempts stay under about 27 s. */
 export const INTAKE_CALL_MS = 12_000;
@@ -47,10 +49,12 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   // A slower model's profile stretches the call cap (Savant: 24 s), not the 40 s: intake answers inside the
   // API's 30 s request, so the retry gate grows with the cap and a retry still ends in time.
   const pace = deps.models ? { callScale: 1 } : timeProfile(host.env);
+  // SubQ Savant cannot write the full answer inside the request: it gets the short form, once (stages/intake-savant.ts).
+  const slim = !deps.models && slimIntake(host.env);
   const deadline = new Deadline(clock, 40_000, pace.callScale);
   // A slow model's pace (SubQ runs only) is measured here too and travels to the run in the state.
   const measured = deps.models ? undefined : newPace(host.env);
-  const models = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(12_000 * pace.callScale), ...(measured ? { pace: measured } : {}) });
+  const models = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => !slim && deadline.has(12_000 * pace.callScale), ...(measured ? { pace: measured } : {}) });
   await host.progress({ stage: "intake", status: "running", pct: 1 }).catch(() => {});
 
   const moderation: Promise<Moderation | null> = models.moderate(prompt).catch(() => null);
@@ -58,12 +62,17 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   let modelRefused = false;
   let modelFailed = false;
   try {
-    out = await models.json<IntakeOut>({
-      role: "small", label: "intake", system: INTAKE_SYSTEM, user: intakeUser(prompt),
-      // Intake normally answers in 3 to 6 s. A call that hangs is cut at INTAKE_CALL_MS so the model
-      // layer's one retry still fits inside the API request that waits for this (30 s on AWS).
-      schema: intakeSchema().json, schemaName: "intake", effort: "low", maxTokens: 8000, timeoutMs: deadline.callTimeout(INTAKE_CALL_MS),
-    });
+    out = slim
+      ? await models.json<Partial<IntakeOut>>({
+          role: "small", label: "intake", system: SLIM_INTAKE_SYSTEM, user: intakeUser(prompt),
+          schema: slimIntakeSchema().json, schemaName: "intake_short", effort: "low", maxTokens: 2000, timeoutMs: SAVANT_INTAKE_MS,
+        })
+      : await models.json<IntakeOut>({
+          role: "small", label: "intake", system: INTAKE_SYSTEM, user: intakeUser(prompt),
+          // Intake normally answers in 3 to 6 s. A call that hangs is cut at INTAKE_CALL_MS so the model
+          // layer's one retry still fits inside the API request that waits for this (30 s on AWS).
+          schema: intakeSchema().json, schemaName: "intake", effort: "low", maxTokens: 8000, timeoutMs: deadline.callTimeout(INTAKE_CALL_MS),
+        });
   } catch (err) {
     if (err instanceof RefusalError) modelRefused = true;
     else modelFailed = true;
@@ -90,7 +99,10 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   const choice = unsupported && !unsupported.closest.includes(engaging.genre) ? { ...engaging, genre: unsupported.closest[0]! } : engaging;
   const axes = axesFromChoice(choice, out);
   // The design sheet: every question that applies, the least certain ones up front (docs/FLESHOUT.md, O1).
-  let { questions, questionAxis } = sheetFromIntake(out, known, choice, deps.sheet);
+  // A from-words sheet is a guess: its genre question offers the other family of games too (open-world kinds
+  // beside a regional guess, regional kinds beside an open-world guess), whenever open worlds can be made.
+  const sheetOpts: SheetOptions = { ...deps.sheet, ...(modelFailed && openWorldsEnabled(host.env) ? { offerOpen: true } : {}) };
+  let { questions, questionAxis } = sheetFromIntake(out, known, choice, sheetOpts);
   // Questions and the summary are shown to the player: no protected names there either.
   const scrub = (s: string) => scrubText(s);
   for (const q of questions) {

@@ -125,21 +125,62 @@ const CITY_WORDS = /\b(city|cities|cars?|driv(e|er|ing)|getaway|gangs?|police|co
 const SURVIVAL_WORDS = /\b(surviv\w+|craft\w*|mining|mine (ore|rock|stone|iron)|gather\w*|chop\w*|build (a|an|your|my) (shelter|camp|base|home|house|fort|cabin))\b/i;
 
 /**
+ * What people write when they mean a survival open world without saying "open world": each line is one thing the
+ * player does there. Three of them together read as one ("a survival game ... gather ... craft ... build walls").
+ * "Survivor" (an arena kind) is not "survival".
+ */
+const SURVIVAL_DOES: readonly RegExp[] = [
+  /\bsurvival\b|\bsurvive\b/i,
+  /\b(gather|scavenge|forage|salvage|chop)\w*\b/i,
+  /\bcraft\w*\b/i,
+  /\b(build|barricade)\w*\b/i,
+  /\btam(e|es|ed|ing)\b/i,
+  /\b(plant|farm|grow|fish|hunt|cook)(s|ed|ing)?\b/i,
+  /\b(mine|mining|dig)(s|ging)?\b/i,
+];
+const VEHICLE_NOUNS = /\b(cars?|trucks?|vans?|bikes?|hover-?bikes?|motorcycles?|horses?|stagecoach(es)?|coaches|wagons?|haulers?|vehicles?|boats?)\b/i;
+/** The same for a city open world: a place to move through with vehicles to take, people who give work, the law after you. */
+const CITY_DOES: readonly RegExp[] = [
+  /\b(city|town|streets?|districts?|harbou?r|docks?)\b/i,
+  /\b(jobs|missions|errands|work|contracts) (from|for)\b/i,
+  /\b(police|cops?|sheriff|patrols?|posse|bounty|wanted)\b/i,
+  /\bbuy (back )?(the|my|a|an) (\w+ )?(stable|warehouse|garage|house|shop|bar|saloon|safehouse|hideout|business|property)\b/i,
+  /\b(gangs?|crews?|factions?|cartels?|mob|mafia|syndicate)\b/i,
+];
+const count = (res: readonly RegExp[], text: string) => res.filter((re) => re.test(text)).length;
+
+/**
+ * The open-world family a prompt describes in plain words without naming it, or nothing. Survival: three of the
+ * things a survival player does. City: vehicles to take (a verb and a vehicle) and two more city signs. Tested on
+ * the study rounds' prompts (axes.words.test.ts): every open-world prompt reads as one and no regional one does.
+ */
+export function openFamilyFromWords(prompt: string): "survival_sandbox" | "city_sandbox" | undefined {
+  if (count(SURVIVAL_DOES, prompt) >= 3) return "survival_sandbox";
+  const takesVehicles = /\b(steal|hijack|drive|driving|ride|riding|take any)\b/i.test(prompt) && VEHICLE_NOUNS.test(prompt);
+  if (takesVehicles && count(CITY_DOES, prompt) >= 2) return "city_sandbox";
+  return undefined;
+}
+
+/**
  * What the prompt itself settles, for when the intake model gave no answer (a timeout or an
  * error): without this every such prompt falls back to the same side-view platformer, and a
  * request for an open world silently becomes one. Only plain words are read; the model's own
- * reading is better and is used whenever it arrives.
+ * reading is better and is used whenever it arrives. An open world is read from its name ("open world",
+ * "sandbox", "free roam", a well-known sandbox) or from what the player does there (openFamilyFromWords):
+ * a described open world is a guess, so it is the default and not `known`, and the sheet asks.
  */
 export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
   const named = namedSandbox(prompt);
-  if (!OPEN_WORLD_WORDS.test(prompt) && !named) return read;
+  const asked = OPEN_WORLD_WORDS.test(prompt) || !!named;
+  const described = asked ? undefined : openFamilyFromWords(prompt);
+  if (!asked && !described) return read;
   const city = CITY_WORDS.test(prompt);
-  const genre = named ?? (city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure");
+  const genre = named ?? described ?? (city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure");
   const set: Partial<AxisChoice> = {};
   for (const [axis, value] of [["structure", "open_world"], ["genre", genre], ["view", "top"]] as const) {
     if (optionIds(axis).includes(value)) set[axis] = value;
   }
-  return { known: { ...read.known, ...set }, choice: { ...read.choice, ...set } };
+  return { known: asked ? { ...read.known, ...set } : read.known, choice: { ...read.choice, ...set } };
 }
 
 /** A view named in plain words. "Overhead" alone is not read: it is also an everyday word. */
@@ -298,6 +339,8 @@ export function questionsFromIntake(o: Partial<IntakeOut>, known: Partial<AxisCh
 export interface SheetOptions {
   cameras?: readonly string[];
   features?: readonly string[];
+  /** A from-words sheet (no model answer) with open worlds on: the genre question also offers the open-world kinds. */
+  offerOpen?: boolean;
 }
 
 /**
@@ -310,12 +353,13 @@ export interface SheetOptions {
 export function sheetFromIntake(o: Partial<IntakeOut>, known: Partial<AxisChoice>, choice: AxisChoice, opts: SheetOptions = {}): { questions: OnboardingQuestion[]; questionAxis: Record<string, SheetId> } {
   const tailored = questionsFromIntake(o, known, choice);
   const upFront = Object.values(tailored.questionAxis);
-  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features });
+  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features, ...(opts.offerOpen ? { offerOpen: true } : {}) });
   const questions: OnboardingQuestion[] = [];
   const questionAxis: Record<string, SheetId> = {};
   for (const s of sheet) {
     // Difficulty keeps the sheet's own wording: its options say which player the playtests stand for.
-    const mine = !s.advanced && s.id !== "difficulty" ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
+    // On a from-words sheet the genre question is the sheet's own too: it carries the other family's kinds.
+    const mine = !s.advanced && s.id !== "difficulty" && !(opts.offerOpen && s.id === "genre") ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
     questions.push(toQuestion(s, mine));
     questionAxis[s.id] = s.id;
   }
