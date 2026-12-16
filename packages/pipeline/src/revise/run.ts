@@ -54,6 +54,7 @@ import { editSections, type EditResult } from "./edit";
 import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
 import { requestLines, trueSuggestions } from "./answer";
+import { GUARD_UNPROVEN, guardLines, wantsGuard } from "./guard";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -517,6 +518,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   }
 
   /* ------------------------------------------------------ compile and prove */
+  // A request to lose when a guarded thing falls: every build has the defend stage and the rule (revise/guard.ts).
+  const guard = wantsGuard(base, input.prompt);
+  if (guard) {
+    sections = { ...sections, guard: true };
+    run.notes.push("revise: the request asks to lose when a guarded thing falls: every build defends a pylon and loses on its fall");
+  }
   let written: GameSpec;
   try {
     written = build(run, sections).spec;
@@ -537,10 +544,17 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   } catch (err) {
     if (!(err instanceof PipelineError)) throw err;
     run.log(`[revise] verification failed: ${err.message}`);
+    if (guard) return done({ outcome: "unproven", reason: GUARD_UNPROVEN, suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
     if (settled.codes.length) return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: [...ENGINE_SUGGEST] }, { ladder: "failed" });
     return done({ outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }
   debug.ladder = rr.ladder.path;
+  // The game as asked has the rule: when the ladder had to repair it (or cut the stage the rule hangs on), the test
+  // player could not prove it, and that is what the creator reads (issue #199; the bot's part is owed by stream G).
+  if (guard && (!["first", "code"].includes(rr.ladder.path) || !guardLines(base, rr.spec).length)) {
+    debug.playtest = rr.ladder.runs.slice(0, 4);
+    return done({ outcome: "unproven", reason: GUARD_UNPROVEN, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  }
   // The settles were for the stored game's own faults: a settled game the ladder had to repair is not published with
   // them (stream K saw a faction settle move traffic enough to stall a mission), and that never costs an edit.
   const ladderWorked = rr.ladder.steps.length > 0 || !["first", "code"].includes(rr.ladder.path);
@@ -649,7 +663,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const heldRebuilt = await confirmHeld(base, after, balance);
   if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
-  const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
+  const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...guardLines(base, after), ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
   if (!own.length || nothing(own)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
@@ -673,7 +687,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // In an open world the points of interest of a district (its beats) are placed by compile from the missions: a
   // mission added or changed moves them, and that is the request's own consequence, not a change to the places.
   const followsMissions = (o: { path: string }) => !!base.open && areas.includes("missions") && /^regions\{[^}]+\}\.beats(\[|\.|$)/.test(o.path);
-  const outside: { path: string; areas: RevisionArea[] }[] = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o) && !followsMissions(o));
+  const outside: { path: string; areas: RevisionArea[] }[] = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o) && !followsMissions(o) && !(guard && o.path === "meta.gen"));
   // A gate of the published game is never cut by an edit that did not ask for it, whatever areas the request touched
   // (a live edit, 2026-12-16: "add a merchant between rooms" was read as a change to places, the repair ladder then
   // opened the first room's gate, and "places" let it through). It counts as a change outside the request.
