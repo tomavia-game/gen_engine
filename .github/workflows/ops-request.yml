@@ -21,6 +21,8 @@ name: ops-request
 # which never publishes) to verify again on the current build and, when
 # proved, publish as their next version; "republishApply": true does it, otherwise it is a
 # dry run (packages/server/scripts/republish.ts; docs/OPERATIONS.md, "Republishing a game").
+# "republishSim": true with a list (never with "all") verifies and publishes those games at the
+# current simulation version, their numbers never made harder.
 on:
   push:
     branches: [v1, main]
@@ -52,7 +54,7 @@ jobs:
           fi
           echo "::notice title=Request::$(jq -r '.note // "no note"' infra/ops-request.json | head -c 200)"
           node infra/ops-plan.mjs "$RUNNER_TEMP/prev.json" infra/ops-request.json | tee "$RUNNER_TEMP/plan.txt"
-          grep -E '^(delete|drafts|only|expect|republish|republishApply|republishMark)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
+          grep -E '^(delete|drafts|only|expect|republish|republishApply|republishMark|republishSim)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
 
       - name: Delete the games newly listed
         if: steps.plan.outputs.delete != ''
@@ -122,6 +124,7 @@ jobs:
           IDS: ${{ steps.plan.outputs.republish }}
           APPLY: ${{ steps.plan.outputs.republishApply }}
           MARK: ${{ steps.plan.outputs.republishMark }}
+          SIM: ${{ steps.plan.outputs.republishSim }}
         run: |
           set -euo pipefail
           if ! [[ "$IDS" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$IDS"; exit 1; fi
@@ -130,4 +133,8 @@ jobs:
           ARGS=("$IDS")
           if [[ "$APPLY" == "true" ]]; then ARGS+=(--apply); fi
           if [[ "$MARK" == "true" && "$APPLY" != "true" ]]; then ARGS+=(--mark); fi
+          if [[ "$SIM" == "true" ]]; then
+            if [[ "$IDS" == "all" ]]; then echo "::error title=Republish::republishSim goes with named games only"; exit 1; fi
+            ARGS+=(--sim)
+          fi
           pnpm --filter @gen/server exec tsx scripts/republish.ts "${ARGS[@]}"

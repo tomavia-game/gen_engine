@@ -181,4 +181,24 @@ describe("republishGames", () => {
     expect(rows[0]).toMatchObject({ outcome: "skipped", note: expect.stringContaining("changed while it was being verified") });
     expect(await deps.storage.getGame("live000000000003")).toMatchObject({ version: 2, title: "Revised Meanwhile" });
   });
+
+  it("brings a named game to the current simulation version only when asked, and never in a check of all", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "live00000000000s", bundle: bundle(), reason: "created", create });
+    const asked: unknown[] = [];
+    const sim = { ...deps, pipeline: { ...deps.pipeline, reverify: async (x: GameBundle, _e: unknown, _p: unknown, o?: { sim?: "current" }) => {
+      asked.push(o);
+      const up = o?.sim === "current";
+      return { ok: true, bundle: { ...x, spec: up ? { ...x.spec, meta: { ...x.spec.meta, sim: 2 } } : x.spec }, notes: [], ...(up ? { simChanged: ["Bosses now hurt you only when they attack."] } : {}) };
+    } } };
+    // Without the option the game stays at its own version.
+    expect((await republishGames(sim, ["live00000000000s"], { apply: false }))[0]).toMatchObject({ outcome: "unchanged" });
+    expect(asked).toEqual([undefined]);
+    const row = (await republishGames(sim, ["live00000000000s"], { apply: true, sim: "current" }))[0]!;
+    expect(row).toMatchObject({ outcome: "republished", simChanged: ["Bosses now hurt you only when they attack."] });
+    expect(asked[1]).toEqual({ sim: "current" });
+    expect((await stored(deps, "games/live00000000000s/v2/bundle.json")).spec.meta.sim).toBe(2);
+    expect((await stored(deps, "games/live00000000000s/v1/bundle.json")).spec.meta.sim).toBeUndefined();
+    await expect(republishGames(sim, "all", { apply: false, sim: "current" })).rejects.toThrow(/never with "all"/);
+  });
 });
