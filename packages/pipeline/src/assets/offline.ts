@@ -36,10 +36,11 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
   // A named object (#60): a prop that is the thing its name says ("Lantern Pumpkin", "Apple Crate"), wherever the
   // library keeps it, when the renderers can draw it in the object's place. Otherwise the role art below.
   if (need.thing?.length) {
-    // A landmark is scenery of its place: only the place's own art set (or its biome's, when a theme swapped it).
+    // A landmark is scenery of its place: only the place's own art set, and when a theme swapped the set (a kitchen
+    // written as a dungeon, #231) only the swapped one: the kitchen's Proofing Stone is not the temple's offering stone.
     // An object is a thing, wherever the library keeps it (the farm's lantern pumpkin is in the autumn woods).
     const sight = need.key.startsWith("landmark:");
-    const things = pool.filter((a) => standsInFor(a, need) && (!sight || [need.artBiome, need.biome].some((b) => !!b && a.biomes.includes(b))));
+    const things = pool.filter((a) => standsInFor(a, need) && (!sight || (need.artBiome ? a.biomes.includes(need.artBiome) : !!need.biome && a.biomes.includes(need.biome))));
     if (things.length) {
       // The words of the name decide first ("Lantern Pumpkin": the pumpkin lantern, not a pumpkin vine with a
       // stem the look mentions), then the look and the place.
@@ -209,7 +210,9 @@ export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)
     && !(need.key.startsWith("boss:") && !!fig && fitsFigure(chosen.asset, fig))
     // An enemy that is the kind of thing its look names is a match even when the art does not carry the slot's first
     // archetype (a heavy thug for a bruiser who charges): how it moves is the sim's, and a sprite is not spent on it.
-    && !(need.key.startsWith("enemy:") && !!kind && fitsKind(chosen.asset, kind)));
+    && !(need.key.startsWith("enemy:") && !!kind && fitsKind(chosen.asset, kind))
+    // A vehicle the library has by the game's own name for it (a Stagecoach) is a match under whatever kind role it is filed (#238).
+    && !(need.key.startsWith("vehicle:") && !!kind?.named && fitsKind(chosen.asset, kind)));
   return { poor, ...(kindWrong ? { kindMismatch: kindWrong } : {}) };
 }
 

@@ -4,7 +4,7 @@ import { VirtualClock } from "../testing/fake";
 import { RefusalError, SchemaRejectedError } from "../util/retry";
 import { CostMeter } from "./cost";
 import { OpenAIProvider } from "./openai";
-import { createModels, errorClass, failureLine, timeProfile } from "./router";
+import { createModels, errorClass, errorReason, failureLine, timeProfile } from "./router";
 import type { JsonRequest } from "./types";
 
 const schema = S.obj({ title: S.str() }).json;
@@ -54,6 +54,24 @@ describe("failed model calls", () => {
     expect(failureLine({ provider: "openai", model: "gpt-image-2.6-sunburst", stage: "title_card", ms: 1234.6, err: new Error("x") })).toBe(
       "[models] call failed: provider=openai model=gpt-image-2.6-sunburst role=- stage=title_card ms=1235 error=error",
     );
+  });
+
+  it("carries the provider's status, error type and a scrubbed first line, never a key or quoted input (#242)", () => {
+    // The round C case: one small vision call judging a generated enemy failed, and the line said only "error=error".
+    const rate = Object.assign(new Error("Rate limit reached for requests"), { status: 429, error: { type: "rate_limit_error", code: "rate_limit_exceeded", message: "Rate limit reached for requests\nsecond line" } });
+    expect(failureLine({ provider: "anthropic", model: "small", role: "small", stage: "judge:enemy:ink_blot", ms: 812, err: rate })).toBe(
+      "[models] call failed: provider=anthropic model=small role=small stage=judge:enemy:ink_blot ms=812 error=HTTP 429 status=429 type=rate_limit_exceeded reason=\"Rate limit reached for requests\"",
+    );
+    // A provider that quotes the input back, with a key and a long token in its message: none of it reaches the log.
+    const leaky = Object.assign(new Error('Invalid value: "a paper fox with a red scarf, holding sk-abc123def456ghi789" for prompt; auth Bearer abcdefghijklmnop.qrstuv token QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo='), { status: 400, code: "invalid_request_error" });
+    const line = failureLine({ provider: "openai", model: "m", stage: "judge:x", ms: 1, err: leaky });
+    expect(line).toContain("status=400 type=invalid_request_error");
+    for (const secret of ["paper fox", "sk-abc123", "abcdefghijklmnop", "QUJDREVG"]) expect(line, secret).not.toContain(secret);
+    expect(errorReason(leaky).reason!.length).toBeLessThanOrEqual(120);
+    // A status on the response or the cause is found; an error with nothing to say adds nothing.
+    expect(errorReason(Object.assign(new Error("boom"), { response: { status: 503 } })).status).toBe(503);
+    expect(errorReason(undefined)).toEqual({});
+    expect(failureLine({ provider: "p", model: "m", stage: "s", ms: 0, err: {} })).toBe("[models] call failed: provider=p model=m role=- stage=s ms=0 error=error");
   });
 });
 
