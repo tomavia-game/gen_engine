@@ -19,7 +19,7 @@ import {
 } from "@gen/spec";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
-import { RUNS_DEFAULT, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
+import { RUNS_DEFAULT, SIM_DEFEND, SIM_VERSION, BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, gameVehicleWords, t5 } from "@gen/spec";
 import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
@@ -45,6 +45,7 @@ import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
 import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
+import { guardPylons } from "./guard";
 import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
@@ -1232,6 +1233,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
+  // Regional games: a defend game gets the defence it promised, and the fall of what it defends loses (#69).
+  // Only for a game that will be played by the defend rules (SIM_DEFEND): under the older rules the pylon has 40
+  // hit points and nothing comes for it while it is guarded, a defence the bots were never shown to win.
+  if (!ow && (a.sim ?? SIM_VERSION) >= SIM_DEFEND) guardPylons(spec as unknown as GameSpec, fix);
   // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.

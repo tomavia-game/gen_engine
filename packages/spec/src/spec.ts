@@ -898,6 +898,13 @@ export const SIM_DOOR_CLEAR = 4;
 export const SIM_BOSS_CALM = 3;
 /** The first simulation version in which the vehicle the guide's step points at takes the Interact press over a person standing nearer (#162). */
 export const SIM_STEP_VEHICLE = 3;
+/**
+ * The first simulation version with the defend rules of #69: a pylon a defend stage guards is as sturdy as its
+ * region's difficulty tier says (DEFEND_TARGET_HP), and wave and defend attackers head for a guarded target until
+ * the player is within their reach (sim logic/defend.ts siegeTarget). SIM_VERSION stays 2 until the lead's merge,
+ * so new games get this only once SIM_VERSION is 3.
+ */
+export const SIM_DEFEND = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

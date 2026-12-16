@@ -873,8 +873,11 @@ export class Bot {
       const tg = this.combat.target;
       this.log.push(`  dbg t=${(st.tick / 60).toFixed(0)} me=${me.x.toFixed(1)},${me.y.toFixed(1)} target=${target.area}:${target.x.toFixed(1)},${target.y.toFixed(1)} r=${target.r} foe=${tg ? `${tg.ref}@${tg.x.toFixed(1)},${tg.y.toFixed(1)} hp${tg.hp}` : "-"} nav=${this.nav?.lastNote ?? ""}`);
     }
+    // Defending a target (a defend stage's hold): fight only what comes near it, never chase across the room,
+    // or the attackers wear the target down while the bot is away (#69: the mid bot lost the pumpkin 7 s in).
+    const guard = this.guardRect(task);
     // Sealed into a room: the way on opens only when its enemies are dead.
-    const sealed = this.sealedIn();
+    const sealed = !guard && this.sealedIn();
     const clearing = sealed || (this.nav instanceof SideNav && this.nav.clearFirst >= st.tick);
     // Long without getting closer to this target: try another way to the same end.
     if (this.tick - this.progressT > 25 * 60 && this.tick - this.giveUpT > 25 * 60) {
@@ -889,8 +892,8 @@ export class Bot {
       boss: bossHere ? task.ref : undefined,
       huntRefs: task.kind === "hunt" ? task.refs : undefined,
       holdGround: false,
-      engageR: sealed ? 60 : clearing ? 7 : undefined,
-      within: sealed ? this.area.rooms.find((x) => x.id === st.roomId)?.rect : undefined,
+      engageR: guard ? GUARD_REACH * 2 : sealed ? 60 : clearing ? 7 : undefined,
+      within: guard ?? (sealed ? this.area.rooms.find((x) => x.id === st.roomId)?.rect : undefined),
     });
     // A noticed threat: test a few short dodges on the forward model and play the best.
     if (fight.threat > 0 && fight.residual > 0 && this.dodges < this.opts.maxDodges && st.tick >= this.nextDodge) {
@@ -976,6 +979,21 @@ export class Bot {
   }
 
   /** Is the player in a room whose own doors are shut by its seal? */
+  /**
+   * The ground a defend stage's hold guards: a square GUARD_REACH tiles round the live target. Regional games
+   * only (an open world's missions have their own defend runs, dynamic/open/).
+   */
+  private guardRect(task: Task): { x: number; y: number; w: number; h: number } | undefined {
+    if (this.spec.open || task.kind !== "hold" || !task.why.startsWith("defend ")) return undefined;
+    const st = this.sim.state;
+    if (st.areaId !== task.area) return undefined;
+    const ref = task.why.slice("defend ".length);
+    const t = st.entities.find((e) => e.kind === "object" && e.ref === ref && e.hp > 0);
+    const x = t?.x ?? task.x;
+    const y = t?.y ?? task.y;
+    return { x: x - GUARD_REACH, y: y - GUARD_REACH, w: 2 * GUARD_REACH, h: 2 * GUARD_REACH };
+  }
+
   private sealedIn(): boolean {
     const st = this.sim.state;
     if (!st.roomId) return false;
@@ -1124,6 +1142,8 @@ import { pushStep } from "./push";
 
 /** Cells within which a wave enemy is close enough to fight from where the bot holds. */
 const HOLD_REACH = 6;
+/** Cells round a defended target within which the bot fights what comes for it (inside the sim's DEFEND.threat). */
+const GUARD_REACH = 6;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
