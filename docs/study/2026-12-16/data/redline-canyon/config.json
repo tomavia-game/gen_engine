@@ -1,0 +1,30 @@
+{
+ "order": 7,
+ "round_a": false,
+ "slug": "redline-canyon",
+ "kind": "edge of the engine: a racing game with no weapons, open world, chase camera",
+ "prompt": "A street racing game with no weapons and no fighting. I am a new driver in a desert canyon town. Win five street races against rival drivers on different routes, earn money to buy faster cars between races, lose the highway patrol when they chase me for speeding, and win the Canyon Cup at the end.",
+ "answers": {
+  "camera": "chase",
+  "size": "L",
+  "difficulty": "standard",
+  "combat": "none",
+  "tone": "intense"
+ },
+ "controls": {
+  "preset": "arrows",
+  "gamepadPreset": "pad_swapped",
+  "rebind": {
+   "jump": "KeyW"
+  }
+ },
+ "revisions": [
+  "Make the rival drivers faster in the last two races.",
+  "Add a night race with headlights."
+ ],
+ "round": "c",
+ "round_b_config": "14-redline-canyon.json",
+ "changes": [
+  "Make every race at least a minute long, through several streets of the town, not one straight road."
+ ]
+}
