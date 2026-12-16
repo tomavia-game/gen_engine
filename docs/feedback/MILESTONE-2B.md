@@ -40,9 +40,10 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | The published games re-verified (numbers never higher) | `e28c6cea` | 8 of 8 pass; no boss number is higher than the published one. Three open-world bosses measure a little differently from the shipped tree's run, the effect of the step-back (Dorian Vance hp x0.62 where it was x0.59; Silas Crane stays at the published hp x0.68) |
 | Replay gate over every stored game | `e28c6cea` | against the shipped tree's table: 41 unchanged, 0 fixed, 0 broken, 0 missing. Round C's seven stored games are new lines: six pass, and the western open world fails with `playtest.open_mission_stuck`, which is issue #237 seen by the bot (table: `docs/feedback/replay/m2b-e28c6cea.tsv`) |
 | CI (the whole suite and every typecheck) | `11cd8092` (the simulation version, #135, the study's first batch) | green |
+| CI on the tree that ships | `62ce821a` | green (run of 06:19 UTC, 41 minutes) |
 | The published games replayed and re-verified on the tree with the streams' first wave | `80ef67d9` | replay: the same outcomes for all eight; re-verify: 8 of 8 pass, boss numbers and repairs identical to the run on `e28c6cea` |
 | The same and the replay gate on the tree with every stream's fixes | `62c00ad6` | replay gate against `m2b-e28c6cea.tsv`: 46 unchanged, 1 fixed (the western's finale, #237), 1 broken (the published roguelite: `inject.quest_stage`, `human.run_lost`). See "A fault caught before the release" |
-| All four gates on the tree that ships | `62ce821a` | running since 06:19 UTC |
+| Published replay, reverify, replay gate and acceptance on the tree that ships | `62ce821a` | published replay: the same outcomes for all eight as on the shipped tree (two mission times differ, both won). Reverify: 8 of 8, no boss number higher than published. Replay gate against `m2b-e28c6cea.tsv`: 47 unchanged, 1 fixed (the western's finale, #237), 0 broken, 0 missing (`docs/feedback/replay/m2b-62ce821a.tsv`). Open-world acceptance run: 2 of 2 (222 s) |
 
 ## Release order
 
