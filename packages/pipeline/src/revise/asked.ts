@@ -281,6 +281,9 @@ async function modelCheck(run: Run, request: string, parts: AskPart[], listed: s
       const reason = cleanReason(v.reason ?? "");
       // A part said not made without a reason is not said at all: the creator would read nothing they can use.
       if (v.verdict !== "done" && !reason) continue;
+      // A reason that speaks of the checker's own inputs ("the facts don't show", "the change list") is the checker
+      // not knowing, in words a creator cannot use: no verdict (round C's darker caves).
+      if (v.verdict !== "done" && /\bfacts?\b|\bchange list\b|\bnot shown\b|\bno evidence\b/i.test(reason)) continue;
       got.set(i, { verdict: v.verdict, reason });
     }
     return got;

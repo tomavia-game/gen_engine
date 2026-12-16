@@ -115,6 +115,12 @@ describe("Straw Sentinel: nine waves, with the Stag only in the last one (issue 
     expect(r.output.reason ?? "").not.toMatch(/no facts/);
   }, 240_000);
 
+  it("a verdict whose reason speaks of the checker's own inputs is no verdict", async () => {
+    const r = await stagRun({ ...stagEdits(), revise_check: () => ({ verdicts: [{ part: 2, verdict: "not_done", reason: "the facts don't show that the Stag moved" }] }) });
+    expect(r.output.outcome).toBe("published");
+    expect(r.output.changes.filter((l) => l.startsWith("Not done:"))).toEqual([]);
+  }, 240_000);
+
   it("ends unsupported and uncounted when no part of the request was made", async () => {
     const r = await stagRun({ ...stagEdits({ waves: false }), ...stagNotDone });
     expect(r.output.outcome).toBe("unsupported");
