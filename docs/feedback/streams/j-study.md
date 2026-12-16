@@ -284,3 +284,7 @@ A finding that is not on the game's play seed is said as "on two other worlds of
 - Heat Run v2 wreck proof for stream B on the live site: a car, by day and at night; the blast frame and three more from the destruct event, +1.5 s, +30 s, one frame each at dented, smoking and burning; the settling pair: the husk within 5 s of the blast in the chase camera by day beside the car just before it. Harness change in progress (blast hold from the event tap, car target, day/night).
 - The edit reruns (`docs/study/2026-12-14-b/EDIT-RERUNS.md`), round C's eight games, the replay of every stored game.
 - The boss table with the rule on after stream G's balancer commit (a second table, re-balanced boss).
+
+### Round C edit tally (16 Dec 07:31 UTC)
+
+11 requests so far on round C's games: 4 published (paper-fox v2 and v3, dry-gulch v2, sunken-library v2), 7 not (dry-gulch "posse gives up sooner" and oasis-keepers "sandstorms" unsupported; kitchen-titans "a fourth boss" unproven; tide-knight "a shop" unsupported for a seller name (#264) and "darker caves" unproven (#265); redline-canyon both refused for the Patrol Spotters line (#263)). None of the 7 counted against the creator's three; the four held ones cost $0.22 to $0.86 each (#266). Of the 4 published, 3 changed what was not asked (#255 to #257).
