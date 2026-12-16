@@ -1,0 +1,260 @@
+{
+ "job": "fb_travel_icons",
+ "group": "fb_travel_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_horseshoe_token",
+   "kind": "item",
+   "name": "Horseshoe Token",
+   "tags": [
+    "horseshoe",
+    "token",
+    "item",
+    "icon",
+    "key",
+    "mount",
+    "vehicle",
+    "horse",
+    "red",
+    "worn",
+    "steel",
+    "hung",
+    "loop",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A worn steel horseshoe hung on a loop of red braided cord, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_horseshoe_token.webp",
+   "w": 112,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 112,
+      "h": 192,
+      "px": 56,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.55,
+   "colors": [
+    "#190803",
+    "#857a76",
+    "#a79589",
+    "#871816",
+    "#563827"
+   ],
+   "roles": [
+    "key",
+    "item",
+    "mount",
+    "vehicle",
+    "horse",
+    "horseshoe"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_travel_icons#0",
+    "batch": "fb_travel_items"
+   }
+  },
+  {
+   "id": "itm_wagon_wheel_token",
+   "kind": "item",
+   "name": "Wagon Wheel Token",
+   "tags": [
+    "wagon",
+    "wheel",
+    "token",
+    "item",
+    "icon",
+    "key",
+    "cart",
+    "vehicle",
+    "wooden",
+    "spoked",
+    "iron",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small wooden spoked wagon wheel with an iron rim, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_wagon_wheel_token.webp",
+   "w": 167,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.61,
+   "colors": [
+    "#1a0902",
+    "#665b56",
+    "#a6663a",
+    "#774627",
+    "#492815"
+   ],
+   "roles": [
+    "key",
+    "item",
+    "cart",
+    "vehicle",
+    "wagon",
+    "wheel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_travel_icons#0",
+    "batch": "fb_travel_items"
+   }
+  },
+  {
+   "id": "itm_ships_wheel_token",
+   "kind": "item",
+   "name": "Ship'S Wheel Token",
+   "tags": [
+    "ships",
+    "wheel",
+    "token",
+    "item",
+    "icon",
+    "key",
+    "boat",
+    "vehicle",
+    "ship",
+    "helm",
+    "brass",
+    "wooden",
+    "steering",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small wooden ship's steering wheel with brass caps on its spokes, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_ships_wheel_token.webp",
+   "w": 179,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 179,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.883,
+   "colors": [
+    "#ab6435",
+    "#683518",
+    "#1a0701",
+    "#884924",
+    "#c88756"
+   ],
+   "roles": [
+    "key",
+    "item",
+    "boat",
+    "vehicle",
+    "ship",
+    "helm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_travel_icons#0",
+    "batch": "fb_travel_items"
+   }
+  },
+  {
+   "id": "itm_hover_key_card",
+   "kind": "item",
+   "name": "Hover Key Card",
+   "tags": [
+    "hover",
+    "key",
+    "card",
+    "item",
+    "icon",
+    "vehicle",
+    "future",
+    "teal",
+    "cyan",
+    "glowing",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A teal key card with a glowing cyan chevron and a metal clip, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_hover_key_card.webp",
+   "w": 135,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 135,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 180,
+   "hueShare": 0.668,
+   "colors": [
+    "#167776",
+    "#165a5a",
+    "#180c05",
+    "#474847",
+    "#aafafb"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#b0f0ff"
+   },
+   "roles": [
+    "key",
+    "item",
+    "hover",
+    "vehicle",
+    "card",
+    "future"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_travel_icons#0",
+    "batch": "fb_travel_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-16T11:24:58.033Z"
+}

@@ -15,7 +15,7 @@
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
 import { SETTINGS, onStation, settingOf } from "./setting";
-import { STATION_STREETS, type SlotNeed } from "./slots";
+import { ARID_FROM, STATION_STREETS, aridWorld, type SlotNeed } from "./slots";
 import { isThrown } from "./shots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -132,6 +132,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const themed = setting && setting !== "modern" ? setting : undefined;
   const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
   const station = onStation(spec);
+  const arid = !station && aridWorld(spec);
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -152,6 +153,12 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // Where nothing has an engine (a frontier or a medieval world) a wrecked coach or wagon is a broken cart, not a burnt truck.
   const horseDrawn = setting === "frontier" || setting === "medieval";
   for (const c of classes) out.push(need({ key: wreckSlot(c), kind: "vehicle", text: `burnt ${c} wreck`, world: false, steps: [...(horseDrawn ? [{ roles: ["wreck", "cart"] }] : []), { roles: ["wreck", c] }, { roles: ["wreck"] }] }));
+  // The kinds with a wreck of their own shape (#173: a burning hover-bike was a burnt four-wheeled car). The
+  // renderers look these keys up before the size class's (runtime wreckPlan.ts, wreck2d.ts); nothing is asked when
+  // the library has no such wreck.
+  for (const k of ["hover", "boat", "cart"] as const) {
+    if (vehicles.some((v) => v.kind === k)) out.push(need({ key: slot.vehicle(`_wreck_${k}`), kind: "vehicle", text: `burnt ${k} wreck`, world: false, steps: [{ roles: ["wreck", k] }] }));
+  }
 
   for (const p of peds) {
     const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;
@@ -249,6 +256,8 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       const steps: PoolStep[] = [
         // Aboard a station the streets are decks (#146): the station kit before the district's own bricks and cobbles.
         ...(station && STATION_STREETS.includes(r.biome) ? [{ roles: [part], biome: "space_station" }] : []),
+        // A desert town's streets are sand and adobe, not cobbles and red brick (round C, Canyon Heat). The downtown strip keeps its own.
+        ...(arid && ARID_FROM.includes(r.biome) ? [{ roles: [part], biome: "desert" }] : []),
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
@@ -338,6 +347,11 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
         const prefer = kind === "armor" ? ["armor", `tier${Math.max(1, Math.min(5, i.n))}`] : [kind];
         return { ...n, prefer, steps: [{ roles: ["item", kind] }, { roles: ["item"] }] } as OpenNeed;
       }
+      // A vehicle to buy or find shows a token of its kind: a horse is not a set of car keys (round C, the Swift Mustang).
+      if (kind === "vehicle") {
+        const v = (spec.vehicles ?? []).find((x) => x.id === i.ref);
+        if (v && ["mount", "cart", "boat", "hover"].includes(v.kind)) return { ...n, prefer: ["key", v.kind], steps: [{ roles: ["item", "vehicle", v.kind] }, { roles: ["item", "vehicle"] }, { roles: ["item"] }] } as OpenNeed;
+      }
       if (kind === "weapon") {
         const w = weapons.get(i.ref);
         // A gun to pick up or buy shows the gun: the item icons hold ammunition for guns, not the guns themselves.
@@ -349,7 +363,12 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       }
       return n;
     }
-    if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast] };
+    // People of the game's setting, and not of another one: a modern race town's rival drivers are not a trapper and
+    // a ranch hand because the town stands in a desert (round C, Canyon Heat). `avoid` only ranks such art down.
+    // The present day stands in for the future where the library has no future art (a station's doctor is the modern
+    // doctor before a fantasy scribe), so a science-fiction game does not rank modern people down.
+    const others = setting ? SETTINGS.filter((x) => x !== setting && x !== cast && !(setting === "scifi" && x === "modern")) : [];
+    if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast], ...(others.length ? { avoid: others } : {}) } as OpenNeed;
     return n;
   });
 }

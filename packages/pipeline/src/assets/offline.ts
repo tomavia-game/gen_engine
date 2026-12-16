@@ -16,7 +16,7 @@ import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type Slo
 import { SETTINGS, eraOf, presentDay } from "./setting";
 import { namesThing } from "./shots";
 import { assetFigure, figureOf, fitsFigure, isCastSlot } from "./figure";
-import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, styleOf, type Kind } from "./kind";
+import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, styleOf, unnamedSight, unnamedThing, type Kind } from "./kind";
 
 export interface Candidate {
   asset: Asset;
@@ -157,6 +157,16 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     if (home && asset.biomes.includes(home)) bonus += 1;
     // A period game (#89): plainly present-day art loses to anything that fits about as well, and period art wins.
     if (need.era === "period") bonus += presentDay(asset) ? -ERA_PENALTY : asset.roles.includes("period") ? 2 : 0;
+    // The hero of the game's own subject (#176): a word of the title or tagline and a word of the art's name or tags
+    // that share their first six letters ("library" and "librarian", "archivists" and "archive").
+    if (need.theme?.length) {
+      const own = [...asset.name.toLowerCase().split(/[^a-z]+/), ...asset.tags].filter((t) => t.length >= 6);
+      const hits = need.theme.filter((w) => own.some((t) => t.slice(0, 6) === w.slice(0, 6))).length;
+      bonus += Math.min(2, hits) * 2;
+    }
+    // An entity of an open world with a setting: art made for another setting ranks down (open.ts refineForOpenWorld).
+    const elsewhere = (need as OpenNeed).avoid;
+    if (elsewhere?.length && !(need as OpenNeed).steps && asset.roles.some((r) => elsewhere.includes(r))) bonus -= 4;
     return { asset, text, score: text + bonus };
   });
   return out.sort((a, b) => b.score - a.score || a.asset.id.localeCompare(b.asset.id)).slice(0, k);
@@ -201,9 +211,15 @@ function sameKind(need: SlotNeed, c: Candidate, best: Candidate, kind: Kind | un
 export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)): { poor: boolean; kindMismatch?: string } {
   // Not the kind: another body (species, sex, vehicle role), or, except for vehicles, outside the look's group
   // (a crate drawn by a loaf). A vehicle of the right kind role is not a wrong kind for its look's noun alone.
-  const kindWrong = kind && !fitsKind(chosen.asset, kind) && (!hasBody(chosen.asset, kind) || kind.groupFlags) ? mismatchReason(chosen.asset, kind) : undefined;
+  const kindWrong = (kind && !fitsKind(chosen.asset, kind) && (!hasBody(chosen.asset, kind) || kind.groupFlags) ? mismatchReason(chosen.asset, kind) : undefined)
+    // A thing the kinds do not know (a stapler, a shredder) or a named sight (a whale), drawn by art that is not it.
+    ?? (!kind || (!kind.figure?.species && !kind.groups.length) ? unnamedThing(need, chosen.asset) : undefined)
+    ?? unnamedSight(need, chosen.asset);
   const fig = kind?.figure;
-  const poor = !!kindWrong || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
+  // A world slot whose place draws another set by its theme (a kitchen written as a dungeon, desert dunes as ruins)
+  // is matched by the set, not by the biome's word in its text.
+  const themed = need.world && !!need.artBiome && chosen.asset.biomes.includes(need.artBiome);
+  const poor = !!kindWrong || (chosen.text < POOR_TEXT_SCORE && !themed) || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
     // A hero drawn for the look serves a named character as well as an NPC sheet does.
     && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
     // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
@@ -308,6 +324,12 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       const top = cands[0]!;
       const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5));
       if (alike.length) cands = [...alike, ...cands.filter((c) => !alike.includes(c))].slice(0, Math.max(cands.length, 4));
+    }
+    // A named sight: the candidate that is the thing its name says comes first when one stands in the pool
+    // ("Old Wreck": the shipwreck before a sunken arch that only shares "sunken").
+    if (need.key.startsWith("landmark:") && need.thing?.length && unnamedSight(need, cands[0]!.asset)) {
+      const named = cands.find((c) => !unnamedSight(need, c.asset) && c.score >= cands[0]!.score * 0.5);
+      if (named) cands = [named, ...cands.filter((c) => c !== named)];
     }
     let chosen = cands[0]!;
     let hue = 0;
