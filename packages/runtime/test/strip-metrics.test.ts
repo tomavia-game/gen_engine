@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastIn, lumaQuantileDiff, ringAround } from "../scripts/strip-metrics.mjs";
+import { contrastIn, diffInside, edgeBands, edgeContrast, lumaQuantileDiff, ringAround, solidShape } from "../scripts/strip-metrics.mjs";
 
 const img = (w: number, h: number, f: (x: number, y: number) => number) => {
   const data = new Uint8Array(w * h * 4);
@@ -37,5 +37,36 @@ describe("strip metrics", () => {
     expect(d.mean).toBeCloseTo(12, 0);
     expect(d.p90).toBeCloseTo(60, 0);
     expect(lumaQuantileDiff(bg, bg, new Uint8Array(100))).toEqual({ mean: 0, p90: 0 });
+  });
+});
+
+describe("outline metrics (husk at rest)", () => {
+  it("keeps the largest part of a mask and fills its holes", () => {
+    const w = 20;
+    const m = square(w, 4, 14);
+    m[8 * w + 8] = 0; // a hole
+    m[1 * w + 18] = 1; // a speck
+    const s = solidShape(m, w, w);
+    expect(s[8 * w + 8]).toBe(1);
+    expect(s[1 * w + 18]).toBe(0);
+    expect(s.reduce((t, v) => t + v, 0)).toBe(100);
+  });
+  it("measures contrast across the outline in 2 px bands", () => {
+    const w = 30;
+    const m = square(w, 10, 20);
+    const im = img(w, w, (x, y) => (m[y * w + x] ? (x < 12 || x >= 18 || y < 12 || y >= 18 ? 200 : 40) : 50));
+    const e = edgeContrast(im, m, w, w, 2);
+    expect(e.inside).toBeCloseTo(200, 0);
+    expect(e.outside).toBeCloseTo(50, 0);
+    expect(e.contrast).toBeCloseTo(150, 0);
+    const { inside, outside } = edgeBands(m, w, w, 2);
+    expect(inside.reduce((t, v) => t + v, 0)).toBe(100 - 36);
+    expect(outside.reduce((t, v) => t + v, 0)).toBe(14 * 14 - 100);
+  });
+  it("differs two images inside a mask only", () => {
+    const w = 10;
+    const m = square(w, 2, 4);
+    const a = img(w, w, () => 100), b = img(w, w, (x, y) => (m[y * w + x] ? 130 : 0));
+    expect(diffInside(a, b, m)).toEqual({ luma: 30, rgb: 90, px: 4 });
   });
 });
