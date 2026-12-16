@@ -44,6 +44,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
@@ -710,6 +711,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const lastBossAt = r.beats.map((b) => b.beat).lastIndexOf("boss");
     r.beats = r.beats.filter((b, i) => b.beat !== "boss" || i === lastBossAt);
   }
+  // A side arena with a boss has one boss: no other fight beat before its waves or boss beat (round C #229).
+  if (!oc) oneBossPerArena(regions, fix);
 
   // NPCs appear in their region's beats.
   for (const npc of npcs) {
