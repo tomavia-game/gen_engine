@@ -889,8 +889,6 @@ export const SIM_DOOR_CLEAR = 3;
 export const SIM_BOSS_CALM = 3;
 /** The first simulation version in which the vehicle the guide's step points at takes the Interact press over a person standing nearer (#162). */
 export const SIM_STEP_VEHICLE = 3;
-/** The first simulation version in which a regional top-view player steps back from the person they talk to, as open worlds do (#139). */
-export const SIM_TALK_SPACE = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

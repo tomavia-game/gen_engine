@@ -4,7 +4,7 @@
  * steps back to that distance while the conversation is open, never into a wall, and walking is untouched.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { SIM_TALK_SPACE, Tile, TOP } from "@gen/spec";
+import { Tile, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import { Game } from "../game";
 import { startDialogue } from "../logic/dialogue";
@@ -55,15 +55,6 @@ function talkAt(g: Game, npc: Entity, gap: number): void {
 }
 
 describe("regional top view", () => {
-  it("#139, simulation version 3: a regional game steps back as open worlds do; a stored one stays as it was", () => {
-    for (const sim of [undefined, 2, SIM_TALK_SPACE]) {
-      const { g, npc } = regional();
-      if (sim !== undefined) g.spec.meta.sim = sim;
-      talkAt(g, npc, 0.2);
-      if (sim === SIM_TALK_SPACE) expect(dist(g, npc)).toBeGreaterThan(TOP.npcSpaceOpen - 0.01);
-      else expect(dist(g, npc)).toBeCloseTo(0.2, 5);
-    }
-  });
 
   it("off by default: the player stays where they stood, inside the NPC, as before", () => {
     expect(TOP.npcSpace).toBe(0);
