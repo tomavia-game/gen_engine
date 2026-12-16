@@ -50,21 +50,24 @@ export function lumaQuantileDiff(img, bg, region) {
 
 /**
  * A shape mask cleaned to one solid body: its largest 8-connected part, with the holes inside it filled (a
- * husk's pixels that happen to match the ground behind them would otherwise count as outline).
+ * husk's pixels that happen to match the ground behind them would otherwise count as outline). With `seed`
+ * ({ x, y } in the mask's pixels): the part nearest that point instead, so another vehicle driving into the box
+ * (a passing van beside the husk) is not taken for it.
  */
-export function solidShape(mask, w, h) {
+export function solidShape(mask, w, h, seed = null) {
   const lab = new Int32Array(mask.length).fill(-1);
-  let best = -1, bestN = 0, n = 0;
+  let best = -1, bestN = 0, bestD = Infinity, n = 0;
   const stack = [];
   for (let p = 0; p < mask.length; p++) {
     if (!mask[p] || lab[p] >= 0) continue;
-    let c = 0;
+    let c = 0, dmin = Infinity;
     lab[p] = n;
     stack.push(p);
     while (stack.length) {
       const q = stack.pop();
       c++;
       const x = q % w, y = (q - x) / w;
+      if (seed) dmin = Math.min(dmin, (x - seed.x) ** 2 + (y - seed.y) ** 2);
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
           const X = x + dx, Y = y + dy;
@@ -73,7 +76,7 @@ export function solidShape(mask, w, h) {
           if (mask[r] && lab[r] < 0) (lab[r] = n), stack.push(r);
         }
     }
-    if (c > bestN) (bestN = c), (best = n);
+    if (seed ? dmin < bestD || (dmin === bestD && c > bestN) : c > bestN) (bestN = c), (bestD = dmin), (best = n);
     n++;
   }
   const out = new Uint8Array(mask.length);

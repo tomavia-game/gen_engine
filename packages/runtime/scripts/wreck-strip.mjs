@@ -289,8 +289,10 @@ try {
         const box = clampBox(sNow.x - half * 1.6, sNow.y - half * 2.6, tile.w, tile.h);
         const Cb = (im) => crop(im, box);
         const bodyNow = await E(() => window.__strip.body());
-        const mask = solidShape(diffMask(Cb(bodyNow.with), Cb(bodyNow.without), 12), box.w, box.h);
-        const wholeMask = solidShape(diffMask(Cb(pairWhole.with), Cb(pairWhole.without), 12), box.w, box.h);
+        // The part nearest where the sim has the husk (another vehicle may stand in the box by then); the whole car's
+        // nearest where it was spawned.
+        const mask = solidShape(diffMask(Cb(bodyNow.with), Cb(bodyNow.without), 12), box.w, box.h, { x: sNow.x - box.x, y: sNow.y - box.y });
+        const wholeMask = solidShape(diffMask(Cb(pairWhole.with), Cb(pairWhole.without), 12), box.w, box.h, { x: s.x - box.x, y: s.y - box.y });
         const edge = edgeContrast(Cb(F.husk30[0]), mask, box.w, box.h, 2), edge2 = edgeContrast(Cb(F.husk30[1]), mask, box.w, box.h, 2);
         const edgeNoise = Math.abs(edge.contrast - edge2.contrast);
         const edgeWhole = edgeContrast(Cb(F.whole[0]), wholeMask, box.w, box.h, 2);
