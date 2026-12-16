@@ -32,7 +32,7 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | Open-world acceptance run | the worker's tree | 2 of 2 |
 | The eight published games replayed | `e28c6cea` | identical to the shipped tree: the same outcomes and the same 13 condition lines |
 | The published games re-verified (numbers never higher) | `e28c6cea` | 8 of 8 pass; no boss number is higher than the published one. Three open-world bosses measure a little differently from the shipped tree's run, the effect of the step-back (Dorian Vance hp x0.62 where it was x0.59; Silas Crane stays at the published hp x0.68) |
-| Replay gate over every stored game | `e28c6cea` | pending |
+| Replay gate over every stored game | `e28c6cea` | against the shipped tree's table: 41 unchanged, 0 fixed, 0 broken, 0 missing. Round C's seven stored games are new lines: six pass, and the western open world fails with `playtest.open_mission_stuck`, which is issue #237 seen by the bot (table: `docs/feedback/replay/m2b-e28c6cea.tsv`) |
 | CI (the whole suite and every typecheck) | the integration head | pending |
 
 ## Release order
