@@ -68,7 +68,7 @@ const GENRE_LABELS: Record<GenreId, [string, string]> = {
   run_and_gun: ["Blast your way forward", "Non-stop shooting through stages that end in huge bosses."],
   top_down_adventure: ["Classic adventure", "A village, the wilds beyond and a dungeon with a monster at the bottom."],
   dungeon_crawler: ["Dungeon delve", "Locked doors, keys, traps and treasure, deeper and deeper."],
-  roguelite_chambers: ["One more run", "Fight room to room, pick a power-up after each; dying starts a fresh run."],
+  roguelite_chambers: ["One more run", "Fight room to room, pick a power-up when you level up; dying starts a fresh run."],
   survivor_arena: ["Survive the horde", "Your weapons fire on their own; level up and outlast waves of enemies."],
   twin_stick_shooter: ["Aim and shoot", "Move one way, shoot another, and dodge through bullet patterns."],
   boss_rush: ["Boss after boss", "Nothing but big, handcrafted boss fights, one after another."],
