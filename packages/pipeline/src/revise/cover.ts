@@ -39,6 +39,8 @@ export interface Change {
   types?: string[];
   /** Ids of things the revision added or removed that this path refers to (a way to a new place). */
   refs?: string[];
+  /** For a `field:` kind, the path's field names under the thing (`["beats", "kind"]`): said in a creator's words (FIELD_WORDS). */
+  field?: string[];
 }
 
 const isObj = (x: unknown): x is Rec => !!x && typeof x === "object" && !Array.isArray(x);
@@ -145,7 +147,7 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
       if (/^\.boss$/.test(rest)) return base(thing, "boss");
     }
     if (isText && areasOfPath(d.path) !== "any" && (areasOfPath(d.path) as string[]).includes("text")) return base(thing, "text");
-    return base(thing, `field:${field(rest)}`, dir ? { dir } : {});
+    return base(thing, `field:${field(rest)}`, { ...(dir ? { dir } : {}), field: fieldParts(rest) });
   }
   // Paths outside the tables.
   const head = d.path.split(/[.[]/)[0]!;
@@ -160,7 +162,13 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
   if (head === "player" && /\.look/.test(d.path)) return base(thing, "look");
   if (isText && (areasOfPath(d.path) as string[]).includes("text")) return base(thing, "text");
   if (/\.look(\.|$)|^look\./.test(d.path)) return base(thing, "look");
-  return base(thing, `field:${field(d.path.replace(/^[a-z]+\.?/i, "") || head)}`, dir ? { dir } : {});
+  const rest = d.path.replace(/^[a-z]+\.?/i, "") || head;
+  return base(thing, `field:${field(rest)}`, { ...(dir ? { dir } : {}), field: fieldParts(rest) });
+}
+
+/** The field names of a path under its thing, without indexes and ids: `.beats[3].kind` -> ["beats", "kind"]. */
+function fieldParts(rest: string): string[] {
+  return rest.replace(/\[\d+\]|\{[^}]+\}/g, "").split(".").filter(Boolean);
 }
 
 /** A field path in words: `.mission.reward` -> "reward", `.waves.count` -> "waves count". */
@@ -369,7 +377,7 @@ function phrases(cs: Change[]): string[] {
     else if (kind === "ways") out.push("ways in and out changed");
     else if (kind === "waves") out.push(d === "up" ? "more waves" : d === "down" ? "fewer waves" : "waves changed");
     else if (kind === "enemies") out.push("enemies there changed");
-    else if (kind === "landmarks") out.push("landmarks changed");
+    else if (kind === "landmarks") out.push("the named spots there changed");
     else if (kind === "layout") out.push("layout changed");
     else if (kind === "boss") out.push("a different boss waits there");
     else if (kind === "shop") out.push("what is sold changed");
@@ -383,10 +391,64 @@ function phrases(cs: Change[]): string[] {
     else if (kind === "timer") out.push(d === "up" ? "less time" : d === "down" ? "more time" : "its timer changed");
     else if (kind === "wave-count") out.push(d === "up" ? "more waves" : d === "down" ? "fewer waves" : "a different number of waves");
     else if (kind === "time-limit") out.push(d === "up" ? "more time to finish" : d === "down" ? "less time to finish" : "the time limit changed");
-    else if (kind.startsWith("field:")) out.push(`${kind.slice(6)} ${dirWord(d)}`);
-    else out.push("changed");
+    else if (kind.startsWith("field:")) {
+      const words = plainField(xs[0]!.field ?? []);
+      out.push(words ? `${words} ${dirWord(d)}` : `${UNKNOWN_FIELD} changed`);
+    } else out.push("changed");
   }
-  return out;
+  return [...new Set(out)];
+}
+
+/**
+ * The engine's field names in a creator's words, for the generic line ("Juniper Heights: what you find there
+ * changed.", never "beats changed"). Keyed by the field as the spec names it (the first field under the thing is
+ * tried first, then the last); a field with no entry is said as UNKNOWN_FIELD, never by its raw name. Each entry is
+ * a noun phrase that reads before "higher", "lower" or "changed". Other streams adding a spec field add its words here.
+ */
+export const FIELD_WORDS: Readonly<Record<string, string>> = {
+  // Places.
+  beats: "what you find there", connections: "the ways in and out", landmarks: "the named spots there", waves: "its waves",
+  biome: "its setting", layout: "its layout", size: "its size", lighting: "its lighting", weather: "its weather", district: "the district it is in",
+  difficulty: "difficulty", enemies: "who fights there", boss: "the boss there", palette: "its colours", intro: "its opening lines",
+  // Fighters.
+  toughness: "toughness", speed: "speed", power: "how hard it hits", aggression: "how readily it attacks", element: "its element",
+  flying: "whether it flies", minion: "the helpers it calls", behavior: "how it behaves", archetype: "how it fights", movement: "how it moves",
+  phases: "how the fight unfolds", attacks: "its attacks", untilHpPct: "when the fight changes", drops: "what it drops", faction: "the side it is on",
+  look: "how it looks", hp: "health", damage: "damage", bite: "how hard it bites", night: "when it comes out", abundance: "how many there are",
+  // Items, weapons, upgrades.
+  kind: "what kind it is", ref: "what it gives", n: "amount", range: "its reach", knockback: "how far it knocks back", count: "how many shots it fires",
+  spread: "how wide it fires", pierce: "whether shots go through", bounce: "whether shots bounce", homing: "whether shots follow their target",
+  arc: "whether shots arc", ammo: "its ammunition", mag: "shots before reloading", stat: "what it improves", amount: "how much it gives",
+  maxStacks: "how many times you can take it", price: "its price", desc: "its description",
+  // People and the world's groups.
+  role: "their role", bible: "their background", dialogue: "what they say", region: "where they are", at: "where it is", barks: "what they call out",
+  shop: "what is sold", lines: "what they say", nerve: "how easily they scare", members: "its members", turf: "where it holds ground",
+  attitude: "how it treats you", ranks: "its ranks", rivals: "its rivals", color: "its colour", vehicles: "its vehicles",
+  // Quests, missions and jobs.
+  stages: "its steps", objective: "what a step asks", rewards: "what it gives you", reward: "what it pays", next: "what comes after it",
+  main: "whether it is the main story", auto: "whether it starts by itself", mission: "the mission", target: "its target", pay: "what it pays",
+  timer: "its time limit", vehicle: "its vehicle", item: "the item it needs", income: "what it earns", safehouse: "whether you can rest there",
+  // Vehicles, blocks, creatures.
+  handling: "how it handles", seats: "its seats", weapon: "its weapon", siren: "its siren", traffic: "how often it is on the roads",
+  regions: "where it appears", tool: "the tool it needs", tier: "how strong a tool it needs", hardness: "how hard it is to break",
+  solid: "whether you can walk through it", light: "the light it gives", grow: "how it grows", food: "the food it gives", gives: "what it gives",
+  // The hero, the world and the game.
+  jump: "jumping", aim: "aiming", abilities: "abilities", primary: "the main weapon", secondary: "the second weapon", special: "the special move",
+  items: "the starting items", currency: "money", xp: "experience", draft: "the upgrade choices", hints: "the hints", recipes: "the recipes",
+  clock: "the day and night clock", wanted: "the wanted level", arsenal: "the weapons on offer", startVehicle: "the starting vehicle",
+  deathCost: "what dying costs", map: "the map", explore: "places to explore", life: "the people in the streets", story: "the story",
+  needs: "hunger and needs", districts: "the districts", places: "the named places", home: "home", family: "the kind of world",
+  camera: "the camera", view: "the view", minutes: "how long it plays", tone: "the tone", themes: "the themes", controls: "the controls",
+  death: "what happens when you fall", timeLimit: "the time limit", danger: "how dangerous it is",
+};
+
+/** What a field with no entry in FIELD_WORDS is called. */
+export const UNKNOWN_FIELD = "something about it";
+
+/** A field path's words: its first field's entry, else its last's; "" when neither has one. */
+export function plainField(parts: readonly string[]): string {
+  for (const p of [parts[0], parts[parts.length - 1]]) if (p && Object.hasOwn(FIELD_WORDS, p)) return FIELD_WORDS[p]!;
+  return "";
 }
 
 /**
