@@ -30,11 +30,16 @@ A published game can now fail the plain check on `open.race_not_raced` while the
 | Tests of what the merges touch | `bf088dee` | verify human and balance 27 files, 204 tests; evals and the site's evals code 24 files, 191 tests; the racing fixes 39 files, 440 tests: all pass |
 | The evals browser flow on a local site | `890898ec` | 26 steps pass |
 | The racing game's bundle through the republish check | `bf088dee` | passes after one line of text is rewritten; four seconds to spare on its tightest timer |
-| Published replay, reverify, replay gate | `bf088dee` | running since 07:46 UTC |
+| Published replay | `bf088dee` | the same outcomes for all eight older games as on the 2b tree; in The Drowned Archive two playtests finish sooner (253 s to 208 s, 447 s to 398 s), the effect of #260 easing the rooms of a boss's region |
+| Reverify of the eight older published games | `bf088dee` | 8 of 8; every boss and balance line identical to the 2b run |
+| Replay gate against `m2b-62ce821a.tsv` | `bf088dee` | 46 unchanged, 0 fixed, 1 broken, 0 missing, 1 changed (`docs/feedback/replay/m3-bf088dee.tsv`). Broken: the racing game on `open.race_not_raced`, the static check #248 asks to fail on that bundle; no playtest is lost and the republish check repairs the words. Changed: a stored frontier game that already failed gains `playtest.open_race_short` |
+| CI (the whole suite and every typecheck) | `bf088dee` | green |
 | Open-world acceptance run | the tree that ships | to run |
-| CI | the tree that ships | to run |
+| CI | the tree that ships | to run again if code changes after `bf088dee` |
 
 ## Waiting for
+
+Stream K: a rung in the open-world ladder for `playtest.open_race_short`. The code is an error and nothing answers it yet, so a new game with such a race would end as a job that cannot be proved. If that is not small, the check ships as a warning.
 
 Stream E's fix for what the edits on the 2b build showed (`docs/feedback/MILESTONE-2B.md`, "Edits on the live build"): an edit that rebuilds a game on a newer build must be judged only on what it changed. Until then the racing game cannot take a content edit (#263).
 
