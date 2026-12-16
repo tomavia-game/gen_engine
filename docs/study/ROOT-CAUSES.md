@@ -718,7 +718,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** last-ferry, round C; severity blocker; area pipeline (open-world compile, survival ladder)
 - **Symptom:** after 485 s and $2.75 (the dial promised six minutes) the creator read "We could not make "Scrap for the Windows" playable: the test player could not finish "Find the Scrap in Ferry Terminal" ..."; no game. Seven full runs of the open-world ladder cut the companions, hunger, the stealth tail and two story missions, and every run failed on the first mission.
 - **Root cause:** the issue's reading, confirmed on the build record's spec: what the player is "given" in `givenItems` (`packages/pipeline/src/compile/open/tiers.ts`), in `closeSurvival` and in `breakToolCycles` (`compile/open/closure.ts`) is every `give_item`/`spawn_item` of every mission, whatever act it is in. An act-2 side mission's 4 Scrap hid the circle (the Workbench costs 2 Scrap; no start item, shop, pickup or loot gives Scrap), so the cycle breaker that would have made the Wrecked Car mineable by hand did nothing and the preview note said "tool ladder before the fill: whole". The ladder has no rung for it: `stripStatic` (`stages/open-ladder.ts`), which calls the cycle breaker, runs only on `progress.circular` and `win.unreachable`, and the first story mission is never cut. In the same game a tool named after its material resolves to the material (#196's comment: `IdTable.resolve`), so `r_pick1` turns Planks into Scrap, which is the loop the bot then followed (#217).
-- **Fix:** owed (stream K).
+- **Fix:** In part (stream K, `fa7553de`/`9e696942`): the failed build's spec now passes the ladder, but the same game built from its authored sections still fails it on four other faults (a build stage with no free tile, a giver that cannot be reached, the finale's time, a wanted stage in a game with no wanted system). A fresh run of that prompt is not proven to build; it is one of the next confirming games. Still open.
 - **Check:** none named yet (the issue asks for a compile test: a first story mission that collects an item whose only early source sits behind a station made of that item, with a later mission rewarding the item, compiles to a ladder where the item is reachable at the first mission).
 - **Rule:** (the issue's expected) compile counts as given only what the player can hold before the mission that needs it (start items, shops in reach, rewards of missions earlier in the chain) and mends a circle in the first missions; a collect or craft stage stuck "without needing it first" gets its shortfall at its start rather than costing other missions.
 - **Round D:** (to be replayed: the last-ferry prompt)
@@ -727,7 +727,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** last-ferry (#219, in the spec as it failed), dry-gulch (#241), round C; severity major (#219), minor (#241); area pipeline (open-world compile of factions, with verify)
 - **Symptom:** the Shamblers of Chandler Row, the most common infected, would stand idle and never attack, and hitting one would be an assault on a friendly faction. In Dust and Iron every Iron Guard the story sends the player to beat is "attacking the law": the bridge fight raises the Sheriff's wanted level and at five stars the posse sends Iron Guards.
 - **Root cause:** the schema asks every faction for members ("enemy ids, weakest first", `packages/pipeline/src/authoring/open.ts`) and `closeSandbox` (`compile/open/closure.ts`) sets each enemy's faction from that list, so a crew of people with no fighters got the weakest enemy, and the sim's `crew` kind is never hostile (`FACTION_KINDS_IMPL`, `packages/sim/src/open/crime/factions.ts`). Nothing reads a faction's members against the foes the districts spawn or against who the story says they work for; `open.faction_shared_member` (`packages/verify/src/open/cast.ts`) covers only a member in two factions. (#219 confirmed on the spec; #241 is the issue's reading of the same compile path.)
-- **Fix:** owed (stream K).
+- **Fix:** `fa7553de`/`9e696942` (stream K): #219, a crew (never hostile) listed a kind the districts spawn as a foe, so the kind stood neutral; #241, a law faction listed a kind named for a rival gang, so the story's fights were crimes. `settleFactionSides` in `packages/pipeline/src/compile/open/flesh/cast.ts`: the foe leaves the crew; the kind moves to the gang it is named for and the law's rank sends the rank below. The name tie is a heuristic; no verify check yet.
 - **Check:** none named yet (#219 asks for a compile test: a crew faction listing a district enemy compiles with that enemy hostile; #241 a check that a law member the text ties to another faction's leader is reported).
 - **Rule:** (the issues' expected) a crew or friendly faction may have no members and never holds a monster the districts spawn as a foe; a law faction holds only lawmen.
 - **Round D:** (to be replayed)
@@ -736,7 +736,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** paper-fox, round C; severity major; area pipeline (recipe and text, with design's pattern card and the sim's draft trigger)
 - **Symptom:** the synopsis, intro, Old Pleat and a sign promise a pick "after every cleared room"; the draft of three opens only on a level-up: the mid bot's first Fold came after the whole first floor (11 kills), five in all by the boss.
 - **Root cause:** pattern card `chamber_run_rhythm` (`packages/design/src/cards/runs.ts`) asks for `xp: true` with a draft, which the sim turns into level-ups; the genre and the models describe a draft per cleared room, which the engine does not have, and no check reads the promise against the draft's trigger.
-- **Fix:** owed (stream L).
+- **Fix:** Not made (stream L, `80ef67d9`): told truthfully instead (`text.draft_promise`): the creator reads that Folds come on a level-up. Engine work on the after-round list.
 - **Check:** none named yet (the issue asks for a sim test that opening a sealed chamber's doors offers three upgrades in a game with a draft per room, and a verify text check that flags a pick "after each room" in a game whose drafts come only from levels).
 - **Rule:** text promises only the rhythm the engine runs.
 - **Round D:** (to be replayed)
@@ -745,7 +745,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** paper-fox, round C; severity major; area pipeline (repair ladder and balance, with verify). Related: #235, #260.
 - **Symptom:** the done page says the average test player "beat The Shredder on the first try in a test fight, but lost the game when playing it through"; the game is permadeath and balanced, and every losing bot dies on the second floor, the Ink Study (the mid bot took 95 of 100 damage there).
 - **Root cause:** the issue's first guess: `verdict` (`packages/pipeline/src/stages/fixes.ts`) accepts any won mid-bot run, and `permadeath_harsh` and `human.stuck` do not block; the fight rungs go to the boss first because the human profile's boss test fight is a separate check from its whole playthrough.
-- **Fix:** owed (stream G).
+- **Fix:** `7048aca2` (stream G): in a one-life game the place limit is 0, the place that ends the run is eased and the run played again once; `human.run_lost` is an error; the ladder's new class "room" never softens a boss.
 - **Check:** none named yet (the issue asks for a pipeline test on this bundle: with a harsh permadeath warning on the Ink Study and the human profile stuck, the ladder's next step changes the Ink Study, not the boss).
 - **Rule:** (the issue's expected) with permadeath, a place where the mid bot loses most of its health or the human playthrough fails is eased before shipping, or the creator is told plainly that a first-time player will likely lose there.
 - **Round D:** (to be replayed)
@@ -754,7 +754,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** paper-fox, round C; severity minor; area pipeline (compile)
 - **Symptom:** one Fold of the draft gives one hit point of 100; the others give 10 to 15%.
 - **Root cause:** the model writes upgrade amounts as raw numbers, against "tiers, not numbers", and compile has no floor for a percent stat.
-- **Fix:** owed (stream L).
+- **Fix:** `80ef67d9` (stream L): a percent upgrade's amount of 1 to 5 is read as a tier.
 - **Check:** none named yet.
 - **Rule:** models write tiers and intent; numbers live in tuning and code.
 - **Round D:** (to be replayed)
@@ -763,7 +763,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** kitchen-titans (SubQ Savant, tough), round C; severity major; area pipeline (brief checklist, compile of upgrades)
 - **Symptom:** no choice after any boss; three of four upgrades are given by nothing and the fourth lies in a chest before the first boss; none of the twelve change lines mentions it.
 - **Root cause:** the issue's guess, not traced in code: the brief turned the request into a loop sentence and upgrades but no checklist requirement; with `progression` not `level_ups` nothing places upgrades in a draft or after a boss, compile leaves items without a source, and `item.unobtainable` is a warning, so the game ships.
-- **Fix:** owed (stream L).
+- **Fix:** `80ef67d9` (stream L): made: the action `offer_upgrade`, one choice after each boss but the last.
 - **Check:** none named yet (the issue asks for a pipeline test: a request for a power choice after each win yields a checklist requirement; an upgrade with no source is an error after compile, or is cut and told).
 - **Rule:** a promise of the request is made or told (#49's rule), and an item nothing gives does not ship silently.
 - **Round D:** (to be replayed)
@@ -772,7 +772,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** kitchen-titans (SubQ Savant), round C; severity major; area pipeline (brief, skeleton beats)
 - **Symptom:** the game opens with a 150-tile walk, a talk, two chests and a room that shuts for three waves; the real player spent 174 s and four deaths there before the first boss; the Grand Oven repeats it with a gauntlet room.
 - **Root cause:** the issue's guess: the model writes each region's beats and nothing holds `structure: bosses` to boss arenas with a short lead-in; the checklist has no check kind for "no walking". In the same game the ladder's cut left a gauntlet as the Grand Oven's first combat beat (#229).
-- **Fix:** owed (stream L). Stream A's `16c79140` reads "just boss fights, one after another" as a boss rush on a from-words sheet; it does not hold the beats.
+- **Fix:** `80ef67d9` (stream L): made: a boss rush compiles without waves, gauntlets and courses.
 - **Check:** none named yet (the issue asks that a game made with a bosses structure whose regions hold combat beats other than the boss is repaired or told).
 - **Rule:** a structure the sheet names is held by compile or verify, not left to the model.
 - **Round D:** (to be replayed)
@@ -875,6 +875,22 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/revise/substitute.test.ts`, "sandstorms: not supported, with no stock suggestion about names or looks"; `packages/pipeline/src/revise/dials.test.ts`, "strikes each asked kind, and offers nothing rather than a stock list".
 - **Rule:** a suggestion answers the request that was made.
 - **Round D:** (to be replayed)
+
+### #223: the change line says the quest lost "Clear the Ink Study rooms", but the way on still opens only when the Ink Study is cleared
+- **Seen in:** round C, paper-fox (`c-pf-04`).
+- **Symptom:** at a shut clear-gated exit the guide pointed on, and the creator read that the step was gone.
+- **Root cause:** the stage was removed from the tracker while the exit's clear gate stayed.
+- **Fix:** `80ef67d9` (stream L): the guide says "Defeat the enemies here." at a shut clear-gated exit.
+- **Check:** stream L's guide test for a clear-gated exit (its stream doc).
+- **Round D:**
+
+### #234: a region named for a land is drawn as another place: "Signal Tower Dunes" as green ruins in the rain
+- **Seen in:** round C, oasis-keepers (`c-ok-03`).
+- **Symptom:** a sandstorm prompt's dunes were drawn as overgrown ruins at night in the rain.
+- **Root cause:** the region's look followed its biome slot, not the land its name says.
+- **Fix:** `80ef67d9` (stream L): a region named for a land is drawn as it.
+- **Check:** stream L's test (its stream doc).
+- **Round D:**
 
 ## verify
 
@@ -1035,7 +1051,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** oasis-keepers (#235, relaxed), sunken-library (#260, balanced), round C; severity minor (#235), major (#260); area verify (human check), with pipeline (the ladder). Related: #222.
 - **Symptom:** Saltbound's creator read "beat The Great Blot on the first try" while the bots died 55 times of 57 in the Blot Cellar, 50 of them in its combat and miniboss rooms (the mid bot 6 times, the high bot 5 on the play seed); the build eased the boss and left the rooms. Sunward Dunes shipped waves its own newcomer profile called too hard (a fall and 44% health lost against limits of 0.5 and 30%); the ladder eased the boss and left the waves.
 - **Root cause:** #260, confirmed in code: in `packages/verify/src/dynamic/human/stage.ts` the whole-playthrough pass skips a region that holds a boss (`if (!reg || reg.boss) continue;`), so falls in that region's ordinary rooms never count against `regionFalls` and are never eased; only the boss fight is judged. #235: `human.waves_hard` is a warning and the human stage balances bosses only. The mid bot's falls are no error either (`verdict` counts a won run).
-- **Fix:** owed (stream G).
+- **Fix:** #235: `7048aca2` (stream G): an arena's waves that are too hard are eased, not replayed. #260: owed (stream G).
 - **Check:** none named yet (#260 asks for a verify test: a spec whose boss region has rooms the profile falls in more than its region limit gets a region-hard issue for that region; it fails on this bundle).
 - **Rule:** (the issues' expected) every region's rooms and waves, the boss's region included, are judged by the difficulty's player and eased when they pass its limits.
 - **Round D:** (to be replayed)
@@ -1147,7 +1163,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** dry-gulch, round C (the study's bot on the shipped world, and the replay gate on the simulation-version tree: `docs/feedback/replay/m2b-e28c6cea.tsv`, dry-gulch seed 135083790 FAIL with playtest.open_mission_stuck, commit `e15b0fc8`); severity blocker; area sim (with pipeline: a waves beat on a `top_open` district)
 - **Symptom:** with every guard down the guide says "Defeat every enemy on the Trestle Bridge." and points at nothing; the stage never passes, and the High Span and Cornelius Vane are never reached.
 - **Root cause:** read in code (the issue): `updateWaves` (`packages/sim/src/logic/waves.ts`) looks at `g.area.regionId`; the open world's one area has the start district's region, so a district's waves start only in an area of that region, its interiors; when the player is in a region without waves it returns at once and keeps `d.wave`, so the wave stays active forever. `regionCleared` (`packages/sim/src/logic/quests.ts`) returns false while the player stands in the region and `g.d.wave` is set, whatever region the wave is of. The build proves missions one by one; the study's chained story run found it.
-- **Fix:** owed (stream K).
+- **Fix:** `fa7553de`/`9e696942` (stream K): regionCleared held a clear stage while ANY wave was set; a district's waves start inside its buildings and stay set after the player leaves, so the finale's clear of another region never passed. A clear stage now waits only on a wave of its own region (`packages/sim/src/logic/quests.ts`). The browser rebuilds the sim, so the published game needs no republish. Not established: why the build's own finale playtest passed.
 - **Check:** none named yet (the issue asks for a sim test: start a district's waves in one of its interiors, leave, enter another region with a clear stage and kill everything: the stage passes; and in verify the chained story run, or a static error for waves on an open district). Until then the replay gate's dry-gulch line fails on it.
 - **Rule:** (the issue's expected) a wave held by another place never holds a stage; in an open world a district's waves run in its street or are not written.
 - **Round D:** (to be replayed: the stored western through its finale)
@@ -1156,7 +1172,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** dry-gulch, round C; severity minor; area sim (mission stage timers)
 - **Symptom:** the first step of the game, "Steal the Ranch Horse at the Old Stable" and ride it back to the saloon, runs on a 30-second clock from the saloon door.
 - **Root cause:** `stageTimer` (`packages/sim/src/open/missions/stages.ts`) measures the road route from the player (the building's door when the clock arms) to the stage's destination (the saloon, about 1 tile) at the horse's speed, so `missionTimer` gives the floor (`MISSION.minTimer`); the walk to the horse is not counted. The bot is fast enough on this world, and no check compares a stage timer with the route it asks for.
-- **Fix:** owed (stream K).
+- **Fix:** `fa7553de`/`9e696942` (stream K): stageTimer measured player to drop-off at the vehicle's speed, so a theft whose drop-off is where the stage begins got the 30 s floor. While the vehicle is not taken, the clock counts the walk to it at walking speed plus the ride (`packages/sim/src/open/missions/stages.ts`); a stored game's clock is equal or longer.
 - **Check:** none named yet (the issue asks for a sim test: a steal stage whose vehicle stands 100 tiles from the start and whose drop-off is at the start gets more than the floor).
 - **Rule:** a stage's clock covers the whole route it asks for; the step that teaches riding has no clock.
 - **Round D:** (to be replayed)
@@ -1197,7 +1213,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** kitchen-titans, round C; severity minor; area worldgen (side arena)
 - **Symptom:** every bot fight with the final boss happens in the gauntlet room; its defeat wins the game, so the boss room and the gauntlet's own fight are never used.
 - **Root cause:** read in code (the issue): `buildArenaOnce` (`packages/worldgen/src/side/arena.ts`) makes the region's first combat beat the arena, and `arena()` treats any beat other than `waves` as a boss fight when the region has a boss, spawning the boss; the region's later `boss` beat is then built by `runBeat` and spawns it again. The ladder's cut had left a `gauntlet` as the first combat beat.
-- **Fix:** owed (stream L).
+- **Fix:** `80ef67d9` (stream L): fixed in the spec (a fight beat before the arena's boss beat is left out); the generator's half is owed.
 - **Check:** none named yet.
 - **Rule:** a region's boss is spawned once, by its boss beat.
 - **Round D:** (to be replayed)
@@ -1281,7 +1297,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** paper-fox, round C; severity major; area runtime (restart), with verify (other worlds must be proven)
 - **Symptom:** one fall ends the run and "Play again" starts the very same Folded Foyer: the same rooms, the same 11 foes in the same places; nothing is kept between runs.
 - **Root cause:** the engine has one world per game by design (the browser rebuilds the world the bots verified from the spec and its seed); `roguelite_chambers` inherits that, so the genre's main promise is not implemented while the sheet ("dying starts a fresh run") and the text promise it.
-- **Fix:** owed (stream L).
+- **Fix:** Not made (stream L, `80ef67d9`): told truthfully instead (`text.run_promise`): the creator reads that every run uses the same rooms. Engine work on the after-round list.
 - **Check:** none named yet (the issue asks for a runtime test that restarting a roguelite after a permadeath fall builds a world from a different proven seed, and for verify to prove every listed seed).
 - **Rule:** (the issue's expected) a run-based game gets a short list of seeds the build proved and each new run takes the next, or the sheet and the text stop promising a fresh chain of rooms.
 - **Round D:** (to be replayed)
