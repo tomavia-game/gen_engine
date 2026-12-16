@@ -104,3 +104,67 @@ describe("#231: a playful kitchen is not a dungeon and a temple (Ladle and Lid, 
     expect(byId.get(d.get("prop:dungeon:small")!.slot.asset)!.biomes).toContain("dungeon");
   });
 });
+
+describe("#55, #57, #176 in round C: what was still owed", () => {
+  it("a man with no creature in his look is a person: Rafa the old well-digger is not a mole (oasis-keepers)", () => {
+    expect(stored("oasis-keepers").slots["npc:rafa"]!.asset).toBe("npc_mole_digger");
+    const a = asset("oasis-keepers", "npc:rafa");
+    expect(a.id).not.toBe("npc_mole_digger");
+    expect(a.roles).not.toContain("animal");
+    expect(asset("oasis-keepers", "portrait:rafa").id).toBe(a.id);
+  });
+
+  it("a creature the library draws by name is found by it: Pip the shrimp is the shrimp shopkeeper, not a human baker (tide-knight)", () => {
+    expect(stored("tide-knight").slots["npc:pip"]!.asset).toBe("npc_baker");
+    expect(asset("tide-knight", "npc:pip").id).toBe("npc_shrimp_shopkeeper");
+  });
+
+  it("an enemy or boss that is a thing the library has no picture of is reported, so a picture is made: the Shredder, the confetti, the dust devil", () => {
+    for (const [slug, key, word] of [["paper-fox", "boss:the_shredder", /shredder/], ["paper-fox", "enemy:confetti_swarm", /bits/], ["oasis-keepers", "boss:simoom", /devil/]] as const) {
+      const p = picks(slug).get(key)!;
+      expect(p.kindMismatch, key).toMatch(word);
+      expect(p.poor, key).toBe(true);
+    }
+    // Art that is the thing is not reported: the paper crane, the inkwell.
+    expect(picks("paper-fox").get("enemy:paper_crane")!.kindMismatch).toBeUndefined();
+    expect(picks("paper-fox").get("enemy:inkwell")!.kindMismatch).toBeUndefined();
+  });
+
+  it("a named sight drawn by something else is reported: the Sleeping Whale and the Lantern Altar (tide-knight)", () => {
+    expect(picks("tide-knight").get("landmark:sleeping_whale")!.kindMismatch).toMatch(/whale/);
+    expect(picks("tide-knight").get("landmark:lantern_altar")!.kindMismatch).toMatch(/altar/);
+    expect(picks("tide-knight").get("landmark:pips_stall")!.kindMismatch).toBeUndefined();
+  });
+
+  it("the hero is of the game's own subject: the sunken library's bookbinder is the Archive Librarian (#176)", () => {
+    expect(stored("sunken-library").slots.player!.asset).toBe("chr_sky_pilot");
+    expect(asset("sunken-library", "player").id).toBe("chr_archive_librarian");
+    expect(asset("sunken-library", "portrait:player").id).toBe("chr_archive_librarian");
+  });
+
+  it("a desert place is sand and adobe: the Signal Tower Dunes are not green ruins, the canyon town not a brick old town", () => {
+    const dunes = [...picks("oasis-keepers")].filter(([k]) => /^(prop|terrain|backdrop|cap):ruins/.test(k) || k === "cap:ruins");
+    expect(dunes.length).toBeGreaterThan(10);
+    const off = dunes.filter(([k, p]) => !byId.get(p.slot.asset)!.biomes.includes("desert") && k !== "prop:ruins:structure");
+    expect(off.map(([k, p]) => `${k}=${p.slot.asset}`)).toEqual([]);
+    const town = picks("redline-canyon");
+    expect(town.get("terrain:city:facade")!.slot.asset).toBe("tex_fb_facade_adobe");
+    expect(town.get("prop:city:light")!.slot.asset).not.toBe("prop_city_gas_lamp");
+    expect(town.get("terrain:city:road")!.slot.asset).not.toBe("tex_city_road");
+    expect(town.get("prop:meadow:tall")!.slot.asset).not.toMatch(/blossom/);
+    // The neon strip keeps its own downtown set.
+    expect(byId.get(town.get("terrain:downtown:facade")!.slot.asset)!.biomes).toContain("downtown");
+  });
+
+  it("the measure: of the 107 slots round C's documents call wrong, at most 17 keep their picture unreported", () => {
+    // docs/feedback/streams/i-art/roundc-wrong.json is the list compiled from the seven published games' documents.
+    const list = JSON.parse(readFileSync(path.join(root, "docs/feedback/streams/i-art/roundc-wrong.json"), "utf8")) as { slug: string; slot: string | null; stored: string }[];
+    const slots = list.filter((e) => e.slot);
+    expect(slots.length).toBe(107);
+    const still = slots.filter((e) => {
+      const p = picks(e.slug).get(e.slot!);
+      return p && p.slot.asset === e.stored && !p.poor && !p.kindMismatch;
+    });
+    expect(still.length, still.map((e) => `${e.slug} ${e.slot}`).join(", ")).toBeLessThanOrEqual(17);
+  });
+});

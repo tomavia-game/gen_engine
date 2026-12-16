@@ -44,6 +44,12 @@ export interface SlotNeed {
    * mechanic's own picture; without one, the object keeps its role art.
    */
   thing?: string[];
+  /**
+   * The hero only: the words of the game's title and tagline. Hero art that is of the game's own subject ranks ahead
+   * (#176: in "Wade a sunken library, free its trapped archivists" the young bookbinder is the Archive Librarian,
+   * not a farm girl or an aviator who share an apron or a scarf with her look).
+   */
+  theme?: string[];
   /** The name that `thing` came from; its words count for a candidate beside the look ("Lantern Pumpkin": the pumpkin lantern before a pumpkin vine). */
   named?: string;
   /** The object is drawn stretched to its collider (push blocks): only a prop of about that shape can stand in. */
@@ -73,6 +79,11 @@ const KITCHEN = /\b(kitchens?|bakery|bakeries|bakehouse|pantry|pantries|larder|o
 /** A light tone, in the game's own description of itself. */
 const PLAYFUL = /\b(playful|silly|cute|cosy|cozy|whimsical|cheerful|sweet|storybook|funny|goofy|warm|bright|wobbl\w*)\b/;
 
+/** A desert place by its own words (round C: "Signal Tower Dunes" was green overgrown ruins in the rain, a "desert city" a red-brick old town with blossom trees). */
+const ARID = /\b(deserts?|dunes?|canyons?|mesas?|oasis|oases|badlands|sandstorms?|saltpans?|sun-?baked|sands)\b/;
+/** Biomes the model writes a desert place in when it means its ruins, its town or its edge: their art is green or brick. */
+export const ARID_FROM = ["ruins", "temple", "city", "suburbs", "village", "meadow", "farm"];
+
 const WOODS = ["forest", "autumn_woods"];
 /** Biomes the model picks for a grand interior because it has stone halls; the words say what the place really is. */
 const HALLS = ["castle", "dungeon", "temple", "ruins", "crypt", "library"];
@@ -98,7 +109,14 @@ export const THEME_RULES: ThemeRule[] = [
   // The old-town `city` art (cobbles, gas lamps) is the only street a regional game can name, so a neon hub was
   // drawn as a Victorian lane (issue #27): a modern or neon game's city draws the modern downtown set.
   { from: ["city"], words: MODERN, to: "downtown", all: true, regional: true },
+  // A desert game's ruins, town and outskirts are sand, adobe and palms: the title, the tagline or the region's own name says so.
+  { from: ARID_FROM, words: ARID, to: "desert" },
 ];
+
+/** Whether an open world's own title or tagline sets it in a desert (its street districts then draw the desert's road, walls and roofs first). */
+export function aridWorld(spec: GameSpec): boolean {
+  return ARID.test(`${spec.meta.title} ${spec.meta.tagline}`.toLowerCase());
+}
 
 /**
  * The art set a biome should draw from for this game's theme (THEME_RULES, first match wins), or undefined for the
@@ -119,6 +137,11 @@ export function themeArtBiome(spec: GameSpec, biome: string): string | undefined
     if (r.words.test(words)) return r.to;
   }
   return undefined;
+}
+
+/** The subject words of a game: the longer words of its title and tagline, lower case. */
+function themeWords(spec: GameSpec): string[] {
+  return [...new Set(`${spec.meta.title} ${spec.meta.tagline}`.toLowerCase().match(/[a-z]{6,}/g) ?? [])];
 }
 
 /** Whether the game's title or tagline, or the names of this biome's regions, place it in a kitchen. */
@@ -170,7 +193,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   const firearms = spec.open?.family === "city" || spec.open?.family === "both";
 
   const sexOf = castSex(spec);
-  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: onScreen(spec, slot.player()), ...cast(spec.player.name, sexOf(spec.player.name, [])) });
+  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: onScreen(spec, slot.player()), theme: themeWords(spec), ...cast(spec.player.name, sexOf(spec.player.name, [])) });
   out.push({ key: slot.portrait("player"), kind: "character", text: spec.player.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.player() });
 
   // Signature enemies: the ones that appear most across regions, then the toughest.

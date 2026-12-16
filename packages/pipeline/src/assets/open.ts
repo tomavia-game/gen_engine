@@ -15,7 +15,7 @@
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
 import { SETTINGS, onStation, settingOf } from "./setting";
-import { STATION_STREETS, type SlotNeed } from "./slots";
+import { ARID_FROM, STATION_STREETS, aridWorld, type SlotNeed } from "./slots";
 import { isThrown } from "./shots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -132,6 +132,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const themed = setting && setting !== "modern" ? setting : undefined;
   const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
   const station = onStation(spec);
+  const arid = !station && aridWorld(spec);
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -249,6 +250,8 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       const steps: PoolStep[] = [
         // Aboard a station the streets are decks (#146): the station kit before the district's own bricks and cobbles.
         ...(station && STATION_STREETS.includes(r.biome) ? [{ roles: [part], biome: "space_station" }] : []),
+        // A desert town's streets are sand and adobe, not cobbles and red brick (round C, Canyon Heat). The downtown strip keeps its own.
+        ...(arid && ARID_FROM.includes(r.biome) ? [{ roles: [part], biome: "desert" }] : []),
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
@@ -349,7 +352,10 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       }
       return n;
     }
-    if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast] };
+    // People of the game's setting, and not of another one: a modern race town's rival drivers are not a trapper and
+    // a ranch hand because the town stands in a desert (round C, Canyon Heat). `avoid` only ranks such art down.
+    const others = setting ? SETTINGS.filter((x) => x !== setting && x !== cast) : [];
+    if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast], ...(others.length ? { avoid: others } : {}) } as OpenNeed;
     return n;
   });
 }

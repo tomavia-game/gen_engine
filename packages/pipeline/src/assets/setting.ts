@@ -37,7 +37,7 @@ const WORDS: [Setting, RegExp][] = [
   ["tropical", /\b(tropical|archipelago|pirates?|lagoons?|reefs?|atoll|castaways?)\b/],
   ["scifi", /\b(colony|colonies|colonists?|alien\w*|futuristic|cyber\w*|androids?|orbital|starships?|space ?ships?|spacecraft|spaceports?|spacesuits?|outer space|deep space|space stations?|moon base|mars|sci-?fi|science fiction|megacity|holograms?)\b/],
   ["haunted", /\b(haunted|ghosts?|spooky|cursed|undead|graveyards?|witch\w*|vampires?|gothic|eerie|ghouls?)\b/],
-  ["modern", /\b(modern|police|cops?|gangs?|gangsters?|heists?|taxis?|mafia|cartels?|skyscrapers?|corporate|detectives?|nightclubs?|subway|smugglers?)\b/],
+  ["modern", /\b(modern|police|cops?|gangs?|gangsters?|heists?|taxis?|mafia|cartels?|skyscrapers?|corporate|detectives?|nightclubs?|subway|smugglers?|street rac\w+|race ?cars?|highway patrol|highways?|motorbikes?|motorcycles?|speedway|drag rac\w+)\b/],
 ];
 
 /**
