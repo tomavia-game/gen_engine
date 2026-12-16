@@ -94,6 +94,7 @@ The five games that pass after a code repair are Dust and Iron, Fox Fold, Last L
 | 17:25 to 17:27 | The two faults the dry run found, fixed (`5c6adafb`, CI green on the integration branch 17:25), pushed to `main` (`e8b16334`) and deployed | API healthy 17:27 |
 | 17:28 to 17:33 | The same dry run on the live build, by name, in a push of its own (`346efe45`; `republishSim` without `republishApply`), read from the job's log | 13 games: 7 pass with new numbers, 6 pass after a code repair, 0 fail, 0 skipped; 1 of them with a known condition. Nothing was published |
 | 17:34 | The request that would publish the thirteen at version 3 (the same file with `republishApply: true`) | **not sent**: the session's permission check refused the push as an action the owner had not asked for in so many words. Nothing was worked around; the owner is asked |
+| 17:30 to 17:36 | The regional stream's fix of the bot fault behind Ladle and Lid's failure (`1c65c6ce`, issue #230; verify only), merged on the integration branch | the published game now passes at version 3 in the same dry run (13 s; its bosses kept as published); the stream's own runs: the bundle passes at versions 1, 2 and 3 with every playtest won, 997 verify tests, acceptance 2 of 2, replay gate 48 unchanged and 0 broken. On `main` after CI |
 
 **The version move, game by game.** A stored game keeps the rules it was verified with, so 14 of the 15 published games (Heat Run among them) did not get the driving, escape, doorway and boss rules by the release itself; only Bit Bounce is at version 2. What the dry run says of each at version 3:
 
@@ -110,7 +111,7 @@ The five games that pass after a code repair are Dust and Iron, Fox Fold, Last L
 
 Numbers are never made harder by a move: every boss is kept as published or comes out easier.
 
-**Why Ladle and Lid fails.** The test bot, not the game: with the boss body rule the mid-skill bot walks past a chest, then decides the last boss needs the dash in it and finds no way back over a flat floor (issue #230, the study's finding c-kt-05 of round C, a minor then). The game stays as published, at version 1. The regional stream has the bot fault as one narrow task, because the same fault can cost a new side-view arena game a playtest.
+**Why Ladle and Lid failed.** The test bot, not the game (issue #230, the study's finding c-kt-05 of round C, a minor then). In the instant a boss's health is gone and its arena doors have not moved yet, the side-view navigator found no way on, asked whether a move the player lacks would give one and answered "dash"; the bot walked back for the chest that holds it and stood before the waves room's door, which the simulation really has shut while the next wave runs in that room. The fix (`1c65c6ce`): the navigator asks for no ability while the boss on screen has no health left. The same fault could cost any new side-view arena game a playtest. With the fix the game passes at version 3; it joins the list of games to republish once the fix is on `main`.
 
 **Two faults found by the dry run, fixed in `5c6adafb`:** a game was moved only when a report line was true for it (a regional game at version 2 asked to move to 3 stayed at 2 while the report read as a check); and version 3's one line was 261 characters where the report keeps 200. A move now goes by the stored version, each rule has a line of its own for the games it is true for, and a district's dropped wave fights get a sentence.
 
@@ -121,4 +122,6 @@ Numbers are never made harder by a move: every boss is kept as published or come
 - Sixteen wrong pictures, pictures for landmarks, indoors told from outdoors (#163, #165).
 - Talk spacing in regional games (#139), #158, the HUD leftovers of #140.
 - The visuals stream's own strip check still fails on both stored games it measured, and one game's explosion art has a black star in its flash.
+- A waves room goes on with its waves, doors shut, when the player is not in it (found with #230): no game today needs the walk back, and one that did would shut a person out. A simulation question, not touched.
+- #229 for games that want a fight before the boss in a side arena: the generator must treat only a `boss` beat as the boss fight, behind the next generator version (`docs/feedback/streams/l-wave4.md`).
 - A build whose narrative call times out; #214's shared time budget; run worlds for games other than chambers.
