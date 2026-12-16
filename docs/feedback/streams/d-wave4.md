@@ -60,3 +60,25 @@ So the lead's rule "a promise the game cannot back is rebuilt from what the game
 ## What I ran
 
 Recorded in the hand-in message with the numbers. Browser: `boss-hud-check.mjs` (clockwork, three sizes). No model call, nothing on the live site.
+
+## Second task (12:20 UTC): the two uncaught kinds a rule can read
+
+Both are read from the final game alone, so they could be measured on the 158 stored specs. Both now repair by default (`MECHANIC_REPAIR_ON`: buy, ability, kill, set, dead, absent). `identity.test.ts` holds without re-recording.
+
+| Kind | Detector | Findings on the 158 stored specs | Independent reading | State |
+|---|---|---|---|---|
+| (a) a person or thing that was cut and is still named | `absent` (`absentHits`, verify `mechanics.ts`): a sentence that sends the player to someone or somewhere by name ("Buy it from Pell.", "Talk to Moss at ...", "Opens the way to Map Tower.", "Tub the camel will follow one anywhere."), where every word of the name is missing from every name and title in the spec; then every other sentence in the game that names it | 14 certain in 5 games (10 by form, 4 by the second pass, all 4 in one game), and 1 not certain in a sixth (a sentence of the world's story: "Halcyon Corp pays the police") | Third reading: 10 of 10 claims true, 2 repairs incomplete (the same missing place left standing in the next sentence) and a possessive form missed. Fixed by the second pass. Fourth reading, on every text after that change: 6 of 6 in the affected game true, the other four games' texts read sensibly: safe to switch on | **repairs by default** |
+| (b) a promise whose rule can never fire | `dead` (`deadHits`): a dialogue choice sets a flag nothing reads, and a rule waits for a flag of the same stem that nothing sets (two names for one choice, as in The Sunken Library: `chose_forgive_corvin` set, `chose_forgive` read). The bracketed result in the choice's label and the reply's sentences that promise something are the findings | 6 certain in 4 games | Third reading: 6 of 6 true, repairs harmless | **repairs by default** |
+
+What the repairs do: the false sentence is dropped, or the bracket is cut from a choice's label ("Ask her to fight beside you (she heals you in the Vault)" becomes "Ask her to fight beside you."); a "buy it from X" in an item's text is replaced by the item's true source when the game has one ("The Regulator drops it."); an item text left empty is rebuilt from what the item does. An instruction to go to someone who is not in the game is never kept as "the text's only instruction".
+
+What they do not do, said plainly:
+
+- **The Sunken Library's own line stays.** "Thank you. In the fight with the Great Blot, I will heal you once." is found, certain, and not repaired: dropping the sentence leaves "Thank you.", which the text checks reject as saying nothing, so the change is taken back and the finding stays a warning. The real mend there is in the game, not the text (make the rule read the flag the choice sets); that is a compile repair and a play change, not done.
+- **`dead` ties a sentence to a dead rule only through a choice.** 40 of the 158 specs have a rule that never fires or reads a flag nothing sets; 4 of them have the two-names shape. For the others (a rule waiting on a reputation never reached, a choice that was never written) no sentence is tied to the rule, and verify's `rule.never_fires` and `flag.never_set` warnings are all there is.
+- **`absent` misses a name that something else carries by accident.** The fourth reader found, in the same game, "bring them to Miss Margery" and "Talk to Miss Margery at Margery's Desk" not flagged: an upgrade called "Margery's Thanks" keeps the word in the game's names. Round C's "Odd trades the set for a heart" is caught by `set`, not by `absent` (its form is the warning-only one).
+- Leftovers the readers saw that no detector covers: a rule that gives "Corvin's Gilt Leaf" on the forgive path (the rule tests the never-set flag the other way round), "Leave Pip (keep her Kelp Buns)" which changes nothing, "Opens the way to Rooftop Dome" for the start region.
+
+Item 2 of the task (the repairs of `source` and `guard` made careful) was not started: this task's two independent readings were both spent on `absent` (the first found its repair incomplete, the second judged the mended one), and a careful repair that nobody else has read would have to stay switched off by the rule this work follows.
+
+Checks on the final code (`e01478e7` and this doc commit): typecheck of verify and pipeline clean; verify and pipeline suites 344 files (342 pass, 2 skipped), 2,654 tests, 2,641 pass, 12 skipped, 1 todo, 0 failed.
