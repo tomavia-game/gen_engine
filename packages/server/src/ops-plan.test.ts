@@ -18,7 +18,7 @@ function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, 
   }
 }
 
-const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false" };
+const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false", republishSim: "false" };
 
 describe("the ops request plan", () => {
   it("does nothing when the request did not change, whatever was left in it", () => {
@@ -66,5 +66,22 @@ describe("the ops request plan", () => {
       expect(r.ok).toBe(false);
       expect(r.text).not.toMatch(/^(delete|drafts|republish)=/m);
     }
+  });
+
+  it("brings named games to the current simulation version, never with all, and says what it will do", () => {
+    const dry = plan({}, { republish: ["z3kzksdssb3vbgi4"], republishSim: true });
+    expect(dry.out).toMatchObject({ republish: "z3kzksdssb3vbgi4", republishApply: "false", republishSim: "true" });
+    expect(dry.text).toContain("::notice title=Republish plan::dry run of z3kzksdssb3vbgi4 at the current simulation version");
+    expect(plan({}, { republish: ["z3kzksdssb3vbgi4"], republishSim: true, republishApply: true }).out).toMatchObject({ republishApply: "true", republishSim: "true" });
+    const all = plan({}, { republish: "all", republishSim: true });
+    expect(all.ok).toBe(false);
+    expect(all.text).toContain('republishSim goes with named games, never with republish "all"');
+    expect(plan({}, { republishSim: true }).ok).toBe(false);
+    expect(plan({}, { republish: ["z3kzksdssb3vbgi4"], republishSim: "yes" }).ok).toBe(false);
+    // Without it a republish stays at each game's own version.
+    expect(plan({}, { republish: ["z3kzksdssb3vbgi4"] }).out.republishSim).toBe("false");
+    // A leftover republishSim does nothing on a later push.
+    const left = { republish: ["z3kzksdssb3vbgi4"], republishSim: true, republishApply: true };
+    expect(plan(left, { ...left, note: "later" }).out).toEqual(NOTHING);
   });
 });

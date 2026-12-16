@@ -6,7 +6,7 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 
 | Stream | Share | Reported so far | Notes |
 |---|---|---|---|
-| A evals | $80 | $59.37 | $16.89 of its own work and $42.48 of evals runs started by accident: eleven runs to the end on other streams' branches and one cancelled on the integration branch (see the log, 09:25 UTC, and the stream's doc). $10 moved here from the art share at 09:37 UTC for the ranked runs, which start once Milestone 1 is on `main` |
+| A evals | $81 | $80.52 | $16.89 of its own work and $42.48 of evals runs started by accident: eleven runs to the end on other streams' branches and one cancelled on the integration branch (see the log, 09:25 UTC, and the stream's doc). $10 moved here from the art share at 09:37 UTC for the ranked runs, which start once Milestone 1 is on `main` |
 | B visuals | $15 | $3.83 | Pipeline runs that generate state visuals |
 | C mechanics | $5 | $0 | |
 | D controls | $2 | $5.14 | $1.08 of its own work and $4.06 for two open worlds a restored smoke request started by accident (see the log, 09:25 UTC) |
@@ -15,11 +15,11 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | G difficulty | $8 | $0.63 | |
 | H telemetry | $1 | $0 | |
 | I art | $50 | $27.66 | Images; each one is also in `library/ledger.jsonl`. $10 moved to the evals at 09:37 UTC. The second batch (75 new and 14 redrawn assets for the kinds round A's games lacked, and the redrawn cook hero) cost $4.64 |
-| J study | $88 | $24.72 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC). Round B's eight jobs were made by the lead's machine and cost $11.84 |
+| J study | $88 | $37.08 | Rounds A, B and C on the live site ($12 moved to L at 08:15 UTC). Round B's eight jobs were made by the lead's machine and cost $11.84 |
 | K open worlds | $10 | $0 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
 | L regional games | $12 | $2.79 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes ($1.69 local, $1.10 for one smoke run with the default models) |
-| Reserve | $7 | $0 | Held by the lead session |
-| **Total** | **$300** | **$134.69** | Not yet in it: the evals' ranked runs under way (stream A expects about $19.70 more, which takes its share to its end) |
+| Reserve | $6 | $0 | Held by the lead session |
+| **Total** | **$300** | **$168.20** | As of 2026-12-16 04:30 UTC. Streams B to I and K, L have not reported a paid run since 14 Dec 13:20 UTC; their figures are read again at the close |
 
 ## Log
 
@@ -36,3 +36,6 @@ Newest last: date, stream, what, dollars.
 - 2026-12-14 09:37 UTC, lead: $10 moved from the art share (finished at $22.94 of $60) to the evals share, so that all five suites, image generation included, can be run three times on the Milestone 1 tree and ranked. Creating visuals is the first thing the owner asked the evals to compare, so the image models are not left unranked.
 - 2026-12-14 10:30 UTC, as reported with the final tips: A $59.37 (the accidental evals runs counted to the end: twelve runs, $42.48), E $1.72, I $27.58, L $2.79; B $3.83, C $0, D $5.14, F $8.83, G $0.63, H $0, J $12.88 and K $0 unchanged. Total $122.77. Not asked for by anyone: $46.54 ($42.48 evals runs, $4.06 smoke runs). Still to come inside the ceiling: the ranked evals (about $18.50), round B on the live site (fifteen games, about $25 to $35 at round A's cost per game), real-model checks of Milestone 2's fixes, and the final round of games.
 - 2026-12-14 13:20 UTC, lead: round B on the live site, eight jobs, $11.84 (Fog and Rye $2.60, Rain Ring Courier $2.82, the failed sky-islands world $2.13, Last Light Ice $1.42, Straw Sentinel $0.75, the failed hotel mystery $0.82, Tick Tock Climb $0.74, The Drowned Archive $0.56), counted to the study's share. I reported $27.66. Total $134.69. The live site's own counter for the day stands near $23 of its $50 (round A $11.28 and round B $11.84), and the study makes no more games today so that a person who opens the site can.
+- 2026-12-16, stream A as reported: $80.52 (the ranked runs on the Milestone 1 tree took its share to its end). The lead raised the share by $1 from the reserve for ten timing calls against SubQ (issue #233: Savant's intake does not fit the request's time).
+- 2026-12-16 02:08 to 03:28 UTC, lead: round C on the live site, eight jobs, $11.38 (paper-fox $1.11, dry-gulch $2.37, kitchen-titans $0.30 and oasis-keepers $0.25 on Savant, tide-knight $1.12, the failed last-ferry $2.75, redline-canyon $2.46, sunken-library $1.02), counted to the study's share. The two Savant games cost about a fifth of a default one and took seven to nine times as long.
+- 2026-12-16 04:14 to 04:26 UTC, lead: six edits of four round C games on the live site, $0.98 (three published, two refused as not supported at under a cent each, one not published after six minutes on Savant at $0.01). Total $168.20.

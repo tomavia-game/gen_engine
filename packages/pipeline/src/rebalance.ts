@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -198,6 +198,12 @@ export interface ReverifyResult {
   conditions?: string[];
   /** True when the newer checks' code repairs were tried and not kept (with them the playtest failed), so the stored game is returned as it was. */
   repairsNotKept?: boolean;
+  /**
+   * With `ReverifyOptions.sim` "current" on a game stored at an older simulation version: what a player will notice
+   * now that it plays by the current rules, one plain line per rule (SIM_CHANGES). The bundle then carries
+   * meta.sim = SIM_VERSION. Absent when the version did not change.
+   */
+  simChanged?: string[];
 }
 
 /**
@@ -231,13 +237,51 @@ export async function reverifyHuman(spec: GameSpec, env: Record<string, string |
   return { clockMs: reverifyClockMs(spec), ...(cal ? { calibration: cal } : {}) };
 }
 
+/** Options of one re-verification. */
+export interface ReverifyOptions {
+  /**
+   * "current": bring the stored game to the current simulation version (meta.sim = SIM_VERSION) and verify it under
+   * those rules (balance and the human stage included); the published numbers are still never made harder
+   * (neverHarder). Without it a reverify keeps the stored version: it never raises one by itself.
+   */
+  sim?: "current";
+}
+
+/** What a player notices from each simulation version on: one plain line per rule that version switched on. */
+export const SIM_CHANGES: Record<number, string> = {
+  [SIM_BOSS_BODY]: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage.",
+};
+
+/** The stored spec at the current simulation version, and what changed for a player; the spec as it was when already current. */
+export function atCurrentSim(spec: GameSpec): { spec: GameSpec; lines: string[] } {
+  const from = spec.meta.sim ?? 1;
+  if (from >= SIM_VERSION) return { spec, lines: [] };
+  const lines = Object.entries(SIM_CHANGES).filter(([v]) => Number(v) > from && Number(v) <= SIM_VERSION).map(([, l]) => l);
+  return { spec: { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } }, lines };
+}
+
 /**
  * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored
  * bundle on the current build with rebalanceBundle. Never throws for a game that would not ship or a boss
  * that is too hard: those come back as ok:false with the reason. `env` is the host's environment and `play` the
  * host's play data (PipelineHost.playData): the check is verified with the same switch and calibration as a build.
  */
-export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
+export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">, opts: ReverifyOptions = {}): Promise<ReverifyResult> {
+  // Asked for by name only (the ops request's republishSim): the game is verified, balanced and measured under the
+  // current rules, against its published balance (neverHarder compares with bundle.balance, which this keeps).
+  const sim = opts.sim === "current" ? atCurrentSim(bundle.spec) : { spec: bundle.spec, lines: [] };
+  if (sim.lines.length) {
+    const res = await reverifyAt({ ...bundle, spec: sim.spec }, env, play);
+    if (res.ok) {
+      res.simChanged = sim.lines;
+      res.notes.unshift(`Now plays by simulation version ${SIM_VERSION} (was ${bundle.spec.meta.sim ?? 1}): ${sim.lines.join(" ")}`);
+    }
+    return res;
+  }
+  return reverifyAt(bundle, env, play);
+}
+
+async function reverifyAt(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
   // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
   // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
   // verification reports as errors and does not apply by itself.

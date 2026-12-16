@@ -1,0 +1,61 @@
+# Milestone 2b: a simulation version per game, and the first fixes from round C
+
+Started 2026-12-16 by the lead, after Milestone 2 went live (`docs/feedback/MILESTONE-2.md`). This page is filled as the work lands; a line that says "pending" has not been checked yet.
+
+## Why it exists
+
+The owner named one boss as close to unbeatable for a person (Bit Bounce). The study found the cause in every side-view game: a boss's body hurt on touch at all times, so a person learning the controls lost health by standing near it, while the bot never did. The rule that answers it (a body hurts only while a body attack strikes) was built for Milestone 2 as one switch for every game. With it on, two stored games lost a playtest, so it shipped off (`docs/feedback/CONTRACT.md`, the rule that follows from F2).
+
+Milestone 2b gives the rule to every new game without touching a stored one.
+
+## What it holds
+
+| Part | Where | State |
+|---|---|---|
+| `spec.meta.sim` (absent means 1), `SIM_VERSION` 2, `SIM_BOSS_BODY` 2 | `packages/spec/src/spec.ts` | merged (`6b1c4adb`) |
+| The body rule read from the game, the global switch removed | `packages/sim/src/boss/helpers.ts` (`bodyRule`), `machine.ts`, four patterns | merged |
+| Compile writes the current version into a new game; decompile, repair and revision keep the stored one | `packages/pipeline/src/compile/sim.ts` | merged |
+| The bot reads a boss's line that starts behind its centre as the boss's own charge, in version-2 games only | `packages/verify/src/dynamic/combat.ts` (`rearStart`) | merged |
+| Balance never fails a game the bot won as played (it steps the numbers back) | `packages/verify/src/dynamic/balance.ts` (`stepBack`) | merged (`4554d6a0`) |
+| The shut-room guide step in open worlds (issue #135) | `packages/sim/src/guide/index.ts` | merged (`88a847db`), with a test |
+| Republish one named published game onto the current simulation version | `packages/pipeline/src/rebalance.ts` (`reverify` with `sim: "current"`), `republishSim` in the ops request (named games only, refused with "all") | merged (`ee138250`) |
+| Savant's intake asks a short form inside the request; the plain-words reading recognises a described open world and offers every kind of game (issue #233) | `packages/pipeline/src/stages/intake-savant.ts`, `authoring/axes.ts`, `packages/design/src/onboarding.ts` | taken from stream A (`db72243b`, `16c79140`) |
+| A stagecoach is the library's stagecoach, a mount is never a pack animal, a kitchen is not a dungeon, a failed model call's line says what the provider said (issues #238, #231, #242) | `packages/pipeline/src/assets/`, `providers/router.ts` | merged (`22c94cee`) |
+| Round C's other blockers and majors | streams K, L, D, E | pending |
+
+## Gates
+
+| Gate | Tree | Result |
+|---|---|---|
+| Typecheck of spec, sim, verify, pipeline, runtime, evals | the worker's tree | passed |
+| Vitest: spec, sim, verify, pipeline | the worker's tree | spec 94, sim 1647, verify 935 with one count to re-record (done in `e28c6cea`), pipeline 1548 with one test fixed afterwards |
+| Open-world acceptance run | the worker's tree | 2 of 2 |
+| The eight published games replayed | `e28c6cea` | identical to the shipped tree: the same outcomes and the same 13 condition lines |
+| The published games re-verified (numbers never higher) | `e28c6cea` | 8 of 8 pass; no boss number is higher than the published one. Three open-world bosses measure a little differently from the shipped tree's run, the effect of the step-back (Dorian Vance hp x0.62 where it was x0.59; Silas Crane stays at the published hp x0.68) |
+| Replay gate over every stored game | `e28c6cea` | against the shipped tree's table: 41 unchanged, 0 fixed, 0 broken, 0 missing. Round C's seven stored games are new lines: six pass, and the western open world fails with `playtest.open_mission_stuck`, which is issue #237 seen by the bot (table: `docs/feedback/replay/m2b-e28c6cea.tsv`) |
+| CI (the whole suite and every typecheck) | the integration head | pending |
+
+## Release order
+
+The same as Milestone 2: main after a fetch and an ancestry check, the AWS deploy, `/api/health`, the republish check in a push of its own (all games, nothing marked), every annotation read, then the site. A rollback goes site first (`docs/feedback/CONTRACT.md`, fifth pass, says why this one matters more than usual).
+
+## After the release
+
+1. Bring Bit Bounce onto simulation version 2 with the named republish option, only if the build proves it with numbers no higher than the published ones.
+2. Play its boss on the live site with the scripted player and read `meta.sim` in a newly made game.
+
+## Measured: the two published side-view games at simulation version 2
+
+A dry run of the named republish option on local copies of the live games, on the tree `ee138250` (2026-12-16 04:40 UTC). Nothing was published.
+
+| Game | Result | Numbers |
+|---|---|---|
+| Bit Bounce (version 2, balanced) | passes; the average player beat Metastable on the first try | unchanged: no boss key before or after, the two enemy keys as published; no key higher |
+| Tick Tock Climb (version 3, tough) | passes; the practised player beat Brass Owl on the third try | Brass Owl keeps damage x0.18 and hp x0.8; its helpers come down to x0.33 and three arena enemies from x1.25 to x0.5; no key higher. The whole-game line still says the player fell three times in Pendulum Shaft, as it does at version 1 |
+
+Each result carries the line a creator is shown: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage."
+
+## Not measured
+
+- Whether Savant's short intake answers inside the request. Stream A's session refused the timing call to SubQ and it was not made another way. The first Savant game after the release shows it: an empty notice on the sheet means the model answered.
+- None of the art fixes was looked at in a player; the checks are on the stored needs of the two games (`packages/pipeline/src/assets/study-c.test.ts`). The library has no kitchen set, so a light kitchen now draws the sweet-shop set.

@@ -32,7 +32,7 @@ const SPECIES: Record<string, string[]> = {
   deer: ["deer", "fawn", "stag", "elk", "reindeer"],
   goat: ["goat", "goats"],
   sheep: ["sheep", "lamb", "lambs", "ewe", "ram"],
-  horse: ["horse", "horses", "pony", "stallion", "mare", "foal", "steed", "mule", "donkey"],
+  horse: ["horse", "horses", "pony", "stallion", "mare", "foal", "steed", "mule", "donkey", "mustang", "bronco", "colt", "filly", "gelding"],
   camel: ["camel", "dromedary"],
   cow: ["cow", "cows", "bull", "ox", "calf", "cattle", "bison", "buffalo", "yak"],
   weasel: ["weasel", "marten", "stoat", "ferret", "mink"],

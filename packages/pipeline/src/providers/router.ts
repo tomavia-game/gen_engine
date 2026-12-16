@@ -174,12 +174,48 @@ export function errorClass(err: unknown): string {
 }
 
 /**
+ * What the provider said about a failed call, safe to log (#242: a failed judge call was logged as "error=error",
+ * so a refusal, a rate limit and a malformed answer could not be told apart): the HTTP status, the provider's
+ * error code or type, and the first sentence of its message, and that only where the provider answered. Never a
+ * credential and never prompt or reply text: anything quoted is cut out (providers quote the offending input), long tokens and key-like strings are masked,
+ * and the line is short.
+ */
+export function errorReason(err: unknown): { status?: number; type?: string; reason?: string } {
+  const e = err as { status?: unknown; code?: unknown; type?: unknown; name?: unknown; message?: unknown; response?: { status?: unknown }; cause?: { status?: unknown; code?: unknown; message?: unknown }; error?: { type?: unknown; code?: unknown; message?: unknown } } | undefined;
+  if (!e || typeof e !== "object") return {};
+  const status = [e.status, e.response?.status, e.cause?.status].find((x): x is number => typeof x === "number");
+  const type = [e.error?.code, e.error?.type, e.code, e.type, e.cause?.code, e.name].find((x): x is string => typeof x === "string" && !!x && x !== "Error");
+  // The message only where the provider answered (its own error body, or an HTTP status): the text of an error
+  // raised on our side of the wire (an abort, a parse failure) can carry the prompt or the reply after its first words.
+  const body = typeof e.error?.message === "string" && e.error.message.trim() ? e.error.message : undefined;
+  const message = body ?? (status !== undefined && typeof e.message === "string" && e.message.trim() ? e.message : undefined);
+  const reason = message ? scrub(message) : undefined;
+  return { ...(status !== undefined ? { status } : {}), ...(type ? { type: scrub(type).slice(0, 40) } : {}), ...(reason ? { reason } : {}) };
+}
+
+/** One short line with nothing quoted, no key-like string and no long token. */
+function scrub(text: string): string {
+  // The first sentence of the first line: what follows a full stop is detail, and may be the offending input.
+  return ((text.split("\n")[0] ?? "").split(/(?<=[.!?])\s/)[0] ?? "")
+    .replace(/"[^"]*"|'[^']{3,}'|`[^`]*`/g, "…")
+    .replace(/\b(?:sk|pk|key|tok|sess)[-_][A-Za-z0-9_-]{8,}/gi, "[masked]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [masked]")
+    .replace(/[A-Za-z0-9+/_=-]{24,}/g, "[masked]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+/**
  * The log line of a failed model call. A job's player-facing error says nothing about its cause,
  * so this line is what tells a timeout from a 401 or a 429 afterwards. It never holds the prompt,
- * the reply or a credential: only who was asked, for which stage, how long it took and the class.
+ * the reply or a credential: only who was asked, for which stage, how long it took, the class, and what the
+ * provider said of it (`errorReason`: status, error type, a scrubbed first line).
  */
 export function failureLine(f: { provider: string; model: string; role?: Role; stage: string; ms: number; err: unknown }): string {
-  return `[models] call failed: provider=${f.provider} model=${f.model} role=${f.role ?? "-"} stage=${f.stage} ms=${Math.round(f.ms)} error=${errorClass(f.err)}`;
+  const r = errorReason(f.err);
+  const detail = `${r.status !== undefined ? ` status=${r.status}` : ""}${r.type ? ` type=${r.type}` : ""}${r.reason ? ` reason="${r.reason}"` : ""}`;
+  return `[models] call failed: provider=${f.provider} model=${f.model} role=${f.role ?? "-"} stage=${f.stage} ms=${Math.round(f.ms)} error=${errorClass(f.err)}${detail}`;
 }
 
 /**

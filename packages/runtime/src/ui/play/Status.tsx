@@ -29,11 +29,15 @@ function Heart({ fill }: { fill: number }): ReactElement {
 }
 
 export function heartFills(hp: number, maxHp: number): number[] {
-  const n = Math.max(1, Math.ceil(maxHp / HP_PER_HEART));
+  // The row is sized to the maximum, so full health is a full row (round C, #232: a tough game gives 0.9 of the
+  // standard health, 90, which hearts worth 20 each drew as four and a half before any hit). The number of
+  // hearts is the nearest whole count of 20s and each heart is worth an equal share of the maximum.
+  const n = Math.max(1, Math.round(maxHp / HP_PER_HEART));
+  const per = maxHp > 0 ? maxHp / n : HP_PER_HEART;
   return Array.from({ length: n }, (_, i) => {
-    const f = Math.max(0, Math.min(1, (hp - i * HP_PER_HEART) / HP_PER_HEART));
+    const f = Math.max(0, Math.min(1, (hp - i * per) / per));
     // Quarter hearts: finer steps are unreadable at HUD size.
-    return Math.ceil(f * 4 - 1e-6) / 4;
+    return Math.ceil(f * 4 - 1e-6) / 4 + 0;
   });
 }
 
@@ -42,7 +46,7 @@ export function Health(): ReactElement {
   const { hp, maxHp } = state.player;
   const low = maxHp > 0 && hp / maxHp <= 0.25 && hp > 0;
   const hurt = notices.hurtAt > 0 && performance.now() - notices.hurtAt < 500;
-  const useHearts = spec.look.health === "hearts" && Math.ceil(maxHp / HP_PER_HEART) <= HEART_LIMIT;
+  const useHearts = spec.look.health === "hearts" && Math.round(maxHp / HP_PER_HEART) <= HEART_LIMIT;
   const label = `Health ${Math.ceil(hp)} of ${Math.round(maxHp)}`;
   if (useHearts) {
     return (

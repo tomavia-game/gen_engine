@@ -72,8 +72,31 @@ export function paintHue(tags: string): number | undefined {
   return best.hue;
 }
 
+/** Vehicle kinds on wheels on land: the kinds a game and the library may file one thing under differently. */
+export const WHEELED = new Set(["car", "fast_car", "heavy", "cart"]);
+
+/** The head word of a vehicle's name ("Stagecoach", "Supply Wagon": wagon), singular, or undefined when it says nothing. */
+export function vehicleHead(name: string | undefined): string | undefined {
+  const w = (name ?? "").toLowerCase().match(/[a-z]+/g)?.pop()?.replace(/(?<=[a-z]{3})s$/, "");
+  return w && w.length > 3 ? w : undefined;
+}
+const nameHas = (a: Asset, word: string): boolean => (a.name.toLowerCase().match(/[a-z]+/g) ?? []).some((t) => t === word || t === `${word}s` || t === `${word}es`);
+
 /** The first non-empty pool among a need's steps. Wrecks only answer steps that ask for them. */
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
+  // A vehicle the library has by name in another kind than the game wrote (#238: a Stagecoach written as `heavy`
+  // got the box truck, the only red heavy thing, while the library's Stagecoach is a `cart`): when nothing of the
+  // vehicle's own kind carries the name's head word and a vehicle of another kind does, the named one is the pool.
+  // Law vehicles keep their steps: police art comes first for them.
+  // Only among wheeled land vehicles, whose kinds shade into one another (a coach, a wagon, a truck, a car): a horse
+  // called "Desert Racer" is not the Street Racer, and a hover "Breeze Skiff" is not a boat.
+  const head = need.key.startsWith("vehicle:") && !need.key.startsWith("vehicle:_") && !need.prefer.includes("siren") && WHEELED.has(need.prefer[0] ?? "") ? vehicleHead(need.name) : undefined;
+  if (head) {
+    const named = manifest.assets.filter((a) => a.kind === "vehicle" && !a.roles.includes("wreck") && !a.roles.includes("police") && a.roles.some((r) => WHEELED.has(r)) && nameHas(a, head));
+    const ownKind = named.filter((a) => a.roles.includes(need.prefer[0] ?? ""));
+    const fit = named.filter((a) => !a.roles.some((r) => need.avoid?.includes(r)));
+    if (!ownKind.length && fit.length) return fit;
+  }
   if (need.pool) {
     const own = manifest.assets.filter((a) => a.kind === need.kind && need.pool!(a));
     if (own.length) return own;
@@ -89,6 +112,9 @@ export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
   }
   return [];
 }
+
+/** Animals that carry loads: role words of the mounts that are not a horse to ride. */
+const PACK_ANIMALS = ["mule", "camel", "goat", "dogs", "deer"];
 
 const need = (n: Omit<OpenNeed, "genPriority" | "prefer"> & { prefer?: string[] }): OpenNeed => ({ genPriority: 0, prefer: [], ...n });
 
@@ -116,12 +142,16 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, name: v.name, world: false, group: "vehicle",
       prefer: [v.kind, ...(v.siren ? ["siren", "police"] : []), ...(setting ? [setting] : [])], paint: paintHue(v.look.tags),
       steps: [...law, { roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
-      // A dog sled is a cart only in the snow, an outrigger a boat only in the tropics.
-      avoid: ["snow", "tropical", "scifi"].filter((x) => x !== setting),
+      // A dog sled is a cart only in the snow, an outrigger a boat only in the tropics. A horse to ride is not a
+      // pack animal (#238: the player's mare was the pack mule, which the species check counts among horses): a
+      // mule, a camel or a goat carries a rider only when the look says so.
+      avoid: [...["snow", "tropical", "scifi"].filter((x) => x !== setting), ...(v.kind === "mount" ? PACK_ANIMALS.filter((x) => !new RegExp(`\\b${x}s?\\b`).test(`${v.name} ${v.look.tags}`.toLowerCase())) : [])],
     }));
   }
   const classes = new Set(vehicles.map((v) => WRECK_CLASS[v.kind]).filter((c): c is "car" | "heavy" | "bike" => !!c));
-  for (const c of classes) out.push(need({ key: wreckSlot(c), kind: "vehicle", text: `burnt ${c} wreck`, world: false, steps: [{ roles: ["wreck", c] }, { roles: ["wreck"] }] }));
+  // Where nothing has an engine (a frontier or a medieval world) a wrecked coach or wagon is a broken cart, not a burnt truck.
+  const horseDrawn = setting === "frontier" || setting === "medieval";
+  for (const c of classes) out.push(need({ key: wreckSlot(c), kind: "vehicle", text: `burnt ${c} wreck`, world: false, steps: [...(horseDrawn ? [{ roles: ["wreck", "cart"] }] : []), { roles: ["wreck", c] }, { roles: ["wreck"] }] }));
 
   for (const p of peds) {
     const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;
