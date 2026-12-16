@@ -20,6 +20,12 @@ const sets = (list: Action[] | undefined, flag: string) => (list ?? []).some((a)
 /** How the creator's line about this repair opens (stages/repair.ts finds it by these words, like compile/deciding.ts). */
 export const ACCUSATION_LINE = "The final accusation is asked by";
 
+/** Names on one page of the accusation when it needs pages (the fourth choice is "Someone else"). */
+const MAX_NAMES = 3;
+/** The accusation's nodes: "accuse", then "accuse_2", "accuse_3" for further pages. */
+export const accusePage = (i: number): string => (i === 0 ? "accuse" : `accuse_${i + 1}`);
+export const isAccusePage = (id: string): boolean => /^accuse(_\d+)?$/.test(id);
+
 export function buildAccusation(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open) return;
   const q = (spec.win.kind === "quest" ? spec.quests.find((x) => x.id === spec.win.ref) : undefined) ?? spec.quests.find((x) => x.main);
@@ -44,21 +50,30 @@ export function buildAccusation(spec: GameSpec, fix: (msg: string) => void): voi
   const wrongFlag = [...read].find((f) => /wrong|innocent/.test(f)) ?? "";
   const wrongLine = spec.rules.find((r) => (r.on === "flag_set" && r.ref === wrongFlag) || r.if.some((c) => c.ref === wrongFlag))?.do.find((a) => a.text)?.text ?? "";
   const decided = right.length === 1;
-  // A node holds at most four choices: the right name and the first three others, in the cast's order.
-  const named = (decided ? suspects.filter((n) => n.id === right[0]!.id || suspects.filter((x) => x.id !== right[0]!.id).slice(0, 3).includes(n)) : suspects.slice(0, 4));
+  // Every suspect can be named (#36: three of six could). A node holds at most four choices, so more than four
+  // suspects are asked in pages of three names and "Someone else", which leads to the next page and from the
+  // last page back to the first. The cast's order is kept: where the right name stands says nothing.
+  const pages: (typeof suspects)[] = [];
+  if (suspects.length <= MAX_NAMES + 1) pages.push(suspects);
+  else for (let i = 0; i < suspects.length; i += MAX_NAMES) pages.push(suspects.slice(i, i + MAX_NAMES));
+  const named = suspects;
   const id = "accuse";
-  if (d.nodes.some((n) => n.id === id)) return;
-  d.nodes.push({
-    id, who: host.id, emote: "neutral", next: "end", do: [],
-    text: "Everyone is here. Who is the thief? Name them.",
-    choices: named.map((n) => {
+  if (d.nodes.some((n) => isAccusePage(n.id))) return;
+  pages.forEach((page, pi) => {
+    const choices = page.map((n) => {
       const isRight = !decided || n.id === right[0]!.id;
       const doList: Action[] = isRight
         ? [act({ do: "set_flag", ref: flag }), ...(read.has(`chose_${n.id}`) ? [act({ do: "set_flag", ref: `chose_${n.id}` })] : [])]
         : [...(wrongFlag ? [act({ do: "set_flag", ref: wrongFlag })] : []), act({ do: "lose", text: (wrongLine || `${n.name} was not the thief. Look again at your clues, and try again.`).slice(0, 120) })];
       return { text: `Name ${n.name}`, next: "end", if: [], do: doList } as Node["choices"][number];
-    }),
-  } as unknown as Node);
+    });
+    if (pages.length > 1) choices.push({ text: "Someone else", next: accusePage((pi + 1) % pages.length), if: [], do: [] } as Node["choices"][number]);
+    d.nodes.push({
+      id: accusePage(pi), who: host.id, emote: "neutral", next: "end", do: [],
+      text: pi === 0 ? "Everyone is here. Who is the thief? Name them." : "Then who is the thief? Name them.",
+      choices,
+    } as unknown as Node);
+  });
   // Offered once the stage before is done: the flag that stage sets, else while the quest runs.
   const prev = q.stages[q.stages.length - 2];
   const prevFlag = prev?.then.find((a) => a.do === "set_flag")?.ref;

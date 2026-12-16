@@ -30,11 +30,15 @@ describe("round B's detective hotel: the accusation", () => {
     const q = r.spec.quests.find((x) => x.id === "find_pearls")!;
     expect(q.stages[q.stages.length - 1]!.objective).toMatchObject({ type: "choice", ref: "accusation_made" });
     const ada = r.spec.dialogues.find((d) => d.id === "ada_finch_talk")!;
-    const node = ada.nodes.find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "accusation_made")))!;
-    expect(node).toBeDefined();
-    const right = node.choices.filter((c) => c.do.some((a) => a.ref === "accusation_made"));
-    expect(right.map((c) => c.text)).toEqual(["Name Vera Lind"]);
-    expect(node.choices.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(node.choices.length - 1);
+    // Five guests, so two pages: every guest can be named (#36), one name passes and every other name loses.
+    const pages = ada.nodes.filter((n) => /^accuse(_\d+)?$/.test(n.id));
+    expect(pages.length).toBe(2);
+    const names = pages.flatMap((n) => n.choices).filter((c) => c.text.startsWith("Name "));
+    expect(names.map((c) => c.text).sort()).toEqual(["Name Colonel Bray", "Name Dr. Moss", "Name Lucy Crane", "Name Tomas Reed", "Name Vera Lind"]);
+    expect(names.filter((c) => c.do.some((a) => a.ref === "accusation_made")).map((c) => c.text)).toEqual(["Name Vera Lind"]);
+    expect(names.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(names.length - 1);
+    // "Someone else" turns the page and from the last page comes back to the first.
+    expect(pages.map((n) => n.choices.find((c) => c.text === "Someone else")?.next)).toEqual(["accuse_2", "accuse"]);
     expect(errors(r.spec).map((i) => i.code)).toEqual([]);
   });
 });
