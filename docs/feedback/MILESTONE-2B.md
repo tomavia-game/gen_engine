@@ -26,7 +26,8 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | One life: the human verdict is about the whole run, and the place that ends it is eased, not a boss; an arena's waves that are too hard are eased (issues #222, #235) | `packages/verify/src/dynamic/human/stage.ts`, `packages/pipeline/src/stages/fixes.ts` | merged (stream G, `7048aca2`) |
 | A clear stage waits only on its own region's waves (blocker #237); a fighter on the wrong side of the member lists is put right (#219, #241); a steal stage's clock counts the walk and the ride (#240) | `packages/sim/src/logic/quests.ts`, `packages/sim/src/open/missions/stages.ts`, `packages/pipeline/src/compile/open/flesh/cast.ts` | merged (stream K, `fa7553de`) |
 | A boss rush is its bosses with a choice of upgrades between them (#227, #228); a side arena places its boss once (#229); a region named for a kind of land is drawn as that land (#234); a percent upgrade's amount of 1 to 5 is a tier; no promise of new rooms per run; a clear-gated exit says to defeat the enemies first | `packages/pipeline/src/compile/`, `packages/sim/src/guide/plan.ts`, `packages/sim/src/logic/index.ts` | merged (stream L, `80ef67d9`) |
-| The scrap and workbench loop of a survival city (blocker #216, #217) | stream K | pending |
+| The scrap and workbench loop of a survival city (blocker #216, #217): what the story has given by a stage, the static error `open.source_loop`, a closed source handed over at the stage; the bot tries an item's other sources | `packages/verify/src/open/held.ts`, `packages/pipeline/src/compile/open/`, `packages/verify/src/dynamic/open/survival.ts` | merged (stream K, `9e696942`). The failed build's plan passes the ladder; the same game from its authored sections still fails on four other faults, so a fresh run of that prompt is not proven to build |
+| An abilities game keeps its ability gates through the repair ladder (#243); the sheet's roguelite answer says a power-up comes on a level-up | `packages/pipeline/src/stages/` (`fixes.ts`, `core.ts`, `repair.ts`), `packages/design/src/onboarding.ts` | merged (stream L, `ee461711`). The request hashes of the default path were re-recorded for that one sentence, on the lead's ruling; the compiled-spec hashes did not move |
 
 ## Gates
 
@@ -39,7 +40,8 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | The published games re-verified (numbers never higher) | `e28c6cea` | 8 of 8 pass; no boss number is higher than the published one. Three open-world bosses measure a little differently from the shipped tree's run, the effect of the step-back (Dorian Vance hp x0.62 where it was x0.59; Silas Crane stays at the published hp x0.68) |
 | Replay gate over every stored game | `e28c6cea` | against the shipped tree's table: 41 unchanged, 0 fixed, 0 broken, 0 missing. Round C's seven stored games are new lines: six pass, and the western open world fails with `playtest.open_mission_stuck`, which is issue #237 seen by the bot (table: `docs/feedback/replay/m2b-e28c6cea.tsv`) |
 | CI (the whole suite and every typecheck) | `11cd8092` (the simulation version, #135, the study's first batch) | green |
-| The same four gates on the tree with every stream's round C fixes | `80ef67d9` | running since 05:14 UTC |
+| The published games replayed and re-verified on the tree with the streams' first wave | `80ef67d9` | replay: the same outcomes for all eight; re-verify: 8 of 8 pass, boss numbers and repairs identical to the run on `e28c6cea` |
+| The same, the replay gate and CI on the tree that ships | `62c00ad6` and what was merged after it (the ladder and one sheet sentence, outside the replay gate) | running since 05:40 UTC |
 
 ## Release order
 
@@ -60,6 +62,12 @@ A dry run of the named republish option on local copies of the live games, on th
 | Tick Tock Climb (version 3, tough) | passes; the practised player beat Brass Owl on the third try | Brass Owl keeps damage x0.18 and hp x0.8; its helpers come down to x0.33 and three arena enemies from x1.25 to x0.5; no key higher. The whole-game line still says the player fell three times in Pendulum Shaft, as it does at version 1 |
 
 Each result carries the line a creator is shown: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage."
+
+## Not made in this milestone, and said so
+
+- A different chain of rooms on every run of a roguelite (#220) and a choice of power-up after every room (#221). Both are engine work the bots would have to prove (a generator keyed on the run; a choice after each of about thirty rooms is a balance change). The text check now corrects the promise, and the creator reads "Every run uses the same rooms" and "You pick a Fold when you level up, not after every room".
+- "Move the ability earlier" as a smaller cut of the ladder for an abilities game; the generator half of #229; #225; #230.
+- A second wave is with the streams for the next release: #260 (the human check skips the rooms of a boss's region), #248, #250 and #251 (the racing game), #181 (the plate loop's guide step).
 
 ## Not measured
 
