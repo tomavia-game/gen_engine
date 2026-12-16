@@ -89,7 +89,10 @@ function regionCleared(g: Game, region: string, spare: readonly string[] = []): 
   if (!any) return false;
   if (g.area.regionId === region) {
     for (const e of g.d.state.entities as Entity[]) if (e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && !sparedFoe(g, spare, e)) return false;
-    if (g.d.wave) return false;
+    // Only this region's own waves hold it: a wave of another region that the player walked away from (an open
+    // world's district waves start inside its buildings and stay "running" once the player leaves) must not
+    // keep a clear stage elsewhere from ever passing (a published western city's finale, issue #237).
+    if (g.d.wave && g.d.wave.region === region) return false;
   }
   return true;
 }
