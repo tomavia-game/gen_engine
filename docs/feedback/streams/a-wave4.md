@@ -14,3 +14,19 @@
 - **Gold relabel, first labeller:** 48 slots relabelled, 2 added, 7 dropped; `gold-diff.ts --strict` then says all 201 slots are fresh. Kept as `docs/feedback/streams/a-gold-relabel-first-labeller.patch` (apply with `git am`), not merged: with it merged, two tests that compare the two labellers fail until the second labeller has run.
 - **Pages:** `evals/index.json` rebuilt (60 runs, $34.44 recorded). The browser flow passes 25 of 25 steps at both widths. Checked from the index: each of the seven categories has boards (cost 5, visual complexity 3, speed in generation 3, speed in combination 1, bugs 4, validity 5, judged 6); all 97 ranked columns have at least two runs on more than one item; whole games' two one-game boards show numbers and no rank.
 - **Who judged:** every column that is not measured in code alone now names its judge under each table and board (`judgedBy` on the metric; `judgeLines` in `apps/web/lib/evals/suite.ts`), and a test fails when a judged or labelled column in the committed index has none.
+
+## After Milestone 4: the two paid jobs, run on the owner's word (lead's note, 16 December 2026)
+
+Started by the lead on the integration branch at `21f9ae09` (the owner: "start the evals runs"), 19:24 to 19:38 UTC, workflow run 49883973755. The first labeller's relabel (`a-gold-relabel-first-labeller.patch`) was applied first. Cost: $3.84 ($0.24 for the second labeller, $1.19 for the library pass, $2.42 for the `all` arm). The run lines are commented out again; `evals/index.json` is rebuilt (60 runs; its judge line now says 201 slots); `packages/evals` and the pages' code: 24 test files, 194 tests pass, typecheck clean.
+
+**Second labeller (`@job gold-second`).** 50 slots asked in five calls, none failed. On the fresh labels the two labellers agree on 201 slots with overlap 0.945, Jaccard 0.796 and kappa 0.80 over 1,505 decisions (before: 206 slots, 0.951, 0.802, 0.802). By game: side_emberwake kappa 0.62, top_lanternfox 0.63, stored_mole_shop 0.70, stored_open_city 0.85, open_sundered_vale 0.87, open_saltmarrow 0.91. The picking agreement of the model runs (93% to 95%) is still scored against the labels of 14 December: no `match` run has been made or re-scored against the fresh labels.
+
+**References measurement (`@job refs-all`), OpenAI line-up, the side and top prompts.** Files: `docs/feedback/streams/a-refs-measurement/2026-12-16/` (`library.json`, `all.json`, the two cards).
+
+| Arm | Games | Shipped | Passed first time | Full runs | Cuts | Proven set-ups offered | World art reused | Human verdict ok |
+|---|---|---|---|---|---|---|---|---|
+| Library pass (references off) | side, top (once each) | 2 of 2 | 1 of 2 | 1, 8 | 0, 2 | none (no library) | 0 | side ok, top unproven |
+| `all` (references on, the two cards above as the library) | side, top (twice each) | 4 of 4 | 0 of 4 | 4, 4, 22, 2 | 0, 0, 17, 0 | 14 for each side game, 0 for the top games | 20, 62, 37, 40 pieces; 1 sprite once | 3 of 4 |
+
+What it says, and no more: with references on every game shipped, each took world art from one earlier game, and the proven set-ups were offered where a card with an ok human verdict matched (the side prompt). It does not show that references save repair work: no `all` game passed first time, and one top game needed 22 full runs and 17 cuts and counts 3 errors in its tallies (to be read: `all.json`, item top, repetition 1). Six games are too few to rank the arms; the runs carry the note that they are never ranked.
+

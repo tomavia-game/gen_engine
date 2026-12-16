@@ -6,7 +6,7 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 
 | Stream | Share | Reported so far | Notes |
 |---|---|---|---|
-| A evals | $85 | $80.52 | $16.89 of its own work and $42.48 of evals runs started by accident: eleven runs to the end on other streams' branches and one cancelled on the integration branch (see the log, 09:25 UTC, and the stream's doc). $10 moved here from the art share at 09:37 UTC for the ranked runs, which start once Milestone 1 is on `main` |
+| A evals | $85 | $84.36 | $16.89 of its own work and $42.48 of evals runs started by accident: eleven runs to the end on other streams' branches and one cancelled on the integration branch (see the log, 09:25 UTC, and the stream's doc). $10 moved here from the art share at 09:37 UTC for the ranked runs, which start once Milestone 1 is on `main` |
 | B visuals | $15 | $3.83 | Pipeline runs that generate state visuals |
 | C mechanics | $5 | $0 | |
 | D controls | $2 | $5.14 | $1.08 of its own work and $4.06 for two open worlds a restored smoke request started by accident (see the log, 09:25 UTC) |
@@ -19,7 +19,7 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 | K open worlds | $10 | $0.41 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
 | L regional games | $12 | $8.49 | Added 08:15 UTC from the study's share; real-model checks of the regional fixes ($1.69 local, $1.10 for one smoke run with the default models). Wave 4: about $5.70, mostly eleven local builds of the hotel mystery's prompt with the stand-in models |
 | Reserve | $6 | $0 | Held by the lead session |
-| **Total** | **$300** | **$187.74** | As of 2026-12-16 16:35 UTC, after wave 4 and the release of Milestone 4. Wave 4 as the streams reported it with their hand-ins: E $4.67, L about $5.70, K $0.41, I $0.17, F about $0.03; A, B, C, D, G and H made no paid call. The release itself (the check of every published game, the live look and play) makes no model call |
+| **Total** | **$300** | **$191.58** | As of 2026-12-16 19:40 UTC, after wave 4, the release of Milestone 4 and the two evals jobs the owner approved ($3.84: second labeller $0.24, references measurement $3.60). Wave 4 as the streams reported it with their hand-ins: E $4.67, L about $5.70, K $0.41, I $0.17, F about $0.03. The release, the checks of the published games and their republish make no model call |
 
 ## Log
 
@@ -43,3 +43,4 @@ Newest last: date, stream, what, dollars.
 - 2026-12-16 08:45 UTC, as reported with the last hand-ins: E $8.10 in all ($1.36 on 16 Dec for the replays of the racing game's and Tide Knight's edits with the stand-in models), K $0, G $0. Total $176.42. Still to come inside the ceiling: the confirming games and edits on the live site on 17 Dec (about $12).
 - 2026-12-16 10:55 UTC, lead: wave 4 (docs/feedback/WAVE-4.md). $4 moved from the study's share to the edits (reruns of the refused requests after each fix) and $4 to the evals (the gold relabel and the reference check's `all` arm). No spend yet.
 - 2026-12-16 16:35 UTC, as reported with wave 4's hand-ins: E $12.77 in all (+$4.67), L $8.49 (+ about $5.70), K $0.41, I $28.17 (+$0.17 this wave), F $8.86 (+ about $0.03); A, B, C, D, G, H $0 in the wave. Total $187.74. Still to come inside the ceiling: the confirming round on the live site on 17 Dec (about $17), and, if the owner says yes, two evals runs (about $4.20).
+- 2026-12-16 19:24 to 19:38 UTC, lead, on the owner's word ("start the evals runs"): the two fixed evals jobs on the integration branch, $3.84 (`@job gold-second` $0.24 over 5 calls; `@job refs-all` $1.19 for the library pass and $2.42 for the `all` arm, six whole games on the OpenAI line-up). A $84.36 of $85. Total $191.58. Still to come: the confirming round on the live site on 17 Dec (about $17).
