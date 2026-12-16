@@ -9,6 +9,8 @@
 //                  scripts/fixtures/heat-run.bundle.json); its assets are served from the repo's library/
 //   --game NAME    the file-name label (default: the bundle's title in lower case, dashes for spaces)
 //   --veh ID       the game's vehicle (default: the start vehicle when it is a car, else the first car)
+//   --traffic      keep the game's ambient traffic (off by default in the harness's copy: passing cars hid and shoved
+//                  the husk); the vehicle under test is spawned by the harness either way
 //   --fire-art     add the library's painted fire and smoke (fx:fire, fx:smoke) when the bundle has none (as
 //                  state-flow.mjs --fire-art); off by default, so a bundle is drawn as it was published
 //   --light        day (13:00), night (01:00, the least lit clear spot near the player), lamp (01:00, under a
@@ -145,6 +147,10 @@ const carried = { fire: !!slots["fx:fire"], smoke: !!slots["fx:smoke"], explosio
 console.log(`   ${title}: vehicle ${veh} (${vdef.kind}, ${vRole}, art ${slots[`vehicle:${veh}`]?.asset}); burnt body: ${wreckFrom}; carries ${JSON.stringify(carried)}`);
 
 bundle.assets.base = "/library/";
+// No ambient traffic in the harness's copy unless `--traffic`: passing cars drove into the box, hid the husk at 30 s
+// and shoved it (README "Why the husk moved"). The car under test is still the game's own, spawned by the harness.
+const trafficOff = !has("traffic");
+if (trafficOff) for (const v of bundle.spec.vehicles ?? []) v.traffic = 0;
 if (has("fire-art")) {
   const lib = JSON.parse(readFileSync(join(repo, "library/manifest.json"), "utf8"));
   for (const [slot, id] of [["fx:fire", "fx_fire_loop"], ["fx:smoke", "fx_smoke_seq"]]) {
@@ -173,7 +179,7 @@ const { chromium } = require("playwright");
 const server = await serve(0);
 const port = server.address().port;
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const numbers = { commit, game, title, bundle: bundlePath.replace(repo + "/", ""), veh, kind: vdef.kind, role: vRole, art: slots[`vehicle:${veh}`]?.asset, wreckFrom, carried, fireArtAdded: has("fire-art"), tag, bounds: { NOISE_MARGIN, FLASH_MIN, EDGE_MIN, PARKED_MIN, AXIS_TOL_DEG, STAY_TILES }, runs: {} };
+const numbers = { commit, game, title, bundle: bundlePath.replace(repo + "/", ""), veh, kind: vdef.kind, role: vRole, art: slots[`vehicle:${veh}`]?.asset, wreckFrom, carried, fireArtAdded: has("fire-art"), trafficOff, tag, bounds: { NOISE_MARGIN, FLASH_MIN, EDGE_MIN, PARKED_MIN, AXIS_TOL_DEG, STAY_TILES }, runs: {} };
 
 /** A sub-image { x, y, w, h } of a whole-canvas image. */
 function crop(img, b) {
