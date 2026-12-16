@@ -271,3 +271,7 @@ Outside `@gen/spec`, verification gained four codes: `human.run_lost` (an error:
 Verification gained one code, `open.source_loop` (an error, `packages/verify/src/open/held.ts`): a story stage asks for an item whose every source is closed at that point of the story, because it is mined or made only with itself, or is handed out only by a later mission. Compile closes such a loop before the bots play (`packages/pipeline/src/compile/open/closure.ts`), and the ladder can hand the item over when the stage begins.
 
 **Meaning for stored games.** The two simulation changes are read by every game, so they went through the replay gate: every stored game plays to the same result, and the western's finale, which stuck on the frozen wave, now finishes. The new error holds for a stored game only when it is checked again (a republish check or an edit); none of the fifteen published games trips it.
+
+### The tool ladder's skipped tier (stream K, issue #196)
+
+**Shape: nothing in `@gen/spec` changed.** Verification gained one code, `open.tool_tier_skipped` (an error, `packages/verify/src/open/survival.ts`): a crafted tool can be made without anything the tier below it mines, so that tier is skipped and the seal the tool keys is open from the start. It is one of the stored settles (`STORED_SETTLES`, `KNOWN_IN_STORED`): a stored game that has it is verified with it as a warning, and the republish and edit paths mend it in code first (`toolTierFix`, `packages/pipeline/src/compile/open/rungs.ts`).

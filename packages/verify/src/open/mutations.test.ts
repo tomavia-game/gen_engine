@@ -356,6 +356,13 @@ const cases: Case[] = [
     want: [{ code: "open.vehicle_given_before_sale", severity: "warn", path: /quests\[\d+\]\.stages\[0\]\.begin\[0\]/, message: /hands over street_racer/ }],
   },
   {
+    // Issue #196 (Last Light Ice): the tier 2 pick is made of wood alone, so the tier 1 rung (stone, coal) is skipped
+    // and the seal it keys is open from the first minute.
+    name: "a stone pick made of planks", fixture: V,
+    mutate: (s) => { recipe(s, "r_stone_pick").inputs = [{ item: "plank", n: 3 }]; },
+    want: [{ code: "open.tool_tier_skipped", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
+  },
+  {
     name: "a mission says race and has no race stage", fixture: S,
     mutate: (s) => { quest(s, "m1_wheels").stages[0]!.text = "Race to the garage"; },
     want: [{ code: "open.race_not_raced", path: /quests\[\d+\]\.stages\[0\]\.text/, message: /tells the player to race/ }],

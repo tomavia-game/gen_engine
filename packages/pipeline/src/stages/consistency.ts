@@ -37,6 +37,7 @@ import { stepPhrase } from "../text/templates";
 import { questSummary } from "../text/final";
 import { clip } from "../util/text";
 import { stageRemoved } from "../compile/open/stagedrop";
+import { settleToolTiers } from "../compile/open/rungs";
 
 /** Codes fixed in code, without a model. */
 export const CODE_FIXED: ReadonlySet<ConsistencyFinding["code"]> = new Set(["open.drop_tool", "open.count_unmet", "open.choice_unset"]);
@@ -90,7 +91,19 @@ export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: stri
   // makes the tier it skipped (the Wooden Pick, then the Stone Pick), and a tool asked twice is dropped the second time.
   const w = walkToolTiers(b.spec);
   const r = dropRepeatedCrafts(w.spec);
-  return { spec: r.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes, ...w.changes, ...r.changes] };
+  // Every tool tier is a step: a tool made without what the tier below mines is mended (issue #196), once the
+  // drops are materials again (splitToolMaterial and the drop fix above), so the rung's material is the real one.
+  const k = toolTiers(r.spec);
+  return { spec: k.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes, ...w.changes, ...r.changes, ...k.changes] };
+}
+
+/** open.tool_tier_skipped (issue #196): `settleToolTiers` (compile/open/rungs.ts) on a copy; the same spec when nothing changes. */
+export function toolTiers(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (!spec.open || !spec.blocks?.length) return { spec, changes: [] };
+  const s: GameSpec = structuredClone(spec);
+  const changes: string[] = [];
+  settleToolTiers(s, (m) => changes.push(m));
+  return changes.length ? { spec: s, changes } : { spec, changes };
 }
 
 /** Words for making a thing: a sentence with one of them and a tool's name asks the player to make that tool. */

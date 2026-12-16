@@ -39,7 +39,7 @@ import { checkArsenal, checkArsenalPlan } from "./arsenal";
 export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
-export { ladderItems } from "./survival";
+export { ladderItems, skippedTiers, type SkippedTier } from "./survival";
 export { givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, type HeldSpec, type StoryPoint, type SourceLoop } from "./held";
 export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
 export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
