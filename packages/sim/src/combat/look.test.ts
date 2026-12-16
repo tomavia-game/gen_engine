@@ -34,7 +34,7 @@ import { aimDir } from "./aim";
  * The city value is that one again (694517520) since the vehicle speed floor and the doorway parking ship off
  * (VEHICLE.minOverSprint 0, VEHICLE.doorClear 0): with both off this tree records exactly the to-do line's value,
  * so the Interact rule and the loaded gun, which stay on, do not move this stream. With the floor at 1.5 and the
- * parking at 2 it records 2875241135. The boss body rule (FEEL.bossBodyInAttackOnly) does not move either hash.
+ * parking at 2 it records 2875241135. The boss body rule (a game's meta.sim 2; these specs have none) does not move either hash.
  * A change here means the open-world simulation changed: record it again on purpose.
  */
 const GOLDEN: Record<string, number> = { open_saltmarrow: 694517520, open_sundered_vale: 2864712925 };

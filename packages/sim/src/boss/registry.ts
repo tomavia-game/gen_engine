@@ -18,7 +18,7 @@ export interface BossPatternModule {
   passive?: boolean;
   /**
    * The body is this attack's damage: once the tell has run, the pattern raises the body's contact damage
-   * (helpers bodyStrike) for its active part. With FEEL.bossBodyInAttackOnly only these patterns' bodies hurt,
+   * (helpers bodyStrike) for its active part. Under the body rule (helpers bodyRule, the game's meta.sim) only these patterns' bodies hurt,
    * and only then; every other attack hurts through its strikes, shots and zones, the body passable.
    */
   body?: boolean;

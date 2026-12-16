@@ -6,8 +6,7 @@
 import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { aimAtPlayer, centerY, endTell, halt, sense, tellReady } from "../../ai/helpers";
-import { bodyStrike, bossTellStart, chargeBand, chargeTravel, dashLine, restContact, type DashLine } from "../helpers";
-import { FEEL } from "../../feel";
+import { bodyRule, bodyStrike, bossTellStart, chargeBand, chargeTravel, dashLine, restContact, type DashLine } from "../helpers";
 import { HIT_L, HIT_R, HIT_D, HIT_U } from "../../world/collide";
 
 function lineDir(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2]): number {
@@ -23,13 +22,13 @@ function lineLen(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<Bos
 const OVERRUN = 1;
 
 /**
- * The drawn line. With FEEL.bossBodyInAttackOnly: from the body's rear edge to where its front stops after the
+ * The drawn line. Under the body rule (bodyRule): from the body's rear edge to where its front stops after the
  * dash (the line's length + OVERRUN, or the wall ahead), so the warning covers every place the strike can hurt.
  * With the rule off: the old line, from the body's centre to where the centre is aimed (dashLine).
  */
 function line(b: Parameters<BossPatternModule["start"]>[0], g: Parameters<BossPatternModule["start"]>[2], dir: number, len: number, oldW: number): DashLine {
   const cy = centerY(g, b);
-  const travel = FEEL.bossBodyInAttackOnly ? chargeTravel(g, b, dir, cy, len + OVERRUN) : 0;
+  const travel = bodyRule(g) ? chargeTravel(g, b, dir, cy, len + OVERRUN) : 0;
   return dashLine(g, b, dir, cy, travel, len, oldW);
 }
 
@@ -81,7 +80,7 @@ export const charge: BossPatternModule = {
         g.emit({ t: "move_fx", fx: "land", id: b.id, x: b.x, y: b.y });
         p.st = "stun";
         p.t = 0.7;
-        b.dmg = restContact(b);
+        b.dmg = restContact(g, b);
         halt(b, g);
         setAnim(b, "stun");
         return false;
@@ -89,7 +88,7 @@ export const charge: BossPatternModule = {
       if (p.dist >= p.len + OVERRUN) {
         p.st = "slow";
         p.t = 0.25;
-        b.dmg = restContact(b);
+        b.dmg = restContact(g, b);
       }
       return false;
     }
@@ -98,7 +97,7 @@ export const charge: BossPatternModule = {
     if (!g.side || !b.gravity) b.vy *= 0.8;
     return p.t <= 0;
   },
-  end(b) {
-    b.dmg = restContact(b);
+  end(b, _atk, g) {
+    b.dmg = restContact(g, b);
   },
 };

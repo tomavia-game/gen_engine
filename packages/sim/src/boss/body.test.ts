@@ -1,11 +1,12 @@
 /**
- * A boss's body is not an attack (FEEL.bossBodyInAttackOnly). Every boss attack shows a tell of at least
- * FAIR.minTell; walking into a boss that stands, stalks or recovers shows none. With the rule on, the body hurts
- * only while a pattern marked `body` in registry.ts strikes, after its tell; with it off, the old rule (the body
- * hurts in every state but dormant and intro) is still reachable, and these tests show both.
+ * A boss's body is not an attack (the boss body rule, simulation version 2: spec.meta.sim >= SIM_BOSS_BODY). Every
+ * boss attack shows a tell of at least FAIR.minTell; walking into a boss that stands, stalks or recovers shows none.
+ * In a game with the rule, the body hurts only while a pattern marked `body` in registry.ts strikes, after its tell;
+ * a game without meta.sim (every stored game) plays the old rule (the body hurts in every state but dormant and
+ * intro), and these tests show both.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { BOSS_PATTERNS, Button, FAIR, type BossAttack, type BossPhase } from "@gen/spec";
+import { BOSS_PATTERNS, Button, FAIR, SIM_BOSS_BODY, SIM_VERSION, type BossAttack, type BossPhase } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
 import { FEEL } from "../feel";
@@ -15,13 +16,15 @@ import { openGame, openSpec } from "../open/core/test-helpers";
 import { openTestWorld } from "../open/core/testworld";
 import { setMissionDeps } from "../open/missions/deps";
 import { spawnEnemy } from "../spawn";
-import { atk, bossFight, clearAdds } from "./dodge-kit";
+import { atk, bossFight as fightAt, clearAdds, type FightOpts } from "./dodge-kit";
 import { enterPhase } from "./machine";
 import { BODY_PATTERNS, patternFor } from "./registry";
 
-const RULE_WAS = FEEL.bossBodyInAttackOnly;
-const setRule = (on: boolean) => ((FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = on);
-afterEach(() => setRule(RULE_WAS));
+/** Whether the next game a test makes has the rule: its spec carries meta.sim = SIM_BOSS_BODY, or no meta.sim. */
+let ruleOn = false;
+const setRule = (on: boolean) => (ruleOn = on);
+afterEach(() => setRule(false));
+const bossFight = (view: "side" | "top", phases: BossPhase[], o: FightOpts = {}) => fightAt(view, phases, ruleOn ? { ...o, sim: SIM_BOSS_BODY } : o);
 
 const VIEWS = ["side", "top"] as const;
 const one = (a: BossAttack[]): BossPhase[] => [{ untilHpPct: 0, attacks: a, bark: "" }];
@@ -60,15 +63,27 @@ const noAttacks = (boss: Entity) => () => {
   boss.boss!.rec = Math.max(boss.boss!.rec, 10);
 };
 
-describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
+describe("a boss's body is not an attack (simulation version 2)", () => {
   /**
-   * Pinned on purpose. Switching the rule on is a release decision with its own gate, not a one-line change: the
-   * replay gate with the rule on (every stored game that passes with it off still passing), the recorded
-   * human-model tests in @gen/verify re-stated for the new premise, and the scripted real-player boss fights.
-   * Change this expectation only together with that gate's results.
+   * Pinned on purpose. The rule is per game: a stored game has no meta.sim and keeps the old rule, so it plays
+   * exactly as the bots verified it; the current simulation version, which the pipeline writes into new games,
+   * has it. Nothing global switches it.
    */
-  it("ships off by default", () => {
-    expect(RULE_WAS).toBe(false);
+  it("is off for a game without meta.sim and on from SIM_BOSS_BODY, which the current version includes", () => {
+    expect(SIM_BOSS_BODY).toBe(2);
+    expect(SIM_VERSION).toBeGreaterThanOrEqual(SIM_BOSS_BODY);
+    expect((FEEL as Record<string, unknown>).bossBodyInAttackOnly).toBeUndefined();
+    const old = fightAt("side", one([atk("fan")]));
+    expect(old.g.spec.meta.sim).toBeUndefined();
+    const v1 = fightAt("side", one([atk("fan")]), { sim: 1 });
+    const v2 = fightAt("side", one([atk("fan")]), { sim: SIM_BOSS_BODY });
+    for (const f of [old, v1, v2]) {
+      runTo(f.g, f.boss, "idle");
+      f.boss.boss!.rec = 10;
+    }
+    expect(old.boss.dmg).toBeGreaterThan(0);
+    expect(v1.boss.dmg).toBe(old.boss.dmg);
+    expect(v2.boss.dmg).toBe(0);
   });
 
   it("the body attacks are listed in one place: charge and dash_combo", () => {
@@ -453,7 +468,9 @@ describe("a body strike's warning covers every place it can hurt (rule on)", () 
 
     function tower() {
       restore = setMissionDeps({ vehicle: () => null, wanted: () => 0, seenBy: () => false });
-      const spec = openSpec("open_saltmarrow", true);
+      const spec = openSpec("open_saltmarrow", true, (s) => {
+        if (ruleOn) s.meta.sim = SIM_BOSS_BODY;
+      });
       const g = openGame(spec, {}, 1, openTestWorld(spec, 1));
       g.inject({ area: "nightjar_tower" });
       run(g, 2);
