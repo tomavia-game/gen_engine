@@ -658,6 +658,10 @@ export const humanStage: VerifyStage = {
       const entering = { ...balance };
       let easedNote = "";
       let wavesHard = false;
+      /** One life: the run lost outside a boss fight finished when played again with that place eased (#222). */
+      let runEased = false;
+      /** One life: the run lost outside a boss fight did not finish even eased, or could not be played again. */
+      let runLost = false;
       const cost = main.run.ms * profile.timeFactor * 2.5;
       if (!unmeasured && !issues.some(tooHard)) {
         if (performance.now() + cost > hardEnd) {
@@ -678,6 +682,8 @@ export const humanStage: VerifyStage = {
             const r = run.result;
             r.profile = profile.id;
             ctx.report.playtests.push(r);
+            /** What the stage held before this playthrough: a one-life run won when played again eased takes back only its own doubt. */
+            const unprovenBeforeRun = unproven;
             if (r.outcome === "won") {
               ended = true;
               minutes = r1(r.seconds / 60);
@@ -689,15 +695,20 @@ export const humanStage: VerifyStage = {
               const name = (ref: string) => spec.bosses.find((b) => b.id === ref)?.name ?? ref;
               unfinished = r.outcome === "lost" && lost ? `gave up on ${name(lost[0])} after ${tries(Math.max(1, lost[1].attempts - 1))} when playing the whole game` : r.outcome === "lost" ? "lost the game when playing it through" : "did not get to the end when playing it through";
             }
+            // One life (permadeath): a single fall is the whole run (#222), so a place may cost none.
+            const fallLimit = spec.lose.death === "permadeath" ? 0 : pass.regionFalls;
+            /** Where a lost one-life run ended outside a boss fight, eased below: played again once (#222). */
+            let runLostAt: { ri: number; name: string } | undefined;
             for (const [id, g] of Object.entries(run.regions)) {
               const ri = spec.regions.findIndex((x) => x.id === id);
               const reg = spec.regions[ri];
               if (!reg || reg.boss) continue;
-              const verdict: HumanVerdict = g.deaths > pass.regionFalls ? "hard" : "ok";
+              const verdict: HumanVerdict = g.deaths > fallLimit ? "hard" : "ok";
+              if (fallLimit === 0 && g.deaths > 0) runLostAt = { ri, name: reg.name };
               regions.push({ id, falls: g.deaths, verdict });
               if (verdict === "hard") {
                 // Ease the region's enemies for the person, as the balance stage does for the mid bot.
-                const mul = r2(clamp(1 / (1 + g.deaths - pass.regionFalls), 0.4, 0.85));
+                const mul = r2(clamp(1 / (1 + g.deaths - fallLimit), 0.4, 0.85));
                 // One easing per enemy per run: the strongest any of its regions asks for, never the product, and
                 // not below the balance stage's own floor.
                 const eased: string[] = [];
@@ -710,7 +721,7 @@ export const humanStage: VerifyStage = {
                 }
                 easedNote = eased.join(", ");
                 because(keep, reg.enemies.map((e) => `${e.enemy}.damage`), `the ${WHO[profile.id]} fell ${g.deaths} ${g.deaths === 1 ? "time" : "times"} in ${reg.name} at the stored numbers`);
-                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} falls in one playthrough (the limit for ${LABEL[difficulty]} game is ${pass.regionFalls}); its enemies' damage is now ${easedNote} (not played again with it). That eases falls to enemies only: a fall from a jump is not told apart in the run and is not addressed by it.`,
+                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""}); its enemies' damage is now ${easedNote}${fallLimit === 0 ? "" : " (not played again with it)"}. That eases falls to enemies only: a fall from a jump is not told apart in the run and is not addressed by it.`,
                   `Lower ${id}'s difficulty or thin its enemy mix.`));
               }
             }
@@ -719,9 +730,9 @@ export const humanStage: VerifyStage = {
             const wavesEased: Record<string, Record<string, number>> = {};
             for (const w of judged) {
               if (w.verdict !== "hard") continue;
-              // A boss's arena keeps the numbers its fight was measured and steered with (code review 5, m5): its waves
-              // are usually that boss's adds. Reported below, not eased.
-              if (spec.regions.find((r) => r.id === w.region)?.boss) continue;
+              // A boss's arena too (#235): its waves are the region's own enemies, which the player must get through,
+              // and easing them only lowers numbers the boss's fight was measured with (never harder). The boss's own
+              // keys and its summons (`<boss>.minions`) are not touched here.
               const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
               for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
               because(keep, Object.keys(ease), `the waves in ${spec.regions.find((r) => r.id === w.region)?.name ?? w.region} were too hard for the ${WHO[profile.id]} at the stored numbers`);
@@ -729,6 +740,28 @@ export const humanStage: VerifyStage = {
               wavesHard = true;
             }
             issues.push(...waveIssues(spec, judged, difficulty, profile.id, wavesEased));
+            // One life (#222): the verdict is about the whole run. A run lost in a place outside a boss fight is played
+            // again once with that place's enemies eased; still lost, or no time to play it, it is not shipped as proven.
+            if (runLostAt && r.outcome !== "won" && !Object.values(r.bossFights).some((f) => !f.won)) {
+              const at = `regions[${runLostAt.ri}]`;
+              const again = performance.now() < hardEnd
+                ? playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human: new Human(profile, main.seed), deadline: hardEnd })
+                : undefined;
+              if (again && !again.bot.clockCut && again.run.result.outcome === "won") {
+                again.run.result.profile = profile.id;
+                ctx.report.playtests.push(again.run.result);
+                ended = true;
+                runEased = true;
+                unproven = unprovenBeforeRun;
+                unfinished = "";
+                minutes = r1(again.run.result.seconds / 60);
+                issues.push(issue("human.run_eased", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}; with its enemies' damage at ${easedNote} it played the whole game again and finished.`));
+              } else {
+                runLost = true;
+                issues.push(issue("human.run_lost", at, `One life: the ${profile.id} profile lost the whole run in ${runLostAt.name}${again && !again.bot.clockCut ? `, and again with its enemies' damage at ${easedNote}` : `; there was no time to play it again with its enemies eased (${easedNote})`}. A ${LABEL[difficulty].replace(/^an? /, "")} game with one life must be one its player can finish.`,
+                  `Make ${runLostAt.name} gentler (fewer or weaker enemies, a heal before it), or give the player more health.`));
+              }
+            }
             const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);
             ss.forEach((s, i) => {
               stages[`${s.quest}:${s.stage}`] = r1((ss[i + 1]?.seconds ?? r.seconds) - s.seconds);
@@ -751,6 +784,8 @@ export const humanStage: VerifyStage = {
               if (minutes > stated) issues.push(issue("human.over_budget", "meta.minutes", `The ${profile.id} profile needed ${minutes} minutes; the game says ${spec.meta.minutes} (a person may take up to ${r1(stated)}).`, "Shorten the way or raise meta.minutes."));
             } else if (r.outcome === "lost" && spec.lose.timeLimit > 0 && r.seconds >= spec.lose.timeLimit - 1) {
               issues.push(issue("human.timer_tight", "lose.timeLimit", `The game's time limit of ${spec.lose.timeLimit}s ran out on the ${profile.id} profile (the mid-skill bot needed ${Math.round(main.run.result.seconds)}s).`, "Raise the time limit or shorten the way."));
+            } else if (runEased || runLost) {
+              // A one-life run lost outside a boss fight: human.run_eased or human.run_lost above says what happened.
             } else if (r.outcome === "lost") {
               const st = r.stuck;
               const boss = Object.entries(r.bossFights).find(([, f]) => !f.won);
@@ -790,8 +825,9 @@ export const humanStage: VerifyStage = {
       }
       const worst = (xs: HumanVerdict[]): HumanVerdict => (xs.includes("hard") ? "hard" : unproven ? "unproven" : xs.includes("trivial") ? "trivial" : "ok");
       // A hard region was eased and not played again: that is unproven for the whole, not a boss that cannot be beaten.
-      if (regions.some((r) => r.verdict === "hard") || wavesHard) unproven = true;
-      const verdict = worst(bosses.map((b) => b.verdict));
+      if ((regions.some((r) => r.verdict === "hard") && !runEased) || wavesHard) unproven = true;
+      // A one-life run its player could not finish is the verdict of the whole game, whatever the bosses say (#222).
+      const verdict = runLost ? "hard" : worst(bosses.map((b) => b.verdict));
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
         line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, [], regions, notAsWritten), ms: Math.round(performance.now() - t0),

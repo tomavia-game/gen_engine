@@ -434,6 +434,8 @@ export const ACTIONS = v({
   teleport: { desc: "Move the player to region ref (at = landmark id, optional)." },
   grant_ability: { desc: "Give the player ability ref." },
   grant_upgrade: { desc: "Apply upgrade ref." },
+  /** Round C #227: written by compile only (a boss rush offers one after each boss but the last). */
+  offer_upgrade: { desc: "Open the choice of three upgrades, as a level-up does.", prompt: false },
   set_checkpoint: { desc: "Save the respawn point here." },
   slow_time: { desc: "Slow motion for n seconds." },
   buff_enemies: { desc: "Enemies in the current region get n percent more speed until the region is left." },

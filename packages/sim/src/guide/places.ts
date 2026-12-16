@@ -143,6 +143,11 @@ export class Ctx {
 
   /* ----------------------------------------------------------- exits */
 
+  /** Whether an exit was opened for good (a lock spent, a clear gate passed). */
+  exitUnlocked(area: string, ex: Exit): boolean {
+    return !!this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked;
+  }
+
   exitOpen(area: string, ex: Exit): boolean {
     if (!ex.gate) return true;
     if (this.g.d.areas[area]?.objs[`exit:${ex.id}`]?.unlocked) return true;

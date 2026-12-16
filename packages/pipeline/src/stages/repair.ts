@@ -34,6 +34,7 @@ import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { logicFix, logicOnly } from "./logic";
 import { CALM_LINE, GUARD_LINE } from "./calm";
 import { SPENT_LINE } from "../compile/spent";
+import { loopLines } from "../text/loops";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 import { ACCUSATION_LINE } from "../compile/accusation";
@@ -368,6 +369,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       else if (ladder.seeds.length < 3) fixes.push(seedFix(ladder.seeds.length + 1));
     }
     if (classes.has("count") && !logicOnly(issues) && !applied.some((f) => f.name === "counts")) fixes.push(countFix);
+    if (classes.has("room")) {
+      // A run lost in a place (#222): that place built one tier gentler, at most twice; its boss is not touched.
+      const places = [...new Set(issues.filter((i) => classify(i) === "room").map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+      const ease = easeFix(places);
+      if (places.length && applied.filter((f) => f.name === ease.name).length < 2 && ease.apply(spec).changes.length) fixes.push(ease);
+    }
     if (classes.has("boss")) {
       // The boss and what it summons, never a place (study issue #53).
       fixes.push(...bossRound(spec, issues, applied));
@@ -1111,6 +1118,8 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
     if (line.startsWith(STORY_DOOR_LINE) && !v.spec.objects.some((o) => o.gate && line === `${STORY_DOOR_LINE}: ${o.name || o.id}.`)) continue;
     changes.push(line);
   }
+  // Loops the prompt or the written game asked for and the engine does not run (round C, Fox Fold): one line each.
+  for (const line of loopLines(run.prompt, authored, v.spec)) if (!changes.includes(line)) changes.push(line);
   // Cuts the creator's list of changes cannot read off the spec (an ending left out, islands made land) are said as written.
   for (const line of [...ladder.cut, ...degraded]) if (TOLD.test(line) && !changes.includes(line)) changes.push(line);
   // A game well under the length asked is said, not shipped silently (#94).

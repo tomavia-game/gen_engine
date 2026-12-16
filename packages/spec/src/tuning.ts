@@ -400,6 +400,16 @@ export const HUMAN_CALIBRATION = { minSamples: 30, maxShift: 1.5 } as const;
  */
 export const HUMAN_FALLS_PER_10MIN: Record<Difficulty, number> = { relaxed: 0.5, standard: 1, tough: 2 };
 
+/**
+ * An upgrade's percent amount written as a tier (round C, Fox Fold: "Gold Foil Fold" max_hp amount 1 gave one
+ * hit point of 100). For the stats whose real steps are 5% or more, compile reads an amount of 1 to 5 as this
+ * tier: index = tier, value = percent. Amounts of 6 to 100 are percents as written. Lifesteal, regen and crit
+ * are left alone: a few percent is a real step for them.
+ */
+export const UPGRADE_TIER_PCT = [0, 5, 10, 15, 20, 25] as const;
+/** Percent stats whose amount of 1 to 5 is read as a tier (see UPGRADE_TIER_PCT). */
+export const UPGRADE_TIER_STATS: readonly string[] = ["max_hp", "damage", "move_speed", "attack_speed", "dash_cooldown", "area", "pickup_range", "armor", "xp_gain", "luck"];
+
 export const XP = {
   /** XP needed to go from level n to n+1. */
   next: (level: number) => Math.round(20 + 12 * (level - 1) ** 1.4),
