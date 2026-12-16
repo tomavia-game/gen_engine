@@ -61,6 +61,7 @@ A published game can now fail the plain check on `open.race_not_raced` while the
 | 09:37 to 09:38 | The racing game republished (`4375cc00`) | version 2, after a code repair. In the live bundle every mission whose words say "race" now has a race stage; the finale no longer tells the player to race where no stage is a race (#248) |
 | 10:07 | CI on `main` (`4bcfefb9`: the released code and the release records) | green |
 | 09:42 to 09:50 | The tracker reconciled by the study stream (`docs/study/TRACKER.md`) | 50 issues have their fix live and are ready to close; the stream's first close was refused by its session's permission check, so none was closed and the lead did not close them another way. The owner decides |
+| 10:51 to 10:53 | The owner's answer: "yes close issues" | the lead closed all 50, each with a comment naming its fix and milestone |
 
 The site's plain health address answers scripted requests with the host's bot check; the API's own address (`infra/outputs.json`) is the one to read after a deploy.
 

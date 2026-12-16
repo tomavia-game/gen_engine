@@ -61,6 +61,11 @@ export const MetricDef = z.object({
   notRankedFor: z.array(z.string()).optional(),
   /** Why, in plain words shown as the unranked reason (e.g. "it wrote these labels"). */
   notRankedWhy: z.string().optional(),
+  /**
+   * For a column that is not measured in code alone (kind "judged" or "labelled"): who gave the verdict or wrote
+   * the labels, in plain words. Shown beside the column wherever it appears.
+   */
+  judgedBy: z.string().optional(),
 });
 export type MetricDef = z.infer<typeof MetricDef>;
 

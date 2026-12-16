@@ -3,7 +3,7 @@ import { UNRANKED } from "@gen/evals/rank";
 import type { IndexEntry, MetricDef, Stat } from "@gen/evals/record";
 import { betterWords, rankText, spreadText } from "../../lib/evals/format";
 import { barFraction, isEstimated, type Leaderboard as Board, type LeaderboardBlock } from "../../lib/evals/rank";
-import { coverageText, resultsBehind, scopeName, singleSampleNote } from "../../lib/evals/suite";
+import { coverageText, resultsBehind, judgeLines, scopeName, singleSampleNote } from "../../lib/evals/suite";
 import { Bar, KindTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
 import styles from "./evals.module.css";
 
@@ -48,6 +48,12 @@ function Block({ block }: { block: LeaderboardBlock }) {
           <KindTag metric={metric} />, {betterWords(metric.better)}
         </p>
         {single ? <p className={styles.panelMeta}>{single}</p> : null}
+        {metric.kind !== "measured" ? (
+          <p className={styles.panelMeta} data-judged-by="">
+            {metric.kind === "labelled" ? "Scored against " : "Judged by "}
+            {(judgeLines([metric])[0] ?? "").replace(`${metric.label}: `, "")}
+          </p>
+        ) : null}
       </div>
       {empty ? (
         <p className={styles.empty}>No runs yet.</p>
