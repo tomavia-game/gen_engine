@@ -40,9 +40,9 @@ const addItem = (s: Raw, id: string, name: string, kind: string, desc = "") => s
 const DEFAULT = () => new Set<MechanicKind>(MECHANIC_REPAIR_ON);
 
 describe("the repair acts only for the detectors switched on", () => {
-  it("by default exactly buy, ability and kill may repair (the three an independent reader found without a false hit or a bad repair)", () => {
-    expect([...MECHANIC_REPAIR.kinds].sort()).toEqual(["ability", "buy", "kill"]);
-    expect([...MECHANIC_REPAIR_ON].sort()).toEqual(["ability", "buy", "kill"]);
+  it("by default exactly buy, ability, kill and set may repair (the four an independent reader found without a false hit or a bad repair)", () => {
+    expect([...MECHANIC_REPAIR.kinds].sort()).toEqual(["ability", "buy", "kill", "set"]);
+    expect([...MECHANIC_REPAIR_ON].sort()).toEqual(["ability", "buy", "kill", "set"]);
   });
 
   it("by default the hits of every other detector stay warnings and their text is left alone, string by string", () => {

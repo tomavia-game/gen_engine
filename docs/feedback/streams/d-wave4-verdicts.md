@@ -92,3 +92,28 @@ Source: docs/feedback/streams/d-controls-mechanic-hits.md, the 60 rows with cert
 - **guard**: not yet. (1) When a dropped sentence named the thing, later sentences that point back at it with he/she/her/him (not only it/they/this/these) must go too or the hit kept (rows 103, 104). (2) A sentence that carries other true content (synopsis "through nine waves…") should be cut to the guard words, not dropped (row 150). (3) Reword the reason: neutral pylons are worn down by hostile contact outside defend stages; what is true is that their loss has no effect and cannot lose the game.
 - **enemy**: not yet. Cut the enemy from a list ("falling ice and Ice Gulls" -> keep "Stay away from falling ice"), not the whole warning (row 42); and a following sentence that depends on the dropped one ("Dash past between sweeps.") must go with it or the hit kept (row 43).
 - **effect**: not yet. (1) Cook detector: do not bind "it" to the item when an earlier sentence in the same text names another subject (row 41: "Raw food … Cook it"); a `note` item describing food in general is not a claim about itself. (2) XP claims: cut the false clause and keep a true conjunct ("you spend it at Moth Mo's Stall", row 89); and a leftover that calls the currency "Experience" (row 48) should be rewritten (e.g. "Currency dropped by pests.") or the hit kept.
+
+## The second reading: the 12 hits of the new kind `set` (2026-12-16)
+
+# Verdicts on the 12 `set` hits
+
+Engine check (non-open code): a `collectible` item's gain is a no-op apart from inventory (`packages/sim/src/logic/items.ts`, `collectible: { gain: () => true }`). Nothing grants anything for owning N of one. The HUD counter shows `n/goal` only when a `collect` objective names the item (`collectibleGoal`, `ui/labels.ts`). The end card (`ui/screens/endStats.ts`) shows a generic "Secrets N" (secret objects opened), or else "Items N" (every pickup). That count is not tied to any one item or to finding all of them, so it is not a "bonus line at the end". The end text is `win.text`, or an `end` event's text.
+
+None of the 12 specs has `open`, so all are regional games. In every spec the item id appears only in the item itself, in placement beats, chests and drops, and nowhere in any quest, condition, shop, rule or `take_item`.
+
+| game | item | sentence | verdict | the fact checked |
+|---|---|---|---|---|
+| smoke/open-d/an_open_world_fantasy_kingdom… | royal_banner | Find 5 Royal Banners to earn a Heart Charm… | true | `heart_charm` (upgrade `banner_heart`) is never placed, given or sold. Its own desc "Earned by finding 5 Royal Banners" stays false. |
+| smoke/regional-check/a_hard_precision_platformer… | ink_drop | Find all 5 for a shorter dash cooldown. | true | `wind_ribbon` / `wind_ribbon_up` is never given or placed. The first sentence ("hidden in secret spots") is kept. |
+| smoke/regional-check/a_metroidvania_lite… | lost_gear | Find 5 hidden in secret spots to earn a Heart Plate. | true | `lost_gear` is not even placed (no beat, chest or drop). Heart Plate comes only from the boss drop and the shop, priced in `brass_cog`. |
+| smoke/reliability-a/a_hard_precision_platformer… | lost_quill | Find all 4 for a bonus line at the end. | true | The item is not placed anywhere. `win.text` is fixed. The end card has no per-item line. |
+| smoke/reliability-b/a_boss_rush… | sunseed | Bring 5 to Keeper Mira in Blossom Vale for an extra heart. | true | Node `mira_sunseeds` (grant_upgrade extra_heart) has no start and no `next` leading to it, so it is unreachable. The kept text is "Find these in each region." |
+| smoke/reliability-c/a_metroidvania_lite… | pearl_cog | Find 5 Pearl Cogs to earn an extra heart. | true | `heart_plating` is referenced nowhere outside upgrades. "Some are hidden in side rooms." is kept. |
+| smoke/text-after/a_small_ember_spirit… | sun_coal | Bring 5 to Grandma Tallow for more health. | true | The dialogue start `after_coal` has an empty `if` and no condition on `sun_coal`, and nothing in the dialogue gives an upgrade. Where to find them is kept. |
+| smoke/text-check/a_small_ember_spirit… | ember_shard | Find 5 and bring them to Gran Hearth for an extra heart. | true | Start `shards_done` has an empty `if`, and no node grants anything. The where hint is in the dialogue ("hide near ledges"). The desc becomes generic. |
+| study-a/hotel-heron | snow_globe | Find all 5 Snow Globes for a bonus line at the end. | true | Only 3 beats exist. `win.text` is fixed. The end card shows at most a generic Items/Secrets count. |
+| study-c/kitchen-titans | recipe_card | …Odd trades the set for a heart. | true | No NPC named Odd exists. Only 1 card exists (pantry chest), and there are 2 regions, so the dropped "one per arena" was false too. |
+| study-c/oasis-keepers | sun_shard | Collect all 5 Sun Shards to earn an extra heart from Tilla. | true | Tilla's extra heart comes from the "Plant melons" choice and from her shop, priced in `palm_wood`. Neither reads `sun_shard`. |
+| study-c/tide-knight | tide_star | Find all 8… bring them to Granny Kelpie for a reward. | true | Kelpie's only reward is the free gift choice at the first talk. Pip's Heart Shell costs `sea_glass`. "Some hide behind shell paths." is kept. |
+
+Safe to switch on. A side note that does not block switching it on: in 6 games the same false promise also lives in text this detector does not touch. These are the reward item's description (open-d, regional-check platformer, reliability-b) and the NPC dialogue (text-after, text-check, and reliability-b's dead node). Shipping these 12 repairs does not fix those.

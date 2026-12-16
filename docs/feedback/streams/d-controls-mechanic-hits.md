@@ -30,7 +30,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | ringside-couriers | 3 | 1 | 2 | 0 | 0 |
 | cannery-row | 4 | 1 | 3 | 0 | 0 |
 | sky-shepherd | 5 | 3 | 2 | 0 | 3 |
-| hotel-heron | 5 | 1 | 4 | 0 | 1 |
+| hotel-heron | 5 | 1 | 4 | 0 | 0 |
 | drowned-archive | 5 | 4 | 1 | 0 | 4 |
 | pumpkin-watch | 10 | 7 | 3 | 0 | 6 |
 

@@ -39,13 +39,13 @@ type Spec = GameSpec;
 export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set"];
 
 /**
- * Switched on (2026-12-16, wave 4): the three detectors whose every certain hit on the 158 stored specs an independent
+ * Switched on (2026-12-16, wave 4): the four detectors whose every certain hit on the 158 stored specs an independent
  * reader found true with a repair that loses nothing (buy 11 of 11, ability 4 of 4, kill 2 of 2, the last on one
- * game). The other five stay off: gift had three false hits (mended in verify, not judged again), effect one, and
+ * game; set 12 of 12 in a second reading). The other five stay off: gift had three false hits (mended in verify, not judged again), effect one, and
  * source, guard, enemy and effect each have a repair that loses something true (the list is in
  * docs/feedback/streams/d-wave4.md).
  */
-export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill"];
+export const MECHANIC_REPAIR_ON: readonly MechanicKind[] = ["buy", "ability", "kill", "set"];
 
 /**
  * The detectors whose certain hits the text pass may act on. Empty: every hit is a warning and the
