@@ -13,7 +13,8 @@ const stored = (rel: string): GameSpec => parseSpec((JSON.parse(readFileSync(pat
 /** Last Light Ice, round B (issue #196): the Salvage Pick (tier 2, the Ice Wall's key) is made from driftwood and fibre. */
 const iceShelf = () => stored("docs/study/2026-12-14-b/data/ice-shelf/bundle.json");
 const vale = () => parseSpec(OPEN_FIXTURES.open_sundered_vale!);
-const errors = (s: GameSpec) => new Set(staticCheck(s).issues.filter((i) => i.severity === "error").map((i) => i.code));
+// A warning: a stored game keeps its ladder (its edits rebuild it as it is); compile mends a game being made.
+const errors = (s: GameSpec) => new Set(staticCheck(s).issues.map((i) => i.code));
 const picks = (s: GameSpec) => s.items.filter((i) => i.kind === "tool" && i.ref === "pick").map((i) => [i.id, i.n]);
 
 describe("every tier of the tool ladder is a step (issue #196)", () => {
@@ -41,7 +42,8 @@ describe("every tier of the tool ladder is a step (issue #196)", () => {
   it("a stored game is repaired, not refused: the stored fixes leave no error on the ice-shelf game", () => {
     let s = iceShelf();
     for (const f of STORED_FIXES) s = f.apply(s).spec;
-    expect([...errors(s)]).toEqual([]);
+    expect(staticCheck(s).issues.filter((i) => i.severity === "error")).toEqual([]);
+    expect(errors(s).has("open.tool_tier_skipped")).toBe(false);
   });
 
   it("a recipe that makes the rung's mined material from lower ones goes (sticks into stone)", () => {

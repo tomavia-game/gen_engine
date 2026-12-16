@@ -371,7 +371,7 @@ const cases: Case[] = [
     // and the seal it keys is open from the first minute.
     name: "a stone pick made of planks", fixture: V,
     mutate: (s) => { recipe(s, "r_stone_pick").inputs = [{ item: "plank", n: 3 }]; },
-    want: [{ code: "open.tool_tier_skipped", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
+    want: [{ code: "open.tool_tier_skipped", severity: "warn", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
   },
   {
     name: "a mission says race and has no race stage", fixture: S,

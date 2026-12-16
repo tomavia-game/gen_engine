@@ -1368,7 +1368,6 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
-  { code: "open.tool_tier_skipped", fix: toolTierFix, line: "Each tool is now made from what the tool before it mines, so the tools come one tier at a time." },
 ];
 
 /**

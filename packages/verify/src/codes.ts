@@ -213,7 +213,7 @@ export const CODES = {
   "open.station_invalid": { severity: "error", desc: "A recipe's station is not a station block the player can obtain and place." },
   "open.tool_uncraftable": { severity: "error", desc: "A tool gate's tier is not reached by the tool ladder: no tool of that kind and tier can be made from what lower tiers mine." },
   "open.vehicle_given_before_sale": { severity: "warn", desc: "A mission hands over a vehicle that a shop sells and a mission asks the player to buy, before that mission is done." },
-  "open.tool_tier_skipped": { severity: "error", desc: "A crafted tool counts for a tier whose rung below it is never needed: it is made without anything the tier below mines, so a tier of the tool ladder is skipped and its seal is open from the start (issue #196)." },
+  "open.tool_tier_skipped": { severity: "warn", desc: "A crafted tool counts for a tier whose rung below it is never needed: it is made without anything the tier below mines, so a tier of the tool ladder is skipped and its seal is open from the start (issue #196)." },
   "open.race_not_raced": { severity: "error", desc: "A mission's stage line or description tells the player to race, but none of its stages is a race (a race that became a drive or a walk kept its words)." },
   "open.source_loop": { severity: "error", desc: "A story stage needs an item whose every source is closed at that point of the story: it is mined or made only with itself, or handed out only by a later mission." },
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
