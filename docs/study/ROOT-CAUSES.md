@@ -1487,7 +1487,6 @@ Causes that sit in how the work is done rather than in one package: written by s
 - **Two faults:** (1) the edit wrote a lose rule into the goal, intro, sign and lose text that the spec does not have and the engine cannot express (owner E; the text-promise repair is on the list after round C); (2) a defend stage passes when its timer runs out with nothing attacking what is defended (owner L; its Milestone 2 tip sends wave enemies at a defended object for new games behind a generator version, so the published game keeps playing as it does).
 - **Check:** for (1) the text-promise check (a promised lose or win rule exists in the spec); for (2) L's generator test that a defend stage has attackers aimed at the defended object.
 - **Rule:** a player who waits must be able to lose a game whose text says they can.
-- **Since (stream E, W12):** the request itself is made on the section path (a main-quest defend stage on a pumpkin and a rule that loses on its fall, `packages/pipeline/src/revise/guard.ts`); the bots cannot yet prove it (the bot fights across the sealed arena instead of going to the pumpkin), so the edit ends unproven with that sentence, and the bot's part is handed to stream G (`docs/feedback/streams/e-revise.md`, "A loss when a guarded thing falls").
 
 ### #209: in top view the hero can start hidden behind a boundary plant
 
