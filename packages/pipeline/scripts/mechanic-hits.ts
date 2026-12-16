@@ -35,7 +35,7 @@ const out = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1
 const totalsOnly = args.includes("--totals");
 
 type Hit = { kind: string; path: string; sentence: string; why: string; certain?: boolean; replace?: string; clause?: string };
-const KINDS = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set"];
+const KINDS = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent"];
 
 /* ------------------------------------------------------------ the specs */
 

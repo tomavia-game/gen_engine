@@ -36,7 +36,7 @@ import { finalBoss } from "../stages/fixes";
 type Spec = GameSpec;
 
 /** Every detector, in the order verify runs them. */
-export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set"];
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent"];
 
 /**
  * Switched on (2026-12-16, wave 4): the four detectors whose every certain hit on the 158 stored specs an independent
@@ -200,7 +200,8 @@ export function repairMechanicPromises(
           }
         }
         // Dropped, unless what is left of it is the text's only instruction.
-        if (!steady && instructive(spec, residual(s, h))) {
+        // (An instruction to go to someone who is not in the game is the false part itself: it is never the one to keep.)
+        if (!steady && h.kind !== "absent" && instructive(spec, residual(s, h))) {
           kept.push(s);
           act("keep", "the only instruction in the text");
           refused.add(key(h));
