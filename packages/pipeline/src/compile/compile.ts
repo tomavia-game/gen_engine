@@ -68,6 +68,7 @@ import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
+import { settleDistrictWaves } from "./open/waves";
 import { settleKeySources } from "./open/keysource";
 import { settleSources } from "./open/sources";
 import { regionOrder, solve } from "./solver";
@@ -1161,6 +1162,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
   if (ow) settleSources(spec as unknown as GameSpec, fix);
+  // A district has no waves: every building in it would start a wave fight (issue #212).
+  if (ow) settleDistrictWaves(spec as unknown as GameSpec, fix);
   // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
   if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
   // A story key's only source is the mission that gives it (issue #81).

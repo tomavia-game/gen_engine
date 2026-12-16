@@ -56,6 +56,7 @@ import { settleSources } from "../compile/open/sources";
 import { dropUnreachableEndings, settleEndingChoices } from "../compile/open/endings";
 import { settleCompanionTiming, settleFactionMembers } from "../compile/open/flesh/cast";
 import { settleKeySources } from "../compile/open/keysource";
+import { settleDistrictWaves } from "../compile/open/waves";
 import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
@@ -1059,6 +1060,8 @@ export const endingFix: Fix = settleFix("endings", (s, fix) => {
 export const companionFix: Fix = settleFix("companions", settleCompanionTiming);
 /** open.faction_shared_member: one enemy kind belongs to one faction (compile/open/flesh/cast.ts). */
 export const factionFix: Fix = settleFix("factions", settleFactionMembers);
+/** open.district_waves: a district has no waves (compile/open/waves.ts). */
+export const wavesFix: Fix = settleFix("waves", settleDistrictWaves);
 /** open.key_early: a story key's only source is the mission that hands it out (compile/open/keysource.ts). */
 export const keySourceFix: Fix = settleFix("keys", settleKeySources);
 /** city.job_unnamed: a job stage runs the job its words name (compile/open/flesh/jobref.ts). */
@@ -1081,6 +1084,7 @@ const SETTLE_FIXES: [string, Fix][] = [
   ["open.ending_unreachable", endingFix],
   ["open.companion_early", companionFix],
   ["open.faction_shared_member", factionFix],
+  ["open.district_waves", wavesFix],
   ["open.key_early", keySourceFix],
   ["city.job_unnamed", jobRefFix],
   ["open.race_not_raced", raceWordsFix],
@@ -1350,6 +1354,7 @@ export const STORED_SETTLES: readonly { code: string; fix: Fix; line: string }[]
   { code: "open.ending_unreachable", fix: endingFix, line: "The choice that decides the ending is now a step of a story mission, so every ending can be reached." },
   { code: "open.companion_early", fix: companionFix, line: "A companion now joins after the mission in which you meet them." },
   { code: "open.faction_shared_member", fix: factionFix, line: "Fighters that two groups shared now belong to one group only." },
+  { code: "open.district_waves", fix: wavesFix, line: "Walking into a building no longer starts waves of enemies." },
   { code: "open.key_early", fix: keySourceFix, line: "A key the story hands out can no longer be found before the mission that gives it." },
   { code: "city.job_unnamed", fix: jobRefFix, line: "A step that asked for jobs now names which job." },
   { code: "open.race_not_raced", fix: raceWordsFix, line: "A step that said to race, in a mission with no race, now says what it really asks." },
@@ -1368,5 +1373,5 @@ export const KNOWN_IN_STORED: ReadonlySet<string> = new Set(STORED_SETTLES.map((
  * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.
  * Each is a no-op on a game that does not need it.
  */
-export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, raceWordsFix, sourceFix];
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, wavesFix, keySourceFix, jobRefFix, raceWordsFix, sourceFix];
 

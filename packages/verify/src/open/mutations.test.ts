@@ -77,6 +77,17 @@ const cases: Case[] = [
     want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
   },
   {
+    // Issue #212: the courier city's Coil Yards had waves, so every building in it (the hide from the law
+    // included) started five waves of its enemies, the law's officers among them.
+    name: "districts: a district with waves", fixture: S,
+    mutate: (s) => {
+      const r = s.regions.find((x) => x.id === "glass_mile")!;
+      r.waves = { count: 5, seconds: 30 };
+      r.beats.push({ beat: "waves", ref: "" });
+    },
+    want: [{ code: "open.district_waves", path: /^regions\[\d+\]\.waves$/ }],
+  },
+  {
     // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
     name: "city: a job stage that names no job", fixture: S,
     mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
