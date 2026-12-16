@@ -1,0 +1,87 @@
+{
+  "rule": "player between the chase camera and a sign, the sign's box over the player's middle: after, the mean colour difference there against the same frame without signs is under 10 (the body is drawn over the sign); before, it is larger",
+  "body": {
+    "game": "redline_canyon",
+    "sign": "dees_garage",
+    "at": [
+      181.92,
+      186.53
+    ],
+    "pitch": 0.7,
+    "turn": 0.09,
+    "before": {
+      "player": [
+        181.92,
+        186.53
+      ],
+      "mid": {
+        "x": 387.7612352122479,
+        "y": 446.61192329027443
+      },
+      "at": 0.9,
+      "box": {
+        "left": 367.86924292509093,
+        "right": 475.8491991590234,
+        "top": 428.272521669472,
+        "bottom": 462.0162579925759
+      },
+      "covers": true,
+      "signDepth": 15.37,
+      "bodyDepth": 3.09,
+      "visible": true,
+      "occluded": 0,
+      "depthTest": false,
+      "depthWrite": false,
+      "transparent": true,
+      "opacity": 1,
+      "bodyDiff": 19.7
+    },
+    "after": {
+      "player": [
+        181.92,
+        186.53
+      ],
+      "mid": {
+        "x": 387.7612352122479,
+        "y": 446.61192329027443
+      },
+      "at": 0.9,
+      "box": {
+        "left": 367.86924292509093,
+        "right": 475.8491991590234,
+        "top": 428.272521669472,
+        "bottom": 462.0162579925759
+      },
+      "covers": true,
+      "signDepth": 15.37,
+      "bodyDepth": 3.09,
+      "visible": true,
+      "occluded": 0,
+      "depthTest": false,
+      "depthWrite": true,
+      "transparent": false,
+      "opacity": 1,
+      "bodyDiff": 1.2
+    },
+    "pass": true
+  },
+  "dimmed": {
+    "game": "redline_canyon",
+    "sign": "diner_flat",
+    "at": [
+      131.5,
+      134.5
+    ],
+    "occluded": 1,
+    "opacity": 0.4,
+    "drawnOver": true,
+    "box": {
+      "left": 383.901383828661,
+      "right": 576.0986161713389,
+      "top": 32.51177733718315,
+      "bottom": 92.57341244426999
+    }
+  },
+  "logs": [],
+  "ok": true
+}

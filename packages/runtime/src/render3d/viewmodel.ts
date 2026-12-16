@@ -7,7 +7,9 @@
  * What is held (`heldKind`, pure): the current arsenal weapon or the player's primary weapon
  * by its kind and name (a pistol, a long gun, a bow, a blade, a club, a bomb or a sling
  * stone, bare fists); in a survival game the tool that fits the block last hit (or the best
- * one carried) when bare-handed; the rod while a line is out; the wheel while driving. A
+ * one carried) when bare-handed; the rod while a line is out; in a vehicle what its kind gives
+ * the rider (`seatView`: a car's wheel, a bike's handlebars, a mount's reins over the animal's
+ * neck and ears from its own rear-facing art, nothing in a boat or on a cart). A
  * food item shows in the hand for a moment when the player eats (its library picture when
  * it has one, `itemArt`).
  *
@@ -30,7 +32,40 @@ import { hex, mix } from "../assets/color";
 import { isStunned } from "../assets/stateLook";
 import { reloadDip, statusEdge } from "./open/feedback";
 
-export type HeldKind = "fists" | "pistol" | "rifle" | "bow" | "throw" | "blade" | "club" | "bomb" | "pick" | "axe" | "shovel" | "rod" | "wheel";
+export type HeldKind = "fists" | "pistol" | "rifle" | "bow" | "throw" | "blade" | "club" | "bomb" | "pick" | "axe" | "shovel" | "rod" | "wheel" | "bars" | "reins" | "seat";
+
+/** What first person shows of the vehicle the player is in. */
+export type SeatView = "wheel" | "bars" | "reins" | "none";
+
+/**
+ * What first person shows for a vehicle kind (VEHICLE_KINDS in @gen/spec), pure (#239):
+ * - cars, fast cars and heavies: the steering wheel and the dashboard;
+ * - bikes and hover-bikes: handlebars, no dashboard;
+ * - a mount (horse, lizard, giant bird): reins in both hands and the animal's neck and head from
+ *   behind, never car parts;
+ * - a boat or a cart: nothing (no wheel where it makes no sense; a proper bow or shafts would
+ *   be more than this view needs), and so is a kind this list does not know.
+ * A vehicle whose kind the state does not name is a car, as the 3D layer draws it.
+ */
+export function seatView(kind: string | undefined): SeatView {
+  switch (kind ?? "car") {
+    case "car":
+    case "fast_car":
+    case "heavy":
+      return "wheel";
+    case "bike":
+    case "hover":
+      return "bars";
+    case "mount":
+      return "reins";
+    default:
+      return "none";
+  }
+}
+
+const SEAT_HELD: Record<SeatView, HeldKind> = { wheel: "wheel", bars: "bars", reins: "reins", none: "seat" };
+/** Dev switch (harness `seatview=0`): off shows the wheel in every vehicle, as before #239, for before shots. */
+export const SEAT_VIEW = { on: true };
 
 const LONG = /rifle|shotgun|carbine|musket|sniper|launcher|cannon|repeater|crossbow|blunderbuss|minigun/i;
 const BOW = /\bbow\b|longbow|shortbow/i;
@@ -38,7 +73,7 @@ const SLING = /sling|slingshot/i;
 
 /** What the player holds now, by the weapon or tool the state names. Pure, for tests. */
 export function heldKind(spec: GameSpec, state: SimState, lastTool: string | null): HeldKind {
-  if (state.open?.vehicle) return "wheel";
+  if (state.open?.vehicle) return SEAT_VIEW.on ? SEAT_HELD[seatView(state.open.vehicle.kind)] : "wheel";
   if (state.open?.needs?.fishing) return "rod";
   const ars = state.open?.arsenal;
   const id = ars ? ars.weapons[ars.current] : spec.player.primary;
@@ -61,8 +96,11 @@ export function heldKind(spec: GameSpec, state: SimState, lastTool: string | nul
 
 /** Both hands hold it (a long gun, a bow, a wheel, a big tool): the left arm moves to it. */
 export function twoHanded(k: HeldKind): boolean {
-  return k === "rifle" || k === "bow" || k === "wheel" || k === "pick" || k === "axe" || k === "shovel" || k === "rod";
+  return k === "rifle" || k === "bow" || k === "wheel" || k === "bars" || k === "reins" || k === "pick" || k === "axe" || k === "shovel" || k === "rod";
 }
+
+/** In a vehicle: the hands ride with it (no walk bob, no reload dip). */
+const riding = (k: HeldKind | ""): boolean => k === "wheel" || k === "bars" || k === "reins" || k === "seat";
 
 /**
  * The hands' pose for what the player is doing besides holding: "climb" hand over hand up or
@@ -94,6 +132,16 @@ const post = (r: number, y0: number, y1: number, r2 = r, seg = 8, x = 0, z = 0):
 
 /** A library picture of an item for the hand (food), or null to draw one in code. */
 export type ItemArt = (id: string) => { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null;
+/** A mount's rear-facing frame (its directional art's "away" view) by vehicle id, or null when it has none loaded. */
+export type MountArt = (ref: string) => { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null;
+
+/**
+ * The part of a mount's rear-facing frame a rider sees over its neck: the top share of the frame
+ * (ears, head and mane above the saddle), drawn low in the view with its bottom off screen.
+ */
+export const NECK_CROP = 0.4;
+/** The neck's size and place in the overlay camera's space (60 degree lens, 0.01 to 10). */
+const NECK = { h: 0.4, y: -0.48, z: -0.75 };
 
 const EDGE_VERT = /* glsl */ `
 varying vec2 vUv;
@@ -147,6 +195,12 @@ export class ViewModel {
   private liftPrev = 0;
   private rise = 0;
   private wheel: THREE.Object3D | null = null;
+  /** The mount's neck card (reins), its texture, and the mount it was cut from ("" when none). */
+  private neck: THREE.Mesh | null = null;
+  private neckTex: THREE.Texture | null = null;
+  private neckMat: THREE.MeshLambertMaterial;
+  private mountRef = "";
+  private gait = 0;
   private skin: THREE.MeshLambertMaterial;
   private sleeve: THREE.MeshLambertMaterial;
   private cuff: THREE.MeshLambertMaterial;
@@ -155,11 +209,12 @@ export class ViewModel {
   private wood: THREE.MeshLambertMaterial;
   private accent: THREE.MeshLambertMaterial;
   private string: THREE.LineBasicMaterial;
+  private rein: THREE.LineBasicMaterial;
   /** Rest transforms of the two arms for the current kind (animated around these). */
   private restR = { p: new THREE.Vector3(), r: new THREE.Euler() };
   private restL = { p: new THREE.Vector3(), r: new THREE.Euler() };
 
-  constructor(private spec: GameSpec, palette: Palette, private itemArt: ItemArt = () => null) {
+  constructor(private spec: GameSpec, palette: Palette, private itemArt: ItemArt = () => null, private mountArt: MountArt = () => null) {
     const m = (c: number) => {
       const x = new THREE.MeshLambertMaterial({ color: c });
       this.mats.push(x);
@@ -174,11 +229,15 @@ export class ViewModel {
     this.accent = m(hex(palette.accent));
     this.string = new THREE.LineBasicMaterial({ color: 0xe8e2d0 });
     this.mats.push(this.string);
+    this.rein = new THREE.LineBasicMaterial({ color: 0x4a2e1c });
+    this.mats.push(this.rein);
     const fm = new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     this.mats.push(fm);
     this.flash = new THREE.Mesh(this.geo(new THREE.OctahedronGeometry(0.06, 0)), fm);
     this.foodMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
     this.mats.push(this.foodMat);
+    this.neckMat = new THREE.MeshLambertMaterial({ transparent: true, alphaTest: 0.4, side: THREE.DoubleSide });
+    this.mats.push(this.neckMat);
     this.food.visible = false;
     this.sun.position.set(0.4, 1, 0.6);
     this.scene.add(this.hemi, this.sun, this.rig);
@@ -247,6 +306,10 @@ export class ViewModel {
     for (const g of this.built) g.dispose();
     this.built = [];
     this.wheel = null;
+    if (this.neck) this.scene.remove(this.neck);
+    this.neck = null;
+    this.neckTex?.dispose();
+    this.neckTex = null;
     const setArm = (grp: THREE.Group, rest: { p: THREE.Vector3; r: THREE.Euler }, side: number, grip: "grip" | "fist" | "open", p: [number, number, number], r: [number, number, number]) => {
       grp.add(this.arm(side, grip));
       rest.p.set(...p);
@@ -272,6 +335,55 @@ export class ViewModel {
         L("grip", [-0.16, -0.25, -0.42], [0.5, 0, -0.3]);
         return;
       }
+      case "bars": {
+        // A bike's or hover-bike's handlebars: one bar across with a grip at each end, no dashboard.
+        const b = new THREE.Group();
+        b.add(this.part(rod(0.012, -0.21, 0.21).rotateY(Math.PI / 2), this.metal));
+        b.add(this.part(rod(0.02, -0.21, -0.13).rotateY(Math.PI / 2), this.dark), this.part(rod(0.02, 0.13, 0.21).rotateY(Math.PI / 2), this.dark));
+        b.add(this.part(post(0.016, -0.2, 0), this.metal));
+        b.position.set(0, -0.27, -0.46);
+        h.add(b);
+        this.wheel = b;
+        R("grip", [0.17, -0.25, -0.42], [0.5, 0, 0.15]);
+        L("grip", [-0.17, -0.25, -0.42], [0.5, 0, -0.15]);
+        return;
+      }
+      case "reins": {
+        // A rider's view: the mount's neck and ears from behind (its own art), the reins from both fists to the bit.
+        const art = this.mountRef ? this.mountArt(this.mountRef) : null;
+        if (art) {
+          const t = art.tex.clone();
+          // Library textures are not flipped (v runs down from the top): sample the top NECK_CROP of the frame upright.
+          t.repeat.set(art.uv.z, -art.uv.w * NECK_CROP);
+          t.offset.set(art.uv.x, art.uv.y + art.uv.w * NECK_CROP);
+          t.needsUpdate = true;
+          this.neckTex = t;
+          this.neckMat.map = t;
+          this.neckMat.needsUpdate = true;
+          const w = NECK.h * (art.w / Math.max(1, art.h * NECK_CROP));
+          const g = new THREE.PlaneGeometry(w, NECK.h).translate(0, NECK.h / 2, 0);
+          this.built.push(g);
+          const n = new THREE.Mesh(g, this.neckMat);
+          n.position.set(0, NECK.y, NECK.z);
+          n.renderOrder = -1;
+          // The neck is not in the rig: the hands sway with the rider, the head nods with the gait.
+          this.scene.add(n);
+          this.neck = n;
+        }
+        const line = (x: number) => {
+          const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, -0.31, -0.4), new THREE.Vector3(x * 0.25, NECK.y + NECK.h * 0.55, NECK.z + 0.02)]);
+          this.built.push(g);
+          return new THREE.Line(g, this.rein);
+        };
+        // Hands low and apart, either side of the mane, so the head between them stays in view.
+        h.add(line(0.16), line(-0.16));
+        R("fist", [0.18, -0.33, -0.38], [0.35, 0, 0.25]);
+        L("fist", [-0.18, -0.33, -0.38], [0.35, 0, -0.25]);
+        return;
+      }
+      case "seat":
+        // A boat or a cart: nothing in the hands, nothing of the vehicle (never a car's wheel).
+        return;
       case "fists":
         R("fist", [0.2, -0.24, -0.36]);
         L("fist", [-0.2, -0.24, -0.36]);
@@ -457,7 +569,11 @@ export class ViewModel {
     this.toolT = Math.max(0, this.toolT - dt);
     if (this.toolT <= 0) this.lastTool = null;
     const want = heldKind(this.spec, state, this.lastTool);
-    if (want !== this.kind) {
+    const ref = want === "reins" ? state.open?.vehicle?.ref ?? "" : "";
+    // A mount's art can land after the player got on: look again until its neck is drawn.
+    const neckLate = want === "reins" && !this.neck && !!ref && !!this.mountArt(ref);
+    if (want !== this.kind || ref !== this.mountRef || neckLate) {
+      this.mountRef = ref;
       if (this.kind) this.dipT = 1;
       this.build(want);
     }
@@ -469,7 +585,7 @@ export class ViewModel {
     const pose = actPose(this.act, this.actAge, this.rise);
 
     this.walk += dt * Math.min(8, speed) * 1.3;
-    const bobAmt = this.kind === "wheel" || pose ? 0 : Math.min(1, speed / 4);
+    const bobAmt = riding(this.kind) || pose ? 0 : Math.min(1, speed / 4);
     this.sway += (Math.min(1, speed / 6) - this.sway) * Math.min(1, dt * 4);
     const bx = Math.sin(this.walk * Math.PI) * 0.018 * bobAmt, by = -Math.abs(Math.cos(this.walk * Math.PI)) * 0.022 * bobAmt;
     this.swingT = Math.max(0, this.swingT - dt / 0.3);
@@ -478,7 +594,7 @@ export class ViewModel {
     this.eatT = Math.max(0, this.eatT - dt / 1.1);
     this.reloadAge += dt;
     if (this.reloadDone !== null) this.reloadDone += dt;
-    const rl = this.reloadAge === Infinity || this.kind === "wheel" ? 0 : reloadDip(this.reloadAge, this.reloadDone);
+    const rl = this.reloadAge === Infinity || riding(this.kind) ? 0 : reloadDip(this.reloadAge, this.reloadDone);
     const s = Math.sin((1 - this.swingT) * Math.PI) * (this.swingT > 0 ? 1 : 0);
     const idle = Math.sin(this.time * 1.7) * 0.004;
     // The held thing lowers out of sight while the hands climb or hold a zip line, and while eating.
@@ -529,7 +645,16 @@ export class ViewModel {
       this.left.position.set(0.05, -0.4 + up * 0.2, -0.26);
       this.left.rotation.set(0.6, 0.3, 0.6);
     } else this.food.visible = false;
-    if (this.wheel) this.wheel.rotation.z = -steer * 1.2;
+    if (this.wheel) this.wheel.rotation.z = -steer * (this.kind === "bars" ? 0.5 : 1.2);
+    // The mount's head bobs and nods with its gait, faster and deeper the faster it goes.
+    const ride = this.kind === "reins" ? Math.min(1, Math.abs(state.open?.vehicle?.speed ?? 0) / 6) : 0;
+    this.gait += dt * (2.2 + ride * 3.5);
+    const nod = Math.sin(this.gait * Math.PI * 2) * ride;
+    if (this.neck) {
+      this.neck.position.set(steer * 0.03, NECK.y + nod * 0.025, NECK.z);
+      this.neck.rotation.set(nod * 0.05, 0, -steer * 0.05);
+    }
+    if (this.kind === "reins") this.rig.position.y += nod * 0.012;
     (this.flash.material as THREE.MeshBasicMaterial).opacity = this.kickT > 0.6 ? 1 : 0;
     this.flash.scale.setScalar(1 + this.kickT * 1.5);
     this.flash.rotation.z = this.time * 40;
@@ -552,5 +677,6 @@ export class ViewModel {
     for (const g of this.geos) g.dispose();
     for (const m of this.mats) m.dispose();
     this.foodTex?.dispose();
+    this.neckTex?.dispose();
   }
 }

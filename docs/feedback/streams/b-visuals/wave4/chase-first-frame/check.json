@@ -1,0 +1,684 @@
+{
+  "game": "redline_canyon",
+  "rule": "frame 1: the hero's head and feet inside the view and the feet above the bottom 0.12 of it; frame 1 and frame 30 within 0.02 of each other (shares of the view height)",
+  "runs": [
+    {
+      "view": "844x390",
+      "variant": "before",
+      "camera": "chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame1": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          183.58,
+          4.83,
+          198.95
+        ],
+        "yaw": 4.712,
+        "boom": 6.1
+      },
+      "frame2": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          183.58,
+          4.83,
+          198.95
+        ],
+        "yaw": 4.712,
+        "boom": 6.1
+      },
+      "frame30": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          183.58,
+          4.83,
+          198.95
+        ],
+        "yaw": 4.712,
+        "boom": 6.1
+      },
+      "inside1": true,
+      "steady": true,
+      "pass": true
+    },
+    {
+      "view": "844x390",
+      "variant": "after",
+      "camera": "chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame1": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "frame2": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "frame30": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "inside1": true,
+      "steady": true,
+      "pass": true
+    },
+    {
+      "view": "844x390",
+      "variant": "before",
+      "camera": "overhead then chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame30": {
+        "feetY": 2.202,
+        "headY": 1.418,
+        "feetX": 0.29,
+        "behind": false,
+        "cam": [
+          176.77,
+          3.75,
+          200.05
+        ],
+        "yaw": 1.571,
+        "boom": 0.91
+      },
+      "pass": false
+    },
+    {
+      "view": "844x390",
+      "variant": "after",
+      "camera": "overhead then chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame30": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.463,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "pass": true
+    },
+    {
+      "view": "1280x720",
+      "variant": "before",
+      "camera": "chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame1": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          183.58,
+          4.83,
+          198.95
+        ],
+        "yaw": 4.712,
+        "boom": 6.1
+      },
+      "frame2": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          183.58,
+          4.83,
+          198.95
+        ],
+        "yaw": 4.712,
+        "boom": 6.1
+      },
+      "frame30": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          183.58,
+          4.83,
+          198.95
+        ],
+        "yaw": 4.712,
+        "boom": 6.1
+      },
+      "inside1": true,
+      "steady": true,
+      "pass": true
+    },
+    {
+      "view": "1280x720",
+      "variant": "after",
+      "camera": "chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame1": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "frame2": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "frame30": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "inside1": true,
+      "steady": true,
+      "pass": true
+    },
+    {
+      "view": "1280x720",
+      "variant": "before",
+      "camera": "overhead then chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame30": {
+        "feetY": 2.202,
+        "headY": 1.418,
+        "feetX": 0.244,
+        "behind": false,
+        "cam": [
+          176.77,
+          3.75,
+          200.05
+        ],
+        "yaw": 1.571,
+        "boom": 0.91
+      },
+      "pass": false
+    },
+    {
+      "view": "1280x720",
+      "variant": "after",
+      "camera": "overhead then chase",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame30": {
+        "feetY": 0.799,
+        "headY": 0.633,
+        "feetX": 0.455,
+        "behind": false,
+        "cam": [
+          172.81,
+          4.83,
+          195.59
+        ],
+        "yaw": 2.356,
+        "boom": 6.1
+      },
+      "pass": true
+    },
+    {
+      "view": "1280x720",
+      "variant": "after",
+      "camera": "overhead",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame1": {
+        "feetY": 0.542,
+        "headY": 0.485,
+        "feetX": 0.5,
+        "behind": false,
+        "cam": [
+          169.77,
+          14.52,
+          191.77
+        ],
+        "yaw": 2.356,
+        "boom": 17
+      },
+      "frame30": {
+        "feetY": 0.542,
+        "headY": 0.485,
+        "feetX": 0.5,
+        "behind": false,
+        "cam": [
+          169.77,
+          14.52,
+          191.77
+        ],
+        "yaw": 2.356,
+        "boom": 17
+      },
+      "pass": true
+    },
+    {
+      "view": "1280x720",
+      "variant": "after",
+      "camera": "first",
+      "player": [
+        177.5,
+        199.5,
+        1.5
+      ],
+      "frame1": {
+        "feetY": 11.956,
+        "headY": 11.956,
+        "feetX": 0.5,
+        "behind": true,
+        "cam": [
+          177.5,
+          2.55,
+          199.5
+        ],
+        "yaw": 3.142,
+        "boom": 0
+      },
+      "frame30": {
+        "feetY": 11.956,
+        "headY": 11.956,
+        "feetX": 0.5,
+        "behind": true,
+        "cam": [
+          177.5,
+          2.55,
+          199.5
+        ],
+        "yaw": 3.142,
+        "boom": 0
+      },
+      "pass": true
+    }
+  ],
+  "doors": {
+    "count": 12,
+    "failBefore": 8,
+    "failAfter": 0,
+    "pictured": "dees_garage",
+    "before": [
+      {
+        "door": "dees_garage",
+        "at": [
+          180.5,
+          199.525,
+          1.479937520623207
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      },
+      {
+        "door": "parcel_run",
+        "at": [
+          170.5,
+          179.5,
+          1.520624965429306
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      },
+      {
+        "door": "old_water_tower",
+        "at": [
+          199.5,
+          199.5,
+          1.3818750083446503
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "guss_car_lot",
+        "at": [
+          203.5,
+          192.5,
+          1.3124999403953552
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      },
+      {
+        "door": "rim_overlook",
+        "at": [
+          231.5,
+          162.5,
+          4
+        ],
+        "feetY": 1.732,
+        "headY": 1.12,
+        "boom": 1.29,
+        "pass": false
+      },
+      {
+        "door": "switchback_start",
+        "at": [
+          243.5,
+          210.5,
+          2
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "tesss_diner",
+        "at": [
+          147.5,
+          137.5,
+          1.3193749487400055
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      },
+      {
+        "door": "glass_tower",
+        "at": [
+          116.5,
+          162.5,
+          1.2475000023841858
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      },
+      {
+        "door": "patrol_station",
+        "at": [
+          138.5,
+          137.5,
+          1.323125034570694
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      },
+      {
+        "door": "cab_rank",
+        "at": [
+          111.5,
+          167.5,
+          1.2112500369548798
+        ],
+        "feetY": 0.855,
+        "headY": 0.659,
+        "boom": 5.08,
+        "pass": true
+      },
+      {
+        "door": "cul_de_sac_start",
+        "at": [
+          103.5,
+          196.5,
+          1.5481249690055847
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "diner_flat",
+        "at": [
+          131.5,
+          137.5,
+          1.3337500393390656
+        ],
+        "feetY": 2.202,
+        "headY": 1.418,
+        "boom": 0.91,
+        "pass": false
+      }
+    ],
+    "after": [
+      {
+        "door": "dees_garage",
+        "at": [
+          180.5,
+          199.525,
+          1.479937520623207
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "parcel_run",
+        "at": [
+          170.5,
+          179.5,
+          1.520624965429306
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "old_water_tower",
+        "at": [
+          199.5,
+          199.5,
+          1.3818750083446503
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "guss_car_lot",
+        "at": [
+          203.5,
+          192.5,
+          1.3124999403953552
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "rim_overlook",
+        "at": [
+          231.5,
+          162.5,
+          4
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "switchback_start",
+        "at": [
+          243.5,
+          210.5,
+          2
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "tesss_diner",
+        "at": [
+          147.5,
+          137.5,
+          1.3193749487400055
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "glass_tower",
+        "at": [
+          116.5,
+          162.5,
+          1.2475000023841858
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "patrol_station",
+        "at": [
+          138.5,
+          137.5,
+          1.323125034570694
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "cab_rank",
+        "at": [
+          111.5,
+          167.5,
+          1.2112500369548798
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "cul_de_sac_start",
+        "at": [
+          103.5,
+          196.5,
+          1.5481249690055847
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      },
+      {
+        "door": "diner_flat",
+        "at": [
+          131.5,
+          137.5,
+          1.3337500393390656
+        ],
+        "feetY": 0.799,
+        "headY": 0.633,
+        "boom": 6.1,
+        "pass": true
+      }
+    ]
+  },
+  "logs": [],
+  "ok": true
+}

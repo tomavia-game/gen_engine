@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { SIGN_DRAW, applyFit, approach, fitLabels, fitWorldLabels, hudReserved, occlusion, projectLabel, signDraw, SCREEN_H, type Fit, type LabelBox, type NormRect } from "./labelFit";
+import { BODY_GROUP_ORDER, HUD_VIEW, SIGN_DEPTH_ALPHA, SIGN_DRAW, applyFit, approach, fitLabels, fitWorldLabels, hudEm, hudReserved, hudReservedNow, hudReservedPx, occlusion, orderBodies, projectLabel, setHudView, signDraw, signWritesDepth, SCREEN_H, type Fit, type LabelBox, type NormRect } from "./labelFit";
 
 const VIEW = { width: 1280, height: 720, margin: 16 };
 /** A sign card 200 x 60 hung by its bottom centre, as city.ts hangs them. */
@@ -248,5 +248,113 @@ describe("signs against the world (#193: half hidden behind the next building)",
     }
     expect(a).toBeLessThan(0.41);
     expect(approach(0.7, 0.2, 0, 8)).toBe(0.7);
+  });
+});
+
+describe("#193 third round: HUD corners from the HUD's own sizes, signs behind bodies", () => {
+  /** A reserved rectangle in CSS px on a w x h play area. */
+  const inPx = (r: NormRect, w: number, h: number) => ({ left: r.x0 * w, right: r.x1 * w, top: r.y0 * h, bottom: r.y1 * h, width: (r.x1 - r.x0) * w, height: (r.y1 - r.y0) * h });
+
+  it("the HUD em follows clamp(12px, 2.25cqmin, 21px)", () => {
+    expect(hudEm(844, 390)).toBe(12);
+    expect(hudEm(1280, 720)).toBeCloseTo(16.2, 6);
+    expect(hudEm(800, 1200)).toBeCloseTo(18, 6);
+    expect(hudEm(2560, 1440)).toBe(21);
+  });
+
+  it("844x390 (a phone held sideways): the short layout's cluster and panel, in CSS px", () => {
+    const [mini, panel] = hudReservedPx(844, 390).map((r) => inPx(r, 844, 390));
+    // Cluster: 1em in, 15em wide; 0.9em up, 8.4em minimap + 12em of chips: at em = 12px.
+    expect(mini!.left).toBe(0);
+    expect(mini!.right).toBeCloseTo(16 * 12, 6);
+    expect(mini!.bottom).toBeCloseTo(390, 6);
+    expect(mini!.height).toBeCloseTo((0.9 + 8.4 + 12) * 12, 6);
+    // Mission panel: 4.2em from the right, min(18em, 40% of the width) wide, 12.9em tall.
+    expect(panel!.right).toBeCloseTo(844, 6);
+    expect(panel!.width).toBeCloseTo(4.2 * 12 + 18 * 12, 6);
+    expect(panel!.height).toBeCloseTo(12.9 * 12, 6);
+    // The old fractions were smaller here: the corner the wanted panel fills was under-reserved.
+    const old = hudReserved(844 / 390).map((r) => inPx(r, 844, 390));
+    expect(old[0]!.height).toBeLessThan(mini!.height);
+  });
+
+  it("1280x720: the tall layout at em = 16.2px", () => {
+    const [mini, panel] = hudReservedPx(1280, 720).map((r) => inPx(r, 1280, 720));
+    expect(mini!.right).toBeCloseTo(17 * 16.2, 6);
+    expect(mini!.height).toBeCloseTo((0.9 + 10 + 12) * 16.2, 6);
+    expect(panel!.width).toBeCloseTo((4.2 + 21) * 16.2, 6);
+    expect(panel!.height).toBeCloseTo(12.9 * 16.2, 6);
+  });
+
+  it("800x1200 (a portrait window): em from the width, the panel capped at 40% of the width; the old fractions were far too large", () => {
+    const [mini, panel] = hudReservedPx(800, 1200).map((r) => inPx(r, 800, 1200));
+    expect(mini!.right).toBeCloseTo(17 * 18, 6);
+    expect(mini!.height).toBeCloseTo(22.9 * 18, 6);
+    expect(panel!.width).toBeCloseTo(4.2 * 18 + 0.4 * 800, 6);
+    const old = hudReserved(800 / 1200).map((r) => inPx(r, 800, 1200));
+    expect(old[0]!.width).toBeGreaterThan(mini!.width * 1.5);
+    expect(old[1]!.width).toBeGreaterThan(panel!.width);
+  });
+
+  it("fitWorldLabels reserves from the play area's CSS size once the renderer set it", () => {
+    const keep = { ...HUD_VIEW };
+    try {
+      setHudView(0, 0);
+      expect(hudReservedNow(16 / 9)).toEqual(hudReserved(16 / 9));
+      setHudView(844, 390);
+      expect(hudReservedNow(844 / 390)).toEqual(hudReservedPx(844, 390));
+    } finally {
+      setHudView(keep.w, keep.h);
+    }
+  });
+
+  it("a whole sign writes its depth, a dimmed or fading one does not, and nothing does with the switch off", () => {
+    expect(signWritesDepth(1)).toBe(true);
+    expect(signWritesDepth(SIGN_DEPTH_ALPHA)).toBe(true);
+    expect(signWritesDepth(SIGN_DRAW.dim)).toBe(false);
+    expect(signWritesDepth(0.5)).toBe(false);
+    expect(signWritesDepth(1, false)).toBe(false);
+  });
+
+  it("orderBodies puts a body layer and every group in it after the world's signs", () => {
+    const layer = new THREE.Group();
+    const cards = new THREE.Group();
+    const car = new THREE.Group();
+    car.add(new THREE.Mesh());
+    cards.add(new THREE.Mesh());
+    layer.add(cards, car, new THREE.Mesh());
+    orderBodies(layer);
+    expect(layer.renderOrder).toBe(BODY_GROUP_ORDER);
+    expect(cards.renderOrder).toBe(BODY_GROUP_ORDER);
+    expect(car.renderOrder).toBe(BODY_GROUP_ORDER);
+    expect(BODY_GROUP_ORDER).toBeGreaterThan(0);
+  });
+
+  it("in three's draw order a near sign comes after the buildings and before the bodies (opaque list, group order first)", () => {
+    // WebGLRenderer.projectObject: an object's group order is the render order of the nearest group
+    // above it (or itself); the opaque list sorts by group order, then render order.
+    const groupOrder = (o: THREE.Object3D): number => {
+      for (let p: THREE.Object3D | null = o.parent; p; p = p.parent) if ((p as THREE.Group).isGroup) return p.renderOrder;
+      return 0;
+    };
+    const scene = new THREE.Scene();
+    const world = new THREE.Group(), city = new THREE.Group(), vehicles = new THREE.Group(), carModel = new THREE.Group();
+    const building = new THREE.Mesh(), sign = new THREE.Sprite(), car = new THREE.Mesh(), hero = new THREE.Mesh();
+    sign.renderOrder = 5;
+    hero.renderOrder = 1;
+    const entities = new THREE.Group();
+    entities.add(hero);
+    carModel.add(car);
+    vehicles.add(carModel);
+    city.add(sign);
+    world.add(building, city, vehicles);
+    scene.add(world, entities);
+    orderBodies(vehicles);
+    orderBodies(entities);
+    const order = (o: THREE.Object3D) => [groupOrder(o), o.renderOrder] as const;
+    const before = (a: readonly [number, number], b: readonly [number, number]) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+    expect(before(order(building), order(sign))).toBe(true);
+    expect(before(order(sign), order(hero))).toBe(true);
+    expect(before(order(sign), order(car))).toBe(true);
   });
 });

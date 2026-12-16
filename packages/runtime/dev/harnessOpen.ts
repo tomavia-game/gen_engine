@@ -24,8 +24,10 @@ import { Renderer3D } from "../src/render3d";
 import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
-import { HUD_RESERVE, LABEL_FIT, SIGN_OVER, hudReserved } from "../src/render3d/open/flesh/labelFit";
+import { HUD_RESERVE, LABEL_FIT, SIGN_BODY, SIGN_OVER, hudReservedNow } from "../src/render3d/open/flesh/labelFit";
 import { CARD_NEAR } from "../src/render3d/billboard";
+import { SEAT_VIEW } from "../src/render3d/viewmodel";
+import { CHASE_SETTLE } from "../src/render3d/open/rig";
 import { MockOpenSim } from "./openState";
 
 declare global {
@@ -51,8 +53,12 @@ async function main(): Promise<void> {
   if (q.get("labelfit") === "0") LABEL_FIT.on = false;
   if (q.get("signover") === "0") SIGN_OVER.on = false;
   if (q.get("hudreserve") === "0") HUD_RESERVE.on = false;
-  (window as unknown as { __hudReserved: typeof hudReserved }).__hudReserved = hudReserved;
+  if (q.get("signbody") === "0") SIGN_BODY.on = false;
+  // The reserved corners the renderer uses now (from the canvas's CSS size once it is known).
+  (window as unknown as { __hudReserved: typeof hudReservedNow }).__hudReserved = hudReservedNow;
   if (q.get("nearfade") === "0") CARD_NEAR.on = false;
+  if (q.get("seatview") === "0") SEAT_VIEW.on = false;
+  if (q.get("chasesettle") === "0") CHASE_SETTLE.on = false;
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;

@@ -1,0 +1,59 @@
+{
+  "rule": "on a mount: held kind 'reins', no wheel, the neck card drawn low (its top below the middle of the view); in a car: the wheel as before",
+  "shots": [
+    {
+      "file": "before_horse_dry_gulch.webp",
+      "game": "dry_gulch",
+      "vehicle": {
+        "ref": "dusty_mare",
+        "kind": "mount"
+      },
+      "held": "wheel",
+      "wheel": true,
+      "neck": false,
+      "neckTopFromTop": null,
+      "pass": true
+    },
+    {
+      "file": "after_horse_dry_gulch.webp",
+      "game": "dry_gulch",
+      "vehicle": {
+        "ref": "dusty_mare",
+        "kind": "mount"
+      },
+      "held": "reins",
+      "wheel": false,
+      "neck": true,
+      "neckTopFromTop": 0.592,
+      "pass": true
+    },
+    {
+      "file": "after_horse2_dry_gulch.webp",
+      "game": "dry_gulch",
+      "vehicle": {
+        "ref": "ranch_horse",
+        "kind": "mount"
+      },
+      "held": "reins",
+      "wheel": false,
+      "neck": true,
+      "neckTopFromTop": 0.592,
+      "pass": true
+    },
+    {
+      "file": "after_car_redline_canyon.webp",
+      "game": "redline_canyon",
+      "vehicle": {
+        "ref": "rust_runner",
+        "kind": "car"
+      },
+      "held": "wheel",
+      "wheel": true,
+      "neck": false,
+      "neckTopFromTop": null,
+      "pass": true
+    }
+  ],
+  "logs": [],
+  "ok": true
+}
