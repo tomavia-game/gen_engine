@@ -873,7 +873,9 @@ export const GEN_SIEGE = 2;
  * playing exactly as the bots verified it. 2: the boss body rule (a boss's body hurts only while a body
  * attack strikes, after its tell; SIM_BOSS_BODY). 3: a land vehicle the player drives is never slower than
  * VEHICLE.minOverSprint times the sprint (SIM_DRIVE_FLOOR), a boss is calm through a phase change
- * (SIM_BOSS_CALM), and the vehicle the guide's step points at takes the Interact press (SIM_STEP_VEHICLE).
+ * (SIM_BOSS_CALM), the vehicle the guide's step points at takes the Interact press (SIM_STEP_VEHICLE), a given
+ * vehicle parks clear of doorways (SIM_DOOR_CLEAR), and an open-world escape is passed only alive and free
+ * (SIM_ESCAPE_ALIVE).
  */
 export const SIM_VERSION = 3;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
@@ -895,11 +897,11 @@ export const SIM_ESCAPE_ALIVE = 3;
  */
 export const SIM_DRIVE_FLOOR = 3;
 /**
- * Held one version back on purpose: with doorway parking a stored city game's stealth escort was no longer
- * finished by the bot (docs/feedback/streams/c-wave4.md), so no game plays by it until that mission is understood.
- * Raise SIM_VERSION to this number only together with the fix and a replay that loses no mission.
+ * Doorway parking was held a version back while a stored city game lost a stealth escort with it. The cause was
+ * the bot (it walked into a patrol the changed timing put on its line; docs/feedback/streams/c-wave4.md section 3),
+ * and the bot now waits a patrol out (verify dynamic/open/lookout.ts), so the rule is part of version 3.
  */
-export const SIM_DOOR_CLEAR = 4;
+export const SIM_DOOR_CLEAR = 3;
 export const SIM_BOSS_CALM = 3;
 /** The first simulation version in which the vehicle the guide's step points at takes the Interact press over a person standing nearer (#162). */
 export const SIM_STEP_VEHICLE = 3;
