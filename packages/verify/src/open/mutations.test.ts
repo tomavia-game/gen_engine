@@ -348,6 +348,14 @@ const cases: Case[] = [
     want: [{ code: "open.source_loop", path: "quests[0].stages[4].objective", message: /Stage 5 of q1_first_light needs wood_pick.*r_wood_pick needs furnace_item, and each of those needs wood_pick first.*Hand over \d+ (furnace_item|stone) when the stage begins/ }],
   },
   {
+    name: "a vehicle the story asks to buy is lent before it is bought", fixture: S,
+    mutate: (s) => {
+      const it = s.items.find((i) => i.kind === "vehicle" && i.ref === "street_racer")!;
+      quest(s, "m4_witness").stages.push({ text: `Buy the ${it.name}`, objective: { type: "collect", ref: it.id, to: "", n: 1 }, then: [] });
+    },
+    want: [{ code: "open.vehicle_given_before_sale", severity: "warn", path: /quests\[\d+\]\.stages\[0\]\.begin\[0\]/, message: /hands over street_racer/ }],
+  },
+  {
     name: "a mission says race and has no race stage", fixture: S,
     mutate: (s) => { quest(s, "m1_wheels").stages[0]!.text = "Race to the garage"; },
     want: [{ code: "open.race_not_raced", path: /quests\[\d+\]\.stages\[0\]\.text/, message: /tells the player to race/ }],

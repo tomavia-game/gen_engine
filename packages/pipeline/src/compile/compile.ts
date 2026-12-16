@@ -17,6 +17,7 @@ import {
   type Behavior, type Boss, type BossAttack, type ChecklistItem, type Dialogue, type DialogueNode, type Enemy, type GameSpec,
   type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
 } from "@gen/spec";
+import { settleBoughtVehicles } from "./open/bought";
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, UPGRADE_TIER_PCT, UPGRADE_TIER_STATS, difficultyHpMul, t5 } from "@gen/spec";
@@ -822,6 +823,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
+    // A vehicle the story asks to buy is not handed over first, and costs more than the first prize (#250).
+    settleBoughtVehicles({ items, npcs, quests }, fix);
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
     // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);

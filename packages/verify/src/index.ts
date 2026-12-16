@@ -42,7 +42,7 @@ export type { ProgressNotes } from "./progress";
 export { smoothDifficulty, sparseAreas, type DifficultyChange, type SparseArea } from "./ramp";
 export {
   checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
-  findRacesNotRaced, saysRace, consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
+  boughtVehicles, earlyVehicleGifts, missionsAfter, findRacesNotRaced, saysRace, consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   earlyKeys, type EarlyKey, strayPlaces, type PlaceHit,
