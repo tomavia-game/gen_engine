@@ -58,7 +58,7 @@ Two lines in the first pass were written before the last rules of this wave and 
 ## What ran
 
 - Typecheck: `@gen/spec`, `@gen/pipeline`, `@gen/server`.
-- `scripts/heavy.sh pnpm vitest run packages/pipeline/src/revise packages/pipeline/src/elements/identity.test.ts packages/pipeline/src/compile packages/server/src/revise.test.ts apps/web/lib`: 98 files, 823 passed, 8 skipped, 0 failed (on `cf778bf4`). After the last commit, which changes one ending of a settled game, `settle.test.ts`, `again.test.ts` and `bundles.test.ts` ran again: 47 passed, 6 skipped.
+- `scripts/heavy.sh pnpm vitest run packages/pipeline/src/revise packages/pipeline/src/elements/identity.test.ts packages/pipeline/src/compile packages/server/src/revise.test.ts apps/web/lib`: 98 files, 823 passed, 8 skipped, 0 failed (on `cf778bf4`). After the last commit, which changes one ending of a settled game, `settle.test.ts`, `again.test.ts` and `bundles.test.ts` ran again: 47 passed, 6 skipped. After merging the integration head `e22edf54` (simulation version 3 and the other streams' wave 4), the typechecks and the same command ran again on the merged tree: 99 files, 830 passed, 8 skipped, 0 failed. The replay ran before that merge.
 - Not run: the replay gate (no change to the simulation, the generator, the checks or the bots), the browser flows (no change to the site, the player or the server), any edit on the live site.
 
 ## Money
