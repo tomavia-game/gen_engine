@@ -202,6 +202,18 @@ export const RAMP = {
   sideTilesPerEnemy: 60,
 } as const;
 
+/**
+ * The mid-skill bot's balance windows by the game's chosen difficulty (#51): the boss fight it aims at when the human
+ * stage is off (seconds to win, percent of its health lost) and the share of its health a region may cost before its
+ * enemies are eased (`regionMaxShare`) or below which they are raised (`regionMinShare`). Standard is the one window
+ * every difficulty used before; a tough game keeps more of its edge, a relaxed one is eased sooner.
+ */
+export const BALANCE_WINDOW: Record<Difficulty, { bossSeconds: [number, number]; bossHpLost: [number, number]; regionMaxShare: number; regionMinShare: number }> = {
+  relaxed: { bossSeconds: [35, 100], bossHpLost: [20, 55], regionMaxShare: 1, regionMinShare: 0.03 },
+  standard: { bossSeconds: [40, 120], bossHpLost: [30, 70], regionMaxShare: 1.5, regionMinShare: 0.05 },
+  tough: { bossSeconds: [50, 140], bossHpLost: [45, 85], regionMaxShare: 2, regionMinShare: 0.1 },
+};
+
 /** Multiplier applied by the game's overall difficulty setting. */
 export const DIFFICULTY_SETTING = {
   relaxed: { enemyHp: 0.8, enemyDamage: 0.6, playerHp: 1.25 },

@@ -7,7 +7,7 @@ import { shotsWaitLeft } from "./jobs/host";
 import { describe, expect, it } from "vitest";
 import { SHOTS_LIMITS, type Job } from "@gen/spec";
 import { loadConfig } from "./config";
-import { visualLogLine } from "./jobs/run";
+import { visualCheckOf, visualLogLine } from "./jobs/run";
 import { LocalStorage } from "./storage";
 import { makeTestServer, pollJob, req } from "./testing";
 
@@ -115,6 +115,20 @@ describe("screenshot wait", () => {
     expect(await storage.getShots("j1")).toBeNull();
     await storage.deleteShots("j1");
     expect(await storage.getShotsStarted("j1")).toBe(false);
+  });
+});
+
+describe("visualCheckOf: the job says whether the last look ran (issue #185)", () => {
+  const note = (message: string) => [{ code: "pipeline.note", message }];
+  it("ran when no skip was noted; else why, as one of four fixed words and nothing of the detail", () => {
+    expect(visualCheckOf([])).toEqual({ ran: true });
+    expect(visualCheckOf(note("visual check skipped: client did not answer in time"))).toEqual({ ran: false, skipped: "late" });
+    expect(visualCheckOf(note("visual check skipped: no screenshots"))).toEqual({ ran: false, skipped: "none" });
+    expect(visualCheckOf(note("visual check skipped: screenshots unreadable"))).toEqual({ ran: false, skipped: "none" });
+    expect(visualCheckOf(note("visual check skipped: behind schedule"))).toEqual({ ran: false, skipped: "behind" });
+    expect(visualCheckOf(note("visual check skipped: vision model failed: 500 upstream said <secret>"))).toEqual({ ran: false, skipped: "model" });
+    // Another note is not a skip.
+    expect(visualCheckOf(note("references: mode art; 0 cards read"))).toEqual({ ran: true });
   });
 });
 

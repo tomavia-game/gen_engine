@@ -165,7 +165,7 @@ export function mergeReveal(prev: Reveal | undefined, next: Reveal): Reveal {
 /* ------------------------------------------------------------ what the build changed and reused */
 // The notes themselves are built in notes.ts (one list for every source); these two read single groups.
 
-/** At most this many change lines are shown; the rest are summed up in one more line. */
+/** How many change lines the list used to show before summing up the rest. Every line is shown now (notes.ts); kept for callers that size the list. */
 export const CHANGES_SHOWN = NOTE_GROUP_CAP - 1;
 
 /**
