@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { classifyFailure, creatorReason } from "./failure";
+import { readFileSync } from "node:fs";
+import { classifyFailure, creatorReason, UNPROVEN_MESSAGE } from "./failure";
 import { PublishError } from "../publish";
 
 const named = (name: string, message = "secret prompt text and sk-key", extra: Record<string, unknown> = {}) => Object.assign(new Error(message), { name }, extra);
@@ -50,10 +51,45 @@ describe("classifyFailure", () => {
     const err = named("PipelineError", reason, {
       detail: { code: "open.unproven", reason, issues: ["unproven mission q_ferry", "playtest.open_mission_route quests[2].stages[1]: no way found"] },
     });
-    expect(creatorReason(err)).toBe(reason);
+    // What to try is added, since the open-world sentence stops at what could not be made (issue #171).
+    expect(creatorReason(err)).toBe(`${reason} Try again, or ask for a smaller world or a shorter story.`);
+    // A long sentence is cut, the advice never is; a sentence that already says what to try is left as it is.
+    const long = creatorReason(named("PipelineError", "x", { detail: { code: "open.unproven", reason: `We could not make ${"a very long mission title ".repeat(30)}playable.` } }))!;
+    expect(long.length).toBe(400);
+    expect(long.endsWith(" Try again, or ask for a smaller world or a shorter story.")).toBe(true);
+    expect(creatorReason(named("PipelineError", "x", { detail: { code: "open.unproven", reason: `${reason} Try a smaller map.` } }))).toBe(`${reason} Try a smaller map.`);
     // The job's failure names codes only: the mission's id on the first line is not a code and is not copied.
     const failure = classifyFailure(err, "repair", 0, 0);
     expect(failure).toMatchObject({ kind: "unproven", codes: ["playtest.open_mission_route"] });
     expect(JSON.stringify(failure)).not.toContain("q_ferry");
   });
 });
+
+describe("a stored failed job of the study, read again (issue #171)", () => {
+  // Round B's sky-shepherd: an open world that could not be proved, told only "Something went wrong".
+  const stored = JSON.parse(readFileSync(new URL("../../../../docs/study/2026-12-14-b/data/sky-shepherd/job.json", import.meta.url), "utf8"));
+  const job = (stored.job ?? stored) as { error: string; failure: { kind: string; codes: string[]; told?: boolean } };
+
+  it("is what the issue says: an unproven open world with the general sentence and no reason told", () => {
+    expect(job.failure).toMatchObject({ kind: "unproven" });
+    expect(job.failure.told).toBeUndefined();
+    expect(job.error).toMatch(/^Something went wrong/);
+  });
+
+  it("the same failure today: the open-world ladder's error carries its sentence, and the creator reads it with what to try", () => {
+    const reason = 'We could not make "The Last Island" playable: the test player could not find the way to Storm Peak, so we stopped instead of publishing a game that cannot be finished.';
+    const err = Object.assign(new Error(reason), { name: "PipelineError", detail: { code: "open.unproven", reason, issues: job.failure.codes.map((c) => `${c} quests[0]: x`) } });
+    expect(classifyFailure(err, "assets", 0, 0)).toMatchObject({ kind: "unproven", codes: [...job.failure.codes].sort() });
+    const told = creatorReason(err)!;
+    expect(told.startsWith(reason)).toBe(true);
+    expect(told).toMatch(/Try again, or ask for a smaller world or a shorter story\.$/);
+    expect(told).not.toMatch(/Something went wrong/);
+  });
+
+  it("and an unproven failure with no sentence of the engine's own still says so and what to try", () => {
+    expect(UNPROVEN_MESSAGE).toMatch(/^We could not make this game playable/);
+    expect(UNPROVEN_MESSAGE).toMatch(/Try again, or ask for a shorter or simpler game\.$/);
+    expect(UNPROVEN_MESSAGE).not.toMatch(/Something went wrong|average player|people/);
+  });
+});
+

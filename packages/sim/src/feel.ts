@@ -25,11 +25,8 @@ export const FEEL = {
    * tested at 20. Off (0): regional games play on foot exactly as before until the bots are re-proven with it.
    */
   aimAssistDeg: 0 as number,
-  /**
-   * A boss's body does no contact damage during its intro and its phase changes (boss/machine.ts). Off: regional
-   * games play on foot exactly as before until the bots are re-proven with each on-foot change (Milestone 2).
-   */
-  bossCalm: false as boolean,
+  // A boss's body doing no contact damage during a phase change is no FEEL switch either: simulation version 3
+  // (SIM_BOSS_CALM, boss/machine.ts).
   // The boss body rule (a boss's body is not an attack) is no FEEL switch: a game plays by it from simulation
   // version 2 (spec.meta.sim >= SIM_BOSS_BODY in @gen/spec; boss/helpers.ts bodyRule), so nothing global can change
   // how a stored game plays.

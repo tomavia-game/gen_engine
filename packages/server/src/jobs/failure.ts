@@ -59,5 +59,21 @@ export function creatorReason(err: unknown): string | undefined {
   const e = (err ?? {}) as { name?: unknown; detail?: { code?: unknown; reason?: unknown } };
   if (e.name !== "PipelineError" || typeof e.detail?.code !== "string" || !REASONED_CODES.has(e.detail.code)) return undefined;
   const reason = typeof e.detail.reason === "string" ? e.detail.reason.replace(/\s+/g, " ").trim() : "";
-  return reason.length >= 20 ? reason.slice(0, 400) : undefined;
+  if (reason.length < 20) return undefined;
+  // What to try next is part of the sentence (issue #171). The regional ladder's sentence ends with it; the
+  // open-world ladder's says what could not be made and stops, so the advice is added here, and is never cut off.
+  const advice = /\bTry\b/.test(reason) ? "" : ` ${TRY_NEXT[e.detail.code] ?? ""}`.trimEnd();
+  return `${reason.slice(0, 400 - advice.length)}${advice}`;
 }
+
+/** What a creator can try after a failure whose sentence does not say it, by the failure's code. */
+const TRY_NEXT: Record<string, string> = {
+  "open.unproven": "Try again, or ask for a smaller world or a shorter story.",
+};
+
+/**
+ * What the creator of a game that could not be proved playable is told when the engine has no sentence of its
+ * own for it (issue #171): still that the game could not be made playable and what to try, never only that
+ * "something went wrong", which reads as a crash and gives nothing to change. No detail of the failure is in it.
+ */
+export const UNPROVEN_MESSAGE = "We could not make this game playable: our playtests found a part of it that cannot be finished, so we stopped instead of publishing a game you could not complete. Try again, or ask for a shorter or simpler game.";

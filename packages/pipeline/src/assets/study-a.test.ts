@@ -199,8 +199,11 @@ describe("#87: vehicles keep their kind; law vehicles get police art", () => {
     // Finding: the Interceptor and the Patrol Cruiser (siren, kind fast_car) were a muscle car and a sports coupe.
     for (const id of ["interceptor", "patrol_cruiser"]) expect(asset("ringside-couriers", `vehicle:${id}`).roles, id).toContain("police");
     // Finding: the Cargo Hauler ("wide grey cargo truck") was a rusty pickup; the Ring Cab a hatchback while a taxi exists.
-    expect(pick("ringside-couriers", "vehicle:cargo_hauler").slot.asset).toBe("veh_box_truck");
-    expect(pick("ringside-couriers", "vehicle:ring_cab").slot.asset).toBe("veh_taxi");
+    // A cargo truck is a cargo truck; on the ring station it is the future's hauler (drawn for #146), a heavy vehicle as written.
+    expect(pick("ringside-couriers", "vehicle:cargo_hauler").slot.asset).toBe("veh_fb_cargo_pod_hauler");
+    expect(asset("ringside-couriers", "vehicle:cargo_hauler").roles).toContain("heavy");
+    expect(pick("ringside-couriers", "vehicle:ring_cab").slot.asset).toBe("veh_fb_pod_cab");
+    expect(asset("ringside-couriers", "vehicle:ring_cab").roles).toContain("taxi");
     // Finding: the Dock Skiff was a pirate sloop: a skiff is a skiff, even one drawn for the tropics.
     expect(words(asset("ringside-couriers", "vehicle:dock_skiff"))).toMatch(/skiff/);
   });

@@ -4,7 +4,7 @@ main = `4bcfefb9` (code `b1fbf254`). Every issue labelled `study-2026-12-14` (ro
 
 An issue is put to close when its recorded fix is on main and nothing seen since says otherwise. It stays open when its fix is owed, in part, or not recorded; when the fault still showed in round C on a build that already had the fix (#48, #57, #61, #72, #76, #92, #94, and #69 by the regional stream's word); when it is on the after-round list (#250, #220, #221, #223, #181, #266, #146, #225, #230, the generator half of #229); or when the lead closes it after the confirming round (#216 to #219, #233, #263, #264).
 
-**The closing was not done.** The first close (a comment, then the state) was refused by this session's permission check at 09:50 UTC; as the lead asked, nothing else was tried. The 50 issues marked "to close" below are ready, each with its fix and milestone.
+**Closed on 16 December, 10:51 to 10:53 UTC, by the lead session on the owner's word ("yes close issues"):** all 50 issues marked "to close" below, each with a comment naming its fix and milestone. Before that, the study stream's own first close had been refused by its session's permission check at 09:50 UTC, and nothing else was tried until the owner answered.
 
 ## Totals
 

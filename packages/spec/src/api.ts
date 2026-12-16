@@ -302,6 +302,13 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /**
+   * Once done: whether the last check of the build, a look at the game as the creator's own page drew it, ran.
+   * `skipped` says why not, as a fixed word: the page's pictures did not arrive in time ("late"), the page sent
+   * none or none that could be read ("none"), the build had no time left ("behind"), or the model that looks at
+   * them failed ("model"). The game is then as the playtests left it. Absent for jobs made before the field.
+   */
+  visualCheck?: { ran: boolean; skipped?: "late" | "none" | "behind" | "model" };
   /** Once done: the visual plan's coverage report (PipelineOutput.visuals). Absent for jobs made before it. */
   visuals?: import("./visuals").VisualCoverage;
   /**

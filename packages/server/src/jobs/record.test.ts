@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Job } from "@gen/spec";
 import { makeTestServer, pollJob, req } from "../testing";
+import { UNPROVEN_MESSAGE } from "./failure";
 import { capRecord, failureDetail, RECORD_MAX_BYTES, type StoredBuildRecord } from "./record";
 
 async function run(prompt: string, env: Record<string, string> = {}) {
@@ -24,6 +25,8 @@ describe("the build record (issue #47)", () => {
     expect(rec).toMatchObject({ v: 1, jobId: end.id, gameId: end.gameId, outcome: "done" });
     expect(rec.pipeline?.report?.ok).toBe(true);
     expect(rec.pipeline?.repair).toEqual({ rounds: 0 });
+    // No page sent pictures in this test, so the last look did not happen, and the job says so (issue #185).
+    expect(end.visualCheck).toEqual({ ran: false, skipped: "none" });
     expect(rec.pipeline?.notes).toEqual(["fake pipeline: fixture game", "references: mode art; 0 cards read, 0 compared; the library is empty"]);
     expect(rec.pipeline?.sections).toEqual({ brief: { title: "Emberwake" } });
     // Not on the job the creator reads.
@@ -37,6 +40,10 @@ describe("the build record (issue #47)", () => {
       const { end, raw } = await run("an unplayable tower");
       expect(end.status).toBe("failed");
       expect(end.failure).toMatchObject({ kind: "unproven", codes: ["playtest.softlock"] });
+      // No sentence of the engine's own for this failure: the creator still reads that the game could not be
+      // made playable and what to try, never that "something went wrong" (issue #171). `told` marks only the specific sentence.
+      expect(end.error).toBe(UNPROVEN_MESSAGE);
+      expect(end.failure!.told).toBeUndefined();
       const rec = JSON.parse(raw!) as StoredBuildRecord;
       expect(rec).toMatchObject({ jobId: end.id, outcome: "failed", failure: { kind: "unproven" } });
       expect(rec.pipeline).toMatchObject({

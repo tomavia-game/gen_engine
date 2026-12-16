@@ -8,6 +8,12 @@ import { fileURLToPath } from "node:url";
 import { parseSpec, type Asset, type AssetManifest, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { allNeeds, entityNeeds, resolveNeeds, type OfflinePick } from "./offline";
+import { settingOf } from "./setting";
+import { AssetJob } from "./resolve";
+import type { Run } from "../stages/context";
+import { CostMeter } from "../providers/cost";
+import { Deadline } from "../util/clock";
+import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
@@ -102,5 +108,157 @@ describe("#231: a playful kitchen is not a dungeon and a temple (Ladle and Lid, 
     const d = resolveNeeds(manifest, allNeeds(dungeon).needs);
     expect(d.get("objtype:chest:dungeon")!.slot.asset).toBe("obj_chest_crypt");
     expect(byId.get(d.get("prop:dungeon:small")!.slot.asset)!.biomes).toContain("dungeon");
+  });
+});
+
+describe("#55, #57, #176 in round C: what was still owed", () => {
+  it("a man with no creature in his look is a person: Rafa the old well-digger is not a mole (oasis-keepers)", () => {
+    expect(stored("oasis-keepers").slots["npc:rafa"]!.asset).toBe("npc_mole_digger");
+    const a = asset("oasis-keepers", "npc:rafa");
+    expect(a.id).not.toBe("npc_mole_digger");
+    expect(a.roles).not.toContain("animal");
+    expect(asset("oasis-keepers", "portrait:rafa").id).toBe(a.id);
+  });
+
+  it("a creature the library draws by name is found by it: Pip the shrimp is the shrimp shopkeeper, not a human baker (tide-knight)", () => {
+    expect(stored("tide-knight").slots["npc:pip"]!.asset).toBe("npc_baker");
+    expect(asset("tide-knight", "npc:pip").id).toBe("npc_shrimp_shopkeeper");
+  });
+
+  it("an enemy or boss that is a thing the library has no picture of is reported, so a picture is made: the Shredder, the confetti, the dust devil", () => {
+    for (const [slug, key, word] of [["paper-fox", "boss:the_shredder", /shredder/], ["paper-fox", "enemy:confetti_swarm", /bits/], ["oasis-keepers", "boss:simoom", /devil/]] as const) {
+      const p = picks(slug).get(key)!;
+      expect(p.kindMismatch, key).toMatch(word);
+      expect(p.poor, key).toBe(true);
+    }
+    // Art that is the thing is not reported: the paper crane, the inkwell.
+    expect(picks("paper-fox").get("enemy:paper_crane")!.kindMismatch).toBeUndefined();
+    expect(picks("paper-fox").get("enemy:inkwell")!.kindMismatch).toBeUndefined();
+  });
+
+  it("a named sight drawn by something else is reported: the Sleeping Whale and the Lantern Altar (tide-knight)", () => {
+    expect(picks("tide-knight").get("landmark:sleeping_whale")!.kindMismatch).toMatch(/whale/);
+    expect(picks("tide-knight").get("landmark:lantern_altar")!.kindMismatch).toMatch(/altar/);
+    expect(picks("tide-knight").get("landmark:pips_stall")!.kindMismatch).toBeUndefined();
+  });
+
+  it("the hero is of the game's own subject: the sunken library's bookbinder is the Archive Librarian (#176)", () => {
+    expect(stored("sunken-library").slots.player!.asset).toBe("chr_sky_pilot");
+    expect(asset("sunken-library", "player").id).toBe("chr_archive_librarian");
+    expect(asset("sunken-library", "portrait:player").id).toBe("chr_archive_librarian");
+  });
+
+  it("a desert place is sand and adobe: the Signal Tower Dunes are not green ruins, the canyon town not a brick old town", () => {
+    const dunes = [...picks("oasis-keepers")].filter(([k]) => /^(prop|terrain|backdrop|cap):ruins/.test(k) || k === "cap:ruins");
+    expect(dunes.length).toBeGreaterThan(10);
+    const off = dunes.filter(([k, p]) => !byId.get(p.slot.asset)!.biomes.includes("desert") && k !== "prop:ruins:structure");
+    expect(off.map(([k, p]) => `${k}=${p.slot.asset}`)).toEqual([]);
+    const town = picks("redline-canyon");
+    expect(town.get("terrain:city:facade")!.slot.asset).toBe("tex_fb_facade_adobe");
+    expect(town.get("prop:city:light")!.slot.asset).not.toBe("prop_city_gas_lamp");
+    expect(town.get("terrain:city:road")!.slot.asset).not.toBe("tex_city_road");
+    expect(town.get("prop:meadow:tall")!.slot.asset).not.toMatch(/blossom/);
+    // The neon strip keeps its own downtown set.
+    expect(byId.get(town.get("terrain:downtown:facade")!.slot.asset)!.biomes).toContain("downtown");
+  });
+
+  it("the measure: of the 107 slots round C's documents call wrong, at most 17 keep their picture unreported", () => {
+    // docs/feedback/streams/i-art/roundc-wrong.json is the list compiled from the seven published games' documents.
+    const list = JSON.parse(readFileSync(path.join(root, "docs/feedback/streams/i-art/roundc-wrong.json"), "utf8")) as { slug: string; slot: string | null; stored: string }[];
+    const slots = list.filter((e) => e.slot);
+    expect(slots.length).toBe(107);
+    const still = slots.filter((e) => {
+      const p = picks(e.slug).get(e.slot!);
+      return p && p.slot.asset === e.stored && !p.poor && !p.kindMismatch;
+    });
+    expect(still.length, still.map((e) => `${e.slug} ${e.slot}`).join(", ")).toBeLessThanOrEqual(17);
+  });
+});
+
+describe("#146 again (round B's Rain Ring Courier, stored): a ring station is a station all through", () => {
+  const raw = JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ringside-couriers.json"), "utf8"));
+  const spec = parseSpec(raw.spec);
+  const p = resolveNeeds(manifest, allNeeds(spec).needs);
+  const at = (key: string) => byId.get(p.get(key)!.slot.asset)!;
+
+  it("the stored game had brick facades, a precinct house and a taxi", () => {
+    expect(raw.assets.slots["terrain:city:facade"].asset).toBe("tex_fb_facade_old_town_brick");
+    expect(raw.assets.slots["vehicle:cab_pod"].asset).toBe("veh_taxi");
+  });
+
+  it("its setting is science fiction although six districts are written as city, harbor and downtown", () => {
+    expect(settingOf(spec)).toBe("scifi");
+  });
+
+  it("streets, places and passers-by come from the station set", () => {
+    for (const d of ["city", "harbor", "suburbs", "downtown", "factory"]) expect(at(`terrain:${d}:facade`).biomes, d).toContain("space_station");
+    for (const key of ["poi:safehouse:city", "poi:clinic:city", "poi:station:downtown", "poi:dock:harbor", "ped:dock_hand"]) expect(at(key).roles, key).toContain("scifi");
+  });
+
+  it("its cab, cargo hauler and patrol cruiser are the future's, and its doctor is a doctor", () => {
+    expect(at("vehicle:cab_pod").id).toBe("veh_fb_pod_cab");
+    expect(at("vehicle:cargo_hauler").roles).toContain("scifi");
+    expect(at("vehicle:patrol_cruiser").roles).toEqual(expect.arrayContaining(["scifi", "police"]));
+    expect(`${at("npc:doc_juno").name} ${at("npc:doc_juno").tags.join(" ")}`.toLowerCase()).toMatch(/doctor|medic|nurse/);
+  });
+});
+
+describe("#61 in round C: the picture goes to the final boss before a minor enemy", () => {
+  // Fox Fold (paper-fox): six pictures went to minor things while the Shredder, the named final boss, kept a brass
+  // boiler engine that nothing had flagged. Sunward Dunes (oasis-keepers): the one picture went to a minor enemy
+  // while Simoom was a heap of letters. The queue was right; the boss was never in it, because its pick was "ok".
+  async function firstSprites(slug: string, cap: number) {
+    const { spec } = stored(slug);
+    const clock = new VirtualClock();
+    const meter = new CostMeter();
+    const models = new FakeModels(spec, clock, meter);
+    const json = models.json.bind(models);
+    models.json = (async (req: { label: string }) => (req.label === "asset_match" ? { picks: [] } : json(req as never))) as typeof models.json;
+    const { host } = fakeHost({ manifest, env: { MAX_IMAGES_PER_GAME: String(cap) } });
+    const run = { host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7, axes: {}, preferences: [], timings: {}, notes: [], log: () => {}, progress: async () => {} } as unknown as Run;
+    const job = new AssetJob(run);
+    job.startEarly(spec);
+    const fin = await job.finish(spec);
+    return { images: models.images.filter((x) => x.startsWith("sprite:")), fin };
+  }
+
+  it("Fox Fold: with room for two pictures, one is the Shredder", async () => {
+    const { images, fin } = await firstSprites("paper-fox", 3);
+    expect(images).toContain("sprite:boss:the_shredder");
+    expect(fin.resolved.slots["boss:the_shredder"]!.asset).toBe("gen:boss:the_shredder");
+  });
+
+  it("Sunward Dunes: the first picture made is Simoom, before the Mudback Brute", async () => {
+    const { images } = await firstSprites("oasis-keepers", 2);
+    expect(images[0]).toBe("sprite:boss:simoom");
+  });
+});
+
+describe("#173: a wrecked hover-bike, boat or cart has a wreck of its own shape", () => {
+  it("Rain Ring Courier (hover-bikes and a barge) resolves a hover wreck and a boat wreck beside the car's", () => {
+    const spec = parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ringside-couriers.json"), "utf8")).spec);
+    const p = resolveNeeds(manifest, allNeeds(spec).needs);
+    expect(byId.get(p.get("vehicle:_wreck_hover")!.slot.asset)!.roles).toEqual(expect.arrayContaining(["wreck", "hover"]));
+    expect(byId.get(p.get("vehicle:_wreck_boat")!.slot.asset)!.roles).toEqual(expect.arrayContaining(["wreck", "boat"]));
+    expect(p.get("vehicle:_wreck_car")).toBeDefined();
+  });
+
+  it("a game without such vehicles asks for no such wreck", () => {
+    expect(picks("dry-gulch").has("vehicle:_wreck_hover")).toBe(false);
+    expect(picks("dry-gulch").has("vehicle:_wreck_boat")).toBe(false);
+    expect(byId.get(picks("dry-gulch").get("vehicle:_wreck_cart")!.slot.asset)!.roles).toContain("cart");
+  });
+});
+
+describe("round C, two items stream B's records named", () => {
+  it("a horse to buy is shown by a horseshoe, not car keys (Dust and Iron's Swift Mustang)", () => {
+    expect(stored("dry-gulch").slots["item:fast_horse"]!.asset).toBe("itm_car_keys_red");
+    expect(asset("dry-gulch", "item:fast_horse").id).toBe("itm_horseshoe_token");
+  });
+
+  it("a car badge is a badge, not a car (Canyon Heat's Chrome Hood Ornaments)", () => {
+    const p = picks("redline-canyon").get("item:chrome_hood_ornaments")!;
+    expect(p.slot.asset).toBe("itm_badge");
+    expect(p.kindMismatch).toBeUndefined();
   });
 });
