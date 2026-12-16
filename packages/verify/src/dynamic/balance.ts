@@ -6,7 +6,7 @@
  * game again with them to confirm. Nothing here is hard-coded per game: run it
  * again after the enemy and boss behaviours change and it finds new numbers.
  */
-import { HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
+import { BALANCE_WINDOW, HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
@@ -36,8 +36,11 @@ export interface BalanceTargets {
 }
 
 export const TARGETS: BalanceTargets = {
-  bossSeconds: [40, 120], bossHpLost: [30, 70], regionMaxShare: 1.5, regionMinShare: 0.05, rounds: 4, samples: 2, fightCap: 180, budgetMs: 8000,
+  ...BALANCE_WINDOW.standard, rounds: 4, samples: 2, fightCap: 180, budgetMs: 8000,
 };
+
+/** The targets for a game's chosen difficulty (#51): its own windows (BALANCE_WINDOW), the same search otherwise. */
+export const targetsFor = (spec: Pick<GameSpec, "meta">): BalanceTargets => ({ ...TARGETS, ...BALANCE_WINDOW[spec.meta.difficulty ?? "standard"] });
 
 export interface FightSample {
   won: boolean;
@@ -387,7 +390,7 @@ export const balanceStage: VerifyStage = {
     const replay = first ? main.run.ms * Math.max(0.2, 1 - first.seconds / Math.max(1, main.run.result.seconds)) : main.run.ms;
     const budget = Math.max(1500, Math.min(TARGETS.budgetMs, stageBudget(ctx, 1, 0, Infinity) - replay));
     const keep = keepOf(ctx);
-    const out = autoBalance(ctx.spec, world, main.seed, d.hints, main, TARGETS, ctx.options.maxSeconds, budget, { noBosses: humanOn(ctx), ...(keep ? { keep } : {}) });
+    const out = autoBalance(ctx.spec, world, main.seed, d.hints, main, targetsFor(ctx.spec), ctx.options.maxSeconds, budget, { noBosses: humanOn(ctx), ...(keep ? { keep } : {}) });
     ctx.report.balance = out.balance;
     ctx.report.issues.push(...out.issues);
     if (out.recheck) ctx.report.playtests.push(out.recheck.result);
