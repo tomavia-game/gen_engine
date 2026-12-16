@@ -65,3 +65,18 @@ describe("the published numbers hold against a fresh measurement", () => {
     expect(r.output.changes.join(" ")).not.toMatch(/Cornelius Vane/);
   }, 240_000);
 });
+
+describe("#167: a one-enemy revision does not re-balance the boss upward (Straw Sentinel)", () => {
+  // The stored game before the live revision "Make the crows a little slower.", whose record then raised the Stag to
+  // health x2.31 and damage x1.34. The edit asked about one enemy's speed: the published numbers hold.
+  const pw = JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-14/data/pumpkin-watch/bundle.json"), "utf8")) as { spec: unknown; balance: Record<string, number> };
+  const pwSpec = parseSpec(pw.spec);
+  it("the fresh numbers the revision measured are held at the published ones", () => {
+    expect(pw.balance).toEqual({ "harvest_moon_stag.hp": 1.46, "harvest_moon_stag.damage": 1.05 });
+    const crowsSlower = [{ target: "enemy" as const, ref: "night_crow", direction: "easier" as const, steps: 1 as const, aspect: "speed" as const }];
+    const held = holdPublished({ "harvest_moon_stag.hp": 2.31, "harvest_moon_stag.damage": 1.34 }, pw.balance, pwSpec, crowsSlower);
+    expect(held.balance).toEqual(pw.balance);
+    expect(held.kept.sort()).toEqual(["harvest_moon_stag.damage", "harvest_moon_stag.hp"]);
+  });
+});
+
