@@ -44,6 +44,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
@@ -462,6 +463,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const region = regions[i]!;
     region.beats = normBeats(list(r.beats), region, ctx, landmarksOf.get(region.id)!);
   });
+  // A boss rush is its bosses: no waves, gauntlets or obstacle courses on the way to one (round C #228).
+  const rush = !oc && isBossRush(a.axes);
+  if (rush) bossRushBeats(regions, fix);
 
   // Connections: resolved, de-duplicated, no self loops.
   rawRegions.forEach((r, i) => {
@@ -768,6 +772,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (r.waves && !r.beats.some((b) => b.beat === "waves")) {
       const at = r.beats.findIndex((b) => b.beat === "boss" || b.beat === "exit");
       r.beats.splice(at >= 0 ? at : r.beats.length, 0, { beat: "waves", ref: "" });
+    }
+  }
+  // A boss rush has no waves to outlast: a survive stage would be a wait (round C #228).
+  if (rush) {
+    for (const q of quests) {
+      const kept = q.stages.filter((st) => st.objective.type !== "survive");
+      if (!kept.length || kept.length === q.stages.length) continue;
+      q.stages = kept;
+      fix(`quest ${q.id}: a boss rush has no waves; its survive stage is left out`);
     }
   }
   if (ctx.waves) fitSurviveStages(regions, quests, fix);
@@ -1189,6 +1202,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
+  // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
+  if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
   // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
