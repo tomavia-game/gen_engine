@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T20:34:49.897Z",
+ "generatedAt": "2026-12-16T11:15:25.502Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -209152,6 +209152,118 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_cargo_pod_hauler",
+   "kind": "vehicle",
+   "name": "Cargo Pod Hauler",
+   "tags": [
+    "cargo",
+    "pod",
+    "hauler",
+    "vehicle",
+    "heavy",
+    "scifi",
+    "future",
+    "white",
+    "grey",
+    "amber",
+    "boxy",
+    "futuristic",
+    "wheeled",
+    "directional"
+   ],
+   "desc": "Vehicle: boxy futuristic wheeled cargo hauler with a grey cab, a flat bed of sealed white containers and amber warning lights, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_cargo_pod_hauler.webp",
+   "w": 1707,
+   "h": 304,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 22,
+      "w": 193,
+      "h": 282,
+      "px": 97,
+      "py": 282
+     },
+     {
+      "x": 195,
+      "y": 28,
+      "w": 287,
+      "h": 276,
+      "px": 144,
+      "py": 276
+     },
+     {
+      "x": 484,
+      "y": 97,
+      "w": 355,
+      "h": 207,
+      "px": 178,
+      "py": 207
+     },
+     {
+      "x": 841,
+      "y": 0,
+      "w": 289,
+      "h": 304,
+      "px": 145,
+      "py": 304
+     },
+     {
+      "x": 1132,
+      "y": 0,
+      "w": 190,
+      "h": 304,
+      "px": 95,
+      "py": 304
+     }
+    ],
+    "top": [
+     {
+      "x": 1324,
+      "y": 110,
+      "w": 383,
+      "h": 194,
+      "px": 192,
+      "py": 97
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 22,
+      "w": 193,
+      "h": 282,
+      "px": 97,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.662,
+   "colors": [
+    "#edd8c5",
+    "#69544a",
+    "#47342b",
+    "#c7ab96",
+    "#2a1b14"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_cargo_pod_hauler#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_colony_crawler",
    "kind": "vehicle",
    "name": "Colony Crawler",
@@ -210720,6 +210832,122 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_patrol_pod_cruiser",
+   "kind": "vehicle",
+   "name": "Patrol Pod Cruiser",
+   "tags": [
+    "patrol",
+    "pod",
+    "cruiser",
+    "vehicle",
+    "fast car",
+    "scifi",
+    "future",
+    "police",
+    "law",
+    "siren",
+    "blue",
+    "white",
+    "sleek",
+    "futuristic",
+    "wheeled"
+   ],
+   "desc": "Vehicle: sleek futuristic wheeled patrol car with a white and navy body, a blue light bar on the roof and visor-tinted glass, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_patrol_pod_cruiser.webp",
+   "w": 1770,
+   "h": 284,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 284,
+      "px": 103,
+      "py": 284
+     },
+     {
+      "x": 207,
+      "y": 24,
+      "w": 294,
+      "h": 260,
+      "px": 147,
+      "py": 260
+     },
+     {
+      "x": 503,
+      "y": 84,
+      "w": 370,
+      "h": 200,
+      "px": 185,
+      "py": 200
+     },
+     {
+      "x": 875,
+      "y": 54,
+      "w": 294,
+      "h": 230,
+      "px": 147,
+      "py": 230
+     },
+     {
+      "x": 1171,
+      "y": 23,
+      "w": 213,
+      "h": 261,
+      "px": 107,
+      "py": 261
+     }
+    ],
+    "top": [
+     {
+      "x": 1386,
+      "y": 84,
+      "w": 384,
+      "h": 200,
+      "px": 192,
+      "py": 100
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 284,
+      "px": 103,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 228,
+   "hueShare": 0.174,
+   "colors": [
+    "#ebd8c6",
+    "#393637",
+    "#475769",
+    "#c8b7a6",
+    "#251c18"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "scifi",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_patrol_pod_cruiser#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_plank_raft",
    "kind": "vehicle",
    "name": "Plank Raft",
@@ -210827,6 +211055,121 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_veh_plank_raft#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_pod_cab",
+   "kind": "vehicle",
+   "name": "Pod Cab",
+   "tags": [
+    "pod",
+    "cab",
+    "vehicle",
+    "car",
+    "scifi",
+    "future",
+    "taxi",
+    "civilian",
+    "yellow",
+    "glowing",
+    "rounded",
+    "futuristic",
+    "wheeled",
+    "bubble",
+    "directional"
+   ],
+   "desc": "Vehicle: rounded futuristic wheeled taxi pod with a bubble canopy, yellow panels, a glowing fare light on the roof and small covered wheels, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_pod_cab.webp",
+   "w": 1901,
+   "h": 333,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 245,
+      "h": 327,
+      "px": 123,
+      "py": 327
+     },
+     {
+      "x": 247,
+      "y": 0,
+      "w": 325,
+      "h": 333,
+      "px": 163,
+      "py": 333
+     },
+     {
+      "x": 574,
+      "y": 45,
+      "w": 350,
+      "h": 288,
+      "px": 175,
+      "py": 288
+     },
+     {
+      "x": 926,
+      "y": 26,
+      "w": 326,
+      "h": 307,
+      "px": 163,
+      "py": 307
+     },
+     {
+      "x": 1254,
+      "y": 30,
+      "w": 261,
+      "h": 303,
+      "px": 131,
+      "py": 303
+     }
+    ],
+    "top": [
+     {
+      "x": 1517,
+      "y": 51,
+      "w": 384,
+      "h": 282,
+      "px": 192,
+      "py": 141
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 245,
+      "h": 327,
+      "px": 123,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.616,
+   "colors": [
+    "#585657",
+    "#f9b728",
+    "#e7980b",
+    "#788489",
+    "#573927"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "scifi",
+    "taxi",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_pod_cab#0",
     "batch": "fb_vehicles"
    },
    "dirs": 5

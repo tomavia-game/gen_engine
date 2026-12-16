@@ -354,7 +354,9 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
     }
     // People of the game's setting, and not of another one: a modern race town's rival drivers are not a trapper and
     // a ranch hand because the town stands in a desert (round C, Canyon Heat). `avoid` only ranks such art down.
-    const others = setting ? SETTINGS.filter((x) => x !== setting && x !== cast) : [];
+    // The present day stands in for the future where the library has no future art (a station's doctor is the modern
+    // doctor before a fantasy scribe), so a science-fiction game does not rank modern people down.
+    const others = setting ? SETTINGS.filter((x) => x !== setting && x !== cast && !(setting === "scifi" && x === "modern")) : [];
     if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast], ...(others.length ? { avoid: others } : {}) } as OpenNeed;
     return n;
   });

@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_pod_cab",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_pod_cab",
+   "kind": "vehicle",
+   "name": "Pod Cab",
+   "tags": [
+    "pod",
+    "cab",
+    "vehicle",
+    "car",
+    "scifi",
+    "future",
+    "taxi",
+    "civilian",
+    "yellow",
+    "glowing",
+    "rounded",
+    "futuristic",
+    "wheeled",
+    "bubble",
+    "directional"
+   ],
+   "desc": "Vehicle: rounded futuristic wheeled taxi pod with a bubble canopy, yellow panels, a glowing fare light on the roof and small covered wheels, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_pod_cab.webp",
+   "w": 1901,
+   "h": 333,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 245,
+      "h": 327,
+      "px": 123,
+      "py": 327
+     },
+     {
+      "x": 247,
+      "y": 0,
+      "w": 325,
+      "h": 333,
+      "px": 163,
+      "py": 333
+     },
+     {
+      "x": 574,
+      "y": 45,
+      "w": 350,
+      "h": 288,
+      "px": 175,
+      "py": 288
+     },
+     {
+      "x": 926,
+      "y": 26,
+      "w": 326,
+      "h": 307,
+      "px": 163,
+      "py": 307
+     },
+     {
+      "x": 1254,
+      "y": 30,
+      "w": 261,
+      "h": 303,
+      "px": 131,
+      "py": 303
+     }
+    ],
+    "top": [
+     {
+      "x": 1517,
+      "y": 51,
+      "w": 384,
+      "h": 282,
+      "px": 192,
+      "py": 141
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 245,
+      "h": 327,
+      "px": 123,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.616,
+   "colors": [
+    "#585657",
+    "#f9b728",
+    "#e7980b",
+    "#788489",
+    "#573927"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "scifi",
+    "taxi",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_pod_cab#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-16T11:15:20.951Z"
+}

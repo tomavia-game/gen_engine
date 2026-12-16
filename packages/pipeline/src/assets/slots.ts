@@ -97,7 +97,7 @@ const HALLS = ["castle", "dungeon", "temple", "ruins", "crypt", "library"];
  */
 interface ThemeRule { from: string[]; words: RegExp; to: string; all?: boolean; regional?: boolean }
 /** The street biomes a station game's districts are written in. */
-export const STATION_STREETS = ["city", "downtown", "harbor", "suburbs"];
+export const STATION_STREETS = ["city", "downtown", "harbor", "suburbs", "factory"];
 export const THEME_RULES: ThemeRule[] = [
   // A wood the game itself calls haunted draws the dark forest set, not the sunny one.
   { from: WOODS, words: SPOOKY, to: "haunted" },

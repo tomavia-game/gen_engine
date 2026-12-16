@@ -8,6 +8,12 @@ import { fileURLToPath } from "node:url";
 import { parseSpec, type Asset, type AssetManifest, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { allNeeds, entityNeeds, resolveNeeds, type OfflinePick } from "./offline";
+import { settingOf } from "./setting";
+import { AssetJob } from "./resolve";
+import type { Run } from "../stages/context";
+import { CostMeter } from "../providers/cost";
+import { Deadline } from "../util/clock";
+import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
@@ -166,5 +172,64 @@ describe("#55, #57, #176 in round C: what was still owed", () => {
       return p && p.slot.asset === e.stored && !p.poor && !p.kindMismatch;
     });
     expect(still.length, still.map((e) => `${e.slug} ${e.slot}`).join(", ")).toBeLessThanOrEqual(17);
+  });
+});
+
+describe("#146 again (round B's Rain Ring Courier, stored): a ring station is a station all through", () => {
+  const raw = JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ringside-couriers.json"), "utf8"));
+  const spec = parseSpec(raw.spec);
+  const p = resolveNeeds(manifest, allNeeds(spec).needs);
+  const at = (key: string) => byId.get(p.get(key)!.slot.asset)!;
+
+  it("the stored game had brick facades, a precinct house and a taxi", () => {
+    expect(raw.assets.slots["terrain:city:facade"].asset).toBe("tex_fb_facade_old_town_brick");
+    expect(raw.assets.slots["vehicle:cab_pod"].asset).toBe("veh_taxi");
+  });
+
+  it("its setting is science fiction although six districts are written as city, harbor and downtown", () => {
+    expect(settingOf(spec)).toBe("scifi");
+  });
+
+  it("streets, places and passers-by come from the station set", () => {
+    for (const d of ["city", "harbor", "suburbs", "downtown", "factory"]) expect(at(`terrain:${d}:facade`).biomes, d).toContain("space_station");
+    for (const key of ["poi:safehouse:city", "poi:clinic:city", "poi:station:downtown", "poi:dock:harbor", "ped:dock_hand"]) expect(at(key).roles, key).toContain("scifi");
+  });
+
+  it("its cab, cargo hauler and patrol cruiser are the future's, and its doctor is a doctor", () => {
+    expect(at("vehicle:cab_pod").id).toBe("veh_fb_pod_cab");
+    expect(at("vehicle:cargo_hauler").roles).toContain("scifi");
+    expect(at("vehicle:patrol_cruiser").roles).toEqual(expect.arrayContaining(["scifi", "police"]));
+    expect(`${at("npc:doc_juno").name} ${at("npc:doc_juno").tags.join(" ")}`.toLowerCase()).toMatch(/doctor|medic|nurse/);
+  });
+});
+
+describe("#61 in round C: the picture goes to the final boss before a minor enemy", () => {
+  // Fox Fold (paper-fox): six pictures went to minor things while the Shredder, the named final boss, kept a brass
+  // boiler engine that nothing had flagged. Sunward Dunes (oasis-keepers): the one picture went to a minor enemy
+  // while Simoom was a heap of letters. The queue was right; the boss was never in it, because its pick was "ok".
+  async function firstSprites(slug: string, cap: number) {
+    const { spec } = stored(slug);
+    const clock = new VirtualClock();
+    const meter = new CostMeter();
+    const models = new FakeModels(spec, clock, meter);
+    const json = models.json.bind(models);
+    models.json = (async (req: { label: string }) => (req.label === "asset_match" ? { picks: [] } : json(req as never))) as typeof models.json;
+    const { host } = fakeHost({ manifest, env: { MAX_IMAGES_PER_GAME: String(cap) } });
+    const run = { host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7, axes: {}, preferences: [], timings: {}, notes: [], log: () => {}, progress: async () => {} } as unknown as Run;
+    const job = new AssetJob(run);
+    job.startEarly(spec);
+    const fin = await job.finish(spec);
+    return { images: models.images.filter((x) => x.startsWith("sprite:")), fin };
+  }
+
+  it("Fox Fold: with room for two pictures, one is the Shredder", async () => {
+    const { images, fin } = await firstSprites("paper-fox", 3);
+    expect(images).toContain("sprite:boss:the_shredder");
+    expect(fin.resolved.slots["boss:the_shredder"]!.asset).toBe("gen:boss:the_shredder");
+  });
+
+  it("Sunward Dunes: the first picture made is Simoom, before the Mudback Brute", async () => {
+    const { images } = await firstSprites("oasis-keepers", 2);
+    expect(images[0]).toBe("sprite:boss:simoom");
   });
 });
