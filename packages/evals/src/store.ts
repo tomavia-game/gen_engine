@@ -3,8 +3,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { EvalIndex, EvalRun, SCHEMA_VERSION, SUITE_IDS, type IndexEntry, type SuiteInfo } from "./record";
-import { metricsOf } from "./catalogue";
+import { EvalIndex, EvalRun, SCHEMA_VERSION, SUITE_IDS, type IndexEntry, type SuiteId, type SuiteInfo } from "./record";
+import { metricsOf, shippedOnlyDefs } from "./catalogue";
+import { withCommonStats } from "./common";
 import type { Suite } from "./suite";
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -70,10 +71,14 @@ export function buildIndex(runs: EvalRun[], suites: Suite[]): EvalIndex {
     items: r.items.length, okItems: r.items.filter((i) => i.ok).length, spendUsd: r.spendUsd, ...(r.usdEstimated ? { usdEstimated: true } : {}),
     latest: newest.get(`${r.suite}|${r.subject.id}`) === r.id, summary: r.summary,
   }));
+  // Shipped-only columns over the games every compared line-up shipped: a cross-run quantity, so it lives in the
+  // index only and the run files stay as they were written.
+  const items = new Map(runs.map((r) => [r.id, r.items]));
+  const withCommon = withCommonStats(entries, (e) => items.get(e.id) ?? [], (suite) => shippedOnlyDefs(suite as SuiteId));
   return EvalIndex.parse({
     schema: SCHEMA_VERSION,
     suites: suites.map(suiteInfo),
-    runs: entries,
+    runs: withCommon,
     totalSpendUsd: Math.round(runs.reduce((s, r) => s + r.spendUsd, 0) * 1e4) / 1e4,
   });
 }

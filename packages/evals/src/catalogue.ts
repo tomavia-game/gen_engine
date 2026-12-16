@@ -3,9 +3,10 @@ import { METRICS as imageGen, PLAN as imageGenPlan } from "./suites/image-gen/me
 import { METRICS as vector } from "./suites/vector/metrics";
 import { METRICS as match } from "./suites/match/metrics";
 import { METRICS as elements } from "./suites/elements/metrics";
-import { METRICS as games } from "./suites/games/metrics";
+import { METRICS as games, SHIPPED_ONLY as gamesShippedOnly } from "./suites/games/metrics";
 import { RUBRIC } from "./judge/rubric";
 import { summariseWith, type SummaryPlan } from "./summary";
+import { COMMON_SCOPE, commonId } from "./common";
 
 /** Columns every suite has, written by the runner. */
 export const COMMON_METRICS: MetricDef[] = [
@@ -60,7 +61,38 @@ const SHIPPED_NOT_RANKED = {
 const gamesCaveat = (suite: SuiteId, defs: MetricDef[]): MetricDef[] =>
   suite === "games" ? defs.map((m) => (m.id === "ok" || m.id === "shipped" ? { ...m, ...SHIPPED_NOT_RANKED } : m)) : defs;
 
-export const metricsOf = (suite: SuiteId): MetricDef[] => gamesCaveat(suite, [...commonOf(suite), ...SUITE_METRICS[suite], ...judgedMetrics(suite)]);
+/** Per suite, the columns a failed result reports no value on ("shipped games only"). */
+export const SHIPPED_ONLY: Partial<Record<SuiteId, readonly string[]>> = { games: gamesShippedOnly };
+
+/** A suite's shipped-only columns as the suite defines them: what `common.ts` recomputes over the common games. */
+export const shippedOnlyDefs = (suite: SuiteId): MetricDef[] => {
+  const ids = new Set(SHIPPED_ONLY[suite] ?? []);
+  return SUITE_METRICS[suite].filter((m) => ids.has(m.id));
+};
+
+/**
+ * The shipped-only columns in two forms. The plain column (over every game the line-up shipped) stays in the table but
+ * gives up its leaderboard category; its `common.<id>` copy, over the games every compared line-up shipped, takes the
+ * category, so a leaderboard ranks line-ups on the same games. The index fills the `common.*` values (`withCommonStats`).
+ */
+const withCommonBlock = (suite: SuiteId, defs: MetricDef[]): MetricDef[] => {
+  const ids = new Set(SHIPPED_ONLY[suite] ?? []);
+  if (!ids.size) return defs;
+  const plain = defs.map((m) => {
+    if (!ids.has(m.id) || !m.category) return m;
+    const { category: _moved, ...rest } = m;
+    return rest;
+  });
+  const common = shippedOnlyDefs(suite).map((m): MetricDef => ({
+    ...m,
+    id: commonId(m.id),
+    about: `${m.about} Here over the games every compared line-up shipped (named above the table), so every line-up is measured on the same games.`,
+    scope: COMMON_SCOPE,
+  }));
+  return [...plain, ...common];
+};
+
+export const metricsOf = (suite: SuiteId): MetricDef[] => withCommonBlock(suite, gamesCaveat(suite, [...commonOf(suite), ...SUITE_METRICS[suite], ...judgedMetrics(suite)]));
 
 /** A suite's summary of some items: its columns, its scopes and derived values. The runner, the judge merge and the scripts all use this. */
 export const summariseSuite = (suite: SuiteId, items: EvalItem[]): Record<string, Stat> => summariseWith(metricsOf(suite), items, SUITE_PLANS[suite]);

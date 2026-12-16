@@ -22,7 +22,10 @@
  *    their spreads across repetitions ([repMin, repMax]) overlap, and then shares its rank. Ties chain
  *    down the list in this simple way: if B ties A and C ties B, all three share A's rank even when the
  *    spreads of A and C do not overlap. The next untied row takes its position ("1, =1, 3").
- * 6. A rank needs something to be ranked against: when only one run is left after steps 2 to 4, it is listed as
+ * 6. A number that stands on one item is a single sample: repetitions of one item measure how much that item
+ *    varies, not how a model does. When the item set of step 3 is one item (`Stat.items === 1`), every run is
+ *    listed as not ranked ("a single sample: one item"), with its number and spread, and no value is "best".
+ * 7. A rank needs something to be ranked against: when only one run is left after steps 2 to 4, it is listed as
  *    not ranked ("nothing to rank it against on the same items") and no value is "best".
  */
 import type { MetricDef, Stat } from "./record";
@@ -40,6 +43,7 @@ export const UNRANKED = {
   items: "measured on a different set of items",
   estimate: "its price is an estimate",
   alone: "nothing to rank it against on the same items",
+  single: "a single sample: one item",
 } as const;
 /** One of `UNRANKED`, or a metric's own `notRankedWhy`. */
 export type UnrankedReason = (typeof UNRANKED)[keyof typeof UNRANKED] | (string & {});
@@ -157,6 +161,7 @@ export function rankMetric<T extends RankEntry>(entries: T[], metric: RankMetric
     if (reason) unranked.push({ entry, stat, reason });
     else inSet.push({ entry, stat });
   }
+  if (inSet.length && inSet.every((r) => r.stat.items === 1)) for (const r of inSet.splice(0)) unranked.push({ ...r, reason: UNRANKED.single });
   if (inSet.length === 1) unranked.push({ ...inSet.pop()!, reason: UNRANKED.alone });
   inSet.sort(order);
   unranked.sort(order);
