@@ -14,7 +14,7 @@
  * - The arena (the boss's room, else a box around it) locks the camera and
  *   keeps the player inside while the fight runs.
  */
-import { ENEMY_SPEED, FAIR, Flag, t5, type BossAttack } from "@gen/spec";
+import { ENEMY_SPEED, FAIR, Flag, SIM_BOSS_CALM, t5, type BossAttack } from "@gen/spec";
 import type { Entity } from "../entity";
 import { setAnim, setFlag, Team } from "../entity";
 import { FEEL } from "../feel";
@@ -175,11 +175,12 @@ export function updateBoss(g: Game, e: Entity): void {
   e.armedT -= dt;
   b.t += dt;
   sense(e, g);
+  const calm = (g.spec.meta.sim ?? 1) >= SIM_BOSS_CALM;
   switch (b.st) {
     case "dormant": {
       b.invuln = true;
       // Dormant and through its intro the body is harmless, without condition (FAIR.minTell, #68 and review B1):
-      // this is the one place the rule lives with the intro below; FEEL.bossCalm governs phase changes only.
+      // this is the one place the rule lives with the intro below; SIM_BOSS_CALM (simulation version 3) governs phase changes only.
       e.dmg = 0;
       setAnim(e, "idle");
       const p = g.player;
@@ -203,7 +204,7 @@ export function updateBoss(g: Game, e: Entity): void {
       break;
     case "transition":
       b.invuln = true;
-      if (FEEL.bossCalm) e.dmg = 0;
+      if (calm) e.dmg = 0;
       e.vx = 0;
       if (!g.side || !e.gravity) e.vy = 0;
       setAnim(e, "hurt");
@@ -211,7 +212,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.5;
-        if (FEEL.bossCalm) e.dmg = restContact(g, e);
+        if (calm) e.dmg = restContact(g, e);
       }
       break;
     case "idle":
