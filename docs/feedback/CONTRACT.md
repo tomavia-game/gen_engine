@@ -263,3 +263,11 @@ No field, export, enum member or vocabulary id was removed or renamed, no schema
 **A rollback of this part.** A boss rush made on the 2b build holds `offer_upgrade` in its rules. The Milestone 2 build does not know the action, so that game would not load there. Like the simulation version, this makes a rollback after new games exist a last resort: site first, and the games made since are found by the action in their rules.
 
 Outside `@gen/spec`, verification gained four codes: `human.run_lost` (an error: a one-life run the test player could not finish even with the place eased), `human.run_eased` (information), and two from the regional stream's text checks (`packages/verify/src/codes.ts`).
+
+### Round C's open-world fixes in the same tree
+
+**Shape: nothing in `@gen/spec` changed.** The open-world stream's fixes are in the simulation (a quest's wave no longer counts as cleared while its wave is still running in that region; a steal stage's timer covers the walk to the vehicle and the ride), in compile (faction sides are settled so a mission's own giver is never the enemy) and in verification.
+
+Verification gained one code, `open.source_loop` (an error, `packages/verify/src/open/held.ts`): a story stage asks for an item whose every source is closed at that point of the story, because it is mined or made only with itself, or is handed out only by a later mission. Compile closes such a loop before the bots play (`packages/pipeline/src/compile/open/closure.ts`), and the ladder can hand the item over when the stage begins.
+
+**Meaning for stored games.** The two simulation changes are read by every game, so they went through the replay gate: every stored game plays to the same result, and the western's finale, which stuck on the frozen wave, now finishes. The new error holds for a stored game only when it is checked again (a republish check or an edit); none of the fifteen published games trips it.
