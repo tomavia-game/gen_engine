@@ -1,8 +1,8 @@
 {
  "game": "stored_mole_shop",
  "labelledBy": "agent, from library descriptions",
- "relabelled": "2026-12-14",
- "library": 3189,
+ "relabelled": "2026-12-16",
+ "library": 3207,
  "eras": ["fantasy", "medieval"],
  "biomes": ["village", "cave", "crystal_cave", "ruins", "forest", "meadow", "autumn_woods", "farm", "mountain", "temple", "swamp", "library"],
  "slots": {
@@ -14,7 +14,7 @@
   "npc:wick": { "ok": [], "why": "No bat character: goblins, a starfish, badgers, a shrimp, a hedgehog, a sparrow, a miner and a mole.", "shortlist": ["npc_goblin_merchant", "npc_starfish_villager", "npc_badger_shopkeeper", "npc_shrimp_shopkeeper", "npc_hedgehog_shopkeeper", "npc_sparrow_courier", "npc_miner", "npc_mole_digger"] },
   "npc:hazel": { "ok": ["npc_badger_postmistress", "npc_badger_shopkeeper"], "why": "The new old grey badger with round spectacles is exact; the new grey badger shopkeeper fits too.", "shortlist": ["npc_badger_postmistress", "npc_badger_shopkeeper"] },
   "item:thank_you_stamp": { "ok": [], "why": "No postage stamp: a music note, a pressed flower, a page, a postcard, a trading card, a map, a note and a ticket.", "shortlist": ["itm_music_note", "itm_flower_pressing", "itm_journal_page", "itm_postcard", "itm_trading_card", "itm_city_map", "itm_folded_note", "itm_parking_ticket"] },
-  "item:glowworm_lantern": { "ok": ["itm_lantern_relic", "itm_lantern_charm"], "why": "A lantern: the brass lantern, or the glowing lantern charm; lantern oil and a torch are not.", "shortlist": ["itm_lantern_charm", "itm_lantern_oil", "itm_lantern_relic", "itm_torch_stick"] },
+  "item:glowworm_lantern": { "ok": ["itm_lantern_relic", "itm_lantern_charm"], "why": "A lantern: the brass lantern, or the glowing lantern charm; lantern oil, a torch and a carved pumpkin are not.", "shortlist": ["itm_lantern_charm", "itm_lantern_oil", "itm_lantern_relic", "itm_jack_o_lantern", "itm_torch_stick"] },
   "item:pond_flippers": { "ok": ["itm_swim_flippers"], "why": "Exact match: flippers (a hue shift turns them green); boots and shoes are not.", "shortlist": ["itm_swim_flippers", "itm_dash_boots", "itm_iron_boots", "itm_spring_shoes", "itm_stomp_boots", "itm_winged_boots", "itm_speed_token"] },
   "item:seed_letter": { "ok": ["itm_wax_letter", "itm_sealed_letter"], "why": "An envelope; seed packets, maps, a ticket and a photo are not letters.", "shortlist": ["itm_wax_letter", "itm_sealed_letter", "itm_carrot_seed_packet", "itm_flower_seed_packet", "itm_city_map", "itm_old_map", "itm_parking_ticket", "itm_photo_frame"] },
   "item:faded_letter": { "ok": ["itm_wax_letter", "itm_sealed_letter"], "why": "An envelope with a wax seal; maps, photographs, pages and a frame are not letters.", "shortlist": ["itm_wax_letter", "itm_sealed_letter", "itm_old_map", "itm_photograph", "itm_photo_frame", "itm_journal_page", "itm_torn_page", "itm_city_map"] },
