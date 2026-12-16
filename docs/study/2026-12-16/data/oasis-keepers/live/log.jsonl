@@ -1,0 +1,648 @@
+{"wall":1604,"kind":"console-warning","text":"[.WebGL-0xb2c00f6b000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4192,"kind":"console-warning","text":"[.WebGL-0xb2c00f6b000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4245,"kind":"console-warning","text":"[.WebGL-0xb2c00f6b000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4296,"kind":"console-warning","text":"[.WebGL-0xb2c00f6b000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":5562,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":6329,"kind":"beat","beat":"page","note":"Sunward Dunes · gen_engine","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"oasis_of_the_seven_palms","pos":[3.5,28],"hp":"125/125","fps":49.2,"renderer":"2d","guide":null,"stage":""}
+{"wall":6545,"kind":"side","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","KeyQ":"KeyL","ShiftRight":"ShiftLeft","@exit":"KeyE","@handbrake":"ShiftLeft","@horn":"Space"}}
+{"wall":9154,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":228}
+{"wall":9786,"kind":"beat","beat":"title","note":"Sunward Dunes | Gather wood, clay and stone to grow your oasis, then dare the dunes and light the Signal Tower. | YOUR GOAL | Defeat Simoom in the Signal Tower Dunes. | Press | Enter | to begin","shot":"002-title.png","tick":228,"sim":3.8,"mode":"title","area":"oasis_of_the_seven_palms","pos":[3.5,28],"hp":"125/125","fps":10.5,"renderer":"2d","guide":null,"stage":""}
+{"wall":11972,"kind":"beat","beat":"intro_1","note":"Talk to Rafa at Rafa's Palm Shade. | Press | Enter | to start | Skip | Esc","shot":"003-intro_1.png","tick":359,"sim":6,"mode":"intro","area":"oasis_of_the_seven_palms","pos":[3.5,28],"hp":"125/125","fps":18.7,"renderer":"2d","guide":null,"stage":""}
+{"wall":14792,"kind":"beat","beat":"briefing","note":"Rafa | 60 m | 0 | DEFEAT SIMOOM | Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms. | H | Use | WASD | to run and | Space | to jump. Hold | Space | to jump higher. | YOUR GOAL | Defeat Simoom in the Signal Tower Dunes. | FIRST | Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms. | Enter | close · | H | what now? | K | L","shot":"004-briefing.png","tick":486,"sim":8.1,"mode":"playing","area":"oasis_of_the_seven_palms","pos":[3.5,28],"hp":"125/125","fps":21,"renderer":"2d","guide":{"text":"Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":59,"y":27.25,"label":"Rafa","entity":6}},"stage":"light_the_signal_tower#0 0/1"}
+{"wall":15123,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":486}
+{"wall":17218,"kind":"beat","beat":"first_play","note":"Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms.","shot":"005-first_play.png","tick":630,"sim":10.5,"mode":"playing","area":"oasis_of_the_seven_palms","pos":[3.5,28],"hp":"125/125","fps":18.2,"renderer":"2d","guide":{"text":"Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":59,"y":27.25,"label":"Rafa","entity":6}},"stage":"light_the_signal_tower#0 0/1"}
+{"wall":17350,"kind":"event","tick":310,"t":"dialogue","state":"open","id":"intro"}
+{"wall":17350,"kind":"event","tick":432,"t":"quest","quest":"light_the_signal_tower","state":"started","text":"Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms."}
+{"wall":17350,"kind":"event","tick":432,"t":"banner","text":"Oasis of the Seven Palms","sub":"Oasis of the Seven Palms: watch for Sand Jackals and Thorn Vultures."}
+{"wall":17350,"kind":"event","tick":432,"t":"hint","about":"move","text":"Use {move} to run and {jump} to jump. Hold {jump} to jump higher."}
+{"wall":17350,"kind":"event","tick":732,"t":"hint","about":"wall_jump","text":"Jump into a wall to slide down it, then press {jump} to kick off it."}
+{"wall":18710,"kind":"beat","beat":"quest_started","note":"light_the_signal_tower: Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms.","shot":"006-quest_started.png","tick":737,"sim":12.3,"mode":"playing","area":"oasis_of_the_seven_palms","pos":[3.5,28],"hp":"125/125","fps":21.1,"renderer":"2d","guide":{"text":"Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":59,"y":27.25,"label":"Rafa","entity":6}},"stage":"light_the_signal_tower#0 0/1"}
+{"wall":19418,"kind":"event","tick":835,"t":"hint","about":"attack","text":"Press {attack} to swing the Palm Saber. Press it three times in a row for a combo."}
+{"wall":20769,"kind":"event","tick":895,"t":"player_hurt","dmg":4,"x":13.070370370370364,"y":29.25,"src":15,"hpAfter":121,"near":[{"ref":"sand_jackal","kind":"enemy","d":0.64,"anim":"move","animT":432,"tels":[]}]}
+{"wall":20769,"kind":"event","tick":910,"t":"hit","target":15,"source":1,"dmg":12,"x":13.45,"y":29.317088437274336,"crit":false,"element":"none","killed":true}
+{"wall":20769,"kind":"enemy","tick":910,"t":"death","id":15,"ref":"sand_jackal","x":13.45,"y":29.317088437274336}
+{"wall":20769,"kind":"event","tick":934,"t":"pickup","item":"palm_wood","n":1,"x":13.862128602472271,"y":29.66816845362241}
+{"wall":24745,"kind":"event","tick":1146,"t":"hint","about":"stomp","text":"Land on an enemy's head to hurt it and bounce off."}
+{"wall":28012,"kind":"beat","beat":"what_now","note":"Rafa | 15 m | 1 | DEFEAT SIMOOM | Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms. | H | Space | Land on an enemy's head to hurt it and bounce off. | K | L | What now? | H | or | Esc | back to the game | YOUR GOAL | Defeat Simoom in the Signal Tower Dunes. | NEXT | Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Jump | Space | Palm Saber | J | LMB | Sun Spear | K | RMB | Well Charm | L | Q | Interact | E | Pause | Esc | Back to the game","shot":"007-what_now.png","tick":1217,"sim":20.3,"mode":"playing","area":"oasis_of_the_seven_palms","pos":[44.8,29],"hp":"121/125","fps":34.4,"renderer":"2d","guide":{"text":"Talk to Rafa at Rafa's Palm Shade in Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":59,"y":27.25,"label":"Rafa","entity":6}},"stage":"light_the_signal_tower#0 0/1"}
+{"wall":30697,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1374}
+{"wall":30932,"kind":"event","tick":1384,"t":"hint","about":"interact","text":"Press {interact} to open the chest."}
+{"wall":34854,"kind":"event","tick":1611,"t":"quest","quest":"light_the_signal_tower","state":"advanced","text":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms."}
+{"wall":34855,"kind":"event","tick":1611,"t":"dialogue","state":"open","id":"rafa_talk"}
+{"wall":34855,"kind":"event","tick":1611,"t":"dialogue","state":"node","id":"rafa_talk"}
+{"wall":36093,"kind":"beat","beat":"quest_advanced","note":"light_the_signal_tower: Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","shot":"008-quest_advanced.png","tick":1627,"sim":27.1,"mode":"dialogue","area":"oasis_of_the_seven_palms","pos":[59.9,28],"hp":"121/125","fps":37,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":200.5,"y":25,"label":"the way to the Signal Tower Dunes"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":37506,"kind":"beat","beat":"dialogue","note":"Rafa: Defeat Simoom in the Signal Tower Dunes. Scout, the Old Well is dry and the palms are thirsty. Use the Old Well in this oasis; bring Palm Wood from the palms to pay for the digging.","shot":"009-dialogue.png","tick":1690,"sim":28.2,"mode":"dialogue","area":"oasis_of_the_seven_palms","pos":[59.9,28],"hp":"121/125","fps":37,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":200.5,"y":25,"label":"the way to the Signal Tower Dunes"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":39255,"kind":"event","tick":1821,"t":"dialogue","state":"node","id":"rafa_talk"}
+{"wall":40520,"kind":"beat","beat":"dialogue","note":"Rafa: I lost my caravan to that storm too. Digging keeps my hands busy and my mind quiet.","shot":"010-dialogue.png","tick":1871,"sim":31.2,"mode":"dialogue","area":"oasis_of_the_seven_palms","pos":[59.9,28],"hp":"121/125","fps":27.3,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":200.5,"y":25,"label":"the way to the Signal Tower Dunes"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":41395,"kind":"event","tick":1944,"t":"dialogue","state":"close","id":"rafa_talk"}
+{"wall":41428,"kind":"trip","from":{"x":3.5,"y":28},"to":{"x":59,"y":27.3},"label":"Rafa","routeTiles":56,"how":"on foot","sim":19.7,"rodeSec":0,"footSec":12.5,"crashes":0,"skids":0,"condition":"","reached":true,"tick":1994}
+{"wall":42063,"kind":"event","tick":2017,"t":"hint","about":"secondary","text":"Press {secondary} to thrust with the Sun Spear."}
+{"wall":43675,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2124}
+{"wall":45166,"kind":"event","tick":2216,"t":"hit","target":17,"source":1,"dmg":12,"x":83.10371318429624,"y":21.31462605514174,"crit":false,"element":"none","killed":true}
+{"wall":45166,"kind":"enemy","tick":2216,"t":"death","id":17,"ref":"thorn_vulture","x":83.10371318429624,"y":21.31462605514174}
+{"wall":45887,"kind":"event","tick":2238,"t":"pickup","item":"palm_wood","n":1,"x":83.10371318429624,"y":21.164626055141742}
+{"wall":47356,"kind":"event","tick":2323,"t":"hint","about":"special","text":"Press {special} to use the Well Charm and heal."}
+{"wall":51709,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":52656,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","shot":"011-periodic.png","tick":2557,"sim":42.6,"mode":"playing","area":"oasis_of_the_seven_palms","pos":[92.7,26],"hp":"121/125","fps":35.5,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":200.5,"y":25,"label":"the way to the Signal Tower Dunes"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":55878,"kind":"event","tick":2823,"t":"pickup","item":"palm_wood","n":1,"x":108.38852373651471,"y":24.37226649419694}
+{"wall":59008,"kind":"event","tick":3040,"t":"checkpoint","x":134.5,"y":24}
+{"wall":59008,"kind":"event","tick":3040,"t":"object","id":11,"ref":"oasis_of_the_seven_palms_checkpoint_o6","type":"checkpoint","state":"on","x":134.5,"y":23.5}
+{"wall":64768,"kind":"event","tick":3378,"t":"player_hurt","dmg":4,"x":176.8672839506162,"y":25.25,"src":16,"hpAfter":121,"near":[{"ref":"sand_jackal","kind":"enemy","d":0.54,"anim":"move","animT":90,"tels":[]}]}
+{"wall":65392,"kind":"event","tick":3398,"t":"hit","target":16,"source":1,"dmg":12,"x":176.88800000000066,"y":25.55,"crit":false,"element":"none","killed":true}
+{"wall":65392,"kind":"enemy","tick":3398,"t":"death","id":16,"ref":"sand_jackal","x":176.88800000000066,"y":25.55}
+{"wall":66579,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3497}
+{"wall":71057,"kind":"beat","beat":"pause_menu","note":"the way to the Signal Tower Dunes | 3 | DEFEAT SIMOOM | Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms. | H | K | L | Paused | Esc | resume | YOUR GOAL | Defeat Simoom in the Signal Tower Dunes. | NEXT | Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms. | Resume | Restart | MUSIC | 80 | EFFECTS | 80 | Controls | (change keys and buttons) | Share anonymous play data: On | (switch off) | Helps improve future games. No account, name or anything you type is sent. | KEYBOARD AND MOUSE | Move | WA","shot":"012-pause_menu.png","tick":3612,"sim":60.2,"mode":"playing","area":"oasis_of_the_seven_palms","pos":[198.8,27],"hp":"121/125","fps":40.3,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes. Take the exit at the right end of Oasis of the Seven Palms.","how":"","why":"","target":{"area":"oasis_of_the_seven_palms","x":200.5,"y":25,"label":"the way to the Signal Tower Dunes"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":72357,"kind":"event","tick":3681,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"open","x":146.5,"y":17.5}
+{"wall":72357,"kind":"event","tick":3681,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"open","x":172.5,"y":17.5}
+{"wall":72357,"kind":"event","tick":3681,"t":"object","id":29,"ref":"signal_tower_dunes_door_o4","type":"door","state":"open","x":184.5,"y":19.5}
+{"wall":72357,"kind":"event","tick":3681,"t":"object","id":30,"ref":"signal_tower_dunes_door_o5","type":"door","state":"close","x":213.5,"y":19.5}
+{"wall":72357,"kind":"event","tick":3681,"t":"area","from":"oasis_of_the_seven_palms","to":"signal_tower_dunes"}
+{"wall":72357,"kind":"event","tick":3681,"t":"banner","text":"Signal Tower Dunes","sub":"Signal Tower Dunes: Simoom waits at the top of the Signal Tower."}
+{"wall":73735,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":73983,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3689}
+{"wall":74511,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":3689}
+{"wall":74514,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":3689}
+{"wall":74517,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":3689}
+{"wall":74518,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":3689}
+{"wall":74518,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":3689}
+{"wall":76176,"kind":"beat","beat":"area_signal_tower_dunes","note":"from oasis_of_the_seven_palms","shot":"013-area_signal_tower_dunes.png","tick":3689,"sim":61.5,"mode":"transition","area":"signal_tower_dunes","pos":[3.5,28],"hp":"121/125","fps":24,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":77787,"kind":"beat","beat":"guide","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"014-guide.png","tick":3875,"sim":64.6,"mode":"playing","area":"signal_tower_dunes","pos":[3.5,28],"hp":"121/125","fps":9.3,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":77822,"kind":"trip","from":{"x":59.9,"y":28},"to":{"x":200.5,"y":25},"label":"the way to the Signal Tower Dunes","routeTiles":141,"how":"on foot","sim":32.9,"rodeSec":0,"footSec":27.6,"crashes":0,"skids":0,"condition":"","reached":false,"tick":3967}
+{"wall":82293,"kind":"event","tick":4186,"t":"tell","id":22,"pattern":"orbit_shot","x":29.488529102514928,"y":20.13165992680252}
+{"wall":82293,"kind":"event","tick":4217,"t":"shoot","id":32,"variant":"storm_wisp","x":29.200496468016368,"y":20.223152572113708,"dir":2.690799862941777}
+{"wall":83138,"kind":"event","tick":4265,"t":"player_hurt","dmg":4,"x":22.787213403880067,"y":22.328750000000003,"src":22,"hpAfter":117,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.15,"anim":"move","animT":28,"tels":[]}]}
+{"wall":83796,"kind":"event","tick":4307,"t":"tell","id":22,"pattern":"orbit_shot","x":23.141596491038648,"y":18.594878360676912}
+{"wall":84438,"kind":"event","tick":4338,"t":"shoot","id":33,"variant":"storm_wisp","x":23.322641956680435,"y":18.768037032555874,"dir":0.9694330852999801}
+{"wall":86480,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":87920,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"015-periodic.png","tick":4398,"sim":73.3,"mode":"playing","area":"signal_tower_dunes","pos":[26.4,28.8],"hp":"117/125","fps":29.8,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":87975,"kind":"event","tick":4428,"t":"player_hurt","dmg":13,"x":26.35,"y":36.577083333333306,"src":0,"hpAfter":104,"near":[{"ref":"storm_wisp","kind":"enemy","d":2.69,"anim":"move","animT":63,"tels":[]}]}
+{"wall":87975,"kind":"event","tick":4428,"t":"respawn","x":26.22857142857141,"y":24}
+{"wall":87975,"kind":"hazard","tick":4428,"sim":75.7,"area":"signal_tower_dunes","from":[26.4,30.9],"to":[26.2,24],"hp":"100/125"}
+{"wall":87975,"kind":"event","tick":4447,"t":"tell","id":22,"pattern":"orbit_shot","x":22.94002531356607,"y":25.19232659671848}
+{"wall":87975,"kind":"event","tick":4478,"t":"shoot","id":34,"variant":"storm_wisp","x":23.215555013917783,"y":25.08553033349407,"dir":-0.5335041473568347}
+{"wall":87975,"kind":"event","tick":4499,"t":"player_hurt","dmg":4,"x":26.22857142857141,"y":23.25,"src":22,"hpAfter":100,"near":[{"ref":"storm_wisp","kind":"enemy","d":3.79,"anim":"move","animT":1,"tels":[]}]}
+{"wall":89115,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":90341,"kind":"beat","beat":"hazard","note":"put back on safe ground at 26.2,24 (was at 26.4,30.9), health 100/125","shot":"016-hazard.png","tick":4545,"sim":75.8,"mode":"playing","area":"signal_tower_dunes","pos":[26.5,33],"hp":"100/125","fps":10.2,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":91126,"kind":"event","tick":4556,"t":"respawn","x":26.22857142857141,"y":24}
+{"wall":91126,"kind":"hazard","tick":4556,"sim":78.6,"area":"signal_tower_dunes","from":[26.5,31.8],"to":[26.2,24],"hp":"96/125"}
+{"wall":91126,"kind":"event","tick":4572,"t":"tell","id":22,"pattern":"orbit_shot","x":22.589945734237826,"y":24.355517083951604}
+{"wall":91126,"kind":"event","tick":4603,"t":"shoot","id":35,"variant":"storm_wisp","x":22.896125658132895,"y":24.294468709627555,"dir":-0.2949651907685009}
+{"wall":91126,"kind":"event","tick":4624,"t":"player_hurt","dmg":4,"x":26.22857142857141,"y":23.25,"src":22,"hpAfter":96,"near":[{"ref":"storm_wisp","kind":"enemy","d":3.86,"anim":"move","animT":1,"tels":[]}]}
+{"wall":91126,"kind":"event","tick":4681,"t":"respawn","x":26.22857142857141,"y":24}
+{"wall":91126,"kind":"hazard","tick":4681,"sim":78.6,"area":"signal_tower_dunes","from":[26.5,31.8],"to":[26.2,24],"hp":"96/125"}
+{"wall":91126,"kind":"event","tick":4698,"t":"tell","id":22,"pattern":"orbit_shot","x":22.472430647147487,"y":23.32628649200822}
+{"wall":92894,"kind":"beat","beat":"hazard","note":"put back on safe ground at 26.2,24 (was at 26.5,31.8), health 96/125","shot":"017-hazard.png","tick":4722,"sim":78.7,"mode":"playing","area":"signal_tower_dunes","pos":[21.2,23.9],"hp":"96/125","fps":15.9,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":94868,"kind":"beat","beat":"hazard","note":"put back on safe ground at 26.2,24 (was at 26.5,31.8), health 96/125","shot":"018-hazard.png","tick":4823,"sim":80.4,"mode":"playing","area":"signal_tower_dunes","pos":[20.6,26],"hp":"96/125","fps":23.7,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":95926,"kind":"event","tick":4729,"t":"shoot","id":36,"variant":"storm_wisp","x":22.329423837112444,"y":23.138423478686065,"dir":-2.0340891992536347}
+{"wall":95926,"kind":"event","tick":4813,"t":"tell","id":22,"pattern":"orbit_shot","x":25.010074963117145,"y":23.24246468756379}
+{"wall":95926,"kind":"event","tick":4844,"t":"shoot","id":37,"variant":"storm_wisp","x":24.719068576043504,"y":23.329810755639663,"dir":2.712623411499693}
+{"wall":95926,"kind":"event","tick":4872,"t":"player_hurt","dmg":4,"x":20.620811287477952,"y":25.25,"src":22,"hpAfter":92,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.08,"anim":"move","animT":8,"tels":[]}]}
+{"wall":95926,"kind":"event","tick":4934,"t":"tell","id":22,"pattern":"orbit_shot","x":18.993793618500757,"y":20.602810924662595}
+{"wall":95926,"kind":"event","tick":4965,"t":"shoot","id":38,"variant":"storm_wisp","x":19.235602472041077,"y":20.740355160984755,"dir":0.7141462988722451}
+{"wall":96557,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5030}
+{"wall":97487,"kind":"event","tick":5049,"t":"tell","id":22,"pattern":"orbit_shot","x":21.932489797998958,"y":25.045964683025648}
+{"wall":97487,"kind":"event","tick":5080,"t":"shoot","id":39,"variant":"storm_wisp","x":22.24567874653758,"y":25.002868077922244,"dir":-0.20669045732069205}
+{"wall":97487,"kind":"event","tick":5086,"t":"player_hurt","dmg":4,"x":23.56604938271606,"y":25.25,"src":22,"hpAfter":88,"near":[{"ref":"storm_wisp","kind":"enemy","d":1.74,"anim":"idle","animT":6,"tels":[]}]}
+{"wall":100300,"kind":"event","tick":5216,"t":"tell","id":22,"pattern":"orbit_shot","x":24.332766319572322,"y":25.48130409485146}
+{"wall":100300,"kind":"event","tick":5247,"t":"shoot","id":40,"variant":"storm_wisp","x":24.102894093484583,"y":25.335211053355856,"dir":-2.372224973919092}
+{"wall":101816,"kind":"event","tick":5316,"t":"hit","target":22,"source":1,"dmg":12,"x":20.090062339782886,"y":25.276931746987472,"crit":false,"element":"none","killed":true}
+{"wall":101816,"kind":"enemy","tick":5316,"t":"death","id":22,"ref":"storm_wisp","x":20.090062339782886,"y":25.276931746987472}
+{"wall":104270,"kind":"event","tick":5459,"t":"pickup","item":"palm_wood","n":1,"x":27.64076888389704,"y":21.775601074849963}
+{"wall":105210,"kind":"event","tick":5514,"t":"pickup","item":"palm_wood","n":1,"x":34.72041955802834,"y":21.941819545391844}
+{"wall":107155,"kind":"event","tick":5635,"t":"checkpoint","x":51.5,"y":27}
+{"wall":107155,"kind":"event","tick":5635,"t":"object","id":23,"ref":"signal_tower_dunes_checkpoint_o1","type":"checkpoint","state":"on","x":51.5,"y":26.5}
+{"wall":110865,"kind":"event","tick":5858,"t":"pickup","item":"palm_wood","n":1,"x":66.86737273926117,"y":20.752273165464892}
+{"wall":112458,"kind":"event","tick":5958,"t":"pickup","item":"palm_wood","n":1,"x":72.10965772037945,"y":15.323649921228924}
+{"wall":117438,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":118475,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"019-periodic.png","tick":6209,"sim":103.5,"mode":"playing","area":"signal_tower_dunes","pos":[106.3,22.5],"hp":"125/125","fps":34,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":118530,"kind":"event","tick":6250,"t":"player_hurt","dmg":13,"x":106.65,"y":36.44999999999997,"src":0,"hpAfter":112,"near":[]}
+{"wall":118530,"kind":"event","tick":6250,"t":"respawn","x":105.31851851852038,"y":22}
+{"wall":118530,"kind":"hazard","tick":6250,"sim":105.5,"area":"signal_tower_dunes","from":[101.9,21.2],"to":[105.3,22],"hp":"112/125"}
+{"wall":120444,"kind":"beat","beat":"hazard","note":"put back on safe ground at 105.3,22 (was at 101.9,21.2), health 112/125","shot":"020-hazard.png","tick":6337,"sim":105.6,"mode":"playing","area":"signal_tower_dunes","pos":[105.3,22],"hp":"112/125","fps":14.4,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":123068,"kind":"event","tick":6552,"t":"tell","id":26,"pattern":"orbit_shot","x":115.18218837904149,"y":17.961393078488868}
+{"wall":123068,"kind":"event","tick":6583,"t":"shoot","id":41,"variant":"storm_wisp","x":114.8854467048174,"y":17.882795314914674,"dir":-2.757977757638487}
+{"wall":123068,"kind":"event","tick":6587,"t":"player_hurt","dmg":4,"x":113.88580246913642,"y":18.192999999999998,"src":26,"hpAfter":108,"near":[{"ref":"storm_wisp","kind":"enemy","d":1.44,"anim":"idle","animT":4,"tels":[]}]}
+{"wall":125233,"kind":"event","tick":6698,"t":"tell","id":26,"pattern":"orbit_shot","x":116.95405516928012,"y":22.85746417604258}
+{"wall":126107,"kind":"event","tick":6729,"t":"shoot","id":42,"variant":"storm_wisp","x":116.87447947502258,"y":23.060867494065675,"dir":1.8221073826375467}
+{"wall":126107,"kind":"event","tick":6757,"t":"player_hurt","dmg":4,"x":116.41481481481483,"y":26.575374999999998,"src":26,"hpAfter":104,"near":[{"ref":"storm_wisp","kind":"enemy","d":4.57,"anim":"move","animT":8,"tels":[]}]}
+{"wall":126515,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6789}
+{"wall":126931,"kind":"event","tick":6819,"t":"tell","id":26,"pattern":"orbit_shot","x":117.39648553791082,"y":22.615782523736076}
+{"wall":127870,"kind":"event","tick":6850,"t":"shoot","id":43,"variant":"storm_wisp","x":117.29658223062155,"y":22.815286117096292,"dir":1.888301951694773}
+{"wall":127870,"kind":"event","tick":6858,"t":"player_hurt","dmg":4,"x":116.54814814814817,"y":24.818708333333326,"src":26,"hpAfter":100,"near":[{"ref":"storm_wisp","kind":"enemy","d":2.74,"anim":"idle","animT":8,"tels":[]}]}
+{"wall":128668,"kind":"event","tick":6931,"t":"player_hurt","dmg":13,"x":117.65,"y":36.43954166666669,"src":0,"hpAfter":87,"near":[]}
+{"wall":128668,"kind":"event","tick":6931,"t":"respawn","x":115.34691358024762,"y":20}
+{"wall":128668,"kind":"hazard","tick":6931,"sim":115.5,"area":"signal_tower_dunes","from":[115.8,28],"to":[115.3,20],"hp":"87/125"}
+{"wall":130112,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":131541,"kind":"beat","beat":"hazard","note":"put back on safe ground at 115.3,20 (was at 115.8,28), health 87/125","shot":"021-hazard.png","tick":6936,"sim":115.6,"mode":"playing","area":"signal_tower_dunes","pos":[115.3,20],"hp":"87/125","fps":29.3,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":132222,"kind":"event","tick":6946,"t":"tell","id":26,"pattern":"orbit_shot","x":116.7257894590003,"y":25.55738503309143}
+{"wall":132222,"kind":"event","tick":6977,"t":"shoot","id":44,"variant":"storm_wisp","x":116.49371327911722,"y":25.701969652320084,"dir":2.382176428313196}
+{"wall":132222,"kind":"event","tick":6990,"t":"respawn","x":115.34691358024762,"y":20}
+{"wall":132222,"kind":"event","tick":7061,"t":"tell","id":26,"pattern":"orbit_shot","x":116.87333104947102,"y":23.56883621502523}
+{"wall":132222,"kind":"event","tick":7092,"t":"shoot","id":45,"variant":"storm_wisp","x":116.7666967805673,"y":23.370838800667265,"dir":-1.9105258538596601}
+{"wall":133365,"kind":"event","tick":7176,"t":"tell","id":26,"pattern":"orbit_shot","x":115.50841133773496,"y":24.185805792385587}
+{"wall":134087,"kind":"event","tick":7207,"t":"shoot","id":46,"variant":"storm_wisp","x":115.58441521917558,"y":24.38979655268068,"dir":1.3309924401563145}
+{"wall":135715,"kind":"event","tick":7291,"t":"tell","id":26,"pattern":"orbit_shot","x":117.6,"y":27.57878437614329}
+{"wall":135715,"kind":"event","tick":7322,"t":"shoot","id":47,"variant":"storm_wisp","x":117.48388394469869,"y":27.774471327721134,"dir":1.942134445833549}
+{"wall":136553,"kind":"event","tick":7337,"t":"player_hurt","dmg":4,"x":117.22500000000001,"y":30.438385416666826,"src":26,"hpAfter":83,"near":[{"ref":"storm_wisp","kind":"enemy","d":3.28,"anim":"idle","animT":15,"tels":[]}]}
+{"wall":137366,"kind":"event","tick":7412,"t":"tell","id":26,"pattern":"orbit_shot","x":115.42024990576184,"y":26.43093966956932}
+{"wall":138265,"kind":"event","tick":7443,"t":"shoot","id":48,"variant":"storm_wisp","x":115.55082138281038,"y":26.622662508302156,"dir":1.1504946789920083}
+{"wall":138265,"kind":"event","tick":7449,"t":"player_hurt","dmg":4,"x":116.00555555555556,"y":28.28659375000022,"src":26,"hpAfter":79,"near":[{"ref":"storm_wisp","kind":"enemy","d":2.33,"anim":"idle","animT":6,"tels":[]}]}
+{"wall":139805,"kind":"event","tick":7533,"t":"tell","id":26,"pattern":"orbit_shot","x":116.13393869530027,"y":25.79713854022676}
+{"wall":139805,"kind":"event","tick":7564,"t":"shoot","id":49,"variant":"storm_wisp","x":116.11836565507457,"y":26.006889715507462,"dir":1.6194813076333383}
+{"wall":141378,"kind":"event","tick":7659,"t":"tell","id":26,"pattern":"orbit_shot","x":118.41937081484492,"y":21.055846830813316}
+{"wall":142235,"kind":"event","tick":7690,"t":"shoot","id":50,"variant":"storm_wisp","x":118.29464601309449,"y":21.24923884436747,"dir":1.9711727304839617}
+{"wall":143929,"kind":"event","tick":7805,"t":"tell","id":26,"pattern":"orbit_shot","x":120.7343468711363,"y":16.234717655336247}
+{"wall":144496,"kind":"event","tick":7836,"t":"shoot","id":51,"variant":"storm_wisp","x":121.02137475352151,"y":16.327560204540955,"dir":0.45794677731814976}
+{"wall":149618,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":149619,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"022-periodic.png","tick":8016,"sim":133.6,"mode":"playing","area":"signal_tower_dunes","pos":[148.3,19],"hp":"79/125","fps":33,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":149685,"kind":"event","tick":8082,"t":"wave","n":1,"of":4,"state":"start"}
+{"wall":149685,"kind":"event","tick":8084,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"close","x":146.5,"y":17.5}
+{"wall":149685,"kind":"event","tick":8084,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"close","x":172.5,"y":17.5}
+{"wall":150940,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":152514,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":152514,"kind":"beat","beat":"wave_1_of_4","note":"","shot":"023-wave_1_of_4.png","tick":8151,"sim":135.8,"mode":"playing","area":"signal_tower_dunes","pos":[148.8,19],"hp":"79/125","fps":24.1,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":156.5,"y":18.55,"entity":52,"label":"Burrow Jackal"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":153729,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":155428,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":155428,"kind":"beat","beat":"guide","note":"Clear the room: the doors open when every enemy is down.","shot":"024-guide.png","tick":8298,"sim":138.3,"mode":"playing","area":"signal_tower_dunes","pos":[148.6,19],"hp":"75/125","fps":11.4,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":153.79264283153168,"y":17.201528761555874,"entity":53,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":156239,"kind":"event","tick":8197,"t":"tell","id":53,"pattern":"orbit_shot","x":155.1866618440014,"y":16.420212491304625}
+{"wall":156239,"kind":"event","tick":8228,"t":"shoot","id":54,"variant":"storm_wisp","x":154.87909868944945,"y":16.478189146167125,"dir":2.861880179433306}
+{"wall":156239,"kind":"event","tick":8269,"t":"player_hurt","dmg":4,"x":148.8164902998226,"y":18.25,"src":53,"hpAfter":75,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.16,"anim":"move","animT":413,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.66,"anim":"move","animT":21,"tels":[]}]}
+{"wall":156239,"kind":"event","tick":8318,"t":"tell","id":53,"pattern":"orbit_shot","x":152.97217757311316,"y":15.253210812472826}
+{"wall":156239,"kind":"event","tick":8349,"t":"shoot","id":55,"variant":"storm_wisp","x":152.70758683821163,"y":15.371320759698582,"dir":2.544272930218561}
+{"wall":156239,"kind":"event","tick":8380,"t":"player_hurt","dmg":4,"x":148.5664902998226,"y":18.25,"src":53,"hpAfter":71,"near":[{"ref":"storm_wisp","kind":"enemy","d":4.9,"anim":"move","animT":518,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.63,"anim":"move","animT":11,"tels":[]}]}
+{"wall":156239,"kind":"event","tick":8439,"t":"tell","id":53,"pattern":"orbit_shot","x":147.4,"y":13.123144054681717}
+{"wall":156239,"kind":"event","tick":8470,"t":"shoot","id":56,"variant":"storm_wisp","x":147.45631137460626,"y":13.329867001607814,"dir":1.3939021750420382}
+{"wall":156865,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8512}
+{"wall":157281,"kind":"event","tick":8551,"t":"tell","id":52,"pattern":"lunge","x":156.5,"y":18.55}
+{"wall":157281,"kind":"event","tick":8554,"t":"tell","id":53,"pattern":"orbit_shot","x":154.225819977455,"y":12.05688490239479}
+{"wall":157947,"kind":"lunge","tick":8582,"t":"attack","id":52,"weapon":"burrow_jackal","x":156.5,"y":18.55,"dir":3.141592653589793,"combo":0}
+{"wall":157947,"kind":"event","tick":8588,"t":"shoot","id":57,"variant":"storm_wisp","x":154.33430222244135,"y":12.254449509886411,"dir":1.2249351165168667}
+{"wall":158638,"kind":"event","tick":8632,"t":"player_hurt","dmg":4,"x":156.96975308641925,"y":18.25,"src":53,"hpAfter":67,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.43,"anim":"idle","animT":30,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.96,"anim":"move","animT":24,"tels":[]}]}
+{"wall":159367,"kind":"event","tick":8678,"t":"tell","id":53,"pattern":"orbit_shot","x":159.56508503367039,"y":15.220718277524536}
+{"wall":159950,"kind":"event","tick":8709,"t":"shoot","id":58,"variant":"storm_wisp","x":159.28941507981753,"y":15.327358552273779,"dir":2.6089509766917787}
+{"wall":159950,"kind":"event","tick":8710,"t":"tell","id":52,"pattern":"lunge","x":156.542127299868,"y":18.55}
+{"wall":159950,"kind":"event","tick":8710,"t":"player_hurt","dmg":7,"x":156.0261022927685,"y":18.25,"src":52,"hpAfter":60,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.52,"anim":"tell","animT":0,"tels":["line"]},{"ref":"storm_wisp","kind":"projectile","d":4.63,"anim":"idle","animT":1,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":4.93,"anim":"idle","animT":1,"tels":[]}]}
+{"wall":162075,"kind":"event","tick":8824,"t":"tell","id":53,"pattern":"orbit_shot","x":161.1163629187167,"y":18.30159317256728}
+{"wall":162907,"kind":"event","tick":8855,"t":"tell","id":52,"pattern":"lunge","x":156.84568285542366,"y":18.55}
+{"wall":162907,"kind":"event","tick":8855,"t":"shoot","id":59,"variant":"storm_wisp","x":160.79638923775914,"y":18.298899868322287,"dir":-3.128767043655694}
+{"wall":162907,"kind":"event","tick":8863,"t":"hit","target":52,"source":1,"dmg":12,"x":156.84568285542366,"y":18.55,"crit":false,"element":"none","killed":true}
+{"wall":162907,"kind":"enemy","tick":8863,"t":"death","id":52,"ref":"burrow_jackal","x":156.84568285542366,"y":18.55}
+{"wall":162907,"kind":"event","tick":8884,"t":"pickup","item":"palm_wood","n":1,"x":156.84568285542366,"y":18.5}
+{"wall":162907,"kind":"event","tick":8893,"t":"player_hurt","dmg":4,"x":155.69031746031706,"y":18.25,"src":53,"hpAfter":56,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.66,"anim":"move","animT":13,"tels":[]}]}
+{"wall":164560,"kind":"event","tick":8950,"t":"tell","id":53,"pattern":"orbit_shot","x":158.72809986632907,"y":13.460369892332967}
+{"wall":164561,"kind":"event","tick":8981,"t":"shoot","id":61,"variant":"storm_wisp","x":159.03595721386532,"y":13.517670151926422,"dir":0.27636290557480736}
+{"wall":166034,"kind":"event","tick":9070,"t":"player_hurt","dmg":4,"x":160.06959435626044,"y":18.25,"src":53,"hpAfter":52,"near":[{"ref":"storm_wisp","kind":"enemy","d":1.17,"anim":"hurt","animT":13,"tels":[]}]}
+{"wall":168370,"kind":"event","tick":9187,"t":"hit","target":53,"source":1,"dmg":12,"x":150.80507350373986,"y":18.385238874348172,"crit":false,"element":"none","killed":true}
+{"wall":168374,"kind":"enemy","tick":9187,"t":"death","id":53,"ref":"storm_wisp","x":150.80507350373986,"y":18.385238874348172}
+{"wall":168374,"kind":"event","tick":9187,"t":"wave","n":1,"of":4,"state":"cleared"}
+{"wall":168374,"kind":"event","tick":9193,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"open","x":146.5,"y":17.5}
+{"wall":168374,"kind":"event","tick":9193,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"open","x":172.5,"y":17.5}
+{"wall":170599,"kind":"beat","beat":"guide","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"025-guide.png","tick":9227,"sim":153.8,"mode":"playing","area":"signal_tower_dunes","pos":[149.1,19],"hp":"52/125","fps":32,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":171255,"kind":"event","tick":9373,"t":"wave","n":2,"of":4,"state":"start"}
+{"wall":171255,"kind":"event","tick":9376,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"close","x":146.5,"y":17.5}
+{"wall":171255,"kind":"event","tick":9376,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"close","x":172.5,"y":17.5}
+{"wall":172424,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":173814,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":173814,"kind":"beat","beat":"wave_2_of_4","note":"","shot":"026-wave_2_of_4.png","tick":9386,"sim":156.4,"mode":"playing","area":"signal_tower_dunes","pos":[152.9,19],"hp":"52/125","fps":10.9,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":157.5,"y":18.65,"entity":62,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":174850,"kind":"event","tick":9483,"t":"tell","id":62,"pattern":"orbit_shot","x":154.51118907317644,"y":13.038621405964834}
+{"wall":174850,"kind":"event","tick":9514,"t":"shoot","id":65,"variant":"storm_wisp","x":154.44524946608433,"y":13.24411461502113,"dir":1.7783444579888763}
+{"wall":174850,"kind":"event","tick":9542,"t":"player_hurt","dmg":4,"x":153.5545149911814,"y":17.95625,"src":62,"hpAfter":48,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.45,"anim":"move","animT":8,"tels":[]}]}
+{"wall":175614,"kind":"event","tick":9607,"t":"tell","id":62,"pattern":"orbit_shot","x":151.83772095910012,"y":16.90996282297383}
+{"wall":176219,"kind":"event","tick":9638,"t":"shoot","id":66,"variant":"storm_wisp","x":152.13944214230617,"y":16.97992143569479,"dir":0.33962787985039355}
+{"wall":176219,"kind":"event","tick":9645,"t":"player_hurt","dmg":4,"x":153.23044091710742,"y":18.25,"src":62,"hpAfter":44,"near":[{"ref":"storm_wisp","kind":"enemy","d":2.23,"anim":"idle","animT":7,"tels":[]}]}
+{"wall":177946,"kind":"event","tick":9728,"t":"tell","id":62,"pattern":"orbit_shot","x":147.5444395526369,"y":12.857487551626418}
+{"wall":177946,"kind":"event","tick":9759,"t":"shoot","id":67,"variant":"storm_wisp","x":147.80233252524243,"y":12.98181396202438,"dir":0.6335760427744125}
+{"wall":179935,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":181377,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":181377,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"027-periodic.png","tick":9822,"sim":163.7,"mode":"playing","area":"signal_tower_dunes","pos":[153.6,16.9],"hp":"40/125","fps":33.7,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":148.39140545294137,"y":16.753006146989033,"entity":62,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":181435,"kind":"event","tick":9805,"t":"player_hurt","dmg":4,"x":153.36975308641945,"y":16.25,"src":62,"hpAfter":40,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.03,"anim":"move","animT":26,"tels":[]}]}
+{"wall":181435,"kind":"event","tick":9849,"t":"tell","id":62,"pattern":"orbit_shot","x":149.10071893110577,"y":18.567342819005773}
+{"wall":181435,"kind":"event","tick":9880,"t":"shoot","id":68,"variant":"storm_wisp","x":149.38423057998764,"y":18.46995844785554,"dir":-0.4822063832733732}
+{"wall":181435,"kind":"event","tick":9909,"t":"player_hurt","dmg":4,"x":153.52804232804203,"y":16.25,"src":62,"hpAfter":36,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.09,"anim":"move","animT":9,"tels":[]}]}
+{"wall":181435,"kind":"event","tick":9970,"t":"tell","id":62,"pattern":"orbit_shot","x":150.36151254187237,"y":12.159557499536513}
+{"wall":182082,"kind":"event","tick":10001,"t":"shoot","id":69,"variant":"storm_wisp","x":150.51553782213747,"y":12.343630902095384,"dir":1.0686260548819946}
+{"wall":183627,"kind":"event","tick":10085,"t":"tell","id":62,"pattern":"orbit_shot","x":155.83260468569833,"y":10.450018931172808}
+{"wall":184287,"kind":"event","tick":10107,"t":"tell","id":63,"pattern":"lunge","x":164.5,"y":16.55}
+{"wall":184287,"kind":"event","tick":10116,"t":"shoot","id":70,"variant":"storm_wisp","x":155.9880814147119,"y":10.633566069272353,"dir":1.0634440206684679}
+{"wall":184287,"kind":"lunge","tick":10138,"t":"attack","id":63,"weapon":"burrow_jackal","x":164.5,"y":16.55,"dir":3.141592653589793,"combo":0}
+{"wall":185247,"kind":"event","tick":10142,"t":"tell","id":64,"pattern":"lunge","x":169.5,"y":18.55}
+{"wall":185247,"kind":"lunge","tick":10173,"t":"attack","id":64,"weapon":"burrow_jackal","x":169.5,"y":18.55,"dir":3.141592653589793,"combo":0}
+{"wall":186018,"kind":"event","tick":10206,"t":"tell","id":62,"pattern":"orbit_shot","x":162.0424955976466,"y":11.096859253992609}
+{"wall":186018,"kind":"event","tick":10237,"t":"shoot","id":71,"variant":"storm_wisp","x":161.87776512572998,"y":11.27689659654205,"dir":2.1115505215284305}
+{"wall":186545,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10256}
+{"wall":187415,"kind":"event","tick":10321,"t":"tell","id":62,"pattern":"orbit_shot","x":166.57294344360173,"y":14.33119454830689}
+{"wall":188083,"kind":"event","tick":10352,"t":"shoot","id":72,"variant":"storm_wisp","x":166.58434967740075,"y":14.541061100361171,"dir":1.5351442939632098}
+{"wall":188083,"kind":"event","tick":10365,"t":"tell","id":63,"pattern":"lunge","x":164.15502324306374,"y":18.55}
+{"wall":188083,"kind":"event","tick":10365,"t":"player_hurt","dmg":7,"x":163.75243386243287,"y":18.25,"src":63,"hpAfter":29,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.4,"anim":"tell","animT":0,"tels":["line"]},{"ref":"storm_wisp","kind":"projectile","d":3.77,"anim":"idle","animT":13,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.16,"anim":"idle","animT":13,"tels":[]},{"ref":"burrow_jackal","kind":"enemy","d":5.42,"anim":"idle","animT":54,"tels":[]}]}
+{"wall":188845,"kind":"event","tick":10404,"t":"tell","id":64,"pattern":"lunge","x":169.1748998431136,"y":18.55}
+{"wall":189521,"kind":"lunge","tick":10435,"t":"attack","id":64,"weapon":"burrow_jackal","x":169.1748998431136,"y":18.55,"dir":3.141592653589793,"combo":0}
+{"wall":189521,"kind":"event","tick":10445,"t":"tell","id":62,"pattern":"orbit_shot","x":169.08667367808425,"y":14.599593978788254}
+{"wall":190239,"kind":"event","tick":10479,"t":"shoot","id":73,"variant":"storm_wisp","x":168.81675581939868,"y":14.712393312148627,"dir":2.5745502573659955}
+{"wall":190239,"kind":"event","tick":10492,"t":"player_hurt","dmg":7,"x":166.52253968253856,"y":18.25,"src":64,"hpAfter":22,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.62,"anim":"move","animT":4,"tels":[]},{"ref":"burrow_jackal","kind":"enemy","d":1.7,"anim":"idle","animT":84,"tels":[]},{"ref":"storm_wisp","kind":"projectile","d":3.19,"anim":"idle","animT":13,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":4.79,"anim":"idle","animT":13,"tels":[]}]}
+{"wall":190995,"kind":"event","tick":10515,"t":"tell","id":63,"pattern":"lunge","x":164.82257879861933,"y":18.55}
+{"wall":191686,"kind":"lunge","tick":10546,"t":"attack","id":63,"weapon":"burrow_jackal","x":164.82257879861933,"y":18.55,"dir":0,"combo":0}
+{"wall":191686,"kind":"event","tick":10557,"t":"hit","target":63,"source":1,"dmg":12,"x":167.16924546528605,"y":17.725,"crit":false,"element":"none","killed":true}
+{"wall":191686,"kind":"enemy","tick":10557,"t":"death","id":63,"ref":"burrow_jackal","x":167.16924546528605,"y":17.725}
+{"wall":191686,"kind":"event","tick":10578,"t":"pickup","item":"palm_wood","n":1,"x":167.16924546528605,"y":17.675}
+{"wall":191686,"kind":"event","tick":10578,"t":"pickup","item":"melon","n":1,"x":167.16924546528605,"y":17.675}
+{"wall":191686,"kind":"event","tick":10583,"t":"tell","id":62,"pattern":"orbit_shot","x":163.07911651685734,"y":16.470545519506917}
+{"wall":192364,"kind":"event","tick":10614,"t":"shoot","id":76,"variant":"storm_wisp","x":163.38174866111206,"y":16.538788531549965,"dir":0.3309765422046141}
+{"wall":193118,"kind":"event","tick":10636,"t":"tell","id":64,"pattern":"lunge","x":169.15955179405452,"y":18.55}
+{"wall":193119,"kind":"event","tick":10637,"t":"hit","target":64,"source":1,"dmg":12,"x":169.15955179405452,"y":18.55,"crit":false,"element":"none","killed":true}
+{"wall":193119,"kind":"enemy","tick":10637,"t":"death","id":64,"ref":"burrow_jackal","x":169.15955179405452,"y":18.55}
+{"wall":193119,"kind":"event","tick":10655,"t":"player_hurt","dmg":4,"x":168.5921164021152,"y":18.25,"src":62,"hpAfter":49,"near":[{"ref":"storm_wisp","kind":"enemy","d":5,"anim":"move","animT":16,"tels":[]}]}
+{"wall":194536,"kind":"event","tick":10714,"t":"tell","id":62,"pattern":"orbit_shot","x":164.0092975491151,"y":13.919650088587474}
+{"wall":194536,"kind":"event","tick":10745,"t":"shoot","id":77,"variant":"storm_wisp","x":163.85070734371874,"y":14.10204644645961,"dir":2.0893153713216}
+{"wall":194715,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10758}
+{"wall":197265,"kind":"event","tick":10903,"t":"tell","id":62,"pattern":"orbit_shot","x":170.48314450664338,"y":14.060446977352967}
+{"wall":198080,"kind":"event","tick":10934,"t":"shoot","id":78,"variant":"storm_wisp","x":170.26653021412613,"y":14.215018927536255,"dir":2.3143659493715583}
+{"wall":198081,"kind":"event","tick":10941,"t":"wave","n":3,"of":4,"state":"start"}
+{"wall":199443,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":200926,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":200926,"kind":"beat","beat":"wave_3_of_4","note":"","shot":"028-wave_3_of_4.png","tick":10971,"sim":182.8,"mode":"playing","area":"signal_tower_dunes","pos":[169.3,19],"hp":"49/125","fps":34.9,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":169.2484744722133,"y":13.280067934462673,"entity":62,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":201668,"kind":"event","tick":11018,"t":"tell","id":62,"pattern":"orbit_shot","x":165.08944336699787,"y":15.783585904518011}
+{"wall":201668,"kind":"event","tick":11049,"t":"shoot","id":82,"variant":"storm_wisp","x":165.37298762314416,"y":15.880929382495374,"dir":0.48198660456910325}
+{"wall":201668,"kind":"event","tick":11054,"t":"tell","id":81,"pattern":"orbit_shot","x":164.97893602952695,"y":15.94581454026489}
+{"wall":201668,"kind":"event","tick":11068,"t":"tell","id":79,"pattern":"orbit_shot","x":163.1908786293512,"y":17.71383273269262}
+{"wall":201668,"kind":"event","tick":11080,"t":"player_hurt","dmg":4,"x":169.80409171075712,"y":18.25,"src":62,"hpAfter":45,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.43,"anim":"move","animT":11,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.53,"anim":"tell","animT":26,"tels":["line"]}]}
+{"wall":201668,"kind":"event","tick":11091,"t":"shoot","id":83,"variant":"storm_wisp","x":165.26770040455958,"y":16.036308383120225,"dir":0.44551543609468863}
+{"wall":201668,"kind":"event","tick":11105,"t":"shoot","id":84,"variant":"storm_wisp","x":163.51062530827176,"y":17.72218701220274,"dir":0.03979278430148321}
+{"wall":201668,"kind":"event","tick":11139,"t":"tell","id":62,"pattern":"orbit_shot","x":165.45762087273187,"y":14.95309885684866}
+{"wall":202694,"kind":"event","tick":11170,"t":"shoot","id":85,"variant":"storm_wisp","x":165.4923023215914,"y":15.161861870859413,"dir":1.4622034965161224}
+{"wall":202694,"kind":"event","tick":11175,"t":"tell","id":81,"pattern":"orbit_shot","x":169.54342385021255,"y":15.354030673630229}
+{"wall":202694,"kind":"event","tick":11203,"t":"tell","id":79,"pattern":"orbit_shot","x":160.29397106491004,"y":12.692513185743662}
+{"wall":202694,"kind":"event","tick":11206,"t":"shoot","id":86,"variant":"storm_wisp","x":169.22611663137982,"y":15.326844739145805,"dir":-3.011771472149643}
+{"wall":203451,"kind":"event","tick":11234,"t":"shoot","id":87,"variant":"storm_wisp","x":160.52673025015125,"y":12.836624194060938,"dir":0.7563110732524214}
+{"wall":204898,"kind":"event","tick":11321,"t":"tell","id":79,"pattern":"orbit_shot","x":167.3485180290196,"y":13.497076005078826}
+{"wall":204898,"kind":"event","tick":11352,"t":"shoot","id":88,"variant":"storm_wisp","x":167.46897133134667,"y":13.691630614278003,"dir":1.1848709972948515}
+{"wall":205906,"kind":"event","tick":11359,"t":"tell","id":62,"pattern":"orbit_shot","x":170.6,"y":15.969341905504352}
+{"wall":205906,"kind":"event","tick":11390,"t":"shoot","id":89,"variant":"storm_wisp","x":170.28395108982448,"y":15.936443638247868,"dir":-2.9842862747992123}
+{"wall":205906,"kind":"event","tick":11402,"t":"tell","id":80,"pattern":"lunge","x":157.5,"y":18.55}
+{"wall":205906,"kind":"event","tick":11402,"t":"tell","id":81,"pattern":"orbit_shot","x":161.67083288387798,"y":11.68235941467556}
+{"wall":206610,"kind":"event","tick":11425,"t":"player_hurt","dmg":7,"x":158.07962962963038,"y":18.25,"src":80,"hpAfter":38,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.58,"anim":"tell","animT":23,"tels":["line"]}]}
+{"wall":206610,"kind":"lunge","tick":11439,"t":"attack","id":80,"weapon":"burrow_jackal","x":157.5,"y":18.55,"dir":0,"combo":0}
+{"wall":206610,"kind":"event","tick":11439,"t":"shoot","id":90,"variant":"storm_wisp","x":161.53098083984995,"y":11.871242490563619,"dir":2.023098803270189}
+{"wall":206610,"kind":"event","tick":11455,"t":"tell","id":79,"pattern":"orbit_shot","x":164.43440679961165,"y":18.12560200091187}
+{"wall":207430,"kind":"event","tick":11489,"t":"shoot","id":91,"variant":"storm_wisp","x":164.11444962170742,"y":18.129037412157412,"dir":3.125232822661681}
+{"wall":208111,"kind":"event","tick":11519,"t":"tell","id":62,"pattern":"orbit_shot","x":159.79893100910866,"y":14.939162156549848}
+{"wall":208111,"kind":"event","tick":11529,"t":"tell","id":81,"pattern":"orbit_shot","x":154.70211336377938,"y":12.869511059473465}
+{"wall":208111,"kind":"event","tick":11539,"t":"player_hurt","dmg":4,"x":156.7190476190484,"y":18.25,"src":79,"hpAfter":34,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.46,"anim":"idle","animT":31,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":4.82,"anim":"tell","animT":20,"tels":["line"]},{"ref":"storm_wisp","kind":"enemy","d":5.26,"anim":"move","animT":30,"tels":[]}]}
+{"wall":208778,"kind":"event","tick":11556,"t":"shoot","id":92,"variant":"storm_wisp","x":159.58097644877105,"y":15.092920578721257,"dir":2.3200711827848184}
+{"wall":208778,"kind":"event","tick":11566,"t":"shoot","id":93,"variant":"storm_wisp","x":154.80496185380983,"y":13.06836909062665,"dir":1.243587151707112}
+{"wall":208779,"kind":"event","tick":11587,"t":"tell","id":79,"pattern":"orbit_shot","x":161.73786582854603,"y":14.542746965467469}
+{"wall":210577,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":212054,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":212054,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"029-periodic.png","tick":11627,"sim":193.8,"mode":"playing","area":"signal_tower_dunes","pos":[156.5,19],"hp":"34/125","fps":28.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":161.73786582854603,"y":14.542746965467469,"entity":79,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":212105,"kind":"event","tick":11598,"t":"tell","id":80,"pattern":"lunge","x":157.17416126502204,"y":18.55}
+{"wall":212105,"kind":"event","tick":11599,"t":"hit","target":80,"source":1,"dmg":24,"x":157.17416126502204,"y":18.55,"crit":true,"element":"none","killed":true}
+{"wall":212105,"kind":"enemy","tick":11599,"t":"death","id":80,"ref":"burrow_jackal","x":157.17416126502204,"y":18.55}
+{"wall":212105,"kind":"event","tick":11623,"t":"shoot","id":94,"variant":"storm_wisp","x":161.51368442259925,"y":14.692600179706604,"dir":2.3469879423521096}
+{"wall":212105,"kind":"event","tick":11645,"t":"tell","id":62,"pattern":"orbit_shot","x":153.31465562619985,"y":14.120962531017414}
+{"wall":212105,"kind":"event","tick":11655,"t":"tell","id":81,"pattern":"orbit_shot","x":151.36866892487714,"y":18.308804635358683}
+{"wall":212105,"kind":"event","tick":11676,"t":"shoot","id":95,"variant":"storm_wisp","x":153.5119866759547,"y":14.286280824423605,"dir":0.9063040332519551}
+{"wall":212105,"kind":"event","tick":11686,"t":"shoot","id":96,"variant":"storm_wisp","x":151.68864831012488,"y":18.306420991494047,"dir":-0.011350928817193707}
+{"wall":212105,"kind":"event","tick":11705,"t":"player_hurt","dmg":4,"x":156.5490476190484,"y":18.25,"src":62,"hpAfter":30,"near":[{"ref":"storm_wisp","kind":"projectile","d":2.23,"anim":"idle","animT":19,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.19,"anim":"idle","animT":19,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.56,"anim":"move","animT":9,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.72,"anim":"move","animT":62,"tels":[]}]}
+{"wall":212106,"kind":"event","tick":11713,"t":"tell","id":79,"pattern":"orbit_shot","x":154.90240239812277,"y":13.175198922527747}
+{"wall":212106,"kind":"event","tick":11744,"t":"shoot","id":97,"variant":"storm_wisp","x":155.0144301438063,"y":13.371909555379807,"dir":1.2131326618595668}
+{"wall":212106,"kind":"event","tick":11766,"t":"tell","id":62,"pattern":"orbit_shot","x":151.62484105693898,"y":16.982545651482617}
+{"wall":212728,"kind":"event","tick":11774,"t":"player_hurt","dmg":4,"x":156.7990476190484,"y":18.25,"src":79,"hpAfter":26,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.44,"anim":"tell","animT":8,"tels":["line"]},{"ref":"storm_wisp","kind":"enemy","d":5.69,"anim":"move","animT":62,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.7,"anim":"move","animT":10,"tels":[]}]}
+{"wall":212728,"kind":"event","tick":11782,"t":"tell","id":81,"pattern":"orbit_shot","x":154.677198375944,"y":13.356907348416788}
+{"wall":212728,"kind":"event","tick":11803,"t":"shoot","id":98,"variant":"storm_wisp","x":151.93652665574814,"y":17.03010493382783,"dir":0.22845483122790142}
+{"wall":213411,"kind":"event","tick":11813,"t":"shoot","id":99,"variant":"storm_wisp","x":154.76141546530667,"y":13.559504256893108,"dir":1.3044810507786297}
+{"wall":213995,"kind":"event","tick":11872,"t":"tell","id":79,"pattern":"orbit_shot","x":147.79557496934527,"y":13.908643697986378}
+{"wall":214969,"kind":"event","tick":11887,"t":"tell","id":62,"pattern":"orbit_shot","x":152.75655606877064,"y":18.349812366312637}
+{"wall":214969,"kind":"event","tick":11897,"t":"tell","id":81,"pattern":"orbit_shot","x":152.7914563186316,"y":18.426181900895383}
+{"wall":214969,"kind":"event","tick":11903,"t":"shoot","id":100,"variant":"storm_wisp","x":147.76290340855508,"y":14.117546297010078,"dir":1.6730731730921644}
+{"wall":214969,"kind":"event","tick":11918,"t":"shoot","id":101,"variant":"storm_wisp","x":152.47183693470407,"y":18.253957141610783,"dir":-2.6675875678547816}
+{"wall":214969,"kind":"event","tick":11928,"t":"shoot","id":102,"variant":"storm_wisp","x":152.58055114981835,"y":18.26824635694595,"dir":-2.290389353529538}
+{"wall":216337,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12020}
+{"wall":216607,"kind":"event","tick":12005,"t":"hit","target":62,"source":1,"dmg":12,"x":148.4586720422851,"y":15.898580161936698,"crit":false,"element":"none","killed":true}
+{"wall":216607,"kind":"enemy","tick":12005,"t":"death","id":62,"ref":"storm_wisp","x":148.4586720422851,"y":15.898580161936698}
+{"wall":216607,"kind":"event","tick":12005,"t":"wave","n":2,"of":4,"state":"cleared"}
+{"wall":216607,"kind":"event","tick":12017,"t":"tell","id":81,"pattern":"orbit_shot","x":155.56747590147984,"y":15.885347640189012}
+{"wall":217614,"kind":"event","tick":12053,"t":"shoot","id":103,"variant":"storm_wisp","x":155.26127520150752,"y":15.946351121449952,"dir":2.846850880983686}
+{"wall":217614,"kind":"event","tick":12091,"t":"tell","id":79,"pattern":"orbit_shot","x":151.8391229162134,"y":14.316134836079263}
+{"wall":218617,"kind":"event","tick":12105,"t":"player_hurt","dmg":4,"x":147.77835978835972,"y":18.25,"src":81,"hpAfter":22,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.94,"anim":"tell","animT":14,"tels":["line"]}]}
+{"wall":218617,"kind":"event","tick":12128,"t":"shoot","id":104,"variant":"storm_wisp","x":151.59515483932864,"y":14.452027047142678,"dir":2.4378105738934273}
+{"wall":218617,"kind":"event","tick":12143,"t":"tell","id":81,"pattern":"orbit_shot","x":149.2085237732397,"y":13.04857531289224}
+{"wall":219547,"kind":"event","tick":12174,"t":"shoot","id":105,"variant":"storm_wisp","x":149.38204507310053,"y":13.225020373658676,"dir":0.997678810632451}
+{"wall":219547,"kind":"event","tick":12212,"t":"tell","id":79,"pattern":"orbit_shot","x":157.09474383586598,"y":10.3111436477727}
+{"wall":220299,"kind":"event","tick":12243,"t":"shoot","id":106,"variant":"storm_wisp","x":157.24860011679814,"y":10.495277907883889,"dir":1.0692284639035128}
+{"wall":220299,"kind":"event","tick":12258,"t":"tell","id":81,"pattern":"orbit_shot","x":153.6359756640443,"y":18.0081244741538}
+{"wall":220935,"kind":"event","tick":12289,"t":"shoot","id":107,"variant":"storm_wisp","x":153.95359396888122,"y":18.033698128557425,"dir":0.12208233526338147}
+{"wall":220935,"kind":"event","tick":12289,"t":"player_hurt","dmg":4,"x":154.14070546737173,"y":18.25,"src":81,"hpAfter":18,"near":[{"ref":"storm_wisp","kind":"projectile","d":0.79,"anim":"idle","animT":0,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":0.82,"anim":"idle","animT":0,"tels":[]}]}
+{"wall":222336,"kind":"event","tick":12350,"t":"tell","id":79,"pattern":"orbit_shot","x":157.47844297884407,"y":17.868890971525026}
+{"wall":222336,"kind":"event","tick":12381,"t":"shoot","id":108,"variant":"storm_wisp","x":157.1592903624301,"y":17.884163523987507,"dir":3.068801950226338}
+{"wall":223037,"kind":"event","tick":12392,"t":"player_hurt","dmg":4,"x":155.18534391534345,"y":18.25,"src":79,"hpAfter":14,"near":[{"ref":"storm_wisp","kind":"enemy","d":2.42,"anim":"idle","animT":11,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.74,"anim":"move","animT":58,"tels":[]}]}
+{"wall":223037,"kind":"event","tick":12404,"t":"tell","id":81,"pattern":"orbit_shot","x":151.54294250984714,"y":14.160839333776433}
+{"wall":223686,"kind":"event","tick":12435,"t":"shoot","id":109,"variant":"storm_wisp","x":151.78990713306783,"y":14.294380121600437,"dir":0.6891851400171335}
+{"wall":223686,"kind":"event","tick":12437,"t":"hit","target":79,"source":1,"dmg":12,"x":159.87625768759338,"y":18.233838611273374,"crit":false,"element":"none","killed":true}
+{"wall":223686,"kind":"enemy","tick":12437,"t":"death","id":79,"ref":"storm_wisp","x":159.87625768759338,"y":18.233838611273374}
+{"wall":225026,"kind":"event","tick":12522,"t":"wave","n":4,"of":4,"state":"start"}
+{"wall":227545,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":227545,"kind":"beat","beat":"wave_4_of_4","note":"","shot":"030-wave_4_of_4.png","tick":12548,"sim":209.1,"mode":"playing","area":"signal_tower_dunes","pos":[151.7,19],"hp":"14/125","fps":31.7,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":149.70757272123862,"y":18.42104663222311,"entity":81,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":228265,"kind":"event","tick":12600,"t":"tell","id":81,"pattern":"orbit_shot","x":147.4599036789376,"y":16.576912954640253}
+{"wall":228265,"kind":"event","tick":12627,"t":"tell","id":113,"pattern":"lunge","x":152.5,"y":16.55}
+{"wall":228265,"kind":"event","tick":12631,"t":"shoot","id":115,"variant":"storm_wisp","x":147.755450231339,"y":16.657426660500857,"dir":0.39347329706926953}
+{"wall":228265,"kind":"event","tick":12651,"t":"tell","id":112,"pattern":"orbit_shot","x":158.1651408463805,"y":17.934978619995437}
+{"wall":228265,"kind":"event","tick":12656,"t":"player_hurt","dmg":4,"x":151.4902645502643,"y":18.25,"src":81,"hpAfter":10,"near":[{"ref":"burrow_jackal","kind":"enemy","d":2.24,"anim":"tell","animT":29,"tels":["line"]},{"ref":"mudback_brute","kind":"enemy","d":2.3,"anim":"idle","animT":69,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":4.91,"anim":"move","animT":5,"tels":[]},{"ref":"burrow_jackal","kind":"enemy","d":5.01,"anim":"spawn","animT":133,"tels":[]}]}
+{"wall":228265,"kind":"lunge","tick":12664,"t":"attack","id":113,"weapon":"burrow_jackal","x":152.5,"y":16.55,"dir":3.141592653589793,"combo":0}
+{"wall":228265,"kind":"event","tick":12694,"t":"shoot","id":116,"variant":"storm_wisp","x":157.84552480842999,"y":17.945262882168507,"dir":3.092600380034607}
+{"wall":228265,"kind":"event","tick":12713,"t":"tell","id":110,"pattern":"slam","x":148.09666666666607,"y":18.4}
+{"wall":228265,"kind":"event","tick":12713,"t":"tell","id":110,"pattern":"slam","x":148.09666666666607,"y":18.6}
+{"wall":228265,"kind":"event","tick":12713,"t":"tell","id":110,"pattern":"slam","x":148.09666666666607,"y":18.6}
+{"wall":228930,"kind":"event","tick":12726,"t":"hit","target":113,"source":1,"dmg":24,"x":149.64795412436897,"y":18.55,"crit":true,"element":"none","killed":true}
+{"wall":228932,"kind":"enemy","tick":12726,"t":"death","id":113,"ref":"burrow_jackal","x":149.64795412436897,"y":18.55}
+{"wall":228932,"kind":"event","tick":12732,"t":"tell","id":81,"pattern":"orbit_shot","x":152.2088915648262,"y":14.298851481062972}
+{"wall":228932,"kind":"event","tick":12732,"t":"player_hurt","dmg":14,"x":148.9110582010581,"y":18.25,"src":110,"hpAfter":0,"near":[{"ref":"mudback_brute","kind":"enemy","d":0.51,"anim":"hurt","animT":1,"tels":[]},{"ref":"storm_wisp","kind":"projectile","d":4.31,"anim":"idle","animT":33,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.46,"anim":"tell","animT":0,"tels":["line"]}]}
+{"wall":228932,"kind":"player","tick":12732,"t":"death","id":1,"ref":"player","x":148.9110582010581,"y":18.25}
+{"wall":230351,"kind":"beat","beat":"death","note":"Simoom's storm threw you off the Storm Steps. Dash when it charges and jump its spikes, then climb back up.","shot":"031-death.png","tick":12756,"sim":212.6,"mode":"dead","area":"signal_tower_dunes","pos":[148.9,19],"hp":"0/125","fps":11.3,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":149.42099999999942,"y":18.15,"entity":110,"label":"Mudback Brute"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":232534,"kind":"event","tick":12878,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"open","x":146.5,"y":17.5}
+{"wall":232534,"kind":"event","tick":12878,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"open","x":172.5,"y":17.5}
+{"wall":232534,"kind":"event","tick":12878,"t":"respawn","x":51.5,"y":27}
+{"wall":235026,"kind":"beat","beat":"guide","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"032-guide.png","tick":12960,"sim":216,"mode":"playing","area":"signal_tower_dunes","pos":[51.5,27],"hp":"125/125","fps":25.3,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":242562,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"033-periodic.png","tick":13461,"sim":224.3,"mode":"playing","area":"signal_tower_dunes","pos":[76.9,19],"hp":"125/125","fps":35,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":246268,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13731}
+{"wall":260988,"kind":"event","tick":14636,"t":"shoot","id":118,"variant":"storm_wisp","x":151.8991734751299,"y":14.351656998976695,"dir":2.8874095465670804}
+{"wall":262443,"kind":"event","tick":14682,"t":"tell","id":110,"pattern":"slam","x":146.1080000000007,"y":18.4}
+{"wall":262443,"kind":"event","tick":14682,"t":"tell","id":110,"pattern":"slam","x":146.1080000000007,"y":18.6}
+{"wall":262443,"kind":"event","tick":14682,"t":"tell","id":110,"pattern":"slam","x":146.1080000000007,"y":18.6}
+{"wall":262443,"kind":"event","tick":14695,"t":"tell","id":112,"pattern":"orbit_shot","x":152.82292669707434,"y":18.32356858291162}
+{"wall":262443,"kind":"event","tick":14697,"t":"player_hurt","dmg":14,"x":146.60061728394967,"y":18.25,"src":110,"hpAfter":111,"near":[{"ref":"mudback_brute","kind":"enemy","d":0.81,"anim":"tell","animT":15,"tels":["circle","line","line"]},{"ref":"storm_wisp","kind":"enemy","d":4.42,"anim":"move","animT":41,"tels":[]}]}
+{"wall":262443,"kind":"event","tick":14724,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"close","x":146.5,"y":17.5}
+{"wall":262443,"kind":"event","tick":14724,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"close","x":172.5,"y":17.5}
+{"wall":263377,"kind":"event","tick":14730,"t":"pickup","item":"palm_wood","n":1,"x":149.30165349966268,"y":18.585619741630847}
+{"wall":263377,"kind":"event","tick":14732,"t":"shoot","id":119,"variant":"storm_wisp","x":152.50295476876477,"y":18.320787050905693,"dir":-3.1283468757587762}
+{"wall":263377,"kind":"event","tick":14747,"t":"tell","id":81,"pattern":"orbit_shot","x":152.64364641158897,"y":15.952328654358071}
+{"wall":263377,"kind":"event","tick":14749,"t":"tell","id":110,"pattern":"slam","x":149,"y":18.4}
+{"wall":263377,"kind":"event","tick":14749,"t":"tell","id":110,"pattern":"slam","x":149,"y":18.6}
+{"wall":263377,"kind":"event","tick":14749,"t":"tell","id":110,"pattern":"slam","x":149,"y":18.6}
+{"wall":263377,"kind":"event","tick":14768,"t":"player_hurt","dmg":14,"x":147.35,"y":18.25,"src":110,"hpAfter":97,"near":[{"ref":"mudback_brute","kind":"enemy","d":0.35,"anim":"tell","animT":19,"tels":["circle","line","line"]},{"ref":"storm_wisp","kind":"projectile","d":0.93,"anim":"idle","animT":31,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.44,"anim":"move","animT":11,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.94,"anim":"tell","animT":21,"tels":["line"]}]}
+{"wall":265442,"kind":"beat","beat":"guide","note":"Clear the room: the doors open when every enemy is down.","shot":"034-guide.png","tick":14783,"sim":246.4,"mode":"playing","area":"signal_tower_dunes","pos":[147.3,18.8],"hp":"97/125","fps":26.8,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":147.7,"y":18.15,"entity":110,"label":"Mudback Brute"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":266268,"kind":"event","tick":14784,"t":"shoot","id":120,"variant":"storm_wisp","x":152.35010468727035,"y":16.035941332898837,"dir":2.7320873181141403}
+{"wall":266268,"kind":"event","tick":14827,"t":"shoot","id":121,"variant":"shockwave","x":148.6,"y":18.65,"dir":3.141592653589793}
+{"wall":266268,"kind":"event","tick":14827,"t":"shoot","id":122,"variant":"shockwave","x":149.4,"y":18.65,"dir":0}
+{"wall":266268,"kind":"slam","tick":14827,"t":"attack","id":110,"weapon":"mudback_brute","x":147.7,"y":18.15,"dir":0,"combo":0}
+{"wall":266268,"kind":"event","tick":14827,"t":"tell","id":112,"pattern":"orbit_shot","x":149.492143994989,"y":13.368903388753555}
+{"wall":266268,"kind":"event","tick":14834,"t":"player_hurt","dmg":14,"x":147.35,"y":18.25,"src":110,"hpAfter":83,"near":[{"ref":"mudback_brute","kind":"enemy","d":0.35,"anim":"idle","animT":7,"tels":[]},{"ref":"shockwave","kind":"projectile","d":2.99,"anim":"idle","animT":7,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.7,"anim":"tell","animT":7,"tels":["line"]},{"ref":"storm_wisp","kind":"enemy","d":5.71,"anim":"move","animT":30,"tels":[]}]}
+{"wall":266268,"kind":"event","tick":14864,"t":"shoot","id":123,"variant":"storm_wisp","x":149.36354625693738,"y":13.561199892901477,"dir":1.9843521617688789}
+{"wall":266268,"kind":"event","tick":14874,"t":"tell","id":81,"pattern":"orbit_shot","x":147.84334858970695,"y":12.83650925078206}
+{"wall":266268,"kind":"event","tick":14896,"t":"hit","target":110,"source":1,"dmg":12,"x":147.7,"y":18.15,"crit":false,"element":"none","killed":true}
+{"wall":266268,"kind":"enemy","tick":14896,"t":"death","id":110,"ref":"mudback_brute","x":147.7,"y":18.15}
+{"wall":266268,"kind":"event","tick":14914,"t":"shoot","id":125,"variant":"storm_wisp","x":147.81863861048384,"y":13.045882228535158,"dir":1.648091957477053}
+{"wall":267294,"kind":"event","tick":14970,"t":"tell","id":112,"pattern":"orbit_shot","x":151.9101066761749,"y":10.65068083001423}
+{"wall":267294,"kind":"event","tick":14974,"t":"tell","id":114,"pattern":"lunge","x":156.5,"y":18.55}
+{"wall":267294,"kind":"event","tick":14985,"t":"tell","id":111,"pattern":"lunge","x":159.5,"y":18.55}
+{"wall":268113,"kind":"event","tick":15004,"t":"shoot","id":126,"variant":"storm_wisp","x":152.08571430723256,"y":10.826234708858195,"dir":0.9898995375206333}
+{"wall":268113,"kind":"event","tick":15008,"t":"hit","target":114,"source":1,"dmg":24,"x":156.70666666666668,"y":18.55,"crit":true,"element":"none","killed":true}
+{"wall":268113,"kind":"enemy","tick":15008,"t":"death","id":114,"ref":"burrow_jackal","x":156.70666666666668,"y":18.55}
+{"wall":268113,"kind":"lunge","tick":15024,"t":"attack","id":111,"weapon":"burrow_jackal","x":159.5,"y":18.55,"dir":3.141592653589793,"combo":0}
+{"wall":268113,"kind":"event","tick":15025,"t":"tell","id":81,"pattern":"orbit_shot","x":155.28122330127263,"y":11.891889578326989}
+{"wall":268113,"kind":"event","tick":15029,"t":"pickup","item":"palm_wood","n":1,"x":156.70666666666668,"y":18.5}
+{"wall":268922,"kind":"event","tick":15056,"t":"shoot","id":128,"variant":"storm_wisp","x":155.3079538339308,"y":12.101155632242541,"dir":1.4871659606616245}
+{"wall":268922,"kind":"event","tick":15063,"t":"player_hurt","dmg":7,"x":156.62901234567852,"y":18.25,"src":111,"hpAfter":76,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.62,"anim":"hurt","animT":4,"tels":[]},{"ref":"storm_wisp","kind":"projectile","d":2.02,"anim":"idle","animT":51,"tels":[]}]}
+{"wall":269656,"kind":"event","tick":15102,"t":"tell","id":112,"pattern":"orbit_shot","x":158.55673578701365,"y":12.962503521082098}
+{"wall":269656,"kind":"event","tick":15132,"t":"player_hurt","dmg":7,"x":160.2774250440911,"y":18.25,"src":111,"hpAfter":69,"near":[{"ref":"burrow_jackal","kind":"enemy","d":0.47,"anim":"idle","animT":8,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.85,"anim":"move","animT":44,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.94,"anim":"tell","animT":27,"tels":["line"]}]}
+{"wall":270426,"kind":"event","tick":15142,"t":"shoot","id":129,"variant":"storm_wisp","x":158.63707938382507,"y":13.165776793276313,"dir":1.3170069586757398}
+{"wall":270426,"kind":"event","tick":15158,"t":"tell","id":81,"pattern":"orbit_shot","x":162.18827270812545,"y":13.27075149597573}
+{"wall":271104,"kind":"event","tick":15189,"t":"shoot","id":130,"variant":"storm_wisp","x":161.9530353293961,"y":13.413118994203964,"dir":2.3966352907844355}
+{"wall":273206,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":274446,"kind":"beat","beat":"periodic","note":"Clear the room: the doors open when every enemy is down.","shot":"035-periodic.png","tick":15268,"sim":254.5,"mode":"playing","area":"signal_tower_dunes","pos":[158.6,19],"hp":"69/125","fps":25.6,"renderer":"2d","guide":{"text":"Clear the room: the doors open when every enemy is down.","how":"","why":"","target":{"area":"signal_tower_dunes","x":164.89738212413405,"y":17.272065942264774,"entity":81,"label":"Storm Wisp"}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":274509,"kind":"event","tick":15232,"t":"tell","id":111,"pattern":"lunge","x":159.81113895854466,"y":18.55}
+{"wall":274509,"kind":"event","tick":15237,"t":"hit","target":111,"source":1,"dmg":12,"x":159.81113895854466,"y":18.55,"crit":false,"element":"none","killed":true}
+{"wall":274509,"kind":"enemy","tick":15237,"t":"death","id":111,"ref":"burrow_jackal","x":159.81113895854466,"y":18.55}
+{"wall":274509,"kind":"event","tick":15245,"t":"tell","id":112,"pattern":"orbit_shot","x":165.60711846614586,"y":17.449891112066208}
+{"wall":274509,"kind":"event","tick":15276,"t":"shoot","id":131,"variant":"storm_wisp","x":165.2892055038189,"y":17.473836130418064,"dir":3.0273202204991962}
+{"wall":274509,"kind":"event","tick":15278,"t":"tell","id":81,"pattern":"orbit_shot","x":164.37898551219615,"y":17.944947706615515}
+{"wall":274509,"kind":"event","tick":15309,"t":"shoot","id":132,"variant":"storm_wisp","x":164.05942909185262,"y":17.956001072803968,"dir":3.0889332423322324}
+{"wall":274509,"kind":"event","tick":15320,"t":"player_hurt","dmg":4,"x":158.59141093474372,"y":18.25,"src":112,"hpAfter":65,"near":[{"ref":"storm_wisp","kind":"projectile","d":3.99,"anim":"idle","animT":11,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.28,"anim":"move","animT":24,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.83,"anim":"idle","animT":11,"tels":[]}]}
+{"wall":274509,"kind":"event","tick":15366,"t":"tell","id":112,"pattern":"orbit_shot","x":162.51288641375214,"y":14.917481194150804}
+{"wall":274509,"kind":"event","tick":15397,"t":"shoot","id":133,"variant":"storm_wisp","x":162.26287216590742,"y":15.048555325805294,"dir":2.4675334785466334}
+{"wall":274509,"kind":"event","tick":15399,"t":"tell","id":81,"pattern":"orbit_shot","x":161.25496571092228,"y":13.787236129385827}
+{"wall":275214,"kind":"event","tick":15423,"t":"player_hurt","dmg":4,"x":159.51178130511406,"y":18.25,"src":112,"hpAfter":61,"near":[{"ref":"storm_wisp","kind":"enemy","d":5.11,"anim":"move","animT":6,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.17,"anim":"tell","animT":24,"tels":["line"]}]}
+{"wall":275214,"kind":"event","tick":15436,"t":"shoot","id":134,"variant":"storm_wisp","x":161.10955560635344,"y":13.9743029533752,"dir":2.0425022545951097}
+{"wall":276106,"kind":"event","tick":15487,"t":"tell","id":112,"pattern":"orbit_shot","x":158.53904740541554,"y":15.108021453568634}
+{"wall":276650,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15508}
+{"wall":276808,"kind":"event","tick":15518,"t":"shoot","id":135,"variant":"storm_wisp","x":158.85589315887609,"y":15.137434110858786,"dir":0.14052228728283855}
+{"wall":276808,"kind":"event","tick":15520,"t":"tell","id":81,"pattern":"orbit_shot","x":161.38135494795173,"y":17.126531111463574}
+{"wall":277644,"kind":"event","tick":15551,"t":"shoot","id":136,"variant":"storm_wisp","x":161.68387572643326,"y":17.19498644416336,"dir":0.332045813114012}
+{"wall":277644,"kind":"event","tick":15555,"t":"player_hurt","dmg":4,"x":162.6395590828917,"y":18.25,"src":81,"hpAfter":57,"near":[{"ref":"storm_wisp","kind":"enemy","d":1.98,"anim":"idle","animT":4,"tels":[]},{"ref":"storm_wisp","kind":"projectile","d":3.25,"anim":"idle","animT":37,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":4.81,"anim":"move","animT":17,"tels":[]}]}
+{"wall":278645,"kind":"event","tick":15615,"t":"tell","id":112,"pattern":"orbit_shot","x":154.88387521968815,"y":18.637869166125913}
+{"wall":278645,"kind":"event","tick":15646,"t":"shoot","id":137,"variant":"storm_wisp","x":154.88704586441986,"y":18.42787947461859,"dir":-1.5608878998792892}
+{"wall":279418,"kind":"event","tick":15666,"t":"tell","id":81,"pattern":"orbit_shot","x":156.24242673123268,"y":11.645612070852026}
+{"wall":279418,"kind":"event","tick":15697,"t":"shoot","id":138,"variant":"storm_wisp","x":156.10284708562043,"y":11.834581902056723,"dir":2.022152607310536}
+{"wall":280235,"kind":"event","tick":15740,"t":"player_hurt","dmg":4,"x":153.46204585537896,"y":18.25,"src":81,"hpAfter":53,"near":[{"ref":"storm_wisp","kind":"enemy","d":3.64,"anim":"move","animT":74,"tels":[]}]}
+{"wall":280998,"kind":"event","tick":15761,"t":"tell","id":112,"pattern":"orbit_shot","x":151.8077591541968,"y":14.111411590049894}
+{"wall":280998,"kind":"event","tick":15787,"t":"tell","id":81,"pattern":"orbit_shot","x":149.3600840799337,"y":13.057627015313276}
+{"wall":280998,"kind":"event","tick":15792,"t":"shoot","id":139,"variant":"storm_wisp","x":151.7074552278368,"y":14.310828594244246,"dir":1.8896200396988478}
+{"wall":281997,"kind":"event","tick":15793,"t":"pickup","item":"red_clay","n":1,"x":148.0499165323989,"y":18.5811430294439}
+{"wall":281997,"kind":"event","tick":15818,"t":"shoot","id":140,"variant":"storm_wisp","x":149.24656634826724,"y":13.253969431221247,"dir":1.9334354080883478}
+{"wall":282813,"kind":"event","tick":15878,"t":"player_hurt","dmg":4,"x":156.4547971781301,"y":17.060000000000002,"src":112,"hpAfter":49,"near":[{"ref":"storm_wisp","kind":"enemy","d":0.6,"anim":"hurt","animT":13,"tels":[]}]}
+{"wall":283473,"kind":"event","tick":15911,"t":"tell","id":81,"pattern":"orbit_shot","x":150.53925342627846,"y":18.38967313675133}
+{"wall":284187,"kind":"event","tick":15942,"t":"shoot","id":141,"variant":"storm_wisp","x":150.85920510072972,"y":18.386023654100327,"dir":-0.017379363684873163}
+{"wall":284187,"kind":"event","tick":15964,"t":"player_hurt","dmg":4,"x":162.59675485008745,"y":18.25,"src":112,"hpAfter":45,"near":[{"ref":"storm_wisp","kind":"enemy","d":0.61,"anim":"hurt","animT":11,"tels":[]}]}
+{"wall":284904,"kind":"event","tick":15997,"t":"hit","target":112,"source":1,"dmg":12,"x":164.93912191613666,"y":18.396749933594997,"crit":false,"element":"none","killed":true}
+{"wall":284904,"kind":"enemy","tick":15997,"t":"death","id":112,"ref":"storm_wisp","x":164.93912191613666,"y":18.396749933594997}
+{"wall":284904,"kind":"event","tick":15997,"t":"wave","n":4,"of":4,"state":"cleared"}
+{"wall":285507,"kind":"event","tick":16052,"t":"tell","id":81,"pattern":"orbit_shot","x":156.61870225710493,"y":18.469760145071596}
+{"wall":286194,"kind":"event","tick":16083,"t":"shoot","id":142,"variant":"storm_wisp","x":156.9382175945934,"y":18.458206619950474,"dir":-0.05504457872695848}
+{"wall":286194,"kind":"event","tick":16090,"t":"player_hurt","dmg":4,"x":158.20707231040515,"y":18.25,"src":81,"hpAfter":41,"near":[{"ref":"storm_wisp","kind":"enemy","d":1.6,"anim":"idle","animT":7,"tels":[]}]}
+{"wall":286926,"kind":"event","tick":16114,"t":"hit","target":81,"source":1,"dmg":12,"x":156.21871934020746,"y":18.47343430091995,"crit":false,"element":"none","killed":true}
+{"wall":286927,"kind":"enemy","tick":16114,"t":"death","id":81,"ref":"storm_wisp","x":156.21871934020746,"y":18.47343430091995}
+{"wall":286927,"kind":"event","tick":16114,"t":"wave","n":3,"of":4,"state":"cleared"}
+{"wall":286927,"kind":"event","tick":16120,"t":"object","id":27,"ref":"signal_tower_dunes_door_o2","type":"door","state":"open","x":146.5,"y":17.5}
+{"wall":286927,"kind":"event","tick":16120,"t":"object","id":28,"ref":"signal_tower_dunes_door_o3","type":"door","state":"open","x":172.5,"y":17.5}
+{"wall":289286,"kind":"beat","beat":"guide","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"036-guide.png","tick":16150,"sim":269.2,"mode":"playing","area":"signal_tower_dunes","pos":[154.8,19],"hp":"41/125","fps":33.2,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":293135,"kind":"event","tick":16491,"t":"boss","ref":"simoom","state":"intro","phase":1,"bark":"You brought a saber to a storm? I scattered your caravan, and I will scatter you!"}
+{"wall":293135,"kind":"event","tick":16491,"t":"banner","text":"Simoom","sub":"The Storm at the Tower"}
+{"wall":294595,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":296459,"kind":"beat","beat":"boss_simoom","note":"You brought a saber to a storm? I scattered your caravan, and I will scatter you!","shot":"037-boss_simoom.png","tick":16501,"sim":275,"mode":"playing","area":"signal_tower_dunes","pos":[184.7,21],"hp":"41/125","fps":31.2,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":185,"y":20.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":189,"y":18.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":193,"y":20.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":197,"y":16.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":201,"y":20.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":205,"y":18.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":209,"y":20.5}
+{"wall":297189,"kind":"event","tick":16624,"t":"tell","id":31,"pattern":"spikes","x":213,"y":20.5}
+{"wall":297189,"kind":"spikes","tick":16690,"t":"attack","id":31,"weapon":"simoom","x":203.27967879297978,"y":20.89375252078539,"dir":0,"combo":0}
+{"wall":297927,"kind":"event","tick":16728,"t":"object","id":29,"ref":"signal_tower_dunes_door_o4","type":"door","state":"close","x":184.5,"y":19.5}
+{"wall":298604,"kind":"event","tick":16786,"t":"tell","id":31,"pattern":"charge","x":201.22133766279563,"y":18.394462159387547}
+{"wall":299381,"kind":"event","tick":16833,"t":"player_hurt","dmg":6,"x":199.58703703703614,"y":20.25,"src":31,"hpAfter":35,"bossHp":"164/164","near":[{"ref":"simoom","kind":"boss","d":1.66,"anim":"tell","animT":47,"tels":["line"]}]}
+{"wall":301336,"kind":"boss-touch","boss":"simoom","result":"touching it did NOT hurt","hpBefore":35,"hpAfter":35,"damage":0,"hits":0,"sinceIntro":7.37,"touchedAt":5.75,"bossPhase":"2 of 3","bossHp":"164/164","bossTells":0,"tick":16933,"sim":282.2}
+{"wall":302626,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":303984,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":303984,"kind":"beat","beat":"boss_touch_simoom","note":"touching it did NOT hurt: health 35 -> 35, 0 hit(s) for 0 while touching, 7.37 s after the intro","shot":"038-boss_touch_simoom.png","tick":16953,"sim":282.6,"mode":"playing","area":"signal_tower_dunes","pos":[190.1,21],"hp":"35/125","fps":29.8,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":186.8,"y":18.394462159387547,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":305309,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":306488,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17096}
+{"wall":306583,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":306583,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"039-periodic.png","tick":17096,"sim":284.9,"mode":"playing","area":"signal_tower_dunes","pos":[190.1,21],"hp":"35/125","fps":19.5,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":186.8,"y":18.00305150650081,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":306656,"kind":"event","tick":17028,"t":"tell","id":31,"pattern":"fan","x":186.8,"y":18.039543777599654}
+{"wall":306656,"kind":"event","tick":17094,"t":"shoot","id":158,"variant":"simoom","x":188.2374181681976,"y":18.123580688417654,"dir":0.05989114758548941}
+{"wall":306656,"kind":"event","tick":17094,"t":"shoot","id":159,"variant":"simoom","x":188.16613127746862,"y":18.483447617883574,"dir":0.3216905353846388}
+{"wall":306656,"kind":"event","tick":17094,"t":"shoot","id":160,"variant":"simoom","x":188.00174479781887,"y":18.81306323421993,"dir":0.5834899231837882}
+{"wall":306656,"kind":"event","tick":17094,"t":"shoot","id":161,"variant":"simoom","x":187.75546139617492,"y":19.08996477788895,"dir":0.8452893109829376}
+{"wall":306656,"kind":"event","tick":17094,"t":"shoot","id":162,"variant":"simoom","x":187.4440648793563,"y":19.295281866291038,"dir":1.107088698782087}
+{"wall":306656,"kind":"event","tick":17106,"t":"player_hurt","dmg":4,"x":190.14832451499083,"y":20.25,"src":31,"hpAfter":31,"bossHp":"164/164","near":[{"ref":"simoom","kind":"projectile","d":1.18,"anim":"idle","animT":12,"tels":[]},{"ref":"simoom","kind":"projectile","d":1.7,"anim":"idle","animT":12,"tels":[]},{"ref":"simoom","kind":"projectile","d":2.52,"anim":"idle","animT":12,"tels":[]},{"ref":"simoom","kind":"boss","d":3.45,"anim":"move","animT":11,"tels":[]}]}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":183,"y":20.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":187,"y":20.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":191,"y":18.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":195,"y":16.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":199,"y":16.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":203,"y":18.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":207,"y":20.5}
+{"wall":306656,"kind":"event","tick":17160,"t":"tell","id":31,"pattern":"spikes","x":211,"y":20.5}
+{"wall":306656,"kind":"spikes","tick":17226,"t":"attack","id":31,"weapon":"simoom","x":186.8,"y":19.70288182267839,"dir":0,"combo":0}
+{"wall":308484,"kind":"event","tick":17330,"t":"tell","id":31,"pattern":"fan","x":187.86546474609187,"y":16.55697087331644}
+{"wall":310494,"kind":"event","tick":17399,"t":"shoot","id":179,"variant":"simoom","x":188.25902962348326,"y":17.907515409642162,"dir":1.293965055138655}
+{"wall":310494,"kind":"event","tick":17399,"t":"shoot","id":180,"variant":"simoom","x":187.88710984367913,"y":17.960812254115574,"dir":1.5557644429378046}
+{"wall":310494,"kind":"event","tick":17399,"t":"shoot","id":181,"variant":"simoom","x":187.51371498624462,"y":17.918439628445093,"dir":1.817563830736954}
+{"wall":310494,"kind":"event","tick":17399,"t":"shoot","id":182,"variant":"simoom","x":187.16429129364977,"y":17.783285157046098,"dir":2.0793632185361033}
+{"wall":310494,"kind":"event","tick":17399,"t":"shoot","id":183,"variant":"simoom","x":186.8626514130949,"y":17.564559393791097,"dir":2.341162606335253}
+{"wall":310494,"kind":"event","tick":17409,"t":"player_hurt","dmg":4,"x":188.6374779541445,"y":20.25,"src":31,"hpAfter":27,"bossHp":"116/164","near":[{"ref":"simoom","kind":"projectile","d":1.44,"anim":"idle","animT":10,"tels":[]},{"ref":"simoom","kind":"projectile","d":2.01,"anim":"idle","animT":10,"tels":[]},{"ref":"simoom","kind":"boss","d":2.54,"anim":"move","animT":9,"tels":[]},{"ref":"simoom","kind":"projectile","d":2.76,"anim":"idle","animT":10,"tels":[]}]}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":183,"y":20.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":187,"y":20.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":191,"y":18.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":195,"y":16.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":199,"y":16.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":203,"y":18.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":207,"y":20.5}
+{"wall":310494,"kind":"event","tick":17465,"t":"tell","id":31,"pattern":"spikes","x":211,"y":20.5}
+{"wall":312472,"kind":"spikes","tick":17531,"t":"attack","id":31,"weapon":"simoom","x":188.79840395588886,"y":17.99589730334473,"dir":0,"combo":0}
+{"wall":312473,"kind":"event","tick":17532,"t":"player_hurt","dmg":4,"x":188.84091710758364,"y":20.25,"src":31,"hpAfter":23,"bossHp":"116/164","near":[{"ref":"spikes","kind":"zone","d":0.34,"anim":"idle","animT":1,"tels":[]},{"ref":"spikes","kind":"zone","d":1.34,"anim":"idle","animT":1,"tels":[]},{"ref":"simoom","kind":"boss","d":3,"anim":"attack","animT":67,"tels":[]},{"ref":"spikes","kind":"zone","d":3.33,"anim":"idle","animT":1,"tels":[]}]}
+{"wall":313186,"kind":"event","tick":17595,"t":"boss","ref":"simoom","state":"phase","phase":2,"bark":"I call the lightning down. Watch the marked spots and keep moving!"}
+{"wall":314588,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":316283,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":316283,"kind":"beat","beat":"boss_phase","note":"simoom phase 2: I call the lightning down. Watch the marked spots and keep moving!","shot":"040-boss_phase.png","tick":17629,"sim":293.8,"mode":"playing","area":"signal_tower_dunes","pos":[189.2,21],"hp":"23/125","fps":25.9,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":189.48881811406972,"y":15.434389980335418,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":317039,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":17800}
+{"wall":317542,"kind":"event","tick":17715,"t":"tell","id":31,"pattern":"summon","x":199.7146178815319,"y":13.55}
+{"wall":317542,"kind":"event","tick":17715,"t":"tell","id":31,"pattern":"summon","x":193.41461788153188,"y":15.55}
+{"wall":317542,"kind":"summon","tick":17781,"t":"attack","id":31,"weapon":"simoom","x":190.41461788153188,"y":15.929734512051585,"dir":0,"combo":0}
+{"wall":317542,"kind":"event","tick":17841,"t":"tell","id":31,"pattern":"rain","x":193.635890652557,"y":7.2}
+{"wall":317542,"kind":"event","tick":17841,"t":"tell","id":31,"pattern":"rain","x":208.822058866499,"y":7.2}
+{"wall":317542,"kind":"event","tick":17841,"t":"tell","id":31,"pattern":"rain","x":190.31079477700405,"y":7.2}
+{"wall":318304,"kind":"event","tick":17866,"t":"tell","id":201,"pattern":"orbit_shot","x":198.10111874500564,"y":15.719941488693253}
+{"wall":318304,"kind":"event","tick":17893,"t":"tell","id":200,"pattern":"orbit_shot","x":196.67242134276634,"y":20.317540875537233}
+{"wall":318344,"kind":"evade","foe":"simoom","shape":"rect","at":[190.34,19],"to":{"x":1,"y":-6.123233995736766e-17},"tick":17897}
+{"wall":318996,"kind":"event","tick":17898,"t":"shoot","id":202,"variant":"simoom","x":193.635890652557,"y":7.4,"dir":1.5707963267948966}
+{"wall":318996,"kind":"event","tick":17898,"t":"shoot","id":203,"variant":"simoom","x":208.822058866499,"y":7.4,"dir":1.5707963267948966}
+{"wall":318996,"kind":"event","tick":17898,"t":"shoot","id":204,"variant":"simoom","x":190.31079477700405,"y":7.4,"dir":1.5707963267948966}
+{"wall":318996,"kind":"event","tick":17900,"t":"shoot","id":205,"variant":"storm_wisp","x":197.7968711238729,"y":15.785017486936335,"dir":2.8265198351453478}
+{"wall":318996,"kind":"event","tick":17902,"t":"player_hurt","dmg":6,"x":190.4792768959434,"y":17.95625,"src":31,"hpAfter":17,"bossHp":"92/164","near":[{"ref":"simoom","kind":"boss","d":1.1,"anim":"cast","animT":58,"tels":["rect","rect","rect"]}]}
+{"wall":318997,"kind":"event","tick":17930,"t":"shoot","id":206,"variant":"storm_wisp","x":196.38104730706928,"y":20.23072425535496,"dir":-2.715394030823403}
+{"wall":320778,"kind":"event","tick":17993,"t":"tell","id":201,"pattern":"orbit_shot","x":194.37164923741364,"y":20.613619168305014}
+{"wall":320778,"kind":"event","tick":18024,"t":"shoot","id":207,"variant":"storm_wisp","x":194.055205134669,"y":20.582399804281124,"dir":-2.9923758970757097}
+{"wall":320778,"kind":"event","tick":18029,"t":"tell","id":200,"pattern":"orbit_shot","x":196.40453726651054,"y":17.468300245472356}
+{"wall":320815,"kind":"trip","from":{"x":3.5,"y":28},"to":{"x":204.5,"y":18.7},"label":"Simoom","routeTiles":201,"how":"on foot","sim":234.6,"rodeSec":0,"footSec":208.2,"crashes":0,"skids":0,"condition":"","reached":false,"tick":18045}
+{"wall":321518,"kind":"event","tick":18054,"t":"tell","id":31,"pattern":"slam","x":188.01001537324134,"y":20.2}
+{"wall":321518,"kind":"event","tick":18054,"t":"tell","id":31,"pattern":"slam","x":188.01001537324134,"y":20.6}
+{"wall":321518,"kind":"event","tick":18054,"t":"tell","id":31,"pattern":"slam","x":188.01001537324134,"y":20.6}
+{"wall":321518,"kind":"event","tick":18060,"t":"shoot","id":208,"variant":"storm_wisp","x":196.08949317189882,"y":17.505115919897467,"dir":2.965369239459598}
+{"wall":322736,"kind":"event","tick":18108,"t":"tell","id":201,"pattern":"orbit_shot","x":192.5249115129297,"y":17.387117134525536}
+{"wall":322736,"kind":"event","tick":18120,"t":"player_hurt","dmg":6,"x":188.96962962962962,"y":20.25,"src":31,"hpAfter":11,"bossHp":"80/164","near":[{"ref":"shockwave","kind":"projectile","d":0.56,"anim":"idle","animT":0,"tels":[]},{"ref":"shockwave","kind":"projectile","d":1.36,"anim":"idle","animT":0,"tels":[]},{"ref":"simoom","kind":"boss","d":3.53,"anim":"attack","animT":0,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":4.83,"anim":"tell","animT":12,"tels":["line"]}]}
+{"wall":322736,"kind":"event","tick":18120,"t":"shoot","id":209,"variant":"shockwave","x":187.61001537324134,"y":20.65,"dir":3.141592653589793}
+{"wall":322736,"kind":"event","tick":18120,"t":"shoot","id":210,"variant":"shockwave","x":188.41001537324135,"y":20.65,"dir":0}
+{"wall":322736,"kind":"event","tick":18145,"t":"shoot","id":211,"variant":"storm_wisp","x":192.27339906810292,"y":17.516951001977716,"dir":2.4750701360577247}
+{"wall":322736,"kind":"event","tick":18150,"t":"tell","id":200,"pattern":"orbit_shot","x":189.98987776303483,"y":14.992088313177335}
+{"wall":323829,"kind":"event","tick":18181,"t":"shoot","id":212,"variant":"storm_wisp","x":189.94204086026974,"y":15.199728582863484,"dir":1.7208491083503659}
+{"wall":323829,"kind":"event","tick":18186,"t":"tell","id":31,"pattern":"summon","x":192.5,"y":15.55}
+{"wall":323829,"kind":"event","tick":18186,"t":"tell","id":31,"pattern":"summon","x":194.3,"y":17.55}
+{"wall":323829,"kind":"event","tick":18205,"t":"player_hurt","dmg":6,"x":185.75719576719592,"y":18.25,"src":31,"hpAfter":5,"bossHp":"80/164","near":[{"ref":"simoom","kind":"boss","d":1.3,"anim":"cast","animT":19,"tels":["circle","circle"]},{"ref":"storm_wisp","kind":"projectile","d":3.68,"anim":"idle","animT":24,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.08,"anim":"move","animT":40,"tels":[]},{"ref":"storm_wisp","kind":"enemy","d":5.51,"anim":"move","animT":4,"tels":[]}]}
+{"wall":325023,"kind":"event","tick":18235,"t":"tell","id":201,"pattern":"orbit_shot","x":187.1445776426373,"y":14.080396540917826}
+{"wall":325023,"kind":"summon","tick":18258,"t":"attack","id":31,"weapon":"simoom","x":186.8,"y":15.885594266835717,"dir":0,"combo":0}
+{"wall":325023,"kind":"event","tick":18266,"t":"shoot","id":215,"variant":"storm_wisp","x":187.18458453014608,"y":14.288748887157002,"dir":1.4454468019836626}
+{"wall":325023,"kind":"event","tick":18271,"t":"tell","id":200,"pattern":"orbit_shot","x":185.5768741879077,"y":16.328836345117793}
+{"wall":325780,"kind":"event","tick":18302,"t":"shoot","id":216,"variant":"storm_wisp","x":185.8958030909397,"y":16.34600396064862,"dir":0.08184188365730502}
+{"wall":325780,"kind":"event","tick":18318,"t":"tell","id":31,"pattern":"slam","x":186.8,"y":20.2}
+{"wall":325780,"kind":"event","tick":18318,"t":"tell","id":31,"pattern":"slam","x":186.8,"y":20.6}
+{"wall":325780,"kind":"event","tick":18318,"t":"tell","id":31,"pattern":"slam","x":186.8,"y":20.6}
+{"wall":326783,"kind":"event","tick":18345,"t":"tell","id":213,"pattern":"orbit_shot","x":188.2276474354685,"y":14.851758411950739}
+{"wall":326783,"kind":"event","tick":18350,"t":"tell","id":201,"pattern":"orbit_shot","x":186.95671948016252,"y":15.151122542355607}
+{"wall":326783,"kind":"event","tick":18353,"t":"tell","id":214,"pattern":"orbit_shot","x":189.06912778414866,"y":15.468627975942926}
+{"wall":326783,"kind":"event","tick":18376,"t":"shoot","id":217,"variant":"storm_wisp","x":188.15293892946215,"y":15.055955151527,"dir":1.8064350251315089}
+{"wall":326783,"kind":"event","tick":18381,"t":"shoot","id":218,"variant":"storm_wisp","x":186.9966632964829,"y":15.359480100039269,"dir":1.4456454556122749}
+{"wall":326783,"kind":"event","tick":18384,"t":"player_hurt","dmg":6,"x":189.27439153439147,"y":20.25,"src":31,"hpAfter":0,"bossHp":"80/164","near":[{"ref":"shockwave","kind":"projectile","d":2.07,"anim":"idle","animT":0,"tels":[]},{"ref":"shockwave","kind":"projectile","d":2.87,"anim":"idle","animT":0,"tels":[]},{"ref":"simoom","kind":"boss","d":4.47,"anim":"attack","animT":0,"tels":[]},{"ref":"storm_wisp","kind":"projectile","d":4.84,"anim":"idle","animT":8,"tels":[]}]}
+{"wall":326783,"kind":"player","tick":18384,"t":"death","id":1,"ref":"player","x":189.27439153439147,"y":20.25}
+{"wall":326783,"kind":"event","tick":18384,"t":"shoot","id":219,"variant":"shockwave","x":186.4,"y":20.65,"dir":3.141592653589793}
+{"wall":326783,"kind":"event","tick":18384,"t":"shoot","id":220,"variant":"shockwave","x":187.20000000000002,"y":20.65,"dir":0}
+{"wall":326783,"kind":"event","tick":18384,"t":"shoot","id":221,"variant":"storm_wisp","x":188.99918738545475,"y":15.673550737254551,"dir":1.7911387148560936}
+{"wall":328460,"kind":"beat","beat":"death","note":"Simoom's storm threw you off the Storm Steps. Dash when it charges and jump its spikes, then climb back up.","shot":"041-death.png","tick":18405,"sim":306.8,"mode":"dead","area":"signal_tower_dunes","pos":[189.3,21],"hp":"0/125","fps":29.3,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":186.8,"y":14.94146455183714,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":330687,"kind":"event","tick":18535,"t":"object","id":29,"ref":"signal_tower_dunes_door_o4","type":"door","state":"open","x":184.5,"y":19.5}
+{"wall":330688,"kind":"event","tick":18535,"t":"respawn","x":51.5,"y":27}
+{"wall":330716,"kind":"trip","from":{"x":192.1,"y":18.2},"to":{"x":188.3,"y":15.4},"label":"Simoom","routeTiles":5,"how":"on foot","sim":9.6,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":18618}
+{"wall":332436,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18695}
+{"wall":336417,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":18927}
+{"wall":337607,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"042-periodic.png","tick":18927,"sim":315.4,"mode":"playing","area":"signal_tower_dunes","pos":[69.7,19],"hp":"125/125","fps":30.5,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.5,"y":18.66,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":363787,"kind":"event","tick":20578,"t":"boss","ref":"simoom","state":"intro","phase":1,"bark":"You brought a saber to a storm? I scattered your caravan, and I will scatter you!"}
+{"wall":363787,"kind":"event","tick":20578,"t":"banner","text":"Simoom","sub":"The Storm at the Tower"}
+{"wall":364509,"kind":"event","tick":20596,"t":"object","id":29,"ref":"signal_tower_dunes_door_o4","type":"door","state":"close","x":184.5,"y":19.5}
+{"wall":366575,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":20744}
+{"wall":367492,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":368907,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":368907,"kind":"beat","beat":"periodic","note":"Defeat Simoom in the Signal Tower Dunes.","shot":"043-periodic.png","tick":20744,"sim":345.7,"mode":"playing","area":"signal_tower_dunes","pos":[202.5,21],"hp":"119/125","fps":33.5,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":204.36085431962866,"y":17.785953907422503,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":368966,"kind":"event","tick":20711,"t":"tell","id":31,"pattern":"charge","x":204.36085431962866,"y":17.785953907422503}
+{"wall":368966,"kind":"event","tick":20726,"t":"player_hurt","dmg":6,"x":202.70492063491955,"y":20.25,"src":31,"hpAfter":119,"bossHp":"152/164","near":[{"ref":"simoom","kind":"boss","d":1.87,"anim":"tell","animT":12,"tels":["line"]}]}
+{"wall":368966,"kind":"event","tick":20792,"t":"player_hurt","dmg":4,"x":202.45492063491955,"y":20.25,"src":31,"hpAfter":115,"bossHp":"152/164","near":[{"ref":"simoom","kind":"boss","d":1.65,"anim":"dash","animT":18,"tels":[]}]}
+{"wall":369006,"kind":"trip","from":{"x":51.5,"y":27},"to":{"x":204.5,"y":18.7},"label":"Simoom","routeTiles":153,"how":"on foot","sim":37.9,"rodeSec":0,"footSec":34.3,"crashes":0,"skids":0,"condition":"","reached":true,"tick":20890}
+{"wall":369689,"kind":"trip","from":{"x":202.7,"y":21},"to":{"x":188.8,"y":17.8},"label":"Simoom","routeTiles":14,"how":"on foot","sim":0.7,"rodeSec":0,"footSec":0,"crashes":0,"skids":0,"condition":"","reached":false,"tick":20932}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":183,"y":20.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":187,"y":20.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":191,"y":18.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":195,"y":16.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":199,"y":16.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":203,"y":18.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":207,"y":20.5}
+{"wall":370381,"kind":"event","tick":20939,"t":"tell","id":31,"pattern":"spikes","x":211,"y":20.5}
+{"wall":371072,"kind":"spikes","tick":21010,"t":"attack","id":31,"weapon":"simoom","x":190.4822509685765,"y":19.91948409080849,"dir":0,"combo":0}
+{"wall":371072,"kind":"event","tick":21011,"t":"player_hurt","dmg":4,"x":188.89708994708957,"y":20.25,"src":31,"hpAfter":111,"bossHp":"128/164","near":[{"ref":"spikes","kind":"zone","d":0.4,"anim":"idle","animT":1,"tels":[]},{"ref":"spikes","kind":"zone","d":1.4,"anim":"idle","animT":1,"tels":[]},{"ref":"simoom","kind":"boss","d":1.92,"anim":"attack","animT":67,"tels":[]},{"ref":"spikes","kind":"zone","d":3.28,"anim":"idle","animT":1,"tels":[]}]}
+{"wall":372595,"kind":"event","tick":21072,"t":"boss","ref":"simoom","state":"phase","phase":2,"bark":"I call the lightning down. Watch the marked spots and keep moving!"}
+{"wall":373917,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":374995,"kind":"resize-unsettled","to":"640x360","frames":12}
+{"wall":374995,"kind":"beat","beat":"boss_phase","note":"simoom phase 2: I call the lightning down. Watch the marked spots and keep moving!","shot":"044-boss_phase.png","tick":21108,"sim":351.8,"mode":"playing","area":"signal_tower_dunes","pos":[190.5,21],"hp":"111/125","fps":33.4,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":189.92615921055645,"y":17.645494219110173,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":375731,"kind":"event","tick":21192,"t":"tell","id":31,"pattern":"slam","x":188.88562012732854,"y":20.2}
+{"wall":375731,"kind":"event","tick":21192,"t":"tell","id":31,"pattern":"slam","x":188.88562012732854,"y":20.6}
+{"wall":375731,"kind":"event","tick":21192,"t":"tell","id":31,"pattern":"slam","x":188.88562012732854,"y":20.6}
+{"wall":375731,"kind":"event","tick":21261,"t":"player_hurt","dmg":6,"x":187.56388007054647,"y":20.25,"src":31,"hpAfter":105,"bossHp":"92/164","near":[{"ref":"shockwave","kind":"projectile","d":0.92,"anim":"idle","animT":0,"tels":[]},{"ref":"shockwave","kind":"projectile","d":1.72,"anim":"idle","animT":0,"tels":[]},{"ref":"simoom","kind":"boss","d":1.76,"anim":"attack","animT":0,"tels":[]}]}
+{"wall":375731,"kind":"event","tick":21261,"t":"shoot","id":238,"variant":"shockwave","x":188.48562012732853,"y":20.65,"dir":3.141592653589793}
+{"wall":375731,"kind":"event","tick":21261,"t":"shoot","id":239,"variant":"shockwave","x":189.28562012732854,"y":20.65,"dir":0}
+{"wall":377100,"kind":"event","tick":21333,"t":"tell","id":31,"pattern":"rain","x":190.19641975308602,"y":7.2}
+{"wall":377100,"kind":"event","tick":21333,"t":"tell","id":31,"pattern":"rain","x":203.54082119185477,"y":7.2}
+{"wall":377100,"kind":"event","tick":21333,"t":"tell","id":31,"pattern":"rain","x":195.35497225658037,"y":7.2}
+{"wall":377786,"kind":"event","tick":21390,"t":"shoot","id":240,"variant":"simoom","x":190.19641975308602,"y":7.4,"dir":1.5707963267948966}
+{"wall":377786,"kind":"event","tick":21390,"t":"shoot","id":241,"variant":"simoom","x":203.54082119185477,"y":7.4,"dir":1.5707963267948966}
+{"wall":377786,"kind":"event","tick":21390,"t":"shoot","id":242,"variant":"simoom","x":195.35497225658037,"y":7.4,"dir":1.5707963267948966}
+{"wall":378470,"kind":"event","tick":21406,"t":"boss","ref":"simoom","state":"phase","phase":3,"bark":"Enough! My whirl dashes three times. Dodge on each tell, strike between!"}
+{"wall":379727,"kind":"resize-unsettled","to":"1280x720","frames":12}
+{"wall":380640,"kind":"beat","beat":"boss_phase","note":"simoom phase 3: Enough! My whirl dashes three times. Dodge on each tell, strike between!","shot":"045-boss_phase.png","tick":21439,"sim":357.3,"mode":"playing","area":"signal_tower_dunes","pos":[190.4,21],"hp":"105/125","fps":30.5,"renderer":"2d","guide":{"text":"Defeat Simoom in the Signal Tower Dunes.","how":"","why":"","target":{"area":"signal_tower_dunes","x":189.20071385489894,"y":17.665140105122315,"label":"Simoom","entity":31}},"stage":"light_the_signal_tower#1 0/1"}
+{"wall":381307,"kind":"event","tick":21526,"t":"tell","id":31,"pattern":"spiral","x":187.63227627707786,"y":17.64782667482604}
+{"wall":381307,"kind":"event","tick":21526,"t":"tell","id":31,"pattern":"spiral","x":187.63227627707786,"y":17.64782667482604}
+{"wall":381307,"kind":"event","tick":21575,"t":"shoot","id":243,"variant":"simoom","x":188.4393470283756,"y":16.455250973916574,"dir":5.307337112594621}
+{"wall":381307,"kind":"event","tick":21575,"t":"shoot","id":244,"variant":"simoom","x":186.82520552578012,"y":18.840402375735504,"dir":8.448929766184413}
+{"wall":381307,"kind":"event","tick":21584,"t":"shoot","id":245,"variant":"simoom","x":188.23250234146414,"y":16.338884861134016,"dir":5.142337112594621}
+{"wall":381307,"kind":"event","tick":21584,"t":"shoot","id":246,"variant":"simoom","x":187.0320502126916,"y":18.956768488518062,"dir":8.283929766184414}
+{"wall":382003,"kind":"event","tick":21594,"t":"shoot","id":247,"variant":"simoom","x":187.9838127987987,"y":16.25139476674874,"dir":4.9590037792612875}
+{"wall":382003,"kind":"event","tick":21594,"t":"shoot","id":248,"variant":"simoom","x":187.28073975535702,"y":19.04425858290334,"dir":8.10059643285108}
+{"wall":382003,"kind":"event","tick":21601,"t":"player_hurt","dmg":6,"x":187.35493827160465,"y":20.25,"src":31,"hpAfter":99,"bossHp":"20/164","near":[{"ref":"simoom","kind":"boss","d":1.05,"anim":"cast","animT":69,"tels":[]},{"ref":"simoom","kind":"projectile","d":1.15,"anim":"idle","animT":14,"tels":[]},{"ref":"simoom","kind":"projectile","d":1.59,"anim":"idle","animT":23,"tels":[]},{"ref":"simoom","kind":"projectile","d":4.88,"anim":"idle","animT":4,"tels":[]}]}
+{"wall":382003,"kind":"event","tick":21612,"t":"shoot","id":249,"variant":"simoom","x":187.74967115870675,"y":16.21261991558633,"dir":4.794003779261288}
+{"wall":382003,"kind":"event","tick":21612,"t":"shoot","id":250,"variant":"simoom","x":187.51488139544898,"y":19.083033434065747,"dir":7.9355964328510815}
+{"wall":382003,"kind":"event","tick":21622,"t":"shoot","id":251,"variant":"simoom","x":187.48605404412876,"y":16.215269849219677,"dir":4.610670445927954}
+{"wall":382003,"kind":"event","tick":21622,"t":"shoot","id":252,"variant":"simoom","x":187.77849851002696,"y":19.0803835004324,"dir":7.752263099517747}
+{"wall":382589,"kind":"event","tick":21632,"t":"shoot","id":253,"variant":"simoom","x":187.2273378709953,"y":16.26593489640078,"dir":4.42733711259462}
+{"wall":382589,"kind":"event","tick":21632,"t":"shoot","id":254,"variant":"simoom","x":188.0372146831604,"y":19.0297184532513,"dir":7.5689297661844135}
+{"wall":382589,"kind":"event","tick":21644,"t":"shoot","id":255,"variant":"simoom","x":187.00585865475043,"y":16.351215336591785,"dir":4.26233711259462}
+{"wall":382589,"kind":"event","tick":21644,"t":"shoot","id":256,"variant":"simoom","x":188.2586938994053,"y":18.944438013060292,"dir":7.4039297661844135}
+{"wall":382589,"kind":"event","tick":21654,"t":"shoot","id":257,"variant":"simoom","x":186.77997381082966,"y":16.48714562215601,"dir":4.079003779261287}
+{"wall":382589,"kind":"event","tick":21654,"t":"shoot","id":258,"variant":"simoom","x":188.48457874332607,"y":18.808507727496067,"dir":7.22059643285108}
+{"wall":382589,"kind":"event","tick":21663,"t":"shoot","id":259,"variant":"simoom","x":186.60090491162612,"y":16.642902246559803,"dir":3.9140037792612876}
+{"wall":382589,"kind":"event","tick":21663,"t":"shoot","id":260,"variant":"simoom","x":188.6636476425296,"y":18.652751103092275,"dir":7.055596432851081}
+{"wall":383145,"kind":"event","tick":21673,"t":"shoot","id":261,"variant":"simoom","x":186.43498337232015,"y":16.84777061415475,"dir":3.730670445927955}
+{"wall":383145,"kind":"event","tick":21673,"t":"shoot","id":262,"variant":"simoom","x":188.82956918183558,"y":18.447882735497327,"dir":6.872263099517748}
+{"wall":383145,"kind":"event","tick":21674,"t":"hit","target":31,"source":1,"dmg":12,"x":187.63227627707786,"y":17.64782667482604,"crit":false,"element":"none","killed":true}
+{"wall":383145,"kind":"boss","tick":21674,"t":"death","id":31,"ref":"simoom","x":187.63227627707786,"y":17.64782667482604}
+{"wall":383145,"kind":"event","tick":21674,"t":"boss","ref":"simoom","state":"defeated","phase":3,"bark":"The wind drops. The Signal Tower stands clear, and your caravan can see its light."}
+{"wall":383145,"kind":"event","tick":21674,"t":"quest","quest":"light_the_signal_tower","state":"done","text":"Defeat Simoom"}
+{"wall":383145,"kind":"event","tick":21674,"t":"end","result":"won","text":"You defeated Simoom. You won!"}
+{"wall":384623,"kind":"beat","beat":"boss_defeated","note":"simoom phase 3: The wind drops. The Signal Tower stands clear, and your caravan can see its light.","shot":"046-boss_defeated.png","tick":21699,"sim":361.6,"mode":"won","area":"signal_tower_dunes","pos":[187.1,21],"hp":"99/125","fps":20.8,"renderer":"2d","guide":null,"stage":""}
+{"wall":385960,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":21771}
+{"wall":386118,"kind":"beat","beat":"quest_done","note":"light_the_signal_tower: Defeat Simoom","shot":"047-quest_done.png","tick":21771,"sim":362.9,"mode":"won","area":"signal_tower_dunes","pos":[187.1,21],"hp":"99/125","fps":27.1,"renderer":"2d","guide":null,"stage":""}
+{"wall":387671,"kind":"ending","result":"won","endText":"You defeated Simoom. You won!","title":"","card":"VICTORY | Sunward Dunes | You defeated Simoom. You won! | 5:33 | TIME | 18 | DEFEATED | 846 | DAMAGE DEALT | 2 | KNOCKED DOWN | 353 | DAMAGE TAKEN | 13 | ITEMS | Play again","tick":21674,"sim":361.2,"modeAtShot":"won"}
+{"wall":388857,"kind":"beat","beat":"ending_won","note":"VICTORY | Sunward Dunes | You defeated Simoom. You won! | 5:33 | TIME | 18 | DEFEATED | 846 | DAMAGE DEALT | 2 | KNOCKED DOWN | 353 | DAMAGE TAKEN | 13 | ITEMS | Play again","shot":"048-ending_won.png","tick":21943,"sim":365.7,"mode":"won","area":"signal_tower_dunes","pos":[187.1,21],"hp":"99/125","fps":28,"renderer":"2d","guide":null,"stage":""}

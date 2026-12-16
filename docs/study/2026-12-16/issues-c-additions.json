@@ -103,5 +103,47 @@
    "kitchen-titans-12"
   ],
   "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, \"quick\": about five to eight minutes; doc `docs/study/2026-12-16/kitchen-titans.md`): the bots finish in 1:46 to 3:16 (`botplay.md`, six wins of nine), after the ladder cut two of four places and one of three bosses; the build's human report says \"about 6 minutes\" for its practised profile. The script never finished (stuck at the first boss for 44 minutes)."
+ },
+ {
+  "number": 48,
+  "seen_add": [
+   "oasis-keepers-48"
+  ],
+  "comment": "Seen again in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`, job `624kdyrfa2dcy72v`, written by SubQ Savant; doc `docs/study/2026-12-16/oasis-keepers.md`, each of the twelve lines checked against the bundle). Ten are true as written; line 9 says Simoom was made easier because \"its attacks are softer\" and not that its health is x0.4 (`balance simoom.hp 0.4`, verify `human.balanced`). Not listed: the kind of game (a survival open world was asked for and a side-view platformer was made, c-ok-01); the survival systems the prompt asked for (crafting, tools, building, hunger, water, day and night), never planned (`plan.systems: []`) and so never reported as cut; Red Clay and Smooth Stone left in the game with nothing that reads them (verify `item.no_use`) after the well and wall steps went. Line 11, the only one that admits the well, the wall and lighting the tower are gone, is behind \"And 7 more changes like these\" on the done page (`data/oasis-keepers/web/07-done.webp`)."
+ },
+ {
+  "number": 50,
+  "seen_add": [
+   "oasis-keepers-50"
+  ],
+  "comment": "Seen again in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`), after the ladder cut two places, a quest chain and five steps: Rafa's first line \"Use the Old Well in this oasis; bring Palm Wood from the palms to pay for the digging.\" (the well step is cut; the well cannot be used); tagline and synopsis \"Gather wood, clay and stone to grow your oasis, then dare the dunes and light the Signal Tower\" (clay and stone are read by nothing, the oasis never grows, the tower is never lit: the altar step is cut); Melon \"Tub the camel will follow one anywhere\" (Tub is cut); Sun Shard \"Collect all 5 Sun Shards to earn an extra heart from Tilla\" (the quest is cut, two shards still lie in chests); Tilla's choice \"Plant date palms\" toasts \"Date palms planted. They shield you from the storm in the dunes.\" and does nothing. ![Rafa](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-03-rafa-old-well.webp)"
+ },
+ {
+  "number": 134,
+  "seen_add": [
+   "oasis-keepers-02"
+  ],
+  "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`, Savant, relaxed; doc `docs/study/2026-12-16/oasis-keepers.md`, data `live/log.jsonl` and `live/fights.md`): a Mudback Brute's body knocked the player down in the waves room at 212.2 s, before Simoom was met, and the card read the model's lose text: \"Simoom's storm threw you off the Storm Steps. Dash when it charges and jump its spikes, then climb back up.\" There are no Storm Steps in that room. Cause (read in code): `loseTextFits` in `packages/sim/src/guide/death.ts` returns true for any fall in the region of the boss the lose text names, whatever the killer; the final boss's region here holds the platforming, the waves and the boss. Expected: \"A Mudback Brute knocked you down in Signal Tower Dunes. Keep out of its reach ...\"; the lose text only for a fall to that boss (or in its arena). ![card](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-06-brute-death-simoom-card.webp)"
+ },
+ {
+  "number": 185,
+  "seen_add": [
+   "oasis-keepers-185"
+  ],
+  "comment": "Round C, Sunward Dunes (`oasis-keepers`, job `624kdyrfa2dcy72v`, written by SubQ Savant; doc `docs/study/2026-12-16/oasis-keepers.md`): never asked again, the same way as Ladle and Lid. `state.json` `shots: {asked: 0, uploaded: 0}`, no `needs_shots` in `data/oasis-keepers/timeline.jsonl`, Packaging 20 ms. The build began at the approval (02:48:59 UTC); the ladder's model round \"Reworking what the playtest found\" ran 02:58:45 to 03:02:00 and \"Keeping the main path only\" to 03:02:11, 792 s after the approval, past the Savant run's deadline of about 780 s, so `visualCheck` had under 25 s and skipped \"behind schedule\" (inferred from the timeline and the code; `visual.skipped` is not stored on a done job). Two Savant games of two in round C shipped without the final look and without a word."
+ },
+ {
+  "number": 57,
+  "seen_add": [
+   "oasis-keepers-57"
+  ],
+  "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`): Rafa, written as \"Old well-digger, grey stubble, faded blue head wrap, rope belt, clay-caked hands, leaning on a wooden shovel\", is drawn as a mole in a miner's helmet and overalls (`npc_mole_digger`, text relevance 3.6, not flagged); the picker's alternatives in `assets.json` included `chr_fb_prospector` and `chr_desert_nomad`. ![Rafa](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-03-rafa-old-well.webp)"
+ },
+ {
+  "number": 61,
+  "seen_add": [
+   "oasis-keepers-61"
+  ],
+  "comment": "Seen in round C, Sunward Dunes (`oasis-keepers`, game `spimq53fjhxww3kh`; doc `docs/study/2026-12-16/oasis-keepers.md`): the game's one generated sprite went to the Mudback Brute, a minor enemy of the last stage (`job.json` `visuals.base.made`), while the only boss, Simoom, \"the living dust devil\", is the library's Letter Swarm (`bos_letter_swarm`, a heap of envelopes and scrolls with one eye; text relevance 5.2, not flagged; alternatives living flame, mist serpent, owl king). The library has a Dust Devil enemy sprite (`enm_dust_devil`), used here for the Storm Wisp. ![Simoom](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-16/img/oasis-keepers-07-simoom-letter-swarm.webp)"
  }
 ]
