@@ -20,7 +20,7 @@ import { refreshText, notReported } from "../text/stale";
 import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
-import { namedRenames, type NameChange } from "./changes-lost";
+import { balanceLines, namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { leakingDoorOf, leakingDoorsToOpen, openLeakingDoorsFix, openRegionsFix } from "./locks";
 import { CODES, finaleRegion, winDisagrees, type IssueCode } from "@gen/verify";
@@ -1162,6 +1162,8 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   for (const line of loopLines(run.prompt, authored, v.spec)) if (!changes.includes(line)) changes.push(line);
   // Cuts the creator's list of changes cannot read off the spec (an ending left out, islands made land) are said as written.
   for (const line of [...ladder.cut, ...degraded]) if (TOLD.test(line) && !changes.includes(line)) changes.push(line);
+  // What the playtests then did to how hard enemies and bosses hit and how long they last (#48): the spec does not show it.
+  for (const line of balanceLines(v.spec, report.balance)) if (!changes.includes(line)) changes.push(line);
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests);
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));

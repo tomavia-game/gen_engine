@@ -7,7 +7,7 @@ import styles from "../../../../components/evals/evals.module.css";
 import { ALL_SUITE_IDS, loadEvals, loadRun, suiteInfo } from "../../../../lib/evals/data";
 import { bestPerColumn, latestRuns, reportedMetrics, unrankedRuns } from "../../../../lib/evals/rank";
 import { FLAG_LABELS, TALLY_LABELS } from "../../../../lib/evals/labels";
-import { blockEntries, chartPicks, commonItemLabels, coverageSentence, flagTables, hasItemScopes, hasScopes, humanize, itemCoverage, itemOrder, sampleGroups, scopeBlocks, singleSampleNote, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
+import { blockEntries, chartPicks, commonItemLabels, coverageSentence, flagTables, hasItemScopes, hasScopes, humanize, itemCoverage, itemOrder, judgeLines, sampleGroups, scopeBlocks, singleSampleNote, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
 import { COMMON_SCOPE } from "@gen/evals/common";
 
 type Props = { params: Promise<{ suite: string }> };
@@ -148,6 +148,11 @@ export default async function SuitePage({ params }: Props) {
                     block={b.scope}
                     caption={`${title}: results per model${b.scope ? `, ${scopeName(b.scope).toLowerCase()}` : ""}`}
                   />
+                  {judgeLines(b.metrics).length ? (
+                    <p className={styles.sectionNote} data-judged-by="">
+                      <strong>Not measured in code alone.</strong> {judgeLines(b.metrics).join(" ")}
+                    </p>
+                  ) : null}
                 </div>
               );
             })}
