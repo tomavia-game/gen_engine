@@ -40,6 +40,7 @@ import { parkOnLeave, parkedFate } from "./open/park";
 import { CameraRig } from "./open/rig";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
+import { orderBodies, setHudView } from "./open/flesh/labelFit";
 import { itemArt } from "../assets/placeholders";
 
 interface AreaScene {
@@ -564,6 +565,8 @@ export class Renderer3D implements Renderer {
     this.cam.trauma = Math.max(this.cam.trauma, this.fx.trauma);
     this.fx.trauma = 0;
     this.cam.update(dt, pp.x, pp.y, pe?.vx ?? 0, pe?.vy ?? 0, bounds, locked);
+    // #193: bodies draw after the world's signs, which write their depth (flesh/labelFit.ts BODY_GROUP_ORDER).
+    if (open) orderBodies(this.entities.group);
     if (open) {
       open.finish(state, dt);
       this.scene.background = open.fogObj.color;
@@ -678,6 +681,8 @@ export class Renderer3D implements Renderer {
     this.r.setPixelRatio(this.dpr);
     this.r.setSize(this.cssW, this.cssH, false);
     this.cam.resize(this.cssW, this.cssH);
+    // #193: world labels keep clear of the HUD's panels, sized from the play area in CSS px.
+    setHudView(this.cssW, this.cssH);
     if (this.cur) this.applyAtmosphere(this.cur.ctx);
     this.post.resize(Math.round(this.cssW * this.dpr), Math.round(this.cssH * this.dpr));
   }

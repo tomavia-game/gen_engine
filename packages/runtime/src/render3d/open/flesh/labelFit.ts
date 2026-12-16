@@ -245,7 +245,8 @@ export interface WorldLabel {
 }
 
 /**
- * The open-world HUD's corner panels as reserved rectangles for a screen of `aspect`.
+ * The open-world HUD's corner panels as reserved rectangles for a screen of `aspect` (the old rule,
+ * used only until the renderer knows its size in CSS pixels: `hudReservedPx` replaces it).
  *
  * The 3D layer does not know where the DOM HUD drew its panels (no channel for that exists in
  * ../../../contracts.ts), so these are fixed, conservative boxes matching ui/open/styles.ts:
@@ -264,6 +265,52 @@ export function hudReserved(aspect: number): NormRect[] {
     { x0: 0, y0: 1 - (0.9 + 22) * ey, x1: (1 + 16) * ex, y1: 1 },
     { x0: 1 - (4.2 + 21) * ex, y0: 0, x1: 1, y1: (0.9 + 12) * ey },
   ];
+}
+
+/**
+ * The HUD's em in CSS px on a play area of `w` x `h`: `clamp(12px, 2.25cqmin, 21px)` (ui/styles.ts,
+ * `.gx-ui`; the HUD's container is the play area, the canvas's size).
+ */
+export function hudEm(w: number, h: number): number {
+  return Math.max(12, Math.min(21, 0.0225 * Math.min(w, h)));
+}
+
+/**
+ * #193: the open-world HUD's corner panels as reserved rectangles (normalised 0..1) on a play area of
+ * `w` x `h` CSS px, from the HUD's own style values (ui/open/styles.ts, ui/styles.ts) rather than
+ * fractions of the height, so they hold on a short landscape phone and in a portrait window:
+ * - bottom left, the minimap cluster (`.gx-ow-cluster`): left `--gx-el` (1em), bottom `--gx-eb`
+ *   (0.9em), 16em wide (15em in a container under 521 px tall); its height is the minimap (10em,
+ *   8.4em short) plus the wanted panel with its tip, the place, route, clock and money chips and the
+ *   menu row, about 12em;
+ * - top right, the mission panel (`.gx-ow-panel`): right `--gx-er` + 3.2em, top `--gx-et` (0.9em),
+ *   `min(21em, 40cqw)` wide (`min(18em, 40cqw)` short), about 12em tall.
+ * The touch layout moves the cluster to the top left; the renderer does not know the input kind, so
+ * the keyboard layout is reserved (a point for stream D: a contract by which the HUD reports its panels).
+ */
+export function hudReservedPx(w: number, h: number): NormRect[] {
+  const W = Math.max(1, w), H = Math.max(1, h);
+  const em = hudEm(W, H);
+  const short = H <= 520;
+  const cw = (short ? 15 : 16) * em, ch = ((short ? 8.4 : 10) + 12) * em;
+  const pw = Math.min((short ? 18 : 21) * em, 0.4 * W), ph = 12 * em;
+  const c = (v: number) => Math.max(0, Math.min(1, v));
+  return [
+    { x0: 0, y0: c(1 - (0.9 * em + ch) / H), x1: c((em + cw) / W), y1: 1 },
+    { x0: c(1 - (4.2 * em + pw) / W), y0: 0, x1: 1, y1: c((0.9 * em + ph) / H) },
+  ];
+}
+
+/** The play area's size in CSS px, set by the renderer on resize (`setHudView`); 0 until then. */
+export const HUD_VIEW = { w: 0, h: 0 };
+export function setHudView(w: number, h: number): void {
+  HUD_VIEW.w = w;
+  HUD_VIEW.h = h;
+}
+
+/** The reserved corners for the current play area: from its CSS size once known, else from the aspect. */
+export function hudReservedNow(aspect: number): NormRect[] {
+  return HUD_VIEW.w > 0 && HUD_VIEW.h > 0 ? hudReservedPx(HUD_VIEW.w, HUD_VIEW.h) : hudReserved(aspect);
 }
 
 /** Dev switch (harness `signover=0`): off draws signs depth tested unless the fit moved them, as before #193. */
@@ -290,6 +337,43 @@ export interface SignDraw {
   over: boolean;
   /** Target opacity. */
   alpha: number;
+}
+
+/** Dev switch (harness `signbody=0`): off draws an over-the-world sign over bodies too, as before #193's third round. */
+export const SIGN_BODY = { on: true };
+
+/**
+ * #193: the draw order that keeps a sign drawn over the world behind the bodies nearer the camera.
+ * Signs go in three's opaque list (blended by hand, `transparent` off) at the world's group order,
+ * after the buildings; every body (the player, people, vehicles) sits in a group of a later order
+ * (`BODY_GROUP_ORDER`, three sorts opaque draws by group order first). A whole sign writes its own
+ * depth over the buildings it covers, so a body nearer than the sign is drawn over it and one
+ * further away is hidden behind it, as if the sign were tested against bodies only. A sign dimmed
+ * or fading (opacity under `SIGN_DEPTH_ALPHA`) writes no depth: what is behind it shows through.
+ */
+export const BODY_GROUP_ORDER = 1;
+export const SIGN_DEPTH_ALPHA = 0.95;
+
+/** A scene node as `orderBodies` sees it (three's Object3D has these fields). */
+export interface OrderNode {
+  isGroup?: boolean;
+  renderOrder: number;
+  children: readonly OrderNode[];
+}
+
+/**
+ * Put a body layer's group, and every group nested in it, at BODY_GROUP_ORDER: three restarts the
+ * group order at each nested group, so a vehicle's card batch or model inside the layer's group must
+ * be marked too. Call after the layer adds or rebuilds its children (cheap: groups only).
+ */
+export function orderBodies(root: OrderNode): void {
+  if (root.isGroup) root.renderOrder = BODY_GROUP_ORDER;
+  for (const c of root.children) if (c.isGroup || c.children.length) orderBodies(c);
+}
+
+/** Whether a sign writes depth this frame (pure): only a near-opaque one, and only with SIGN_BODY on. */
+export function signWritesDepth(alpha: number, on = SIGN_BODY.on): boolean {
+  return on && alpha >= SIGN_DEPTH_ALPHA;
 }
 
 /**
@@ -339,7 +423,7 @@ export function fitWorldLabels(cam: CamMats, labels: readonly WorldLabel[], rese
   if (!LABEL_FIT.on) return [];
   const aspect = aspectOf(cam);
   const boxes = labels.map((l) => projectLabel(cam, l.pos, l.sx, l.sy, l.cx, l.cy, aspect));
-  const res = reserved ?? (HUD_RESERVE.on ? hudReserved(aspect) : []);
+  const res = reserved ?? (HUD_RESERVE.on ? hudReservedNow(aspect) : []);
   const fits = fitLabels(boxes, { width: SCREEN_H * aspect, height: SCREEN_H, margin: LABEL_MARGIN, reserved: res });
   labels.forEach((l, i) => applyFit(l.sprite, fits[i]!, boxes[i]!, l.sx, l.sy));
   return fits;

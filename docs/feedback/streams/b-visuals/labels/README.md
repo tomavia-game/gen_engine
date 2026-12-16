@@ -74,3 +74,57 @@ removes it.
 Not covered: speech bubbles use the same code but are not in the shots (no talking person was put at
 the edge); overlap between layers (a sign and the beacon) is not resolved; the HUD boxes are fixed estimates,
 not the HUD's real layout (a point for stream D: a contract by which the HUD reports its panels).
+
+**#193 (third round, wave 4).** A later reader noted three gaps; all three are addressed, and the two
+original symptoms were checked again first.
+
+1. *Are the original symptoms gone?* `label-shots.mjs` run on the branch tip before this round's change
+   (`visuals-w4-minors` at the #252 commit): all six shots PASS: the four edge shots (target boxes
+   `12..206`, `770..948`, `12..204`, `756..948`, every visible sign inside the 960 px view) and the HUD
+   corner shot (box `12..311 x 122..215`, clear of both reserved corners, drawn over the world). In the
+   pictures the Quay Loft sign reads whole at both edges and in the corner case; nothing is cut by a
+   facade or by the screen edge. Both symptoms are gone. (Its search for a sign a building hides found
+   none in open_saltmarrow, as before.)
+2. *Signs drawn over the bodies.* A sign within reading distance is drawn with depth testing off so no
+   building cuts it, which also put it over the player, people and vehicles nearer the camera. Fix
+   (`labelFit.ts` `BODY_GROUP_ORDER`, `orderBodies`, `signWritesDepth`; `city.ts`; `Renderer3D.ts`,
+   `OpenWorld3D.ts`): signs move into three's opaque list, blended by hand, after the buildings; the
+   body layers (the entities' group, the vehicles' group, the passers-by's cards, and every group nested
+   in them) get a later group order, which three sorts first, so they draw after the signs; and a whole
+   sign (opacity at least 0.95) writes its depth. A body nearer than the sign is then drawn over it, one
+   further away stays hidden behind it: the sign is in effect depth tested against bodies only. A
+   dimmed or fading sign writes no depth. `signbody=0` in the harness restores the old order.
+   Known edge: a body that is behind a building but nearer than a sign drawn over that building shows
+   through inside the sign's box.
+3. *HUD corners follow the real play area.* `hudReservedPx(w, h)` takes the panel sizes from the HUD's
+   own style values in CSS px: the HUD em `clamp(12px, 2.25cqmin, 21px)`; the minimap cluster 1em in,
+   0.9em up, 16em wide (15em in a container under 521 px tall) and the minimap (10em, 8.4em short) plus
+   12em of panels and chips tall; the mission panel 4.2em from the right, `min(21em, 40cqw)` wide
+   (`min(18em, 40cqw)` short), 12.9em down. The renderer passes its canvas CSS size (`setHudView` in
+   `Renderer3D.resize`); `hudReserved(aspect)` stays only as the fallback before the first resize.
+   Unit tests at 844x390 (em 12 px: cluster 192 x 256 px, panel 266 x 155 px; the old fractions gave a
+   cluster 232 px tall there), 1280x720 (em 16.2 px) and a portrait 800x1200 (em 18 px: cluster 306 px
+   wide, where the old fractions reserved over 520 px, and the panel capped at 40% of the width). The
+   touch layout moves the cluster to the top left; the renderer does not know the input kind, so the
+   keyboard layout is reserved.
+4. *The dimmed state in a picture.* `sign-body-shots.mjs` looks in every stored open world with signs
+   (redline_canyon, dry_gulch, open_saltmarrow; the player 3, 6 and 9 tiles off each sign's door in
+   each direction, overhead) for a sign whose sightline a building blocks: found one in redline-canyon
+   (Diner Flat, all three sightlines blocked; none in dry-gulch or open_saltmarrow).
+
+`scripts/heavy.sh --browser node packages/runtime/scripts/sign-body-shots.mjs` (`sign-body.json`, PASS):
+
+- `before_chase_body_redline_canyon.webp` (`signbody=0`) / `after_chase_body_redline_canyon.webp`:
+  redline-canyon, chase camera tilted up the street at Dee's Garage, Remy 15 tiles out from the door,
+  the "FOR SALE: 400 / Garage Loft" sign 15.4 tiles from the camera behind his body (3.1 tiles from it).
+  Before, the sign is drawn across Remy's legs; after, Remy's legs cover the left part of the sign and
+  the rest of it shows beside him. Measured: the mean colour difference, round the covered point of
+  his body, against the same frame with the signs hidden: 19.7 before, 1.2 after.
+- `after_overhead_dimmed_redline_canyon.webp`: overhead over a tall tower in redline-canyon; the Diner
+  Flat sign stands whole but faint (opacity 0.4) over the tower's face that hides its door.
+
+`label-shots.mjs` was run again after the change, with the reserved corners now taken from the 960x540
+play area in CSS px (em 12.15 px; its red dashed boxes are `hudReservedNow`): all six PASS (`check.json`).
+The two right-edge signs now sit higher, under the smaller mission-panel box (`770..948 x 160..215`,
+`756..948 x 160..220`), and the corner case's sign sits just above the cluster's box (`12..311 x
+165..259`), whole and drawn over the world, as `after_overhead_hudcorner.webp` shows.
