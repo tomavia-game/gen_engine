@@ -48,6 +48,8 @@ export class JobHost implements PipelineHost {
   readonly cdnBase: string;
   private queue: Promise<unknown> = Promise.resolve();
   private stageStart = new Map<StageId, number>();
+  /** What a stage had already taken, in earlier invocations of the same job, when this one first ran it. */
+  private readonly stageEarlier = new Map<string, number>();
   private pipelineCost: JobCost = ZERO_COST;
   private intakeCost: JobCost;
 
@@ -169,7 +171,10 @@ export class JobHost implements PipelineHost {
         stage.status = u.status;
         if (u.note !== undefined) stage.note = u.note;
         const started = this.stageStart.get(u.stage);
-        if ((u.status === "done" || u.status === "failed") && started !== undefined) stage.ms = now - started;
+        // A stage an earlier invocation already worked on (the plan was written before the review, then the build
+        // passes through "brief" again in milliseconds) keeps that time: this invocation's share is added (#236).
+        if (u.status === "running" && !this.stageEarlier.has(u.stage)) this.stageEarlier.set(u.stage, stage.ms ?? 0);
+        if ((u.status === "done" || u.status === "failed") && started !== undefined) stage.ms = (this.stageEarlier.get(u.stage) ?? 0) + now - started;
       }
       job.pct = Math.max(job.pct, Math.min(100, Math.max(0, Math.round(u.pct))));
       if (u.reveal) job.reveal = { ...job.reveal, ...u.reveal };

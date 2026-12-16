@@ -5,6 +5,7 @@
  *   pnpm --filter @gen/server exec tsx scripts/republish.ts <game id>[,<game id>...]            # dry run
  *   pnpm --filter @gen/server exec tsx scripts/republish.ts <game id>[,<game id>...] --apply
  *   pnpm --filter @gen/server exec tsx scripts/republish.ts all                                 # check every published game; never publishes
+ *   ... <game id>[,<game id>...] --sim [--apply]                                                  # at the current simulation version (named games only)
  *   ... all --mark                                                                              # the check also records its verdict on each game
  *
  * The check prints one line per game: passes (as it is), passes with new numbers (balance or
@@ -24,6 +25,8 @@ const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 // --mark: a check also records its verdict on each game (shown to that game's creator only). Never with --apply.
 const mark = args.includes("--mark") && !apply;
+// --sim: bring each named game to the current simulation version (never with all).
+const sim = args.includes("--sim");
 const first = args.find((a) => !a.startsWith("--")) ?? "";
 const ids = first === "all" ? ("all" as const) : first.split(",").map((s) => s.trim()).filter(Boolean);
 if (ids !== "all" && (!ids.length || ids.some((id) => !/^[a-z0-9]{8,32}$/.test(id)))) {
@@ -34,12 +37,17 @@ if (ids === "all" && apply) {
   console.error("republish.ts all is a check only: name the games to republish them");
   process.exit(2);
 }
+if (ids === "all" && sim) {
+  console.error("republish.ts all --sim is refused: name the games to bring to the current simulation version");
+  process.exit(2);
+}
 const config = loadConfig(process.env);
-const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, { apply, env: process.env, mark });
+const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, { apply, env: process.env, mark, ...(sim ? { sim: "current" as const } : {}) });
 for (const r of rows) {
   const verdict = { unchanged: "passes", would_republish: "passes with new numbers", would_repair: "passes after a code repair", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
   const withConditions = r.conditions?.length && r.outcome !== "not_proved" && r.outcome !== "skipped";
   console.log(`::notice title=${verdict}${withConditions ? ", with known conditions" : ""}::${r.id} "${r.title}": ${r.note}${withConditions ? `; ${r.conditions!.join("; ")}` : ""}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
+  for (const n of r.simChanged ?? []) console.log(`  change: ${n}`);
   for (const n of r.repairs ?? []) console.log(`  repair: ${n}`);
   for (const n of r.notes) console.log(`  ${n}`);
 }

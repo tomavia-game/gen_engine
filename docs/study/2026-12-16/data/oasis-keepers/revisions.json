@@ -1,0 +1,34 @@
+{
+  "gameId": "spimq53fjhxww3kh",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Make sandstorms come more often and last longer.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797395136591,
+      "httpStatus": 200,
+      "jobId": "w6km3r6xxvb2b5jh",
+      "finishedAt": 1797395178703,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThis game has no setting for how often sandstorms come. This game has no setting for how long sandstorms last.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nChange a name or a line of dialogue.\nChange how a character or a place looks.",
+      "seconds": 42.1,
+      "outcome": "unsupported",
+      "cost": 0.0006,
+      "changes": [],
+      "suggestions": [
+        "Change a name or a line of dialogue.",
+        "Change how a character or a place looks."
+      ],
+      "error": "This game has no setting for how often sandstorms come. This game has no setting for how long sandstorms last. Your game is unchanged.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

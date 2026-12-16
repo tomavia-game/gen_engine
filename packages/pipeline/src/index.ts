@@ -35,6 +35,6 @@ export async function buildReference(bundle: GameBundle, env: Record<string, str
   return card.what.embedding ? card : withEmbedding(card, env);
 }
 export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, closest, REFERENCE_TUNING } from "./reference/index";
-export { rebalanceBundle, reverify, RebalanceError, BIAS_PREFIX, type ReverifyResult, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";
+export { rebalanceBundle, reverify, atCurrentSim, SIM_CHANGES, type ReverifyOptions, RebalanceError, BIAS_PREFIX, type ReverifyResult, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";
 export { verifyKeeping } from "./keep";
 export { mendDecidingChoices } from "./compile/deciding";

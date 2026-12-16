@@ -1,0 +1,34 @@
+{
+  "gameId": "8wt9e8n4v6ucvmqg",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add a fourth boss before the last one: the Frozen Fishmonger.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797394744946,
+      "httpStatus": 200,
+      "jobId": "japtq7r3gqm2zhv3",
+      "finishedAt": 1797395108702,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nTo make the new version playable we would have had to cut most of the game.\n\nYour game is unchanged. That edit was not counted: the new version was not published.\n\nYou could ask for one of these instead:\n\nAsk for a smaller version of the same change.\nAsk for a smaller change.",
+      "seconds": 363.8,
+      "outcome": "unproven",
+      "cost": 0.0114,
+      "changes": [],
+      "suggestions": [
+        "Ask for a smaller version of the same change.",
+        "Ask for a smaller change."
+      ],
+      "error": "To make the new version playable we would have had to cut most of the game. Your game is unchanged.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

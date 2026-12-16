@@ -145,6 +145,9 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
 
 /* -------------------------------------------------------------------- dead */
 
+/** Said on the down card of a game with one life, in place of "Try again". */
+export const PERMADEATH_DOWN = "You had one life. The run ends here.";
+
 export function DeadScreen({ active }: { active: boolean }): ReactElement {
   const { spec, state, send, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
@@ -164,9 +167,15 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label={title}>
       <h2 className="gx-dead-title gx-display">{title}</h2>
       {line ? <p className="gx-dead-sub">{line}</p> : null}
-      <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
-        <Icon name="restart" /> Try again
-      </button>
+      {/* Round C, #224: with one life there is nothing to try again from here (the sim ends the run and the end card
+          offers the restart), so the card offers no button that does nothing; it says what happens next. */}
+      {spec.lose.death === "permadeath" ? (
+        <p className="gx-dead-sub" data-gx-permadeath-down="">{PERMADEATH_DOWN}</p>
+      ) : (
+        <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
+          <Icon name="restart" /> Try again
+        </button>
+      )}
       {down ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>{down}</p> : null}
     </div>
   );

@@ -366,6 +366,22 @@ describe("the asset stage with the judge", () => {
     expect(unjudgedLine([])).toBeUndefined();
   });
 
+  it("a failed judge call says in the record what the provider said: status and error type, not just \"error\" (#242)", async () => {
+    const refused = Object.assign(new Error('Your request was rejected: "describe this sprite" sk-live_abcdefghijkl'), { status: 400, error: { type: "invalid_request_error", message: "Your request was rejected" } });
+    const s = setup(odd, { MAX_USD_PER_GAME: "5" }, { vision: () => Promise.reject(refused) });
+    const v = await judgeSprite(s.run, odd, need(odd, staffKey), fakePng(64, 64), () => true);
+    expect(v).toMatchObject({ ok: true, judged: "not_judged", cause: "error" });
+    const why = (v as { why: string }).why;
+    expect(why).toBe("the judge's call failed (HTTP 400, invalid_request_error: Your request was rejected)");
+    const limited = setup(odd, { MAX_USD_PER_GAME: "5" }, { vision: () => Promise.reject(Object.assign(new Error("Too many requests"), { status: 429 })) });
+    expect(((await judgeSprite(limited.run, odd, need(odd, staffKey), fakePng(64, 64), () => true)) as { why: string }).why).toBe("the judge's call failed (HTTP 429: Too many requests)");
+    // Nothing quoted and no key reaches the record.
+    const leaky = setup(odd, { MAX_USD_PER_GAME: "5" }, { vision: () => Promise.reject(Object.assign(new Error('bad input "a wizard staff" key sk-live_abcdefghijkl. The prompt was: describe a wizard'), { status: 400 })) });
+    const leak = ((await judgeSprite(leaky.run, odd, need(odd, staffKey), fakePng(64, 64), () => true)) as { why: string }).why;
+    expect(leak).not.toContain("wizard");
+    expect(leak).not.toContain("sk-live");
+  });
+
   it("a job that kept unjudged pictures warns once with the count and the class, in the log and the notes, and marks the rows", async () => {
     const { run, job, report } = await play(odd, { MAX_IMAGES_PER_GAME: "12", MAX_USD_PER_GAME: "5" });
     const n = report.visuals.base!.judged!.notJudged;

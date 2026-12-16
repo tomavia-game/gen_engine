@@ -24,6 +24,8 @@ export interface RepublishOutcome {
    * changed). republished: a new version was published (apply). not_proved: fails. skipped: could not be checked.
    */
   outcome: "would_republish" | "would_repair" | "republished" | "unchanged" | "not_proved" | "skipped";
+  /** Brought to the current simulation version (opts.sim): what a player will notice, one plain line per rule. */
+  simChanged?: string[];
   /** would_repair, or republished after a repair: what the code repair changed. */
   repairs?: string[];
   /**
@@ -86,8 +88,10 @@ export const REPUBLISH_ALL_LIMIT = 200;
  * passes with different balance or human numbers), `not_proved` (it fails; `notes` say why)
  * or `skipped`.
  */
-export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined>; mark?: boolean }): Promise<RepublishOutcome[]> {
+export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipeline">, ids: string[] | "all", opts: { apply: boolean; env?: Record<string, string | undefined>; mark?: boolean; sim?: "current" }): Promise<RepublishOutcome[]> {
   const { storage, pipeline } = deps;
+  // A game is brought to the current simulation version only by name, never in a check of every game.
+  if (opts.sim && ids === "all") throw new Error('sim "current" goes with named games, never with "all"');
   if (ids === "all") ids = (await storage.listPublishedGames(REPUBLISH_ALL_LIMIT)).map((g) => g.id);
   const out: RepublishOutcome[] = [];
   for (const id of ids) {
@@ -113,7 +117,7 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       const before = new TextDecoder().decode(bytes);
       const t0 = Date.now();
       // The play data a build reads (playData.ts), so the check verifies with the same calibration.
-      const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {}, { playData: () => readPlayData(storage) });
+      const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {}, { playData: () => readPlayData(storage) }, opts.sim ? { sim: opts.sim } : undefined);
       // A game that passes only with conditions it already had (pipeline rebalance.ts: the newer checks' findings
       // carried as known, or their code repairs not kept) passes, but the list must say so in its headline, not
       // only in a note: those notes come first, are never cut, and are kept apart as `conditions`.
@@ -137,6 +141,8 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
         out.push({ ...row, outcome: "not_proved", note: "verification did not prove the game on this build; nothing was changed" });
         continue;
       }
+      const simChanged = Array.isArray(res.simChanged) ? res.simChanged.filter((l): l is string => typeof l === "string" && !!l.trim()).map((l) => l.trim().slice(0, 200)).slice(0, 4) : [];
+      if (simChanged.length) (row as { simChanged?: string[] }).simChanged = simChanged;
       const repairs = Array.isArray(res.repaired) ? res.repaired.filter((r): r is string => typeof r === "string").map((r) => r.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 12) : [];
       if (repairs.length) (row as { repairs?: string[] }).repairs = repairs;
       if (comparable(res.bundle) === comparable(JSON.parse(before) as GameBundle)) {

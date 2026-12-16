@@ -14,6 +14,7 @@
  * An asset that is not that kind never wins while one that is exists; when none exists the pick is
  * returned anyway (the game must draw something) with a short reason, `kindMismatch`.
  */
+import { WHEELED, vehicleHead } from "./open";
 import type { Asset } from "@gen/spec";
 import { stem } from "@gen/assets/search";
 import { assetFigure, figureOf, fitsFigure, isCastSlot, namesFigure, type Figure } from "./figure";
@@ -159,6 +160,8 @@ export interface Kind {
   roles?: string[];
   /** Vehicles: and none of these (a cab is not drawn as a police car). */
   notRoles?: string[];
+  /** Vehicles: the head word of the vehicle's name; a vehicle the library has by that name fits whatever kind it is filed under (#238). */
+  named?: string;
   /** Whether a pool with nothing of the group counts as a wrong kind (vehicles: the kind role is the kind). */
   groupFlags: boolean;
 }
@@ -232,7 +235,7 @@ export function kindOf(need: SlotNeed): Kind | undefined {
     : figure?.sex ? (figure.sex === "f" ? "a woman" : "a man")
     : figure?.age ? (figure.age === "adult" ? "a grown-up" : "a child")
     : heads.size ? an([...heads][0]!) : groups.size ? an([...groups][0]!) : an(need.prefer[0] ?? "thing");
-  return { label, ...(figure ? { figure } : {}), groups: [...groups], heads: [...heads], titles, trades: [...trades], ...(roles ? { roles } : {}), ...(vehicle && !law ? { notRoles: ["police"] } : {}), groupFlags: head !== "vehicle" };
+  return { label, ...(figure ? { figure } : {}), groups: [...groups], heads: [...heads], titles, trades: [...trades], ...(roles ? { roles } : {}), ...(vehicle && !law ? { notRoles: ["police"] } : {}), ...(vehicle && !law && WHEELED.has(need.prefer[0]!) && vehicleHead(need.name) ? { named: vehicleHead(need.name)! } : {}), groupFlags: head !== "vehicle" };
 }
 
 const assetWords = new WeakMap<Asset, { all: Set<string>; name: Set<string> }>();
@@ -266,8 +269,12 @@ export function inGroups(a: Asset, kind: Kind): boolean {
 /** Whether an asset has the body and roles the kind needs (the hard part: figure and vehicle role). */
 export function hasBody(a: Asset, kind: Kind): boolean {
   if (kind.figure && !fitsFigure(a, kind.figure)) return false;
-  if (kind.roles && !kind.roles.some((r) => a.roles.includes(r))) return false;
   if (kind.notRoles?.some((r) => a.roles.includes(r))) return false;
+  if (kind.roles && !kind.roles.some((r) => a.roles.includes(r))) {
+    // The library's Stagecoach is the stagecoach, though the game wrote it as `heavy` and the library files it as a `cart`.
+    const byName = kind.named && a.kind === "vehicle" && !a.roles.includes("wreck") && a.roles.some((r) => WHEELED.has(r)) && (a.name.toLowerCase().match(/[a-z]+/g) ?? []).some((t) => t === kind.named || t === `${kind.named}s`);
+    if (!byName) return false;
+  }
   return true;
 }
 
