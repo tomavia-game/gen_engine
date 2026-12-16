@@ -1,0 +1,45 @@
+# Milestone 3: the closing release of the feedback round
+
+Written by the lead on 16 December 2026. Milestone 2b went live at 07:01 UTC that day (`docs/feedback/MILESTONE-2B.md`). This release holds the second wave of fixes from the study of round C's games and what the edits on the 2b build showed. It is the last release of the round.
+
+## What it holds
+
+| Part | From | What changes |
+|---|---|---|
+| The rooms of a boss's region are judged (#260) | stream G, `7063ef5b` | The test player's falls in a boss's region outside the fight count as falls in a place like any other, and only that region's own enemies are eased, never the boss's numbers or what it summons. The balance bot does the same. Easing only, never harder |
+| A race stays a race (#248) | stream K, `2a446ac8` | Compile no longer turns a race that finishes off the roads into "reach the place": it finishes at the open district's place beside it, with its timer. A mission whose words say "race" with no race stage is an error (`open.race_not_raced`) that the pipeline repairs by rewriting the words; a race the bot finishes within five seconds of its start is an error (`playtest.open_race_short`) |
+| No fighting means no ramming (#251) | stream K, `2a446ac8` | In an open world whose weapons are all of kind `none`, the player's vehicle hurts nobody and the law answers a driver with its cars only. Every other game is untouched |
+| Evals: no rank on one item | stream A, `e20cb7ab` | A column that stands on a single item is shown with its spread and never ranked. The columns that exist only for shipped games are ranked over the games every compared line-up shipped. A run's newest record is chosen by its date. The evals request file runs only on the branch it names (`@branch <name>`), like the smoke request |
+| The study's records | stream J, `aad60edf` | The edits on the 2b build in the three games' documents, issues #263 to #266, and Bit Bounce version 3 played live from the saved boss state: no hit from the body at rest (version 2: 185 of 216 hits) |
+| Repo instructions | lead | `CLAUDE.md` and `AGENTS.md` from the reviewed closing draft: simulation versions, the guide rule, the edit rules, the checks before a release, the request files |
+| Edits are judged on what they changed (#263 to #265) | stream E | pending: see "Waiting for" |
+
+## Contract
+
+Nothing in `@gen/spec` changes. Verification gains two codes, both errors: `open.race_not_raced` (static, repaired in code) and `playtest.open_race_short`.
+
+The rule for worlds without fighting (`packages/sim/src/open/core/peace.ts`) is read by the simulation for every open world, stored ones included. It ships on under the rule from Milestone 2 (F2): no stored game loses a playtest with it. One published game is such a world, the racing game of round C; its playtests are unchanged and its fault (38 patrol officers run over in one drive) is what the rule removes.
+
+A published game can now fail the plain check on `open.race_not_raced` while the republish check passes it after rewriting the words: the racing game does (one line). It is republished after the release so that its text says what the stage asks.
+
+## Gates
+
+| Gate | Tree | Result |
+|---|---|---|
+| Typecheck of sim, verify, pipeline, evals, web | `bf088dee` | clean |
+| Tests of what the merges touch | `bf088dee` | verify human and balance 27 files, 204 tests; evals and the site's evals code 24 files, 191 tests; the racing fixes 39 files, 440 tests: all pass |
+| The evals browser flow on a local site | `890898ec` | 26 steps pass |
+| The racing game's bundle through the republish check | `bf088dee` | passes after one line of text is rewritten; four seconds to spare on its tightest timer |
+| Published replay, reverify, replay gate | `bf088dee` | running since 07:46 UTC |
+| Open-world acceptance run | the tree that ships | to run |
+| CI | the tree that ships | to run |
+
+## Waiting for
+
+Stream E's fix for what the edits on the 2b build showed (`docs/feedback/MILESTONE-2B.md`, "Edits on the live build"): an edit that rebuilds a game on a newer build must be judged only on what it changed. Until then the racing game cannot take a content edit (#263).
+
+## Not in this release
+
+- #250: the racing game hands the player the fastest car at each start line. Compile writes that gift itself; taking it away puts the timed races into the starting car, so every timer and proof would need another look.
+- #220 and #221 (a new chain of rooms on every run; a choice after every room), #223 and #181 (guide steps that need the replay gate on the whole tree and a small push planner), the generator half of #229, #225, #230.
+- The law ranks of a world without fighting written as vehicles, and speeding as a crime: new vocabulary.
