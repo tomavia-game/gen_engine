@@ -338,6 +338,16 @@ const cases: Case[] = [
     want: [{ code: "open.tool_uncraftable", path: "regions[2].connections[1].gate.n", message: /iron_rock, which itself needs a pick of tier 2/ }],
   },
   {
+    // Issue #216 (Last Ferry Out): the first wooden pick is made at a furnace of stone that only a pick mines, and
+    // the stone a later side mission hands out does not count at the first mission.
+    name: "the first pick is made at a furnace of the stone it mines", fixture: V,
+    mutate: (s) => {
+      recipe(s, "r_wood_pick").station = "furnace";
+      quest(s, "s_lanterns").rewards.push({ do: "give_item", ref: "stone", n: 8, at: "", text: "" });
+    },
+    want: [{ code: "open.source_loop", path: "quests[0].stages[4].objective", message: /Stage 5 of q1_first_light needs wood_pick.*r_wood_pick needs furnace_item, and each of those needs wood_pick first.*Hand over \d+ (furnace_item|stone) when the stage begins/ }],
+  },
+  {
     name: "iron too scarce", fixture: V,
     mutate: (s) => { s.blocks!.find((b) => b.id === "iron_rock")!.abundance = 1; },
     want: [{ code: "open.supply_short", severity: "warn", path: "blocks[6].abundance", message: /iron_ore/ }],

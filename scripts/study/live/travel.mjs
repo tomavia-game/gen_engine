@@ -35,6 +35,8 @@ export function pickRide(near, { water = false, skip = [], routeLeft = Infinity 
 
 /** Length of a polyline from p through pts. */
 export function routeLength(p, pts) {
+  // No route (the walker found none this slice, or a fallback returned a single point): length 0.
+  if (!Array.isArray(pts)) return 0;
   let len = 0, a = p;
   for (const q of pts) {
     len += Math.hypot(q.x - a.x, q.y - a.y);
