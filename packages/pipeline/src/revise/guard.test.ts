@@ -14,6 +14,9 @@ import { describe, expect, it } from "vitest";
 import { mechanicPromiseHits, runStatic } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
+import { buildWorld } from "@gen/worldgen";
+import { playthrough } from "@gen/verify/dynamic/playtest";
+import { planHints } from "@gen/verify/dynamic/shared";
 import { build, type RepairResult } from "../stages/repair";
 import { PipelineError } from "../errors";
 import { applyGuard, asksGuardedLoss, GUARD_UNPROVEN, guardLines, guardUnsupported, wantsGuard } from "./guard";
@@ -162,3 +165,23 @@ describe("the section path on the stored version 2", () => {
   }, 1_200_000);
 });
 
+
+/**
+ * The record for stream G (the bot, packages/verify/src/dynamic/bot.ts): the guarded game as the section path builds it
+ * on version 3's structure (side quest dropped). FAILS TODAY, which is why it runs only with GEN_GUARD_BOT=1: the mid
+ * bot enters the sealed arena, the waves start, and it fights across the whole room (engageR 60, `within` the room)
+ * while a field rat wears the Garden Pumpkin 1 (24.5,20.5, 40 hp) down from the wave spawn side; the game is lost at
+ * about 13.5 s on every seed and skill tried. Started beside the pumpkin, today's bot wins two seeds of three.
+ */
+describe.runIf(process.env.GEN_GUARD_BOT === "1")("the bot record for stream G", () => {
+  it("the mid bot wins the guarded Straw Sentinel", () => {
+    const s = clone(v3);
+    s.quests = s.quests.filter((q) => q.id !== "protect_the_pumpkins");
+    applyGuard(s);
+    const spec = parseSpec(s);
+    const world = buildWorld(spec, spec.meta.seed);
+    const results = [spec.meta.seed, 1, 2].map((seed) => playthrough(spec, world, { seed, skill: "mid", hints: planHints({}) }).run.result);
+    console.log(results.map((r) => `${r.seed} ${r.outcome} ${r.seconds.toFixed(1)}s`).join("\n"));
+    expect(results.map((r) => r.outcome)).toEqual(["won", "won", "won"]);
+  }, 600_000);
+});
