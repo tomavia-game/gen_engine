@@ -21,9 +21,11 @@ import type { VerifyReport } from "./verify";
  * The most lines of each never-folded kind a revision's change list can carry (capChangeLines `always`): the
  * pipeline folds each kind beyond its bound into one line (pipeline revise/fold.ts). Their sum, plus the one fold
  * line of the ordinary lines, is the longest list the pipeline can produce: REVISION_LIMITS.changeLinesMax.
+ * `notDone`: the "Not done: <part of the request>: <reason>." lines, one per part of the request the built change
+ * does not answer (pipeline revise/asked.ts); they come first in the list.
  */
 export const REVISION_NEVER_CUT = {
-  alreadyNamed: 3, missing: 3, truth: 3, retuned: 3, balance: 4, keptStrength: 1, settles: 5, notRebuilt: 1, review: 1, map: 1,
+  alreadyNamed: 3, missing: 3, truth: 3, retuned: 3, balance: 4, keptStrength: 1, settles: 5, notRebuilt: 1, review: 1, map: 1, notDone: 3,
 } as const;
 const NEVER_CUT_MAX = Object.values(REVISION_NEVER_CUT).reduce((a, b) => a + b, 0);
 
@@ -54,7 +56,7 @@ export const REVISION_LIMITS = {
   changeLines: 8,
   /**
    * Hard safety bound on a stored list, which the pipeline's output can never reach past: its never-folded lines
-   * (at most the sum of REVISION_NEVER_CUT, 25) and one "And N more changes." line, or `changeLines` when they are
+   * (at most the sum of REVISION_NEVER_CUT, 28) and one "And N more changes." line, or `changeLines` when they are
    * fewer. The server and the web keep a list up to this; only the pipeline's cap decides what is folded.
    */
   changeLinesMax: Math.max(8, NEVER_CUT_MAX + 1) as number,

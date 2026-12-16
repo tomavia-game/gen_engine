@@ -274,7 +274,15 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 
 ### The tool ladder's skipped tier (stream K, issue #196)
 
-**Shape: nothing in `@gen/spec` changed.** Verification gained one code, `open.tool_tier_skipped` (an error, `packages/verify/src/open/survival.ts`): a crafted tool can be made without anything the tier below it mines, so that tier is skipped and the seal the tool keys is open from the start. It is one of the stored settles (`STORED_SETTLES`, `KNOWN_IN_STORED`): a stored game that has it is verified with it as a warning, and the republish and edit paths mend it in code first (`toolTierFix`, `packages/pipeline/src/compile/open/rungs.ts`).
+**Shape: nothing in `@gen/spec` changed.** Verification gained one code, `open.tool_tier_skipped` (a warning since `c2cc2715`; first written as an error, `packages/verify/src/open/survival.ts`): a crafted tool can be made without anything the tier below it mines, so that tier is skipped and the seal the tool keys is open from the start. It is one of the stored settles (`STORED_SETTLES`, `KNOWN_IN_STORED`): a stored game that has it is verified with it as a warning, and the republish and edit paths mend it in code first (`toolTierFix`, `packages/pipeline/src/compile/open/rungs.ts`).
+
+### Stream E: what was asked against what was made (2026-12-16, issues #200 and #207)
+
+**Shape: additive.** `revision.ts`: `REVISION_NEVER_CUT.notDone` (3), the bound of the "Not done: <part of the request>: <reason>." lines a change list carries first (`packages/pipeline/src/revise/asked.ts`). `REVISION_LIMITS.changeLinesMax` is computed from that table and moves from 26 to 29. It is a bound no stored record holds: the server (`capChanges`) and the web keep a stored list up to it.
+
+**Meaning for stored data.** None. A history entry written before keeps its lines; one written after has at most 29.
+
+**A rollback.** A server or page of before keeps 26 lines of a list. A list longer than that is only possible with more than 25 never-folded lines, and its last lines are ordinary ones or the "And N more changes." line.
 
 ## Wave 4 (16 December 2026): simulation version 3, balance windows by difficulty, a job's visual check
 

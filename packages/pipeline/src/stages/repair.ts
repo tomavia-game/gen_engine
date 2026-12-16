@@ -46,6 +46,7 @@ import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
 import { applyKeep } from "../revise/keep";
+import { applyGuard } from "../revise/guard";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
@@ -91,6 +92,8 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   // A revision's keep list (revise/keep.ts), last: the stored game's values stand against everything a build writes,
   // the text pass included, wherever the build still gives what the unedited rebuild gave. A new game has no list.
   if (s.keep?.length) applyKeep(r.spec, s.keep);
+  // A revision that asked to lose when a guarded thing falls (revise/guard.ts): the stage and the rule, in every build.
+  if (s.guard) applyGuard(r.spec);
   return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
