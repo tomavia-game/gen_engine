@@ -215,9 +215,9 @@ Nightfall came three times (125, 739, 1337 s). Street events offered and missed:
 - **The script:** it parked the car where it stood and pressed E at Lolo with the car closer than Lolo; a person would step around the car or move it.
 - **The game:** a vehicle within `VEHICLE.enterRange` (1.8 tiles) takes E before a person to talk to, and a smoking car's smoke hides the person entirely (addition to #162). Earlier, with Lolo 3 m away at 296 s, the script was in the car fending off a chase it had started by bumping an officer.
 
-### Stitched pass: pending
+### Stitched pass (14 mission starts, 90 game seconds each, 05:00 to 05:30 UTC)
 
-The stitched pass over every mission start (`study-runs/c/live/redline-canyon-tour`) was still running when this document was written (36 frames, at Hill Tour's first stage). It is to be added here: each mission's offer, opening, key moment and end card in the real renderer, above all a race with the 30-second clock in the Dune Dart, Switchback's up-and-down checkpoints, Mill Run without a clock, and the Canyon Cup's door-and-escape finale.
+Done after this document was written; report and log in `data/redline-canyon/live-tour/`. Every story mission, the Canyon Cup and the three side activities were loaded from the bots' saved starts and played for about 92 game seconds each; none passed inside its 90 s (that is the slice, not a verdict). The race clocks are real: "Time ran out." ended First Heat once, Sirens on the Hill twice and Juniper Loop twice, each followed by the retry card. The table below was written before the pass; read its "pending" cells against the pass's frames. What it was to show: each mission's offer, opening, key moment and end card in the real renderer, above all a race with the 30-second clock in the Dune Dart, Switchback's up-and-down checkpoints, Mill Run without a clock, and the Canyon Cup's door-and-escape finale.
 
 | Mission | Seen in the continuous run | Seen in the stitched pass |
 |---|---|---|
