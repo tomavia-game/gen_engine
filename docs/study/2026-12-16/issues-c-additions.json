@@ -281,5 +281,68 @@
       "tide-knight-61"
     ],
     "comment": "Seen in round C, `tide-knight` (Shellbound, game `x4xz2hjzcj79wbbg`; doc `docs/study/2026-12-16/tide-knight.md`): the game's last promise, the Sleeping Whale landmark (\"giant pale blue whale asleep in the shallows, wrapped in dark green eel coils\"), is drawn with the library's Field Hospital Tent (`library/prop/prop_poi_field_hospital_tent.webp`), and the Lantern Altar (\"round stone altar with three empty lantern holders\") with a stone well, while the generated pictures went to the Urchin Hopper, Coral and the Shell Toss. The done page names \"Heart Shell and a shot\" as the poor fits and neither landmark."
+  },
+  {
+    "number": 110,
+    "seen_add": [
+      "redline-canyon-110"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): measured with the shipped code from each race's start place, the routes are 399 to 546 tiles (the #110 minimum is met on paper), but a race has only four to six checkpoints along the route and the player drives the shortest road between them: 60 to 452 tiles (First Heat 60 inside four blocks). Bot race times 9.5, 18.3, 16.8, 36.6, 13.1 and 22.6 s; the average-player profile 9.6 to 37.6 s; none a minute. Where the route laps, the evenly spaced checkpoints land on the same spots: Switchback runs the cliff road up and down twice (239,184 / 231.5,162.5 / 239,184 / 239.2,191.2 / 239,184 / 231.5,162.5), Juniper Loop goes five times between two points of one street. No race has a rival car (Pip, Marisol, Kit and Rook stand on foot), and every timed race gets the 30-second floor because the stage expects the Dune Dart's 31 tiles/s."
+  },
+  {
+    "number": 48,
+    "seen_add": [
+      "redline-canyon-48"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): the line \"Follow Fitz no longer fails if you are seen.\" is false: stage 3 \"Reach Rook's Workshop without being seen\" keeps `fail: spotted rim_racers` (it only never fails because it passes the tick it begins). Not told at all: the compile turned the finale's race to the Cup Finish Arch into `reach cup_canyon` (c-rc-01), so the Canyon Cup has no race; and the line \"The step 'Choose to cover for Fitz or tell Tess' ... was removed\" omits that the same choice is still offered in Tess's and Fitz's dialogue."
+  },
+  {
+    "number": 72,
+    "seen_add": [
+      "redline-canyon-72"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): after \"The stealth step in Follow Fitz became a walk\", Tess still offers \"Follow Fitz Harlan to the Smelter Gate ... without being seen\", the stage's call says \"Stay back and he will lead you in\", and the quest text \"Tail Fitz Harlan to Smelter Gate, then sneak to Rook's Workshop\". After \"The way to Red Rock Rim ... opens when you finish Follow Fitz\", Mill Run still says \"Winning opens the road to Red Rock Rim\" (quest text, Dee's offer, reward call) and Scout the Rim Road \"It opens the road to Red Rock Rim\"; both set `rim_road_open`, which nothing reads."
+  },
+  {
+    "number": 39,
+    "seen_add": [
+      "redline-canyon-39"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): Follow Fitz stage 3 \"Reach Rook's Workshop without being seen\" passes the tick it begins (the player is inside the workshop from stage 2's talk) and the finale's stage 4 \"Reach the Cup Canyon before Rook\" passes the tick it begins (the player is in the canyon from stage 2); verify `playtest.open_stage_unplayed` warns on both and the game shipped."
+  },
+  {
+    "number": 76,
+    "seen_add": [
+      "redline-canyon-76"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): the Torn Route Map is \"in Slag Mill Yards\" (quest text), \"at Smelter Gate\" (stage line; `spawn_item` there), \"in Red Rock Rim\" (Dee's active line) and the engine's guide says \"Open the chest in Red Rock Rim to get a Torn Route Map.\" (a `treasure` beat of Red Rock Rim), which is where the bot went. The Yard Gate Card is \"Found in the chest there after you sneak past the watchmen\" (the Slag Mill Yards), but its chest is a `treasure` beat of the Neon Strip."
+  },
+  {
+    "number": 128,
+    "seen_add": [
+      "redline-canyon-128"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): Hood Ornament Hunt asks for 1 (\"You now need 1, not 3\"), the stage line is \"Find a Chrome Hood Ornaments\", the item says \"A hidden set of 10. Bring a full set to Dee Varga\", the HUD chip counts \"Chrome Hood Ornaments 0 / 10\", and in the real run two pickups of the item gave one toast \"Chrome Hood Ornaments: 1 of 10 found\"."
+  },
+  {
+    "number": 43,
+    "seen_add": [
+      "redline-canyon-43"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): a racing game asked to have \"no weapons and no fighting\" (`combat: none`, `primary: no_weapon`) ships with street events that ask for a fight (\"Someone is being robbed ... Stop the thief.\", \"Yard Watchmen are closing in ... Fight them off or get away.\"), the arrest toast \"You kept your weapons and were let go at Dee's Garage.\", \"Do not get knocked out\" on every race card, a Patrol Spotter with Bullet Tracer projectiles (`sniper`), and a finale arena (Cup Canyon, `top_arena`) with 31 police spawns. The car also kills the police (c-rc-04)."
+  },
+  {
+    "number": 162,
+    "seen_add": [
+      "redline-canyon-162"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): the reverse case: a parked car takes E before the person to talk to. In Hill Tour, with the stolen Patrol Cruiser parked beside Lolo Baez, every E got into the car (\"E Get in the Patrol Cruiser\"; the guide \"Lolo Baez 1 m\"): 318 enters and exits in 27 minutes. The car was smoking, and its black smoke hid Lolo completely (his bark showed inside the cloud, `live/073-guide.png`, `074-periodic.png`)."
+  },
+  {
+    "number": 50,
+    "seen_add": [
+      "redline-canyon-50"
+    ],
+    "comment": "Seen in round C, `redline-canyon` (Canyon Heat, game `jcmhmwi48p4qmgms`, play seed 554479978; doc `docs/study/2026-12-16/redline-canyon.md`): act 2's intro \"The patrol towed the Rust Runner.\" (nothing tows it; the player keeps it) and act 3's \"Tess's Diner is shut\" (Tess's Proof, act 3, is given inside the diner); the rule toast \"You kept the proof. Tess paid you a big prize.\" can never fire (`chose_keep_proof` is never set: the \"Keep the proof\" choice sets nothing)."
   }
 ]
