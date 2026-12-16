@@ -1,0 +1,361 @@
+{
+ "close": {
+  "265": [
+   "10d68c91",
+   "Milestone 3"
+  ],
+  "260": [
+   "7063ef5b",
+   "Milestone 3"
+  ],
+  "258": [
+   "08356d97, f8849d34",
+   "Milestone 2b"
+  ],
+  "257": [
+   "08356d97, f8849d34",
+   "Milestone 2b"
+  ],
+  "255": [
+   "08356d97, f8849d34",
+   "Milestone 2b"
+  ],
+  "251": [
+   "2a446ac8",
+   "Milestone 3"
+  ],
+  "248": [
+   "2a446ac8, 70b6975e",
+   "Milestone 3"
+  ],
+  "243": [
+   "packages/pipeline/src/stages/ (fixes.ts, core.ts, repair.ts)",
+   "Milestone 2b"
+  ],
+  "242": [
+   "22c94cee",
+   "Milestone 2b"
+  ],
+  "241": [
+   "fa7553de, 9e696942",
+   "Milestone 2b"
+  ],
+  "240": [
+   "fa7553de, 9e696942",
+   "Milestone 2b"
+  ],
+  "238": [
+   "22c94cee",
+   "Milestone 2b"
+  ],
+  "237": [
+   "fa7553de, 9e696942",
+   "Milestone 2b"
+  ],
+  "236": [
+   "db72243b",
+   "Milestone 2b"
+  ],
+  "235": [
+   "7048aca2",
+   "Milestone 2b"
+  ],
+  "234": [
+   "80ef67d9",
+   "Milestone 2b"
+  ],
+  "232": [
+   "stream D, packages/runtime/src/ui/",
+   "Milestone 2b"
+  ],
+  "231": [
+   "22c94cee",
+   "Milestone 2b"
+  ],
+  "228": [
+   "80ef67d9",
+   "Milestone 2b"
+  ],
+  "227": [
+   "80ef67d9",
+   "Milestone 2b"
+  ],
+  "226": [
+   "80ef67d9",
+   "Milestone 2b"
+  ],
+  "224": [
+   "stream D, packages/runtime/src/ui/",
+   "Milestone 2b"
+  ],
+  "222": [
+   "7048aca2",
+   "Milestone 2b"
+  ],
+  "143": [
+   "2deb2622",
+   "Milestone 2"
+  ],
+  "142": [
+   "2deb2622",
+   "Milestone 2"
+  ],
+  "135": [
+   "88a847db",
+   "Milestone 2b"
+  ],
+  "132": [
+   "2deb2622",
+   "Milestone 2"
+  ],
+  "121": [
+   "e3bb5d9c",
+   "Milestone 1"
+  ],
+  "117": [
+   "ab67a19d",
+   "Milestone 1"
+  ],
+  "114": [
+   "098fa631",
+   "Milestone 1"
+  ],
+  "103": [
+   "8857f0b1, 96a88d5d, aae9d3e9",
+   "Milestone 1"
+  ],
+  "101": [
+   "ae3aab6e",
+   "Milestone 1"
+  ],
+  "98": [
+   "03ca4a32",
+   "Milestone 1"
+  ],
+  "91": [
+   "021dda8",
+   "Milestone 1"
+  ],
+  "88": [
+   "00a7b0e7",
+   "Milestone 1"
+  ],
+  "84": [
+   "089b1b4",
+   "Milestone 1"
+  ],
+  "83": [
+   "7caa382",
+   "Milestone 1"
+  ],
+  "78": [
+   "04024933, 10cfcfa, ee68769",
+   "Milestone 1"
+  ],
+  "75": [
+   "460529db, 8857f0b1, aae9d3e9",
+   "Milestone 2"
+  ],
+  "74": [
+   "4a11be9f, 8857f0b1, aae9d3e9, e640c58b",
+   "Milestone 2"
+  ],
+  "73": [
+   "8857f0b1, 9347b152, aae9d3e9, c847f6f7",
+   "Milestone 1"
+  ],
+  "66": [
+   "04c973bf, be7e9deb",
+   "Milestone 1"
+  ],
+  "65": [
+   "89ef369d",
+   "Milestone 1"
+  ],
+  "60": [
+   "00a7b0e7, cb3740dc",
+   "Milestone 1"
+  ],
+  "56": [
+   "daffa93d",
+   "Milestone 1"
+  ],
+  "54": [
+   "413aa960, fa5be1e4",
+   "Milestone 2"
+  ],
+  "53": [
+   "44e86bbf, fa5be1e4",
+   "Milestone 2"
+  ],
+  "52": [
+   "728cef79, fa5be1e4",
+   "Milestone 2"
+  ],
+  "47": [
+   "2d6edb11",
+   "Milestone 1"
+  ],
+  "42": [
+   "4e68c359, 8857f0b1, aae9d3e9, af6f46fd, bbf90e5b",
+   "Milestone 2"
+  ]
+ },
+ "stay": {
+  "266": "after-round list or tomorrow's confirming round",
+  "264": "after-round list or tomorrow's confirming round",
+  "263": "after-round list or tomorrow's confirming round",
+  "262": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "261": "no fix recorded",
+  "259": "no fix recorded",
+  "256": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "254": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "253": "no fix recorded",
+  "252": "no fix recorded",
+  "250": "after-round list or tomorrow's confirming round",
+  "249": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "247": "no fix recorded",
+  "246": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "245": "no fix recorded",
+  "244": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "239": "no fix recorded",
+  "233": "after-round list or tomorrow's confirming round",
+  "230": "after-round list or tomorrow's confirming round",
+  "229": "after-round list or tomorrow's confirming round",
+  "225": "after-round list or tomorrow's confirming round",
+  "223": "after-round list or tomorrow's confirming round",
+  "221": "after-round list or tomorrow's confirming round",
+  "220": "after-round list or tomorrow's confirming round",
+  "219": "after-round list or tomorrow's confirming round",
+  "218": "after-round list or tomorrow's confirming round",
+  "217": "after-round list or tomorrow's confirming round",
+  "216": "after-round list or tomorrow's confirming round",
+  "215": "tracking issue",
+  "214": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "213": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "212": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "211": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "210": "no fix recorded",
+  "208": "no fix recorded",
+  "207": "no fix recorded",
+  "206": "no fix recorded",
+  "205": "no fix recorded",
+  "204": "no fix recorded",
+  "203": "no fix recorded",
+  "202": "no fix recorded",
+  "201": "no fix recorded",
+  "200": "no fix recorded",
+  "199": "no commit recorded for a fix",
+  "198": "no fix recorded",
+  "197": "no fix recorded",
+  "196": "no fix recorded",
+  "195": "no commit recorded for a fix",
+  "194": "no fix recorded",
+  "193": "no fix recorded",
+  "192": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "191": "no fix recorded",
+  "190": "no fix recorded",
+  "189": "no fix recorded",
+  "188": "no fix recorded",
+  "187": "no fix recorded",
+  "186": "no fix recorded",
+  "185": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "184": "no fix recorded",
+  "183": "no commit recorded for a fix",
+  "182": "no fix recorded",
+  "181": "after-round list or tomorrow's confirming round",
+  "180": "tracking issue",
+  "179": "no fix recorded",
+  "178": "no fix recorded",
+  "177": "no fix recorded",
+  "176": "no fix recorded",
+  "175": "no fix recorded",
+  "174": "no fix recorded",
+  "173": "no fix recorded",
+  "172": "no fix recorded",
+  "171": "no fix recorded",
+  "170": "no fix recorded",
+  "169": "no fix recorded",
+  "168": "no fix recorded",
+  "167": "no fix recorded",
+  "166": "no fix recorded",
+  "165": "no fix recorded",
+  "164": "no fix recorded",
+  "163": "no fix recorded",
+  "162": "no fix recorded",
+  "161": "no fix recorded",
+  "160": "no fix recorded",
+  "159": "no fix recorded",
+  "158": "no fix recorded",
+  "157": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "156": "no fix recorded",
+  "155": "no commit recorded for a fix",
+  "154": "no commit recorded for a fix",
+  "153": "no commit recorded for a fix",
+  "152": "no fix recorded",
+  "151": "no fix recorded",
+  "150": "no fix recorded",
+  "149": "no fix recorded",
+  "148": "no fix recorded",
+  "147": "no fix recorded",
+  "146": "after-round list or tomorrow's confirming round",
+  "145": "no commit recorded for a fix",
+  "144": "no fix recorded",
+  "141": "no fix recorded",
+  "140": "no fix recorded",
+  "139": "no fix recorded",
+  "138": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "137": "no commit recorded for a fix",
+  "136": "no commit recorded for a fix",
+  "134": "no commit recorded for a fix",
+  "133": "no commit recorded for a fix",
+  "131": "no fix recorded",
+  "130": "no fix recorded",
+  "128": "no commit recorded for a fix",
+  "127": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "126": "no fix recorded",
+  "125": "no fix recorded",
+  "123": "tracking issue",
+  "122": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "120": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "116": "no fix recorded",
+  "115": "no fix recorded",
+  "110": "no commit recorded for a fix",
+  "106": "no commit recorded for a fix",
+  "105": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "102": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "100": "no fix recorded",
+  "99": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "97": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "95": "no commit recorded for a fix",
+  "90": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "86": "no fix recorded",
+  "85": "no commit recorded for a fix",
+  "82": "no commit recorded for a fix",
+  "81": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "80": "no commit recorded for a fix",
+  "77": "no commit recorded for a fix",
+  "76": "no commit recorded for a fix",
+  "71": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "70": "no commit recorded for a fix",
+  "64": "no commit recorded for a fix",
+  "55": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "51": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "50": "no fix recorded",
+  "45": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "44": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "43": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "40": "no commit recorded for a fix",
+  "39": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "37": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "36": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "33": "fixed in part or fix owed (ROOT-CAUSES.md)",
+  "69": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
+  "72": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
+  "48": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
+  "57": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
+  "92": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
+  "61": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
+  "94": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)"
+ }
+}
