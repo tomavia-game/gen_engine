@@ -13,7 +13,7 @@ pnpm --filter @gen/evals index                                      # rebuild ev
 - A run writes `evals/runs/<suite>/<model>--<date>-<commit>.json` and rebuilds `evals/index.json`. `EVALS_DIR` moves both.
 - The format is `src/record.ts`. Every summary number carries `n`. Result files are append-only history: never rename or remove a field.
 - A suite lives in `src/suites/<id>/`: `index.ts` (the `Suite`: fixed items, `run`), `metrics.ts` (its columns, pure data). It reaches models only through `ctx.models` and the product's own code paths.
-- Claude models run only in the `evals` workflow (push `evals/request`); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
+- Claude models run only in the `evals` workflow (see "Claude runs: the `evals` workflow" below); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
 
 ## Ranking: repetitions, code and library
 
@@ -78,4 +78,4 @@ EVALS_DIR=$D/all EVALS_REFS=$D/cards PIPELINE_REFERENCES=all OPENAI_API_KEY=prox
 
 ## Claude runs: the `evals` workflow
 
-Edit `evals/request` (one run per line: `<suite> <model or line-up> [--reps N] [--items a,b]`) and push it to `main` or a `claude/dazzling-turing-xmvez6*` branch. `.github/workflows/evals.yml` checks each line (`scripts/request.ts`, `src/request.ts`; anything unknown rejects the line), runs the good ones one at a time, rebuilds the index, uploads `out/raw` as a seven-day artifact and commits `evals/` and `apps/web/public/eval-samples/` back with `[skip ci]`. Check a request locally with `npx tsx scripts/request.ts ../../evals/request` (prints the commands, runs nothing).
+Edit `evals/request` (one run per line: `<suite> <model or line-up> [--reps N] [--items a,b]`) and push it to `claude/dazzling-turing-xmvez6-evals`, the only branch on which a push starts the workflow; on any other branch, start `.github/workflows/evals.yml` by hand (manual dispatch). The request file travels with every merge, so it holds comments only whenever it is handed in or merged. The workflow checks each line (`scripts/request.ts`, `src/request.ts`; anything unknown rejects the line), runs the good ones one at a time, rebuilds the index, uploads `out/raw` as a seven-day artifact and commits `evals/` and `apps/web/public/eval-samples/` back with `[skip ci]`. Check a request locally with `npx tsx scripts/request.ts ../../evals/request` (prints the commands, runs nothing).
