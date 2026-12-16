@@ -246,5 +246,40 @@
     ],
     "comment": "Seen in round C, `dry-gulch` (Dust and Iron, game `rm3y3y9rpufpfi6p`; doc `docs/study/2026-12-16/dry-gulch.md`): the wanted rule's hint \"Ride into Red Canyons and break line of sight, or ride to your Old Stable to clear your stars.\" fires in the first mission, when the stable is not the player's and its garage costs 60 silver against 0 held; the Red Canyons sign \"Hide in the narrow passes to lose the posse. Hold sneak to stay hidden.\" (sneaking changes nothing for the law's sight, `sees` in `packages/sim/src/open/crime/wanted.ts`); Stagecoach Road Job's \"Mesa Ranches and the Red Canyons open up\" (nothing was shut: the flags `red_canyons_open` and `railhead_open` are read by nothing, verify `flag.unused`).",
     "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": [
+      "tide-knight-48"
+    ],
+    "comment": "Seen in round C, `tide-knight` (Shellbound, game `x4xz2hjzcj79wbbg`; doc `docs/study/2026-12-16/tide-knight.md`): line 1 says \"no quest asks you to deliver something\" for the prompt's lanterns while the game still asks to collect three Pearl Lanterns and use the Lantern Altar, which needs all three (only the objective's kind changed from `deliver` to `activate`): the creator reads that the main promise is gone when it is not. Not told: auto-balance x1.25 damage on Reef Eelet, Puff Puffer, Barnacle Spitter and Shellback Crab and x0.77 on Old Clacker; the village's Driftwood Wall opened (folded into the Echo Caves line by `lockLines`); double jump, one of the three shells the prompt names, is needed nowhere. Three of the eight lines are behind \"And 3 more changes like these.\""
+  },
+  {
+    "number": 230,
+    "seen_add": [
+      "tide-knight-230"
+    ],
+    "comment": "Seen again in round C, `tide-knight` (Shellbound, game `x4xz2hjzcj79wbbg`; doc `docs/study/2026-12-16/tide-knight.md`), on another world of this spec (seed 1): low, mid and high all softlock at x 76.5, y 33 in the Spiral Shallows on \"defeat old_clacker: needs ability double_jump: open the chest with conch_shell\", testing \"16 jumps from x 71-80, y 33 to x 42-63, y 31 and none landed\" out of a two-tile dip, while `checkWorld` passes the world (and seeds 1306962515 and 2). Nothing in the spec gates anything on double jump."
+  },
+  {
+    "number": 232,
+    "seen_add": [
+      "tide-knight-232"
+    ],
+    "comment": "Seen in round C, `tide-knight` (Shellbound, game `x4xz2hjzcj79wbbg`; doc `docs/study/2026-12-16/tide-knight.md`), under relaxed: at 125 of 125 the first frame shows six red hearts and a dark seventh (`img/tide-knight-02-first-frame.webp`); at 128 of 128 after the Heart Shell, six and a half."
+  },
+  {
+    "number": 236,
+    "seen_add": [
+      "tide-knight-236"
+    ],
+    "comment": "Seen on the default model path too, round C `tide-knight` (Shellbound, game `x4xz2hjzcj79wbbg`): the done page's work order says \"Designing the game 9 ms\" after 40.3 s of writing the plan and 2.0 s of review (`timeline.jsonl`: `brief:done:40345` then `brief:done:9`)."
+  },
+  {
+    "number": 61,
+    "seen_add": [
+      "tide-knight-61"
+    ],
+    "comment": "Seen in round C, `tide-knight` (Shellbound, game `x4xz2hjzcj79wbbg`; doc `docs/study/2026-12-16/tide-knight.md`): the game's last promise, the Sleeping Whale landmark (\"giant pale blue whale asleep in the shallows, wrapped in dark green eel coils\"), is drawn with the library's Field Hospital Tent (`library/prop/prop_poi_field_hospital_tent.webp`), and the Lantern Altar (\"round stone altar with three empty lantern holders\") with a stone well, while the generated pictures went to the Urchin Hopper, Coral and the Shell Toss. The done page names \"Heart Shell and a shot\" as the poor fits and neither landmark."
   }
 ]
