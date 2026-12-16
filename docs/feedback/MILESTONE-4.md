@@ -87,7 +87,7 @@ The five games that pass after a code repair are Dust and Iron, Fox Fold, Last L
 
 | Time | Step | Result |
 |---|---|---|
-| 16:47 | CI on `main` for the released commit (`1d258947`) | green |
+| 16:46 | CI on `main` for the released commit (`1d258947`) | green |
 | 16:41 | The study stream's tracker reconciled against Milestone 4 (`4c56e92a`, merged) | 233 issues: 41 to close, 114 open (6 blockers, 19 majors), 78 closed earlier |
 | 16:43 to 16:45 | The 41 issues closed by the lead, each with a comment naming its fix | 41 closed, 0 failed; 119 of 233 are closed |
 | 16:38 to 16:45 | Dry run on the released tree: each of the 14 published games that still play by simulation version 1, verified at version 3 (`reverify` with `sim: "current"`; nothing published) | 13 pass, 1 fails (below) |
