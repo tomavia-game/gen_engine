@@ -231,7 +231,7 @@ Outside `@gen/spec`: `@gen/verify` gained the info code `inject.budget` (reporte
 
 ## Fifth pass: the Milestone 2 tree (fd345f89) to the Milestone 2b tree
 
-Written by the lead on 2026-12-16 from the diff `git diff fd345f89..<the Milestone 2b tree> -- packages/spec/src`. One file changes.
+Written by the lead on 2026-12-16 from the diff `git diff fd345f89..<the Milestone 2b tree> -- packages/spec/src`. Three files change: `spec.ts` (the simulation version), and `vocab.ts` and `tuning.ts` (round C's regional fixes, at the end of this pass).
 
 **Shape: additive.** `spec.ts` gains one optional field and two constants:
 
@@ -250,3 +250,16 @@ No field, export, enum member or vocabulary id was removed or renamed, no schema
 **A rollback of this part.** The Milestone 2 build ignores `meta.sim`, so a game made on the 2b build and played on the older build has the old body rule: its boss's body hurts on touch at all times, which is harder than the game the bots proved. A rollback must therefore go site first and must not be left in place for games made after the release; those games are listed by `meta.sim` in their bundles.
 
 **The identity hashes of the default path.** Both compiled-spec hashes were re-recorded (`side_emberwake`, `top_lanternfox`), because a new game now carries `meta.sim: 2`. The prompt and schema hashes are unchanged: no model reads or writes the version.
+
+### Round C's regional fixes in the same tree
+
+**Shape: additive.**
+
+- `vocab.ts`: one new action, `offer_upgrade` ("Open the choice of three upgrades, as a level-up does"), marked `prompt: false`: no model is told of it and no prompt changes. Compile writes it into a boss rush, once after each boss but the last (`packages/pipeline/src/compile/bossrush.ts`); the simulation implements it (`packages/sim/src/logic/index.ts`), so the coverage test holds.
+- `tuning.ts`: `UPGRADE_TIER_PCT` and `UPGRADE_TIER_STATS`. Compile reads a percent upgrade's amount of 1 to 5 as a tier (5% to 25%) for the ten stats whose real steps are 5% or more. A model that wrote "1" for more health meant the first tier, and the game gave one hit point of a hundred.
+
+**Meaning for stored games.** Neither is read by the simulation for a game that already exists: the action is in a game only when compile wrote it, and the tier table is read by compile. A stored game plays as before. A stored game that is edited is compiled again, so an upgrade it holds with an amount of 1 to 5 on one of the ten stats becomes 5% to 25%: stronger for the player, never weaker.
+
+**A rollback of this part.** A boss rush made on the 2b build holds `offer_upgrade` in its rules. The Milestone 2 build does not know the action, so that game would not load there. Like the simulation version, this makes a rollback after new games exist a last resort: site first, and the games made since are found by the action in their rules.
+
+Outside `@gen/spec`, verification gained four codes: `human.run_lost` (an error: a one-life run the test player could not finish even with the place eased), `human.run_eased` (information), and two from the regional stream's text checks (`packages/verify/src/codes.ts`).

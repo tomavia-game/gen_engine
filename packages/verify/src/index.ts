@@ -47,6 +47,7 @@ export {
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   earlyKeys, type EarlyKey, strayPlaces, type PlaceHit,
   unreachableEndings, metChoiceNodes, choiceSetters, type EndingReach, type ChoiceSite,
+  givenAt, reachAt, questsBefore, sourceLoops, MAX_HANDED, type HeldSpec, type StoryPoint, type SourceLoop,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
 export { reachableStates, type VisualNeed } from "./visuals/reach";

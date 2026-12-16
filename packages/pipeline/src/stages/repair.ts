@@ -17,7 +17,7 @@ import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText, notReported } from "../text/stale";
-import { coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
+import { ABILITIES_GONE, coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
@@ -349,6 +349,10 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   if (!v.report.playtests.length) run.notes.push("no playtest stage ran in @gen/verify; static checks decided");
   const applied: Fix[] = [];
   const failingRegions = new Map<string, number>();
+  // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
+  // Measured from the game without the fights a no-fighting promise removes: those are not its core.
+  const coreBase = peaceBase(authored);
+  const core = coreOf(coreBase, run.axes);
 
   // Rung 1: code fixes that keep the game whole, each followed by one full run, while they change something and time allows.
   for (let attempt = 0; !verdict(v.report).pass && attempt < 5 && run.deadline.has(FULL_VERIFY_MS + 5_000); attempt++) {
@@ -385,6 +389,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     let next = spec;
     for (const f of fixes) {
       const r = f.apply(next);
+      // A code fix that would leave an abilities game with no ability gate is not applied (#243).
+      if (coreLost(core, r.spec).includes(ABILITIES_GONE) && !coreLost(core, next).includes(ABILITIES_GONE)) {
+        ladder.fixes.push(`${f.name}: not applied, structure.core_lost (${ABILITIES_GONE})`);
+        applied.push(f);
+        continue;
+      }
       next = r.spec;
       ladder.fixes.push(`${f.name}: ${r.changes.join("; ") || "no change"}`);
       if (f.name.startsWith("seed")) ladder.seeds.push(next.meta.seed);
@@ -435,9 +445,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const elements = elementsOn(run.host.env);
     // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
     // Measured from the game without the fights a no-fighting promise removes: those are not its core.
-    const coreBase = peaceBase(authored);
-    const core = coreOf(coreBase, run.axes);
     const coreRefused: string[] = [];
+    // The first (gentlest) rung refused only because no ability gate would be left (#243): played as the last resort.
+    let abilityLast: { name: string; spec: GameSpec; changes: string[]; seeds: number } | null = null;
     // Places of the last refused rung that lost the story (the reason names what it would have shipped).
     let storyPlaces: number | null = null;
     // A key door the world lets the player round on most seeds tried (two or more, and at least two thirds of the
@@ -485,6 +495,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       // Opening a door that leaked on most seeds tried may leave no lock (locks.ts): that one core line is let pass.
       const lost = coreLost(core, clean.spec).filter((l) => !(step.fix.name.startsWith("open_leak") && l === LOCKS_GONE));
       if (lost.length) {
+        // The gentlest such rung (the first refused) is kept: it opens ways and cuts the least.
+        if (lost.length === 1 && lost[0] === ABILITIES_GONE && !abilityLast) abilityLast = { name: step.fix.name, spec: clean.spec, changes: [...r.changes, ...clean.removed], seeds: step.seeds };
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
         if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;
         ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
@@ -508,6 +520,22 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         }
       }
       if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
+    }
+    // Last resort for an abilities game (#243): when every gentler rung failed, the last rung refused only for
+    // leaving no ability gate is played; if it passes, it ships and the creator reads which ability opens nothing.
+    if (!verdict(v.report).pass && abilityLast) {
+      const last = abilityLast;
+      ladder.steps.push(`${last.name.split(":")[0]}`);
+      ladder.cut.push(...last.changes);
+      ladder.fixes.push(`${last.name}: played as the last resort, no ability gate left; ${last.changes.join("; ")}`);
+      ladder.path = "last_resort";
+      for (let k = 0; k < last.seeds; k++) {
+        const s = k === 0 ? last.spec : seedFix(10 + k).apply(last.spec).spec;
+        if (k > 0) ladder.seeds.push(s.meta.seed);
+        v = await verifyFull(run, s, ladder, `${last.name.split(":")[0]} (no ability gate)${k ? `, seed ${s.meta.seed}` : ""}`);
+        if (verdict(v.report).pass || !v.report.playtests.length) break;
+      }
+      if (verdict(v.report).pass) coreRefused.splice(0, coreRefused.length, ...coreRefused.filter((x) => !x.endsWith(ABILITIES_GONE)));
     }
     spec = v.spec;
     // The ladder stopped short of a rung that would lose the core and nothing that keeps it passed: fail honestly (#38).
@@ -885,7 +913,7 @@ const softerFix: Fix = {
   },
 };
 
-export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
+export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.source_loop", "open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
 
 /** Lines of the ladder written for the creator as they are (the creator's list of changes repeats them). */
 export const TOLD = /^The (ending "|islands were joined)/;
