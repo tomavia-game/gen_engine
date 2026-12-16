@@ -699,11 +699,20 @@ export const humanStage: VerifyStage = {
             const fallLimit = spec.lose.death === "permadeath" ? 0 : pass.regionFalls;
             /** Where a lost one-life run ended outside a boss fight, eased below: played again once (#222). */
             let runLostAt: { ri: number; name: string } | undefined;
-            for (const [id, g] of Object.entries(run.regions)) {
+            for (const [id, g0] of Object.entries(run.regions)) {
               const ri = spec.regions.findIndex((x) => x.id === id);
               const reg = spec.regions[ri];
-              if (!reg || reg.boss) continue;
+              if (!reg) continue;
+              // A boss's own region (#260): its rooms on the way to the fight are a place like any other. The falls in
+              // the fight itself (each lost attempt) are the boss's, judged by its fights; only the rest count here,
+              // and only the region's own enemies are eased, never the boss's keys or what it summons.
+              const fightFalls = reg.boss ? Object.entries(bot.fights).filter(([ref]) => ref === reg.boss).reduce((n, [, f]) => n + (f.won ? f.attempts - 1 : f.attempts), 0) : 0;
+              const g = { ...g0, deaths: Math.max(0, g0.deaths - fightFalls) };
+              const summons = new Set(reg.boss ? (spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((ph) => ph.attacks.map((a) => a.minion)).filter(Boolean) : []);
+              const own = reg.enemies.filter((e) => !summons.has(e.enemy));
+              if (reg.boss && !own.length) continue;
               const verdict: HumanVerdict = g.deaths > fallLimit ? "hard" : "ok";
+              // A one-life run that ended in the boss fight is the boss's (easeAfterLoss), not the rooms'.
               if (fallLimit === 0 && g.deaths > 0) runLostAt = { ri, name: reg.name };
               regions.push({ id, falls: g.deaths, verdict });
               if (verdict === "hard") {
@@ -712,7 +721,7 @@ export const humanStage: VerifyStage = {
                 // One easing per enemy per run: the strongest any of its regions asks for, never the product, and
                 // not below the balance stage's own floor.
                 const eased: string[] = [];
-                for (const e of reg.enemies) {
+                for (const e of own) {
                   const k = `${e.enemy}.damage`;
                   const was = entering[k] ?? 1;
                   const next = r2(Math.min(was, Math.max(REGION_FLOOR, was * mul)));
@@ -720,8 +729,8 @@ export const humanStage: VerifyStage = {
                   eased.push(`${e.enemy} x${balance[k]}`);
                 }
                 easedNote = eased.join(", ");
-                because(keep, reg.enemies.map((e) => `${e.enemy}.damage`), `the ${WHO[profile.id]} fell ${g.deaths} ${g.deaths === 1 ? "time" : "times"} in ${reg.name} at the stored numbers`);
-                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""}); its enemies' damage is now ${easedNote}${fallLimit === 0 ? "" : " (not played again with it)"}. That eases falls to enemies only: a fall from a jump is not told apart in the run and is not addressed by it.`,
+                because(keep, own.map((e) => `${e.enemy}.damage`), `the ${WHO[profile.id]} fell ${g.deaths} ${g.deaths === 1 ? "time" : "times"} in ${reg.name}${reg.boss ? " before its boss fight" : ""} at the stored numbers`);
+                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} ${g.deaths === 1 ? "fall" : "falls"}${reg.boss ? " outside its boss fight" : ""} in one playthrough (the limit for ${LABEL[difficulty]} game is ${fallLimit}${fallLimit === 0 ? ": one life, so a fall ends the run" : ""}); its enemies' damage is now ${easedNote}${fallLimit === 0 ? "" : " (not played again with it)"}. That eases falls to enemies only: a fall from a jump is not told apart in the run and is not addressed by it.`,
                   `Lower ${id}'s difficulty or thin its enemy mix.`));
               }
             }

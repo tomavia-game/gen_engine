@@ -59,7 +59,10 @@ export function easeWaves(spec: GameSpec, r: WaveRegionResult, difficulty: Diffi
   const byHealth = r.hpLost > w.hpLost[1] ? w.hpLost[1] / r.hpLost : 1;
   const mul = Math.max(0.4, Math.min(0.85, byFalls, byHealth));
   const out: Record<string, number> = {};
-  for (const e of spec.regions.find((x) => x.id === r.region)?.enemies ?? []) {
+  const reg = spec.regions.find((x) => x.id === r.region);
+  // In a boss's arena, never what the boss summons (those go by `<boss>.minions`, its fight's own steering).
+  const summons = new Set(reg?.boss ? (spec.bosses.find((b) => b.id === reg.boss)?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter(Boolean) : []);
+  for (const e of (reg?.enemies ?? []).filter((x) => !summons.has(x.enemy))) {
     const k = `${e.enemy}.damage`;
     const was = entering[k] ?? 1;
     out[k] = r2(Math.min(was, Math.max(floor, was * mul)));
