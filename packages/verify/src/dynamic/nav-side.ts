@@ -535,6 +535,11 @@ export class SideNav {
 
   private abilityBlockers(from: number, tx: number, ty: number, r: number, exit: boolean): GateRef[] {
     const bot = this.bot;
+    // While a beaten boss's arena is still opening (its health is gone, its doors have not moved yet) the way on
+    // is shut for a moment. A move the player lacks is not what is missing then (#230: the bot decided the next
+    // boss needed a dash, walked back for its chest and was shut out by the next wave's door, on a flat floor).
+    const boss = bot.sim.state.boss;
+    if (boss && boss.hp <= 0) return [];
     const old = this.node(from);
     if ("path" in old) return [];
     const grantable = [...new Set([
