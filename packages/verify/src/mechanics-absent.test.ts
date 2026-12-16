@@ -24,7 +24,10 @@ describe("a name the game does not hold", () => {
   it("flags the camel that was cut and the shops and places of rooms that were cut", () => {
     expect(of(study("2026-12-16", "oasis-keepers"), "absent").map((h) => [h.claim, h.sentence, h.certain])).toEqual([["Tub", "Tub the camel will follow one anywhere.", true]]);
     const boat = of(smoke("reliability-a", "a_paper_boat_saves"), "absent");
-    expect(boat.map((h) => h.claim).sort()).toEqual(["Drowned Stacks", "Map Tower", "Old Quill", "Old Quill"]);
+    // Every sentence naming the cut tower, stacks and shopkeeper, not only the ones shaped as an instruction.
+    expect([...new Set(boat.map((h) => h.claim))].sort()).toEqual(["Drowned Stacks", "Map Tower", "Old Quill"]);
+    expect(boat.map((h) => h.sentence)).toEqual(expect.arrayContaining(["Opens the way to Map Tower.", "Use it to reach the high ledges in Map Tower.", "Use it in Drowned Stacks."]));
+    expect(boat.every((h) => h.certain)).toBe(true);
     expect(of(smoke("savant-a", "a_dungeon_crawler"), "absent").map((h) => h.sentence)).toEqual(["Buy it from Pell.", "Buy it from Pell."]);
   });
 

@@ -20,8 +20,8 @@ Specs read: 158 (128 from packages/pipeline/smoke-results, 7 shipped specs of th
 | buy | 11 | 5 | 9 |
 | set | 12 | 12 | 12 |
 | dead | 6 | 6 | 4 |
-| absent | 11 | 10 | 6 |
-| all | 167 | 78 | 81 |
+| absent | 15 | 14 | 6 |
+| all | 171 | 82 | 81 |
 
 ## Round A with every detector switched on
 
@@ -109,6 +109,10 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[1].desc | Opens the way to Drowned Stacks. | names Drowned Stacks, but nobody and nothing in the game is called that | drop |  |
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[5].desc | Buy it from Old Quill in Drowned Stacks. | names Old Quill, but nobody and nothing in the game is called that | drop |  |
 | smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[6].desc | Buy it from Old Quill in Drowned Stacks. | names Old Quill, but nobody and nothing in the game is called that | drop |  |
+| smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[0].desc | Use it to reach the high ledges in Map Tower. | names Map Tower, but nobody and nothing in the game is called that | drop |  |
+| smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[1].desc | Use it in Drowned Stacks. | names Drowned Stacks, but nobody and nothing in the game is called that | drop |  |
+| smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[2].desc | Use it in Drowned Stacks. | names Drowned Stacks, but nobody and nothing in the game is called that | drop |  |
+| smoke/reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i | absent | yes | items[4].desc | Spend it at Old Quill's stall in Drowned Stacks to buy healing and upgrades. | names Drowned Stacks, but nobody and nothing in the game is called that | drop |  |
 | smoke/reliability-a/a_small_ember_spirit_carries_fire_up_a_frozen_mo | source | yes | items[2].desc | Captain Sleet gives it to you in Frost Keep. | names "Captain Sleet" as where Frost Key comes from, but find it in a chest in Frost Keep | replace with "Find it in a chest in Frost Keep." |  |
 | smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | no | meta.tagline | Blast swarms of greedy bugs with twin-stick aim to keep the Mother Bloom alive. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | nothing (not certain) |  |
 | smoke/reliability-a/a_twin_stick_shooter_where_a_tiny_robot_defends | guard | yes | objects[1].text | Protect the Mother Bloom. | says the Mother Bloom can be lost or must be guarded, but no defend stage names them: losing one changes nothing and the game cannot be lost by them | drop |  |

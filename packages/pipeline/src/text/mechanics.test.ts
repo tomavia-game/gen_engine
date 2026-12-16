@@ -7,7 +7,7 @@
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
@@ -40,9 +40,10 @@ const addItem = (s: Raw, id: string, name: string, kind: string, desc = "") => s
 const DEFAULT = () => new Set<MechanicKind>(MECHANIC_REPAIR_ON);
 
 describe("the repair acts only for the detectors switched on", () => {
-  it("by default exactly buy, ability, kill and set may repair (the four an independent reader found without a false hit or a bad repair)", () => {
-    expect([...MECHANIC_REPAIR.kinds].sort()).toEqual(["ability", "buy", "kill", "set"]);
-    expect([...MECHANIC_REPAIR_ON].sort()).toEqual(["ability", "buy", "kill", "set"]);
+  it("by default exactly the detectors an independent reader found without a false hit or a bad repair may repair", () => {
+    expect([...MECHANIC_REPAIR.kinds].sort()).toEqual([...MECHANIC_REPAIR_ON].sort());
+    expect(MECHANIC_REPAIR_ON).toEqual(expect.arrayContaining(["ability", "buy", "kill", "set", "dead"]));
+    for (const off of ["gift", "source", "guard", "enemy", "effect"]) expect(MECHANIC_REPAIR_ON).not.toContain(off);
   });
 
   it("by default the hits of every other detector stay warnings and their text is left alone, string by string", () => {
@@ -253,5 +254,25 @@ describe("a reward promised for a set of an item nothing reads (round C), repair
     const o = withSet(bundle("oasis-keepers"));
     expect(desc(o, "Sun Shard")).toBe("The Sun Shard counts toward your collection. Enemies drop it.");
     expect(hits(o).filter((h) => h.kind === "set")).toEqual([]);
+  });
+});
+
+describe("a choice whose promised result nothing pays (round C), repaired by default", () => {
+  const smokeDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "smoke-results");
+  const isle = (): GameSpec => {
+    const d = join(smokeDir, "flesh-c");
+    const f = readdirSync(d).find((x) => x.startsWith("a_survival_game_on_a_frozen_island") && x.endsWith(".json"))!;
+    return parseSpec(JSON.parse(readFileSync(join(d, f), "utf8")).spec);
+  };
+
+  it("the bracket in the choice's label is cut and the reply keeps what is true", () => {
+    const s = isle();
+    const out = structuredClone(s);
+    refreshText(out, structuredClone(s));
+    const all = (x: GameSpec) => x.dialogues.flatMap((d) => d.nodes.flatMap((n) => [n.text, ...n.choices.map((c) => c.text)]));
+    expect(all(s)).toContain("Ask her to fight beside you (she heals you in the Vault)");
+    expect(all(out)).toContain("Ask her to fight beside you.");
+    expect(all(out).join(" ")).not.toMatch(/I will heal you in the Vault/);
+    expect(all(out)).toContain("Stay close, Rook.");
   });
 });

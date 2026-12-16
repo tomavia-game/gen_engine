@@ -792,6 +792,19 @@ function absentHits(spec: Spec): MechanicHit[] {
       break;
     }
   }
+  // Once a name is known to be nobody's, every other sentence that names it speaks of the same missing thing
+  // ("Use it to reach the high ledges in Map Tower.", "Spend it at Old Quill's stall."): the reader of the first
+  // findings found the name left standing beside the sentence that was cut.
+  const gone = [...new Set(out.filter((h) => h.certain).map((h) => h.claim!))];
+  if (gone.length) {
+    const hit = new Set(out.map((h) => `${h.path}\u0000${h.sentence}`));
+    for (const s of readableText(spec)) for (const sent of splitSentences(s.text)) {
+      if (hit.has(`${s.path}\u0000${sent}`)) continue;
+      const name = gone.find((g) => new RegExp(`(?<![A-Za-z])${esc(g)}(?:['’]s)?(?![A-Za-z])`).test(sent));
+      if (!name) continue;
+      out.push({ kind: "absent", certain: true, path: s.path, text: s.text, sentence: sent, claim: name, why: `names ${name}, but nobody and nothing in the game is called that` });
+    }
+  }
   return out;
 }
 

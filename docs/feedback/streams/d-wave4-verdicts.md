@@ -117,3 +117,43 @@ None of the 12 specs has `open`, so all are regional games. In every spec the it
 | study-c/tide-knight | tide_star | Find all 8… bring them to Granny Kelpie for a reward. | true | Kelpie's only reward is the free gift choice at the first talk. Pip's Heart Shell costs `sea_glass`. "Some hide behind shell paths." is kept. |
 
 Safe to switch on. A side note that does not block switching it on: in 6 games the same false promise also lives in text this detector does not touch. These are the reward item's description (open-d, regional-check platformer, reliability-b) and the NPC dialogue (text-after, text-check, and reliability-b's dead node). Shipping these 12 repairs does not fix those.
+
+## The third reading: the 16 certain hits of `dead` and `absent` (2026-12-16)
+
+# Verdicts on the 16 certain `dead` / `absent` findings
+
+Checked against each spec's whole JSON (every string), rules, dialogue conditions, barks, story endings, shops and drops.
+
+| game | detector | sentence | verdict | spec fact checked |
+|---|---|---|---|---|
+| Whiteout Isle (flesh-c frozen island) | dead | Ask her to fight beside you (she heals you in the Vault) | true | `chose_fight_with_ilse` appears only at the set; rule `ilse_fights_beside_you` (heal 30 on entering frozen_vault) waits for `chose_fight_beside_you`, set nowhere; the choice's own `do` only sets the flag; no companion system or ending reads it (the default ending has no `if`) |
+| Whiteout Isle | dead | Then I will heal you in the Vault. | true | same; after "Stay close, Rook." reads fine |
+| Brassdeep (regional-check clockwork) | absent | Buy it from Pip for Brass Cogs. (Oil Flask) | true | no NPC, shop or anything named Pip (only `brief.checklist`, which the player never sees; "pipe" in a look tag); no shop anywhere. The flask drops from 4 enemies, so "Enemies drop it." would have been a better repair, but nothing true is lost |
+| Brassdeep | absent | Buy it from Pip for Brass Cogs. (Heart Plate) | true | as above; `bosses[0].drops` holds heart_plate, so "The Regulator drops it." is true |
+| The Last Lamp (rowing) | dead | Take Pip (she helps light torches) | true | `chose_take_pip` is read by nothing; `pip_joins_rule` (toast + Kelp Bun on entering the_grey_reach) waits for `chose_take_her`, set nowhere; torches are lit only by the player; Pip stays at Heron Camp |
+| The Last Lamp | dead | Pip will meet you at the boat. | true | same; Pip has `region: reedwater_shallows, at: heron_camp` and no rule moves her |
+| Paper Boat Rescue | absent | Opens the way to Map Tower. | true, bad repair | the only region is Rooftop Dome; no Map Tower anywhere. But the after text keeps "Use it to reach the high ledges in Map Tower.", so the same absent name still stands in the same description |
+| Paper Boat Rescue | absent | Opens the way to Drowned Stacks. | true, bad repair | no Drowned Stacks anywhere; after text keeps "Use it in Drowned Stacks." |
+| Paper Boat Rescue | absent | Buy it from Old Quill in Drowned Stacks. (Tea Biscuit) | true | no NPC (npcs is empty), no shop, no Old Quill or Drowned Stacks; tea_biscuit drops from 2 enemies and the boss |
+| Paper Boat Rescue | absent | Buy it from Old Quill in Drowned Stacks. (Wax Coat) | true | as above; wax_coat is referenced nowhere but its own entry (cannot be had at all) |
+| Quill and Coin (savant-a goblin) | absent | Buy it from Pell. (items[8]) | true | NPCs are Chief Clerk Moss and Pip, both with `shop: []`; Pell only in `brief.checklist`. ledger_page is referenced nowhere else (not obtainable) |
+| Quill and Coin | absent | Buy it from Pell. (items[9]) | true | same; brass_nib referenced nowhere else |
+| The Lantern Fox (savant-a fox) | absent | Talk to Moss at Moss's Lantern Post. | true | only NPC is Odile at The Moonlit Perch in the only region Owl King's Roost; no Moss, no Lantern Post, no Bramblewood Path region. The whole intro line goes, so the intro now has no first step; the real one (quest stage 1, "Talk to Odile") would have been the better replacement |
+| Sunward Dunes (study-c oasis-keepers) | absent | Tub the camel will follow one anywhere. | true | "tub"/"camel" occur only in this desc (and "stubble" in a look tag); no creature, NPC or companion |
+| Saltbound (sunken-library-v2) | dead | In the fight with the Great Blot, I will heal you once. | true (left as a warning) | `chose_forgive_corvin` read by nothing; `forgive_corvin_heal` (heal 50 at boss phase 3) waits for `chose_forgive`, set nowhere; text unchanged |
+| Saltbound (sunken-library) | dead | same | true (left as a warning) | identical spec facts |
+
+## Per detector
+
+- **dead** (6/6 true): safe to switch on.
+- **absent** (10/10 claims true, 2 bad repairs): when a text holds the flagged name in more than one sentence, every sentence that names it must go (or the whole text be rebuilt); now "Use it ... in Map Tower" / "Use it in Drowned Stacks" survive the repair. The detector also misses the possessive form: Paper Boat `items[4].desc` "Spend it at Old Quill's stall in Drowned Stacks" is not flagged. Fix both before switching on.
+
+## False promises left standing in the "after" games, untouched by these detectors
+
+- Whiteout Isle `dialogues[2].nodes[6].text`: "I can fight beside you and heal you in the Vault" (the question itself keeps the dead promise).
+- The Last Lamp `nodes[3].text` "She can light torches, but you lose her Kelp Buns"; choice "Leave Pip (keep her Kelp Buns)" and the "left" reply: `chose_leave_pip` is read by nothing, and no Kelp Buns are lost or kept either way. "Two lights burn brighter than one." still implies Pip comes.
+- Saltbound: `blame_corvin_leaf` fires when `chose_forgive` is unset, which is always, so a player who forgives still gets "You take Corvin's Gilt Leaf. Go to Blot Pool." and 10 Gilt Leaf (a blamer gets 20).
+- Paper Boat Rescue: `items[2].desc` "Use it in Drowned Stacks" and `items[4].desc` "Old Quill's stall in Drowned Stacks"; Frog Tale, Bird Tale and Wax Coat are placed nowhere.
+- Quill and Coin: Ledger Page and Brass Nib are described as upgrades but nothing gives or sells them.
+- The Lantern Fox `text.intro[2]` "Every Lost Lantern you return lights more of the path." No rule does this (`rules` is empty).
+- Brassdeep: Brass Cogs have no shop to be spent at.
