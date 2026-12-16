@@ -330,3 +330,14 @@ Not re-filed: #146 (the desert canyon town drawn as a red-brick old town with ga
 | Real player: car enters and exits at Lolo | 318 in 27 minutes |
 | Console errors / failed requests / HUD findings | 0 / 0 / 3 |
 | Issues (new) | 3 major (c-rc-01, c-rc-03, c-rc-04), 3 minor (c-rc-02, c-rc-05, c-rc-06), 1 polish (c-rc-07); additions to #110, #48, #72, #39, #76, #128, #43, #162, #50 |
+
+## Edits on Milestone 2b (the lead's machine, 16 Dec 07:24 to 07:31 UTC)
+
+Records: `data/redline-canyon/revisions.json`, pictures `data/redline-canyon/web/rev*.webp`.
+
+| # | Request | Outcome | Time, cost | What the page said | Issue |
+|---|---|---|---|---|---|
+| 1 | "Make the rival drivers faster in the last two races." | unsupported, not counted | 59 s, $0.34 | "Watch for Patrol Spotters." names Patrol Spotter, but no Patrol Spotter appears anywhere in the game | [#263](https://github.com/tomavia-game/gen_engine/issues/263) |
+| 2 | "Add a night race with headlights." | unsupported, not counted | 62 s, $0.86 | the same line | [#263](https://github.com/tomavia-game/gen_engine/issues/263) |
+
+The line is in the published version 1 and true there; the rebuild on the new build drops the Patrol Spotter enemy and the truth gate blames the edit. So this game cannot take a content edit at all (#263, blocker for edits). Both refusals cost real money (#266).

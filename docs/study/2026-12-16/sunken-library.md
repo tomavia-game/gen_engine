@@ -230,3 +230,11 @@ Not re-filed: the body-contact rule (known), #135, #146.
 | Visual check | asked 1, started at +0.3 s, uploaded 0 (the pipeline's 25 s race) |
 | Reference reuse | closest The Drowned Archive 0.90; art 1 (`item:brass_key`), world 66 (village, library, crypt sets), sprites 0, set-ups 0 |
 | Issues | 0 blocker, 1 major, 3 minor new (c-sl-01 to c-sl-04); additions to #181, #185, #176, #105, #106, #50, #48, #134 |
+
+## Edits on Milestone 2b (the lead's machine, 16 Dec 07:24 to 07:31 UTC)
+
+Records: `data/sunken-library/revisions.json`, pictures `data/sunken-library/web/rev*.webp`.
+
+| # | Request | Outcome | Time, cost | Change list | Check |
+|---|---|---|---|---|---|
+| 1 | "Make the ink spirit at the end a little easier." | published v2 | 54 s, $0.001 | "The Great Blot is easier to beat." plus the playtest line ("beat The Great Blot on the first…") | `data/sunken-library/bundle-v2.json` against `bundle.json`: not yet diffed by the study (no new study work was asked); the request is the kind the round B checks found made right when it touches only the boss |

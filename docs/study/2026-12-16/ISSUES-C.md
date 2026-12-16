@@ -1,6 +1,6 @@
 # Round C issues
 
-47 GitHub issues; tracking issue [#215](https://github.com/tomavia-game/gen_engine/issues/215). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-c.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-c-additions.json` (53). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+51 GitHub issues; tracking issue [#215](https://github.com/tomavia-game/gen_engine/issues/215). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-c.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-c-additions.json` (53). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -8,13 +8,13 @@
 | B | 0 | 0 | 2 | 0 | 2 |
 | C | 0 | 0 | 1 | 0 | 1 |
 | D | 0 | 1 | 0 | 2 | 3 |
-| E | 0 | 2 | 1 | 1 | 4 |
+| E | 1 | 4 | 2 | 1 | 8 |
 | F | 0 | 0 | 0 | 1 | 1 |
 | G | 0 | 2 | 1 | 0 | 3 |
 | I | 0 | 1 | 2 | 0 | 3 |
 | K | 2 | 5 | 4 | 0 | 11 |
 | L | 0 | 5 | 12 | 0 | 17 |
-| **All** | 3 | 16 | 23 | 5 | 47 |
+| **All** | 4 | 18 | 24 | 5 | 51 |
 
 ## Stream A
 
@@ -52,6 +52,10 @@
 | [#256](https://github.com/tomavia-game/gen_engine/issues/256) | major | pipeline | Round C: "Give me one more life per run" is answered "no setting for lives" and then publishes an easier game, spending an edit | paper-fox-rev1 |
 | [#257](https://github.com/tomavia-game/gen_engine/issues/257) | minor | pipeline | Round C: "add a merchant who sells healing" re-laid the map, opened the Ink Study from the start and eased the boss; all told, none asked for | paper-fox-rev2 |
 | [#258](https://github.com/tomavia-game/gen_engine/issues/258) | polish | pipeline | Round C: a refused edit offers suggestions unrelated to the request | oasis-keepers-rev1 |
+| [#263](https://github.com/tomavia-game/gen_engine/issues/263) | blocker | pipeline | Round C: redline-canyon cannot take any content edit: the rebuild on the new build drops the Patrol Spotters and the truth gate blames the edit for the published text that names them | redline-canyon-rev1, redline-canyon-rev2 |
+| [#264](https://github.com/tomavia-game/gen_engine/issues/264) | major | pipeline | Round C: "Add a shop that sells a stronger claw" is refused because the new text names the wrong seller, a line the text pass could repair | tide-knight-rev1 |
+| [#265](https://github.com/tomavia-game/gen_engine/issues/265) | major | pipeline | Round C: "Make the caves darker and more mysterious" is unproven: "the new version also changed parts you did not ask about" | tide-knight-rev2 |
+| [#266](https://github.com/tomavia-game/gen_engine/issues/266) | minor | pipeline | Round C: a refused edit costs $0.22 to $0.86 of model work before the refusal | tide-knight-rev1, tide-knight-rev2, redline-canyon-rev1, redline-canyon-rev2 |
 
 ## Stream F
 

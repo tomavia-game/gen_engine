@@ -892,6 +892,30 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** stream L's test (its stream doc).
 - **Round D:**
 
+### #263, #265 (and #192): an edit is judged against the stored game, so a rebuild's drift on a newer build is blamed on the edit
+
+- **Seen in:** round C's held edits on Milestone 2b (16 Dec): redline-canyon's two content edits refused for "Watch for Patrol Spotters." (true in the published version 1; the rebuild drops the enemy) (#263); tide-knight's "darker caves" unproven for changing parts not asked about (#265); round B's The Drowned Archive water edit (#192).
+- **Symptom:** a game cannot take a content edit, and the creator is told it is their change.
+- **Root cause (reading):** the revise step rebuilds the game on the current build and compares the result with the stored game; whatever the newer build does differently counts as the edit's doing.
+- **Fix:** owed (stream E has the task and the records).
+- **Check:** with these records: a rebuild of the stored game on the same build is the baseline; only what differs from it is the edit's.
+- **Rule:** an edit is answered for what it changed, never for what the build changed underneath it.
+- **Round D:**
+
+### #264: a new line naming the wrong seller refuses the whole edit
+
+- **Seen in:** round C, tide-knight's shop edit (16 Dec).
+- **Root cause (reading):** the truth gate refuses on a wrong name the text pass could rewrite from the spec.
+- **Fix:** owed (stream E).
+- **Rule:** a wrong name of a seller, giver or place in new text is repaired before the gate, not refused.
+
+### #266: a refused edit costs real money
+
+- **Seen in:** round C's four refused or unproven held edits: $0.22 to $0.86 each.
+- **Root cause (reading):** the checks that refuse run after the costly rebuild.
+- **Fix:** owed (stream E).
+- **Rule:** cheap refusals run first.
+
 ## verify
 
 ### Detective case (stream D, Hotel Heron re-made): the ladder cut a talk-and-search game to two rooms

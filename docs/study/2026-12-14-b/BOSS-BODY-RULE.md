@@ -90,3 +90,7 @@ What hits the player with the rule on (owl):
 ## Verdict
 
 Bit Bounce: 0 of 3 (24 deaths, 93% of hits from the body) becomes 3 of 3 (0 deaths, wins in 32 to 42 s): the gate is met. The owl: 0 of 3 either way; with the rule on the owl is taken lower (102 to 198 of 630, against 278 to 310), and what kills is the Brass Moths' bodies, the shockwave shots, the owl's charge-dash and the floor spikes: the balancer's work.
+
+## On the live site after Milestone 2b: Bit Bounce version 3 (16 Dec 07:33 UTC)
+
+Bit Bounce republished as version 3 at simulation version 2 (the body rule on for it). One try in the real player from the same saved boss state (the state of v2 loaded on v3 without a problem), fight log on, 640x360: **won in 36.8 game seconds, 0 deaths, 5 hits taken**: 3 from the boss's attacks, 1 shot, and 1 labelled "body" at 11 damage with the boss's animation back at idle on the tick it was read, i.e. an attack (the classifier's known mislabel; contact damage on v2 was 16). **Hits from the boss's body while it rests or gets ready: 0** (v2 on the live site: 185 of 216, 30 deaths). Data: `docs/study/2026-12-16/data/bitbounce-v3/`.
