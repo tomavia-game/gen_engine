@@ -1,0 +1,61 @@
+# Stream B (visuals), wave 4 (16 Dec 2026)
+
+One row per item: fixed before (commit) / fixed now (commit, test) / not fixed (why). Rows marked "pending" are with a worker and are filled in at the hand-in.
+
+| Item | State | Commit, test or reason |
+|---|---|---|
+| The planning step on round C's seven published games: what it asked for and what it got | reported below; two faults it shows are fixed now | `a74947d6`, `packages/pipeline/src/visuals/roundc.test.ts` (on the stored games) |
+| The burnt-out look of a wrecked vehicle, in three cameras | pending | |
+| The blast and the burnt-out frames proved in a browser flow on stored open worlds (Canyon Heat, Heat Run) | pending | |
+| #252 the chase camera's first frame shows the hero as a sliver at the bottom edge | pending | |
+| #239 in first person every horse is ridden with a car's steering wheel | pending | |
+| #193 a "For sale" sign half hidden or half off screen | fixed before in part (`099afa64`, merged in `2deb2622`); the rest pending | |
+| #209 the hero hidden behind boundary plants (regional top view) | fixed before | `43831956`, `58d90c0c`, `2deb2622` (`render2d/cover.test.ts`, `ui/pinAnchor.test.ts`) |
+| #194 a grass tuft fills the first-person view (major, now with stream D) | fixed before | `6e4bf353` (`render3d/billboard.test.ts`, `scripts/firstperson-check.mjs`); D told |
+| #61 the image allowance (major, now with stream I) | fixed before in part | the order from the plan, eligibility, the judge and eight images (`63c9d22d`, `0446f2db`); round C below shows what is left; I told |
+
+## The planning step on round C's seven published games
+
+Read from the live job records (`docs/study/2026-12-16/data/<slug>/job.json`, field `visuals`), games made on the live Milestone 2 build with eight images a game. Nothing here was rerun. The eighth concept (`last-ferry`) failed to build and has no record.
+
+**States a mechanic can put something in** (a hurt enemy, a burning vehicle, an opened chest): the plan asks, for each state the game can reach, whether a picture exists, the engine can draw it from the base picture, or nothing can show it.
+
+| Game | States the game can reach | Painted art | Drawn by the engine | Nothing to show it | Vehicle states with painted art | Things that wanted a picture made | Pictures made | Judge: passed / rejected / not checked | What became of the rest |
+|---|---|---|---|---|---|---|---|---|---|
+| Dust and Iron (`dry-gulch`) | 49 | 22 | 27 | 0 | 8 of 10 | 17 | 6 | 6 / 1 / 0 | 6 not eligible, 1 rejected, 3 allowance |
+| Canyon Heat (`redline-canyon`) | 56 | 40 | 16 | 0 | 24 of 30 | 3 | 1 | 1 / 1 / 0 | 1 rejected |
+| Ladle and Lid (`kitchen-titans`) | 35 | 22 | 13 | 0 | none | 1 | 2 | 2 / 1 / 0 | 1 rejected |
+| Sunward Dunes (`oasis-keepers`) | 24 | 10 | 14 | 0 | none | 2 | 1 | 1 / 0 / 0 |  |
+| Fox Fold (`paper-fox`) | 45 | 24 | 21 | 0 | none | 6 | 6 | 5 / 1 / 1 | 1 allowance, 1 rejected |
+| Saltbound (`sunken-library`) | 48 | 35 | 13 | 0 | none | 1 | 3 | 3 / 0 / 0 |  |
+| Shellbound (`tide-knight`) | 50 | 34 | 16 | 0 | none | 4 | 3 | 3 / 1 / 0 | 1 rejected, 1 not eligible |
+
+In all: 34 things wanted a picture made and 22 pictures were made and used. The judge looked at 27 pictures: 21 passed, 5 were thrown away, 1 could not be checked and is used as drawn (Fox Fold's Scissor Snapper). No reachable state is without a visual in any of the seven.
+
+**What the plan asked for a destroyed vehicle, and what it got.** In both open worlds every motor vehicle's smoking, burning, exploding and wreck states are matched by painted art from the library (smoke, fire and explosion flipbooks, and a wreck of the vehicle's class: car, bike, heavy, cart), and the dented state is drawn by the engine from the vehicle's own picture. So for the owner's first example the plan asked for nothing new and needed nothing new: the pictures exist. What is not yet proved for these two games is that they are seen in a browser in all three cameras; that is the second and third row of the table above.
+
+**State pictures made for one game** (a pose edited from a sprite made for the game) stay switched off, as decided: the records list 18 poses that would have earned one (7, 2, 0, 2, 4, 1, 2), all marked off, and the engine's stand-in is drawn for each.
+
+**Per game, what was drawn new and what kept a poor library picture:**
+
+**Dust and Iron.** Drawn new: Wade Cutter, Canteen, Iron Guard, Dynamite Tosser, Posse Rifleman, Sam Tully. Kept a library picture that fits badly: Dusty Mare (not_eligible: a fantasy figure in a modern setting); Dust Bomb (rejected: rejected by the judge of kind: a bomb drawn by Pot); Desert Racer (not_eligible: a fantasy figure in a modern setting); Posse Horse (not_eligible: a law vehicle drawn without police markings); Ranch Horse (not_eligible: a fantasy figure in a modern setting); Supply Wagon (not_eligible: a fantasy figure in a modern setting); Rail Worker (allowance: the game's image allowance (8) went to slots ranked above it); Swift Mustang (allowance: the game's image allowance (8) went to slots ranked above it); Thunder Rifle (allowance: the game's image allowance (8) went to slots ranked above it); Soft Boots (not_eligible: never generated: seen too little in play to spend an image on (nothing).
+
+**Canyon Heat.** Drawn new: Yard Watchman. Kept a library picture that fits badly: Chrome Hood Ornaments (rejected: a car drawn by Badge).
+
+**Ladle and Lid.** Drawn new: Ladle, Pot Lid. Kept a library picture that fits badly: Crumb Biter (rejected: rejected by the judge of kind: an insect drawn by Mole (a mole)).
+
+**Sunward Dunes.** Drawn new: Mudback Brute. Kept a library picture that fits badly: nothing.
+
+**Fox Fold.** Drawn new: Paper Darts, Big Crane Shot, Tape Patch, Scissor Snapper (not checked), Stapler Brute, Old Pleat. Kept a library picture that fits badly: Ink Blot (allowance: the game's image allowance (8) went to slots ranked above it); Crease (rejected: rejected by the judge of kind: the picture shows several things where ).
+
+**Saltbound.** Drawn new: Binding Needle, Bone Folder, Blot Crawler. Kept a library picture that fits badly: nothing.
+
+**Shellbound.** Drawn new: Shell Toss, Urchin Hopper, Coral. Kept a library picture that fits badly: Heart Shell (rejected: rejected by the judge of kind: a shell drawn by Thing); proj:shell_toss (not_eligible: never generated: a projectile is drawn small and turned to its flight ).
+
+**What the records show is wrong with the planning step, plainly.**
+- **Two faults in the judge of kind, fixed now** (`a74947d6`). Dust and Iron's five mounts and its wagon were reported as the wrong kind for reasons that are false for an animal: "a fantasy figure in a modern setting" (a horse in a frontier town; the game is a city-family open world, which the setting rule takes as modern) and "a law vehicle drawn without police markings" (the posse's horse). A ridden animal or a cart is now judged by its kind only. And Shellbound's generated Heart Shell was thrown away as "a shell drawn by Thing": the judge's description named no kind of object its vocabulary has, and that was taken as the wrong kind; an unnamed object is now no evidence (an unnamed object that grew limbs is still rejected). Tests run on the stored games and on the stored records.
+- **Three of the five rejections cannot be checked.** "A bomb drawn by Pot", "an insect drawn by Mole", "a car drawn by Ghost": a rejected picture is dropped, so nobody can look at whether the judge or the image model was wrong. The round's records keep no rejected picture. Not fixed: keeping the rejected file beside the job's record (not in the game) would make every rejection checkable; it is a storage decision for the lead.
+- **"Chrome Hood Ornaments" was read as a car.** The plan called the badge picked for it "a car drawn by Badge", generated a picture, and the judge refused that too as "a car drawn by Ghost". The kind rule reads "hood" as a car part. It is the picker's lexicon (stream I's file); told to I, not changed here.
+- **Vehicles and mounts are never drawn new**, because one picture cannot give five directions. Six of Dust and Iron's seventeen were these. After the fix above four of those six are no longer called wrong at all; a mount or a vehicle that is truly the wrong kind still has no remedy but library art (stream I).
+- **The allowance of eight was reached in two of seven games** (Dust and Iron left three poor picks, Fox Fold one). Five games used fewer than eight.
+- "Swift Mustang", a horse the player buys, is shown by a picture of red car keys (an item slot; the pick is the picker's). Left as found.
