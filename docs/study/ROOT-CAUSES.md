@@ -1546,3 +1546,177 @@ Causes that sit in how the work is done rather than in one package: written by s
 - **Fix:** stream K, sim. A peaceful open world (no weapon of any kind but `none`; `open/core/peace.ts`) is one where the player's vehicle shoves whoever it meets and hurts nobody (`vehicles/collide.ts`), and the law sends only its cars at a driving player (`crime/pursuit.ts`). Not done: law ranks written as vehicles by the plan, and speeding as a crime (the sim has no such crime kind).
 - **Check:** `packages/sim/src/open/vehicles/collide.test.ts`, "in a world without fighting the player's car at speed shoves a law walker and kills nobody" (the same drive in a game with weapons still hurts).
 - **Rule:** what the sheet says about fighting holds for vehicles too.
+
+## Wave 4 (Milestone 4, live 16 Dec 2026 16:14 UTC)
+
+Collected by stream J from the wave 4 tables (`docs/feedback/streams/<x>-wave4.md`, integration `dc22d8ff`, main `acb0da72`). Each entry is a root cause a stream fixed in wave 4, or a cause it named for the first time; where an earlier entry above covers the same issue, this one records only what wave 4 added. "Round C" is the confirming round of 17 Dec (made 00:12 UTC), not yet played. Rules read from the game's simulation version apply to every new game (`SIM_VERSION` is 3) and to a stored game only through `republishSim`.
+
+### #211: a death or an arrest passes an escape stage (wave 4)
+
+- **Seen in:** the lead's replay of the published courier city (Rain Ring Courier), Milestone 2 tree; severity major; area sim
+- **Symptom:** an "escape the police" stage passed when the player was knocked out or arrested.
+- **Root cause:** a respawn clears the wanted stars, and an arrest clears them just before its respawn; clearing them made the quest engine check the escape at once, and nothing asked how the stars were lost (`packages/sim/src/open/missions/escape.ts`).
+- **Fix:** stream K, `5f54345a` (sim) and `e8cf9e6a` (bot): `SIM_ESCAPE_ALIVE = 3`; `escapeAlive` is the one place that reads the version: no progress while the player is down, after a respawn or during an arrest; a knockout or an arrest fails the stage with Retry, which puts back the stars the stage began with; the fail list says "Do not get knocked out or arrested".
+- **Check:** `packages/sim/src/open/missions/escape.test.ts` (six tests; one proves a game without the version plays as before), `packages/verify/src/dynamic/open/escape-alive.test.ts`; the drill fails an escape once on purpose.
+- **Rule:** a stage passes only the way a player would pass it; a stage whose condition a respawn or an arrest can satisfy reads how it was satisfied.
+- **Round C:** confirming round (17 Dec).
+
+### #212: walking into any building of a district started its waves (wave 4)
+
+- **Seen in:** the published courier city, the hide inside a building that was never quiet (the shared faction member was already settled, `c0cc922a`, `ef282843`); severity major; area pipeline, verify
+- **Symptom:** walking into a building began five waves of the district's enemies, law officers among them; the hide took 275 s with 30 crimes.
+- **Root cause:** every building of a district belongs to its region, and the simulation starts a region's waves in any area of it; nothing checked that a district with waves has buildings a mission sends the player into.
+- **Fix:** stream K, `9bf6ec93`: `open.district_waves` (error, `packages/verify/src/open/districts.ts`), `settleDistrictWaves` in compile (`packages/pipeline/src/compile/open/waves.ts`), the static fixes and the stored settles. Thirteen stored games trip the new error; each is repaired by the settle on a republish.
+- **Check:** `packages/pipeline/src/compile/open/waves.test.ts`, with a mutation case.
+- **Rule:** wave fights belong to a place made for them, never to every room of a district.
+- **Round C:** confirming round (17 Dec).
+
+### #250: the faster car the story asks you to buy was handed over free (wave 4)
+
+- **Seen in:** round C, `redline-canyon` (Canyon Heat); severity minor; area pipeline
+- **Symptom:** "Earn money to buy faster cars between races": the one faster car stood at the first race's start line.
+- **Root cause:** compile gives the fastest vehicle at every race's start line and prices what only a shop sells at the lowest tier, with no notion that the story asks the player to buy that vehicle.
+- **Fix:** stream K, `4506f356`: `settleBoughtVehicles` (`packages/pipeline/src/compile/open/bought.ts`): a vehicle a shop sells and a stage asks for is not handed over by the buying mission or any mission before it, and costs one price tier above the first story prize, never more than the story has paid by then.
+- **Check:** `open.vehicle_given_before_sale` (warning, `packages/verify/src/open/bought.ts`; 4 findings on the shipped bundle); `packages/pipeline/src/compile/open/bought.test.ts`, a mutation case.
+- **Rule:** what the story tells the player to buy is never given before it is sold.
+- **Round C:** confirming round (17 Dec).
+
+### #196: the arctic tool ladder had no first rung (wave 4)
+
+- **Seen in:** round A, the ice-shelf survival world; severity major; area pipeline, verify
+- **Symptom:** the first pick the player can make is a tier 2 tool; no tier 1 pick exists.
+- **Root cause:** the model's wood-pick recipe named an item that did not exist, and `recipeOutput` fell back to the nearest name, the tier 2 Salvage Pick; `closeSurvival` adds a tool only when no tool reaches a block's tier, and a tier 2 pick reaches tier 1, so no tier 1 pick was made. No check asked whether a tier can be skipped.
+- **Fix:** stream K, `7fbe7318`: `open.tool_tier_skipped` (a warning by the lead's decision, so stored games keep their ladders; `skippedTiers` in `packages/verify/src/open/survival.ts`) and `settleToolTiers` (`packages/pipeline/src/compile/open/rungs.ts`; `toolTierFix` in the static fixes). One part not fixed (stream K's table).
+- **Check:** `packages/pipeline/src/compile/open/rungs.test.ts`, a mutation case.
+- **Rule:** a recipe never falls back to another item by name, and every tool tier is made before the one above it.
+- **Round C:** open (fixed in part).
+
+### #169: a sky-islands world could not be proved: timed rides with nothing to ride (wave 4)
+
+- **Seen in:** round B, the sky-islands survival world (sky-shepherd); severity blocker; area pipeline
+- **Symptom:** the build failed; on the current tree 2 of 10 world seeds passed first time.
+- **Root cause:** the causes the build record shows were fixed on 12 to 14 Dec (`37acb4f0`, `0ef2dbce`, `cbd578f2`, `91a51b3f`). Wave 4 found one more: the game has no starting ride and no parked traffic, and a tamed mount goes home when left, so timed rides far from home began with nothing to ride.
+- **Fix:** stream K, `dea54100`: `settleRides` (`packages/pipeline/src/compile/open/rides.ts`): when the world parks no ride, a drive stage gives its ride beside the player unless the mission provides one. Compile only. A risk remains: first worlds still fail on route faults that are the bot's or the world's.
+- **Check:** `packages/pipeline/src/compile/open/rides.test.ts` (the bot cannot finish the mission as written and finishes it once settled).
+- **Rule:** a timed drive stage always has something to drive within reach of where it starts.
+- **Round C:** confirming round (17 Dec).
+
+### #40: an ending choice's flags and hand-outs were never reconciled with its rules (wave 4)
+
+- **Seen in:** round A, three open worlds; severity major; area pipeline
+- **Symptom:** a rule read a `chose_*` flag nothing set, and an option handed over an item its own rule also gave (the vest given twice).
+- **Root cause:** compile never reconciled a choice's flags and hand-outs with the rules written for them under other names.
+- **Fix:** stream K, `d167a9d0`: `settleChoiceEffects` (`packages/pipeline/src/compile/open/choicefx.ts`, in compile and in `endingFix`). Three leftovers: an option promising allies has no effect; Woolwind's two rules on the boss's defeat never fire; the checklist's `has_choice` passes on any choice.
+- **Check:** `packages/pipeline/src/compile/open/choicefx.test.ts` (fails on both stored bundles before).
+- **Rule:** every flag a rule reads is set by something the player can do.
+- **Round C:** open (fixed in part).
+
+### #69: nothing to defend in a defend-the-field game (wave 4)
+
+- **Seen in:** round A and B, the pumpkin-watch farm game (Straw Sentinel); severity major; area sim, pipeline, verify
+- **Symptom:** nothing attacked the pumpkins and the game could not be lost.
+- **Root cause:** a guarded pylon was a neutral object with no stage, no attackers heading for it and no loss when it fell (see the earlier entries #69 and "Straw Sentinel v3").
+- **Fix:** stream L, `b8cf164d` (sim), `b9780f0a` (bot), `1adf68eb`, `d7cb7bf9` (compile): `SIM_DEFEND = 3`: a main-quest defend stage, waves that come for the target, a target as sturdy as its place's tier (`DEFEND_TARGET_HP`), and a loss line that says what to do. Owed: only pylons count as things to defend.
+- **Check:** `packages/pipeline/src/compile/guard.test.ts`, "compile wires it: the recompiled field game defends its pumpkin in the main quest and loses with a plain line when it falls".
+- **Rule:** a game whose goal is to guard something has a stage that guards it and a way to lose it.
+- **Round C:** confirming round (17 Dec).
+
+### #199: the bot chased foes across a sealed wave room and left the thing it guarded (wave 4)
+
+- **Seen in:** round B, the edit "I lose when the last pumpkin is gone" on Straw Sentinel; severity major; area verify, pipeline
+- **Symptom:** the edit was not made; once built (stream E, `bbdbfec3`, `58c32eb6`, `e2618a8c`) the bot lost it, so the edit was refused.
+- **Root cause:** the bot fought with `engageR 60` across the sealed wave room and left the target (`packages/verify/src/dynamic/bot.ts`).
+- **Fix:** stream G, `c30eee85`: when a defend stage's target falling loses the game, the bot fights only within `GUARD_REACH` (5 tiles) of the target.
+- **Check:** `packages/pipeline/src/revise/guard.test.ts` (two more tests behind `GEN_REVISE_GUARD=1` and `GEN_GUARD_BOT=1`).
+- **Rule:** the bot that proves a game plays the way the game is lost, not only the way it is won.
+- **Round C:** confirming round (an edit on the live site).
+
+### #36: an accusation could name only four of the suspects (wave 4)
+
+- **Seen in:** round A, the hotel mystery; severity blocker; area pipeline
+- **Symptom:** with six guests two could not be accused, and the list told the player who was innocent.
+- **Root cause:** the accusation compile built listed four names at most.
+- **Fix:** stream L, `4307738a`: more than four suspects are asked in pages of three names and "Someone else". Owed: a model-written accusation that names only some of the cast is left as written.
+- **Check:** `packages/pipeline/src/compile/hotel-b.test.ts`, "the final choice is offered in the Dining Room, the right name passes it and wrong names lose"; `packages/pipeline/src/compile/questioning.test.ts`.
+- **Rule:** a choice that decides the game offers every answer the story allows.
+- **Round C:** open (fixed in part).
+
+### #170: the no-fighting hotel mystery could not be proved (wave 4)
+
+- **Seen in:** round B, Pearls in the Snow; severity blocker; area pipeline, verify
+- **Symptom:** the build failed.
+- **Root cause:** four causes: the bot took the first push block of a place for any plate; a mid-quest choice nothing set; conversations nobody owned (one of them the accusation); the bot circling in a conversation that leads back to its own questions. One cause left (stream L's table).
+- **Fix:** stream L, `0be01870` (bot), `7096f834` (compile).
+- **Check:** `packages/pipeline/src/compile/hotel-b.test.ts`, "the Guest Wing has two block-and-plate puzzles, and the bot solves each with its own block: every playtest wins on the recorded seed"; `packages/pipeline/src/compile/orphans.test.ts`.
+- **Rule:** every conversation has an owner the player can reach, and every choice a stage waits for is set by something.
+- **Round C:** confirming round (17 Dec).
+
+### #220, #221: the roguelite has one world and no choice after a room (wave 4)
+
+- **Seen in:** round C, `paper-fox` (Fox Fold); severity major; area spec, worldgen, sim, pipeline
+- **Symptom:** every run was the same world; the text promised a choice after every room and gave one per level.
+- **Root cause:** a game had one built world and no signal for a cleared room.
+- **Fix:** stream L: three run worlds per new roguelite of chambers (`meta.runs`, additive; `9363a473`, `b1acc7ac`, `efc184a5`, `c1f51fe6`), each played whole by the bot, "Play again" starting the next; and `room_cleared` (`SIM_ROOM_CLEARED = 3`, `2b7b2896`) offering the choice of three when a room that shut its doors is cleared. Owed: other layouts get no run worlds; the run counter does not survive a reload; a room that never shuts gives no choice.
+- **Check:** `packages/spec/src/runs.test.ts`, `packages/worldgen/src/runs.test.ts`, `packages/verify/src/dynamic/runs.test.ts`, `packages/pipeline/src/compile/runs.test.ts`; `packages/sim/src/room-cleared.test.ts`, `packages/pipeline/src/compile/rooms.test.ts`, `packages/pipeline/src/text/loops.test.ts`.
+- **Rule:** text promises a run or a reward rhythm only when the engine builds it, and the bot plays every world that ships.
+- **Round C:** confirming round (17 Dec).
+
+### #131, #162: two vehicle rules held back until a simulation version (wave 4)
+
+- **Seen in:** round A and B open worlds (a truck no faster than running; a person by the mount taking E); severity minor; area sim
+- **Symptom:** see each issue.
+- **Root cause:** both rules change how stored games play; switched on for every game they tipped bot missions in the replay gate, so they waited off (`VEHICLE.minOverSprint`, and the interact order).
+- **Fix:** stream C, `93382535`: `SIM_DRIVE_FLOOR = 3` (`driveFloor`, `open/vehicles/top.ts`) and `SIM_STEP_VEHICLE = 3` (`otherInteractCloser`, `open/vehicles/player.ts`); also `SIM_DOOR_CLEAR` and `SIM_BOSS_CALM`. The regional talk spacing (#139) failed the replay bar (Fox Fold passes at 2 and fails at 3) and stays off.
+- **Check:** `packages/sim/src/open/vehicles/floor.test.ts`, `packages/sim/src/open/vehicles/enter.test.ts`, "#162, simulation version 3"; `pnpm --filter @gen/pipeline exec tsx scripts/replay.ts docs/study/*/bundles --sim 3` (19 of 20 verdicts identical to version 2).
+- **Rule:** a rule that changes how a stored game plays is read from the game's version, never from a global switch.
+- **Round C:** confirming round (17 Dec).
+
+### #51, #100: the difficulty asked for did not reach the balance pass or the sheet (wave 4)
+
+- **Seen in:** round A and B (a tough game played gentle; a "No fighting" story shipped as standard); severity major, minor; area verify, design
+- **Symptom:** see each issue.
+- **Root cause:** the mid bot's balance kept one target window for every difficulty, so its easing and raising pulled a tough game back to standard; the sheet's difficulty started on the prompt's reading or on standard, ignoring the sheet's own other answers.
+- **Fix:** stream G, `d4036cb9` (`BALANCE_WINDOW` in `@gen/spec` tuning, additive; standard is the old `TARGETS`) and `291cfece` (the sheet starts on what the other answers imply: No fighting or a cosy tone is relaxed, a tense tone is tough).
+- **Check:** `packages/verify/src/dynamic/difficulty-window.test.ts`; `packages/design/src/onboarding.test.ts`.
+- **Rule:** every pass that moves a number reads the difficulty the creator chose.
+- **Round C:** confirming round (17 Dec).
+
+### #173, #176, #146, #55, #57: the picker ignored the game's own subject and slots the renderer asks for (wave 4)
+
+- **Seen in:** rounds B and C (a burnt car for a hover-bike, an aviator for a girl librarian, a station of red brick, a mole for a well-digger); severity major, minor; area assets
+- **Symptom:** see each issue.
+- **Root cause:** the renderers look up `vehicle:_wreck_hover`, `_wreck_boat`, `_wreck_cart` but the picker never resolved them; hero art of the game's own subject did not rank first; a station was not science fiction for its places, people and vehicles; a look naming a man or a woman but no creature could take animal art.
+- **Fix:** stream I, `cd445e6e` (#173), `30386839` (#176, #55, #57), `ba0bca43` (#146, and the final boss reaches the picture queue for #61). A remainder of #55 and #57 is listed in stream I's table.
+- **Check:** `packages/pipeline/src/assets/study-c.test.ts`, "#173", "the hero is of the game's own subject", "#146 again".
+- **Rule:** every slot a renderer reads is resolved by the picker, and the game's own subject outranks a shared word.
+- **Round C:** confirming round (17 Dec).
+
+### #190, #191, #192, #200, #266: edits judged and answered from what was asked (wave 4)
+
+- **Seen in:** rounds B and C, edits on the live site; severity major, minor; area pipeline
+- **Symptom:** additions refused on a game the ladder had changed; settings the game lacks answered as made; a failed playtest ended the edit; a request part not made read as made; a refusal decided only after paid model work.
+- **Root cause:** the edit path judged the request against the published game as a whole, not part by part, and kept no list of what a game has no setting for.
+- **Fix:** stream E: `2d230891` (`keep.ts`), `3be9cae6` (`dials.ts`), `8d259a03`, `48bd77aa`, `dae78860` (`again.ts`: one more rewrite told what the playtest found), `91017e22`, `cf778bf4` (`asked.ts`: each part judged; "Not done: ..." first), `417dda97` (`capabilities.ts`, read by the reader and by code). Owed: the second attempt of #192 has passed only with fake models; #266 still rebuilds a rename the published text already carries.
+- **Check:** `packages/pipeline/src/revise/keep.test.ts`, `packages/pipeline/src/revise/bundles.test.ts`, `packages/pipeline/src/revise/dials.test.ts`, `packages/pipeline/src/revise/again.test.ts`, `packages/pipeline/src/revise/settle.test.ts`, `packages/pipeline/src/revise/asked.test.ts`, `packages/pipeline/src/revise/capabilities.test.ts`.
+- **Rule:** an edit says exactly which parts were made, and a request the words already show is impossible is answered before any model work.
+- **Round C:** confirming round (an edit on the live site).
+
+### #171, #185: what the creator is told when a check cannot run or a game cannot be proved (wave 4)
+
+- **Seen in:** rounds B and C (`last-ferry`'s failed job; a visual check skipped without a word); severity major, minor; area server, web
+- **Symptom:** the failure sentence did not say what to try; a skipped visual check was not shown.
+- **Root cause:** `creatorReason` passed on the ladder's sentence with no advice, and an unproven failure with no sentence of its own took the crash sentence; the job kept no record of whether the visual check ran.
+- **Fix:** stream F, `eae1eaaf` (advice, never cut off) and `fd2ef49f` (`visualCheck: { ran, skipped? }`, additive in `@gen/spec`; the page's line under "How it looks").
+- **Check:** `packages/server/src/jobs/failure.test.ts`, `packages/server/src/jobs/record.test.ts`, `packages/server/src/shots.test.ts`, `apps/web/lib/notes.test.ts`.
+- **Rule:** every ending of a job tells the creator what happened and what to try, and every check that did not run says so.
+- **Round C:** confirming round (17 Dec).
+
+### #208, #239, #252, #193: what the player sees at a fight's start, on a mount, at the first frame, behind a sign (wave 4)
+
+- **Seen in:** rounds A to C; severity minor, polish; area runtime
+- **Symptom:** a boss's first line never shown; a steering wheel on a horse in first person; the chase camera's first frame a sliver of the hero; a sign drawn over the player.
+- **Root cause:** the HUD showed boss lines only on phase changes; the first-person seat view had one kind (a car); the chase rig started unsettled on its first frame and after an area change; a sign was drawn over every body nearer the camera.
+- **Fix:** stream C `960894c5` (`ui/notices.ts`); stream B `51dd06e8` (`seatView(kind)`, `render3d/viewmodel.ts`), `444d34bf` (`render3d/open/rig.ts`), `27f2bd30` (signs).
+- **Check:** `packages/runtime/src/ui/notices.test.ts`, "#208"; the seat view unit test over every vehicle kind; the rig's unit tests and `scripts/chase-first-frame.mjs` (8 of 12 doors fail before, 0 after); `scripts/sign-body-shots.mjs`.
+- **Rule:** what is drawn for a vehicle or a fight follows its own kind and its first frame, not a default.
+- **Round C:** confirming round (17 Dec).

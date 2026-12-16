@@ -1,361 +1,284 @@
 {
  "close": {
-  "265": [
-   "10d68c91",
-   "Milestone 3"
+  "256": [
+   "f8849d34 (stream E)",
+   "Milestone 4"
   ],
-  "260": [
-   "7063ef5b",
-   "Milestone 3"
+  "252": [
+   "444d34bf (stream B)",
+   "Milestone 4"
   ],
-  "258": [
-   "08356d97, f8849d34",
-   "Milestone 2b"
+  "250": [
+   "4506f356 (stream K)",
+   "Milestone 4"
   ],
-  "257": [
-   "08356d97, f8849d34",
-   "Milestone 2b"
+  "239": [
+   "51dd06e8 (stream B)",
+   "Milestone 4"
   ],
-  "255": [
-   "08356d97, f8849d34",
-   "Milestone 2b"
+  "212": [
+   "c0cc922a, ef282843, 9bf6ec93 (stream K)",
+   "Milestone 4"
   ],
-  "251": [
-   "2a446ac8",
-   "Milestone 3"
+  "211": [
+   "5f54345a, e8cf9e6a (stream K; for games of simulation version 3)",
+   "Milestone 4"
   ],
-  "248": [
-   "2a446ac8, 70b6975e",
-   "Milestone 3"
+  "208": [
+   "960894c5 (stream C, HUD only)",
+   "Milestone 4"
   ],
-  "243": [
-   "packages/pipeline/src/stages/ (fixes.ts, core.ts, repair.ts)",
-   "Milestone 2b"
+  "200": [
+   "91017e22, cf778bf4 (stream E)",
+   "Milestone 4"
   ],
-  "242": [
-   "22c94cee",
-   "Milestone 2b"
+  "195": [
+   "fb9596ba (stream I)",
+   "Milestone 4"
   ],
-  "241": [
-   "fa7553de, 9e696942",
-   "Milestone 2b"
+  "194": [
+   "6e4bf353 (stream B, D)",
+   "Milestone 4"
   ],
-  "240": [
-   "fa7553de, 9e696942",
-   "Milestone 2b"
+  "193": [
+   "099afa64, 27f2bd30 (stream B)",
+   "Milestone 4"
   ],
-  "238": [
-   "22c94cee",
-   "Milestone 2b"
+  "191": [
+   "3be9cae6 (stream E)",
+   "Milestone 4"
   ],
-  "237": [
-   "fa7553de, 9e696942",
-   "Milestone 2b"
+  "190": [
+   "2d230891 (stream E)",
+   "Milestone 4"
   ],
-  "236": [
-   "db72243b",
-   "Milestone 2b"
+  "185": [
+   "fd2ef49f (stream F, the record-and-show half the issue allows)",
+   "Milestone 4"
   ],
-  "235": [
-   "7048aca2",
-   "Milestone 2b"
+  "179": [
+   "5312206c (stream I)",
+   "Milestone 4"
   ],
-  "234": [
-   "80ef67d9",
-   "Milestone 2b"
+  "177": [
+   "b909e478, c940d9b6 (stream I)",
+   "Milestone 4"
   ],
-  "232": [
-   "stream D, packages/runtime/src/ui/",
-   "Milestone 2b"
+  "176": [
+   "30386839 (stream I, round C form)",
+   "Milestone 4"
   ],
-  "231": [
-   "22c94cee",
-   "Milestone 2b"
+  "173": [
+   "cd445e6e (stream I)",
+   "Milestone 4"
   ],
-  "228": [
-   "80ef67d9",
-   "Milestone 2b"
+  "171": [
+   "b011e8c6, 0ef2dbce, eae1eaaf (stream F)",
+   "Milestone 4"
   ],
-  "227": [
-   "80ef67d9",
-   "Milestone 2b"
+  "167": [
+   "f8849d34, test 4b1f22ca (stream G)",
+   "Milestone 4"
   ],
-  "226": [
-   "80ef67d9",
-   "Milestone 2b"
+  "162": [
+   "93382535 (stream C; for games of simulation version 3)",
+   "Milestone 4"
   ],
-  "224": [
-   "stream D, packages/runtime/src/ui/",
-   "Milestone 2b"
+  "157": [
+   "aec19352, 2653037b (stream C)",
+   "Milestone 4"
   ],
-  "222": [
-   "7048aca2",
-   "Milestone 2b"
+  "154": [
+   "3595c328 (stream C)",
+   "Milestone 4"
   ],
-  "143": [
-   "2deb2622",
-   "Milestone 2"
+  "146": [
+   "cf7efadd, ba0bca43 (stream I, \"completed now\"; rain and an interior are not part of it)",
+   "Milestone 4"
   ],
-  "142": [
-   "2deb2622",
-   "Milestone 2"
+  "141": [
+   "4b211b81 (stream D)",
+   "Milestone 4"
   ],
-  "135": [
-   "88a847db",
-   "Milestone 2b"
+  "134": [
+   "19f4e48f (stream C)",
+   "Milestone 4"
   ],
-  "132": [
-   "2deb2622",
-   "Milestone 2"
+  "133": [
+   "5af841fa (stream D)",
+   "Milestone 4"
   ],
-  "121": [
-   "e3bb5d9c",
-   "Milestone 1"
+  "131": [
+   "93382535 (stream C; for games of simulation version 3)",
+   "Milestone 4"
   ],
-  "117": [
-   "ab67a19d",
-   "Milestone 1"
+  "130": [
+   "0c1a2633 (stream C)",
+   "Milestone 4"
   ],
-  "114": [
-   "098fa631",
-   "Milestone 1"
+  "127": [
+   "29c5a313 (stream L)",
+   "Milestone 4"
   ],
-  "103": [
-   "8857f0b1, 96a88d5d, aae9d3e9",
-   "Milestone 1"
+  "126": [
+   "a2f225ff, 9911c958 (stream D, boss-hud-check 10 of 10)",
+   "Milestone 4"
   ],
-  "101": [
-   "ae3aab6e",
-   "Milestone 1"
+  "125": [
+   "39d9e713, test b16b4731 (stream G)",
+   "Milestone 4"
   ],
-  "98": [
-   "03ca4a32",
-   "Milestone 1"
+  "115": [
+   "d97147e1, dac1022c (stream D)",
+   "Milestone 4"
   ],
-  "91": [
-   "021dda8",
-   "Milestone 1"
+  "100": [
+   "291cfece (stream G)",
+   "Milestone 4"
   ],
-  "88": [
-   "00a7b0e7",
-   "Milestone 1"
+  "70": [
+   "6219606d (stream L)",
+   "Milestone 4"
   ],
-  "84": [
-   "089b1b4",
-   "Milestone 1"
+  "69": [
+   "b8cf164d, b9780f0a, 1adf68eb, d7cb7bf9 (stream L; for games of the simulation version that reads it)",
+   "Milestone 4"
   ],
-  "83": [
-   "7caa382",
-   "Milestone 1"
+  "64": [
+   "63665051 (stream L)",
+   "Milestone 4"
   ],
-  "78": [
-   "04024933, 10cfcfa, ee68769",
-   "Milestone 1"
+  "51": [
+   "d4036cb9 (stream G, BALANCE_WINDOW per difficulty)",
+   "Milestone 4"
   ],
-  "75": [
-   "460529db, 8857f0b1, aae9d3e9",
-   "Milestone 2"
+  "43": [
+   "90647ec, 96b6384, e52b8a0e (stream K; what is left is a wish, not a fault)",
+   "Milestone 4"
   ],
-  "74": [
-   "4a11be9f, 8857f0b1, aae9d3e9, e640c58b",
-   "Milestone 2"
+  "37": [
+   "704c1626 (stream L)",
+   "Milestone 4"
   ],
-  "73": [
-   "8857f0b1, 9347b152, aae9d3e9, c847f6f7",
-   "Milestone 1"
-  ],
-  "66": [
-   "04c973bf, be7e9deb",
-   "Milestone 1"
-  ],
-  "65": [
-   "89ef369d",
-   "Milestone 1"
-  ],
-  "60": [
-   "00a7b0e7, cb3740dc",
-   "Milestone 1"
-  ],
-  "56": [
-   "daffa93d",
-   "Milestone 1"
-  ],
-  "54": [
-   "413aa960, fa5be1e4",
-   "Milestone 2"
-  ],
-  "53": [
-   "44e86bbf, fa5be1e4",
-   "Milestone 2"
-  ],
-  "52": [
-   "728cef79, fa5be1e4",
-   "Milestone 2"
-  ],
-  "47": [
-   "2d6edb11",
-   "Milestone 1"
-  ],
-  "42": [
-   "4e68c359, 8857f0b1, aae9d3e9, af6f46fd, bbf90e5b",
-   "Milestone 2"
+  "33": [
+   "ce3952a7, 244a3a26 (stream K: \"nothing is owed for a player\")",
+   "Milestone 4"
   ]
  },
  "stay": {
-  "266": "after-round list or tomorrow's confirming round",
-  "264": "after-round list or tomorrow's confirming round",
-  "263": "after-round list or tomorrow's confirming round",
-  "262": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "261": "no fix recorded",
-  "259": "no fix recorded",
-  "256": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "254": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "253": "no fix recorded",
-  "252": "no fix recorded",
-  "250": "after-round list or tomorrow's confirming round",
-  "249": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "247": "no fix recorded",
-  "246": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "245": "no fix recorded",
-  "244": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "239": "no fix recorded",
-  "233": "after-round list or tomorrow's confirming round",
-  "230": "after-round list or tomorrow's confirming round",
-  "229": "after-round list or tomorrow's confirming round",
-  "225": "after-round list or tomorrow's confirming round",
-  "223": "after-round list or tomorrow's confirming round",
-  "221": "after-round list or tomorrow's confirming round",
-  "220": "after-round list or tomorrow's confirming round",
-  "219": "after-round list or tomorrow's confirming round",
-  "218": "after-round list or tomorrow's confirming round",
-  "217": "after-round list or tomorrow's confirming round",
-  "216": "after-round list or tomorrow's confirming round",
-  "215": "tracking issue",
-  "214": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "213": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "212": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "211": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "210": "no fix recorded",
-  "208": "no fix recorded",
-  "207": "no fix recorded",
-  "206": "no fix recorded",
-  "205": "no fix recorded",
-  "204": "no fix recorded",
-  "203": "no fix recorded",
-  "202": "no fix recorded",
-  "201": "no fix recorded",
-  "200": "no fix recorded",
-  "199": "no commit recorded for a fix",
-  "198": "no fix recorded",
-  "197": "no fix recorded",
-  "196": "no fix recorded",
-  "195": "no commit recorded for a fix",
-  "194": "no fix recorded",
-  "193": "no fix recorded",
-  "192": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "191": "no fix recorded",
-  "190": "no fix recorded",
-  "189": "no fix recorded",
-  "188": "no fix recorded",
-  "187": "no fix recorded",
-  "186": "no fix recorded",
-  "185": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "184": "no fix recorded",
-  "183": "no commit recorded for a fix",
-  "182": "no fix recorded",
-  "181": "after-round list or tomorrow's confirming round",
-  "180": "tracking issue",
-  "179": "no fix recorded",
-  "178": "no fix recorded",
-  "177": "no fix recorded",
-  "176": "no fix recorded",
-  "175": "no fix recorded",
-  "174": "no fix recorded",
-  "173": "no fix recorded",
-  "172": "no fix recorded",
-  "171": "no fix recorded",
-  "170": "no fix recorded",
-  "169": "no fix recorded",
-  "168": "no fix recorded",
-  "167": "no fix recorded",
-  "166": "no fix recorded",
-  "165": "no fix recorded",
-  "164": "no fix recorded",
-  "163": "no fix recorded",
-  "162": "no fix recorded",
-  "161": "no fix recorded",
-  "160": "no fix recorded",
-  "159": "no fix recorded",
-  "158": "no fix recorded",
-  "157": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "156": "no fix recorded",
-  "155": "no commit recorded for a fix",
-  "154": "no commit recorded for a fix",
-  "153": "no commit recorded for a fix",
-  "152": "no fix recorded",
-  "151": "no fix recorded",
-  "150": "no fix recorded",
-  "149": "no fix recorded",
-  "148": "no fix recorded",
-  "147": "no fix recorded",
-  "146": "after-round list or tomorrow's confirming round",
-  "145": "no commit recorded for a fix",
-  "144": "no fix recorded",
-  "141": "no fix recorded",
-  "140": "no fix recorded",
-  "139": "no fix recorded",
-  "138": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "137": "no commit recorded for a fix",
-  "136": "no commit recorded for a fix",
-  "134": "no commit recorded for a fix",
-  "133": "no commit recorded for a fix",
-  "131": "no fix recorded",
-  "130": "no fix recorded",
-  "128": "no commit recorded for a fix",
-  "127": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "126": "no fix recorded",
-  "125": "no fix recorded",
-  "123": "tracking issue",
-  "122": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "120": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "116": "no fix recorded",
-  "115": "no fix recorded",
-  "110": "no commit recorded for a fix",
-  "106": "no commit recorded for a fix",
-  "105": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "102": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "100": "no fix recorded",
-  "99": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "97": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "95": "no commit recorded for a fix",
-  "90": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "86": "no fix recorded",
-  "85": "no commit recorded for a fix",
-  "82": "no commit recorded for a fix",
-  "81": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "80": "no commit recorded for a fix",
-  "77": "no commit recorded for a fix",
-  "76": "no commit recorded for a fix",
-  "71": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "70": "no commit recorded for a fix",
-  "64": "no commit recorded for a fix",
-  "55": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "51": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "50": "no fix recorded",
-  "45": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "44": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "43": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "40": "no commit recorded for a fix",
-  "39": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "37": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "36": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "33": "fixed in part or fix owed (ROOT-CAUSES.md)",
-  "69": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
-  "72": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
-  "48": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
-  "57": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
-  "92": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
-  "61": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)",
-  "94": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed)"
+  "36": "fixed in part (confirming round): L: one part fixed now (4307738a); owed: a model-written accusation naming only some of the cast",
+  "39": "fixed in part (confirming round): K: fixed before, one leftover",
+  "40": "fixed in part (confirming round): K: two parts fixed now (d167a9d0), three leftovers",
+  "44": "confirming round: K: fixed before; owed only the confirming game of the live round",
+  "45": "fixed in part (confirming round): K: fixed in part, the rest is a wish",
+  "48": "fixed in part (confirming round): F: fixed now in four parts (df1cd82c), two parts left",
+  "50": "fixed in part (confirming round): D: fixed in part now (four detectors repair by default)",
+  "55": "fixed in part (confirming round): I: fixed now for what round C showed (30386839); a remainder listed",
+  "57": "fixed in part (confirming round): I: fixed now for what round C showed (30386839); a remainder listed",
+  "61": "fixed in part (confirming round): B: fixed before in part; I: fixed now for the cause round C showed (ba0bca43)",
+  "71": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "72": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed) (no row in a wave 4 table)",
+  "76": "no commit recorded for a fix (no row in a wave 4 table)",
+  "77": "no commit recorded for a fix (no row in a wave 4 table)",
+  "80": "no commit recorded for a fix (no row in a wave 4 table)",
+  "81": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "82": "no commit recorded for a fix (no row in a wave 4 table)",
+  "85": "no commit recorded for a fix (no row in a wave 4 table)",
+  "86": "fixed in part (confirming round): G: not fixed (in part): ce849a65 reports, no settle lowers the price",
+  "90": "fixed in part (confirming round): C: the part still owed fixed now (93382535); the HUD and renderer part (km/h on a horse) not fixed",
+  "92": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed) (no row in a wave 4 table)",
+  "94": "a fix is on main, but the fault still showed in round C (or the stream says it is not fixed) (no row in a wave 4 table)",
+  "95": "no commit recorded for a fix (no row in a wave 4 table)",
+  "97": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "99": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "102": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "105": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "106": "no commit recorded for a fix (no row in a wave 4 table)",
+  "110": "no commit recorded for a fix (no row in a wave 4 table)",
+  "116": "fixed in part (confirming round): G: not fixed (in part): ce849a65 judges waves; thin waves reported, not grown",
+  "120": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "122": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "123": "tracking issue (no row in a wave 4 table)",
+  "128": "no commit recorded for a fix (no row in a wave 4 table)",
+  "136": "no commit recorded for a fix (no row in a wave 4 table)",
+  "137": "no commit recorded for a fix (no row in a wave 4 table)",
+  "138": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "139": "fixed in part (confirming round): C: fixed for open worlds; for regional games it failed the replay bar and stays off",
+  "140": "fixed in part (confirming round): D: fixed before, in part (A3 to A7 in d-controls-hud.md)",
+  "144": "no fix recorded (no row in a wave 4 table)",
+  "145": "no commit recorded for a fix (no row in a wave 4 table)",
+  "147": "no fix recorded (no row in a wave 4 table)",
+  "148": "no fix recorded (no row in a wave 4 table)",
+  "149": "no fix recorded (no row in a wave 4 table)",
+  "150": "no fix recorded (no row in a wave 4 table)",
+  "151": "no fix recorded (no row in a wave 4 table)",
+  "152": "no fix recorded (no row in a wave 4 table)",
+  "153": "fixed in part (confirming round): C: fixed before; D: fixed before, in part (orders still in the centre prompt stack)",
+  "155": "no commit recorded for a fix (no row in a wave 4 table)",
+  "156": "no fix recorded (no row in a wave 4 table)",
+  "158": "not fixed: C: not fixed (drawing work, needs a browser in three cameras)",
+  "159": "no fix recorded (no row in a wave 4 table)",
+  "160": "no fix recorded (no row in a wave 4 table)",
+  "161": "no fix recorded (no row in a wave 4 table)",
+  "163": "not fixed: I: not fixed (needs the generator or renderer to mark an indoor safehouse)",
+  "164": "fixed in part (confirming round): D: the hint fixed now (f5c5b0d5); the taming food in the quick slot not fixed",
+  "165": "not fixed: I: not fixed (needs an outdoor-ground slot from the generator)",
+  "166": "no fix recorded (no row in a wave 4 table)",
+  "168": "no fix recorded (no row in a wave 4 table)",
+  "169": "confirming round: K: one more cause fixed now (dea54100); proof needs a live build",
+  "170": "confirming round: L: fixed in two parts, one cause left; proof needs a live build",
+  "172": "no fix recorded (no row in a wave 4 table)",
+  "174": "no fix recorded (no row in a wave 4 table)",
+  "175": "no fix recorded (no row in a wave 4 table)",
+  "178": "no fix recorded (no row in a wave 4 table)",
+  "180": "tracking issue (no row in a wave 4 table)",
+  "181": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
+  "182": "no fix recorded (no row in a wave 4 table)",
+  "183": "no commit recorded for a fix (no row in a wave 4 table)",
+  "184": "no fix recorded (no row in a wave 4 table)",
+  "186": "no fix recorded (no row in a wave 4 table)",
+  "187": "no fix recorded (no row in a wave 4 table)",
+  "188": "no fix recorded (no row in a wave 4 table)",
+  "189": "no fix recorded (no row in a wave 4 table)",
+  "192": "confirming round: E: fixed now (8d259a03, 48bd77aa, dae78860); the second attempt has passed only with fake models, so proof needs a live edit",
+  "196": "fixed in part (confirming round): K: fixed now (7fbe7318), one part not fixed",
+  "197": "no fix recorded (no row in a wave 4 table)",
+  "198": "no fix recorded (no row in a wave 4 table)",
+  "199": "confirming round: E: fixed in part (bbdbfec3, 58c32eb6, e2618a8c); G: bot fix c30eee85; proof needs a live edit",
+  "201": "no fix recorded (no row in a wave 4 table)",
+  "202": "no fix recorded (no row in a wave 4 table)",
+  "203": "no fix recorded (no row in a wave 4 table)",
+  "204": "no fix recorded (no row in a wave 4 table)",
+  "205": "no fix recorded (no row in a wave 4 table)",
+  "206": "no fix recorded (no row in a wave 4 table)",
+  "207": "no fix recorded (no row in a wave 4 table)",
+  "210": "no fix recorded (no row in a wave 4 table)",
+  "213": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "214": "fixed in part (confirming round): L: fixed in part before; the rest not fixed",
+  "215": "tracking issue (no row in a wave 4 table)",
+  "216": "confirming round: proof needs a live build",
+  "217": "confirming round: proof needs a live build",
+  "218": "confirming round: D: b193176d on main; the game is made again in the confirming round",
+  "219": "confirming round: proof needs a live build",
+  "220": "confirming round: L: fixed (9363a473, b1acc7ac, efc184a5, c1f51fe6); proof needs a live build",
+  "221": "confirming round: L: fixed behind the simulation version (2b7b2896); proof needs a live build",
+  "223": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
+  "225": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
+  "229": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
+  "230": "after-round list or tomorrow's confirming round (no row in a wave 4 table)",
+  "233": "confirming round: proof needs a live build (Savant intake)",
+  "244": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "245": "no fix recorded (no row in a wave 4 table)",
+  "246": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "247": "no fix recorded (no row in a wave 4 table)",
+  "249": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "253": "no fix recorded (no row in a wave 4 table)",
+  "254": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "259": "no fix recorded (no row in a wave 4 table)",
+  "261": "no fix recorded (no row in a wave 4 table)",
+  "262": "fixed in part or fix owed (ROOT-CAUSES.md) (no row in a wave 4 table)",
+  "263": "confirming round: proof needs a live edit",
+  "264": "confirming round: proof needs a live edit",
+  "266": "fixed in part (confirming round): E: fixed now as far as words allow (417dda97); a rename the published text carries not refused before the rebuild"
  }
 }
