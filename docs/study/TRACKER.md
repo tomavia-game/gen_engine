@@ -8,6 +8,8 @@ An issue is put to close when a wave 4 table says its fix is on main (fixed befo
 
 **Closed on 16 December, 16:43 to 16:45 UTC, by the lead session on the owner's word ("yes close issues"):** all 41 issues marked "to close" below, each with a comment naming its fix and Milestone 4 (the four rules of simulation version 3 with a sentence saying a stored game gets them when it is republished at that version). Every one of the 41 commits was checked again as an ancestor of `origin/main`, and each number against its stream's table, before the close. After it: 119 closed, 114 open.
 
+**#230 closed at 18:17 UTC** (the regional bot's false "needs dash" after a boss falls): fixed by `1c65c6ce` after Milestone 4, on `main` and live since 18:15 UTC; found again when the published Ladle and Lid failed the move to simulation version 3 by it. Its row below still shows the state before. 120 closed, 113 open.
+
 ## Totals
 
 | | Count |
