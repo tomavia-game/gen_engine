@@ -393,6 +393,28 @@ function peaceNote(authored: Spec, spec: Spec, fights: ReturnType<typeof fightsI
   return `You asked for no fighting; the game has none: ${list(parts)}.`;
 }
 
+const stepText = (t: string) => t.replace(/[.!\s]+$/, "");
+
+/**
+ * The written game's steps of one kind (say "deliver") that the shipped game still has in another kind, at the
+ * same thing or place: a delivery to the Lantern Altar that became "use the Lantern Altar". A step the ladder
+ * removed is not one of these. At most three, in the story's order.
+ */
+function convertedSteps(authored: Spec, spec: Spec, kind: string): { was: string; is: string }[] {
+  const out: { was: string; is: string }[] = [];
+  for (const q of authored.quests) {
+    const after = spec.quests.find((x) => x.id === q.id);
+    if (!after) continue;
+    for (const st of q.stages) {
+      if (st.objective.type !== kind) continue;
+      const about = [st.objective.to, st.objective.ref].filter(Boolean);
+      const same = after.stages.find((a) => a.objective.type !== kind && a.text && about.includes(a.objective.ref) && !q.stages.some((b) => b !== st && b.objective.type === a.objective.type && b.objective.ref === a.objective.ref));
+      if (same && st.text) out.push({ was: stepText(st.text), is: stepText(same.text) });
+    }
+  }
+  return out.slice(0, 3);
+}
+
 /**
  * One plain sentence per promise of the request the game does not keep, first: "You asked for X; the
  * game has Y, because Z." The peace repair is told too (what was taken out, and how the game now
@@ -408,6 +430,15 @@ export function promiseNotes(authored: Spec, spec: Spec): string[] {
     if (engineGoal(item)) continue;
     const kept = was.get(item.id);
     const what = item.check === "uses_weapon_kind" && item.ref === "none" ? "no fighting" : quoteOf(item);
+    // A step that changed kind is still in the game: say what it is now, never that nothing asks for it
+    // (issue #48, round C: "no quest asks you to deliver something" while the game still had the player
+    // collect the three lanterns and use the altar they were to be brought to).
+    const now = item.check === "has_objective" && kept ? convertedSteps(authored, spec, item.ref) : [];
+    if (now.length) {
+      const one = now.length === 1;
+      out.push(`You asked for ${what}; the game keeps ${one ? "that step" : "those steps"} in another form: ${list(now.map((c) => `"${c.was}" is now "${c.is}"`))}, because the playtest could not finish the game the first way.`);
+      continue;
+    }
     const rest = instead(spec, item, peace);
     if (!rest) continue;
     const why = kept && !(peace && (item.check === "has_boss" || item.check === "boss_min_phases")) ? `, ${WHY_CUT}` : "";

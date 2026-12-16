@@ -159,6 +159,31 @@ describe("open-world missions say what they lost, in plain words (round A, rings
     expect(both).toEqual(['"Harbor Sprint" lost its time limit.']);
   });
 
+  it("a fail condition or time limit another step of the mission keeps is told of the step, never of the whole mission (issue #48, round C)", () => {
+    // Round C, redline-canyon: "Follow Fitz no longer fails if you are seen" while its next step still did.
+    // Here two steps of one mission fail when seen (as written), and the ladder softens only the first.
+    const twice = (s: ReturnType<typeof city>) => {
+      const st = quest(s, "m3c_file").stages;
+      st[2]!.fail = [{ kind: "spotted", ref: "harbor_watch", n: 0 }];
+      st[2]!.timer = 2;
+      st[1]!.timer = 2;
+      return s;
+    };
+    const base = twice(city());
+    const softened = twice(city());
+    quest(softened, "m3c_file").stages[1]!.fail = [];
+    expect(creatorChanges(base, softened)).toEqual(['The step "Take the bribe file without being seen" in "The Bribe File" no longer fails if you are seen; another step of the mission still does.']);
+    delete quest(softened, "m3c_file").stages[1]!.timer;
+    expect(creatorChanges(base, softened)).toEqual(['The step "Take the bribe file without being seen" in "The Bribe File" lost its time limit and no longer fails if you are seen; other steps of the mission keep theirs.']);
+    const timed = twice(city());
+    delete quest(timed, "m3c_file").stages[1]!.timer;
+    expect(creatorChanges(base, timed)).toEqual(['The step "Take the bribe file without being seen" in "The Bribe File" lost its time limit; another step of the mission still has one.']);
+    // Lost on every step that had it: true of the whole mission, said of the mission.
+    const all = twice(city());
+    for (const st of quest(all, "m3c_file").stages) st.fail = (st.fail ?? []).filter((f) => f.kind !== "spotted");
+    expect(creatorChanges(base, all)).toEqual(['"The Bribe File" no longer fails if you are seen.']);
+  });
+
   it("a smaller count", () => {
     const lines = changed(city(), (s) => (quest(s, "m5_relays").stages[0]!.objective.n = 1));
     expect(lines).toHaveLength(1);
