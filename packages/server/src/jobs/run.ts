@@ -96,6 +96,18 @@ export function playtestOf(out: Pick<PipelineOutput, "report" | "bundle">): Job[
  * Lambda async invoke is not retried into a second, paid run.
  */
 /**
+ * Whether the visual check ran, for the job (Job.visualCheck, issue #185: a skipped check was said nowhere the
+ * creator could read). From the same note as the log line below; the reason becomes one of four fixed words.
+ */
+export function visualCheckOf(issues: { code: string; message: string }[]): NonNullable<Job["visualCheck"]> {
+  const note = issues.find((i) => i.code === "pipeline.note" && i.message.startsWith("visual check skipped: "));
+  if (!note) return { ran: true };
+  const why = note.message.slice("visual check skipped: ".length);
+  const skipped = /^client did not answer/.test(why) ? "late" : /^behind schedule/.test(why) ? "behind" : /^vision model failed/.test(why) ? "model" : "none";
+  return { ran: false, skipped };
+}
+
+/**
  * `[visual] ran` or `[visual] skipped: <reason>`, one per finished build, from the pipeline's
  * "visual check skipped: ..." note (pipeline run.ts). The reason is the fixed part, before any detail
  * ("vision model failed: <error>" logs as "vision model failed"), so live logs can be counted.
@@ -169,6 +181,8 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       j.cost = host.totalCost;
       if (out.changes?.length) j.changes = out.changes;
       if (out.visuals) j.visuals = out.visuals;
+      // Whether the last look at the game ran: a skipped check is on the job and on the creator's page (#185).
+      j.visualCheck = visualCheckOf(out.report.issues);
       if (out.reuse?.lines.length) j.reuse = out.reuse;
       if (playtest) j.playtest = playtest;
       delete j.draftBundleUrl;

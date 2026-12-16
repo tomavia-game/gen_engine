@@ -25,6 +25,8 @@ describe("the build record (issue #47)", () => {
     expect(rec).toMatchObject({ v: 1, jobId: end.id, gameId: end.gameId, outcome: "done" });
     expect(rec.pipeline?.report?.ok).toBe(true);
     expect(rec.pipeline?.repair).toEqual({ rounds: 0 });
+    // No page sent pictures in this test, so the last look did not happen, and the job says so (issue #185).
+    expect(end.visualCheck).toEqual({ ran: false, skipped: "none" });
     expect(rec.pipeline?.notes).toEqual(["fake pipeline: fixture game", "references: mode art; 0 cards read, 0 compared; the library is empty"]);
     expect(rec.pipeline?.sections).toEqual({ brief: { title: "Emberwake" } });
     // Not on the job the creator reads.

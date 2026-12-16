@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TEST_PLAYER, TEST_PLAYER_NOTE, VISUAL_STATE_WORDS, type Job, type VisualBaseItem, type VisualBaseOutcome, type VisualCoverage } from "@gen/spec";
-import { cleanLines, jobNotes, NOTE_GROUP_CAP, NOTE_SOURCES, NOTE_TOTAL_CAP, stateExamples, visualLines, type NoteSource } from "./notes";
+import { cleanLines, jobNotes, visualCheckLine, NOTE_GROUP_CAP, NOTE_SOURCES, NOTE_TOTAL_CAP, stateExamples, visualLines, type NoteSource } from "./notes";
 
 function job(extra: Partial<Job> & Record<string, unknown> = {}): Job {
   return { id: "j1", status: "done", prompt: "p", stages: [], pct: 100, reveal: {}, createdAt: 0, updatedAt: 0, ...extra } as Job;
@@ -243,6 +243,24 @@ describe("the line that says a picture was not checked is never cut", () => {
     const g = jobNotes(job, [many])[0]!;
     expect(g.lines[0]).toMatch(/could not be checked/);
     expect(g.lines.length).toBeLessThanOrEqual(NOTE_GROUP_CAP);
+  });
+});
+
+describe("a final look that did not happen is said (issue #185)", () => {
+  it("one plain line under \"How it looks\", outside the caps; nothing when it ran or for an older job", () => {
+    const skipped = jobNotes(job({ visualCheck: { ran: false, skipped: "late" } }));
+    expect(skipped.map((g) => g.id)).toEqual(["visuals"]);
+    expect(skipped[0]!.lines).toEqual(["The final look at the finished game was skipped: this page did not finish drawing the preview in time. The game is as the playtests left it; nothing was checked by eye."]);
+    expect(visualCheckLine({ visualCheck: { ran: false, skipped: "none" } })[0]).toMatch(/this page could not draw a preview of it/);
+    expect(visualCheckLine({ visualCheck: { ran: false, skipped: "behind" } })[0]).toMatch(/the build had no time left for it/);
+    expect(visualCheckLine({ visualCheck: { ran: false, skipped: "model" } })[0]).toMatch(/did not answer/);
+    expect(visualCheckLine({ visualCheck: { ran: true } })).toEqual([]);
+    expect(visualCheckLine({})).toEqual([]);
+    expect(jobNotes(job({ visualCheck: { ran: true } }))).toEqual([]);
+    // Still shown when the groups before it used up the total.
+    const many = Array.from({ length: 20 }, (_, i) => `Change ${i + 1}.`);
+    const full = jobNotes(job({ changes: many, visualCheck: { ran: false, skipped: "late" } }));
+    expect(full.find((g) => g.id === "visuals")!.lines[0]).toMatch(/^The final look at the finished game was skipped/);
   });
 });
 
