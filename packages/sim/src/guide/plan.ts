@@ -305,7 +305,7 @@ export class Planner {
       const r = ex.rect;
       if (sp.x < r.x - 1 || sp.x > r.x + r.w + 1 || sp.y < r.y - 1 || sp.y > r.y + r.h + 1) continue;
       const mem = this.g.d.areas[area]?.objs[sp.uid];
-      if (!this.c.weightOnly(gate) && (mem?.unlocked || mem?.open || gateOpen(this.g, gate))) continue;
+      if (mem?.unlocked || mem?.open || gateOpen(this.g, gate)) continue;
       return gate;
     }
     return null;
@@ -487,7 +487,7 @@ export class Planner {
     const label = definite(name);
     if (this.guiding) {
       const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
-      if (gate && gate.kind !== "clear" && (!gateOpen(this.g, gate, e) || this.c.weightOnly(gate))) {
+      if (gate && gate.kind !== "clear" && !gateOpen(this.g, gate, e)) {
         const fix = this.need(gate, label);
         if (fix) return fix;
       }
@@ -599,7 +599,7 @@ export class Planner {
       const name = k.objectName(p);
       if (this.guiding) {
         const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? k.gateOf(p.spawn);
-        if (gate && gate.kind !== "clear" && (!gateOpen(this.g, gate, e) || this.c.weightOnly(gate))) {
+        if (gate && gate.kind !== "clear" && !gateOpen(this.g, gate, e)) {
           const fix = this.need(gate, definite(name));
           if (fix) return fix;
         }
@@ -684,28 +684,18 @@ export class Planner {
   }
 
   setFlag(flag: string): Plan | null {
-    // A plate a block is meant to hold (#181): its flag is also set while the player stands on it, and the door
-    // it opens shuts when they step off. Set by a block, or where no block is meant to hold it: done.
-    const held = this.c.plateBlocks(flag);
-    if (this.g.d.state.flags[flag] && (!held || held.held)) return null;
+    if (this.g.d.state.flags[flag]) return null;
     const k = this.k;
     const spots = (k.flagSpots.get(flag) ?? []).filter((p) => this.c.alive(p));
     const p = this.c.nearest(spots);
     if (p) {
       const name = definite(k.objectName(p));
       let text: string;
-      let spot = this.spot(p, name);
       if (p.type === "pressure_plate") {
         const block = (this.g.world.areas[p.area]?.spawns ?? []).some((s) => k.typeOf(s) === "push_block");
         text = block ? `Push the block onto ${name} ${this.c.where(p.area, this.c.pos(p))}` : `Stand on ${name} ${this.c.where(p.area, this.c.pos(p))}`;
-        // The thing to act on is the block: mark the nearest one that is not already on a plate.
-        if (held && p.area === this.g.area.id) {
-          const pl = this.g.player;
-          const free = held.blocks.filter((b) => !this.c.onPlate(b, held.plates)).sort((a, b) => Math.hypot(a.x - pl.x, a.y - pl.y) - Math.hypot(b.x - pl.x, b.y - pl.y))[0];
-          if (free) spot = { area: p.area, x: free.x, y: this.g.side ? free.y - free.h / 2 : free.y, entity: free.id, label: "the block" };
-        }
       } else text = `${USE_VERB[p.type] ?? "Use"} ${name} ${this.c.where(p.area, this.c.pos(p))}`;
-      return this.go(this.withHow({ text: sentence(text), reason: "", spot }, "step:use", name));
+      return this.go(this.withHow({ text: sentence(text), reason: "", spot: this.spot(p, name) }, "step:use", name));
     }
     const acts = k.flagActs.get(flag) ?? [];
     for (const act of acts) {
