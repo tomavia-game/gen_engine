@@ -61,5 +61,47 @@
    "paper-fox-50"
   ],
   "comment": "Seen in round C, `paper-fox` (Fox Fold, game `3pfqqjq8su849r2u`, job `uxny8i9ys24c2xh8`, 2026-12-16, Milestone 2 site): Old Pleat's repeat line \"Then beat the Crumple Pup King to open the way to Ink Study.\" names a foe that does not exist (the plan's \"Crumple Pup King\" became a `miniboss` beat, which places the region's toughest ordinary enemy, an Ink Blot; `packages/worldgen/src/top/beats.ts`); the plan's \"Inkwell Queen\" is not in the game either; the Shredder's phase-2 banner and bark announce Confetti it no longer summons. The same game's text promises a Fold after every room (c-pf-02, filed on its own). Doc: `docs/study/2026-12-16/paper-fox.md`; data `docs/study/2026-12-16/data/paper-fox/` (`live-1` to `live-4`: each run's `log.jsonl` with every `player_hurt` and its `src`)."
+ },
+ {
+  "number": 48,
+  "seen_add": [
+   "kitchen-titans-08"
+  ],
+  "comment": "Seen again in round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, job `s8vwieptvsxbbdtx`, Savant; doc `docs/study/2026-12-16/kitchen-titans.md`, each line checked against the bundle). (1) Line 1 reads \"You asked for \\\"Fight three giant kitchen monsters, one after another, with no walking between them\\\"; the boss is Grand Souffle\" for a game with two bosses: `instead()` in `packages/pipeline/src/stages/promises.ts` answers every `has_boss` line with \"the boss is <last boss>\" and ignores `n` (it should say \"the game has 2 bosses: Dough Golem and Grand Souffle\"). (2) Line 10 says the Dough Golem \"has less health\", but after the cut the human stage raised it x2.5 (balance `dough_golem.hp 2.5`, info `human.balanced`): 1536 health in play; the creator is not told. (3) Not listed: the power choice after each win (no draft, three upgrades with no source), that the Golem is no quest stage, and that the game is not \"just the bosses\" (waves and a gauntlet). (4) The done page shows five lines and \"And 7 more changes like these\": the cut of a whole boss (Kettle Hydra) is among the hidden seven (`data/kitchen-titans/web/07-done.webp`). Check to add for (1): a promises test where a `has_boss n 3` line fails with two bosses: the sentence names both and the count."
+ },
+ {
+  "number": 50,
+  "seen_add": [
+   "kitchen-titans-09"
+  ],
+  "comment": "Seen again in round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`; doc `docs/study/2026-12-16/kitchen-titans.md`), after the ladder cut a boss, a place and a character: the tagline and synopsis still promise \"three giant kitchen monsters\" (two ship; title card `img/kitchen-titans-01-title.webp`); the Recipe Card says \"Find all 3, one per arena, and Odd trades the set for a heart\" (Odd and his quest are cut, the Recipe Box still gives a card); Whisk Boots say \"Chef Gristle gives them to you after you beat the Dough Golem\" and the Golem's defeat line says \"Take the Whisk Boots\", while the boots are in a chest before the Golem (verify `text.promise_unkept`, a warning); `gristle_after` says \"Dash past the steam\" (the steam was the cut Boiling Hall; the node is unreachable anyway); Extra Heart has no description. The text pass ran before the ladder's cuts and was not run again on what shipped."
+ },
+ {
+  "number": 51,
+  "seen_add": [
+   "kitchen-titans-10"
+  ],
+  "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, tough, Savant; doc `docs/study/2026-12-16/kitchen-titans.md`). #124's form (a tough game won at once) is gone: the build's practised profile needs a second try. This issue's form is still there from the other side: the ladder flattened both bosses to toughness 1 with every attack at power 1 and speed 1, and balance then cut the Dough Golem's damage again (x0.51: a swing does 7) and raised its health x2.5 (1536). The human stage judged that \"ok\" for tough: practised wins at the second try in 47.6 s losing 92% of its health. So tough is a long trade against a body that hurts on touch (10, more than any attack), not \"clear attacks I can learn to dodge\" as the prompt asked. In the real player (body rule off on this build) 683 of 773 hits came from the Golem's body; the script fell 78 times to it and never took it under 77%. Balance aimed at the window by health alone; the written attacks were never raised back."
+ },
+ {
+  "number": 135,
+  "seen_add": [
+   "kitchen-titans-03"
+  ],
+  "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`; doc `docs/study/2026-12-16/kitchen-titans.md`): the waves room now says \"Clear the room: the doors open when every enemy is down.\" (the fix works, `live/011`). The boss arena is the part left: `sealedRoomGuide` skips boss arenas, which is right when the stage names that boss and wrong here, where the quest's only stage is \"Defeat the Grand Souffle in the Grand Oven. Take the exit at the right end of the Pantry Pit.\" and the Dough Golem is a door gate. For the whole 41-minute fight the tracker names the Souffle and the marker \"the way to the Grand Oven 20 m\" sits on the Golem (`img/kitchen-titans-04-golem-tracker-souffle.webp`, `img/kitchen-titans-06-golem-mid-fight.webp`); no line says the Golem opens the door. Expected: in a sealed boss arena whose boss is not the stage's target, the step is \"Defeat the Dough Golem: the door opens when it falls.\" with the boss as the target."
+ },
+ {
+  "number": 185,
+  "seen_add": [
+   "kitchen-titans-11"
+  ],
+  "comment": "Round C, Ladle and Lid (`kitchen-titans`, job `s8vwieptvsxbbdtx`, written by SubQ Savant; doc `docs/study/2026-12-16/kitchen-titans.md`): skipped without a word for another reason: never asked. `state.json` `shots: {asked: 0, uploaded: 0}`, no `needs_shots` in `data/kitchen-titans/timeline.jsonl`, Packaging 69 ms. `visualCheck` (`packages/pipeline/src/stages/visual.ts`) returns `skipped: \"behind schedule\"` when the run's deadline has under 25 s left. On the Savant path the deadline (regional 170 s x1.8, stretched by the measured pace up to x4) is capped at the worker's 900 s wall minus the ladder's grace, the review floor and slack, about 780 s after the build began; the repair ladder ran all nine rungs to 786 s (02:38:16 to 02:38:28 UTC) and the check had no time left. Inferred from the timeline and the code; `visual.skipped` is not stored on a done job. The same record field asked for above (`visualCheck: ran | skipped (why)`) would have shown it; a check could also keep 25 s for the visual check out of the ladder's time."
+ },
+ {
+  "number": 94,
+  "seen_add": [
+   "kitchen-titans-12"
+  ],
+  "comment": "Round C, Ladle and Lid (`kitchen-titans`, game `8wt9e8n4v6ucvmqg`, \"quick\": about five to eight minutes; doc `docs/study/2026-12-16/kitchen-titans.md`): the bots finish in 1:46 to 3:16 (`botplay.md`, six wins of nine), after the ladder cut two of four places and one of three bosses; the build's human report says \"about 6 minutes\" for its practised profile. The script never finished (stuck at the first boss for 44 minutes)."
  }
 ]
