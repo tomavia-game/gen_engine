@@ -1,9 +1,4 @@
 {
-  "note": "2026-12-16 round C: the references line of every job of the round, and the build record of the round's failed job (the lead's own study job)",
-  "group": "worker",
-  "pattern": "references",
-  "minutes": 100,
-  "context": false,
-  "limit": 120,
-  "record": "t65v5989pa3daffv"
+  "note": "2026-12-16 nothing asked for: round C's references lines and the failed job's build record have been read",
+  "skip": true
 }
