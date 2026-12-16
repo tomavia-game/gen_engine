@@ -13,6 +13,7 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { build, type RepairResult } from "../stages/repair";
 import { runRevisionDetailed } from "./run";
 import { normalise } from "./triage";
+import { isDirect } from "./direct";
 import { reviseSetup, triageOut } from "./testkit";
 
 const dir = path.join(__dirname, "../../../../docs/study/2026-12-16/data");
@@ -114,4 +115,16 @@ describe("a gate of the published game is never cut by an edit that did not ask 
     const r = await go(`Add a merchant and open the way to ${gated.name} from the start.`);
     expect((r.debug.outside ?? []).some((o) => o.path === gatePath)).toBe(false);
   }, 240_000);
+});
+
+describe("how a place looks is a look edit", () => {
+  it("\"Make the caves darker and more mysterious.\" leaves the place alone and takes the path that edits the stored game", () => {
+    const tide = parseSpec(load("tide-knight").spec);
+    const t = normalise(triageOut({ areas: ["places", "look"], adds: true, concerns: ["echo_caves"] }), tide, "Make the caves darker and more mysterious.");
+    expect(t.areas).toEqual(["look"]);
+    expect(t.adds).toBe(false);
+    expect(isDirect(t)).toBe(true);
+    // A request that also adds something to the place is still a change to the place.
+    expect(normalise(triageOut({ areas: ["places", "look"], adds: true, concerns: ["echo_caves"] }), tide, "Make the caves darker and add a hidden room.").areas).toContain("places");
+  });
 });

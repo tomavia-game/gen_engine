@@ -670,7 +670,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // the count and is not the edit straying into the missions (the replay of "make it nine waves" was refused for it).
   const waveCounts = new Set(after.regions.filter((r) => r.waves && r.waves.count !== base.regions.find((x) => x.id === r.id)?.waves?.count).map((r) => r.waves!.count));
   const followsWaves = (o: { path: string; after?: unknown }) => /^quests\{[^}]+\}\.stages\[\d+\]\.objective\.n$/.test(o.path) && waveCounts.has(valueAtPath(after, o.path) as number);
-  const outside: { path: string; areas: RevisionArea[] }[] = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o));
+  // In an open world the points of interest of a district (its beats) are placed by compile from the missions: a
+  // mission added or changed moves them, and that is the request's own consequence, not a change to the places.
+  const followsMissions = (o: { path: string }) => !!base.open && areas.includes("missions") && /^regions\{[^}]+\}\.beats(\[|\.|$)/.test(o.path);
+  const outside: { path: string; areas: RevisionArea[] }[] = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path) && !followsWaves(o) && !followsMissions(o));
   // A gate of the published game is never cut by an edit that did not ask for it, whatever areas the request touched
   // (a live edit, 2026-12-16: "add a merchant between rooms" was read as a change to places, the repair ladder then
   // opened the first room's gate, and "places" let it through). It counts as a change outside the request.

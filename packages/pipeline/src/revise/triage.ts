@@ -193,6 +193,15 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
     t.balance = [];
     t.areas = t.areas.filter((a) => a !== "balance");
   }
+  // How a place looks is a look edit, not a change to the place (a live edit, 2026-12-16: "Make the caves darker and
+  // more mysterious" was read as places and look, the place was rewritten, a quest step fell out, and the edit was
+  // refused for changing a mission). When the words are about looks and add, remove or rework nothing, the place
+  // itself is left alone and its palette and look are changed on the stored game.
+  if (t.supported && LOOK_WORDS.test(request) && !STRUCTURE.test(request) && !t.balance.length && t.areas.length && t.areas.every((a) => a === "look" || a === "places" || a === "text")) {
+    t.areas = t.areas.filter((a) => a !== "places");
+    if (!t.areas.includes("look")) t.areas.push("look");
+    t.adds = false;
+  }
   // Nothing but settings the game does not have: no area is left to edit (the reader named none), so the request ends
   // as not supported with those settings named, instead of running a rewrite that has nothing to do.
   if (t.missing.length && !(out.areas ?? []).length && !t.balance.length && !t.renames.length && !t.alreadyNamed.length) t.areas = [];
@@ -210,6 +219,9 @@ function offerOf(spec: GameSpec, o: BalanceOp): string | undefined {
   const name = [...spec.bosses, ...spec.enemies, ...spec.regions, ...(spec.factions ?? [])].find((x) => x.id === o.ref)?.name;
   return name ? `Make ${name} ${way}.` : undefined;
 }
+
+/** Words about how something looks or feels to the eye. */
+const LOOK_WORDS = /\b(dark|darker|bright|brighter|gloomy|gloomier|spooky|spookier|mysterious|eerie|eerier|moody|moodier|cheerful|colou?rs?|colou?rful|palette|misty|foggy|look|looks)\b/i;
 
 /** Words that make a request more than a difficulty change: it adds, removes or reworks things. */
 const STRUCTURE = /\b(add|adds|new|remove|delete|replace|swap|another|extra|fewer|more (enemies|foes|guards|police|cops|gunmen|monsters|missions?|quests?|items?|weapons?|places?))\b/i;

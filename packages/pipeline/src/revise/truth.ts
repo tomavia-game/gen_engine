@@ -27,6 +27,9 @@ import type { GameSpec, RevisionOutput, VerifyReport } from "@gen/spec";
 import { collectText, mechanicMessage, mechanicPromiseHits, type MechanicHit } from "@gen/verify";
 import { runVerify } from "../adapters/verify";
 import { clip } from "../util/text";
+import { setText } from "../text/keys";
+import { MECHANIC_KINDS, repairMechanicPromises, shippedWorld } from "../text/mechanics";
+import { fallback } from "../text/stale";
 import { diffById } from "./confine";
 
 /* -------------------------------------------------------------- paths */
@@ -238,15 +241,45 @@ export interface Truth {
   untruths: Untruth[];
 }
 
-const SUGGEST = ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."];
+const SUGGEST: string[] = [];
 
 /** Both checks on a finished edit (run.ts, at both publish points). */
 export async function tellsTruth(stored: GameSpec, edited: GameSpec, verify?: StaticVerify): Promise<Truth> {
   const carried = await carryCounts(stored, edited, verify);
   if (carried.block) return { spec: edited, lines: [], untruths: [], stop: { outcome: "unsupported", uncounted: true, reason: carried.block, suggestions: SUGGEST } };
   const untruths = newUntruths(stored, carried.spec, edited);
-  if (untruths.length) return { spec: carried.spec, lines: carried.lines, untruths, stop: { outcome: "unsupported", uncounted: true, reason: untruths[0]!.reason, suggestions: SUGGEST } };
-  return { spec: carried.spec, lines: carried.lines, untruths };
+  if (!untruths.length) return { spec: carried.spec, lines: carried.lines, untruths };
+  // An edit is judged only on what it changed (live edits of 2026-12-16: two edits of an open world were refused
+  // for an intro line neither had touched, and a third for a new shop line that named the wrong seller).
+  //   A line the edit did not write, which the edited game makes untrue: the text pass rewrites it, as it would for
+  //   a new game, and the change list says so. If the text pass cannot, the line stays as the published game has it
+  //   and is recorded; it is never called the creator's change and never stops the edit by itself.
+  //   A line the edit wrote: the text pass gets to correct it first (the sentence rebuilt from what the game really
+  //   does, the real seller for one). Only what is still false after that stops the edit, and only then does the
+  //   creator read "Your change would make the game say ...".
+  const out = clone(carried.spec);
+  const lines = [...carried.lines];
+  const repaired = clone(carried.spec);
+  try {
+    repairMechanicPromises(repaired, fallback, shippedWorld(repaired), new Set(MECHANIC_KINDS));
+  } catch {
+    // The repair is best effort: without it the findings stand as they are.
+  }
+  const wrote = (path: string) => textAt(stored, path) !== textAt(edited, path);
+  for (const pathOf of new Set(untruths.map((u) => u.hit.path))) {
+    const fixed = textAt(repaired, pathOf);
+    // In the edit's own text the pass may only put the truth in place of what is false (a sentence the game can
+    // back: the real seller). A promise the game cannot keep at all has no such sentence, and cutting it quietly
+    // would report as done a part of the request that was not made: that still stops the edit.
+    if (wrote(pathOf) && !untruths.filter((u) => u.hit.path === pathOf).every((u) => u.hit.replace)) continue;
+    if (fixed === undefined || fixed === textAt(out, pathOf) || !setText(out, pathOf, fixed)) continue;
+    const where = whereIs(out, pathOf);
+    lines.push(wrote(pathOf) ? `Corrected ${where} so it says what the game does: "${clip(fixed, 120)}"` : `Rewrote ${where}, which the change had made untrue: "${clip(fixed, 120)}"`);
+  }
+  const left = newUntruths(stored, out, edited);
+  const mine = left.filter((u) => wrote(u.hit.path));
+  if (mine.length) return { spec: carried.spec, lines: carried.lines, untruths: left, stop: { outcome: "unsupported", uncounted: true, reason: mine[0]!.reason, suggestions: [] } };
+  return { spec: out, lines, untruths: left };
 }
 
 /** The paths (as confine.ts names them) the carried counts changed: the engine's fix, never the edit straying. */
