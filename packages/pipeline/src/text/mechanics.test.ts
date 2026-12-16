@@ -42,7 +42,7 @@ const DEFAULT = () => new Set<MechanicKind>(MECHANIC_REPAIR_ON);
 describe("the repair acts only for the detectors switched on", () => {
   it("by default exactly the detectors an independent reader found without a false hit or a bad repair may repair", () => {
     expect([...MECHANIC_REPAIR.kinds].sort()).toEqual([...MECHANIC_REPAIR_ON].sort());
-    expect(MECHANIC_REPAIR_ON).toEqual(expect.arrayContaining(["ability", "buy", "kill", "set", "dead"]));
+    expect(MECHANIC_REPAIR_ON).toEqual(expect.arrayContaining(["ability", "buy", "kill", "set", "dead", "absent"]));
     for (const off of ["gift", "source", "guard", "enemy", "effect"]) expect(MECHANIC_REPAIR_ON).not.toContain(off);
   });
 
@@ -274,5 +274,29 @@ describe("a choice whose promised result nothing pays (round C), repaired by def
     expect(all(out)).toContain("Ask her to fight beside you.");
     expect(all(out).join(" ")).not.toMatch(/I will heal you in the Vault/);
     expect(all(out)).toContain("Stay close, Rook.");
+  });
+});
+
+describe("a name the game does not hold (round C), repaired by default", () => {
+  const read = (...p: string[]): GameSpec => parseSpec(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), ...p), "utf8")).spec);
+  const pass = (s: GameSpec) => { const out = structuredClone(s); refreshText(out, structuredClone(s)); return out; };
+  const desc = (s: GameSpec, name: string) => s.items.find((i) => i.name === name)!.desc;
+
+  it("the camel that was cut is no longer promised; the true sentence stays", () => {
+    const o = read("..", "..", "..", "..", "docs", "study", "2026-12-16", "data", "oasis-keepers", "bundle.json");
+    expect(desc(o, "Melon")).toMatch(/Tub the camel/);
+    expect(desc(pass(o), "Melon")).toBe("Restores health when eaten.");
+  });
+
+  it("no text of a game cut to one room still names its cut places and shopkeeper", () => {
+    const d = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "smoke-results", "reliability-a");
+    const f = readdirSync(d).find((x) => x.startsWith("a_paper_boat_saves") && x.endsWith(".json"))!;
+    const s = parseSpec(JSON.parse(readFileSync(join(d, f), "utf8")).spec);
+    const items = (x: GameSpec) => x.items.map((i) => i.desc).join(" ");
+    expect(items(s)).toMatch(/Map Tower/);
+    const after = items(pass(s));
+    expect(after).not.toMatch(/Map Tower|Drowned Stacks|Old Quill/);
+    expect(after).toMatch(/Lets you double jump\./);
+    expect(pass(s).items.every((i) => i.desc.trim().length > 0)).toBe(true);
   });
 });

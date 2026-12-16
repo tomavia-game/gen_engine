@@ -157,3 +157,29 @@ Checked against each spec's whole JSON (every string), rules, dialogue condition
 - Quill and Coin: Ledger Page and Brass Nib are described as upgrades but nothing gives or sells them.
 - The Lantern Fox `text.intro[2]` "Every Lost Lantern you return lights more of the path." No rule does this (`rules` is empty).
 - Brassdeep: Brass Cogs have no shop to be spent at.
+
+## The fourth reading: `absent` after its second pass (2026-12-16)
+
+# `absent`, second reading (Paper Boat Rescue in full, the rest for sense)
+
+Paper Boat Rescue (`reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i.json`, `ok: false`, the ladder cut it to the spine: "regions cut: map_tower, drowned_stacks"). What exists in `spec`:
+one region `rooftop_dome` "Rooftop Dome" (side_arena, size S, lighting dusk, no connections, start region); landmarks "The Great Drain", "The Skylight"; boss "Burst Drain"; enemies Bookworm, Dust Moth, Ink Toad, Drip Spout, Glue Crab; `npcs: []`, `dialogues: []`, `objects: []`, no shop anywhere; upgrades `wax_heart` "Wax Coat", `book_reward` "Margery's Thanks"; player abilities swim, stomp only; one quest (defeat Burst Drain). "Map Tower", "Drowned Stacks" and "Old Quill" occur in no spec string except the six item descs (only elsewhere in `failure.ladder`, which is not game text). With `objects: []` and no quest rewards, the three ability books cannot even be picked up.
+
+| text | flagged sentences | after | verdict | fact checked |
+|---|---|---|---|---|
+| items[0].desc | "Use it to reach the high ledges in Map Tower." "Opens the way to Map Tower." | "Lets you double jump." | true | No Map Tower; the only region is an S arena with no gates. "Double jump" already says what it does; "high ledges" adds nothing the player needs. |
+| items[1].desc | "Use it in Drowned Stacks." "Opens the way to Drowned Stacks." | "Lets you glide over long gaps." | true | No Drowned Stacks, no gated connection. Nothing lost. |
+| items[2].desc | "Use it in Drowned Stacks." | "Lights up dark places so you can see. Opens the way to Rooftop Dome." | true | "Lights up dark places" kept. Note (not `absent`'s job): "Opens the way to Rooftop Dome" is also false: Rooftop Dome is the start region and nothing gates it. |
+| items[4].desc | "Spend it at Old Quill's stall in Drowned Stacks to buy healing and upgrades." | "Currency." | true | No NPC, no shop, no dialogue, no object in the game: Ink Drops cannot be spent anywhere. The dropped sentence was false; nothing true lost. "Currency." is thin but honest. |
+| items[5].desc | "Buy it from Old Quill in Drowned Stacks." | "Restores one heart." | true | No seller. True source: Burst Drain drop (0.5), Ink Toad (0.15), Glue Crab (0.2); repair could have said "Enemies drop it", but nothing false remains. |
+| items[6].desc | "Buy it from Old Quill in Drowned Stacks." | "Adds one extra heart to your health." | true | No seller and no other source of Wax Coat in this cut game; dropped sentence pointed nowhere. |
+
+Read oddly / still absent: no after-text names Map Tower, Drowned Stacks or Old Quill (possessive "Old Quill's" now caught). Missed by the detector, same game: `items[3].desc` "bring them to Miss Margery" and `text.intro[1]` "Start in Reading Room. Talk to Miss Margery at Margery's Desk." and the win text's "the Reading Room is dry again": no Reading Room region, no Miss Margery NPC (only the upgrade name "Margery's Thanks", which probably masks her). These are misses, not false findings.
+
+Other games, after-texts for sense:
+- Brassdeep: items[4] "Restores health." fine; items[5] "Adds one heart of max health. The Regulator drops it." true (Regulator drops heart_plate at chance 1), reads well.
+- Quill and Coin: items[8]/[9] "Upgrade. Thickens/Sharpens ..." read fine; NPCs are Chief Clerk Moss and Pip, no Pell.
+- The Lantern Fox: intro[1] dropped; the after shown is the following line "Every Lost Lantern you return lights more of the path." It reads fine provided the line was removed and the list shifted, not overwritten into a duplicate of intro[2] (check the repaired list has two lines, not two identical ones). No Moss NPC (only Odile).
+- Sunward Dunes: items[4] "Restores health when eaten." reads fine.
+
+safe to switch on (all 6 Paper Boat texts `true`; nothing false deleted). Not blocking but worth a follow-up: "Miss Margery"/"Reading Room" missed in the same game, and the Lantern Fox intro list should be confirmed shifted rather than duplicated.
