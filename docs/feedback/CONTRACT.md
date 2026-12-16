@@ -228,3 +228,25 @@ The pass above was written by an independent reader on 2026-12-14 and checked by
 Outside `@gen/spec`: `@gen/verify` gained the info code `inject.budget` (reported, never part of a verdict), and the stack gained one parameter, `MaxRevisionsPerIpPerDay` (default 12).
 
 **A rollback of this part.** The Milestone 1 API counts unproven and unchanged edits again, so after a rollback a creator can be shown fewer edits left than before it; no record fails to load (the new fields are optional and the old build ignores them).
+
+## Fifth pass: the Milestone 2 tree (fd345f89) to the Milestone 2b tree
+
+Written by the lead on 2026-12-16 from the diff `git diff fd345f89..<the Milestone 2b tree> -- packages/spec/src`. One file changes.
+
+**Shape: additive.** `spec.ts` gains one optional field and two constants:
+
+- `GameSpec.meta.sim` (int, min 1, optional; absent means 1): the version of the simulation's rules the game was proved under. It is the twin of `meta.gen`, which does the same for the generator.
+- `SIM_VERSION` (2): the version the pipeline writes into every new game (`packages/pipeline/src/compile/sim.ts`, `settleSimVersion`).
+- `SIM_BOSS_BODY` (2): the first version in which a boss's body hurts only while a body attack strikes. The one reader is `bodyRule(g)` in `packages/sim/src/boss/helpers.ts`.
+
+No field, export, enum member or vocabulary id was removed or renamed, no schema was made stricter, and the fixtures did not change. Every stored game parses as before.
+
+**Meaning: no stored game plays differently.** A stored game has no `meta.sim`, so it reads as version 1 and its boss bodies behave as on the Milestone 2 tree. A revision and the republish check keep the version a game holds: an absent version stays absent. A game moves to a newer version only through the named republish option, which proves the game under the newer rules first and publishes only when the bots and the simulated players pass with numbers no higher than the published ones.
+
+**Why a version and not a constant.** The body rule was first built as one switch for every game (`FEEL.bossBodyInAttackOnly`). With it on, two stored games lost a playtest in the replay gate, so by the rule that follows from F2 it could not ship on. A version read from the game lets every new game have the rule and leaves every stored game as the bots proved it. The global switch is removed; nothing stored read it.
+
+**What still ships off:** `VEHICLE.minOverSprint`, `VEHICLE.doorClear` and `FEEL.bossCalm`. A later simulation version can carry them once each is measured.
+
+**A rollback of this part.** The Milestone 2 build ignores `meta.sim`, so a game made on the 2b build and played on the older build has the old body rule: its boss's body hurts on touch at all times, which is harder than the game the bots proved. A rollback must therefore go site first and must not be left in place for games made after the release; those games are listed by `meta.sim` in their bundles.
+
+**The identity hashes of the default path.** Both compiled-spec hashes were re-recorded (`side_emberwake`, `top_lanternfox`), because a new game now carries `meta.sim: 2`. The prompt and schema hashes are unchanged: no model reads or writes the version.
