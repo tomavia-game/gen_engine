@@ -231,6 +231,7 @@ The stitched pass over every mission start (`study-runs/c/live/redline-canyon-to
 Severity and area as in the template. Keys in `issues-c.json` (new, `c-rc-NN`) and `issues-c-additions.json` (existing issues).
 
 ### c-rc-01: the Canyon Cup has no race in it: "Race Rook through 8 gates" is a walk through the canyon's door, "Reach the Cup Canyon before Rook" passes at once
+- **GitHub:** [#248](https://github.com/tomavia-game/gen_engine/issues/248)
 - **Severity / area:** major / pipeline (open-world compile). Owner K. Related #39, #48.
 - **Evidence:** the finale's stages in the bundle: talk to Rook; `reach cup_canyon` with the text "Race Rook through 8 gates in Cup Canyon", no timer, `fail: []`; escape; `reach cup_canyon` "Reach the Cup Canyon before Rook". The bot's finale: stage 2 at 1.8 s, stage 3 at 2.1 s, stage 4 never active, done at 40.4 s with 0 s driven; the average player 4.4 s on stage 2. Verify warns `playtest.open_stage_unplayed` on stage 4. The Cup Canyon is a `top_arena` holding the Cup Finish Arch, two Race Gate props and 31 police spawns. No change line mentions it.
 - **Reproduce:** game `jcmhmwi48p4qmgms`, seed 554479978; `the_canyon_cup-1.json` (bot states), drive into the canyon.
@@ -239,6 +240,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-rc-NN`) a
 - **Why the build did not catch it:** the compile's fix list is not a change line, and the finale passed for every bot.
 
 ### c-rc-02: Mill Run, its clock cut by the ladder, is six checkpoints that cannot be lost
+- **GitHub:** [#249](https://github.com/tomavia-game/gen_engine/issues/249)
 - **Severity / area:** minor / pipeline (open-world ladder). Owner K. Related #110 (no rival in any race), #42 (the ladder cuts chases to drives).
 - **Evidence:** `race smelter_gate -> rooks_workshop x6`, no `timer`, `fail: []`; the change line "Mill Run lost its time limit." Rook's opening call is "The patrol will love you today, newbie."; nobody races the player. Bot 36.6 s, average player 37.6 s.
 - **Expected:** a race keeps a way to lose (a rival to beat or a clock, made easier rather than removed), or the change line says the race became a timed-out drive ("Mill Run is no longer a race you can lose").
@@ -246,6 +248,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-rc-NN`) a
 - **Why the build did not catch it:** a stage that cannot fail counts as proven.
 
 ### c-rc-03: "Earn money to buy faster cars between races": the one faster car is given free at the first race, and sold for 20 Cash later
+- **GitHub:** [#250](https://github.com/tomavia-game/gen_engine/issues/250)
 - **Severity / area:** major / pipeline (mission writing). Owner K. Related #86 (shop prices against what the game pays).
 - **Evidence:** First Heat stage 2 `begin: give_vehicle dune_dart at dees_garage` (also in Mill Run, Switchback and the Cup); the real player drove its own Dune Dart ("YOURS") during Hill Tour at 525 s (`img/redline-canyon-05-dune-dart-before-lot-day.webp`); Lot Day "Buy the Dune Dart at Gus's Car Lot" for 20 Cash after First Heat paid 120; the bot held 790 Cash before Lot Day. The vehicle list has one fast car (`dune_dart`, speed 5) and nothing else for sale. Act 2's intro "The patrol towed the Rust Runner." never happens in play.
 - **Expected:** faster cars are bought between races with race winnings (two or three, priced against the prizes), the first races are run in the starting car, and a race stage hands over a car only when the story says it is lent.
@@ -253,6 +256,7 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-rc-NN`) a
 - **Why the build did not catch it:** no check compares a vehicle that a shop sells with the vehicles missions give, and the shop-price check (#86) does not look at whether the item is already owned.
 
 ### c-rc-04: in a game asked to have "no weapons and no fighting", the Highway Patrol are walkers who charge the car and die under it: 38 killed in one drive
+- **GitHub:** [#251](https://github.com/tomavia-game/gen_engine/issues/251)
 - **Severity / area:** major / sim (open-world crime and vehicles), with pipeline for the faction. Owner K. Related #43 (a no-fighting open world ships with fighting), #241 (faction members).
 - **Evidence:** real run, Hill Tour: the Rust Runner bumps a standing Patrol Officer at 236 s (`crime law`, `assault`, 2 stars, `img/redline-canyon-04-patrol-officer-on-foot.webp`); from 240 s to 646 s 30 Patrol Interceptors and 8 Patrol Officers run at the car and die (`hit` from the player for 25 to 53, `killed: true`; faction standing -100). The faction: four members, all on foot (`chaser`, `charger`, `guard`, `sniper` with Bullet Tracer projectiles); Patrol Cruisers only from 2 stars. Speeding is no crime.
 - **Reproduce:** game `jcmhmwi48p4qmgms`, seed 554479978; from `hill_tour.json`, drive into Juniper Heights and touch a Patrol Officer; keep driving.
@@ -261,18 +265,21 @@ Severity and area as in the template. Keys in `issues-c.json` (new, `c-rc-NN`) a
 - **Why the build did not catch it:** the bots avoid the law outside escape stages; no check reads `combat: none` against ram kills or law archetypes.
 
 ### c-rc-05: the chase camera's first frame shows the hero as a sliver of hair under the place chip
+- **GitHub:** [#252](https://github.com/tomavia-game/gen_engine/issues/252)
 - **Severity / area:** minor / runtime (3D rig). Owner B. Related #209 (top view, hidden hero), #29 (closed: the chase camera hides the view in the first minute).
 - **Evidence:** `img/redline-canyon-02-first-frame.webp` (`006-briefing`, `007-first_play`): the camera looks down the street; the crown of Remy's head shows at the bottom edge, left of centre, half under "Dee's Garage 3 m"; the door of Dee's Garage, 3 m away, is not in the frame. In later frames standing still beside a car (`067`, `074`) Remy is whole.
 - **Expected:** the first frame shows the hero whole and the door the guide names, as the brief's first-frame rule asks.
 - **Why the build did not catch it:** the visual check photographs states, not the opening frame from the start anchor.
 
 ### c-rc-06: Dee's Garage, the home and the first giver's door, carries "FOR SALE: 400 Garage Loft" from the first frame
+- **GitHub:** [#253](https://github.com/tomavia-game/gen_engine/issues/253)
 - **Severity / area:** minor / pipeline (open-world compile). Owner K.
 - **Evidence:** `properties[0]` Garage Loft at `dees_garage` (the safehouse landmark and `open.home`), price tier 1 (400), `vehicle: rust_runner`; verify warns `city.property_invalid` ("places for sale are landmarks of poi kind property"). On screen: "Garage Loft is for sale: 400 cash. You need 400 more cash." in the first frame and a FOR SALE sign over Dee's door (`img/redline-canyon-07-home-for-sale.webp`).
 - **Expected:** the home is not for sale; a property sits at a landmark of kind `property` (the Diner Flat is one), or the compile moves or drops it.
 - **Why the build did not catch it:** `city.property_invalid` is a warning the ship decision ignores.
 
 ### c-rc-07: the sheet's notice says "there is no a race track with laps and a starting grid"
+- **GitHub:** [#254](https://github.com/tomavia-game/gen_engine/issues/254)
 - **Severity / area:** polish / pipeline (intake). Owner A.
 - **Evidence:** `web/02-sheet-as-offered.webp`; `packages/pipeline/src/stages/unsupported.ts` builds "there is no ${u.missing}" and "There is no ${u.missing} in this engine yet." with `missing: "a race track with laps and a starting grid"` (and every other entry of the table starts the same way or with a plural).
 - **Expected:** "there is no race track with laps and a starting grid" (drop the article from `missing`, or write the sentence without "no").

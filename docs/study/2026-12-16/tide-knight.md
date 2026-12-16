@@ -174,6 +174,7 @@ No. It is a hub corridor with three open spokes, and a person explores it in any
 Severity and area as in `PLAYTHROUGH.md`. Entries are in `issues-c.json` (new, keys below, without numbers) and `issues-c-additions.json` (existing issues).
 
 ### c-tk-01: The first repair rung opens the metroidvania's dash and swim gates as "soft gates"; every way is open and no shell opens a place
+- **GitHub:** [#243](https://github.com/tomavia-game/gen_engine/issues/243)
 - **Severity / area:** major / pipeline (the regional ladder). Owner L. Related: #67 (closed; key locks only), #38 (closed; the core).
 - **Evidence:** change lines 3 and 4; `bundle.json`: no `ability` gate on any connection; `regions[0].layout` `side_linear` (line 5); the timeline's "Adjusting the game (simplify)" twice before any rung-3 step; the real player in the Sunken Reef at 288 s without the Nautilus Shell (`img/tide-knight-04-reef-before-nautilus.webp`); 0 water tiles on any seed; the mid bot wins without the Conch Shell.
 - **Reproduce:** game `x4xz2hjzcj79wbbg`; from the start walk right past the three doors at the end of Tidewhistle Village: the Sunken Reef opens; the Echo Caves door opens without the dash.
@@ -182,6 +183,7 @@ Severity and area as in `PLAYTHROUGH.md`. Entries are in `issues-c.json` (new, k
 - **Why the build did not catch it:** the checklist line `has_ability swim` passes on an ability item with nothing behind it; no check asks whether any way needs a move.
 
 ### c-tk-02: A shell from a chest does not count as the region's move, so the dash, double-jump and swim lessons are built as plain ground
+- **GitHub:** [#244](https://github.com/tomavia-game/gen_engine/issues/244)
 - **Severity / area:** minor / worldgen (with pipeline: the beat order). Owner L.
 - **Evidence:** `inspect.md`: three `progress.teach_order` warnings ("The teach beat for dash in spiral_shallows can be reached before the player has dash", the same for double_jump in echo_caves and swim in sunken_reef); `buildWorld` on the play seed: no ladder pit or gap in the Shallows, no water tile in any area. The shells are chests at landmarks (`chest_spiral_shell` at `spiral_shell_rock`, `chest_conch_shell` at `singing_conch_ledge`, `chest_nautilus_shell` at `clackers_den`), not `treasure` beats.
 - **Cause:** `abilitiesAt` (`packages/worldgen/src/plan.ts`, confirmed) adds an ability only from a `treasure` beat before the beat; `abilityObstacle` (`side/obstacles.ts`) builds nothing for a move the player is not counted as holding. Compile placed the shells as chests at their landmarks, so each lesson is a flat stretch.
@@ -189,12 +191,14 @@ Severity and area as in `PLAYTHROUGH.md`. Entries are in `issues-c.json` (new, k
 - **Why the build did not catch it:** `progress.teach_order` is a warning.
 
 ### c-tk-03: Cuts leave dead parts: Tide Stars with a reward nobody gives, a Driftwood Wall that is a plain door, a conch for ledges that are not there
+- **GitHub:** [#245](https://github.com/tomavia-game/gen_engine/issues/245)
 - **Severity / area:** minor / pipeline. Owner L. Same rule as #96 (closed).
 - **Evidence:** quest "Find 5 Tide Stars for Granny Kelpie" cut (line 2), while five `treasure:tide_star` beats stay and the item reads "Find all 8 Tide Stars and bring them to Granny Kelpie for a reward. Some hide behind shell paths."; the done page's notebook "Find all 8 Tide Stars for Granny Kelpie" and "That high ledge in the village? Come back with the Conch" (`web/08-done-b.webp`); the toast "You learned Dash. Go back to the Driftwood Wall in Tidewhistle Village.", the stage toast "You can dash. Dash through Driftwood Walls." and the Spiral Shell's "Use it to break through Driftwood Walls" while `door_driftwood_wall` has no gate; the Conch Shell's "reach high ledges in Echo Caves and back in Tidewhistle Village" with nothing that needs it; verify `flag.unused` for `dash_learned` and `lanterns_placed`.
 - **Cause (guess):** `tidyLeftovers` (`stages/leftovers.ts`) removes an item that nothing gives and nothing uses; a Tide Star is still given by its beats, so it stays as a collectible for nothing. `refreshText` drops lines that name removed things; the wall, the conch and the stars were not removed, only what made them matter.
 - **Expected:** a collectible whose only use went is removed with its beats (or given a use), and lines about a lock that went are refreshed like lines about a removed thing; the notebook is built from the shipped game.
 
 ### c-tk-04: Two ways out of the Sunken Reef share one doorway; the way to the Echo Caves can never be taken
+- **GitHub:** [#246](https://github.com/tomavia-game/gen_engine/issues/246)
 - **Severity / area:** minor / worldgen. Owner L.
 - **Evidence:** `buildWorld(spec, 1306962515)` area `sunken_reef`: `to_tidewhistle_village` and `to_echo_caves` both have `rect {x: 0, y: 35, w: 1, h: 4}` (the same on seed 1; on seed 2 both at x 87). The real player, told "Take the exit at the bottom left of the Sunken Reef." for the Echo Caves (`035`, 290.9 s), came out in Tidewhistle Village (`036`).
 - **Cause (confirmed in code):** `buildSideHub` (`packages/worldgen/src/side/hub.ts`, "Entry and exits") gives every backward exit the same rect at the entry side; the sim takes the first exit whose rect holds the player (`checkExits`, `packages/sim/src/logic/index.ts`). The forward exits were already kept apart ("no two exits share a rect").
@@ -202,6 +206,7 @@ Severity and area as in `PLAYTHROUGH.md`. Entries are in `issues-c.json` (new, k
 - **Why the build did not catch it:** `checkWorld` does not look for exits with the same rect; the bots never take the reef's way back to the caves.
 
 ### c-tk-05: The gift choice "Go on." quietly grants the Swift Charm
+- **GitHub:** [#247](https://github.com/tomavia-game/gen_engine/issues/247)
 - **Severity / area:** polish / pipeline (text). Owner D.
 - **Evidence:** `dialogues[0]`: "Take one gift before you go. ..." with choices "Take the Heart Shell" (`grant_upgrade heart_shell_up`) and "Go on." (`set_flag chose_swift_charm`, `grant_upgrade swift_charm_up`); the Swift Charm's own text says Granny "can offer it as an alternative". A player reads "Go on." as no thanks; verify warns `item.unobtainable` for `swift_charm` and `flag.unused` for `chose_swift_charm`.
 - **Expected:** the choice names what it gives ("Take the Swift Charm"), per `skills/writing-directive-dialogue`.
