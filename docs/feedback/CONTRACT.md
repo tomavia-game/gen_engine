@@ -306,3 +306,12 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 **New verification codes of this wave (outside `@gen/spec`).** `open.district_waves` (an error with a stored repair: a district whose region waves would start in every building; 13 stored games carry it and pass with the repair, which the republish check applies), `open.tool_tier_skipped` (a warning: a tool ladder that skips a tier; mended for new games only), `open.vehicle_given_before_sale` (a warning). A run stuck in a boss fight it keeps losing is `playtest.lost` at that boss and no longer `playtest.softlock`. The mechanics detectors gained three kinds (`set`, `absent`, `dead`); six kinds now repair the text of the game that ships.
 
 **The escape rule and stored games.** A stored game plays escapes as before (a knockout or an arrest still ends the pursuit and passes the stage, the fault of #211). A new game has the rule; a stored game gets it only through the named republish option, and its note then says so, also when the game has a wanted level and no vehicles.
+
+**The regional stream's part of wave 4 (additive).**
+
+- `runs.ts` (new): `RUNS_MAX` (4), `RUNS_DEFAULT` (3), `runSeed`, `runCount`, `runWorldSeed`. `GameSpec.meta.runs` (int 2 to 4, optional): a run-based regional game has that many run worlds, each built from `runSeed(meta.seed, r)` and each played whole by the bots before the game ships. Run 0 is `meta.seed`'s world, so a game without the field, and every stored game, has the one world it always had.
+- `spec.ts`: `SIM_DEFEND` (3) and `SIM_ROOM_CLEARED` (3), two more rules of simulation version 3. `tuning.ts`: `DEFEND_TARGET_HP` by region tier (read only from `SIM_DEFEND`; before it every pylon had 40).
+- `vocab.ts`: trigger `room_cleared` (`prompt: false`, written by compile only, signalled only from `SIM_ROOM_CLEARED`).
+- `verify.ts`: `PlaytestResult.run`. A new note, `verify.runs_skipped`.
+
+**Meaning for stored games.** None plays differently: the defend rules, the room signal and the run worlds are read only for a game compiled at version 3 or carrying `meta.runs`, and no stored game is either. The Milestone 3 build, given such a game, would play run 0's world only, with the old pylons and no choice after a room: a rollback after new games exist is a last resort for this part too.

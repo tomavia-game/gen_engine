@@ -2,7 +2,7 @@
 
 Written by the lead on 16 December 2026. Milestone 3 went live at 09:22 UTC that day (`docs/feedback/MILESTONE-3.md`). After it the owner said the round continues ("You can continue I still have 50% weekly usage left allocated for you and yes close issues"), and a fourth wave took the open blockers and majors of the tracker (`docs/study/TRACKER.md`). The plan, each stream's list and one row per hand-in are in `docs/feedback/WAVE-4.md`; each stream's own table is `docs/feedback/streams/<x>-wave4.md`.
 
-**State of this page:** not released. Twelve hand-ins from eight streams are merged and checked; the regional stream's hand-in is due by 17:30 UTC. The release log below is filled in as the steps happen.
+**State of this page:** not released. Fourteen hand-ins from ten streams are merged; the gates on the final tree are running. The release log below is filled in as the steps happen.
 
 ## What it holds
 
@@ -12,6 +12,9 @@ Written by the lead on 16 December 2026. Milestone 3 went live at 09:22 UTC that
 | Quiet hides (#212) | stream K | A district with wave fights started them inside every building. Now an error with a repair (`open.district_waves`) |
 | Rides, bought vehicles, tool tiers, choices (#169, #250, #196, #40) | stream K | A timed ride with nothing to ride gets one. A vehicle the story asks you to buy is not handed over first. A tool ladder that skips its first tier is mended in new games. A choice sets the flag its rule reads |
 | The test player | streams K and G | It waits for a patrol to pass on a step that fails when seen. It fights by the thing it guards when losing it loses the game (#199). It walks round a wall to a boss that waits at home. A run stuck in a boss fight it keeps losing is a boss that is too hard (`playtest.lost`), not a broken map |
+| The hotel mystery builds (#170, #36) | stream L | Four causes of the failed build fixed (a push block taken for any plate, a choice nothing sets, conversations nobody owns, a conversation that loops); the last three of eleven local builds shipped on the first full run. An accusation lists every guest |
+| Defences, run worlds, a choice after every room (#69, #220, #221) | stream L | In a new game a guarded pylon is as sturdy as its region's tier and attackers head for it. A new roguelite of chambers has three run worlds, each played whole by the bot; "Play again" starts the next. A choice of upgrades follows every room that shut its doors |
+| The burnt-out look (#252, #239, #193) | stream B | A wrecked vehicle leaves a husk with window holes, bare wheels, rust and ash that reads in all three cameras by day. The picture judge no longer judges mounts and carts by car rules |
 | Difficulty (#51, #100) | stream G | The balance target follows the difficulty the creator chose (`BALANCE_WINDOW`); the design sheet's difficulty starts where the other answers point |
 | False promises in text (#50) | stream D | Six kinds are repaired in the game that ships: a thing to buy that no shop sells, an ability nothing gives, a kill reward nothing pays, a reward for a set nothing reads, a named person or place the game does not have, a choice that promises what its rule can never do. Each was switched on only after an independent reader found every certain finding on the 158 stored games true |
 | Honest hints and the boss's first line (#164, #208) | streams D and C | The first-food hint names hunger only in a game that has it. The HUD shows a boss's first line when the fight opens |
@@ -24,7 +27,8 @@ Written by the lead on 16 December 2026. Milestone 3 went live at 09:22 UTC that
 
 Additive only; the whole note is in `docs/feedback/CONTRACT.md` ("Wave 4"). In short:
 
-- `SIM_VERSION` 3 and the constants `SIM_DRIVE_FLOOR`, `SIM_BOSS_CALM`, `SIM_STEP_VEHICLE`, `SIM_DOOR_CLEAR`, `SIM_ESCAPE_ALIVE` (all 3).
+- `SIM_VERSION` 3 and the constants `SIM_DRIVE_FLOOR`, `SIM_BOSS_CALM`, `SIM_STEP_VEHICLE`, `SIM_DOOR_CLEAR`, `SIM_ESCAPE_ALIVE`, `SIM_DEFEND`, `SIM_ROOM_CLEARED` (all 3).
+- `meta.runs` with `runs.ts`, `DEFEND_TARGET_HP`, the trigger `room_cleared` (compile only), `PlaytestResult.run`.
 - `BALANCE_WINDOW` by difficulty (the standard row equals the old constants).
 - `Job.visualCheck`, `REVISION_NEVER_CUT.notDone` (which moves `changeLinesMax` from 26 to 29).
 - New verification codes: `open.district_waves` (error, with a stored repair), `open.tool_tier_skipped` and `open.vehicle_given_before_sale` (warnings). Three new kinds of mechanics finding (`set`, `absent`, `dead`).
@@ -34,7 +38,7 @@ A rollback after games exist at version 3 is a last resort, as it was for versio
 
 ## Gates
 
-The table in `docs/feedback/WAVE-4.md` ("Checks on the merged tree") has every run with its tree and time. On `0ccc4cfb`, the tree with all twelve hand-ins:
+The table in `docs/feedback/WAVE-4.md` ("Checks on the merged tree") has every run with its tree and time. On `0ccc4cfb`, the tree with the first twelve hand-ins (before the regional and visuals streams):
 
 | Gate | Result |
 |---|---|
@@ -43,7 +47,7 @@ The table in `docs/feedback/WAVE-4.md` ("Checks on the merged tree") has every r
 | Replay gate against the Milestone 3 verdicts | 44 unchanged, 1 broken, 3 changed, all four the new error `open.district_waves` on stored games, by design (the gate runs no repair); the broken western passes the republish check after its repair |
 | CI (the whole suite and every type check) | green on `0ccc4cfb` (14:22 to about 15:08) |
 
-Still to run before the push to `main`: the regional hand-in's merge and its tests, CI on the final tree, the combined browser flows, the replay gate and the acceptance runs once more if that hand-in touches the simulation, the generator, verification or the bots.
+Running on the final tree, with the regional and visuals hand-ins: CI, the replay gate, the acceptance runs at both versions, the study games at versions 2 and 3, and the combined browser flows. Their results go in a second table here before the push to `main`.
 
 ## What is not proven
 
@@ -53,6 +57,7 @@ Still to run before the push to `main`: the regional hand-in's merge and its tes
 - The published courier city keeps its noisy hide: the repair cannot be published together with that game's other stored repairs, which lose a mission.
 - "Lose when the guarded thing falls" as an edit: the bot now wins the guarded game in a test; the edit itself has not been run again.
 - A tough game's one-life main run that falls is still not measured before its boss is judged.
+- The hotel mystery (#170) and the run worlds have been built with the stand-in models only; a new roguelite's boss came out at damage x2.74 after the choice-after-every-room rule, which nobody has played as a person.
 
 ## Release log
 
@@ -64,4 +69,5 @@ Filled in at the release.
 - A fourth boss or a shop asked for in an edit: the engine can make them, the section rebuild cannot yet keep them inside what was asked.
 - Sixteen wrong pictures, pictures for landmarks, indoors told from outdoors (#163, #165).
 - Talk spacing in regional games (#139), #158, the HUD leftovers of #140.
-- The visuals stream did not answer the wave's message; its list (the burnt-out look, #146's last part) is untouched.
+- The visuals stream's own strip check still fails on both stored games it measured, and one game's explosion art has a black star in its flash.
+- A build whose narrative call times out; #214's shared time budget; run worlds for games other than chambers.
