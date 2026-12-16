@@ -268,6 +268,14 @@ function questLines(authored: GameSpec, nm: Names, before: Quest, after: Quest, 
       out.steps.push(`${cap(stepNoun(nm, b))} in ${title} became ${becamePhrase(nm, x, y)}: ${couldNot(nm, x)}.`);
       continue;
     }
+    // Handed over at the stage's start (compile/open/sources.ts handOverClosed): nothing could give it there yet.
+    for (const g of (a.begin ?? []).filter((d) => d.do === "give_item" && !(b.begin ?? []).some((e) => e.do === "give_item" && e.ref === d.ref && e.n >= d.n))) {
+      const t = nm.thing(g.ref);
+      if (!t) continue;
+      const who = nm.person(after.mission?.giver ?? "");
+      const when = j === 0 ? "at the start" : `when "${a.text}" begins`;
+      out.steps.push(`In ${title}, ${who ? `${who} now hands you` : "you are now handed"} ${counted(nm, g.ref, Math.max(1, g.n))} ${when}: there was no way to get it that early in the story.`);
+    }
     const fished = (a.begin ?? []).some((d) => d.do === "spawn_item" && d.ref === y.ref) && !(b.begin ?? []).some((d) => d.do === "spawn_item" && d.ref === x.ref);
     if (fished) {
       const t = nm.thing(y.ref);

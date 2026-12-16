@@ -210,6 +210,7 @@ export const CODES = {
   "open.recipe_input": { severity: "error", desc: "A recipe input that no block, drop, recipe or other source provides." },
   "open.station_invalid": { severity: "error", desc: "A recipe's station is not a station block the player can obtain and place." },
   "open.tool_uncraftable": { severity: "error", desc: "A tool gate's tier is not reached by the tool ladder: no tool of that kind and tier can be made from what lower tiers mine." },
+  "open.source_loop": { severity: "error", desc: "A story stage needs an item whose every source is closed at that point of the story: it is mined or made only with itself, or handed out only by a later mission." },
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
   "open.ammo_split": { severity: "error", desc: "Two ammo items name the same gun; the gun loads only one, so the other never loads it." },
