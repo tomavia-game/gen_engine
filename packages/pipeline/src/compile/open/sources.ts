@@ -15,10 +15,18 @@
  * 3. The stage's simpler form: dropped when its mission has other stages (a gather) or a hand-over that
  *    becomes a talk with the person it was for; otherwise left for the ladder.
  *
+ * Then `handOverClosed`: a story stage whose item is mined or made in this game, but whose every source is closed
+ * at that point of the story (it needs itself first, only a later mission hands it out, or it grows behind a seal
+ * still shut: @gen/verify `sourceLoops`, the static code `open.source_loop`), is handed what it needs at its begin
+ * (`give_item`: the copies asked plus what opening the item's own source costs, or the cheapest missing input or
+ * station of a craft). Issue #216: "Scrap for the Windows" asked for Scrap that only a Workbench made of Scrap led
+ * to; three Scrap at its start shipped the game with its story whole. No mission is cut for this, the first story
+ * mission least of all.
+ *
  * Nothing here adds an enemy or a fight.
  */
 import type { GameSpec, Quest, QuestStage } from "@gen/spec";
-import { promisesPeace } from "@gen/verify";
+import { givenAt, promisesPeace, sourceLoops } from "@gen/verify";
 import { obtainable } from "./flesh/settle";
 import { stageRemoved } from "./stagedrop";
 
@@ -120,8 +128,9 @@ export function settleSources(spec: GameSpec, fix: Fix): void {
         continue;
       }
       if (puts > 0 || otherSource(spec, o.ref)) continue;
-      // A mission hands it out or puts it down somewhere (a reward, a stage's start or its end: the chased car's ledger).
-      if (spec.quests.some((x) => [...x.rewards, ...x.stages.flatMap((y) => [...y.then, ...(y.begin ?? [])])].some((a) => (a.do === "give_item" || a.do === "spawn_item") && a.ref === o.ref))) continue;
+      // A mission before it hands it out or puts it down (a reward, a stage's start or its end: the chased car's
+      // ledger). A later mission's or an unrelated side mission's does not count (issue #216, @gen/verify givenAt).
+      if (givenAt(spec, { quest: q.id, stage: si }).has(o.ref)) continue;
       const at = placeOf(spec, q, st);
       if (at) {
         st.begin = [...begin, { do: "spawn_item", ref: o.ref, n: Math.min(MAX_PUT_DOWN, n), at, text: "" }];
@@ -140,5 +149,27 @@ export function settleSources(spec: GameSpec, fix: Fix): void {
         si--;
       }
     }
+  }
+  handOverClosed(spec, fix);
+}
+
+/** Most rounds of hand-overs one settle makes (a hand-over early in the story can open the stages after it). */
+const HAND_ROUNDS = 12;
+
+/** Story stages whose every source is closed at their point of the story are handed what they need (header). */
+export function handOverClosed(spec: GameSpec, fix: Fix): void {
+  if (!spec.open) return;
+  const name = (id: string) => spec.items.find((i) => i.id === id)?.name ?? id;
+  const done = new Set<string>();
+  for (let round = 0; round < HAND_ROUNDS; round++) {
+    const loop = sourceLoops(spec).find((l) => l.hand && l.copies > 0 && !done.has(`${l.quest}:${l.si}:${l.hand}`));
+    if (!loop) return;
+    done.add(`${loop.quest}:${loop.si}:${loop.hand}`);
+    const st = spec.quests[loop.qi]!.stages[loop.si]!;
+    const begin = st.begin ?? [];
+    const had = begin.find((a) => a.do === "give_item" && a.ref === loop.hand);
+    if (had) had.n = Math.max(had.n, loop.copies);
+    else st.begin = [...begin, { do: "give_item", ref: loop.hand, n: loop.copies, at: "", text: "" }];
+    fix(`mission ${loop.quest} stage ${loop.si + 1}: every source of ${loop.item} is closed at this point of the story (${loop.why}); the stage hands over ${loop.copies} ${name(loop.hand)} at its start`);
   }
 }

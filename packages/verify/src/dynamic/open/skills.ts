@@ -9,7 +9,8 @@
  * - craft: plan the recipe tree and craft the remaining count.
  * - build: get the block items, then place them on the sparse grid around home (or the
  *   stage's `to` landmark).
- * - collect of something mined or crafted: make it.
+ * - collect of something mined or crafted: make it; a recipe that loops back on itself sends the planner to the
+ *   item's other recipes, blocks, enemy drops and shops (survival.ts `need`, issue #217).
  * - tame: get the food, find the animal, feed it (wild.ts).
  * - tail: keep the target within the band the tail gauge shows (tail.ts).
  * - job: start the side job where the sim offers it (then the guide leads, step by step).
@@ -32,7 +33,9 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
   if (ex) return ex;
   // Blocks, stations and building exist only in the open world: from inside a building or a special region
   // (the stage began there), go back outside first.
-  if (s && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
+  // Not while on the way to a shop counter in here to buy what the stage needs (survival.ts otherSource).
+  const buying = bot.shopping.some((p) => st.areaId.startsWith("int_") && bot.body.know.placements(p.npc, "npc").some((pl) => pl.area === st.areaId));
+  if (s && !buying && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
     const out = bot.wayOut();
     if (out) return { kind: "go", area: st.areaId, x: out.x, y: out.y, r: 0, why: `back outside to ${o.type} ${o.ref}`, exit: true };
   }
@@ -83,9 +86,16 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
     }
     case "craft": {
       if (!s) return null;
-      const r = s.recipeFor(o.ref);
-      if (!r) return { kind: "stuck", why: `craft ${o.ref}`, note: `no known recipe makes ${o.ref}` };
-      return s.make(r, Math.ceil(left / Math.max(1, r.n ?? 1)), `craft ${left} ${o.ref}`);
+      const rs = s.recipesFor(o.ref);
+      if (!rs.length) return { kind: "stuck", why: `craft ${o.ref}`, note: `no known recipe makes ${o.ref}` };
+      // The first recipe whose tree does not loop back on itself (issue #217); the first one's verdict otherwise.
+      let first: Goal | null = null;
+      for (const r of rs) {
+        const g = s.make(r, Math.ceil(left / Math.max(1, r.n ?? 1)), `craft ${left} ${o.ref}`);
+        if (!g || g.kind !== "stuck") return g;
+        first ??= g;
+      }
+      return first;
     }
     case "build": {
       if (!s) return null;

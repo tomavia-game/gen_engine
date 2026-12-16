@@ -10,6 +10,7 @@
  *   tool gate, abundance where a needed drop would never appear.
  */
 import { ECONOMY, type Block, type Faction, type GameSpec, type Item, type Recipe } from "@gen/spec";
+import { givenAt, questsBefore, reachAt } from "@gen/verify";
 import type { Ctx } from "../logic";
 import { clamp, int, num, slug } from "../../util/text";
 import { list, type OpenCtx } from "./context";
@@ -197,8 +198,8 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
   // "bedroll" making a material "bedroll" next to a built block "bedroll"); otherwise one is made, crafted
   // from the material the block is named after (a plank wall from planks) or the first wood.
   const builds = new Set(s.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "build").map((st) => st.objective.ref)));
-  const given0 = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
-  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given0.add(a.ref);
+  // Handed over by the story itself, not by a side mission (issue #216; @gen/verify givenAt).
+  const given0 = givenAt(s, "story");
   for (const b of s.blocks) {
     if (!(b.kind === "built" || b.kind === "light" || builds.has(b.id))) continue;
     if (b.kind === "station" || b.kind === "seal") continue;
@@ -256,8 +257,7 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
   }
 
   // Every tool has a source; a missing one is crafted from what the tier below mines.
-  const given = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
-  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given.add(a.ref);
+  const given = givenAt(s, "story");
   for (const tool of s.items.filter((i) => i.kind === "tool")) {
     if (given.has(tool.id) || s.recipes.some((r) => r.item === tool.id)) continue;
     const below = s.blocks.filter((b) => (b.kind === "rock" || b.kind === "ore") && b.tier === tool.n - 1 && b.drops.length).map((b) => b.drops[0]!.item);
@@ -289,23 +289,15 @@ function setTier(s: Pick<Spec, "items">, id: string, tier: number): void {
   if (it && it.kind === "tool") it.n = Math.max(it.n, tier);
 }
 
-/**
- * Circular tool requirements (V1's `progress.circular`): a natural block that the lowest tool of its own kind
- * needs, directly or through that tool's recipe chain (inputs, the station and its recipe), must be minable by
- * hand. Plays the progression forward from bare hands and what is given; while the lowest tool of some kind stays
- * out of reach, the natural blocks yielding what its chain still lacks drop to tier 0 (one per missing item, in
- * the start district first). Returns the changes; `s` is changed in place. Used by compile (closeSurvival) and by
- * the sure path on a `progress.circular` or `win.unreachable` that survives compile.
- */
-export function breakToolCycles(s: Pick<GameSpec, "items" | "npcs" | "quests" | "player" | "start"> & { blocks?: Block[]; recipes?: Recipe[] }): string[] {
+type CycleSpec = Pick<GameSpec, "items" | "npcs" | "quests" | "player" | "start"> & { blocks?: Block[]; recipes?: Recipe[]; regions?: GameSpec["regions"] };
+
+/** Mining and crafting from what is given (no districts), what an item's chain lacks, and lowering what it lacks. */
+function cycleKit(s: CycleSpec, changes: string[]) {
   const blocks = s.blocks ?? [];
   const recipes = s.recipes ?? [];
   const tools = s.items.filter((i) => i.kind === "tool");
-  if (!blocks.length || !tools.length) return [];
-  const given = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
-  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given.add(a.ref);
   const tierOf = (t: Item) => Math.max(1, Math.round(t.n || 1));
-  const reach = (): Set<string> => {
+  const reach = (given: ReadonlySet<string>): Set<string> => {
     const have = new Set(given);
     for (let changed = true; changed; ) {
       changed = false;
@@ -336,24 +328,79 @@ export function breakToolCycles(s: Pick<GameSpec, "items" | "npcs" | "quests" | 
     for (const x of [...r.inputs.map((i) => i.item), ...(st?.item ? [st.item] : [])]) for (const y of lacks(x, have, seen)) out.add(y);
     return out;
   };
+  // The blocks yielding what `item` lacks drop to tier 0 (one per missing item, in the start district first);
+  // `who` names what needs it in the change line.
+  const lower = (item: string, have: Set<string>, who: string): boolean => {
+    let lowered = false;
+    for (const x of lacks(item, have)) {
+      const src = blocks.filter((b) => NATURAL.has(b.kind) && b.abundance > 0 && (b.tier ?? 0) > 0 && b.drops.some((d) => d.item === x))
+        .sort((a, b) => Number(!(a.regions ?? []).includes(s.start)) - Number(!(b.regions ?? []).includes(s.start)) || (a.tier ?? 0) - (b.tier ?? 0))[0];
+      if (!src) continue;
+      changes.push(`block ${src.id}: ${who} needs its ${x}, so it is mined by hand (tier ${src.tier} -> 0)`);
+      src.tier = 0;
+      lowered = true;
+    }
+    return lowered;
+  };
+  return { blocks, tools, tierOf, reach, lower };
+}
+
+/**
+ * Circular tool requirements (V1's `progress.circular`): a natural block that the lowest tool of its own kind
+ * needs, directly or through that tool's recipe chain (inputs, the station and its recipe), must be minable by
+ * hand. Plays the progression forward from bare hands and what is given; while the lowest tool of some kind stays
+ * out of reach, the natural blocks yielding what its chain still lacks drop to tier 0 (one per missing item, in
+ * the start district first). Returns the changes; `s` is changed in place. Used by compile (closeSurvival) and by
+ * the sure path on a `progress.circular` or `win.unreachable` that survives compile.
+ *
+ * "Given" is what the story itself hands over (issue #216; @gen/verify givenAt): start items, shops and the gifts
+ * of the story missions, the finale and what they require; never a side mission's reward. In "Last Ferry Out" an
+ * act-2 activity's 4 Scrap hid the circle Scrap -> Wrecked Car -> pick -> Workbench -> Scrap.
+ */
+export function breakToolCycles(s: CycleSpec): string[] {
   const changes: string[] = [];
+  const { blocks, tools, tierOf, reach, lower } = cycleKit(s, changes);
+  if (!blocks.length || !tools.length) return [];
+  const story = givenAt(s, "story");
   for (let round = 0; round < 8; round++) {
-    const have = reach();
+    const have = reach(story);
     const kinds = [...new Set(tools.map((t) => t.ref))];
     let lowered = false;
     for (const k of kinds) {
       const lowest = tools.filter((t) => t.ref === k).sort((a, b) => tierOf(a) - tierOf(b))[0]!;
       if (have.has(lowest.id)) continue;
-      for (const item of lacks(lowest.id, have)) {
-        const src = blocks.filter((b) => NATURAL.has(b.kind) && b.abundance > 0 && (b.tier ?? 0) > 0 && b.drops.some((d) => d.item === item))
-          .sort((a, b) => Number(!(a.regions ?? []).includes(s.start)) - Number(!(b.regions ?? []).includes(s.start)) || (a.tier ?? 0) - (b.tier ?? 0))[0];
-        if (!src) continue;
-        changes.push(`block ${src.id}: the first ${lowest.name} needs its ${item}, so it is mined by hand (tier ${src.tier} -> 0)`);
-        src.tier = 0;
-        lowered = true;
-      }
+      if (lower(lowest.id, have, `the first ${lowest.name}`)) lowered = true;
     }
     if (!lowered) break;
+  }
+  return changes;
+}
+
+/**
+ * The same at each stage of a story mission (issue #216), after the tool ladder is aligned (compile, after
+ * `alignToolLadder`; the ladder's strip rung likewise): a stage whose item is still out of reach with only what
+ * the missions before it and its own earlier stages handed over (@gen/verify givenAt), and that no chest, pickup,
+ * loot or animal gives there either, has the blocks its chain lacks mined by hand. A tool tier the ladder keeps
+ * is not touched here: the aligned ladder reaches it. Returns the changes; `s` is changed in place.
+ */
+export function breakStageCycles(s: CycleSpec): string[] {
+  const changes: string[] = [];
+  const { blocks, reach, lower } = cycleKit(s, changes);
+  if (!blocks.length) return [];
+  for (const q of s.quests) {
+    if (q.mission?.kind !== "story" && q.mission?.kind !== "finale") continue;
+    q.stages.forEach((st, si) => {
+      const o = st.objective;
+      const item = o.type === "build" ? blocks.find((b) => b.id === o.ref)?.item ?? "" : ["collect", "deliver", "gather", "craft"].includes(o.type) ? o.ref : "";
+      if (!item || !s.items.some((i) => i.id === item)) return;
+      const given = givenAt(s, { quest: q.id, stage: si });
+      // A chest, a pickup, the loot of a building or an animal gives it there: nothing to mend.
+      if (reachAt(s, given, questsBefore(s, q.id)).has(item)) return;
+      for (let round = 0; round < 4; round++) {
+        const have = reach(given);
+        if (have.has(item) || !lower(item, have, `the mission ${q.title || q.id}`)) break;
+      }
+    });
   }
   return changes;
 }

@@ -9,7 +9,10 @@
  * - `need(item, n)` plans a recipe tree: craft when the recipe's inputs are held
  *   (at its station), else work on the first missing input; an item no recipe makes
  *   is mined from the nearest block that drops it and that the tools held can break;
- *   a station the recipe needs and that does not exist is crafted and placed at home.
+ *   a station the recipe needs and that does not exist is crafted and placed at home. A recipe whose tree loops
+ *   back on the item (a Workbench that costs the Scrap it is wanted for) sends it to the item's next recipe,
+ *   then its blocks, a drop lying in sight, the enemies that drop it and a shop that sells it; only when every
+ *   one is closed is the stage stuck, and the note says so (issue #217).
  * - Mining: stand next to the block and swing at it until it breaks.
  * - Building: place on free tiles of a sparse grid around home (every third tile, so
  *   no two placed blocks touch and nothing ever walls the bot in), within reach.
@@ -74,9 +77,12 @@ export class Survival {
     return t?.id ?? "";
   }
   recipeFor(item: string): Recipe | undefined {
+    return this.recipesFor(item)[0];
+  }
+  /** Every known recipe that makes `item`, in the game's order. */
+  recipesFor(item: string): Recipe[] {
     const known = new Set((this.bot.state.open?.recipes ?? []).map((r) => r.id));
-    const all = (this.spec.recipes ?? []).filter((r) => r.item === item);
-    return all.find((r) => known.has(r.id)) ?? undefined;
+    return (this.spec.recipes ?? []).filter((r) => r.item === item && known.has(r.id));
   }
   home(): { x: number; y: number } | null {
     const open = Object.values(this.bot.real.world.areas).find((a) => a.open);
@@ -282,9 +288,65 @@ export class Survival {
     if (this.have(item) >= n) return null;
     if (depth > 8 || seen.has(item)) return { kind: "stuck", why, note: `no way to make ${item} without needing it first` };
     seen.add(item);
-    const r = this.recipeFor(item);
-    if (r) return this.make(r, Math.ceil((n - this.have(item)) / Math.max(1, r.n ?? 1)), why, depth, seen, extra);
-    return this.mineFor(item, why, depth, seen);
+    const rs = this.recipesFor(item);
+    if (!rs.length) {
+      const g = this.mineFor(item, why, depth, seen);
+      if (!g || g.kind !== "stuck") return g;
+      return this.otherSource(item, n, why) ?? g;
+    }
+    // A loop in one branch is a reason to try the next source, not a verdict on the item (issue #217: Scrap's
+    // first recipe needed a Workbench made of Scrap, while a Wrecked Car and the Runners of the start district
+    // both gave it). The recipes in order, then the blocks, then what drops it, lies about or is sold.
+    const closed: string[] = [];
+    for (const r of rs) {
+      const g = this.make(r, Math.ceil((n - this.have(item)) / Math.max(1, r.n ?? 1)), why, depth, seen, extra);
+      if (!g || g.kind !== "stuck") return g;
+      closed.push(`${r.id}: ${g.note}`);
+    }
+    const m = this.mineFor(item, why, depth, seen);
+    if (m && m.kind !== "stuck") return m;
+    if (m) closed.push(m.note);
+    const o = this.otherSource(item, n, why);
+    if (o) return o;
+    return { kind: "stuck", why, note: `every source of ${item} is closed (${closed.join("; ")}; no block, enemy, pickup or shop gives it now)` };
+  }
+
+  /**
+   * Sources of an item other than crafting and mining, as a person would try them: one lying on the ground in
+   * sight (a drop), enemies that drop it (the nearest live one, else where they spawn, else the nearest district
+   * whose ambient spawns at this hour include them; the director hunts a kind the same way), then a shop that
+   * sells it within the money held. Null when none.
+   */
+  otherSource(item: string, n: number, why: string): Goal | null {
+    const st = this.bot.state;
+    const me = this.bot.me();
+    const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y);
+    const lying = st.entities.filter((e) => e.kind === "pickup" && e.ref === item && Math.hypot(e.x - me.x, e.y - me.y) < 40).sort(near)[0];
+    if (lying) return { kind: "go", area: st.areaId, x: lying.x, y: lying.y, r: 0.4, why: `${why}: pick up the ${item} lying here`, feet: true };
+    const droppers = this.spec.enemies.filter((e) => e.drops.some((d) => d.item === item && d.chance > 0)).map((e) => e.id);
+    if (droppers.length && this.bot.area().open) {
+      const refs = new Set(droppers);
+      const live = st.entities.filter((e) => e.kind === "enemy" && refs.has(e.ref) && e.hp > 0).sort(near)[0];
+      const spawn = live ? undefined : this.bot.area().spawns.filter((x) => x.kind === "enemy" && refs.has(x.ref)).sort(near)[0];
+      const night = st.open?.clock.phase === "night" || st.open?.clock.phase === "dusk";
+      const out = (when?: string) => !when || when === "any" || (when === "night") === night;
+      const lives = (d: { regionId: string; safe: boolean }, now: boolean) => !d.safe && !!this.spec.regions.find((r) => r.id === d.regionId)?.enemies.some((x) => refs.has(x.enemy) && (!now || out(x.when)));
+      const ds = this.bot.area().open?.districts ?? [];
+      const home = live || spawn ? undefined : (ds.filter((d) => lives(d, true))[0] ? ds.filter((d) => lives(d, true)) : ds.filter((d) => lives(d, false))).map((d) => d.center).sort(near)[0];
+      const at = live ?? spawn ?? home;
+      if (at) return { kind: "hunt", area: st.areaId, refs: droppers, x: at.x, y: at.y, why: `${why}: hunt ${droppers.join(" or ")} for ${item}` };
+    }
+    const cur = this.spec.progression.currency;
+    const money = cur ? this.have(cur) : 0;
+    for (const npc of this.spec.npcs) {
+      const offer = npc.shop.find((x) => x.item === item);
+      if (!offer || offer.price * Math.max(1, n - this.have(item)) > money || item === cur) continue;
+      const pl = this.bot.body.know.placements(npc.id, "npc")[0];
+      if (!pl || this.bot.recentlyFailed(`talk:${pl.area}:${npc.id}`, 60)) continue;
+      if (!this.bot.shopping.some((p) => p.npc === npc.id && p.item === item)) this.bot.shopping.push(...Array.from({ length: Math.max(1, n - this.have(item)) }, () => ({ npc: npc.id, item, price: offer.price })));
+      return { kind: "talk", area: pl.area, npc: npc.id, x: pl.spawn.x, y: pl.spawn.y, why: `${why}: buy ${item} from ${npc.name}` };
+    }
+    return null;
   }
 
   /**
@@ -361,7 +423,9 @@ export class Survival {
   }
 
   placeGoal(item: string, why: string, near?: { x: number; y: number }): Goal {
-    const s = this.placeSpot(near);
+    // Every tile near home refused (a home on a crowded street: "Keep roads and doors clear"): a station or a
+    // block the stage does not tie to a place goes down where the bot stands, as a person would try next.
+    const s = this.placeSpot(near) ?? (near ? null : this.placeSpot(this.bot.me()));
     if (!s) return { kind: "stuck", why, note: `no free tile near home to place ${item}` };
     return { kind: "place", area: this.bot.state.areaId, item, x: s.x, y: s.y, why };
   }
