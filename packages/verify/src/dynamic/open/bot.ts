@@ -13,7 +13,7 @@
  * cannot finish ends with a stuck report saying where, on what, and why.
  */
 import {
-  BLOCKS, Button, Flag, NO_INPUT, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
+  BLOCKS, Button, Flag, NO_INPUT, SIM_ESCAPE_ALIVE, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
 } from "@gen/spec";
 import { Bot } from "../bot";
 import { Combat, type CombatOut } from "../combat";
@@ -27,6 +27,7 @@ import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import { pushStep } from "../push";
 import { sneakNow } from "./sneak";
+import { Lookout } from "./lookout";
 import { RACE_MIN_SECONDS, StageWatch } from "./unplayed";
 import { eatChoice, starvingFood } from "./eat";
 import { wildSource } from "./wild";
@@ -69,9 +70,12 @@ export interface OpenBotOptions {
   human?: Human;
 }
 
-/** A stage a person can fail: a clock, a fail condition, or an escort (issue #1: these must survive Retry). */
-export function failable(st: { timer?: number; fail?: readonly unknown[]; objective: { type: string } }): boolean {
-  return (st.timer ?? 0) > 0 || (st.fail?.length ?? 0) > 0 || st.objective.type === "escort";
+/**
+ * A stage a person can fail: a clock, a fail condition, or an escort (issue #1: these must survive Retry), and an
+ * escape in a game played under the escape rule (a knockout or an arrest fails it; its Retry puts the stars back).
+ */
+export function failable(st: { timer?: number; fail?: readonly unknown[]; objective: { type: string } }, sim = 1): boolean {
+  return (st.timer ?? 0) > 0 || (st.fail?.length ?? 0) > 0 || st.objective.type === "escort" || (st.objective.type === "escape" && sim >= SIM_ESCAPE_ALIVE);
 }
 
 /** A boss fight as the open-world bot met it in a mission run. */
@@ -182,19 +186,25 @@ export class OpenBot {
   private lastSeal: { area: string; x: number; y: number } | null = null;
   /** The last reason travel failed (for stuck reports). */
   failNote = "";
+  /** Waits out a patrol on the next stretch of a stage that fails when seen. */
+  readonly lookout: Lookout;
 
   constructor(readonly real: Sim, readonly spec: GameSpec, opts: OpenBotOptions) {
     this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48, maxBossDeaths: opts.maxBossDeaths ?? 2, drill: opts.drill ?? false };
     // A tap on drainEvents so this loop sees what the body processes. No forward-model trials run
     // (maxTrials and maxDodges 0), so every event seen is committed.
     const self = this;
+    this.lookout = new Lookout((x, y) => real.solidAt(x, y));
     this.sim = {
       get spec() { return real.spec; },
       get world() { return real.world; },
       get state() { return real.state; },
       // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
+      // On a stage that fails when seen, a step into a patrol's sight is held back for a bounded while (lookout.ts).
       step: (i) => {
-        real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i);
+        let inp = i;
+        if (self.quest && !self.inTrial && self.lookout.hold(spec, real.state, self.quest, i)) inp = { ...inp, moveX: 0, moveY: 0, buttons: inp.buttons & ~Button.Dash };
+        real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...inp, buttons: inp.buttons | Button.Sneak } : inp);
         if (!self.inTrial) self.stageWatch?.observe(real.state); // a trial is rolled back: what it saw did not happen
       },
       drainEvents() {
@@ -634,7 +644,7 @@ export class OpenBot {
     if (this.drilling || !this.quest) return;
     const qv = this.state.quests.find((q) => q.id === this.quest && q.state === "active");
     const st = qv ? this.spec.quests.find((q) => q.id === this.quest)?.stages[qv.stage] : undefined;
-    if (!qv || !st || !failable(st) || this.drilled.has(qv.stage)) return;
+    if (!qv || !st || !failable(st, this.spec.meta.sim ?? 1) || this.drilled.has(qv.stage)) return;
     if (this.drillAt.stage !== qv.stage) {
       this.drillAt = { stage: qv.stage, t: this.tick, left: -1 };
       return;

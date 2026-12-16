@@ -35,7 +35,7 @@ const out = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1
 const totalsOnly = args.includes("--totals");
 
 type Hit = { kind: string; path: string; sentence: string; why: string; certain?: boolean; replace?: string; clause?: string };
-const KINDS = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy"];
+const KINDS = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy", "set", "dead", "absent"];
 
 /* ------------------------------------------------------------ the specs */
 
@@ -83,6 +83,28 @@ try {
   }
 } catch {
   // No study ref fetched: round B is reported as missing.
+}
+
+// The bundles the study committed: round B and its edits, round C and its edits (docs/study/<date>/data/<slug>/bundle*.json).
+const committed: string[] = [];
+for (const [tag, date] of [["study-b", "2026-12-14-b"], ["study-c", "2026-12-16"]] as const) {
+  const dir = path.join(root, "docs", "study", date, "data");
+  let n = 0;
+  try {
+    for (const slug of readdirSync(dir).sort()) {
+      const d = path.join(dir, slug);
+      if (!statSync(d).isDirectory()) continue;
+      for (const f of readdirSync(d).sort()) {
+        if (!/^bundle(-v\d+)?\.json$/.test(f)) continue;
+        const b = JSON.parse(readFileSync(path.join(d, f), "utf8")) as { spec?: unknown };
+        add(`${tag}/${slug}${f === "bundle.json" ? "" : f.replace(/^bundle|\.json$/g, "")}`, b.spec ?? b);
+        n++;
+      }
+    }
+  } catch {
+    // The folder is not in this checkout.
+  }
+  committed.push(`${date}: ${n} bundles`);
 }
 
 /* ------------------------------------------------------------- the hits */
@@ -153,7 +175,7 @@ md.push("Written by `pnpm --filter @gen/pipeline exec tsx scripts/mechanic-hits.
 md.push("");
 md.push("The verdict column is for that reader: `true` (the sentence is false as the reason says, and the repair is right), `false` (the hit is wrong: the sentence is true or means something else), or `true, bad repair` (the sentence is false but the repair loses something the player needs).");
 md.push("");
-md.push(`Specs read: ${games.length} (${games.filter((g) => g.name.startsWith("smoke/")).length} from packages/pipeline/smoke-results, ${games.filter((g) => g.name.startsWith("study-a/")).length} shipped specs of the study's round A, round B: ${roundB}). Duplicates counted once.${skipped.length ? ` Not parsed: ${skipped.length} (${skipped.join("; ")}).` : ""}`);
+md.push(`Specs read: ${games.length} (${games.filter((g) => g.name.startsWith("smoke/")).length} from packages/pipeline/smoke-results, ${games.filter((g) => g.name.startsWith("study-a/")).length} shipped specs of the study's round A, round B on the study ref: ${roundB}; committed study data: ${committed.join(", ")}). Duplicates counted once.${skipped.length ? ` Not parsed: ${skipped.length} (${skipped.join("; ")}).` : ""}`);
 md.push("");
 md.push("## Totals per detector");
 md.push("");

@@ -40,10 +40,12 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
  * The request hashes were recorded again for one sentence of the design sheet (round C #221, the lead's ruling):
  * the roguelite genre answer "pick a power-up after each" became "pick a power-up when you level up", which is
  * what the engine makes (before: 38ddf26241e049ba, 78f5ff9868137411). The compiled specs did not move.
+ * The spec hashes were recorded once more when SIM_VERSION became 3 (wave 4; before: d26d296363c96cbc,
+ * 42ea924f41f76578): with meta.sim removed both still give the first values, and the requests did not move.
  */
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "d4161a760f9d5727", spec: "d26d296363c96cbc" },
-  top_lanternfox: { requests: "c6a17ad3f8538687", spec: "42ea924f41f76578" },
+  side_emberwake: { requests: "d4161a760f9d5727", spec: "5ad8ace1a7c09a7e" },
+  top_lanternfox: { requests: "c6a17ad3f8538687", spec: "af14131a275923e8" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {

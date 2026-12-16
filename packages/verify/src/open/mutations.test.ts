@@ -77,6 +77,17 @@ const cases: Case[] = [
     want: [{ code: "open.faction_shared_member", path: "factions[2].members[4]" }],
   },
   {
+    // Issue #212: the courier city's Coil Yards had waves, so every building in it (the hide from the law
+    // included) started five waves of its enemies, the law's officers among them.
+    name: "districts: a district with waves", fixture: S,
+    mutate: (s) => {
+      const r = s.regions.find((x) => x.id === "glass_mile")!;
+      r.waves = { count: 5, seconds: 30 };
+      r.beats.push({ beat: "waves", ref: "" });
+    },
+    want: [{ code: "open.district_waves", path: /^regions\[\d+\]\.waves$/ }],
+  },
+  {
     // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
     name: "city: a job stage that names no job", fixture: S,
     mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
@@ -346,6 +357,21 @@ const cases: Case[] = [
       quest(s, "s_lanterns").rewards.push({ do: "give_item", ref: "stone", n: 8, at: "", text: "" });
     },
     want: [{ code: "open.source_loop", path: "quests[0].stages[4].objective", message: /Stage 5 of q1_first_light needs wood_pick.*r_wood_pick needs furnace_item, and each of those needs wood_pick first.*Hand over \d+ (furnace_item|stone) when the stage begins/ }],
+  },
+  {
+    name: "a vehicle the story asks to buy is lent before it is bought", fixture: S,
+    mutate: (s) => {
+      const it = s.items.find((i) => i.kind === "vehicle" && i.ref === "street_racer")!;
+      quest(s, "m4_witness").stages.push({ text: `Buy the ${it.name}`, objective: { type: "collect", ref: it.id, to: "", n: 1 }, then: [] });
+    },
+    want: [{ code: "open.vehicle_given_before_sale", severity: "warn", path: /quests\[\d+\]\.stages\[0\]\.begin\[0\]/, message: /hands over street_racer/ }],
+  },
+  {
+    // Issue #196 (Last Light Ice): the tier 2 pick is made of wood alone, so the tier 1 rung (stone, coal) is skipped
+    // and the seal it keys is open from the first minute.
+    name: "a stone pick made of planks", fixture: V,
+    mutate: (s) => { recipe(s, "r_stone_pick").inputs = [{ item: "plank", n: 3 }]; },
+    want: [{ code: "open.tool_tier_skipped", severity: "warn", path: /^items\[\d+\]\.n$/, message: /pick stone_pick counts for tier 2, but it can be made without anything a tier 1 pick mines \(stone_rock, coal_rock\)/ }],
   },
   {
     name: "a mission says race and has no race stage", fixture: S,

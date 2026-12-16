@@ -299,6 +299,11 @@ export interface EditInput {
   concerns?: string[];
   /** The request adds something new: a call that may add entries is made even with nothing concerned. */
   adds?: boolean;
+  /**
+   * The second attempt only (run.ts, again.ts): what the playtest found in the first rewrite, appended to the user
+   * prompt of every call. Unset: the prompts are exactly those of a first attempt.
+   */
+  feedback?: string;
 }
 
 export interface EditResult {
@@ -386,7 +391,7 @@ export async function editSections(run: Run, current: Sections, input: EditInput
     // Nothing this call holds is concerned: it is not made, unless it may add what the request adds.
     if (focus && !any && (job.allow || !input.adds)) return;
     sent.push(job);
-    const user = reviseUser({ briefJson, digest: dg, request: input.request, earlier: input.earlier, part: `${job.section}: ${keys.join(", ")}`, currentJson: JSON.stringify(shown), ...(others.length ? { others: others.join("\n") } : {}) });
+    const user = reviseUser({ briefJson, digest: dg, request: input.request, earlier: input.earlier, part: `${job.section}: ${keys.join(", ")}`, currentJson: JSON.stringify(shown), ...(others.length ? { others: others.join("\n") } : {}), ...(input.feedback ? { feedback: input.feedback } : {}) });
     sizes[job.label] = user.length;
     try {
       const out = await timed(run, job.label, () =>

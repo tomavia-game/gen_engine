@@ -871,11 +871,40 @@ export const GEN_SIEGE = 2;
  * Absent means 1: the rules every game stored before it was verified with. A rule that would change how a
  * stored game plays is switched on by this number, never by a global switch, so a published game keeps
  * playing exactly as the bots verified it. 2: the boss body rule (a boss's body hurts only while a body
- * attack strikes, after its tell; SIM_BOSS_BODY).
+ * attack strikes, after its tell; SIM_BOSS_BODY). 3: a land vehicle the player drives is never slower than
+ * VEHICLE.minOverSprint times the sprint (SIM_DRIVE_FLOOR), a boss is calm through a phase change
+ * (SIM_BOSS_CALM), the vehicle the guide's step points at takes the Interact press (SIM_STEP_VEHICLE), a given
+ * vehicle parks clear of doorways (SIM_DOOR_CLEAR), and an open-world escape is passed only alive and free
+ * (SIM_ESCAPE_ALIVE).
  */
-export const SIM_VERSION = 2;
+export const SIM_VERSION = 3;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
+/**
+ * The first simulation version whose escape stage passes only when the player loses the law alive and free
+ * (#211): a knockout or an arrest during an open-world escape fails the stage, and its retry puts back the stars
+ * it began with (@gen/sim open/missions/escape.ts escapeAlive). SIM_VERSION stays as it is until the lead raises it.
+ */
+export const SIM_ESCAPE_ALIVE = 3;
+/**
+ * Three rules built in the feedback round and held back because a stored game played differently with them: a
+ * game plays by each from the version its constant names, and a game stored at an earlier version plays as it was
+ * verified.
+ * SIM_DRIVE_FLOOR: a land vehicle the player drives tops out at least VEHICLE.minOverSprint times the sprint speed.
+ * SIM_DOOR_CLEAR: a vehicle a mission or a job gives is parked VEHICLE.doorClear tiles clear of doorways.
+ * SIM_BOSS_CALM: a boss's body does no contact damage during a phase change (the body rule of version 2 already
+ * gives this; the constant keeps the rule its own name where the machine applies it).
+ */
+export const SIM_DRIVE_FLOOR = 3;
+/**
+ * Doorway parking was held a version back while a stored city game lost a stealth escort with it. The cause was
+ * the bot (it walked into a patrol the changed timing put on its line; docs/feedback/streams/c-wave4.md section 3),
+ * and the bot now waits a patrol out (verify dynamic/open/lookout.ts), so the rule is part of version 3.
+ */
+export const SIM_DOOR_CLEAR = 3;
+export const SIM_BOSS_CALM = 3;
+/** The first simulation version in which the vehicle the guide's step points at takes the Interact press over a person standing nearer (#162). */
+export const SIM_STEP_VEHICLE = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

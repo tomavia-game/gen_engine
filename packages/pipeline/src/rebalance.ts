@@ -27,7 +27,7 @@
  * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
  * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, SIM_BOSS_BODY, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
+import { parseSpec, SIM_BOSS_BODY, SIM_DRIVE_FLOOR, SIM_VERSION, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
 import { playCalibration } from "./calibration";
 import { budgetOf } from "./util/budget";
@@ -250,13 +250,25 @@ export interface ReverifyOptions {
 /** What a player notices from each simulation version on: one plain line per rule that version switched on. */
 export const SIM_CHANGES: Record<number, string> = {
   [SIM_BOSS_BODY]: "Bosses now hurt you only when they attack: touching a boss while it rests or gets ready does no damage.",
+  // Version 3 holds several rules (SIM_DRIVE_FLOOR, SIM_STEP_VEHICLE, SIM_ESCAPE_ALIVE): one line for the version.
+  [SIM_DRIVE_FLOOR]: "Every land vehicle you drive is now faster than running, and the vehicle your next step names is the one the Interact key takes. Getting knocked out or arrested while losing the law no longer counts as getting away: the step starts again with the stars you had.",
+};
+
+/**
+ * Which games a version's line is true for. A version with no entry changes every game; version 3's rules are
+ * about vehicles, so a game without any is told nothing it cannot notice.
+ */
+const SIM_CHANGE_FOR: Record<number, (spec: GameSpec) => boolean> = {
+  [SIM_DRIVE_FLOOR]: (spec) => !!spec.open && ((spec.vehicles ?? []).length > 0 || !!spec.open.wanted),
 };
 
 /** The stored spec at the current simulation version, and what changed for a player; the spec as it was when already current. */
 export function atCurrentSim(spec: GameSpec): { spec: GameSpec; lines: string[] } {
   const from = spec.meta.sim ?? 1;
   if (from >= SIM_VERSION) return { spec, lines: [] };
-  const lines = Object.entries(SIM_CHANGES).filter(([v]) => Number(v) > from && Number(v) <= SIM_VERSION).map(([, l]) => l);
+  const lines = Object.entries(SIM_CHANGES)
+    .filter(([v]) => Number(v) > from && Number(v) <= SIM_VERSION && (SIM_CHANGE_FOR[Number(v)]?.(spec) ?? true))
+    .map(([, l]) => l);
   return { spec: { ...spec, meta: { ...spec.meta, sim: SIM_VERSION } }, lines };
 }
 

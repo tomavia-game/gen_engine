@@ -202,6 +202,18 @@ export const RAMP = {
   sideTilesPerEnemy: 60,
 } as const;
 
+/**
+ * The mid-skill bot's balance windows by the game's chosen difficulty (#51): the boss fight it aims at when the human
+ * stage is off (seconds to win, percent of its health lost) and the share of its health a region may cost before its
+ * enemies are eased (`regionMaxShare`) or below which they are raised (`regionMinShare`). Standard is the one window
+ * every difficulty used before; a tough game keeps more of its edge, a relaxed one is eased sooner.
+ */
+export const BALANCE_WINDOW: Record<Difficulty, { bossSeconds: [number, number]; bossHpLost: [number, number]; regionMaxShare: number; regionMinShare: number }> = {
+  relaxed: { bossSeconds: [35, 100], bossHpLost: [20, 55], regionMaxShare: 1, regionMinShare: 0.03 },
+  standard: { bossSeconds: [40, 120], bossHpLost: [30, 70], regionMaxShare: 1.5, regionMinShare: 0.05 },
+  tough: { bossSeconds: [50, 140], bossHpLost: [45, 85], regionMaxShare: 2, regionMinShare: 0.1 },
+};
+
 /** Multiplier applied by the game's overall difficulty setting. */
 export const DIFFICULTY_SETTING = {
   relaxed: { enemyHp: 0.8, enemyDamage: 0.6, playerHp: 1.25 },
@@ -551,20 +563,17 @@ export const VEHICLE = {
    * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
    * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
    * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
-   * Built at 1.5 and tested (sim open/vehicles/floor.test.ts) but shipped OFF (0, no floor, as before the rule):
-   * with it on the stored game flesh-b "frozen island" (seed 24991) loses the story mission "The Starglass Key"
-   * in the bot's chained run (riding the tamed husky it makes no headway at 47.3,81.4). Switch on only with the
-   * replay gate's compare line.
+   * Played from simulation version 3 (spec.meta.sim >= SIM_DRIVE_FLOOR; sim open/vehicles/top.ts): a game stored
+   * before it has no floor, as it was verified (with the floor a stored survival game lost a bot mission).
    */
-  minOverSprint: 0,
+  minOverSprint: 1.5,
   /**
    * A vehicle a mission or a job gives is parked at least this many tiles (edge to edge) from a doorway when the
    * lanes near offer such a spot, so the player can walk up to it and get in without being taken indoors.
-   * Built at 2 and tested (sim open/vehicles/doorpark.test.ts) but shipped OFF (0: the nearest free lane spot, as
-   * before the rule): with it on the stored round A courier city (seed 1321390350) loses the stealth escort
-   * "Nell's Way Out" (seen by security after a retry). Switch on only with the replay gate's compare line.
+   * Played from simulation version 3 (spec.meta.sim >= SIM_DOOR_CLEAR; sim open/vehicles/api.ts): a game stored
+   * before it takes the nearest free lane spot, as it was verified.
    */
-  doorClear: 0,
+  doorClear: 2,
   /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:

@@ -32,7 +32,7 @@ import { aimDir } from "./aim";
  * and for the city when the to-do list stopped saying a job named for its place twice ("Start Gull Cabs at Gull Cabs",
  * issue #76: only that line's text changed, checked by recording with the old todo.ts; alone it gives 694517520).
  * The city value is that one again (694517520) since the vehicle speed floor and the doorway parking ship off
- * (VEHICLE.minOverSprint 0, VEHICLE.doorClear 0): with both off this tree records exactly the to-do line's value,
+ * (they are rules of simulation version 3 now, which this fixture does not carry): without them this tree records exactly the to-do line's value,
  * so the Interact rule and the loaded gun, which stay on, do not move this stream. With the floor at 1.5 and the
  * parking at 2 it records 2875241135. The boss body rule (a game's meta.sim 2; these specs have none) does not move either hash.
  * A change here means the open-world simulation changed: record it again on purpose.

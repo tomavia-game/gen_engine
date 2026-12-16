@@ -25,7 +25,7 @@ import type { VerifyStage } from "../../pipeline";
 import { playFrom, stepBack } from "../balance";
 import type { PlaytestRun } from "../bot";
 import type { PlanHints } from "../brain";
-import { playthrough, shopIssues } from "../playtest";
+import { endedAtBoss, playthrough, shopIssues } from "../playtest";
 import { dyn, issue, placePath, playCap, timed, worldFor } from "../shared";
 import { calibrate, calibrationNote } from "./calibrate";
 import { humanOn } from "./on";
@@ -344,17 +344,21 @@ export const humanStage: VerifyStage = {
     timed(ctx, "human", () => {
       const d = dyn(ctx);
       const main = d.main;
+      const spec0 = ctx.spec;
       // Only a game the cheap proofs passed is worth a person's time.
       // A main run lost at a boss is still a game to tune: boss steering was left to this stage.
-      const lostAtBoss = main?.run.result.outcome === "lost" && main.bot.bossStarts.length > 0;
-      const proven = d.balance?.recheck ? d.balance.recheck.result.outcome === "won" : main?.run.result.outcome === "won" || lostAtBoss;
+      const lostAtBoss = !!main && main.bot.bossStarts.length > 0 && endedAtBoss(main.run.result);
+      const proven = d.balance?.recheck ? d.balance.recheck.result.outcome === "won" || endedAtBoss(d.balance.recheck.result) : main?.run.result.outcome === "won" || lostAtBoss;
       // (A brief requirement the game misses is the ladder's business, not a reason to skip the person.)
       // A stage replay that timed out although the whole run was won does not block either, as in the pipeline's own rule (stages/fixes.ts).
       const won = main?.run.result.outcome === "won";
       // A main run LOST at a boss left that boss to this stage (balance was told noBosses): the stage replays that
       // failed with the untuned boss (inject.quest_stage) are that same loss seen again, not a reason to leave the
       // boss untuned. The game still has to be finished below with the new numbers, or the report fails as before.
-      if (!main || !proven || hasErrors(ctx.report.issues.filter((i) => i.code !== "checklist.fail" && !((won || lostAtBoss) && i.code === "inject.quest_stage")))) return;
+      // A run that ended stuck in a boss fight (a softlock or timeout while it fought the boss, the tough Blot of the
+      // wave-4 table) is that same loss: its playtest finding is not a reason to leave the boss untuned either.
+      const atBossFinding = (i: Issue) => lostAtBoss && (i.code === "playtest.softlock" || i.code === "playtest.timeout") && !!spec0.regions[Number(/^regions\[(\d+)\]/.exec(i.path)?.[1] ?? -1)]?.boss;
+      if (!main || !proven || hasErrors(ctx.report.issues.filter((i) => i.code !== "checklist.fail" && !((won || lostAtBoss) && i.code === "inject.quest_stage") && !atBossFinding(i)))) return;
       const t0 = performance.now();
       const spec = ctx.spec;
       const difficulty = spec.meta.difficulty as Difficulty;

@@ -3,34 +3,34 @@
  * gets there in a few seconds, without heavy vehicles turning into sports cars. In "Fog and Rye" a speed
  * tier 2 heavy (the Beer Truck) topped out at 9.75 tiles/s against an 8.7 tiles/s sprint.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Button, TOP, VEHICLE, VEHICLE_KINDS, type GameSpec, type Vehicle } from "@gen/spec";
+import { describe, expect, it } from "vitest";
+import { Button, SIM_DRIVE_FLOOR, TOP, VEHICLE, VEHICLE_KINDS, type GameSpec, type Vehicle } from "@gen/spec";
 import { forwardSpeed, statsOf, vehicleStats } from "./index";
 import { ROAD_Y, cityVehicleSpec, hold, rideAt, vehicleGame } from "./testkit";
 import { derive } from "./stats";
-import { sprintSpeed, vehicleTop } from "./top";
+import { kindRow, sprintSpeed, vehicleTop } from "./top";
 import { vehicleSpeed } from "../missions/deps";
 
-// The floor ships off (VEHICLE.minOverSprint 0: two stored open worlds lost a bot mission with it on, see the
-// comment at the constant); this file states the rule at its built value.
-const V = VEHICLE as { minOverSprint: number };
-const SHIPPED = VEHICLE.minOverSprint;
-beforeAll(() => {
-  V.minOverSprint = 1.5;
-});
-afterAll(() => {
-  V.minOverSprint = SHIPPED;
-});
+// The floor is a rule of simulation version 3 (SIM_DRIVE_FLOOR): the specs here are games of that version, and one
+// test holds that a game stored before it has no floor.
+const SIM3 = { sim: SIM_DRIVE_FLOOR } as GameSpec["meta"];
 
 const KINDS = Object.keys(VEHICLE_KINDS);
 const LANDKINDS = KINDS.filter((k) => k !== "boat");
 const TIERS = [1, 2, 3, 4, 5];
 
-const specWith = (player: number): GameSpec => ({ player: { speed: player }, vehicles: [] }) as unknown as GameSpec;
+const specWith = (player: number, meta: GameSpec["meta"] = SIM3): GameSpec => ({ meta, player: { speed: player }, vehicles: [] }) as unknown as GameSpec;
 const def = (kind: string, speed: number): Vehicle =>
   ({ id: "v", name: "V", kind, speed, handling: 3, toughness: 3, seats: 1, weapon: "", siren: false, traffic: 0, regions: [], price: 0, look: { tags: "" } }) as Vehicle;
 
 describe("the drive floor over the whole VEHICLE table", () => {
+  it("a game stored before simulation version 3 has no floor: the tier speed, as it was verified", () => {
+    for (const sim of [undefined, 1, 2]) {
+      const old = specWith(5, { sim } as GameSpec["meta"]);
+      for (const kind of LANDKINDS) expect(vehicleTop(old, def(kind, 1)), `${kind}, sim ${sim}`).toBe(VEHICLE.topSpeed[0]! * kindRow(kind).speed);
+    }
+  });
+
   it("every land kind at every speed tier tops out at least minOverSprint times the sprint, for every player speed tier", () => {
     expect(VEHICLE.minOverSprint).toBeGreaterThanOrEqual(1.5);
     for (const p of TIERS) {
@@ -64,7 +64,7 @@ describe("the drive floor over the whole VEHICLE table", () => {
   });
 
   it("only the player's vehicle has the floor: traffic, AI drivers and mission timers keep the tier speed", () => {
-    const spec = cityVehicleSpec();
+    const spec = cityVehicleSpec((x) => (x.meta.sim = SIM_DRIVE_FLOOR));
     const van = spec.vehicles!.find((v) => v.id === "courier_van")!;
     const paper = VEHICLE.topSpeed[van.speed - 1]! * VEHICLE.kind.heavy.speed;
     expect(vehicleStats(spec, "courier_van")!.top).toBe(paper);
@@ -113,7 +113,7 @@ describe("on the road: the slowest vehicles against a sprint", () => {
   ];
   for (const [name, mut] of cases) {
     it(`${name}: gets to half the floor in under 1.5 s and covers clearly more road than a sprint in 8 s`, () => {
-      const spec = cityVehicleSpec(mut);
+      const spec = cityVehicleSpec((x) => ((x.meta.sim = SIM_DRIVE_FLOOR), mut(x)));
       const ref = name.split(" ")[0]!;
       const run = sprint(spec, 8);
       expect(run, "the sprint itself").toBeGreaterThan(sprintSpeed(spec) * 8 * 0.95);

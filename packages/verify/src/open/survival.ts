@@ -47,6 +47,7 @@ export function checkSurvival(ctx: Ctx): void {
   });
 
   checkToolLadder(ctx, model);
+  checkSkippedTiers(ctx, model);
 }
 
 function hasToolGates(ctx: Ctx): boolean {
@@ -62,11 +63,14 @@ function toolGates(ctx: Ctx): { gate: Gate; path: string }[] {
   return out;
 }
 
-/** Items obtainable without location limits when tools of `capKind` count only below `capTier`. */
-export function ladderItems(model: Model, capKind = "", capTier = Infinity): Set<string> {
+/**
+ * Items obtainable without location limits when tools of `capKind` count only below `capTier`. Items in `minedOnly`
+ * are had only by mining or crafting, not from their other sources (an enemy's drop, a chest).
+ */
+export function ladderItems(model: Model, capKind = "", capTier = Infinity, minedOnly?: ReadonlySet<string>): Set<string> {
   const o = model.open;
   const have = new Set<string>();
-  for (const [item, sources] of model.itemSources) if (sources.some((s) => s.type !== "recipe" && s.type !== "block" && s.type !== "reward")) have.add(item);
+  for (const [item, sources] of model.itemSources) if (!minedOnly?.has(item) && sources.some((s) => s.type !== "recipe" && s.type !== "block" && s.type !== "reward")) have.add(item);
   if (!o) return have;
   const learnable = new Set<string>(o.blueprints.values());
   forEachActionList(model.spec, (arr) => arr.forEach((a) => { if (a.do === "unlock_recipe") learnable.add(a.ref); }));
@@ -136,4 +140,74 @@ function whyNot(model: Model, item: string, have: Set<string>, kind: string, tie
   }
   const miss = r.inputs.find((x) => !have.has(x.item));
   return miss ? `${item} needs ${miss.item}; ${whyNot(model, miss.item, have, kind, tier, depth + 1, seen)}` : `recipe ${r.id} is never learned`;
+}
+
+/** A tool that is made without the rung below it (issue #196): see `skippedTiers`. */
+export interface SkippedTier {
+  /** The tool id and its index in `spec.items`. */
+  tool: string;
+  index: number;
+  kind: string;
+  /** The tier the tool counts for (its own, capped at the highest block or gate of its kind). */
+  tier: number;
+  /** The highest tier of mined block of its kind below it: the rung the tool's recipes skip. */
+  below: number;
+  /** The blocks of that tier. */
+  blocks: string[];
+  /** Materials only blocks of kind k from tier `below` up to under `tier` drop: what the tool should cost. */
+  materials: string[];
+  /** What the ladder makes when no tool of kind k mines tier `below` (the tool among it). */
+  reach: Set<string>;
+}
+
+/**
+ * Tools made without the rung below them (issue #196): a crafted tool of kind k that counts for tier n (its own
+ * tier, capped at the highest block or tool gate of kind k), while blocks of kind k are mined at a lower tier L
+ * (1 <= L < n), and that the ladder still makes when no tool of kind k mines tier L. The tool then mines and opens
+ * tier n from the first minute: a tier is skipped and the seal it keys is not a step of the story. A material a
+ * block of kind k at tier L or above drops counts as that tier's material even when an enemy also drops it (the
+ * reference game's stone beetles drop stone: the stone pick is still made of tier 1 stone). A rung whose blocks
+ * drop nothing of their own (every drop of tiers L to n-1 is also mined below L) has no material to cost, and is
+ * not judged. Only the tool's recipes are judged: a story reward of the same tool does not hide a recipe that skips the tier (the ice shelf's Salvage
+ * Pick was also a reward of the mission that crafts it), and a tool the player starts with is the author's choice.
+ */
+export function skippedTiers(model: Model): SkippedTier[] {
+  const o = model.open;
+  if (!o) return [];
+  const spec = model.spec;
+  const out: SkippedTier[] = [];
+  const gateTiers = (kind: string) => [
+    ...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)),
+    ...spec.objects.map((x) => x.gate),
+    ...spec.quests.flatMap((q) => q.mission?.requires ?? []),
+  ].filter((g) => g?.kind === "tool" && g.ref === kind).map((g) => g!.n);
+  spec.items.forEach((it, index) => {
+    const tl = o.tools.get(it.id);
+    if (!tl || it.kind !== "tool") return;
+    const sources = model.itemSources.get(it.id) ?? [];
+    if (!sources.some((x) => x.type === "recipe") || sources.some((x) => x.type === "start")) return;
+    const blockTiers = (spec.blocks ?? []).filter((b) => b.tool === tl.kind).map((b) => b.tier ?? 0);
+    const top = Math.max(0, ...blockTiers, ...gateTiers(tl.kind));
+    const tier = Math.min(tl.tier, top);
+    if (tier < 2) return;
+    const lower = o.mines.filter((m) => m.tool === tl.kind && m.tier >= 1 && m.tier < tier);
+    if (!lower.length) return;
+    const below = Math.max(...lower.map((m) => m.tier));
+    const under = new Set(o.mines.filter((m) => m.tool !== tl.kind || m.tier < below).flatMap((m) => m.drops.map((d) => d.item)));
+    const materials = [...new Set(o.mines.filter((m) => m.tool === tl.kind && m.tier >= below && m.tier < tier).flatMap((m) => m.drops.map((d) => d.item)))].filter((x) => !under.has(x));
+    if (!materials.length) return;
+    const tierMaterial = new Set([it.id, ...o.mines.filter((m) => m.tool === tl.kind && m.tier >= below).flatMap((m) => m.drops.map((d) => d.item))]);
+    const reach = ladderItems(model, tl.kind, below, tierMaterial);
+    if (!reach.has(it.id)) return;
+    out.push({ tool: it.id, index, kind: tl.kind, tier, below, blocks: [...new Set(lower.filter((m) => m.tier === below).map((m) => m.block))], materials, reach });
+  });
+  return out;
+}
+
+function checkSkippedTiers(ctx: Ctx, model: Model): void {
+  for (const f of skippedTiers(model)) {
+    ctx.add("open.tool_tier_skipped", `items[${f.index}].n`,
+      `The ${f.kind} ${f.tool} counts for tier ${f.tier}, but it can be made without anything a tier ${f.below} ${f.kind} mines (${f.blocks.join(", ")}): the tier ${f.below} step is skipped and what tier ${f.tier} opens is open from the start.`,
+      `Make a recipe of ${f.tool} need a material of ${f.blocks.join(" or ")}, and give tier ${f.below} its own tool made from what the tier below mines.`);
+  }
 }

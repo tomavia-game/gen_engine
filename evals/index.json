@@ -331,7 +331,8 @@
      "unit": "share",
      "better": "higher",
      "kind": "judged",
-     "scope": "edits"
+     "scope": "edits",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "edit.usable",
@@ -340,7 +341,8 @@
      "unit": "share",
      "better": "higher",
      "kind": "judged",
-     "scope": "edits"
+     "scope": "edits",
+     "judgedBy": "code for the measured checks, and two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "edit.seconds",
@@ -458,7 +460,8 @@
      "better": "higher",
      "kind": "judged",
      "category": "judged",
-     "scope": "sheets"
+     "scope": "sheets",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "judged.readability",
@@ -468,7 +471,8 @@
      "better": "higher",
      "kind": "judged",
      "category": "judged",
-     "scope": "sheets"
+     "scope": "sheets",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "judged.faithfulness",
@@ -478,7 +482,8 @@
      "better": "higher",
      "kind": "judged",
      "category": "judged",
-     "scope": "sheets"
+     "scope": "sheets",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "edit.judged.style",
@@ -487,7 +492,8 @@
      "unit": "score",
      "better": "higher",
      "kind": "judged",
-     "scope": "edits"
+     "scope": "edits",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "edit.judged.readability",
@@ -496,7 +502,8 @@
      "unit": "score",
      "better": "higher",
      "kind": "judged",
-     "scope": "edits"
+     "scope": "edits",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "edit.judged.faithfulness",
@@ -505,7 +512,8 @@
      "unit": "score",
      "better": "higher",
      "kind": "judged",
-     "scope": "edits"
+     "scope": "edits",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     }
    ],
    "limits": [
@@ -743,7 +751,8 @@
      "unit": "score",
      "better": "higher",
      "kind": "judged",
-     "category": "judged"
+     "category": "judged",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     },
     {
      "id": "judged.faithfulness",
@@ -752,7 +761,8 @@
      "unit": "score",
      "better": "higher",
      "kind": "judged",
-     "category": "judged"
+     "category": "judged",
+     "judgedBy": "two blind judges per item (Claude Fable sub-agents that see the brief and unnamed outputs)"
     }
    ],
    "limits": [
@@ -838,7 +848,8 @@
       "claude-sonnet-5-5",
       "claude-opus-5-5"
      ],
-     "notRankedWhy": "its own family wrote these labels"
+     "notRankedWhy": "its own family wrote these labels",
+     "judgedBy": "labels written by an agent of the Claude family (the first labeller)"
     },
     {
      "id": "goldAgreementSecond",
@@ -854,7 +865,8 @@
       "gpt-6.2-astra",
       "gpt-6.3-astra"
      ],
-     "notRankedWhy": "its own family wrote these labels"
+     "notRankedWhy": "its own family wrote these labels",
+     "judgedBy": "labels written by GPT-6.2 Astra (the second labeller)"
     },
     {
      "id": "goldAgreementBoth",
@@ -863,7 +875,8 @@
      "unit": "share",
      "better": "higher",
      "kind": "labelled",
-     "category": "judged"
+     "category": "judged",
+     "judgedBy": "labels written by two models, an agent of the Claude family and GPT-6.2 Astra"
     },
     {
      "id": "baselineAgreement",
@@ -871,7 +884,8 @@
      "about": "The same agreement (against the first labeller, an agent of the Claude family; the second labeller is gpt-6.2-astra) for the asset job's own offline picks on the same game, so the model can be compared with using no model at all.",
      "unit": "share",
      "better": "none",
-     "kind": "labelled"
+     "kind": "labelled",
+     "judgedBy": "labels written by an agent of the Claude family (the first labeller)"
     },
     {
      "id": "tagOverlap",
@@ -1426,7 +1440,8 @@
      "about": "A small model's verdict, not a measurement: share of the text pass's comprehension checks that passed, where a small model reads the game's opening cold and answers three questions (the goal, the first step, the place). It is the pipeline's own check, not a blind judge; usually a first look and, after a repair, a second.",
      "unit": "share",
      "better": "higher",
-     "kind": "judged"
+     "kind": "judged",
+     "judgedBy": "the line-up's own small model, inside the pipeline's text pass (not a blind judge)"
     },
     {
      "id": "calls",

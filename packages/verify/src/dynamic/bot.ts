@@ -556,6 +556,20 @@ export class Bot {
     this.dirty = true;
   }
 
+  /**
+   * The live object a defend stage guards, when its fall loses the game (a rule on object_destroyed that loses, as
+   * compile/guard.ts writes it): the bot then holds by it. A defend whose target only restarts the stage when it falls
+   * is played as before.
+   */
+  private guarding(task: Task): { x: number; y: number } | null {
+    if (task.kind !== "hold" || !task.why.startsWith("defend ")) return null;
+    const ref = task.why.slice("defend ".length);
+    const loses = this.spec.rules.some((r) => r.on === "object_destroyed" && r.ref === ref && r.do.some((a) => a.do === "lose"));
+    if (!loses) return null;
+    const o = this.sim.state.entities.find((e) => e.kind === "object" && e.ref === ref && e.hp > 0);
+    return o ? { x: o.x, y: o.y } : null;
+  }
+
   /** Attribute time, damage and deaths since the last committed tick to the current region. */
   private account(): void {
     const st = this.sim.state;
@@ -885,26 +899,29 @@ export class Bot {
     }
     // Sealed in a room: its own foes first (the doors open only when they are down), not a boss beyond the walls.
     const bossHere = task.kind === "boss" && (!sealed || st.entities.some((e) => e.kind === "boss" && e.ref === task.ref && Math.hypot(e.x - me.x, e.y - me.y) < 12));
+    // Guarding a target whose fall loses the game (#199): fight only near it, so the bot stays where the attackers go
+    // instead of chasing foes across a sealed wave room while they wear the target down.
+    const guard = this.guarding(task);
     const fight = this.combat.update(target, {
       boss: bossHere ? task.ref : undefined,
       huntRefs: task.kind === "hunt" ? task.refs : undefined,
       holdGround: false,
-      engageR: sealed ? 60 : clearing ? 7 : undefined,
-      within: sealed ? this.area.rooms.find((x) => x.id === st.roomId)?.rect : undefined,
+      engageR: guard ? GUARD_REACH : sealed ? 60 : clearing ? 7 : undefined,
+      within: guard ? { x: guard.x - GUARD_REACH, y: guard.y - GUARD_REACH, w: 2 * GUARD_REACH, h: 2 * GUARD_REACH } : sealed ? this.area.rooms.find((x) => x.id === st.roomId)?.rect : undefined,
     });
     // A noticed threat: test a few short dodges on the forward model and play the best.
     if (fight.threat > 0 && fight.residual > 0 && this.dodges < this.opts.maxDodges && st.tick >= this.nextDodge) {
       if (planDodge(this, fight)) return null;
       this.nextDodge = st.tick + 8;
     }
-    if (fight.engaged && (fight.dodging || fight.dist < (clearing ? 7 : 3.2))) {
+    if (fight.engaged && (fight.dodging || (fight.dist < (clearing ? 7 : 3.2) && !fight.detour))) {
       this.unreachableSince = -1;
       this.stepFight(fight);
       return null;
     }
     // Sealed in with no foe in sight: one is still in the room but not showing itself (a mimic, an
     // ambusher, something asleep). Walk up to it, as a player looking for what keeps the doors shut would.
-    if (sealed && !fight.engaged) {
+    if (sealed && !fight.engaged && !guard) {
       const r = this.area.rooms.find((x) => x.id === st.roomId)?.rect;
       const hidden = r ? st.entities.filter((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && e.x >= r.x && e.x <= r.x + r.w && e.y >= r.y && e.y <= r.y + r.h) : [];
       hidden.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
@@ -1049,6 +1066,9 @@ export class Bot {
         return { area: task.area, x: task.x, y: task.y, r: 0.9, interact: true, exit: false };
       case "boss": {
         const b = st.entities.find((e) => e.kind === "boss" && e.ref === task.ref && e.hp > 0);
+        // Close enough to strike from the body's edge: a goal inside a large boss's body (a scale-2 boss is 3.6 tiles
+        // wide) is a place the player can never stand, so the plan found no way and the bot stood still beside a boss
+        // that waited at home (sunken-library at tough).
         if (b) return { area: task.area, x: b.x, y: b.y, r: 1.2, interact: false, exit: false };
         return { area: task.area, x: task.x, y: task.y, r: 1.5, interact: false, exit: false };
       }
@@ -1124,6 +1144,8 @@ import { pushStep } from "./push";
 
 /** Cells within which a wave enemy is close enough to fight from where the bot holds. */
 const HOLD_REACH = 6;
+/** Guarding a target whose fall loses the game (#199): foes farther than this from it are left to come. */
+const GUARD_REACH = 5;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 

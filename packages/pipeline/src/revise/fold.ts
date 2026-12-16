@@ -3,7 +3,7 @@
  * folded beyond its bound in REVISION_NEVER_CUT (@gen/spec) into one line that names a few and counts the rest, so
  * the longest list the pipeline can produce is REVISION_LIMITS.changeLinesMax and the server and the web, which keep
  * lists up to that bound, never cut one. Lines are told apart by their own wording (answer.ts, already.ts, truth.ts,
- * run.ts retunedLines, cover.ts).
+ * run.ts retunedLines, cover.ts, asked.ts).
  */
 import { REVISION_NEVER_CUT as B } from "@gen/spec";
 
@@ -24,6 +24,15 @@ const nameOf = (re: RegExp) => (l: string) => re.exec(l)?.[1] ?? l;
 const firstThree = (names: string[]) => `${names.slice(0, 3).join(", ")} and ${countWord(names.length - 3)} more`;
 
 const KINDS: Kind[] = [
+  {
+    // asked.ts: a part of the request the built change does not answer.
+    test: /^Not done: /,
+    max: B.notDone,
+    fold: (ls) => {
+      const asks = ls.map(nameOf(/^Not done: (.+?): /));
+      return `Not done: ${countWord(asks.length)} parts of your request, among them ${asks.slice(0, 3).map((a) => `"${a}"`).join(", ")}.`;
+    },
+  },
   {
     test: /^(.+?) (already has that name|is already called that)/,
     max: B.alreadyNamed,

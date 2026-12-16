@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Button, Flag, NO_INPUT, TOP, VEHICLE } from "@gen/spec";
+import { Button, Flag, NO_INPUT, SIM_STEP_VEHICLE, TOP, VEHICLE } from "@gen/spec";
+import { otherInteractCloser, stepWantsVehicle } from "./player";
 import { MASK } from "../../world/grid";
 import { rule } from "../core/test-helpers";
 import {
@@ -67,6 +68,23 @@ describe("getting in and out", () => {
     while (!isDriving(g) && ticks < 120) g.step(NO_INPUT), ticks++;
     expect(isDriving(g)).toBe(true);
     expect(g.state.dialogue ?? null).toBeNull();
+  });
+
+  it("#162, simulation version 3: the vehicle the step points at takes the press over a person standing nearer", () => {
+    for (const sim of [2, SIM_STEP_VEHICLE]) {
+      const g = vehicleGame(cityVehicleSpec((s) => ((s.meta.sim = sim), (s.player.abilities = s.player.abilities.filter((a) => a !== "hotwire")))));
+      const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, owned: true })!;
+      const npc = spawnNpc(g, g.spec.npcs[0]!.id, 60, ROAD_Y - 2.2)!;
+      // Beside the person, the car a step further off, and the guide's step is the car.
+      standBeside(g, 60, ROAD_Y - 1.5);
+      g.step(NO_INPUT);
+      (g.state as { guide: unknown }).guide = { instruction: "Get in the Sedan.", reason: "", how: "", target: { area: g.area.id, x: v.x, y: v.y, label: "the Sedan" } };
+      expect(stepWantsVehicle(g, v)).toBe(true);
+      expect(otherInteractCloser(g, v), `sim ${sim}`).toBe(sim < SIM_STEP_VEHICLE);
+      // A step that points elsewhere leaves the nearer person the press at every version.
+      (g.state as { guide: unknown }).guide = { instruction: "Talk.", reason: "", how: "", target: { area: g.area.id, x: npc.x, y: npc.y, label: "them" } };
+      expect(otherInteractCloser(g, v)).toBe(true);
+    }
   });
 
   it("exits on the other side when one side is a wall, and never traps the player", () => {

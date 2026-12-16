@@ -1,0 +1,125 @@
+{
+ "job": "fb_veh_patrol_pod_cruiser",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_patrol_pod_cruiser",
+   "kind": "vehicle",
+   "name": "Patrol Pod Cruiser",
+   "tags": [
+    "patrol",
+    "pod",
+    "cruiser",
+    "vehicle",
+    "fast car",
+    "scifi",
+    "future",
+    "police",
+    "law",
+    "siren",
+    "blue",
+    "white",
+    "sleek",
+    "futuristic",
+    "wheeled"
+   ],
+   "desc": "Vehicle: sleek futuristic wheeled patrol car with a white and navy body, a blue light bar on the roof and visor-tinted glass, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_patrol_pod_cruiser.webp",
+   "w": 1770,
+   "h": 284,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 284,
+      "px": 103,
+      "py": 284
+     },
+     {
+      "x": 207,
+      "y": 24,
+      "w": 294,
+      "h": 260,
+      "px": 147,
+      "py": 260
+     },
+     {
+      "x": 503,
+      "y": 84,
+      "w": 370,
+      "h": 200,
+      "px": 185,
+      "py": 200
+     },
+     {
+      "x": 875,
+      "y": 54,
+      "w": 294,
+      "h": 230,
+      "px": 147,
+      "py": 230
+     },
+     {
+      "x": 1171,
+      "y": 23,
+      "w": 213,
+      "h": 261,
+      "px": 107,
+      "py": 261
+     }
+    ],
+    "top": [
+     {
+      "x": 1386,
+      "y": 84,
+      "w": 384,
+      "h": 200,
+      "px": 192,
+      "py": 100
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 284,
+      "px": 103,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 228,
+   "hueShare": 0.174,
+   "colors": [
+    "#ebd8c6",
+    "#393637",
+    "#475769",
+    "#c8b7a6",
+    "#251c18"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "scifi",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_patrol_pod_cruiser#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-16T11:15:18.419Z"
+}
