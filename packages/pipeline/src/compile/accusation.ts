@@ -9,6 +9,10 @@
  * rules name a wrong outcome, the others set it and lose with the rule's own line. Regional games only.
  */
 import type { GameSpec } from "@gen/spec";
+import { flagSettable, reachableDialogues } from "./orphans";
+
+/** Prefix for a taken-over node whose id the host's conversation already uses. */
+const ACCUSE_PREFIX = "acc_";
 
 type Dialogue = GameSpec["dialogues"][number];
 type Node = Dialogue["nodes"][number];
@@ -32,12 +36,56 @@ export function buildAccusation(spec: GameSpec, fix: (msg: string) => void): voi
   const last = q?.stages[q.stages.length - 1];
   if (!q || !last || last.objective.type !== "choice" || !last.objective.ref) return;
   const flag = last.objective.ref;
-  const offered = spec.dialogues.some((d) => (d.nodes ?? []).some((n) => sets(n.do, flag) || (n.choices ?? []).some((c) => sets(c.do, flag))));
-  if (offered || spec.rules.some((r) => sets(r.do, flag)) || spec.objects.some((o) => o.flag === flag)) return;
+  // Offered means a player can get to it: a conversation nobody owns and nothing starts offers nothing (#170).
+  const open = reachableDialogues(spec);
+  const setsIt = (x: Dialogue) => (x.nodes ?? []).some((n) => sets(n.do, flag) || (n.choices ?? []).some((c) => sets(c.do, flag)));
+  const offered = spec.dialogues.some((x) => open.has(x.id) && setsIt(x));
+  if (offered || flagSettable(spec, flag)) return;
   const giver = q.stages.find((s) => s.objective.type === "talk")?.objective.ref ?? "";
   const choiceRegion = spec.regions.find((r) => r.beats.some((b) => b.beat === "choice"))?.id;
-  const host = spec.npcs.find((n) => n.region === choiceRegion && n.dialogue && n.id !== giver) ?? spec.npcs.find((n) => n.id === giver && n.dialogue);
+  const written = spec.dialogues.find((x) => !open.has(x.id) && setsIt(x));
+  // Who asks: someone where the choice happens, else the giver; else (a cast written with no giver and nobody in
+  // that place) the last person of the cast the written accusation does not name, else the last person.
+  const namedIn = (n: GameSpec["npcs"][number]) => !!written && written.nodes.some((x) => (x.choices ?? []).some((c) => c.text.toLowerCase().includes(n.name.toLowerCase())));
+  const talkers = spec.npcs.filter((n) => n.dialogue);
+  const host = spec.npcs.find((n) => n.region === choiceRegion && n.dialogue && n.id !== giver) ?? spec.npcs.find((n) => n.id === giver && n.dialogue)
+    ?? [...talkers].reverse().find((n) => !namedIn(n)) ?? talkers[talkers.length - 1];
   const d = host ? spec.dialogues.find((x) => x.id === host.dialogue) : undefined;
+  // The accusation was written, in a conversation nobody could open: the person who asks takes it over as written.
+  if (written && host && d) {
+    // Where the accusation begins: the written start (else the node nothing leads to) from which a choice that
+    // sets the flag can be reached. Its other starts (a note to read first) would hide the host's own lines.
+    const byId = new Map(written.nodes.map((n) => [n.id, n] as const));
+    const leads = (id: string, seen = new Set<string>()): boolean => {
+      const n = byId.get(id);
+      if (!n || seen.has(id)) return false;
+      seen.add(id);
+      return sets(n.do, flag) || (n.choices ?? []).some((c) => sets(c.do, flag) || leads(c.next, seen)) || leads(n.next, seen);
+    };
+    const pointed = new Set(written.nodes.flatMap((n) => [n.next, ...(n.choices ?? []).map((c) => c.next)]));
+    // Every written start that leads there is kept, with its own conditions, in the written order; a node nothing
+    // points to stands in when no start does.
+    const entries = written.starts.filter((st) => leads(st.node));
+    if (!entries.length) {
+      const root = written.nodes.find((n) => !pointed.has(n.id) && leads(n.id))?.id ?? written.nodes.find((n) => leads(n.id))?.id;
+      if (root) entries.push({ node: root, if: [] } as Dialogue["starts"][number]);
+    }
+    const taken = new Set(d.nodes.map((n) => n.id));
+    const rename = new Map(written.nodes.map((n) => [n.id, taken.has(n.id) ? `${ACCUSE_PREFIX}${n.id}`.slice(0, 40) : n.id] as const));
+    const to = (id: string) => rename.get(id) ?? id;
+    for (const n of written.nodes) {
+      d.nodes.push({ ...n, id: to(n.id), who: n.who && spec.npcs.some((p) => p.id === n.who) ? n.who : host.id, next: to(n.next), choices: (n.choices ?? []).map((c) => ({ ...c, next: to(c.next) })) } as Node);
+    }
+    spec.dialogues = spec.dialogues.filter((x) => x !== written);
+    const prev = q.stages[q.stages.length - 2];
+    const prevFlag = prev?.then.find((a) => a.do === "set_flag")?.ref;
+    const cond = prevFlag ? { test: "flag", ref: prevFlag, op: "is", n: 0 } : { test: "quest", ref: q.id, op: "active", n: 0 };
+    const done = d.starts.findIndex((st) => st.if.some((c) => c.test === "quest" && c.op === "done"));
+    d.starts.splice(done + 1, 0, ...entries.map((st) => ({ node: to(st.node), if: [...st.if, cond, { test: "flag", ref: flag, op: "not", n: 0 }] }) as Dialogue["starts"][number]));
+    fix(`quest ${q.id}: the final choice (${flag}) was written in a conversation nobody could open (${written.id}); ${host.id} now asks it`);
+    fix(`${ACCUSATION_LINE} ${host.name}: name the culprit to them once ${prevFlag ? "the last clue is found" : "you are ready"}.`);
+    return;
+  }
   const suspects = spec.npcs.filter((n) => n.id !== host?.id && n.id !== giver && n.dialogue);
   if (!host || !d || suspects.length < 2) {
     // Loud, not quiet: the stage keeps its choice and its static error (quest.choice_flag_unset) blocks the build.

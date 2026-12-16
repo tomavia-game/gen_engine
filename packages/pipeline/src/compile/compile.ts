@@ -44,6 +44,7 @@ import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { settleUnspentCurrency } from "./currency";
 import { settleGenVersion } from "./gen";
+import { attachOrphans, dropHollowChoices, sourceNeededItems } from "./orphans";
 import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
@@ -1206,10 +1207,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   stripBannerNames(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
   // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
+  // Regional games: a mid-quest "choice" nothing reachable offers is a milestone written as a stage (#170).
+  if (!ow) attachOrphans(spec as unknown as GameSpec, fix);
+  if (!ow) dropHollowChoices(spec as unknown as GameSpec, fix);
   if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
   if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
+  // Regional games: an item a stage asks for that only an unreachable conversation gave gets a chest there (#170).
+  if (!ow) sourceNeededItems(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   // A boss rush offers the choice of upgrades after each boss but the last (round C #227).
   if (rush) offerPowerAfterBosses(spec as unknown as GameSpec, regionOrder({ regions, start }), fix);
