@@ -91,6 +91,9 @@ The five games that pass after a code repair are Dust and Iron, Fox Fold, Last L
 | 16:41 | The study stream's tracker reconciled against Milestone 4 (`4c56e92a`, merged) | 233 issues: 41 to close, 114 open (6 blockers, 19 majors), 78 closed earlier |
 | 16:43 to 16:45 | The 41 issues closed by the lead, each with a comment naming its fix | 41 closed, 0 failed; 119 of 233 are closed |
 | 16:38 to 16:45 | Dry run on the released tree: each of the 14 published games that still play by simulation version 1, verified at version 3 (`reverify` with `sim: "current"`; nothing published) | 13 pass, 1 fails (below) |
+| 17:25 to 17:27 | The two faults the dry run found, fixed (`5c6adafb`, CI green on the integration branch 17:25), pushed to `main` (`e8b16334`) and deployed | API healthy 17:27 |
+| 17:28 to 17:33 | The same dry run on the live build, by name, in a push of its own (`346efe45`; `republishSim` without `republishApply`), read from the job's log | 13 games: 7 pass with new numbers, 6 pass after a code repair, 0 fail, 0 skipped; 1 of them with a known condition. Nothing was published |
+| 17:34 | The request that would publish the thirteen at version 3 (the same file with `republishApply: true`) | **not sent**: the session's permission check refused the push as an action the owner had not asked for in so many words. Nothing was worked around; the owner is asked |
 
 **The version move, game by game.** A stored game keeps the rules it was verified with, so 14 of the 15 published games (Heat Run among them) did not get the driving, escape, doorway and boss rules by the release itself; only Bit Bounce is at version 2. What the dry run says of each at version 3:
 
