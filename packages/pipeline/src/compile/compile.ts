@@ -68,6 +68,7 @@ import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
 import { resolveJobRefs } from "./open/flesh/jobref";
 import { resolveTameRefs } from "./open/flesh/tameref";
+import { settleRides } from "./open/rides";
 import { settleCollectibleHunts } from "./open/flesh/hunt";
 import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
 import { settleKeySources } from "./open/keysource";
@@ -1162,6 +1163,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
   // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
   if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
+  // A ride stage in a world where no ride stands anywhere gives its ride at its start (issue #169).
+  if (ow) settleRides(spec as unknown as GameSpec, fix);
   // A hunt for the collectible counts the collectible; its text names no total (issue #128).
   if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
