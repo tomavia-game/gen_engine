@@ -10,6 +10,8 @@ An issue is put to close when a wave 4 table says its fix is on main (fixed befo
 
 **#230 closed at 18:17 UTC** (the regional bot's false "needs dash" after a boss falls): fixed by `1c65c6ce` after Milestone 4, on `main` and live since 18:15 UTC; found again when the published Ladle and Lid failed the move to simulation version 3 by it. Its row below still shows the state before. 120 closed, 113 open.
 
+**The rules of simulation version 3 (#69, #131, #162, #211) reach the published games since 19:23 UTC:** the 14 games stored at version 1 were republished at version 3 on the owner's word (`docs/feedback/MILESTONE-4.md`, "After the release").
+
 ## Totals
 
 | | Count |
