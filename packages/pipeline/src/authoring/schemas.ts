@@ -100,7 +100,7 @@ export const BRIEF_EXTRA_KEYS = ["checklist", "designNotes", "titleCard"] as con
 
 const action = (open = false) =>
   S.obj({
-    do: S.en(vocabFor(ACTIONS, undefined, open)),
+    do: S.en(vocabFor(ACTIONS, undefined, open).filter((k) => ACTIONS[k]!.prompt !== false)),
     ref: S.str("id the action targets, or \"\""),
     n: S.num("amount, or 0"),
     at: S.str("landmark or object id, or \"\""),

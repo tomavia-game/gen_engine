@@ -62,7 +62,7 @@ export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult 
     case "has_upgrades": {
       let n = spec.progression.xp ? spec.progression.draft.length : 0;
       n += spec.items.filter((i) => i.kind === "upgrade").length;
-      forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_upgrade") n++; }));
+      forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_upgrade" || a.do === "offer_upgrade") n++; }));
       return atLeast(n, "upgrade source");
     }
     case "uses_archetype": {

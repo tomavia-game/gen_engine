@@ -3,6 +3,7 @@
  * topics, and the protected-names hook.
  */
 import { unknownPlaces } from "./places";
+import { draftPromiseSentences, runPromiseSentences } from "./loop-promises";
 import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
@@ -480,7 +481,7 @@ export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise" | "text.run_promise" | "text.draft_promise";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -628,6 +629,22 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   told("meta.synopsis", spec.meta.synopsis ?? "");
   told("meta.tagline", spec.meta.tagline ?? "");
   spec.text.intro.forEach((l, i) => told(`text.intro[${i}]`, l));
+
+  // Loops the engine does not run (round C, Fox Fold): other rooms on a new run; a draft after every room.
+  const loopLines: [string, string][] = [
+    ["text.goal", spec.text.goal], ["meta.synopsis", spec.meta.synopsis ?? ""], ["meta.tagline", spec.meta.tagline ?? ""],
+    ...spec.text.intro.map((l, i): [string, string] => [`text.intro[${i}]`, l]),
+    ...spec.text.hints.map((h, i): [string, string] => [`text.hints[${i}].text`, h.text]),
+    ...spec.regions.map((r, i): [string, string] => [`regions[${i}].intro`, r.intro ?? ""]),
+    ...spec.objects.map((o, i): [string, string] => [`objects[${i}].text`, o.text ?? ""]),
+    ...spec.items.map((it, i): [string, string] => [`items[${i}].desc`, it.desc ?? ""]),
+    ...spec.dialogues.flatMap((d, di) => d.nodes.map((n, ni): [string, string] => [`dialogues[${di}].nodes[${ni}].text`, n.text])),
+  ];
+  for (const [path, text] of loopLines) {
+    if (!text) continue;
+    if (runPromiseSentences(text).length) add("text.run_promise", path, `"${text}" says the rooms differ on a new run; every run is the same world.`, "Say that a run starts over from the beginning, in the same rooms.");
+    if (draftPromiseSentences(spec, text).length) add("text.draft_promise", path, `"${text}" promises a choice after every room or fight; the draft of three opens on a level-up.`, "Say that the player picks one when they level up.");
+  }
 
   // One event, one toast: a rule on a stage's completion that toasts while the stage's own `then` toasts too.
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");

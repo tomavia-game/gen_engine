@@ -138,6 +138,8 @@ export const CODES = {
   "text.foe_directions": { severity: "warn", desc: "A rival, boss in person or hostile character gives the player directions (\"Head on to ... next\")." },
   "text.unknown_place": { severity: "warn", desc: "An intro line, banner, dialogue line or sign names a place (\"at the Accuse Altar\") that matches no region, landmark, object, person or item of the game." },
   "text.xp_promise": { severity: "warn", desc: "An item description, the synopsis, the tagline or an intro line says picking up an item gives experience, fills a level bar or levels the player up; experience comes only from defeating enemies." },
+  "text.run_promise": { severity: "warn", desc: "Game text says the rooms, layout or world differ on a new run or after a fall; every run of a game is the same world." },
+  "text.draft_promise": { severity: "warn", desc: "Game text promises an upgrade choice after every room, fight, wave or floor while the draft opens only on a level-up." },
   "text.cut_off": { severity: "warn", desc: "A goal, intro line, quest title, win or lose text, dialogue line or choice ends mid-phrase (on an article, preposition, conjunction or title): a clip or a dropped sentence broke it." },
   "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },

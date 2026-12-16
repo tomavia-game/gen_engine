@@ -279,6 +279,8 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
   },
   grant_ability: (g, a) => grantAbility(g, a.ref),
   grant_upgrade: (g, a) => applyUpgrade(g, a.ref),
+  // One more pending choice of three; the tick opens it once play is back (logicTick), and an empty pool clears it.
+  offer_upgrade: (g) => { g.d.drafts++; },
   set_checkpoint: (g) => setCheckpoint(g, g.player.x, g.player.y, false),
   slow_time: (g, a) => g.slowMo(0.4, Math.max(0.2, a.n || 1)),
   buff_enemies: (g, a) => {
