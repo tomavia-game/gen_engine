@@ -86,3 +86,13 @@ export function cutAdded(before: GameSpec, written: GameSpec, verified: GameSpec
     return name && name !== id ? `${name} (${id})` : id;
   });
 }
+
+/**
+ * What the published game had, the rewrite kept, and the verified game no longer has, as "name (id)": content the
+ * repairs cut to get the edit through. Nobody asked for that, so the edit is not published with it (GitHub #192).
+ */
+export function cutStored(before: GameSpec, written: GameSpec, verified: GameSpec): string[] {
+  const kept = new Set(things(written).map((x) => x.id));
+  const now = new Set(things(verified).map((x) => x.id));
+  return things(before).filter((x) => kept.has(x.id) && !now.has(x.id)).map((x) => (x.name && x.name !== x.id ? `${x.name} (${x.id})` : x.id));
+}

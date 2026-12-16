@@ -51,7 +51,7 @@ import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFig
 import { COULD_NOT_FINISH, NO_FIT, OUT_OF_TIME, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditInput, type EditResult } from "./edit";
-import { addedIds, cutAdded, feedbackParagraph, playtestFinding, type SecondAttempt } from "./again";
+import { addedIds, cutAdded, cutStored, feedbackParagraph, playtestFinding, type SecondAttempt } from "./again";
 import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
 import { requestLines, trueSuggestions } from "./answer";
@@ -602,6 +602,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const cutNew = ladderWorked ? cutAdded(base, written, rr.spec) : [];
   if (cutNew.length) return unfinished(playtestFinding({ rr, cutNew }), written, { outcome: "unproven", reason: NEW_NOT_FINISHED, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   if (cameBack(rr.spec).length) return notRemoved(cameBack(rr.spec));
+  // What the published game had and the repairs cut to get the edit through (a side quest removed whole): nobody
+  // asked for that, so it is a playtest that strayed, and the second attempt is told what was lost.
+  const cutOld = ladderWorked && !tri.parts?.some((x) => x.kind === "remove") ? cutStored(base, written, rr.spec) : [];
+  if (cutOld.length) return unfinished(playtestFinding({ rr, cutNew: [] }), written, { outcome: "unproven", reason: `${PLAYTEST_STRAY} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
 
   /* ------------------------------------- content limits (mature games, M1) */
   // The mature notice of the published game first (a rebuild cannot know it), then the review and markMature,

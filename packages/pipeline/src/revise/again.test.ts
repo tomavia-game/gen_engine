@@ -104,6 +104,29 @@ describe("a second attempt when the playtest could not finish the edit", () => {
     expect(t.verifies()).toBe(2);
   });
 
+  it("the repairs removed a side quest of the published game whole: never published, and a second attempt is made", async () => {
+    const cutsQuest = (run: Build[0], sec: Build[1]) => {
+      const r = clean(run, sec);
+      r.spec.quests = r.spec.quests.filter((q) => q.id !== "old_flames");
+      r.report = won(r.spec) as never;
+      r.ladder = { ...r.ladder, path: "simplified", runs: [RUN_LINE], steps: ["trim"], cut: ["side quest old_flames (Old Flames)"] };
+      return r;
+    };
+    // Both builds lose the quest: nothing is published and the creator reads the playtest sentence.
+    const twice = setup((_n, run, sec) => cutsQuest(run, sec));
+    const r = await twice.go();
+    expect(r.output.outcome).toBe("unproven");
+    expect(r.output.reason).toMatch(/^Our playtest could not finish the game with that change, and the repairs/);
+    expect(r.output.bundle).toBeUndefined();
+    expect(r.output.uncounted).toBe(true);
+    expect(twice.verifies()).toBe(2);
+    // The second build keeps it: published with the quest.
+    const once = setup((n, run, sec) => (n === 1 ? cutsQuest(run, sec) : clean(run, sec)));
+    const ok = await once.go();
+    expect(ok.output.outcome).toBe("published");
+    expect(ok.output.bundle!.spec.quests.some((q) => q.id === "old_flames")).toBe(true);
+  });
+
   it("verification that threw: the failure's own lines are the finding", async () => {
     const t = setup((n, run, sec) => {
       if (n > 1) return clean(run, sec);
