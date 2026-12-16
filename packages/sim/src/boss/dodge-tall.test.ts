@@ -12,9 +12,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { BOSS_PATTERNS, Button, FAIR, NO_INPUT, SIDE, type InputFrame } from "@gen/spec";
-import { FEEL } from "../feel";
 import { atk, bossFight, runOracle } from "./dodge-kit";
 import { attacksFor } from "./dodge-suite";
+import { FEEL } from "../feel";
 import { harmBand, harmHalfWidth } from "./helpers";
 
 type Fight = ReturnType<typeof bossFight>;

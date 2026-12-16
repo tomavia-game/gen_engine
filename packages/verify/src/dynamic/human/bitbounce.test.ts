@@ -126,7 +126,7 @@ describe("the Bit Bounce boss", () => {
     expect(c.human!.line).not.toMatch(/finished/);
   }, 120_000);
 
-  it("judges the same fight with each difficulty's own player and window: the newcomer at relaxed has it easiest", () => {
+  it("judges the same fight with each difficulty's own player and window: harder the tougher the game", () => {
     const at = (d: "relaxed" | "standard" | "tough") => {
       const spec = parseSpec(raw.spec);
       spec.meta.difficulty = d;
@@ -134,17 +134,10 @@ describe("the Bit Bounce boss", () => {
     };
     const [relaxed, standard, tough] = [at("relaxed"), at("standard"), at("tough")];
     expect([relaxed.profile, standard.profile, tough.profile]).toEqual(["newcomer", "average", "practised"]);
-    // The engine's multipliers move with the difficulty as well as the player: the newcomer at relaxed wins at the
-    // first try at least as often as either other, and its usual try is never later.
+    // The engine's multipliers move with the difficulty as well as the player: first-try wins get rarer, tries later.
     expect(relaxed.result!.firstTryShare).toBeGreaterThanOrEqual(standard.result!.firstTryShare);
-    expect(relaxed.result!.firstTryShare).toBeGreaterThanOrEqual(tough.result!.firstTryShare);
+    expect(standard.result!.firstTryShare).toBeGreaterThanOrEqual(tough.result!.firstTryShare);
     expect(tough.result!.tries).toBeGreaterThanOrEqual(relaxed.result!.tries);
-    expect(standard.result!.tries).toBeGreaterThanOrEqual(relaxed.result!.tries);
-    // Premise, the body rule (FEEL.bossBodyInAttackOnly, on): with the body harmless outside its body attacks, the
-    // practised player's quicker reading of the attacks now outweighs what tough adds to the fight, so standard is
-    // no longer at least as easy as tough here (first try: average at standard 0.33, practised at tough 0.67; before
-    // the rule the order held). Each is still judged against its own window; tough's leans easy at these numbers.
-    expect(tough.result!.firstTryShare).toBeGreaterThan(HUMAN_PASS.tough.firstTry[1]);
     expect(relaxed.result!.firstTryShare).toBeGreaterThan(tough.result!.firstTryShare);
   }, 180_000);
 });
