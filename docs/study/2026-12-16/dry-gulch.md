@@ -202,9 +202,9 @@ A person with a mouse would make the step in well under 30 s. What the game adds
 | Stagecoach Road Job, Powder for Pike, The Courier's Trail, A Roof of Your Own, Witness Ride, Who Holds the Ledger, Wagon Fire, Get Sam Out, Showdown at the High Span | no (offered in words only: Rosa's lines in `012`, `013`) | pending |
 | Horseshoe Dash, Rattler Bounty, Tin Star Hunt | no | pending |
 
-### Stitched pass: pending
+### Stitched pass (13 mission starts, about 92 game seconds each, 05:00 to 05:45 UTC)
 
-The stitched pass over every mission start (`study-runs/c/live/dry-gulch-tour`) had not landed when this document was written (its log was empty). It is to be added here: each mission's offer, opening, key moment and end card in the real renderer, and whether the finale's bridge shows the same lock when its start state carries the yards' wave.
+Report and log in `data/dry-gulch/live-tour/`. All ten story missions, from Borrowed Horse to Showdown at the High Span, and the three side activities were loaded from the bots' saved starts and played for about 92 game seconds each in the real renderer (first person, 640x360). None passed inside its slice, which is the slice and not a verdict; 2 deaths; Borrowed Horse's 30-second theft clock ran out once ("Time ran out", #240's clock). Every mission's opening was drawn and played without an error. The finale's slice (Showdown at the High Span) did not reach the Trestle Bridge fight, so this pass neither shows nor rules out #237's lock in the real player; the bots' softlock and the replay gate's FAIL on the published game remain the evidence. A first attempt at this pass crashed after three missions on a fault of the study's script (a missing route; fixed in `scripts/study/live/travel.mjs`).
 
 ## Issues
 
