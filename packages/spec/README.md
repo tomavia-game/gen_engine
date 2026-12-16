@@ -62,6 +62,7 @@ To add a version: raise `GEN_VERSION`, add a named constant for the feature, rea
 | Version | Constant | What it switches on | Where |
 |---|---|---|---|
 | 2 | `SIM_BOSS_BODY` | A boss's body is not an attack: it hurts only while a pattern marked `body` strikes, after its tell, and a body dash's line covers it from its rear edge | `packages/sim/src/boss/helpers.ts` (`bodyRule`), read by `machine.ts` and the `charge` and `dash_combo` patterns; the bot reads the line in `packages/verify/src/dynamic/combat.ts` (`rearStart`) |
+| 3 | `SIM_ESCAPE_ALIVE` | An escape stage passes only when the player loses the law alive and free: a knockout or an arrest during it fails the stage (Retry), and the retry puts back the stars it began with (#211). Written into new games once `SIM_VERSION` is raised to 3 | `packages/sim/src/open/missions/escape.ts` (`escapeAlive`), read by `objectives.ts`, `fails.ts`, `stages.ts` and `city/busted.ts`; the bot's drill counts the escape as failable (`packages/verify/src/dynamic/open/bot.ts`, `failable`) |
 
 `SIM_VERSION` is the newest number. Who writes the field:
 

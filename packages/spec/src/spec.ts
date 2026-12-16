@@ -879,6 +879,12 @@ export const SIM_VERSION = 3;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
 /**
+ * The first simulation version whose escape stage passes only when the player loses the law alive and free
+ * (#211): a knockout or an arrest during an open-world escape fails the stage, and its retry puts back the stars
+ * it began with (@gen/sim open/missions/escape.ts escapeAlive). SIM_VERSION stays as it is until the lead raises it.
+ */
+export const SIM_ESCAPE_ALIVE = 3;
+/**
  * Three rules built in the feedback round and held back because a stored game played differently with them: a
  * game plays by each from the version its constant names, and a game stored at an earlier version plays as it was
  * verified.

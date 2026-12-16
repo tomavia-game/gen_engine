@@ -42,6 +42,13 @@ export function checkDistricts(ctx: Ctx): void {
       ctx.add("open.district_missing", `regions[${ri}].district`, `District ${r.id} has no district settings, so the generator does not know how to lay it out.`,
         `Add district: { style, density, traffic, peds, water } to ${r.id}; style is one of ${styles}.`);
     }
+    // Every area of a district (the open world itself when it is the start district, and every building in it)
+    // carries the district's region: region waves there turn each building into a wave fight, law officers
+    // included, so a building the player hides in from the law is never quiet (issue #212).
+    if (isDistrict(r) && r.waves) {
+      ctx.add("open.district_waves", `regions[${ri}].waves`, `District ${r.id} has waves: every building in it starts ${r.waves.count} waves of its enemies when the player walks in.`,
+        `Remove waves from ${r.id}; an open world's fights come from its missions, its patrols and the law.`);
+    }
     if (!isDistrict(r) && r.district) {
       ctx.add("open.district_not_open", `regions[${ri}].district`, `${r.id} has district settings but its layout is ${r.layout}; they are ignored.`,
         `Remove district from ${r.id}, or set its layout to "top_open".`);

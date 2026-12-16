@@ -31,6 +31,7 @@ import { beginRace } from "./race";
 import { markSince } from "./acts";
 import { markWatched } from "./alarm";
 import { roadDistance } from "./roads";
+import { ARRESTED, noteStars, restoreStars } from "./escape";
 
 const PIN = "missions";
 
@@ -62,6 +63,7 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
   initCounters(g, s, st.objective);
   markSince(g, s);
   if (retry) s.c.retry = 1;
+  noteStars(g, s, old, retry, st);
   runBegin(g, s, st);
   return s;
 }
@@ -87,6 +89,7 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
   if (s.c.retry && s.start.vehicle && missionDeps().vehicle(g)?.ref !== s.start.vehicle && !beginOf(st.begin, s.start.vehicle)) {
     openInject(g, { vehicle: s.start.vehicle });
   }
+  restoreStars(g, s);
   if (st.begin?.length) runActions(g, st.begin);
   const o = st.objective;
   // Spawns made anew (a retry, or the player came back to their area): fail conditions arm again
@@ -261,8 +264,8 @@ export function tickStages(g: Game): void {
     }
     tickObjective(g, s, st.objective);
     if (g.area.id === s.spawnArea) s.live = tagged(g, s.quest).filter((e) => e.ai.owStage === s!.stage).length;
-    const why = checkFails(g, st, s) || (deathFails(st, s) && respawnedSince(g, s) ? "You were knocked out." : "");
-    if (!deathFails(st, s)) s.respawns = core(g).respawns;
+    const why = checkFails(g, st, s) || (deathFails(st, s, g) && respawnedSince(g, s) ? (s.c.arrested ? ARRESTED : "You were knocked out.") : "");
+    if (!deathFails(st, s, g)) s.respawns = core(g).respawns;
     if (why) {
       failStage(g, q.id, why);
       return;

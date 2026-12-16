@@ -272,6 +272,10 @@ Verification gained one code, `open.source_loop` (an error, `packages/verify/src
 
 **Meaning for stored games.** The two simulation changes are read by every game, so they went through the replay gate: every stored game plays to the same result, and the western's finale, which stuck on the frozen wave, now finishes. The new error holds for a stored game only when it is checked again (a republish check or an edit); none of the fifteen published games trips it.
 
+### The tool ladder's skipped tier (stream K, issue #196)
+
+**Shape: nothing in `@gen/spec` changed.** Verification gained one code, `open.tool_tier_skipped` (a warning since `c2cc2715`; first written as an error, `packages/verify/src/open/survival.ts`): a crafted tool can be made without anything the tier below it mines, so that tier is skipped and the seal the tool keys is open from the start. It is one of the stored settles (`STORED_SETTLES`, `KNOWN_IN_STORED`): a stored game that has it is verified with it as a warning, and the republish and edit paths mend it in code first (`toolTierFix`, `packages/pipeline/src/compile/open/rungs.ts`).
+
 ### Stream E: what was asked against what was made (2026-12-16, issues #200 and #207)
 
 **Shape: additive.** `revision.ts`: `REVISION_NEVER_CUT.notDone` (3), the bound of the "Not done: <part of the request>: <reason>." lines a change list carries first (`packages/pipeline/src/revise/asked.ts`). `REVISION_LIMITS.changeLinesMax` is computed from that table and moves from 26 to 29. It is a bound no stored record holds: the server (`capChanges`) and the web keep a stored list up to it.
