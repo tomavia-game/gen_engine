@@ -21,7 +21,12 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | Republish one named published game onto the current simulation version | `packages/pipeline/src/rebalance.ts` (`reverify` with `sim: "current"`), `republishSim` in the ops request (named games only, refused with "all") | merged (`ee138250`) |
 | Savant's intake asks a short form inside the request; the plain-words reading recognises a described open world and offers every kind of game (issue #233) | `packages/pipeline/src/stages/intake-savant.ts`, `authoring/axes.ts`, `packages/design/src/onboarding.ts` | taken from stream A (`db72243b`, `16c79140`) |
 | A stagecoach is the library's stagecoach, a mount is never a pack animal, a kitchen is not a dungeon, a failed model call's line says what the provider said (issues #238, #231, #242) | `packages/pipeline/src/assets/`, `providers/router.ts` | merged (`22c94cee`) |
-| Round C's other blockers and majors | streams K, L, D, E | pending |
+| An open world's item is said to be in the nearest district in reach, full health is a full row of hearts, a one-life game's down card offers no "Try again" (issues #218, #232, #224) | `packages/verify/src/text.ts`, `packages/runtime/src/ui/` | merged (stream D, `cba7e0d9`) |
+| An edit never raises a fight it was not asked to, never makes a substitute unasked, never cuts a gate unasked; a refusal offers the reader's own nearest change or nothing | `packages/pipeline/src/revise/` (`never-harder.ts`, `run.ts`, `triage.ts`) | merged (stream E, `08356d97`) |
+| One life: the human verdict is about the whole run, and the place that ends it is eased, not a boss; an arena's waves that are too hard are eased (issues #222, #235) | `packages/verify/src/dynamic/human/stage.ts`, `packages/pipeline/src/stages/fixes.ts` | merged (stream G, `7048aca2`) |
+| A clear stage waits only on its own region's waves (blocker #237); a fighter on the wrong side of the member lists is put right (#219, #241); a steal stage's clock counts the walk and the ride (#240) | `packages/sim/src/logic/quests.ts`, `packages/sim/src/open/missions/stages.ts`, `packages/pipeline/src/compile/open/flesh/cast.ts` | merged (stream K, `fa7553de`) |
+| A boss rush is its bosses with a choice of upgrades between them (#227, #228); a side arena places its boss once (#229); a region named for a kind of land is drawn as that land (#234); a percent upgrade's amount of 1 to 5 is a tier; no promise of new rooms per run; a clear-gated exit says to defeat the enemies first | `packages/pipeline/src/compile/`, `packages/sim/src/guide/plan.ts`, `packages/sim/src/logic/index.ts` | merged (stream L, `80ef67d9`) |
+| The scrap and workbench loop of a survival city (blocker #216, #217) | stream K | pending |
 
 ## Gates
 
@@ -33,7 +38,8 @@ Milestone 2b gives the rule to every new game without touching a stored one.
 | The eight published games replayed | `e28c6cea` | identical to the shipped tree: the same outcomes and the same 13 condition lines |
 | The published games re-verified (numbers never higher) | `e28c6cea` | 8 of 8 pass; no boss number is higher than the published one. Three open-world bosses measure a little differently from the shipped tree's run, the effect of the step-back (Dorian Vance hp x0.62 where it was x0.59; Silas Crane stays at the published hp x0.68) |
 | Replay gate over every stored game | `e28c6cea` | against the shipped tree's table: 41 unchanged, 0 fixed, 0 broken, 0 missing. Round C's seven stored games are new lines: six pass, and the western open world fails with `playtest.open_mission_stuck`, which is issue #237 seen by the bot (table: `docs/feedback/replay/m2b-e28c6cea.tsv`) |
-| CI (the whole suite and every typecheck) | the integration head | pending |
+| CI (the whole suite and every typecheck) | `11cd8092` (the simulation version, #135, the study's first batch) | green |
+| The same four gates on the tree with every stream's round C fixes | `80ef67d9` | running since 05:14 UTC |
 
 ## Release order
 
