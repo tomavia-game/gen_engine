@@ -26,6 +26,7 @@ import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
 import { HUD_RESERVE, LABEL_FIT, SIGN_OVER, hudReserved } from "../src/render3d/open/flesh/labelFit";
 import { CARD_NEAR } from "../src/render3d/billboard";
+import { SEAT_VIEW } from "../src/render3d/viewmodel";
 import { MockOpenSim } from "./openState";
 
 declare global {
@@ -53,6 +54,7 @@ async function main(): Promise<void> {
   if (q.get("hudreserve") === "0") HUD_RESERVE.on = false;
   (window as unknown as { __hudReserved: typeof hudReserved }).__hudReserved = hudReserved;
   if (q.get("nearfade") === "0") CARD_NEAR.on = false;
+  if (q.get("seatview") === "0") SEAT_VIEW.on = false;
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;
