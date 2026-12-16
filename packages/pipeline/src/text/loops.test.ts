@@ -2,10 +2,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseSpec, type GameSpec } from "@gen/spec";
+import { SIM_ROOM_CLEARED, parseSpec, type GameSpec } from "@gen/spec";
 import { draftPromiseSentences, plainTextIssues, runPromiseSentences } from "@gen/verify";
 import { enforcePlainText } from "./templates";
 import { RUN_LINE, RUN_TRUTH, loopLines } from "./loops";
+import { ROOM_UPGRADE_RULE_ID } from "../compile/rooms";
 
 const DIR = path.join(__dirname, "../../../../docs/study/2026-12-16/data/paper-fox");
 const foxFold = (): GameSpec => parseSpec((JSON.parse(readFileSync(path.join(DIR, "bundle.json"), "utf8")) as { spec: unknown }).spec);
@@ -59,3 +60,29 @@ describe("the creator's lines", () => {
     expect(loopLines("A cosy garden game.", s, s)).toEqual(["You pick a Fold when you level up, not after every room."]); // the game's own text asked
   });
 });
+
+describe("a game that offers the choice after every cleared room (#221)", () => {
+  const withRoomRule = (): GameSpec => {
+    const s = foxFold();
+    s.meta.sim = SIM_ROOM_CLEARED;
+    s.rules.push({ id: ROOM_UPGRADE_RULE_ID, on: "room_cleared", ref: "", n: 0, if: [], once: false, do: [{ do: "offer_upgrade", ref: "", n: 0, at: "", text: "" }] });
+    return s;
+  };
+
+  it("keeps \"after every room\" and Fox Fold's lines as written; a wave is still not a room", () => {
+    const s = withRoomRule();
+    const before = { synopsis: s.meta.synopsis, intro: s.text.intro[2], sign: s.objects[1]!.text, talk: s.dialogues[0]!.nodes[0]!.text };
+    expect(codes(s, "text.draft_promise")).toEqual([]);
+    expect(draftPromiseSentences(s, "Pick an upgrade after every room.")).toEqual([]);
+    expect(draftPromiseSentences(s, "Each cleared room lets you pick a Fold.")).toEqual([]);
+    expect(draftPromiseSentences(s, "Pick an upgrade after every wave.")).toHaveLength(1);
+    enforcePlainText(s);
+    expect({ synopsis: s.meta.synopsis, intro: s.text.intro[2], sign: s.objects[1]!.text, talk: s.dialogues[0]!.nodes[0]!.text }).toEqual(before);
+  });
+
+  it("the creator does not read the level-up line", () => {
+    const s = withRoomRule();
+    expect(loopLines(PROMPT, s, s)).toEqual([RUN_LINE]);
+  });
+});
+

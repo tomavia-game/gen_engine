@@ -55,6 +55,8 @@ export const TRIGGER_IMPLS: Record<string, TriggerImpl> = {
   interact: {},
   /** #69: signalled by objectBroken and by defendFalls (objects/index.ts, logic/defend.ts). */
   object_destroyed: {},
+  /** #221: signalled by rooms.ts when a sealed room is cleared, only from SIM_ROOM_CLEARED on (regional games). */
+  room_cleared: {},
   timer: {
     poll(g, rule) {
       const t = (g.d.ruleTimers[rule.id] ?? 0) + g.dt;

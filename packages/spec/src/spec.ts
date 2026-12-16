@@ -876,6 +876,12 @@ export const GEN_SIEGE = 2;
 export const SIM_VERSION = 2;
 /** The first simulation version whose boss body hurts only while a body attack strikes (@gen/sim boss/helpers.ts bodyRule). */
 export const SIM_BOSS_BODY = 2;
+/**
+ * The first simulation version that signals `room_cleared` when the player clears a room that shut its doors
+ * (@gen/sim rooms.ts; regional games only). A signal runs a quest pass in its tick, so a stored game played at
+ * an older version never gets it (#221: a roguelite's choice of upgrades after every cleared room).
+ */
+export const SIM_ROOM_CLEARED = 3;
 
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),

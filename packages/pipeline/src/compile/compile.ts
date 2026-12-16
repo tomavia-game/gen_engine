@@ -48,6 +48,7 @@ import { oneBossPerArena } from "./bossarena";
 import { settleNamedLand } from "./placebiome";
 import { bossRushBeats, isBossRush, offerPowerAfterBosses } from "./bossrush";
 import { settleSimVersion } from "./sim";
+import { offerUpgradeAfterRooms } from "./rooms";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
 import { questionBeforeAccusing } from "./questioning";
@@ -1217,6 +1218,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (!ow) settleGenVersion(spec as unknown as GameSpec);
   // Every new game is played, balanced and proven under the current simulation rules; a rebuild keeps its own.
   settleSimVersion(spec as unknown as GameSpec, a.sim);
+  // A game of runs offers its choice of upgrades after every cleared room, from SIM_ROOM_CLEARED on (#221).
+  if (!ow) offerUpgradeAfterRooms(spec as unknown as GameSpec, a.axes, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 
