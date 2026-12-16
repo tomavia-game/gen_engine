@@ -72,8 +72,8 @@
   "issue": "#238 (c-dg-02)",
   "look": "Swift Mustang (a horse sold at the gunsmith): lean black mustang, white blaze",
   "stored": "itm_car_keys_red",
-  "now": "itm_car_keys_red",
-  "poor": false,
+  "now": "itm_horseshoe_token",
+  "poor": true,
   "mismatch": null
  },
  {
